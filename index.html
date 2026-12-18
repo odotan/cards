@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.139';
+    const PAGE_VERSION = 'v1.0.140';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -413,6 +413,10 @@
     /* v1.0.98: the big blue Generate button gets a much softer shade, so its left side isn't washed out */
     #a_go { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000008 100%) !important; }  /* v1.0.121: half as strong */
     /* v1.0.101: dark but not black page background (deep slate blue), light text on it, page dots back to light ink; deeper shadows so the cards lift off it */
+    /* v1.0.140: the dropdown arrows sit on the left, away from the copy and share icons */
+    #a_seedWrap .a_seedLabel .a_chev { right: auto !important; left: 4px; }
+    #a_seedWrap .a_seedLabel .a_cardCoin { padding-left: 24px !important; padding-right: 6px !important; }
+    .a_card .a_coinWrap .a_chev { margin-left: 0 !important; margin-right: 2px; }
     #a_addrBox .a_card, #a_seedCard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }  /* v1.0.139: hold to save */
     #a_addrBox .a_card img { -webkit-touch-callout: none; pointer-events: none; }
     .a_flash { animation: a_flash .55s ease-out; }
@@ -497,7 +501,7 @@
       <div class="a_sheet" id="a_seedCard">
         <h3 class="a_cardTitle">12-word seed phrase</h3>
         <div id="a_seed"></div>
-        <div id="a_seedbar"><button id="a_seedCopy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button><button class="pr" data-print="a_seedCard" data-icon="1" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg></button></div>
+        <div id="a_seedbar"><button id="a_seedCopy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button><button class="pr" data-print="a_seedCard" data-icon="1" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.6" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg></button></div>
       </div>
       <div id="a_addrBox">
         <div class="coinrow" hidden><select id="a_coinPick" aria-hidden="true"></select></div>
@@ -854,7 +858,7 @@
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
       const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
       let lastPastel = null;
-      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }
+      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return Math.random() < 0.5 ? p : [p[1], p[0]]; }  // v1.0.140: about half the cards come out inverted
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
       function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.color = p[1]; }
       // v1.0.94: simple one-colour coin symbols (our own drawings), shown in the card's ink colour
@@ -910,7 +914,7 @@
           if (ADDR_ICONS) {
             cp.dataset.icon = b.dataset.icon = '1';
             cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; b.setAttribute('aria-label', 'Share'); b.title = 'Share';
-            cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
+            cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.6" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
           }
           const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b);
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
@@ -928,7 +932,7 @@
             else { row.coin = window.APP_COINS.find(function (c) { return c.id === v; }) || row.coin; fillRow(row); }
           };
           // v1.0.61: the picker sits in the bottom bar, left of the copy and save icons, on the card's own colour
-          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); w.insertAdjacentHTML('beforeend', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row); }; }  // v1.0.121: our own list with logos
+          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); w.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row); }; }  // v1.0.121: our own list with logos
           else c.append(sel);
           c.append(bar, cardImage(coin.short + ' address ' + (shown + 1), a, p[0], p[1])); row.el.append(c);  // v1.0.121: bar on top
         }
@@ -959,9 +963,10 @@
         });
         document.addEventListener('pointermove', function (e) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
         document.addEventListener('pointercancel', function () { cancel(); armed = null; });
-        document.addEventListener('pointerup', function () {
+        document.addEventListener('pointerup', function (e) {
           cancel();
           const c = armed; armed = null; if (!c) return;
+          if (e.pointerType === 'mouse') { const b = cardPicture(c); if (b) { downloadPicture(b, c.id === 'a_seedCard' ? 'bip39-mnemonic.png' : 'address.png'); return; } }  // v1.0.140: on a computer, save the picture
           if (shareCard(c)) return;  // the share sheet needs this tap to open it, so it opens on release
           c.classList.add('printing'); window.print(); setTimeout(function () { c.classList.remove('printing'); }, 500);
         });
@@ -987,13 +992,17 @@
         for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
         return new Blob([u], { type: 'image/png' });
       }
+      function downloadPicture(blob, name) {  // v1.0.140
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
       function shareCard(el) {
         try {
           if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
           const blob = cardPicture(el); if (!blob) return false;
           const f = new File([blob], el.id === 'a_seedCard' ? 'bip39-mnemonic.png' : 'address.png', { type: 'image/png' });
           if (!navigator.canShare({ files: [f] })) return false;
-          navigator.share({ files: [f] }).catch(function () {});
+          navigator.share({ files: [f] }).catch(function (err) { if (!err || err.name !== 'AbortError') downloadPicture(blob, f.name); });  // v1.0.140: if sharing is blocked, save the picture instead
           return true;
         } catch (e) { return false; }
       }
@@ -1096,7 +1105,7 @@
         sc.setAttribute('aria-label', 'Copy'); sc.title = 'Copy';
         sp.setAttribute('aria-label', 'Share'); sp.title = 'Share';
         sc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
-        sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
+        sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.6" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
       }
       // v1.0.76: labels beside the icons (set BOX_LABELS = false to remove them)
       var BOX_LABELS = true;
@@ -1116,7 +1125,7 @@
           const sel = document.createElement('select'); sel.id = 'a_countPick'; sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Number of seed words');
           [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-word mnemonic'; sel.append(o); });  // v1.0.121: the whole label is the dropdown, arrow at the end
           sel.value = $('count').value;
-          wrap.append(sel); wrap.insertAdjacentHTML('beforeend', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+          wrap.append(sel); wrap.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
           sl.append(wrap);  // v1.0.121
           let prevCount = sel.value;
           sel.onchange = function () {

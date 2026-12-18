@@ -2,6 +2,15 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.140
+The share arrow on each address card now has the same thin line as the copy icon. Same shape, less bold.
+
+About half the cards now come out in inverse colors, a dark card with pastel writing, mixed in with the pastel ones.
+
+The dropdown arrow moved to the left. On the seed card it now sits before "12-word mnemonic", away from the copy icon, and on each address card it sits before the coin logo.
+
+Holding a card now works on a computer too: when you let go after the flash, the picture of the card downloads. On a phone, if the share sheet is blocked, the picture downloads instead of nothing happening.
+
 ## v1.0.139
 Hold your finger on an address card, or the seed card, anywhere that is not a button. After about half a second the card flashes to its inverse colors, like a screenshot flash. When you let go, the phone's save or share sheet opens with a picture of just that card. Where a browser can't share pictures, it offers to print the card instead. The phone's own long-press menu on the card is turned off so it doesn't get in the way.
 
