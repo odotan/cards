@@ -1,0 +1,328 @@
+# Phrase to seed app (app.html) change log
+
+The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
+
+## v1.0.63
+- Fix: the page dots were drawn dark on the dark background, so they couldn't be seen. They're light now.
+
+## v1.0.62
+- Page dots under the address cards show which card you're on. Tap a dot to jump there; the first dot always goes back to the first card.
+
+## v1.0.61
+- Address cards: the coin and address type picker moved to the bottom bar, left of the copy and save icons. It has no box of its own now, so the whole card is one colour, with a down arrow to show it's a dropdown.
+
+## v1.0.60
+- Poems now show a blank line after every rhyming pair. Before, a poem was only split once into two halves, so a 6-line poem showed 4 lines, a gap, then 2 (no gap after "snowflake"). Display only: the seed is the same.
+
+## v1.0.59
+- The Generate poem button is less tall, the same height as the empty phrase box below it: 110px, was 200px. Same width. It keeps the same size after the first press, so its label does not move.
+
+## v1.0.58
+- Address cards: Copy and Print or save are now icons at the bottom right of each card (Copy shows a tick when it works).
+- The "BTC address 1" style title is gone from each card picture.
+- Fixed: tapping the save icon on the seed card now opens Print or save (the tap landed on the icon, not the button).
+
+## v1.0.57
+- On the seed card, the printer icon is now a save (download arrow) icon. It still opens Print or save.
+
+## v1.0.56
+- 1.5 times more space between cards stacked one above the other (27px, was 18px).
+
+## v1.0.55
+- Smaller gap between the address cards (10px, was 24px), so the edge of the next card shows at the side of the screen. Cards stay as wide as the cards above.
+
+## v1.0.54
+- Seed phrase card now matches the phrase card: no "12-word seed phrase" title, one colour for the whole card, and Copy and Print or save as icons inside it at the bottom right (Copy shows a tick when it works). One switch (SEED_ICONS_IN_BOX) turns the icons off.
+
+## v1.0.53
+- About 1.5 times more space around the cards: 24px at the sides (was 16px) and 18px between cards (was 12px).
+- The address cards (Bitcoin native SegWit and the rest) are now exactly as wide as the cards above them.
+
+## v1.0.52
+- Removed the "natural language phrase" title from the phrase card.
+- The phrase card is now one colour: the text box no longer has its own lighter tint.
+
+## v1.0.51
+- The Generate poem / Another poem label no longer moves on the button after the first press: the button keeps its size and the label stays centred. The page scrolls so a strip around the label stays in view.
+
+## v1.0.50
+- After Generate poem, the page scrolls up so only the "Another poem" label at the bottom of the button stays in view and the phrase card fills almost the whole screen. You can still tap the label. One switch in the code (SCROLL_AFTER_GENERATE) turns this off.
+
+## v1.0.49
+- Paste and Copy are now small icons inside the phrase box, at the bottom right. Copy shows a tick for a moment after copying. One switch in the code (ICONS_IN_BOX) brings the two buttons back.
+
+## v1.0.48
+- Generate poem is back outside the cards, above the natural language phrase card, so it keeps its own dark blue while the cards change colour. The phrase box stays below Paste and Copy.
+
+## Restored v1.0.42
+- Ofir asked to go back to v1.0.42. The app is exactly v1.0.42 again and shows that version number. v1.0.43 to v1.0.47 are undone.
+
+## v1.0.46
+- In the 12-word seed card, Copy and Print or save now sit below the title and above the seed words. Nothing else changed.
+
+## v1.0.45
+- Rolled back v1.0.43 and v1.0.44. The seed card is back to exactly how it was in v1.0.42.
+
+## v1.0.44
+- Undid the shared background from v1.0.43: the seed card picks its own colour again, as before. The new layout stays.
+
+## v1.0.43
+- The 12-word seed card now matches the phrase card: title on top, then Copy and Print or save, then the seed words. It also takes the same background colour as the phrase card.
+
+## v1.0.42
+- The phrase box now sits below Paste and Copy. One switch in the code (TXT_BELOW_BUTTONS) puts it back above them.
+
+## v1.0.41
+- Generate poem now sits inside the natural language phrase card, above Paste and Copy, at about three times their height. One switch in the code (GO_IN_CARD) puts it back on top.
+
+## v1.0.40
+- The phrase box placeholder now reads "Generate, paste or type your phrase".
+
+## v1.0.39
+- The phrase box placeholder now reads "Paste or type your phrase".
+
+## v1.0.38
+- Card titles are lower case and centred: "12-word seed phrase" on the seed card, and a new "natural language phrase" title on the phrase card.
+
+## v1.0.37
+- Dictionary: removed "mole" (and its rhyme pair with bowl and the name Joel), "nightfall" (now "at night" / "by night"), and "fall" (leaves no longer fall; "the snow begins to fall" removed).
+
+## v1.0.36
+- The edges of the next and previous address cards now peek in at the sides of the screen: the strip runs edge to edge, cards are slightly narrower and centred, with a thin gap.
+
+## v1.0.35
+- Address cards are now full width, the same size and corners as the phrase and seed cards above.
+
+## v1.0.34
+- The address cards stand on their own: removed the swipe/long-press hint and the coin dropdown row above the cards (each card has its own coin picker), and no box behind them.
+
+## v1.0.33
+- The strength meter shows only while the phrase is too weak (under 128 bits), asking you to keep typing. It hides once the phrase is strong enough, so generated poems never show it.
+
+## v1.0.32
+- The Generate poem button swaps its colours: a dark blue block with light blue text.
+
+## v1.0.31
+- The start-over icon is now a thin circular arrow with no background.
+- A strength meter under the phrase: a coloured bar (red Weak, orange Fair, yellow Good, green Strong) with an estimate in bits. A generated poem shows its exact count; a typed phrase gets a cautious guess. The stretch adds about 17 bits. The seed itself is unchanged.
+
+## v1.0.30
+- A start-over icon next to the version number reloads the app to its first, empty screen, with the button back to "Generate poem".
+
+## v1.0.29
+
+- The Generate poem button is now one plain pastel block with no frame or border around it, matching the cards below.
+
+## v1.0.28
+
+- Removed the BIP39 dropdown. Poems never use words from the BIP39 list now.
+- Removed words spelled differently in American and British English: neighbor (and neighbors, neighborhood), gray, favorite, colorful, harbor, theater, traveler, travels. Also cozy.
+
+## v1.0.27
+
+- Removed the "Random poem" and "Addresses" headings.
+- The button now reads "Generate poem", then "Another poem".
+- The coin dropdown is now at the top of each address card; changing it on any card changes them all.
+
+## v1.0.26
+
+- The big coloured box behind the address cards is gone. Each address card now stands on its own against the dark background, so you see the gap and the next card.
+
+## v1.0.25
+
+- Each address is now its own card in its own colour, with rounded corners and a shadow. One swipe slides one whole card over to show the next; more cards keep loading as you swipe, and you can swipe back. Cards snap to the centre, with the edge of the next card showing.
+
+## v1.0.24
+
+- The poem now looks like a poem: each line on its own line, and a blank line splitting it into two verses. The seed doesn't change: spaces and new lines are all tidied to one space before hashing.
+
+## v1.0.23 (2026-12-18)
+- The rhyming poem is now always on, and its checkbox is gone. Every suggested phrase is a poem.
+- Some poems open on a person's name and rhyme with it ("Meet Paul  Who draws a pink hall", "Here comes Jane  And her comfy chain"). Names come from the plain English list. The name is one of the random choices, so the poem keeps its full entropy.
+- Poem lines are kept apart by a double space, with no line breaks. The normaliser turns any run of spaces or line breaks into one space, so one space, two spaces or a new line gives the same seed (checked).
+- Names and the first word of each line now start with a capital. With Case sensitive off (the default) the phrase is lowercased before hashing, so capitals give the same seed as all lowercase (checked).
+- Words that are easy to misspell or have two spellings are gone: daffodil, apricot, the joined words (flowerbed, dollhouse, lunchbox, mailbox, ponytail, milkshake, ladybug and others), the bear rhymes and "cozy". Each rhyme family still has two to five words.
+- Allow BIP39 words is now a dropdown at the top of the blue card, in the coin picker's style: "BIP39 words allowed" (default) or "No BIP39 words". Picking an option makes a new poem.
+- More time words, feeling words and joining words, so a 24-word poem no longer repeats a word.
+
+Five 12-word samples:
+1. "Michael sketches a proud purple tie  But meanwhile his playmate hugs a smiley firefly  In the sunshine he shows us a giggly red well  And so his tutor picks a golden bell  At bedtime he spots a dreamy striped mole  And as his grandpa finds a shiny bowl" (128 bits)
+2. "David waves at a grand hall  But meanwhile his godfather laughs at an old waterfall  At teatime he remembers a neat pot  And as his schoolmate points at a fuzzy striped teapot  Downstairs he loves a shiny ham  And so his grandfather spots a bouncy jam" (128 bits)
+3. "Lucy sketches a quiet bed  Just as her schoolmate looks at a fuzzy sled  At dusk she admires a sparkly moat  And so her stepfather loves a friendly coat  By noon she remembers a fluffy white bow  But as her teammate thinks of a wonderful spotted scarecrow" (128 bits)
+4. "Meet Paul  With an orange shawl  Yesterday he picks a spotted mole  While his auntie dreams of a cheerful red bowl  By noon he admires a neat moat  And yet his classmate sees a new coat  At playtime he wants a purple windmill  And so his stepfather likes a quiet mill" (131 bits)
+5. "Craig waves at a new bowl  Whereas his grandmother thinks of a white mole  Downstairs he spots a silver mill  But as his godfather looks at a perky golden windmill  At sunrise he sees a snowy red shawl  While his grandfather admires a toasty spotted snowball" (131 bits)
+
+Five 24-word samples:
+1. "Nora notices a little striped waterfall  And soon her godmother shows us a twinkly hall  At supper she likes a golden plane  Meanwhile her nanny sees a red chain  On Friday she remembers a spotted house  And her godfather sketches a quiet lighthouse  At bedtime she finds a lovely cupcake  While her grandfather wants a white pancake  On Tuesday she paints a frosty bed  And meanwhile her playmate picks a bubbly sled  At dusk she dreams of a tidy mill  Whereas her auntie sings of a friendly windmill  By noon she laughs at a perky pail  And yet her neighbor hugs a purple snail" (260 bits)
+2. "We cheer for Sam  Who paints a perky green lamb  At the park he sees a wonderful snowball  Till his playmate looks at a jolly hall  At nightfall he finds a red jug  But his grandfather loves a white bug  On the porch he laughs at a golden pot  And so his stepfather spots a twinkly purple dot  At dusk he admires a bouncy mat  And his teammate points at a rosy spotted bat  Upstairs he notices a quiet striped moat  And yet his godmother shows us a neat coat  At teatime he draws a fuzzy magpie  But as his nanny dreams of a tidy pie" (258 bits)
+3. "Meet Joel  Who sings of a magic bowl  On Monday he paints a proud red snowball  And yet his playmate remembers a tidy spotted shawl  On Sunday he smiles at a snowy teapot  And so his neighbor laughs at a cuddly dot  On Saturday he shows us a neat windmill  But as his godmother spots a new mill  By noon he thinks of a rosy rake  While his teacher wants a perky white cupcake  On Friday he likes a bubbly coat  But his stepmother looks at a giggly raincoat  At nightfall he picks a grand bat  And meanwhile his godfather finds a fuzzy purple rat" (261 bits)
+4. "Martha brings home a merry snail  Meanwhile her nanny finds a golden pail  At last she picks a cheerful plane  So her schoolmate sees a red lane  At the fair she shows us a wonderful white moat  And as her babysitter points at a tidy raincoat  Yesterday she hugs a striped teapot  And so her grandmother sketches a comfy pot  In May she paints a rosy windmill  Till her neighbor draws a purple mill  On Friday she admires a neat bowl  Whereas her stepfather laughs at a spotted mole  At bedtime she notices a fuzzy white shawl  And meanwhile her tutor thinks of a new snowball" (263 bits)
+5. "Here comes Jane  And her comfy chain  On the porch she wants a magic bug  Just as her teacher laughs at a neat jug  At playtime she sketches a giggly lamb  And meanwhile her schoolmate paints a spotted jam  On Friday she hugs a new red bell  And as her stepmother shows us a fuzzy white well  On Saturday she draws a snowy purple wig  Till her nanny loves a toasty twig  At sunrise she waves at a sparkly golden tie  As her teammate notices a striped magpie  On Monday she smiles at a grand shawl  So her stepfather sings of a twinkly red hall" (258 bits)
+
+## v1.0.22 (2026-12-18)
+- Allow BIP39 words and Rhyming poem are now two small checkboxes in a row at the top of the blue card, above Generate, in the same style as the coin picker.
+- Each address card now has Copy beside Print or save. Copy puts that address on the clipboard. No seed changes.
+
+## v1.0.21 (2026-12-18)
+- A suggested phrase is now two sentences: the scene, then a short conclusion that starts on its own ("by supper the choir sings", "in the end she decides to start a band"). The two sentences are kept apart by a double space and no full stop. The normaliser turns any run of spaces into one, so one space or two gives the same seed. A 24-word phrase that needs more scenes gives each extra scene its own sentence, before the conclusion.
+- New Rhyming poem toggle under Allow BIP39 words, in the same style. It makes a poem of rhyming pairs of lines, each line on its own line. A line break also counts as one space, so the poem typed on one line gives the same seed. Rhymes carry fewer bits, so a 12-word poem has about eight short lines. Rhyme words are plain and are never BIP39 words.
+- A main verb is no longer used twice in one phrase.
+- Fixed: turning Allow BIP39 words on or off rebuilt the phrase behind the scenes but left the old one in the phrase box. The box now shows the new phrase.
+- Word lists only shape suggested sentences, so no seed of an existing phrase changes.
+
+Five 12-word samples:
+```
+on a quiet wednesday afternoon liam and jessica are calling to a lovely playful gray tiger opposite enormous meadows with their bunny peeking out as the gardens are blooming while their auntie rings a bell and their godmother brings biscuits  so the bonfire glows and shortly afterwards the guests sit down as the evening glows with kindness
+```
+```
+on saturday dave and walter are lifting a timeless red rowboat in front of a dreamy sweeping weathered jetty with their piglet sitting nearby as the tulips are blooming while their neighbor joins in  by supper the choir sings and afterwards everyone cheers as the candles shimmer everywhere
+```
+```
+in the deep shade liam and jonah are polishing a precious massive purple lamp not far from a beautiful historic church with their gerbil dozing nearby as the bells are ringing while their teacher cheers loudly and their stepmother counts the stars  by nightfall the kittens wake up and shortly afterwards breakfast is served
+```
+```
+on a pleasant evening ava is holding a charming new wallet in front of a sprawling terrace with her bunny waiting patiently as the bakery is giving out samples while her teacher skips along and her playmate waters the plants  by teatime everyone sits down to eat and shortly afterwards everyone cheers while the waves sparkle softly nearby
+```
+```
+craig is sharing a big weathered black notebook not far from a mysterious enormous historic seafront with his gerbil peeking out as the farmers are bringing in the hay while his nanny skips along and his grandpa gives a big hug  by evening he decides to bake a pie for the neighbors and finally the cows moo while the bells peal peacefully
+```
+
+Five 24-word samples:
+```
+in the firelight irene is lifting a classic red toaster beside a dreamy large ancient temple with her gerbil peeking out as the lilacs are blooming while her grandma plays the accordion and her teammate laughs happily  after supper she is admiring a mini new pan not far from a pleasant marsh as the plums are ripe while her stepmother hangs up flags and her tutor cheers from the porch  at bedtime she is feeding a handsome gray bear alongside a charming toyshop as grandma is baking pies while her godmother bakes cookies  by evening she decides to go stargazing and afterwards the orchestra plays while the bells peal slowly by the shore
+```
+```
+on a quiet wednesday afternoon craig is carrying a pocket-sized red stroller next to massive highlands with his duckling peeking out as grandpa is turning ninety while his nanny laughs happily and his godfather brings lemonade  after a while everyone cheers and meanwhile the cows moo while the waves shimmer nearby
+```
+```
+on a balmy saturday evening vera is sketching a nice white tambourine alongside a plain massive newly built aquarium with her chick peeping happily as the bells are ringing while her playmate pops some popcorn and her grandpa hands out balloons  by nightfall she decides to go hiking in the hills after which the doorbell chimes so everyone sleeps peacefully
+```
+```
+at bedtime nora is holding a large wind chime beside a gorgeous compact modern pantry with her kitty dozing nearby as the lambs are born while her godfather gives a big hug and her grandpa sprinkles glitter  by nightfall the dancers twirl and hence the flowers bloom as the lanterns shimmer peacefully
+```
+```
+in the moonlight alex is showing an elegant enormous gray mailbox beside a broad promenade with his pup sniffing the flowers as the bakery is giving out samples while his schoolmate waves a scarf and his playmate bakes a pie  by teatime the dancers bow which is why everyone is laughing while the clouds roll by calmly nearby
+```
+
+Rhyming poem samples (two 12-word, one 24-word):
+```
+william brings home a big waterfall
+while his teacher smiles at a friendly snowball
+at noon he looks at a red teddy bear
+but his godfather likes a lovely armchair
+at bedtime he sings of a cozy treehouse
+till his schoolmate remembers a dreamy lighthouse
+by noon he draws a golden daffodil
+as his neighbor notices a jolly mill
+```
+```
+emily brings home a shiny pancake
+while her auntie shows us a red cupcake
+at bedtime she spots a jolly fig
+so her classmate remembers a purple wig
+at noon she admires a spotted pail
+and her teammate waves at a golden ponytail
+by noon she looks at a striped scarecrow
+but her grandpa sings of a cozy rainbow
+```
+```
+walter likes a gentle ponytail
+and soon his godfather shows us a big pail
+at bedtime he dreams of a quiet purple firefly
+and his grandmother finds a lovely striped bow tie
+at last he hugs a jolly golden windmill
+while his stepmother notices a shiny daffodil
+by noon he sees a dreamy raincoat
+as his schoolmate admires a cheerful moat
+at noon he spots a spotted bell
+meanwhile his teacher picks a red doorbell
+on sunday he draws a cozy wig
+so his teammate points at a white fig
+at the fair he sings of a white lunchbox
+but his grandpa thinks of a red toolbox
+at noon he remembers a friendly dollhouse
+till his grandma looks at a red treehouse
+```
+
+## v1.0.20 (2026-12-18)
+- Paste and Copy buttons: when the browser blocks the clipboard inside the page, the app now says so and selects the box, so you can paste or copy by hand (Ctrl+V / Ctrl+C or long-press). Copy only shows Copied when it worked.
+- The 12-word seed card now shows the words as one block of large text in a soft box, like the phrase box, instead of 12 small numbered tiles. It has its own Copy button beside Print or save, in the same style as Paste and Copy.
+- Each address card's Print or save button now uses the same filled, rounded style as Paste and Copy, and the swipe hint under the cards is a little larger and in the card's ink colour.
+- Fixed: long addresses (such as Ethereum's) ran past the card's edges and lost characters. The address text now breaks into even lines that fit the card.
+- Generate and Allow BIP39 words now sit together inside one pastel blue card. The toggle is navy with white text when on, and soft white when off, like Paste and Copy in the phrase card.
+
+## v1.0.19 (2026-12-18)
+- Allow BIP39 words is now its own rounded toggle button under Generate, in the same style as Paste and Copy: light blue with a navy tick when on, dim grey when off.
+
+## v1.0.18 (2026-12-18)
+- Went back to the long names list, then removed every name that could confuse: names that are also everyday words (Grace, Lily, Ruby, Rose, Holly, Daisy, Jasmine, Ruth, Bella, Mark, Frank, Jack, Max, Victor), brands (Wendy, Chloe), names easy to spell another way or mix up (Sara, Zoe, Sophia, Sophie, Eva, Elena, Lena, Lara, Mila, Isabella, Gabriella, Abigail, Natalie, Rebecca, Megan, Kelly, Monica, Mateo, Marco, Zack, Jake, Chris, Steve, Lucas, Louis, Brian, Elliot, Nico, Kai, Milo, Theo, Samuel). Added Carol, Craig, Dave, Michael and Ted from the Alice and Bob list. Now 36 women's names and 48 men's names. No seed changes.
+
+## v1.0.17 (2026-12-18)
+- Names list replaced with Ofir's 30 names, based on the Alice and Bob cast: women Alice, Carol, Emma, Eve, Fiona, Grace, Hannah, Judy, Mallory, Nora, Olivia, Peggy, Trudy, Vera; men Bob, Charlie, Craig, Dave, Frank, Isaac, Michael, Oscar, Pat, Rupert, Sam, Trent, Ted, Victor, Walter, Will. Word lists only shape suggested sentences, so no seed changes. Each name now carries fewer bits, so suggested sentences may run a little longer.
+
+## v1.0.16 (2026-12-18)
+- Removed the name Zara from the names list. Word lists only shape suggested sentences, so no seed changes.
+
+## v1.0.15 (2026-12-18)
+- Copy is greyed out and can't be pressed while the phrase box is empty.
+
+## v1.0.14 (2026-12-18)
+- The Addresses title, the coin picker and the address cards now sit together on one pastel card, with the QR drawn on that same colour.
+- The phrase box uses the same look as the seed words: a soft white box with dark ink on the card colour.
+- The phrase box now grows to show the whole phrase, after Generate, Paste, typing and screen turns.
+
+## v1.0.13 (2026-12-18)
+- The phrase now sits in its own pastel card. Paste and Copy are small rounded buttons inside that card, under the text, instead of big squares beside it.
+- The seed card's Print button now uses the card's matching ink.
+
+## v1.0.12 (2026-12-18)
+- Each address card is now one card: the QR picture is drawn on the card's own pastel colour, with no white box, and the extra address line under it is gone.
+- Text on every card uses a dark ink of the same hue as the card (navy on sky blue, deep green on mint and so on), dark enough for the QR to scan.
+- Removed the word "foal" from the sentence word lists (nouns and pets). Word lists only shape suggested sentences, so no seed changes.
+
+## v1.0.11 (2026-12-18)
+- The Allow BIP39 words checkbox is now a rounded square (squircle where supported) with a white fill and blue tick when on, matching the buttons.
+
+## v1.0.10 (2026-12-18)
+- Every card now gets its own bright pastel colour (mint, aqua, pink, peach, lavender, sky, butter, rose), different from the card before it, with dark text. Address cards pop in too.
+
+## v1.0.9 (2026-12-18)
+- The 12-word card is now bright green with white word boxes, clearly different from the blue button, and it pops in when it appears.
+
+## v1.0.8 (2026-12-18)
+- No more automatic scrolling after a new phrase or the BIP39 toggle, so the phrase stays on screen to read.
+- The top card (button, BIP39 strip, phrase box) fills most of the screen; the 12-word card peeks in below it, so you know to scroll.
+
+## v1.0.7 (2026-12-18)
+- The app is now the folder's main page (index.html), so it opens directly with no flash of the old page.
+- The old full generator page moved to generator.html. app.html now just forwards to index.html.
+
+## v1.0.6 (2026-12-18)
+- App name and version shown as a title at the top of the screen.
+- Allow BIP39 words moved up: it is now a strip joined to the bottom of the Generate button, and the whole strip toggles it.
+- The status line only appears when there is something to say (working, or an error).
+
+## v1.0.5 (2026-12-18)
+- Fixed: the 12 seed words were there but invisible. The app's seed card used the class name "sheet", and the generator's stylesheet makes sheets black text on white; with the app's dark word boxes the words were black on dark. The app's card classes now have their own names and set their text colour.
+- Removed the change log link from the app screen (this file stays in the folder).
+
+## v1.0.4 (2026-12-18)
+- Fixed: the 12 seed words were blank. The app's own boxes had the same names (ids "out" and "copy") as parts of the hidden generator, so the generator wrote its wallet sheets over the app's seed card. The app's parts now have their own names.
+
+## v1.0.3 (2026-12-18)
+- Apple-style continuous corners (squircle) where the browser supports CSS corner-shape; plain rounded corners elsewhere.
+
+## v1.0.2 (2026-12-18)
+- Copy button to the right of the phrase box; Paste on the left.
+- Paste, Copy and the phrase box are the same height; Paste and Copy are square.
+- Rounded-square look throughout: smaller, even corner rounding on buttons, cards and boxes.
+
+## v1.0.1 (2026-12-18)
+- Version number shown in the page title and under the controls.
+- Allow BIP39 words checkbox (on by default, at most one BIP39 word per 12 seed words).
+- A status line shows "making your 12 words", or the error, so a missing seed is never silent.
+- The 12 words show even if drawing the address cards fails.
+- After a new phrase, the page scrolls to the 12 words.
+
+## v1.0.0 (2026-12-18)
+- Big Generate button, Paste, text box, 12-word card, coin picker, swipeable address cards with QR, Print or save.

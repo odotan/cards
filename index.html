@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<!--
+  Phrase to seed app (app.html)
+  =============================
+
+  Phone-first screen. It loads the same files as index.html and drives the
+  same generator, hidden, so the same phrase gives the same seed. Addresses
+  use the coin list from index.html (Bitcoin native segwit by default), with
+  the last number of each coin's path counting up: address 1, 2, 3 and on. Swipe sideways for the next address; more load as you go.
+
+  index.html notes follow.
+
+  Version: v1.0.106
+
+  The main file. It holds the page layout and loads the other files, all from
+  this same folder: no file is fetched from anywhere else. Once the page has
+  loaded, it keeps working offline.
+
+  What it does
+    A. Your phrase      Turns a memorised sentence into a BIP-39 seed phrase.
+    B. Convert          Two separate steps: phrase to seed, then seed to address and QR.
+    C. Wallet sheets    Builds the master sheet (the whole seed). With two or more
+                        sheets, the seed is split across split sheets, and the master
+                        sheet still shows the whole seed, address and QR code.
+    D. Saving           Each sheet can be saved as HTML, PDF or plain text, one at a
+                        time or all together, using the viewer's download prompt.
+
+  Files (see README.md)
+    index.html          this file: the page layout, in the order it appears on screen
+    css/style.css       colours, layout, sheets and print rules
+    js/page.js          the page code
+    js/libraries.js     hands the outside libraries to the page code (window.HIU)
+    dictionaries/*.js   word lists for the sentence generator (window.PHRASE_WORDS)
+    external/           outside libraries, unmodified copies of their npm releases,
+                        with their SHA-256 hashes in external/HASHES.sha256
+
+  Warning: anyone can run this page. A universal phrase can be tested by anyone
+  at the same speed as you type it, so use phrases no one could guess.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phrase to seed app v1.0.63</title>
+  <script>
+    /* Page version: the one place the version is written in code.
+       The browser title and the heading are filled in from it. */
+    const PAGE_NAME = 'Natural language to BIP39 seed phrase';
+    const PAGE_VERSION = 'v1.0.106';
+    document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
+    });
+  </script>
+  <meta name="claude:search" content="Offline page that turns a memorized phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Which file each outside library name comes from (used by js/libraries.js). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@noble/hashes/_assert": "./external/noble-hashes-1.4.0/esm/_assert.js",
+      "@noble/hashes/crypto": "./external/noble-hashes-1.4.0/esm/crypto.js",
+      "@noble/hashes/utils": "./external/noble-hashes-1.4.0/esm/utils.js",
+      "@noble/hashes/hmac": "./external/noble-hashes-1.4.0/esm/hmac.js",
+      "@noble/hashes/pbkdf2": "./external/noble-hashes-1.4.0/esm/pbkdf2.js",
+      "@noble/hashes/sha256": "./external/noble-hashes-1.4.0/esm/sha256.js",
+      "@noble/hashes/sha512": "./external/noble-hashes-1.4.0/esm/sha512.js",
+      "@noble/hashes/ripemd160": "./external/noble-hashes-1.4.0/esm/ripemd160.js",
+      "@noble/hashes/sha3": "./external/noble-hashes-1.4.0/esm/sha3.js",
+      "@noble/curves/secp256k1": "./external/noble-curves-1.4.0/esm/secp256k1.js",
+      "@noble/curves/abstract/modular": "./external/noble-curves-1.4.0/esm/abstract/modular.js",
+      "@scure/base": "./external/scure-base-1.1.7/lib/esm/index.js",
+      "@scure/bip39": "./external/scure-bip39-1.3.0/esm/index.js",
+      "@scure/bip39/wordlists/english": "./external/scure-bip39-1.3.0/esm/wordlists/english.js",
+      "@scure/bip32": "./external/scure-bip32-1.4.0/lib/esm/index.js",
+      "@paulmillr/qr": "./external/paulmillr-qr-0.3.0/esm/index.js",
+      "@paulmillr/qr/decode.js": "./external/paulmillr-qr-0.3.0/esm/decode.js"
+    }
+  }
+  </script>
+
+  <style>
+    body > header, body > main, body > p.note { display: none !important; }
+    html, body { margin: 0; background: #0b0f17; color: #f2f4f8; }
+    #a_app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      font-family: -apple-system, system-ui, sans-serif; }
+    #a_go { flex: 1; min-height: 200px; border: 0; border-radius: 16px; background: #2f6fed; color: #fff;
+      font-size: 32px; font-weight: 700; padding: 20px; -webkit-tap-highlight-color: transparent; }
+    #a_go:active { background: #2458c4; }
+    #a_app.has #a_go { flex: 0 0 auto; min-height: 76px; font-size: 22px; }
+    .row { display: flex; gap: 12px; margin-top: 12px; }
+    .row { align-items: stretch; }
+    #a_paste, #a_copy { flex: 0 0 auto; width: 76px; min-height: 76px; padding: 0; border: 2px solid #3a4456; border-radius: 14px;
+      background: #151b26; color: #f2f4f8; font-size: 16px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+    #a_paste:active, #a_copy:active { background: #222b3a; }
+    /* The phrase lives in its own pastel card, with small Paste and Copy buttons inside it. */
+    #a_phraseCard { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 20px;
+      background: #BDE0FE; --ink: #1b335f; color: var(--ink); box-sizing: border-box; }
+    #a_phraseCard #a_txt { width: 100%; min-height: 64px; border: 0; background: transparent; color: var(--ink); padding: 4px 6px; font-weight: 600; }
+    #a_phraseCard #a_txt::placeholder { color: var(--ink); opacity: .55; }
+    #a_phraseCard #a_txt:focus { outline: none; }
+    #a_pcbar { display: flex; gap: 10px; }
+    #a_pcbar button { flex: 1; width: auto; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; }
+    #a_pcbar button:active { opacity: .8; background: var(--ink); }
+    #a_pcbar button:disabled { opacity: .35; cursor: default; }
+    #a_txt { flex: 1; min-width: 0; min-height: 76px; box-sizing: border-box; font-size: 18px; line-height: 1.35;
+      border: 2px solid #3a4456; border-radius: 18px; background: #151b26; color: #f2f4f8; padding: 14px; resize: none; border-radius: 14px; }
+    #a_out { display: none; margin-top: 8px; }
+    #a_app.has #a_out { display: block; }
+    h3 { margin: 18px 0 8px; font-size: 13px; color: #9aa4b5; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    #a_seed { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    #a_seed div { color: #f2f4f8; background: #151b26; border-radius: 8px; padding: 9px 8px; font-size: 16px; }
+    #a_seed span { color: #6f7a8c; font-size: 12px; margin-right: 5px; }
+    #a_addrs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .a_card { flex: 0 0 100%; scroll-snap-align: center; background: #151b26; border-radius: 14px; padding: 16px; box-sizing: border-box; text-align: center; }
+    .a_card .n { color: #9aa4b5; font-size: 13px; }
+    .a_card .qr svg { width: 220px; height: 220px; margin: 10px auto; display: block; border-radius: 10px; }
+    .a_card .a { font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; }
+    .coinrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #a_coinPick { font-size: 16px; padding: 8px 10px; border-radius: 12px; background: #151b26; color: #f2f4f8; border: 2px solid #3a4456; margin-top: 10px; }
+    .a_sheet { color: #f2f4f8; background: #151b26; border-radius: 14px; padding: 4px 14px 14px; margin-top: 12px; }
+    .a_sheet #a_seed div { background: #0b0f17; }
+    .pr { margin-top: 12px; min-height: 44px; width: 100%; border: 2px solid #3a4456; border-radius: 12px; background: transparent; color: #f2f4f8; font-size: 16px; font-weight: 600; }
+    .a_card img { width: 100%; max-width: 320px; display: block; margin: 8px auto; border-radius: 12px; -webkit-touch-callout: default; }
+    @media print {
+      body * { visibility: hidden !important; }
+      .printing, .printing * { visibility: visible !important; }
+      .printing { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; }
+      .printing .pr, .printing #a_seedbar { display: none; }
+    }
+    #a_title { font-size: 20px; font-weight: 700; margin: 2px 2px 12px; }
+    #a_title span { color: #9aa4b5; font-weight: 600; font-size: 15px; margin-left: 6px; }
+    #a_gogrp { flex: 1; display: flex; flex-direction: column; min-height: 260px; }
+    #a_app { display: block; }
+    #a_top { min-height: 84vh; min-height: 84dvh; display: flex; flex-direction: column; }
+    #a_app.has #a_go { flex: 1; min-height: 160px; font-size: 26px; }
+    #a_gogrp { gap: 10px; }
+    #a_bipbar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
+      background: #2458c4; color: #fff; font-size: 17px; font-weight: 600; border-radius: 0 0 16px 16px;
+      border-top: 1px solid #ffffff33; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    #a_bipbar input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; flex: none;
+      border-radius: 9px; border: 2px solid #ffffffcc; background: #ffffff22; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
+    #a_bipbar input:checked { background: #fff; border-color: #fff; }
+    #a_bipbar input:checked::after { content: ''; width: 7px; height: 13px; border: solid #2458c4; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+    #a_bipbar input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    /* Allow BIP39 words is a toggle button in the same style as Paste and Copy. */
+    #a_bipbar { min-height: 48px; border-radius: 14px !important; font-size: 17px; font-weight: 600; background: #BDE0FE; color: #1b335f;
+      border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+    #a_bipbar:has(input:not(:checked)) { background: #2a3242; color: #9aa4b5; }
+    #a_bipbar input { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; background: transparent; }
+    #a_bipbar input:checked { background: #1b335f; border-color: #1b335f; }
+    #a_bipbar input:checked::after { width: 5px; height: 10px; border-color: #fff; border-width: 0 2.5px 2.5px 0; }
+    #a_bipbar:active { opacity: .85; }
+    /* v1.0.21: the Rhyming poem toggle, in the same style as Allow BIP39 words. */
+    #a_rhymebar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
+      background: #2458c4; color: #fff; font-size: 17px; font-weight: 600; border-radius: 0 0 16px 16px;
+      border-top: 1px solid #ffffff33; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    #a_rhymebar input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; flex: none;
+      border-radius: 9px; border: 2px solid #ffffffcc; background: #ffffff22; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
+    #a_rhymebar input:checked { background: #fff; border-color: #fff; }
+    #a_rhymebar input:checked::after { content: ''; width: 7px; height: 13px; border: solid #2458c4; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+    #a_rhymebar input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #a_rhymebar { min-height: 48px; border-radius: 14px !important; font-size: 17px; font-weight: 600; background: #BDE0FE; color: #1b335f;
+      border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+    #a_rhymebar:has(input:not(:checked)) { background: #2a3242; color: #9aa4b5; }
+    #a_rhymebar input { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; background: transparent; }
+    #a_rhymebar input:checked { background: #1b335f; border-color: #1b335f; }
+    #a_rhymebar input:checked::after { width: 5px; height: 10px; border-color: #fff; border-width: 0 2.5px 2.5px 0; }
+    #a_rhymebar:active { opacity: .85; }
+    .opt { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 18px; }
+    .opt input { width: 24px; height: 24px; }
+    #a_status { color: #9aa4b5; font-size: 14px; margin-top: 8px; } #a_status:empty { display: none; }
+    /* Apple-style continuous corners (squircle). Browsers that support corner-shape draw the smooth
+       curve; others keep the plain rounded corners above. */
+    @supports (corner-shape: squircle) {
+      #a_go, #a_bipbar, #a_bipbar input, #a_paste, #a_copy, #a_txt, .a_card, .a_sheet, .pr, #a_coinPick, #a_seed div { corner-shape: squircle; }
+      #a_go { border-radius: 28px; } #a_bipbar, #a_rhymebar { border-radius: 16px !important; } #a_rhymebar, #a_rhymebar input { corner-shape: squircle; } #a_paste, #a_copy { border-radius: 16px; } #a_phraseCard, #a_addrBox { border-radius: 26px; corner-shape: squircle; } #a_phraseCard #a_txt { border-radius: 16px; } .a_card, .a_sheet { border-radius: 24px; }
+      .pr, #a_coinPick { border-radius: 18px; } #a_seed div { border-radius: 14px; }
+    }
+    /* The 12-word card: bright green so it stands out from the blue button, and pops in. */
+    #a_seedCard.a_sheet { background: #B4F8C8; color: var(--ink, #1b335f); }
+    #a_seedCard h3, #a_seedCard #a_seed div, .a_card h3, .a_card .n, .a_card .a { color: var(--ink, #1b335f); }
+    #a_seedCard #a_seed span { color: var(--ink, #1b335f); opacity: .6; }
+    .a_card, #a_seedCard { color: var(--ink, #1b335f); } .a_card .pr, #a_seedCard .pr { border-color: var(--ink, #1b335f); color: var(--ink, #1b335f); }
+    .a_card img { margin: 0 auto; border-radius: 0; }
+    #a_seedCard #a_seed div { background: #ffffff66; color: var(--ink, #1b335f); font-weight: 600; }
+    #a_seedCard #a_seed span { color: #6b7280; }
+    #a_seedCard .pr { border-color: var(--ink, #1b335f); color: var(--ink, #1b335f); }
+    #a_app.has #a_seedCard, .a_card { animation: a_pop .35s ease-out; }
+    @keyframes a_pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+    /* The address title, coin picker and address cards share one pastel card. */
+    #a_addrBox { margin-top: 12px; padding: 4px 14px 14px; border-radius: 20px; background: #CDB4DB; --ink: #3b2560; color: var(--ink); }
+    #a_addrBox h3, #a_addrBox #a_hint { color: var(--ink); }
+    #a_addrBox #a_hint { opacity: .7; }
+    #a_addrBox #a_coinPick { background: #ffffff8c; color: var(--ink); border: 0; font-weight: 600; }
+    #a_addrBox .a_card { padding: 12px 12px 14px; animation: none; border-radius: 22px; scroll-snap-stop: always; box-shadow: 0 2px 10px #0000001a; }
+    #a_addrBox #a_addrs { padding: 4px 7% 10px; scroll-padding: 0 7%; }
+    #a_addrBox .a_card { flex: 0 0 86%; scroll-snap-align: center; }
+    /* Same look as the seed words: a soft white box with dark ink. */
+    #a_phraseCard #a_txt { background: #ffffff66; border-radius: 14px; padding: 10px 12px; overflow: hidden; field-sizing: content; }
+    #a_hint { color: #6f7a8c; font-size: 13px; text-align: center; margin-top: 6px; }
+    /* v1.0.20: the 12 words are one block of text in a soft box, like the phrase box. */
+    #a_seedCard #a_seed { display: block; background: #ffffff66; color: var(--ink, #1b335f); border-radius: 14px; padding: 14px 16px; font-size: 21px; font-weight: 600; line-height: 1.55; word-spacing: 4px; margin-top: 8px; user-select: text; }
+    #a_seedCard { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 20px; }
+    #a_seedCard h3 { margin: 4px 4px 0; }
+    #a_seedbar { display: flex; gap: 10px; }
+    #a_seedbar button, #a_seedCard #a_seedbar .pr { flex: 1; width: auto; margin: 0; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #1b335f); color: #fff; font-size: 17px; font-weight: 600; }
+    #a_seedbar button:active { opacity: .8; }
+    /* Generate and Allow BIP39 words sit together in one pastel blue card, like Paste and Copy in the phrase card. */
+    #a_gogrp { background: #BDE0FE; --ink: #1b335f; color: #1b335f; padding: 12px; border-radius: 20px; gap: 10px; }
+    #a_gogrp #a_bipbar, #a_gogrp #a_rhymebar { min-height: 48px; border: 0; border-radius: 14px !important; background: var(--ink); color: #fff; }
+    #a_gogrp #a_bipbar:has(input:not(:checked)), #a_gogrp #a_rhymebar:has(input:not(:checked)) { background: #ffffff66; color: var(--ink); }
+    #a_gogrp #a_bipbar input, #a_gogrp #a_rhymebar input { border-color: currentColor; }
+    #a_gogrp #a_bipbar input:checked, #a_gogrp #a_rhymebar input:checked { background: #fff; border-color: #fff; }
+    #a_gogrp #a_bipbar input:checked::after, #a_gogrp #a_rhymebar input:checked::after { border-color: var(--ink); }
+    @supports (corner-shape: squircle) { #a_gogrp { border-radius: 26px; corner-shape: squircle; } }
+    /* Address cards' Print button: same filled style as Paste and Copy. */
+    #a_addrBox .a_card .pr { margin-top: 10px; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #3b2560); color: #fff; font-size: 17px; font-weight: 600; }
+    #a_addrBox .a_card .pr:active { opacity: .8; }
+    #a_addrBox #a_hint { font-size: 14px; font-weight: 600; opacity: .75; margin: 4px 8px 2px; }
+    @supports (corner-shape: squircle) { #a_addrBox .a_card .pr { border-radius: 16px; } #a_seedCard #a_seed, #a_seedbar button { corner-shape: squircle; border-radius: 16px; } #a_seedCard { border-radius: 26px; corner-shape: squircle; } }
+    /* v1.0.22: Allow BIP39 words and Rhyming poem are small checkboxes in a row at the top of the blue card, like the coin picker. */
+    #a_gogrp #a_opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    #a_gogrp #a_opts label { flex: 1 1 auto; min-height: 0; padding: 9px 12px; gap: 8px; border: 0; border-radius: 12px !important; background: #ffffff8c; color: var(--ink); font-size: 15px; font-weight: 600; justify-content: center; }
+    #a_gogrp #a_opts label:has(input:not(:checked)) { background: #ffffff8c; color: var(--ink); }
+    #a_gogrp #a_opts input { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--ink); background: transparent; }
+    #a_gogrp #a_opts input:checked { background: var(--ink); border-color: var(--ink); }
+    #a_gogrp #a_opts input:checked::after { width: 4px; height: 8px; border-color: #fff; border-width: 0 2px 2px 0; }
+    /* Copy and Print or save side by side under each address card. */
+    .a_cardbar { display: flex; gap: 10px; margin-top: 10px; }
+    #a_addrBox .a_card .a_cardbar .pr, #a_addrBox .a_card .a_cpy { flex: 1; width: auto; margin: 0; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #3b2560); color: #fff; font-size: 17px; font-weight: 600; }
+    #a_addrBox .a_card .a_cpy:active { opacity: .8; }
+    .printing .a_cardbar { display: none; }
+    @supports (corner-shape: squircle) { #a_addrBox .a_card .a_cpy { corner-shape: squircle; border-radius: 16px; } }
+    /* v1.0.23: BIP39 words dropdown at the top of the blue card, in the coin picker's style. */
+    #a_gogrp #a_bipRow h3 { margin: 0 4px; color: var(--ink); font-size: 17px; }
+    #a_gogrp #a_bipPick { font-size: 16px; padding: 8px 10px; border-radius: 12px; background: #ffffff8c; color: var(--ink); border: 0; font-weight: 600; }
+    @supports (corner-shape: squircle) { #a_gogrp #a_bipPick { corner-shape: squircle; border-radius: 18px; } }
+    /* v1.0.26: no big box behind the address cards; each card stands alone on the dark background. */
+    #a_addrBox { background: transparent !important; padding: 4px 0 0; color: #f2f4f8; }
+    #a_addrBox h3, #a_addrBox #a_hint { color: #f2f4f8 !important; }
+    #a_addrBox #a_coinPick { background: #1c2333; color: #f2f4f8; }
+    #a_addrBox #a_addrs { padding: 4px 7% 10px; gap: 14px; }
+    /* v1.0.27: no headings; the coin picker is on each card; the BIP39 picker fills its row. */
+    #a_bipRow #a_bipPick { flex: 1; }
+    .a_cardCoin { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; font-size: 16px; font-weight: 600; border: 0; border-radius: 14px; background: #ffffff8c; color: var(--ink); }
+    @supports (corner-shape: squircle) { .a_cardCoin { corner-shape: squircle; border-radius: 16px; } }
+    .printing .a_cardCoin { display: none; }
+    /* v1.0.29: the Generate button is one plain pastel block, like the cards below, with no frame around it. */
+    #a_gogrp { background: transparent !important; padding: 0 !important; }
+    #a_go { background: #BDE0FE; color: #1b335f; border: 0; outline: 0; box-shadow: none; font-weight: 700; }
+    #a_go:active { background: #a9d4fb; }
+      /* v1.0.30: a start-over icon next to the version reloads the app to its first screen. */
+    #a_title { display: flex; align-items: center; }
+    #a_reset { margin-left: 10px; width: 32px; height: 32px; border-radius: 10px; border: 0; background: #1c2333; color: #f2f4f8; font-size: 18px; line-height: 32px; padding: 0; cursor: pointer; }
+    #a_reset:active { background: #2a3347; }
+    @media print { #a_reset { display: none; } }
+    /* v1.0.30: strength meter under the phrase. */
+    #a_meter { margin: 8px 4px 2px; }
+    #a_meterBar { height: 8px; border-radius: 4px; background: #00000022; overflow: hidden; }
+    #a_meterFill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .2s, background .2s; }
+    #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    @media print { #a_meter { display: none; } }
+    /* v1.0.31: the start-over icon is a thin circular arrow with no background. */
+    #a_reset { background: transparent !important; color: #9aa4b5; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    #a_reset:active { background: #ffffff14 !important; }
+    /* v1.0.32: the Generate poem button swaps its colours: dark blue block, light blue text. */
+    #a_go { background: #1b335f !important; color: #BDE0FE !important; }
+    #a_go:active { background: #24447a !important; }
+    /* v1.0.34: only the address cards show; no box, hint or top coin row behind them (the coin picker is on each card). */
+    #a_addrBox { background: transparent !important; padding: 0 !important; margin-top: 12px; border-radius: 0; box-shadow: none; }
+    #a_addrBox .coinrow, #a_addrBox h3 { display: none !important; }
+    /* v1.0.35: address cards are the full width, the same size as the phrase and seed cards above. */
+    #a_addrBox #a_addrs { padding: 0 0 8px !important; scroll-padding: 0 !important; gap: 14px !important; }
+    #a_addrBox .a_card { flex: 0 0 100% !important; box-sizing: border-box; padding: 12px !important; border-radius: 26px !important; scroll-snap-align: start; }
+    /* v1.0.36: the card strip runs edge to edge of the screen, cards are a little narrower and centred,
+       with a thin gap, so the edges of the next and previous cards peek in at the sides. */
+    #a_addrBox #a_addrs { margin: 0 -16px !important; padding: 0 16px 8px !important; scroll-padding: 0 !important; gap: 8px !important; }
+    #a_addrBox .a_card { flex: 0 0 calc(100% - 20px) !important; scroll-snap-align: center !important; }
+    /* v1.0.38: card titles are lower case and centred. */
+    .a_cardTitle { text-transform: none !important; letter-spacing: 0 !important; text-align: center; font-size: 16px !important; font-weight: 600 !important; margin: 2px 0 0 !important; color: var(--ink) !important; }
+    /* v1.0.41: Generate poem sits inside the phrase card above Paste/Copy. To undo, set GO_IN_CARD = false in the script. */
+    #a_phraseCard #a_go { display:block; width:100% !important; flex:none !important; min-height:160px !important; font-size:26px !important; margin:0 !important; }
+    #a_app.goInCard #a_gogrp { display:none !important; }
+      /* v1.0.49: Paste/Copy icons inside the phrase box, bottom right */
+    #a_txtWrap { position: relative; }
+    #a_txtWrap #a_txt { padding-bottom: 46px !important; padding-right: 12px !important; min-height: 110px !important; }
+    #a_txtWrap #a_pcbar { position: absolute; right: 6px; bottom: 6px; gap: 2px; }
+    #a_txtWrap #a_pcbar button { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
+    #a_txtWrap #a_pcbar button:active { background: #00000014 !important; }
+    #a_txtWrap #a_pcbar button:disabled { opacity: .35; }
+      /* v1.0.50: after the first poem the button label sits at its bottom edge, so it stays readable when the page scrolls up */
+    /* v1.0.51: the label stays where it was; the button keeps its size after the first press */
+    #a_app.has #a_go { min-height: 200px !important; font-size: 32px !important; flex: 1; }
+    #a_app.has { min-height: calc(100vh + 240px); }
+      /* v1.0.52: no title on the phrase card, and the text box takes the card's own colour (one colour for the whole card) */
+    #a_phraseCard > .a_cardTitle { display: none !important; }
+    #a_phraseCard #a_txt { background: transparent !important; }
+      /* v1.0.53: about 1.5 times the space around the cards (16px sides -> 24px, 12px gaps -> 18px); address cards exactly as wide as the cards above */
+    #a_app { padding-left: 24px !important; padding-right: 24px !important; }
+    #a_top .row { margin-top: 18px !important; }
+    #a_out > .a_sheet, #a_out > #a_addrBox { margin-top: 18px !important; }
+    #a_addrBox #a_addrs { margin: 0 -24px !important; padding: 0 24px 8px !important; scroll-padding: 0 24px !important; gap: 24px !important; }
+    #a_addrBox .a_card { flex: 0 0 100% !important; scroll-snap-align: start !important; }
+      /* v1.0.54: seed card like the phrase card: no title, one colour, icons inside at the bottom right */
+    #a_seedCard > .a_cardTitle { display: none !important; }
+    #a_seedCard #a_seed { background: transparent !important; margin-top: 0 !important; padding-bottom: 50px !important; }
+    #a_seedWrap { position: relative; }
+    #a_seedWrap #a_seedbar { position: absolute; right: 6px; bottom: 6px; gap: 2px; }
+    #a_seedWrap #a_seedbar button, #a_seedCard #a_seedWrap #a_seedbar .pr { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
+    #a_seedWrap #a_seedbar button:active { background: #00000014 !important; }
+      /* v1.0.55: smaller gap between address cards (24px -> 10px) so the next card peeks in at the screen edge; card width unchanged */
+    #a_addrBox #a_addrs { gap: 10px !important; }
+      /* v1.0.56: 1.5 times the vertical space between cards (18px -> 27px) */
+    #a_top .row { margin-top: 27px !important; }
+    #a_out > .a_sheet, #a_out > #a_addrBox { margin-top: 27px !important; }
+      /* v1.0.58: address cards: Copy and Print or save as icons at the bottom right, no title on the picture */
+    #a_addrBox .a_card .a_cardbar { justify-content: flex-end; gap: 2px; margin-top: 2px; }
+    #a_addrBox .a_card .a_cardbar .pr, #a_addrBox .a_card .a_cardbar .a_cpy { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
+    #a_addrBox .a_card .a_cardbar button:active { background: #00000014 !important; }
+    button svg { pointer-events: none; }
+      /* v1.0.59: the Generate poem button is as tall as the empty phrase box (200px -> 110px), the same before and after the first press so the label stays put */
+    #a_gogrp, #a_app.has #a_gogrp { min-height: 0 !important; flex: none !important; }
+    #a_go, #a_app.has #a_go { min-height: 110px !important; height: 110px; flex: none !important; }
+      /* v1.0.61: coin picker in the bottom bar, same colour as the card, with a clear arrow */
+    #a_addrBox .a_card .a_cardbar { align-items: center; }
+    .a_coinWrap { position: relative; margin-right: auto; display: inline-flex; align-items: center; min-width: 0; color: var(--ink); }
+    .a_cardbar .a_cardCoin { -webkit-appearance: none; appearance: none; width: auto; margin: 0; padding: 8px 28px 8px 4px; background: transparent !important; color: var(--ink); font-size: 16px; font-weight: 600; border: 0; }
+    .a_coinWrap .a_chev { position: absolute; right: 4px; pointer-events: none; }
+    .printing .a_coinWrap { display: none; }
+    /* v1.0.62: page dots under the address cards */
+    #a_dots { display: flex; justify-content: center; align-items: center; gap: 2px; margin-top: 6px; min-height: 28px; }
+    .a_dot { color: #f2f4f8 !important; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; }
+    .a_dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .35; }
+    .a_dot.on::before { opacity: .9; }
+    .a_dotGap { color: #f2f4f8; width: 10px; height: 2px; border-radius: 1px; background: currentColor; opacity: .25; margin: 0 2px; }
+    .printing #a_dots { display: none; }
+</style>
+</head>
+
+<body>
+  <div id="a_app">
+   <div id="a_top">
+    <div id="a_title">Phrase to seed <span>v1.0.63</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_gogrp">
+      <button id="a_go">Generate poem</button>
+    </div>
+    <div class="row">
+      <div id="a_phraseCard">
+        <h3 class="a_cardTitle">natural language phrase</h3>
+        <textarea id="a_txt" rows="1" placeholder="Generate, paste or type your phrase"></textarea>
+        <div id="a_pcbar"><button id="a_paste">Paste</button><button id="a_copy">Copy</button></div>
+        <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
+      </div>
+    </div>
+    <div id="a_status"></div>
+   </div>
+    <div id="a_out">
+      <div class="a_sheet" id="a_seedCard">
+        <h3 class="a_cardTitle">12-word seed phrase</h3>
+        <div id="a_seed"></div>
+        <div id="a_seedbar"><button id="a_seedCopy">Copy</button><button class="pr" data-print="a_seedCard">Print or save</button></div>
+      </div>
+      <div id="a_addrBox">
+        <div class="coinrow" hidden><select id="a_coinPick" aria-hidden="true"></select></div>
+        <div id="a_addrs"></div>
+        <div id="a_dots" aria-label="Address cards"></div>
+      </div>
+    </div>
+  </div>
+  <header>
+    <div class="orb"></div>
+    <div>
+      <h1 id="pageTitle">Natural language to BIP39 seed phrase</h1>
+      <div class="sub">A sentence you can remember becomes the same seed for anyone who types it exactly.</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================================================
+         SECTION A: your phrase
+         Type a phrase; the seed words are derived from it.
+         =================================================== -->
+    <section class="card wide" id="phraseCard">
+      <h2>Your phrase</h2>
+      <div class="stack">
+        <label class="toggle">
+        <input type="checkbox" id="case">
+        <span title="Off by default. On: capitals count, so Apple and apple give different seeds.">Case sensitive</span>
+      </label>
+        <label class="toggle">
+        <input type="checkbox" id="punct" checked>
+        <span title="On by default. On: commas, full stops and other punctuation count, so 'yes, please' and 'yes please' give different seeds. Off: punctuation is ignored, so pasted text gives the same seed with or without it.">Punctuation sensitive</span>
+      </label>
+        <div>
+          <div class="note">Seed length</div>
+          <select id="count">
+            <option value="12" selected>12 words, 128 bits</option>
+            <option value="15">15 words, 160 bits</option>
+            <option value="18">18 words, 192 bits</option>
+            <option value="21">21 words, 224 bits</option>
+            <option value="24">24 words, 256 bits</option>
+          </select>
+        </div>
+        <div>
+          <div class="note" title="The BIP39 word list is the 2,048 words that seed words are made of, such as dog, river or happy.">BIP39 words in the sentence</div>
+          <label class="toggle" title="BIP39 words are picked at random like any other word, but a sentence holds at most one for every 12 seed words: one for 12 words, two for 24."><input type="radio" name="bipMode" value="allow"> Allow BIP39 words</label>
+          <label class="toggle" title="The sentence holds no word from the BIP39 word list."><input type="radio" name="bipMode" value="none" checked> Do not include</label>
+        </div>
+        <label class="toggle" title="A poem of rhyming pairs of lines instead of two sentences. Rhymes carry fewer bits, so a poem has a few more lines."><input type="checkbox" id="rhyme" checked> Rhyming poem</label>
+        <button class="ghost" id="genPhrase">Generate random phrase</button>
+        <span class="note">Two short random sentences of small everyday words, a scene and its conclusion, or a rhyming poem. Its length follows the seed length.</span>
+      </div>
+      <p class="warn" id="lockNote" hidden>
+        The seed words were generated directly, so they cannot be turned back into a phrase.
+        This section is greyed out until you clear the seed.
+        <button class="ghost" id="unlockPhrase">Clear seed and type a phrase</button>
+      </p>
+      <textarea id="phrase" placeholder="several unrelated words, typed the way you will remember them"></textarea>
+      <p class="note" id="wordHelp" hidden>Click a word below to change it. Randomize keeps the strength. A word you pick from the list or type yourself adds no strength, so the bits shown go down.</p>
+      <div class="wordbox" id="wordBox" hidden></div>
+      <div class="slotpanel" id="slotPanel" hidden>
+        <button class="ghost" id="slotRandom">Randomize</button>
+        <select id="slotList" title="Other words that fit here"></select>
+        <input class="txt" id="slotOwn" placeholder="or type your own">
+        <button class="ghost" id="slotUse">Use</button>
+        <span class="note" id="slotNote"></span>
+      </div>
+      <div class="counter" title="A rough estimate from length and variety. It cannot see meaning, so famous sentences still score high and are guessable.">
+        <span id="est">0 / 128 bits</span>
+        <div class="meter"><i id="bar"></i></div>
+        <span class="note" id="verdict">type a phrase</span>
+        <button class="ghost" id="copyPhrase">Copy phrase</button>
+        <span class="note" id="phraseCopied"></span>
+      </div>
+
+
+    </section>
+
+    <!-- ===================================================
+         SECTION B: entropy meter (a rough guide, not a guarantee)
+         =================================================== -->
+
+    <!-- ===================================================
+         SECTION D: the seed words themselves
+         =================================================== -->
+    <section class="card wide">
+      <h2>Seed words</h2>
+      <div class="row" style="margin-bottom: 10px">
+        <button class="ghost" id="genSeedTop">Generate random seed words</button>
+        <span class="note">Uses the seed length chosen in your phrase section. This locks the phrase section.</span>
+      </div>
+      <label class="toggle" style="margin-bottom: 10px">
+        <input type="checkbox" id="stretch" checked>
+        <span><b>Slow stretch</b> (PBKDF2-SHA256, 200,000 rounds, public salt). This is the step that turns your phrase into the seed. It is slow on purpose, so guessing phrases is costly. Same phrase, same seed, everywhere.</span>
+      </label>
+      <div class="row" style="margin-bottom: 10px">
+        <button class="ghost" id="copy">Copy seed words</button>
+        <span class="note" id="copied"></span>
+      </div>
+      <div class="words" id="words"></div>
+      <p class="note" style="margin-top: 14px">Universal means anyone can run this. The same speed also lets anyone test guesses of your phrase. Use words no one could guess, such as several unrelated random words.</p>
+    </section>
+
+    <!-- ===================================================
+         SECTION E: address and QR
+         Filled in automatically from the seed words above,
+         for the coin chosen in the wallet section.
+         =================================================== -->
+    <section class="card wide" id="convert">
+      <h2>Address and QR</h2>
+      <p class="note">Filled in automatically from the seed words above, for the coin chosen in the wallet section. One way: an address cannot be turned back into your phrase.</p>
+      <div id="addrOut" class="sheets"></div>
+    </section>
+
+    <!-- ===================================================
+         SECTION F: wallet sheets
+         The master sheet, or split sheets plus the master sheet,
+         with a memorised key for the split pattern.
+         =================================================== -->
+    <section class="card wide" id="wallet">
+      <h2>Wallet sheets</h2>
+      <p class="note">Choose 1 sheet for the master sheet alone, which holds the whole seed. Choose 2, 3 or 4 to split the seed across split sheets. The master sheet is always made too: it holds the whole seed, with its address and QR code. Split sheets are complete 24-word phrases, so each looks like a real wallet backup. Recovery needs only pen, paper and the key you memorise.</p>
+
+      <!-- Seed source: paste, reuse the words above, or generate a random seed -->
+      <textarea id="seedIn" style="min-height: 70px; margin-top: 12px" placeholder="paste your seed words, use the words from above, or generate a random seed"></textarea>
+      <div class="row" style="margin-top: 10px">
+        <button class="ghost" id="useAbove">Use words from above</button>
+        <span class="note">Random seed length</span>
+        <select id="seedLen">
+          <option value="12" selected>12</option>
+          <option value="15">15</option>
+          <option value="18">18</option>
+          <option value="21">21</option>
+          <option value="24">24</option>
+        </select>
+        <button class="ghost" id="genSeed">Generate random seed</button>
+      </div>
+
+      <!-- Coin, number of sheets and the derived words-per-sheet count -->
+      <div class="row" style="margin-top: 14px">
+        <div>
+          <div class="note">Coin</div>
+          <select id="coin"></select>
+        </div>
+        <div style="flex: 1; min-width: 200px">
+          <div class="note">Real words per sheet</div>
+          <div class="big" id="perSheet" style="font-size: 18px">—</div>
+        </div>
+      </div>
+
+      <!-- Split pattern: where the real words sit on each split sheet -->
+      <div id="splitControls">
+        <div class="note" style="margin-top: 16px">
+          A sheet has 24 numbered slots, read from the top left, row by row. Some slots hold your real words,
+          and the rest hold random filler words so the sheet still looks like a valid phrase. The pattern says which slots
+          hold the real words. It is part of the key, so keep it secret.
+        </div>
+
+        <div class="row" style="margin-top: 10px">
+          <label class="toggle"><input type="radio" name="method" value="stride" checked><span>Stride: real words at regular steps</span></label>
+          <label class="toggle"><input type="radio" name="method" value="custom"><span>Custom: you type the slot numbers</span></label>
+          <label class="toggle"><input type="radio" name="method" value="random"><span>Random: the page picks slots and lists them in the key</span></label>
+        </div>
+        <div class="note" style="margin-top: 8px">
+          Stride: a step of 2 with start 1 puts real words in slots 1, 3, 5 and so on. Start 2 uses slots 2, 4, 6 and so on.
+          Custom: type one slot number per real word, for example 1,3,5,7,9,11 for six words.
+        </div>
+
+        <div class="row" style="margin-top: 10px">
+          <span class="note">Step</span>
+          <select id="stride">
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+          <span id="offsets" class="row"></span>
+        </div>
+        <div id="customs" class="row" style="margin-top: 10px"></div>
+
+        <div class="row" style="margin-top: 10px">
+          <span class="note">The seed words alternate between sheets. Seed word 1 comes from</span>
+          <select id="startWith"></select>
+        </div>
+
+        <div id="preview" style="margin-top: 12px"></div>
+      </div>
+
+      <!-- Build, then show the sheets and the key -->
+      <div class="row" style="margin-top: 14px">
+        <button id="build">Build sheets</button>
+        <span class="note" id="check"></span>
+      </div>
+      <div id="out"></div>
+
+      <!-- Save every sheet at once, as separate files -->
+      <div class="row" id="saveAllRow" style="margin-top: 12px">
+        <span class="note">Save all sheets as separate files:</span>
+        <button class="ghost" id="saveAllHtml">All as HTML</button>
+        <button class="ghost" id="saveAllPdf">All as PDF</button>
+        <button class="ghost" id="saveAllText">All as text</button>
+      </div>
+
+      <div class="row" style="margin-top: 12px">
+        <span class="note">Decoy sheets to print. The master sheet is always made.</span>
+        <select id="sheetCount">
+          <option value="1">0 decoys (master sheet only)</option>
+          <option value="2" selected>2 decoy sheets</option>
+          <option value="3">3 decoy sheets</option>
+          <option value="4">4 decoy sheets</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top: 12px">
+        <button class="ghost" id="showKey">Show key</button>
+        <button class="ghost" id="printSplit">Print decoy sheets</button>
+        <button class="ghost" id="printMaster">Print master sheet</button>
+      </div>
+      <pre id="keyText" class="mono" hidden style="white-space: pre-wrap; margin-top: 10px"></pre>
+      <p class="warn">Keep the master sheet apart from the decoy sheets, in separate files or on separate paper. Never keep the key with any sheet. Memorise the key, then clear it from the screen.</p>
+    </section>
+
+  </main>
+
+  <p class="note">Change log, in a separate file: <a href="https://claude.ai/artifact/Svk7JsS364SpdTFBDRJUSb">View change log</a></p>
+
+  <!-- ===================================================
+       SCRIPTS, in the order they run
+       1. Word lists (each adds to window.PHRASE_WORDS)
+       2. Page code (waits for the page to finish loading)
+       3. Outside libraries (crypto and QR), gathered by js/libraries.js into window.HIU.
+          As a module it runs after the plain scripts and before the page
+          finishes loading, so window.HIU is ready when the page code starts.
+       =================================================== -->
+  <script src="dictionaries/adjectives.js"></script>
+  <script src="dictionaries/nouns.js"></script>
+  <script src="dictionaries/places-and-times.js"></script>
+  <script src="dictionaries/story.js"></script>
+  <script src="dictionaries/endings.js"></script>
+  <script src="dictionaries/grammar.js"></script>
+  <script src="dictionaries/rhymes.js"></script>
+  <script src="js/page.js"></script>
+  <script type="module" src="js/libraries.js"></script>
+  <script>
+    /* app.html screen. The hidden generator from index.html makes the phrase
+       and the seed; this code only shows them, plus addresses and QR codes. */
+    window.addEventListener('DOMContentLoaded', function () {
+      const $ = id => document.getElementById(id);
+      let shownSeed = null, shown = 0, master = null;
+      $('count').value = '12';
+      let coin = null;
+      function fillCoins() {
+        if (!window.APP_COINS || $('a_coinPick').options.length) return;
+        for (const c of window.APP_COINS) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; $('a_coinPick').append(o); }
+        coin = window.APP_COINS[0];
+      }
+      $('a_coinPick').onchange = function () { coin = window.APP_COINS.find(c => c.id === $('a_coinPick').value); shownSeed = null; };
+      function addressAt(i) {
+        const base = coin.path.replace(/\/0$/, '');
+        return coin.encode(master.derive(base + '/' + i).privateKey);
+      }
+      // Draw one address card as a picture, so a long press can save or share it.
+      var ADDR_TITLE = false; var ADDR_COIN_IN_BAR = true;  // set to true to bring back the "BTC address 1" title on each card
+      var ADDR_ICONS = true;   // set to false to bring back the Copy and Print or save word buttons
+      function cardImage(title, addr, bg, ink) {
+        const q = HIU.qrcode(0, 'M'); q.addData(addr); q.make();
+        const n = q.getModuleCount(), cell = 8, pad = 40, qs = n * cell, W = qs + pad * 2;
+        // Split the address into even lines that fit the card's width, so no character is cut off.
+        const mg = document.createElement('canvas').getContext('2d'); if (mg) mg.font = '24px ui-monospace, Menlo, monospace';
+        const cw = (mg ? mg.measureText('0123456789abcdefABCDEF').width / 22 : 15) || 15;
+        const fit = Math.max(8, Math.floor((W - 24) / cw)), nl = Math.ceil(addr.length / fit), per = Math.ceil(addr.length / nl);
+        const lines = addr.match(new RegExp('.{1,' + per + '}', 'g')) || [addr];
+        const top = ADDR_TITLE ? 50 : pad;  // v1.0.58: no "address" title on the card picture
+        const H = qs + pad + top + 50 + lines.length * 34;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const g = cv.getContext('2d');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        g.fillStyle = ink; g.font = 'bold 26px -apple-system, system-ui, sans-serif'; g.textAlign = 'center';
+        if (ADDR_TITLE) g.fillText(title, W / 2, 34);
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(pad + c * cell, top + r * cell, cell, cell);
+        g.font = '24px ui-monospace, Menlo, monospace';
+        lines.forEach((l, i) => g.fillText(l, W / 2, top + qs + 46 + i * 34));
+        const img = document.createElement('img'); img.src = cv.toDataURL('image/png'); img.alt = title + ' ' + addr;
+        return img;
+      }
+      // Bright pastel palette: each new card gets its own colour, never the same as the one before.
+      // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
+      const PASTELS = [['#B4F8C8', '#0f4a35'], ['#A0E7E5', '#0d4352'], ['#FFAEBC', '#6e1a35'], ['#FBE7C6', '#5e3410'],
+        ['#CDB4DB', '#3b2560'], ['#BDE0FE', '#1b335f'], ['#FFF3B0', '#4f400a'], ['#FFC8DD', '#6a1f46']];
+      let lastPastel = null;
+      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }
+      let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
+      function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.color = p[1]; }
+      function addCards(n) {
+        for (let k = 0; k < n; k++, shown++) {
+          const a = addressAt(shown);
+          // each card gets its own pastel, never the box's and never the same as the card before it, so every swipe shows a new card
+          const others = PASTELS.filter(function (q) { return q[0] !== boxColour[0]; }); const p = others[shown % others.length];
+          const c = document.createElement('div'); c.className = 'a_card'; c.id = 'card' + shown; paint(c, p);
+          const b = document.createElement('button'); b.className = 'pr'; b.textContent = 'Print or save'; b.dataset.print = c.id;
+          const cp = document.createElement('button'); cp.className = 'a_cpy'; cp.textContent = 'Copy';
+          cp.onclick = async function () {
+            let ok = false;
+            try { await navigator.clipboard.writeText(a); ok = true; } catch (e) {}
+            if (!ok) { const ta = document.createElement('textarea'); ta.value = a; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+            const was = cp.innerHTML; if (cp.dataset.icon) { if (ok) cp.innerHTML = CHECK_ICON; } else cp.textContent = ok ? 'Copied' : 'Can\'t copy';
+            setTimeout(function () { cp.innerHTML = was; }, 1200);
+          };
+          if (ADDR_ICONS) {
+            cp.dataset.icon = b.dataset.icon = '1';
+            cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; b.setAttribute('aria-label', 'Print or save'); b.title = 'Print or save';
+            cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V16"/></svg>';
+          }
+          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b);
+          // the coin picker sits at the top of each card; changing it on any card changes every card
+          const sel = document.createElement('select'); sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Coin and address type');
+          for (const o of $('a_coinPick').options) { const x = document.createElement('option'); x.value = o.value; x.textContent = o.textContent; sel.append(x); }
+          sel.value = coin.id; sel.onchange = function () { $('a_coinPick').value = sel.value; $('a_coinPick').onchange(); };
+          // v1.0.61: the picker sits in the bottom bar, left of the copy and save icons, on the card's own colour
+          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(sel); w.insertAdjacentHTML('beforeend', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); }
+          else c.append(sel);
+          c.append(cardImage(coin.short + ' address ' + (shown + 1), a, p[0], p[1]), bar); $('a_addrs').append(c);
+        }
+      }
+      document.addEventListener('click', function (e) {
+        const t = e.target.closest ? e.target.closest('[data-print]') : e.target;  // v1.0.58: taps on an icon inside the button count too
+        const id = t && t.dataset && t.dataset.print;
+        if (!id) return;
+        const el = $(id); el.classList.add('printing'); window.print();
+        setTimeout(function () { el.classList.remove('printing'); }, 500);
+      });
+      $('a_addrs').addEventListener('scroll', function () {
+        const el = $('a_addrs');
+        if (master && el.scrollLeft + el.clientWidth * 2 >= el.scrollWidth) addCards(3);
+      });
+      // v1.0.62: page dots under the address cards; the first dot always goes back to the first card
+      var ADDR_DOTS = true;
+      function addrIndex() { const el = $('a_addrs'), k = el.children; if (!k.length) return 0; let best = 0, d = 1e9; for (let i = 0; i < k.length; i++) { const x = Math.abs(k[i].offsetLeft - k[0].offsetLeft - el.scrollLeft); if (x < d) { d = x; best = i; } } return best; }
+      function drawDots() {
+        const box = $('a_dots'); if (!box) return; const n = $('a_addrs').children.length;
+        if (!ADDR_DOTS || !n) { box.replaceChildren(); return; }
+        const cur = addrIndex(), list = [0];
+        let from = Math.max(1, cur - 3), to = Math.min(n - 1, from + 5); from = Math.max(1, to - 5);
+        for (let i = from; i <= to; i++) list.push(i);
+        box.replaceChildren();
+        list.forEach(function (i, j) {
+          if (j === 1 && i > 1) { const g = document.createElement('span'); g.className = 'a_dotGap'; box.append(g); }
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'a_dot' + (i === cur ? ' on' : '');
+          b.setAttribute('aria-label', i === 0 ? 'First address' : 'Address ' + (i + 1));
+          b.onclick = function () { const k = $('a_addrs').children; $('a_addrs').scrollTo({ left: k[i].offsetLeft - k[0].offsetLeft, behavior: 'smooth' }); };
+          box.append(b);
+        });
+      }
+      $('a_addrs').addEventListener('scroll', drawDots);
+      setInterval(function () {
+        const seed = window.currentSeedWords || '';
+        try { fillCoins(); } catch (e) {}
+        if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
+        if (seed === shownSeed) return;
+        shownSeed = seed;
+        if (seed) { paint($('a_phraseCard'), pastel()); paint($('a_seedCard'), pastel()); }
+        $('a_status').textContent = seed ? '' : ($('phrase').value ? 'making your 12 words…' : '');
+        $('a_app').classList.toggle('has', !!seed);
+        $('a_seed').textContent = seed || '';
+        $('a_addrs').replaceChildren(); shown = 0; master = null;
+        if (seed && coin) {
+          try { master = HIU.HDKey.fromMasterSeed(HIU.mnemonicToSeedSync(seed)); addCards(3); $('a_addrs').scrollLeft = 0; } 
+          catch (e) { $('a_status').textContent = 'addresses failed: ' + e.message; }
+        }
+        drawDots(); fitTxt();
+      }, 150);
+      function send(text) { $('phrase').value = text; $('phrase').dispatchEvent(new Event('input')); }
+      // v1.0.41: move Generate poem into the phrase card (set to false to put it back on top)
+      var GO_IN_CARD = false;
+      if (GO_IN_CARD) { $('a_phraseCard').insertBefore($('a_go'), $('a_pcbar')); $('a_app').classList.add('goInCard'); }
+      // v1.0.42: phrase box below Paste/Copy (set to false to put it back above them)
+      var TXT_BELOW_BUTTONS = true;
+      if (TXT_BELOW_BUTTONS) { $('a_pcbar').after($('a_txt')); }
+      // v1.0.49: Paste and Copy as small icons inside the phrase box, bottom right (set to false to go back to the two buttons)
+      var ICONS_IN_BOX = true;
+      var CHECK_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      if (ICONS_IN_BOX) {
+        const w = document.createElement('div'); w.id = 'a_txtWrap';
+        $('a_txt').before(w); w.appendChild($('a_txt')); w.appendChild($('a_pcbar'));
+        const pb = $('a_paste'), cb = $('a_copy');
+        pb.dataset.icon = cb.dataset.icon = '1';
+        pb.setAttribute('aria-label', 'Paste'); pb.title = 'Paste';
+        cb.setAttribute('aria-label', 'Copy'); cb.title = 'Copy';
+        pb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg>';
+        cb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
+      }
+      // v1.0.57: the Print or save icon is now a download arrow
+      // v1.0.54: same look for the seed card: Copy and Print or save as icons inside the box, bottom right
+      var SEED_ICONS_IN_BOX = true;
+      if (SEED_ICONS_IN_BOX) {
+        const w = document.createElement('div'); w.id = 'a_seedWrap';
+        $('a_seed').before(w); w.appendChild($('a_seed')); w.appendChild($('a_seedbar'));
+        const sc = $('a_seedCopy'), sp = $('a_seedbar').querySelector('.pr');
+        sc.dataset.icon = sp.dataset.icon = '1';
+        sc.setAttribute('aria-label', 'Copy'); sc.title = 'Copy';
+        sp.setAttribute('aria-label', 'Print or save'); sp.title = 'Print or save';
+        sc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
+        sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V16"/></svg>';
+      }
+      $('a_go').onclick = function () {
+        $('genPhrase').click();
+        $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
+        $('a_go').textContent = 'Another poem';
+        // v1.0.50: scroll so only the bottom strip of the button (its label) stays in view and the phrase card fills the screen
+        if (SCROLL_AFTER_GENERATE) setTimeout(function () {
+          const r = $('a_go').getBoundingClientRect();
+          // keep a strip around the button's centred label in view
+          window.scrollTo({ top: Math.max(0, window.scrollY + r.top + r.height / 2 - 34), behavior: 'smooth' });
+        }, 60);
+      };
+      var SCROLL_AFTER_GENERATE = true;  // set to false to stop the page scrolling after Generate
+      // Show the poem as a poem: one line per rhyme line, and a blank line between two verses
+      // (split at the rhyming pair nearest the middle). Spaces and new lines are tidied to one space before hashing, so the seed is the same.
+      function poemLines(t) {
+        // v1.0.60: a blank line after every rhyming pair (before, the poem was only split once into two halves)
+        const l = t.split(/ {2,}/), out = [];
+        for (let i = 0; i < l.length; i += 2) out.push(l.slice(i, i + 2).join('\n'));
+        return out.join('\n\n');
+      }
+      function fitTxt() { const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); paintStrength(); }
+      // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
+      // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
+      // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
+      // The 200,000-round stretch adds about 17 bits of work for a guesser; it is counted on top.
+      let lastPoem = null;
+      function typedBits(t) {
+        const words = [...new Set(t.toLowerCase().normalize('NFKD').split(/\s+/).filter(Boolean))];
+        let b = 0;
+        for (const w of words) { const L = w.replace(/[^a-z]/g, '').length; b += L <= 3 ? 3 : L <= 5 ? 6 : 9; if (/[0-9]/.test(w)) b += 3; if (/[^a-z0-9]/.test(w)) b += 1; }
+        return b;
+      }
+      function paintStrength() {
+        const t = $('a_txt').value, m = $('a_meter'); if (!m) return;
+        if (!t.trim()) { m.hidden = true; return; }
+        m.hidden = false;
+        let bits;
+        if (lastPoem !== null && t === lastPoem) { const e = parseFloat(($('est').textContent || '').split('/')[0]); bits = isNaN(e) ? 128 : e; }
+        else bits = typedBits(t);
+        const stretch = $('stretch') && $('stretch').checked ? 17 : 0, total = bits + stretch;
+        if (total >= 128) { m.hidden = true; return; } // v1.0.33: only shown while the phrase is still too weak
+        const lv = total < 50 ? ['Weak', '#ff6b6b', 'easy to guess'] : total < 80 ? ['Fair', '#ffa94d', 'add more unusual words'] : total < 110 ? ['Good', '#ffd43b', 'hard to guess'] : ['Strong', '#69db7c', 'very hard to guess'];
+        $('a_meterFill').style.width = Math.min(100, total / 128 * 100) + '%';
+        $('a_meterFill').style.background = lv[1];
+        $('a_meterText').textContent = lv[0] + ', keep typing: about ' + Math.round(total) + ' of 128 bits';
+      }
+      fitTxt();
+      window.addEventListener('resize', fitTxt);
+      $('a_txt').oninput = function () { fitTxt(); send($('a_txt').value); };
+      window.addEventListener('error', function (e) { $('a_status').textContent = 'error: ' + e.message; });
+      // While a phrase is in the box but no words have come yet, say so.
+      setInterval(function () { if (window.HIU && $('phrase').value && !window.currentSeedWords) $('a_status').textContent = 'making your 12 words…'; }, 500);
+      $('a_copy').onclick = async function () {
+        const t = $('a_txt').value; if (!t) return;
+        let ok = false;
+        try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+        if (!ok) { const x = $('a_txt'); x.focus(); x.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+        if (ok) { const b = $('a_copy'), was = b.innerHTML; b.innerHTML = b.dataset.icon ? CHECK_ICON : 'Copied'; setTimeout(function () { b.innerHTML = was; }, 1200); }
+        else { $('a_status').textContent = 'This page can\'t reach your clipboard. The text is selected: press Ctrl+C, or long-press and choose Copy.'; }
+      };
+      // Many browsers block reading the clipboard inside an embedded page, so
+      // if the Paste button can't read it, say how to paste by hand.
+      $('a_seedCopy').onclick = async function () {
+        const t = $('a_seed').textContent.trim(); if (!t) return;
+        let ok = false;
+        try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+        if (!ok) { const r = document.createRange(); r.selectNodeContents($('a_seed')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { ok = document.execCommand('copy'); } catch (e) {} }
+        if (ok) { const b = $('a_seedCopy'), was = b.innerHTML; b.innerHTML = b.dataset.icon ? CHECK_ICON : 'Copied'; setTimeout(function () { b.innerHTML = was; }, 1200); }
+        else { $('a_status').textContent = 'This page can\'t reach your clipboard. The words are selected: press Ctrl+C, or long-press and choose Copy.'; }
+      };
+      $('a_paste').onclick = async function () {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
+          const t = await navigator.clipboard.readText();
+          $('a_txt').value = t; fitTxt(); send(t); $('a_status').textContent = '';
+        } catch (e) {
+          const x = $('a_txt'); x.focus(); x.select();
+          $('a_status').textContent = 'This page can\'t read your clipboard. Press Ctrl+V, or long-press the box and choose Paste.';
+        }
+      };
+    });
+  </script>
+
+</body>
+</html>

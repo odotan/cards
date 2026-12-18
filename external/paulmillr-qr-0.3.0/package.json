@@ -1,0 +1,76 @@
+{
+  "name": "@paulmillr/qr",
+  "version": "0.3.0",
+  "description": "Minimal browser & node.js QR Code Pattern reader and generator. Supports ascii, term, gif and svg formats",
+  "files": [
+    "esm",
+    "index.js",
+    "index.d.ts",
+    "index.d.ts.map",
+    "index.ts",
+    "decode.js",
+    "decode.d.ts",
+    "decode.d.ts.map",
+    "decode.ts",
+    "dom.js",
+    "dom.d.ts",
+    "dom.d.ts.map",
+    "dom.ts",
+    "LICENSE",
+    "LICENSE-MIT"
+  ],
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "devDependencies": {
+    "@paulmillr/jsbt": "0.2.1",
+    "jpeg-js": "0.4.4",
+    "micro-bmark": "0.3.1",
+    "micro-should": "0.4.0",
+    "omggif": "1.0.10",
+    "prettier": "3.3.2",
+    "typescript": "5.5.2"
+  },
+  "author": "Paul Miller (https://paulmillr.com)",
+  "license": "(MIT OR Apache-2.0)",
+  "homepage": "https://github.com/paulmillr/qr",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulmillr/qr.git"
+  },
+  "scripts": {
+    "build": "tsc && tsc -p tsconfig.esm.json",
+    "lint": "prettier --check src",
+    "format": "prettier --write src",
+    "test": "node test/index.test.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./esm/index.js",
+      "require": "./index.js"
+    },
+    "./decode.js": {
+      "import": "./esm/decode.js",
+      "require": "./decode.js"
+    },
+    "./dom.js": {
+      "import": "./esm/dom.js",
+      "require": "./dom.js"
+    }
+  },
+  "keywords": [
+    "qr",
+    "code",
+    "qr code",
+    "qr pattern",
+    "qr generator",
+    "qr reader",
+    "ascii",
+    "gif",
+    "svg",
+    "camera",
+    "file"
+  ],
+  "funding": "https://paulmillr.com/funding/"
+}
