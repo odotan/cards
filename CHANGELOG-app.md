@@ -2,6 +2,45 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.92
+
+- Fixed: choosing a new word count and pressing Remove now gives that number of words. Before, the screen refresh put the dropdown back to the old count while the card was open, so Remove made 12 words again (Ofir found it).
+
+## v1.0.91
+
+- The title now reads "Phrase to BIP39 seed generator", in the browser tab too (Ofir asked).
+- The big button says "Generate poem and BIP39 seed", and after the first press "Generate another" (Ofir asked). Clearing everything puts the first label back.
+
+## v1.0.90
+
+- The title "Phrase to seed generator" is centred at the top (Ofir asked).
+- Removed the circular-arrow Start over button next to the title, since the X buttons now clear the poem and seed (Ofir asked).
+
+## v1.0.89
+
+- The title at the top of the screen now reads "Phrase to seed generator" (Ofir asked), and so does the browser tab.
+
+## v1.0.88
+
+- Before anything is wiped, a card asks "Remove everything?" with Cancel and Remove (Ofir asked). It looks like the app's cards: pastel blue, ink text, rounded corners. It comes up for the poem box's X, the new X on the seed box, and the word-count dropdown when there is already a poem or seed. Cancel on the dropdown puts the old count back. With nothing on screen there is no question.
+- New X at the top right of the seed phrase box, shown only while there is a seed. It clears the poem, seed and addresses, like the poem box's X. Flag SEED_CLEAR_BUTTON in index.html.
+
+## v1.0.87
+
+- A little more space between the poem's lines (Ofir asked): the gap under each line goes from 0.38 to 0.55 of the text size. Display only.
+
+## v1.0.86
+
+- An X button at the top right of the poem box empties it (Ofir asked). It shows only while the box has text, clears the seed and addresses with it, and turns the button back to "Generate poem". Flag CLEAR_BUTTON in index.html.
+
+## v1.0.85
+
+- The seed box label ("12 words" dropdown and "BIP39 seed phrase") is centred on the icon line again, as it was before v1.0.82 put it on the left (Ofir: it lost its centering). The dropdown also lost its leftover box styling so it sits in line with the text.
+
+## v1.0.84
+
+- Removed the name Molly (Ofir asked). It left the names list in dictionaries/story.js and the name rhymes in dictionaries/rhymes.js; trolley and holly stay as things that rhyme with each other.
+
 ## v1.0.83
 
 - Fix: v1.0.82 left out a comma in dictionaries/rhymes.js, which broke the rhyme list and gave "cannot read properties of undefined" on Generate.

@@ -41,7 +41,6 @@
     ['Jane', 'f', ['plane', 'chain', 'lane']],
     ['Paul', 'm', ['shawl', 'waterfall', 'snowball', 'hall']],
     ['Sam', 'm', ['lamb', 'clam']],
-    ['Molly', 'f', ['trolley', 'holly']],
   ];
 
   // How a poem that opens on a name starts: "meet ted", "here comes jane". None holds a BIP39 word.

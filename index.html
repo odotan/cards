@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to seed app v1.0.83</title>
+  <title>Phrase to BIP39 seed generator v1.0.92</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -351,7 +351,7 @@
     #a_txtWrap.view #a_txt { display: none; }
     /* v1.0.71: no indent; a wrapped line is tight (line-height 1.12) and real lines have a gap between them, so a wrap reads as one line. */
     #a_poemView { line-height: 1.12 !important; }
-    #a_poemView > div { padding-left: 0 !important; text-indent: 0 !important; margin-bottom: .38em; }
+    #a_poemView > div { padding-left: 0 !important; text-indent: 0 !important; margin-bottom: .55em; } /* v1.0.87: gap was .38em */
     /* v1.0.76: a label on the same line as the icons, bottom left of the poem box and the seed box. */
     .a_boxLabel { position: absolute; left: 14px; bottom: 6px; line-height: 40px; font-size: 14px; font-weight: 600; color: var(--ink); opacity: .65; pointer-events: none; white-space: nowrap; }
     #a_seedWrap { position: relative; }
@@ -362,20 +362,44 @@
     /* v1.0.81: note under the seed when a pasted seed phrase is used. */
     #a_seedNote { font-size: 14px; line-height: 1.35; color: var(--ink); opacity: .8; margin: 8px 4px 0; }
     #a_seedNote.bad { opacity: 1; font-weight: 600; color: #9b1c1c; }
-    /* v1.0.82: seed box label holds the word-count dropdown, left on the icon line */
-    #a_seedWrap .a_boxLabel.a_seedLabel { left: 6px !important; transform: none !important; pointer-events: auto; display: inline-flex; align-items: center; gap: 2px; opacity: 1; }
+    /* v1.0.82: seed box label holds the word-count dropdown on the icon line; v1.0.86: centred again */
+    #a_seedWrap .a_boxLabel.a_seedLabel { left: 50% !important; transform: translateX(-50%) !important; pointer-events: auto; display: inline-flex; align-items: center; gap: 2px; opacity: 1; }
     #a_seedWrap .a_seedLabel .a_countWrap { margin-right: 0; }
-    #a_seedWrap .a_seedLabel .a_cardCoin { font-size: 14px; padding: 6px 24px 6px 6px; }
+    #a_seedWrap .a_seedLabel .a_cardCoin { -webkit-appearance: none; appearance: none; display: inline-block; width: auto; margin: 0; background: transparent !important; border: 0; font-size: 14px; font-weight: 600; line-height: 1.2; padding: 6px 24px 6px 6px; color: var(--ink); }
     .printing #a_seedWrap .a_seedLabel { display: none; }
+    /* v1.0.86: an X at the top right of the poem box clears it */
+    #a_clear { position: absolute; top: 6px; right: 6px; z-index: 2; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; opacity: .7; cursor: pointer; }
+    #a_clear:active { background: #00000014; }
+    #a_clear[hidden] { display: none; }
+    #a_txtWrap.hasClear #a_txt, #a_txtWrap.hasClear #a_poemView { padding-right: 44px !important; }
+    .printing #a_clear { display: none; }
+    /* v1.0.90: title centred, start-over arrow removed */
+    #a_title { justify-content: center; text-align: center; }
+    /* v1.0.88: X on the seed box too, and a card-style "are you sure" before anything is wiped */
+    #a_seedClear { position: absolute; top: 6px; right: 6px; z-index: 2; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink, #1b335f); display: grid; place-items: center; opacity: .7; cursor: pointer; }
+    #a_seedClear:active { background: #00000014; }
+    #a_seedClear[hidden] { display: none; }
+    .printing #a_seedClear { display: none; }
+    #a_confirm { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0000008c; }
+    #a_confirm[hidden] { display: none; }
+    #a_confirm .a_confirmCard { --ink: #1b335f; width: 100%; max-width: 360px; box-sizing: border-box; background: #BDE0FE; color: var(--ink); border-radius: 26px; padding: 20px; text-align: center; box-shadow: 0 12px 40px #0006; }
+    #a_confirm h3 { margin: 0 0 8px; font-size: 19px; font-weight: 700; color: var(--ink); }
+    #a_confirm p { margin: 0 0 18px; font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--ink); }
+    #a_confirm .a_confirmBtns { display: flex; gap: 10px; }
+    #a_confirm button { flex: 1; min-height: 48px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 600; cursor: pointer; }
+    #a_confirm .a_no { background: #ffffff8c; color: var(--ink); }
+    #a_confirm .a_yes { background: var(--ink); color: #fff; }
+    #a_confirm button:active { opacity: .8; }
+    @supports (corner-shape: squircle) { #a_confirm .a_confirmCard, #a_confirm button { corner-shape: squircle; } #a_confirm button { border-radius: 16px; } }
 </style>
 </head>
 
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to seed <span>v1.0.83</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_title">Phrase to BIP39 seed generator <span>v1.0.92</span></div>
     <div id="a_gogrp">
-      <button id="a_go">Generate poem</button>
+      <button id="a_go">Generate poem and BIP39 seed</button>
     </div>
     <div class="row">
       <div id="a_phraseCard">
@@ -846,7 +870,14 @@
           sel.value = $('count').value;
           wrap.append(sel); wrap.insertAdjacentHTML('beforeend', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
           sl.append(wrap, document.createTextNode('BIP39 seed phrase'));
+          let prevCount = sel.value;
           sel.onchange = function () {
+            const t0 = $('a_txt').value, ownPoem = t0.trim() && t0 === lastPoem;
+            const chosen = sel.value;  // v1.0.92: keep the pick; the screen refresh puts the old count back while the card is open
+            askWipe(ownPoem ? 'Changing the number of words makes a new poem, a new seed phrase and new addresses. Your current ones will be gone.' : 'Changing the number of words gives a new seed phrase and new addresses. Your current ones will be gone.',
+              function () { sel.value = prevCount = chosen; applyCount(); }, function () { sel.value = prevCount; });
+          };
+          var applyCount = function () {
             $('count').value = sel.value;
             const t = $('a_txt').value;
             if (t.trim() && t === lastPoem) $('a_go').click();          // our own poem: make a new one with the right strength
@@ -868,7 +899,7 @@
       $('a_go').onclick = function () {
         $('genPhrase').click();
         $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
-        $('a_go').textContent = 'Another poem';
+        $('a_go').textContent = 'Generate another';
         // v1.0.50: scroll so only the bottom strip of the button (its label) stays in view and the phrase card fills the screen
         if (SCROLL_AFTER_GENERATE) setTimeout(function () {
           const r = $('a_go').getBoundingClientRect();
@@ -903,7 +934,7 @@
         if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; v.appendChild(d); } }
         w.classList.toggle('view', on);
       }
-      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); paintStrength(); }
+      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
       // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
@@ -963,6 +994,49 @@
           $('a_status').textContent = 'This page can\'t read your clipboard. Long-press the box and choose Paste, or press Ctrl+V.';
         }
       };
+      // v1.0.88: wipe everything, and a card-style "are you sure" before it happens
+      var WIPE_TEXT = 'This removes your poem, your seed phrase and its addresses. Make sure you have saved anything you need.';
+      function hasData() { return !!($('a_txt').value.trim() || $('a_seed').textContent.trim()); }
+      function clearAll() {
+        $('a_txt').value = ''; lastPoem = null; send(''); fitTxt();
+        $('a_go').textContent = 'Generate poem and BIP39 seed'; $('a_status').textContent = '';
+      }
+      function askWipe(text, onYes, onNo) {
+        if (!hasData()) { onYes(); return; }
+        let m = $('a_confirm');
+        if (!m) {
+          m = document.createElement('div'); m.id = 'a_confirm'; m.hidden = true;
+          m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+          m.innerHTML = '<div class="a_confirmCard"><h3>Remove everything?</h3><p></p><div class="a_confirmBtns"><button type="button" class="a_no">Cancel</button><button type="button" class="a_yes">Remove</button></div></div>';
+          document.body.appendChild(m);
+        }
+        m.querySelector('p').textContent = text;
+        const close = function (yes) { m.hidden = true; m.onclick = null; (yes ? onYes : (onNo || function () {}))(); };
+        m.querySelector('.a_yes').onclick = function (e) { e.stopPropagation(); close(true); };
+        m.querySelector('.a_no').onclick = function (e) { e.stopPropagation(); close(false); };
+        m.onclick = function (e) { if (e.target === m) close(false); };
+        m.hidden = false; m.querySelector('.a_no').focus();
+      }
+      // v1.0.86: an X at the top right of the poem box empties it (set CLEAR_BUTTON = false to remove it)
+      var CLEAR_BUTTON = true;
+      if (CLEAR_BUTTON && $('a_txtWrap')) {
+        const xb = document.createElement('button'); xb.id = 'a_clear'; xb.type = 'button'; xb.hidden = true;
+        xb.setAttribute('aria-label', 'Clear'); xb.title = 'Clear';
+        xb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        $('a_txtWrap').appendChild(xb);
+        xb.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll); };
+        fitTxt();
+      }
+      // v1.0.88: the same X on the seed box (set SEED_CLEAR_BUTTON = false to remove it)
+      var SEED_CLEAR_BUTTON = true;
+      if (CLEAR_BUTTON && SEED_CLEAR_BUTTON && $('a_seedWrap')) {
+        const sx = document.createElement('button'); sx.id = 'a_seedClear'; sx.type = 'button'; sx.hidden = true;
+        sx.setAttribute('aria-label', 'Clear'); sx.title = 'Clear';
+        sx.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        $('a_seedWrap').appendChild(sx);
+        sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll); };
+        setInterval(function () { sx.hidden = !$('a_seed').textContent.trim(); }, 250);
+      }
       $('a_app').classList.add('ready'); // v1.0.64: layout done, show the screen
     });
   </script>

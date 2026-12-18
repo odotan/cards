@@ -16,7 +16,7 @@
   // which makes no difference unless case sensitive is on. Only plain, common names: none that is also
   // an everyday word (Grace, Rose, Mark), a brand (Wendy, Max), or easy to spell another way (Sara, Zoe).
   words.SHE_NAMES = ['Emma', 'Olivia', 'Mia', 'Ava', 'Nora', 'Lucy', 'Ella', 'Anna', 'Kate', 'Amy', 'Maria', 'Clara',
-    'Laura', 'Julia', 'Nina', 'Molly', 'Hannah', 'Emily', 'Charlotte', 'Alice', 'Jane', 'Lisa', 'Helen',
+    'Laura', 'Julia', 'Nina', 'Hannah', 'Emily', 'Charlotte', 'Alice', 'Jane', 'Lisa', 'Helen',
     'Irene', 'Linda', 'Paula', 'Tina', 'Martha', 'Susan', 'Fiona', 'Vera', 'Diana', 'Jessica',
     'Amelia', 'Carol'];
 
