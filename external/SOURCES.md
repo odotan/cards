@@ -38,7 +38,7 @@ SHA-256, SHA-512, PBKDF2, HMAC, RIPEMD-160, Keccak.
   - `60a38b31b3dbe8a261fc525e7263a51df22af80c9800f09db0dd6e3d5bde3690`  package.json
 
 ## @noble/curves 1.4.0
-secp256k1 keys.
+secp256k1 keys, and ed25519 keys (added in app v1.0.133 for Solana, Stellar, Algorand and NEAR).
 
 - Folder: external/noble-curves-1.4.0/
 - Original repository: https://github.com/paulmillr/noble-curves
@@ -56,6 +56,9 @@ secp256k1 keys.
   - `cc5cd8076651dcc328b282b19df531c38d17cf09cabadbc977decfe09e8f526a`  esm/abstract/hash-to-curve.js
   - `320767dbeaae6c29d59a457fcbd3952a04133374b01d92efb5729b6451535b90`  esm/_shortw_utils.js
   - `77b2994954860ca73927151a59d55403bde1b7ed9d0bb00c4c2d6d7d122144ee`  esm/secp256k1.js
+  - `0dcbd900fe5758c5ff2abfc78bcaa39ef0b1784b4d159e2993ccfa4c34c5ae31`  esm/ed25519.js (added v1.0.133)
+  - `2f1964264d4e4e958942188daf487e01bdea869d59acb79d8ebb5736d1d72112`  esm/abstract/edwards.js (added v1.0.133)
+  - `06ac7d6c32674c5d1f1240f8a8ecf8338fd856ecb54e18b04ba597fab4449c12`  esm/abstract/montgomery.js (added v1.0.133)
   - `4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec`  LICENSE
   - `d26df47f63d33ba4013c8d9bf394cddc356ed5a0a64d11a32747d28a9232904b`  package.json
 

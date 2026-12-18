@@ -18,6 +18,9 @@ e51d4c9b4b1775af1852b2379777eccedee22ec2a5302e338df20b9483a1effb  noble-curves-1
 cc5cd8076651dcc328b282b19df531c38d17cf09cabadbc977decfe09e8f526a  noble-curves-1.4.0/esm/abstract/hash-to-curve.js
 320767dbeaae6c29d59a457fcbd3952a04133374b01d92efb5729b6451535b90  noble-curves-1.4.0/esm/_shortw_utils.js
 77b2994954860ca73927151a59d55403bde1b7ed9d0bb00c4c2d6d7d122144ee  noble-curves-1.4.0/esm/secp256k1.js
+0dcbd900fe5758c5ff2abfc78bcaa39ef0b1784b4d159e2993ccfa4c34c5ae31  noble-curves-1.4.0/esm/ed25519.js
+2f1964264d4e4e958942188daf487e01bdea869d59acb79d8ebb5736d1d72112  noble-curves-1.4.0/esm/abstract/edwards.js
+06ac7d6c32674c5d1f1240f8a8ecf8338fd856ecb54e18b04ba597fab4449c12  noble-curves-1.4.0/esm/abstract/montgomery.js
 4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec  noble-curves-1.4.0/LICENSE
 d26df47f63d33ba4013c8d9bf394cddc356ed5a0a64d11a32747d28a9232904b  noble-curves-1.4.0/package.json
 a16d67d5ad008c1cee2ab923b0a7c8ee779196732feae67e81e1296a927ba152  scure-base-1.1.7/lib/esm/index.js

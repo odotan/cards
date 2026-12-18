@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.126';
+    const PAGE_VERSION = 'v1.0.133';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -69,6 +69,7 @@
       "@noble/hashes/ripemd160": "./external/noble-hashes-1.4.0/esm/ripemd160.js",
       "@noble/hashes/sha3": "./external/noble-hashes-1.4.0/esm/sha3.js",
       "@noble/curves/secp256k1": "./external/noble-curves-1.4.0/esm/secp256k1.js",
+      "@noble/curves/ed25519": "./external/noble-curves-1.4.0/esm/ed25519.js",
       "@noble/curves/abstract/modular": "./external/noble-curves-1.4.0/esm/abstract/modular.js",
       "@scure/base": "./external/scure-base-1.1.7/lib/esm/index.js",
       "@scure/bip39": "./external/scure-bip39-1.3.0/esm/index.js",
@@ -82,7 +83,8 @@
 
   <style>
     body > header, body > main, body > p.note { display: none !important; }
-    html, body { margin: 0; background: #0b0f17; color: #f2f4f8; }
+    html, body { margin: 0; background: #45293D; background: linear-gradient(170deg, #4A2C42 0%, #3F2538 100%); background-attachment: fixed; min-height: 100%; color: #f2f4f8; }  /* v1.0.133: berry background (option 8) with a very subtle gradient */
+    #a_phraseCard, #a_seedCard, #a_addrBox { box-shadow: 0 6px 18px #00000059; }  /* v1.0.133: soft shadow so the pastel cards stand out on the berry */
     #a_app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
       padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
       font-family: -apple-system, system-ui, sans-serif; }
@@ -456,6 +458,14 @@
     #a_coinMenu .a_coinItem:active { background: #00000014; }
     #a_coinMenu .a_coinItemIcon { width: 28px; height: 28px; display: grid; place-items: center; flex: none; font: 800 22px/1 -apple-system, system-ui, sans-serif; }
     #a_coinMenu .a_coinItemIcon svg { width: 26px; height: 26px; }
+    #a_coinMenu .a_coinMenuHead { font-size: 15px; font-weight: 700; opacity: .7; padding: 6px 12px 8px; }
+    #a_coinMenu .a_coinOnly { margin-left: auto; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1.5px solid currentColor; opacity: .7; }
+    #a_coinMenu .a_coinOnly + .a_coinCheck { margin-left: 10px; }
+    #a_coinMenu .a_coinCheck { margin-left: auto; width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+    #a_coinMenu .a_coinCheck svg { width: 24px; height: 24px; }
+    #a_coinMenu .a_coinItem:not(.on) .a_coinCheck { opacity: .4; }
+    #a_coinMenu .a_coinItem.last .a_coinCheck { opacity: .55; }
+    #a_coinMenu .a_coinDone { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
     /* v1.0.121: mnemonic label on the same line as the icons and the X */
     #a_seedWrap .a_boxLabel.a_seedLabel { top: 6px !important; bottom: auto !important; height: 40px; line-height: 40px !important; align-items: center !important; }
     #a_seedWrap .a_seedLabel .a_countWrap { display: inline-flex; align-items: center; height: 40px; }
@@ -484,7 +494,7 @@
       <div class="a_sheet" id="a_seedCard">
         <h3 class="a_cardTitle">12-word seed phrase</h3>
         <div id="a_seed"></div>
-        <div id="a_seedbar"><button id="a_seedCopy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button><button class="pr" data-print="a_seedCard" data-icon="1" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H7a2 2 0 0 0-2 2V17a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M9.5 14.5V11a4 4 0 0 1 4-4H20"/><path d="M16.5 3.5L20 7l-3.5 3.5"/></svg></button></div>
+        <div id="a_seedbar"><button id="a_seedCopy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button><button class="pr" data-print="a_seedCard" data-icon="1" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg></button></div>
       </div>
       <div id="a_addrBox">
         <div class="coinrow" hidden><select id="a_coinPick" aria-hidden="true"></select></div>
@@ -731,7 +741,7 @@
        and the seed; this code only shows them, plus addresses and QR codes. */
     window.addEventListener('DOMContentLoaded', function () {
       const $ = id => document.getElementById(id);
-      let shownSeed = null, master = null;
+      let shownSeed = null, master = null, seedBytes = null;
       $('count').value = '12';
       // v1.0.94: one row of address cards per coin. The coin dropdown on a card changes that row's coin,
       // "Add a coin" adds a row under the last one, and "Remove this coin" takes an added row away.
@@ -749,11 +759,11 @@
         });
         return row;
       }
-      function addRow() {
+      function addRow(pick) {
         const used = ROWS.map(function (r) { return r.coin.id; });
         const abc = window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
         // v1.0.107: a new row starts on Ethereum if it isn't shown yet, otherwise the first unused coin in alphabetical order
-        const cn = abc.find(function (c) { return c.id === 'eth' && used.indexOf(c.id) < 0; }) || abc.find(function (c) { return used.indexOf(c.id) < 0 && c.short !== 'Bitcoin'; }) || window.APP_COINS.find(function (c) { return used.indexOf(c.id) < 0; }) || window.APP_COINS[0];
+        const cn = (pick && pick.id) ? pick : abc.find(function (c) { return c.id === 'eth' && used.indexOf(c.id) < 0; }) || abc.find(function (c) { return used.indexOf(c.id) < 0 && c.short !== 'Bitcoin'; }) || window.APP_COINS.find(function (c) { return used.indexOf(c.id) < 0; }) || window.APP_COINS[0];
         const wrap = document.createElement('div'); wrap.className = 'a_coinRow';
         const el = document.createElement('div'); el.className = 'a_addrs';
         const dots = document.createElement('div'); dots.className = 'a_dots'; dots.setAttribute('aria-label', 'Address cards');
@@ -763,17 +773,50 @@
       }
       // v1.0.121: the coin list is our own card (a phone's built-in list can't show logos)
       function openCoinMenu(row) {
+        // v1.0.129: the coin list is a checklist. Tapping a coin turns its card on or off; nothing is swapped. At least one coin stays on.
         const old = document.getElementById('a_coinMenu'); if (old) old.remove();
         const bg = document.createElement('div'); bg.id = 'a_coinMenu';
         const card = document.createElement('div'); card.className = 'a_coinMenuCard'; bg.append(card);
         const close = function () { bg.remove(); };
         bg.onclick = function (e) { if (e.target === bg) close(); };
-        const item = function (icon, label, on, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'a_coinItem' + (on ? ' on' : ''); b.innerHTML = '<span class="a_coinItemIcon">' + icon + '</span>'; const t = document.createElement('span'); t.textContent = label; b.append(t); b.onclick = function () { close(); fn(); }; card.append(b); };
-        if (ROWS.length > 1) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>', 'Remove this coin', false, function () { removeRow(row); });  // v1.0.124: first, above Add a coin
-        item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', 'Add a coin', false, addRow);
-        window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (c) {
-          item(coinIcon(c.id), c.name, c.id === row.coin.id, function () { row.coin = c; fillRow(row); });
-        });
+        const draw = function () {
+          card.replaceChildren();
+          const h = document.createElement('div'); h.className = 'a_coinMenuHead'; h.textContent = 'Coins to show'; card.append(h);
+          window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (c) {
+            const shown = ROWS.find(function (r) { return r.coin.id === c.id; });
+            const last = shown && ROWS.length < 2;
+            const btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'a_coinItem' + (shown ? ' on' : '') + (last ? ' last' : '');
+            btn.setAttribute('aria-pressed', shown ? 'true' : 'false');
+            btn.innerHTML = '<span class="a_coinItemIcon">' + coinIcon(c.id) + '</span>';
+            const t = document.createElement('span'); t.textContent = c.name; btn.append(t);
+            const ck = document.createElement('span'); ck.className = 'a_coinCheck';
+            ck.innerHTML = shown ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+            // v1.0.131: an Only button shows just this coin and turns every other coin off
+            if (!last) {
+              const only = document.createElement('span'); only.className = 'a_coinOnly'; only.textContent = 'Only';
+              only.setAttribute('role', 'button'); only.setAttribute('aria-label', 'Show only ' + c.name);
+              only.onclick = function (e) {
+                e.stopPropagation();
+                if (!ROWS.find(function (r) { return r.coin.id === c.id; })) addRow(c);
+                while (ROWS.length > 1) {
+                  const keep = ROWS.find(function (r) { return r.coin.id === c.id; });
+                  removeRow(ROWS.find(function (r) { return r !== keep; }));
+                }
+                draw();
+              };
+              btn.append(only);
+            }
+            btn.append(ck);
+            btn.onclick = function () {
+              if (shown) { if (last) return; removeRow(shown); } else addRow(c);
+              draw();
+            };
+            card.append(btn);
+          });
+          // v1.0.130: no Done button; cards update on each tap, tap outside the list to close it
+        };
+        draw();
         document.body.append(bg);
       }
       function removeRow(row) {
@@ -790,8 +833,7 @@
         drawDots(row);
       }
       function addressAt(row, i) {
-        const base = row.coin.path.replace(/\/0$/, '');
-        return row.coin.encode(master.derive(base + '/' + i).privateKey);
+        return window.APP_COIN_ADDRESS(row.coin, seedBytes, i, master);   // v1.0.133: shared with js/page.js, so ed25519 coins work too
       }
       // Draw one address card as a picture, so a long press can save or share it.
       var ADDR_TITLE = false; var ADDR_COIN_IN_BAR = true;  // set to true to bring back the "BTC address 1" title on each card
@@ -829,7 +871,8 @@
       function coinIcon(id) {
         const sv = function (inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' + inner + '</svg>'; };
         // v1.0.102: the official Bitcoin logo's B (public-domain Bitcoin logo path, already slanted), drawn in the card's ink
-        if (id === 'btc' || id === 'btc-legacy') return '<svg viewBox="13 9 38 46"><path fill="currentColor" d="M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z"/></svg>';
+        const btcB = '<svg viewBox="13 9 38 46"><path fill="currentColor" d="M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z"/></svg>';
+        if (id === 'btc' || id === 'btc-legacy') return btcB;
         const sv1 = function (inner) { return sv(inner).replace('stroke-width="1.8"', 'stroke-width="1.1"'); };  // v1.0.121: thin Tron and Cosmos (Ofir's picks)
         if (id === 'dash') return sv('<path d="M7 6h9a3 3 0 0 1 3 3l-1.5 6a3 3 0 0 1-3 3H5"/><path d="M3 12h8"/>');  // v1.0.125: slanted D with a dash (Ofir's pick 1), so it no longer looks like Dogecoin
         if (id === 'doge') return '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3H12C17.5 3 20.5 7 20.5 12C20.5 17 17.5 21 12 21H4V18.4H6.2V5.6H4Z M9.4 6.6H11.8C14.9 6.6 16.6 8.7 16.6 12C16.6 15.3 14.9 17.4 11.8 17.4H9.4Z"/></svg>';  // v1.0.126: block D from the official Dogecoin logo (Ofir's pick 14)
@@ -837,13 +880,26 @@
         if (glyph) return (id === 'ltc' || id === 'doge') ? '<span style="font-weight:400">' + glyph + '</span>' : glyph;  // v1.0.121: thin Ł and Ð (Ofir's picks), bold Đ for Dash
         // v1.0.107: Ethereum as a simple monochrome wireframe, traced on the official Ethereum logo's exact geometry (256 x 417)
         // v1.0.121: Ethereum = thin outline (Ofir's pick, option 9); Ethereum Classic keeps the wireframe for now
-        if (id === 'eth') return '<svg viewBox="-24 -14 304 445"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"><path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/></g></svg>';
+        if (id === 'eth') return '<svg viewBox="-24 -14 304 445"><g fill="currentColor"><path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/></g></svg>';  // v1.0.127: solid Ethereum (Ofir's pick 3)
         if (id === 'etc') return '<svg viewBox="-24 -14 304 445"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">' +
           '<path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 212.3L128 154.2 256 212.3M128 0V288"/>' +
           '<path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/><path d="M128 312.2V416.9"/></g></svg>';
         if (id === 'trx') return sv1('<path d="M3.5 4.5l16.5 3-8 12.5z"/><path d="M3.5 4.5l8.5 15.5M20 7.5l-8 5.5"/>');
         if (id === 'atom') return sv1('<circle cx="12" cy="12" r="2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>');
-        return '';
+        // v1.0.133: simple one-colour drawings for the ten new coins, no circles
+        if (id === 'bch') return btcB.replace('<svg ', '<svg style="transform:rotate(-20deg)" ');   // Bitcoin's B, tilted like the Bitcoin Cash logo
+        const icons = {
+          xrp: sv('<path d="M4 4.5l4.6 4.4a4.9 4.9 0 0 0 6.8 0L20 4.5M4 19.5l4.6-4.4a4.9 4.9 0 0 1 6.8 0l4.6 4.4"/>'),
+          zec: sv('<path d="M7.5 8h9l-9 8h9M12 4.5V8M12 16v3.5"/>'),
+          rune: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 2.5L4.5 14h6.5l-1.5 7.5L19.5 10H13z"/></svg>',
+          vet: sv('<path d="M3.5 5L12 19.5 20.5 5M9 5l4.5 7.5"/>'),
+          kas: sv('<path d="M8 4v16M17 4.5l-9 7.5 9 7.5"/>'),
+          sol: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7.2 4.5H21l-3.2 3.4H4z M4 10.3h13.8l3.2 3.4H7.2z M7.2 16.1H21l-3.2 3.4H4z"/></svg>',
+          xlm: sv1('<path d="M5.6 15.8A7 7 0 0 1 18.4 7.4M18.4 8.2A7 7 0 0 1 5.6 16.6M3 15.5l18-8.2M3 18.6l18-8.2"/>'),
+          algo: sv('<path d="M4 20.5L12 3.5l8 17M7.5 15.5l11-5"/>'),
+          near: sv('<path d="M6 19.5v-15l12 15v-15"/>'),
+        };
+        return icons[id] || '';
       }
       function addCards(row, n) {
         const coin = row.coin, ri = ROWS.indexOf(row);
@@ -864,7 +920,7 @@
           if (ADDR_ICONS) {
             cp.dataset.icon = b.dataset.icon = '1';
             cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; b.setAttribute('aria-label', 'Share'); b.title = 'Share';
-            cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H7a2 2 0 0 0-2 2V17a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M9.5 14.5V11a4 4 0 0 1 4-4H20"/><path d="M16.5 3.5L20 7l-3.5 3.5"/></svg>';
+            cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
           }
           const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b);
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
@@ -990,7 +1046,7 @@
         } else $('a_seed').textContent = seed || '';
         master = null;
         if (seed && ROWS.length) {
-          try { master = HIU.HDKey.fromMasterSeed(HIU.mnemonicToSeedSync(seed)); }
+          try { seedBytes = HIU.mnemonicToSeedSync(seed); master = HIU.HDKey.fromMasterSeed(seedBytes); }
           catch (e) { $('a_status').textContent = 'addresses failed: ' + e.message; }
         }
         ROWS.forEach(fillRow); fitTxt();
@@ -1026,7 +1082,7 @@
         sc.setAttribute('aria-label', 'Copy'); sc.title = 'Copy';
         sp.setAttribute('aria-label', 'Share'); sp.title = 'Share';
         sc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
-        sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H7a2 2 0 0 0-2 2V17a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M9.5 14.5V11a4 4 0 0 1 4-4H20"/><path d="M16.5 3.5L20 7l-3.5 3.5"/></svg>';
+        sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.1" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
       }
       // v1.0.76: labels beside the icons (set BOX_LABELS = false to remove them)
       var BOX_LABELS = true;

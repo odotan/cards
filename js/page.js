@@ -16,6 +16,7 @@ window.addEventListener('DOMContentLoaded', function () {
     const {
       entropyToMnemonic, validateMnemonic, mnemonicToSeedSync, wordlist,
       secp256k1, HDKey, bech32, base58check, ripemd160, sha256, keccak_256, qrcode,
+      ed25519, hmac, sha512, sha512_256, base58, base58xrp, base32nopad,
     } = window.HIU;
 
     const encoder = new TextEncoder();
@@ -620,8 +621,15 @@ window.addEventListener('DOMContentLoaded', function () {
       const state = { bits: 0, used: new Set(), words: new Set(), bipLeft: bipCap, slots: [] };
       const usedFamilies = new Set();
       const lines = [];
-      let name, she;
-      if (choose(['name', 'plain'], state) === 'name') {
+      let name, she, it = false;
+      // v1.0.131 (app): the poem still follows one subject, but it is a person or an animal at random,
+      // and only a person can get the "meet ted" opening, so far fewer poems start with a name.
+      const animalsFit = fit(ANIMALS, state).length > 0;
+      const subject = animalsFit ? choose(['person', 'animal'], state) : 'person';
+      if (subject === 'animal') {
+        it = true;
+        name = 'the ' + pickNoun(ANIMALS, state);
+      } else if (choose(['name', 'plain'], state) === 'name') {
         // The opening pair rhymes on the name: "meet ted  who dreams of a cozy bed".
         const [n, sex, rhymes] = choose(NAME_RHYMES, state);
         name = n; she = sex === 'f';
@@ -642,7 +650,7 @@ window.addEventListener('DOMContentLoaded', function () {
         she = choose([true, false], state);
         name = pickNoun(she ? SHE_NAMES : HE_NAMES, state);
       }
-      const who = { subj: she ? 'she' : 'he', poss: she ? 'her' : 'his' };
+      const who = it ? { subj: 'it', poss: 'its' } : { subj: she ? 'she' : 'he', poss: she ? 'her' : 'his' };
       while (state.bits < targetBits) {
         const free = RHYME_FAMILIES.filter(f => !usedFamilies.has(f));
         const family = pickFamily(free.length ? free : RHYME_FAMILIES, state);
@@ -654,7 +662,8 @@ window.addEventListener('DOMContentLoaded', function () {
         // v1.0.75 (app): in the first line the relative goes before the subject, so the rhyme still ends
         // the line: "at sunrise with her cousin she spots a little bug  while she finds a mug".
         const shape = choose(['second', 'first', 'neither'], state);
-        const start = lines.length ? pickNoun(POEM_STARTS, state) + ' ' : '';
+        // v1.0.131 (app): the first line may open with a time phrase too ("at dawn the fox spots ...")
+        const start = (lines.length || choose(['start', 'bare'], state) === 'start') ? pickNoun(POEM_STARTS, state) + ' ' : '';
         const withRel = shape === 'first' ? 'with ' + storyRelative(state, who) + ' ' : '';
         const opener = start + withRel + (lines.length ? who.subj : name);
         lines.push(opener + ' ' + pickNoun(POEM_VERBS, state, 'verb') + ' ' + poemThing(state, family, usedRhymes));
@@ -963,7 +972,75 @@ window.addEventListener('DOMContentLoaded', function () {
     const ethereumAddress = privateKey =>
       ethereumChecksum(toHex(keccak_256(uncompressedPub(privateKey)).slice(-20)));
 
+    // v1.0.133: helpers for the ten newer coins.
+
+    // XRP: Base58Check like Bitcoin (double SHA-256 checksum), but with Ripple's own alphabet.
+    function xrpAddress(privateKey) {
+      const body = Uint8Array.from([0x00, ...hash160(privateKey)]);
+      const check = sha256(sha256(body)).slice(0, 4);
+      return base58xrp.encode(Uint8Array.from([...body, ...check]));
+    }
+
+    // CashAddr, used by Bitcoin Cash, and the same scheme (with a 32-byte key) by Kaspa:
+    // bech32 letters with a 40-bit BCH checksum over the prefix, a zero and the data.
+    const CASHADDR_LETTERS = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+    function cashPolymod(values) {
+      const GEN = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n];
+      let c = 1n;
+      for (const d of values) {
+        const top = c >> 35n;
+        c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(d);
+        for (let i = 0; i < 5; i++) if ((top >> BigInt(i)) & 1n) c ^= GEN[i];
+      }
+      return c ^ 1n;
+    }
+    function cashAddress(prefix, version, payload) {
+      const data = bech32.toWords(Uint8Array.from([version, ...payload]));   // 8-bit bytes to 5-bit groups
+      const mod = cashPolymod([...[...prefix].map(ch => ch.charCodeAt(0) & 31), 0, ...data, 0, 0, 0, 0, 0, 0, 0, 0]);
+      const check = Array.from({ length: 8 }, (_, i) => Number((mod >> BigInt(5 * (7 - i))) & 31n));
+      return prefix + ':' + [...data, ...check].map(v => CASHADDR_LETTERS[v]).join('');
+    }
+
+    // SLIP-10 key derivation for ed25519 (Solana, Stellar, Algorand, NEAR).
+    // Like BIP-32, but with the key "ed25519 seed", and every step must be hardened (').
+    function slip10Ed25519(seed, path) {
+      let I = hmac(sha512, encoder.encode('ed25519 seed'), seed);
+      let key = I.slice(0, 32), chain = I.slice(32);
+      for (const step of path.split('/').slice(1)) {
+        if (!step.endsWith("'")) throw new Error('ed25519 paths use only hardened steps');
+        const data = new Uint8Array(37);
+        data.set(key, 1);
+        new DataView(data.buffer).setUint32(33, (Number(step.slice(0, -1)) + 0x80000000) >>> 0);
+        I = hmac(sha512, chain, data);
+        key = I.slice(0, 32); chain = I.slice(32);
+      }
+      return key;
+    }
+    const edPub = privateKey => ed25519.getPublicKey(privateKey);
+
+    // Stellar "G..." address (StrKey): version byte 6 << 3, the public key, then a CRC16-XModem checksum (low byte first), in base32.
+    function crc16xmodem(bytes) {
+      let crc = 0;
+      for (const b of bytes) {
+        crc ^= b << 8;
+        for (let i = 0; i < 8; i++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+      }
+      return crc;
+    }
+    function stellarAddress(privateKey) {
+      const body = Uint8Array.from([6 << 3, ...edPub(privateKey)]);
+      const crc = crc16xmodem(body);
+      return base32nopad.encode(Uint8Array.from([...body, crc & 0xff, crc >> 8]));
+    }
+    // Algorand: the public key and the last 4 bytes of its SHA-512/256, in base32.
+    const algorandAddress = privateKey => {
+      const pub = edPub(privateKey);
+      return base32nopad.encode(Uint8Array.from([...pub, ...sha512_256(pub).slice(-4)]));
+    };
+
     // The coin table. Add a coin by adding one entry here.
+    // Coins with curve: 'ed25519' use SLIP-10. pathAt(i) gives the path of address i
+    // when it isn't simply "change the last 0 to i".
     const COINS = [
       { id: 'btc',        short: 'Bitcoin',          name: 'Bitcoin', path: "m/84'/0'/0'/0/0",
         encode: pk => bech32.encode('bc', [0, ...bech32.toWords(hash160(pk))]) },
@@ -979,17 +1056,49 @@ window.addEventListener('DOMContentLoaded', function () {
         encode: pk => base58Encode(0x41, keccak_256(uncompressedPub(pk)).slice(-20)) },
       { id: 'atom',       short: 'Cosmos',           name: 'Cosmos',                 path: "m/44'/118'/0'/0/0",
         encode: pk => bech32.encode('cosmos', bech32.toWords(hash160(pk))) },
+      // v1.0.133: ten more coins. Paths are the ones the coins' main wallets use.
+      { id: 'xrp',        short: 'XRP',              name: 'XRP',                    path: "m/44'/144'/0'/0/0",
+        encode: xrpAddress },
+      { id: 'bch',        short: 'Bitcoin Cash',     name: 'Bitcoin Cash',           path: "m/44'/145'/0'/0/0",
+        encode: pk => cashAddress('bitcoincash', 0, hash160(pk)) },
+      { id: 'zec',        short: 'Zcash',            name: 'Zcash',                  path: "m/44'/133'/0'/0/0",
+        encode: pk => base58Check.encode(Uint8Array.from([0x1c, 0xb8, ...hash160(pk)])) },   // transparent t1 address
+      { id: 'rune',       short: 'THORChain',        name: 'THORChain',              path: "m/44'/931'/0'/0/0",
+        encode: pk => bech32.encode('thor', bech32.toWords(hash160(pk))) },
+      { id: 'vet',        short: 'VeChain',          name: 'VeChain',                path: "m/44'/818'/0'/0/0",
+        encode: ethereumAddress },
+      { id: 'kas',        short: 'Kaspa',            name: 'Kaspa',                  path: "m/44'/111111'/0'/0/0",
+        encode: pk => cashAddress('kaspa', 0, compressedPub(pk).slice(1)) },   // Schnorr key: the 32-byte x coordinate
+      { id: 'sol',        short: 'Solana',           name: 'Solana',                 path: "m/44'/501'/0'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/501'/" + i + "'/0'", encode: pk => base58.encode(edPub(pk)) },
+      { id: 'xlm',        short: 'Stellar',          name: 'Stellar',                path: "m/44'/148'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/148'/" + i + "'", encode: stellarAddress },
+      { id: 'algo',       short: 'Algorand',         name: 'Algorand',               path: "m/44'/283'/0'/0'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/283'/" + i + "'/0'/0'", encode: algorandAddress },
+      { id: 'near',       short: 'NEAR',             name: 'NEAR',                   path: "m/44'/397'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/397'/" + i + "'", encode: pk => toHex(edPub(pk)) },   // implicit account: the public key in hex
     ];
     const COIN_BY_ID = Object.fromEntries(COINS.map(c => [c.id, c]));
     window.APP_COINS = COINS;  // shared with app.html, which lists more addresses per coin
 
-    // Derive the first receiving address and compressed public key for a coin, offline.
+    // The private key of address i for a coin, from the 64-byte BIP-39 seed.
+    // hd is the BIP-32 master key, if the caller already has it.
+    function coinKey(coin, seed, i, hd) {
+      const path = coin.pathAt ? coin.pathAt(i) : coin.path.replace(/\/0$/, '/' + i);
+      if (coin.curve === 'ed25519') return slip10Ed25519(seed, path);
+      return (hd || HDKey.fromMasterSeed(seed)).derive(path).privateKey;
+    }
+    // Address i for a coin. Shared with the phone app in index.html.
+    const coinAddress = (coin, seed, i, hd) => coin.encode(coinKey(coin, seed, i, hd));
+    window.APP_COIN_ADDRESS = coinAddress;
+
+    // Derive the first receiving address and public key for a coin, offline.
     function addressFor(mnemonic, coinId) {
       const coin = COIN_BY_ID[coinId];
-      const child = HDKey.fromMasterSeed(mnemonicToSeedSync(mnemonic)).derive(coin.path);
+      const key = coinKey(coin, mnemonicToSeedSync(mnemonic), 0);
       return {
-        address: coin.encode(child.privateKey),
-        pub: toHex(compressedPub(child.privateKey)),
+        address: coin.encode(key),
+        pub: toHex(coin.curve === 'ed25519' ? edPub(key) : compressedPub(key)),
       };
     }
 

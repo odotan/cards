@@ -2,6 +2,48 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.133
+
+- Ten new coins: XRP, Bitcoin Cash, Zcash, THORChain, VeChain, Kaspa, Solana, Stellar, Algorand and NEAR. Each has its own simple one-colour logo, with no circle.
+- Paths (the ones each coin's main wallets use): XRP m/44'/144'/0'/0/0, Bitcoin Cash m/44'/145'/0'/0/0 (cash address, bitcoincash:q...), Zcash m/44'/133'/0'/0/0 (transparent t1 address only), THORChain m/44'/931'/0'/0/0 (thor1...), VeChain m/44'/818'/0'/0/0 (0x... like Ethereum), Kaspa m/44'/111111'/0'/0/0 (kaspa:q..., Schnorr key), Solana m/44'/501'/0'/0', Stellar m/44'/148'/0', Algorand m/44'/283'/0'/0'/0', NEAR m/44'/397'/0' (implicit account, the public key in hex). For later addresses, Solana, Stellar, Algorand and NEAR count up the account number, as their wallets do.
+- Solana, Stellar, Algorand and NEAR use the ed25519 curve. Three files were added from the same @noble/curves 1.4.0 release the app already used (ed25519.js, abstract/edwards.js, abstract/montgomery.js, about 45 KB before compression), copied unmodified from the npm tarball, which matches npm's listed integrity; tag 1.4.0, commit a0e398489f939bc943eee074959ec5939f5353d1. Their SHA-256 hashes are in external/HASHES.sha256 and external/SOURCES.md. Keys for these four follow SLIP-10.
+- Checked against published test vectors:
+  - Trust Wallet wallet-core, tests/common/CoinAddressDerivationTests.cpp (private key 0x46 repeated): XRP, Bitcoin Cash, Zcash, THORChain, VeChain, Solana, Stellar, Algorand and NEAR addresses all match.
+  - rusty-kaspa, crypto/addresses/src/lib.rs tests: both Kaspa address vectors match.
+  - SLIP-10 ed25519 test vector 1 (master key and m/0'): match.
+  - Stellar SEP-0005 test 5 (abandon x11 about, m/44'/148'/0'): GB3JDWCQJCWMJ3IILWIGDTQJJC5567PGVEVXSCVPEQOTDN64VJBDQBYX, match.
+  - Solana for abandon x11 about at m/44'/501'/0'/0' gives HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk, the widely published address for that phrase; XRP gives rHsMGQEkVNJmpGWs8XUBoTBiAAbwxZN5v3.
+- The app's background is now berry (option 8), with a very subtle gradient from a slightly lighter berry at the top to a slightly deeper one at the bottom. The phrase card, the seed card and the address box have a soft shadow so they stand out on it.
+- Every coin's address now comes from one shared function in js/page.js, so the phone app and the full generator always agree.
+
+## v1.0.132
+
+- The share button has a new icon: a hollow forward arrow with a curved, pointed tail, like WhatsApp's forward icon (option 6).
+
+## v1.0.131
+
+- Poems still follow one subject the whole way, but it isn't always a named person any more: sometimes it's an animal ("the cockatoo ... its grandpa"), and the first line can open with a time ("On Tuesday", "At daybreak") instead of a name.
+- The coin list has an Only button beside each coin. Tap it to show just that coin; every other coin's card is turned off.
+- Samples (one each, to save credits):
+  - 12 words: "At daybreak Daniel laughs at a sparkly striped lane / And his playmate points at a rosy plane / ..."
+  - 24 words: "On Tuesday the cockatoo loves a fuzzy cheerful tidy golden baguette / Meanwhile its grandpa likes a neat sparkly purple jet / ..."
+
+## v1.0.130
+
+- The coin list has no Done button any more. Cards turn on or off the moment you tap a coin, and tapping outside the list closes it.
+
+## v1.0.129
+
+- The coin list is now a checklist called Coins to show. Each coin has a checkmark on the right; tap a coin to turn its card on or off, and tap Done to close. Nothing gets swapped out, and the last coin can't be turned off. The pins, Add a coin and Remove this coin are gone.
+
+## v1.0.128
+
+- Each coin in the coin list now has a pin on the right. A filled pin means that coin has its own address card. Tap the pin to pin a coin (adds its card) or unpin it (removes its card). Tap the coin's name or logo to switch this card to that coin instead.
+
+## v1.0.127
+
+- Ethereum's logo is now solid (filled), option 3, instead of the thick outline.
+
 ## v1.0.126
 
 - Dogecoin has a new logo: the heavy block D from the official Dogecoin logo, with no circle (option 14).

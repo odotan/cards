@@ -7,8 +7,11 @@
 import { entropyToMnemonic, validateMnemonic, mnemonicToSeedSync, generateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { HDKey } from '@scure/bip32';
-import { bech32, base58check } from '@scure/base';
+import { bech32, base58check, base58, base58xrp, base32nopad } from '@scure/base';
 import { secp256k1 } from '@noble/curves/secp256k1';
+import { ed25519 } from '@noble/curves/ed25519';   // v1.0.133: Solana, Stellar, Algorand, NEAR
+import { hmac } from '@noble/hashes/hmac';
+import { sha512, sha512_256 } from '@noble/hashes/sha512';
 import { sha256 } from '@noble/hashes/sha256';
 import { ripemd160 } from '@noble/hashes/ripemd160';
 import { keccak_256 } from '@noble/hashes/sha3';
@@ -54,6 +57,13 @@ window.HIU = {
   generateMnemonic,
   wordlist,
   secp256k1,
+  ed25519,
+  hmac,
+  sha512,
+  sha512_256,
+  base58,
+  base58xrp,
+  base32nopad,
   HDKey,
   bech32,
   base58check,
