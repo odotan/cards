@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to seed app v1.0.65</title>
+  <title>Phrase to seed app v1.0.66</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -345,7 +345,7 @@
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to seed <span>v1.0.65</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_title">Phrase to seed <span>v1.0.66</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
     <div id="a_gogrp">
       <button id="a_go">Generate poem</button>
     </div>
@@ -842,8 +842,8 @@
           const t = await navigator.clipboard.readText();
           $('a_txt').value = t; fitTxt(); send(t); $('a_status').textContent = '';
         } catch (e) {
-          const x = $('a_txt'); x.focus(); x.select();
-          $('a_status').textContent = 'This page can\'t read your clipboard. Press Ctrl+V, or long-press the box and choose Paste.';
+          const x = $('a_txt'); x.focus(); // v1.0.66: no select(), which popped the full edit menu on iPhone
+          $('a_status').textContent = 'This page can\'t read your clipboard. Long-press the box and choose Paste, or press Ctrl+V.';
         }
       };
       $('a_app').classList.add('ready'); // v1.0.64: layout done, show the screen

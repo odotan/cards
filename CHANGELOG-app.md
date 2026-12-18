@@ -2,6 +2,9 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.66
+- When the browser won't let the page read the clipboard (seen in Brave on iPhone), the Paste icon now just puts the cursor in the phrase box instead of selecting it, so the full edit menu no longer pops up.
+
 ## v1.0.65
 - The old text Paste, Copy and Print or save buttons are gone from the page itself: the phrase and seed boxes now start with their small icons, so the text buttons can never show.
 
