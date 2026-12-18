@@ -2,6 +2,79 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.83
+
+- Fix: v1.0.82 left out a comma in dictionaries/rhymes.js, which broke the rhyme list and gave "cannot read properties of undefined" on Generate.
+
+## v1.0.82
+
+- Word-count dropdown in the seed box: on the line with the icons, on the left, "12 words" (or 15, 18, 21, 24) followed by "BIP39 seed phrase". Changing it with a generated poem makes a new poem of the right strength; with typed text it keeps the words and gives a seed of the new length. With a pasted seed phrase it shows that phrase's length. Flag SEED_COUNT_PICK in index.html.
+- Rhymes: no more rhyming a word with a longer word that contains it (Ofir: "windmill and mill don't actually rhyme"). Dropped windmill, pancake, teapot, scarecrow, rainbow, magpie, firefly, raincoat, and the house/lighthouse pair; mill now rhymes with quill and grill. Windmill also left the place list. Change in dictionaries/rhymes.js and dictionaries/places-and-times.js.
+
+## v1.0.81
+
+- Pasted seed phrase: if everything in the poem box is 12, 15, 18, 21 or 24 words from the BIP39 list, the app uses those words as the seed phrase itself (not as a poem), shows them in the seed box and works out the addresses from them. The poem box label changes to "Your pasted seed phrase". A note under the seed says whether the checksum is valid; if not, it warns that most wallets will refuse it, and the addresses are still worked out from the words. Flag PASTED_SEED in index.html.
+- Adjectives: each thing now gets one, two, three or four adjectives, with chances 20%, 30%, 30% and 20%. One is a feeling or a colour; more is feelings followed by a colour. Change in js/page.js (poemAdjectives).
+
+Samples:
+
+> A rhyme for Ted / who loves a jolly new white sled / On Sunday he sings of a lovely bouncy twinkly red lamb / as he likes a cheerful snowy toasty purple clam / At the fair he remembers a big tidy dreamy golden shawl / and he shows us a sleepy striped waterfall
+
+> A rhyme for Ted / with a quiet sleepy sparkly spotted bed / At playtime he sees a dreamy tidy frosty golden bell / meanwhile his grandmother finds a shiny fuzzy striped well / At bedtime with his classmate he picks a comfy new big purple mill / but meanwhile he admires a white windmill
+
+## v1.0.80
+
+- More adjectives: most things in the poem now get two (a feeling and a colour), not one. Change in js/page.js (poemAdjectives weights 1,1,3).
+- Run-on feel: the second line of each rhyming pair now starts in lowercase, so the pair reads as one sentence carried over two lines. Display only (flag RUN_ON_PAIRS in index.html); seeds don't depend on capitals.
+
+Samples:
+
+> Meet Sam / with a white clam / By noon he shows us a fluffy golden mat / as he laughs at a striped rat / At dusk with his babysitter he sketches a cheerful red sled / but he draws a new bed / At the fair with his grandpa he sees a sparkly twig / meanwhile he thinks of a purple wig
+
+> Cheers for Paul / who looks at a lovely hall / At bedtime he wants a bouncy striped moat / and so he shows us a purple raincoat / Yesterday he likes a red lighthouse / as he dreams of a dreamy golden house / At supper he loves a comfy white trolley / and meanwhile his grandmother points at a frosty spotted holly
+
+## v1.0.79
+
+- The seed phrase now shows in rows of three words: four rows for 12 words. Copy still gives the words on one line with single spaces.
+
+## v1.0.78
+
+- The "Your poem" and "Your BIP39 seed phrase" labels only show once their box has something in it.
+
+## v1.0.77
+
+- The "Your poem" and "Your BIP39 seed phrase" labels are now centred on the line with the icons.
+
+## v1.0.76
+- Labels on the same line as the icons: "Your poem" in the poem box and "Your BIP39 seed phrase" in the seed box, bottom left.
+
+## v1.0.75
+- In a first line that runs on, the friend or relative now comes before "he" or "she", so the rhyming word still ends the line ("At noon with his schoolmate he loves a friendly snail / And as he dreams of a quiet pail"). Change in js/page.js. Seeds of existing phrases are unchanged.
+- Samples:
+  - Here comes Sam / With a striped lamb / At noon with his schoolmate he loves a friendly snail / And as he dreams of a quiet pail / Nearby with his grandpa he paints a sleepy mill / Till he finds a neat windmill / At the fair he likes a cheerful red rainbow / As he shows us a jolly crow
+  - Cheers for Sam / With a purple lamb / On Sunday he looks at a sleepy snail / Meanwhile he remembers a golden nail / At dusk he smiles at a jolly white dot / And meanwhile his godmother admires a twinkly red pot / At the fair with his godfather he likes a shiny mill / As he dreams of a spotted windmill
+
+## v1.0.74
+- Cleaner poem words: dropped jam and ham (Sam now rhymes with lamb and clam), and dropped describing words that sound odd on things: proud, curious, cuddly, giggly, bubbly, wonderful, smiley, perky, grand. Change in dictionaries/rhymes.js. Seeds of existing phrases are unchanged.
+- Samples:
+  - Cheers for Jane / And her red lane / On Saturday she smiles at a frosty spotted tie / While she paints a cheerful pie / On Friday she likes a neat trolley with her stepfather / So she waves at a fuzzy holly / Yesterday she loves a golden well / But as her teacher picks a purple bell
+  - We cheer for Jane / Who waves at a fluffy chain / Upstairs she sings of a frosty lamb / Whereas she hugs a tidy red clam / At sunrise she picks a dreamy bed / As her babysitter points at a friendly sled / On the porch she loves a bouncy bell / And so she dreams of a new well
+
+## v1.0.73
+- Poem lines vary in length: each rhyming pair now picks one of three shapes at random (the friend or relative in the second line as before, in the first line as a longer run-on line, or in neither so both lines stay short), so the poem no longer goes short, long, short, long. The shape is a counted random choice, so it adds to the poem's strength. Change in js/page.js. Seeds of existing phrases are unchanged.
+- Samples:
+  - Helen remembers a snowy white jug with her teammate / But as she admires a sleepy bug / Upstairs she sketches a dreamy red mill / And as she draws a smiley golden windmill / At sunrise she shows us a sparkly purple rat with her godfather / And yet she laughs at a rosy mat
+  - We cheer for Molly / With a golden holly / At teatime she points at a big red hall / Meanwhile she looks at a fuzzy waterfall / At the fair she dreams of a sparkly sled / And meanwhile she wants a tidy bed
+
+## v1.0.72
+- No blank line between the rhyming pairs: the poem now shows as one block of lines. The seed is unchanged.
+
+## v1.0.71
+- No indent after all: the rows of a line that wraps sit tight together, and there is a small gap between real lines, so a wrapped line reads as one line.
+
+## v1.0.70
+- The poem now shows each line with a hanging indent: when a line is too long and wraps, the wrapped part is indented, so it no longer looks like a new line. Tap the poem to edit it as plain text; the seed is unchanged.
+
 ## v1.0.69
 - Hid the horizontal scroll bar under the address cards; the page dots show where you are.
 

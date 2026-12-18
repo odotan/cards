@@ -38,7 +38,7 @@
     'palace', 'clearing', 'canyon', 'glacier', 'reef', 'oasis', 
     'sunflower field', 'wheat field', 'attic', 'cellar', 'plaza', 'meadows', 'vineyards', 'valley',
     'farmyard', 'courtyard', 'library', 'bakery', 'cafe', 'museum', 'zoo', 'playground',
-    'greenhouse', 'lighthouse', 'windmill', 'cottage', 'cabin', 'castle', 'woods', 'grove', 'prairie',
+    'greenhouse', 'lighthouse', 'cottage', 'cabin', 'castle', 'woods', 'grove', 'prairie',
     'countryside', 'lagoon', 'waterfall', 'rose garden', 'ballroom', 'classroom',
     'rainforest', 'cove', 'marina', 'bookshop', 'conservatory', 'observatory', 'planetarium', 'aquarium',
     'farmhouse', 'pantry', 'workshop', 'studio', 'boathouse', 'treehouse', 'chalet', 'lodge', 'inn',

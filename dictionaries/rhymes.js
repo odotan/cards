@@ -15,22 +15,21 @@
   // and none is a BIP39 word, so a rhyme never uses up the sentence's BIP39 budget. Each family has at
   // least two words, so a pair always has a word for both lines. Each entry takes "a" or "an".
   words.RHYME_FAMILIES = [
-    ['cupcake', 'pancake', 'snowflake', 'rake'],
+    ['cupcake', 'snowflake', 'rake'],
     ['bat', 'mat', 'rat'],
     ['bug', 'mug', 'jug'],
     ['wig', 'twig', 'fig'],
     ['snail', 'pail', 'nail'],
-    ['pot', 'dot', 'teapot'],
+    ['pot', 'dot'],
     ['sled', 'bed'],
-    ['bow', 'crow', 'scarecrow', 'rainbow'],
-    ['pie', 'tie', 'magpie', 'butterfly', 'firefly'],
-    ['coat', 'moat', 'raincoat'],
+    ['bow', 'crow'],
+    ['pie', 'tie', 'butterfly'],
+    ['coat', 'moat'],
     ['bell', 'well'],
-    ['house', 'lighthouse'],
     ['shawl', 'waterfall', 'snowball', 'hall'],
-    ['mill', 'windmill'],
+    ['mill', 'quill', 'grill'], // v1.0.82: no rhyme on a word inside a longer word (windmill, teapot, raincoat...)
     ['plane', 'chain', 'lane'],
-    ['lamb', 'jam', 'ham'],
+    ['lamb', 'clam'], // v1.0.74: jam and ham dropped, they sound odd after "a"
     ['trolley', 'holly'],
   ];
 
@@ -41,7 +40,7 @@
     ['Ted', 'm', ['bed', 'sled']],
     ['Jane', 'f', ['plane', 'chain', 'lane']],
     ['Paul', 'm', ['shawl', 'waterfall', 'snowball', 'hall']],
-    ['Sam', 'm', ['lamb', 'jam', 'ham']],
+    ['Sam', 'm', ['lamb', 'clam']],
     ['Molly', 'f', ['trolley', 'holly']],
   ];
 
@@ -60,9 +59,9 @@
   // "a sleepy snail", "a yellow snail", "a sleepy yellow snail".
   words.POEM_FEELINGS = ['big', 'small', 'little', 'tiny', 'funny', 'shiny', 'lovely', 'pretty', 'old', 'new',
     'sleepy', 'friendly', 'jolly', 'gentle', 'merry', 'busy', 'quiet', 'sunny', 'fancy', 'magic',
-    'happy', 'lucky', 'cheerful', 'silly', 'dreamy', 'proud', 'curious',
-    'sparkly', 'fluffy', 'cuddly', 'bouncy', 'giggly', 'fuzzy', 'snowy', 'rosy', 'frosty', 'tidy', 'comfy',
-    'bubbly', 'toasty', 'twinkly', 'wonderful', 'smiley', 'perky', 'grand', 'neat'];
+    'happy', 'lucky', 'cheerful', 'silly', 'dreamy',
+    'sparkly', 'fluffy', 'bouncy', 'fuzzy', 'snowy', 'rosy', 'frosty', 'tidy', 'comfy',
+    'toasty', 'twinkly', 'neat']; // v1.0.74: dropped proud, curious, cuddly, giggly, bubbly, wonderful, smiley, perky, grand (odd on things)
   words.POEM_COLORS = ['red', 'blue', 'green', 'yellow', 'pink', 'white', 'golden', 'silver', 'purple',
     'orange', 'brown', 'spotted', 'striped'];
 

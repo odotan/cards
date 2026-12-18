@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to seed app v1.0.69</title>
+  <title>Phrase to seed app v1.0.83</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -344,13 +344,36 @@
     /* v1.0.69: hide the address cards' horizontal scroll bar (the page dots show the position). To undo, delete these two lines. */
     #a_addrs { scrollbar-width: none !important; -ms-overflow-style: none; }
     #a_addrs::-webkit-scrollbar { display: none !important; height: 0 !important; }
+    /* v1.0.70: the poem is shown with a hanging indent, so a line that wraps is indented and a real new line starts at the left. Tap it to edit as plain text. */
+    #a_poemView { display: none; box-sizing: border-box; width: 100%; min-height: 110px; padding: 10px 12px 46px 12px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); cursor: text; overflow-wrap: anywhere; }
+    #a_poemView > div { padding-left: 1.4em; text-indent: -1.4em; }
+    #a_txtWrap.view #a_poemView { display: block; }
+    #a_txtWrap.view #a_txt { display: none; }
+    /* v1.0.71: no indent; a wrapped line is tight (line-height 1.12) and real lines have a gap between them, so a wrap reads as one line. */
+    #a_poemView { line-height: 1.12 !important; }
+    #a_poemView > div { padding-left: 0 !important; text-indent: 0 !important; margin-bottom: .38em; }
+    /* v1.0.76: a label on the same line as the icons, bottom left of the poem box and the seed box. */
+    .a_boxLabel { position: absolute; left: 14px; bottom: 6px; line-height: 40px; font-size: 14px; font-weight: 600; color: var(--ink); opacity: .65; pointer-events: none; white-space: nowrap; }
+    #a_seedWrap { position: relative; }
+    /* v1.0.77: labels centred on the icon line. */
+    .a_boxLabel { left: 50% !important; transform: translateX(-50%); }
+    /* v1.0.79: one row per three seed words. */
+    #a_seedCard #a_seed .a_seedRow { display: block; color: inherit; font-size: inherit; margin: 0; opacity: 1; }
+    /* v1.0.81: note under the seed when a pasted seed phrase is used. */
+    #a_seedNote { font-size: 14px; line-height: 1.35; color: var(--ink); opacity: .8; margin: 8px 4px 0; }
+    #a_seedNote.bad { opacity: 1; font-weight: 600; color: #9b1c1c; }
+    /* v1.0.82: seed box label holds the word-count dropdown, left on the icon line */
+    #a_seedWrap .a_boxLabel.a_seedLabel { left: 6px !important; transform: none !important; pointer-events: auto; display: inline-flex; align-items: center; gap: 2px; opacity: 1; }
+    #a_seedWrap .a_seedLabel .a_countWrap { margin-right: 0; }
+    #a_seedWrap .a_seedLabel .a_cardCoin { font-size: 14px; padding: 6px 24px 6px 6px; }
+    .printing #a_seedWrap .a_seedLabel { display: none; }
 </style>
 </head>
 
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to seed <span>v1.0.69</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_title">Phrase to seed <span>v1.0.83</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
     <div id="a_gogrp">
       <button id="a_go">Generate poem</button>
     </div>
@@ -721,16 +744,48 @@
         });
       }
       $('a_addrs').addEventListener('scroll', drawDots);
+      // v1.0.81: spot a pasted BIP39 seed phrase (set PASTED_SEED = false to treat everything as a poem)
+      var PASTED_SEED = true, BIP_SET = null;
+      function pastedSeed() {
+        const t = $('a_txt'); if (!t || !window.HIU || !HIU.wordlist) return null;
+        const w = t.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        if (![12, 15, 18, 21, 24].includes(w.length)) return null;
+        if (!BIP_SET) BIP_SET = new Set(HIU.wordlist);
+        if (!w.every(function (x) { return BIP_SET.has(x); })) return null;
+        const words = w.join(' ');
+        let valid = false; try { valid = HIU.validateMnemonic(words, HIU.wordlist); } catch (e) {}
+        return { words: words, valid: valid };
+      }
+      function showSeedNote(text, bad) {
+        let n = $('a_seedNote');
+        if (!n) { n = document.createElement('div'); n.id = 'a_seedNote'; const w = $('a_seedWrap') || $('a_seed'); w.after(n); }
+        n.textContent = text; n.className = bad ? 'bad' : ''; n.style.display = text ? '' : 'none';
+      }
       setInterval(function () {
-        const seed = window.currentSeedWords || '';
+        let seed = window.currentSeedWords || '';
         try { fillCoins(); } catch (e) {}
         if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
+        // v1.0.81: a pasted BIP39 seed phrase (12 to 24 words, all from the BIP39 list) is used as the seed itself, not as a poem
+        const pasted = PASTED_SEED ? pastedSeed() : null;
+        if (pasted) seed = pasted.words;
+        if ($('a_countPick')) $('a_countPick').value = pasted ? String(pasted.words.split(' ').length) : $('count').value;
+        const pl = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl) pl.textContent = pasted ? 'Your pasted seed phrase' : 'Your poem';
         if (seed === shownSeed) return;
         shownSeed = seed;
         if (seed) { paint($('a_phraseCard'), pastel()); paint($('a_seedCard'), pastel()); }
         $('a_status').textContent = seed ? '' : ($('phrase').value ? 'making your 12 words…' : '');
+        showSeedNote(pasted && !pasted.valid ? 'These are all BIP39 words, but the last word doesn\u2019t match the checksum, so this isn\u2019t a valid seed phrase. Most wallets will refuse it. The addresses below are worked out from these words anyway.' : (pasted ? 'This is a valid BIP39 seed phrase you pasted, so it is used as it is.' : ''), pasted && !pasted.valid);
         $('a_app').classList.toggle('has', !!seed);
-        $('a_seed').textContent = seed || '';
+        // v1.0.79: seed words in rows of three (set SEED_ROWS_OF = 0 for one flowing line)
+        var SEED_ROWS_OF = 3;
+        if (seed && SEED_ROWS_OF) {
+          var sw = seed.trim().split(/\s+/), sd = $('a_seed'); sd.replaceChildren();
+          for (var ri = 0; ri < sw.length; ri += SEED_ROWS_OF) {
+            if (ri) sd.appendChild(document.createTextNode(' '));
+            var row = document.createElement('span'); row.className = 'a_seedRow';
+            row.textContent = sw.slice(ri, ri + SEED_ROWS_OF).join(' '); sd.appendChild(row);
+          }
+        } else $('a_seed').textContent = seed || '';
         $('a_addrs').replaceChildren(); shown = 0; master = null;
         if (seed && coin) {
           try { master = HIU.HDKey.fromMasterSeed(HIU.mnemonicToSeedSync(seed)); addCards(3); $('a_addrs').scrollLeft = 0; } 
@@ -771,6 +826,45 @@
         sc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
         sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V16"/></svg>';
       }
+      // v1.0.76: labels beside the icons (set BOX_LABELS = false to remove them)
+      var BOX_LABELS = true;
+      if (BOX_LABELS) {
+        [['a_txtWrap', 'Your poem'], ['a_seedWrap', 'Your BIP39 seed phrase']].forEach(function (p) {
+          const w = $(p[0]); if (!w) return;
+          const l = document.createElement('span'); l.className = 'a_boxLabel'; l.textContent = p[1]; w.appendChild(l);
+        });
+      }
+      // v1.0.82: a word-count dropdown in the seed box, on the icon line (set SEED_COUNT_PICK = false to remove it)
+      var SEED_COUNT_PICK = true;
+      if (BOX_LABELS && SEED_COUNT_PICK) {
+        const sl = document.querySelector('#a_seedWrap .a_boxLabel');
+        if (sl) {
+          sl.classList.add('a_seedLabel'); sl.textContent = '';
+          const wrap = document.createElement('span'); wrap.className = 'a_coinWrap a_countWrap';
+          const sel = document.createElement('select'); sel.id = 'a_countPick'; sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Number of seed words');
+          [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + ' words'; sel.append(o); });
+          sel.value = $('count').value;
+          wrap.append(sel); wrap.insertAdjacentHTML('beforeend', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+          sl.append(wrap, document.createTextNode('BIP39 seed phrase'));
+          sel.onchange = function () {
+            $('count').value = sel.value;
+            const t = $('a_txt').value;
+            if (t.trim() && t === lastPoem) $('a_go').click();          // our own poem: make a new one with the right strength
+            else if ($('phrase').value) $('phrase').dispatchEvent(new Event('input'));  // typed text: same words, new length
+          };
+        }
+      }
+      // v1.0.78: hide each label while its box is empty
+      if (BOX_LABELS) {
+        var syncLabels = function () {
+          var t = $('a_txt'), sd = $('a_seed');
+          var lp = document.querySelector('#a_txtWrap .a_boxLabel'), ls = document.querySelector('#a_seedWrap .a_boxLabel');
+          if (lp) lp.style.display = (t && t.value.trim()) ? '' : 'none';
+          if (ls) ls.style.display = (sd && sd.textContent.trim()) ? '' : 'none';
+        };
+        syncLabels(); setInterval(syncLabels, 250);
+        if ($('a_txt')) $('a_txt').addEventListener('input', syncLabels);
+      }
       $('a_go').onclick = function () {
         $('genPhrase').click();
         $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
@@ -788,10 +882,28 @@
       function poemLines(t) {
         // v1.0.60: a blank line after every rhyming pair (before, the poem was only split once into two halves)
         const l = t.split(/ {2,}/), out = [];
+        // v1.0.80: the second line of each pair carries on the sentence, so it starts in lowercase (set RUN_ON_PAIRS = false to undo)
+        if (RUN_ON_PAIRS) for (let i = 1; i < l.length; i += 2) l[i] = l[i].charAt(0).toLowerCase() + l[i].slice(1);
         for (let i = 0; i < l.length; i += 2) out.push(l.slice(i, i + 2).join('\n'));
-        return out.join('\n\n');
+        return out.join(VERSE_GAP ? '\n\n' : '\n'); // v1.0.72: no blank line between rhyming pairs (set VERSE_GAP = true to bring it back)
       }
-      function fitTxt() { const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); paintStrength(); }
+      var VERSE_GAP = false;
+      var RUN_ON_PAIRS = true;
+      // v1.0.70: show the poem with wrapped lines indented (set to false to go back to the plain box)
+      var HANGING_LINES = true;
+      function renderView() {
+        const w = $('a_txtWrap'), t = $('a_txt'); if (!HANGING_LINES || !w) return;
+        let v = $('a_poemView');
+        if (!v) {
+          v = document.createElement('div'); v.id = 'a_poemView'; t.before(v);
+          v.onclick = function () { w.classList.remove('view'); t.focus(); fitTxt(); };
+          t.addEventListener('blur', function () { setTimeout(renderView, 0); });
+        }
+        const on = !!t.value.trim() && document.activeElement !== t;
+        if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; v.appendChild(d); } }
+        w.classList.toggle('view', on);
+      }
+      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); paintStrength(); }
       // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.

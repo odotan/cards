@@ -581,10 +581,16 @@ window.addEventListener('DOMContentLoaded', function () {
     // and a poem needs a few more lines than a sentence. The normaliser turns any run of spaces or line
     // breaks into one space, so the poem gives the same seed however its gaps are typed.
     function poemAdjectives(state) {
-      const shape = pickWeighted(['feeling', 'colour', 'both'], [2, 1, 1], state);
+      // v1.0.81 (app): one, two, three or four adjectives, with chances 20%, 30%, 30%, 20% (Ofir).
+      // One is a feeling or a colour; more is that many minus one feelings, then a colour.
+      const n = pickWeighted([1, 2, 3, 4], [20, 30, 30, 20], state);
       const words = [];
-      if (shape !== 'colour') words.push(pickNoun(POEM_FEELINGS, state, 'adj'));
-      if (shape !== 'feeling') words.push(pickNoun(POEM_COLORS, state, 'adj'));
+      if (n === 1) {
+        words.push(choose(['feeling', 'colour'], state) === 'feeling' ? pickNoun(POEM_FEELINGS, state, 'adj') : pickNoun(POEM_COLORS, state, 'adj'));
+      } else {
+        for (let k = 0; k < n - 1; k++) words.push(pickNoun(POEM_FEELINGS, state, 'adj'));
+        words.push(pickNoun(POEM_COLORS, state, 'adj'));
+      }
       return words;
     }
     function poemThing(state, family, usedRhymes) {
@@ -628,9 +634,17 @@ window.addEventListener('DOMContentLoaded', function () {
         const family = choose(free.length ? free : RHYME_FAMILIES, state);
         usedFamilies.add(family);
         const usedRhymes = new Set();
-        const opener = lines.length ? pickNoun(POEM_STARTS, state) + ' ' + who.subj : name;
+        // v1.0.73 (app): each pair picks a shape at random, so lines are not always short then long:
+        // 'second' puts the relative in the second line (as before), 'first' puts them in the first line,
+        // 'neither' keeps both lines short. The shape is a counted random choice, so it adds bits.
+        // v1.0.75 (app): in the first line the relative goes before the subject, so the rhyme still ends
+        // the line: "at sunrise with her cousin she spots a little bug  while she finds a mug".
+        const shape = choose(['second', 'first', 'neither'], state);
+        const start = lines.length ? pickNoun(POEM_STARTS, state) + ' ' : '';
+        const withRel = shape === 'first' ? 'with ' + storyRelative(state, who) + ' ' : '';
+        const opener = start + withRel + (lines.length ? who.subj : name);
         lines.push(opener + ' ' + pickNoun(POEM_VERBS, state, 'verb') + ' ' + poemThing(state, family, usedRhymes));
-        lines.push(pickNoun(POEM_JOINERS, state) + ' ' + storyRelative(state, who) + ' ' +
+        lines.push(pickNoun(POEM_JOINERS, state) + ' ' + (shape === 'second' ? storyRelative(state, who) : who.subj) + ' ' +
           pickNoun(POEM_VERBS, state, 'verb') + ' ' + poemThing(state, family, usedRhymes));
       }
       return { text: lines.join(SENTENCE_GAP), bits: state.bits, slots: state.slots };
