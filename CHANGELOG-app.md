@@ -2,6 +2,14 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.135
+The background is now a deep burgundy, called Burgundy night, in place of the berry color. It keeps the same very gentle top-to-bottom gradient, from a slightly lighter burgundy at the top to a slightly darker one at the bottom, so the colored cards stand out.
+
+The address under each QR code is now smaller and split into two lines of the same length, instead of three lines. Only a very long address that would need tiny text uses three lines.
+
+## v1.0.134
+The card colors now come from Apple's palette. Ofir picked eleven colors: Glacier and Burgundy (iPhone 18 Pro), Night Sky (iPhone Duo), Deep Blue (iPhone 17 Pro), Lavender, Sage and Mist Blue (iPhone 17), Soft Pink (iPhone 17e), and Blush, Citrus and Indigo (MacBook Neo). Each became a light pastel of the same shade, with dark text of that shade so the QR codes still scan. Cards still pick one at random, never the same as the card before.
+
 ## v1.0.133
 
 - Ten new coins: XRP, Bitcoin Cash, Zcash, THORChain, VeChain, Kaspa, Solana, Stellar, Algorand and NEAR. Each has its own simple one-colour logo, with no circle.

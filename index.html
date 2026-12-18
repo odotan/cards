@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.133';
+    const PAGE_VERSION = 'v1.0.135';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -83,7 +83,7 @@
 
   <style>
     body > header, body > main, body > p.note { display: none !important; }
-    html, body { margin: 0; background: #45293D; background: linear-gradient(170deg, #4A2C42 0%, #3F2538 100%); background-attachment: fixed; min-height: 100%; color: #f2f4f8; }  /* v1.0.133: berry background (option 8) with a very subtle gradient */
+    html, body { margin: 0; background: #36131C; background: linear-gradient(170deg, #36131C 0%, #290E15 100%); background-attachment: fixed; min-height: 100%; color: #f2f4f8; }  /* v1.0.135: Burgundy night background with a very subtle gradient */
     #a_phraseCard, #a_seedCard, #a_addrBox { box-shadow: 0 6px 18px #00000059; }  /* v1.0.133: soft shadow so the pastel cards stand out on the berry */
     #a_app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
       padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
@@ -841,28 +841,30 @@
       function cardImage(title, addr, bg, ink) {
         const q = HIU.qrcode(0, 'M'); q.addData(addr); q.make();
         const n = q.getModuleCount(), cell = 8, pad = 40, qs = n * cell, W = qs + pad * 2;
-        // Split the address into even lines that fit the card's width, so no character is cut off.
-        const mg = document.createElement('canvas').getContext('2d'); if (mg) mg.font = '24px ui-monospace, Menlo, monospace';
-        const cw = (mg ? mg.measureText('0123456789abcdefABCDEF').width / 22 : 15) || 15;
-        const fit = Math.max(8, Math.floor((W - 24) / cw)), nl = Math.ceil(addr.length / fit), per = Math.ceil(addr.length / nl);
+        // v1.0.135: the address is smaller and split into two lines of the same length (three only if two would need tiny text)
+        const mg = document.createElement('canvas').getContext('2d'); if (mg) mg.font = '20px ui-monospace, Menlo, monospace';
+        const cw20 = (mg ? mg.measureText('0123456789abcdefABCDEF').width / 22 : 12) || 12;
+        let nl = 2, per = Math.ceil(addr.length / 2), fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20)));
+        if (fs < 14) { nl = Math.ceil(addr.length * cw20 * 14 / 20 / (W - 24)); per = Math.ceil(addr.length / nl); fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20))); }
+        const lh = Math.round(fs * 1.4);
         const lines = addr.match(new RegExp('.{1,' + per + '}', 'g')) || [addr];
         const top = ADDR_TITLE ? 50 : pad;  // v1.0.58: no "address" title on the card picture
-        const H = qs + pad + top + 50 + lines.length * 34;
+        const H = qs + pad + top + 50 + lines.length * lh;
         const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
         const g = cv.getContext('2d');
         // v1.0.104: no background of its own, so the QR and address sit right on the card's shaded colour (no visible edges)
         g.fillStyle = ink; g.font = 'bold 26px -apple-system, system-ui, sans-serif'; g.textAlign = 'center';
         if (ADDR_TITLE) g.fillText(title, W / 2, 34);
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(pad + c * cell, top + r * cell, cell, cell);
-        g.font = '24px ui-monospace, Menlo, monospace';
-        lines.forEach((l, i) => g.fillText(l, W / 2, top + qs + 46 + i * 34));
+        g.font = fs + 'px ui-monospace, Menlo, monospace';
+        lines.forEach((l, i) => g.fillText(l, W / 2, top + qs + 40 + i * lh));
         const img = document.createElement('img'); img.src = cv.toDataURL('image/png'); img.alt = title + ' ' + addr;
         return img;
       }
       // Bright pastel palette: each new card gets its own colour, never the same as the one before.
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
-      const PASTELS = [['#B4F8C8', '#0f4a35'], ['#A0E7E5', '#0d4352'], ['#FFAEBC', '#6e1a35'], ['#FBE7C6', '#5e3410'],
-        ['#CDB4DB', '#3b2560'], ['#BDE0FE', '#1b335f'], ['#FFF3B0', '#4f400a'], ['#FFC8DD', '#6a1f46']];
+      const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D0EA', '#1C2540'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'],
+        ['#C8D9EA', '#1C2E40'], ['#ECC6C6', '#441717'], ['#ECCAC5', '#461C16'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // Apple-derived: Glacier, Burgundy, Night Sky, Deep Blue, Lavender, Sage, Mist Blue, Soft Pink, Blush, Citrus, Indigo
       let lastPastel = null;
       function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
