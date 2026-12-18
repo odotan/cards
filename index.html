@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.140';
+    const PAGE_VERSION = 'v1.0.148';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -83,7 +83,7 @@
 
   <style>
     body > header, body > main, body > p.note { display: none !important; }
-    html, body { margin: 0; background: #36131C; background: linear-gradient(170deg, #36131C 0%, #290E15 100%); background-attachment: fixed; min-height: 100%; color: #f2f4f8; }  /* v1.0.135: Burgundy night background with a very subtle gradient */
+    html, body { margin: 0; background: #36131C; background: linear-gradient(170deg, #401621 0%, #230B11 100%); background-attachment: fixed; min-height: 100%; color: #f2f4f8; }  /* v1.0.135: Burgundy night background with a very subtle gradient */
     #a_phraseCard, #a_seedCard, #a_addrBox { box-shadow: 0 6px 18px #00000059; }  /* v1.0.133: soft shadow so the pastel cards stand out on the berry */
     #a_app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
       padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
@@ -417,13 +417,14 @@
     #a_seedWrap .a_seedLabel .a_chev { right: auto !important; left: 4px; }
     #a_seedWrap .a_seedLabel .a_cardCoin { padding-left: 24px !important; padding-right: 6px !important; }
     .a_card .a_coinWrap .a_chev { margin-left: 0 !important; margin-right: 2px; }
+    #a_addrBox .a_card.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }  /* v1.0.144: inverted cards get a lighter sheen, as on the samples page */
     #a_addrBox .a_card, #a_seedCard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }  /* v1.0.139: hold to save */
     #a_addrBox .a_card img { -webkit-touch-callout: none; pointer-events: none; }
     .a_flash { animation: a_flash .55s ease-out; }
     @keyframes a_flash { 0% { filter: none; } 18% { filter: invert(1) hue-rotate(180deg) brightness(1.15); } 60% { filter: invert(1) hue-rotate(180deg); } 100% { filter: none; } }
-    html, body { background: linear-gradient(170deg, #36131C 0%, #290E15 100%) fixed #36131C !important; color: #f2f4f8; }  /* v1.0.138: Burgundy night (this rule used to force the slate blue and hid the v1.0.133 and v1.0.135 backgrounds) */
+    html, body { background: linear-gradient(170deg, #401621 0%, #230B11 100%) fixed #36131C !important; color: #f2f4f8; }  /* v1.0.138: Burgundy night (this rule used to force the slate blue and hid the v1.0.133 and v1.0.135 backgrounds) */
     #a_app { background: transparent !important; color: #f2f4f8; }
-    #a_title { color: #f2f4f8 !important; }
+    #a_title { color: #C8D3EA !important; }  /* v1.0.148: light Deep Blue, like the Generate button's writing and the poem box */
     #a_title span, #a_status { color: #b3bacb !important; }
     #a_addrBox, #a_addrBox h3, #a_addrBox #a_hint, .a_dot, .a_dotGap { color: #f2f4f8 !important; }
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 2px 4px #0000004d, 0 10px 24px #00000066 !important; }
@@ -477,6 +478,9 @@
     #a_seedWrap .a_boxLabel.a_seedLabel { top: 6px !important; bottom: auto !important; height: 40px; line-height: 40px !important; align-items: center !important; }
     #a_seedWrap .a_seedLabel .a_countWrap { display: inline-flex; align-items: center; height: 40px; }
     #a_seedWrap .a_seedLabel .a_cardCoin { padding-top: 0 !important; padding-bottom: 0 !important; line-height: 40px !important; height: 40px; }
+    /* v1.0.145: deeper shadows so the cards look lifted off the page */
+    #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 3px 6px #00000066, 0 14px 28px #00000080, 0 28px 56px #00000059 !important; }
+    #a_addrBox .a_addrs { padding-top: 12px !important; padding-bottom: 40px !important; }
 </style>
 </head>
 
@@ -858,9 +862,12 @@
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
       const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
       let lastPastel = null;
-      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return Math.random() < 0.5 ? p : [p[1], p[0]]; }  // v1.0.140: about half the cards come out inverted
+      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the poem and seed boxes always use the plain pastel; only address cards get inverted
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
       function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.color = p[1]; }
+      // v1.0.141: the Generate button and the poem box take palette colors too, from the first load
+      function paintGo() { const g = $('a_go'); if (!g) return; const p = ['#1C2840', '#C8D3EA']; g.style.setProperty('background-color', p[0], 'important');  /* v1.0.142: always Deep Blue (dark), never changes */ g.style.setProperty('color', p[1], 'important'); }
+      setTimeout(function () { paintGo(); const pc = $('a_phraseCard'); if (pc && !pc.style.background) paint(pc, ['#C8D3EA', '#1C2840']); }, 0);  // v1.0.143: the poem box starts as the inverse of the button (light Deep Blue)
       // v1.0.94: simple one-colour coin symbols (our own drawings), shown in the card's ink colour
       function coinIcon(id) {
         const sv = function (inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' + inner + '</svg>'; };
@@ -900,8 +907,8 @@
         for (let k = 0; k < n; k++, row.shown++) {
           const shown = row.shown, a = addressAt(row, shown);
           // each card gets its own pastel, never the box's and never the same as the card before it, so every swipe shows a new card
-          const others = PASTELS.filter(function (q) { return q[0] !== boxColour[0]; }); const p = others[(shown + ri * 3) % others.length];
-          const c = document.createElement('div'); c.className = 'a_card'; c.id = 'card' + ri + '_' + shown; paint(c, p);
+          const others = PASTELS.filter(function (q) { return q[0] !== boxColour[0]; }); let p = others[(shown + ri * 3) % others.length]; const inv = Math.random() < 0.5; if (inv) p = [p[1], p[0]];  // v1.0.144: about half the address cards are inverted
+          const c = document.createElement('div'); c.className = 'a_card'; c.id = 'card' + ri + '_' + shown; paint(c, p); if (inv) c.classList.add('a_inv');
           const b = document.createElement('button'); b.className = 'pr'; b.textContent = 'Print or save'; b.dataset.print = c.id;
           const cp = document.createElement('button'); cp.className = 'a_cpy'; cp.textContent = 'Copy';
           cp.onclick = async function () {

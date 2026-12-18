@@ -2,6 +2,30 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.148
+The heading "Phrase to BIP39 mnemonic" is now light Deep Blue, the same color as the Generate button's writing and the poem box when the page opens.
+
+## v1.0.147
+The Burgundy night background has a slightly stronger gradient: a touch lighter at the top (#401621) and a touch darker at the bottom (#230B11), up from #36131C to #290E15.
+
+## v1.0.146
+The poem box and the seed box are always in the plain pastel colors now, never inverted. Only the address cards are sometimes inverted.
+
+## v1.0.145
+The cards, the poem box and the Generate button have a deeper, softer shadow, so they look lifted off the page. The address card row has more room below it so the shadow isn't cut off.
+
+## v1.0.144
+Inverted address cards really appear now. Version 1.0.140 only inverted the poem and seed boxes, because the address cards pick their colors another way. Now about half the address cards come out dark with pastel writing, with a lighter sheen like on the samples page.
+
+## v1.0.143
+The poem box now always starts as the inverse of the Generate button: light Deep Blue with dark Deep Blue writing. Each new poem still gives it a fresh palette color.
+
+## v1.0.142
+The Generate button no longer changes color. It is always the dark Deep Blue from the palette, with light Deep Blue writing. The poem box under it still takes a palette color.
+
+## v1.0.141
+The Generate button and the poem box under it now use the card palette too, from the moment the page opens. Each new poem gives them fresh colors, and like the cards they are sometimes inverted.
+
 ## v1.0.140
 The share arrow on each address card now has the same thin line as the copy icon. Same shape, less bold.
 
