@@ -602,6 +602,19 @@ window.addEventListener('DOMContentLoaded', function () {
       return indef(phrase) + phrase;
     }
 
+    // v1.0.108 (app): pick a rhyme family with a weight of n x (n-1), the number of ordered pairs of
+    // different words it holds, so every pair of rhyming words is equally likely. Uses the same secure
+    // random numbers as choose(), and the bits stay exact (-log2 of the family's probability).
+    function pickFamily(families, state) {
+      const weights = families.map(f => f.length * (f.length - 1));
+      const total = weights.reduce((x, y) => x + y, 0);
+      let r = randInt(total);
+      for (let i = 0; i < families.length; i++) {
+        if (r < weights[i]) { state.bits += Math.log2(total / weights[i]); return families[i]; }
+        r -= weights[i];
+      }
+    }
+
     function buildPoem(targetBits, bipCap) {
       const state = { bits: 0, used: new Set(), words: new Set(), bipLeft: bipCap, slots: [] };
       const usedFamilies = new Set();
@@ -631,7 +644,7 @@ window.addEventListener('DOMContentLoaded', function () {
       const who = { subj: she ? 'she' : 'he', poss: she ? 'her' : 'his' };
       while (state.bits < targetBits) {
         const free = RHYME_FAMILIES.filter(f => !usedFamilies.has(f));
-        const family = choose(free.length ? free : RHYME_FAMILIES, state);
+        const family = pickFamily(free.length ? free : RHYME_FAMILIES, state);
         usedFamilies.add(family);
         const usedRhymes = new Set();
         // v1.0.73 (app): each pair picks a shape at random, so lines are not always short then long:
@@ -951,11 +964,9 @@ window.addEventListener('DOMContentLoaded', function () {
 
     // The coin table. Add a coin by adding one entry here.
     const COINS = [
-      { id: 'btc',        short: 'Bitcoin',          name: 'Bitcoin, native segwit', path: "m/84'/0'/0'/0/0",
+      { id: 'btc',        short: 'Bitcoin',          name: 'Bitcoin', path: "m/84'/0'/0'/0/0",
         encode: pk => bech32.encode('bc', [0, ...bech32.toWords(hash160(pk))]) },
-      { id: 'btc-legacy', short: 'Bitcoin',          name: 'Bitcoin, legacy',        path: "m/44'/0'/0'/0/0",
-        encode: pk => base58Encode(0x00, hash160(pk)) },
-      { id: 'ltc',        short: 'Litecoin',         name: 'Litecoin, legacy',       path: "m/44'/2'/0'/0/0",
+      { id: 'ltc',        short: 'Litecoin',         name: 'Litecoin',       path: "m/44'/2'/0'/0/0",
         encode: pk => base58Encode(0x30, hash160(pk)) },
       { id: 'doge',       short: 'Dogecoin',         name: 'Dogecoin',               path: "m/44'/3'/0'/0/0",
         encode: pk => base58Encode(0x1e, hash160(pk)) },

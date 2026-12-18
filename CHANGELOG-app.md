@@ -2,6 +2,91 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.108
+- Many more rhyming things for the poems: 407 things in 125 rhyme families, up from 42 things in 16 families. Every one is a true rhyme with the rest of its family, plain, concrete and spelled only one way, and none is a BIP39 word (most short everyday nouns already are, which is why the list stops well short of 2,000). Left out on purpose: words that sound like another common word ("hare" and "hair", "tee" and "tea"), words that sound odd after "a" ("a jam"), unpleasant words, accented or two-spelling words ("latte", "barbecue") and compounds that only repeat a shorter rhyme ("snowball" stays, "ball" isn't added).
+- Bigger families are now picked more often, so every pair of rhyming words is equally likely. Each pair of lines now carries about 10 bits in its two rhyming words, up from about 6.
+- Measured on two samples each: 24-word poems went from 12 lines to 10; 12-word poems stay at 6 lines.
+- The names that open a poem (Ted, Jane, Paul, Sam) now rhyme with their whole family.
+- Changing the word lists never changes the seed of a phrase you already have.
+
+Sample poems:
+
+12 words:
+Here comes Ted / And his rosy quiet pink thread / Upstairs he looks at a friendly cheerful golden plum / Meanwhile his stepmother hugs a toasty purple crumb / By noon he admires a sparkly red handrail / And he points at a new lovely white quail
+
+24 words:
+Julia smiles at a cheerful yellow dock / So her grandfather looks at a spotted wok / Nearby she wants a lovely jolly white ark / As she admires a new bark / At teatime she waves at a friendly rosy purple gear / But meanwhile her stepfather remembers a sparkly reindeer / In June she sketches a quiet frosty dreamy striped telescope / But as her playmate notices a shiny tidy toasty golden slope / In the sunshine she hugs a sleepy red oar / And meanwhile she laughs at a fluffy bouncy striped boar
+
+## v1.0.107
+- Every coin row can now be removed while more than one is shown, the first one included ("Remove this coin" in its dropdown). When only one row is left, it can't be removed. Removing the first row moves the next coin up into its place.
+- After you pick from a coin or word-count dropdown, the grey focus frame no longer stays around it.
+- The "remove everything" popup no longer shows its title in capital letters, and no heading in the app is shown in all caps.
+- Popup and note wording now says "BIP39 mnemonic" instead of "seed phrase", matching the rest of the app.
+
+## v1.0.106
+- The download button on the mnemonic card and on each address card now opens the phone's share sheet with a picture of the card (on its own colour). Where sharing a file isn't possible, it falls back to the print dialog as before.
+- The coin list in each card's dropdown is now alphabetical.
+- Adding a coin now starts on Ethereum (it used to pick Litecoin, the next coin in the old list order). If Ethereum is already shown, it picks the first unused coin alphabetically.
+- Removed Bitcoin legacy; Bitcoin native SegWit is now just called "Bitcoin". Litecoin legacy is now just called "Litecoin" (same addresses).
+
+## v1.0.105
+
+- Ethereum icon redrawn as the simple monochrome wireframe: outline and facet lines traced on the official Ethereum logo's exact geometry, so its proportions match the real logo (Ofir asked).
+
+## v1.0.104
+
+- The QR code and address on each address card no longer have their own flat-colour background, so they sit directly on the card's shaded colour with no visible edges (Ofir asked). The picture behind them is now transparent; printing still puts it on white.
+
+## v1.0.103
+
+- The seed card's label now says "BIP39 mnemonic" (was "BIP39 seed phrase"), to match the title and button (Ofir asked).
+
+## v1.0.102
+
+- Bitcoin icon now uses the shape of the official Bitcoin logo's B (the public-domain logo path, slanted, with its two strokes above and below), in one colour, instead of a hand-drawn B (Ofir asked).
+
+## v1.0.101
+
+- Background changed again: dark but not black, a deep slate blue (#272c3b), instead of the pale lavender (Ofir asked). Text and page dots on it are light again; card shadows are deeper so the cards still lift off the page.
+
+## v1.0.100
+
+- Page background is now a soft pale lavender instead of near-black, lighter than every card so the cards and their shadows stand out; title, version, status and page dots use dark ink (Ofir asked). Card shadows are a little deeper and tinted to match.
+
+## v1.0.99
+
+- The big button now says "Generate poem and BIP39 mnemonic" (was "... seed") (Ofir asked). The seed card label is unchanged.
+
+## v1.0.98
+
+- The big blue Generate button's diagonal shade is much softer, so it no longer starts almost white on the left (Ofir asked). The other cards keep their shade.
+
+## v1.0.97
+
+- Title is now "Phrase to BIP39 mnemonic" (was "Phrase to BIP39 seed"): in BIP39 the words are the mnemonic and the seed is the number made from them (Ofir asked).
+
+## v1.0.96
+
+- "+ Add a coin" is now the first choice in the coin dropdown, not the last (Ofir asked).
+- Bitcoin icon redrawn as the Bitcoin logo's B: a bold B leaning right with two short strokes above and two below, not the ₿ font glyph.
+- Ethereum (and Ethereum Classic) icon is now a monochrome wireframe: outline and facet lines only, no shaded faces.
+- Each pastel card (phrase, seed, address cards, Generate button) has a slight diagonal colour shade and a soft shadow for a 3D look; printing stays flat.
+
+## v1.0.95
+
+- Coin symbols are bigger (Ofir asked). The Bitcoin B now leans like the Bitcoin logo, and Ethereum is a see-through faceted diamond drawn in the card's ink at different strengths, not a solid shape (Ofir asked). Still one colour per card.
+
+## v1.0.94
+
+- More coins: the coin dropdown on each address card now has "+ Add a coin", which adds a new row of address cards under the last one (Ofir asked). Each row has its own coin and its own page dots; changing the coin on a card changes only that row. Added rows also have "Remove this coin". The first row stays Bitcoin by default.
+- Each card shows a one-colour coin symbol in the middle of its bottom bar, in the card's own ink colour, so it adds no new colours (Ofir asked): the Bitcoin B for Bitcoin, and a matching symbol for the other coins. These are our own simple drawings and characters, not copied logos.
+- CSS for the address cards now uses classes (.a_addrs, .a_dots) so added rows look the same as the first.
+
+## v1.0.93
+
+- The title is now "Phrase to BIP39 seed", so it fits on one line on a phone (Ofir asked).
+- In the seed box, the word-count dropdown sits on its own line above "BIP39 seed phrase", so the label no longer runs over the copy and save icons on an iPhone (Ofir asked). The seed box has a little more room at the bottom for the two lines.
+
 ## v1.0.92
 
 - Fixed: choosing a new word count and pressing Remove now gives that number of words. Before, the screen refresh put the dropdown back to the old count while the card was open, so Remove made 12 words again (Ofir found it).
