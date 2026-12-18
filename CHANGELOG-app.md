@@ -2,6 +2,9 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.65
+- The old text Paste, Copy and Print or save buttons are gone from the page itself: the phrase and seed boxes now start with their small icons, so the text buttons can never show.
+
 ## v1.0.64
 - The app screen stays hidden until its layout is set up, so the old plain Paste and Copy buttons no longer flash on load or refresh. If the script fails, the screen shows anyway after 2.5 seconds.
 

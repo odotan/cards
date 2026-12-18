@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to seed app v1.0.64</title>
+  <title>Phrase to seed app v1.0.65</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -345,7 +345,7 @@
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to seed <span>v1.0.64</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_title">Phrase to seed <span>v1.0.65</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
     <div id="a_gogrp">
       <button id="a_go">Generate poem</button>
     </div>
@@ -353,7 +353,7 @@
       <div id="a_phraseCard">
         <h3 class="a_cardTitle">natural language phrase</h3>
         <textarea id="a_txt" rows="1" placeholder="Generate, paste or type your phrase"></textarea>
-        <div id="a_pcbar"><button id="a_paste">Paste</button><button id="a_copy">Copy</button></div>
+        <div id="a_pcbar"><button id="a_paste" data-icon="1" aria-label="Paste" title="Paste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg></button><button id="a_copy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button></div>
         <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
       </div>
     </div>
@@ -363,7 +363,7 @@
       <div class="a_sheet" id="a_seedCard">
         <h3 class="a_cardTitle">12-word seed phrase</h3>
         <div id="a_seed"></div>
-        <div id="a_seedbar"><button id="a_seedCopy">Copy</button><button class="pr" data-print="a_seedCard">Print or save</button></div>
+        <div id="a_seedbar"><button id="a_seedCopy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button><button class="pr" data-print="a_seedCard" data-icon="1" aria-label="Print or save" title="Print or save"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V16"/></svg></button></div>
       </div>
       <div id="a_addrBox">
         <div class="coinrow" hidden><select id="a_coinPick" aria-hidden="true"></select></div>
