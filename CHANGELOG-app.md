@@ -2,6 +2,9 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.149
+The Generate button now has the same diagonal sheen as the cards: lighter at the top left, a touch darker at the bottom right. Before, it had a much fainter version.
+
 ## v1.0.148
 The heading "Phrase to BIP39 mnemonic" is now light Deep Blue, the same color as the Generate button's writing and the poem box when the page opens.
 
