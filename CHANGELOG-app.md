@@ -2,6 +2,17 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.139
+Hold your finger on an address card, or the seed card, anywhere that is not a button. After about half a second the card flashes to its inverse colors, like a screenshot flash. When you let go, the phone's save or share sheet opens with a picture of just that card. Where a browser can't share pictures, it offers to print the card instead. The phone's own long-press menu on the card is turned off so it doesn't get in the way.
+
+## v1.0.138
+The Burgundy night background now really shows. An older rule from v1.0.101 forced the slate blue background on top of everything, so the berry background in v1.0.133 and Burgundy night in v1.0.135 never appeared. That rule now uses Burgundy night.
+
+The card colors are now the seven Ofir picked after removing near-doubles: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus and Indigo. Night Sky, Mist Blue, Soft Pink and Blush are gone.
+
+## v1.0.137
+The word "frock" (an old word for a dress) no longer appears in the poems. This only changes which poems the app suggests; it does not change the seed of any phrase.
+
 ## v1.0.136
 The Only button next to each coin in the coin list is gone. You still turn coins on and off by tapping them.
 

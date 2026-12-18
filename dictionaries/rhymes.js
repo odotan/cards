@@ -29,7 +29,7 @@
     ['nail', 'snail', 'pail', 'trail', 'veil', 'quail', 'ponytail', 'handrail'],
     ['bay', 'ray', 'highway', 'jay'],
     ['queen', 'magazine', 'submarine', 'evergreen', 'canteen', 'ravine', 'trampoline', 'soybean', 'sardine'],
-    ['rock', 'block', 'dock', 'peacock', 'frock', 'wok', 'padlock', 'smock'],
+    ['rock', 'block', 'dock', 'peacock', 'wok', 'padlock', 'smock'],
     ['lamb', 'clam', 'ram', 'dam', 'tram', 'yam', 'pram'],
     ['rake', 'cupcake', 'snowflake', 'drake', 'brake', 'milkshake', 'rattlesnake'],
     ['telephone', 'drone', 'cone', 'cyclone', 'gemstone', 'trombone', 'scone'],

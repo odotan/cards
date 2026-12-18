@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.136';
+    const PAGE_VERSION = 'v1.0.139';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -413,7 +413,12 @@
     /* v1.0.98: the big blue Generate button gets a much softer shade, so its left side isn't washed out */
     #a_go { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000008 100%) !important; }  /* v1.0.121: half as strong */
     /* v1.0.101: dark but not black page background (deep slate blue), light text on it, page dots back to light ink; deeper shadows so the cards lift off it */
-    html, body, #a_app { background: #272c3b !important; color: #f2f4f8; }
+    #a_addrBox .a_card, #a_seedCard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }  /* v1.0.139: hold to save */
+    #a_addrBox .a_card img { -webkit-touch-callout: none; pointer-events: none; }
+    .a_flash { animation: a_flash .55s ease-out; }
+    @keyframes a_flash { 0% { filter: none; } 18% { filter: invert(1) hue-rotate(180deg) brightness(1.15); } 60% { filter: invert(1) hue-rotate(180deg); } 100% { filter: none; } }
+    html, body { background: linear-gradient(170deg, #36131C 0%, #290E15 100%) fixed #36131C !important; color: #f2f4f8; }  /* v1.0.138: Burgundy night (this rule used to force the slate blue and hid the v1.0.133 and v1.0.135 backgrounds) */
+    #a_app { background: transparent !important; color: #f2f4f8; }
     #a_title { color: #f2f4f8 !important; }
     #a_title span, #a_status { color: #b3bacb !important; }
     #a_addrBox, #a_addrBox h3, #a_addrBox #a_hint, .a_dot, .a_dotGap { color: #f2f4f8 !important; }
@@ -847,8 +852,7 @@
       }
       // Bright pastel palette: each new card gets its own colour, never the same as the one before.
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
-      const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D0EA', '#1C2540'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'],
-        ['#C8D9EA', '#1C2E40'], ['#ECC6C6', '#441717'], ['#ECCAC5', '#461C16'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // Apple-derived: Glacier, Burgundy, Night Sky, Deep Blue, Lavender, Sage, Mist Blue, Soft Pink, Blush, Citrus, Indigo
+      const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
       let lastPastel = null;
       function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
@@ -939,6 +943,30 @@
         el.classList.add('printing'); window.print();
         setTimeout(function () { el.classList.remove('printing'); }, 500);
       });
+      // v1.0.139: hold a card anywhere: it flashes to its inverse colours like a screenshot flash, and letting go offers to save or share a picture of just that card
+      (function () {
+        let timer = null, armed = null, sx = 0, sy = 0;
+        function cancel() { if (timer) clearTimeout(timer); timer = null; }
+        document.addEventListener('pointerdown', function (e) {
+          const c = e.target.closest && e.target.closest('#a_addrBox .a_card, #a_seedCard');
+          if (!c || e.target.closest('button, select, a, input, textarea, .a_coinWrap')) return;
+          armed = null; sx = e.clientX; sy = e.clientY; cancel();
+          timer = setTimeout(function () {
+            timer = null; armed = c;
+            c.classList.remove('a_flash'); void c.offsetWidth; c.classList.add('a_flash');
+            if (navigator.vibrate) navigator.vibrate(15);
+          }, 450);
+        });
+        document.addEventListener('pointermove', function (e) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+        document.addEventListener('pointercancel', function () { cancel(); armed = null; });
+        document.addEventListener('pointerup', function () {
+          cancel();
+          const c = armed; armed = null; if (!c) return;
+          if (shareCard(c)) return;  // the share sheet needs this tap to open it, so it opens on release
+          c.classList.add('printing'); window.print(); setTimeout(function () { c.classList.remove('printing'); }, 500);
+        });
+        document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('#a_addrBox .a_card, #a_seedCard')) e.preventDefault(); });
+      })();
       function cardPicture(el) {
         const cs = getComputedStyle(el), bg = cs.backgroundColor || '#ffffff', ink = cs.color || '#000000';
         const img = el.querySelector('img');
