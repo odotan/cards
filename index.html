@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.150';
+    const PAGE_VERSION = 'v1.0.152';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -288,7 +288,7 @@
     #a_app.goInCard #a_gogrp { display:none !important; }
       /* v1.0.49: Paste/Copy icons inside the phrase box, bottom right */
     #a_txtWrap { position: relative; }
-    #a_txtWrap #a_txt { padding-bottom: 46px !important; padding-right: 12px !important; min-height: 110px !important; }
+    #a_txtWrap #a_txt { padding-bottom: 46px !important; padding-right: 12px !important; min-height: 200px !important; }
     #a_txtWrap #a_pcbar { position: absolute; right: 6px; bottom: 6px; gap: 2px; }
     #a_txtWrap #a_pcbar button { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
     #a_txtWrap #a_pcbar button:active { background: #00000014 !important; }
@@ -348,7 +348,7 @@
     .a_addrs { scrollbar-width: none !important; -ms-overflow-style: none; }
     .a_addrs::-webkit-scrollbar { display: none !important; height: 0 !important; }
     /* v1.0.70: the poem is shown with a hanging indent, so a line that wraps is indented and a real new line starts at the left. Tap it to edit as plain text. */
-    #a_poemView { display: none; box-sizing: border-box; width: 100%; min-height: 110px; padding: 10px 12px 46px 12px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); cursor: text; overflow-wrap: anywhere; }
+    #a_poemView { display: none; box-sizing: border-box; width: 100%; min-height: 200px; padding: 10px 12px 46px 12px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); cursor: text; overflow-wrap: anywhere; }
     #a_poemView > div { padding-left: 1.4em; text-indent: -1.4em; }
     #a_txtWrap.view #a_poemView { display: block; }
     #a_txtWrap.view #a_txt { display: none; }

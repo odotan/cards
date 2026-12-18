@@ -2,6 +2,12 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.152
+The empty poem box is 200 pixels tall now, up from 180.
+
+## v1.0.151
+The empty poem box is much taller, 180 pixels instead of 110, so it looks almost full before you press Generate. When a poem arrives, the box keeps about the same height and grows a little if the poem needs it.
+
 ## v1.0.150
 The Generate button's sheen is subtle again. It now uses the same faint gradient as the inverted address cards, since it is dark like them. The full card sheen from 1.0.149 was too obvious on a dark button.
 
