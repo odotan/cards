@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.135';
+    const PAGE_VERSION = 'v1.0.136';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -459,8 +459,6 @@
     #a_coinMenu .a_coinItemIcon { width: 28px; height: 28px; display: grid; place-items: center; flex: none; font: 800 22px/1 -apple-system, system-ui, sans-serif; }
     #a_coinMenu .a_coinItemIcon svg { width: 26px; height: 26px; }
     #a_coinMenu .a_coinMenuHead { font-size: 15px; font-weight: 700; opacity: .7; padding: 6px 12px 8px; }
-    #a_coinMenu .a_coinOnly { margin-left: auto; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1.5px solid currentColor; opacity: .7; }
-    #a_coinMenu .a_coinOnly + .a_coinCheck { margin-left: 10px; }
     #a_coinMenu .a_coinCheck { margin-left: auto; width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
     #a_coinMenu .a_coinCheck svg { width: 24px; height: 24px; }
     #a_coinMenu .a_coinItem:not(.on) .a_coinCheck { opacity: .4; }
@@ -748,7 +746,7 @@
       const ROWS = [];
       function fillCoins() {
         if (!window.APP_COINS || $('a_coinPick').options.length) return;
-        for (const c of window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; $('a_coinPick').append(o); }
+        for (const c of window.APP_COINS.slice()) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; $('a_coinPick').append(o); }
         ROWS.push(makeRow(window.APP_COINS[0], $('a_addrs'), $('a_dots'), null));
       }
       function makeRow(cn, el, dots, wrap) {
@@ -782,7 +780,7 @@
         const draw = function () {
           card.replaceChildren();
           const h = document.createElement('div'); h.className = 'a_coinMenuHead'; h.textContent = 'Coins to show'; card.append(h);
-          window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (c) {
+          window.APP_COINS.slice().forEach(function (c) {  // v1.0.136: market cap order (CoinMarketCap), not A to Z
             const shown = ROWS.find(function (r) { return r.coin.id === c.id; });
             const last = shown && ROWS.length < 2;
             const btn = document.createElement('button'); btn.type = 'button';
@@ -792,21 +790,7 @@
             const t = document.createElement('span'); t.textContent = c.name; btn.append(t);
             const ck = document.createElement('span'); ck.className = 'a_coinCheck';
             ck.innerHTML = shown ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-            // v1.0.131: an Only button shows just this coin and turns every other coin off
-            if (!last) {
-              const only = document.createElement('span'); only.className = 'a_coinOnly'; only.textContent = 'Only';
-              only.setAttribute('role', 'button'); only.setAttribute('aria-label', 'Show only ' + c.name);
-              only.onclick = function (e) {
-                e.stopPropagation();
-                if (!ROWS.find(function (r) { return r.coin.id === c.id; })) addRow(c);
-                while (ROWS.length > 1) {
-                  const keep = ROWS.find(function (r) { return r.coin.id === c.id; });
-                  removeRow(ROWS.find(function (r) { return r !== keep; }));
-                }
-                draw();
-              };
-              btn.append(only);
-            }
+            // v1.0.136: the Only button is gone (Ofir didn't like it)
             btn.append(ck);
             btn.onclick = function () {
               if (shown) { if (last) return; removeRow(shown); } else addRow(c);

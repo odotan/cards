@@ -2,6 +2,11 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.136
+The Only button next to each coin in the coin list is gone. You still turn coins on and off by tapping them.
+
+Bitcoin Cash is no longer offered. The coin list is now in market cap order, roughly as CoinMarketCap ranks them, instead of A to Z: Bitcoin, Ethereum, XRP, Solana, Tron, Dogecoin, Stellar, Zcash, Litecoin, NEAR, Cosmos, Algorand, Kaspa, VeChain, Dash, THORChain.
+
 ## v1.0.135
 The background is now a deep burgundy, called Burgundy night, in place of the berry color. It keeps the same very gentle top-to-bottom gradient, from a slightly lighter burgundy at the top to a slightly darker one at the bottom, so the colored cards stand out.
 

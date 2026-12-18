@@ -1044,39 +1044,37 @@ window.addEventListener('DOMContentLoaded', function () {
     const COINS = [
       { id: 'btc',        short: 'Bitcoin',          name: 'Bitcoin', path: "m/84'/0'/0'/0/0",
         encode: pk => bech32.encode('bc', [0, ...bech32.toWords(hash160(pk))]) },
-      { id: 'ltc',        short: 'Litecoin',         name: 'Litecoin',       path: "m/44'/2'/0'/0/0",
-        encode: pk => base58Encode(0x30, hash160(pk)) },
-      { id: 'doge',       short: 'Dogecoin',         name: 'Dogecoin',               path: "m/44'/3'/0'/0/0",
-        encode: pk => base58Encode(0x1e, hash160(pk)) },
-      { id: 'dash',       short: 'Dash',             name: 'Dash',                   path: "m/44'/5'/0'/0/0",
-        encode: pk => base58Encode(0x4c, hash160(pk)) },
       { id: 'eth',        short: 'Ethereum',         name: 'Ethereum',               path: "m/44'/60'/0'/0/0",
         encode: ethereumAddress },
+      { id: 'xrp',        short: 'XRP',              name: 'XRP',                    path: "m/44'/144'/0'/0/0",
+        encode: xrpAddress },
+      { id: 'sol',        short: 'Solana',           name: 'Solana',                 path: "m/44'/501'/0'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/501'/" + i + "'/0'", encode: pk => base58.encode(edPub(pk)) },
       { id: 'trx',        short: 'Tron',             name: 'Tron',                   path: "m/44'/195'/0'/0/0",
         encode: pk => base58Encode(0x41, keccak_256(uncompressedPub(pk)).slice(-20)) },
+      { id: 'doge',       short: 'Dogecoin',         name: 'Dogecoin',               path: "m/44'/3'/0'/0/0",
+        encode: pk => base58Encode(0x1e, hash160(pk)) },
+      { id: 'xlm',        short: 'Stellar',          name: 'Stellar',                path: "m/44'/148'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/148'/" + i + "'", encode: stellarAddress },
+      { id: 'zec',        short: 'Zcash',            name: 'Zcash',                  path: "m/44'/133'/0'/0/0",
+        encode: pk => base58Check.encode(Uint8Array.from([0x1c, 0xb8, ...hash160(pk)])) },   // transparent t1 address
+      { id: 'ltc',        short: 'Litecoin',         name: 'Litecoin',       path: "m/44'/2'/0'/0/0",
+        encode: pk => base58Encode(0x30, hash160(pk)) },
+      { id: 'near',       short: 'NEAR',             name: 'NEAR',                   path: "m/44'/397'/0'", curve: 'ed25519',
+        pathAt: i => "m/44'/397'/" + i + "'", encode: pk => toHex(edPub(pk)) },   // implicit account: the public key in hex
       { id: 'atom',       short: 'Cosmos',           name: 'Cosmos',                 path: "m/44'/118'/0'/0/0",
         encode: pk => bech32.encode('cosmos', bech32.toWords(hash160(pk))) },
       // v1.0.133: ten more coins. Paths are the ones the coins' main wallets use.
-      { id: 'xrp',        short: 'XRP',              name: 'XRP',                    path: "m/44'/144'/0'/0/0",
-        encode: xrpAddress },
-      { id: 'bch',        short: 'Bitcoin Cash',     name: 'Bitcoin Cash',           path: "m/44'/145'/0'/0/0",
-        encode: pk => cashAddress('bitcoincash', 0, hash160(pk)) },
-      { id: 'zec',        short: 'Zcash',            name: 'Zcash',                  path: "m/44'/133'/0'/0/0",
-        encode: pk => base58Check.encode(Uint8Array.from([0x1c, 0xb8, ...hash160(pk)])) },   // transparent t1 address
-      { id: 'rune',       short: 'THORChain',        name: 'THORChain',              path: "m/44'/931'/0'/0/0",
-        encode: pk => bech32.encode('thor', bech32.toWords(hash160(pk))) },
-      { id: 'vet',        short: 'VeChain',          name: 'VeChain',                path: "m/44'/818'/0'/0/0",
-        encode: ethereumAddress },
-      { id: 'kas',        short: 'Kaspa',            name: 'Kaspa',                  path: "m/44'/111111'/0'/0/0",
-        encode: pk => cashAddress('kaspa', 0, compressedPub(pk).slice(1)) },   // Schnorr key: the 32-byte x coordinate
-      { id: 'sol',        short: 'Solana',           name: 'Solana',                 path: "m/44'/501'/0'/0'", curve: 'ed25519',
-        pathAt: i => "m/44'/501'/" + i + "'/0'", encode: pk => base58.encode(edPub(pk)) },
-      { id: 'xlm',        short: 'Stellar',          name: 'Stellar',                path: "m/44'/148'/0'", curve: 'ed25519',
-        pathAt: i => "m/44'/148'/" + i + "'", encode: stellarAddress },
       { id: 'algo',       short: 'Algorand',         name: 'Algorand',               path: "m/44'/283'/0'/0'/0'", curve: 'ed25519',
         pathAt: i => "m/44'/283'/" + i + "'/0'/0'", encode: algorandAddress },
-      { id: 'near',       short: 'NEAR',             name: 'NEAR',                   path: "m/44'/397'/0'", curve: 'ed25519',
-        pathAt: i => "m/44'/397'/" + i + "'", encode: pk => toHex(edPub(pk)) },   // implicit account: the public key in hex
+      { id: 'kas',        short: 'Kaspa',            name: 'Kaspa',                  path: "m/44'/111111'/0'/0/0",
+        encode: pk => cashAddress('kaspa', 0, compressedPub(pk).slice(1)) },   // Schnorr key: the 32-byte x coordinate
+      { id: 'vet',        short: 'VeChain',          name: 'VeChain',                path: "m/44'/818'/0'/0/0",
+        encode: ethereumAddress },
+      { id: 'dash',       short: 'Dash',             name: 'Dash',                   path: "m/44'/5'/0'/0/0",
+        encode: pk => base58Encode(0x4c, hash160(pk)) },
+      { id: 'rune',       short: 'THORChain',        name: 'THORChain',              path: "m/44'/931'/0'/0/0",
+        encode: pk => bech32.encode('thor', bech32.toWords(hash160(pk))) },
     ];
     const COIN_BY_ID = Object.fromEntries(COINS.map(c => [c.id, c]));
     window.APP_COINS = COINS;  // shared with app.html, which lists more addresses per coin
