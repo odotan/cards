@@ -2,6 +2,23 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.126
+
+- Dogecoin has a new logo: the heavy block D from the official Dogecoin logo, with no circle (option 14).
+
+## v1.0.125
+
+- Dash has a new logo, a slanted D with a dash through it (option 1), so it no longer looks like Dogecoin's. Dogecoin keeps its thin Ð.
+
+## v1.0.124
+
+- In the coin list, Remove this coin (with a minus) now comes first, then Add a coin (with a plus), then the coins.
+
+## v1.0.123
+
+- In the coin list, Remove this coin now sits right under Add a coin at the top, instead of at the bottom.
+- Cosmos Hub is now called Cosmos (same coin and same addresses).
+
 ## v1.0.122
 
 - The share icon is now a box with an arrow that rises and then turns right, out of the box's open top corner, on the mnemonic card and every address card.

@@ -977,7 +977,7 @@ window.addEventListener('DOMContentLoaded', function () {
         encode: ethereumAddress },
       { id: 'trx',        short: 'Tron',             name: 'Tron',                   path: "m/44'/195'/0'/0/0",
         encode: pk => base58Encode(0x41, keccak_256(uncompressedPub(pk)).slice(-20)) },
-      { id: 'atom',       short: 'Cosmos',           name: 'Cosmos Hub',             path: "m/44'/118'/0'/0/0",
+      { id: 'atom',       short: 'Cosmos',           name: 'Cosmos',                 path: "m/44'/118'/0'/0/0",
         encode: pk => bech32.encode('cosmos', bech32.toWords(hash160(pk))) },
     ];
     const COIN_BY_ID = Object.fromEntries(COINS.map(c => [c.id, c]));

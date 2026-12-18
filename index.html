@@ -46,7 +46,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.122';
+    const PAGE_VERSION = 'v1.0.126';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -769,11 +769,11 @@
         const close = function () { bg.remove(); };
         bg.onclick = function (e) { if (e.target === bg) close(); };
         const item = function (icon, label, on, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'a_coinItem' + (on ? ' on' : ''); b.innerHTML = '<span class="a_coinItemIcon">' + icon + '</span>'; const t = document.createElement('span'); t.textContent = label; b.append(t); b.onclick = function () { close(); fn(); }; card.append(b); };
+        if (ROWS.length > 1) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>', 'Remove this coin', false, function () { removeRow(row); });  // v1.0.124: first, above Add a coin
         item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', 'Add a coin', false, addRow);
         window.APP_COINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (c) {
           item(coinIcon(c.id), c.name, c.id === row.coin.id, function () { row.coin = c; fillRow(row); });
         });
-        if (ROWS.length > 1) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>', 'Remove this coin', false, function () { removeRow(row); });
         document.body.append(bg);
       }
       function removeRow(row) {
@@ -831,7 +831,9 @@
         // v1.0.102: the official Bitcoin logo's B (public-domain Bitcoin logo path, already slanted), drawn in the card's ink
         if (id === 'btc' || id === 'btc-legacy') return '<svg viewBox="13 9 38 46"><path fill="currentColor" d="M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z"/></svg>';
         const sv1 = function (inner) { return sv(inner).replace('stroke-width="1.8"', 'stroke-width="1.1"'); };  // v1.0.121: thin Tron and Cosmos (Ofir's picks)
-        const glyph = { 'ltc': '\u0141', 'doge': '\u00D0', 'dash': '\u0110' }[id];
+        if (id === 'dash') return sv('<path d="M7 6h9a3 3 0 0 1 3 3l-1.5 6a3 3 0 0 1-3 3H5"/><path d="M3 12h8"/>');  // v1.0.125: slanted D with a dash (Ofir's pick 1), so it no longer looks like Dogecoin
+        if (id === 'doge') return '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3H12C17.5 3 20.5 7 20.5 12C20.5 17 17.5 21 12 21H4V18.4H6.2V5.6H4Z M9.4 6.6H11.8C14.9 6.6 16.6 8.7 16.6 12C16.6 15.3 14.9 17.4 11.8 17.4H9.4Z"/></svg>';  // v1.0.126: block D from the official Dogecoin logo (Ofir's pick 14)
+        const glyph = { 'ltc': '\u0141' }[id];
         if (glyph) return (id === 'ltc' || id === 'doge') ? '<span style="font-weight:400">' + glyph + '</span>' : glyph;  // v1.0.121: thin Ł and Ð (Ofir's picks), bold Đ for Dash
         // v1.0.107: Ethereum as a simple monochrome wireframe, traced on the official Ethereum logo's exact geometry (256 x 417)
         // v1.0.121: Ethereum = thin outline (Ofir's pick, option 9); Ethereum Classic keeps the wireframe for now
