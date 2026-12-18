@@ -17,7 +17,7 @@
   // an everyday word (Grace, Rose, Mark), a brand (Wendy, Max), or easy to spell another way (Sara, Zoe).
   words.SHE_NAMES = ['Emma', 'Olivia', 'Mia', 'Ava', 'Nora', 'Lucy', 'Ella', 'Anna', 'Kate', 'Amy', 'Maria', 'Clara',
     'Laura', 'Julia', 'Nina', 'Molly', 'Hannah', 'Emily', 'Charlotte', 'Alice', 'Jane', 'Lisa', 'Helen',
-    'Irene', 'Linda', 'Paula', 'Rita', 'Tina', 'Martha', 'Susan', 'Fiona', 'Vera', 'Diana', 'Jessica',
+    'Irene', 'Linda', 'Paula', 'Tina', 'Martha', 'Susan', 'Fiona', 'Vera', 'Diana', 'Jessica',
     'Amelia', 'Carol'];
 
   words.HE_NAMES = ['Noah', 'Liam', 'Ethan', 'Leo', 'Adam', 'David', 'Daniel', 'Ben', 'Sam', 'Tom', 'Oscar', 'Felix',

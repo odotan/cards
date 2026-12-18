@@ -2,6 +2,15 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.69
+- Hid the horizontal scroll bar under the address cards; the page dots show where you are.
+
+## v1.0.68
+- Removed the big gap between the phrase card and the seed card on desktop: the top section no longer reserves most of the screen height.
+
+## v1.0.67
+- Removed the name Rita from the names list (dictionaries/story.js).
+
 ## v1.0.66
 - When the browser won't let the page read the clipboard (seen in Brave on iPhone), the Paste icon now just puts the cursor in the phrase box instead of selecting it, so the full edit menu no longer pops up.
 

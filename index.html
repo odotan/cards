@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to seed app v1.0.66</title>
+  <title>Phrase to seed app v1.0.69</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -339,13 +339,18 @@
     /* v1.0.64: keep the app screen hidden until the script has finished its layout moves, so the old Paste/Copy buttons don't flash. Shows anyway after 2.5 s if the script fails. To undo, delete this block and the 'ready' line in the script. */
     #a_app:not(.ready) { visibility: hidden; animation: a_reveal 0s 2.5s forwards; }
     @keyframes a_reveal { to { visibility: visible; } }
+    /* v1.0.68: the top section no longer reserves 84% of the screen height (left over from before the Generate button got a fixed height), so there is no empty gap above the seed card on tall screens. To undo, delete this line. */
+    #a_top { min-height: 0 !important; }
+    /* v1.0.69: hide the address cards' horizontal scroll bar (the page dots show the position). To undo, delete these two lines. */
+    #a_addrs { scrollbar-width: none !important; -ms-overflow-style: none; }
+    #a_addrs::-webkit-scrollbar { display: none !important; height: 0 !important; }
 </style>
 </head>
 
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to seed <span>v1.0.66</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
+    <div id="a_title">Phrase to seed <span>v1.0.69</span><button id="a_reset" type="button" aria-label="Start over" title="Start over" onclick="location.reload()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
     <div id="a_gogrp">
       <button id="a_go">Generate poem</button>
     </div>
