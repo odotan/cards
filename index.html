@@ -10,7 +10,7 @@
 
   index.html notes follow.
 
-  Version: v1.0.122
+  Version: see PAGE_VERSION below (the only place it is written)
 
   The main file. It holds the page layout and loads the other files, all from
   this same folder: no file is fetched from anywhere else. Once the page has
@@ -41,7 +41,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phrase to BIP39 mnemonic v1.0.122</title>
+  <title>Phrase to BIP39 mnemonic</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
@@ -50,6 +50,7 @@
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
+      const v = document.querySelector('#a_title span'); if (v) v.textContent = PAGE_VERSION;  /* the app heading too */
     });
   </script>
   <meta name="claude:search" content="Offline page that turns a memorized phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
@@ -465,7 +466,7 @@
 <body>
   <div id="a_app">
    <div id="a_top">
-    <div id="a_title">Phrase to BIP39 mnemonic <span>v1.0.121</span></div>
+    <div id="a_title">Phrase to BIP39 mnemonic <span></span></div>
     <div id="a_gogrp">
       <button id="a_go">Generate poem and BIP39 mnemonic</button>
     </div>

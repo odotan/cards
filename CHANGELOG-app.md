@@ -5,6 +5,7 @@ The app uses the same phrase generator as index.html (v1.0.76), so the same phra
 ## v1.0.122
 
 - The share icon is now a box with an arrow that rises and then turns right, out of the box's open top corner, on the mnemonic card and every address card.
+- The version number is now written in one place only (PAGE_VERSION in index.html). The heading at the top of the app had its own hand-typed copy, which is why it still said 1.0.121; it now fills in from PAGE_VERSION.
 
 ## v1.0.121
 
