@@ -2,6 +2,58 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.122
+
+- The share icon is now a box with an arrow that rises and then turns right, out of the box's open top corner, on the mnemonic card and every address card.
+
+## v1.0.121
+
+- The Ethereum logo is the thicker outline again (option 2, "Outline only") instead of the thin one.
+
+## v1.0.120
+
+- The save icon on the mnemonic and address cards is now the share icon (a box with an arrow pointing up).
+
+## v1.0.119
+
+- The "12-word mnemonic" label on the second card now sits on the same line as the copy, download and X buttons.
+
+## v1.0.118
+- Tron and Cosmos Hub logos are now thin outlines (options 2 from the logo page).
+
+## v1.0.117
+- Ethereum Classic is removed from the coin list (also from generator.html, which shares js/page.js).
+- Litecoin and Dogecoin logos are now thin letters (Ł, Ð). Bitcoin and Dash stay as they were.
+
+## v1.0.116
+- Tapping the coin logo on an address card opens a list card with each coin's logo next to its name (a phone's built-in dropdown can't show pictures). It has Add a coin at the top and Remove this coin at the bottom when more than one coin is shown; the current coin is highlighted.
+- Ethereum's logo is now the thin outline (option 9 from the logo page).
+
+## v1.0.115
+- The coin logo (with its dropdown arrow) is back in the middle of each address card's top bar.
+
+## v1.0.114
+- Fixed: the "12-word mnemonic" label on the mnemonic card had gone invisible in 1.0.113 (the logo-only dropdown style hit it too). It shows again.
+- The mnemonic words are back to the card's dark ink (1.0.113 had made them grey), and the three columns sit closer together.
+
+## v1.0.113
+- The labels ("Your poem", "12-word mnemonic") and the icons now sit at the top of the poem card, the mnemonic card and every address card, instead of the bottom. The X that clears a box moved to the top left so it doesn't sit on the icons.
+- The mnemonic words line up in three neat columns, like a table.
+- On the address cards, the coin dropdown shows just the coin's logo with its arrow right beside it; the coin's name is gone from the card (the list still shows names).
+
+## v1.0.112
+- The mnemonic card's label is now one dropdown that reads "12-word mnemonic", with its arrow at the end instead of between the words.
+
+## v1.0.111
+- The gradient on the Generate button is about half as strong, so it's subtler than before (the cards keep theirs).
+
+## v1.0.110
+- The Generate button is taller (140 px instead of 110) and grows with its text, so "Generate poem and BIP39 mnemonic" no longer spills out of the button on an iPhone.
+
+## v1.0.109
+- The weighted random picks in the poem (such as how many describing words a thing gets) now use the browser's secure random numbers, like every other pick. Existing phrases keep their seeds.
+- The mnemonic card's label now reads "12-word mnemonic" (or 15, 18, 21, 24) on one line, without "BIP39", to make more room.
+
 ## v1.0.108
 - Many more rhyming things for the poems: 407 things in 125 rhyme families, up from 42 things in 16 families. Every one is a true rhyme with the rest of its family, plain, concrete and spelled only one way, and none is a BIP39 word (most short everyday nouns already are, which is why the list stops well short of 2,000). Left out on purpose: words that sound like another common word ("hare" and "hair", "tee" and "tea"), words that sound odd after "a" ("a jam"), unpleasant words, accented or two-spelling words ("latte", "barbecue") and compounds that only repeat a shorter rhyme ("snowball" stays, "ball" isn't added).
 - Bigger families are now picked more often, so every pair of rhyming words is equally likely. Each pair of lines now carries about 10 bits in its two rhyming words, up from about 6.

@@ -242,7 +242,8 @@ window.addEventListener('DOMContentLoaded', function () {
     // Pick one entry with the given weights. The bits are -log2 of its probability, so they stay exact.
     function pickWeighted(list, weights, state) {
       const total = weights.reduce((x, y) => x + y, 0);
-      let r = Math.random() * total;
+      // v1.0.109 (app): secure random numbers here too, like every other pick
+      let r = Number.isInteger(total) ? randInt(total) : randInt(4294967296) / 4294967296 * total;
       for (let i = 0; i < list.length; i++) {
         if (r < weights[i]) { state.bits += Math.log2(total / weights[i]); return list[i]; }
         r -= weights[i];
@@ -973,8 +974,6 @@ window.addEventListener('DOMContentLoaded', function () {
       { id: 'dash',       short: 'Dash',             name: 'Dash',                   path: "m/44'/5'/0'/0/0",
         encode: pk => base58Encode(0x4c, hash160(pk)) },
       { id: 'eth',        short: 'Ethereum',         name: 'Ethereum',               path: "m/44'/60'/0'/0/0",
-        encode: ethereumAddress },
-      { id: 'etc',        short: 'Ethereum Classic', name: 'Ethereum Classic',       path: "m/44'/61'/0'/0/0",
         encode: ethereumAddress },
       { id: 'trx',        short: 'Tron',             name: 'Tron',                   path: "m/44'/195'/0'/0/0",
         encode: pk => base58Encode(0x41, keccak_256(uncompressedPub(pk)).slice(-20)) },
