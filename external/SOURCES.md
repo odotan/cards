@@ -129,3 +129,44 @@ QR codes: drawing (encode) and reading (decode).
   - `f9946796a8a5bd5981565142fa42e3b0cc36aef6f80e86beaf5905b3c0fef1b5`  LICENSE
   - `07a9f887e9215644439b808628b09f8eece932d79130ff563f958f3a1783e684`  LICENSE-MIT
   - `f5fcbca557764b1d29f6a6263bb9c07e4aa6766fc0ac06d5e22cb5dbab98dcb4`  package.json
+
+## @scure/btc-signer 1.3.2
+Bitcoin-style payments for cards.html: PSBT (the standard format for unsigned payments), signing, addresses. Used for Bitcoin, Litecoin, Dogecoin and Dash. Added with cards.html v0.1.0.
+
+- Folder: external/scure-btc-signer-1.3.2/
+- Original repository: https://github.com/paulmillr/scure-btc-signer
+- Release tag: 1.3.2 (published to npm 2024-05-17)
+- Commit: 98d01610d1615937e2cc31ba739ee42953e80b1d
+- npm package: @scure/btc-signer@1.3.2
+- npm provenance: yes. Built by GitHub Actions (.github/workflows/publish-npm.yml) from tag 1.3.2, commit 98d01610d1615937e2cc31ba739ee42953e80b1d: https://registry.npmjs.org/-/npm/v1/attestations/@scure%2fbtc-signer@1.3.2
+- npm tarball: https://registry.npmjs.org/@scure/btc-signer/-/btc-signer-1.3.2.tgz
+- npm tarball integrity (as npm lists it): sha512-BmcQHvxaaShKwgbFC0vDk0xzqbMhNtNmgXm6u7cz07FNtGsVItUuHow6NbgHmc+oJSBZJRym5dz8+Uu0JoEJhQ==
+- Needs: @noble/curves ~1.4.0, @noble/hashes ~1.4.0, @scure/base ~1.1.6 (all already here), micro-packed ~0.6.2
+- Files (SHA-256):
+  - `ce3edd7b1fbb6fa366142c8565c7691048b9b189abdd63575e3643b5778e9df0`  lib/esm/index.js
+  - `2ce1adbdeda823b44d6f39dc05828240810979ba1314dace973096d1df1a799f`  lib/esm/package.json
+  - `206d196defb10de787764cebcabe6e6a119d4caf5fc6cf90f62c7a462dd0c490`  lib/esm/payment.js
+  - `a79da51a060da0736b634be5acf17a7eaba41ab11a4d4bba275cdb42be641654`  lib/esm/psbt.js
+  - `7c98fd1df34e24c1f555ed0fb4908139cb1e76da7ba65c2de8f55e7f154ec25e`  lib/esm/script.js
+  - `55ece4902641efedcccf484388963ad0e8b7063238e5a88e37333c6c5a50cfee`  lib/esm/transaction.js
+  - `67549c09119fb96ef645dfaafb68eb1a907003a720ff7c2dc267a8716e45eb90`  lib/esm/utils.js
+  - `613f236caece5e8b3208e5c7b24e649a53b0d8a199a6fed07a212bcab6de5725`  lib/esm/utxo.js
+  - `4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec`  LICENSE
+  - `466588031473d762021b1fe8425c64b2d42070ff0d369f6b15f5d64c80630e25`  package.json
+
+## micro-packed 0.6.3
+Byte packing used by @scure/btc-signer. Added with cards.html v0.1.0.
+
+- Folder: external/micro-packed-0.6.3/
+- Original repository: https://github.com/paulmillr/micro-packed
+- Release tag: 0.6.3 (published to npm 2024-05-22)
+- Commit: 2b6bf5e62605fbe50270997cc274ce416419cba3
+- npm package: micro-packed@0.6.3
+- npm provenance: yes. Built by GitHub Actions (.github/workflows/publish-npm.yml) from tag 0.6.3, commit 2b6bf5e62605fbe50270997cc274ce416419cba3: https://registry.npmjs.org/-/npm/v1/attestations/micro-packed@0.6.3
+- npm tarball: https://registry.npmjs.org/micro-packed/-/micro-packed-0.6.3.tgz
+- npm tarball integrity (as npm lists it): sha512-VmVkyc7lIzAq/XCPFuLc/CwQ7Ehs5XDK3IwqsZHiBIDttAI9Gs7go6Lv4lNRuAIKrGKcRTtthFKUNyHS0S4wJQ==
+- Files (SHA-256):
+  - `7731e190989935e0cc2059a2412a0beacdb20e56fde8e070df7a41213f111521`  lib/esm/index.js
+  - `bd389eb8cfe61883bac2f31e1369498979fe1039c19d960088e863ef5d822b4d`  lib/esm/package.json
+  - `4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec`  LICENSE
+  - `bf7705cfbdbddfc37e1d1ccc09edd474b4974e309a45d4f088ddaff9113d464f`  package.json
