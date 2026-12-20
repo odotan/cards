@@ -2,6 +2,9 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.155
+The poem and seed cards in the link preview picture now look like the app's own boxes: an X at the top left, the label centred at the top ("Your poem" and "12-word mnemonic" with its arrow), the Paste and Copy icons on the poem box and the Copy and Share icons on the seed box at the top right, the poem lines left-aligned in bold, and the seed words in three bold left-aligned columns, read left to right. The picture's address now ends in ?v=3 so apps fetch the new one.
+
 ## v1.0.154
 The seed card in the link preview picture now looks like the app's real seed card: the words sit in rows of three, read left to right and then down, with no numbers, under the label "12-word mnemonic". Before, the picture numbered the words and ran them down in columns. The preview line now reads "Turn any sentence into a crypto wallet seed phrase. Open source, works offline.", in the picture and in the link text, instead of "a sentence you can remember", so it doesn't encourage anyone to memorise their sentence. Below the two cards there is now a fanned hand of five coin cards drawn like playing cards: Dash, Litecoin, Bitcoin, Ethereum and Dogecoin, each with the app's own coin logo in the corners where a playing card has its number and suit, and a big logo in the middle. The poem and seed cards are a little smaller to make room. The preview picture's address now ends in ?v=2, so apps fetch the new picture instead of an old saved copy.
 
