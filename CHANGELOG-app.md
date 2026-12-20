@@ -2,6 +2,15 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.170
+The link preview's first line now reads "Turn any text into a crypto seed phrase." instead of "Turn any sentence into", in the picture and the link text. The second line stays "Open source. Works offline." The picture's address now ends in ?v=18.
+
+## v1.0.169
+Every card in the link preview picture now has its own color from the app's palette, with no repeats: the XRP card is Sage now, instead of the same Lavender as the poem card. The others stay as they were: poem Lavender, seed Glacier, Bitcoin Citrus and Ethereum dark Burgundy. The second line is back to "Open source. Works offline.", in the picture and the link text. The picture's address now ends in ?v=17.
+
+## v1.0.168
+The link preview picture is wide again, 1200 by 630 pixels, because the tall one was cropped in WhatsApp. The big text is on the left with no shadow behind it: "Phrase to BIP39 mnemonic", "Turn any sentence into a crypto seed phrase." and "Open source, works offline, stays in your browser." (also the link text) On the right, the poem card lies on top of the 12-word card, with the XRP address card peeking out behind them. Bitcoin and Ethereum address cards peek up from the bottom under the text. The picture's address now ends in ?v=16.
+
 ## v1.0.167
 In the tall link preview picture, the poem card now lies on top of the 12-word card where the two overlap. bip.cards is no longer written on the picture. The coin cards under the text are rearranged: Bitcoin biggest in the middle, with Ethereum tilted to the left and XRP tilted to the right, both a little behind it. The picture's address now ends in ?v=15.
 
