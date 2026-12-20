@@ -2,6 +2,9 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.153
+A link to the page now shows a preview when you send it, for example in WhatsApp: a picture of a poem card and a seed phrase card on the burgundy background, with the title "Phrase to BIP39 mnemonic" and a short line about what it does. The page also has its own icon now, two pastel cards on burgundy, for the browser tab and for adding it to a phone's home screen. The pictures are in the new images folder.
+
 ## v1.0.152
 The empty poem box is 200 pixels tall now, up from 180.
 
