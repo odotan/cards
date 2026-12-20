@@ -2,6 +2,42 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.167
+In the tall link preview picture, the poem card now lies on top of the 12-word card where the two overlap. bip.cards is no longer written on the picture. The coin cards under the text are rearranged: Bitcoin biggest in the middle, with Ethereum tilted to the left and XRP tilted to the right, both a little behind it. The picture's address now ends in ?v=15.
+
+## v1.0.166
+The tall link preview picture mixes the cards with the text: the poem card and the 12-word seed card sit above the title and touch it, the poem first, and the Bitcoin, Ethereum and XRP address cards sit below it, partly behind the last line. The text has a soft dark shadow so it stays readable where it crosses the cards. The arrow is gone. The poem in the picture has no commas or periods, like the app's poems. The second line is now just "Open source. Works offline.", a little bigger, in the picture and the link text. The picture's address now ends in ?v=14.
+
+## v1.0.165
+The tall link preview picture has fewer, bigger things, so it can be read in a small phone preview: a large title, the line "Turn any sentence into a crypto seed phrase." in big letters with "Open source. Works offline." under it, then the poem card with an arrow down to the 12-word seed card below it, to show that the poem makes the seed phrase. Only two coin address cards are left, Bitcoin and Ethereum, on the right, and bip.cards is large at the bottom. The preview text in the link tags is "Turn any sentence into a crypto seed phrase. Open source, works offline." The picture's address now ends in ?v=13.
+
+## v1.0.164
+The coin cards in the tall link preview picture are no longer a fan or a row. They lie scattered under the poem and seed cards, each at its own slight angle, like cards tossed on a table: Bitcoin biggest and on top in the middle, Litecoin and XRP on the left, Ethereum and Solana on the right. The picture's address now ends in ?v=12.
+
+## v1.0.163
+The link preview picture is now tall, 1080 by 1350 pixels, made for a phone screen instead of a wide desktop one. From top to bottom: the title and the two lines about what it does, the poem card and the seed card side by side, then a row of five coin address cards with QR codes, Bitcoin in the middle and in front, Ethereum and XRP beside it and Litecoin and Solana on the outside, and bip.cards at the bottom. The title, the seed card and the Bitcoin card all sit inside the middle square, in case an app crops the picture to a square. The picture's address now ends in ?v=11.
+
+## v1.0.162
+The preview line now reads "Turn any sentence into a crypto seed phrase. Open source. Runs only in your browser. Nothing is sent anywhere, and it's gone when you close the tab.", in the picture and in the link text. The coin fan's cards are closer together at the bottom (about half the gap they had), while the tops still spread enough to show each logo. The picture's address now ends in ?v=10.
+
+## v1.0.161
+The coin fan in the link preview picture is opened up a bit, about halfway between the wide fan of 1.0.158 and the tight one of 1.0.159, so it still looks like a hand of cards and every coin's logo shows. The picture's address now ends in ?v=9.
+
+## v1.0.160
+The preview line now reads "Turn any sentence into a crypto seed phrase. Open source, client side only, nothing gets saved.", in the picture and in the link text. Before, it said "a crypto wallet seed phrase" and "Open source, works offline." The picture's address now ends in ?v=8.
+
+## v1.0.159
+The coin cards in the link preview picture are now a tight fan, like a hand of cards someone holds: the bottoms of the cards meet at one point and the tops spread out just enough that each card's logo peeks out. Same order as before, Bitcoin in front, then Ethereum, XRP, Solana and Litecoin. The picture's address now ends in ?v=7.
+
+## v1.0.158
+The coin cards in the link preview picture now have the logo only once, centred at the top above the QR code, as on the app's card. The small corner logos are gone (they can come back with one switch, CORNER_LOGOS, in the picture script). The fan's coins are now Bitcoin in front, then Ethereum, XRP, Solana and Litecoin behind it, in market cap order: XRP and Solana replace Dash and Dogecoin, with their logos from the app. The picture's address now ends in ?v=6.
+
+## v1.0.157
+In the link preview picture, Bitcoin is now the front card of the fan, with Ethereum right behind it and then Dogecoin, Litecoin and Dash, in market cap order. Each coin card shows its logo centred at the top again, above the QR code, as on the app's card bar, and keeps the small logos in two corners. The picture's address now ends in ?v=5.
+
+## v1.0.156
+The coin cards in the link preview picture now look like the app's address cards: each one shows a QR code in the card's dark color with the address in two lines of small monospace text under it, and two of the five are the inverted dark kind, as in the app. The coin logo stays in two corners, like a playing card's number and suit. The fan of five cards (Dash, Litecoin, Bitcoin, Ethereum, Dogecoin) is bigger and sits under the text, and the link is now just under the description. The addresses in the picture are made up and aren't real wallets. The picture's address now ends in ?v=4. The picture now shows the site's planned address, bip.cards, in place of odotan.github.io/cards. The link preview tags still point at odotan.github.io/cards for now, because bip.cards isn't set up yet.
+
 ## v1.0.155
 The poem and seed cards in the link preview picture now look like the app's own boxes: an X at the top left, the label centred at the top ("Your poem" and "12-word mnemonic" with its arrow), the Paste and Copy icons on the poem box and the Copy and Share icons on the seed box at the top right, the poem lines left-aligned in bold, and the seed words in three bold left-aligned columns, read left to right. The picture's address now ends in ?v=3 so apps fetch the new one.
 
