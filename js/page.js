@@ -1089,6 +1089,16 @@ window.addEventListener('DOMContentLoaded', function () {
     // Address i for a coin. Shared with the phone app in index.html.
     const coinAddress = (coin, seed, i, hd) => coin.encode(coinKey(coin, seed, i, hd));
     window.APP_COIN_ADDRESS = coinAddress;
+    // v1.0.233: for the back of an address card in the phone app: the derivation path of address i, its private key, and that key in the coin's usual format.
+    // Worked out on the page when the card is flipped, and never stored or sent anywhere.
+    window.APP_COIN_KEY = coinKey;
+    window.APP_COIN_PATH = (coin, i) => coin.pathAt ? coin.pathAt(i) : coin.path.replace(/\/0$/, '/' + i);
+    const WIF_VERSION = { btc: 0x80, ltc: 0xb0, doge: 0x9e, dash: 0xcc, zec: 0x80 };
+    window.APP_COIN_SECRET = (coin, pk) => {
+      if (WIF_VERSION[coin.id] !== undefined) return { kind: 'WIF', text: base58Check.encode(Uint8Array.from([WIF_VERSION[coin.id], ...pk, 1])) };
+      if (coin.id === 'sol') return { kind: 'base58', text: base58.encode(Uint8Array.from([...pk, ...edPub(pk)])) };
+      return { kind: 'hex', text: toHex(pk) };
+    };
 
     // Derive the first receiving address and public key for a coin, offline.
     function addressFor(mnemonic, coinId) {

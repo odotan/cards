@@ -2,6 +2,171 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.233
+Each address card has an eye icon, a plain line icon in the card's text color, in the card's top-right corner, across from the coin logo. Tapping it flips the card over, turning it sideways like a playing card, to show the back: the derivation path for that address and its private key, in the coin's usual format (WIF for Bitcoin, Litecoin, Dogecoin, Dash and Zcash, the 64-character secret for Solana, and hex for the others), with a line reminding you that anyone with the key can spend from that address. On a card made from a pasted private key, the back shows the key and says there is no derivation path. The eye then shows crossed out; tapping it again flips the card back, and the card flips back by itself after 10 seconds so the key never sits open on screen. The back keeps the card's colors and size. The key is worked out on the page only when the card is flipped and removed when it flips back; it is never stored or sent anywhere. While the back is showing, the Copy and Share icons are hidden and holding the card doesn't make a picture, so the key isn't copied or shared by accident.
+
+## v1.0.232
+The mnemonic card's label, 12-WORD over MNEMONIC together with its dropdown arrow, moves 10 pixels to the left as one group, so it looks centered on the card.
+
+## v1.0.231
+The refresh arrow beside PHRASE is lined up better: it sits 3 pixels higher, so it is centered on the middle of the capital letters, and 6 pixels further left, with about 13 pixels of space between the arrow and the word.
+
+## v1.0.230
+The circular refresh arrow, which makes a new phrase, has moved from the icons on the right of the phrase card to the top of the card, just left of the PHRASE label. It is the same plain line icon in the card's text color, shows only when there is a phrase, and works as before: if you typed, pasted or changed the text, it first asks with the small Replace button. The NEW PHRASE link in the empty box is unchanged.
+
+## v1.0.229
+The address cards have more room around the QR code and the address: the space between the card's edges and its contents is doubled on all four sides, still equal on the left and right. The QR stays the same height as the 3 lines of address text, and the gap between the QR and the text is unchanged. With the extra room the QR shows a little smaller, about 80 points tall for a usual address on a phone, which still scans.
+
+## v1.0.228
+The coin groups sit closer together: the gap between one coin's cards and the next coin's cards is about half what it was in v1.0.226. The dots under each coin's cards are moved up a little closer to those cards, and there is still more space below the dots than above them, so they clearly belong to the cards above.
+
+## v1.0.227
+Changing the number of words now checks the phrase's strength right away, with no typing needed. If the phrase is the one NEW PHRASE made and you haven't changed it, a new, longer phrase is made to match the new number of words, so it is always strong enough (for example, going from 12 to 24 words gives a phrase sized for 24 words). If you typed, pasted or edited the phrase, it stays exactly as it is, and if it is now too weak for the new number of words, the strength bar shows at once so you know to add more.
+
+## v1.0.226
+The "Coins to show" list now looks like the small Remove and Replace pop-ups. It takes the tapped card's colors, inverted, has the same small rounded corners and drop shadow, and opens diagonally below the coin you tapped, moving left or up if it would run off the screen. The page behind it is no longer dimmed. The coins are listed in smaller text with smaller logos, and a coin that shows gets a plain line tick instead of a filled circle. Tap anywhere outside the list to close it.
+
+## v1.0.225
+The coin logo on the address cards is a little smaller: 30 points instead of 36.
+
+## v1.0.224
+The grey haze behind the cards is gone. It came from the deep shadows made for the old dark background, which on the light blue page looked like a second, darker background behind the cards, more so with more cards. The cards now have soft shadows tinted with the page's dark blue. The dots under each coin's cards now sit right under those cards, with a clearly bigger gap before the next coin's cards, so it's clear which cards they belong to.
+
+## v1.0.223
+The page has one plain light blue background from top to bottom, behind the cards and behind the name and version line alike. Leftover layers from the old dark background (a gradient and a fixed background layer) are switched off, every page-level container is see-through, and the phone browser's own top and bottom bars are told to use the same light blue, so no band or edge should show between the card area and the bottom line.
+
+## v1.0.222
+The address cards are back to 3 lines of address text instead of 4, and the QR code is the same height as those 3 lines, so it shows smaller than before. The QR and the text stay centered on the card with equal space on the left and right, and the QR keeps its full quiet zone. For a usual 42-character Bitcoin or Ethereum address on a phone, the QR comes out at about 85 to 95 points tall, which phones still scan easily.
+
+## v1.0.221
+The two lines of the mnemonic card's label, 12-WORD and MNEMONIC, are centered on each other instead of lined up on the left, so they sit symmetrically. The arrow stays beside both lines, centered on them.
+
+## v1.0.220
+The link in the empty box now says NEW PHRASE instead of GENERATE, still in capitals like the other labels. The hint above it still ends "or tap below to generate a new one."
+
+## v1.0.219
+The hint in the empty box now reads "Type or paste a phrase, a BIP39 mnemonic or a private key, or tap below to generate a new one.", with generate in normal lowercase letters. The GENERATE link under it stays in capitals.
+
+## v1.0.218
+The mnemonic card's label now reads as one name, "12-WORD MNEMONIC": 12-WORD on the top line and MNEMONIC under it, with the arrow still beside both lines. The word-count choices read 12-WORD, 15-WORD, 18-WORD, 21-WORD and 24-WORD (they were 12 WORDS and so on).
+
+## v1.0.217
+The refresh arrow now checks before it replaces your own text. If the box still holds the last phrase the app made, refresh makes a new one at once, as before. If you typed, pasted or changed anything, including a pasted mnemonic or private key, tapping refresh first shows a small Replace button, in the same style as the X's Remove button: the card's colors inverted, placed diagonally below the arrow, with a shadow. Tap Replace to get a new phrase; tap anywhere else to keep your text. If the arrow is near the right edge, the button opens below and to the left so it isn't cut off.
+
+## v1.0.216
+The name and version line at the bottom of the page is quieter again: halfway between the faint look of v1.0.204 and the full dark blue of v1.0.214. It is slightly see-through dark blue, a touch smaller at 12.5 pixels, so it is readable without standing out.
+
+## v1.0.215
+The label on the mnemonic card is flipped: the word count ("12 WORDS") is on top and MNEMONIC is under it. The dropdown arrow sits beside the two lines together, centered on both, instead of beside the word count alone, and a tap anywhere on the two lines or the arrow opens the word-count choices.
+
+## v1.0.214
+The name and version line at the bottom of the page is now clearly readable: still small, at 13 pixels, but in full dark blue instead of a faded one. The hint in the empty box now reads "Type or paste a phrase, a BIP39 mnemonic or a private key, or GENERATE a new one.", with GENERATE in capitals to match the link.
+
+## v1.0.213
+The card labels are in capitals: PHRASE on the top card, MNEMONIC on the 12-word card, and the word-count choices read 12 WORDS, 15 WORDS, 18 WORDS, 21 WORDS and 24 WORDS. The GENERATE link in the empty box is in capitals as well, and so are the labels for a pasted mnemonic or private key, so they match.
+
+## v1.0.212
+The QR code and the address on the wide address cards are centered now. The picture used to keep a fixed space for the text, so a short address left a wider gap on the right. Now the picture is cut to fit the address, so the space from the card's left edge to the QR equals the space from the end of the address to the card's right edge, on any screen width. The address is now always split into 4 rows of about equal length, with the text as big as fits so the block of text is about as tall as the QR, and it sits centered beside it.
+
+## v1.0.211
+The strength bar now aims at the strength of the number of words you chose, not always 128 bits: 12 words 128 bits, 15 words 160, 18 words 192, 21 words 224 and 24 words 256. The bar, the "about N of M bits" count and the Weak, Fair, Good and Strong wording all follow the target, and they update at once when you change the number of words, without touching any card's color.
+
+## v1.0.210
+You can now paste a private key into the top box. The page spots two kinds: a WIF key for Bitcoin, Litecoin, Dogecoin or Dash (it starts with 5, K, L, T, 6, Q or 7 and its checksum must match), and a raw key of 64 hex characters, with or without 0x in front. A pasted key has no mnemonic, so the 12-word card is hidden. The label says "Your pasted Bitcoin private key" (or the coin it belongs to, or just "private key" for hex), a short note explains it, and each coin you show gets one address card with that key's own address on it. Everything is worked out on the page and the key is not sent anywhere. An older uncompressed WIF key gets a note that an old wallet may show a different address for it. The hint now reads "Type or paste a phrase, a BIP39 mnemonic or a private key, or tap Generate to get one." Anything that isn't a valid key or mnemonic is still treated as a phrase.
+
+## v1.0.209
+The strength bar that shows while you type ("Fair, keep typing...") now fills in the card's own text color, a shade of the base blues, instead of red, orange and green, and its empty part is a faint tint of the same color. It reads on light and dark cards alike. The words under it still say how strong the phrase is.
+
+## v1.0.208
+Typing, pasting or editing in the top box no longer changes any card's color. The mnemonic and the addresses still update as you type, but every card keeps its color. Colors change only when you tap Generate or the refresh arrow (all the cards) or change the number of words (only the mnemonic card and the address cards).
+
+## v1.0.207
+Tapping into the top box to type now gives it a lighter inside, so it plainly reads as a text field, instead of an outline around it: a whitish area on a light card and a faint light area on a dark card. When you stop typing, the card goes back to one solid color. The link in the empty box says "Generate" again, and the hint reads "Type or paste a phrase or a BIP39 mnemonic, or tap Generate to get one."
+
+## v1.0.206
+The link in the empty box now says "Random phrase" instead of "Generate", and the hint reads "Type or paste a phrase or a BIP39 mnemonic, or tap Random phrase to get one."
+
+## v1.0.205
+The empty box's hint now ends "or tap Generate to get a random poem": "Type or paste a phrase or a BIP39 mnemonic, or tap Generate to get a random poem."
+
+## v1.0.204
+The name and version line at the bottom of the page is a little easier to see: still small and quiet, but slightly bigger and darker on the light blue page.
+
+## v1.0.203
+A card that refreshes now always gets a different color from the one it had. On refresh or Generate, the phrase card and the mnemonic card each pick a new color, never their old one and never each other's. When the word count changes, the mnemonic card changes color while the phrase card keeps its own. The address cards shift to new colors on every refresh, and the first one never matches the mnemonic card. Light or inverted is still chosen at random on top of the new color.
+
+## v1.0.202
+Changing the number of words (say from 15 to 18) no longer touches the phrase card: it keeps its text and its color, with no animation. Only the mnemonic card and the address cards below it change. The phrase card now changes color only when the phrase itself changes.
+
+## v1.0.201
+Refresh and Generate now change the screen once. Before, the new phrase appeared, then a moment later the card changed color when its mnemonic was ready, and that redrew the phrase so its lines animated in a second time. Now the top card takes its new color in the same moment as the new phrase, and the phrase is not redrawn while its text stays the same.
+
+## v1.0.200
+Changing the number of words (12, 15, 18, 21 or 24) now happens at once, with no confirm, and the phrase in the top box stays exactly as it is, whether you typed it, pasted it or made it. Only the mnemonic and its addresses are worked out again at the new length; pick the old number to get the old mnemonic back. Before, a made phrase was replaced by a new one, and the small confirm button was cut off to "Ch". A pasted BIP39 mnemonic keeps its own number of words, so the count can't be changed for it. In the empty box, the big dice is replaced by the word "Generate", underlined like a link in the card's text color, with no box around it, and the hint now reads "Type or paste a phrase or a BIP39 mnemonic, or tap Generate to make one." (a pasted mnemonic was already used as it is; pasted private keys are not handled yet, so the hint leaves them out).
+
+## v1.0.199
+While the top box is empty, a big dice sits in the middle of it, under the hint. It is drawn in the card's text color with thin lines like the other icons, and tapping it makes a random phrase. The small refresh arrow in the corner shows only once there is text in the box, typed, pasted or made, and the dice goes away then. The hint now reads "Type or paste a phrase to turn it into a BIP39 mnemonic, or tap the dice to make one."
+
+## v1.0.198
+Changing the number of words in the 12-word card no longer covers the screen with a "Remove everything?" card. A small button appears just below and to the right of the dropdown, in the same style as the one by the X: the card's own colors inverted, with a drop shadow. It says Change, because a new count replaces the words rather than just removing them. Tap Change to switch, or tap anywhere else to keep the current count.
+
+## v1.0.197
+The coin address cards are wide now instead of tall. The QR code is smaller and sits on the left, with a clear margin of four squares around it so phones can still scan it, and the address runs in a few lines of monospace text to its right, as big as fits. The coin picker, Copy and Share stay along the top. A card is now roughly two and a half times as wide as it is tall, like the phrase and seed cards, and a long press still saves or shares the picture of the card.
+
+## v1.0.196
+The top card is one solid color all the time now, including when it is empty. The lighter text-field area with its outline and inner shadow (added in v1.0.171) is gone, on light and dark cards, empty, filled or while typing. The greyed hint still shows where to type.
+
+## v1.0.195
+The lines of the phrase sit further apart: a little more space within a wrapped line and clearly more space between one line and the next, both when the phrase is shown and while you type in it.
+
+## v1.0.194
+The label in the top box now says just "Phrase" instead of "Your poem", the refresh arrow's label says "Generate a phrase", and the word-count question says "a new phrase". In the 12-word card, the label is now two lines, "Mnemonic" with the word-count dropdown under it ("12 words", "24 words" and so on), so on a phone it no longer runs into the Copy icon. The words start a little lower to make room.
+
+## v1.0.193
+Fixes two problems from the last few versions. On opening the page, the poem box was short with empty light blue space under it: moving the title to the bottom left the box in a row sized to its contents, because an older three-row layout rule still won. The box now fills the top of the screen again, with the refresh arrow, Paste and Copy inside it. And after making a poem, the poem card showed a frame and a second color: tapping the refresh arrow, which sits inside the box, counted as working in the text field, so the field look came back. Now only typing in the box brings back that look, so the card stays one solid color after Generate.
+
+## v1.0.192
+The sparkle icon in the poem box is now a circular refresh arrow, drawn like the Paste and Copy icons. It makes the first poem and then another each time you tap it. The hint now reads "Type or paste a phrase to turn it into a BIP39 mnemonic, or tap the refresh arrow to make one."
+
+## v1.0.191
+With the title gone from the top, the empty poem box's greyed hint now says what the app does: "Type or paste a phrase to turn it into a BIP39 mnemonic, or tap the sparkle to make one."
+
+## v1.0.190
+The title "Phrase to BIP39 mnemonic" and the version number are gone from the top of the screen. They now sit at the very bottom of the page in tiny, faint letters, for testers. The poem box takes the space the title used to have.
+
+## v1.0.189
+The page background is now the base light blue, the Generate button's light color, instead of Burgundy night. The title, the version number, the status line, the coin list heading and the address dots are now the base dark blue so they read on it. So that no card melts into the page, cards in the three light blue palette colors (Glacier, Deep Blue and Indigo) are always shown inverted, dark with light text; the other colors are still light or inverted at random. The empty poem box starts dark blue. The link preview picture still shows the old background and will need redrawing to match.
+
+## v1.0.188
+Fixes the empty screen from v1.0.185. An older style rule still forced the Generate card to show, so it filled most of the screen, the poem box was squeezed to a thin strip at the bottom and the text under it ran past the bottom edge. The Generate card is now really hidden, so the empty screen is just the title and the poem box filling the top, with the sparkle icon in it.
+
+## v1.0.187
+The empty poem box's hint is shorter: "Paste your phrase, or tap the sparkle to make one." It stays greyed out.
+
+## v1.0.186
+The empty poem box's hint is greyed out and lighter, so it reads as a hint rather than as text, and it now says what to do: "Already have a poem or seed words? Paste them here. Or tap the sparkle to make a new poem."
+
+## v1.0.185
+The separate Generate card is gone. The poem box now fills the top of the screen by itself, and a small sparkle icon sits with its Paste and Copy icons, drawn the same way (same size, line and color). Tap the sparkle to make a poem; once there is a poem, the same sparkle makes another. The empty box says "Tap the sparkle to make a poem, or paste or type your own". The new cards appear right under the poem box, so the page no longer scrolls after Generate. Clearing with the X eases the box back to full height.
+
+## v1.0.184
+The 12-word card is one solid color again, light or inverted. In v1.0.180 an inverted seed card had a tinted box inside it, so it showed two colors, and its Copy and other icons were drawn in the card's own background color, so they were hard to see. Now the words sit straight on the card's color, and the icons always use the card's text color (dark on a light card, light on a dark one), the same as on the poem card.
+
+## v1.0.183
+Generate is now one motion instead of two. Before, the button shrank and the poem card appeared, and only then did the page scroll. Now the page works out where it will end up before anything moves, and the scroll runs on the same timing and the same easing as the resize, so the button slides up while it shrinks, all in about half a second. Generate another scrolls the same way.
+
+## v1.0.182
+The Remove button now appears diagonally from the X, just below it and to its right, instead of straight beside it, and it has a clear drop shadow so it plainly floats above the card.
+
+## v1.0.181
+An inverted poem card is one solid color again once it holds a poem. In v1.0.180 the poem area kept a lighter tint, so the card looked like a frame around a different colored center. Now, as on the light cards, the text-field look shows only while the box is empty or while you are typing in it.
+
+## v1.0.180
+The poem box and the seed box can now be inverted too, not only the coin address cards: each time you generate, each of them gets one of the palette colors, and about half the time it is the inverse, with the dark color as the card and the light color as the text. On an inverted card the buttons turn the card's light color with dark text, the text and word areas get a subtle lighter tint, and the Remove button next to the X still takes that card's colors inverted. The Generate button stays dark blue, as before.
+
+## v1.0.179
+The Remove button that appears next to the X now takes its own card's colors, inverted: the card's dark color as the button and the card's light color as the text. On the light blue poem card it is dark blue with light blue text, on the seed card it uses the seed card's dark and light colors, and so on for whichever color a card has.
+
 ## v1.0.178
 The X on the poem box and the seed box is a plain X again, with no circle around it, now drawn exactly like the Paste and Copy icons next to it: the same size, the same line thickness, the same rounded line ends and the same full ink color (the old X was thinner and paler).
 

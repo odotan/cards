@@ -41,6 +41,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#C8D3EA">  <!-- v1.0.223: the phone browser's own bars take the page's light blue -->
+  <meta name="color-scheme" content="light">
   <meta name="description" content="Turn any text into a crypto seed phrase. Open source. Works offline.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Phrase to BIP39 mnemonic">
@@ -63,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.178';
+    const PAGE_VERSION = 'v1.0.233';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -279,6 +281,7 @@
     /* v1.0.30: strength meter under the phrase. */
     #a_meter { margin: 8px 4px 2px; }
     #a_meterBar { height: 8px; border-radius: 4px; background: #00000022; overflow: hidden; }
+    #a_app #a_meterBar { background: color-mix(in srgb, var(--ink, #1b335f) 18%, transparent); }  /* v1.0.209: the empty part is a faint tint of the same ink */
     #a_meterFill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .2s, background .2s; }
     #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print { #a_meter { display: none; } }
@@ -423,6 +426,7 @@
     #a_addrBox .a_card .a_cardbar { position: relative; }
     .a_coinIcon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); pointer-events: none; font: 800 34px/1 -apple-system, system-ui, sans-serif; }
     .a_coinIcon svg { width: 36px; height: 36px; }
+    .a_card .a_coinWrap .a_coinIcon { width: 34px !important; height: 34px !important; font-size: 28px !important; } .a_card .a_coinWrap .a_coinIcon svg { width: 30px !important; height: 30px !important; }  /* v1.0.225: a little smaller on the address cards (was 36px) */
     /* v1.0.96: every pastel card gets a slight diagonal shade (lighter top left, a touch darker bottom right) and a soft shadow, for a 3D look */
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_confirm .a_confirmCard { background-image: linear-gradient(135deg, #ffffff59 0%, #ffffff00 55%, #0000001a 100%) !important; }
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 1px 2px #00000014, 0 6px 16px #00000024 !important; }
@@ -434,6 +438,13 @@
     #a_seedWrap .a_seedLabel .a_chev { right: auto !important; left: 4px; }
     #a_seedWrap .a_seedLabel .a_cardCoin { padding-left: 24px !important; padding-right: 6px !important; }
     .a_card .a_coinWrap .a_chev { margin-left: 0 !important; margin-right: 2px; }
+    /* v1.0.180: an inverted poem or seed box gets the same sheen, buttons in the card's light color with dark text, and darker wells */
+    #a_phraseCard.a_inv, #a_seedCard.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }
+    /* v1.0.184: the seed card is one solid color in both schemes, and its icons always use the card's ink (the light color on an inverted card), so they stand out */
+    #a_seedCard #a_seed, #a_seedCard #a_seed div { background: transparent !important; }
+    #a_seedCard #a_seedWrap #a_seedbar button, #a_seedCard #a_seedWrap #a_seedbar .pr { color: var(--ink) !important; }
+    /* v1.0.181: on an inverted poem card the text-field tint shows only while empty or being typed in; with a poem in it the card is one solid color, like the light cards */
+    #a_phraseCard.a_inv #a_txtWrap:not(.hasClear), #a_phraseCard.a_inv #a_txtWrap:has(#a_txt:focus) { background: #ffffff1a; }
     #a_addrBox .a_card.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }  /* v1.0.144: inverted cards get a lighter sheen, as on the samples page */
     #a_addrBox .a_card, #a_seedCard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }  /* v1.0.139: hold to save */
     #a_addrBox .a_card img { -webkit-touch-callout: none; pointer-events: none; }
@@ -490,6 +501,16 @@
     #a_coinMenu .a_coinCheck svg { width: 24px; height: 24px; }
     #a_coinMenu .a_coinItem:not(.on) .a_coinCheck { opacity: .4; }
     #a_coinMenu .a_coinItem.last .a_coinCheck { opacity: .55; }
+    /* v1.0.226: the coin list looks like the small Remove and Replace pop-ups: the card's colors inverted, small squircle corners, a drop shadow, no dimmed page, plain line ticks, placed diagonally below the coin it was opened from */
+    #a_app ~ #a_coinMenu, body > #a_coinMenu { background: transparent !important; display: block !important; padding: 0 !important; }
+    #a_coinMenu .a_coinMenuCard { position: absolute; width: max-content !important; min-width: 200px; max-width: calc(100vw - 24px) !important; max-height: calc(100vh - 24px) !important; padding: 6px !important; border-radius: 12px !important; background: var(--pop-bg, #1C2840) !important; background-image: none !important; color: var(--pop-fg, #C8D3EA) !important; --ink: var(--pop-fg, #C8D3EA); box-shadow: 0 3px 6px #00000066, 0 12px 28px #0000008c !important; transform-origin: top left; animation: a_popIn .18s ease-out; }
+    @supports (corner-shape: squircle) { #a_coinMenu .a_coinMenuCard { border-radius: 20px !important; } }
+    #a_coinMenu .a_coinMenuHead { font-size: 13px !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .04em; opacity: .65 !important; padding: 6px 10px 4px !important; }
+    #a_coinMenu .a_coinItem { gap: 10px !important; padding: 8px 10px !important; border-radius: 10px !important; font-size: 15px !important; color: inherit !important; }
+    #a_coinMenu .a_coinItem.on { background: transparent !important; }
+    #a_coinMenu .a_coinItem:active { background: #ffffff1f !important; }
+    #a_coinMenu .a_coinItemIcon { width: 24px !important; height: 24px !important; font-size: 19px !important; } #a_coinMenu .a_coinItemIcon svg { width: 22px !important; height: 22px !important; }
+    #a_coinMenu .a_coinCheck { width: 22px !important; height: 22px !important; opacity: 1 !important; } #a_coinMenu .a_coinCheck svg { width: 22px !important; height: 22px !important; }
     #a_coinMenu .a_coinDone { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
     /* v1.0.121: mnemonic label on the same line as the icons and the X */
     #a_seedWrap .a_boxLabel.a_seedLabel { top: 6px !important; bottom: auto !important; height: 40px; line-height: 40px !important; align-items: center !important; }
@@ -498,6 +519,14 @@
     /* v1.0.145: deeper shadows so the cards look lifted off the page */
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 3px 6px #00000066, 0 14px 28px #00000080, 0 28px 56px #00000059 !important; }
     #a_addrBox .a_addrs { padding-top: 12px !important; padding-bottom: 40px !important; }
+    /* v1.0.224: on the light page the deep shadows made a grey haze behind the cards that read as a second background; the shadows are now soft and tinted with the page's dark blue */
+    #a_app #a_phraseCard, #a_app #a_seedCard, #a_app #a_addrBox .a_card { box-shadow: 0 1px 3px #1C284026, 0 6px 16px #1C28401f !important; }
+    /* v1.0.224: the dots sit right under the cards they belong to, with a bigger gap before the next coin's cards */
+    #a_app #a_addrBox .a_addrs { padding-bottom: 6px !important; }  /* v1.0.228: dots closer to the cards above (was 14px) */
+    #a_app .a_dots { margin-top: 0 !important; min-height: 20px !important; }
+    #a_app .a_dot { height: 20px !important; }
+    #a_app .a_coinRow { margin-top: 16px !important; }  /* v1.0.228: the next coin's cards come closer (was 30px) */
+    #a_app #a_dots { margin-bottom: 0 !important; }
     /* The Generate button and the poem box share one screen's height with the title and the gaps around them */
     /* The title, the Generate button and the poem box fill 90% of the screen, so the next card peeks out below; the button and the poem box split what the title leaves equally */
     #a_top { display: flex !important; flex-direction: column !important; min-height: 90svh; box-sizing: border-box; }
@@ -509,14 +538,14 @@
     #a_txtWrap:not(.hasClear) #a_txt, #a_txtWrap:not(.hasClear) #a_poemView, #a_phraseCard > #a_txt { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; overflow-y: auto !important; box-sizing: border-box; }  /* the poem scrolls inside its box, so the box stays the same height as the button */
     /* The poem box reads as a text field: a lighter inset well with a thin outline inside the card, and a stronger outline while typing */
     #a_phraseCard #a_txtWrap { background: #ffffff59; border: 1.5px solid #1c284047; border: 1.5px solid color-mix(in srgb, var(--ink, #1c2840) 28%, transparent); border-radius: 16px; box-shadow: inset 0 2px 5px #0000002e; cursor: text; transition: border-color .15s, box-shadow .15s; }
-    #a_phraseCard #a_txtWrap:focus-within { border-color: var(--ink, #1c2840); box-shadow: inset 0 2px 5px #0000002e, 0 0 0 3px #1c284026; }
+    #a_phraseCard #a_txtWrap:has(#a_txt:focus) { border-color: var(--ink, #1c2840); box-shadow: inset 0 2px 5px #0000002e, 0 0 0 3px #1c284026; }
     @supports (corner-shape: squircle) { #a_phraseCard #a_txtWrap { corner-shape: squircle; border-radius: 20px; } }
     /* Once the box holds a poem it grows to show all of it, and drops the text-field look so the card reads as one solid card (the outline comes back while editing) */
     #a_app #a_top:has(#a_txtWrap.hasClear) { height: auto; min-height: 0; grid-template-rows: auto minmax(70px, 22svh) auto auto; }  /* after Generate the button drops to about half its height and the poem card takes the height of its poem */
     #a_app #a_top:has(#a_txtWrap.hasClear) #a_phraseCard { flex: 1 0 auto !important; }
     #a_app #a_phraseCard #a_txtWrap.hasClear { flex: 1 0 auto !important; }
     #a_app #a_txtWrap.hasClear #a_txt, #a_app #a_txtWrap.hasClear #a_poemView { overflow-y: visible !important; }
-    #a_phraseCard #a_txtWrap.hasClear:not(:focus-within) { background: transparent; border-color: transparent; box-shadow: none; }
+    #a_phraseCard #a_txtWrap.hasClear:not(:has(#a_txt:focus)) { background: transparent !important; border-color: transparent; box-shadow: none; }  /* v1.0.193: only typing in the box brings back the field look, not tapping one of its icons */
     /* The top area is exactly 90% of the screen: title on top, then two rows of equal height for the button and the poem box */
     #a_app #a_top { display: grid !important; grid-template-rows: auto minmax(140px, 1fr) minmax(140px, 1fr) auto; grid-template-columns: 100%; height: 90svh; min-height: 0; }
     #a_app #a_top > #a_gogrp, #a_app #a_top > .row { height: auto !important; max-height: none !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
@@ -536,16 +565,86 @@
     /* The X icon matches the other icons: same size, same ink */
     #a_clear, #a_seedClear { width: 40px !important; height: 40px !important; top: 6px !important; opacity: 1 !important; color: var(--ink) !important; }
     /* A small Remove button right next to the X, instead of a full-screen card */
-    #a_confirmPop { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 10px; width: max-content; max-width: min(280px, calc(100% - 64px)); box-sizing: border-box; padding: 0; border-radius: 12px; background: var(--ink, #1b335f); color: #f2f4f8; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; box-shadow: 0 8px 24px #00000059; transform-origin: top left; animation: a_popIn .18s ease-out; cursor: default; }
+    #a_confirmPop { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 10px; width: max-content; max-width: min(280px, calc(100% - 64px)); box-sizing: border-box; padding: 0; border-radius: 12px; background: var(--pop-bg, var(--ink, #1b335f)); color: var(--pop-fg, #f2f4f8); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; box-shadow: 0 3px 6px #00000066, 0 12px 28px #0000008c;  /* v1.0.182: a clear drop shadow so it floats above the card */ transform-origin: top left; animation: a_popIn .18s ease-out; cursor: default; }
     @keyframes a_popIn { from { opacity: 0; transform: translateX(-6px) scale(.9); } to { opacity: 1; transform: none; } }
     #a_confirmPop .a_popBtns { display: flex; gap: 8px; }
     #a_confirmPop button { flex: 1; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; font: inherit; cursor: pointer; }
     #a_confirmPop .a_no { background: #ffffff26; color: inherit; }
-    #a_confirmPop .a_yes { background: var(--ink, #1b335f); color: #f2f4f8; min-height: 40px; padding: 0 16px; font-weight: 700; }  /* v1.0.177: just one Remove button, no text */
+    #a_confirmPop .a_yes { background: var(--pop-bg, var(--ink, #1b335f)); color: var(--pop-fg, #f2f4f8); min-height: 40px; padding: 0 16px; font-weight: 700; }  /* v1.0.177: just one Remove button, no text */
     #a_confirmPop button:active { opacity: .8; }
     @supports (corner-shape: squircle) { #a_confirmPop, #a_confirmPop button { corner-shape: squircle; } #a_confirmPop { border-radius: 20px; } }
     .printing #a_confirmPop { display: none; }
     @media (prefers-reduced-motion: reduce) { #a_poemView.a_poemIn > div, #a_confirmPop { animation: none; } }
+    /* v1.0.185: no Generate card. The poem box fills the top area on its own, with a small generate icon among its icons (set GO_ICON = false to bring the card back) */
+    /* v1.0.189: the page is the base light blue (the Generate button's light color) instead of Burgundy night; text on the page is the base dark blue */
+    html, body { background: #C8D3EA !important; color: #1C2840 !important; }
+    /* v1.0.223: one plain light blue behind everything: no gradient, no fixed layer, and every page-level container see-through, so the card area and the bottom line share one background */
+    html, body { background-image: none !important; background-color: #C8D3EA !important; background-attachment: scroll !important; min-height: 100%; color-scheme: light; }
+    html { height: 100%; } body { min-height: 100vh; min-height: 100dvh; }
+    #a_app, #a_top, #a_out, #a_status, #a_addrBox, #a_addrs, .a_addrs, #a_dots, .a_dots, #a_app > .row, #a_app #a_title.a_foot { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+    #a_app #a_title { color: #1C2840; } #a_app #a_title span { color: #1C2840; opacity: .55; }
+    #a_app #a_status { color: #1C2840; opacity: .75; }
+    #a_app #a_addrBox, #a_app #a_addrBox h3, #a_app #a_addrBox #a_hint, #a_app .a_dot, #a_app .a_dotGap { color: #1C2840 !important; }
+    /* v1.0.190: the name and version move from the top to the very bottom of the page, tiny and faint, for testers */
+    #a_app.goIcon.titleBottom #a_top, #a_app.titleBottom #a_top { grid-template-rows: minmax(140px, 1fr) auto; }  /* v1.0.193: two classes, so this outranks the three-row rule of v1.0.185 that left the poem box short */
+    #a_app.goIcon.titleBottom #a_top:has(#a_txtWrap.hasClear), #a_app.titleBottom #a_top:has(#a_txtWrap.hasClear) { grid-template-rows: auto auto; }
+    #a_app #a_title.a_foot { font-size: 12.5px; font-weight: 600; text-align: center; margin: 28px 0 12px; color: #1C2840 !important; opacity: 0.85 !important; }  /* v1.0.216: midway between v1.0.204 (12px at 70%) and v1.0.214 (13px at 100%) */
+    #a_app #a_title.a_foot span { font-size: 12.5px; font-weight: 600; color: #1C2840 !important; opacity: 1 !important; margin-left: 4px; }
+    /* v1.0.194: the seed box label is two lines, "Mnemonic" over the word-count dropdown, so it no longer runs into the Copy icon on a phone */
+    #a_app #a_seedWrap .a_boxLabel.a_seedLabel { flex-direction: column !important; height: auto !important; line-height: 1.2 !important; gap: 0 !important; align-items: center !important; }
+    #a_app #a_seedWrap .a_seedLabel .a_seedWord1 { font-size: 14px; font-weight: 600; opacity: .65; line-height: 18px; }
+    #a_app #a_seedWrap .a_seedLabel .a_countWrap { height: 26px !important; }
+    #a_app #a_seedWrap .a_seedLabel .a_cardCoin { height: 26px !important; line-height: 26px !important; }
+    #a_app #a_seedCard #a_seed { padding-top: 62px !important; }
+    /* v1.0.195: more space between the phrase's lines */
+    #a_app #a_poemView { line-height: 1.3 !important; }
+    #a_app #a_poemView > div { margin-bottom: .85em !important; }
+    #a_app #a_txt { line-height: 1.6; }
+    /* v1.0.196: the poem box is one solid color at all times, empty, filled or while typing: no tinted field, outline or inner shadow inside the card */
+    #a_app #a_phraseCard #a_txtWrap, #a_app #a_phraseCard.a_inv #a_txtWrap { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+    #a_app #a_phraseCard #a_txt, #a_app #a_phraseCard #a_poemView { background: transparent !important; }
+    /* v1.0.197: the wide address card picture fills the card's width */
+    #a_app #a_addrBox .a_card img.a_wideImg { width: 100% !important; max-width: none !important; height: auto; margin: 0 !important; }
+    /* v1.0.199: the big dice in the middle of the empty box, in the card's ink like the other icons */
+    #a_app #a_dice { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); z-index: 3; padding: 10px 14px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 20px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }  /* v1.0.200: the word Generate as a link in the card's text color, no box */
+    #a_app #a_dice:active { opacity: .6; }
+    #a_app #a_dice[hidden], #a_app #a_genIcon[hidden] { display: none !important; }
+    /* v1.0.233: the eye icon and the back of an address card */
+    #a_addrBox .a_card { position: relative; }
+    #a_addrBox .a_card .a_cardbar .a_eye { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; cursor: pointer; }
+    #a_addrBox .a_card .a_cardbar .a_eye:active { background: #00000014 !important; }
+    #a_addrBox .a_card.a_flipped .a_wideImg { visibility: hidden; }
+    #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy { visibility: hidden; }  /* no copying or sharing while the key shows */
+    #a_addrBox .a_card .a_back { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 2px 22px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); text-align: left; overflow: hidden; user-select: text; -webkit-user-select: text; }
+    #a_addrBox .a_card .a_backLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin-top: 4px; }
+    #a_addrBox .a_card .a_backValue { font: 600 12.5px/1.35 ui-monospace, Menlo, monospace; word-break: break-all; }
+    #a_addrBox .a_card .a_backNote { font-size: 11px; opacity: .65; margin-top: 6px; }
+    #a_app #a_txtWrap #a_genIcon.a_genByLabel { position: absolute; top: 6px; left: 0; z-index: 3; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }  /* v1.0.230: next to the PHRASE label, same line icon and card ink */
+    #a_app #a_txtWrap #a_genIcon.a_genByLabel:active { background: #00000014; }
+    .printing #a_dice { display: none; }
+    /* v1.0.207: while typing, the box gets a lighter inside so it plainly reads as a text field, with no outline; otherwise the card stays one solid color */
+    #a_app #a_phraseCard #a_txtWrap:has(#a_txt:focus) { background: #ffffff8c !important; border-color: transparent !important; box-shadow: none !important; transition: background .15s; }
+    #a_app #a_phraseCard.a_inv #a_txtWrap:has(#a_txt:focus) { background: #ffffff26 !important; }
+    #a_app #a_phraseCard #a_txt:focus, #a_app #a_phraseCard #a_txt:focus-visible { outline: none !important; box-shadow: none !important; }
+    /* v1.0.210: a pasted private key has no mnemonic, so the mnemonic card is hidden and a short note sits in the top card */
+    #a_app.keyMode #a_seedCard, #a_app.keyMode #a_meter { display: none !important; }
+    #a_keyNote { margin: 8px 6px 2px; font-size: 14px; line-height: 1.35; color: var(--ink); opacity: .8; }
+    /* v1.0.213: the card labels in capitals: PHRASE, MNEMONIC, 12 WORDS, YOUR PASTED ... */
+    #a_app .a_boxLabel, #a_app #a_seedWrap .a_seedLabel .a_seedWord1, #a_app #a_countPick, #a_app #a_dice { text-transform: uppercase; letter-spacing: .04em; }
+    /* v1.0.215: the mnemonic card's label: arrow on the left, then "12 WORDS" over "MNEMONIC"; the real dropdown lies invisibly over the whole block */
+    #a_app #a_seedWrap .a_seedLabel .a_countWrap.a_twoLine { position: relative; display: inline-flex !important; flex-direction: row; align-items: center; gap: 4px; height: auto !important; padding: 2px 4px; }
+    #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_chev { position: static !important; flex: none; }
+    #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedCol { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }  /* v1.0.221: the two lines centered on each other */
+    #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedCount { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+    #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedWord1 { font-size: 14px; font-weight: 600; opacity: .65; line-height: 1.2; }
+    #a_app #a_seedWrap .a_seedLabel .a_twoLine select.a_cardCoin { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; padding: 0 !important; opacity: 0 !important; cursor: pointer; }
+    #a_app #a_seedWrap .a_boxLabel.a_seedLabel { flex-direction: row !important; height: auto !important; }
+    #a_app #a_seedWrap .a_boxLabel.a_seedLabel { transform: translateX(calc(-50% - 10px)) !important; }  /* v1.0.232: the whole label with its arrow moves 10px left, so the group looks centered on the card */
+    #a_app.goIcon #a_gogrp, #a_app.goIcon #a_top > #a_gogrp { display: none !important; }  /* v1.0.188: the second selector outranks the older rule that forced the group to show */
+    /* v1.0.186: the empty box's hint is greyed out, so it reads as a hint and not as text */
+    #a_app #a_phraseCard #a_txt::placeholder { color: var(--ink) !important; opacity: .42 !important; font-weight: 500 !important; }
+    #a_app.goIcon #a_top { grid-template-rows: auto minmax(140px, 1fr) auto; }
+    #a_app.goIcon #a_top:has(#a_txtWrap.hasClear) { grid-template-rows: auto auto auto; }
 </style>
 </head>
 
@@ -554,12 +653,12 @@
    <div id="a_top">
     <div id="a_title">Phrase to BIP39 mnemonic <span></span></div>
     <div id="a_gogrp">
-      <button id="a_go">Generate poem and BIP39 mnemonic</button>
+      <button id="a_go">Generate phrase and BIP39 mnemonic</button>
     </div>
     <div class="row">
       <div id="a_phraseCard">
         <h3 class="a_cardTitle">natural language phrase</h3>
-        <textarea id="a_txt" rows="1" placeholder="Generate, paste or type your phrase"></textarea>
+        <textarea id="a_txt" rows="1" placeholder="Type or paste a phrase, a BIP39 mnemonic or a private key, or tap below to generate a new one."></textarea>
         <div id="a_pcbar"><button id="a_paste" data-icon="1" aria-label="Paste" title="Paste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg></button><button id="a_copy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button></div>
         <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
       </div>
@@ -848,7 +947,7 @@
         setTimeout(function () { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
       }
       // v1.0.121: the coin list is our own card (a phone's built-in list can't show logos)
-      function openCoinMenu(row) {
+      function openCoinMenu(row, anchor) {
         // v1.0.129: the coin list is a checklist. Tapping a coin turns its card on or off; nothing is swapped. At least one coin stays on.
         const old = document.getElementById('a_coinMenu'); if (old) old.remove();
         const bg = document.createElement('div'); bg.id = 'a_coinMenu';
@@ -868,6 +967,7 @@
             const t = document.createElement('span'); t.textContent = c.name; btn.append(t);
             const ck = document.createElement('span'); ck.className = 'a_coinCheck';
             ck.innerHTML = shown ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+            ck.innerHTML = shown ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '';  // v1.0.226: a plain line tick for coins that show, nothing for the rest
             // v1.0.136: the Only button is gone (Ofir didn't like it)
             btn.append(ck);
             btn.onclick = function () {
@@ -880,6 +980,24 @@
         };
         draw();
         document.body.append(bg);
+        // v1.0.226: the list takes the tapped card's colors, inverted, and opens diagonally below the coin, flipping or sliding so it stays on screen
+        if (anchor) {
+          const cardEl = anchor.closest('.a_card') || anchor.parentElement, cs = getComputedStyle(cardEl);
+          const light = /rgba\([^)]*,\s*0\)|transparent/.test(cs.backgroundColor) ? '#C8D3EA' : cs.backgroundColor;
+          card.style.setProperty('--pop-bg', cs.color); card.style.setProperty('--pop-fg', light);
+          const place = function () {
+            const ar = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+            let left = ar.right - 2, top = ar.bottom - 2, origin = 'top left';
+            if (left + cw > vw - 12) { left = Math.max(12, ar.left - cw + 2); origin = 'top right'; }
+            if (top + ch > vh - 12) { top = Math.max(12, ar.top - ch + 2); origin = origin.replace('top', 'bottom'); }
+            card.style.left = left + 'px'; card.style.top = top + 'px'; card.style.transformOrigin = origin;
+          };
+          place();
+          const esc = function (e) { if (e.key === 'Escape') { bg.remove(); document.removeEventListener('keydown', esc); } };
+          document.addEventListener('keydown', esc);
+        } else {
+          card.style.left = '50%'; card.style.top = '50%'; card.style.transform = 'translate(-50%, -50%)';
+        }
       }
       function removeRow(row) {
         const i = ROWS.indexOf(row); if (i < 0 || ROWS.length < 2) return;
@@ -889,23 +1007,52 @@
         ROWS.forEach(fillRow);
       }
       function fillRow(row) {
-        row.el.replaceChildren(); row.shown = 0;
-        if (row.wrap) row.wrap.hidden = !master;
+        row.el.replaceChildren(); row.shown = 0; if (window.RECOLOR) row.off = (row.off || 0) + 1;  // v1.0.203: each refresh shifts the address cards' colors (v1.0.208: only on Generate, refresh or a word-count change)
+        if (row.wrap) row.wrap.hidden = !(master || window.KEYMODE);
         if (master) { addCards(row, 3); row.el.scrollLeft = 0; }
+        else if (window.KEYMODE) { addCards(row, 1); row.el.scrollLeft = 0; }  // v1.0.210: one key, one address per coin
         drawDots(row);
       }
       function addressAt(row, i) {
+        if (window.KEYMODE) return row.coin.encode(window.KEYMODE.key);   // v1.0.210: the pasted key itself, on this coin
         return window.APP_COIN_ADDRESS(row.coin, seedBytes, i, master);   // v1.0.133: shared with js/page.js, so ed25519 coins work too
       }
       // Draw one address card as a picture, so a long press can save or share it.
       var ADDR_TITLE = false; var ADDR_COIN_IN_BAR = true;  // set to true to bring back the "BTC address 1" title on each card
       var ADDR_ICONS = true;   // set to false to bring back the Copy and Print or save word buttons
+      // v1.0.197: a wide card: the QR on the left and the address in a few lines on the right, so the card is landscape like the others (set ADDR_WIDE = false for the tall card)
+      var ADDR_WIDE = true;
+      function cardImageWide(title, addr, ink) {
+        const q = HIU.qrcode(0, 'M'); q.addData(addr); q.make();
+        const n = q.getModuleCount(), cell = 6, qs = n * cell, pad = cell * 4;   // a quiet zone of four modules, as the QR standard asks
+        const edge = pad * 2;   // v1.0.229: more room between the card's edges and the QR and text (the gap between QR and text stays one quiet zone)
+        const H = qs + edge * 2;
+        const mg = document.createElement('canvas').getContext('2d');
+        // v1.0.222: the address takes 3 rows again (was 4 in v1.0.212), and the QR is exactly as tall as those 3 rows; the picture fills the card's width, so the QR shows smaller than before
+        const ADDR_ROWS = 3;
+        const per = Math.ceil(addr.length / ADDR_ROWS), lhq = qs / ADDR_ROWS;
+        const best = { nl: ADDR_ROWS, per: per, fs: Math.max(12, Math.floor(lhq / 1.3)) };
+        const lh = Math.round(lhq);
+        const lines = addr.match(new RegExp('.{1,' + best.per + '}', 'g')) || [addr];
+        // v1.0.212: the picture is cut to fit the text, so the gap right of the address equals the gap left of the QR and the two sit centered on the card
+        if (mg) mg.font = best.fs + 'px ui-monospace, Menlo, monospace';
+        const tw = Math.ceil(Math.max.apply(null, lines.map(function (l) { return mg ? mg.measureText(l).width : l.length * best.fs * 0.6; })));
+        const W2 = edge + qs + pad + tw + edge;
+        const cv = document.createElement('canvas'); cv.width = W2; cv.height = H;
+        const g = cv.getContext('2d'); g.fillStyle = ink;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(edge + c * cell, edge + r * cell, cell, cell);
+        g.font = best.fs + 'px ui-monospace, Menlo, monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        const tx = edge + qs + pad, ty = H / 2 - (lines.length - 1) * lh / 2;
+        lines.forEach(function (l, i) { g.fillText(l, tx, ty + i * lh); });
+        const img = document.createElement('img'); img.src = cv.toDataURL('image/png'); img.alt = title + ' ' + addr; img.className = 'a_wideImg';
+        return img;
+      }
       function cardImage(title, addr, bg, ink) {
+        if (ADDR_WIDE) return cardImageWide(title, addr, ink);
         const q = HIU.qrcode(0, 'M'); q.addData(addr); q.make();
         const n = q.getModuleCount(), cell = 8, pad = 40, qs = n * cell, W = qs + pad * 2;
         // v1.0.135: the address is smaller and split into two lines of the same length (three only if two would need tiny text)
-        const mg = document.createElement('canvas').getContext('2d'); if (mg) mg.font = '20px ui-monospace, Menlo, monospace';
-        const cw20 = (mg ? mg.measureText('0123456789abcdefABCDEF').width / 22 : 12) || 12;
+        const mg = document.createElement('canvas').getContext('2d');
         let nl = 2, per = Math.ceil(addr.length / 2), fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20)));
         if (fs < 14) { nl = Math.ceil(addr.length * cw20 * 14 / 20 / (W - 24)); per = Math.ceil(addr.length / nl); fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20))); }
         const lh = Math.round(fs * 1.4);
@@ -929,10 +1076,20 @@
       let lastPastel = null;
       function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the poem and seed boxes always use the plain pastel; only address cards get inverted
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
-      function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.color = p[1]; }
+      function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.setProperty('--paper', p[0]); el.style.color = p[1]; }
+      // v1.0.180: the poem and seed boxes can be inverted too, like the address cards: about half the time the dark ink is the background and the light color the text
+      // v1.0.189: on the light blue page, the light blue palette colors (Glacier, Deep Blue, Indigo) would melt into the background, so those cards are always inverted
+      const NEAR_PAGE = ['#C8DDEA', '#C8D3EA', '#C8CCEA'];
+      // v1.0.203: a card that refreshes always gets a different color from the one it had, and never the color of the other top card
+      function paintCard(el) {
+        const other = el.id === 'a_phraseCard' ? $('a_seedCard') : $('a_phraseCard');
+        const pool = PASTELS.filter(function (q) { return q[0] !== el._base && q[0] !== (other && other._base); });
+        let p = pool[Math.floor(Math.random() * pool.length)] || pastel(); el._base = p[0];
+        const inv = NEAR_PAGE.includes(p[0]) || Math.random() < 0.5; if (inv) p = [p[1], p[0]]; paint(el, p); el.classList.toggle('a_inv', inv);
+      }
       // v1.0.141: the Generate button and the poem box take palette colors too, from the first load
       function paintGo() { const g = $('a_go'); if (!g) return; const p = ['#1C2840', '#C8D3EA']; g.style.setProperty('background-color', p[0], 'important');  /* v1.0.142: always Deep Blue (dark), never changes */ g.style.setProperty('color', p[1], 'important'); }
-      setTimeout(function () { paintGo(); const pc = $('a_phraseCard'); if (pc && !pc.style.background) paint(pc, ['#C8D3EA', '#1C2840']); }, 0);  // v1.0.143: the poem box starts as the inverse of the button (light Deep Blue)
+      setTimeout(function () { paintGo(); const pc = $('a_phraseCard'); if (pc && !pc.style.background) { paint(pc, ['#1C2840', '#C8D3EA']); pc.classList.add('a_inv'); } }, 0);  // v1.0.189: dark Deep Blue, since the page is now its light color  // v1.0.143: the poem box starts as the inverse of the button (light Deep Blue)
       // v1.0.94: simple one-colour coin symbols (our own drawings), shown in the card's ink colour
       function coinIcon(id) {
         const sv = function (inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' + inner + '</svg>'; };
@@ -967,12 +1124,50 @@
         };
         return icons[id] || '';
       }
+      // v1.0.233: the back of an address card: its derivation path and private key, worked out only while the back is showing and removed when it flips back
+      var EYE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+      function cardBack(c, row, i) {
+        const coin = row.coin; let pk, path = null;
+        if (window.KEYMODE) pk = window.KEYMODE.key;
+        else { if (!seedBytes || !window.APP_COIN_KEY) return null; pk = window.APP_COIN_KEY(coin, seedBytes, i, master); path = window.APP_COIN_PATH(coin, i); }
+        const sec = window.APP_COIN_SECRET ? window.APP_COIN_SECRET(coin, pk) : { kind: 'hex', text: keyHex(pk) };
+        const back = document.createElement('div'); back.className = 'a_back';
+        const add = function (label, value) { const l = document.createElement('div'); l.className = 'a_backLabel'; l.textContent = label; const v = document.createElement('div'); v.className = 'a_backValue'; v.textContent = value; back.append(l, v); };
+        add('Derivation path', path || 'none, this is your pasted key');
+        add('Private key (' + sec.kind + ')', sec.text);
+        const w = document.createElement('div'); w.className = 'a_backNote'; w.textContent = 'Anyone with this key can spend from this address.'; back.append(w);
+        return back;
+      }
+      function flipCard(c, row, i, eye) {
+        if (c._flipping) return; c._flipping = true;
+        const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const toBack = !c.classList.contains('a_flipped');
+        const swap = function () {
+          if (toBack) {
+            const back = cardBack(c, row, i); if (!back) { c._flipping = false; return; }
+            const img = c.querySelector('.a_wideImg, img');
+            if (img) { back.style.top = img.offsetTop + 'px'; back.style.height = img.offsetHeight + 'px'; }
+            c.append(back); c.classList.add('a_flipped'); clearTimeout(c._backT); c._backT = setTimeout(function () { if (c.classList.contains('a_flipped') && c.isConnected) flipCard(c, row, i, eye); }, 10000);  // the back turns itself over again after 10 seconds, so the key never sits open on screen
+            eye.innerHTML = EYE_OFF_ICON; eye.setAttribute('aria-label', 'Hide private key'); eye.title = 'Hide private key';
+          } else {
+            clearTimeout(c._backT); const back = c.querySelector('.a_back'); if (back) back.remove();
+            c.classList.remove('a_flipped'); eye.innerHTML = EYE_ICON; eye.setAttribute('aria-label', 'Show private key'); eye.title = 'Show private key';
+          }
+        };
+        if (calm || !c.animate) { swap(); c._flipping = false; return; }
+        c.animate([{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
+          swap();
+          const a2 = c.animate([{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(0deg)' }], { duration: 180, easing: 'ease-out', fill: 'none' });
+          a2.onfinish = function () { c.getAnimations().forEach(function (an) { an.cancel(); }); c._flipping = false; };
+        };
+      }
       function addCards(row, n) {
         const coin = row.coin, ri = ROWS.indexOf(row);
         for (let k = 0; k < n; k++, row.shown++) {
           const shown = row.shown, a = addressAt(row, shown);
           // each card gets its own pastel, never the box's and never the same as the card before it, so every swipe shows a new card
-          const others = PASTELS.filter(function (q) { return q[0] !== boxColour[0]; }); let p = others[(shown + ri * 3) % others.length]; const inv = Math.random() < 0.5; if (inv) p = [p[1], p[0]];  // v1.0.144: about half the address cards are inverted
+          const sc = $('a_seedCard'), others = PASTELS.filter(function (q) { return q[0] !== boxColour[0] && q[0] !== (sc && sc._base); }); let p = others[(shown + ri * 3 + (row.off || 0)) % others.length]; const inv = NEAR_PAGE.includes(p[0]) || Math.random() < 0.5; if (inv) p = [p[1], p[0]];  // v1.0.144: about half the address cards are inverted
           const c = document.createElement('div'); c.className = 'a_card'; c.id = 'card' + ri + '_' + shown; paint(c, p); if (inv) c.classList.add('a_inv');
           const b = document.createElement('button'); b.className = 'pr'; b.textContent = 'Print or save'; b.dataset.print = c.id;
           const cp = document.createElement('button'); cp.className = 'a_cpy'; cp.textContent = 'Copy';
@@ -988,7 +1183,12 @@
             cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; b.setAttribute('aria-label', 'Share'); b.title = 'Share';
             cp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.6" d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
           }
-          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b);
+          // v1.0.233: an eye icon flips the card over to show this address's derivation path and private key
+          const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'a_eye'; eye.dataset.icon = '1';
+          eye.setAttribute('aria-label', 'Show private key'); eye.title = 'Show private key';
+          eye.innerHTML = EYE_ICON;
+          eye.onclick = function (e) { e.stopPropagation(); flipCard(c, row, shown, eye); };
+          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);  // the eye sits in the card's top-right corner, across from the coin logo
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
           // the coin picker sits at the top of each card; changing it on any card changes every card
           const sel = document.createElement('select'); sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Coin and address type');
@@ -1004,7 +1204,7 @@
             else { row.coin = window.APP_COINS.find(function (c) { return c.id === v; }) || row.coin; fillRow(row); }
           };
           // v1.0.61: the picker sits in the bottom bar, left of the copy and save icons, on the card's own colour
-          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); w.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row); }; }  // v1.0.121: our own list with logos
+          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); w.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row, w); };  /* v1.0.226: opens next to the coin that was tapped */ }  // v1.0.121: our own list with logos
           else c.append(sel);
           c.append(bar, cardImage(coin.short + ' address ' + (shown + 1), a, p[0], p[1])); row.el.append(c);  // v1.0.121: bar on top
         }
@@ -1025,7 +1225,7 @@
         function cancel() { if (timer) clearTimeout(timer); timer = null; }
         document.addEventListener('pointerdown', function (e) {
           const c = e.target.closest && e.target.closest('#a_addrBox .a_card, #a_seedCard');
-          if (!c || e.target.closest('button, select, a, input, textarea, .a_coinWrap')) return;
+          if (!c || e.target.closest('button, select, a, input, textarea, .a_coinWrap') || c.classList.contains('a_flipped')) return;  // v1.0.233: never a picture of a card showing its private key
           armed = null; sx = e.clientX; sy = e.clientY; cancel();
           timer = setTimeout(function () {
             timer = null; armed = c;
@@ -1097,6 +1297,29 @@
           box.append(b);
         });
       }
+      // v1.0.210: spot a pasted private key: a WIF key (Bitcoin, Litecoin, Dogecoin or Dash) or 64 hex characters (with or without 0x).
+      // The key never leaves the page: the addresses are worked out right here from it (set PASTED_KEY = false to treat keys as a phrase).
+      var PASTED_KEY = true;
+      var WIF_COINS = { 0x80: 'Bitcoin', 0xb0: 'Litecoin', 0x9e: 'Dogecoin', 0xcc: 'Dash' };
+      function pastedKey() {
+        const t = $('a_txt'); if (!t || !window.HIU || !HIU.secp256k1) return null;
+        const v = t.value.trim(); if (!v || /\s/.test(v)) return null;
+        const ok = function (k) { try { return HIU.secp256k1.utils.isValidPrivateKey(k); } catch (e) { return false; } };
+        const h = v.replace(/^0x/i, '');
+        if (/^[0-9a-fA-F]{64}$/.test(h)) {
+          const k = new Uint8Array(32); for (let i = 0; i < 32; i++) k[i] = parseInt(h.substr(i * 2, 2), 16);
+          return ok(k) ? { key: k, kind: 'hex', label: 'Your pasted private key' } : null;
+        }
+        if (/^[1-9A-HJ-NP-Za-km-z]{50,52}$/.test(v)) {
+          let b; try { b = HIU.base58check(HIU.sha256).decode(v); } catch (e) { return null; }
+          const coin = WIF_COINS[b[0]]; if (!coin) return null;
+          if (!(b.length === 34 && b[33] === 1) && b.length !== 33) return null;
+          const k = b.slice(1, 33); if (!ok(k)) return null;
+          return { key: k, kind: 'wif', coin: coin, compressed: b.length === 34, label: 'Your pasted ' + coin + ' private key' };
+        }
+        return null;
+      }
+      function keyHex(k) { return Array.from(k, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
       // v1.0.81: spot a pasted BIP39 seed phrase (set PASTED_SEED = false to treat everything as a poem)
       var PASTED_SEED = true, BIP_SET = null;
       function pastedSeed() {
@@ -1118,14 +1341,31 @@
         let seed = window.currentSeedWords || '';
         try { fillCoins(); } catch (e) {}
         if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
+        // v1.0.210: a pasted private key shows that key's own address on each coin, with no mnemonic
+        const pk = PASTED_KEY ? pastedKey() : null;
+        if (pk) {
+          const id = 'key:' + keyHex(pk.key) + ':' + ROWS.map(function (r) { return r.coin.id; }).join(',');
+          const pl0 = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl0) pl0.textContent = pk.label;
+          if (id === shownSeed) return;
+          shownSeed = id; window.KEYMODE = pk; master = null; seedBytes = null;
+          $('a_status').textContent = ''; $('a_app').classList.add('has', 'keyMode');
+          showSeedNote('');
+          let kn = $('a_keyNote');
+          if (!kn) { kn = document.createElement('div'); kn.id = 'a_keyNote'; $('a_phraseCard').appendChild(kn); }
+          kn.textContent = 'This private key has no mnemonic. Below is its own address on each coin you show, worked out on this page; the key is not sent anywhere.' + (pk.kind === 'wif' && !pk.compressed ? ' This is an older uncompressed key, so an old wallet may show a different address for it.' : '');
+          ROWS.forEach(fillRow); fitTxt();
+          return;
+        }
+        if (window.KEYMODE) { window.KEYMODE = null; shownSeed = null; $('a_app').classList.remove('keyMode'); if ($('a_keyNote')) $('a_keyNote').remove(); }
         // v1.0.81: a pasted BIP39 seed phrase (12 to 24 words, all from the BIP39 list) is used as the seed itself, not as a poem
         const pasted = PASTED_SEED ? pastedSeed() : null;
         if (pasted) seed = pasted.words;
         if ($('a_countPick')) $('a_countPick').value = pasted ? String(pasted.words.split(' ').length) : $('count').value;
-        const pl = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl) pl.textContent = pasted ? 'Your pasted BIP39 mnemonic' : 'Your poem';
+        const pl = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl) pl.textContent = pasted ? 'Your pasted BIP39 mnemonic' : 'Phrase';
         if (seed === shownSeed) return;
         shownSeed = seed;
-        if (seed) { paint($('a_phraseCard'), pastel()); paint($('a_seedCard'), pastel()); }
+        // v1.0.208: colors change only on Generate or refresh (all cards) and on a word-count change (the mnemonic and address cards); typing, pasting or editing keeps every color
+        if (seed && (window.RECOLOR || !$('a_seedCard')._base)) paintCard($('a_seedCard'));
         $('a_status').textContent = seed ? '' : ($('phrase').value ? 'making your 12 words…' : '');
         showSeedNote(pasted && !pasted.valid ? 'These are all BIP39 words, but the last word doesn\u2019t match the checksum, so this isn\u2019t a valid BIP39 mnemonic. Most wallets will refuse it. The addresses below are worked out from these words anyway.' : (pasted ? 'This is a valid BIP39 mnemonic you pasted, so it is used as it is.' : ''), pasted && !pasted.valid);
         $('a_app').classList.toggle('has', !!seed);
@@ -1145,6 +1385,7 @@
           catch (e) { $('a_status').textContent = 'addresses failed: ' + e.message; }
         }
         ROWS.forEach(fillRow); fitTxt();
+        if (seed) window.RECOLOR = false;
       }, 150);
       function send(text) { $('phrase').value = text; $('phrase').dispatchEvent(new Event('input')); }
       // v1.0.41: move Generate poem into the phrase card (set to false to put it back on top)
@@ -1182,7 +1423,7 @@
       // v1.0.76: labels beside the icons (set BOX_LABELS = false to remove them)
       var BOX_LABELS = true;
       if (BOX_LABELS) {
-        [['a_txtWrap', 'Your poem'], ['a_seedWrap', 'Your BIP39 mnemonic']].forEach(function (p) {
+        [['a_txtWrap', 'Phrase'], ['a_seedWrap', 'Your BIP39 mnemonic']]  /* v1.0.194: Phrase, was Your poem */.forEach(function (p) {
           const w = $(p[0]); if (!w) return;
           const l = document.createElement('span'); l.className = 'a_boxLabel'; l.textContent = p[1]; w.appendChild(l);
         });
@@ -1195,23 +1436,35 @@
           sl.classList.add('a_seedLabel'); sl.textContent = '';
           const wrap = document.createElement('span'); wrap.className = 'a_coinWrap a_countWrap';
           const sel = document.createElement('select'); sel.id = 'a_countPick'; sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Number of seed words');
-          [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-word mnemonic'; sel.append(o); });  // v1.0.121: the whole label is the dropdown, arrow at the end
+          [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-WORD';  /* v1.0.218: reads as one name with the line under it, "12-WORD MNEMONIC" (was "12 WORDS") */ sel.append(o);  /* v1.0.194: "Mnemonic" sits on its own line above */ });  // v1.0.121: the whole label is the dropdown, arrow at the end
           sel.value = $('count').value;
           wrap.append(sel); wrap.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+          // v1.0.215: two lines, the word count on top and MNEMONIC under it, with the arrow beside both; the dropdown covers the whole block, so a tap anywhere on it opens the picker
+          const col = document.createElement('span'); col.className = 'a_seedCol';
+          const cnt = document.createElement('span'); cnt.className = 'a_seedCount';
+          const w1 = document.createElement('span'); w1.className = 'a_seedWord1'; w1.textContent = 'Mnemonic';
+          col.append(cnt, w1); wrap.append(col); wrap.classList.add('a_twoLine');
+          const syncCount = function () { const o = sel.options[sel.selectedIndex]; const t = o ? o.textContent : ''; if (cnt.textContent !== t) cnt.textContent = t; };
+          syncCount(); setInterval(syncCount, 200); sel.addEventListener('change', syncCount);
           sl.append(wrap);  // v1.0.121
           let prevCount = sel.value;
           sel.onchange = function () {
             sel.blur();  // v1.0.107
-            const t0 = $('a_txt').value, ownPoem = t0.trim() && t0 === lastPoem;
-            const chosen = sel.value;  // v1.0.92: keep the pick; the screen refresh puts the old count back while the card is open
-            askWipe(ownPoem ? 'Changing the number of words makes a new poem, a new BIP39 mnemonic and new addresses. Your current ones will be gone.' : 'Changing the number of words gives a new BIP39 mnemonic and new addresses. Your current ones will be gone.',
-              function () { sel.value = prevCount = chosen; applyCount(); }, function () { sel.value = prevCount; });
+            // v1.0.200: no confirm and nothing removed: the phrase above stays exactly as it is, only the mnemonic (and its addresses) is worked out again at the new length
+            if (pastedSeed()) { sel.value = prevCount; return; }   // a pasted mnemonic keeps its own number of words
+            prevCount = sel.value; window.RECOLOR = true; applyCount();
           };
           var applyCount = function () {
             $('count').value = sel.value;
             const t = $('a_txt').value;
-            if (t.trim() && t === lastPoem) $('a_go').click();          // our own poem: make a new one with the right strength
-            else if ($('phrase').value) $('phrase').dispatchEvent(new Event('input'));  // typed text: same words, new length
+            // v1.0.227: a phrase that NEW PHRASE made, still unchanged, is made again at the new length, so it is always strong enough for the chosen number of words.
+            // A phrase you typed, pasted or edited is kept as it is, and the strength bar shows at once if it is now too weak.
+            if (t.trim() && lastPoem !== null && t.trim() === String(lastPoem).trim()) {
+              $('genPhrase').click();
+              $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
+            } else if ($('phrase').value) $('phrase').dispatchEvent(new Event('input'));  // same words, new length (v1.0.200)
+            paintStrength();  // v1.0.211: the strength bar's target follows the new count at once
+            setTimeout(paintStrength, 0); setTimeout(paintStrength, 400);  // v1.0.227: and again once the new length has been worked out, no typing needed
           };
         }
       }
@@ -1229,6 +1482,7 @@
       $('a_go').onclick = function () {
         const run = function () {
           $('genPhrase').click();
+          paintCard($('a_phraseCard')); window.RECOLOR = true;  // v1.0.201: the new color comes in the same frame as the new phrase, not a moment later (v1.0.202: and stays until the text itself changes)
           $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
           $('a_go').textContent = 'Generate another';
           const v = $('a_poemView');
@@ -1237,32 +1491,59 @@
         // the button shrinking and the poem card growing animate smoothly: the real layout is eased from its old size to its new one,
         // not a cross-fade of two pictures (that looked jittery and made the shadows flash)
         const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const vt = calm ? (run(), null) : { finished: smoothResize(run) };
-        // v1.0.50: scroll so only the bottom strip of the button (its label) stays in view and the phrase card fills the screen
-        if (SCROLL_AFTER_GENERATE) (vt ? vt.finished.catch(function () {}) : Promise.resolve()).then(function () { setTimeout(function () {
-          const r = $('a_go').getBoundingClientRect();
-          // keep a strip around the button's centred label in view
-          window.scrollTo({ top: Math.max(0, window.scrollY + r.top + r.height / 2 - 34), behavior: 'smooth' });
-        }, vt ? 0 : 200); });
+        // v1.0.183: one motion. The scroll is worked out from the finished layout and runs on the same clock and easing as the
+        // resize, so the button moves up while it shrinks, instead of shrinking first and scrolling after.
+        if (calm) {
+          run();
+          if (SCROLL_AFTER_GENERATE) window.scrollTo(0, scrollTarget());
+        } else {
+          smoothResize(run, SCROLL_AFTER_GENERATE);
+        }
       };
-      function smoothResize(run) {
+      // where the page should end up: only a strip around the button's centred label stays in view (v1.0.50)
+      function scrollTarget() {
+        const r = $('a_go').getBoundingClientRect();
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        return Math.max(0, Math.min(max, window.scrollY + r.top + r.height / 2 - 34));
+      }
+      // the CSS curve cubic-bezier(.2, .8, .2, 1) worked out in JavaScript, so the scroll moves exactly like the resize
+      function easeOut(t) {
+        const x1 = .2, y1 = .8, x2 = .2, y2 = 1;
+        const bx = function (u) { return 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u; };
+        const by = function (u) { return 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u; };
+        let lo = 0, hi = 1, u = t;
+        for (let i = 0; i < 24; i++) { u = (lo + hi) / 2; if (bx(u) < t) lo = u; else hi = u; }
+        return by(u);
+      }
+      function smoothResize(run, scroll) {
         const top = $('a_top'), card = $('a_phraseCard');
-        const rows0 = getComputedStyle(top).gridTemplateRows, h0 = card.getBoundingClientRect().height;
+        const rows0 = getComputedStyle(top).gridTemplateRows, h0 = card.getBoundingClientRect().height, y0 = window.scrollY;
         run();
         const rows1 = getComputedStyle(top).gridTemplateRows, h1 = card.getBoundingClientRect().height;
-        if (rows0.split(' ').length !== rows1.split(' ').length || (rows0 === rows1 && Math.abs(h0 - h1) < 2)) return Promise.resolve();
+        const y1 = scroll ? scrollTarget() : y0;  // measured on the finished layout, before it is wound back to the start
         const dur = 480, ease = 'cubic-bezier(.2, .8, .2, 1)';
+        const resize = !(rows0.split(' ').length !== rows1.split(' ').length || (rows0 === rows1 && Math.abs(h0 - h1) < 2));
         const set = function (el, p, v) { el.style.setProperty(p, v, 'important'); };
-        set(top, 'grid-template-rows', rows0); set(card, 'height', h0 + 'px'); set(card, 'flex', 'none'); set(card, 'overflow', 'clip');
-        void top.offsetHeight;
-        set(top, 'transition', 'grid-template-rows ' + dur + 'ms ' + ease); set(card, 'transition', 'height ' + dur + 'ms ' + ease);
-        set(top, 'grid-template-rows', rows1); set(card, 'height', h1 + 'px');
+        if (resize) {
+          set(top, 'grid-template-rows', rows0); set(card, 'height', h0 + 'px'); set(card, 'flex', 'none'); set(card, 'overflow', 'clip');
+          void top.offsetHeight;
+          window.scrollTo(0, y0);
+          set(top, 'transition', 'grid-template-rows ' + dur + 'ms ' + ease); set(card, 'transition', 'height ' + dur + 'ms ' + ease);
+          set(top, 'grid-template-rows', rows1); set(card, 'height', h1 + 'px');
+        }
+        // the scroll, frame by frame on the same curve
+        const t0 = performance.now();
+        cancelAnimationFrame(top._scF);
+        if (Math.abs(y1 - y0) > 1) (function step(now) {
+          const t = Math.min(1, (now - t0) / dur);
+          window.scrollTo(0, y0 + (y1 - y0) * easeOut(t));
+          if (t < 1) top._scF = requestAnimationFrame(step);
+        })(t0);
         clearTimeout(top._rsT);
-        return new Promise(function (res) { top._rsT = setTimeout(function () {
+        if (resize) top._rsT = setTimeout(function () {
           ['grid-template-rows', 'transition'].forEach(function (p) { top.style.removeProperty(p); });
           ['height', 'flex', 'overflow', 'transition'].forEach(function (p) { card.style.removeProperty(p); });
-          res();
-        }, dur + 30); });
+        }, dur + 30);
       }
       var SCROLL_AFTER_GENERATE = true;  // set to false to stop the page scrolling after Generate
       // Show the poem as a poem: one line per rhyme line, and a blank line between two verses
@@ -1288,10 +1569,12 @@
           t.addEventListener('blur', function () { setTimeout(renderView, 0); });
         }
         const on = !!t.value.trim() && document.activeElement !== t;
+        if (on && v._shown === t.value && v.children.length) { w.classList.add('view'); return; }  // v1.0.201: same text already on screen: don't rebuild it, so its lines don't animate in a second time
+        v._shown = on ? t.value : null;
         if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; d.style.setProperty('--i', v.children.length); v.appendChild(d); } }
         w.classList.toggle('view', on);
       }
-      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
+      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_dice')) $('a_dice').hidden = !!t.value.trim(); if ($('a_genIcon')) $('a_genIcon').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
       // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
@@ -1311,11 +1594,13 @@
         if (lastPoem !== null && t === lastPoem) { const e = parseFloat(($('est').textContent || '').split('/')[0]); bits = isNaN(e) ? 128 : e; }
         else bits = typedBits(t);
         const stretch = $('stretch') && $('stretch').checked ? 17 : 0, total = bits + stretch;
-        if (total >= 128) { m.hidden = true; return; } // v1.0.33: only shown while the phrase is still too weak
-        const lv = total < 50 ? ['Weak', '#ff6b6b', 'easy to guess'] : total < 80 ? ['Fair', '#ffa94d', 'add more unusual words'] : total < 110 ? ['Good', '#ffd43b', 'hard to guess'] : ['Strong', '#69db7c', 'very hard to guess'];
-        $('a_meterFill').style.width = Math.min(100, total / 128 * 100) + '%';
-        $('a_meterFill').style.background = lv[1];
-        $('a_meterText').textContent = lv[0] + ', keep typing: about ' + Math.round(total) + ' of 128 bits';
+        // v1.0.211: the target follows the chosen number of words: 12 words 128 bits, 15 words 160, 18 words 192, 21 words 224, 24 words 256
+        const target = Math.round((Number($('count').value) || 12) * 32 / 3), f = target / 128;
+        if (total >= target) { m.hidden = true; return; } // v1.0.33: only shown while the phrase is still too weak
+        const lv = total < 50 * f ? ['Weak', '#ff6b6b', 'easy to guess'] : total < 80 * f ? ['Fair', '#ffa94d', 'add more unusual words'] : total < 110 * f ? ['Good', '#ffd43b', 'hard to guess'] : ['Strong', '#69db7c', 'very hard to guess'];
+        $('a_meterFill').style.width = Math.min(100, total / target * 100) + '%';
+        $('a_meterFill').style.background = 'var(--ink)';  // v1.0.209: the card's own ink, a shade of the base blues, instead of traffic-light colors (was lv[1])
+        $('a_meterText').textContent = lv[0] + ', keep typing: about ' + Math.round(total) + ' of ' + target + ' bits';
       }
       fitTxt();
       window.addEventListener('resize', fitTxt);
@@ -1356,17 +1641,31 @@
       function hasData() { return !!($('a_txt').value.trim() || $('a_seed').textContent.trim()); }
       function clearAll() {
         $('a_txt').value = ''; lastPoem = null; send(''); fitTxt();
-        $('a_go').textContent = 'Generate poem and BIP39 mnemonic'; $('a_status').textContent = '';
+        $('a_go').textContent = 'Generate phrase and BIP39 mnemonic'; $('a_status').textContent = '';
       }
       // v1.0.177: a small Remove button right next to the X that was tapped; tapping anywhere else cancels
-      function popWipe(anchor, onYes, onNo) {
+      function popWipe(anchor, onYes, onNo, label) {
         const old = $('a_confirmPop');
         if (old) { const same = old._anchor === anchor; old._close(false); if (same) return; }
         const p = document.createElement('div'); p.id = 'a_confirmPop'; p._anchor = anchor;
-        p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Remove');
-        p.innerHTML = '<button type="button" class="a_yes">Remove</button>';
+        p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', label || 'Remove');
+        p.innerHTML = '<button type="button" class="a_yes"></button>'; p.firstChild.textContent = label || 'Remove';  // v1.0.198: the word-count change says Change
         anchor.parentElement.appendChild(p);
-        p.style.left = (anchor.offsetLeft + anchor.offsetWidth + 6) + 'px'; p.style.top = anchor.offsetTop + 'px';
+        // v1.0.179: the button takes its card's colors, inverted: the card's dark ink as its background, the card's light color as its text
+        const card = anchor.closest('#a_phraseCard, #a_seedCard, .a_card') || anchor.parentElement, cs = getComputedStyle(card);
+        const light = /rgba\([^)]*,\s*0\)|transparent/.test(cs.backgroundColor) ? '#f2f4f8' : cs.backgroundColor;
+        p.style.setProperty('--pop-bg', cs.color); p.style.setProperty('--pop-fg', light);
+        p.style.left = (anchor.offsetLeft + anchor.offsetWidth - 2) + 'px'; p.style.top = (anchor.offsetTop + anchor.offsetHeight - 2) + 'px';  // v1.0.182: just below and to the right of the X, diagonally
+        // v1.0.217: an icon inside a toolbar (like the refresh arrow) is placed against the box that holds the toolbar, and flips to below-left if it would run off the right edge
+        const host = anchor.closest('#a_txtWrap, #a_seedWrap');
+        if (host && host !== anchor.parentElement) {
+          host.appendChild(p);
+          const hr = host.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+          let left = ar.right - hr.left - 2;
+          if (left + p.offsetWidth > host.clientWidth - 6) left = Math.max(6, ar.left - hr.left - p.offsetWidth + 2);
+          p.style.left = left + 'px'; p.style.top = (ar.bottom - hr.top - 2) + 'px';
+          if (left < ar.right - hr.left - 2) p.style.transformOrigin = 'top right';
+        }
         const outside = function (e) { if (!p.contains(e.target) && !anchor.contains(e.target)) close(false); };
         const esc = function (e) { if (e.key === 'Escape') close(false); };
         const close = function (yes) { p.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc); (yes ? onYes : (onNo || function () {}))(); };
@@ -1375,9 +1674,9 @@
         p.querySelector('.a_yes').onclick = function (e) { e.stopPropagation(); close(true); };
         setTimeout(function () { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc); }, 0);
       }
-      function askWipe(text, onYes, onNo, anchor) {
+      function askWipe(text, onYes, onNo, anchor, label) {
         if (!hasData()) { onYes(); return; }
-        if (anchor && anchor.parentElement) { popWipe(anchor, onYes, onNo); return; }
+        if (anchor && anchor.parentElement) { popWipe(anchor, onYes, onNo, label); return; }
         let m = $('a_confirm');
         if (!m) {
           m = document.createElement('div'); m.id = 'a_confirm'; m.hidden = true;
@@ -1401,7 +1700,7 @@
         xb.setAttribute('aria-label', 'Clear'); xb.title = 'Clear';
         xb.innerHTML = BIN_ICON;
         $('a_txtWrap').appendChild(xb);
-        xb.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll, null, xb); };
+        xb.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, function () { smoothResize(clearAll, false); }, null, xb); };  // v1.0.185: the box eases back to full height
         fitTxt();
       }
       // v1.0.88: the same X on the seed box (set SEED_CLEAR_BUTTON = false to remove it)
@@ -1411,7 +1710,7 @@
         sx.setAttribute('aria-label', 'Clear'); sx.title = 'Clear';
         sx.innerHTML = BIN_ICON;
         $('a_seedWrap').appendChild(sx);
-        sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll, null, sx); };
+        sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, function () { smoothResize(clearAll, false); }, null, sx); };
         setInterval(function () { sx.hidden = !$('a_seed').textContent.trim(); }, 250);
       }
       // The poem box is the Generate button: empty, tapping it makes a poem; filled, a refresh icon makes another
@@ -1429,6 +1728,42 @@
         rb.onclick = function (e) { e.stopPropagation(); $('a_go').click(); };
         fitTxt();
       }
+      // v1.0.185: the Generate card is gone; an icon in the poem box makes a poem, and makes another once one is there (v1.0.192: a circular refresh arrow, was a sparkle)
+      var GO_ICON = true;
+      if (GO_ICON && $('a_pcbar')) {
+        $('a_app').classList.add('goIcon');
+        SCROLL_AFTER_GENERATE = false;  // nothing to scroll past: the new cards appear right under the poem box
+        const gb = document.createElement('button'); gb.id = 'a_genIcon'; gb.type = 'button'; gb.dataset.icon = '1';
+        gb.setAttribute('aria-label', 'Generate a phrase'); gb.title = 'Generate a phrase';
+        gb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
+        // v1.0.230: the refresh arrow sits just left of the PHRASE label at the top of the card, not among the icons on the right
+        gb.classList.add('a_genByLabel'); $('a_txtWrap').appendChild(gb);
+        const placeGen = function () {
+          const lb = document.querySelector('#a_txtWrap .a_boxLabel'), w = $('a_txtWrap');
+          if (!lb || !w || lb.style.display === 'none' || !lb.offsetWidth) return;
+          const lr = lb.getBoundingClientRect(), wr = w.getBoundingClientRect();
+          // v1.0.231: a bit further left of the word (about 13px of space between the arrow and PHRASE) and 3px higher, so it lines up with the middle of the capital letters rather than the label's line box
+          gb.style.left = Math.max(4, lr.left - wr.left - gb.offsetWidth - 4) + 'px';
+          gb.style.top = (lr.top - wr.top + (lr.height - gb.offsetHeight) / 2 - 3) + 'px';
+        };
+        placeGen(); setInterval(placeGen, 250); window.addEventListener('resize', placeGen);
+        // v1.0.217: if the box holds anything other than the last generated phrase (typed, pasted or edited), refresh first asks with a small Replace button
+        gb.onclick = function (e) {
+          e.stopPropagation(); gb.blur();
+          const t = ($('a_txt').value || '').trim();
+          if (!t || (lastPoem !== null && t === String(lastPoem).trim())) { $('a_go').click(); return; }
+          popWipe(gb, function () { $('a_go').click(); }, null, 'Replace');
+        };
+        // v1.0.199: while the box is empty, a big button in the middle of it makes the first phrase; the small refresh arrow shows only once there is text (v1.0.200: the word Generate, was a dice)
+        const dc = document.createElement('button'); dc.id = 'a_dice'; dc.type = 'button';
+        dc.textContent = 'New phrase';  /* v1.0.220: was Generate; shown in capitals as NEW PHRASE */  // v1.0.207: back to Generate (was Random phrase in v1.0.206)
+        $('a_txtWrap').appendChild(dc);
+        dc.onclick = function (e) { e.stopPropagation(); dc.blur(); $('a_go').click(); };
+        fitTxt();
+      }
+      // v1.0.190: the name and version go to the very bottom of the page, small, for testers (set TITLE_AT_BOTTOM = false to put them back on top)
+      var TITLE_AT_BOTTOM = true;
+      if (TITLE_AT_BOTTOM && $('a_title')) { const tt = $('a_title'); tt.classList.add('a_foot'); $('a_app').appendChild(tt); $('a_app').classList.add('titleBottom'); }
       $('a_app').classList.add('ready'); // v1.0.64: layout done, show the screen
     });
   </script>
