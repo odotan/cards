@@ -5,6 +5,12 @@ The app uses the same phrase generator as index.html (v1.0.76), so the same phra
 ## v1.0.237
 Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
 
+## v1.0.239
+The back of an address card is easier to read and the copy warning matches the other pop-ups. The text on the back is bigger, and the address number now comes after the derivation path: DERIVATION PATH on one line, then the path followed by which address it is, for example "m/84'/0'/0'/0/0 (1st address)". The line "Anyone with this key can spend from this address." is gone from the back. The warning before copying the private key is now the same small pop-up as Remove and Replace, beside the copy icon in the card's colors inverted, with one Copy key button; tapping anywhere else cancels. The warning itself says that other apps can read the clipboard and that anyone with the key can spend from the address. The copy icon is a little bigger.
+
+## v1.0.238
+On the back of an address card, the copy icon beside the private key first shows a warning: only copy the key to your clipboard if you know what you're doing. "Copy key" copies it; "Cancel" (or tapping outside, or Escape) closes without copying. The card doesn't turn back over while the warning is open.
+
 ## v1.0.236
 Clearing the phrase with the X and Remove now also puts the phrase card back to its starting colors: the same dark Deep Blue a fresh page load gives, so clearing looks exactly like starting over.
 

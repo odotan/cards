@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.237';
+    const PAGE_VERSION = 'v1.0.239';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -615,15 +615,19 @@
     #a_addrBox .a_card .a_cardbar .a_eye:active { background: #00000014 !important; }
           #a_addrBox .a_card .a_back .a_backLabel:has(.a_backCopy) { display: flex; align-items: center; gap: 6px; }
       #a_addrBox .a_card .a_back .a_backCopy { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border-radius: 50%; color: inherit; }
-      #a_addrBox .a_card .a_back .a_backCopy svg { width: 18px; height: 18px; }
+      #a_addrBox .a_card .a_back .a_backCopy svg { width: 20px; height: 20px; }
       #a_addrBox .a_card .a_back .a_backCopy:active { background: #00000014; }
       #a_addrBox .a_card .a_cardbar .a_eye { order: -1; margin-right: auto; margin-left: 0; }  /* the eye sits at the top left, where the X sits on the poem and mnemonic cards */
-    #a_addrBox .a_card.a_flipped .a_wideImg { visibility: hidden; }
+          #a_addrBox .a_card.a_flipped .a_wideImg { visibility: hidden; }
+      /* v1.0.239: the copy-key warning is the same small pop as Remove and Replace, beside the icon, in the card's inverted colors */
+      #a_confirmPop.a_kcPop { position: fixed; z-index: 1000; width: min(280px, calc(100vw - 16px)); max-width: none; padding: 12px; }
+      #a_confirmPop.a_kcPop p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.35; }
+      #a_confirmPop.a_kcPop .a_yes { background: var(--pop-fg, #f2f4f8); color: var(--pop-bg, #1b335f); }
     #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy, #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap .a_chev { visibility: hidden; pointer-events: none; }
       #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap { pointer-events: none; }  /* no copying or sharing while the key shows */
     #a_addrBox .a_card .a_back { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 2px 22px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); text-align: left; overflow: hidden; user-select: text; -webkit-user-select: text; }
-    #a_addrBox .a_card .a_backLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin-top: 4px; }
-    #a_addrBox .a_card .a_backValue { font: 600 12.5px/1.35 ui-monospace, Menlo, monospace; word-break: break-all; }
+    #a_addrBox .a_card .a_backLabel { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin-top: 4px; }
+    #a_addrBox .a_card .a_backValue { font: 600 14.5px/1.35 ui-monospace, Menlo, monospace; word-break: break-all; }
     #a_addrBox .a_card .a_backNote { font-size: 11px; opacity: .65; margin-top: 6px; }
     #a_app #a_txtWrap #a_genIcon.a_genByLabel { position: absolute; top: 6px; left: 0; z-index: 3; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }  /* v1.0.230: next to the PHRASE label, same line icon and card ink */
     #a_app #a_txtWrap #a_genIcon.a_genByLabel:active { background: #00000014; }
@@ -1141,17 +1145,49 @@
         const back = document.createElement('div'); back.className = 'a_back';
         const add = function (label, value) { const l = document.createElement('div'); l.className = 'a_backLabel'; l.textContent = label; const v = document.createElement('div'); v.className = 'a_backValue'; v.textContent = value; back.append(l, v); };
         const nth = function (n) { const t = n % 100, s = (t >= 11 && t <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); return n + s; };
-        add(path ? 'Derivation path (' + nth(i + 1) + ' address)' : 'Derivation path', path || 'none, this is your pasted key');
+        add('Derivation path', path ? path + ' (' + nth(i + 1) + ' address)' : 'none, this is your pasted key');
         add('Private key (' + sec.kind + ')', sec.text);
         { const kl = back.querySelectorAll('.a_backLabel')[1], kc = document.createElement('button'); kc.type = 'button'; kc.className = 'a_backCopy'; kc.setAttribute('aria-label', 'Copy private key'); kc.title = 'Copy private key';
           const KC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
           kc.innerHTML = KC_ICON;
-          kc.onclick = async function (e) { e.stopPropagation(); let ok = false;
+          const doCopy = async function () { let ok = false;
             try { await navigator.clipboard.writeText(sec.text); ok = true; } catch (err) {}
             if (!ok) { const ta = document.createElement('textarea'); ta.value = sec.text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (err) {} ta.remove(); }
             if (ok && typeof CHECK_ICON !== 'undefined') { kc.innerHTML = CHECK_ICON; setTimeout(function () { kc.innerHTML = KC_ICON; }, 1200); } };
+          // v1.0.238: a warning asks before the key goes to the clipboard; the card stays open while it shows
+          // v1.0.239: the same small pop as Remove and Replace: one Copy key button, and tapping anywhere else cancels
+          kc.onclick = function (e) { e.stopPropagation(); clearTimeout(c._backT);
+            const old = $('a_confirmPop'); if (old && old._close) { const same = old._anchor === kc; old._close(false); if (same) return; }
+            const cs = getComputedStyle(c), p = document.createElement('div'); p.id = 'a_confirmPop'; p.className = 'a_kcPop'; p._anchor = kc;
+            p.setAttribute('role', 'alertdialog'); p.setAttribute('aria-label', 'Copy private key?');
+            p.innerHTML = '<p>Only copy this key if you know what you\'re doing. Other apps can read the clipboard, and anyone with this key can spend from this address.</p><button type="button" class="a_yes">Copy key</button>';
+            const light = /rgba\([^)]*,\s*0\)|transparent/.test(cs.backgroundColor) ? '#f2f4f8' : cs.backgroundColor;
+            p.style.setProperty('--pop-bg', cs.color); p.style.setProperty('--pop-fg', light);
+            document.body.append(p);
+            const ar = kc.getBoundingClientRect(); let left = ar.right - 2, top = ar.bottom - 2;
+            if (left + p.offsetWidth > innerWidth - 8) { left = Math.max(8, Math.min(ar.left - p.offsetWidth + 2, innerWidth - p.offsetWidth - 8)); p.style.transformOrigin = 'top right'; }
+            if (top + p.offsetHeight > innerHeight - 8) top = Math.max(8, ar.top - p.offsetHeight + 2);
+            p.style.left = left + 'px'; p.style.top = top + 'px';
+            const outside = function (ev) { if (!p.contains(ev.target) && !kc.contains(ev.target)) close(false); };
+            const esc = function (ev) { if (ev.key === 'Escape') close(false); };
+            const moved = function () { close(false); };
+            const close = function (copy) { if (!p.isConnected) return; p.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc); document.removeEventListener('scroll', moved, true); if (copy) doCopy(); if (c._rearm && c.classList.contains('a_flipped')) c._rearm(); };
+            p._close = close;
+            p.onclick = function (ev) { ev.stopPropagation(); };
+            p.querySelector('.a_yes').onclick = function (ev) { ev.stopPropagation(); close(true); };
+            setTimeout(function () { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc); document.addEventListener('scroll', moved, true); }, 0);
+            p.querySelector('.a_yes').focus({ preventScroll: true }); };
+          const oldDialog = function () {
+            const cs = getComputedStyle(c), ov = document.createElement('div'); ov.className = 'a_kcDlg';
+            ov.innerHTML = '<div class="a_kcBox" role="alertdialog" aria-modal="true" aria-labelledby="a_kcT" aria-describedby="a_kcD"><h3 id="a_kcT">Copy private key?</h3><p id="a_kcD">Only copy this key to your clipboard if you know what you\'re doing. Other apps can read the clipboard, and anyone with this key can spend from this address.</p><div class="a_kcBtns"><button type="button" class="a_kcNo">Cancel</button><button type="button" class="a_kcYes">Copy key</button></div></div>';
+            const box = ov.firstChild; box.style.background = cs.backgroundColor; box.style.color = cs.color; box.style.setProperty('--ink', cs.color); box.style.setProperty('--paper', cs.backgroundColor);
+            const close = function (copy) { document.removeEventListener('keydown', key, true); ov.remove(); if (copy) doCopy(); if (c._rearm && c.classList.contains('a_flipped')) c._rearm(); kc.focus(); };
+            const key = function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); close(false); } };
+            ov.onclick = function (ev) { ev.stopPropagation(); if (ev.target === ov) close(false); };
+            box.querySelector('.a_kcNo').onclick = function () { close(false); };
+            box.querySelector('.a_kcYes').onclick = function () { close(true); };
+            document.addEventListener('keydown', key, true); document.body.append(ov); box.querySelector('.a_kcNo').focus(); };
           if (kl) kl.append(kc); }
-        const w = document.createElement('div'); w.className = 'a_backNote'; w.textContent = 'Anyone with this key can spend from this address.'; back.append(w);
         return back;
       }
       function flipCard(c, row, i, eye) {
@@ -1163,7 +1199,7 @@
             const back = cardBack(c, row, i); if (!back) { c._flipping = false; return; }
             const img = c.querySelector('.a_wideImg, img');
             if (img) { back.style.top = img.offsetTop + 'px'; back.style.height = img.offsetHeight + 'px'; }
-            c.append(back); c.classList.add('a_flipped'); clearTimeout(c._backT); c._backT = setTimeout(function () { if (c.classList.contains('a_flipped') && c.isConnected) flipCard(c, row, i, eye); }, 5000);  // the back turns itself over again after 5 seconds, so the key never sits open on screen
+            c.append(back); c.classList.add('a_flipped'); clearTimeout(c._backT); c._rearm = function () { clearTimeout(c._backT); c._backT = setTimeout(function () { if (c.classList.contains('a_flipped') && c.isConnected) flipCard(c, row, i, eye); }, 5000); }; c._rearm();  // the back turns itself over again after 5 seconds, so the key never sits open on screen
             eye.innerHTML = EYE_OFF_ICON; eye.setAttribute('aria-label', 'Hide private key'); eye.title = 'Hide private key';
           } else {
             clearTimeout(c._backT); const back = c.querySelector('.a_back'); if (back) back.remove();
