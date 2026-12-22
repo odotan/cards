@@ -1,4 +1,4 @@
-/* Wallet code for cards.html (the offline signer and the online phone).
+/* Wallet code for index.html (js/wallet-ui.js uses it): the offline signer and the online device.
    Written for this project. It is an ES module and touches no page element, so
    it can be tested on its own (see phrase-to-seed-tools/test-wallet.mjs).
 
@@ -14,7 +14,7 @@
                      shows plainly who gets what, signs it, and gives back the signed payment.
      7. Animated QR  A long text is cut into parts that loop on screen; the scanner joins them.
 
-   Paths are the same as on the cards in index.html (js/page.js COINS):
+   Paths are the same as on the address cards (js/page.js COINS):
      Bitcoin  m/84'/0'/0'/0/i  (native segwit, bc1q...)
      Litecoin m/44'/2'/0'/0/i  (L...)
      Dogecoin m/44'/3'/0'/0/i  (D...)

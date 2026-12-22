@@ -1,4 +1,4 @@
-/* Wallet on the address cards (wallet.html only).
+/* Wallet on the address cards, the watch key, and the Verify it yourself and Why sections (index.html).
    Written for this project. Each coin card gets two icons:
      Receive  the address as a big QR code, and a button that checks its balance (the one step that goes online by itself)
      Send     sends from this card's address. With the phrase on the page it asks first:
@@ -6,7 +6,7 @@
                 an offline device    the safe way: this device stays offline and only signs;
                                      a second, online device makes the payment from a watch key and sends it
               With a watch key pasted (the online device), Send makes the payment QR code for the offline device to sign.
-   The coin work (addresses, payments, signing, explorers) is in js/wallet.js, shared with cards.html.
+   The coin work (addresses, payments, signing, explorers) is in js/wallet.js.
    Nothing here sends a key anywhere: only addresses, payments and signed payments leave the page. */
 (function () {
   'use strict';
@@ -19,6 +19,7 @@
     send: SV('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15.5v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2v-2.5"/>'),
     copy: SV('<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/>'),
     check: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    watch: SV('<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5"/>'),
     scan: SV('<path d="M4 8V6c0-1.1.9-2 2-2h2M16 4h2c1.1 0 2 .9 2 2v2M20 16v2c0 1.1-.9 2-2 2h-2M8 20H6c-1.1 0-2-.9-2-2v-2M4 12h16"/>'),
     warn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
   };
@@ -40,7 +41,7 @@
     return card;
   }
   function close() { if (cleanup) { const c = cleanup; cleanup = null; c(); } const s = $('w_sheet'); if (s) s.remove(); }
-  function isDark(hex) { const n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128; }
+  function isDark(c) { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c); const n = m ? (+m[1] << 16) + (+m[2] << 8) + +m[3] : parseInt(String(c).replace('#', '').slice(0, 6), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128; }
   function btn(text, cls, small) { const b = el('button', 'w_btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.append(document.createTextNode(text)); if (small) b.append(el('small', null, small)); return b; }
   function lines(rows) {
     const box = el('div', 'w_lines');
@@ -365,10 +366,166 @@
     bar.append(send);
   }
 
+  /* ---------- the watch key: export it from the mnemonic card, import it into the phrase box ---------- */
+  // A card's own colors, read from the page, so its pop-up can turn them around.
+  const colorsOf = e => { const cs = e ? getComputedStyle(e) : null; return cs ? [cs.backgroundColor, cs.color] : ['#C8D3EA', '#1C2840']; };
+  function showWatchKey() {
+    const st = window.APP_STATE ? window.APP_STATE() : {};
+    const colors = colorsOf($('a_seedCard'));
+    if (!W() || !st.master) return errorSheet(colors, 'No watch key yet', 'Type, paste or generate a phrase or a BIP39 mnemonic first. The watch key is made from it.');
+    const vk = W().makeViewKey(st.master);
+    sheet(colors, card => {
+      card.append(el('h2', null, 'Watch key'));
+      card.append(el('p', 'w_text', 'Scan or paste this into the phrase box on your online device. There it sees your addresses and balances, and makes payments for this device to sign.'));
+      card.append(el('p', 'w_text', 'It can never spend. Anyone who has it can see your balances, so keep it to your own devices.'));
+      const stop = qrBox(card, vk, true);
+      const bar = el('div', 'w_addrRow'); bar.append(el('span', 'w_small', 'Bitcoin, Ethereum, Dogecoin, Litecoin and Dash'));
+      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy watch key'); cp.title = 'Copy watch key'; cp.onclick = () => copyText(vk, cp); bar.append(cp);
+      card.append(bar);
+      closeBtn(card);
+      return stop;
+    });
+  }
+  // Scan any QR code into the phrase box: a watch key, a BIP39 mnemonic or a private key. The box works out which it is.
+  function scanIntoBox() {
+    if (!W()) return;
+    scan(colorsOf($('a_phraseCard')), 'Scan into the phrase box', 'Point the camera at a watch key, a BIP39 mnemonic or a private key QR code.', text => {
+      const t = $('a_txt'); if (!t) return;
+      t.value = String(text).trim(); t.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  // Import: a scan icon in the phrase box, in the copy icon's place while the box is empty (nothing to copy then).
+  // Export: a "Watch key" link under the address cards, shown while a phrase or mnemonic is on the page.
+  function addBoxIcons() {
+    const pc = $('a_pcbar'), paste = $('a_paste'), copy = $('a_copy'), box = $('a_out');
+    let scanB = null, link = null;
+    if (pc && paste && !$('w_scanBox')) {
+      scanB = el('button'); scanB.id = 'w_scanBox'; scanB.type = 'button'; scanB.dataset.icon = '1'; scanB.innerHTML = ICON.scan; scanB.setAttribute('aria-label', 'Scan a QR code'); scanB.title = 'Scan a QR code';
+      scanB.onclick = e => { e.stopPropagation(); scanIntoBox(); };
+      pc.insertBefore(scanB, copy || null);
+    }
+    if (box && !$('w_watchLink')) {
+      link = el('button', 'w_link'); link.id = 'w_watchLink'; link.type = 'button'; link.hidden = true;
+      link.innerHTML = ICON.watch; link.append(el('span', null, 'Watch key'));
+      link.onclick = e => { e.stopPropagation(); showWatchKey(); };
+      const why = $('w_why'); if (why) why.before(link); else box.after(link);
+    }
+    setInterval(() => {
+      const t = $('a_txt'), empty = !(t && t.value.trim());
+      if (scanB) { scanB.hidden = !empty; if (copy) copy.hidden = empty; }
+      if (link) { const st = window.APP_STATE ? window.APP_STATE() : {}; link.hidden = !st.master; }
+    }, 300);
+  }
+
+  /* ---------- remembering the watch key on the online device ----------
+     It is kept in localStorage: it stays on this device until the box is cleared or Forget is tapped,
+     and every browser deletes a private window's localStorage when that window closes.
+     Only a watch key is ever stored; a phrase, a mnemonic or a private key never is. */
+  const STORE = 'phraseToSeed.watchKey';
+  const store = {
+    get() { try { return localStorage.getItem(STORE); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem(STORE, v); } catch (e) {} },
+    drop() { try { localStorage.removeItem(STORE); } catch (e) {} },
+  };
+  function forgetWatchKey() {
+    sheet(colorsOf($('a_phraseCard')), card => {
+      card.append(el('h2', null, 'Forget this watch key?'));
+      card.append(el('p', 'w_text', 'This device stops showing these addresses and balances. Your coins stay where they are, and you can scan the watch key again any time.'));
+      const y = btn('Forget it'); y.onclick = () => {
+        store.drop(); close();
+        const t = $('a_txt'); if (t) { t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      card.append(y); closeBtn(card, 'Cancel');
+    });
+  }
+  function keepWatchKey() {
+    let restored = false, wasView = false;
+    const forget = el('button', 'w_link'); forget.id = 'w_forget'; forget.type = 'button'; forget.hidden = true;
+    forget.innerHTML = SV('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>'); forget.append(el('span', null, 'Forget this watch key'));
+    forget.onclick = e => { e.stopPropagation(); forgetWatchKey(); };
+    const why = $('w_why'); if (why) why.before(forget);
+    setInterval(() => {
+      if (!W() || !window.APP_STATE) return;
+      const t = $('a_txt'); if (!t) return;
+      if (!restored) {   // once, when the page opens: put a remembered watch key back in the empty box
+        restored = true; const saved = store.get();
+        if (saved && !t.value.trim()) { t.value = saved; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      }
+      const view = window.APP_STATE().view;
+      if (view) store.set(view.text);
+      else if (wasView && !t.value.trim()) store.drop();   // the box holding the watch key was cleared
+      wasView = !!view; forget.hidden = !view;
+    }, 300);
+  }
+
+  /* ---------- Verify it yourself ----------
+     Two test vectors the page works out live, so anyone can compare them with other tools. */
+  const VECTORS = [
+    { what: 'A phrase', input: 'Correct horse battery staple', words: 'unfold old fever jump sword pass quit tooth few sort purity green',
+      btc: 'bc1qm9a459rznlsny4hrvgc50cdf7xss3ad35pt58r', eth: '0x239407Fd44FF059D7613F12424963281d4ac9E8d' },
+    { what: 'The standard BIP39 test mnemonic', words: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+      btc: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', eth: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94' },
+  ];
+  // The same steps as the page itself: lowercase, NFKD, single spaces; PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1, 200,000 rounds; the first 16 bytes become 12 BIP39 words.
+  async function phraseWords(text) {
+    const p = text.normalize('NFKD').toLowerCase().replace(/\s+/g, ' ').trim(), enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('hiu-phrase-v1'), iterations: 200000 }, key, 256));
+    return HIU.entropyToMnemonic(bits.slice(0, 16), HIU.wordlist);
+  }
+  function cardAddress(id, words) {
+    const seed = HIU.mnemonicToSeedSync(words), master = HIU.HDKey.fromMasterSeed(seed);
+    return window.APP_COIN_ADDRESS(window.APP_COINS.find(c => c.id === id), seed, 0, master);   // the same code that draws the address cards
+  }
+  function addVerify() {
+    const app = $('a_app'); if (!app || $('w_verify')) return;
+    const d = el('details', 'w_info'); d.id = 'w_verify';
+    d.append(el('summary', null, 'Verify it yourself'));
+    const h = t => d.append(el('h4', null, t)), p = t => { const x = el('p', null, t); d.append(x); return x; };
+    const code = t => { const x = el('pre'); x.textContent = t; d.append(x); };
+    h('1. Same answers as other tools');
+    p('Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:');
+    const list = el('div', 'w_vectors'); d.append(list);
+    VECTORS.forEach(v => {
+      const box = el('div', 'w_vector');
+      box.append(el('b', null, v.what));
+      if (v.input) box.append(el('div', null, 'Phrase: ' + v.input));
+      box.append(el('div', null, '12 words: ' + v.words), el('div', 'w_mono', 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc), el('div', 'w_mono', 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth));
+      const r = el('div', 'w_result'); box.append(r); v.out = r; list.append(box);
+    });
+    p('To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):');
+    code("import hashlib, unicodedata\nfrom mnemonic import Mnemonic\nphrase = 'Correct horse battery staple'\np = ' '.join(unicodedata.normalize('NFKD', phrase).lower().split())\nkey = hashlib.pbkdf2_hmac('sha256', p.encode(), b'hiu-phrase-v1', 200000, 32)\nprint(Mnemonic('english').to_mnemonic(key[:16]))");
+    p('For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet.');
+    h('2. Honest randomness');
+    p('New phrases come only from your browser\u2019s own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:');
+    code('do { crypto.getRandomValues(buf); } while (buf[0] >= limit);\nreturn buf[0] % n;');
+    h('3. Your keys stay on this page');
+    p('The page goes online only when you tap Check balance or send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.');
+    h('4. Check that the files are the published ones');
+    p('Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub (odotan/cards), then run:');
+    code('sha256sum -c RELEASE.sha256\npython3 -m http.server 8000');
+    p('Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)');
+    let ran = false;
+    d.addEventListener('toggle', async () => {
+      if (!d.open || ran || !window.HIU || !window.APP_COIN_ADDRESS) return; ran = true;
+      for (const v of VECTORS) {
+        v.out.textContent = 'checking\u2026';
+        try {
+          const words = v.input ? await phraseWords(v.input) : v.words;
+          const ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
+          v.out.textContent = ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.';
+          v.out.classList.toggle('w_bad', !ok);
+        } catch (e) { v.out.textContent = 'Couldn\u2019t check: ' + e.message; }
+      }
+    });
+    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
+    if (foot) app.insertBefore(d, foot); else app.append(d);
+  }
+
   /* ---------- why it is safe, under the cards ---------- */
   function addWhy() {
     const app = $('a_app'); if (!app || $('w_why')) return;
-    const d = el('details'); d.id = 'w_why';
+    const d = el('details', 'w_info'); d.id = 'w_why';
     d.append(el('summary', null, 'Why this is the safest wallet'));
     [
       'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software and its customer list.',
@@ -380,6 +537,6 @@
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
   }
-  window.addEventListener('DOMContentLoaded', () => setTimeout(addWhy, 300));
+  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { addWhy(); addVerify(); addBoxIcons(); keepWatchKey(); }, 300));
   window.WALLET_UI = { decorate };
 })();

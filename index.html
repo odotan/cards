@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.249';
+    const PAGE_VERSION = 'v1.0.250';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -94,6 +94,8 @@
       "@scure/bip39": "./external/scure-bip39-1.3.0/esm/index.js",
       "@scure/bip39/wordlists/english": "./external/scure-bip39-1.3.0/esm/wordlists/english.js",
       "@scure/bip32": "./external/scure-bip32-1.4.0/lib/esm/index.js",
+      "@scure/btc-signer": "./external/scure-btc-signer-1.3.2/lib/esm/index.js",
+      "micro-packed": "./external/micro-packed-0.6.3/lib/esm/index.js",
       "@paulmillr/qr": "./external/paulmillr-qr-0.3.0/esm/index.js",
       "@paulmillr/qr/decode.js": "./external/paulmillr-qr-0.3.0/esm/decode.js"
     }
@@ -657,6 +659,7 @@
     #a_app #a_phraseCard #a_txt:focus, #a_app #a_phraseCard #a_txt:focus-visible { outline: none !important; box-shadow: none !important; }
     /* v1.0.210: a pasted private key has no mnemonic, so the mnemonic card is hidden and a short note sits in the top card */
     #a_app.keyMode #a_seedCard, #a_app.keyMode #a_meter { display: none !important; }
+    #a_app.viewMode #a_seedCard, #a_app.viewMode #a_meter, #a_app.viewMode .a_eye { display: none !important; }
     #a_keyNote { margin: 8px 6px 2px; font-size: 14px; line-height: 1.35; color: var(--ink); opacity: .8; }
     /* v1.0.213: the card labels in capitals: PHRASE, MNEMONIC, 12 WORDS, YOUR PASTED ... */
     #a_app .a_boxLabel, #a_app #a_seedWrap .a_seedLabel .a_seedWord1, #a_app #a_countPick, #a_app #a_dice { text-transform: uppercase; letter-spacing: .04em; }
@@ -687,7 +690,7 @@
     <div class="row">
       <div id="a_phraseCard">
         <h3 class="a_cardTitle">natural language phrase</h3>
-        <textarea id="a_txt" rows="1" placeholder="Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase."></textarea>
+        <textarea id="a_txt" rows="1" placeholder="Type or paste any phrase, BIP39 mnemonic, private key or watch key, or tap below to generate a new phrase."></textarea>
         <div id="a_pcbar"><button id="a_paste" data-icon="1" aria-label="Paste" title="Paste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg></button><button id="a_copy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button></div>
         <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
       </div>
@@ -940,12 +943,17 @@
   <script src="dictionaries/rhymes.js"></script>
   <script src="js/page.js"></script>
   <script type="module" src="js/libraries.js"></script>
+  <!-- The wallet: js/wallet.js does the coins, payments and network; js/wallet-ui.js adds Receive and Send to each card. -->
+  <script type="module" src="js/wallet.js"></script>
+  <link rel="stylesheet" href="css/wallet-ui.css">
+  <script src="js/wallet-ui.js"></script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
        and the seed; this code only shows them, plus addresses and QR codes. */
     window.addEventListener('DOMContentLoaded', function () {
       const $ = id => document.getElementById(id);
       let shownSeed = null, master = null, seedBytes = null;
+      window.APP_STATE = function () { return { master: master, keymode: window.KEYMODE || null, view: window.VIEWMODE || null }; };   // read by js/wallet-ui.js
       $('count').value = '12';
       // v1.0.94: one row of address cards per coin. The coin dropdown on a card changes that row's coin,
       // "Add a coin" adds a row under the last one, and "Remove this coin" takes an added row away.
@@ -958,7 +966,7 @@
       function makeRow(cn, el, dots, wrap) {
         const row = { coin: cn, shown: 0, el: el, dots: dots, wrap: wrap };
         el.addEventListener('scroll', function () {
-          if (master && el.scrollLeft + el.clientWidth * 2 >= el.scrollWidth) addCards(row, 3);
+          if ((master || (window.VIEWMODE && window.VIEWMODE.keys[row.coin.id])) && el.scrollLeft + el.clientWidth * 2 >= el.scrollWidth) addCards(row, 3);
           drawDots(row);
         });
         return row;
@@ -1037,12 +1045,14 @@
       }
       function fillRow(row) {
         row.el.replaceChildren(); row.shown = 0; if (window.RECOLOR) row.off = (row.off || 0) + 1;  // v1.0.203: each refresh shifts the address cards' colors (v1.0.208: only on Generate, refresh or a word-count change)
-        if (row.wrap) row.wrap.hidden = !(master || window.KEYMODE);
+        if (row.wrap) row.wrap.hidden = !(master || window.KEYMODE || window.VIEWMODE);
+        if (window.VIEWMODE) { if (window.VIEWMODE.keys[row.coin.id]) { addCards(row, 3); row.el.scrollLeft = 0; } else if (row.wrap) row.wrap.hidden = true; drawDots(row); return; }   // a watch key has five coins; other coins show no cards
         if (master) { addCards(row, 3); row.el.scrollLeft = 0; }
         else if (window.KEYMODE) { addCards(row, 1); row.el.scrollLeft = 0; }  // v1.0.210: one key, one address per coin
         drawDots(row);
       }
       function addressAt(row, i) {
+        if (window.VIEWMODE) return window.WALLET.addressAt(row.coin.id, window.VIEWMODE.keys[row.coin.id], 0, i);   // a watch key: addresses from the account public keys
         if (window.KEYMODE) return row.coin.encode(window.KEYMODE.key);   // v1.0.210: the pasted key itself, on this coin
         return window.APP_COIN_ADDRESS(row.coin, seedBytes, i, master);   // v1.0.133: shared with js/page.js, so ed25519 coins work too
       }
@@ -1283,7 +1293,8 @@
           eye.setAttribute('aria-label', 'Show private key'); eye.title = 'Show private key';
           eye.innerHTML = EYE_ICON;
           eye.onclick = function (e) { e.stopPropagation(); flipCard(c, row, shown, eye); };
-          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);  // the eye sits in the card's top-left corner, like the X on the cards above
+          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);
+          if (window.WALLET_UI) window.WALLET_UI.decorate(c, bar, cp, { coin: coin, index: shown, address: a, colors: p });   // Receive and Send  // the eye sits in the card's top-left corner, like the X on the cards above
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
           // the coin picker sits at the top of each card; changing it on any card changes every card
           const sel = document.createElement('select'); sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Coin and address type');
@@ -1414,6 +1425,13 @@
         }
         return null;
       }
+      let vkText = null, vkParsed = null;
+      function viewKeyPasted() {
+        const t = $('a_txt'); if (!t || !window.WALLET) return null;
+        const v = t.value.trim(); if (!/^CARDS:VIEW1:/i.test(v)) return null;
+        if (v !== vkText) { vkText = v; try { vkParsed = window.WALLET.parseViewKey(v); } catch (e) { vkParsed = null; } }
+        return vkParsed;
+      }
       function keyHex(k) { return Array.from(k, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
       // v1.0.81: spot a pasted BIP39 seed phrase (set PASTED_SEED = false to treat everything as a poem)
       var PASTED_SEED = true, BIP_SET = null;
@@ -1437,6 +1455,22 @@
         try { fillCoins(); } catch (e) {}
         if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
         // v1.0.210: a pasted private key shows that key's own address on each coin, with no mnemonic
+        // A watch key (CARDS:VIEW1:...) shows the addresses of five coins; it can make payments for the offline device to sign, never spend
+        const vk = viewKeyPasted();
+        if (vk) {
+          const id = 'view:' + vk.text + ':' + ROWS.map(function (r) { return r.coin.id; }).join(',');
+          const pl1 = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl1) pl1.textContent = 'Watch key';
+          if (id === shownSeed) return;
+          shownSeed = id; window.KEYMODE = null; window.VIEWMODE = vk; master = null; seedBytes = null;
+          $('a_status').textContent = ''; $('a_app').classList.add('has', 'viewMode'); $('a_app').classList.remove('keyMode');
+          showSeedNote('');
+          let kn = $('a_keyNote');
+          if (!kn) { kn = document.createElement('div'); kn.id = 'a_keyNote'; $('a_phraseCard').appendChild(kn); }
+          kn.textContent = 'This is a watch key. This device sees your addresses and balances, and makes payments for your offline device to sign. It can never spend. This device remembers it until you clear the box or tap Forget this watch key; a private window forgets it when it closes.';
+          ROWS.forEach(fillRow); fitTxt();
+          return;
+        }
+        if (window.VIEWMODE) { window.VIEWMODE = null; shownSeed = null; $('a_app').classList.remove('viewMode'); if ($('a_keyNote')) $('a_keyNote').remove(); }
         const pk = PASTED_KEY ? pastedKey() : null;
         if (pk) {
           const id = 'key:' + keyHex(pk.key) + ':' + ROWS.map(function (r) { return r.coin.id; }).join(',');

@@ -1,9 +1,14 @@
-# Phrase to seed app (app.html) change log
+# Change log
 
-The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
+One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
-## v1.0.237
-Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
+## v1.0.250 (2026-12-22)
+One page, one version, one change log. The wallet is now part of the app itself.
+
+- index.html is now the app with the wallet in it (what was wallet.html, w0.1.1): Receive and Send on every coin card, the watch key, and "Why this is the safest wallet". wallet.html, cards.html (the older two-device wallet, whose code the app reuses) and generator.html (the old phrase generator) are gone, along with js/cards.js and css/cards.css; all of them stay in the git history. The three change logs are merged into this one, and versions carry on from v1.0.249.
+- The online device now remembers a watch key: once one is in the phrase box, it comes back the next time the page opens. It is kept in the browser's local storage, which every browser deletes when a private window closes. "Forget this watch key", under the address cards, removes it after a short confirmation, and so does clearing the box. Only a watch key is ever stored; a phrase, mnemonic or private key never is.
+- New "Verify it yourself" section under the cards, beside "Why this is the safest wallet". It gives two test vectors anyone can check in other tools (a phrase with its 12 words and first Bitcoin and Ethereum addresses, and the standard BIP39 test mnemonic with its addresses), and the page checks itself against them when the section opens. It also gives a few lines of Python that turn the phrase into the same 12 words without this page, the exact random source and code that makes new phrases, the only block explorers the page ever talks to and when, and how to check every file against RELEASE.sha256 and run the page offline.
+- RELEASE.sha256 is new: the SHA-256 of every file in the release.
 
 ## v1.0.249
 The back of an address card now has a QR code of the private key, laid out like the front: the QR on the left in the same place and size as the address QR, and the derivation path and the private key in lines beside it, with the copy icon still next to the key. The QR takes the back's colors. As before, the key is worked out only while the back shows, and the card turns back over by itself after 5 seconds.
@@ -40,6 +45,9 @@ The back of an address card is easier to read and the copy warning matches the o
 
 ## v1.0.238
 On the back of an address card, the copy icon beside the private key first shows a warning: only copy the key to your clipboard if you know what you're doing. "Copy key" copies it; "Cancel" (or tapping outside, or Escape) closes without copying. The card doesn't turn back over while the warning is open.
+
+## v1.0.237
+Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
 
 ## v1.0.236
 Clearing the phrase with the X and Remove now also puts the phrase card back to its starting colors: the same dark Deep Blue a fresh page load gives, so clearing looks exactly like starting over.
@@ -741,9 +749,6 @@ Samples:
 ## v1.0.48
 - Generate poem is back outside the cards, above the natural language phrase card, so it keeps its own dark blue while the cards change colour. The phrase box stays below Paste and Copy.
 
-## Restored v1.0.42
-- Ofir asked to go back to v1.0.42. The app is exactly v1.0.42 again and shows that version number. v1.0.43 to v1.0.47 are undone.
-
 ## v1.0.46
 - In the 12-word seed card, Copy and Print or save now sit below the title and above the seed words. Nothing else changed.
 
@@ -1013,3 +1018,54 @@ till his grandma looks at a red treehouse
 
 ## v1.0.0 (2026-12-18)
 - Big Generate button, Paste, text box, 12-word card, coin picker, swipeable address cards with QR, Print or save.
+## Restored v1.0.42
+- Ofir asked to go back to v1.0.42. The app is exactly v1.0.42 again and shows that version number. v1.0.43 to v1.0.47 are undone.
+
+
+## Wallet prototype (wallet.html, merged into index.html in v1.0.250)
+
+### w0.1.1 (2026-12-22)
+
+The watch key (view-only key) now has its own way out and in, outside the Send flow.
+
+- Export: a "Watch key" link under the address cards, with a QR-code line icon, shown whenever a phrase or BIP39 mnemonic is on the page. It opens the watch key as a QR code with a copy icon, in the mnemonic card's colors turned around. The pop-up says plainly that it shows your addresses and balances on another device and lets it make payments for this one to sign, that it can never spend, and that anyone who has it can see your balances.
+- Import: while the phrase box is empty, a scan icon sits where the copy icon goes (there is nothing to copy then). It scans a watch key, a BIP39 mnemonic or a private key straight into the phrase box, which works out which it is. Pasting still works the same way.
+- The note under a pasted watch key now reads: it sees your addresses and balances, makes payments for your offline device to sign, and can never spend.
+
+### w0.1.0 (2026-12-22)
+
+The first wallet prototype, on the same single page as the phrase and the address cards.
+
+- Every coin card has two new icons. Receive (top right) shows the address as a big QR code with a copy icon, and a Check balance button. Send (top left, next to the eye) sends from that card's address.
+- Send asks one question first: sign on this device, or on an offline device.
+  - On this device: type the address (or scan it) and the amount, pick a speed, check the payment worked out from the payment itself, then Sign and send. A red warning says this is for small amounts, because a phrase kept in notes, screenshots or the clipboard of an online phone is what thieves look for.
+  - On an offline device: this device shows a watch key as a QR code, with three short steps. The online device pastes or scans the watch key into the phrase box, taps Send on the same card and shows the payment QR code. This device scans it, shows what it pays, signs it and shows the signed payment, which the online device sends.
+- The phrase box now also reads a watch key (CARDS:VIEW1:...). It shows the address cards of Bitcoin, Ethereum, Dogecoin, Litecoin and Dash, with no mnemonic and no eye, and its Send makes the payment for the offline device to sign. It can never spend by itself.
+- The page goes online only when you tap Check balance, or when a payment needs the address's coins, the fee and the sending. Nothing else leaves the page, and no key ever does.
+- Change from a payment comes back to the same card's address, so the card keeps showing what is left.
+- Sending works for Bitcoin, Ethereum, Dogecoin, Litecoin and Dash (mainnet). Other coins can receive; their Send says it isn't built yet. A pasted private key can't send yet.
+- Under the cards, "Why this is the safest wallet" opens a short explanation: most cold wallets plug into online devices; here any reset phone or laptop becomes the offline signer, payments move as QR codes, and the device can be reset again after signing.
+- js/wallet.js (shared with cards.html) can now send change to the receive chain when a page asks; cards.html works as before.
+- js/wallet-ui.js and css/wallet-ui.css are new.
+
+## Two-device wallet (cards.html, removed in v1.0.250)
+
+### v0.1.2 (2026-12-19)
+- Online phone: when the balance lookups can't reach the internet, one plain note says so (in the preview: open the page on GitHub Pages to check balances) and each coin says "no network", in place of "couldn't check: Failed to fetch" five times. It no longer retries when there is no network, so the note shows at once. Each coin still shows its first address, to receive with.
+
+### v0.1.1 (2026-12-19)
+- The view-only key is always one QR code (before, it split into a looping series because it is about 670 characters).
+- A copy icon beside the view-only key copies it as text.
+
+### v0.1.0 (2026-12-19)
+First version, from a blank file.
+- The first screen asks which phone this is: Offline signer or Online phone. The page remembers the choice; "switch" at the top changes it.
+- Offline signer: the generator, in the same look as index.html. Generate poem, the poem box, the BIP39 mnemonic with its word count, and a row of address cards for Bitcoin, Ethereum, Dogecoin, Litecoin and Dash. The poem and the 12 words come from the same generator code as index.html, so the same poem gives the same words and addresses.
+- Show view-only key: one QR code with an account public key for each of the five coins. It shows every address and balance, and it can never spend.
+- Sign a payment: scans the payment from the online phone, shows who gets what, the change back to you and the fee, worked out on this phone from the payment itself, and refuses a payment whose coins aren't from this seed. Then it shows the signed payment as a QR code.
+- Online phone: scans the view-only key once and keeps it. For each coin it checks the addresses in order until five unused ones in a row, and shows the used ones and the next free one as cards with their balances.
+- Send: address (typed or scanned), amount or All, and a speed. It makes the unsigned payment as a QR code (Bitcoin uses PSBT, the standard format), scans the signed one back, checks it is the same payment, and sends it to the network with a link to the block explorer.
+- Long payments show as a looping series of QR codes; the scanner joins the parts.
+- Balances and sending: mempool.space (Bitcoin), litecoinspace.org (Litecoin), BlockCypher (Dogecoin, Dash), publicnode.com (Ethereum). Only the online phone uses the internet.
+- New outside libraries: @scure/btc-signer 1.3.2 and micro-packed 0.6.3, checked against npm and their GitHub tags (see external/SOURCES.md).
+- Sample check: known test seed addresses match for all five coins; signing checked for Bitcoin, Dogecoin and Ethereum.
