@@ -5,6 +5,30 @@ The app uses the same phrase generator as index.html (v1.0.76), so the same phra
 ## v1.0.237
 Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
 
+## v1.0.248
+The page background now has the same soft sheen as the light cards: a little lighter at the top left and a touch darker at the bottom right, over the same light blue #C8D3EA. The sheen stays still while the cards scroll over it. The link preview picture matches: its page has the same sheen, and every card in it has the app's own sheen and soft shadow, the stronger sheen on the light Bitcoin and Ethereum cards and the fainter one on the dark phrase and 12-word cards. The picture's address now ends in ?v=23.
+
+## v1.0.247
+When you flip an address card with the eye, the back now shows in the card's colors inverted: a light card turns dark on its back and a dark card turns light, with its writing and icons swapped to match. Turning the card over again brings back its own colors.
+
+## v1.0.246
+In the link preview picture, the Bitcoin and Ethereum cards now use the app's light palette colors, not their inverted dark versions: Bitcoin is Citrus, pale yellow #F0EDC2 with dark yellow writing #494612, and Ethereum is Burgundy, pink #EAC8CF with dark burgundy writing #411A23. The page, the navy phrase card and the dark purple 12-word card stay as in v1.0.245. The picture's address now ends in ?v=22.
+
+## v1.0.245
+The link preview picture's cards are recolored with the app's own palette, picked by Ofir. The page stays the app's light blue (#C8D3EA) and the phrase card stays navy (#1C2840) with light blue writing. The 12-word card is the app's Lavender, inverted: dark purple #2C1C40 with light lavender writing #D7C8EA. The Bitcoin card is Citrus, inverted: dark yellow #494612 with pale yellow writing #F0EDC2. The Ethereum card is Glacier, inverted: dark slate gray #1C3340 with pale blue writing #C8DDEA. The picture's address now ends in ?v=21.
+
+## v1.0.244
+The link preview picture now uses only the app's two base colors: the navy blue #1C2840 and the light blue #C8D3EA, which is also the app's page color. The phrase card and the Bitcoin card are navy with light blue writing, like the phrase card when the app first opens. The mnemonic card and the Ethereum card are the page's light blue with navy writing, set off from the page by a soft shadow. There are no near-miss shades any more, so the mnemonic card is exactly the page's light blue instead of a slightly different one. The picture's address now ends in ?v=20, so apps fetch the new picture.
+
+## v1.0.243
+The copy-key warning now looks dangerous on purpose. It has a red warning sign next to the question "Are you sure you want to copy the private key?", a red line under it, "Anyone who gets this key can take the funds.", a thin red edge around the pop-up, a red Copy key button and a plain Cancel button. Cancel is the one that's ready to press, and tapping anywhere else still cancels. Red is used only for this warning; everything else keeps the app's base colors.
+
+## v1.0.242
+The warning before copying a private key is shorter and easier to read. It now just asks "Are you sure you want to copy the private key?", in the same size and weight as the other small pop-ups, with its Copy key button. Tapping anywhere else still cancels.
+
+## v1.0.241
+The phrase card's label no longer runs over the icons when you paste a key or a mnemonic. The labels are shorter, in the same capitals as PHRASE: a pasted Bitcoin, Litecoin, Dogecoin or Dash key shows as BITCOIN KEY (LITECOIN KEY and so on), a pasted hex key as PRIVATE KEY, and a pasted mnemonic as BIP39 MNEMONIC (they were "Your pasted Bitcoin private key" and "Your pasted BIP39 mnemonic"). The label also keeps clear of the X, the refresh arrow and the icons on the right, and would end in "..." rather than run under them if it were ever too long.
+
 ## v1.0.240
 The link preview picture (the image that shows when the link is shared, for example in WhatsApp) is redrawn to match the app as it is now. It keeps the same layout and words, "Phrase to BIP39 mnemonic", "Turn any text into a crypto seed phrase." and "Open source. Works offline.", now in dark blue on the app's plain light blue page. On the right, the phrase card is in its starting dark blue with the PHRASE label and its refresh arrow, and the mnemonic card reads 12-WORD over MNEMONIC with its arrow. At the bottom, a Bitcoin and an Ethereum card peek in, drawn like the app's wide address cards, with the eye, the coin logo, the QR code and the address in three lines. All cards are solid colors with plain line icons and soft shadows. The words and addresses come from a throwaway wallet made only for the picture. The picture's address now ends in ?v=19, so WhatsApp and other apps fetch the new picture instead of the old one.
 
