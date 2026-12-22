@@ -63,7 +63,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.170';
+    const PAGE_VERSION = 'v1.0.178';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -498,6 +498,54 @@
     /* v1.0.145: deeper shadows so the cards look lifted off the page */
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 3px 6px #00000066, 0 14px 28px #00000080, 0 28px 56px #00000059 !important; }
     #a_addrBox .a_addrs { padding-top: 12px !important; padding-bottom: 40px !important; }
+    /* The Generate button and the poem box share one screen's height with the title and the gaps around them */
+    /* The title, the Generate button and the poem box fill 90% of the screen, so the next card peeks out below; the button and the poem box split what the title leaves equally */
+    #a_top { display: flex !important; flex-direction: column !important; min-height: 90svh; box-sizing: border-box; }
+    #a_app #a_top > #a_gogrp, #a_app #a_top > .row { min-height: 140px !important; }  /* an older rule set the button's group to zero height, so the poem box slid up under the button */
+    #a_top > #a_gogrp, #a_top > .row { flex: 1 1 0 !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; }
+    #a_go, #a_app.has #a_go { flex: 1 1 0 !important; width: 100%; min-height: 140px !important; }
+    #a_phraseCard { flex: 1 1 0 !important; min-height: 140px !important; display: flex !important; flex-direction: column !important; width: 100%; box-sizing: border-box; }
+    #a_phraseCard #a_txtWrap { flex: 1 1 0 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
+    #a_txtWrap:not(.hasClear) #a_txt, #a_txtWrap:not(.hasClear) #a_poemView, #a_phraseCard > #a_txt { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; overflow-y: auto !important; box-sizing: border-box; }  /* the poem scrolls inside its box, so the box stays the same height as the button */
+    /* The poem box reads as a text field: a lighter inset well with a thin outline inside the card, and a stronger outline while typing */
+    #a_phraseCard #a_txtWrap { background: #ffffff59; border: 1.5px solid #1c284047; border: 1.5px solid color-mix(in srgb, var(--ink, #1c2840) 28%, transparent); border-radius: 16px; box-shadow: inset 0 2px 5px #0000002e; cursor: text; transition: border-color .15s, box-shadow .15s; }
+    #a_phraseCard #a_txtWrap:focus-within { border-color: var(--ink, #1c2840); box-shadow: inset 0 2px 5px #0000002e, 0 0 0 3px #1c284026; }
+    @supports (corner-shape: squircle) { #a_phraseCard #a_txtWrap { corner-shape: squircle; border-radius: 20px; } }
+    /* Once the box holds a poem it grows to show all of it, and drops the text-field look so the card reads as one solid card (the outline comes back while editing) */
+    #a_app #a_top:has(#a_txtWrap.hasClear) { height: auto; min-height: 0; grid-template-rows: auto minmax(70px, 22svh) auto auto; }  /* after Generate the button drops to about half its height and the poem card takes the height of its poem */
+    #a_app #a_top:has(#a_txtWrap.hasClear) #a_phraseCard { flex: 1 0 auto !important; }
+    #a_app #a_phraseCard #a_txtWrap.hasClear { flex: 1 0 auto !important; }
+    #a_app #a_txtWrap.hasClear #a_txt, #a_app #a_txtWrap.hasClear #a_poemView { overflow-y: visible !important; }
+    #a_phraseCard #a_txtWrap.hasClear:not(:focus-within) { background: transparent; border-color: transparent; box-shadow: none; }
+    /* The top area is exactly 90% of the screen: title on top, then two rows of equal height for the button and the poem box */
+    #a_app #a_top { display: grid !important; grid-template-rows: auto minmax(140px, 1fr) minmax(140px, 1fr) auto; grid-template-columns: 100%; height: 90svh; min-height: 0; }
+    #a_app #a_top > #a_gogrp, #a_app #a_top > .row { height: auto !important; max-height: none !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
+    #a_app #a_top #a_go, #a_app #a_top #a_phraseCard { flex: 1 1 0 !important; height: auto !important; max-height: none !important; min-height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+    #a_app #a_top > .row { margin-top: 16px !important; }
+    /* One area: the poem box fills the top area. Empty, it shows a big tap-to-generate block; filled, a refresh icon sits with Paste and Copy */
+    
+    #a_start { position: absolute; inset: 54px 10px 10px 10px; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 14px; background: transparent; color: var(--ink, #1c2840); text-align: center; cursor: pointer; box-shadow: none; }
+    @supports (corner-shape: squircle) { #a_start { corner-shape: squircle; border-radius: 18px; } }
+    #a_start[hidden], #a_txt:focus ~ #a_start, #a_regen[hidden] { display: none !important; }
+    #a_start:active { opacity: .7; }
+    #a_startGo { all: unset; font-family: inherit; font-weight: 700; font-size: clamp(22px, 4.5vw, 32px); line-height: 1.2; cursor: pointer; }
+    #a_startType { all: unset; font-family: inherit; font-size: 15px; font-weight: 600; opacity: .75; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 10px; }
+    /* Generate: the button shrinks and the poem card grows smoothly, and the poem's lines pop in one after another */
+    #a_poemView.a_poemIn > div { animation: a_lineIn .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--i, 0), 12) * 60ms + 120ms); }
+    @keyframes a_lineIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+    /* The X icon matches the other icons: same size, same ink */
+    #a_clear, #a_seedClear { width: 40px !important; height: 40px !important; top: 6px !important; opacity: 1 !important; color: var(--ink) !important; }
+    /* A small Remove button right next to the X, instead of a full-screen card */
+    #a_confirmPop { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 10px; width: max-content; max-width: min(280px, calc(100% - 64px)); box-sizing: border-box; padding: 0; border-radius: 12px; background: var(--ink, #1b335f); color: #f2f4f8; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; box-shadow: 0 8px 24px #00000059; transform-origin: top left; animation: a_popIn .18s ease-out; cursor: default; }
+    @keyframes a_popIn { from { opacity: 0; transform: translateX(-6px) scale(.9); } to { opacity: 1; transform: none; } }
+    #a_confirmPop .a_popBtns { display: flex; gap: 8px; }
+    #a_confirmPop button { flex: 1; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; font: inherit; cursor: pointer; }
+    #a_confirmPop .a_no { background: #ffffff26; color: inherit; }
+    #a_confirmPop .a_yes { background: var(--ink, #1b335f); color: #f2f4f8; min-height: 40px; padding: 0 16px; font-weight: 700; }  /* v1.0.177: just one Remove button, no text */
+    #a_confirmPop button:active { opacity: .8; }
+    @supports (corner-shape: squircle) { #a_confirmPop, #a_confirmPop button { corner-shape: squircle; } #a_confirmPop { border-radius: 20px; } }
+    .printing #a_confirmPop { display: none; }
+    @media (prefers-reduced-motion: reduce) { #a_poemView.a_poemIn > div, #a_confirmPop { animation: none; } }
 </style>
 </head>
 
@@ -1179,16 +1227,43 @@
         if ($('a_txt')) $('a_txt').addEventListener('input', syncLabels);
       }
       $('a_go').onclick = function () {
-        $('genPhrase').click();
-        $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
-        $('a_go').textContent = 'Generate another';
+        const run = function () {
+          $('genPhrase').click();
+          $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
+          $('a_go').textContent = 'Generate another';
+          const v = $('a_poemView');
+          if (v) { v.classList.remove('a_poemIn'); void v.offsetWidth; v.classList.add('a_poemIn'); clearTimeout(v._popT); v._popT = setTimeout(function () { v.classList.remove('a_poemIn'); }, 1600); }
+        };
+        // the button shrinking and the poem card growing animate smoothly: the real layout is eased from its old size to its new one,
+        // not a cross-fade of two pictures (that looked jittery and made the shadows flash)
+        const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const vt = calm ? (run(), null) : { finished: smoothResize(run) };
         // v1.0.50: scroll so only the bottom strip of the button (its label) stays in view and the phrase card fills the screen
-        if (SCROLL_AFTER_GENERATE) setTimeout(function () {
+        if (SCROLL_AFTER_GENERATE) (vt ? vt.finished.catch(function () {}) : Promise.resolve()).then(function () { setTimeout(function () {
           const r = $('a_go').getBoundingClientRect();
           // keep a strip around the button's centred label in view
           window.scrollTo({ top: Math.max(0, window.scrollY + r.top + r.height / 2 - 34), behavior: 'smooth' });
-        }, 60);
+        }, vt ? 0 : 200); });
       };
+      function smoothResize(run) {
+        const top = $('a_top'), card = $('a_phraseCard');
+        const rows0 = getComputedStyle(top).gridTemplateRows, h0 = card.getBoundingClientRect().height;
+        run();
+        const rows1 = getComputedStyle(top).gridTemplateRows, h1 = card.getBoundingClientRect().height;
+        if (rows0.split(' ').length !== rows1.split(' ').length || (rows0 === rows1 && Math.abs(h0 - h1) < 2)) return Promise.resolve();
+        const dur = 480, ease = 'cubic-bezier(.2, .8, .2, 1)';
+        const set = function (el, p, v) { el.style.setProperty(p, v, 'important'); };
+        set(top, 'grid-template-rows', rows0); set(card, 'height', h0 + 'px'); set(card, 'flex', 'none'); set(card, 'overflow', 'clip');
+        void top.offsetHeight;
+        set(top, 'transition', 'grid-template-rows ' + dur + 'ms ' + ease); set(card, 'transition', 'height ' + dur + 'ms ' + ease);
+        set(top, 'grid-template-rows', rows1); set(card, 'height', h1 + 'px');
+        clearTimeout(top._rsT);
+        return new Promise(function (res) { top._rsT = setTimeout(function () {
+          ['grid-template-rows', 'transition'].forEach(function (p) { top.style.removeProperty(p); });
+          ['height', 'flex', 'overflow', 'transition'].forEach(function (p) { card.style.removeProperty(p); });
+          res();
+        }, dur + 30); });
+      }
       var SCROLL_AFTER_GENERATE = true;  // set to false to stop the page scrolling after Generate
       // Show the poem as a poem: one line per rhyme line, and a blank line between two verses
       // (split at the rhyming pair nearest the middle). Spaces and new lines are tidied to one space before hashing, so the seed is the same.
@@ -1213,10 +1288,10 @@
           t.addEventListener('blur', function () { setTimeout(renderView, 0); });
         }
         const on = !!t.value.trim() && document.activeElement !== t;
-        if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; v.appendChild(d); } }
+        if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; d.style.setProperty('--i', v.children.length); v.appendChild(d); } }
         w.classList.toggle('view', on);
       }
-      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
+      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
       // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
@@ -1283,8 +1358,26 @@
         $('a_txt').value = ''; lastPoem = null; send(''); fitTxt();
         $('a_go').textContent = 'Generate poem and BIP39 mnemonic'; $('a_status').textContent = '';
       }
-      function askWipe(text, onYes, onNo) {
+      // v1.0.177: a small Remove button right next to the X that was tapped; tapping anywhere else cancels
+      function popWipe(anchor, onYes, onNo) {
+        const old = $('a_confirmPop');
+        if (old) { const same = old._anchor === anchor; old._close(false); if (same) return; }
+        const p = document.createElement('div'); p.id = 'a_confirmPop'; p._anchor = anchor;
+        p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Remove');
+        p.innerHTML = '<button type="button" class="a_yes">Remove</button>';
+        anchor.parentElement.appendChild(p);
+        p.style.left = (anchor.offsetLeft + anchor.offsetWidth + 6) + 'px'; p.style.top = anchor.offsetTop + 'px';
+        const outside = function (e) { if (!p.contains(e.target) && !anchor.contains(e.target)) close(false); };
+        const esc = function (e) { if (e.key === 'Escape') close(false); };
+        const close = function (yes) { p.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc); (yes ? onYes : (onNo || function () {}))(); };
+        p._close = close;
+        p.onclick = function (e) { e.stopPropagation(); };
+        p.querySelector('.a_yes').onclick = function (e) { e.stopPropagation(); close(true); };
+        setTimeout(function () { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc); }, 0);
+      }
+      function askWipe(text, onYes, onNo, anchor) {
         if (!hasData()) { onYes(); return; }
+        if (anchor && anchor.parentElement) { popWipe(anchor, onYes, onNo); return; }
         let m = $('a_confirm');
         if (!m) {
           m = document.createElement('div'); m.id = 'a_confirm'; m.hidden = true;
@@ -1301,12 +1394,14 @@
       }
       // v1.0.86: an X at the top right of the poem box empties it (set CLEAR_BUTTON = false to remove it)
       var CLEAR_BUTTON = true;
+      // v1.0.178: a plain X, drawn exactly like the Paste and Copy icons (same 22px size, 1.6 line, round ends, same ink)
+      var BIN_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
       if (CLEAR_BUTTON && $('a_txtWrap')) {
         const xb = document.createElement('button'); xb.id = 'a_clear'; xb.type = 'button'; xb.hidden = true;
         xb.setAttribute('aria-label', 'Clear'); xb.title = 'Clear';
-        xb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        xb.innerHTML = BIN_ICON;
         $('a_txtWrap').appendChild(xb);
-        xb.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll); };
+        xb.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll, null, xb); };
         fitTxt();
       }
       // v1.0.88: the same X on the seed box (set SEED_CLEAR_BUTTON = false to remove it)
@@ -1314,10 +1409,25 @@
       if (CLEAR_BUTTON && SEED_CLEAR_BUTTON && $('a_seedWrap')) {
         const sx = document.createElement('button'); sx.id = 'a_seedClear'; sx.type = 'button'; sx.hidden = true;
         sx.setAttribute('aria-label', 'Clear'); sx.title = 'Clear';
-        sx.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        sx.innerHTML = BIN_ICON;
         $('a_seedWrap').appendChild(sx);
-        sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll); };
+        sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, clearAll, null, sx); };
         setInterval(function () { sx.hidden = !$('a_seed').textContent.trim(); }, 250);
+      }
+      // The poem box is the Generate button: empty, tapping it makes a poem; filled, a refresh icon makes another
+      var TAP_TO_GENERATE = false;  // off: the separate Generate button is back above the poem box
+      if (TAP_TO_GENERATE && $('a_txtWrap')) {
+        const st = document.createElement('div'); st.id = 'a_start';
+        st.innerHTML = '<button type="button" id="a_startGo">Tap to generate a poem and BIP39 mnemonic</button><button type="button" id="a_startType">or type your own</button>';
+        $('a_txtWrap').appendChild(st);
+        st.onclick = function (e) { e.stopPropagation(); $('a_go').click(); };
+        $('a_startType').onclick = function (e) { e.stopPropagation(); $('a_txt').focus(); };
+        const rb = document.createElement('button'); rb.id = 'a_regen'; rb.type = 'button'; rb.dataset.icon = '1'; rb.hidden = true;
+        rb.setAttribute('aria-label', 'Generate another'); rb.title = 'Generate another';
+        rb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
+        $('a_pcbar').insertBefore(rb, $('a_paste'));
+        rb.onclick = function (e) { e.stopPropagation(); $('a_go').click(); };
+        fitTxt();
       }
       $('a_app').classList.add('ready'); // v1.0.64: layout done, show the screen
     });

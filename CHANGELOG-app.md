@@ -2,6 +2,30 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.178
+The X on the poem box and the seed box is a plain X again, with no circle around it, now drawn exactly like the Paste and Copy icons next to it: the same size, the same line thickness, the same rounded line ends and the same full ink color (the old X was thinner and paler).
+
+## v1.0.177
+Tapping the X now shows just a small Remove button right next to it, with no question text and no Cancel button. Tap Remove to clear the poem, the 12 words and the addresses; tap anywhere else, or the X again, and nothing is removed.
+
+## v1.0.176
+The Generate animation is smooth now, and the background no longer flashes on Generate another. Before, the browser faded between two still pictures of the page, which looked jittery and made the cards' shadows blink. Now the button and the poem card really change size, easing from the old height to the new one, so the shadows stay put.
+
+## v1.0.175
+Joined-up words are out of the poem word lists, so every word in a poem is spelled only one way: bedspread and kazoo are gone, along with snowball, teacup, backpack, rainbow, notebook, sunflower, spaceship and the other things made of two words put together (313 things in 106 rhyme families now, from 407 in 125). The same goes for the line starts and joining words: at bedtime, at teatime, at playtime, at daybreak, at sunrise, at breakfast, by moonlight, in the sunshine, upstairs, downstairs, nearby, outside, meanwhile and whereas are gone. Existing phrases keep their seeds; the lists only shape new poems.
+
+## v1.0.174
+The X that clears the poem box and the seed box is a new X: a thin X inside a circle, drawn like the Paste and Copy icons, the same size and the same ink color as them.
+
+## v1.0.173
+Tapping the X no longer covers the screen with a confirm card. A small bubble opens right next to the X, asking "Remove the poem, BIP39 mnemonic and addresses?" with Cancel and Remove. Tapping anywhere else, or tapping the X again, closes it.
+
+## v1.0.172
+Generate is animated: the button shrinks and the poem card grows smoothly, and the poem's lines appear one after another. The page scrolls up to show the new cards below once the animation has finished, the same way on the first Generate and on every Generate after it.
+
+## v1.0.171
+The Generate button and the poem box are two separate cards that together fill the top of the screen with the title, in two halves of equal height, so the next card just peeks out below. They use the phone's real screen height and no longer overlap. Empty, the poem box looks like a text field: a lighter inset area with a thin outline, and a stronger outline while typing. After Generate, the button drops to about half its height and the poem card grows to show the whole poem. (A version with the button and poem box combined into one area was tried and switched off.)
+
 ## v1.0.170
 The link preview's first line now reads "Turn any text into a crypto seed phrase." instead of "Turn any sentence into", in the picture and the link text. The second line stays "Open source. Works offline." The picture's address now ends in ?v=18.
 
