@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.233';
+    const PAGE_VERSION = 'v1.0.237';
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -613,8 +613,14 @@
     #a_addrBox .a_card { position: relative; }
     #a_addrBox .a_card .a_cardbar .a_eye { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; cursor: pointer; }
     #a_addrBox .a_card .a_cardbar .a_eye:active { background: #00000014 !important; }
+          #a_addrBox .a_card .a_back .a_backLabel:has(.a_backCopy) { display: flex; align-items: center; gap: 6px; }
+      #a_addrBox .a_card .a_back .a_backCopy { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border-radius: 50%; color: inherit; }
+      #a_addrBox .a_card .a_back .a_backCopy svg { width: 18px; height: 18px; }
+      #a_addrBox .a_card .a_back .a_backCopy:active { background: #00000014; }
+      #a_addrBox .a_card .a_cardbar .a_eye { order: -1; margin-right: auto; margin-left: 0; }  /* the eye sits at the top left, where the X sits on the poem and mnemonic cards */
     #a_addrBox .a_card.a_flipped .a_wideImg { visibility: hidden; }
-    #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy { visibility: hidden; }  /* no copying or sharing while the key shows */
+    #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy, #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap .a_chev { visibility: hidden; pointer-events: none; }
+      #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap { pointer-events: none; }  /* no copying or sharing while the key shows */
     #a_addrBox .a_card .a_back { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 2px 22px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); text-align: left; overflow: hidden; user-select: text; -webkit-user-select: text; }
     #a_addrBox .a_card .a_backLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin-top: 4px; }
     #a_addrBox .a_card .a_backValue { font: 600 12.5px/1.35 ui-monospace, Menlo, monospace; word-break: break-all; }
@@ -658,7 +664,7 @@
     <div class="row">
       <div id="a_phraseCard">
         <h3 class="a_cardTitle">natural language phrase</h3>
-        <textarea id="a_txt" rows="1" placeholder="Type or paste a phrase, a BIP39 mnemonic or a private key, or tap below to generate a new one."></textarea>
+        <textarea id="a_txt" rows="1" placeholder="Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase."></textarea>
         <div id="a_pcbar"><button id="a_paste" data-icon="1" aria-label="Paste" title="Paste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg></button><button id="a_copy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button></div>
         <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
       </div>
@@ -1125,8 +1131,8 @@
         return icons[id] || '';
       }
       // v1.0.233: the back of an address card: its derivation path and private key, worked out only while the back is showing and removed when it flips back
-      var EYE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-      var EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+      var EYE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
       function cardBack(c, row, i) {
         const coin = row.coin; let pk, path = null;
         if (window.KEYMODE) pk = window.KEYMODE.key;
@@ -1134,8 +1140,17 @@
         const sec = window.APP_COIN_SECRET ? window.APP_COIN_SECRET(coin, pk) : { kind: 'hex', text: keyHex(pk) };
         const back = document.createElement('div'); back.className = 'a_back';
         const add = function (label, value) { const l = document.createElement('div'); l.className = 'a_backLabel'; l.textContent = label; const v = document.createElement('div'); v.className = 'a_backValue'; v.textContent = value; back.append(l, v); };
-        add('Derivation path', path || 'none, this is your pasted key');
+        const nth = function (n) { const t = n % 100, s = (t >= 11 && t <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); return n + s; };
+        add(path ? 'Derivation path (' + nth(i + 1) + ' address)' : 'Derivation path', path || 'none, this is your pasted key');
         add('Private key (' + sec.kind + ')', sec.text);
+        { const kl = back.querySelectorAll('.a_backLabel')[1], kc = document.createElement('button'); kc.type = 'button'; kc.className = 'a_backCopy'; kc.setAttribute('aria-label', 'Copy private key'); kc.title = 'Copy private key';
+          const KC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg>';
+          kc.innerHTML = KC_ICON;
+          kc.onclick = async function (e) { e.stopPropagation(); let ok = false;
+            try { await navigator.clipboard.writeText(sec.text); ok = true; } catch (err) {}
+            if (!ok) { const ta = document.createElement('textarea'); ta.value = sec.text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (err) {} ta.remove(); }
+            if (ok && typeof CHECK_ICON !== 'undefined') { kc.innerHTML = CHECK_ICON; setTimeout(function () { kc.innerHTML = KC_ICON; }, 1200); } };
+          if (kl) kl.append(kc); }
         const w = document.createElement('div'); w.className = 'a_backNote'; w.textContent = 'Anyone with this key can spend from this address.'; back.append(w);
         return back;
       }
@@ -1148,7 +1163,7 @@
             const back = cardBack(c, row, i); if (!back) { c._flipping = false; return; }
             const img = c.querySelector('.a_wideImg, img');
             if (img) { back.style.top = img.offsetTop + 'px'; back.style.height = img.offsetHeight + 'px'; }
-            c.append(back); c.classList.add('a_flipped'); clearTimeout(c._backT); c._backT = setTimeout(function () { if (c.classList.contains('a_flipped') && c.isConnected) flipCard(c, row, i, eye); }, 10000);  // the back turns itself over again after 10 seconds, so the key never sits open on screen
+            c.append(back); c.classList.add('a_flipped'); clearTimeout(c._backT); c._backT = setTimeout(function () { if (c.classList.contains('a_flipped') && c.isConnected) flipCard(c, row, i, eye); }, 5000);  // the back turns itself over again after 5 seconds, so the key never sits open on screen
             eye.innerHTML = EYE_OFF_ICON; eye.setAttribute('aria-label', 'Hide private key'); eye.title = 'Hide private key';
           } else {
             clearTimeout(c._backT); const back = c.querySelector('.a_back'); if (back) back.remove();
@@ -1156,10 +1171,19 @@
           }
         };
         if (calm || !c.animate) { swap(); c._flipping = false; return; }
-        c.animate([{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
+        // v1.0.234: the card turns about its own vertical center line, like a card held by the middle of its top and bottom edges: the turn point is the card's center,
+        // the depth is mild (a far viewpoint, so the near edge doesn't swing out toward you) and the turn is one smooth half-second motion, the face changing when the card is edge-on
+        c.style.transformOrigin = '50% 50%'; c.style.backfaceVisibility = 'hidden';
+        // a flat 2D squeeze (no 3D layer) and the row held still: its snapping is paused and its scroll position kept, so the card beside it never moves
+        const sc = row.el, keepX = sc ? sc.scrollLeft : 0;
+        // flips that overlap (another card turning back on its own) share one pause, so snapping always comes back once the last one ends
+        if (sc) { if (!sc._flips) { sc._snap = sc.style.scrollSnapType; sc._flips = 0; } sc._flips++; sc.style.scrollSnapType = 'none'; }
+        const hold = function () { if (sc && sc.scrollLeft !== keepX) sc.scrollLeft = keepX; };
+        if (sc) sc.addEventListener('scroll', hold);
+        c.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 200, easing: 'cubic-bezier(.45,0,.9,.6)', fill: 'forwards' }).onfinish = function () {
           swap();
-          const a2 = c.animate([{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(0deg)' }], { duration: 180, easing: 'ease-out', fill: 'none' });
-          a2.onfinish = function () { c.getAnimations().forEach(function (an) { an.cancel(); }); c._flipping = false; };
+          const a2 = c.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 200, easing: 'cubic-bezier(.1,.4,.55,1)', fill: 'none' });
+          a2.onfinish = function () { c.getAnimations().forEach(function (an) { an.cancel(); }); hold(); if (sc) { sc.removeEventListener('scroll', hold); sc._flips = Math.max(0, (sc._flips || 1) - 1); if (!sc._flips) sc.style.scrollSnapType = (sc._snap && sc._snap !== 'none') ? sc._snap : ''; } c._flipping = false; };
         };
       }
       function addCards(row, n) {
@@ -1188,7 +1212,7 @@
           eye.setAttribute('aria-label', 'Show private key'); eye.title = 'Show private key';
           eye.innerHTML = EYE_ICON;
           eye.onclick = function (e) { e.stopPropagation(); flipCard(c, row, shown, eye); };
-          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);  // the eye sits in the card's top-right corner, across from the coin logo
+          const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);  // the eye sits in the card's top-left corner, like the X on the cards above
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
           // the coin picker sits at the top of each card; changing it on any card changes every card
           const sel = document.createElement('select'); sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Coin and address type');
@@ -1641,6 +1665,8 @@
       function hasData() { return !!($('a_txt').value.trim() || $('a_seed').textContent.trim()); }
       function clearAll() {
         $('a_txt').value = ''; lastPoem = null; send(''); fitTxt();
+        // v1.0.236: clearing also puts the phrase card back to its starting colors, the dark Deep Blue a fresh page load gives, so it looks exactly like a fresh start
+        { const pc = $('a_phraseCard'); if (pc) { paint(pc, ['#1C2840', '#C8D3EA']); pc.classList.add('a_inv'); pc._base = '#C8D3EA'; } }
         $('a_go').textContent = 'Generate phrase and BIP39 mnemonic'; $('a_status').textContent = '';
       }
       // v1.0.177: a small Remove button right next to the X that was tapped; tapping anywhere else cancels

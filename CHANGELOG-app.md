@@ -2,6 +2,18 @@
 
 The app uses the same phrase generator as index.html (v1.0.76), so the same phrase gives the same seed. Sample phrases are in that generator's change log.
 
+## v1.0.237
+Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
+
+## v1.0.236
+Clearing the phrase with the X and Remove now also puts the phrase card back to its starting colors: the same dark Deep Blue a fresh page load gives, so clearing looks exactly like starting over.
+
+## v1.0.235
+Changes made to the preview during tonight's call, logged here together. The eye icon on the address cards moved to the top left, where the X sits on the phrase and mnemonic cards, and its lines are a touch bolder. The flip is now a flat squeeze about the card's middle that doesn't move the card next to it: the row's snapping pauses and its scroll position is held while a card turns. The back shows which address it is next to the derivation path (for example "1st address") and has a small copy icon beside the private key. The back now turns itself over again after 5 seconds instead of 10.
+
+## v1.0.234
+The eye's card flip looks like turning a card held by the middle of its top and bottom edges. The card now turns about its own vertical center line and stays in place, with a far, gentle viewpoint so the near edge no longer swings out toward you. The turn is one smooth motion of about half a second, and the face changes when the card is edge-on. The automatic flip back after 10 seconds turns the same way.
+
 ## v1.0.233
 Each address card has an eye icon, a plain line icon in the card's text color, in the card's top-right corner, across from the coin logo. Tapping it flips the card over, turning it sideways like a playing card, to show the back: the derivation path for that address and its private key, in the coin's usual format (WIF for Bitcoin, Litecoin, Dogecoin, Dash and Zcash, the 64-character secret for Solana, and hex for the others), with a line reminding you that anyone with the key can spend from that address. On a card made from a pasted private key, the back shows the key and says there is no derivation path. The eye then shows crossed out; tapping it again flips the card back, and the card flips back by itself after 10 seconds so the key never sits open on screen. The back keeps the card's colors and size. The key is worked out on the page only when the card is flipped and removed when it flips back; it is never stored or sent anywhere. While the back is showing, the Copy and Share icons are hidden and holding the card doesn't make a picture, so the key isn't copied or shared by accident.
 
