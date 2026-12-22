@@ -1,0 +1,385 @@
+/* Wallet on the address cards (wallet.html only).
+   Written for this project. Each coin card gets two icons:
+     Receive  the address as a big QR code, and a button that checks its balance (the one step that goes online by itself)
+     Send     sends from this card's address. With the phrase on the page it asks first:
+                this device          the quick way: this device goes online, signs and sends
+                an offline device    the safe way: this device stays offline and only signs;
+                                     a second, online device makes the payment from a watch key and sends it
+              With a watch key pasted (the online device), Send makes the payment QR code for the offline device to sign.
+   The coin work (addresses, payments, signing, explorers) is in js/wallet.js, shared with cards.html.
+   Nothing here sends a key anywhere: only addresses, payments and signed payments leave the page. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const W = () => window.WALLET;
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  const SV = inner => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  const ICON = {
+    receive: SV('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2v-2.5"/>'),
+    send: SV('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15.5v2.5c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2v-2.5"/>'),
+    copy: SV('<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/>'),
+    check: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    scan: SV('<path d="M4 8V6c0-1.1.9-2 2-2h2M16 4h2c1.1 0 2 .9 2 2v2M20 16v2c0 1.1-.9 2-2 2h-2M8 20H6c-1.1 0-2-.9-2-2v-2M4 12h16"/>'),
+    warn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
+  };
+  const fmt = (coin, v) => W().formatAmount(v, coin.decimals, coin.decimals === 18 ? 8 : 8) + ' ' + coin.unit;
+
+  /* ---------- the pop-up sheet, in the card's colors turned around ---------- */
+  let cleanup = null;
+  function sheet(colors, build) {
+    close();
+    const bg = el('div'); bg.id = 'w_sheet';
+    const card = el('div', 'w_card' + (isDark(colors[1]) ? ' w_light' : ' w_dark'));
+    card.style.background = colors[1]; card.style.color = colors[0]; card.style.setProperty('--w-ink', colors[0]); card.style.setProperty('--w-paper', colors[1]);
+    bg.append(card); document.body.append(bg);
+    bg.addEventListener('click', e => { if (e.target === bg) close(); });
+    const esc = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    const own = build(card);
+    cleanup = () => { document.removeEventListener('keydown', esc); if (own) try { own(); } catch (e) {} };
+    return card;
+  }
+  function close() { if (cleanup) { const c = cleanup; cleanup = null; c(); } const s = $('w_sheet'); if (s) s.remove(); }
+  function isDark(hex) { const n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128; }
+  function btn(text, cls, small) { const b = el('button', 'w_btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.append(document.createTextNode(text)); if (small) b.append(el('small', null, small)); return b; }
+  function lines(rows) {
+    const box = el('div', 'w_lines');
+    for (const [k, v, mono] of rows) { const d = el('div'); d.append(el('span', null, k), el('b', mono ? 'w_mono' : null, v)); box.append(d); }
+    return box;
+  }
+  function closeBtn(card, text) { const b = btn(text || 'Close', 'w_soft'); b.onclick = close; card.append(b); return b; }
+  async function copyText(text, b) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+    if (ok && b) { const was = b.innerHTML; b.innerHTML = ICON.check; setTimeout(() => { b.innerHTML = was; }, 1200); }
+  }
+  function qrSvg(text) {
+    const q = HIU.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><path d="' + d + '" fill="currentColor"/></svg>';
+  }
+  // A QR code; a long text loops through several codes, and the scanner joins them.
+  function qrBox(card, text, single) {
+    const parts = single ? [text] : W().toParts(text), svgs = parts.map(qrSvg);
+    const box = el('div', 'w_qr'), label = el('div', 'w_small');
+    card.append(box, label);
+    let i = 0;
+    const draw = () => { box.innerHTML = svgs[i]; label.textContent = parts.length > 1 ? 'Part ' + (i + 1) + ' of ' + parts.length + ': keep the camera on it until every part is read' : ''; i = (i + 1) % parts.length; };
+    draw();
+    const t = parts.length > 1 ? setInterval(draw, 280) : null;
+    return () => clearInterval(t);
+  }
+  function errorSheet(colors, title, message) {
+    sheet(colors, card => { card.append(el('h2', null, title), el('p', 'w_text', message)); closeBtn(card); });
+  }
+
+  /* ---------- the camera, for QR codes (with a box to paste the text instead) ---------- */
+  function scan(colors, title, hint, onText) {
+    sheet(colors, card => {
+      card.append(el('h2', null, title));
+      const hintP = el('p', 'w_text', hint); card.append(hintP);
+      const cam = el('div', 'w_cam'); const video = el('video'); video.setAttribute('playsinline', ''); video.muted = true; cam.append(video, el('div', 'w_aim')); card.append(cam);
+      const msg = el('div', 'w_err'); card.append(msg);
+      const paste = el('textarea', 'w_field'); paste.placeholder = 'Or paste the text of the QR code here'; paste.rows = 2; card.append(paste);
+      const use = btn('Use pasted text'); card.append(use);
+      closeBtn(card, 'Cancel');
+      const joiner = W().partJoiner();
+      let stream = null, stopped = false, last = '', busy = false;
+      const finish = text => { stopped = true; close(); setTimeout(() => onText(text), 0); };
+      const feed = text => {
+        if (!text || text === last) return; last = text;
+        const r = joiner.add(text);
+        if (r.done) finish(r.text); else hintP.textContent = 'Read ' + r.have + ' of ' + r.total + ' parts. Keep the camera on the code.';
+      };
+      use.onclick = () => { const t = paste.value.trim(); if (!t) return; const r = joiner.add(t); if (r.done) finish(r.text); else { msg.textContent = 'That was part ' + r.have + ' of ' + r.total + '. Paste the next part.'; paste.value = ''; } };
+      const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
+      const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
+      async function tick() {
+        if (stopped) return;
+        if (!busy && video.readyState >= 2) {
+          busy = true;
+          try {
+            if (detector) { const codes = await detector.detect(video); if (codes[0]) feed(codes[0].rawValue); }
+            else {
+              const s = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+              canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
+              g.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const img = g.getImageData(0, 0, canvas.width, canvas.height);
+              try { feed(HIU.decodeQR({ width: img.width, height: img.height, data: img.data })); } catch (e) { /* no code in this frame */ }
+            }
+          } catch (e) {}
+          busy = false;
+        }
+        setTimeout(tick, 90);
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+          .then(s => { if (stopped) { s.getTracks().forEach(t => t.stop()); return; } stream = s; video.srcObject = s; video.play().catch(() => {}); tick(); })
+          .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page, or paste the text below.'; });
+      } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here. Paste the text below.'; }
+      return () => { stopped = true; if (stream) stream.getTracks().forEach(t => t.stop()); };
+    });
+  }
+  const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or this page isn\u2019t allowed online here (the Claude preview blocks it; open the page on GitHub Pages).' : e.message;
+
+  /* ---------- Receive ---------- */
+  function openReceive(info) {
+    const coin = info.coin, wc = W() && W().COINS[coin.id];
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Receive ' + coin.short));
+      const stop = qrBox(card, info.address, true);
+      const row = el('div', 'w_addrRow'); row.append(el('span', 'w_mono', info.address));
+      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy address'); cp.onclick = () => copyText(info.address, cp); row.append(cp);
+      card.append(row);
+      card.append(el('p', 'w_small', 'Address ' + (info.index + 1) + '. Anyone can pay you with this address or this code; it can\u2019t spend.'));
+      if (wc) {
+        const out = el('div', 'w_balance'); card.append(out);
+        const check = btn('Check balance', null, 'Goes online and asks a public block explorer about this one address'); card.append(check);
+        check.onclick = async () => {
+          check.disabled = true; out.textContent = 'checking\u2026';
+          try {
+            const r = await W().addressInfo(coin.id, info.address);
+            out.textContent = fmt(wc, r.balance) + (r.pending ? ' (' + fmt(wc, r.pending) + ' still confirming)' : '');
+            check.hidden = true;
+          } catch (e) { out.textContent = netError(e); check.disabled = false; }
+        };
+      }
+      closeBtn(card);
+      return stop;
+    });
+  }
+
+  /* ---------- Send ---------- */
+  function openSend(info) {
+    const coin = info.coin, wc = W() && W().COINS[coin.id], st = window.APP_STATE ? window.APP_STATE() : {};
+    if (!W()) return errorSheet(info.colors, 'One moment', 'The wallet is still loading. Try again in a second.');
+    if (!wc) return errorSheet(info.colors, 'Not yet for ' + coin.short, 'Sending works for Bitcoin, Ethereum, Dogecoin, Litecoin and Dash for now. You can still receive ' + coin.short + ' on this card.');
+    if (st.keymode) return errorSheet(info.colors, 'Not yet from a private key', 'Sending from a pasted private key isn\u2019t built yet. Paste the BIP39 mnemonic or the phrase instead.');
+    if (st.view) return payForm(info, 'watch');
+    if (!st.master) return;
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Send ' + coin.short));
+      card.append(el('p', 'w_text', 'Where do you want to sign it?'));
+      const here = btn('On this device', null, 'Quick. This device goes online to send, with your phrase on it.');
+      const off = btn('On an offline device', null, 'Safest. Your phrase stays on a device that never goes online.');
+      here.onclick = () => payForm(info, 'here');
+      off.onclick = () => offlineSigner(info);
+      card.append(here, off);
+      closeBtn(card, 'Cancel');
+    });
+  }
+
+  // The payment form. mode 'here': sign and send on this device. mode 'watch': make the payment QR code for the offline device.
+  function payForm(info, mode, keep) {
+    const coin = W().COINS[info.coin.id], st = window.APP_STATE();
+    let speed = 'normal', max = false;
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Send ' + info.coin.short));
+      card.append(el('p', 'w_small', 'From address ' + (info.index + 1) + ': ' + info.address.slice(0, 10) + '\u2026' + info.address.slice(-6)));
+      if (mode === 'here') {
+        const w = el('div', 'w_warn'); w.innerHTML = ICON.warn;
+        w.append(el('span', null, 'Best for small amounts. A phrase kept in notes, screenshots or the clipboard of a phone that goes online is exactly what thieves look for. For savings, sign on an offline device.'));
+        card.append(w);
+      }
+      const toRow = el('div', 'w_fieldRow'); const to = el('input', 'w_field'); to.placeholder = 'Address to pay'; to.autocomplete = 'off'; to.spellcheck = false; to.autocapitalize = 'off';
+      const scanTo = el('button', 'w_icon'); scanTo.type = 'button'; scanTo.innerHTML = ICON.scan; scanTo.setAttribute('aria-label', 'Scan address'); toRow.append(to, scanTo); card.append(toRow);
+      const amRow = el('div', 'w_fieldRow'); const amount = el('input', 'w_field'); amount.placeholder = 'Amount in ' + coin.unit; amount.inputMode = 'decimal';
+      const maxBtn = btn('All', 'w_soft w_tight'); amRow.append(amount, maxBtn); card.append(amRow);
+      if (keep) { to.value = keep.to || ''; amount.value = keep.amount || ''; }
+      maxBtn.onclick = () => { max = !max; maxBtn.firstChild.textContent = max ? 'All \u2713' : 'All'; amount.disabled = max; amount.value = max ? 'everything, less the fee' : ''; };
+      const seg = el('div', 'w_seg'), speeds = coin.kind === 'account' ? ['normal', 'fast'] : ['slow', 'normal', 'fast'];
+      for (const s of speeds) { const b = el('button', s === speed ? 'on' : '', { slow: 'Slow, cheap', normal: 'Normal', fast: 'Fast' }[s]); b.type = 'button'; b.onclick = () => { speed = s; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); }; seg.append(b); }
+      card.append(seg);
+      const err = el('div', 'w_err'); card.append(err);
+      const goText = mode === 'here' ? 'Check the payment' : 'Make the payment QR code';
+      const go = btn(goText, null, 'Goes online for this address\u2019s coins and the fee'); card.append(go);
+      closeBtn(card, 'Cancel');
+      scanTo.onclick = () => {
+        const k = { amount: amount.value };
+        scan(info.colors, 'Scan the address', 'Point the camera at the QR code of the address you are paying.', text => { const p = parseUri(text); payForm(info, mode, { to: p.address, amount: p.amount || k.amount }); });
+      };
+      go.onclick = async () => {
+        err.textContent = ''; go.disabled = true; go.firstChild.textContent = 'Working\u2026';
+        try {
+          const target = to.value.trim(); W().checkAddress(coin.id, target);
+          const amt = max ? 'max' : W().parseAmount(amount.value, coin.decimals);
+          const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
+          let built;
+          if (coin.kind === 'account') {
+            const a = await W().addressInfo(coin.id, info.address);
+            built = await W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
+          } else {
+            const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
+            if (!list.length) throw new Error('This address has no ' + coin.unit + ' to send yet.');
+            const coins = list.map(u => ({ ...u, chain: 0, index: info.index }));
+            built = await W().buildUtxoPayment(coin.id, view, { coins, to: target, amount: amt, feeRate: rates[speed], changeIndex: info.index, changeChain: 0 });   // change comes back to this same card
+          }
+          if (mode === 'here') confirmHere(info, built);
+          else showUnsigned(info, built, target);
+        } catch (e) { err.textContent = netError(e); go.disabled = false; go.firstChild.textContent = goText; }
+      };
+    });
+  }
+  function parseUri(text) {
+    let t = String(text).trim(), amount = null;
+    t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum):/i, '');
+    const q = t.indexOf('?'); if (q >= 0) { const m = /(?:^|&)(?:amount|value)=([0-9.]+)/.exec(t.slice(q + 1)); if (m) amount = m[1]; t = t.slice(0, q); }
+    return { address: t.replace(/@\d+$/, ''), amount };
+  }
+  // What the payment does, read from the payment itself (not from what the form asked for).
+  function summaryRows(r) {
+    const rows = [];
+    r.sends.forEach((s, i) => { rows.push(['Pay', fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? 'To (' + (i + 1) + ')' : 'To', s.address, true]); });
+    if (r.change > 0n) rows.push(['Back to this card', fmt(r.coin, r.change)]);
+    rows.push([r.feeIsMax ? 'Network fee, at most' : 'Network fee', fmt(r.coin, r.fee)]);
+    rows.push(['Total leaving', fmt(r.coin, r.total)]);
+    return rows;
+  }
+
+  // One device: check, sign and send.
+  function confirmHere(info, built) {
+    const st = window.APP_STATE();
+    let r; try { r = W().readPayment(built.text, st.master); } catch (e) { return errorSheet(info.colors, 'Can\u2019t sign this', e.message); }
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Check before you send'));
+      card.append(lines(summaryRows(r)));
+      for (const w of r.warnings) card.append(el('div', 'w_note', w));
+      card.append(el('p', 'w_small', 'Once it is sent it can\u2019t be taken back.'));
+      const err = el('div', 'w_err'); card.append(err);
+      const go = btn('Sign and send'); card.append(go);
+      closeBtn(card, 'Don\u2019t send');
+      go.onclick = async () => {
+        go.disabled = true; go.firstChild.textContent = 'Sending\u2026'; err.textContent = '';
+        try {
+          const s = W().signPayment(built.text, st.master);
+          const signed = W().readSigned(s.text);
+          const res = await W().broadcast(signed.id, signed.hex);
+          sent(info, res);
+        } catch (e) { err.textContent = 'Not sent: ' + netError(e); go.disabled = false; go.firstChild.textContent = 'Sign and send'; }
+      };
+    });
+  }
+  function sent(info, res) {
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Sent'), el('p', 'w_text', 'The payment is on its way. It takes a few minutes to confirm.'));
+      const a = el('a', 'w_btn', 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
+      card.append(el('p', 'w_small w_mono', res.txid));
+      closeBtn(card);
+    });
+  }
+
+  // Two devices, on the offline one (the phrase is here): show the watch key once, then sign what the online device made.
+  function offlineSigner(info) {
+    const st = window.APP_STATE();
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Sign on this offline device'));
+      if (navigator.onLine) { const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'This device looks online. Turn on airplane mode, and turn off Wi-Fi, before you go on.')); card.append(w); }
+      const ol = el('ol', 'w_steps');
+      ['On a second device that is online, open this page and scan this watch key into the phrase box. It sees your addresses, and it can never spend.',
+        'There, tap Send on this card and make the payment.',
+        'Here, tap Scan the payment, check it, and sign it. Show the signed code back to the online device, which sends it.'].forEach(t => ol.append(el('li', null, t)));
+      card.append(ol);
+      const vk = W().makeViewKey(st.master);
+      const stop = qrBox(card, vk, true);
+      const bar = el('div', 'w_addrRow'); bar.append(el('span', 'w_small', 'Copy the watch key as text'));
+      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy watch key'); cp.onclick = () => copyText(vk, cp); bar.append(cp); card.append(bar);
+      const sc = btn('Scan the payment'); card.append(sc);
+      sc.onclick = () => scan(info.colors, 'Scan the payment', 'Point the camera at the payment QR code on the online device.', text => {
+        let r; try { r = W().readPayment(text, window.APP_STATE().master); } catch (e) { return errorSheet(info.colors, 'Can\u2019t sign this', e.message); }
+        confirmSign(info, r, text);
+      });
+      closeBtn(card);
+      return stop;
+    });
+  }
+  function confirmSign(info, r, text) {
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Check before you sign'));
+      card.append(el('p', 'w_small', 'Worked out from the payment itself, on this device.'));
+      card.append(lines(summaryRows(r)));
+      for (const w of r.warnings) card.append(el('div', 'w_note', w));
+      const err = el('div', 'w_err'); card.append(err);
+      const go = btn('Sign'); card.append(go);
+      closeBtn(card, 'Don\u2019t sign');
+      go.onclick = () => {
+        try {
+          const s = W().signPayment(text, window.APP_STATE().master);
+          sheet(info.colors, c2 => {
+            c2.append(el('h2', null, 'Signed payment'), el('p', 'w_text', 'Scan this with the online device. It sends it to the network.'));
+            const stop = qrBox(c2, s.text);
+            closeBtn(c2, 'Done');
+            return stop;
+          });
+        } catch (e) { err.textContent = 'Signing failed: ' + e.message; }
+      };
+    });
+  }
+
+  // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
+  function showUnsigned(info, built, target) {
+    const coin = W().COINS[info.coin.id];
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Payment to sign'));
+      card.append(el('p', 'w_text', 'Scan this with the offline device. It shows the payment again, so you can check it before you sign.'));
+      card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
+      const stop = qrBox(card, built.text);
+      const next = btn('Next: scan the signed payment'); card.append(next);
+      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment on the offline device.', text => {
+        try {
+          const s = W().readSigned(text);
+          if (s.id !== coin.id) throw new Error('This signed payment is for ' + W().COINS[s.id].name + ', not ' + coin.name + '.');
+          W().checkSigned(built.text, text);
+          confirmBroadcast(info, s, built, target);
+        } catch (e) { errorSheet(info.colors, 'That didn\u2019t work', e.message); }
+      });
+      closeBtn(card, 'Cancel');
+      return stop;
+    });
+  }
+  function confirmBroadcast(info, s, built, target) {
+    const coin = W().COINS[s.id];
+    sheet(info.colors, card => {
+      card.append(el('h2', null, 'Ready to send'));
+      card.append(el('p', 'w_text', 'The offline device signed this payment. Once it is sent it can\u2019t be taken back.'));
+      card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee', fmt(coin, built.fee)]]));
+      const err = el('div', 'w_err'); card.append(err);
+      const go = btn('Send to the network'); card.append(go);
+      closeBtn(card, 'Not now');
+      go.onclick = async () => {
+        go.disabled = true; go.firstChild.textContent = 'Sending\u2026'; err.textContent = '';
+        try { sent(info, await W().broadcast(s.id, s.hex)); }
+        catch (e) { err.textContent = 'Not sent: ' + netError(e); go.disabled = false; go.firstChild.textContent = 'Send to the network'; }
+      };
+    });
+  }
+
+  /* ---------- the icons on each card ---------- */
+  function decorate(c, bar, before, info) {
+    const recv = el('button', 'a_cpy w_recv'); recv.type = 'button'; recv.dataset.icon = '1'; recv.innerHTML = ICON.receive; recv.setAttribute('aria-label', 'Receive'); recv.title = 'Receive';
+    const send = el('button', 'a_cpy w_send'); send.type = 'button'; send.dataset.icon = '1'; send.innerHTML = ICON.send; send.setAttribute('aria-label', 'Send'); send.title = 'Send';
+    recv.onclick = e => { e.stopPropagation(); openReceive(info); };
+    send.onclick = e => { e.stopPropagation(); openSend(info); };
+    bar.insertBefore(recv, before);
+    bar.append(send);
+  }
+
+  /* ---------- why it is safe, under the cards ---------- */
+  function addWhy() {
+    const app = $('a_app'); if (!app || $('w_why')) return;
+    const d = el('details'); d.id = 'w_why';
+    d.append(el('summary', null, 'Why this is the safest wallet'));
+    [
+      'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software and its customer list.',
+      'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.',
+      'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.',
+      'Done with a payment? Reset the offline device again. The phrase in your head is the backup, so the device holds no keys at all until the next time you type it.',
+      'Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.',
+    ].forEach(t => d.append(el('p', null, t)));
+    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
+    if (foot) app.insertBefore(d, foot); else app.append(d);
+  }
+  window.addEventListener('DOMContentLoaded', () => setTimeout(addWhy, 300));
+  window.WALLET_UI = { decorate };
+})();

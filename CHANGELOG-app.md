@@ -5,6 +5,9 @@ The app uses the same phrase generator as index.html (v1.0.76), so the same phra
 ## v1.0.237
 Two more changes made to the preview during the call. The hint in the empty box now reads "Type or paste any phrase, BIP39 mnemonic or private key, or tap below to generate a new phrase." On the back of a flipped address card, the coin's dropdown arrow is hidden and the coin list can't be opened, while the coin logo stays in place.
 
+## v1.0.249
+The back of an address card now has a QR code of the private key, laid out like the front: the QR on the left in the same place and size as the address QR, and the derivation path and the private key in lines beside it, with the copy icon still next to the key. The QR takes the back's colors. As before, the key is worked out only while the back shows, and the card turns back over by itself after 5 seconds.
+
 ## v1.0.248
 The page background now has the same soft sheen as the light cards: a little lighter at the top left and a touch darker at the bottom right, over the same light blue #C8D3EA. The sheen stays still while the cards scroll over it. The link preview picture matches: its page has the same sheen, and every card in it has the app's own sheen and soft shadow, the stronger sheen on the light Bitcoin and Ethereum cards and the fainter one on the dark phrase and 12-word cards. The picture's address now ends in ?v=23.
 

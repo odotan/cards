@@ -248,8 +248,9 @@ function vsize(coin, inputs, outputs) {
 /* Build an unsigned Bitcoin-style payment.
    view: the parsed view key. coins: every unspent output with its chain and index
    ({ txid, vout, value, chain, index }). to, amount (BigInt, or 'max'), feeRate (BigInt per vbyte),
-   changeIndex: the change address to use. Returns { text, fee, amount, change, inputs }. */
-async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIndex }) {
+   changeIndex: the change address to use, on changeChain (1, the change chain, unless the page says 0:
+   the wallet page sends change back to the card's own receive address). Returns { text, fee, amount, change, inputs }. */
+async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIndex, changeChain = 1 }) {
   const coin = COINS[id], acct = view.keys[id];
   const toScript = checkAddress(id, to);
   const pool = coins.slice().sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0));
@@ -280,9 +281,9 @@ async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIn
   }
   tx.addOutput({ script: toScript, amount: send });
   if (change > 0n) {
-    const pub = childPub(acct, 1, changeIndex);
+    const pub = childPub(acct, changeChain, changeIndex);
     tx.addOutput({ script: payment(coin, pub).script, amount: change,
-      bip32Derivation: [[pub, { fingerprint: view.fingerprint, path: btc.bip32Path(fullPath(id, 1, changeIndex)) }]] });
+      bip32Derivation: [[pub, { fingerprint: view.fingerprint, path: btc.bip32Path(fullPath(id, changeChain, changeIndex)) }]] });
   }
   return { text: 'CARDS:SIGN1:' + id.toUpperCase() + ':' + toB32(tx.toPSBT()), fee, amount: send, change, inputs: picked.length };
 }
