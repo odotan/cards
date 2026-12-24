@@ -1287,7 +1287,7 @@ static void listen_seed(lv_event_t *e) { screen_listen(true); }
 static void watch_key(lv_event_t *e) {
     static char vk[1200];
     if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
-    screen_qr("Scan with the cards app", vk, NULL);
+    screen_qr("In the cards app, tap Scan watch key", vk, NULL);
 }
 
 static void screen_error(const char *title, const char *msg) {
@@ -3641,7 +3641,7 @@ static void flow_show_watch(lv_event_t *e) {
     static char vk[1200];
     if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
     qr_done = flow_ready;
-    screen_qr("Scan with the cards app", vk, NULL);   /* Ofir 17:00: a phone camera can't use it */
+    screen_qr("In the cards app, tap Scan watch key", vk, NULL);   /* Ofir 17:00: a phone camera can't use it */
 }
 static void flow_watch_ask(void) {
     lv_obj_t *s = step_screen("ON THE PHONE", "Watch key", "Does the cards app on your phone have this watch key yet?");

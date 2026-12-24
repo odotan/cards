@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.317 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: the watch key screen says In the cards app, tap Scan watch key.
+
 ## v1.0.316 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
