@@ -91,11 +91,11 @@
 #a_app .w_link:active { opacity: .6; }
 /* Why this is the safest wallet: a quiet card under the address cards */
 #a_app #w_forget { margin-top: 4px; }
-#w_why, #w_verify { margin: 22px 0 0; padding: 14px 16px; border-radius: 20px; background: #1C2840 linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%); color: #C8D3EA; font-size: 15px; line-height: 1.45; }
+#w_explain, #w_why, #w_verify { margin: 22px 0 0; padding: 14px 16px; border-radius: 20px; background: #1C2840 linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%); color: #C8D3EA; font-size: 15px; line-height: 1.45; }
 #a_app .w_info summary { font-weight: 700; cursor: pointer; list-style-position: inside; }
 #a_app .w_info p { margin: 10px 0 0; }
-@supports (corner-shape: squircle) { #w_why, #w_verify { corner-shape: squircle; border-radius: 26px; } }
-#w_verify { margin-top: 12px; }
+@supports (corner-shape: squircle) { #w_explain, #w_why, #w_verify { corner-shape: squircle; border-radius: 26px; } }
+#w_why, #w_verify { margin-top: 12px; }
 #a_app .w_info h4 { margin: 16px 0 0; font-size: 15px; font-weight: 700; }
 #a_app .w_info pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #ffffff14; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
 #a_app .w_vectors { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }

@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.287 (2026-12-24)
+Phrase or seed? is a card like the sections under it.
+
+- The new Phrase or seed? section now has the same navy card as Why this is the safest wallet and Verify it yourself, first in the row of three.
+
 ## v1.0.286 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
