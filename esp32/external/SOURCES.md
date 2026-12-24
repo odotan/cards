@@ -1,0 +1,26 @@
+# Outside code in the puck firmware
+
+Don't trust, verify: every library below is open source, taken from its original GitHub repository
+at an exact tag and commit, and copied unchanged. `HASHES.sha256` lists the SHA-256 of every copied
+file; `VERIFY.md` says how to check them yourself.
+
+| Library | What it does here | Repository | Tag | Commit | Licence |
+|---|---|---|---|---|---|
+| trezor-crypto | secp256k1 keys and signatures (RFC 6979), SHA-2, Keccak, RIPEMD-160, HMAC, PBKDF2, BIP-39, base58, bech32 | github.com/trezor/trezor-firmware (folder `crypto/`) | core/v2.13.2 | ac0b9396ef4f54b5d546758159ab7bb6aeb2529b | MIT |
+| ggwave | data over sound: hears the payment from the phone | github.com/ggerganov/ggwave | ggwave-v0.4.2 | 268003b4b9520d27afb67cc00c76d5abe9c4b4d3 | MIT |
+| LVGL | draws the round screens; its bundled qrcodegen (Project Nayuki, MIT) makes the QR codes | github.com/lvgl/lvgl | v9.2.2 | 7f07a129e8d77f4984fff8e623fd5be18ff42e74 | MIT |
+| ESP-IDF | Espressif's own toolkit: drivers, FreeRTOS, build | github.com/espressif/esp-idf | v5.4.2 | f5c3654a1c2d2a01f7f67def7a0dc48e691f63c0 | Apache-2.0 |
+
+trezor-crypto and ggwave live in `components/`. LVGL is about 19 MB, so it is fetched by
+`tools/fetch-lvgl.sh`, which checks the commit and the SHA-256 of all 795 source files against
+`LVGL-v9.2.2.sha256`. ESP-IDF is installed as Espressif describes.
+
+Only the trezor-crypto files the puck needs are copied (24 source files and their headers).
+Its `fault_handler_noop.c` is kept for reference but not built: the puck has its own handler that stops
+the chip on a detected fault.
+
+Board facts come from the seller's own zip (JC3636W518EN, SHA-256 e79aa4c7ff37a959...) and are data, not
+code: pins from its demo's `pincfg.h` and schematic; the screen's start-up commands for board version 1 from
+Espressif's ESP32_Display_Panel (github.com/esp-arduino-libs/ESP32_Display_Panel, tag v0.1.4, commit
+c695ee2a42bb33ed5d72c485e29c602057485765, Apache-2.0; the seller's copy is identical), and for version 2
+from the seller's version 2 demo. See `main/st77916_init_v1.inc` and `main/st77916_init_v2.inc`.

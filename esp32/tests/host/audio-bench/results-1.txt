@@ -1,0 +1,25 @@
+                             sound  room        arrived  useful speed  parts
+ggwave Audible Fast (now)    84.8s  quiet room   1200 B        14 B/s  10 of 10 parts
+ggwave Audible Fast (now)    84.8s  normal       1200 B        14 B/s  10 of 10 parts
+ggwave Audible Fast (now)    84.8s  hard         1200 B        14 B/s  10 of 10 parts
+ggwave Audible Fastest       47.1s  quiet room   1200 B        25 B/s  10 of 10 parts
+ggwave Audible Fastest       47.1s  normal       1200 B        25 B/s  10 of 10 parts
+ggwave Audible Fastest       47.1s  hard         1200 B        25 B/s  10 of 10 parts
+Quiet audible (GMSK)         17.4s  quiet room   1197 B        69 B/s  57 of 58 parts
+Quiet audible (GMSK)         17.4s  normal        336 B        19 B/s  16 of 58 parts
+Quiet audible (GMSK)         17.4s  hard            0 B         0 B/s  0 of 58 parts
+Quiet audible-7k (OFDM)       2.3s  quiet room      0 B         0 B/s  0 of 13 parts
+Quiet audible-7k (OFDM)       2.3s  normal          0 B         0 B/s  0 of 13 parts
+Quiet audible-7k (OFDM)       2.3s  hard            0 B         0 B/s  0 of 13 parts
+amodem 1 kbit/s              11.4s  quiet room      0 B         0 B/s  none (it stops at the first error)
+amodem 1 kbit/s              11.4s  normal          0 B         0 B/s  none (it stops at the first error)
+amodem 1 kbit/s              11.4s  hard            0 B         0 B/s  none (it stops at the first error)
+amodem 2 kbit/s               6.5s  quiet room      0 B         0 B/s  none (it stops at the first error)
+amodem 2 kbit/s               6.5s  normal          0 B         0 B/s  none (it stops at the first error)
+amodem 2 kbit/s               6.5s  hard            0 B         0 B/s  none (it stops at the first error)
+amodem 4 kbit/s               4.0s  quiet room      0 B         0 B/s  none (it stops at the first error)
+amodem 4 kbit/s               4.0s  normal          0 B         0 B/s  none (it stops at the first error)
+amodem 4 kbit/s               4.0s  hard            0 B         0 B/s  none (it stops at the first error)
+amodem 8 kbit/s               2.8s  quiet room      0 B         0 B/s  none (it stops at the first error)
+amodem 8 kbit/s               2.8s  normal          0 B         0 B/s  none (it stops at the first error)
+amodem 8 kbit/s               2.8s  hard            0 B         0 B/s  none (it stops at the first error)

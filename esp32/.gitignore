@@ -1,0 +1,4 @@
+components/lvgl/
+build/
+sdkconfig
+sdkconfig.old

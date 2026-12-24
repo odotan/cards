@@ -1,0 +1,34 @@
+# Build the puck's wallet core for this computer: make, then node test-against-app.mjs
+TC = ../../components/trezor_crypto
+SRC = puck_host.c ../../core/keys.c ../../core/payment.c ../../core/parts.c \
+  $(addprefix $(TC)/, bignum.c ecdsa.c secp256k1.c sha2.c sha3.c ripemd160.c hmac.c hmac_drbg.c rfc6979.c \
+  memzero.c rand.c pbkdf2.c bip39.c bip39_english.c base58.c segwit_addr.c address.c hasher.c blake256.c blake2b.c script.c consteq.c)
+CFLAGS = -O2 -Wall -Wno-unused-function -I../../core -I$(TC) -DUSE_KECCAK=1 -DUSE_ETHEREUM=1 -DRAND_PLATFORM_INDEPENDENT=1 -DUSE_PRECOMPUTED_CP=1
+OUT ?= puck_host
+$(OUT): $(SRC) ../../core/*.h
+	$(CC) $(CFLAGS) -o $@ $(SRC)
+clean:
+	rm -f $(OUT)
+
+# The sound test: phone-style ggwave out, puck-style ggwave in.
+#   make sound OUT2=/tmp/sound_loop ; /tmp/sound_loop "CARDS:SIGN1:BTC:..." [protocol 0/1/2]
+G = ../../components/ggwave
+OUT2 ?= sound_loop
+CSRC = ../../core/parts.c ../../core/keys.c $(addprefix $(TC)/, sha2.c memzero.c bignum.c ecdsa.c secp256k1.c sha3.c ripemd160.c hmac.c hmac_drbg.c \
+  rfc6979.c rand.c pbkdf2.c bip39.c bip39_english.c base58.c segwit_addr.c address.c hasher.c blake256.c blake2b.c consteq.c)
+sound: sound_loop.cpp $(CSRC)
+	mkdir -p $(OUT2)-obj
+	for f in $(CSRC); do $(CC) $(CFLAGS) -c $$f -o $(OUT2)-obj/$$(basename $$f .c).o; done
+	$(CXX) -O2 -I$(G)/include -I$(G)/src -I../../core -o $(OUT2) sound_loop.cpp $(G)/src/ggwave.cpp $(OUT2)-obj/*.o
+
+# Locked sound against the app's format (Web Crypto AES-256-GCM), using ESP-IDF's own mbedtls sources:
+#   make seal OUT3=/tmp/seal_test IDF_PATH=... ; node seal-against-app.mjs /tmp/seal_test
+OUT3 ?= seal_test
+MB = $(IDF_PATH)/components/mbedtls/mbedtls
+SSRC = seal_test.c ../../core/seal.c ../../core/keys.c ../../core/parts.c \
+  $(addprefix $(MB)/library/, aes.c gcm.c cipher.c cipher_wrap.c platform_util.c constant_time.c block_cipher.c ccm.c chacha20.c chachapoly.c poly1305.c \
+  camellia.c aria.c des.c nist_kw.c aesni.c aesce.c) \
+  $(addprefix $(TC)/, memzero.c consteq.c sha2.c sha3.c ripemd160.c hmac.c hmac_drbg.c bignum.c ecdsa.c secp256k1.c \
+  rfc6979.c rand.c pbkdf2.c bip39.c bip39_english.c base58.c segwit_addr.c address.c hasher.c blake256.c blake2b.c)
+seal: $(SSRC)
+	$(CC) $(CFLAGS) -I$(MB)/include -I$(MB)/library -o $(OUT3) $(SSRC)

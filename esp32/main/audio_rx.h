@@ -1,0 +1,17 @@
+#pragma once
+#include <stdbool.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef enum { SOUND_PROGRESS, SOUND_DONE, SOUND_BAD, SOUND_OTHER_KEY } sound_event_kind;
+typedef struct { sound_event_kind kind; int have, count; char *text; int id; } sound_event;   /* text: malloc'd or NULL, the UI frees it; id: the message id */
+bool sound_start(void *queue);   /* starts listening; events go to this FreeRTOS queue */
+void sound_stop(void);
+void sound_partial(bool on);   /* sound test: progress events also carry the text so far (malloc'd) */
+#include <stdint.h>
+bool mic_monitor_open(int kind);   /* setup: 1 = I2S microphone, 2 = PDM */
+void mic_monitor_close(void);
+int  mic_monitor_read(int16_t *out, int n);   /* n points of waveform, -100..100; 0 if nothing yet */
+#ifdef __cplusplus
+}
+#endif

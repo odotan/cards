@@ -1,0 +1,82 @@
+// Signs the same payments with the app (js/wallet.js) and with the puck's core (puck_host),
+// and checks the two give exactly the same texts. No network is used: coins are made up.
+// Run: PUCK=/path/to/puck_host SITE=<the cards repo, one level above esp32/> IMAPFILE=importmap-cards.json \
+//      node --import ./register.mjs esp32/tests/host/test-against-app.mjs
+import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
+const W = (await import(pathToFileURL(path.resolve(process.env.SITE, 'js/wallet.js')).href)).default;
+const { mnemonicToSeedSync } = await import('@scure/bip39');
+const { HDKey } = await import('@scure/bip32');
+const btc = await import('@scure/btc-signer');
+const { sha256 } = await import('@noble/hashes/sha256');
+const { base32nopad } = await import('@scure/base');
+let fails = 0;
+const ok = (c, m) => { if (!c) { console.log('FAIL', m); fails++; } else console.log('ok  ', m); };
+const puck = (words, ...args) => { try { return execFileSync(process.env.PUCK, [words, ...args], { encoding: 'utf8' }).trim(); } catch (e) { return String(e.stdout || e.message).trim(); } };
+
+for (const words of ['abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+  'legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title']) {
+  const master = HDKey.fromMasterSeed(mnemonicToSeedSync(words));
+  const view = W.parseViewKey(W.makeViewKey(master));
+  const tag = words.split(' ').length + ' words';
+  ok(puck(words, 'view') === W.makeViewKey(master), tag + ': watch key is the same as the app\'s');
+  const addrs = puck(words, 'addr').split('\n').map(l => l.split(' '));
+  for (const [t, a] of addrs) ok(a === W.addressAt(t.toLowerCase(), view.keys[t.toLowerCase()], 0, 0), tag + ': ' + t + ' address 0 ' + a);
+
+  const same = (name, text) => {
+    const js = W.signPayment(text, master);
+    const out = puck(words, 'sign', text).split('\n');
+    ok(out[0] === js.text, tag + ': ' + name + ' signed payment is byte-for-byte the app\'s' + (out[0] === js.text ? '' : '\n   puck: ' + out[0].slice(0, 160) + '\n   app:  ' + js.text.slice(0, 160)));
+    ok(out[1] === js.txid.replace(/^0x/, '') || out[1] === js.txid, tag + ': ' + name + ' transaction id ' + out[1]);
+    const rd = puck(words, 'read', text); const jr = W.readPayment(text, master);
+    if (jr.coin.kind !== 'account') {
+      const fee = (rd.match(/^fee (\S+)/m) || [])[1];
+      ok(fee === W.formatAmount(jr.fee, 8), tag + ': ' + name + ' fee shown ' + fee);
+      const sends = [...rd.matchAll(/^send (\S+) (\S+)/gm)].map(m => m[1] + ' ' + m[2]).join('|');
+      ok(sends === jr.sends.map(s => s.address + ' ' + W.formatAmount(s.amount, 8)).join('|'), tag + ': ' + name + ' payees shown ' + sends);
+    } else ok(rd.includes('to ' + jr.sends[0].address), tag + ': ' + name + ' payee shown');
+    const snd = puck(words, 'sound', text).split('\n');
+    ok(snd[1] === text.trim().toUpperCase().replace(/^(CARDS:SIGN1:)([a-z]+)/i, (m, a, b) => a + b.toUpperCase()), tag + ': ' + name + ' travels by sound and back (' + snd[0] + ')');
+  };
+
+  // Bitcoin: two coins (receive 3 and change 1), pay an outside address, change back
+  const r = await W.buildUtxoPayment('btc', view, { coins: [{ txid: 'aa'.repeat(32), vout: 1, value: 100000n, chain: 0, index: 3 }, { txid: 'bb'.repeat(32), vout: 0, value: 25000n, chain: 1, index: 1 }],
+    to: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', amount: 110000n, feeRate: 5n, changeIndex: 2 });
+  same('BTC 2 coins', r.text);
+  const r2 = await W.buildUtxoPayment('btc', view, { coins: [{ txid: 'cc'.repeat(32), vout: 2, value: 70000n, chain: 0, index: 0 }], to: '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy', amount: 'max', feeRate: 3n, changeIndex: 0 });
+  same('BTC all to a 3... address', r2.text);
+  // Dogecoin, Litecoin, Dash with earlier transactions
+  for (const id of ['doge', 'ltc', 'dash']) {
+    const pub = view.keys[id].deriveChild(0).deriveChild(1).publicKey;
+    const raw = btc.RawTx.encode({ version: 1, segwitFlag: false, inputs: [{ txid: new Uint8Array(32).fill(0xbb), index: 0, finalScriptSig: new Uint8Array([0]), sequence: 0xffffffff }],
+      outputs: [{ script: btc.OutScript.encode({ type: 'pkh', hash: new Uint8Array(20).fill(7) }), amount: 1n }, { script: btc.p2pkh(pub, W.COINS[id].network).script, amount: 5000000000n }], lockTime: 0 });
+    const prevId = Buffer.from(sha256(sha256(raw))).reverse().toString('hex');
+    const to = W.addressAt(id, view.keys[id], 0, 7);
+    const d = await W.buildUtxoPayment(id, view, { coins: [{ txid: prevId, vout: 1, value: 5000000000n, chain: 0, index: 1, raw }], to, amount: 1000000000n, feeRate: 1000n, changeIndex: 0 });
+    same(id.toUpperCase(), d.text);
+  }
+  // Ethereum
+  const body = { i: 0, chainId: 1, nonce: 5, prio: '1000000000', maxFee: '30000000000', gas: '21000', to: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', value: '1500000000000000' };
+  same('ETH', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body))));
+  const body2 = { ...body, i: 2, nonce: 0, value: '123456789012345678901', to: '0x0000000000000000000000000000000000000001' };
+  same('ETH address 2, big amount', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body2))));
+
+  // refusals
+  const other = 'zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong';
+  ok(/does not belong/.test(puck(other, 'read', r.text)), tag + ': another seed refuses the payment');
+  ok(/^ERR/.test(puck(words, 'sign', r.text.slice(0, -12))), tag + ': a cut-off payment is refused');
+  ok(/^ERR/.test(puck(words, 'sign', r.text.replace('SIGN1:BTC', 'SIGN1:LTC'))), tag + ': a payment marked with the wrong coin is refused');
+}
+// passphrase (the app's optional 25th word)
+{
+  const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+  const master = HDKey.fromMasterSeed(mnemonicToSeedSync(words, 'paper only'));
+  const v = execFileSync(process.env.PUCK, [words, 'view'], { encoding: 'utf8', env: { ...process.env, PASSPHRASE: 'paper only' } }).trim();
+  ok(v === W.makeViewKey(master), 'passphrase: watch key is the same as the app\'s');
+}
+// long text cut into the puck's QR parts joins back in the app's joiner
+const long = 'CARDS:TX1:BTC:' + 'A'.repeat(900);
+const parts = puck('abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', 'parts', long).split('\n');
+const j = W.partJoiner(); let res; for (const p of parts.reverse()) res = j.add(p);
+ok(res.done && res.text === long, 'puck QR parts (' + parts.length + ') join back in the app');
+console.log(fails ? fails + ' FAILED' : 'all passed');
+process.exitCode = fails ? 1 : 0;

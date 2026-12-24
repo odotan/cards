@@ -1,0 +1,1802 @@
+/*
+ * ui.c - the round screens of the puck.
+ *
+ *   Home        a click wheel: slide round the edge through Sign a payment, Watch key (or New seed,
+ *               Seed by sound) and Click wheel; tap the middle to open
+ *   Sound test  hear what the phone plays and show the text, its size, parts and time
+ *   Update software  development build only: new versions over the puck's own Wi-Fi
+ *   Click wheel an experiment after the iPod's menus, clicking in headphones
+ *   Listening   a lock (a new key, as a QR code) for the phone to scan; a ring fills as the parts arrive
+ *   Check       what the payment does, worked out on the puck: who gets what, the fee, the change
+ *   QR          the signed payment (or the watch key) as one QR code; two or more in turn only when one
+ *               would be too dense to scan
+ *   New seed    words made on the puck, shown four at a time to write on paper, then saved to the SD card
+ *
+ * Colors are the app's base colors: navy #1C2840 and light blue #C8D3EA, each card one solid color.
+ */
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "esp_random.h"
+#include "bootloader_random.h"
+#include "esp_heap_caps.h"
+#include "esp_timer.h"
+#include "lvgl.h"
+#include "src/core/lv_obj_event_private.h"      /* lv_hit_test_info_t, for the screen light arc */
+#include "libs/qrcode/qrcodegen.h"
+#include "bip39.h"
+#include "sha2.h"
+#include "memzero.h"
+#include "puck_wallet.h"
+#include "audio_rx.h"
+#include "sdcard.h"
+#include "ui.h"
+#include "version.h"
+#include "boardver.h"
+#include "display.h"
+#include "click.h"
+#include "sdkconfig.h"
+#if CONFIG_PUCK_DEV_UPDATE
+#include "update.h"
+#endif
+#include "esp_system.h"
+#include "wheel.h"
+#include <math.h>
+
+#define NAVY  lv_color_hex(0x1C2840)
+#define LIGHT lv_color_hex(0xC8D3EA)
+#define WARN  lv_color_hex(0xF0EDC2)
+#if CONFIG_PUCK_DEV_UPDATE
+#define PUCK_BUILD " dev " LV_SYMBOL_WIFI          /* never mistaken for the offline build */
+#else
+#define PUCK_BUILD ""
+#endif
+#define LCD_R 180                                  /* the screen is a circle of this radius */
+
+static QueueHandle_t sound_q;
+static hd_node master;
+static bool have_seed;
+static uint32_t fingerprint;
+static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST } listen_mode;
+static int64_t test_t0, test_t1;                 /* sound test: time of the first and the last part heard */
+static int test_bad, test_parts;
+static lv_obj_t *test_text, *key_qr, *key_hint;
+/* Sound test keeps listening: each message's text is added to what is shown, until Done.
+   The phone plays a message over and over with the same id, so a repeat is not added twice. */
+static char test_acc[2048];                       /* all the text heard so far on this screen, UTF-8 */
+static size_t test_acc_n;
+static char *test_last;                           /* the last message added, and its id */
+static int test_last_id = -1, test_cur_id = -1, test_heard, test_locked, test_open;
+static void test_clear(void) {
+    test_acc_n = 0; test_acc[0] = 0; free(test_last); test_last = NULL;
+    test_last_id = test_cur_id = -1; test_heard = test_locked = test_open = 0;
+}
+static void test_show(const char *extra) {       /* what has been added, then the message coming in now; the newest end */
+    static char b[sizeof test_acc + 520];
+    size_t n = test_acc_n, x = extra ? strlen(extra) : 0;
+    if (x > 512) x = 512;
+    memcpy(b, test_acc, n); memcpy(b + n, extra ? extra : "", x); b[n + x] = 0;
+    const char *from = b;
+    if (n + x > 400) { from = b + n + x - 400; while ((*from & 0xC0) == 0x80) from++; }
+    if (!test_text) return;
+    lv_label_set_text(test_text, from);
+    lv_obj_remove_flag(lv_obj_get_parent(test_text), LV_OBJ_FLAG_HIDDEN);
+    if (key_qr) lv_obj_add_flag(key_qr, LV_OBJ_FLAG_HIDDEN);
+    if (key_hint) lv_obj_add_flag(key_hint, LV_OBJ_FLAG_HIDDEN);
+}
+static lv_obj_t *test_text;                     /* sound test: the text as it arrives */
+static lv_font_t heb_font;                      /* DejaVu Sans 16 with Hebrew, Montserrat for symbols */
+static char *pending_text;                 /* the payment being checked, or a seed heard by sound */
+static lv_timer_t *qr_timer;
+static lv_obj_t *ring, *listen_status;
+
+/* ---------------- building blocks ---------------- */
+
+static lv_timer_t *hold_timer, *upd_timer;
+static void stop_timers(void) { if (qr_timer) { lv_timer_delete(qr_timer); qr_timer = NULL; } if (hold_timer) { lv_timer_delete(hold_timer); hold_timer = NULL; } if (upd_timer) { lv_timer_delete(upd_timer); upd_timer = NULL; } }
+void ui_start(void);
+
+static bool keep_awake;                          /* screens with a QR code or listening stay lit */
+static lv_obj_t *new_screen(void) {
+    stop_timers();
+    keep_awake = false;
+    lv_obj_t *s = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s, NAVY, 0);
+    lv_obj_set_style_text_color(s, LIGHT, 0);
+    lv_obj_set_scrollbar_mode(s, LV_SCROLLBAR_MODE_OFF);
+    return s;
+}
+static void show(lv_obj_t *s) { lv_screen_load_anim(s, LV_SCR_LOAD_ANIM_FADE_IN, 150, 0, true); }
+
+/* Round-screen scrolling, as on round watches: rows shrink and fade as they move away from the middle,
+   so nothing sits cut off by the edge of the circle. */
+static void round_scroll_now(lv_obj_t *c) {
+    /* the rows sit on a drum: one in the middle faces you, full size and light; further round it they lean
+       away, so they get flatter, smaller and darker */
+    lv_area_t ca; lv_obj_get_coords(c, &ca);
+    int32_t mid = ca.y1 + lv_area_get_height(&ca) / 2, r = LCD_R;
+    uint32_t n = lv_obj_get_child_count(c);
+    for (uint32_t i = 0; i < n; i++) {
+        lv_obj_t *ch = lv_obj_get_child(c, i);
+        lv_area_t a; lv_obj_get_coords(ch, &a);
+        int32_t d = LV_ABS(a.y1 + lv_area_get_height(&a) / 2 - mid);
+        float th = d / (r * 0.95f); if (th > 1.45f) th = 1.45f;
+        float cs = cosf(th);                               /* 1 in the middle, near 0 at the drum's edge */
+        lv_obj_set_style_transform_pivot_x(ch, lv_pct(50), 0);
+        lv_obj_set_style_transform_pivot_y(ch, lv_pct(50), 0);
+        lv_obj_set_style_transform_scale_x(ch, (int32_t)(256 * (0.80f + 0.20f * cs)), 0);
+        lv_obj_set_style_transform_scale_y(ch, (int32_t)(256 * (0.30f + 0.70f * cs)), 0);
+        lv_obj_set_style_opa(ch, (lv_opa_t)(40 + 215 * cs), 0);
+        if (lv_obj_check_type(ch, &lv_button_class))
+            lv_obj_set_style_bg_color(ch, lv_color_mix(LIGHT, lv_color_hex(0x5A6A90), (uint8_t)(255 * cs)), 0);
+    }
+}
+/* Shadows at the top and bottom of a list, as on the curve of a drum: the dark blue, a little darker,
+   fading into the screen. Touches go through them. */
+static void drum_shade(lv_obj_t *s, int top, int bottom, int h) {
+    for (int k = 0; k < 2; k++) {
+        lv_obj_t *o = lv_obj_create(s);
+        lv_obj_set_size(o, 2 * LCD_R, h);
+        lv_obj_set_pos(o, 0, k ? bottom - h : top);
+        lv_obj_set_style_radius(o, 0, 0); lv_obj_set_style_border_width(o, 0, 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(0x111A2C), 0);
+        lv_obj_set_style_bg_grad_color(o, NAVY, 0);
+        lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_VER, 0);
+        lv_obj_set_style_bg_main_opa(o, k ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_grad_opa(o, k ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+        if (k) { lv_obj_set_style_bg_color(o, NAVY, 0); lv_obj_set_style_bg_grad_color(o, lv_color_hex(0x111A2C), 0); }
+        lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    }
+}
+static void round_scroll(lv_event_t *e) { round_scroll_now(lv_event_get_target(e)); }
+
+/* ---------------- round-screen layout ----------------
+   As on round watches (Wear OS's edge button, Galaxy Watch): the main action is the bottom of the circle
+   itself, a flat-topped segment that the round edge finishes off, always in place; a second choice is an
+   outlined pill just above it; the text sits in the middle, where the circle is widest, and only the text
+   scrolls, never the buttons. Text is always light on the dark blue (or dark blue on light). */
+#define QUIET lv_color_hex(0x33405C)
+#define ACT_TOP 290                                /* the bottom action: all of the circle below this line */
+#define ACT_TOP_QR 312                             /* under a full-size QR code, which ends at 307 */
+#define PILL_Y 238                                 /* a second choice, above the bottom action */
+#define BODY_TOP 52
+
+/* The text of a screen, between BODY_TOP and bottom: it scrolls if it has to, kept inside the circle. */
+static lv_obj_t *body(lv_obj_t *parent, int bottom) {
+    lv_obj_t *c = lv_obj_create(parent);
+    lv_obj_set_size(c, 272, bottom - BODY_TOP);
+    lv_obj_align(c, LV_ALIGN_TOP_MID, 0, BODY_TOP);
+    lv_obj_set_style_bg_opa(c, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(c, 0, 0);
+    lv_obj_set_style_radius(c, 0, 0);
+    lv_obj_set_style_text_color(c, LIGHT, 0);            /* the theme's own text color is black */
+    lv_obj_set_style_pad_all(c, 0, 0);
+    lv_obj_set_style_pad_top(c, 6, 0);
+    lv_obj_set_style_pad_bottom(c, 10, 0);
+    lv_obj_set_style_pad_row(c, 8, 0);
+    lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scrollbar_mode(c, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_scroll_snap_y(c, LV_SCROLL_SNAP_NONE);
+    lv_obj_add_event_cb(c, round_scroll, LV_EVENT_SCROLL, NULL);
+    lv_obj_add_event_cb(c, round_scroll, LV_EVENT_LAYOUT_CHANGED, NULL);
+    return c;
+}
+static lv_obj_t *column(lv_obj_t *parent) { return body(parent, ACT_TOP - 6); }
+static lv_obj_t *text(lv_obj_t *parent, const char *t, const lv_font_t *f, int width) {
+    lv_obj_t *l = lv_label_create(parent);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(l, width);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(l, f, 0);
+    lv_label_set_text(l, t);
+    return l;
+}
+static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_event_code_t when, bool inverted) {
+    lv_obj_t *b = lv_button_create(parent);
+    lv_obj_set_size(b, 210, 52);
+    lv_obj_set_style_radius(b, 26, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_bg_color(b, inverted ? NAVY : LIGHT, 0);
+    lv_obj_set_style_border_color(b, LIGHT, 0);
+    lv_obj_set_style_border_width(b, inverted ? 2 : 0, 0);
+    lv_obj_add_event_cb(b, cb, when, NULL);
+    lv_obj_t *l = lv_label_create(b);
+    lv_obj_set_style_text_color(l, inverted ? LIGHT : NAVY, 0);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
+    lv_label_set_text(l, t);
+    lv_obj_center(l);
+    return b;
+}
+/* The main action: the bottom of the circle below top (light, or quiet dark for Cancel and Done). */
+static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_code_t when, bool quiet, int top) {
+    lv_obj_t *b = lv_button_create(s);
+    int h = 2 * LCD_R - top;
+    lv_obj_set_size(b, 2 * LCD_R, h);
+    lv_obj_set_pos(b, 0, top);
+    lv_obj_set_style_radius(b, 0, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_border_width(b, 0, 0);
+    lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_set_style_bg_color(b, quiet ? QUIET : LIGHT, 0);
+    lv_obj_set_style_bg_color(b, quiet ? lv_color_hex(0x4A5A80) : lv_color_white(), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(b, cb, when, NULL);
+    lv_obj_t *l = lv_label_create(b);
+    lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
+    lv_obj_set_style_text_font(l, strlen(t) > 12 ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0);
+    lv_label_set_text(l, t);
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, h > 56 ? 12 : 8);   /* near the flat top, where the segment is widest */
+    return b;
+}
+static lv_obj_t *edge_button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_event_code_t when) {
+    return chord(parent, t, cb, when, false, ACT_TOP);
+}
+/* A second choice: an outlined pill just above the bottom action. */
+static lv_obj_t *pill(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_code_t when) {
+    lv_obj_t *b = button(s, t, cb, when, true);
+    lv_obj_set_size(b, 168, 42);
+    lv_obj_set_style_radius(b, 21, 0);
+    lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_16, 0);
+    lv_obj_align(b, LV_ALIGN_TOP_MID, 0, PILL_Y);
+    return b;
+}
+/* A ring around the edge of the circle, for countdowns and progress. */
+static lv_obj_t *edge_ring(lv_obj_t *parent) {
+    lv_obj_t *a = lv_arc_create(parent);
+    lv_obj_set_size(a, 352, 352);
+    lv_obj_center(a);
+    lv_arc_set_rotation(a, 270);
+    lv_arc_set_bg_angles(a, 0, 360);
+    lv_arc_set_range(a, 0, 100);
+    lv_arc_set_value(a, 0);
+    lv_obj_remove_style(a, NULL, LV_PART_KNOB);
+    lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(a, 8, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(a, 8, LV_PART_INDICATOR);
+    return a;
+}
+
+
+/* Screen light: a short arc on the left edge of the circle (slide up for brighter), on every screen
+   that shows a QR code, since a bright screen can wash the code out for a phone camera. Kept across restarts. */
+static void bright_ev(lv_event_t *e) {
+    lv_obj_t *a = lv_event_get_target(e);
+    lv_event_code_t c = lv_event_get_code(e);
+    if (c == LV_EVENT_HIT_TEST) {                          /* only the left edge takes a touch */
+        lv_hit_test_info_t *hi = lv_event_get_hit_test_info(e);
+        int dx = hi->point->x - 180, dy = hi->point->y - 180, d2 = dx * dx + dy * dy;
+        hi->res = hi->point->x < 80 && d2 > 130 * 130 && d2 < 182 * 182;
+    } else if (c == LV_EVENT_VALUE_CHANGED) display_backlight((int)lv_arc_get_value(a));
+    else if (c == LV_EVENT_RELEASED) setting_save_brightness((int)lv_arc_get_value(a));
+}
+static lv_obj_t *bright_arc(lv_obj_t *s) {
+    lv_obj_t *a = lv_arc_create(s);
+    lv_obj_set_size(a, 330, 330); lv_obj_center(a);
+    lv_arc_set_rotation(a, 0);
+    lv_arc_set_bg_angles(a, 150, 210);                    /* the left edge, from lower to upper */
+    lv_arc_set_range(a, 5, 100);
+    lv_arc_set_value(a, setting_brightness());
+    lv_obj_add_flag(a, LV_OBJ_FLAG_ADV_HITTEST);
+    lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(a, 8, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(a, 8, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(a, LIGHT, LV_PART_KNOB);
+    lv_obj_set_style_pad_all(a, 5, LV_PART_KNOB);
+    lv_obj_add_event_cb(a, bright_ev, LV_EVENT_ALL, NULL);
+    return a;
+}
+
+/* One solid card (inverted colors), for a warning. */
+static void note(lv_obj_t *parent, const char *t) {
+    lv_obj_t *c = lv_obj_create(parent);
+    lv_obj_set_width(c, 250); lv_obj_set_height(c, LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(c, WARN, 0); lv_obj_set_style_border_width(c, 0, 0);
+    lv_obj_set_style_radius(c, 18, 0); lv_obj_set_style_pad_all(c, 12, 0);
+    lv_obj_t *l = text(c, t, &lv_font_montserrat_16, 226);
+    lv_obj_set_style_text_color(l, NAVY, 0);
+}
+/* An address in groups of four, easier to compare by eye. */
+static void grouped(const char *a, char *out, size_t cap) {
+    size_t o = 0, n = strlen(a);
+    for (size_t i = 0; i < n && o + 2 < cap; i++) { if (i && i % 4 == 0) out[o++] = ' '; out[o++] = a[i]; }
+    out[o] = 0;
+}
+
+/* ---------------- seed ---------------- */
+
+static bool load_seed(const char *words, const char *pass) {
+    uint8_t seed[64];
+    if (!seed_from_words(words, pass, seed)) return false;
+    hd_from_seed(&master, seed, 64);
+    memzero(seed, sizeof seed);
+    fingerprint = hd_fingerprint(&master);
+    have_seed = true;
+    return true;
+}
+
+static void screen_home(void);
+static void confirm_seed(char *words, const char *title);
+static void screen_error(const char *title, const char *msg);
+
+/* ---------------- QR codes ---------------- */
+
+#define QR_PX 254                                  /* the largest square inside the circle; text goes above and below it */
+#define QR_MAXVER 14                               /* 73 modules + 4 white modules each side: 3 pixels each at QR_PX */
+#define QR_MAXN 12
+#define QR_CAP 900
+static uint16_t *qr_buf;
+static lv_obj_t *qr_canvas, *qr_label;
+static char (*qr_parts)[256];                      /* scratch for text_to_parts, which names the parts */
+static char (*qr_big)[QR_CAP];                     /* what is shown: one QR code, or a few when one would be too dense */
+static int qr_n, qr_i;
+
+static uint8_t qr_tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)], qr_mod[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)];
+static bool qr_fits(const char *t) {
+    return qrcodegen_encodeText(t, qr_tmp, qr_mod, qrcodegen_Ecc_LOW, 1, QR_MAXVER, qrcodegen_Mask_AUTO, true);
+}
+static void draw_qr_on(lv_obj_t *cv, uint16_t *buf, int px, const char *t) {
+    uint16_t white = lv_color_to_u16(lv_color_white()), dark = lv_color_to_u16(NAVY);
+    for (int i = 0; i < px * px; i++) buf[i] = white;
+    if (qr_fits(t)) {
+        int n = qrcodegen_getSize(qr_mod), cell = px / (n + 8), off = (px - cell * n) / 2;   /* at least 4 white modules round it */
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr_mod, x, y))
+            for (int dy = 0; dy < cell; dy++) for (int dx = 0; dx < cell; dx++)
+                buf[(off + y * cell + dy) * px + off + x * cell + dx] = dark;
+    }
+    lv_obj_invalidate(cv);
+}
+static void draw_qr(const char *t) { draw_qr_on(qr_canvas, qr_buf, QR_PX, t); }
+
+/* Locked sound: a new key for each listen, shown as a QR code for the phone to scan (see core/seal.c). */
+#define KEY_PX QR_PX                                /* as big as the circle allows, like the payment QR codes */
+static uint16_t *key_buf;
+static lv_obj_t *key_qr, *key_hint;
+static bool heard_locked;
+static lv_obj_t *key_code(lv_obj_t *s, int y) {
+    uint8_t k[32]; char t[80];
+    esp_fill_random(k, sizeof k);
+    seal_set_key(k); memzero(k, sizeof k);
+    seal_key_text(t, sizeof t);
+    if (!key_buf) key_buf = heap_caps_malloc(KEY_PX * KEY_PX * 2, MALLOC_CAP_SPIRAM);
+    key_qr = lv_canvas_create(s);
+    lv_canvas_set_buffer(key_qr, key_buf, KEY_PX, KEY_PX, LV_COLOR_FORMAT_RGB565);
+    lv_obj_align(key_qr, LV_ALIGN_CENTER, 0, y);
+    draw_qr_on(key_qr, key_buf, KEY_PX, t);
+    memzero(t, sizeof t);
+    return key_qr;
+}
+
+/* One QR code when the whole text fits at a size a phone reads easily; otherwise as few parts as that
+   allows (CARDS:PART:<id>:<n>:<total>:<piece>, as the app's scanner joins). Returns the count, 0 if too long. */
+static int qr_split(const char *whole) {
+    size_t len = strlen(whole);
+    if (len < QR_CAP && qr_fits(whole)) { strcpy(qr_big[0], whole); return 1; }
+    if (text_to_parts(whole, 140, qr_parts, 64) < 2) return 0;
+    char id[5]; memcpy(id, qr_parts[0] + 11, 4); id[4] = 0;          /* the app's id: from SHA-256 of the whole text */
+    for (int n = 2; n <= QR_MAXN; n++) {
+        size_t piece = (len + n - 1) / n;
+        bool ok = piece + 32 < QR_CAP;
+        for (int i = 0; ok && i < n; i++) {
+            size_t at = i * piece, l = at >= len ? 0 : (len - at < piece ? len - at : piece);
+            snprintf(qr_big[i], QR_CAP, "CARDS:PART:%s:%d:%d:%.*s", id, i + 1, n, (int)l, whole + at);
+            ok = qr_fits(qr_big[i]);
+        }
+        if (ok) return n;
+    }
+    return 0;
+}
+/* One line of text in the band above a full-size QR code, and a button in the band below it. */
+static char qr_title[64];
+static lv_obj_t *top_line(lv_obj_t *s, const char *t) {
+    lv_obj_t *l = text(s, t, &lv_font_montserrat_14, 190);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_set_height(l, 18);
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - QR_PX) / 2 - 24);
+    return l;
+}
+static lv_obj_t *bottom_button(lv_obj_t *s, const char *t, lv_event_cb_t cb, bool inverted) {
+    return chord(s, t, cb, LV_EVENT_CLICKED, inverted, ACT_TOP_QR);     /* (2 * LCD_R + QR_PX) / 2 + 5 */
+}
+static void qr_tick(lv_timer_t *t) {
+    qr_i = (qr_i + 1) % qr_n;
+    draw_qr(qr_big[qr_i]);
+    lv_label_set_text_fmt(qr_label, "%s · %d of %d", qr_title, qr_i + 1, qr_n);
+}
+static void done_cb(lv_event_t *e) { screen_home(); }
+
+static void screen_qr(const char *title, const char *whole, const char *foot) {
+    lv_obj_t *s = new_screen();
+    keep_awake = true;
+    if (!qr_buf) qr_buf = heap_caps_malloc(QR_PX * QR_PX * 2, MALLOC_CAP_SPIRAM);
+    if (!qr_parts) qr_parts = heap_caps_malloc(64 * 256, MALLOC_CAP_SPIRAM);
+    if (!qr_big) qr_big = heap_caps_malloc(QR_MAXN * QR_CAP, MALLOC_CAP_SPIRAM);
+    qr_n = qr_split(whole);
+    qr_i = 0;
+    if (qr_n <= 0) { screen_error("Too long", "This text is too long to show as QR codes."); return; }
+    snprintf(qr_title, sizeof qr_title, "%s", title);
+    qr_canvas = lv_canvas_create(s);
+    lv_canvas_set_buffer(qr_canvas, qr_buf, QR_PX, QR_PX, LV_COLOR_FORMAT_RGB565);
+    lv_obj_center(qr_canvas);
+    qr_label = top_line(s, title);                        /* above the code, never on it */
+    bright_arc(s);
+    bottom_button(s, "Done", done_cb, false);
+    draw_qr(qr_big[0]);
+    if (qr_n > 1) { lv_label_set_text_fmt(qr_label, "%s · 1 of %d", qr_title, qr_n); qr_timer = lv_timer_create(qr_tick, 800, NULL); }
+    (void)foot;
+    show(s);
+}
+
+/* ---------------- listening ---------------- */
+
+static void cancel_listen(lv_event_t *e) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; test_clear(); screen_home(); }
+
+/* Sound test: one whole message heard. Add its text, unless it is the phone playing the last one again. */
+static void test_add(char *t, int id) {
+    const char *pre = "CARDS:TEST1:";                     /* CARDS:TYPE1: (live typing) is read the same way */
+    char *msg = NULL;
+    if (!strncasecmp(t, pre, strlen(pre)) || !strncasecmp(t, "CARDS:TYPE1:", 12)) {
+        size_t el = strlen(t) - strlen(pre);
+        msg = malloc(el + 1);
+        int n = msg ? b32_decode(t + strlen(pre), el, (uint8_t *)msg, el) : -1;
+        if (n < 0) { free(msg); msg = NULL; }
+        else { msg[n] = 0; for (int i = 0; i < n; i++) if ((unsigned char)msg[i] < 32 && msg[i] != '\n') msg[i] = ' '; }
+    } else {                                              /* not a test text (a payment, say): note what it was */
+        const char *last = strrchr(t, ':');
+        int kl = last ? (int)(last - t) : 0;
+        msg = malloc(80);
+        if (msg) snprintf(msg, 80, " [%.*s, %u characters] ", kl > 30 ? 30 : kl, t, (unsigned)strlen(t));
+    }
+    memzero(t, strlen(t)); free(t);
+    if (!msg) { test_bad++; if (listen_status) lv_label_set_text(listen_status, "That one was damaged, keep playing"); return; }
+    if (id == test_last_id && test_last && !strcmp(msg, test_last)) { free(msg); test_show(NULL); return; }   /* a repeat */
+    size_t m = strlen(msg);
+    if (m >= sizeof test_acc) { free(msg); return; }
+    if (test_acc_n + m >= sizeof test_acc) {              /* full: let the oldest text go */
+        size_t drop = test_acc_n + m + 1 - sizeof test_acc;
+        while (drop < test_acc_n && (test_acc[drop] & 0xC0) == 0x80) drop++;
+        memmove(test_acc, test_acc + drop, test_acc_n - drop); test_acc_n -= drop;
+    }
+    memcpy(test_acc + test_acc_n, msg, m); test_acc_n += m; test_acc[test_acc_n] = 0;
+    free(test_last); test_last = msg; test_last_id = id;
+    test_heard++; if (sound_was_sealed) test_locked++; else test_open++;
+    test_show(NULL);
+    if (listen_status) {
+        float secs = test_t1 > test_t0 ? (test_t1 - test_t0) / 1e6f : 0;
+        char b[64];
+        int l = snprintf(b, sizeof b, "%d heard, %s", test_heard, !test_open ? "locked" : !test_locked ? "unlocked" : "some unlocked");
+        if (secs > 0.5f) snprintf(b + l, sizeof b - l, ", %.0f a second", m / secs);
+        lv_label_set_text(listen_status, b);
+    }
+    if (ring) lv_arc_set_value(ring, 0);
+}
+
+static void screen_listen(bool seed_mode) {
+    listen_mode = seed_mode ? LISTEN_SEED : LISTEN_PAYMENT;
+    sound_partial(false);
+    test_text = NULL;
+    lv_obj_t *s = new_screen();
+    keep_awake = true;
+    ring = edge_ring(s);
+    key_code(s, 0);
+    bright_arc(s);
+    listen_status = top_line(s, seed_mode ? "Scan the lock, then play the seed" : "Scan the lock, then play");
+    bottom_button(s, "Cancel", cancel_listen, true);
+    show(s);
+    if (!sound_start(sound_q)) screen_error("No microphone", "The microphone did not start. Hold BOOT for 3 seconds to set it up again.");
+}
+
+
+/* ---------------- sound test: hear anything the phone plays and say how it went ---------------- */
+/* The phone's test sends CARDS:TEST1:<base32 of the typed text's UTF-8 bytes>. A real payment sound
+   (CARDS:SIGN1:...) works here too: the puck only reports its size and timing, and signs nothing. */
+
+static void screen_sound_test(lv_event_t *e) {
+    listen_mode = LISTEN_TEST; test_t0 = test_t1 = 0; test_bad = 0; test_parts = 0;
+    test_clear();
+    lv_obj_t *s = new_screen();
+    keep_awake = true;
+    ring = edge_ring(s);
+    key_hint = NULL;
+    key_code(s, 0);
+    bright_arc(s);
+    lv_obj_t *box = lv_obj_create(s);                     /* the text, newest line at the bottom; older lines go off the top */
+    lv_obj_set_size(box, 244, 190);
+    lv_obj_align(box, LV_ALIGN_CENTER, 0, 6);
+    lv_obj_set_style_bg_opa(box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(box, 0, 0);
+    lv_obj_set_style_pad_all(box, 0, 0); lv_obj_set_style_radius(box, 0, 0);
+    lv_obj_remove_flag(box, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN);
+    test_text = text(box, "", &heb_font, 236);
+    lv_obj_set_style_text_color(test_text, LIGHT, 0);
+    lv_obj_align(test_text, LV_ALIGN_BOTTOM_MID, 0, 0);
+    listen_status = top_line(s, "Sound test: scan, then play");
+    bottom_button(s, "Done", cancel_listen, true);          /* it keeps listening until this */
+    show(s);
+    sound_partial(true);
+    if (!sound_start(sound_q)) screen_error("No microphone", "The microphone did not start. Hold BOOT for 3 seconds to set it up again.");
+}
+
+
+/* ---------------- checking and signing ---------------- */
+
+static void sign_cb(lv_event_t *e) {
+    static char out[8192]; char txid[67], err[160];
+    if (!pending_text) return;
+    bool ok = payment_sign(pending_text, &master, out, sizeof out, txid, err, sizeof err);
+    free(pending_text); pending_text = NULL;
+    if (!ok) { screen_error("Not signed", err); return; }
+    char title[48]; snprintf(title, sizeof title, "Signed %.8s, scan it", txid[0] == '0' && txid[1] == 'x' ? txid + 2 : txid);
+    screen_qr(title, out, NULL);                             /* one line above the code: which payment, and what to do */
+}
+static void dont_sign_cb(lv_event_t *e) { free(pending_text); pending_text = NULL; screen_home(); }
+
+/* Hold to sign: a ring round the edge fills over 1.5 seconds; letting go early empties it. */
+static lv_obj_t *hold_ring;
+static void hold_tick(lv_timer_t *t) {
+    int v = lv_arc_get_value(hold_ring) + 4;
+    lv_arc_set_value(hold_ring, v > 100 ? 100 : v);
+    if (v >= 100) { lv_timer_delete(hold_timer); hold_timer = NULL; sign_cb(NULL); }
+}
+static void hold_cb(lv_event_t *e) {
+    lv_event_code_t c = lv_event_get_code(e);
+    if (c == LV_EVENT_PRESSED && !hold_timer) hold_timer = lv_timer_create(hold_tick, 60, NULL);
+    if ((c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) && hold_timer) {
+        lv_timer_delete(hold_timer); hold_timer = NULL; lv_arc_set_value(hold_ring, 0);
+    }
+}
+
+static void screen_check(const pay_summary *p) {
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    char a[64], b[160], g[140];
+    text(c, "Check before you sign", &lv_font_montserrat_20, 240);
+    const coin_info *coin = p->coin;
+    if (coin->kind == KIND_ACCOUNT) {
+        snprintf(b, sizeof b, "%s ETH", p->eth_value); text(c, "Pay", &lv_font_montserrat_16, 220); text(c, b, &lv_font_montserrat_28, 260);
+        grouped(p->eth_to, g, sizeof g); text(c, "To", &lv_font_montserrat_16, 220); text(c, g, &lv_font_montserrat_20, 250);
+        snprintf(b, sizeof b, "Network fee, at most\n%s ETH", p->eth_fee_max); text(c, b, &lv_font_montserrat_16, 240);
+        snprintf(b, sizeof b, "From your Ethereum address %u", (unsigned)p->eth_index + 1); text(c, b, &lv_font_montserrat_14, 230);
+    } else {
+        for (int i = 0; i < p->n_sends; i++) {
+            format_units(p->sends[i].amount, coin->decimals, a, sizeof a);
+            snprintf(b, sizeof b, "%s %s", a, coin->unit);
+            text(c, "Pay", &lv_font_montserrat_16, 220); text(c, b, &lv_font_montserrat_28, 260);
+            grouped(p->sends[i].address, g, sizeof g); text(c, "To", &lv_font_montserrat_16, 220); text(c, g, &lv_font_montserrat_20, 250);
+        }
+        format_units(p->fee, coin->decimals, a, sizeof a);
+        snprintf(b, sizeof b, "Network fee\n%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_16, 240);
+        if (p->change) { format_units(p->change, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "Back to you\n%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_16, 240); }
+        if (p->warn_big_fee) note(c, "The network fee is more than a tenth of the amount sent.");
+        if (p->warn_all_change) note(c, "Everything goes back to your own change address.");
+        if (p->warn_unknown_output) note(c, "One output goes to a kind of address the puck cannot read.");
+    }
+    if (!heard_locked) note(c, "This payment came by sound unlocked, so anyone nearby could have heard it.");
+    text(c, "Worked out from the payment itself, on this puck.", &lv_font_montserrat_14, 220);
+    pill(s, "Don't sign", dont_sign_cb, LV_EVENT_CLICKED);
+    lv_obj_t *h = chord(s, "Hold to sign", hold_cb, LV_EVENT_PRESSED, false, ACT_TOP);
+    lv_obj_add_event_cb(h, hold_cb, LV_EVENT_RELEASED, NULL);
+    lv_obj_add_event_cb(h, hold_cb, LV_EVENT_PRESS_LOST, NULL);
+    hold_ring = edge_ring(s);                             /* above the column, fills while Hold to sign is held */
+    lv_obj_set_style_arc_opa(hold_ring, LV_OPA_TRANSP, LV_PART_MAIN);
+    show(s);
+}
+
+/* ---------------- seed by sound ---------------- */
+
+static void save_heard_seed(lv_event_t *e) {
+    if (!pending_text) return;
+    char *nl = strchr(pending_text, '\n');
+    const char *pass = "";
+    if (nl) { *nl = 0; pass = nl + 1; }
+    bool ok = seed_file_write(pending_text, pass) && load_seed(pending_text, pass);
+    memzero(pending_text, strlen(pending_text) + (nl ? strlen(pass) + 1 : 0));
+    free(pending_text); pending_text = NULL;
+    if (!ok) { screen_error("Not saved", "The seed could not be written to the SD card."); return; }
+    screen_home();
+}
+
+/* words: malloc'd "words" or "words\npassphrase", already checked. Shows the fingerprint, then saves on a tap. */
+static void confirm_seed(char *words, const char *title) {
+    char w[300] = { 0 }; const char *pass = "";
+    char *nl = strchr(words, '\n');
+    if (nl) { *nl = 0; pass = nl + 1; }
+    snprintf(w, sizeof w, "%s", words);
+    uint8_t seed[64];
+    bool ok = seed_from_words(w, pass, seed);
+    memzero(w, sizeof w);
+    if (nl) *nl = '\n';
+    if (!ok) { memzero(words, strlen(words)); free(words); screen_error("Not a seed", "Those words are not a valid BIP-39 seed."); return; }
+    hd_node m; hd_from_seed(&m, seed, 64); memzero(seed, 64);
+    uint32_t fp = hd_fingerprint(&m); hd_wipe(&m);
+    pending_text = words;
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    char b[120];
+    text(c, title, &lv_font_montserrat_28, 240);
+    snprintf(b, sizeof b, "Fingerprint %08X\nCheck it matches the app before you save.", (unsigned)fp);
+    text(c, b, &lv_font_montserrat_16, 240);
+    pill(s, "Cancel", dont_sign_cb, LV_EVENT_CLICKED);
+    chord(s, "Save to SD card", save_heard_seed, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+
+static void heard(char *t) {
+    key_qr = key_hint = NULL;
+    heard_locked = sound_was_sealed;
+    seal_forget();
+    if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
+    if (listen_mode == LISTEN_PAYMENT) {
+        if (strncasecmp(t, "CARDS:SIGN1:", 12)) { free(t); screen_error("Not a payment", "That sound wasn't a payment to sign."); return; }
+        static pay_summary p; char err[160];
+        if (!payment_read(t, &master, &p, err, sizeof err)) { free(t); screen_error("Can't sign this", err); return; }
+        pending_text = t;
+        screen_check(&p);
+        return;
+    }
+    /* CARDS:SEED1:BIP39:<words, optional newline and passphrase>; the words arrive as base32 */
+    const char *pre = "CARDS:SEED1:BIP39:";
+    if (strncasecmp(t, pre, strlen(pre))) { memzero(t, strlen(t)); free(t); screen_error("Not a seed", "That sound wasn't a seed."); return; }
+    char *words = malloc(400);
+    int n = b32_decode(t + strlen(pre), strlen(t + strlen(pre)), (uint8_t *)words, 399);
+    memzero(t, strlen(t)); free(t);
+    if (n <= 0) { free(words); screen_error("Not a seed", "The seed sound was damaged."); return; }
+    words[n] = 0;
+    char w[300] = { 0 }; const char *pass = "";
+    char *nl = strchr(words, '\n');
+    if (nl) { *nl = 0; pass = nl + 1; }
+    snprintf(w, sizeof w, "%s", words);
+    uint8_t seed[64];
+    if (!seed_from_words(w, pass, seed)) { memzero(words, 400); free(words); screen_error("Not a seed", "Those words are not a valid BIP-39 seed."); return; }
+    memzero(seed, 64);
+    memzero(w, sizeof w);
+    if (nl) *nl = '\n';
+    confirm_seed(words, "Seed heard");
+}
+
+/* ---------------- new seed made on the puck ---------------- */
+
+static char new_words[300];
+static int new_count, new_page;
+static void screen_words(void);
+
+static void words_next(lv_event_t *e) { new_page++; screen_words(); }
+static void words_saved(lv_event_t *e) {
+    bool ok = seed_file_write(new_words, "") && load_seed(new_words, "");
+    memzero(new_words, sizeof new_words);
+    if (!ok) { screen_error("Not saved", "The seed could not be written to the SD card."); return; }
+    screen_home();
+}
+static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); screen_home(); }
+
+static void screen_words(void) {
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    lv_obj_set_style_pad_row(c, 4, 0);
+    char b[200], word[12][16]; int n = 0;
+    { char tmp[300]; snprintf(tmp, sizeof tmp, "%s", new_words); char *save, *w = strtok_r(tmp, " ", &save);
+      int i = 0; while (w) { if (i >= new_page * 4 && i < new_page * 4 + 4) snprintf(word[n++], 16, "%s", w); i++; w = strtok_r(NULL, " ", &save); }
+      memzero(tmp, sizeof tmp); }
+    int pages = new_count / 4;
+    snprintf(b, sizeof b, "Write on paper  %d/%d", new_page + 1, pages);
+    text(c, b, &lv_font_montserrat_16, 240);
+    for (int i = 0; i < n; i++) { snprintf(b, sizeof b, "%d  %s", new_page * 4 + i + 1, word[i]); text(c, b, &lv_font_montserrat_28, 240); }
+    memzero(word, sizeof word);
+    pill(s, "Cancel", words_cancel, LV_EVENT_CLICKED);
+    if (new_page + 1 < pages) chord(s, "Next", words_next, LV_EVENT_CLICKED, false, ACT_TOP);
+    else {
+        text(c, "Anyone who sees these words can spend. The paper is your backup.", &lv_font_montserrat_14, 230);
+        chord(s, "Written. Save", words_saved, LV_EVENT_CLICKED, false, ACT_TOP);
+    }
+    show(s);
+}
+
+static void make_words(int count) {
+    uint8_t ent[32], mix[32];
+    bootloader_random_enable();                          /* hardware noise source on, as the radio is off */
+    esp_fill_random(ent, sizeof ent);
+    bootloader_random_disable();
+    int64_t t = esp_timer_get_time();
+    SHA256_CTX x; sha256_Init(&x); sha256_Update(&x, ent, 32); sha256_Update(&x, (uint8_t *)&t, sizeof t);
+    esp_fill_random(mix, sizeof mix); sha256_Update(&x, mix, 32); sha256_Final(&x, ent);
+    const char *m = mnemonic_from_data(ent, count == 24 ? 32 : 16);
+    snprintf(new_words, sizeof new_words, "%s", m);
+    mnemonic_clear(); memzero(ent, sizeof ent); memzero(mix, sizeof mix);
+    new_count = count; new_page = 0;
+    screen_words();
+}
+static void new12(lv_event_t *e) { make_words(12); }
+static void new24(lv_event_t *e) { make_words(24); }
+static void screen_new(lv_event_t *e) {
+    lv_obj_t *s = new_screen(), *c = body(s, 156);
+    text(c, "New seed", &lv_font_montserrat_28, 240);
+    text(c, "Made from the chip's own noise, for you to write on paper", &lv_font_montserrat_14, 220);
+    for (int i = 0; i < 2; i++) {                         /* two round buttons, side by side */
+        lv_obj_t *b = button(s, i ? "24" : "12", i ? new24 : new12, LV_EVENT_CLICKED, false);
+        lv_obj_set_size(b, 96, 96); lv_obj_set_style_radius(b, 48, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_28, 0);
+        lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -8);
+        lv_obj_t *w = lv_label_create(b);
+        lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_14, 0);
+        lv_label_set_text(w, "words"); lv_obj_align(w, LV_ALIGN_CENTER, 0, 20);
+        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 58 : -58, 166);
+    }
+    chord(s, "Cancel", words_cancel, LV_EVENT_CLICKED, true, ACT_TOP);
+    show(s);
+}
+
+/* ---------------- home and errors ---------------- */
+
+static void listen_pay(lv_event_t *e) { screen_listen(false); }
+static void listen_seed(lv_event_t *e) { screen_listen(true); }
+static void watch_key(lv_event_t *e) {
+    static char vk[1200];
+    if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
+    screen_qr("Watch key: scan in the app", vk, NULL);
+}
+
+static void screen_error(const char *title, const char *msg) {
+    lv_obj_t *s = new_screen(), *c = column(s);
+    text(c, title, &lv_font_montserrat_28, 240);
+    text(c, msg, &lv_font_montserrat_16, 240);
+    chord(s, "OK", done_cb, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+
+
+#if CONFIG_PUCK_DEV_UPDATE
+/* ---------------- Update software over Wi-Fi (development build only) ---------------- */
+/* Step 1: a QR code joins the phone to the puck's own Wi-Fi. Step 2: a QR code opens the puck's page,
+   where the new version is uploaded. A ring fills as it arrives; then the puck restarts into it.
+   Wi-Fi is on only while this screen is open. */
+
+#define UPD_QR_PX 200                              /* the Wi-Fi codes are short: room for text above and below */
+static lv_obj_t *upd_title, *upd_foot;
+static int upd_shown = -1;
+static int64_t upd_done_at;
+static void upd_cancel(lv_event_t *e) { update_stop(); screen_home(); }
+
+static void upd_tick(lv_timer_t *t) {
+    const update_status_t *u = update_status();
+    char b[160];
+    if ((int)u->state == upd_shown && u->state != UPD_RECEIVING && u->state != UPD_DONE) return;
+    bool redraw = (int)u->state != upd_shown;
+    upd_shown = u->state;
+    switch (u->state) {
+    case UPD_WAIT_JOIN:
+        if (!redraw) break;
+        lv_obj_remove_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
+        snprintf(b, sizeof b, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);
+        draw_qr_on(qr_canvas, qr_buf, UPD_QR_PX, b);
+        lv_label_set_text(upd_title, "1. Scan to join the puck's Wi-Fi");
+        lv_label_set_text_fmt(upd_foot, "%s   password %s", u->ssid, u->pass);
+        break;
+    case UPD_JOINED: case UPD_FAILED:
+        lv_obj_remove_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
+        draw_qr_on(qr_canvas, qr_buf, UPD_QR_PX, UPDATE_URL);
+        lv_label_set_text(upd_title, u->state == UPD_FAILED ? u->msg : "2. Scan to open the puck's page");
+        lv_label_set_text(upd_foot, "192.168.4.1");
+        lv_obj_align(upd_title, LV_ALIGN_TOP_MID, 0, 28);
+        break;
+    case UPD_RECEIVING:
+        lv_obj_add_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(ring, LV_OBJ_FLAG_HIDDEN);
+        lv_arc_set_value(ring, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0);
+        lv_label_set_text_fmt(upd_title, "Receiving puck v%s\n%d%%", u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0);
+        lv_obj_align(upd_title, LV_ALIGN_CENTER, 0, -10);
+        lv_label_set_text(upd_foot, "Keep the phone close");
+        break;
+    case UPD_DONE:
+        if (redraw) {
+            lv_arc_set_value(ring, 100);
+            lv_label_set_text_fmt(upd_title, "Updated to puck v%s\nRestarting", u->new_version);
+            upd_done_at = esp_timer_get_time();
+        } else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
+        break;
+    default: break;
+    }
+}
+
+static void screen_update(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    keep_awake = true;
+    if (!qr_buf) qr_buf = heap_caps_malloc(QR_PX * QR_PX * 2, MALLOC_CAP_SPIRAM);
+    ring = edge_ring(s);
+    lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
+    upd_title = text(s, "Starting Wi-Fi", &lv_font_montserrat_14, 180);
+    lv_obj_align(upd_title, LV_ALIGN_TOP_MID, 0, 28);
+    lv_label_set_long_mode(upd_title, LV_LABEL_LONG_DOT);
+    lv_obj_set_height(upd_title, 40);                     /* two lines at most: never down onto the code */
+    qr_canvas = lv_canvas_create(s);
+    lv_canvas_set_buffer(qr_canvas, qr_buf, UPD_QR_PX, UPD_QR_PX, LV_COLOR_FORMAT_RGB565);
+    lv_obj_align(qr_canvas, LV_ALIGN_CENTER, 0, -4);     /* 76..276: text above, name and password below */
+    lv_obj_add_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN);
+    upd_foot = text(s, "", &lv_font_montserrat_12, 220);
+    lv_obj_align(upd_foot, LV_ALIGN_TOP_MID, 0, 284);
+    bright_arc(s);
+    chord(s, "Cancel", upd_cancel, LV_EVENT_CLICKED, true, ACT_TOP_QR);
+    show(s);
+    upd_shown = -1;
+    if (!update_start()) { update_stop(); screen_error("Wi-Fi", "Wi-Fi did not start. Restart the puck and try again."); return; }
+    upd_timer = lv_timer_create(upd_tick, 200, NULL);
+}
+#endif
+
+
+/* ---------------- screen light ---------------- */
+static lv_obj_t *bright_pct;
+static void big_bright_ev(lv_event_t *e) {
+    lv_obj_t *a = lv_event_get_target(e);
+    lv_event_code_t c = lv_event_get_code(e);
+    int v = (int)lv_arc_get_value(a);
+    if (c == LV_EVENT_VALUE_CHANGED) { display_backlight(v); lv_label_set_text_fmt(bright_pct, "%d%%", v); }
+    else if (c == LV_EVENT_RELEASED) setting_save_brightness(v);
+}
+static void screen_settings(lv_event_t *e);
+static void bright_done(lv_event_t *e) { screen_settings(NULL); }
+static void screen_brightness(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *a = lv_arc_create(s);
+    lv_obj_set_size(a, 320, 320); lv_obj_center(a);
+    lv_arc_set_rotation(a, 135);
+    lv_arc_set_bg_angles(a, 0, 270);
+    lv_arc_set_range(a, 5, 100);
+    lv_arc_set_value(a, setting_brightness());
+    lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(a, 16, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(a, 16, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(a, LIGHT, LV_PART_KNOB);
+    lv_obj_set_style_pad_all(a, 6, LV_PART_KNOB);
+    lv_obj_add_event_cb(a, big_bright_ev, LV_EVENT_ALL, NULL);
+    lv_obj_t *t = text(s, "Screen light", &lv_font_montserrat_16, 200);
+    lv_obj_align(t, LV_ALIGN_CENTER, 0, -46);
+    bright_pct = text(s, "", &lv_font_montserrat_28, 200);
+    lv_label_set_text_fmt(bright_pct, "%d%%", setting_brightness());
+    lv_obj_align(bright_pct, LV_ALIGN_CENTER, 0, -8);
+    lv_obj_t *h = text(s, "Slide round the ring", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
+    lv_obj_align(h, LV_ALIGN_CENTER, 0, 26);
+    chord(s, "Done", bright_done, LV_EVENT_CLICKED, false, 306);  /* in the ring's gap at the bottom */
+    show(s);
+}
+
+/* ---------------- type your words, with a letter dial ---------------- */
+/* The 26 letters sit round the edge like a combination lock's dial, A just left of 12 o'clock and Z just
+   right of it. The letter under the window at 12 o'clock is the one a tap writes. Turn the dial by sliding
+   a finger anywhere in straight lines: on the right side down turns it clockwise and up the other way, on
+   the left side the reverse, along the top and bottom left and right, and through the middle down or right
+   is clockwise; no circles needed. It
+   snaps to letters. Only letters that can come next in a BIP-39 word are lit; the rest are grey and the
+   dial skips them. Four letters always settle the word, and often fewer: then the word is written for you. */
+#define TW_STEP (360.0f / 26)
+static int tw_count, tw_n;
+static char tw_words[300], tw_pre[12];
+static bool tw_ok[26];
+static float tw_ring;                                    /* the dial's turn, in degrees clockwise */
+static lv_obj_t *tw_lab[26], *tw_word, *tw_pre_l, *tw_cand[3];
+static const char *tw_cand_w[3];
+static lv_point_t tw_last, tw_down;
+static bool tw_dragged;
+static void screen_type(void);
+static void tw_open_list(lv_event_t *e);
+
+static float tw_wrap(float a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
+static float tw_base(int i) { return -(i + 0.5f) * TW_STEP; }
+static int tw_at_window(void) {
+    int best = 0; float bd = 999;
+    for (int i = 0; i < 26; i++) { float d = fabsf(tw_wrap(tw_base(i) + tw_ring)); if (d < bd) { bd = d; best = i; } }
+    return best;
+}
+static int tw_matches(const char *pre, const char **out, int max) {   /* BIP-39 words starting with pre */
+    int n = 0, l = (int)strlen(pre);
+    for (int i = 0; i < BIP39_WORD_COUNT; i++) {
+        const char *w = mnemonic_get_word(i);
+        if (!strncmp(w, pre, l)) { if (n < max) out[n] = w; n++; }
+    }
+    return n;
+}
+static void tw_paint(void) {
+    for (int i = 0; i < 26; i++) {
+        float a = (tw_base(i) + tw_ring - 90) * (float)M_PI / 180.0f;
+        lv_obj_set_pos(tw_lab[i], (int)(LCD_R + cosf(a) * 152) - 12, (int)(LCD_R + sinf(a) * 152) - 12);
+        bool at = i == tw_at_window();
+        lv_obj_set_style_text_color(tw_lab[i], !tw_ok[i] ? lv_color_hex(0x46557A) : at ? NAVY : LIGHT, 0);
+    }
+}
+static void tw_refresh(void) {
+    char t[12];
+    for (int i = 0; i < 26; i++) {
+        snprintf(t, sizeof t, "%s%c", tw_pre, 'a' + i);
+        const char *w[1];
+        tw_ok[i] = tw_matches(t, w, 1) > 0;
+    }
+    lv_label_set_text_fmt(tw_word, "Word %d of %d", tw_n + 1, tw_count);
+    lv_label_set_text(tw_pre_l, tw_pre[0] ? tw_pre : "_");
+    const char *c[3] = { 0 };
+    int n = tw_pre[0] ? tw_matches(tw_pre, c, 3) : 0;
+    for (int i = 0; i < 3; i++) {
+        tw_cand_w[i] = i < n ? c[i] : NULL;
+        if (tw_cand_w[i] && n <= 3) { lv_label_set_text(lv_obj_get_child(tw_cand[i], 0), c[i]); lv_obj_remove_flag(tw_cand[i], LV_OBJ_FLAG_HIDDEN); }
+        else lv_obj_add_flag(tw_cand[i], LV_OBJ_FLAG_HIDDEN);
+    }
+    tw_paint();
+}
+static void tw_snap_anim(void *v, int32_t x) { tw_ring = x / 10.0f; tw_paint(); }
+static void tw_snap(void) {                              /* to the nearest lit letter */
+    int best = -1; float bd = 999;
+    for (int i = 0; i < 26; i++) if (tw_ok[i]) { float d = fabsf(tw_wrap(tw_base(i) + tw_ring)); if (d < bd) { bd = d; best = i; } }
+    if (best < 0) return;
+    float target = tw_ring - tw_wrap(tw_base(best) + tw_ring);
+    lv_anim_t a; lv_anim_init(&a);
+    lv_anim_set_exec_cb(&a, tw_snap_anim);
+    lv_anim_set_values(&a, (int32_t)(tw_ring * 10), (int32_t)(target * 10));
+    lv_anim_set_duration(&a, 120);
+    lv_anim_set_var(&a, &tw_ring);
+    lv_anim_start(&a);
+}
+static void tw_finish(void);
+static void tw_add_word(const char *w) {
+    size_t l = strlen(tw_words);
+    snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", w);
+    tw_n++; tw_pre[0] = 0;
+    click_play();
+    if (tw_n >= tw_count) { tw_finish(); return; }
+    tw_refresh();
+    tw_snap();
+}
+static void tw_letter(int i) {
+    if (!tw_ok[i]) return;
+    size_t l = strlen(tw_pre);
+    if (l + 1 >= sizeof tw_pre) return;
+    tw_pre[l] = 'a' + i; tw_pre[l + 1] = 0;
+    const char *c[2];
+    int n = tw_matches(tw_pre, c, 2);
+    if (n == 1) { tw_add_word(c[0]); return; }           /* the letters so far settle it */
+    click_play();
+    tw_refresh();
+    tw_snap();
+}
+static void tw_back(lv_event_t *e) {
+    size_t l = strlen(tw_pre);
+    if (l) tw_pre[l - 1] = 0;
+    else if (tw_n) {                                      /* take the last word back */
+        char *sp = strrchr(tw_words, ' ');
+        if (sp) *sp = 0; else tw_words[0] = 0;
+        tw_n--;
+    }
+    tw_refresh(); tw_snap();
+}
+static void tw_cancel(lv_event_t *e) { memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); screen_home(); }
+static void tw_cand_cb(lv_event_t *e) {
+    int k = (int)(intptr_t)lv_event_get_user_data(e);
+    if (tw_cand_w[k]) tw_add_word(tw_cand_w[k]);
+}
+static void tw_touch(lv_event_t *e) {                    /* the whole screen turns the dial */
+    lv_event_code_t c = lv_event_get_code(e);
+    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    if (c == LV_EVENT_PRESSED) { tw_last = tw_down = p; tw_dragged = false; lv_anim_delete(&tw_ring, NULL); return; }
+    if (c == LV_EVENT_PRESSING) {
+        float rx = p.x - LCD_R, ry = p.y - LCD_R, vx = p.x - tw_last.x, vy = p.y - tw_last.y, r2 = rx * rx + ry * ry;
+        float d;
+        /* straight swipes: on the right side down is clockwise, on the left side up is; along the top
+           right is clockwise, along the bottom left is; through the middle down or right is clockwise.
+           The same speed everywhere: about 6 letters for a swipe across the screen */
+        float wx = rx / 60, wy = ry / 60;
+        wx = wx > 1 ? 1 : wx < -1 ? -1 : wx; wy = wy > 1 ? 1 : wy < -1 ? -1 : wy;
+        float edge = fabsf(wx) > fabsf(wy) ? fabsf(wx) : fabsf(wy);
+        d = (wx * vy - wy * vx + (1 - edge) * (vx + vy)) * 0.4f;
+        (void)r2;
+        if (LV_ABS(p.x - tw_down.x) + LV_ABS(p.y - tw_down.y) > 10) tw_dragged = true;
+        int before = tw_at_window();
+        tw_ring += d; tw_last = p;
+        if (tw_at_window() != before && tw_ok[tw_at_window()]) click_play();
+        tw_paint();
+        return;
+    }
+    if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
+        if (!tw_dragged) {                                /* a tap: on a letter writes that letter, elsewhere the one at the window */
+            float rx = p.x - LCD_R, ry = p.y - LCD_R;
+            int pick = tw_at_window();
+            if (rx * rx + ry * ry > 128 * 128) {
+                float a = atan2f(ry, rx) * 180.0f / (float)M_PI + 90.0f, bd = 999;
+                for (int i = 0; i < 26; i++) { float dd = fabsf(tw_wrap(tw_base(i) + tw_ring - a)); if (dd < bd) { bd = dd; pick = i; } }
+            }
+            tw_letter(pick);
+        } else tw_snap();
+    }
+}
+static void screen_type(void) {
+    lv_obj_t *s = new_screen();
+    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_RELEASED, NULL);
+    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESS_LOST, NULL);
+    lv_obj_t *band = lv_arc_create(s);                    /* the dial's band */
+    lv_obj_set_size(band, 344, 344); lv_obj_center(band);
+    lv_arc_set_bg_angles(band, 0, 360);
+    lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
+    lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(band, 40, LV_PART_MAIN);
+    lv_obj_t *win = lv_obj_create(s);                    /* the window at 12 o'clock */
+    lv_obj_set_size(win, 40, 40); lv_obj_set_pos(win, LCD_R - 20, LCD_R - 152 - 20);
+    lv_obj_set_style_radius(win, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(win, LIGHT, 0); lv_obj_set_style_border_width(win, 0, 0);
+    lv_obj_remove_flag(win, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    for (int i = 0; i < 26; i++) {
+        char t[2] = { (char)('A' + i), 0 };
+        tw_lab[i] = lv_label_create(s);
+        lv_obj_set_size(tw_lab[i], 24, 24);
+        lv_obj_set_style_text_align(tw_lab[i], LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_font(tw_lab[i], &lv_font_montserrat_20, 0);
+        lv_label_set_text(tw_lab[i], t);
+        lv_obj_remove_flag(tw_lab[i], LV_OBJ_FLAG_CLICKABLE);
+    }
+    tw_word = text(s, "", &lv_font_montserrat_14, 160);
+    lv_obj_set_style_text_color(tw_word, lv_color_hex(0xA3B0CC), 0);
+    lv_obj_align(tw_word, LV_ALIGN_TOP_MID, 0, 70);
+    tw_pre_l = text(s, "", &lv_font_montserrat_28, 200);
+    lv_obj_align(tw_pre_l, LV_ALIGN_TOP_MID, 0, 96);
+    lv_obj_add_flag(tw_pre_l, LV_OBJ_FLAG_CLICKABLE);    /* tap the letters for the word list */
+    lv_obj_add_event_cb(tw_pre_l, tw_open_list, LV_EVENT_CLICKED, NULL);
+    for (int i = 0; i < 3; i++) {                         /* the words that still fit, when there are 3 or fewer */
+        tw_cand[i] = button(s, "", tw_cand_cb, LV_EVENT_CLICKED, false);
+        lv_obj_remove_event_cb(tw_cand[i], tw_cand_cb);
+        lv_obj_add_event_cb(tw_cand[i], tw_cand_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_set_size(tw_cand[i], 160, 30); lv_obj_set_style_radius(tw_cand[i], 15, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(tw_cand[i], 0), &lv_font_montserrat_16, 0);
+        lv_obj_align(tw_cand[i], LV_ALIGN_TOP_MID, 0, 142 + i * 36);
+    }
+    static const char *const bl[3] = { LV_SYMBOL_BACKSPACE, "List", "Cancel" };
+    lv_event_cb_t bc[3] = { tw_back, tw_open_list, tw_cancel };
+    for (int i = 0; i < 3; i++) {                         /* back one letter (or word), the word list, cancel */
+        lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, true);
+        lv_obj_set_size(b, i == 2 ? 76 : 60, 36); lv_obj_set_style_radius(b, 18, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0);
+        lv_obj_align(b, LV_ALIGN_TOP_MID, (i - 1) * 72, 252);
+    }
+    tw_refresh();
+    tw_snap();
+    show(s);
+}
+/* The word list, in columns: one column for each first letter (or the words that fit the letters typed so
+   far). Swipe left or right for the next letter's column, up and down to move in it; the word in the middle
+   band is the one Use this word takes. */
+static lv_obj_t *tw_roller;
+static char *tw_list, tw_lpre[12];
+static void tw_build_list(void);
+static void tw_list_use(lv_event_t *e) {
+    char w[16]; lv_roller_get_selected_str(tw_roller, w, sizeof w);
+    free(tw_list); tw_list = NULL;
+    screen_type();
+    tw_add_word(w);
+}
+static void tw_list_back(lv_event_t *e) { free(tw_list); tw_list = NULL; screen_type(); }
+static void tw_list_swipe(lv_event_t *e) {
+    lv_dir_t d = lv_indev_get_gesture_dir(lv_indev_active());
+    if (d != LV_DIR_LEFT && d != LV_DIR_RIGHT) return;
+    int step = d == LV_DIR_LEFT ? 1 : -1;                 /* swipe left for the next letter, as when turning a page */
+    char c = tw_lpre[0];
+    for (int k = 0; k < 26; k++) {
+        c = (char)('a' + ((c - 'a' + step) % 26 + 26) % 26);
+        char t[2] = { c, 0 }; const char *w[1];
+        if (tw_matches(t, w, 1)) break;                   /* skip a letter no word starts with */
+    }
+    tw_lpre[0] = c; tw_lpre[1] = 0;
+    click_play();
+    tw_build_list();
+}
+static void tw_open_list(lv_event_t *e) {
+    snprintf(tw_lpre, sizeof tw_lpre, "%s", tw_pre[0] ? tw_pre : "a");
+    tw_build_list();
+}
+static void tw_build_list(void) {
+    size_t l = strlen(tw_lpre), cap = 2048 * 10;
+    if (!tw_list) tw_list = malloc(cap);
+    if (!tw_list) return;
+    size_t o = 0; int n = 0;
+    for (int i = 0; i < BIP39_WORD_COUNT; i++) {
+        const char *w = mnemonic_get_word(i);
+        if (strncmp(w, tw_lpre, l)) continue;
+        o += (size_t)snprintf(tw_list + o, cap - o, "%s%s", o ? "\n" : "", w); n++;
+    }
+    lv_obj_t *s = new_screen();
+    lv_obj_add_event_cb(s, tw_list_swipe, LV_EVENT_GESTURE, NULL);
+    lv_obj_t *t = text(s, "", &lv_font_montserrat_14, 220);
+    char up[12]; snprintf(up, sizeof up, "%s", tw_lpre); for (char *q = up; *q; q++) *q = (char)(*q - 32);
+    lv_label_set_text_fmt(t, LV_SYMBOL_LEFT "  %s  " LV_SYMBOL_RIGHT "\nword %d of %d, %d to choose from", up, tw_n + 1, tw_count, n);
+    lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 30);
+    tw_roller = lv_roller_create(s);
+    lv_obj_add_flag(tw_roller, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_roller_set_options(tw_roller, tw_list, LV_ROLLER_MODE_NORMAL);
+    lv_roller_set_visible_row_count(tw_roller, 5);
+    lv_obj_set_width(tw_roller, 220);
+    lv_obj_set_height(tw_roller, PILL_Y - 66 - 8);       /* ends above the Letters button */
+    lv_obj_align(tw_roller, LV_ALIGN_TOP_MID, 0, 66);
+    lv_obj_set_style_bg_opa(tw_roller, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(tw_roller, 0, 0);
+    lv_obj_set_style_text_color(tw_roller, lv_color_hex(0x8D9AB8), 0);
+    lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_line_space(tw_roller, 4, 0);
+    lv_obj_set_style_bg_color(tw_roller, LIGHT, LV_PART_SELECTED);
+    lv_obj_set_style_radius(tw_roller, 18, LV_PART_SELECTED);
+    lv_obj_set_style_text_color(tw_roller, NAVY, LV_PART_SELECTED);
+    lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_28, LV_PART_SELECTED);
+    drum_shade(s, 64, PILL_Y - 6, 34);                     /* the list's drum: darker towards its ends */
+    pill(s, "Letters", tw_list_back, LV_EVENT_CLICKED);
+    chord(s, "Use this word", tw_list_use, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+
+static void tw_start(int count) { tw_count = count; tw_n = 0; tw_words[0] = 0; tw_pre[0] = 0; tw_ring = -tw_base(0); screen_type(); }   /* A at the window */
+static void type12(lv_event_t *e) { tw_start(12); }
+static void type24(lv_event_t *e) { tw_start(24); }
+static void screen_type_count(lv_event_t *e) {
+    lv_obj_t *s = new_screen(), *c = body(s, 156);
+    text(c, "Type your words", &lv_font_montserrat_20, 240);
+    text(c, "From your paper, with the letter dial. How many words?", &lv_font_montserrat_14, 220);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *b = button(s, i ? "24" : "12", i ? type24 : type12, LV_EVENT_CLICKED, false);
+        lv_obj_set_size(b, 96, 96); lv_obj_set_style_radius(b, 48, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_28, 0);
+        lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_CENTER, 0, -8);
+        lv_obj_t *w = lv_label_create(b);
+        lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_14, 0);
+        lv_label_set_text(w, "words"); lv_obj_align(w, LV_ALIGN_CENTER, 0, 20);
+        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 58 : -58, 166);
+    }
+    chord(s, "Cancel", done_cb, LV_EVENT_CLICKED, true, ACT_TOP);
+    show(s);
+}
+static void tw_finish(void) {
+    char *w = malloc(400);
+    if (!w) return;
+    snprintf(w, 400, "%s", tw_words);
+    memzero(tw_words, sizeof tw_words);
+    if (!mnemonic_check(w)) {
+        memzero(w, 400); free(w);
+        screen_error("Check the words", "Those words don't make a valid seed: the last word is a check on the others. Compare each word with your paper.");
+        return;
+    }
+    confirm_seed(w, "Seed typed");
+}
+
+/* ---------------- menus: a list you swipe anywhere ---------------- */
+/* As on round watches: one column of big rows; swipe up or down anywhere on the screen, the row nearest
+   the middle is biggest and brightest and the others shrink and fade towards the edge (round_scroll);
+   tap a row to open it. */
+
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; } menu_item;
+static int menu_arg;                                    /* the arg of the row last tapped */
+static void menu_tap(lv_event_t *e) {
+    const menu_item *it = lv_event_get_user_data(e);
+    click_play();
+    menu_arg = it->arg;
+    it->go(e);
+}
+/* items must stay in place while the screen is shown (static storage) */
+static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot, int start) {
+    lv_obj_t *c = lv_obj_create(s);
+    lv_obj_set_size(c, 300, 2 * LCD_R);
+    lv_obj_center(c);
+    lv_obj_set_style_bg_opa(c, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(c, 0, 0);
+    lv_obj_set_style_radius(c, 0, 0);
+    lv_obj_set_style_text_color(c, LIGHT, 0);
+    lv_obj_set_style_pad_all(c, 0, 0);
+    lv_obj_set_style_pad_top(c, LCD_R - 29, 0);              /* so the first and last rows can reach the middle */
+    lv_obj_set_style_pad_bottom(c, LCD_R - 29, 0);
+    lv_obj_set_style_pad_row(c, 10, 0);
+    lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scrollbar_mode(c, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_scroll_dir(c, LV_DIR_VER);
+    lv_obj_set_scroll_snap_y(c, LV_SCROLL_SNAP_CENTER);
+    lv_obj_add_event_cb(c, round_scroll, LV_EVENT_SCROLL, NULL);
+    lv_obj_add_event_cb(c, round_scroll, LV_EVENT_LAYOUT_CHANGED, NULL);
+    lv_obj_add_flag(c, LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM);   /* the ends give like a rubber band */
+    if (title) {
+        lv_obj_t *t = text(c, title, &lv_font_montserrat_14, 220);
+        lv_obj_set_style_text_letter_space(t, 2, 0);
+        lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
+    }
+    lv_obj_t *first = NULL;
+    for (int i = 0; i < n; i++) {
+        lv_obj_t *b = lv_button_create(c);
+        lv_obj_set_size(b, 244, 58);
+        lv_obj_set_style_radius(b, 29, 0);
+        lv_obj_set_style_shadow_width(b, 0, 0);
+        lv_obj_set_style_bg_color(b, LIGHT, 0);
+        lv_obj_set_style_bg_color(b, lv_color_white(), LV_STATE_PRESSED);
+        lv_obj_add_event_cb(b, menu_tap, LV_EVENT_CLICKED, (void *)&items[i]);
+        lv_obj_t *l = lv_label_create(b);
+        lv_obj_set_style_text_color(l, NAVY, 0);
+        lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
+        lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+        lv_obj_set_width(l, 220);
+        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_label_set_text(l, items[i].label);
+        lv_obj_center(l);
+        if (i == start) first = b;
+    }
+    if (foot) {
+        lv_obj_t *f = text(c, foot, &lv_font_montserrat_12, 220);
+        lv_obj_set_style_text_color(f, lv_color_hex(0x8D9AB8), 0);
+    }
+    lv_obj_update_layout(c);
+    if (first) lv_obj_scroll_to_view(first, LV_ANIM_OFF);
+    round_scroll_now(c);
+    drum_shade(s, 0, 2 * LCD_R, 90);
+    return c;
+}
+
+/* ---------------- your addresses, to check against the phone's watch key ---------------- */
+static int addr_coin, addr_index;
+static void screen_addresses(lv_event_t *e);
+static void screen_address(lv_event_t *e);
+static void addr_next(lv_event_t *e) { addr_index = (addr_index + 1) % 20; screen_address(NULL); }
+static void addr_back(lv_event_t *e) { screen_addresses(NULL); }
+static char addr_text[96];
+static void addr_qr(lv_event_t *e) {
+    char t[48]; snprintf(t, sizeof t, "%s address %d", COINS[addr_coin].name, addr_index + 1);
+    screen_qr(t, addr_text, NULL);
+}
+static void screen_address(lv_event_t *e) {
+    if (e) { addr_coin = menu_arg; addr_index = 0; }
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    char b[140], g[140];
+    if (!address_at(&master, (coin_id)addr_coin, addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
+    const coin_info *ci = &COINS[addr_coin];
+    snprintf(b, sizeof b, "%s address %d", ci->name, addr_index + 1);
+    text(c, b, &lv_font_montserrat_16, 230);
+    grouped(addr_text, g, sizeof g);
+    lv_obj_t *a = text(c, g, &lv_font_montserrat_20, 250);
+    lv_obj_add_flag(a, LV_OBJ_FLAG_CLICKABLE);            /* tap the address for its QR code */
+    lv_obj_add_event_cb(a, addr_qr, LV_EVENT_CLICKED, NULL);
+    snprintf(b, sizeof b, "m/%u'/%u'/%u'/0/%d   tap it for a QR code", (unsigned)(ci->account[0] & 0x7fffffff),
+             (unsigned)(ci->account[1] & 0x7fffffff), (unsigned)(ci->account[2] & 0x7fffffff), addr_index);
+    lv_obj_t *p = text(c, b, &lv_font_montserrat_12, 220);
+    lv_obj_set_style_text_color(p, lv_color_hex(0x8D9AB8), 0);
+    pill(s, "Next address", addr_next, LV_EVENT_CLICKED);
+    chord(s, "Back", addr_back, LV_EVENT_CLICKED, true, ACT_TOP);
+    show(s);
+}
+static menu_item addr_items[COIN_COUNT + 1];
+static void screen_addresses(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    int n = 0;
+    for (int i = 0; i < COIN_COUNT; i++) addr_items[n++] = (menu_item){ COINS[i].name, screen_address, i };
+    addr_items[n++] = (menu_item){ "Back", done_cb, 0 };
+    menu_list(s, "ADDRESSES", addr_items, n, "The same addresses as the phone's watch key, address 1 first", e ? 0 : addr_coin);
+    show(s);
+}
+
+/* ---------------- settings ---------------- */
+static int set_dim_on, set_dim_s, set_off_on, set_off_s;
+static void settings_read(void) {
+    set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 30);
+    set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 10);
+}
+static void screen_settings(lv_event_t *e);
+
+
+/* Screen angle: turns the whole picture, 5 degrees a press. The board has no motion sensor, so the picture
+   stays at the angle you set. */
+static lv_obj_t *angle_label;
+static void angle_step(lv_event_t *e) {
+    int d = (int)(intptr_t)lv_event_get_user_data(e);
+    int a = ((display_angle() + d) % 360 + 360) % 360;
+    display_set_angle(a);
+    lv_label_set_text_fmt(angle_label, "%d°", a);
+}
+static void angle_done(lv_event_t *e) { setting_save_int("angle", display_angle()); screen_settings(NULL); }
+static void angle_reset(lv_event_t *e) { display_set_angle(0); lv_label_set_text(angle_label, "0°"); }
+static void screen_angle(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, "Screen angle", &lv_font_montserrat_16, 200);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 56);
+    angle_label = text(s, "", &lv_font_montserrat_28, 140);
+    lv_label_set_text_fmt(angle_label, "%d°", display_angle());
+    lv_obj_align(angle_label, LV_ALIGN_CENTER, 0, -30);
+    lv_obj_t *h = text(s, "No motion sensor on this board, so the screen stays at this angle", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 86);
+    for (int i = 0; i < 2; i++) {                         /* two round buttons: 5 degrees each way */
+        lv_obj_t *b = button(s, i ? LV_SYMBOL_RIGHT : LV_SYMBOL_LEFT, angle_step, LV_EVENT_CLICKED, true);
+        lv_obj_set_size(b, 72, 72); lv_obj_set_style_radius(b, 36, 0);
+        lv_obj_remove_event_cb(b, angle_step);
+        lv_obj_add_event_cb(b, angle_step, LV_EVENT_CLICKED, (void *)(intptr_t)(i ? 5 : -5));
+        lv_obj_align(b, LV_ALIGN_CENTER, i ? 92 : -92, -30);
+    }
+    lv_obj_t *z = button(s, "Upright", angle_reset, LV_EVENT_CLICKED, true);
+    lv_obj_set_size(z, 140, 40); lv_obj_set_style_radius(z, 20, 0);
+    lv_obj_set_style_text_font(lv_obj_get_child(z, 0), &lv_font_montserrat_16, 0);
+    lv_obj_align(z, LV_ALIGN_TOP_MID, 0, PILL_Y - 20);
+    chord(s, "Done", angle_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+
+/* Dim display after N seconds; under it, turn off after N more seconds (only when dimming is on).
+   A tap wakes the screen; that tap does nothing else. */
+static const int SECS[] = { 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600 };
+static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row;
+static int secs_step(int v, int d) {
+    int n = (int)(sizeof SECS / sizeof SECS[0]), i = 0;
+    while (i < n - 1 && SECS[i] < v) i++;
+    i += d; if (i < 0) i = 0; if (i >= n) i = n - 1;
+    return SECS[i];
+}
+static void dim_paint(void) {
+    lv_label_set_text_fmt(dim_val, "%d s", set_dim_s);
+    lv_label_set_text_fmt(off_val, "%d s", set_off_s);
+    if (set_dim_on) lv_obj_remove_state(off_box, LV_STATE_DISABLED); else lv_obj_add_state(off_box, LV_STATE_DISABLED);
+    lv_obj_set_style_opa(off_row, set_dim_on ? LV_OPA_COVER : LV_OPA_40, 0);
+}
+static void dim_ev(lv_event_t *e) {
+    int k = (int)(intptr_t)lv_event_get_user_data(e);
+    if (k == 0) set_dim_on = lv_obj_has_state(dim_box, LV_STATE_CHECKED);
+    else if (k == 1) set_off_on = lv_obj_has_state(off_box, LV_STATE_CHECKED);
+    else if (k == 2 || k == 3) set_dim_s = secs_step(set_dim_s, k == 2 ? -1 : 1);
+    else if (set_dim_on) set_off_s = secs_step(set_off_s, k == 4 ? -1 : 1);
+    dim_paint();
+}
+static void dim_done(lv_event_t *e) {
+    setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
+    setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
+    screen_settings(NULL);
+}
+static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv_obj_t **box, lv_obj_t **val) {
+    lv_obj_t *row = lv_obj_create(s);                     /* a checkbox line, then  -  30 s  +  under it */
+    lv_obj_set_size(row, 260, 92); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
+    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
+    lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_text_color(row, LIGHT, 0);
+    *box = lv_checkbox_create(row);
+    lv_checkbox_set_text(*box, t);
+    lv_obj_set_style_text_font(*box, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(*box, LIGHT, 0);
+    lv_obj_set_style_border_color(*box, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(*box, NAVY, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(*box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_style_text_color(*box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
+    if (on) lv_obj_add_state(*box, LV_STATE_CHECKED);
+    lv_obj_align(*box, LV_ALIGN_TOP_MID, 0, 0);
+    lv_obj_add_event_cb(*box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)k);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *b = button(row, i ? "+" : "-", dim_ev, LV_EVENT_CLICKED, true);
+        lv_obj_set_size(b, 50, 44); lv_obj_set_style_radius(b, 22, 0);
+        lv_obj_remove_event_cb(b, dim_ev);
+        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(k * 2 + 2 + i));
+        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 70 : -70, 38);
+    }
+    *val = text(row, "", &lv_font_montserrat_20, 80);
+    lv_obj_align(*val, LV_ALIGN_TOP_MID, 0, 48);
+    return row;
+}
+static void screen_dim(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, "Screen timeout", &lv_font_montserrat_16, 200);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
+    check_row(s, "Dim display after", set_dim_on, 70, 0, &dim_box, &dim_val);
+    off_row = check_row(s, "Turn off after", set_off_on, 168, 1, &off_box, &off_val);
+    lv_obj_t *h = text(s, "A tap wakes it", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 266);
+    chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    dim_paint();
+    show(s);
+}
+
+static void screen_wheel(lv_event_t *e);
+static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_mic(0); esp_restart(); }
+static void stop_setup_timer(void);
+static void screen_mic_setup(void);
+static void again_mic(lv_event_t *e) { screen_mic_setup(); }
+static const menu_item set_items[] = {
+    { "Screen light", screen_brightness, 0 },
+    { "Screen angle", screen_angle, 0 },
+    { "Screen timeout", screen_dim, 0 },
+    { "Microphone", again_mic, 0 },
+    { "Screen setting", again_screen, 0 },
+    { "Click wheel test", screen_wheel, 0 },
+    { "Back", done_cb, 0 },
+};
+static void screen_settings(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    menu_list(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]),
+              "Screen setting starts the puck again with the setup countdown", 0);
+    show(s);
+}
+
+/* ---------------- start-up ---------------- */
+/* The puck's mark: a ring drawn round once, a dot dropping into place at 12 o'clock like a dial's mark,
+   and the name fading in under it. About a second and a half, then Home. */
+static lv_obj_t *splash_dot, *splash_name;
+static void splash_ring(void *v, int32_t x) { lv_arc_set_value(v, x); }
+static void splash_drop(void *v, int32_t x) { lv_obj_set_y(splash_dot, x); lv_obj_set_style_opa(splash_dot, (lv_opa_t)LV_MIN(255, (x + 40) * 6), 0); }
+static void splash_fade(void *v, int32_t x) { lv_obj_set_style_opa(splash_name, (lv_opa_t)x, 0); }
+static void splash_end(lv_timer_t *t) { lv_timer_delete(t); screen_home(); }
+static void screen_splash(void) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *r = lv_arc_create(s);
+    lv_obj_set_size(r, 150, 150); lv_obj_align(r, LV_ALIGN_CENTER, 0, -22);
+    lv_arc_set_rotation(r, 270); lv_arc_set_bg_angles(r, 0, 360); lv_arc_set_range(r, 0, 360); lv_arc_set_value(r, 0);
+    lv_obj_remove_style(r, NULL, LV_PART_KNOB); lv_obj_remove_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_opa(r, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(r, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(r, 10, LV_PART_INDICATOR);
+    splash_dot = lv_obj_create(s);
+    lv_obj_set_size(splash_dot, 22, 22);
+    lv_obj_set_style_radius(splash_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(splash_dot, LIGHT, 0); lv_obj_set_style_border_width(splash_dot, 0, 0);
+    lv_obj_remove_flag(splash_dot, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_x(splash_dot, LCD_R - 11); lv_obj_set_y(splash_dot, -40); lv_obj_set_style_opa(splash_dot, 0, 0);
+    splash_name = text(s, "puck", &lv_font_montserrat_28, 200);
+    lv_obj_set_style_text_letter_space(splash_name, 8, 0);
+    lv_obj_align(splash_name, LV_ALIGN_CENTER, 4, 84);
+    lv_obj_set_style_opa(splash_name, 0, 0);
+    lv_anim_t a;
+    lv_anim_init(&a); lv_anim_set_var(&a, r); lv_anim_set_exec_cb(&a, splash_ring);
+    lv_anim_set_values(&a, 0, 360); lv_anim_set_duration(&a, 700); lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+    lv_anim_start(&a);
+    lv_anim_init(&a); lv_anim_set_var(&a, splash_dot); lv_anim_set_exec_cb(&a, splash_drop);
+    lv_anim_set_values(&a, -40, LCD_R - 22 - 75 - 11); lv_anim_set_duration(&a, 420); lv_anim_set_delay(&a, 600);
+    lv_anim_set_path_cb(&a, lv_anim_path_bounce);
+    lv_anim_start(&a);
+    lv_anim_init(&a); lv_anim_set_var(&a, splash_name); lv_anim_set_exec_cb(&a, splash_fade);
+    lv_anim_set_values(&a, 0, 255); lv_anim_set_duration(&a, 400); lv_anim_set_delay(&a, 900);
+    lv_anim_start(&a);
+    lv_timer_create(splash_end, 1700, NULL);
+    show(s);
+}
+
+/* ---------------- home ---------------- */
+static menu_item home_items[8];
+static int home_n;
+static void screen_home(void) {
+    lv_obj_t *s = new_screen();
+    char b[120];
+    home_n = 0;
+    if (sd_ok() && have_seed) {
+        home_items[home_n++] = (menu_item){ "Sign a payment", listen_pay, 0 };
+        home_items[home_n++] = (menu_item){ "Watch key", watch_key, 0 };
+        home_items[home_n++] = (menu_item){ "Addresses", screen_addresses, 0 };
+    } else if (sd_ok()) {
+        home_items[home_n++] = (menu_item){ "New seed", screen_new, 0 };
+        home_items[home_n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
+        home_items[home_n++] = (menu_item){ "Type your words", screen_type_count, 0 };
+    }
+    home_items[home_n++] = (menu_item){ "Sound test", screen_sound_test, 0 };
+    home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };
+#if CONFIG_PUCK_DEV_UPDATE
+    home_items[home_n++] = (menu_item){ "Update software", screen_update, 0 };
+#endif
+    if (!sd_ok()) snprintf(b, sizeof b, "No SD card\npuck v%s" PUCK_BUILD, PUCK_VERSION);
+    else if (have_seed) snprintf(b, sizeof b, "Seed ready · %08X\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, PUCK_VERSION);
+    else snprintf(b, sizeof b, "No seed on the SD card\npuck v%s" PUCK_BUILD, PUCK_VERSION);
+    menu_list(s, "PUCK", home_items, home_n, b, 0);
+    show(s);
+}
+
+/* ---------------- the click wheel experiment, after the iPod's ---------------- */
+/* A light grey wheel with MENU at the top and the back, forward and play marks, round a small screen
+   with a classic list. Slide round to move (faster spins move further), tap the middle to choose,
+   tap MENU to go back; MENU on the first list goes back to the puck. Just menus: nothing plays. */
+
+typedef struct menu { const char *title; int n; const char *const *items; const struct menu *const *sub; } menu;
+static const menu m_songs = { "Songs", 60, NULL, NULL };       /* items made as "Song 1".."Song 60" */
+static const char *const music_items[] = { "Playlists", "Artists", "Albums", "Songs", "Genres" };
+static const menu *const music_sub[] = { NULL, NULL, NULL, &m_songs, NULL };
+static const menu m_music = { "Music", 5, music_items, music_sub };
+static const char *const extras_items[] = { "Clock", "Notes", "Stopwatch" };
+static const menu m_extras = { "Extras", 3, extras_items, NULL };
+static const char *const settings_items[] = { "Clicker", "Brightness", "About" };
+static const menu m_settings = { "Settings", 3, settings_items, NULL };
+static const char *const top_items[] = { "Music", "Photos", "Extras", "Settings", "Shuffle", "Now playing" };
+static const menu *const top_sub[] = { &m_music, NULL, &m_extras, &m_settings, NULL, NULL };
+static const menu m_top = { "Puck", 6, top_items, top_sub };
+
+#define W_ROWS 6
+static const menu *w_path[4];
+static int w_sel[4], w_depth;
+static lv_obj_t *w_title, *w_row[W_ROWS], *w_lab[W_ROWS], *w_arrow[W_ROWS], *w_hint;
+
+static const char *w_label(const menu *m, int i) {
+    static char b[16];
+    if (m->items) return m->items[i];
+    snprintf(b, sizeof b, "Song %d", i + 1);
+    return b;
+}
+static void w_paint(void) {
+    const menu *m = w_path[w_depth];
+    int s = w_sel[w_depth];
+    int start = s - 2; if (start > m->n - W_ROWS) start = m->n - W_ROWS; if (start < 0) start = 0;
+    lv_label_set_text(w_title, m->title);
+    for (int k = 0; k < W_ROWS; k++) {
+        int i = start + k;
+        if (i >= m->n) { lv_obj_add_flag(w_row[k], LV_OBJ_FLAG_HIDDEN); continue; }
+        lv_obj_remove_flag(w_row[k], LV_OBJ_FLAG_HIDDEN);
+        bool on = i == s;
+        lv_obj_set_style_bg_opa(w_row[k], on ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+        lv_obj_set_style_text_color(w_row[k], on ? lv_color_white() : NAVY, 0);
+        lv_label_set_text(w_lab[k], w_label(m, i));
+        lv_label_set_text(w_arrow[k], m->sub && m->sub[i] ? LV_SYMBOL_RIGHT : "");
+    }
+}
+static void w_step(int dir) {
+    const menu *m = w_path[w_depth];
+    int ni = w_sel[w_depth] + dir;
+    if (ni < 0) ni = 0;
+    if (ni > m->n - 1) ni = m->n - 1;
+    if (ni == w_sel[w_depth]) return;                  /* the end of the list: no click, like the original */
+    w_sel[w_depth] = ni; w_paint(); click_play();
+}
+static void w_center(void) {
+    const menu *m = w_path[w_depth];
+    int i = w_sel[w_depth];
+    click_play();
+    if (m->sub && m->sub[i] && w_depth < 3) { w_path[++w_depth] = m->sub[i]; w_sel[w_depth] = 0; w_paint(); }
+    else lv_label_set_text_fmt(w_hint, "%s is just a menu here", w_label(m, i));
+}
+static void w_ring_tap(int deg) {
+    if (deg < -60 && deg > -120) {                     /* MENU, at the top */
+        click_play();
+        if (w_depth > 0) { w_depth--; w_paint(); }
+        else screen_home();
+    }
+}
+
+static lv_obj_t *mark(lv_obj_t *parent, const char *sym, lv_align_t al, int x, int y) {
+    lv_obj_t *l = lv_label_create(parent);
+    lv_label_set_text(l, sym);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(0x8E96A3), 0);
+    lv_obj_align(l, al, x, y);
+    return l;
+}
+
+static void screen_wheel(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_set_style_bg_color(s, lv_color_hex(0xE3E6EC), 0);
+    w_depth = 0; w_path[0] = &m_top; w_sel[0] = 0;
+
+    lv_obj_t *menu_l = mark(s, "MENU", LV_ALIGN_TOP_MID, 0, 18);
+    lv_obj_set_style_text_font(menu_l, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_letter_space(menu_l, 2, 0);
+    mark(s, LV_SYMBOL_PREV, LV_ALIGN_LEFT_MID, 24, 0);
+    mark(s, LV_SYMBOL_NEXT, LV_ALIGN_RIGHT_MID, -24, 0);
+    mark(s, LV_SYMBOL_PLAY " " LV_SYMBOL_PAUSE, LV_ALIGN_BOTTOM_MID, 0, -20);
+
+    lv_obj_t *scr = lv_obj_create(s);                  /* the small round screen in the middle */
+    lv_obj_set_size(scr, 216, 216); lv_obj_center(scr);
+    lv_obj_set_style_radius(scr, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_clip_corner(scr, true, 0);
+    lv_obj_set_style_bg_color(scr, lv_color_hex(0xF4F6F9), 0);
+    lv_obj_set_style_border_color(scr, lv_color_hex(0xC9CED7), 0);
+    lv_obj_set_style_border_width(scr, 3, 0);
+    lv_obj_set_style_pad_all(scr, 0, 0);
+    lv_obj_remove_flag(scr, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_text_color(scr, NAVY, 0);
+
+    w_title = lv_label_create(scr);
+    lv_obj_set_style_text_font(w_title, &lv_font_montserrat_14, 0);
+    lv_obj_align(w_title, LV_ALIGN_TOP_MID, 0, 22);
+    lv_obj_t *rule = lv_obj_create(scr);
+    lv_obj_set_size(rule, 216, 1); lv_obj_align(rule, LV_ALIGN_TOP_MID, 0, 45);
+    lv_obj_set_style_bg_color(rule, lv_color_hex(0xD3D8E0), 0); lv_obj_set_style_border_width(rule, 0, 0);
+    lv_obj_remove_flag(rule, LV_OBJ_FLAG_CLICKABLE);
+    for (int k = 0; k < W_ROWS; k++) {
+        lv_obj_t *r = lv_obj_create(scr);
+        lv_obj_set_size(r, 172, 26); lv_obj_align(r, LV_ALIGN_TOP_MID, 0, 50 + k * 26);
+        lv_obj_set_style_radius(r, 6, 0);
+        lv_obj_set_style_bg_color(r, lv_color_hex(0x2F63C8), 0);
+        lv_obj_set_style_border_width(r, 0, 0);
+        lv_obj_set_style_pad_hor(r, 12, 0); lv_obj_set_style_pad_ver(r, 0, 0);
+        lv_obj_remove_flag(r, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        w_lab[k] = lv_label_create(r);
+        lv_obj_set_style_text_font(w_lab[k], &lv_font_montserrat_14, 0);
+        lv_obj_align(w_lab[k], LV_ALIGN_LEFT_MID, 0, 0);
+        w_arrow[k] = lv_label_create(r);
+        lv_obj_set_style_text_font(w_arrow[k], &lv_font_montserrat_12, 0);
+        lv_obj_align(w_arrow[k], LV_ALIGN_RIGHT_MID, 0, 0);
+        w_row[k] = r;
+    }
+    w_hint = lv_label_create(s);
+    lv_obj_set_style_text_font(w_hint, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(w_hint, lv_color_hex(0x8E96A3), 0);
+    lv_label_set_text(w_hint, "Tap the middle to choose");
+    lv_obj_align(w_hint, LV_ALIGN_BOTTOM_MID, 0, -50);
+
+    w_paint();
+    static const wheel_cbs cbs = { .step = w_step, .center = w_center, .ring_tap = w_ring_tap };
+    wheel_attach(s, &cbs);
+    show(s);
+}
+
+
+/* ---------------- first-start setup: pick the screen settings and the microphone by sight ---------------- */
+
+static lv_obj_t *count_label, *version_label, *wave, *mic_btn[2], *count_ring;
+static lv_chart_series_t *wave_series;
+static lv_timer_t *setup_timer;
+static int try_screen = 1, countdown, try_mic = 1;
+#define WAVE_POINTS 60
+
+static void stop_setup_timer(void) { if (setup_timer) { lv_timer_delete(setup_timer); setup_timer = NULL; } }
+static void screen_mic_setup(void);
+
+static void screen_tick(lv_timer_t *t) {
+    if (--countdown <= 0) {
+        try_screen = try_screen == 1 ? 2 : 1;            /* the other start-up settings */
+        display_panel_init(try_screen);
+        countdown = 10;
+        lv_label_set_text_fmt(version_label, "Screen setting %d of 2", try_screen);
+    }
+    lv_label_set_text_fmt(count_label, "%d", countdown);
+    lv_arc_set_value(count_ring, countdown * 10);
+}
+static void screen_chosen(lv_event_t *e) {
+    stop_setup_timer();
+    setting_save_screen(try_screen);
+    screen_mic_setup();
+}
+static void screen_setup(void) {
+    lv_obj_t *s = new_screen();
+    count_ring = edge_ring(s);                            /* empties as the 10 seconds run out */
+    lv_arc_set_value(count_ring, 100);
+    lv_obj_t *t = text(s, "Can you see this?", &lv_font_montserrat_20, 220);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 52);
+    lv_obj_t *b = lv_button_create(s);
+    lv_obj_set_size(b, 200, 200);
+    lv_obj_set_style_radius(b, 100, 0);
+    lv_obj_set_style_bg_color(b, LIGHT, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_center(b);
+    lv_obj_add_event_cb(b, screen_chosen, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *l = lv_label_create(b);
+    lv_obj_set_style_text_color(l, NAVY, 0);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0);
+    lv_label_set_text(l, "Tap here");
+    lv_obj_align(l, LV_ALIGN_CENTER, 0, -24);
+    count_label = lv_label_create(b);
+    lv_obj_set_style_text_color(count_label, NAVY, 0);
+    lv_obj_set_style_text_font(count_label, &lv_font_montserrat_28, 0);
+    lv_obj_align(count_label, LV_ALIGN_CENTER, 0, 30);
+    version_label = text(s, "", &lv_font_montserrat_16, 240);
+    lv_obj_align(version_label, LV_ALIGN_BOTTOM_MID, 0, -50);
+    countdown = 10;
+    lv_label_set_text_fmt(count_label, "%d", countdown);
+    lv_label_set_text_fmt(version_label, "Screen setting %d of 2", try_screen);
+    show(s);
+    setup_timer = lv_timer_create(screen_tick, 1000, NULL);
+}
+
+static void wave_tick(lv_timer_t *t) {
+    int16_t pts[WAVE_POINTS];
+    if (mic_monitor_read(pts, WAVE_POINTS) != WAVE_POINTS) return;
+    for (int i = 0; i < WAVE_POINTS; i++) lv_chart_set_value_by_id(wave, wave_series, i, pts[i]);
+    lv_chart_refresh(wave);
+}
+static void paint_mic_buttons(void) {
+    for (int i = 0; i < 2; i++) {
+        bool on = try_mic == i + 1;
+        lv_obj_set_style_bg_color(mic_btn[i], on ? LIGHT : NAVY, 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(mic_btn[i], 0), on ? NAVY : LIGHT, 0);
+    }
+}
+static void mic_pick(lv_event_t *e) {
+    try_mic = (int)(intptr_t)lv_event_get_user_data(e);
+    mic_monitor_open(try_mic);
+    paint_mic_buttons();
+}
+static void mic_chosen(lv_event_t *e) {
+    stop_setup_timer();
+    mic_monitor_close();
+    setting_save_mic(try_mic);
+    ui_start();
+}
+static void screen_mic_setup(void) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, "Talk, and keep the microphone that shows your voice", &lv_font_montserrat_16, 210);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 42);
+    wave = lv_chart_create(s);
+    lv_obj_set_size(wave, 300, 96);
+    lv_obj_align(wave, LV_ALIGN_CENTER, 0, -18);
+    lv_chart_set_type(wave, LV_CHART_TYPE_LINE);
+    lv_chart_set_point_count(wave, WAVE_POINTS);
+    lv_chart_set_range(wave, LV_CHART_AXIS_PRIMARY_Y, -100, 100);
+    lv_chart_set_div_line_count(wave, 0, 0);
+    lv_obj_set_style_bg_opa(wave, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(wave, 0, 0);
+    lv_obj_set_style_size(wave, 0, 0, LV_PART_INDICATOR);          /* a line, no dots */
+    wave_series = lv_chart_add_series(wave, LIGHT, LV_CHART_AXIS_PRIMARY_Y);
+    lv_chart_set_all_value(wave, wave_series, 0);
+    for (int i = 0; i < 2; i++) {
+        mic_btn[i] = button(s, i ? "2" : "1", mic_pick, LV_EVENT_CLICKED, true);
+        lv_obj_set_size(mic_btn[i], 64, 64);                   /* round buttons */
+        lv_obj_set_style_radius(mic_btn[i], 32, 0);
+        lv_obj_align(mic_btn[i], LV_ALIGN_CENTER, i ? 52 : -52, 62);
+        lv_obj_remove_event_cb(mic_btn[i], mic_pick);
+        lv_obj_add_event_cb(mic_btn[i], mic_pick, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
+    }
+    edge_button(s, "This one hears me", mic_chosen, LV_EVENT_CLICKED);
+    try_mic = 1;
+    mic_monitor_open(try_mic);
+    paint_mic_buttons();
+    show(s);
+    setup_timer = lv_timer_create(wave_tick, 60, NULL);
+}
+
+void ui_setup(void) {
+    sound_q = xQueueCreate(16, sizeof(sound_event));
+    try_screen = setting_screen() ? setting_screen() : 1;
+    screen_setup();
+}
+
+/* ---------------- start and loop ---------------- */
+
+void ui_start(void) {
+    settings_read();
+    heb_font = lv_font_dejavu_16_persian_hebrew;
+    heb_font.fallback = &lv_font_montserrat_16;
+    click_start();                               /* headphone click; the puck works without it */
+    if (!sound_q) sound_q = xQueueCreate(16, sizeof(sound_event));
+    if (sd_ok()) {
+        char words[300], pass[260];
+        if (seed_file_read(words, sizeof words, pass, sizeof pass)) {
+            if (!load_seed(words, pass)) { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Seed file", "The words in PUCK/SEED.TXT are not a valid BIP-39 seed."); return; }
+        }
+        memzero(words, sizeof words); memzero(pass, sizeof pass);
+    }
+    screen_splash();
+}
+
+/* Dim the screen after a while without a touch, then turn its light off; a tap wakes it (display.c, touch.c). */
+static void sleep_check(void) {
+    if (keep_awake || !set_dim_on) { display_wake(); return; }
+    uint32_t idle = lv_display_get_inactive_time(NULL);
+    int level = idle > (uint32_t)set_dim_s * 1000 ? 1 : 0;
+    if (level && set_off_on && idle > (uint32_t)(set_dim_s + set_off_s) * 1000) level = 2;
+    if (level > display_sleeping()) display_sleep(level);
+}
+
+void ui_poll(void) {
+    sound_event e;
+    sleep_check();
+    while (xQueueReceive(sound_q, &e, 0) == pdTRUE) {
+        if (e.kind == SOUND_PROGRESS && listen_mode == LISTEN_TEST) {
+            int64_t now = esp_timer_get_time();
+            if (e.id != test_cur_id) { test_cur_id = e.id; test_t0 = now; }   /* a new message starts its own clock */
+            test_t1 = now; test_parts = e.count;
+            if (e.text) {                                  /* added text, then this message so far; not a repeat of the last one */
+                bool repeat = e.id == test_last_id && test_last && !strncmp(test_last, e.text, strlen(e.text));
+                test_show(repeat ? NULL : e.text);
+            }
+        } else if (e.kind == SOUND_BAD && listen_mode == LISTEN_TEST) test_bad++;
+        if (e.kind == SOUND_PROGRESS && ring && !(listen_mode == LISTEN_TEST && e.id == test_last_id)) {
+            lv_arc_set_value(ring, e.count ? e.have * 100 / e.count : 0);
+            lv_label_set_text_fmt(listen_status, listen_mode == LISTEN_TEST ? "%d of %d, not checked" : "Part %d of %d", e.have, e.count);
+        }
+        if (e.kind == SOUND_PROGRESS && e.text) free(e.text); else if (e.kind == SOUND_BAD && listen_status) {
+            lv_label_set_text(listen_status, "A part was missed, keep playing");
+        } else if (e.kind == SOUND_OTHER_KEY && listen_mode == LISTEN_TEST) {
+            if (listen_status) lv_label_set_text(listen_status, "Locked with another key: scan again");
+        } else if (e.kind == SOUND_OTHER_KEY) {
+            sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL;
+            screen_error("Can't open it", "That sound was locked with another key. Scan the lock on the puck again, then play it.");
+        } else if (e.kind == SOUND_DONE && listen_mode == LISTEN_TEST) {   /* keep listening: add it and wait for the next */
+            int64_t now = esp_timer_get_time();
+            if (e.id != test_cur_id) { test_cur_id = e.id; test_t0 = now; }
+            test_t1 = now;
+            test_add(e.text, e.id);
+        } else if (e.kind == SOUND_DONE) {
+            sound_stop();
+            ring = NULL; listen_status = NULL;
+            heard(e.text);
+        }
+    }
+}

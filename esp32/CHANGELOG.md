@@ -1,0 +1,244 @@
+# Change log
+
+Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
+builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
+
+## v0.0.14 (2026-12-24), development build
+
+- **Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or
+  24, then type each word from your paper. The 26 letters sit round the edge like a combination lock, A
+  just left of 12 o'clock and Z just right of it; the letter in the light window at 12 o'clock is the one a
+  tap writes, or tap a letter on the ring itself. Turn the dial by swiping anywhere: straight lines work (on
+  the right side down turns it clockwise, on the left side up does, along the top right does, through the
+  middle down or right does) and so does going round in a circle. It clicks and snaps to letters. Only
+  letters that can come next in a BIP-39 word are lit; the grey ones are skipped. As soon as the letters
+  settle the word (four at most, often fewer), it's written for you; when three or fewer words still fit,
+  they show as buttons to tap. The back arrow takes back a letter, or the last word.
+- **The word list.** List (or a tap on the letters) shows the words in columns, one for each first letter, or
+  the words that fit what you've typed: swipe up and down in the column, left and right for the next letter.
+  Use this word takes the one in the middle.
+- When all the words are in, the puck checks the last word (it's a check on the others), shows the seed's
+  fingerprint to compare with the app, and saves to the SD card on Save.
+- **Lists look like a drum**, the row in the middle facing you and the rest leaning away, flatter, smaller
+  and darker, with shadows at the top and bottom; the ends of a list give like a rubber band.
+- **Start-up:** the puck's mark, a ring drawn round once with a dot dropping into place at 12 o'clock like a
+  dial's mark, then the name, about a second and a half before Home.
+- Typing a phrase (not BIP-39 words) on the puck isn't in yet: it needs the app's phrase-to-seed steps
+  ported to the puck first. Checked on the computer with the real screen code (tests/host/screens,
+  screens-v0.0.14.png). Not tried on the board yet.
+
+## v0.0.13 (2026-12-24), development build
+
+- **Addresses.** Home has Addresses: pick a coin and the puck shows its receiving address 1 (the same
+  numbering as the phone's watch key), in groups of four, with its path. Next address steps through
+  addresses 1 to 20; tap the address for a QR code of it. Checked on the computer with the standard test
+  words (abandon ... about): Bitcoin address 1 is bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu and Ethereum
+  address 1 is 0x9858EfFD232B4033E47d90003D41EC34EcaEda94, the published values for those words.
+- **Menus you swipe anywhere.** The click wheel is gone from the puck's menus. Home, Addresses and Settings
+  are a column of big rows: swipe up or down anywhere, the row in the middle is biggest, tap a row to open
+  it. The click wheel experiment is still there, under Settings.
+- **Settings:** Screen light; Screen angle, which turns the whole picture in 5-degree steps (with Upright to
+  go back to 0), kept across restarts, and touches turn with it; Screen timeout with "Dim display after"
+  (default 30 seconds) and under it "Turn off after" (default 10 more seconds), which only works while
+  dimming is on; Microphone (the setup screen with the two microphones); Screen setting (starts the puck
+  again with the setup countdown). A tap on a dimmed or dark screen only wakes it. Screens with a QR code,
+  the listening screens and Update software stay lit.
+- The board has no motion sensor (the seller's schematic shows none), so the angle stays where you set it.
+- How the screen is drawn changed: LVGL now draws into one full frame, and the puck sends it to the screen
+  in strips, turned when an angle is set. Not tried on the board yet.
+
+## v0.0.12 (2026-12-24), development build
+
+- **The file now says its own version.** The update page and the puck's "receiving" line read the version
+  stored in the file's header, and that had stayed at 0.0.7 since v0.0.7: the build only read main/version.h
+  once and didn't notice it change. So v0.0.8 to v0.0.11 called themselves "puck v0.0.7" on the update page,
+  though each one was the right file (its SHA-256 matches, and the puck shows the right number once it runs).
+  The build now reads version.h again every time it changes; checked in this file's header: 0.0.12.
+- **Cancel during an update is safe.** Pressing Cancel while a file was arriving made the puck wait for the
+  whole upload to end, so it looked frozen, and if the upload finished anyway, the puck could switch to it on
+  the next restart. Now Cancel goes back home at once; the upload sees it within a moment and throws the
+  half-written copy away. The puck only ever switches to a file that arrived whole, passed its check, and
+  wasn't cancelled; anything else leaves it on the version it had. An upload that stalls gives up after 45
+  seconds instead of waiting for ever.
+- **An older file is refused** with "That file is v0.0.7, older than this puck's v0.0.12, so nothing
+  changed", since that's almost always the wrong file picked by mistake.
+- Includes everything in v0.0.11. Installs over Wi-Fi from v0.0.5 onwards. Not tried on the board yet.
+
+## v0.0.11 (2026-12-24), development build
+
+- **The Sound test keeps listening.** After each message it adds the text to what's on the screen and waits
+  for the next one, until you press Done. The newest line stays at the bottom and older lines move up off the
+  top. The phone plays a message over and over, so a repeat of the same message (same number, same text) is
+  not added twice. Locked and unlocked sound both work, and the line at the top says how many were heard,
+  whether they were locked, and the speed of the last one. Hebrew joins up across messages.
+- **Live typing:** a message starting CARDS:TYPE1: is read the same way as CARDS:TEST1: (base32 of the
+  typed text's UTF-8 bytes), for the app's live typing.
+- **Screens made for the round display**, the way round watches do it: the main button is the bottom of the
+  circle itself, a light band whose flat top sits above the round edge; a second choice is an outlined pill
+  just above it; the text sits in the middle where the circle is widest, and only the text scrolls, never the
+  buttons. Every screen with buttons uses it: errors, Check before you sign (Don't sign / Hold to sign),
+  the seed words, New seed (two round 12 and 24 buttons), Seed heard, Screen light, setup, and the QR screens
+  (a thinner band below the code).
+- **Text is light on dark blue everywhere.** Some screens showed black text on the dark blue, because LVGL's
+  own theme sets black text inside a container. The Sound test result screen with its Listen again button is
+  gone, since the test now keeps listening.
+- Checked on the computer: tests/host/screens draws every screen with the real LVGL and the real ui.c, as
+  the puck would (screens-v0.0.11.png). Not tried on the board yet. Installs over Wi-Fi from v0.0.5, v0.0.7,
+  v0.0.8, v0.0.9 or v0.0.10.
+
+## v0.0.10 (2026-12-24), development build
+
+- **Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the
+  signed payment, the watch key, the Wi-Fi codes) the one line of text now sits above the code and the button
+  below it. Before, a title or a "Part 1 of 2" line could run onto the code's top or bottom rows.
+- **A wider white border.** Every code has at least 4 white dots of border on each side (it was 2), which is
+  what the QR standard asks for and helps a camera find it. The full-size code is 254 pixels, the largest
+  square that fits inside the round screen.
+- **One code holds up to 667 characters** (was 758), so each dot stays 3 pixels wide. A longer text, like a
+  watch key with five coins, goes as two codes that take turns. Before, it was one code with 2-pixel dots, which
+  read only from a sharp picture.
+- The signed payment's title now reads "Signed 1a2b3c4d, scan it", with the payment's first 8 characters.
+- The Wi-Fi codes are 200 pixels, so the steps fit above and the network name and password below.
+- Checked on the computer: each screen is drawn as the puck lays it out, then read with two standard
+  decoders (zxing-cpp and OpenCV) as drawn, blurred, at half size, and both. The lock code and the Wi-Fi
+  codes read in every view with zxing. Two-code watch keys read as drawn; blurred or half size they don't, so
+  hold the phone closer for those. tests/host/qr_screen.c and qr_screen_check.py.
+- Not tried on the board yet. Installs over Wi-Fi from v0.0.5, v0.0.7, v0.0.8 or v0.0.9.
+
+## v0.0.9 (2026-12-24), development build
+
+- **Screen light.** A short arc on the left edge of every screen that shows a QR code (the lock, the signed
+  payment, the watch key, the Wi-Fi codes): slide it up for brighter, down for dimmer, since a very bright
+  screen can wash out the code for a phone camera. Home also has **Screen light**, a full ring with the
+  percentage. The setting is kept across restarts and across a new setup.
+- Includes v0.0.8's full-size lock QR code. Installs over Wi-Fi from v0.0.5, v0.0.7 or v0.0.8.
+
+## v0.0.8 (2026-12-24), development build
+
+- **The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about
+  15 mm, too small for a phone camera to focus on). With its 33 dots across, each dot is 7 pixels, so it scans
+  from further away. The instructions and Cancel moved under it to make room.
+- Installs over Wi-Fi from v0.0.5 or v0.0.7.
+
+## v0.0.7 (2026-12-24), development build
+
+- **Locked sound now matches the app** (v1.0.260, js/sound.js). The puck still shows a new lock each time it
+  listens (`CARDS:KEY1:` + the key in base32); the phone sends `0xE1 | key id | nonce | AES-256-GCM` of the
+  usual message, in the same sound frames. The puck opens it with ESP-IDF's mbedtls (the ESP32-S3's AES
+  hardware), checks it, and forgets the key. A sound locked with another key says so. Plain sound still works.
+- Checked on the computer against the app's own test vector and against Node's Web Crypto, the way the app
+  seals: the same bytes both ways, through the sound frames, wrong key and changed byte refused (19 checks).
+- v0.0.6's ChaCha20-Poly1305 format is dropped (the app never used it), and its trezor-crypto files with it.
+- Same memory layout: installs over Wi-Fi from v0.0.5 with Update software.
+
+## v0.0.6 (2026-12-24), development build
+
+- **Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new
+  random key and shows it as a QR code, the lock. The phone scans it and plays the sound encrypted with that
+  key (ChaCha20-Poly1305, RFC 8439), so someone nearby who hears or records it learns nothing. The puck opens
+  it, checks it, and forgets the key. A sound locked with another key does not open.
+- Sound that comes unlocked still works for now, until the app locks it: the check screen then says the
+  payment came unlocked, and the sound test says whether it was locked.
+- ChaCha20-Poly1305 is trezor-crypto's (folder chacha20poly1305 at core/v2.13.2), copied unchanged and in
+  external/HASHES.sha256. Checked on the computer against Node's own ChaCha20-Poly1305 (OpenSSL): the same
+  bytes both ways, and a wrong key or one changed byte is refused (16 checks).
+- Same memory layout as v0.0.5, so it installs over Wi-Fi with Update software.
+
+## v0.0.5 (2026-12-24), development build
+
+- **Hebrew on the puck.** The sound test shows Hebrew letters (they were squares) and lays out Hebrew
+  right to left, mixed with English, by the Unicode rules. The font is DejaVu Sans 16 that comes with LVGL
+  v9.2.2 (already checked file by file against its release), with LVGL's own right-to-left support turned on.
+- **Text appears as it arrives.** In the sound test, the text shows part by part while the sound plays,
+  marked "not checked yet", and the result screen says "checked" once the whole message has passed its
+  SHA-256 check. Only the sound test does this; payments and seeds still show nothing until checked.
+- First field result: the sound test on v0.0.2 worked on Ofir's puck with the app's new sound test.
+
+## v0.0.4 (2026-12-24), development build
+
+- The signed payment and the watch key now show as **one QR code** instead of several 140-character parts.
+  The code is drawn larger (246 pixels, 3 pixels a dot) and holds up to 758 characters, which covers the
+  watch key for all five coins (about 670) and a usual payment. Only a longer text is split, into as few
+  codes as fit (two for most), shown in turn. The app's scanner already reads both, so the app is unchanged.
+- Everything from v0.0.3: Update software over the puck's own Wi-Fi, the web page, two app slots with
+  going back if a new version doesn't start. Flash v0.0.4 once by USB with erase all; after that, Wi-Fi.
+
+## v0.0.3 (2026-12-24), development build
+
+- **Update software over Wi-Fi**, so new versions no longer need the USB cable. On Home, open Update
+  software: the puck turns on its own small Wi-Fi network (a new password each time) and shows a QR code
+  to join it, then a QR code to open its page at 192.168.4.1. Choose the new puck .bin file there (the same
+  file as for USB) and press Update. The puck checks the file is a puck version, writes it to its second
+  app slot, checks the whole image, and restarts into it. If the new version doesn't start, it goes back to
+  the one before. Wi-Fi is on only while that screen is open.
+- The puck's web site also has a home page with what it runs (version, app slot, screen and microphone
+  settings, SD card, free memory, time on), ready for more pages.
+- Marked as the development build on screen: "puck v0.0.3 dev" with a Wi-Fi sign.
+- The final offline build is the same source with sdkconfig.offline: no Wi-Fi code and no web page at all.
+- New partition layout with two app slots, so v0.0.3 needs one more USB flash (erase all is fine; the SD
+  card is not touched). After that, updates go over Wi-Fi.
+
+## v0.0.2 (2026-12-24)
+
+- New **Sound test** on Home: the puck listens and shows what it heard, so the sound link can be checked by
+  hand. For the phone's test sound (`CARDS:TEST1:` + base32 of the typed text) it shows the text, its size
+  in bytes, the number of parts, the seconds from the first part to the last, and how many parts came
+  through damaged. A real payment sound works here too: the puck reports its size and timing and signs
+  nothing. Listen again or Done.
+- v0.0.1 started first time on Ofir's board: screen setup, microphone 1, the click wheel and listening work.
+
+## v0.0.1 (2026-12-24)
+
+First version: one firmware file for both board versions, `puck-v0.0.1.bin`.
+
+- Setup on first start, picked by sight. Screen: the two screen settings take turns, each with a ring
+  counting down from 10; tap the round "Tap here" button when the screen looks right. Microphone: a live
+  waveform, a round button for each microphone, and "This one hears me". Both choices are saved and kept
+  after restarts. Hold BOOT for 3 seconds to clear them and set up again (works with a black screen).
+- Round design for the 360 x 360 circle, after round watches: rings round the edge for countdowns and
+  progress, the main action as a capsule just above the bottom, lists that shrink and fade towards the edge.
+- Home is a click wheel: slide round the edge to move through the choices (15 degrees a step), tap the
+  middle to open. Signing is a long press that fills a ring.
+- Click wheel experiment (Home, then Click wheel): iPod-style menus with a classic list, faster spins move
+  further, no click at the ends of a list, tap the middle to choose, MENU at the top to go back.
+- The click is made by the puck from a formula (noise burst plus two short tones), not copied from any
+  recording, and plays on the headphone jack (PCM5100A on I2S 1). The board has no speaker.
+- Screen settings from the seller's own files: version 1 is Espressif's default ST77916 table
+  (ESP32_Display_Panel v0.1.4), version 2 is the table from the seller's version 2 demo.
+- Wallet as before: seed on the SD card, payment heard by sound, signed byte-for-byte as the app does
+  (86 checks on the computer), signed payment shown as QR codes.
+- The release file is named just `puck-v0.0.1.bin`, and the screen shows "puck v0.0.1" (no board code).
+- Not tried on the real board.
+
+## Earlier test builds (not versions)
+
+### Test build 0.2.0 (2026-12-24)
+
+Checked against the seller's own files (JC3636W518EN zip). Every pin matched.
+
+- The screen now starts with the seller's own settings instead of a community copy, which differed in
+  about 45 values. Board version 1 uses Espressif's default ST77916 table (ESP32_Display_Panel v0.1.4, as
+  the seller's version 1 demo does); board version 2 uses the table from the seller's version 2 demo.
+  So there are now two firmware files, one for each board version.
+- The microphone is found by itself: the puck tries the I2S microphone (version 1) or the PDM one
+  (version 2) first, and the other if it hears nothing.
+- Notes on the seller's zip in docs/SELLER-ZIP.md.
+- Still not tried on the real board.
+
+### Test build 0.1.0 (2026-12-24)
+
+First version of the puck firmware, the offline signer for the Phrase to seed wallet on the Guition
+JC3636W518 round ESP32-S3 screen.
+
+- Reads the seed (BIP-39 words, optional passphrase) from `PUCK/SEED.TXT` on the SD card; makes a new
+  seed from hardware noise and shows the words to write on paper; or takes a seed by sound.
+- Hears the payment by sound (ggwave, frames described in docs/SOUND.md), with a ring that fills as parts
+  arrive.
+- Shows what the payment does, worked out on the puck: payees, amounts, network fee, change, warnings.
+  Signs on a long press.
+- Signs Bitcoin (native segwit), Litecoin, Dogecoin, Dash (P2PKH, earlier transactions checked against
+  their ids) and Ethereum (EIP-1559), byte-for-byte as the app does.
+- Shows the signed payment and the watch key as QR codes, several in turn when long, which the app's
+  scanner already joins.
+- No Wi-Fi or Bluetooth built in.
+- Not yet tried on the real board.

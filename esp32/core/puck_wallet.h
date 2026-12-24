@@ -1,0 +1,148 @@
+/*
+ * puck_wallet.h - the wallet core of the puck firmware.
+ *
+ * Plain C with no ESP32 code in it, so the very same files are built and tested on a
+ * computer (tests/host) against the wallet in the Phrase to seed app (js/wallet.js).
+ *
+ * It speaks the app's own formats:
+ *   CARDS:VIEW1:<fingerprint>:BTC.<b32>:ETH.<b32>:...   watch key (account xpubs), shown as a QR
+ *   CARDS:SIGN1:<COIN>:<b32>                             payment to sign (PSBT, or JSON for Ethereum)
+ *   CARDS:TX1:<COIN>:<b32>                               signed payment, shown as a QR
+ *   CARDS:PART:<id>:<n>:<total>:<piece>                  one part of a long text (animated QR)
+ * Paths and coins are the same as the app's: see coins.c.
+ */
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* ---------- coins ---------- */
+typedef enum { COIN_BTC = 0, COIN_ETH, COIN_DOGE, COIN_LTC, COIN_DASH, COIN_COUNT } coin_id;
+typedef enum { KIND_UTXO, KIND_ACCOUNT } coin_kind;
+typedef enum { SCRIPT_P2WPKH, SCRIPT_P2PKH, SCRIPT_NONE } coin_script;
+
+typedef struct {
+    coin_id id;
+    const char *tag;       /* "BTC", as in the app's texts */
+    const char *name;      /* "Bitcoin" */
+    const char *unit;      /* "BTC" */
+    uint8_t decimals;
+    coin_kind kind;
+    coin_script script;
+    uint32_t account[3];   /* hardened account path, e.g. 84'/0'/0' */
+    uint8_t p2pkh;         /* base58 version of a pay-to-public-key-hash address */
+    uint8_t p2sh;          /* base58 version of a pay-to-script-hash address */
+    const char *hrp;       /* bech32 prefix */
+    uint32_t chain_id;     /* Ethereum only */
+} coin_info;
+
+extern const coin_info COINS[COIN_COUNT];
+const coin_info *coin_by_tag(const char *tag);   /* "btc" or "BTC" */
+
+/* ---------- keys (BIP-32, secp256k1 only) ---------- */
+typedef struct {
+    uint8_t key[32];       /* private key */
+    uint8_t chain[32];
+    uint8_t pub[33];
+    uint8_t depth;
+    uint32_t parent_fp;    /* big-endian number, as in the extended key */
+    uint32_t child;
+} hd_node;
+
+#define HARD(n) ((uint32_t)(n) | 0x80000000u)
+
+void hd_from_seed(hd_node *out, const uint8_t *seed, size_t len);
+bool hd_child(const hd_node *parent, uint32_t index, hd_node *out);
+bool hd_path(const hd_node *master, const uint32_t *path, size_t n, hd_node *out);
+uint32_t hd_fingerprint(const hd_node *n);           /* first 4 bytes of hash160(pub), as a number */
+void hd_xpub78(const hd_node *n, uint8_t out[78]);    /* xpub serialisation, without checksum */
+void hd_wipe(hd_node *n);
+
+/* BIP-39: words (checked) and optional passphrase to the 64-byte seed. */
+bool seed_from_words(const char *words, const char *passphrase, uint8_t seed[64]);
+
+/* ---------- base32 (RFC 4648, no padding), as in the app (@scure/base base32nopad) ---------- */
+size_t b32_encode(const uint8_t *in, size_t n, char *out, size_t cap);   /* returns length, 0 if cap too small */
+int b32_decode(const char *in, size_t n, uint8_t *out, size_t cap);        /* returns bytes, -1 on error */
+
+/* ---------- payments ---------- */
+#define MAX_IO 24
+#define MAX_ADDR 96
+
+typedef struct {
+    char address[MAX_ADDR];
+    uint64_t amount;            /* utxo coins: smallest units */
+} pay_line;
+
+typedef struct {
+    const coin_info *coin;
+    int n_sends;
+    pay_line sends[MAX_IO];
+    uint64_t change, fee, total;
+    int n_inputs;
+    bool warn_big_fee, warn_all_change, warn_unknown_output;
+    /* Ethereum: amounts are 256-bit, kept as big-endian bytes and shown as text */
+    char eth_from[48], eth_to[48], eth_value[48], eth_fee_max[48];
+    uint32_t eth_index;
+} pay_summary;
+
+/* Read a CARDS:SIGN1 text and check it against this seed. err gets a plain sentence. */
+bool payment_read(const char *text, const hd_node *master, pay_summary *out, char *err, size_t errlen);
+/* Sign it. out gets the CARDS:TX1 text, txid the transaction id as hex. */
+bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap, char txid[67], char *err, size_t errlen);
+
+/* Watch key text, CARDS:VIEW1:... */
+bool view_key(const hd_node *master, char *out, size_t cap);
+/* Receive address 0 of a coin, for the home screen. */
+bool first_address(const hd_node *master, coin_id id, char *out, size_t cap);
+bool address_at(const hd_node *master, coin_id id, uint32_t index, char *out, size_t cap);   /* receiving address number index (from 0) */
+
+/* Amount as text: 0.0015 BTC style, trailing zeros removed. */
+void format_units(uint64_t units, uint8_t decimals, char *out, size_t cap);
+
+/* ---------- long texts ---------- */
+/* Cut a text into CARDS:PART pieces the app's scanner joins (js/wallet.js partJoiner).
+   Returns the number of parts; each part is written to parts[i] (cap bytes each). */
+int text_to_parts(const char *text, size_t part_size, char parts[][256], int max_parts);
+
+/* Sound frames (see docs/SOUND.md): each frame is
+     0xC4 | message id | index | count | up to 124 bytes
+   and the joined message is
+     prefix text (e.g. "CARDS:SIGN1:BTC") | 0x00 | payload bytes | first 4 bytes of SHA-256 of everything before. */
+#define SOUND_MAGIC 0xC4
+#define SOUND_MAX_FRAMES 64
+#define SOUND_FRAME_DATA 124
+typedef struct {
+    uint8_t id, count, have;
+    uint8_t got[SOUND_MAX_FRAMES];
+    uint8_t len[SOUND_MAX_FRAMES];
+    uint8_t data[SOUND_MAX_FRAMES][SOUND_FRAME_DATA];
+} sound_joiner;
+void sound_reset(sound_joiner *j);
+/* Feed one received frame. Returns 1 when the message is complete and checked (text written, as the
+   app's CARDS text), 0 while waiting, -2 for a message locked with another key, -1 for a frame that isn't ours or a message that fails its check. */
+int sound_add(sound_joiner *j, const uint8_t *frame, size_t n, char *text, size_t cap);
+/* Make the frames for a text (used by the tests, and by a puck that answers by sound later). */
+int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max);
+
+/* ---- locked sound (seal.c), the app's format: E = 0xE1 | key id | nonce | AES-256-GCM(M) | tag ---- */
+#define SEAL_MAGIC 0xE1
+#define SEAL_HEAD 17                         /* 0xE1, 4-byte key id, 12-byte nonce */
+#define SEAL_BAD -1
+#define SEAL_OTHER_KEY -2
+void   seal_set_key(const uint8_t key[32]);
+void   seal_forget(void);
+bool   seal_has_key(void);
+size_t seal_key_text(char *out, size_t cap);                              /* CARDS:KEY1:<base32 key> */
+int    seal_open(const uint8_t *e, size_t n, uint8_t *m, size_t cap);      /* M's length, SEAL_BAD or SEAL_OTHER_KEY */
+size_t seal_peek(const uint8_t *e, size_t n, uint8_t *m);                  /* first bytes of M, not checked: progress only */
+size_t seal_close(const uint8_t *m, size_t ml, const uint8_t nonce[12], uint8_t *e, size_t cap);   /* the phone's side, for tests */
+extern bool sound_was_sealed;                /* the last message sound_add finished came locked */
+
+#ifdef __cplusplus
+}
+#endif

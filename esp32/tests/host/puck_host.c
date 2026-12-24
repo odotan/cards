@@ -1,0 +1,55 @@
+/* puck_host.c - the puck's wallet core on a computer, for tests against the app.
+   puck_host "<words>" view | addr | read <text> | sign <text> | sound <text> | parts <text> */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include "puck_wallet.h"
+
+int main(int argc, char **argv) {
+    if (argc < 3) { fprintf(stderr, "usage: puck_host <words> <cmd> [text]\n"); return 2; }
+    uint8_t seed[64]; hd_node m;
+    if (!seed_from_words(argv[1], getenv("PASSPHRASE"), seed)) { printf("ERR bad words\n"); return 1; }
+    hd_from_seed(&m, seed, 64);
+    const char *cmd = argv[2], *text = argc > 3 ? argv[3] : "";
+    static char out[16384]; char err[200], txid[67];
+    if (!strcmp(cmd, "view")) { if (!view_key(&m, out, sizeof out)) return 1; puts(out); return 0; }
+    if (!strcmp(cmd, "addr")) { for (int i = 0; i < COIN_COUNT; i++) { first_address(&m, i, out, sizeof out); printf("%s %s\n", COINS[i].tag, out); } return 0; }
+    if (!strcmp(cmd, "read")) {
+        pay_summary s;
+        if (!payment_read(text, &m, &s, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        char a[40];
+        if (s.coin->kind == KIND_ACCOUNT) { printf("coin ETH from %s to %s value %s feemax %s\n", s.eth_from, s.eth_to, s.eth_value, s.eth_fee_max); return 0; }
+        printf("coin %s inputs %d\n", s.coin->tag, s.n_inputs);
+        for (int i = 0; i < s.n_sends; i++) { format_units(s.sends[i].amount, s.coin->decimals, a, sizeof a); printf("send %s %s\n", s.sends[i].address, a); }
+        format_units(s.change, 8, a, sizeof a); printf("change %s\n", a);
+        format_units(s.fee, 8, a, sizeof a); printf("fee %s\n", a);
+        printf("warn %d %d %d\n", s.warn_big_fee, s.warn_all_change, s.warn_unknown_output);
+        return 0;
+    }
+    if (!strcmp(cmd, "sign")) {
+        if (!payment_sign(text, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        printf("%s\n%s\n", out, txid); return 0;
+    }
+    if (!strcmp(cmd, "sound")) {   /* frames, shuffled, back to text */
+        static uint8_t fr[SOUND_MAX_FRAMES][4 + SOUND_FRAME_DATA]; size_t ln[SOUND_MAX_FRAMES];
+        int n = sound_frames(text, 0x5a, fr, ln, SOUND_MAX_FRAMES);
+        if (!n) { printf("ERR frames\n"); return 1; }
+        static sound_joiner j; sound_reset(&j); int r = 0;
+        for (int i = n - 1; i >= 0; i--) { r = sound_add(&j, fr[i], ln[i], out, sizeof out); if (i == n - 1 && n > 1) sound_add(&j, fr[i], ln[i], out, sizeof out); }
+        printf("%d frames, longest %zu bytes, result %d\n%s\n", n, ln[0], r, out); return 0;
+    }
+    if (!strcmp(cmd, "parts")) {
+        static char p[64][256]; int n = text_to_parts(text, 150, p, 64);
+        for (int i = 0; i < n; i++) puts(p[i]); return 0;
+    }
+    return 2;
+}
+
+/* trezor-crypto asks the platform for random bytes; signing itself never uses them (RFC 6979). */
+void random_buffer(uint8_t *buf, size_t len) {
+    FILE *f = fopen("/dev/urandom", "rb");
+    if (!f || fread(buf, 1, len, f) != len) abort();
+    fclose(f);
+}
+
+void tc_fault_handler(const char *msg) { fprintf(stderr, "crypto fault: %s\n", msg); abort(); }

@@ -1,0 +1,72 @@
+/*
+ * sdcard.c - the SD card (SD-MMC, 1 bit) and the seed file on it.
+ * The card holds the seed so it can be taken out and kept somewhere safe; the puck itself keeps
+ * nothing in its own flash. The written copy on paper stays the real backup.
+ */
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include "esp_vfs_fat.h"
+#include "sdmmc_cmd.h"
+#include "driver/sdmmc_host.h"
+#include "esp_log.h"
+#include "memzero.h"
+#include "board.h"
+#include "sdcard.h"
+
+#define MOUNT "/sdcard"
+#define DIR   MOUNT "/PUCK"
+#define FILE_ DIR "/SEED.TXT"
+static const char *TAG = "sd";
+static bool mounted;
+
+bool sd_mount(void) {
+    if (mounted) return true;
+    sdmmc_host_t host = SDMMC_HOST_DEFAULT();
+    host.max_freq_khz = SDMMC_FREQ_DEFAULT;
+    sdmmc_slot_config_t slot = SDMMC_SLOT_CONFIG_DEFAULT();
+    slot.width = 1;
+    slot.clk = SD_PIN_CLK; slot.cmd = SD_PIN_CMD; slot.d0 = SD_PIN_D0;
+    slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
+    esp_vfs_fat_sdmmc_mount_config_t mc = { .format_if_mount_failed = false, .max_files = 3, .allocation_unit_size = 16 * 1024 };
+    sdmmc_card_t *card;
+    esp_err_t e = esp_vfs_fat_sdmmc_mount(MOUNT, &host, &slot, &mc, &card);
+    if (e != ESP_OK) { ESP_LOGW(TAG, "no SD card (%s)", esp_err_to_name(e)); return false; }
+    mounted = true;
+    return true;
+}
+
+bool sd_ok(void) { return mounted; }
+
+static void trim(char *s) {
+    size_t n = strlen(s);
+    while (n && (s[n - 1] == '\n' || s[n - 1] == '\r' || s[n - 1] == ' ' || s[n - 1] == '\t')) s[--n] = 0;
+}
+
+bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) {
+    if (!mounted) return false;
+    FILE *f = fopen(FILE_, "r");
+    if (!f) return false;
+    char line[400]; int got = 0;
+    words[0] = 0; pass[0] = 0;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#') continue;
+        trim(line);
+        if (got == 0 && line[0]) { snprintf(words, wcap, "%s", line); got = 1; }
+        else if (got == 1) { snprintf(pass, pcap, "%s", line); got = 2; break; }
+    }
+    memzero(line, sizeof line);
+    fclose(f);
+    return got >= 1;
+}
+
+bool seed_file_write(const char *words, const char *pass) {
+    if (!mounted) return false;
+    mkdir(DIR, 0775);
+    FILE *f = fopen(FILE_, "w");
+    if (!f) return false;
+    fprintf(f, "# Puck seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
+    bool ok = fflush(f) == 0;
+    fclose(f);
+    return ok;
+}

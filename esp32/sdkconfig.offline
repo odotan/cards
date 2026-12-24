@@ -1,0 +1,5 @@
+# The final offline build: no Wi-Fi, no web page, no software updates over the air.
+# idf.py -B build-offline -D SDKCONFIG=build-offline/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.offline" build
+# With this off, main/update.c is left out, so no Wi-Fi code is linked at all (checked: build-offline/puck.map
+# has no esp_wifi_init).
+CONFIG_PUCK_DEV_UPDATE=n

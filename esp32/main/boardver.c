@@ -1,0 +1,81 @@
+/*
+ * boardver.c - the two choices that differ between the seller's board versions, kept in flash (NVS).
+ */
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "nvs_flash.h"
+#include "nvs.h"
+#include "driver/gpio.h"
+#include "esp_system.h"
+#include "esp_log.h"
+#include "board.h"
+#include "boardver.h"
+
+static const char *TAG = "settings";
+static uint8_t screen, mic, bright;
+
+static uint8_t get(const char *k) {
+    uint8_t v = 0; nvs_handle_t h;
+    if (nvs_open("puck", NVS_READONLY, &h) == ESP_OK) { nvs_get_u8(h, k, &v); nvs_close(h); }
+    return (v == 1 || v == 2) ? v : 0;
+}
+static void put(const char *k, uint8_t v) {
+    nvs_handle_t h;
+    if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) {
+        if (v) nvs_set_u8(h, k, v); else nvs_erase_key(h, k);
+        nvs_commit(h); nvs_close(h);
+    }
+}
+
+void settings_load(void) {
+    esp_err_t e = nvs_flash_init();
+    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) { nvs_flash_erase(); nvs_flash_init(); }
+    screen = get("screen"); mic = get("mic");
+    { nvs_handle_t h; uint8_t v = 0;
+      if (nvs_open("puck", NVS_READONLY, &h) == ESP_OK) { nvs_get_u8(h, "bright", &v); nvs_close(h); }
+      bright = (v >= 5 && v <= 100) ? v : 0; }
+    ESP_LOGI(TAG, "screen setting %d, microphone %d (0 = not chosen yet)", screen, mic);
+}
+int setting_screen(void) { return screen; }
+int setting_mic(void) { return mic; }
+void setting_save_screen(int v) { screen = (uint8_t)v; put("screen", screen); }
+void setting_save_mic(int v) { mic = (uint8_t)v; put("mic", mic); }
+int setting_brightness(void) { return bright ? bright : 90; }
+void setting_save_brightness(int v) {
+    if (v < 5) v = 5;
+    if (v > 100) v = 100;
+    bright = (uint8_t)v;
+    nvs_handle_t h;
+    if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_u8(h, "bright", bright); nvs_commit(h); nvs_close(h); }
+}
+
+/* Settings that are whole numbers: the screen angle and the dim and turn-off timers. */
+int setting_int(const char *key, int def) {
+    int32_t v = def; nvs_handle_t h;
+    if (nvs_open("puck", NVS_READONLY, &h) == ESP_OK) { if (nvs_get_i32(h, key, &v) != ESP_OK) v = def; nvs_close(h); }
+    return (int)v;
+}
+void setting_save_int(const char *key, int v) {
+    nvs_handle_t h;
+    if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_i32(h, key, v); nvs_commit(h); nvs_close(h); }
+}
+
+static void watch(void *arg) {
+    int held = 0;
+    for (;;) {
+        held = gpio_get_level(BTN_PIN) == 0 ? held + 50 : 0;
+        if (held >= 3000) {
+            ESP_LOGI(TAG, "BOOT held: setup again");
+            put("screen", 0); put("mic", 0);
+            vTaskDelay(pdMS_TO_TICKS(100));
+            esp_restart();
+        }
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+}
+
+void settings_button_start(void) {
+    gpio_config_t g = { .pin_bit_mask = 1ULL << BTN_PIN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
+    gpio_config(&g);
+    xTaskCreate(watch, "button", 2048, NULL, 3, NULL);
+}
