@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.37 (2026-12-24), development build
+
+Ofir's notes from swiping the word columns on the board (v0.0.35).
+
+- Swiping to the next letter now slides that column straight into the middle and stops there. Before, the columns slid all the way off the screen and the new letter faded in, so it looked like it overshot, vanished and came back.
+- The letter headings sit further apart (125 px between columns instead of 96), on one line with the middle heading, and "Word 1 of 12" moved above them.
+- The side columns' words are spaced like the list rows, so nothing jumps when the column lands in the middle.
+
 ## v0.0.36 (2026-12-24), development build
 
 Ofir's notes from trying the screensaver settings on the board.

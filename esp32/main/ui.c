@@ -137,7 +137,7 @@ static void shade_tree(lv_obj_t *o) {
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
 static void show(lv_obj_t *s) {
     shade_tree(s);
-    lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
+    lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_NONE ? 0 : show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
     show_anim = LV_SCR_LOAD_ANIM_FADE_IN;
 }
 
@@ -1431,6 +1431,7 @@ static char tw_next_letter(char c, int step);
 /* The column follows the finger sideways: let go past a third of the way (or with a flick) and it slides
    off and the next letter's column slides in; otherwise it springs back. */
 static lv_point_t tw_swp; static int64_t tw_swt; static int tw_swmode, tw_slide_in;   /* 0 undecided, 1 sideways, 2 up and down */
+#define TW_COL_GAP 125                                   /* the distance between the columns, and their headings */
 static lv_obj_t *tw_side_o[4];                           /* the side columns' words and headings, which move with the drag */
 static void tw_col_x(void *v, int32_t x) {
     if (tw_roller) lv_obj_set_style_translate_x(tw_roller, x, 0);
@@ -1442,14 +1443,15 @@ static void tw_col_next(lv_anim_t *a) {
     int dir = (int)(intptr_t)lv_anim_get_user_data(a);
     tw_lpre[0] = tw_next_letter(tw_lpre[0], dir); tw_lpre[1] = 0;
     click_play();
-    tw_slide_in = dir;
+    tw_slide_in = 0;
+    show_anim = LV_SCR_LOAD_ANIM_NONE;                    /* the next column is already in the middle: swap straight in, no fade */
     tw_build_list();
 }
 static void tw_col_anim(int from, int to, int dir) {
     lv_anim_t a; lv_anim_init(&a);
     lv_anim_set_var(&a, &tw_sw0); lv_anim_set_exec_cb(&a, tw_col_x);
-    lv_anim_set_values(&a, from, to); lv_anim_set_duration(&a, dir ? 130 : 180);
-    lv_anim_set_path_cb(&a, dir ? lv_anim_path_ease_in : lv_anim_path_ease_out);
+    lv_anim_set_values(&a, from, to); lv_anim_set_duration(&a, 170);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);       /* settles into place, no overshoot */
     if (dir) { lv_anim_set_user_data(&a, (void *)(intptr_t)dir); lv_anim_set_completed_cb(&a, tw_col_next); }
     lv_anim_start(&a);
 }
@@ -1470,7 +1472,7 @@ static void tw_col_touch(lv_event_t *e) {
         tw_swmode = 0;
         float ms = (now - tw_swt) / 1000.0f, v = ms > 1 ? (p.x - tw_swp.x) / ms : 0;   /* pixels a millisecond */
         bool go = LV_ABS(dx) > 90 || (LV_ABS(dx) > 30 && fabsf(v) > 0.5f && (v < 0) == (dx < 0));
-        if (go) tw_col_anim(dx, dx < 0 ? -2 * LCD_R : 2 * LCD_R, dx < 0 ? 1 : -1);   /* off, and the next one in */
+        if (go) tw_col_anim(dx, dx < 0 ? -TW_COL_GAP : TW_COL_GAP, dx < 0 ? 1 : -1);   /* slide the next column into the middle */
         else tw_col_anim(dx, 0, 0);                       /* not far enough: spring back */
     }
 }
@@ -1511,14 +1513,14 @@ static void tw_build_list(void) {
         }
         lv_obj_t *h = tw_side_o[k * 2] = text(s, hb, &lv_font_montserrat_28, 60);   /* its heading, level with ours */
         lv_obj_set_style_text_color(h, lv_color_hex(0x6B7899), 0);
-        lv_obj_align(h, LV_ALIGN_TOP_MID, k ? 96 : -96, 30);
+        lv_obj_align(h, LV_ALIGN_TOP_MID, k ? TW_COL_GAP : -TW_COL_GAP, 46);
         lv_obj_t *l = tw_side_o[k * 2 + 1] = lv_label_create(s);   /* its words, starting level with the chosen row */
         lv_label_set_text(l, wb);
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_line_space(l, 13, 0);
+        lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_line_space(l, 4, 0);
         lv_obj_set_style_text_color(l, lv_color_hex(0x8D9AB8), 0);
         lv_obj_set_width(l, 150);
         lv_obj_set_style_text_align(l, k ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_RIGHT, 0);
-        lv_obj_align(l, LV_ALIGN_TOP_MID, k ? 197 : -197, 142);
+        lv_obj_align(l, LV_ALIGN_TOP_LEFT, k ? LCD_R + TW_COL_GAP - 26 : LCD_R - TW_COL_GAP + 26 - 150, 151);   /* where its words will sit once it is in the middle */
         lv_obj_add_event_cb(h, tw_side_gone, LV_EVENT_DELETE, NULL); lv_obj_add_event_cb(l, tw_side_gone, LV_EVENT_DELETE, NULL);
     }
     for (int k = 0; k < 2; k++) {                         /* a soft fade over each side column, no box; tap it for that column */
@@ -1535,18 +1537,18 @@ static void tw_build_list(void) {
     }
     char up[12]; snprintf(up, sizeof up, "%s", tw_lpre); for (char *q = up; *q; q++) *q = (char)(*q - 32);
     lv_obj_t *h = tw_head = text(s, up, &lv_font_montserrat_28, 200);    /* the column's letter, as a heading */
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 20);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 46);                 /* in one row with the side columns' headings */
     lv_obj_t *t = text(s, "", &lv_font_montserrat_12, 200);
     lv_label_set_text_fmt(t, "Word %d of %d", tw_n + 1, tw_count);
     lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 56);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 24);
     tw_roller = lv_roller_create(s);
     lv_roller_set_options(tw_roller, tw_list, LV_ROLLER_MODE_NORMAL);
     lv_roller_set_visible_row_count(tw_roller, 5);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(tw_roller, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     lv_obj_set_width(tw_roller, 210);
-    lv_obj_set_height(tw_roller, 166);
-    lv_obj_align(tw_roller, LV_ALIGN_TOP_MID, 0, 74);
+    lv_obj_set_height(tw_roller, 160);
+    lv_obj_align(tw_roller, LV_ALIGN_TOP_MID, 0, 84);
     lv_obj_set_style_bg_opa(tw_roller, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(tw_roller, 0, 0);
     lv_obj_set_style_text_color(tw_roller, lv_color_hex(0x8D9AB8), 0);
     lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_20, 0);
@@ -1555,7 +1557,7 @@ static void tw_build_list(void) {
     lv_obj_set_style_radius(tw_roller, 18, LV_PART_SELECTED);
     lv_obj_set_style_text_color(tw_roller, NAVY, LV_PART_SELECTED);
     lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_28, LV_PART_SELECTED);
-    drum_shade(s, 72, 242, 30);                           /* the list's drum: darker towards its ends */
+    drum_shade(s, 82, 244, 30);                           /* the list's drum: darker towards its ends */
     static const char *const bl[2] = { LV_SYMBOL_LEFT " Letters", "Use word" };
     lv_event_cb_t bc[2] = { tw_list_back, tw_list_use };
     for (int i = 0; i < 2; i++) {                         /* the two round buttons, as on every two-choice screen */
