@@ -420,9 +420,9 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     lv_obj_set_style_bg_color(a, LIGHT, LV_PART_KNOB);
     lv_obj_set_style_pad_all(a, 5, LV_PART_KNOB);
     lv_obj_add_event_cb(a, bright_ev, LV_EVENT_ALL, NULL);
-    {   /* a small sun just past the slider's upper end, so it reads as the light */
+    {   /* a small sun at the middle of the slider, just inside its curve, clear of the code, so it reads as the light */
         static lv_point_precise_t ray[8][2];
-        float an = 222 * 0.0174533f; int cx = LCD_R + (int)lrintf(cosf(an) * 160), cy = LCD_R + (int)lrintf(sinf(an) * 160);
+        float an = 180 * 0.0174533f; int cx = LCD_R + (int)lrintf(cosf(an) * 142), cy = LCD_R + (int)lrintf(sinf(an) * 142);
         lv_obj_t *sun = lv_obj_create(s);
         lv_obj_set_size(sun, 10, 10); lv_obj_set_pos(sun, cx - 5, cy - 5);
         lv_obj_set_style_radius(sun, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(sun, lv_color_hex(0x33405C), 0); lv_obj_set_style_border_width(sun, 0, 0);

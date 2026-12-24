@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.35 (2026-12-24), development build
+
+Ofir's note on the brightness slider beside full-size codes.
+
+- **The sun moves to the slider's middle**: on the watch key, the signed payment and every full-size code,
+  the small sun now sits at the middle of the brightness slider, just inside its curve, instead of at its
+  top end. It stays clear of the code's squares.
+- Not tried on the board yet.
+
 ## v0.0.34 (2026-12-24), development build
 
 Ofir's notes on the poem screen.
