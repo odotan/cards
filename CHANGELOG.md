@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.322 (2026-12-24)
+With a keyboard, the first marble of each new circle screen takes the focus, so Enter, Tab and Escape carry on from screen to screen without reaching for the mouse.
+
+Samples, 12 words:
+- At dawn Michael sketches a shiny careful golden plank  But his teacher finds a sleepy bashful spotted bank  On Thursday he hopes for a windy purple rope  But as his nanny picks a striped telescope
+- The heron points at a snazzy maple  Just as its grandmother looks for a dainty rosy purple staple  In June with its grandfather it sketches a chilly chatty snug white daffodil  And so it looks at a spotted hill
+- In the garden Alice dreams of a jazzy icy spotted note  And yet she picks a fair red coat  At supper she hugs a purple yak  As her grandpa watches a sparkly snug jumpy striped tack
+- With his classmate Vincent watches a dainty striped rod  And now he notices a glittery curly jazzy white cod  At dusk he describes a sparkly purple foil  And so his grandmother wishes for a chatty red gargoyle
+- The reindeer watches a sparkly new starry silver pump  And as its teammate sketches a groovy nifty purple bump  By noon it sees a painted white pie  And so it meets a red tie
+
+Samples, 24 words:
+- On Wednesday the kingfisher notices a frosty drawer  And now it sees a daring glittery white boar  At supper it pictures a nifty snazzy purple fin  So it admires a fair golden tin  On Friday it searches for a polished shiny spotted bay  And yet it hugs a wobbly quiet glossy red bouquet  On Tuesday it meets a cloudy rosy tender striped stall  But as it wishes for a toasty mighty purple wall
+- Cheers for Jane  And her noble orange plane  Yesterday she loves a nimble golden soup  But her schoolmate imagines a frosty wiggly red hoop  In the evening she sings of a twinkly striped swing  As she wants a bashful spotted king  On Saturday she hugs a cheerful fluffy snowy white shark  And yet she meets a fuzzy bark  At last with her playmate she thinks of a squeaky purple baboon  And so she visits a sturdy glowing big spotted balloon
+- Here comes Ted  Who wants a dainty thread  Today he names a patient white brook  And yet he describes a curly careful golden cook  In the woods he meets a friendly big purple shawl  But he likes a wavy mighty red wall  On Friday he sings of a glossy lagoon  And as he thinks of a toasty fuzzy spotted balloon  On Thursday with his nanny he counts a sleek groovy striped arm  But as he paints a sparkly golden alarm
+- One day Toby shows us a dashing shiny striped tug  So he laughs at a lovely chilly icy golden rug  In the evening he waits for a zippy faithful spotted gnome  While his nanny discovers a playful squeaky tender white velodrome  On Monday with his schoolmate he draws a glowing red rhino  As he smiles at a nifty peppy purple indigo  On Tuesday he picks a quiet striped den  But as he hopes for a bumpy wren
+- Last week the kitten visits a playful chilly brave striped ham  And as its godfather counts a curly purple dam  In July it cheers for a tall squeaky jazzy spotted lake  So its babysitter waves at a fair misty red bake  On Sunday with its auntie it spots a white sill  And it sees a chatty starry golden quill  In May it paints a spotted pocket  Till it notices a lively painted spotted rocket
+
 ## v1.0.321 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
