@@ -94,7 +94,7 @@
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
     let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0;
-    const debug = { last: '', crop: '' };
+    const debug = { last: '', crop: '', caps: null, set: null };
     // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
     const toScreen = pts => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
@@ -115,11 +115,12 @@
     // From those, the code's own four corners, a little outside the centres.
     // One small line on what the camera gives and what the reader sees, to read out when something doesn't scan.
     let infoAt = 0;
-    function showInfo() {
-      if (Date.now() - infoAt < 250) return; infoAt = Date.now();
+    function showInfo(now) {
+      if (!now && Date.now() - infoAt < 250) return; infoAt = Date.now();
       const st = (track && track.getSettings && track.getSettings()) || {};
       info.textContent = 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
-        + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '');
+        + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '')
+        + '. Browser lets the page set: ' + (debug.caps && debug.caps.length ? debug.caps.join(', ') : 'nothing') + (debug.set && debug.set.length ? ' (set ' + debug.set.join(', ') + ')' : '') + '.';
     }
     // Three corner squares of a QR code sit at the corners of a square: two sides about the same length, at a right angle.
     function squareLike(p) {
@@ -133,12 +134,21 @@
       const m = { x: (a.x + d.x) / 2, y: (a.y + d.y) / 2 }, f = 1.3;
       return [a, b, d, c].map(q => ({ x: m.x + (q.x - m.x) * f, y: m.y + (q.y - m.y) * f }));
     }
-    // Spreads the picture's grey levels over the full range, so washed-out dark dots become dark again.
-    function stretch(d) {
-      let lo = 255, hi = 0;
-      for (let i = 0; i < d.length; i += 16) { const y = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10; if (y < lo) lo = y; if (y > hi) hi = y; }
-      const k = hi - lo > 8 ? 255 / (hi - lo) : 1;
-      for (let i = 0; i < d.length; i += 4) { const y = ((d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 - lo) * k; d[i] = d[i + 1] = d[i + 2] = y < 0 ? 0 : y > 255 ? 255 : y; }
+    // Pulls dark dots out of a washed-out picture (a bright screen): spreads the grey levels between the darkest and
+    // lightest few percent over the full range, then darkens the light greys more than the dark ones (v1.0.268).
+    function stretch(d, w, h) {
+      // The grey levels are counted in the middle third only, where the code is, so a dark room around a bright
+      // screen doesn't hide how washed-out the code itself is.
+      const hist = new Uint32Array(256); let n = 0;
+      const W = w, H = h;
+      for (let y = Math.floor(H / 3); y < H * 2 / 3; y += 2) for (let x = Math.floor(W / 3); x < W * 2 / 3; x += 2) { const i = (y * W + x) * 4; hist[(d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 | 0]++; n++; }
+      let lo = 0, hi = 255, c = 0;
+      for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.05) break; }
+      c = 0; for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.3) break; }
+      if (hi - lo < 6) { lo = Math.max(0, hi - 6); }
+      const map = new Uint8ClampedArray(256);
+      for (let y = 0; y < 256; y++) { const x = Math.min(1, Math.max(0, (y - lo) / (hi - lo))); map[y] = 255 * x * x; }
+      for (let i = 0; i < d.length; i += 4) { const y = map[(d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 | 0]; d[i] = d[i + 1] = d[i + 2] = y; }
     }
     async function tick() {
       if (stopped) return;
@@ -161,7 +171,7 @@
             canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
             g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
-            if (mode === 1) stretch(img.data);
+            if (mode === 1) stretch(img.data, img.width, img.height);
             try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
                 pointsOnDetect: p => { found = p.length >= 3 && squareLike(p) ? cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s })) : null; }
@@ -202,9 +212,18 @@
       if (e.target.closest('.w_cams')) return;
       const r = cam.getBoundingClientRect(); focusAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     });
+    // Focus and light: a QR on a bright screen burns out at normal exposure, so where the browser lets the page set it,
+    // the scanner turns the exposure down and meters on the middle. debug.caps lists what this browser allows.
     async function tune() {
-      const caps = (track.getCapabilities && track.getCapabilities()) || {};
-      if (caps.focusMode && caps.focusMode.includes('continuous')) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }
+      const caps = (track.getCapabilities && track.getCapabilities()) || {}, set = [];
+      debug.caps = Object.keys(caps).filter(k => !/^(width|height|aspectRatio|frameRate|deviceId|groupId|facingMode|resizeMode|backgroundBlur)$/.test(k));
+      const tryOne = async c => { try { await track.applyConstraints({ advanced: [c] }); set.push(Object.keys(c)[0]); } catch (e) {} };
+      if (caps.focusMode && caps.focusMode.includes('continuous')) await tryOne({ focusMode: 'continuous' });
+      if (caps.exposureMode && caps.exposureMode.includes('continuous')) await tryOne({ exposureMode: 'continuous' });
+      if (caps.pointsOfInterest) await tryOne({ pointsOfInterest: [{ x: 0.5, y: 0.5 }] });
+      if (caps.exposureCompensation && caps.exposureCompensation.min < 0) await tryOne({ exposureCompensation: Math.max(caps.exposureCompensation.min, -2) });
+      debug.set = set;
+      showInfo(true);
     }
     async function open(deviceId) {
       const v = deviceId ? Object.assign({ deviceId: { exact: deviceId } }, SIZE) : Object.assign({ facingMode: { ideal: 'environment' } }, SIZE);

@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.268 (2026-12-24)
+Reading a QR on a bright screen that burns out the picture.
+
+- Exposure: where the browser lets a web page set it, the scanner turns the exposure down (up to two steps darker) and measures the light in the middle of the picture, so a bright screen doesn't burn out the dots. Not every browser allows this; the small line under the camera now lists what this browser lets the page set, and which of them the scanner set.
+- Glare pass: every few frames the reader also tries a darkened copy of the picture. It measures the code's own grey levels in the middle third, spreads them over the full range and darkens the light greys most. In a test, a code with dots only slightly darker than the white (238 against 250) went from not read to read.
+
 ## v1.0.267 (2026-12-24)
 Easy to see which camera is in use.
 
