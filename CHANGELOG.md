@@ -2,6 +2,31 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.334 (2026-12-25)
+Poems need far fewer words (Ofir 01:24: "definitely an actual natural language generator"). Each line is still a real sentence and each pair still rhymes, but the words come from much bigger lists, so each word carries more of the wallet's strength:
+- **Things:** 858 things in 217 rhyme families, up from 681. Each is said as a plural, "shiny boats" and "sleepy goats", so a line needs no "a" or "an", and the pair still rhymes.
+- **Describing words:** 337 to pick from, up from 116, plus the 12 simple colours. A thing takes one describing word, two, or one and a colour, with the colour last: "fluffy red coats".
+- **Actions:** 217 gentle actions that suit a thing or an animal alike, up from 50: "polishes", "photographs", "tickles".
+- **Shorter lines:** only the first line may open with a time phrase like "on Monday".
+
+A 12-word poem now has about 26 words, down from about 39, and a 24-word poem about 52, down from about 80. The words were found with WordNet, the CMU Pronouncing Dictionary and word frequencies, then read by hand: plain, family-friendly, spelled only one way, no sound-alikes, and no unkind or rough words. Like the rhymes, words from these lists may be BIP39 words without using up the poem's BIP39 limit, and with "Leave them out" every word made from a BIP39 word is left out. A poem's seed comes only from its text, so every poem made before still opens the same wallet. The lists are in dictionaries/poem-words.js, and the tools that made them in phrase-to-seed-tools/bigdict.
+
+Five 12-word samples:
+
+- The gerbil notices delighted blue willows  When it shepherds gummy pink grottos  With its tutor it rows steady milky dams  And it looks at tranquil brown hams
+- With her teammate Paula shepherds magnificent black posters  Just as she whistles petite toasters  She celebrates magnetic white hedges  And as her grandfather explores scattered red wedges
+- In the kitchen the bumblebee locates refreshing trampolines  And so it inspects triumphant lacy tangerines  It watches sandy black stilts  But its grandma herds petite kilts
+- With its piano teacher the cow brightens pristine prunes  And as it sculpts gooey rounded pontoons  It herds woody pink pistachios  While it hugs portable neat photos
+- The eagle combs gracious gigantic libraries  While it charts dashing yellow peas  It inspects frosty orange gazelles  And as it splashes striped rustic hotels
+
+Five 24-word samples:
+
+- With its babysitter the frog explores beaming slippery alleyways  So it saddles milky crumpled speedways  It adores dainty courtyards  But as its teammate stamps talented silver backyards  It jokes about luxurious chins  And next it admires steamy orange mandolins  It whistles friendly cuddly canteens  And as its grandma sews knotted pink tangerines
+- On the bus Mia helps youthful heavenly alligators  Till her mother wakes rounded purple gators  With her teacher she plants ruffled elastic rats  And as she thinks of painless brown tomcats  She delights portable white periscopes  But she tucks wacky red microscopes  She entertains big peacocks  So she weaves crystalline choppy socks
+- In spring with its stepmother the parrot shows relaxed minivans  While it taps grassy pink sedans  With its teacher it sculpts cheerful periscopes  But it traces windy blue soaps  It examines classic silver hollies  Till it nudges angelic handy collies  It meets charming groovy pugs  And its godfather knits nutty stunning rugs
+- By the sea the ram writes about spacious green sacks  And yet it coaxes blond red lilacs  It sorts lovely silver cornets  As its grandma washes soaring baguettes  It scouts foggy vibrant telephones  While it whispers about stunning trombones  It stamps busy rustic dams  Just as it whistles cracked blue clams
+- In March with its grandmother the frog grooms glowing red cones  So it smells shiny wishbones  It treasures gooey puffy cranberries  And it cheers for dusty wooded cherries  It traces waterproof sturdy matches  But its playmate chooses lukewarm fragrant patches  It chases compact handsets  And as its godmother pats tender orange clarinets
+
 ## v1.0.333 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

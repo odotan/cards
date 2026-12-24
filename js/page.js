@@ -35,7 +35,7 @@ window.addEventListener('DOMContentLoaded', function () {
       'PET_ACTIONS', 'PET_KIND', 'SCENE_LINKS', 'OUTRO_JOINERS', 'OUTRO_THINGS', 'OUTRO_MANNERS', 'OUTRO_WHERE',
       'MEANING_CLOSERS', 'MANNER_CLOSERS', 'CLOSING_VERBS', 'CLOSING_THINGS', 'IRREGULAR_PLURALS', 'SINGULAR_S',
       'CONCLUSION_STARTS', 'RHYME_FAMILIES', 'POEM_VERBS', 'POEM_FEELINGS', 'POEM_COLORS', 'POEM_STARTS', 'POEM_JOINERS',
-      'NAME_RHYMES', 'POEM_INTROS',
+      'NAME_RHYMES', 'POEM_INTROS', 'POEM_THINGS', 'POEM_DESCRIBE', 'POEM_SIMPLE_COLORS', 'POEM_ACTIONS', 'POEM_FROM_BIP39',
     ];
     const missingWords = DICTIONARY_NAMES.filter(n => !(window.PHRASE_WORDS && window.PHRASE_WORDS[n]));
     if (missingWords.length) throw new Error('Missing word lists: ' + missingWords.join(', ') + '. Check the dictionaries folder.');
@@ -50,7 +50,7 @@ window.addEventListener('DOMContentLoaded', function () {
       PET_ACTIONS, PET_KIND, SCENE_LINKS, OUTRO_JOINERS, OUTRO_THINGS, OUTRO_MANNERS, OUTRO_WHERE,
       MEANING_CLOSERS, MANNER_CLOSERS, CLOSING_VERBS, CLOSING_THINGS, IRREGULAR_PLURALS, SINGULAR_S,
       CONCLUSION_STARTS, RHYME_FAMILIES, POEM_VERBS, POEM_FEELINGS, POEM_COLORS, POEM_STARTS, POEM_JOINERS,
-      NAME_RHYMES, POEM_INTROS,
+      NAME_RHYMES, POEM_INTROS, POEM_THINGS, POEM_DESCRIBE, POEM_SIMPLE_COLORS, POEM_ACTIONS, POEM_FROM_BIP39,
     } = window.PHRASE_WORDS;
 
     // Bytes to a lowercase hex string.
@@ -617,7 +617,30 @@ window.addEventListener('DOMContentLoaded', function () {
       }
     }
 
+    // v1.0.333 (Ofir 01:24): the big poem lists. A pick from them is fair among every entry not used yet in the
+    // poem, and like the rhymes (v1.0.285) it doesn't use up the BIP39 limit. With "Leave them out" the entries
+    // made from a BIP39 word are left out. A thing is a plural with one or two describing words, the second
+    // one a colour or another describing word: "shiny boats", "sleepy little goats", "fluffy red coats".
+    function pickFree(list, state, tag) {
+      const options = list.filter(x => !state.used.has(x) && !(state.bipLeft === 0 && BIP_MADE.has(x)));
+      const e = choose(options, state);
+      state.used.add(e);
+      return record(e, list, options.length, state, tag);
+    }
+    let BIP_MADE = null;
+    function poemThings(state, family, usedRhymes) {
+      const form = choose(['one', 'two', 'colour'], state);
+      const words = [pickFree(POEM_DESCRIBE, state, 'adj')];
+      if (form === 'two') words.push(pickFree(POEM_DESCRIBE, state, 'adj'));
+      if (form === 'colour') words.push(pickFree(POEM_SIMPLE_COLORS, state, 'adj'));
+      const free = family.filter(w => !usedRhymes.has(w));
+      const rhyme = record(choose(free, state), family, free.length, state, 'rhyme');
+      usedRhymes.add(rhyme);
+      return [...words, rhyme].join(' ');
+    }
+
     function buildPoem(targetBits, bipCap) {
+      if (!BIP_MADE) BIP_MADE = new Set(POEM_FROM_BIP39);
       const state = { bits: 0, used: new Set(), words: new Set(), bipLeft: bipCap, slots: [] };
       // v1.0.285 (Ofir): rhymes may be BIP39 words, and they don't use up the sentence's BIP39 budget. With
       // "Leave out BIP39 words" (bipCap 0), a poem rhymes only from the other words, and a family keeps only those.
@@ -625,6 +648,7 @@ window.addEventListener('DOMContentLoaded', function () {
       const FAMILIES = bipCap === 0 ? RHYME_FAMILIES.map(plain).filter(f => f.length >= 2) : RHYME_FAMILIES;
       const NAMES = bipCap === 0 ? NAME_RHYMES.map(([n, x, r]) => [n, x, plain(r)]).filter(e => e[2].length >= 2) : NAME_RHYMES;
       const usedFamilies = new Set();
+      const THINGS = bipCap === 0 ? POEM_THINGS.map(f => f.filter(w => !BIP_MADE.has(w))).filter(f => f.length >= 2) : POEM_THINGS;
       const lines = [];
       let name, she, it = false;
       // v1.0.131 (app): the poem still follows one subject, but it is a person or an animal at random,
@@ -657,8 +681,8 @@ window.addEventListener('DOMContentLoaded', function () {
       }
       const who = it ? { subj: 'it', poss: 'its' } : { subj: she ? 'she' : 'he', poss: she ? 'her' : 'his' };
       while (state.bits < targetBits) {
-        const free = FAMILIES.filter(f => !usedFamilies.has(f));
-        const family = pickFamily(free.length ? free : FAMILIES, state);
+        const free = THINGS.filter(f => !usedFamilies.has(f));
+        const family = pickFamily(free.length ? free : THINGS, state);
         usedFamilies.add(family);
         const usedRhymes = new Set();
         // v1.0.73 (app): each pair picks a shape at random, so lines are not always short then long:
@@ -668,12 +692,13 @@ window.addEventListener('DOMContentLoaded', function () {
         // the line: "at sunrise with her cousin she spots a little bug  while she finds a mug".
         const shape = choose(['second', 'first', 'neither'], state);
         // v1.0.131 (app): the first line may open with a time phrase too ("at dawn the fox spots ...")
-        const start = (lines.length || choose(['start', 'bare'], state) === 'start') ? pickNoun(POEM_STARTS, state) + ' ' : '';
+        // v1.0.333: only the poem's first line may open with a time phrase, so later lines are shorter
+        const start = (!lines.length && choose(['start', 'bare'], state) === 'start') ? pickNoun(POEM_STARTS, state) + ' ' : '';
         const withRel = shape === 'first' ? 'with ' + storyRelative(state, who) + ' ' : '';
         const opener = start + withRel + (lines.length ? who.subj : name);
-        lines.push(opener + ' ' + pickNoun(POEM_VERBS, state, 'verb') + ' ' + poemThing(state, family, usedRhymes));
+        lines.push(opener + ' ' + pickFree(POEM_ACTIONS, state, 'verb') + ' ' + poemThings(state, family, usedRhymes));
         lines.push(pickNoun(POEM_JOINERS, state) + ' ' + (shape === 'second' ? storyRelative(state, who) : who.subj) + ' ' +
-          pickNoun(POEM_VERBS, state, 'verb') + ' ' + poemThing(state, family, usedRhymes));
+          pickFree(POEM_ACTIONS, state, 'verb') + ' ' + poemThings(state, family, usedRhymes));
       }
       return { text: lines.join(SENTENCE_GAP), bits: state.bits, slots: state.slots };
     }
@@ -779,7 +804,11 @@ window.addEventListener('DOMContentLoaded', function () {
         const pet = find('pet');
         if (pet) list = actionsFor(norm(pet.text));
       }
-      const room = edit.cap - (bipCount(segmentsText(edit.segments)) - bipCount(seg.text));
+      // v1.0.333: words from the big poem lists don't count toward the BIP39 limit, as when the poem was made
+      const free = x => x.slot && (x.slot.table === POEM_ACTIONS || x.slot.table === POEM_DESCRIBE || x.slot.table === POEM_SIMPLE_COLORS || x.slot.tag === 'rhyme');
+      const counted = edit.segments.filter(x => !free(x)).map(x => x.text).join(' ');
+      if (free(seg)) return [...new Set(list)].filter(t => !others.has(norm(t)) && !(edit.cap === 0 && BIP_MADE && BIP_MADE.has(norm(t))));
+      const room = edit.cap - (bipCount(counted) - bipCount(seg.text));
       return [...new Set(list)].filter(t => !others.has(norm(t)) && bipCount(t) <= room);
     }
 
