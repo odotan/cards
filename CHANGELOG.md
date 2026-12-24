@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.323 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: change a poem word by tapping it; coin marbles without the white ring, logos in a matched colour.
+
 ## v1.0.322 (2026-12-24)
 With a keyboard, the first marble of each new circle screen takes the focus, so Enter, Tab and Escape carry on from screen to screen without reaching for the mouse.
 

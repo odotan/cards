@@ -2254,6 +2254,97 @@ static void poem_scrolled(lv_event_t *e) {                  /* the rim bar shows
     int span = 60, pos = all > 0 ? (int)(top * (90 - span) / all) : 0;
     lv_arc_set_angles(poem_bar, (uint16_t)(315 + pos), (uint16_t)(315 + pos + span));   /* along the right-hand rim */
 }
+static void lw_null_cb(lv_event_t *e) { lv_obj_t **pp = lv_event_get_user_data(e); if (pp && *pp == lv_event_get_target(e)) *pp = NULL; }
+/* Change a poem word (Ofir 21:57, "we should do something regarding being able to edit the poem"): tap a
+   describing word or a rhyming word and pick another from the same list, so the poem still reads and rhymes.
+   The seed is made from the poem as it stands when you tap Written down, so the words you write are the seed.
+   Only words from the app's lists with no BIP-39 word in them, and none already in the poem. */
+static const poem_list *pe_list; static int pe_at, pe_len; static char pe_opts[4096]; static lv_obj_t *pe_roll;
+static char pe_line[300];
+static bool pe_in_poem(const char *w) {                     /* the word already stands somewhere in the poem */
+    size_t n = strlen(w);
+    for (const char *q = poem_text; *q; q++)
+        if (strncasecmp(q, w, n) == 0 && (q == poem_text || !isalpha((unsigned char)q[-1])) && !isalpha((unsigned char)q[n])) return true;
+    return false;
+}
+static const poem_list *pe_find(const char *w) {
+    const poem_list *L[2] = { &P_POEM_FEELINGS, &P_POEM_COLORS };
+    for (int k = 0; k < 2; k++) for (int i = 0; i < L[k]->n; i++) if (!strcasecmp(L[k]->w[i], w)) return L[k];
+    for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) for (int i = 0; i < P_RHYME_FAMILIES[f].n; i++) if (!strcasecmp(P_RHYME_FAMILIES[f].w[i], w)) return &P_RHYME_FAMILIES[f];
+    return NULL;
+}
+static void pe_keep(lv_event_t *e) { poem_show(); }
+static void pe_use(lv_event_t *e) {
+    char w[40]; lv_roller_get_selected_str(pe_roll, w, sizeof w);
+    size_t nl = strlen(w), n = strlen(poem_text);
+    if (n - pe_len + nl + 2 < sizeof poem_text) {
+        memmove(poem_text + pe_at + nl, poem_text + pe_at + pe_len, n - pe_at - pe_len + 1);
+        memcpy(poem_text + pe_at, w, nl);
+        /* "a" or "an" before it, by the new word's sound, as the app writes them */
+        int b = pe_at - 1; while (b > 0 && poem_text[b] == ' ') b--;
+        bool an_now = b >= 1 && (b < 2 || poem_text[b - 2] == ' ') && !strncasecmp(poem_text + b - 1, "an", 2);
+        bool a_now = !an_now && (b < 1 || poem_text[b - 1] == ' ') && (poem_text[b] == 'a' || poem_text[b] == 'A');
+        if (an_now || a_now) {
+            bool an = !(strncasecmp(w, "uni", 3) == 0 || strncasecmp(w, "use", 3) == 0 || strncasecmp(w, "eu", 2) == 0) && strchr("aeiouAEIOU", w[0]);
+            if (an && a_now) { memmove(poem_text + b + 2, poem_text + b + 1, strlen(poem_text + b + 1) + 1); poem_text[b + 1] = 'n'; }
+            else if (!an && an_now) memmove(poem_text + b, poem_text + b + 1, strlen(poem_text + b + 1) + 1);
+        }
+    }
+    memzero(w, sizeof w); click_play(); poem_show();
+}
+static void pe_open(const char *word) {
+    lv_obj_t *s = new_screen();
+    size_t o = 0; int sel = 0, cnt = 0;
+    for (int i = 0; i < pe_list->n; i++) {
+        const char *c = pe_list->w[i];
+        if (pe_list->bip[i] || strchr(c, ' ')) continue;   /* the app's default: no BIP-39 words in a poem */
+        bool same = !strcasecmp(c, word);
+        if (!same && pe_in_poem(c)) continue;
+        size_t l = strlen(c); if (o + l + 2 >= sizeof pe_opts) break;
+        if (same) sel = cnt;
+        if (o) pe_opts[o++] = '\n';
+        memcpy(pe_opts + o, c, l); o += l; cnt++;
+    }
+    pe_opts[o] = 0;
+    lv_obj_t *t = text(s, pe_list == &P_POEM_FEELINGS || pe_list == &P_POEM_COLORS ? "Pick another describing word" : "Pick another word that rhymes", &lv_font_montserrat_14, 220);
+    lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 34);
+    lv_obj_t *ln = text(s, pe_line, &lv_font_montserrat_12, 260);   /* the line it stands in */
+    lv_obj_set_style_text_color(ln, lv_color_hex(0x8D9AB8), 0); lv_obj_align(ln, LV_ALIGN_TOP_MID, 0, 56);
+    pe_roll = lv_roller_create(s);
+    lv_roller_set_options(pe_roll, pe_opts, LV_ROLLER_MODE_NORMAL);
+    lv_roller_set_visible_row_count(pe_roll, 3);
+    lv_obj_set_width(pe_roll, 210); lv_obj_set_height(pe_roll, 104);
+    lv_obj_align(pe_roll, LV_ALIGN_TOP_MID, 0, 94);
+    word_roller_style(pe_roll);
+    lv_roller_set_selected(pe_roll, (uint32_t)sel, LV_ANIM_OFF);
+    lv_obj_t *win = word_window(s, 146, 42); lv_obj_move_to_index(win, 0);
+    static const char *const bl[2] = { "Keep", "Use" };
+    lv_event_cb_t bc[2] = { pe_keep, pe_use };
+    for (int i = 0; i < 2; i++) { lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i == 0); round_choice(b, i == 1, i == 0); }
+    show(s);
+}
+static lv_obj_t *pe_hint;
+static void pe_tap(lv_event_t *e) {                         /* which word of the line was tapped */
+    lv_obj_t *l = lv_event_get_target(e); int at0 = (int)(intptr_t)lv_event_get_user_data(e);
+    lv_point_t pt; lv_indev_get_point(lv_indev_active(), &pt);
+    lv_area_t a; lv_obj_get_coords(l, &a); pt.x -= a.x1; pt.y -= a.y1;
+    const char *tx = lv_label_get_text(l);
+    int i = (int)lv_label_get_letter_on(l, &pt, false), n = (int)strlen(tx);
+    if (i < 0 || i >= n) return;
+    if (!isalpha((unsigned char)tx[i]) && i > 0 && isalpha((unsigned char)tx[i - 1])) i--;
+    if (!isalpha((unsigned char)tx[i])) return;
+    int b = i, f = i; while (b > 0 && isalpha((unsigned char)tx[b - 1])) b--; while (f < n && isalpha((unsigned char)tx[f])) f++;
+    char w[40]; if (f - b >= (int)sizeof w) return;
+    memcpy(w, tx + b, f - b); w[f - b] = 0;
+    pe_list = pe_find(w);
+    if (!pe_list) {
+        if (pe_hint) lv_label_set_text(pe_hint, "Tap a describing word or a rhyme");
+        memzero(w, sizeof w); return;
+    }
+    pe_at = at0 + b; pe_len = f - b;
+    snprintf(pe_line, sizeof pe_line, "%s", tx);
+    pe_open(w); memzero(w, sizeof w);
+}
 static void poem_show(void) {
     lv_obj_t *s = new_screen();
     /* Ofir 16:55: no small heading lines; the poem gets the room */
@@ -2273,6 +2364,8 @@ static void poem_show(void) {
         memcpy(line, p, l); line[l] = 0;
         lv_obj_t *t = text(poem_box, line, &lv_font_montserrat_16, 250);
         lv_obj_set_style_text_color(t, LIGHT, 0);
+        lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);         /* tap a word to change it */
+        lv_obj_add_event_cb(t, pe_tap, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)(p - poem_text));
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
@@ -2315,6 +2408,9 @@ static void poem_show(void) {
         lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_12, 0); lv_obj_set_width(lv_obj_get_child(b, 0), i ? 60 : 52);
         if (i) { lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0); }
     }
+    pe_hint = text(s, "Tap a word to change it", &lv_font_montserrat_12, 200);   /* Ofir 14:30: make it clear the poem can be changed */
+    lv_obj_set_style_text_color(pe_hint, lv_color_hex(0x8D9AB8), 0); lv_obj_align(pe_hint, LV_ALIGN_TOP_MID, 0, 22);
+    lv_obj_add_event_cb(pe_hint, lw_null_cb, LV_EVENT_DELETE, &pe_hint);
     {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, poem_back, 0, LCD_R - 86, 2 * LCD_R - 58, 22);   /* Back, the smallest */
         lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
     show(s);
@@ -2602,7 +2698,13 @@ static void mm_dress_logos(const menu_item *items, int n) {
         lv_obj_t *im = lv_image_create(b); lv_image_set_src(im, items[i].icon);
         int px = LV_MIN(30, r * 9 / 10);                      /* the logos are drawn 32 across */
         lv_image_set_scale(im, (uint32_t)(256 * px / 32));
-        lv_obj_set_style_image_recolor(im, lv_color_hex(items[i].ink), 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
+        /* Ofir 22:00: logo and ticker in the marble's own colour turned deep, a matched pair like the palette's
+           light and dark, instead of white */
+        lv_color_t bgc = lv_color_hex(items[i].bg);
+        int lum = (bgc.red * 299 + bgc.green * 587 + bgc.blue * 114) / 1000;
+        lv_color_t deep = lum >= 120 ? lv_color_darken(bgc, 185) : lv_color_lighten(bgc, 205);   /* a dark marble gets the pale one */
+        lv_obj_set_style_image_recolor(im, deep, 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
+        if (l) lv_obj_set_style_text_color(l, deep, 0);
         lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(im, LV_ALIGN_CENTER, 0, -r / 5 - 2);
     }
@@ -2648,11 +2750,10 @@ static void pick_build(int at) {                            /* small marbles in 
         pick_items[n++] = (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], COIN_COL[i][0], COIN_COL[i][1] };
     }
     pick_items[n++] = (menu_item){ "Back", pick_done, 0 };
-    marble_menu(s, "CHOOSE COINS", pick_items, n, addr_pick ? "Ringed ones show" : "Tap to choose. None chosen shows all");
+    marble_menu(s, "CHOOSE COINS", pick_items, n, addr_pick ? "Bright ones show" : "Tap to choose. None chosen shows all");
     mm_dress_logos(pick_items, n);
-    for (int i = 0; i < AC_COUNT && i < mm_n; i++) if (addr_pick && (addr_pick >> i & 1)) {
-        lv_obj_set_style_border_width(mm[i].b, 4, 0); lv_obj_set_style_border_color(mm[i].b, LIGHT, 0);
-    }
+    /* Ofir 22:00: no white ring; a coin not chosen is faint instead */
+    for (int i = 0; i < AC_COUNT && i < mm_n; i++) if (addr_pick && !(addr_pick >> i & 1)) lv_obj_set_style_opa(mm[i].b, 90, 0);
     show(s);
 }
 static void screen_pick_coins(lv_event_t *e) { pick_build(0); }

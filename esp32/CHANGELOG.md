@@ -3,6 +3,18 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.323 (2026-12-24), development build
+
+- **Change a word of the poem.** "Tap a word to change it" sits above the poem. Tap a describing word (a feeling
+  or a colour) or a rhyming word, and a list of the others that fit there rolls up, with the word's line above it;
+  Use puts the new word in, Keep leaves it. Only words from the app's lists, with no BIP-39 word and none already in
+  the poem, so the poem still reads and still rhymes; "a" and "an" follow the new word. The seed comes from the poem
+  as it stands when you tap Written down, so the words on your paper are the seed. Other words (names, verbs, the
+  joining words) stay as they are.
+- **Coin marbles: no white ring, logos in a matched colour.** Choose coins marks a coin you haven't chosen by making
+  it faint, not by ringing the chosen ones. The logo and ticker on each coin marble are the marble's own colour made
+  deep (or pale, on a dark marble), like the palette's pairs.
+
 ## v1.0.321 (2026-12-24), development build
 
 - **Home mark is option 4.** Ofir picked it from the four on the preview page: a solid light puck with the ball
