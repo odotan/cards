@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.335 (2026-12-25)
+Marbles you drag now glide on after you let go, like pucks on an air hockey table (Ofir 01:48). The marble keeps the speed your finger had in the last tenth of a second, slides on with little friction for about half a second to a second depending on how fast it was going, and bounces off the rim and the other marbles on the way, then gravity takes it back to the pile. A finger that stops before lifting leaves the marble where it is, and a quick tap still presses it. Also fixed: two code comments named the bigger poem lists v1.0.333, which shipped as v1.0.334.
+
 ## v1.0.334 (2026-12-25)
 Poems need far fewer words (Ofir 01:24: "definitely an actual natural language generator"). Each line is still a real sentence and each pair still rhymes, but the words come from much bigger lists, so each word carries more of the wallet's strength:
 - **Things:** 858 things in 217 rhyme families, up from 681. Each is said as a plural, "shiny boats" and "sleepy goats", so a line needs no "a" or "an", and the pair still rhymes.

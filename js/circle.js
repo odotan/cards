@@ -149,7 +149,11 @@
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
   function step(dt) {
     const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k();
-    for (const b of balls) { if ((drag && b === drag.b) || (grow && b === grow.b)) continue; b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+    for (const b of balls) { if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
+      // v1.0.335 (Ofir 01:48): a marble you let go of glides on like an air hockey puck, then gravity takes it back to the pile
+      const gl = b.glide > 0 ? Math.min(1, b.glide / .35) : 0;
+      b.vy += g * dt * (1 - gl); b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.glide > 0) { const f = Math.exp(-2.6 * dt); b.vx *= f; b.vy *= f; b.glide -= dt; } }
     for (let it = 0; it < 6; it++) {
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
@@ -169,7 +173,7 @@
       }
     }
     // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
-    for (const b of balls) { const f = b.touch ? .93 : .995; b.vx *= f; b.vy *= f; b.touch = false; }
+    for (const b of balls) { const f = b.glide > 0 ? 1 : b.touch ? .93 : .995; b.vx *= f; b.vy *= f; b.touch = false; }
   }
 
   /* ---------- drawing ---------- */
@@ -280,14 +284,20 @@
   function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function pdown(e) {
     if (intro < 1) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) return;
-    cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n }; down = b;
+    cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0;
   }
   function pmove(e) {
     if (!drag) return; const [a, c] = pt(e), n = performance.now(), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
+    drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
   function pup(e) {
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
+    if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
+      const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
+      let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
+      b.vx = vx; b.vy = vy; b.glide = Math.min(1.1, .45 + sp / (3000 * k()));
+    }
     drag = null; down = null; if (quick) { b.vx = b.vy = 0; setTimeout(() => press(b), 110); }
   }
 

@@ -1,4 +1,4 @@
-// v1.0.333 (Ofir 01:24): bigger word lists for the poem, so a poem needs fewer words.
+// v1.0.334 (Ofir 01:24): bigger word lists for the poem, so a poem needs fewer words.
 // Every thing is said as a plural ("shiny boats"), so a line needs no "a" or "an", and the two things of a
 // pair still rhyme ("boats" and "goats"). The lists were found with WordNet, the CMU Pronouncing Dictionary
 // and word frequencies, then read by hand: plain, family-friendly words, spelled only one way, with no

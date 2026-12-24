@@ -617,7 +617,7 @@ window.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // v1.0.333 (Ofir 01:24): the big poem lists. A pick from them is fair among every entry not used yet in the
+    // v1.0.334 (Ofir 01:24): the big poem lists. A pick from them is fair among every entry not used yet in the
     // poem, and like the rhymes (v1.0.285) it doesn't use up the BIP39 limit. With "Leave them out" the entries
     // made from a BIP39 word are left out. A thing is a plural with one or two describing words, the second
     // one a colour or another describing word: "shiny boats", "sleepy little goats", "fluffy red coats".
@@ -692,7 +692,7 @@ window.addEventListener('DOMContentLoaded', function () {
         // the line: "at sunrise with her cousin she spots a little bug  while she finds a mug".
         const shape = choose(['second', 'first', 'neither'], state);
         // v1.0.131 (app): the first line may open with a time phrase too ("at dawn the fox spots ...")
-        // v1.0.333: only the poem's first line may open with a time phrase, so later lines are shorter
+        // v1.0.334: only the poem's first line may open with a time phrase, so later lines are shorter
         const start = (!lines.length && choose(['start', 'bare'], state) === 'start') ? pickNoun(POEM_STARTS, state) + ' ' : '';
         const withRel = shape === 'first' ? 'with ' + storyRelative(state, who) + ' ' : '';
         const opener = start + withRel + (lines.length ? who.subj : name);
@@ -804,7 +804,7 @@ window.addEventListener('DOMContentLoaded', function () {
         const pet = find('pet');
         if (pet) list = actionsFor(norm(pet.text));
       }
-      // v1.0.333: words from the big poem lists don't count toward the BIP39 limit, as when the poem was made
+      // v1.0.334: words from the big poem lists don't count toward the BIP39 limit, as when the poem was made
       const free = x => x.slot && (x.slot.table === POEM_ACTIONS || x.slot.table === POEM_DESCRIBE || x.slot.table === POEM_SIMPLE_COLORS || x.slot.tag === 'rhyme');
       const counted = edit.segments.filter(x => !free(x)).map(x => x.text).join(' ');
       if (free(seg)) return [...new Set(list)].filter(t => !others.has(norm(t)) && !(edit.cap === 0 && BIP_MADE && BIP_MADE.has(norm(t))));
