@@ -1,8 +1,10 @@
 # Name,   Type, SubType, Offset,   Size
 # Two app slots, so the development build can take a new version over Wi-Fi and go back to the old one
 # if the new one does not start. A USB flash writes ota_0 at 0x10000, as before.
-nvs,      data, nvs,     0x9000,   0x4000
+# The settings and a kept seed (nvs) sit after the app slots, from v0.0.19: the single release file covers
+# 0x0 up to the end of the app, so flashing it by USB no longer wipes them. 0x9000-0xd000 is left unused.
 otadata,  data, ota,     0xd000,   0x2000
 phy_init, data, phy,     0xf000,   0x1000
 ota_0,    app,  ota_0,   0x10000,  0x600000
 ota_1,    app,  ota_1,   0x610000, 0x600000
+nvs,      data, nvs,     0xC10000, 0x10000

@@ -31,3 +31,10 @@ USB flashing as now stops working. That is why they wait until the software is s
 An SD card is plain FAT: anyone with the card can read `PUCK/SEED.TXT`. An SD card also moves its blocks
 about inside, so a deleted file may still sit in its chips. Keep an exported card like the paper, or
 destroy it when you no longer need it.
+
+## Flashing by USB
+
+From v0.0.19 the settings and a kept seed sit at 0xC10000, after both app slots. The release file covers
+only 0x0 to the end of the app, so flashing it keeps them. A flasher's "erase the whole flash" option still
+wipes them, as does a factory reset. Before v0.0.19 the settings area was at 0x9000, inside the range the
+release file covers, so every USB flash wiped it.

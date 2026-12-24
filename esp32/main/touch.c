@@ -14,6 +14,7 @@
 #include <math.h>
 
 static i2c_master_dev_handle_t dev;
+static i2c_master_bus_handle_t bus;
 static bool swallow;
 
 static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
@@ -41,11 +42,20 @@ void touch_start(void) {
     i2c_master_bus_config_t bc = { .i2c_port = TP_I2C_PORT, .sda_io_num = TP_PIN_SDA, .scl_io_num = TP_PIN_SCL,
                                    .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,
                                    .flags.enable_internal_pullup = true };
-    i2c_master_bus_handle_t bus;
     ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
     i2c_device_config_t dc = { .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = TP_ADDR, .scl_speed_hz = 400000 };
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &dc, &dev));
     lv_indev_t *in = lv_indev_create();
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(in, read_cb);
+}
+
+/* I2C scan for Settings: asks every address on the touch chip's wires whether a chip answers there.
+   Fills found[] with the addresses that did and returns how many. */
+int touch_bus_scan(uint8_t *found, int cap) {
+    int n = 0;
+    if (!bus) return 0;
+    for (int a = 0x08; a < 0x78 && n < cap; a++)
+        if (i2c_master_probe(bus, a, 30) == ESP_OK) found[n++] = (uint8_t)a;
+    return n;
 }

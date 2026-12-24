@@ -3,6 +3,25 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.19 (2026-12-24), development build
+
+Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan.
+
+- **Settings survive a USB flash.** The settings and a seed kept on the puck now sit after the app slots in
+  the flash (partitions.csv), where the single release file doesn't reach. Until v0.0.18 every USB flash of
+  the release file wiped them. Flashing v0.0.19 itself still starts fresh once, because the table moves.
+- **Rotation**: 0 is now the way the puck is held, which was 90 before, so a fresh puck starts the right way
+  up. The screen is a dial like Brightness: turn a finger round the edge, or slide the number up or down, or
+  tap + above it and - below it. 5-degree steps, and it snaps to 0, 90, 180 and 270 when within 10 degrees.
+  The turn-left and turn-right icons are gone.
+- **Screensaver choices are independent**: dim only, turn off only, or both. The second line reads "Turn
+  display off after another" when both are on and "Turn display off after" when it is the only one. Both
+  lines are the same size.
+- **Brightness** moves in 5% steps.
+- **Chip scan** in Settings lists every chip that answers on the touch chip's I2C wires, with a likely part
+  for well-known addresses, to check whether this board has a motion sensor or a compass.
+- Not tried on the board yet.
+
 ## v0.0.18 (2026-12-24), development build
 
 Where the seed lives, a bouncing start-up and screensaver, and smoother screens.

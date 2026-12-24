@@ -37,7 +37,7 @@ void app_main(void) {
     lv_init();
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);
-    display_set_angle(setting_int("angle", 0));             /* the screen angle from Settings */
+    display_set_angle((setting_int("rot", 0) + 90) % 360);  /* the screen angle from Settings: 0 is the panel turned 90 */
     display_backlight(setting_brightness());          /* the light chosen last time */
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();

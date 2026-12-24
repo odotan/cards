@@ -33,6 +33,7 @@
 #include "coins.h"
 #include "nvs_flash.h"
 #include "seedstore.h"
+#include "touch.h"
 #include "audio_rx.h"
 #include "sdcard.h"
 #include "ui.h"
@@ -921,8 +922,9 @@ static lv_obj_t *bright_pct;
 static void big_bright_ev(lv_event_t *e) {
     lv_obj_t *a = lv_event_get_target(e);
     lv_event_code_t c = lv_event_get_code(e);
-    int v = (int)lv_arc_get_value(a);
-    if (c == LV_EVENT_VALUE_CHANGED) { display_backlight(v); lv_label_set_text_fmt(bright_pct, "%d%%", v); }
+    int v = ((int)lv_arc_get_value(a) + 2) / 5 * 5;          /* 5% steps */
+    if (v < 5) v = 5;
+    if (c == LV_EVENT_VALUE_CHANGED) { lv_arc_set_value(a, v); display_backlight(v); lv_label_set_text_fmt(bright_pct, "%d%%", v); }
     else if (c == LV_EVENT_RELEASED) setting_save_brightness(v);
 }
 static void screen_settings(lv_event_t *e);
@@ -1554,94 +1556,113 @@ static void settings_read(void) {
 static void screen_settings(lv_event_t *e);
 
 
-/* Screen angle: turns the whole picture, 5 degrees a press. The board has no motion sensor, so the picture
-   stays at the angle you set. */
+/* Screen angle: turns the whole picture. The board has no motion sensor, so the picture stays at the angle
+   you set. The angle shown is the user's: 0 is the way Ofir holds the puck, which is the panel turned 90. */
+#define ANGLE_BASE 90
 static lv_obj_t *angle_label;
-static void angle_step(lv_event_t *e) {
-    int d = (int)(intptr_t)lv_event_get_user_data(e);
-    int a = ((display_angle() + d) % 360 + 360) % 360;
-    display_set_angle(a);
-    lv_label_set_text_fmt(angle_label, "%d°", a);
+static int user_angle(void) { return ((display_angle() - ANGLE_BASE) % 360 + 360) % 360; }
+static void set_user_angle(int a) {
+    a = (a % 360 + 360) % 360;
+    if (a == user_angle()) return;
+    display_set_angle((a + ANGLE_BASE) % 360);
+    if (angle_label) lv_label_set_text_fmt(angle_label, "%d°", a);
+    click_play();
 }
+static int snap90(int a) {                                /* straight angles pull the last 10 degrees in */
+    int r = ((a % 90) + 90) % 90;
+    if (r && r <= 10) return a - r;
+    if (r >= 80) return a + 90 - r;
+    return a;
+}
+static void angle_step(lv_event_t *e) { set_user_angle(user_angle() + (int)(intptr_t)lv_event_get_user_data(e)); }
 static void screen_display(lv_event_t *e);
-static void angle_done(lv_event_t *e) { setting_save_int("angle", display_angle()); screen_display(NULL); }
-static void angle_reset(lv_event_t *e) { display_set_angle(0); lv_label_set_text(angle_label, "0°"); }
-/* Turn the picture by turning a finger round the screen, like the letter dial: grab anywhere near the rim
-   and the picture follows the finger, in 5-degree steps. The finger is followed on the glass itself, so the
-   picture turning under it doesn't make it jump. */
-static float turn_from; static int turn_start; static bool turning;
-static float glass_angle(void) {                          /* the finger's angle on the glass, in degrees */
+static void angle_done(lv_event_t *e) { setting_save_int("rot", user_angle()); screen_display(NULL); }
+/* Two ways to turn it with a finger. Round the edge: the picture follows the finger, in 5-degree steps,
+   snapping to the straight angles. Up and down in the middle, on the number: 5 degrees for every 18 pixels.
+   Both follow the finger on the glass itself, so the picture turning under it doesn't make it jump. */
+static float turn_from; static int turn_start, turn_mode; static lv_point_t turn_p0;   /* mode 1 rim, 2 number */
+static lv_point_t glass_point(void) {                     /* the finger on the glass, before the picture's turn */
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    return atan2f(p.y - LCD_R, p.x - LCD_R) * 57.29578f + display_angle();
+    float r = display_angle() * 0.0174533f, c = cosf(r), sn = sinf(r), dx = p.x - LCD_R, dy = p.y - LCD_R;
+    lv_point_t g = { (int32_t)lrintf(LCD_R + dx * c - dy * sn), (int32_t)lrintf(LCD_R + dx * sn + dy * c) };
+    return g;
 }
+static float glass_angle(void) { lv_point_t g = glass_point(); return atan2f(g.y - LCD_R, g.x - LCD_R) * 57.29578f; }
 static void angle_turn(lv_event_t *e) {
     lv_event_code_t code = lv_event_get_code(e);
-    lv_indev_t *in = lv_indev_active();
-    if (!in) return;
-    lv_point_t p; lv_indev_get_point(in, &p);
+    if (!lv_indev_active()) return;
     if (code == LV_EVENT_PRESSED) {
+        lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
         int dx = p.x - LCD_R, dy = p.y - LCD_R;
-        turning = dx * dx + dy * dy > 110 * 110;
-        if (turning) { turn_from = glass_angle(); turn_start = display_angle(); }
-    } else if (code == LV_EVENT_PRESSING && turning) {
+        turn_mode = dx * dx + dy * dy > 110 * 110 ? 1 : (abs(dx) < 70 && abs(dy) < 90) ? 2 : 0;
+        turn_from = glass_angle(); turn_p0 = glass_point(); turn_start = user_angle();
+    } else if (code == LV_EVENT_PRESSING && turn_mode == 1) {
         float d = glass_angle() - turn_from;
         while (d > 180) d -= 360;
         while (d < -180) d += 360;
-        int a = (((turn_start + (int)lrintf(d / 5) * 5) % 360) + 360) % 360;
-        if (a != display_angle()) { display_set_angle(a); lv_label_set_text_fmt(angle_label, "%d°", a); click_play(); }
-    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turning = false;
+        set_user_angle(snap90(turn_start + (int)lrintf(d / 5) * 5));
+    } else if (code == LV_EVENT_PRESSING && turn_mode == 2) {
+        lv_point_t g = glass_point();                     /* "up" as the picture was when the finger came down */
+        float r = (turn_start + ANGLE_BASE) * 0.0174533f, gx = g.x - turn_p0.x, gy = g.y - turn_p0.y;
+        float up = -(-gx * sinf(r) + gy * cosf(r));
+        set_user_angle(turn_start + (int)(up / 18) * 5);
+    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turn_mode = 0;
 }
-extern const lv_image_dsc_t icon_turn_left, icon_turn_right;
 static void screen_angle(lv_event_t *e) {
     lv_obj_t *s = new_screen();
+    lv_obj_t *dial = lv_arc_create(s);                    /* a dial like Brightness: turn a finger round it */
+    lv_obj_set_size(dial, 320, 320); lv_obj_center(dial);
+    lv_arc_set_rotation(dial, 135); lv_arc_set_bg_angles(dial, 0, 270); lv_arc_set_value(dial, 0);
+    lv_obj_remove_style(dial, NULL, LV_PART_KNOB); lv_obj_remove_flag(dial, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_color(dial, lv_color_hex(0x33405C), LV_PART_MAIN); lv_obj_set_style_arc_width(dial, 16, LV_PART_MAIN);
+    lv_obj_set_style_arc_opa(dial, LV_OPA_TRANSP, LV_PART_INDICATOR);
+    lv_obj_t *knob = lv_obj_create(s);                    /* the dial's mark: always at the picture's top */
+    lv_obj_set_size(knob, 28, 28); lv_obj_set_style_radius(knob, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(knob, LIGHT, 0); lv_obj_set_style_border_width(knob, 0, 0);
+    lv_obj_remove_flag(knob, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_pos(knob, LCD_R - 14, LCD_R - 152 - 14);
     lv_obj_t *t = text(s, "Rotation", &lv_font_montserrat_16, 200);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 56);
+    lv_obj_align(t, LV_ALIGN_CENTER, 0, -104);
     angle_label = text(s, "", &lv_font_montserrat_28, 140);
-    lv_label_set_text_fmt(angle_label, "%d°", display_angle());
-    lv_obj_align(angle_label, LV_ALIGN_CENTER, 0, -30);
-    lv_obj_t *h = text(s, "Turn a finger round the edge, or tap the arrows. It stays at this angle.", &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 86);
-    for (int i = 0; i < 2; i++) {                         /* turn left and turn right: 5 degrees a tap */
-        lv_obj_t *b = button(s, "", angle_step, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 72, 72); lv_obj_set_style_radius(b, 36, 0);
+    lv_label_set_text_fmt(angle_label, "%d°", user_angle());
+    lv_obj_align(angle_label, LV_ALIGN_CENTER, 0, -12);
+    for (int i = 0; i < 2; i++) {                         /* + right above the number, - right below: 5 degrees a tap */
+        lv_obj_t *b = button(s, i ? "-" : "+", angle_step, LV_EVENT_CLICKED, true);
+        lv_obj_set_size(b, 64, 44); lv_obj_set_style_radius(b, 22, 0);
         lv_obj_remove_event_cb(b, angle_step);
-        lv_obj_add_event_cb(b, angle_step, LV_EVENT_CLICKED, (void *)(intptr_t)(i ? 5 : -5));
-        lv_obj_add_flag(b, LV_OBJ_FLAG_EVENT_BUBBLE);
-        lv_obj_align(b, LV_ALIGN_CENTER, i ? 92 : -92, -30);
-        lv_obj_delete(lv_obj_get_child(b, 0));
-        lv_obj_t *im = lv_image_create(b); lv_image_set_src(im, i ? &icon_turn_right : &icon_turn_left);
-        lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0); lv_obj_set_style_image_recolor(im, LIGHT, 0);
-        lv_obj_center(im);
+        lv_obj_add_event_cb(b, angle_step, LV_EVENT_CLICKED, (void *)(intptr_t)(i ? -5 : 5));
+        lv_obj_add_event_cb(b, angle_step, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(i ? -5 : 5));
+        lv_obj_align(b, LV_ALIGN_CENTER, 0, i ? 40 : -64);
     }
+    lv_obj_t *h = text(s, "Turn round the edge, or slide the number", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
+    lv_obj_align(h, LV_ALIGN_CENTER, 0, 78);
     lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSING, NULL);
     lv_obj_add_event_cb(s, angle_turn, LV_EVENT_RELEASED, NULL);
     lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESS_LOST, NULL);
-    lv_obj_t *z = button(s, "Upright", angle_reset, LV_EVENT_CLICKED, true);
-    lv_obj_set_size(z, 140, 40); lv_obj_set_style_radius(z, 20, 0);
-    lv_obj_set_style_text_font(lv_obj_get_child(z, 0), &lv_font_montserrat_16, 0);
-    lv_obj_align(z, LV_ALIGN_TOP_MID, 0, PILL_Y - 20);
-    chord(s, "Done", angle_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    chord(s, "Done", angle_done, LV_EVENT_CLICKED, false, 294);   /* in the dial's gap at the bottom */
     show(s);
 }
 
-/* Dim display after N seconds; under it, turn off after N more seconds (only when dimming is on).
-   A tap wakes the screen; that tap does nothing else. */
+/* Two choices, each on its own: dim the display after N seconds, and turn it off after N seconds (counted
+   from the dimming when both are on). A tap wakes the screen; that tap does nothing else. */
 static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row;
+static const char *off_text(void) { return set_dim_on && set_off_on ? "Turn display off after another" : "Turn display off after"; }
 static int secs_step(int v, int d) { v += d; return v < 1 ? 1 : v > 600 ? 600 : v; }   /* 1-second steps; hold to run */
 static void dim_paint(void) {
     lv_label_set_text_fmt(dim_val, "%d", set_dim_s);
     lv_label_set_text_fmt(off_val, "%d", set_off_s);
-    if (set_dim_on) lv_obj_remove_state(off_box, LV_STATE_DISABLED); else lv_obj_add_state(off_box, LV_STATE_DISABLED);
-    lv_obj_set_style_opa(off_row, set_dim_on ? LV_OPA_COVER : LV_OPA_40, 0);
+    lv_checkbox_set_text(off_box, off_text());
+    lv_obj_set_style_opa(lv_obj_get_parent(dim_val), set_dim_on ? LV_OPA_COVER : LV_OPA_60, 0);
+    lv_obj_set_style_opa(off_row, set_off_on ? LV_OPA_COVER : LV_OPA_60, 0);
 }
 static void dim_ev(lv_event_t *e) {
     int k = (int)(intptr_t)lv_event_get_user_data(e);
     if (k == 0) set_dim_on = lv_obj_has_state(dim_box, LV_STATE_CHECKED);
     else if (k == 1) set_off_on = lv_obj_has_state(off_box, LV_STATE_CHECKED);
     else if (k == 2 || k == 3) set_dim_s = secs_step(set_dim_s, k == 2 ? -1 : 1);
-    else if (set_dim_on) set_off_s = secs_step(set_off_s, k == 4 ? -1 : 1);
+    else set_off_s = secs_step(set_off_s, k == 4 ? -1 : 1);
     dim_paint();
 }
 static void dim_done(lv_event_t *e) {
@@ -1657,7 +1678,7 @@ static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv
     lv_obj_set_style_text_color(row, LIGHT, 0);
     *box = lv_checkbox_create(row);
     lv_checkbox_set_text(*box, t);
-    lv_obj_set_style_text_font(*box, text_w(t, &lv_font_montserrat_16) > 240 ? &lv_font_montserrat_14 : &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(*box, &lv_font_montserrat_16, 0);   /* both lines the same size */
     lv_obj_set_style_text_color(*box, LIGHT, 0);
     lv_obj_set_style_border_color(*box, LIGHT, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(*box, NAVY, LV_PART_INDICATOR);
@@ -1685,7 +1706,7 @@ static void screen_dim(lv_event_t *e) {
     lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
     check_row(s, "Dim display after", set_dim_on, 70, 0, &dim_box, &dim_val);
-    off_row = check_row(s, "and turn off display after another", set_off_on, 164, 1, &off_box, &off_val);
+    off_row = check_row(s, off_text(), set_off_on, 164, 1, &off_box, &off_val);
     lv_obj_t *h = text(s, "A tap wakes it", &lv_font_montserrat_12, 200);   /* the second time counts from the dimming */
     lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 256);
@@ -1736,6 +1757,40 @@ static void load_from_card(lv_event_t *e) {
     memzero(words, sizeof words); memzero(pass, sizeof pass);
     if (w) confirm_seed(w, "From the SD card");
 }
+/* Chip scan: lists every chip that answers on the I2C wires the touch chip uses, with a likely part for
+   addresses that are well known, to see whether this board has a motion sensor or a compass. */
+static const struct { uint8_t a; const char *name; bool motion; } known_i2c[] = {
+    { 0x0C, "AK09918 compass", true }, { 0x0D, "QMC5883L compass", true }, { 0x15, "CST816 touch chip", false },
+    { 0x18, "LIS3DH motion or ES8311 sound chip", true }, { 0x19, "LIS2DH motion sensor", true },
+    { 0x1C, "LIS3MDL compass or MMA845x motion", true }, { 0x1D, "ADXL345 or MMA845x motion", true },
+    { 0x1E, "HMC5883L or LIS3MDL compass", true }, { 0x20, "TCA9554 pin expander", false }, { 0x34, "AXP power chip", false },
+    { 0x38, "FT6336 touch chip", false }, { 0x40, "ES7210 sound chip or INA219", false }, { 0x51, "PCF8563 clock", false },
+    { 0x53, "ADXL345 motion sensor", true }, { 0x68, "MPU6050 or BMI160 motion sensor", true },
+    { 0x69, "MPU6050 or BMI160 motion sensor", true }, { 0x6A, "QMI8658 or LSM6DS motion sensor", true },
+    { 0x6B, "QMI8658 or LSM6DS motion sensor", true }, { 0x76, "BMP280 or BME280 air pressure", false },
+    { 0x77, "BMP280 or BME280 air pressure", false },
+};
+static void screen_chips(lv_event_t *e) {
+    uint8_t found[32];
+    int n = touch_bus_scan(found, 32);
+    static char b[900];
+    int o = 0; bool motion = false;
+    for (int i = 0; i < n && o < (int)sizeof b - 60; i++) {
+        const char *name = "unknown chip";
+        for (size_t k = 0; k < sizeof known_i2c / sizeof known_i2c[0]; k++)
+            if (known_i2c[k].a == found[i]) { name = known_i2c[k].name; motion |= known_i2c[k].motion; }
+        o += snprintf(b + o, sizeof b - o, "0x%02X  %s\n", found[i], name);
+    }
+    if (!n) snprintf(b, sizeof b, "No chip answered.\n");
+    lv_obj_t *s = new_screen(), *c = body(s, ACT_TOP - 8);
+    text(c, "Chip scan", &lv_font_montserrat_20, 240);
+    text(c, motion ? "A chip that may be a motion sensor or compass answered." : "No motion sensor or compass answered.", &lv_font_montserrat_14, 240);
+    lv_obj_t *l = text(c, b, &lv_font_montserrat_14, 260);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_LEFT, 0);
+    text(c, "On the touch chip's wires (pins 7 and 8). A name is a guess from the address.", &lv_font_montserrat_12, 240);
+    chord(s, "Done", settings_back, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
     { "Microphone", again_mic, 0 },
@@ -1743,6 +1798,7 @@ static const menu_item set_items[] = {
     { "Word list practice", screen_practice, 0 },
     { "Set up again", again_screen, 0 },
     { "Click wheel test", screen_wheel, 0 },
+    { "Chip scan", screen_chips, 0 },
     { "Export to the SD card", screen_export, 0 },
     { "Delete the seed", screen_wipe, 0 },
     { "Erase the SD card", screen_wipe, 1 },
@@ -2357,10 +2413,11 @@ static void saver_hide(lv_timer_t *t) {
 }
 static void sleep_check(void) {
     if (saver && !display_sleeping() && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);   /* woken: a second, then lift */
-    if (keep_awake || !set_dim_on) { display_wake(); return; }
+    if (keep_awake || (!set_dim_on && !set_off_on)) { display_wake(); return; }
     uint32_t idle = lv_display_get_inactive_time(NULL);
-    int level = idle > (uint32_t)set_dim_s * 1000 ? 1 : 0;
-    if (level && set_off_on && idle > (uint32_t)(set_dim_s + set_off_s) * 1000) level = 2;
+    uint32_t dim_ms = set_dim_on ? (uint32_t)set_dim_s * 1000 : UINT32_MAX;
+    uint32_t off_ms = set_off_on ? (uint32_t)((set_dim_on ? set_dim_s : 0) + set_off_s) * 1000 : UINT32_MAX;
+    int level = idle > off_ms ? 2 : idle > dim_ms ? 1 : 0;
     if (level > display_sleeping()) {
         display_sleep(level);
         if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
