@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.288 (2026-12-24)
+Links inside pop-ups look like links.
+
+- A link inside a pop-up, such as "Phrase or seed? How this app is different", "Leave them out", "Play without a key" and "Show it as a QR code", is now plain underlined text in the pop-up's own color. Before, it picked up the page's colored gradient button style.
+
 ## v1.0.287 (2026-12-24)
 Phrase or seed? is a card like the sections under it.
 
