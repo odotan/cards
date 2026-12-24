@@ -50,8 +50,14 @@
 #include "esp_system.h"
 #include <math.h>
 
-#define NAVY  lv_color_hex(0x1C2840)
-#define LIGHT lv_color_hex(0xC8D3EA)
+/* The palette: pairs of a light colour and its dark ink, the first pair the base (navy screens, light buttons).
+   The default is the app's seven colours (PASTELS in index.html), Deep Blue first. Settings > Colours changes it. */
+#define PAL_MAX 10
+static uint32_t pal_c[PAL_MAX][2] = { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 },
+                                      { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } };   /* Deep Blue, Glacier, Burgundy, Lavender, Sage, Citrus, Indigo */
+static int pal_n = 7;
+#define NAVY  lv_color_hex(pal_c[0][1])
+#define LIGHT lv_color_hex(pal_c[0][0])
 #define WARN  lv_color_hex(0xF0EDC2)
 #if CONFIG_PUCK_DEV_UPDATE
 #define PUCK_BUILD " dev " LV_SYMBOL_WIFI          /* never mistaken for the offline build */
@@ -117,8 +123,8 @@ static lv_obj_t *new_screen(void) {
     keep_awake = false;
     lv_obj_t *s = lv_obj_create(NULL);
     lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);           /* the dome reaches past the screen's edge */
-    lv_obj_set_style_bg_color(s, lv_color_hex(0x25345A), 0);    /* a soft sheen, like the app: lighter at the top, */
-    lv_obj_set_style_bg_grad_color(s, lv_color_hex(0x141C31), 0);   /* the navy deepening towards the bottom */
+    lv_obj_set_style_bg_color(s, lv_color_lighten(NAVY, 18), 0);    /* a soft sheen, like the app: lighter at the top, */
+    lv_obj_set_style_bg_grad_color(s, lv_color_darken(NAVY, 70), 0);   /* the navy deepening towards the bottom */
     lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_VER, 0);
     lv_obj_set_style_text_color(s, LIGHT, 0);
     lv_obj_set_scrollbar_mode(s, LV_SCROLLBAR_MODE_OFF);
@@ -210,7 +216,7 @@ static void round_scroll(lv_event_t *e) { round_scroll_now(lv_event_get_current_
    itself, a flat-topped segment that the round edge finishes off, always in place; a second choice is an
    outlined pill just above it; the text sits in the middle, where the circle is widest, and only the text
    scrolls, never the buttons. Text is always light on the dark blue (or dark blue on light). */
-#define QUIET lv_color_hex(0x33405C)
+#define QUIET lv_color_mix(LIGHT, NAVY, 30)                /* the base's light colour, a little of it in the navy */
 #define ACT_TOP 276                                /* the bottom action: a dome whose top is at this line */
 #define ACT_TOP_QR 312                             /* under a full-size QR code, which ends at 307 */
 #define PILL_Y 224                                 /* a second choice, above the bottom action */
@@ -386,7 +392,7 @@ static lv_obj_t *edge_ring(lv_obj_t *parent) {
     lv_arc_set_value(a, 0);
     lv_obj_remove_style(a, NULL, LV_PART_KNOB);
     lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, QUIET, LV_PART_MAIN);
     lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
     lv_obj_set_style_arc_width(a, 8, LV_PART_MAIN);
     lv_obj_set_style_arc_width(a, 8, LV_PART_INDICATOR);
@@ -421,7 +427,7 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     lv_arc_set_range(a, 0, 100);                          /* 0 to 100 along the arc, so 50 is its middle; 5 is the least */
     lv_arc_set_value(a, setting_brightness());
     lv_obj_add_flag(a, LV_OBJ_FLAG_ADV_HITTEST);
-    lv_obj_set_style_arc_color(a, lv_color_hex(bright_dark ? 0x33405C : 0xA2AFCB), LV_PART_MAIN);   /* a clear track, */
+    lv_obj_set_style_arc_color(a, (bright_dark ? QUIET : lv_color_mix(NAVY, LIGHT, 50)), LV_PART_MAIN);   /* a clear track, */
     lv_obj_set_style_arc_color(a, bright_dark ? LIGHT : NAVY, LV_PART_INDICATOR);   /* the lit part solid, no thin edges */
     lv_obj_set_style_arc_width(a, 8, LV_PART_MAIN);
     lv_obj_set_style_arc_width(a, 8, LV_PART_INDICATOR);
@@ -1199,7 +1205,7 @@ static void screen_brightness(lv_event_t *e) {
     lv_arc_set_bg_angles(a, 0, 270);
     lv_arc_set_range(a, 0, 100);                          /* 0 to 100 along the arc, so 50 is its middle; 5 is the least */
     lv_arc_set_value(a, setting_brightness());
-    lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, QUIET, LV_PART_MAIN);
     lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
     lv_obj_set_style_arc_width(a, 16, LV_PART_MAIN);
     lv_obj_set_style_arc_width(a, 16, LV_PART_INDICATOR);
@@ -1261,7 +1267,7 @@ static void tw_paint(void) {
     else {                                               /* a round light behind the letter under the finger */
         float a = tw_base(tw_hover) * (float)M_PI / 180.0f, r = TW_R - 10;
         lv_obj_set_pos(tw_bubble, (int)lrintf(LCD_R + sinf(a) * r) - 25, (int)lrintf(LCD_R - cosf(a) * r) - 25);
-        lv_obj_set_style_bg_color(tw_bubble, tw_ok[tw_hover] ? LIGHT : lv_color_hex(0x33405C), 0);
+        lv_obj_set_style_bg_color(tw_bubble, tw_ok[tw_hover] ? LIGHT : QUIET, 0);
         lv_obj_remove_flag(tw_bubble, LV_OBJ_FLAG_HIDDEN);
     }
     if (tw_big) {                                        /* the finger hides the letter, so it shows big in the middle too */
@@ -1314,7 +1320,7 @@ static void word_roller_style(lv_obj_t *r) {
     lv_obj_set_style_text_font(r, &lv_font_montserrat_28, LV_PART_SELECTED);
 }
 static void tw_add_word(const char *w);
-#define TYPE_BG 0x1C2840                                 /* Deep Blue, the app's dark base colour */                                 /* one flat shade, so the fades have no edge */
+#define TYPE_BG (pal_c[0][1])                            /* the base's dark colour (Deep Blue by default) */                                 /* one flat shade, so the fades have no edge */
 static void tw_use_or_list(lv_event_t *e) {
     if (tw_pre[0] && tw_troll) { char w[16]; lv_roller_get_selected_str(tw_troll, w, sizeof w); tw_add_word(w); }
     else tw_open_list(e);
@@ -1723,9 +1729,6 @@ static void menu_tap(lv_event_t *e) {
 #define MM_MAX 6
 /* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
-static const uint32_t PAL[7][2] = { { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xC8D3EA, 0x1C2840 }, { 0xD7C8EA, 0x2C1C40 },
-                                    { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } };   /* Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo */
-static const uint8_t MM_PAL[MM_MAX] = { 2, 0, 3, 4, 5, 1 };   /* the main marble Deep Blue, then Glacier, Lavender, Sage, Citrus, Burgundy */
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in; } mm_ball;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
@@ -1794,7 +1797,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_shadow_width(b, 0, 0);
         lv_obj_set_style_pad_all(b, 0, 0);
-        const uint32_t *pc = PAL[MM_PAL[i]];
+        const uint32_t *pc = pal_c[i % pal_n];                /* the main marble the base colour, then the palette in order */
         lv_obj_set_style_bg_color(b, lv_color_hex(pc[0]), 0);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
         lv_obj_set_style_bg_color(b, lv_color_white(), LV_STATE_PRESSED);
@@ -1990,7 +1993,7 @@ static void poem_show(void) {
     lv_obj_set_size(poem_bar, 348, 348); lv_obj_center(poem_bar);
     lv_obj_remove_style(poem_bar, NULL, LV_PART_KNOB); lv_obj_remove_flag(poem_bar, LV_OBJ_FLAG_CLICKABLE);
     lv_arc_set_bg_angles(poem_bar, 315, 45);
-    lv_obj_set_style_arc_color(poem_bar, lv_color_hex(0x33405C), LV_PART_MAIN); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(poem_bar, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_MAIN);
     lv_obj_set_style_arc_color(poem_bar, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_INDICATOR);
     lv_obj_add_event_cb(poem_box, poem_scrolled, LV_EVENT_SCROLL, NULL);
     static const char *const bl[2] = { "New poem", "Written down" };
@@ -2251,6 +2254,10 @@ static void settings_read(void) {
     set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 30);
     set_sav_on = setting_int("sav_on", 1); set_sav_s = setting_int("sav_s", 5);
     set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 5);
+    if (setting_int("paln", 0) >= 2) {                     /* a palette chosen in Settings > Colours */
+        pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
+        for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); pal_c[i][0] = (uint32_t)setting_int(k, 0xC8D3EA); snprintf(k, sizeof k, "pl%d", 2 * i + 1); pal_c[i][1] = (uint32_t)setting_int(k, 0x1C2840); }
+    }
     set_qr_on = setting_int("qr_on", 1); set_qr_s = setting_int("qr_s", 60);   /* Ofir, Dec 24: the screensaver on code screens too, later */
 }
 static void screen_settings(lv_event_t *e);
@@ -2314,7 +2321,7 @@ static void screen_angle(lv_event_t *e) {
     lv_obj_set_size(dial, 320, 320); lv_obj_center(dial);
     lv_arc_set_rotation(dial, 135); lv_arc_set_bg_angles(dial, 0, 270); lv_arc_set_value(dial, 0);
     lv_obj_remove_style(dial, NULL, LV_PART_KNOB); lv_obj_remove_flag(dial, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_color(dial, lv_color_hex(0x33405C), LV_PART_MAIN); lv_obj_set_style_arc_width(dial, 16, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(dial, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(dial, 16, LV_PART_MAIN);
     lv_obj_set_style_arc_opa(dial, LV_OPA_TRANSP, LV_PART_INDICATOR);
     lv_obj_t *knob = lv_obj_create(s);                    /* the dial's mark: always at the picture's top */
     lv_obj_set_size(knob, 28, 28); lv_obj_set_style_radius(knob, LV_RADIUS_CIRCLE, 0);
@@ -2533,9 +2540,143 @@ static void load_from_card(lv_event_t *e) {
     memzero(words, sizeof words); memzero(pass, sizeof pass);
     if (w) confirm_seed(w, "From the SD card");
 }
+
+/* ---------------- Settings > Colours: the palette (Ofir, Dec 24) ----------------
+   A palette is a list of pairs, a light colour and its dark ink, the first pair the base: the screens take its
+   dark colour and the main buttons its light one. The same shape as the app's PASTELS. Pick one of a few
+   well-known palettes, make one from a colour, or set each colour yourself, and add or take away colours. */
+typedef struct { const char *name; int n; uint32_t c[PAL_MAX][2]; } palette_t;
+static const palette_t PRESETS[] = {
+    { "Pastels (the app's)", 7, { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 }, { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } } },
+    { "Nord", 7, { { 0xD8DEE9, 0x2E3440 }, { 0x88C0D0, 0x2E3440 }, { 0xA3BE8C, 0x2E3440 }, { 0xEBCB8B, 0x2E3440 }, { 0xD08770, 0x2E3440 }, { 0xB48EAD, 0x2E3440 }, { 0x81A1C1, 0x2E3440 } } },
+    { "Catppuccin", 7, { { 0xB4BEFE, 0x1E1E2E }, { 0x89DCEB, 0x1E1E2E }, { 0xF5C2E7, 0x1E1E2E }, { 0xA6E3A1, 0x1E1E2E }, { 0xF9E2AF, 0x1E1E2E }, { 0xFAB387, 0x1E1E2E }, { 0xCBA6F7, 0x1E1E2E } } },
+    { "Solarized", 7, { { 0xEEE8D5, 0x002B36 }, { 0x2AA198, 0xFDF6E3 }, { 0x268BD2, 0xFDF6E3 }, { 0x859900, 0xFDF6E3 }, { 0xB58900, 0xFDF6E3 }, { 0xCB4B16, 0xFDF6E3 }, { 0x6C71C4, 0xFDF6E3 } } },
+    { "Dracula", 7, { { 0xBD93F9, 0x282A36 }, { 0x8BE9FD, 0x282A36 }, { 0xFF79C6, 0x282A36 }, { 0x50FA7B, 0x282A36 }, { 0xF1FA8C, 0x282A36 }, { 0xFFB86C, 0x282A36 }, { 0xFF5555, 0x282A36 } } },
+};
+#define N_PRESETS ((int)(sizeof PRESETS / sizeof PRESETS[0]))
+static uint32_t pal_keep[PAL_MAX][2]; static int pal_keep_n;   /* the palette before a try, for Back */
+static void pal_save(void) {
+    setting_save_int("paln", pal_n);
+    for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); setting_save_int(k, (int)pal_c[i][0]); snprintf(k, sizeof k, "pl%d", 2 * i + 1); setting_save_int(k, (int)pal_c[i][1]); }
+}
+static void pal_hold(void) { memcpy(pal_keep, pal_c, sizeof pal_c); pal_keep_n = pal_n; }
+static void pal_restore(void) { memcpy(pal_c, pal_keep, sizeof pal_c); pal_n = pal_keep_n; }
+static uint32_t hex_of(lv_color_t c) { return ((uint32_t)c.red << 16) | ((uint32_t)c.green << 8) | c.blue; }
+static void pal_pair_from_hue(int i, int hue) {          /* a soft light colour and a deep ink of the same hue */
+    pal_c[i][0] = hex_of(lv_color_hsv_to_rgb((uint16_t)hue, 18, 92));
+    pal_c[i][1] = hex_of(lv_color_hsv_to_rgb((uint16_t)hue, 50, 24));
+}
+static void screen_colours(lv_event_t *e);
+static void settings_back(lv_event_t *e);
+static void pal_dots(lv_obj_t *s, int y) {                /* the whole palette in a row of small round swatches */
+    int d = pal_n > 7 ? 22 : 26, gap = 6, w = pal_n * d + (pal_n - 1) * gap;
+    for (int i = 0; i < pal_n; i++) {
+        lv_obj_t *o = lv_obj_create(s);
+        lv_obj_remove_style_all(o);
+        lv_obj_set_size(o, d, d); lv_obj_set_pos(o, LCD_R - w / 2 + i * (d + gap), y);
+        lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(pal_c[i][0]), 0);
+        lv_obj_set_style_border_width(o, 3, 0); lv_obj_set_style_border_color(o, lv_color_hex(pal_c[i][1]), 0);
+        lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    }
+}
+static void pal_pick(lv_event_t *e) {
+    const palette_t *p = &PRESETS[menu_arg];
+    pal_n = p->n; memcpy(pal_c, p->c, sizeof pal_c); pal_save();
+    screen_colours(NULL);                                 /* the marbles drop in in the new colours */
+}
+static void screen_palettes(lv_event_t *e) {
+    static menu_item it[N_PRESETS + 1];
+    for (int i = 0; i < N_PRESETS; i++) it[i] = (menu_item){ PRESETS[i].name, pal_pick, i };
+    it[N_PRESETS] = (menu_item){ "Back", screen_colours, 0 };
+    lv_obj_t *s = new_screen();
+    menu_list(s, "PALETTES", it, N_PRESETS + 1, "Well-known palettes, made into light and dark pairs", 0);
+    show(s);
+}
+/* Make one: a starting colour and the others spread round the colour wheel from it, all soft, each with its ink. */
+static int pal_hue;
+static void pal_make(void) {
+    pal_n = 7;
+    for (int i = 0; i < pal_n; i++) pal_pair_from_hue(i, (pal_hue + i * 137) % 360);   /* the golden angle: neighbours never alike */
+}
+static void screen_make_pal(lv_event_t *e);
+static void make_keep(lv_event_t *e) { pal_save(); screen_colours(NULL); }
+static void make_another(lv_event_t *e) { pal_hue = (pal_hue + 47) % 360; pal_make(); screen_make_pal(NULL); }
+static void make_back(lv_event_t *e) { pal_restore(); screen_colours(NULL); }
+static void screen_make_pal(lv_event_t *e) {
+    static const menu_item it[] = { { "Keep it", make_keep, 0 }, { "Another", make_another, 0 }, { "Back", make_back, 0 } };
+    if (e) { pal_hold(); pal_hue = (int)(lv_tick_get() % 360); pal_make(); }   /* from the menu: a new starting colour */
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "MAKE A PALETTE", it, 3, "Seven colours spread round the wheel from one");
+    pal_dots(s, 104);
+    show(s);
+}
+/* My colours: each colour in turn, big in the middle; tap a colour on the rim to change it. */
+static int myc_i; static lv_obj_t *myc_big, *myc_big_l, *myc_lab;
+static void myc_paint(void) {
+    lv_obj_set_style_bg_color(myc_big, lv_color_hex(pal_c[myc_i][0]), 0);
+    lv_obj_set_style_text_color(myc_big_l, lv_color_hex(pal_c[myc_i][1]), 0);
+    lv_label_set_text_fmt(myc_lab, myc_i == 0 ? "Colour 1 of %d: the base" : "Colour %d of %d", myc_i + 1, pal_n);
+}
+static void screen_my_colours(lv_event_t *e);
+static void myc_hue(lv_event_t *e) { int h = (int)(intptr_t)lv_event_get_user_data(e); if (h < 0) { int g = -h - 1; pal_c[myc_i][0] = g ? 0xE6E6E6 : 0xD9D4CC; pal_c[myc_i][1] = g ? 0x222222 : 0x2B2620; } else pal_pair_from_hue(myc_i, h); click_play(); myc_paint(); }
+static void myc_step(lv_event_t *e) { int d = (int)(intptr_t)lv_event_get_user_data(e); myc_i = (myc_i + d + pal_n) % pal_n; click_play(); myc_paint(); }
+static void myc_add(lv_event_t *e) { if (pal_n >= PAL_MAX) return; myc_i = pal_n++; pal_pair_from_hue(myc_i, (myc_i * 137) % 360); click_play(); screen_my_colours(NULL); }
+static void myc_remove(lv_event_t *e) { if (pal_n <= 2 || myc_i == 0) return; memmove(pal_c[myc_i], pal_c[myc_i + 1], (size_t)(pal_n - myc_i - 1) * sizeof pal_c[0]); pal_n--; if (myc_i >= pal_n) myc_i = pal_n - 1; click_play(); screen_my_colours(NULL); }
+static void myc_done(lv_event_t *e) { pal_save(); screen_colours(NULL); }
+static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r) {
+    lv_obj_t *b = lv_button_create(s);
+    lv_obj_set_size(b, 2 * r, 2 * r); lv_obj_set_pos(b, cx - r, cy - r);
+    lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_bg_color(b, QUIET, 0); lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, (void *)arg);
+    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_center(l);
+    return b;
+}
+static void screen_my_colours(lv_event_t *e) {
+    if (e) myc_i = 0;
+    lv_obj_t *s = new_screen();
+    for (int k = 0; k < 26; k++) {                        /* 24 colours round the rim, and two greys at the bottom */
+        float a = (-90 + k * 360.0f / 26) * 0.0174533f;
+        int cx = LCD_R + (int)lrintf(cosf(a) * 158), cy = LCD_R + (int)lrintf(sinf(a) * 158);
+        lv_obj_t *d = lv_obj_create(s);
+        lv_obj_remove_style_all(d);
+        lv_obj_set_size(d, 30, 30); lv_obj_set_pos(d, cx - 15, cy - 15);
+        lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+        int h = k < 24 ? k * 15 : -(k - 23);
+        lv_obj_set_style_bg_color(d, h >= 0 ? lv_color_hsv_to_rgb((uint16_t)h, 40, 90) : lv_color_hex(h == -1 ? 0xD9D4CC : 0xE6E6E6), 0);
+        lv_obj_set_ext_click_area(d, 6);
+        lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(d, myc_hue, LV_EVENT_CLICKED, (void *)(intptr_t)h);
+    }
+    myc_lab = text(s, "", &lv_font_montserrat_14, 200);
+    lv_obj_set_style_text_color(myc_lab, lv_color_hex(0xA3B0CC), 0);
+    lv_obj_align(myc_lab, LV_ALIGN_TOP_MID, 0, 62);
+    myc_big = lv_obj_create(s);
+    lv_obj_remove_style_all(myc_big);
+    lv_obj_set_size(myc_big, 104, 104); lv_obj_align(myc_big, LV_ALIGN_CENTER, 0, -10);
+    lv_obj_set_style_radius(myc_big, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(myc_big, LV_OPA_COVER, 0);
+    myc_big_l = lv_label_create(myc_big); lv_label_set_text(myc_big_l, "Aa");
+    lv_obj_set_style_text_font(myc_big_l, &lv_font_montserrat_28, 0); lv_obj_center(myc_big_l);
+    small_round(s, LV_SYMBOL_LEFT, myc_step, -1, LCD_R - 88, LCD_R - 10, 22);
+    small_round(s, LV_SYMBOL_RIGHT, myc_step, 1, LCD_R + 88, LCD_R - 10, 22);
+    small_round(s, LV_SYMBOL_PLUS, myc_add, 0, LCD_R - 34, LCD_R + 70, 20);
+    small_round(s, LV_SYMBOL_MINUS, myc_remove, 0, LCD_R + 34, LCD_R + 70, 20);
+    chord(s, "Done", myc_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    myc_paint();
+    show(s);
+}
+static void screen_colours(lv_event_t *e) {
+    static const menu_item it[] = { { "Palettes", screen_palettes, 0 }, { "Make one", screen_make_pal, 0 }, { "My colours", screen_my_colours, 0 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "COLOURS", it, 4, "The palette now in use");
+    pal_dots(s, 90);
+    show(s);
+}
 static void screen_wheel(lv_event_t *e);
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
+    { "Colours", screen_colours, 0 },
     { "Microphone", again_mic, 0 },
     { "Sound test", screen_sound_test, 0 },
     { "Word list practice", screen_practice, 0 },

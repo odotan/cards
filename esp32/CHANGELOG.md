@@ -3,6 +3,22 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.292 (2026-12-24), development build
+
+Ofir: let people change the palette, add colours, and make one from well-known palettes.
+
+- **Settings > Colours.** The palette now in use shows as a row of swatches, over four marbles:
+  - **Palettes:** Pastels (the app's, the default), Nord, Catppuccin, Solarized and Dracula, each made into
+    light and dark pairs. Tapping one switches the whole puck to it at once.
+  - **Make one:** seven soft colours spread round the colour wheel from a starting colour (the golden angle,
+    so neighbours never look alike), each with a deep ink of its own hue. Keep it, or try Another.
+  - **My colours:** each colour in turn, big in the middle. Tap one of 24 colours round the rim (or the two
+    greys) to change it, the arrows for the next colour, plus to add a colour (up to 10), minus to take one away.
+    The first colour is the base: the screens take its dark colour and the main buttons its light one.
+- A palette is the same shape as the app's PASTELS (pairs of light and dark), so the app can share them.
+- Every colour on the puck now comes from the palette; the in-between shades are worked out from the base pair.
+- Not tried on the board yet.
+
 ## v1.0.291 (2026-12-24), development build
 
 Ofir: use the app's colours on the puck.
