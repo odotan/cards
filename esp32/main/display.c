@@ -45,7 +45,10 @@ static int32_t rot_c = 1 << 16, rot_s = 0;                 /* cos and sin of the
 static bool full_next;                                     /* the angle changed: send the whole frame once */
 
 static volatile int done_k;                                /* strips finish in the order they were sent */
+static lv_display_t *the_disp;
+static volatile bool direct;                               /* turned: whole frames from PSRAM; upright: LVGL's own strips */
 static bool flush_done(esp_lcd_panel_io_handle_t h, esp_lcd_panel_io_event_data_t *e, void *ctx) {
+    if (!direct) { lv_display_flush_ready(the_disp); return false; }
     BaseType_t woke = pdFALSE;
     xSemaphoreGiveFromISR(strip_free[done_k], &woke);
     done_k ^= 1;
@@ -87,7 +90,6 @@ static void send_area(int x1, int y1, int x2, int y2) {    /* not turned: straig
 }
 static void send_turned(void) {                            /* every panel pixel, from the turned frame */
     const int cx = LCD_W / 2, cy = LCD_H / 2;
-    const uint16_t bg = 0;
     for (int y = 0; y < LCD_H; y += STRIP_LINES) {
         uint16_t *o = next_strip();
         for (int yy = y; yy < y + STRIP_LINES; yy++) {
@@ -97,7 +99,9 @@ static void send_turned(void) {                            /* every panel pixel,
             int32_t fy = (-dx * rot_s + dy * rot_c) + (cy << 16) + (1 << 15);
             for (int x = 0; x < LCD_W; x++) {
                 int sx = fx >> 16, sy = fy >> 16;
-                uint16_t v = (unsigned)sx < LCD_W && (unsigned)sy < LCD_H ? frame[sy * LCD_W + sx] : bg;
+                sx = sx < 0 ? 0 : sx >= LCD_W ? LCD_W - 1 : sx;   /* past the frame's edge: repeat the edge, so the */
+                sy = sy < 0 ? 0 : sy >= LCD_H ? LCD_H - 1 : sy;   /* round edge shows the same colour right to the end */
+                uint16_t v = frame[sy * LCD_W + sx];
                 *o++ = (uint16_t)(v << 8 | v >> 8);
                 fx += rot_c; fy -= rot_s;
             }
@@ -108,6 +112,11 @@ static void send_turned(void) {                            /* every panel pixel,
 
 static lv_area_t dirty; static bool have_dirty;
 static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
+    if (!direct) {                                         /* upright: as before, fast from internal memory */
+        lv_draw_sw_rgb565_swap(px, (uint32_t)lv_area_get_size(a));
+        send_rect(a->x1, a->y1, a->x2, a->y2, (uint16_t *)px);
+        return;                                            /* flush_done says when it has gone */
+    }
     if (!have_dirty) { dirty = *a; have_dirty = true; }
     else { dirty.x1 = LV_MIN(dirty.x1, a->x1); dirty.y1 = LV_MIN(dirty.y1, a->y1); dirty.x2 = LV_MAX(dirty.x2, a->x2); dirty.y2 = LV_MAX(dirty.y2, a->y2); }
     if (lv_display_flush_is_last(disp)) {
@@ -121,6 +130,12 @@ static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
 
 void display_set_angle(int deg) {
     deg = ((deg % 360) + 360) % 360;
+    bool want = deg != 0;
+    if (want != direct && the_disp) {                      /* switch how frames are drawn */
+        direct = want;
+        if (want) lv_display_set_buffers(the_disp, frame, NULL, LCD_W * LCD_H * 2, LV_DISPLAY_RENDER_MODE_DIRECT);
+        else lv_display_set_buffers(the_disp, strip[0], strip[1], LCD_W * STRIP_LINES * 2, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    }
     float r = deg * 3.14159265f / 180.0f;
     rot_c = (int32_t)lrintf(cosf(r) * 65536.0f);
     rot_s = (int32_t)lrintf(sinf(r) * 65536.0f);
@@ -143,11 +158,16 @@ static void set_duty(int percent) {
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
 }
+static void fade_duty(int percent, int ms) {              /* the chip's own fader: a smooth change, no work for us */
+    ledc_set_fade_with_time(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100, ms);
+    ledc_fade_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, LEDC_FADE_NO_WAIT);
+}
 void display_backlight(int percent) { light = percent; if (!sleep_level) set_duty(percent); }
 void display_sleep(int level) {
     if (level == sleep_level) return;
     sleep_level = level;
-    set_duty(level == 0 ? light : level == 1 ? (light / 5 > 3 ? light / 5 : 3) : 0);
+    int to = level == 0 ? light : level == 1 ? (light / 5 > 3 ? light / 5 : 3) : 0;
+    fade_duty(to, level == 0 ? 150 : 1500);             /* fades down over 1.5 s, back up quickly */
 }
 int display_sleeping(void) { return sleep_level; }
 bool display_wake(void) {
@@ -191,6 +211,7 @@ lv_display_t *display_start(int version) {
     ledc_channel_config_t ch = { .gpio_num = LCD_PIN_BL, .speed_mode = LEDC_LOW_SPEED_MODE, .channel = LEDC_CHANNEL_0,
                                  .timer_sel = LEDC_TIMER_0, .duty = 0 };
     ledc_channel_config(&ch);
+    ledc_fade_func_install(0);
 
     const int lines = 40;
     spi_bus_config_t bus = {
@@ -218,7 +239,8 @@ lv_display_t *display_start(int version) {
     }
     frame = heap_caps_malloc(LCD_W * LCD_H * 2, MALLOC_CAP_SPIRAM);
     assert(strip[0] && strip[1] && frame);
-    lv_display_set_buffers(disp, frame, NULL, LCD_W * LCD_H * 2, LV_DISPLAY_RENDER_MODE_DIRECT);
+    the_disp = disp; direct = false;
+    lv_display_set_buffers(disp, strip[0], strip[1], sz, LV_DISPLAY_RENDER_MODE_PARTIAL);   /* upright to start */
     lv_display_set_flush_cb(disp, flush);
     lv_display_add_event_cb(disp, round_area, LV_EVENT_INVALIDATE_AREA, NULL);
     display_backlight(90);

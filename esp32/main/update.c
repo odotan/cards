@@ -202,8 +202,9 @@ bool update_start(void) {
     uint8_t mac[6]; esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
     snprintf(st.ssid, sizeof st.ssid, "puck-%02X%02X", mac[4], mac[5]);
     static const char abc[] = "abcdefghjkmnpqrstuvwxyz23456789";   /* no look-alike letters */
-    for (int i = 0; i < 10; i++) st.pass[i] = abc[esp_random() % (sizeof abc - 1)];
-    st.pass[10] = 0;
+    for (int i = 0; i < 8; i++) st.pass[i] = (char)('0' + esp_random() % 10);   /* 8 digits, new each time: easy to type */
+    st.pass[8] = 0;
+    (void)abc;
     wifi_config_t wc = { 0 };
     memcpy(wc.ap.ssid, st.ssid, strlen(st.ssid)); wc.ap.ssid_len = strlen(st.ssid);
     memcpy(wc.ap.password, st.pass, strlen(st.pass));

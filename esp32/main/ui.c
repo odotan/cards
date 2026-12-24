@@ -113,8 +113,9 @@ static void show(lv_obj_t *s) { lv_screen_load_anim(s, LV_SCR_LOAD_ANIM_FADE_IN,
 /* Round-screen scrolling, as on round watches: rows shrink and fade as they move away from the middle,
    so nothing sits cut off by the edge of the circle. */
 static void round_scroll_now(lv_obj_t *c) {
-    /* the rows sit on a drum: one in the middle faces you, full size and light; further round it they lean
-       away, so they get flatter, smaller and darker */
+    /* the rows sit on a drum: the one in the middle faces you, full width and light; further round they lean
+       away, so they get narrower and darker. Only widths and colours change, no transparency or scaling,
+       so nothing has to be drawn twice: scrolling stays smooth */
     lv_area_t ca; lv_obj_get_coords(c, &ca);
     int32_t mid = ca.y1 + lv_area_get_height(&ca) / 2, r = LCD_R;
     uint32_t n = lv_obj_get_child_count(c);
@@ -124,13 +125,14 @@ static void round_scroll_now(lv_obj_t *c) {
         int32_t d = LV_ABS(a.y1 + lv_area_get_height(&a) / 2 - mid);
         float th = d / (r * 0.95f); if (th > 1.45f) th = 1.45f;
         float cs = cosf(th);                               /* 1 in the middle, near 0 at the drum's edge */
-        lv_obj_set_style_transform_pivot_x(ch, lv_pct(50), 0);
-        lv_obj_set_style_transform_pivot_y(ch, lv_pct(50), 0);
-        lv_obj_set_style_transform_scale_x(ch, (int32_t)(256 * (0.80f + 0.20f * cs)), 0);
-        lv_obj_set_style_transform_scale_y(ch, (int32_t)(256 * (0.30f + 0.70f * cs)), 0);
-        lv_obj_set_style_opa(ch, (lv_opa_t)(40 + 215 * cs), 0);
-        if (lv_obj_check_type(ch, &lv_button_class))
-            lv_obj_set_style_bg_color(ch, lv_color_mix(LIGHT, lv_color_hex(0x5A6A90), (uint8_t)(255 * cs)), 0);
+        uint8_t mix = (uint8_t)(255 * cs);
+        if (lv_obj_check_type(ch, &lv_button_class)) {
+            int32_t w = (int32_t)(244 * (0.72f + 0.28f * cs));
+            if (lv_obj_get_width(ch) != w) lv_obj_set_width(ch, w);
+            lv_obj_set_style_bg_color(ch, lv_color_mix(LIGHT, lv_color_hex(0x3A4868), mix), 0);
+            lv_obj_t *l = lv_obj_get_child(ch, 0);
+            if (l) lv_obj_set_style_text_color(l, lv_color_mix(NAVY, lv_color_hex(0x8D9AB8), mix), 0);
+        } else lv_obj_set_style_text_color(ch, lv_color_mix(LIGHT, lv_color_hex(0x46557A), mix), 0);
     }
 }
 /* Shadows at the top and bottom of a list, as on the curve of a drum: the dark blue, a little darker,
@@ -770,7 +772,7 @@ static void upd_tick(lv_timer_t *t) {
         snprintf(b, sizeof b, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);
         draw_qr_on(qr_canvas, qr_buf, UPD_QR_PX, b);
         lv_label_set_text(upd_title, "1. Scan to join the puck's Wi-Fi");
-        lv_label_set_text_fmt(upd_foot, "%s   password %s", u->ssid, u->pass);
+        lv_label_set_text_fmt(upd_foot, "%s   password %.4s %.4s", u->ssid, u->pass, u->pass + 4);   /* 4827 1593: type it without the space */
         break;
     case UPD_JOINED: case UPD_FAILED:
         lv_obj_remove_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
@@ -833,7 +835,8 @@ static void big_bright_ev(lv_event_t *e) {
     else if (c == LV_EVENT_RELEASED) setting_save_brightness(v);
 }
 static void screen_settings(lv_event_t *e);
-static void bright_done(lv_event_t *e) { screen_settings(NULL); }
+static void screen_display(lv_event_t *e);
+static void bright_done(lv_event_t *e) { screen_display(NULL); }
 static void screen_brightness(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     lv_obj_t *a = lv_arc_create(s);
@@ -849,7 +852,7 @@ static void screen_brightness(lv_event_t *e) {
     lv_obj_set_style_bg_color(a, LIGHT, LV_PART_KNOB);
     lv_obj_set_style_pad_all(a, 6, LV_PART_KNOB);
     lv_obj_add_event_cb(a, big_bright_ev, LV_EVENT_ALL, NULL);
-    lv_obj_t *t = text(s, "Screen light", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, "Brightness", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_CENTER, 0, -46);
     bright_pct = text(s, "", &lv_font_montserrat_28, 200);
     lv_label_set_text_fmt(bright_pct, "%d%%", setting_brightness());
@@ -1216,7 +1219,7 @@ static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *item
         lv_obj_set_style_text_color(l, NAVY, 0);
         lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
         lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-        lv_obj_set_width(l, 220);
+        lv_obj_set_width(l, LV_PCT(90));
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_text(l, items[i].label);
         lv_obj_center(l);
@@ -1292,11 +1295,12 @@ static void angle_step(lv_event_t *e) {
     display_set_angle(a);
     lv_label_set_text_fmt(angle_label, "%d°", a);
 }
-static void angle_done(lv_event_t *e) { setting_save_int("angle", display_angle()); screen_settings(NULL); }
+static void screen_display(lv_event_t *e);
+static void angle_done(lv_event_t *e) { setting_save_int("angle", display_angle()); screen_display(NULL); }
 static void angle_reset(lv_event_t *e) { display_set_angle(0); lv_label_set_text(angle_label, "0°"); }
 static void screen_angle(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Screen angle", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, "Rotation", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 56);
     angle_label = text(s, "", &lv_font_montserrat_28, 140);
     lv_label_set_text_fmt(angle_label, "%d°", display_angle());
@@ -1321,14 +1325,8 @@ static void screen_angle(lv_event_t *e) {
 
 /* Dim display after N seconds; under it, turn off after N more seconds (only when dimming is on).
    A tap wakes the screen; that tap does nothing else. */
-static const int SECS[] = { 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600 };
 static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row;
-static int secs_step(int v, int d) {
-    int n = (int)(sizeof SECS / sizeof SECS[0]), i = 0;
-    while (i < n - 1 && SECS[i] < v) i++;
-    i += d; if (i < 0) i = 0; if (i >= n) i = n - 1;
-    return SECS[i];
-}
+static int secs_step(int v, int d) { v += d; return v < 1 ? 1 : v > 600 ? 600 : v; }   /* 1-second steps; hold to run */
 static void dim_paint(void) {
     lv_label_set_text_fmt(dim_val, "%d s", set_dim_s);
     lv_label_set_text_fmt(off_val, "%d s", set_off_s);
@@ -1346,7 +1344,7 @@ static void dim_ev(lv_event_t *e) {
 static void dim_done(lv_event_t *e) {
     setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
-    screen_settings(NULL);
+    screen_display(NULL);
 }
 static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv_obj_t **box, lv_obj_t **val) {
     lv_obj_t *row = lv_obj_create(s);                     /* a checkbox line, then  -  30 s  +  under it */
@@ -1370,6 +1368,7 @@ static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv
         lv_obj_set_size(b, 50, 44); lv_obj_set_style_radius(b, 22, 0);
         lv_obj_remove_event_cb(b, dim_ev);
         lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(k * 2 + 2 + i));
+        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(k * 2 + 2 + i));
         lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 70 : -70, 38);
     }
     *val = text(row, "", &lv_font_montserrat_20, 80);
@@ -1378,11 +1377,11 @@ static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Screen timeout", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, "Sleep timer", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
     check_row(s, "Dim display after", set_dim_on, 70, 0, &dim_box, &dim_val);
-    off_row = check_row(s, "Turn off after", set_off_on, 168, 1, &off_box, &off_val);
-    lv_obj_t *h = text(s, "A tap wakes it", &lv_font_montserrat_12, 200);
+    off_row = check_row(s, "Then off after another", set_off_on, 168, 1, &off_box, &off_val);
+    lv_obj_t *h = text(s, "A tap wakes it", &lv_font_montserrat_12, 200);   /* the second time counts from the dimming */
     lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 266);
     chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, ACT_TOP);
@@ -1395,19 +1394,30 @@ static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_m
 static void stop_setup_timer(void);
 static void screen_mic_setup(void);
 static void again_mic(lv_event_t *e) { screen_mic_setup(); }
+static void screen_display(lv_event_t *e);
+static void settings_back(lv_event_t *e) { screen_settings(NULL); }
 static const menu_item set_items[] = {
-    { "Screen light", screen_brightness, 0 },
-    { "Screen angle", screen_angle, 0 },
-    { "Screen timeout", screen_dim, 0 },
+    { "Display", screen_display, 0 },
     { "Microphone", again_mic, 0 },
-    { "Screen setting", again_screen, 0 },
+    { "Set up again", again_screen, 0 },
     { "Click wheel test", screen_wheel, 0 },
     { "Back", done_cb, 0 },
 };
+static const menu_item disp_items[] = {
+    { "Brightness", screen_brightness, 0 },
+    { "Rotation", screen_angle, 0 },
+    { "Sleep timer", screen_dim, 0 },
+    { "Back", settings_back, 0 },
+};
+static void screen_display(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    menu_list(s, "DISPLAY", disp_items, (int)(sizeof disp_items / sizeof disp_items[0]), NULL, 0);
+    show(s);
+}
 static void screen_settings(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     menu_list(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]),
-              "Screen setting starts the puck again with the setup countdown", 0);
+              "Set up again restarts the puck and asks which screen setting looks right", 0);
     show(s);
 }
 
@@ -1641,7 +1651,9 @@ static void screen_tick(lv_timer_t *t) {
 static void screen_chosen(lv_event_t *e) {
     stop_setup_timer();
     setting_save_screen(try_screen);
-    screen_mic_setup();
+    int m = mic_auto();                                  /* the puck can hear which input has a microphone */
+    if (m) { setting_save_mic(m); ui_start(); return; }  /* clear: no question */
+    screen_mic_setup();                                   /* not clear: you pick, by the waveform */
 }
 static void screen_setup(void) {
     lv_obj_t *s = new_screen();
@@ -1724,7 +1736,7 @@ static void screen_mic_setup(void) {
         lv_obj_add_event_cb(mic_btn[i], mic_pick, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
     }
     edge_button(s, "This one hears me", mic_chosen, LV_EVENT_CLICKED);
-    try_mic = 1;
+    try_mic = setting_mic() ? setting_mic() : 1;
     mic_monitor_open(try_mic);
     paint_mic_buttons();
     show(s);

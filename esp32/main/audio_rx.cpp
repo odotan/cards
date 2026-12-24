@@ -72,6 +72,44 @@ static void mic_close(void) { i2s_channel_disable(rx); i2s_del_channel(rx); rx =
 /* ---- the microphone test in setup: open one kind, read a short waveform, close ---- */
 extern "C" bool mic_monitor_open(int kind) { if (rx) mic_close(); return mic_open_as(kind == 2); }
 extern "C" void mic_monitor_close(void) { if (rx) mic_close(); }
+/* Is a microphone on this input? Listens for about a third of a second: a real one gives the room's quiet
+   hiss, small and always changing; an input with nothing on it reads all zero, stuck at one value, or
+   pinned at the ends. Returns the hiss level (above 0) or 0 when nothing real is there. */
+extern "C" int mic_probe(int kind) {
+    if (rx) mic_close();
+    if (!mic_open_as(kind == 2)) return 0;
+    static int32_t buf[FRAME];
+    long long sum = 0; int n = 0, zeros = 0, rails = 0, changes = 0; int32_t last = 0x7fffffff;
+    for (int f = 0; f < 18; f++) {
+        size_t got = 0;
+        if (i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(60)) != ESP_OK) continue;
+        if (f < 4) continue;                                /* let it settle */
+        int k = (int)(got / (pdm_mode ? 2 : 4));
+        for (int i = 0; i < k; i++) {
+            int32_t v = pdm_mode ? ((int16_t *)buf)[i] : (buf[i] >> 14);
+            int32_t a = v < 0 ? -v : v;
+            if (!v) zeros++;
+            if (a > 32000) rails++;
+            if (v != last) changes++;
+            last = v; sum += a; n++;
+        }
+    }
+    mic_close();
+    if (n < 1000) return 0;
+    if (zeros > n / 2 || rails > n / 20 || changes < n / 4) return 0;
+    int level = (int)(sum / n);
+    return level > 0 ? level : 0;
+}
+/* Which microphone this board has: 1 or 2 when only one input sounds like a real microphone, 0 when it
+   isn't clear (then the setup screen asks). */
+extern "C" int mic_auto(void) {
+    int a = mic_probe(1), b = mic_probe(2);
+    ESP_LOGI(TAG, "microphone check: input 1 hiss %d, input 2 hiss %d", a, b);
+    if (a && !b) return 1;
+    if (b && !a) return 2;
+    return 0;
+}
+
 /* One frame (about 21 ms) as n points, each the loudest sample in its slice, scaled to -100..100. */
 extern "C" int mic_monitor_read(int16_t *out, int n) {
     static int32_t buf[FRAME];

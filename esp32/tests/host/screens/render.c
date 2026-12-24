@@ -18,7 +18,7 @@ void click_play(void) {} bool click_start(void) { return true; }
 void display_backlight(int p) {} void display_panel_init(int v) {}
 static int fake_angle; void display_set_angle(int d) { fake_angle = d; } int display_angle(void) { return fake_angle; }
 void display_sleep(int l) {} int display_sleeping(void) { return 0; } bool display_wake(void) { return false; }
-int setting_int(const char *k, int d) { return d; } void setting_save_int(const char *k, int v) {}
+int setting_int(const char *k, int d) { return d; } int mic_auto(void) { return 1; } int mic_probe(int k) { return 0; } void setting_save_int(const char *k, int v) {}
 int setting_brightness(void) { return 70; } void setting_save_brightness(int v) {}
 int setting_screen(void) { return 1; } int setting_mic(void) { return 1; } void setting_save_screen(int v) {} void setting_save_mic(int v) {}
 bool mic_monitor_open(int k) { return true; } void mic_monitor_close(void) {} int mic_monitor_read(int16_t *o, int n) { return 0; }
@@ -66,6 +66,7 @@ int main(void) {
     menu_arg = 0; screen_address((lv_event_t *)1); shot("01c-address-btc");
     menu_arg = 1; screen_address((lv_event_t *)1); shot("01d-address-eth");
     screen_settings(NULL); shot("01e-settings");
+    screen_display(NULL); shot("01e2-display");
     screen_angle(NULL); shot("01f-angle");
     screen_dim(NULL); shot("01g-timeout");
     screen_splash(); for (int i = 0; i < 3; i++) { lv_tick_inc(100); fake_us += 100000; lv_timer_handler(); } { char n[] = "00-splash-a"; shot(n); }

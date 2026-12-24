@@ -3,6 +3,32 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.15 (2026-12-24), development build
+
+Fixes and changes from trying v0.0.14 on the board.
+
+- **The bottom edge when the screen is turned.** Once turned, the round edge reaches a pixel or two past the
+  picture LVGL draws, and those pixels came out black, so the bottom looked cut off flat. They now repeat
+  the picture's edge, so the colour goes right to the end.
+- **Smoother scrolling.** Upright, the puck draws the way v0.0.12 did again, in small strips in fast
+  internal memory; the whole-frame drawing in slower PSRAM is only used while the screen is turned. The drum
+  look no longer scales or fades the rows (each of those made LVGL draw a row twice); rows now get narrower
+  and darker towards the ends, which costs almost nothing.
+- **Sleep timer** (was Screen timeout): both times change in 1-second steps, and keep going while you hold
+  + or -. The second line reads "Then off after another", since it counts from the dimming. Defaults stay
+  30 and 10 seconds. The dimming now fades over 1.5 seconds (the chip's own fader); a tap brings it back
+  quickly.
+- **Settings tidied.** Settings: Display, Microphone, Set up again, Click wheel test. Display: Brightness,
+  Rotation, Sleep timer.
+- **The microphone is found by itself.** At setup, after you pick the screen setting, the puck listens on
+  both microphone inputs: a real microphone gives a faint, always-changing hiss, an empty input reads zero,
+  stuck or pinned. If only one sounds real, it's chosen with no question; if it isn't clear, the waveform
+  screen asks as before. Settings > Microphone still lets you check or change it.
+- **Update software's Wi-Fi password is 8 digits**, new and random each time, shown as two groups of four
+  (type it without the space). A fixed password would let anyone nearby who knows it send the puck other
+  software while the update screen is open.
+- Not tried on the board yet.
+
 ## v0.0.14 (2026-12-24), development build
 
 - **Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or
