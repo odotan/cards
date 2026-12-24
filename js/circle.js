@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around.
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -76,7 +76,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
-  let lastDt = 0;
+  let lastDt = 0, circGrad = null;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
@@ -95,6 +95,10 @@
     back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
     document.body.append(back);
+    const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
+    addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
+    document.addEventListener('mouseleave', () => { look.ptr = null; });
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', () => { drag = down = null; });
     addEventListener('resize', size); addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
   }
@@ -184,7 +188,11 @@
   const look = { x: -.7, y: -.7, tx: -.7, ty: -.7, next: 0, blink: 0, nextBlink: 2.5 };
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt;
-    if (drag) { const dx = drag.b.x - cx, dy = drag.b.y - cy, d = Math.hypot(dx, dy) || 1; look.tx = dx / d; look.ty = dy / d; look.next = 1.2; }
+    // v1.0.331 (Ofir 01:35): they look at the pointer: the mouse wherever it is, a finger while it touches
+    const p = look.ptr;
+    if (p && (p.mouse ? performance.now() - p.t < 6000 : p.down)) {
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), f = Math.min(1, d / (60 * k())) / (d || 1); look.tx = dx * f; look.ty = dy * f; look.next = 1.2;
+    }
     else if (look.next <= 0) {
       const spots = [[-.7, -.7], [.7, -.7], [0, .9], [-.9, .2], [.9, .25], [0, 0]], b = balls.length && Math.random() < .45 ? balls[Math.floor(Math.random() * balls.length)] : null;
       if (b) { const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || 1; look.tx = dx / d; look.ty = dy / d; } else { const p = spots[Math.floor(Math.random() * spots.length)]; look.tx = p[0]; look.ty = p[1]; }
@@ -195,11 +203,13 @@
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt / .16);
   }
   function eyes(cx, cy) {
-    const r = 15 * k(), gap = 8 * k(), open = calm ? 1 : 1 - Math.sin(Math.min(1, look.blink) * Math.PI) * .92;
+    // v1.0.331: each eye is always a true circle; a blink is a lid that slides down inside it, and the pupil stays inside the white
+    const r = 15 * k(), gap = 8 * k(), lid = calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI);
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
-      x.save(); x.translate(ex, cy); x.scale(1, open);
-      x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill();
-      x.beginPath(); x.arc(look.x * r * .5, look.y * r * .5, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill(); x.restore(); }
+      x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill(); x.clip();
+      x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
+      if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
+      x.restore(); }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
@@ -208,7 +218,7 @@
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12;
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
-    const g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); x.fillStyle = g; x.fill(); x.restore();
+    const g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     if (top > 44) { x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
     if (intro < 1) return;
