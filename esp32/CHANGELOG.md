@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.36 (2026-12-24), development build
+
+Ofir's notes from trying the screensaver settings on the board.
+
+- **The whole row is the button**: the boxes didn't respond on the board. Each step's row (its box, its words
+  and the space around them) is now one tap target that turns the step on or off. The box is drawn by the
+  puck itself and is as tall as the words and the numbers together, about 52 pixels.
+- **Just the numbers**: the seconds no longer sit on a wheel or a panel. The middle number is big and the
+  ones either side are smaller and fade towards the edges. Drag sideways or tap a side number, as before;
+  a drag on the numbers doesn't turn the step on or off.
+- The poem keeps its one scroll bar on the right, as Ofir chose.
+- Not tried on the board yet.
+
 ## v0.0.35 (2026-12-24), development build
 
 Ofir's note on the brightness slider beside full-size codes.

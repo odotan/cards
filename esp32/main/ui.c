@@ -2168,8 +2168,8 @@ static void screen_angle(lv_event_t *e) {
 static lv_obj_t *step_box[3], *step_row[3], *step_lab[3];
 /* Each step's seconds sit on a small sideways drum: the number in the middle, the ones a step lower and higher
    fading to its left and right. Drag it sideways (left for more), or tap a number at the side. */
-#define DR_W 196
-#define DR_GAP 46                                          /* pixels between numbers, and per step of a drag */
+#define DR_W 168
+#define DR_GAP 50                                          /* pixels between numbers, and per step of a drag */
 static lv_obj_t *drum_num[3][5];
 static int drum_off[3], drum_x0[3], drum_moved[3];
 static int *const step_on[3] = { &set_dim_on, &set_sav_on, &set_off_on };
@@ -2195,7 +2195,7 @@ static void drum_paint(int i) {
         bool same = (k < 2 && v[k] == v[k + 1]) || (k > 2 && v[k] == v[k - 1]);   /* at 1 or 600: nothing past it */
         if (same) lv_label_set_text(l, ""); else lv_label_set_text_fmt(l, "%d", v[k]);
         int x = (k - 2) * DR_GAP + drum_off[i], d = x < 0 ? -x : x;
-        lv_obj_set_style_text_font(l, d < DR_GAP / 2 ? &lv_font_montserrat_20 : &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_font(l, d < DR_GAP / 2 ? &lv_font_montserrat_28 : &lv_font_montserrat_16, 0);
         int o = 255 - d * 255 / (DR_GAP * 5 / 2); if (o < 0) o = 0;
         lv_obj_set_style_text_opa(l, (lv_opa_t)o, 0);
         lv_obj_align(l, LV_ALIGN_CENTER, x, 0);
@@ -2233,72 +2233,55 @@ static void dim_paint(void) {
         lv_obj_set_style_opa(step_row[i], *step_on[i] ? LV_OPA_COVER : LV_OPA_60, 0);
     }
 }
-static void dim_ev(lv_event_t *e) {
-    int k = (int)(intptr_t)lv_event_get_user_data(e);            /* which box */
-    *step_on[k] = lv_obj_has_state(step_box[k], LV_STATE_CHECKED);
-    dim_paint();
-}
 static void dim_done(lv_event_t *e) {
     setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
     setting_save_int("sav_on", set_sav_on); setting_save_int("sav_s", set_sav_s);
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
     screen_display(NULL);
 }
-static void check_tap(lv_event_t *e) {                       /* a tap on a row's words ticks its box too */
-    lv_obj_t *box = lv_event_get_user_data(e);
-    if (lv_obj_has_state(box, LV_STATE_CHECKED)) lv_obj_remove_state(box, LV_STATE_CHECKED); else lv_obj_add_state(box, LV_STATE_CHECKED);
-    lv_obj_send_event(box, LV_EVENT_VALUE_CHANGED, NULL);
+static lv_obj_t *step_tick[3];
+static void step_box_paint(int i) {
+    bool on = *step_on[i];
+    lv_obj_set_style_bg_color(step_box[i], on ? LIGHT : NAVY, 0);
+    if (on) lv_obj_remove_flag(step_tick[i], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(step_tick[i], LV_OBJ_FLAG_HIDDEN);
+}
+static void row_tap(lv_event_t *e) {                        /* a tap anywhere on a row but its numbers turns that step on or off */
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    *step_on[i] = !*step_on[i];
+    step_box_paint(i); click_play(); dim_paint();
 }
 static void check_row(lv_obj_t *s, int i, int y) {
-    lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left; beside it the words, then  -  30  +  under them */
+    lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left as tall as the words and the numbers; the whole row is its button */
     step_row[i] = row;
-    lv_obj_set_size(row, 284, 70); lv_obj_align(row, LV_ALIGN_TOP_MID, i == 0 ? 10 : 0, y);   /* the top row in a little, where the circle is narrower */
+    lv_obj_set_size(row, 300, 66); lv_obj_align(row, LV_ALIGN_TOP_MID, i == 0 ? 10 : 2, y);   /* the top row in a little, where the circle is narrower */
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
-    lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(row, row_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
     lv_obj_set_style_text_color(row, LIGHT, 0);
-    lv_obj_t *box = step_box[i] = lv_checkbox_create(row);
-    lv_checkbox_set_text(box, "");
-    lv_obj_set_style_text_font(box, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_pad_all(box, 5, LV_PART_INDICATOR);               /* about 30 pixels, with room round it to hit */
-    lv_obj_set_style_radius(box, 10, LV_PART_INDICATOR);
-    lv_obj_set_style_border_width(box, 3, LV_PART_INDICATOR);
-    lv_obj_set_style_border_color(box, LIGHT, LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(box, NAVY, LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
-    lv_obj_set_style_text_color(box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
-    lv_obj_set_ext_click_area(box, 10);
-    if (*step_on[i]) lv_obj_add_state(box, LV_STATE_CHECKED);
-    lv_obj_align(box, LV_ALIGN_TOP_LEFT, 10, 0);               /* the box beside its words */
-    lv_obj_add_event_cb(box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)i);
+    lv_obj_t *box = step_box[i] = lv_obj_create(row);    /* the box itself only shows; the row takes the tap */
+    lv_obj_set_size(box, 52, 52); lv_obj_align(box, LV_ALIGN_LEFT_MID, 2, 0);
+    lv_obj_set_style_radius(box, 12, 0); lv_obj_set_style_border_width(box, 3, 0); lv_obj_set_style_border_color(box, LIGHT, 0);
+    lv_obj_set_style_pad_all(box, 0, 0);
+    lv_obj_remove_flag(box, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    step_tick[i] = lv_label_create(box);
+    lv_label_set_text(step_tick[i], LV_SYMBOL_OK);
+    lv_obj_set_style_text_font(step_tick[i], &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(step_tick[i], NAVY, 0);
+    lv_obj_center(step_tick[i]);
+    step_box_paint(i);
     lv_obj_t *l = step_lab[i] = lv_label_create(row);
     lv_label_set_text(l, step_text(i));
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
     lv_obj_set_width(l, 236); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
-    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 48, 7);
-    lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(l, 6);
-    lv_obj_add_event_cb(l, check_tap, LV_EVENT_CLICKED, box);
-    lv_obj_t *d = lv_obj_create(row);
-    lv_obj_set_size(d, DR_W, 34); lv_obj_align(d, LV_ALIGN_TOP_LEFT, 30, 34);
-    lv_obj_set_style_bg_color(d, lv_color_hex(0x415483), 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(d, 10, 0); lv_obj_set_style_clip_corner(d, true, 0);
-    lv_obj_set_style_border_width(d, 0, 0);
-    lv_obj_set_style_pad_all(d, 0, 0);
+    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 62, 3);
+    lv_obj_t *d = lv_obj_create(row);                     /* the numbers alone, no wheel behind: the middle one big, the others smaller and fading */
+    lv_obj_set_size(d, DR_W, 40); lv_obj_align(d, LV_ALIGN_TOP_LEFT, 64, 24);
+    lv_obj_set_style_bg_opa(d, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(d, 0, 0); lv_obj_set_style_pad_all(d, 0, 0);
     lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_ext_click_area(d, 8);
     for (int k = 0; k < 5; k++) {
-        lv_obj_t *l = drum_num[i][k] = lv_label_create(d);
-        lv_obj_set_style_text_color(l, LIGHT, 0);
-    }
-    for (int j = 0; j < 2; j++) {                         /* the ends shade off into the dark, like a turning wheel */
-        lv_obj_t *sh = lv_obj_create(d);
-        lv_obj_set_size(sh, DR_W / 2 - 14, 34); lv_obj_align(sh, j ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, 0, 0);
-        lv_obj_set_style_radius(sh, 0, 0); lv_obj_set_style_border_width(sh, 0, 0);
-        lv_obj_set_style_bg_color(sh, NAVY, 0); lv_obj_set_style_bg_grad_color(sh, NAVY, 0);
-        lv_obj_set_style_bg_main_opa(sh, j ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_grad_opa(sh, j ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
-        lv_obj_set_style_bg_grad_dir(sh, LV_GRAD_DIR_HOR, 0); lv_obj_set_style_bg_opa(sh, LV_OPA_COVER, 0);
-        lv_obj_remove_flag(sh, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_t *n = drum_num[i][k] = lv_label_create(d);
+        lv_obj_set_style_text_color(n, LIGHT, 0);
     }
     lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSED, (void *)(intptr_t)i);
     lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSING, (void *)(intptr_t)i);
@@ -2306,7 +2289,8 @@ static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESS_LOST, (void *)(intptr_t)i);
     lv_obj_t *u = lv_label_create(row);
     lv_label_set_text(u, "seconds"); lv_obj_set_style_text_font(u, &lv_font_montserrat_12, 0);
-    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 30 + DR_W + 6, 44);
+    lv_obj_set_style_text_color(u, lv_color_hex(0xA3B0CC), 0);
+    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 64 + DR_W + 4, 40);
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();
