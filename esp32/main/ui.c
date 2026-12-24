@@ -1314,7 +1314,7 @@ static void word_roller_style(lv_obj_t *r) {
     lv_obj_set_style_text_font(r, &lv_font_montserrat_28, LV_PART_SELECTED);
 }
 static void tw_add_word(const char *w);
-#define TYPE_BG 0x1D2947                                 /* one flat shade, so the fades have no edge */
+#define TYPE_BG 0x1C2840                                 /* Deep Blue, the app's dark base colour */                                 /* one flat shade, so the fades have no edge */
 static void tw_use_or_list(lv_event_t *e) {
     if (tw_pre[0] && tw_troll) { char w[16]; lv_roller_get_selected_str(tw_troll, w, sizeof w); tw_add_word(w); }
     else tw_open_list(e);
@@ -1721,6 +1721,11 @@ static void menu_tap(lv_event_t *e) {
    in from the top one after another, bounce off each other and the round edge like rubber marbles in a bowl,
    and settle at the bottom. They can be tapped while they fall. The same drop every time: no randomness. */
 #define MM_MAX 6
+/* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
+   light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
+static const uint32_t PAL[7][2] = { { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xC8D3EA, 0x1C2840 }, { 0xD7C8EA, 0x2C1C40 },
+                                    { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } };   /* Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo */
+static const uint8_t MM_PAL[MM_MAX] = { 2, 0, 3, 4, 5, 1 };   /* the main marble Deep Blue, then Glacier, Lavender, Sage, Citrus, Burgundy */
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in; } mm_ball;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
@@ -1789,9 +1794,11 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_shadow_width(b, 0, 0);
         lv_obj_set_style_pad_all(b, 0, 0);
-        lv_obj_set_style_bg_color(b, main ? LIGHT : QUIET, 0);
-        lv_obj_set_style_bg_color(b, main ? lv_color_white() : lv_color_hex(0x4A5A80), LV_STATE_PRESSED);
-        if (back) { lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, lv_color_hex(0x5A6A90), 0); }
+        const uint32_t *pc = PAL[MM_PAL[i]];
+        lv_obj_set_style_bg_color(b, lv_color_hex(pc[0]), 0);
+        lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
+        lv_obj_set_style_bg_color(b, lv_color_white(), LV_STATE_PRESSED);
+        if (back) { lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
         lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST | LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_event_cb(b, menu_tap, LV_EVENT_CLICKED, (void *)&items[i]);
         lv_obj_t *l = lv_label_create(b);
@@ -1799,7 +1806,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(l, r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
-        lv_obj_set_style_text_color(l, main ? NAVY : LIGHT, 0);
+        lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
         lv_obj_center(l);
         mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i], 0, (float)r, i * 9, false };
     }

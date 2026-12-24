@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.291 (2026-12-24), development build
+
+Ofir: use the app's colours on the puck.
+
+- **The marbles take the app's palette.** The main marble is Deep Blue (#C8D3EA with #1C2840 words); the others
+  are Glacier, Lavender, Sage, Citrus and Burgundy, each its light colour with its own dark ink for the words,
+  the same pairs as the app's cards (PASTELS in index.html). Back stays an outlined Deep Blue marble.
+- The flat screens (typing, word list) use Deep Blue's dark #1C2840 exactly.
+- previews/palette.png lists every colour the app and the puck use, with its hex value.
+- Not tried on the board yet.
+
 ## v1.0.290 (2026-12-24), development build
 
 Ofir's pick: the marble buttons are the puck's button style, and the puck starts with Create a wallet or I have a wallet.
