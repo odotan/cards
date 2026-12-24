@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.284 (2026-12-24)
+The puck guide now says Keep on the puck, as puck v0.0.18 and later do.
+
+- "Keep on the card" is now "Keep on the puck" everywhere in the guide and on the Sent screen. The seed stays in the puck's own memory, with no SD card needed, the same as on the puck.
+
 ## v1.0.283 (2026-12-24)
 The puck's button names in the guide now match the puck.
 

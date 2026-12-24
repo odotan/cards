@@ -503,7 +503,7 @@
   }
   function sent(info, res, puck) {
     sheet(info.colors, card => {
-      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe the puck. It is then empty and you can turn it off. If you keep the seed on the card, it is ready for the next payment.');
+      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe the puck. It is then empty and you can turn it off. With Keep on the puck, it is ready for the next payment.');
       card.append(el('h2', null, 'Sent'), el('p', 'w_text', 'The payment is on its way. It takes a few minutes to confirm.'));
       const a = el('a', 'w_btn' + (puck ? ' w_soft' : ''), 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
       card.append(el('p', 'w_small w_mono', res.txid));
@@ -755,10 +755,10 @@
   // v1.0.282: the whole routine with a puck, step by step, and where each step happens. It starts on the puck.
   function openPuckGuide() {
     sheet(colorsOf($('a_phraseCard')), card => {
-      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on the card.');
+      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on the puck.');
       card.append(el('h2', null, 'Using a puck'));
       const ol = el('ol', 'w_steps');
-      [['On the puck', 'bring your seed and pick Use once or Keep on the card.'],
+      [['On the puck', 'bring your seed and pick Use once or Keep on the puck. Keep on the puck holds it in the puck\u2019s own memory, with no SD card.'],
         ['On the puck', 'show the watch key. On the phone, scan it. The phone keeps it, so next time tap The phone has it.'],
         ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
         ['On the puck', 'on Ready to sign, tap Listen. On the phone, scan its lock and play the payment.'],
