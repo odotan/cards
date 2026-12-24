@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.325 (2026-12-24), development build
+
+- **Letters on a quarter arc at the left edge.** The full ring of letters is gone from Type my words and from typing
+  your own text. The letters sit on a rounded band along the left edge, about seven at a time; slide them up or down
+  with a finger and they follow it, then tap the one you want (the finger hides it, so it shows big in the middle
+  too). Typing your own text has "space" after z. The A-B-C columns (List) stay as they were. The middle has more
+  room now.
+
 ## v1.0.324 (2026-12-24), development build
 
 - **Home mark back to option 4 as drawn.** The solid light puck with the small hole near its top, as on the preview

@@ -1423,7 +1423,9 @@ static void screen_brightness(lv_event_t *e) {
    rest are grey and do nothing. The words that still fit show in the middle (15 or fewer
    ones after one letter, all of them after two, scrolling if they don't fit): tap one, or keep typing. Four letters always settle the word, and often
    fewer: then the word is written for you. */
-#define TW_STEP (360.0f / 26)
+#define TW_STEP 15.0f                                  /* degrees between letters on the left-edge arc */
+#define TW_MID (-90.0f)                                 /* the arc's middle: 9 o'clock */
+#define TW_HALF 62.0f                                   /* the arc reaches this far up and down from its middle */
 #define TW_BAND 44                                       /* the letter ring, from the screen's edge inwards */
 #define TW_R (LCD_R - TW_BAND / 2)                       /* the letters' centre line */
 #define TW_MAXC 30                                     /* the most words shown in the middle; scroll for the rest */
@@ -1436,7 +1438,11 @@ static void screen_type(void);
 static void tw_open_list(lv_event_t *e);
 
 static float tw_wrap(float a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
-static float tw_base(int i) { return -(i + 0.5f) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
+/* Ofir 21:59: the letters on a quarter arc along the left edge, not the whole ring (the A-B-C columns stay). The
+   letters slide along the arc under a finger, 1:1; a tap on one writes it. tw_scroll is the letter at the middle. */
+static float tw_scroll = 3.0f, tw_s0, tw_a0; static bool tw_drag, tw_down;
+static float tw_base(int i) { return TW_MID - (i - tw_scroll) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
+static bool tw_shown(int i) { return fabsf(tw_base(i) - TW_MID) <= TW_HALF - 4; }
 static int tw_matches(const char *pre, const char **out, int max) {   /* BIP-39 words starting with pre */
     int n = 0, l = (int)strlen(pre);
     for (int i = 0; i < BIP39_WORD_COUNT; i++) {
@@ -1447,13 +1453,15 @@ static int tw_matches(const char *pre, const char **out, int max) {   /* BIP-39 
 }
 static void tw_paint(void) {
     for (int i = 0; i < 26; i++) {
-        int d = tw_hover < 0 ? 9 : LV_MIN((i - tw_hover + 26) % 26, (tw_hover - i + 26) % 26);
+        int d = tw_hover < 0 ? 9 : abs(i - tw_hover);
         const lv_font_t *f = d == 0 ? &lv_font_montserrat_28 : d == 1 ? &lv_font_montserrat_20 : &lv_font_montserrat_16;
         float r = d == 0 ? TW_R - 10 : d == 1 ? TW_R - 3 : TW_R, a = tw_base(i) * (float)M_PI / 180.0f;
         lv_obj_set_style_text_font(tw_lab[i], f, 0);
         lv_obj_set_style_pad_top(tw_lab[i], (36 - lv_font_get_line_height(f)) / 2, 0);
         lv_obj_set_pos(tw_lab[i], (int)lrintf(LCD_R + sinf(a) * r) - 18, (int)lrintf(LCD_R - cosf(a) * r) - 18);
         lv_obj_set_style_text_color(tw_lab[i], !tw_ok[i] ? lv_color_hex(0x46557A) : d == 0 ? NAVY : LIGHT, 0);
+        float off = fabsf(tw_base(i) - TW_MID);              /* letters fade out toward the arc's rounded ends */
+        lv_obj_set_style_opa(tw_lab[i], off > TW_HALF - 4 ? 0 : off > TW_HALF - 20 ? (lv_opa_t)(255 * (TW_HALF - 4 - off) / 16) : 255, 0);
     }
     if (tw_hover < 0) lv_obj_add_flag(tw_bubble, LV_OBJ_FLAG_HIDDEN);
     else {                                               /* a round light behind the letter under the finger */
@@ -1579,19 +1587,34 @@ static int tw_letter_at(lv_point_t p) {                  /* the letter under a f
     float rx = p.x - LCD_R, ry = p.y - LCD_R;
     if (rx * rx + ry * ry < (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18)) return -1;
     float a = atan2f(rx, -ry) * 180.0f / (float)M_PI, bd = 999; int pick = -1;
-    for (int i = 0; i < 26; i++) { float d = fabsf(tw_wrap(tw_base(i) - a)); if (d < bd) { bd = d; pick = i; } }
-    return pick;
+    if (fabsf(tw_wrap(a - TW_MID)) > TW_HALF + 6) return -1;   /* only the arc on the left */
+    for (int i = 0; i < 26; i++) { if (!tw_shown(i)) continue; float d = fabsf(tw_wrap(tw_base(i) - a)); if (d < bd) { bd = d; pick = i; } }
+    return bd <= TW_STEP * 0.6f ? pick : -1;
 }
 static void tw_touch(lv_event_t *e) {                    /* the rim: swell the letter under the finger, write it on lifting */
     lv_event_code_t c = lv_event_get_code(e);
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    if (c == LV_EVENT_PRESSED || c == LV_EVENT_PRESSING) {
-        int h = tw_letter_at(p);
-        if (h != tw_hover) { tw_hover = h; if (h >= 0 && tw_ok[h] && c == LV_EVENT_PRESSING) click_play(); tw_paint(); }
+    float rx = p.x - LCD_R, ry = p.y - LCD_R, a = atan2f(rx, -ry) * 180.0f / (float)M_PI;
+    if (c == LV_EVENT_PRESSED) {
+        tw_down = tw_letter_at(p) >= 0 || (rx * rx + ry * ry > (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18) && fabsf(tw_wrap(a - TW_MID)) <= TW_HALF + 6);
+        tw_drag = false; tw_s0 = tw_scroll; tw_a0 = a;
+        tw_hover = tw_letter_at(p); tw_paint(); return;
+    }
+    if (c == LV_EVENT_PRESSING) {
+        if (!tw_down) return;
+        float da = tw_wrap(a - tw_a0);
+        if (!tw_drag && fabsf(da) > 5) { tw_drag = true; tw_hover = -1; }
+        if (tw_drag) {                                    /* the letters move with the finger */
+            tw_scroll = LV_CLAMP(0.0f, tw_s0 + da / TW_STEP, 25.0f);
+            tw_paint();
+        }
         return;
     }
-    if (c == LV_EVENT_RELEASED) { int h = tw_hover; tw_hover = -1; if (h >= 0) tw_letter(h); tw_paint(); }
-    else if (c == LV_EVENT_PRESS_LOST) { tw_hover = -1; tw_paint(); }
+    if (c == LV_EVENT_RELEASED) {
+        if (tw_drag) { tw_scroll = roundf(tw_scroll); tw_drag = false; tw_hover = -1; tw_paint(); return; }   /* settles on a letter */
+        int h = tw_hover; tw_hover = -1; if (h >= 0) tw_letter(h); tw_paint();
+    }
+    else if (c == LV_EVENT_PRESS_LOST) { tw_hover = -1; tw_drag = false; tw_scroll = roundf(tw_scroll); tw_paint(); }
 }
 static void screen_type(void) {
     lv_obj_t *s = new_screen();
@@ -1603,12 +1626,12 @@ static void screen_type(void) {
     lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESS_LOST, NULL);
     lv_obj_t *band = lv_arc_create(s);                    /* the letter ring, right out to the edge */
     lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
-    lv_arc_set_bg_angles(band, 0, 360);
+    lv_arc_set_bg_angles(band, (uint16_t)(180 - TW_HALF), (uint16_t)(180 + TW_HALF));   /* the left quarter, rounded ends */
     lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
     lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN);
     lv_obj_set_style_arc_width(band, TW_BAND, LV_PART_MAIN);
-    lv_obj_set_style_arc_rounded(band, false, LV_PART_MAIN);
+    lv_obj_set_style_arc_rounded(band, true, LV_PART_MAIN);
     tw_bubble = lv_obj_create(s);
     lv_obj_set_size(tw_bubble, 50, 50); lv_obj_set_style_radius(tw_bubble, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_border_width(tw_bubble, 0, 0);
@@ -1639,7 +1662,7 @@ static void screen_type(void) {
     tw_tpart[0] = word_window(s, TT_Y, 42); lv_obj_move_to_index(tw_tpart[0], 1);   /* under the words, over the ring */
     tw_tpart[1] = soft_fade(s, LCD_R - 110, TT_Y - 61, 220, 30, true, lv_color_hex(TYPE_BG));
     tw_tpart[2] = soft_fade(s, LCD_R - 110, TT_Y + 31, 220, 30, false, lv_color_hex(TYPE_BG));
-    tw_hint = text(s, "Pick the first letter on the ring", &lv_font_montserrat_14, 170);
+    tw_hint = text(s, "Tap a letter on the left, or slide them for more", &lv_font_montserrat_14, 170);
     lv_obj_set_style_text_color(tw_hint, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(tw_hint, LV_ALIGN_TOP_MID, 0, TT_Y - 14);
     static const char *const bl[3] = { LV_SYMBOL_BACKSPACE, "List", LV_SYMBOL_CLOSE };
@@ -2431,12 +2454,36 @@ static void ft_paint(void) {
     int words = 0; bool in = false; for (const char *q = poem_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
     lv_label_set_text_fmt(ft_count, words == 1 ? "%d word" : "%d words", words);
 }
+/* The same left-edge arc as the word typing (Ofir 21:59): slide the letters, tap one; "space" after z. */
+static float ft_scroll = 3.0f, ft_s0, ft_a0; static bool ft_drag, ft_down;
+static float ft_ang(int i) { return TW_MID - (i - ft_scroll) * TW_STEP; }
+static void ft_place(void) {
+    for (int i = 0; i < FT_N; i++) {
+        if (!ft_lab[i]) continue;
+        float d = ft_ang(i), off = fabsf(d - TW_MID), a = d * 0.0174533f;
+        int w = lv_obj_get_width(ft_lab[i]), h = lv_obj_get_height(ft_lab[i]);
+        lv_obj_set_pos(ft_lab[i], (int)lrintf(LCD_R + sinf(a) * TW_R) - w / 2, (int)lrintf(LCD_R - cosf(a) * TW_R) - h / 2);
+        lv_obj_set_style_opa(ft_lab[i], off > TW_HALF - 4 ? 0 : off > TW_HALF - 20 ? (lv_opa_t)(255 * (TW_HALF - 4 - off) / 16) : 255, 0);
+    }
+}
 static void ft_touch(lv_event_t *e) {
+    lv_event_code_t c = lv_event_get_code(e);
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    int dx = p.x - LCD_R, dy = p.y - LCD_R;
-    if (dx * dx + dy * dy < 130 * 130) return;              /* only the rim types */
-    float a = atan2f((float)dx, (float)-dy) * 57.29578f; if (a < 0) a += 360;
-    int i = (int)lrintf(a / (360.0f / FT_N)) % FT_N;
+    float rx = p.x - LCD_R, ry = p.y - LCD_R, a = atan2f(rx, -ry) * 57.29578f;
+    bool on_arc = rx * rx + ry * ry > (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18) && fabsf(tw_wrap(a - TW_MID)) <= TW_HALF + 6;
+    if (c == LV_EVENT_PRESSED) { ft_down = on_arc; ft_drag = false; ft_s0 = ft_scroll; ft_a0 = a; return; }
+    if (!ft_down) return;
+    if (c == LV_EVENT_PRESSING) {
+        float da = tw_wrap(a - ft_a0);
+        if (!ft_drag && fabsf(da) > 5) ft_drag = true;
+        if (ft_drag) { ft_scroll = LV_CLAMP(0.0f, ft_s0 + da / TW_STEP, (float)(FT_N - 1)); ft_place(); }
+        return;
+    }
+    if (c == LV_EVENT_PRESS_LOST || (c == LV_EVENT_RELEASED && ft_drag)) { ft_drag = false; ft_scroll = roundf(ft_scroll); ft_place(); return; }
+    if (c != LV_EVENT_RELEASED) return;
+    int i = -1; float bd = 999;
+    for (int k = 0; k < FT_N; k++) { if (fabsf(ft_ang(k) - TW_MID) > TW_HALF - 4) continue; float d = fabsf(tw_wrap(ft_ang(k) - a)); if (d < bd) { bd = d; i = k; } }
+    if (i < 0 || bd > TW_STEP * 0.6f) return;
     size_t n = strlen(poem_text);
     if (n + 2 >= sizeof poem_text) return;
     if (i == 26) { if (n && poem_text[n - 1] != ' ') { poem_text[n] = ' '; poem_text[n + 1] = 0; } }
@@ -2457,19 +2504,24 @@ static void screen_free_text(lv_event_t *e) {
     ft_from = menu_arg; memzero(poem_text, sizeof poem_text);
     lv_obj_t *s = new_screen();
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_add_event_cb(s, ft_touch, LV_EVENT_CLICKED, NULL);
+    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, ft_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
+    lv_obj_t *band = lv_arc_create(s);                    /* the left quarter, rounded ends, as the word typing */
+    lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
+    lv_arc_set_bg_angles(band, (uint16_t)(180 - TW_HALF), (uint16_t)(180 + TW_HALF));
+    lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
+    lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(band, TW_BAND, LV_PART_MAIN);
+    lv_obj_set_style_arc_rounded(band, true, LV_PART_MAIN);
     for (int i = 0; i < FT_N; i++) {
-        float a = i * (360.0f / FT_N) * 0.0174533f;
         ft_lab[i] = lv_label_create(s); lv_label_set_text(ft_lab[i], i == 26 ? "space" : ft_key(i));
         lv_obj_set_style_text_font(ft_lab[i], i == 26 ? &lv_font_montserrat_12 : &lv_font_montserrat_20, 0);
         lv_obj_set_style_text_color(ft_lab[i], LIGHT, 0);
         lv_obj_update_layout(ft_lab[i]);
-        int w = lv_obj_get_width(ft_lab[i]), h = lv_obj_get_height(ft_lab[i]);
-        lv_obj_set_pos(ft_lab[i], (int)lrintf(LCD_R + sinf(a) * (LCD_R - 20)) - w / 2, (int)lrintf(LCD_R - cosf(a) * (LCD_R - 20)) - h / 2);
         lv_obj_remove_flag(ft_lab[i], LV_OBJ_FLAG_CLICKABLE);
     }
-    ft_text = text(s, "", &lv_font_montserrat_20, 200);
-    lv_label_set_long_mode(ft_text, LV_LABEL_LONG_WRAP); lv_obj_align(ft_text, LV_ALIGN_CENTER, 0, -36);
+    ft_place();
+    ft_text = text(s, "", &lv_font_montserrat_20, 220);
+    lv_label_set_long_mode(ft_text, LV_LABEL_LONG_WRAP); lv_obj_align(ft_text, LV_ALIGN_CENTER, 18, -36);
     ft_count = text(s, "", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(ft_count, lv_color_hex(0xA3B0CC), 0); lv_obj_align(ft_count, LV_ALIGN_CENTER, 0, 30);
     lv_obj_t *b;
