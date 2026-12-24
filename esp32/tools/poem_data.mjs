@@ -30,4 +30,15 @@ o.push(`const int P_RHYME_FAMILY_COUNT = ${W.RHYME_FAMILIES.length};`);
 W.NAME_RHYMES.forEach((r, i) => o.push(`static const char *const N${i}[] = { ${r[2].map(esc).join(', ')} };`));
 o.push(`const poem_name_rhyme P_NAME_RHYMES[] = { ${W.NAME_RHYMES.map((r, i) => `{ ${esc(r[0])}, '${r[1]}', { N${i}, ${r[2].length}, 0 } }`).join(', ')} };`);
 o.push(`const int P_NAME_RHYME_COUNT = ${W.NAME_RHYMES.length};`);
+// v1.0.334's big poem lists (poem-words.js): things as plurals in rhyme families, describing words, simple colours
+// and actions. Each entry's mark is 1 when the app's POEM_FROM_BIP39 says it was made from a BIP-39 word, so the
+// puck leaves it out as the app's "Leave them out" does.
+const MADE = new Set(W.POEM_FROM_BIP39 || []);
+const big = (name, arr) => { o.push(`static const char *const L_${name}[] = { ${arr.map(esc).join(', ')} };`);
+  o.push(`static const uint8_t B_${name}[] = { ${arr.map(x => MADE.has(x) ? 1 : 0).join(', ')} };`);
+  o.push(`const poem_list P_${name} = { L_${name}, ${arr.length}, B_${name} };`); };
+big('POEM_DESCRIBE', W.POEM_DESCRIBE); big('POEM_SIMPLE_COLORS', W.POEM_SIMPLE_COLORS); big('POEM_ACTIONS', W.POEM_ACTIONS);
+W.POEM_THINGS.forEach((f, i) => { o.push(`static const char *const T${i}[] = { ${f.map(esc).join(', ')} };`); o.push(`static const uint8_t TB${i}[] = { ${f.map(x => MADE.has(x) ? 1 : 0).join(', ')} };`); });
+o.push(`const poem_list P_THINGS[] = { ${W.POEM_THINGS.map((f, i) => `{ T${i}, ${f.length}, TB${i} }`).join(', ')} };`);
+o.push(`const int P_THINGS_COUNT = ${W.POEM_THINGS.length};`);
 console.log(o.join('\n'));

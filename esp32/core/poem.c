@@ -82,6 +82,46 @@ static int pick_family(st_t *s, const int *idx, int n) {  /* weight n(n-1): ever
     return idx[n - 1];
 }
 #define CAT(...) do { size_t _l = strlen(line); snprintf(line + _l, sizeof line - _l, __VA_ARGS__); } while (0)
+/* v1.0.334 (Ofir 01:24): the big lists. pickFree: fair among every entry not used yet in the poem, leaving out
+   those made from a BIP-39 word; it does not spend the BIP-39 budget. */
+static const char *pick_free(st_t *s, const poem_list *l) {
+    static const char *opt[1024]; int n = 0;
+    for (int i = 0; i < l->n && n < 1024; i++) if (!(l->bip && l->bip[i]) && !used(s, l->w[i])) opt[n++] = l->w[i];
+    const char *w = opt[choose_i(s, n)];
+    use(s, w);
+    return w;
+}
+/* A thing: one or two describing words, the second one a describing word or a simple colour, then a plural from
+   the pair's rhyme family: "shiny boats", "sleepy little goats", "fluffy red coats". No "a" or "an". */
+static void things(st_t *s, const char *const *fam, int fam_n, rset *ur, char *o, size_t cap) {
+    int form = choose_i(s, 3);                              /* one, two, colour */
+    size_t l = strlen(o);
+    snprintf(o + l, cap - l, "%s", pick_free(s, &P_POEM_DESCRIBE));
+    if (form == 1) { l = strlen(o); snprintf(o + l, cap - l, " %s", pick_free(s, &P_POEM_DESCRIBE)); }
+    if (form == 2) { l = strlen(o); snprintf(o + l, cap - l, " %s", pick_free(s, &P_POEM_SIMPLE_COLORS)); }
+    const char *free_[64]; int nf = 0;
+    for (int i = 0; i < fam_n && nf < 64; i++) if (!in_rset(ur, fam[i])) free_[nf++] = fam[i];
+    const char *r = free_[choose_i(s, nf)];
+    if (ur->n < 8) ur->w[ur->n++] = r;
+    l = strlen(o); snprintf(o + l, cap - l, " %s", r);
+}
+/* The rhyme families of things, with the words made from a BIP-39 word left out, and only those still two or more. */
+static const char *tf_w[4096]; static int tf_off[512], tf_n[512], tf_count = -1;
+static void things_families(void) {
+    if (tf_count >= 0) return;
+    int w = 0; tf_count = 0;
+    for (int f = 0; f < P_THINGS_COUNT && tf_count < 512; f++) {
+        int start = w;
+        for (int i = 0; i < P_THINGS[f].n && w < 4096; i++) if (!P_THINGS[f].bip[i]) tf_w[w++] = P_THINGS[f].w[i];
+        if (w - start >= 2) { tf_off[tf_count] = start; tf_n[tf_count] = w - start; tf_count++; } else w = start;
+    }
+}
+static int pick_thing_family(st_t *s, const int *idx, int n) {   /* weight n(n-1), as pickFamily */
+    int total = 0; for (int i = 0; i < n; i++) { int m = tf_n[idx[i]]; total += m * (m - 1); }
+    int r = (int)rand_int(s, (uint32_t)total);
+    for (int i = 0; i < n; i++) { int m = tf_n[idx[i]], w = m * (m - 1); if (r < w) { s->bits += log2((double)total / w); return idx[i]; } r -= w; }
+    return idx[n - 1];
+}
 static double build(int target, int bip_cap, uint32_t (*rnd)(void), char *out, size_t cap) {
     st_t s = { 0 }; s.bip_left = bip_cap; s.rnd = rnd;
     static bool fam_used[512];
@@ -117,24 +157,28 @@ static double build(int target, int bip_cap, uint32_t (*rnd)(void), char *out, s
         snprintf(name, sizeof name, "%s", pick_noun(&s, she ? &P_SHE_NAMES : &P_HE_NAMES));
     }
     subj = it ? "it" : she ? "she" : "he"; poss = it ? "its" : she ? "her" : "his";
-    static int freef[512];
+    /* v1.0.334: each pair rhymes on a family of things from the big lists, and the verbs are the big actions list;
+       only the poem's first line may open with a time phrase (the app's buildPoem, js/page.js) */
+    things_families();
+    static int freef[512]; static bool tf_used[512];
+    memset(tf_used, 0, sizeof tf_used);
     while (s.bits < target) {
-        int nf = 0; for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) if (!fam_used[f]) freef[nf++] = f;
-        if (!nf) for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) freef[nf++] = f;
-        int fam = pick_family(&s, freef, nf); fam_used[fam] = true;
+        int nf = 0; for (int f = 0; f < tf_count; f++) if (!tf_used[f]) freef[nf++] = f;
+        if (!nf) for (int f = 0; f < tf_count; f++) freef[nf++] = f;
+        int fam = pick_thing_family(&s, freef, nf); tf_used[fam] = true;
         rset ur = { 0 };
         int shape = choose_i(&s, 3);                        /* 0 second, 1 first, 2 neither */
         line[0] = 0;
-        if (lines || choose_i(&s, 2) == 0) CAT("%s ", pick_noun(&s, &P_POEM_STARTS));
+        if (!lines && choose_i(&s, 2) == 0) CAT("%s ", pick_noun(&s, &P_POEM_STARTS));
         if (shape == 1) CAT("with %s %s ", poss, pick_noun(&s, &P_RELATIVES));
-        CAT("%s %s ", lines ? subj : name, pick_noun(&s, &P_POEM_VERBS));
-        thing(&s, &P_RHYME_FAMILIES[fam], &ur, line, sizeof line);
+        CAT("%s %s ", lines ? subj : name, pick_free(&s, &P_POEM_ACTIONS));
+        things(&s, tf_w + tf_off[fam], tf_n[fam], &ur, line, sizeof line);
         PUSH();
         line[0] = 0;
         CAT("%s ", pick_noun(&s, &P_POEM_JOINERS));
         if (shape == 0) CAT("%s %s ", poss, pick_noun(&s, &P_RELATIVES)); else CAT("%s ", subj);
-        CAT("%s ", pick_noun(&s, &P_POEM_VERBS));
-        thing(&s, &P_RHYME_FAMILIES[fam], &ur, line, sizeof line);
+        CAT("%s ", pick_free(&s, &P_POEM_ACTIONS));
+        things(&s, tf_w + tf_off[fam], tf_n[fam], &ur, line, sizeof line);
         PUSH();
     }
     return s.bits;

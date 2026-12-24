@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.336 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- Puck: makes the same new poem as the app, and thrown marbles glide like air-hockey pucks.
+
 ## v1.0.335 (2026-12-25)
 Marbles you drag now glide on after you let go, like pucks on an air hockey table (Ofir 01:48). The marble keeps the speed your finger had in the last tenth of a second, slides on with little friction for about half a second to a second depending on how fast it was going, and bounces off the rim and the other marbles on the way, then gravity takes it back to the pile. A finger that stops before lifting leaves the marble where it is, and a quick tap still presses it. Also fixed: two code comments named the bigger poem lists v1.0.333, which shipped as v1.0.334.
 

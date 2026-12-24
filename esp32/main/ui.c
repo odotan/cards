@@ -1986,7 +1986,7 @@ static void menu_tap(lv_event_t *e) {
 #define MM_MAX 18                                  /* up to 7 choices sized by importance; more (coins) all alike */
 /* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
-typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned; float r_to; } mm_ball;   /* r_to: grows to this size */
+typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, glide; float r_to; } mm_ball;   /* r_to: grows to this size; glide: thrown, sliding to a stop */
 /* Ofir 23:52: the splash hands its balls to Home, which carries on with them as its marbles */
 static struct { int n; float x[4], y[4], vx[4], vy[4], r[4]; } mm_hand;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
@@ -2014,7 +2014,7 @@ static void mm_tick(lv_timer_t *t) {
     const float g = mm_saver ? 20000 : 77000, e = mm_saver ? 0.92f : 0.45f, dt = 1.0f / 60 / 16;
     float energy = 0;
     if (mm_saver) for (int i = 0; i < mm_n; i++) {          /* now and then a marble is thrown up, as in the old screensaver */
-        mm_ball *b = &mm[i]; b->pinned = false; b->held = false;
+        mm_ball *b = &mm[i]; b->pinned = false; b->held = false; b->glide = false;
         if (lv_tick_get() > mm_kick[i]) { b->vy = -1400.0f - lv_rand(0, 900); b->vx += (float)lv_rand(0, 1200) - 600; mm_kick[i] = lv_tick_get() + 1200 + lv_rand(0, 2600); }
     }
     for (int sub = 0; sub < 16; sub++) {
@@ -2025,12 +2025,21 @@ static void mm_tick(lv_timer_t *t) {
                 if (sub == 15) { lv_obj_set_size(b->b, (int)(2 * b->r), (int)(2 * b->r)); lv_obj_t *l = lv_obj_get_child(b->b, 0); if (l) lv_obj_set_style_opa(l, (lv_opa_t)(255 * b->r / b->r_to), 0); }
             }
             if (b->held || b->pinned) { b->vx = b->vy = 0; }   /* under the finger, or put down: stays */
+            else if (b->glide) {                            /* Ofir 01:48: a thrown marble slides on like an air-hockey puck */
+                float v = sqrtf(b->vx * b->vx + b->vy * b->vy);
+                if (v < 25) { b->vx = b->vy = 0; b->glide = false; b->pinned = true; }   /* stops where it slid to, and stays */
+                else {                                      /* air drag (about 4 per second) and a little friction: a fast
+                                                               throw slides about a second, a gentle one half a second */
+                    float k = 1.0f - 4.0f * dt - 220.0f * dt / v;
+                    b->vx *= k; b->vy *= k; b->x += b->vx * dt; b->y += b->vy * dt;
+                }
+            }
             else { b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt; }
             float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R - 5 - b->r;
             if (d > lim && (b->in || b->y > LCD_R - 60)) {
                 float nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
                 b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim;
-                if (vn > 0) { b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; b->vx *= 0.985f; b->vy *= 0.985f; }
+                if (vn > 0) { float ee = b->glide ? 0.8f : e; b->vx -= (1 + ee) * vn * nx; b->vy -= (1 + ee) * vn * ny; b->vx *= 0.985f; b->vy *= 0.985f; }
             }
             if (d < lim) b->in = true;
         }
@@ -2058,7 +2067,7 @@ static void mm_tick(lv_timer_t *t) {
         energy += b->vx * b->vx + b->vy * b->vy;
     }
     mm_frame++;
-    bool holding = false; for (int i = 0; i < mm_n; i++) holding |= mm[i].held;
+    bool holding = false; for (int i = 0; i < mm_n; i++) holding |= mm[i].held || mm[i].glide;
     mm_still = !holding && mm_frame > mm[mm_n - 1].t0 + 10 && energy < 2500 * mm_n ? mm_still + 1 : 0;
     if (!mm_saver && !holding && (mm_still > 20 || mm_frame > 360)) { mm_remember(); mm_stop(); }   /* settled, or 6 seconds at most */
 }
@@ -2092,15 +2101,21 @@ static void mm_grow_open(int k, lv_event_t *e) {
 }
 /* Moving the marbles (Ofir, Dec 24): a finger can drag a marble anywhere, and it stays where it is put; the others
    make room. Only a quick tap presses it: let go within 0.4 s, having moved less than 10 px. A drag never presses. */
-static lv_point_t mm_p0, mm_grab; static uint32_t mm_t0; static bool mm_dragging;
+static lv_point_t mm_p0, mm_grab, mm_pl; static uint32_t mm_t0, mm_tl; static bool mm_dragging;
+static float mm_fvx, mm_fvy;                           /* the finger's speed, smoothed, for the throw */
 static void mm_touch(lv_event_t *e) {
     lv_event_code_t code = lv_event_get_code(e);
     lv_obj_t *o = lv_event_get_target(e);
     int k = -1; for (int i = 0; i < mm_n; i++) if (mm[i].b == o) k = i;
     if (k < 0) return;
     mm_ball *b = &mm[k]; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    if (code == LV_EVENT_PRESSED) { mm_p0 = p; mm_t0 = lv_tick_get(); mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
+    if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->glide = false; mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
     if (code == LV_EVENT_PRESSING) {
+        uint32_t el = lv_tick_elaps(mm_tl);
+        if (el >= 8) {                                     /* the finger's speed over the last moments */
+            float ivx = (p.x - mm_pl.x) * 1000.0f / el, ivy = (p.y - mm_pl.y) * 1000.0f / el;
+            mm_fvx = 0.5f * ivx + 0.5f * mm_fvx; mm_fvy = 0.5f * ivy + 0.5f * mm_fvy; mm_pl = p; mm_tl = lv_tick_get();
+        }
         if (!mm_dragging && LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10) return;
         if (!mm_dragging) { mm_dragging = true; b->held = true; b->pinned = false; lv_obj_remove_state(o, LV_STATE_PRESSED); }
         float lim = LCD_R - 5 - b->r, nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, dx = nx - LCD_R, dy = ny - LCD_R, d = sqrtf(dx * dx + dy * dy);
@@ -2112,7 +2127,16 @@ static void mm_touch(lv_event_t *e) {
         return;
     }
     if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
-        if (mm_dragging) { b->held = false; b->pinned = true; mm_dragging = false; if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL); return; }
+        if (mm_dragging) {
+            b->held = false; mm_dragging = false;
+            if (lv_tick_elaps(mm_tl) > 90) mm_fvx = mm_fvy = 0;      /* the finger stopped before it lifted: no throw */
+            float v = sqrtf(mm_fvx * mm_fvx + mm_fvy * mm_fvy), cap = v > 3000 ? 3000 / v : 1;
+            if (v > 80) { b->glide = true; b->pinned = false; b->vx = mm_fvx * cap; b->vy = mm_fvy * cap; }   /* thrown: it slides on */
+            else b->pinned = true;                                  /* put down: it stays */
+            mm_still = 0; if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
+            if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+            return;
+        }
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
     }
 }
@@ -2393,8 +2417,11 @@ static bool pe_in_poem(const char *w) {                     /* the word already 
     return false;
 }
 static const poem_list *pe_find(const char *w) {
-    const poem_list *L[2] = { &P_POEM_FEELINGS, &P_POEM_COLORS };
-    for (int k = 0; k < 2; k++) for (int i = 0; i < L[k]->n; i++) if (!strcasecmp(L[k]->w[i], w)) return L[k];
+    /* v1.0.334: the big lists first (describing words, colours, actions, rhyming things), then the older ones
+       that a name's opening pair still uses */
+    const poem_list *L[5] = { &P_POEM_DESCRIBE, &P_POEM_SIMPLE_COLORS, &P_POEM_ACTIONS, &P_POEM_FEELINGS, &P_POEM_COLORS };
+    for (int k = 0; k < 5; k++) for (int i = 0; i < L[k]->n; i++) if (!strcasecmp(L[k]->w[i], w)) return L[k];
+    for (int f = 0; f < P_THINGS_COUNT; f++) for (int i = 0; i < P_THINGS[f].n; i++) if (!strcasecmp(P_THINGS[f].w[i], w)) return &P_THINGS[f];
     for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) for (int i = 0; i < P_RHYME_FAMILIES[f].n; i++) if (!strcasecmp(P_RHYME_FAMILIES[f].w[i], w)) return &P_RHYME_FAMILIES[f];
     return NULL;
 }
@@ -2422,7 +2449,7 @@ static void pe_open(const char *word) {
     size_t o = 0; int sel = 0, cnt = 0;
     for (int i = 0; i < pe_list->n; i++) {
         const char *c = pe_list->w[i];
-        if (pe_list->bip[i] || strchr(c, ' ')) continue;   /* the app's default: no BIP-39 words in a poem */
+        if ((pe_list->bip && pe_list->bip[i]) || strchr(c, ' ')) continue;   /* the app's default: no BIP-39 words in a poem */
         bool same = !strcasecmp(c, word);
         if (!same && pe_in_poem(c)) continue;
         size_t l = strlen(c); if (o + l + 2 >= sizeof pe_opts) break;
@@ -2431,7 +2458,8 @@ static void pe_open(const char *word) {
         memcpy(pe_opts + o, c, l); o += l; cnt++;
     }
     pe_opts[o] = 0;
-    lv_obj_t *t = text(s, pe_list == &P_POEM_FEELINGS || pe_list == &P_POEM_COLORS ? "Pick another describing word" : "Pick another word that rhymes", &lv_font_montserrat_14, 220);
+    bool desc = pe_list == &P_POEM_FEELINGS || pe_list == &P_POEM_COLORS || pe_list == &P_POEM_DESCRIBE || pe_list == &P_POEM_SIMPLE_COLORS;
+    lv_obj_t *t = text(s, desc ? "Pick another describing word" : pe_list == &P_POEM_ACTIONS ? "Pick another action" : "Pick another rhyme", &lv_font_montserrat_14, 220);
     lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 34);
     lv_obj_t *ln = text(s, pe_line, &lv_font_montserrat_12, 260);   /* the line it stands in */
     lv_obj_set_style_text_color(ln, lv_color_hex(0x8D9AB8), 0); lv_obj_align(ln, LV_ALIGN_TOP_MID, 0, 56);
@@ -2463,7 +2491,7 @@ static void pe_tap(lv_event_t *e) {                         /* which word of the
     memcpy(w, tx + b, f - b); w[f - b] = 0;
     pe_list = pe_find(w);
     if (!pe_list) {
-        if (pe_hint) lv_label_set_text(pe_hint, "Tap a describing word or a rhyme");
+        if (pe_hint) lv_label_set_text(pe_hint, "Tap a describing word, an action or a rhyme");
         memzero(w, sizeof w); return;
     }
     pe_at = at0 + b; pe_len = f - b;

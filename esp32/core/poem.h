@@ -11,6 +11,9 @@ extern const poem_list P_ANIMALS, P_POEM_INTROS, P_POEM_VERBS, P_SHE_NAMES, P_HE
     P_POEM_JOINERS, P_POEM_FEELINGS, P_POEM_COLORS, P_RELATIVES;
 extern const poem_list P_RHYME_FAMILIES[]; extern const int P_RHYME_FAMILY_COUNT;
 extern const poem_name_rhyme P_NAME_RHYMES[]; extern const int P_NAME_RHYME_COUNT;
+/* v1.0.334: the big lists. bip marks an entry made from a BIP-39 word (left out, as the app's default does). */
+extern const poem_list P_POEM_DESCRIBE, P_POEM_SIMPLE_COLORS, P_POEM_ACTIONS;
+extern const poem_list P_THINGS[]; extern const int P_THINGS_COUNT;
 
 #define POEM_ROUNDS 200000
 /* A poem strong enough for this many seed words (12, 15, 18, 21 or 24), with no BIP-39 word in it (the

@@ -3,6 +3,21 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.336 (2026-12-25), development build
+
+- The poem is the app's new one (v1.0.334). Each pair of lines rhymes on plural things from the app's big lists,
+  with one or two describing words, the second sometimes a simple colour ("muddy sleepy figurines", "fluffy red
+  coats"), and the doing words come from its list of actions. There is no "a" or "an", and only the first line can
+  start with a time. tools/poem_data.mjs now copies POEM_THINGS, POEM_DESCRIBE, POEM_SIMPLE_COLORS, POEM_ACTIONS and
+  POEM_FROM_BIP39 from the app, and leaves out the words made from a BIP-39 word, as the app does by default. Every
+  pick counts its bits as the app does. Checked with tests/host/poem-against-app.mjs: 20 puck poems give the same
+  seed words in the app, and 15 of the app's poems give the same seed words on the puck.
+- Changing a word in a poem takes from the same lists: tap a describing word, an action or a rhyme, and the roller
+  shows others from that list. The rhyme roller says "Pick another rhyme".
+- Marbles glide (Ofir 01:48). Throw a marble and it slides on like an air-hockey puck, bouncing off the edge and
+  the other marbles, then stops and stays where it ended. A fast throw slides about a second, a gentle one about
+  half a second; a marble put down without a throw stays where it is put, as before.
+
 ## v1.0.333 (2026-12-25), development build
 
 - **The eyes follow a finger.** While a finger is on the screen, dragging a marble or anywhere else, both pupils look
