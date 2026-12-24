@@ -77,31 +77,30 @@
   }
 
   /* ---------- the camera, shared by every scanner (v1.0.261) ----------
-     Asks for a sharp picture (up to 1920 by 1080) and for focus that keeps adjusting, offers a Zoom button
-     (the phone's own zoom where it has one, otherwise a closer look at the middle of the picture), reads the
-     QR code inside what is on the screen, and draws a square on the code as soon as it is seen, like the
-     scanner for adding a device to a home. onCode(text, msg) gets each QR text it reads; zoom is where to start. */
-  function cameraView(box, onCode, zoomStart) {
+     Asks for a sharp picture (up to 1920 by 1080) from the main back camera, with focus that keeps adjusting,
+     and reads the QR code at normal zoom: the middle of the picture at full detail, so a small code still has
+     enough dots, and the whole part on the screen. It draws a square on the code as soon as it is seen, like the
+     scanner for adding a device to a home. onCode(text, msg) gets each QR text it reads. */
+  function cameraView(box, onCode) {
     const cam = el('div', 'w_cam'), video = el('video'); video.setAttribute('playsinline', ''); video.muted = true;
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), quad = document.createElementNS(NS, 'polygon');
     svg.setAttribute('class', 'w_found'); svg.append(quad);
-    const aim = el('div', 'w_aim'), zoomB = el('button', 'w_zoom'); zoomB.type = 'button'; zoomB.hidden = true;
-    cam.append(video, aim, svg, zoomB);
+    const aim = el('div', 'w_aim');
+    cam.append(video, aim, svg);
     const msg = el('div', 'w_err'); box.append(cam, msg);
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, hw = null, zoom = 1;
-    const ZOOMS = [1, 2, 3];
+    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0;
     // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
     const toScreen = pts => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
-      const k = Math.max(cw / W, ch / H), z = hw ? 1 : zoom;
-      return pts.map(q => [cw / 2 + ((q.x - W / 2) * k) * z, ch / 2 + ((q.y - H / 2) * k) * z]);
+      const k = Math.max(cw / W, ch / H);
+      return pts.map(q => [cw / 2 + (q.x - W / 2) * k, ch / 2 + (q.y - H / 2) * k]);
     };
     // The part of the camera picture that is on the screen.
     const visible = () => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
-      const k = Math.max(cw / W, ch / H) * (hw ? 1 : zoom), w = Math.min(W, cw / k), h = Math.min(H, ch / k);
+      const k = Math.max(cw / W, ch / H), w = Math.min(W, cw / k), h = Math.min(H, ch / k);
       return { x: (W - w) / 2, y: (H - h) / 2, w, h };
     };
     function show(pts) {
@@ -127,13 +126,15 @@
             const c = codes.find(x => { const q = x.boundingBox; return q.x + q.width > v.x && q.x < v.x + v.w && q.y + q.height > v.y && q.y < v.y + v.h; });
             if (c) { show(c.cornerPoints); text = c.rawValue; }
           } else {
-            const s = Math.min(1, 1000 / Math.max(v.w, v.h));
-            canvas.width = Math.round(v.w * s); canvas.height = Math.round(v.h * s);
-            g.drawImage(video, v.x, v.y, v.w, v.h, 0, 0, canvas.width, canvas.height);
+            // Every other frame, the middle half of the screen at full detail (for small codes); otherwise all of it.
+            const r = (turn++ % 2) ? v : (() => { const w = Math.min(v.w, v.h) * 0.55; return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - w) / 2, w, h: w }; })();
+            const s = Math.min(1, 1100 / Math.max(r.w, r.h));
+            canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
+            g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
             try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
-                pointsOnDetect: p => { if (p.length >= 3) show(cornersFrom(p).map(q => ({ x: v.x + q.x / s, y: v.y + q.y / s }))); }
+                pointsOnDetect: p => { if (p.length >= 3) show(cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s }))); }
               });
             } catch (e) { /* no code in this frame */ }
           }
@@ -144,17 +145,20 @@
       }
       setTimeout(tick, 80);
     }
-    async function setZoom(z) {
-      zoom = z; zoomB.textContent = z + '\u00d7';
-      if (hw) { try { await track.applyConstraints({ advanced: [{ zoom: Math.min(hw.max, Math.max(hw.min, z)) }] }); } catch (e) {} video.style.transform = ''; }
-      else video.style.transform = z > 1 ? 'scale(' + z + ')' : '';
-    }
-    zoomB.onclick = e => { e.stopPropagation(); setZoom(ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length]); };
+    // Focus that keeps adjusting, and the main back camera: some phones start on the ultra-wide one, which can't focus close.
     async function tune() {
       const caps = (track.getCapabilities && track.getCapabilities()) || {};
       if (caps.focusMode && caps.focusMode.includes('continuous')) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }
-      if (caps.zoom && caps.zoom.max >= 2) hw = { min: caps.zoom.min || 1, max: caps.zoom.max };
-      zoomB.hidden = false; setZoom(zoomStart || 1);
+      if (/ultra|wide|0\.5/i.test(track.label || '') && navigator.mediaDevices.enumerateDevices) {
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && /back|rear|environment/i.test(d.label) && !/ultra|wide|tele|macro|depth|0\.5/i.test(d.label));
+        if (cams[0] && !stopped) {
+          try {
+            const st = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: cams[0].deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }, audio: false });
+            if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
+            stream.getTracks().forEach(x => x.stop()); stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
+          } catch (e) {}
+        }
+      }
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       const want = { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] };
@@ -803,7 +807,7 @@
   /* ---------- sound to the puck (js/sound.js) ---------- */
   // A small camera inside the sheet, for the puck's key QR, so the sheet stays open. Returns stop().
   function keyCamera(box, onText) {
-    const view = cameraView(box, onText, 2);        // the puck's code is small, so start zoomed in
+    const view = cameraView(box, onText);
     return () => { view.stop(); box.replaceChildren(); };
   }
   // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.

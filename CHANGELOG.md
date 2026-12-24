@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.262 (2026-12-24)
+The scanners read at normal zoom, with no Zoom button.
+
+- The Zoom button is gone, and the puck key camera no longer starts zoomed in. The camera reads the code as it is.
+- To read a small code at normal zoom, the scanner now looks at the middle of the picture at full detail every other frame, and at the whole part on the screen in between. Phones with a built-in QR reader in the browser already read the full picture.
+- If the phone starts on its ultra-wide back camera, which can't focus close, the scanner switches to the main back camera.
+- Still the same: a sharper picture (up to 1920 by 1080), focus that keeps adjusting, and the light blue square on the code as soon as the camera sees it.
+
 ## v1.0.261 (2026-12-24)
 Scanning the puck's key, and a square on every QR code the camera sees.
 
