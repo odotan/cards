@@ -860,19 +860,16 @@ static void make_words(int count) {
 /* Each spin stops on one of 16 numbers, 4 bits: 32 spins for 12 words, 64 for 24. Every spin, its speed, the
    exact moment it was let go and the finger's path go into one SHA-256, and at the end the chip's own noise
    goes in too, so a weak or lazy spin can never make the seed weaker than the chip alone. */
-#define SP_N 16
+#define SP_N 32
 static SHA256_CTX sp_hash;
 static int sp_need, sp_done, sp_count;
-static float sp_ang, sp_vel, sp_drag_from, sp_ang_from;      /* degrees, degrees a second */
-#define SP_HIST 16
-static float sp_hist_a[SP_HIST]; static int64_t sp_hist_t[SP_HIST]; static int sp_hist_n;
-#define SP_MAX_V 1080.0f                                    /* three turns a second at most, so the eye can follow it */
-static bool sp_dragging, sp_spinning, sp_caught;
+static float sp_ang, sp_vel;                                /* degrees, degrees a second */
+#define SP_MAX_V 1800.0f                                    /* five turns a second at most */
+static bool sp_dragging, sp_spinning;
 static int64_t sp_last;
 static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint;
 static lv_timer_t *sp_timer;
 static char sp_trail[80];
-static float sp_finger(void) { lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); return atan2f(p.x - LCD_R, -(p.y - LCD_R)) * 57.29578f; }
 static int sp_under(void) {                                 /* the number under the pointer at 12 o'clock */
     float a = fmodf(-sp_ang, 360); if (a < 0) a += 360;
     return (int)lrintf(a / (360.0f / SP_N)) % SP_N;
@@ -885,7 +882,7 @@ static void sp_paint(void) {
         float a = (i * 360.0f / SP_N + sp_ang) * 0.0174533f;
         lv_obj_set_pos(sp_lab[i], (int)lrintf(LCD_R + sinf(a) * (LCD_R - 22)) - 18, (int)lrintf(LCD_R - cosf(a) * (LCD_R - 22)) - 18);
         float off = fmodf(i * 360.0f / SP_N + sp_ang, 360); if (off < 0) off += 360; if (off > 180) off -= 360;
-        bool under = fabsf(off) < 12;                       /* on the light pointer: dark, so it shows as it passes */
+        bool under = fabsf(off) < 180.0f / SP_N;                       /* on the light pointer: dark, so it shows as it passes */
         lv_obj_set_style_text_color(sp_lab[i], under ? NAVY : LIGHT, 0);
         lv_obj_set_style_text_opa(sp_lab[i], under ? LV_OPA_COVER : o, 0);
     }
@@ -915,18 +912,28 @@ static void sp_stopped(void) {
     snprintf(sp_trail + l, sizeof sp_trail - l, "%s%d", l ? " " : "", v + 1);
     click_play();
     if (sp_done >= sp_need) { lv_timer_delete(sp_timer); sp_timer = NULL; sp_finish(); return; }
-    lv_label_set_text(sp_hint, "Flick it again");             /* the wheel is free for the next flick at once */
+    lv_label_set_text(sp_hint, "Swipe again");             /* the wheel is free for the next swipe at once */
     sp_paint();
 }
+/* The whole screen turns the wheel, like a hand on a real wheel: a swipe pushes it the way the swipe goes
+   round the middle (down on the left turns it anticlockwise, down on the right clockwise, and so on). The
+   wheel keeps its spin between swipes, and a swipe the same way adds to it, so swipe after swipe builds it up.
+   A finger held still on it brakes it. Each time it comes to rest, the number under the pointer counts. */
+static bool sp_down;
+static float sp_fv;                                         /* the finger's push, degrees a second, smoothed */
+static int64_t sp_ft, sp_fmoved;
+static lv_point_t sp_fp;
 static void sp_tick(lv_timer_t *t) {
     int64_t now = esp_timer_get_time();
     float dt = (now - sp_last) / 1e6f; sp_last = now;
-    if (!sp_spinning || dt <= 0 || dt > 0.2f) return;
+    if (dt <= 0 || dt > 0.2f) return;
+    if (sp_down && now - sp_fmoved > 150000) sp_vel *= powf(0.02f, dt);   /* held still: it stops in about a second */
+    if (!sp_spinning) return;
     int before = sp_under();
     sp_ang += sp_vel * dt;
     float sgn = sp_vel > 0 ? 1 : -1;                        /* air drag and a little friction, like a real wheel */
-    sp_vel -= sgn * (fabsf(sp_vel) * 0.9f + 120) * dt;   /* about two seconds from a hard flick, so the next one comes soon */
-    if (sp_vel * sgn <= 8) { sp_spinning = false; sp_stopped(); return; }
+    if (!sp_down) sp_vel -= sgn * (fabsf(sp_vel) * 0.35f + 60) * dt;
+    if (sp_vel * sgn <= 8 && !sp_down) { sp_vel = 0; sp_spinning = false; sp_stopped(); return; }
     if (sp_under() != before) click_play();
     sp_paint();
 }
@@ -935,49 +942,48 @@ static void sp_touch(lv_event_t *e) {
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     int64_t now = esp_timer_get_time();
     if (c == LV_EVENT_PRESSED) {
-        sp_caught = sp_spinning;                            /* a touch while it turns grabs it: flick again, or let go to stop it there */
-        sp_spinning = false;
-        int dx = p.x - LCD_R, dy = p.y - LCD_R;
-        sp_dragging = dx * dx + dy * dy > 40 * 40;           /* anywhere but the very middle: the wheel follows the finger */
-        sp_drag_from = sp_finger(); sp_ang_from = sp_ang; sp_hist_n = 0;
+        sp_down = true; sp_fp = p; sp_ft = now; sp_fmoved = now; sp_fv = 0;
         return;
     }
-    if (!sp_dragging) return;
+    if (!sp_down) return;
     if (c == LV_EVENT_PRESSING) {
-        float d = sp_finger() - sp_drag_from; while (d > 180) d -= 360; while (d < -180) d += 360;
-        sp_ang = sp_ang_from + d; sp_drag_from += d; sp_ang_from = sp_ang;
-        if (sp_hist_n == SP_HIST) { memmove(sp_hist_a, sp_hist_a + 1, (SP_HIST - 1) * sizeof(float)); memmove(sp_hist_t, sp_hist_t + 1, (SP_HIST - 1) * sizeof(int64_t)); sp_hist_n = SP_HIST - 1; }
-        sp_hist_a[sp_hist_n] = sp_ang; sp_hist_t[sp_hist_n] = now; sp_hist_n++;
+        float rx = sp_fp.x - LCD_R, ry = sp_fp.y - LCD_R, r = sqrtf(rx * rx + ry * ry);
+        float dx = p.x - sp_fp.x, dy = p.y - sp_fp.y, dt = (now - sp_ft) / 1e6f;
+        if (r < 12 || dt <= 0) { sp_fp = p; sp_ft = now; return; }
+        /* how far the finger went round the middle, measured as if on the rim */
+        float d = (rx * dy - ry * dx) / r / (LCD_R - 22) * 57.29578f;
+        if (dx || dy) sp_fmoved = now;
+        float v = d / dt;
+        sp_fv = sp_fv * 0.6f + v * 0.4f;
+        if (fabsf(sp_fv) > 30) {
+            bool same = sp_vel == 0 || (sp_fv > 0) == (sp_vel > 0);
+            if (same) { if (fabsf(sp_fv) > fabsf(sp_vel)) sp_vel = sp_fv; }   /* pushing faster than it turns: it goes with you */
+            else sp_vel = sp_vel * 0.85f + sp_fv * 0.15f;     /* pushing against it slows it, then turns it round */
+            sp_spinning = true;
+        }
+        if (fabsf(sp_vel) > SP_MAX_V) sp_vel = sp_vel > 0 ? SP_MAX_V : -SP_MAX_V;
         sha256_Update(&sp_hash, (uint8_t *)&p, sizeof p); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);   /* the finger's path */
-        sp_paint();
+        sp_fp = p; sp_ft = now;
+        lv_label_set_text(sp_hint, "");
         return;
     }
     if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
-        sp_dragging = false;
-        float v = 0;
-        if (sp_hist_n >= 2) {                               /* the speed over the last tenth of a second before letting go */
-            int a = sp_hist_n - 1, b = a;
-            while (b > 0 && sp_hist_t[a] - sp_hist_t[b - 1] <= 100000) b--;
-            if (b == a) b = a - 1;
-            float dtt = (sp_hist_t[a] - sp_hist_t[b]) / 1e6f;
-            if (dtt > 0.004f) v = (sp_hist_a[a] - sp_hist_a[b]) / dtt;
-            if (now - sp_hist_t[a] > 80000) v = 0;          /* the finger stopped before lifting */
+        sp_down = false;
+        if (now - sp_fmoved < 80000 && fabsf(sp_fv) > 120 && (sp_vel == 0 || (sp_fv > 0) == (sp_vel > 0))) {
+            float a = fabsf(sp_vel), f = fabsf(sp_fv);         /* a flick the same way builds on the spin it has */
+            float v = LV_MAX(a, f) + 0.4f * LV_MIN(a, f);
+            if (v > SP_MAX_V) v = SP_MAX_V;
+            sp_vel = sp_fv > 0 ? v : -v; sp_spinning = true;
         }
-        if (fabsf(v) < 150) {                               /* not a flick */
-            if (sp_caught) { sp_caught = false; sp_stopped(); return; }   /* grabbed and held: it counts where it stopped */
-            lv_label_set_text(sp_hint, "Give it a faster flick"); sp_paint(); return;
-        }
-        sp_caught = false;
-        if (fabsf(v) > SP_MAX_V) v = v > 0 ? SP_MAX_V : -SP_MAX_V;
-        sha256_Update(&sp_hash, (uint8_t *)&v, sizeof v); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);
-        sp_vel = v; sp_spinning = true; sp_last = now;
-        lv_label_set_text(sp_hint, "");
+        sha256_Update(&sp_hash, (uint8_t *)&sp_vel, sizeof sp_vel); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);
+        if (!sp_spinning) { sp_vel = 0; }
+        if (sp_spinning && fabsf(sp_vel) <= 8) { sp_vel = 0; sp_spinning = false; sp_stopped(); }   /* held to a stop: it counts */
     }
 }
 static void sp_gone(lv_event_t *e) { if (sp_timer) { lv_timer_delete(sp_timer); sp_timer = NULL; } }
 static void sp_cancel(lv_event_t *e) { memzero(&sp_hash, sizeof sp_hash); memzero(sp_trail, sizeof sp_trail); sp_spinning = false; screen_home(); }
 static void spin_start(int count) {
-    sp_count = count; sp_need = count * 32 / 3 / 4;           /* 4 bits a spin: 12 words 32 spins ... 24 words 64 */ sp_done = 0; sp_ang = 0; sp_vel = 0; sp_spinning = sp_dragging = false; sp_trail[0] = 0;
+    sp_count = count; sp_need = (count * 32 / 3 + 4) / 5;     /* 5 bits a spin (32 numbers): 12 words 26 spins ... 24 words 52 */ sp_done = 0; sp_ang = 0; sp_vel = 0; sp_spinning = sp_dragging = sp_down = false; sp_trail[0] = 0;
     sha256_Init(&sp_hash);
     { int64_t t = esp_timer_get_time(); uint32_t r = esp_random(); sha256_Update(&sp_hash, (uint8_t *)&t, sizeof t); sha256_Update(&sp_hash, (uint8_t *)&r, sizeof r); }
     lv_obj_t *s = new_screen();
@@ -1002,8 +1008,8 @@ static void spin_start(int count) {
         sp_lab[i] = lv_label_create(s);
         lv_obj_set_size(sp_lab[i], 36, 36);
         lv_obj_set_style_text_align(sp_lab[i], LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(sp_lab[i], &lv_font_montserrat_20, 0);
-        lv_obj_set_style_pad_top(sp_lab[i], (36 - lv_font_get_line_height(&lv_font_montserrat_20)) / 2, 0);
+        lv_obj_set_style_text_font(sp_lab[i], &lv_font_montserrat_16, 0);
+        lv_obj_set_style_pad_top(sp_lab[i], (36 - lv_font_get_line_height(&lv_font_montserrat_16)) / 2, 0);
         lv_label_set_text_fmt(sp_lab[i], "%d", i + 1);
         lv_obj_remove_flag(sp_lab[i], LV_OBJ_FLAG_CLICKABLE);
     }
@@ -1014,9 +1020,9 @@ static void spin_start(int count) {
     sp_last_l = text(s, "", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(sp_last_l, lv_color_hex(0xA3B0CC), 0);
     lv_obj_align(sp_last_l, LV_ALIGN_TOP_MID, 0, 136);
-    sp_hint = text(s, "Flick the numbers round", &lv_font_montserrat_14, 190);
+    sp_hint = text(s, "Swipe round to spin it", &lv_font_montserrat_14, 190);
     lv_obj_align(sp_hint, LV_ALIGN_TOP_MID, 0, 176);
-    lv_obj_t *n = text(s, "Flick as often as you like; touch it to stop it. Each stop adds 4 bits, with the chip's own noise.", &lv_font_montserrat_12, 190);
+    lv_obj_t *n = text(s, "Hold still to stop it. Each stop adds 5 bits, mixed with the chip's own noise.", &lv_font_montserrat_12, 190);
     lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 202);
     lv_obj_t *x = button(s, LV_SYMBOL_CLOSE, sp_cancel, LV_EVENT_CLICKED, true);

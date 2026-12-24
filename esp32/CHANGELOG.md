@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.28 (2026-12-24), development build
+
+Spin a seed made to feel like a real wheel, after Ofir tried v0.0.27.
+
+- **Swipe anywhere on the screen**: a swipe turns the wheel the way it goes round the middle. Down on the
+  right turns it clockwise, down on the left anticlockwise, and the same for up and sideways.
+- **Swipe after swipe builds it up**: the wheel keeps its spin between swipes, and each swipe the same way
+  adds to it, so five or ten swipes in a row keep it going faster. A swipe the other way slows it and then
+  turns it round. A finger held still brakes it to a stop. It counts each time it comes to rest.
+- **32 numbers** instead of 16, so each stop adds 5 bits: 26 stops for 12 words, up to 52 for 24 words.
+  The chip's own noise is still mixed in at the end.
+- Not tried on the board yet.
+
 ## v0.0.27 (2026-12-24), development build
 
 Ofir's notes on the screensaver seconds and on Spin a seed.
