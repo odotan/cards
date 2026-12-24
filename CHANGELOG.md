@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.290 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck v1.0.290 (release/puck-v1.0.290.bin in esp32/) makes the marble buttons the puck's button style: each screen's choices drop in as round buttons of different sizes and settle at the bottom. With no seed, the puck now starts with Create a wallet or I have a wallet. The details are in esp32/CHANGELOG.md.
+
 ## v1.0.289 (2026-12-24)
 The old phone's steps say "On the old phone" at the top.
 

@@ -1716,6 +1716,98 @@ static void menu_tap(lv_event_t *e) {
     menu_arg = it->arg;
     it->go(e);
 }
+/* ---------------- marble buttons (Ofir, Dec 24: every screen's choices drop in like marbles) ----------------
+   The choices are round buttons of different sizes, the first and biggest the way most people go. They drop
+   in from the top one after another, bounce off each other and the round edge like rubber marbles in a bowl,
+   and settle at the bottom. They can be tapped while they fall. The same drop every time: no randomness. */
+#define MM_MAX 6
+typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in; } mm_ball;
+static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
+static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
+static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; }   /* the old screen goes after the new one is up */
+static void mm_tick(lv_timer_t *t) {
+    const float g = 1800, e = 0.5f, dt = 1.0f / 60 / 6;
+    float energy = 0;
+    for (int sub = 0; sub < 6; sub++) {
+        for (int i = 0; i < mm_n; i++) {
+            mm_ball *b = &mm[i]; if (b->t0 > mm_frame) continue;
+            b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt;
+            float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R - 5 - b->r;
+            if (d > lim && (b->in || b->y > LCD_R - 60)) {
+                float nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
+                b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim;
+                if (vn > 0) { b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; b->vx *= 0.985f; b->vy *= 0.985f; }
+            }
+            if (d < lim) b->in = true;
+        }
+        for (int i = 0; i < mm_n; i++) for (int j = i + 1; j < mm_n; j++) {
+            mm_ball *a = &mm[i], *c = &mm[j]; if (a->t0 > mm_frame || c->t0 > mm_frame) continue;
+            float dx = c->x - a->x, dy = c->y - a->y, d = sqrtf(dx * dx + dy * dy), m = a->r + c->r + 4;
+            if (d < 0.001f) d = 0.001f;
+            if (d < m) {
+                float nx = dx / d, ny = dy / d, ov = m - d, ma = a->r * a->r, mc = c->r * c->r, tot = ma + mc;
+                a->x -= nx * ov * mc / tot; a->y -= ny * ov * mc / tot; c->x += nx * ov * ma / tot; c->y += ny * ov * ma / tot;
+                float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny;
+                if (rv < 0) { float jj = -(1 + e) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
+            }
+        }
+    }
+    for (int i = 0; i < mm_n; i++) {
+        mm_ball *b = &mm[i];
+        if (b->t0 > mm_frame) continue;
+        if (lv_obj_has_flag(b->b, LV_OBJ_FLAG_HIDDEN)) lv_obj_remove_flag(b->b, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
+        energy += b->vx * b->vx + b->vy * b->vy;
+    }
+    mm_frame++;
+    mm_still = mm_frame > mm[mm_n - 1].t0 + 20 && energy < 400 * mm_n ? mm_still + 1 : 0;
+    if (mm_still > 20 || mm_frame > 360) mm_stop();          /* settled, or 6 seconds at most */
+}
+static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
+    static const uint8_t sizes[MM_MAX][MM_MAX] = { { 60 }, { 58, 48 }, { 52, 44, 38 }, { 48, 42, 38, 32 }, { 46, 40, 36, 34, 30 }, { 44, 38, 34, 32, 30, 28 } };
+    static const int8_t sx[MM_MAX] = { -18, 34, -46, 52, -6, 20 }, svx[MM_MAX] = { 30, -60, 80, -90, 20, -40 };
+    mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_scr = s;
+    lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
+    int y = 34;
+    if (title) {
+        lv_obj_t *t = text(s, title, &lv_font_montserrat_14, 220);
+        lv_obj_set_style_text_letter_space(t, 2, 0);
+        lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
+        lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y); y += 26;
+    }
+    if (foot) {
+        lv_obj_t *f = text(s, foot, &lv_font_montserrat_12, 230);
+        lv_obj_set_style_text_color(f, lv_color_hex(0x8D9AB8), 0);
+        lv_obj_align(f, LV_ALIGN_TOP_MID, 0, y);
+    }
+    for (int i = 0; i < n; i++) {
+        bool back = row_is_back(&items[i]), main = i == 0 && !back;
+        int r = sizes[n - 1][i];
+        if (back) r = 28;
+        lv_obj_t *b = lv_button_create(s);
+        lv_obj_set_size(b, 2 * r, 2 * r);
+        lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_shadow_width(b, 0, 0);
+        lv_obj_set_style_pad_all(b, 0, 0);
+        lv_obj_set_style_bg_color(b, main ? LIGHT : QUIET, 0);
+        lv_obj_set_style_bg_color(b, main ? lv_color_white() : lv_color_hex(0x4A5A80), LV_STATE_PRESSED);
+        if (back) { lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, lv_color_hex(0x5A6A90), 0); }
+        lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST | LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_event_cb(b, menu_tap, LV_EVENT_CLICKED, (void *)&items[i]);
+        lv_obj_t *l = lv_label_create(b);
+        lv_label_set_text(l, back ? LV_SYMBOL_LEFT : items[i].label);
+        lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
+        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_font(l, r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_color(l, main ? NAVY : LIGHT, 0);
+        lv_obj_center(l);
+        mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i], 0, (float)r, i * 9, false };
+    }
+    mm_timer = lv_timer_create(mm_tick, 16, NULL);
+    return s;
+}
+
+static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot);
 /* items must stay in place while the screen is shown (static storage) */
 static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot, int start) {
     lv_obj_t *c = lv_obj_create(s);
@@ -1805,7 +1897,7 @@ static const menu_item count_items[] = {
 static void screen_count(int mode, const char *title, const char *foot) {
     count_mode = mode;
     lv_obj_t *s = new_screen();
-    menu_list(s, title, count_items, (int)(sizeof count_items / sizeof count_items[0]), foot, 0);
+    marble_menu(s, title, count_items, (int)(sizeof count_items / sizeof count_items[0]), foot);
     show(s);
 }
 static void screen_new(lv_event_t *e) { screen_count(1, "HOW MANY WORDS?", "Made from the chip's own noise, for you to write on paper"); }
@@ -2491,7 +2583,7 @@ static const menu_item disp_items[] = {
 };
 static void screen_display(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    menu_list(s, "DISPLAY", disp_items, (int)(sizeof disp_items / sizeof disp_items[0]), NULL, 0);
+    marble_menu(s, "DISPLAY", disp_items, (int)(sizeof disp_items / sizeof disp_items[0]), NULL);
     show(s);
 }
 /* ---------------- delete the seed, erase the card, factory reset ---------------- */
@@ -2783,6 +2875,37 @@ static void settings_swipe(lv_event_t *e) {
 }
 static menu_item home_items[8];
 static int home_n;
+static void go_home(lv_event_t *e) { screen_home(); }
+static void screen_create_puck(lv_event_t *e);
+static void screen_create_phone(lv_event_t *e);
+static void screen_create(lv_event_t *e) {                /* Create a wallet: where the seed is made */
+    static const menu_item it[] = { { "On this puck", screen_create_puck, 0 }, { "On my phone", screen_create_phone, 0 }, { "Back", go_home, 0 } };
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "CREATE A WALLET", it, 3, "Where should the seed be made?");
+    show(s);
+}
+static void screen_create_puck(lv_event_t *e) {
+    static const menu_item it[] = { { "Spin a seed", screen_spin, 0 }, { "Make a poem", screen_poem, 0 }, { "New words", screen_new, 0 }, { "Back", screen_create, 0 } };
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "ON THIS PUCK", it, 4, "How should it be made? You write it on paper");
+    show(s);
+}
+static void screen_create_phone(lv_event_t *e) {
+    static const menu_item it[] = { { "Seed by sound", listen_seed, 0 }, { "Type the words", screen_type_count, 0 }, { "Back", screen_create, 0 } };
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "ON MY PHONE", it, 3, "Make it in the app, write it down, then bring it here");
+    show(s);
+}
+static void screen_have(lv_event_t *e) {                  /* I have a wallet: bring its seed */
+    static menu_item it[4]; int n = 0;
+    it[n++] = (menu_item){ "Type my words", screen_type_count, 0 };
+    it[n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
+    if (sd_ok() && seed_file_exists()) it[n++] = (menu_item){ "Load from SD", load_from_card, 0 };
+    it[n++] = (menu_item){ "Back", go_home, 0 };
+    lv_obj_t *s = new_screen();
+    marble_menu(s, "I HAVE A WALLET", it, n, "Bring its seed from your paper");
+    show(s);
+}
 static void screen_home(void) {
     lv_obj_t *s = new_screen();
     char b[120];
@@ -2792,21 +2915,17 @@ static void screen_home(void) {
         home_items[home_n++] = (menu_item){ "Watch key", watch_key, 0 };
         home_items[home_n++] = (menu_item){ "Addresses", screen_addresses, 0 };
         if (seed_once) home_items[home_n++] = (menu_item){ "Wipe the puck", flow_wipe_ask, 0 };
-    } else {                                              /* bring your seed: it needs no SD card unless you keep it */
-        home_items[home_n++] = (menu_item){ "Type your words", screen_type_count, 0 };
-        home_items[home_n++] = (menu_item){ "New seed", screen_new, 0 };
-        home_items[home_n++] = (menu_item){ "Make a poem", screen_poem, 0 };
-        home_items[home_n++] = (menu_item){ "Spin a seed", screen_spin, 0 };
-        home_items[home_n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
-        if (sd_ok() && seed_file_exists()) home_items[home_n++] = (menu_item){ "Load from the SD card", load_from_card, 0 };
+    } else {                                              /* the first question: create a wallet, or bring the one you have (Ofir, Dec 24) */
+        home_items[home_n++] = (menu_item){ "Create a wallet", screen_create, 0 };
+        home_items[home_n++] = (menu_item){ "I have a wallet", screen_have, 0 };
     }
     home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };
 #if CONFIG_PUCK_DEV_UPDATE
     home_items[home_n++] = (menu_item){ "Update software", screen_update, 0 };
 #endif
     if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "used once: wiped at the end" : "kept inside the puck", PUCK_VERSION);
-    else snprintf(b, sizeof b, "The puck holds no seed. Bring yours from your paper.\npuck v%s" PUCK_BUILD, PUCK_VERSION);
-    menu_list(s, have_seed ? "PUCK" : "BRING YOUR SEED", home_items, home_n, b, 0);
+    else snprintf(b, sizeof b, "Do you have a wallet already?\npuck v%s" PUCK_BUILD, PUCK_VERSION);
+    marble_menu(s, "PUCK", home_items, home_n, b);
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }

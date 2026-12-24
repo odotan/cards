@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.290 (2026-12-24), development build
+
+Ofir's pick: the marble buttons are the puck's button style, and the puck starts with Create a wallet or I have a wallet.
+
+- **Marble buttons.** A screen's choices are round buttons of different sizes, the biggest (light) the way most
+  people go. They drop in one after another, bounce off each other and the round edge like rubber marbles in a
+  bowl, and settle at the bottom. They can be tapped while they fall, and they drop the same way every time.
+  Back is the small outlined marble with an arrow.
+- **The first question.** With no seed, Home asks "Do you have a wallet already?" with two marbles:
+  **Create a wallet** and **I have a wallet** (and Settings).
+  - Create a wallet: **On this puck** (then Spin a seed, Make a poem or New words) or **On my phone** (make it in
+    the app, write it down, then Seed by sound or Type the words).
+  - I have a wallet: Type my words, Seed by sound, or Load from SD when the card has a seed file.
+- With a seed, Home's choices (Sign a payment, Watch key, Addresses, Settings) are marbles too, and so are "How
+  many words?" and Display. Long lists (Settings, coins, addresses) stay lists.
+- Not tried on the board yet.
+
 ## v1.0.286 (2026-12-24), development build
 
 **One version number from now on.** The puck now shares the app's version number (PAGE_VERSION in index.html)
