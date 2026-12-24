@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.39 (2026-12-24), development build
+
+Ofir's notes on the word list: it should feel like a window over the words.
+
+- The bright box is now a fixed window in the middle of the screen. Swiping up or down moves the words under it, and swiping left or right now does the same: the columns of words slide under the window, and the window stays put. On release the nearest column settles into it.
+- The whole word list screen is one flat shade for now: no sheen, no shading at the ends of the list or over the side columns, and flat buttons.
+- Each side column's first word is the same size as the word in the window and sits in the window's row, so a column lines up exactly as it slides in.
+
 ## v0.0.38 (2026-12-24), development build
 
 Ofir's note from typing words on the board.
