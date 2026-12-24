@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.299 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: numbers on an odometer-style wheel, round toggles, and marbles that jiggle in place when you go back to a screen. Details in esp32/CHANGELOG.md.
+
 ## v1.0.298 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

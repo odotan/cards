@@ -3,6 +3,21 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.299 (2026-12-24), development build
+
+Ofir's notes on the number pickers and on going back to a screen.
+
+- **Numbers on a wheel.** The seconds (screensaver, screens with a code) and the rotation angle are painted on a
+  small wheel turning on an upright axle, like an odometer on its side, about two and a half numbers wide. The
+  numbers either side curve away round it, narrowing and darkening, and the wheel is shaded dark at its sides and
+  lighter at the front. Slide it left or right as before.
+- **Round toggles.** The screensaver steps' checkboxes are round, like the marbles.
+- **"s" for seconds**, bigger, beside the wheel.
+- **Screens with a code: no checkbox.** Slide the extra wait from 0 up; 0 means no longer than usual.
+- **Going back to a screen** you've already seen, its marbles start where they came to rest and give a little
+  jiggle, instead of all dropping in again. Only the first visit gets the full drop.
+- Not tried on the board yet.
+
 ## v1.0.298 (2026-12-24), development build
 
 Ofir: the rotation screen should work like the screensaver's seconds, with nothing else on it.
