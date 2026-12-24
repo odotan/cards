@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.281 (2026-12-24)
+The check on every part is on again, for puck v0.0.16 and later.
+
+- Each part of a sound message carries its own 2-byte check again, as in v1.0.279. From now on the app always uses the newest puck format and doesn't fall back to older ones; the puck is updated to match. This needs puck v0.0.16 or later.
+
 ## v1.0.280 (2026-12-24)
 Back to the parts your puck reads now.
 
