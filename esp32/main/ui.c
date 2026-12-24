@@ -2797,10 +2797,8 @@ static void fps_tick(lv_timer_t *t) {
 static void fps_toggle(lv_event_t *e) {
     if (fps_label) { lv_obj_delete(fps_label); fps_label = NULL; lv_timer_delete(fps_timer); fps_timer = NULL; return; }
     fps_label = lv_label_create(lv_layer_top());
-    lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_14, 0);
-    lv_obj_set_style_text_color(fps_label, lv_color_hex(0xF0EDC2), 0);
-    lv_obj_set_style_bg_color(fps_label, NAVY, 0); lv_obj_set_style_bg_opa(fps_label, LV_OPA_70, 0);
-    lv_obj_set_style_pad_hor(fps_label, 6, 0);
+    lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_20, 0);   /* like the app's other numbers: no box, the base blues */
+    lv_obj_set_style_text_color(fps_label, lv_color_mix(LIGHT, NAVY, 150), 0);   /* a mid blue that reads on the navy and on the light disc */
     lv_label_set_text(fps_label, "-- fps");
     lv_obj_align(fps_label, LV_ALIGN_TOP_MID, 0, 8);
     lv_obj_remove_flag(fps_label, LV_OBJ_FLAG_CLICKABLE);

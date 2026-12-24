@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.300 (2026-12-24), development build
+
+Ofir: the frame-rate count should look like part of the app.
+
+- **Frame rate** (Settings > Display > Frame rate): the count at the top has no box behind it and is no longer
+  yellow. It is in a mid blue between the base's light and dark colours, so it reads on the navy screens and on
+  the light disc behind codes, in the same font as the app's other numbers.
+- Not tried on the board yet.
+
 ## v1.0.299 (2026-12-24), development build
 
 Ofir's notes on the number pickers and on going back to a screen.
