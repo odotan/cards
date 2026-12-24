@@ -867,9 +867,9 @@ static float sp_ang, sp_vel, sp_drag_from, sp_ang_from;      /* degrees, degrees
 #define SP_HIST 16
 static float sp_hist_a[SP_HIST]; static int64_t sp_hist_t[SP_HIST]; static int sp_hist_n;
 #define SP_MAX_V 1080.0f                                    /* three turns a second at most, so the eye can follow it */
-static bool sp_dragging, sp_spinning;
+static bool sp_dragging, sp_spinning, sp_caught;
 static int64_t sp_last;
-static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint, *sp_mark;
+static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint;
 static lv_timer_t *sp_timer;
 static char sp_trail[80];
 static float sp_finger(void) { lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); return atan2f(p.x - LCD_R, -(p.y - LCD_R)) * 57.29578f; }
@@ -884,12 +884,10 @@ static void sp_paint(void) {
     for (int i = 0; i < SP_N; i++) {
         float a = (i * 360.0f / SP_N + sp_ang) * 0.0174533f;
         lv_obj_set_pos(sp_lab[i], (int)lrintf(LCD_R + sinf(a) * (LCD_R - 22)) - 18, (int)lrintf(LCD_R - cosf(a) * (LCD_R - 22)) - 18);
-        lv_obj_set_style_text_color(sp_lab[i], i == u && !sp_spinning ? NAVY : LIGHT, 0);
-        lv_obj_set_style_text_opa(sp_lab[i], i == u && !sp_spinning ? LV_OPA_COVER : o, 0);
-    }
-    {   /* one bright mark on the wheel, between 16 and 1, so the eye always sees which way it turns */
-        float a = (-360.0f / SP_N / 2 + sp_ang) * 0.0174533f, r = LCD_R - 52;
-        lv_obj_set_pos(sp_mark, (int)lrintf(LCD_R + sinf(a) * r) - 7, (int)lrintf(LCD_R - cosf(a) * r) - 7);
+        float off = fmodf(i * 360.0f / SP_N + sp_ang, 360); if (off < 0) off += 360; if (off > 180) off -= 360;
+        bool under = fabsf(off) < 12;                       /* on the light pointer: dark, so it shows as it passes */
+        lv_obj_set_style_text_color(sp_lab[i], under ? NAVY : LIGHT, 0);
+        lv_obj_set_style_text_opa(sp_lab[i], under ? LV_OPA_COVER : o, 0);
     }
     lv_label_set_text_fmt(sp_status, "Spin %d of %d", LV_MIN(sp_done + 1, sp_need), sp_need);
     lv_label_set_text(sp_last_l, sp_trail[0] ? sp_trail : "");
@@ -917,7 +915,7 @@ static void sp_stopped(void) {
     snprintf(sp_trail + l, sizeof sp_trail - l, "%s%d", l ? " " : "", v + 1);
     click_play();
     if (sp_done >= sp_need) { lv_timer_delete(sp_timer); sp_timer = NULL; sp_finish(); return; }
-    lv_label_set_text(sp_hint, "Flick it again");
+    lv_label_set_text(sp_hint, "Flick it again");             /* the wheel is free for the next flick at once */
     sp_paint();
 }
 static void sp_tick(lv_timer_t *t) {
@@ -927,17 +925,18 @@ static void sp_tick(lv_timer_t *t) {
     int before = sp_under();
     sp_ang += sp_vel * dt;
     float sgn = sp_vel > 0 ? 1 : -1;                        /* air drag and a little friction, like a real wheel */
-    sp_vel -= sgn * (fabsf(sp_vel) * 0.45f + 50) * dt;
+    sp_vel -= sgn * (fabsf(sp_vel) * 0.9f + 120) * dt;   /* about two seconds from a hard flick, so the next one comes soon */
     if (sp_vel * sgn <= 8) { sp_spinning = false; sp_stopped(); return; }
     if (sp_under() != before) click_play();
     sp_paint();
 }
 static void sp_touch(lv_event_t *e) {
     lv_event_code_t c = lv_event_get_code(e);
-    if (sp_spinning) return;
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     int64_t now = esp_timer_get_time();
     if (c == LV_EVENT_PRESSED) {
+        sp_caught = sp_spinning;                            /* a touch while it turns grabs it: flick again, or let go to stop it there */
+        sp_spinning = false;
         int dx = p.x - LCD_R, dy = p.y - LCD_R;
         sp_dragging = dx * dx + dy * dy > 40 * 40;           /* anywhere but the very middle: the wheel follows the finger */
         sp_drag_from = sp_finger(); sp_ang_from = sp_ang; sp_hist_n = 0;
@@ -964,7 +963,11 @@ static void sp_touch(lv_event_t *e) {
             if (dtt > 0.004f) v = (sp_hist_a[a] - sp_hist_a[b]) / dtt;
             if (now - sp_hist_t[a] > 80000) v = 0;          /* the finger stopped before lifting */
         }
-        if (fabsf(v) < 240) { lv_label_set_text(sp_hint, "Give it a faster flick"); sp_paint(); return; }   /* two thirds of a turn a second at least */
+        if (fabsf(v) < 150) {                               /* not a flick */
+            if (sp_caught) { sp_caught = false; sp_stopped(); return; }   /* grabbed and held: it counts where it stopped */
+            lv_label_set_text(sp_hint, "Give it a faster flick"); sp_paint(); return;
+        }
+        sp_caught = false;
         if (fabsf(v) > SP_MAX_V) v = v > 0 ? SP_MAX_V : -SP_MAX_V;
         sha256_Update(&sp_hash, (uint8_t *)&v, sizeof v); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);
         sp_vel = v; sp_spinning = true; sp_last = now;
@@ -995,10 +998,6 @@ static void spin_start(int count) {
     lv_obj_set_size(ptr, 46, 46); lv_obj_set_pos(ptr, LCD_R - 23, 22 - 23);
     lv_obj_set_style_radius(ptr, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(ptr, LIGHT, 0); lv_obj_set_style_border_width(ptr, 0, 0);
     lv_obj_remove_flag(ptr, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    sp_mark = lv_obj_create(s);
-    lv_obj_set_size(sp_mark, 14, 14); lv_obj_set_style_radius(sp_mark, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(sp_mark, lv_color_hex(0xF0EDC2), 0); lv_obj_set_style_border_width(sp_mark, 0, 0);
-    lv_obj_remove_flag(sp_mark, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     for (int i = 0; i < SP_N; i++) {
         sp_lab[i] = lv_label_create(s);
         lv_obj_set_size(sp_lab[i], 36, 36);
@@ -1015,9 +1014,9 @@ static void spin_start(int count) {
     sp_last_l = text(s, "", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(sp_last_l, lv_color_hex(0xA3B0CC), 0);
     lv_obj_align(sp_last_l, LV_ALIGN_TOP_MID, 0, 136);
-    sp_hint = text(s, "Flick round the edge", &lv_font_montserrat_14, 190);
+    sp_hint = text(s, "Flick the numbers round", &lv_font_montserrat_14, 190);
     lv_obj_align(sp_hint, LV_ALIGN_TOP_MID, 0, 176);
-    lv_obj_t *n = text(s, "Each spin adds 4 bits. The chip's own noise is mixed in too.", &lv_font_montserrat_12, 190);
+    lv_obj_t *n = text(s, "Flick as often as you like; touch it to stop it. Each stop adds 4 bits, with the chip's own noise.", &lv_font_montserrat_12, 190);
     lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 202);
     lv_obj_t *x = button(s, LV_SYMBOL_CLOSE, sp_cancel, LV_EVENT_CLICKED, true);
@@ -2083,7 +2082,13 @@ static void screen_angle(lv_event_t *e) {
 /* Three steps, each on its own: dim the display after N seconds, then show the screensaver after another
    N, then turn the display off after another N. Each counts from the step before it that is on. A tap
    wakes the screen; that tap does nothing else. */
-static lv_obj_t *step_box[3], *step_val[3], *step_row[3], *step_lab[3];
+static lv_obj_t *step_box[3], *step_row[3], *step_lab[3];
+/* Each step's seconds sit on a small sideways drum: the number in the middle, the ones a step lower and higher
+   fading to its left and right. Drag it sideways (left for more), or tap a number at the side. */
+#define DR_W 196
+#define DR_GAP 46                                          /* pixels between numbers, and per step of a drag */
+static lv_obj_t *drum_num[3][5];
+static int drum_off[3], drum_x0[3], drum_moved[3];
 static int *const step_on[3] = { &set_dim_on, &set_sav_on, &set_off_on };
 static int *const step_s[3] = { &set_dim_s, &set_sav_s, &set_off_s };
 static const char *step_text(int i) {
@@ -2097,17 +2102,57 @@ static int secs_step(int v, int d) {                     /* 1-second steps up to
     else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
     return v < 1 ? 1 : v > 600 ? 600 : v;
 }
+static void dim_paint(void);
+static void drum_paint(int i) {
+    int v[5]; v[2] = *step_s[i];
+    v[1] = secs_step(v[2], -1); v[0] = secs_step(v[1], -1);
+    v[3] = secs_step(v[2], 1); v[4] = secs_step(v[3], 1);
+    for (int k = 0; k < 5; k++) {
+        lv_obj_t *l = drum_num[i][k];
+        bool same = (k < 2 && v[k] == v[k + 1]) || (k > 2 && v[k] == v[k - 1]);   /* at 1 or 600: nothing past it */
+        if (same) lv_label_set_text(l, ""); else lv_label_set_text_fmt(l, "%d", v[k]);
+        int x = (k - 2) * DR_GAP + drum_off[i], d = x < 0 ? -x : x;
+        lv_obj_set_style_text_font(l, d < DR_GAP / 2 ? &lv_font_montserrat_20 : &lv_font_montserrat_14, 0);
+        int o = 255 - d * 255 / (DR_GAP * 5 / 2); if (o < 0) o = 0;
+        lv_obj_set_style_text_opa(l, (lv_opa_t)o, 0);
+        lv_obj_align(l, LV_ALIGN_CENTER, x, 0);
+    }
+}
+static void drum_ev(lv_event_t *e) {
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    lv_event_code_t c = lv_event_get_code(e);
+    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    if (c == LV_EVENT_PRESSED) { drum_x0[i] = p.x; drum_moved[i] = 0; drum_off[i] = 0; return; }
+    if (c == LV_EVENT_PRESSING) {
+        int dx = p.x - drum_x0[i]; drum_x0[i] = p.x;
+        drum_moved[i] += dx < 0 ? -dx : dx;
+        drum_off[i] += dx;
+        while (drum_off[i] <= -DR_GAP / 2) { int n = secs_step(*step_s[i], 1); if (n == *step_s[i]) { drum_off[i] = -DR_GAP / 2 + 1; break; } *step_s[i] = n; drum_off[i] += DR_GAP; }
+        while (drum_off[i] >= DR_GAP / 2) { int n = secs_step(*step_s[i], -1); if (n == *step_s[i]) { drum_off[i] = DR_GAP / 2 - 1; break; } *step_s[i] = n; drum_off[i] -= DR_GAP; }
+        drum_paint(i);
+        return;
+    }
+    if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
+        if (drum_moved[i] < 8) {                          /* a tap: a number at the side steps to it */
+            lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a);
+            int x = p.x - (a.x1 + a.x2) / 2;
+            if (x > DR_GAP / 2) *step_s[i] = secs_step(*step_s[i], 1);
+            else if (x < -DR_GAP / 2) *step_s[i] = secs_step(*step_s[i], -1);
+        }
+        drum_off[i] = 0;
+        dim_paint();
+    }
+}
 static void dim_paint(void) {
     for (int i = 0; i < 3; i++) {
-        lv_label_set_text_fmt(step_val[i], "%d", *step_s[i]);
+        drum_paint(i);
         lv_label_set_text(step_lab[i], step_text(i));
         lv_obj_set_style_opa(step_row[i], *step_on[i] ? LV_OPA_COVER : LV_OPA_60, 0);
     }
 }
 static void dim_ev(lv_event_t *e) {
-    int k = (int)(intptr_t)lv_event_get_user_data(e);            /* 0-2 a box; 10 + 2*row (+1) the minus or plus */
-    if (k < 3) *step_on[k] = lv_obj_has_state(step_box[k], LV_STATE_CHECKED);
-    else { int i = (k - 10) / 2; *step_s[i] = secs_step(*step_s[i], (k - 10) % 2 ? 1 : -1); }
+    int k = (int)(intptr_t)lv_event_get_user_data(e);            /* which box */
+    *step_on[k] = lv_obj_has_state(step_box[k], LV_STATE_CHECKED);
     dim_paint();
 }
 static void dim_done(lv_event_t *e) {
@@ -2131,36 +2176,54 @@ static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_t *box = step_box[i] = lv_checkbox_create(row);
     lv_checkbox_set_text(box, "");
     lv_obj_set_style_text_font(box, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_pad_all(box, 10, LV_PART_INDICATOR);              /* about 44 pixels, easy to hit */
+    lv_obj_set_style_pad_all(box, 5, LV_PART_INDICATOR);               /* about 30 pixels, with room round it to hit */
     lv_obj_set_style_radius(box, 10, LV_PART_INDICATOR);
     lv_obj_set_style_border_width(box, 3, LV_PART_INDICATOR);
     lv_obj_set_style_border_color(box, LIGHT, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(box, NAVY, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
     lv_obj_set_style_text_color(box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
-    lv_obj_set_ext_click_area(box, 12);
+    lv_obj_set_ext_click_area(box, 10);
     if (*step_on[i]) lv_obj_add_state(box, LV_STATE_CHECKED);
-    lv_obj_align(box, LV_ALIGN_LEFT_MID, 2, 0);
+    lv_obj_align(box, LV_ALIGN_TOP_LEFT, 10, 0);               /* the box beside its words */
     lv_obj_add_event_cb(box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)i);
     lv_obj_t *l = step_lab[i] = lv_label_create(row);
     lv_label_set_text(l, step_text(i));
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
-    lv_obj_set_width(l, 232); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
-    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 54, 0);
+    lv_obj_set_width(l, 236); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
+    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 48, 7);
     lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(l, 6);
     lv_obj_add_event_cb(l, check_tap, LV_EVENT_CLICKED, box);
-    for (int j = 0; j < 2; j++) {
-        lv_obj_t *b = button(row, j ? "+" : "-", dim_ev, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 50, 36); lv_obj_set_style_radius(b, 18, 0);
-        lv_obj_remove_event_cb(b, dim_ev);
-        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(10 + 2 * i + j));
-        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(10 + 2 * i + j));
-        lv_obj_align(b, LV_ALIGN_TOP_LEFT, j ? 200 : 54, 24);
+    lv_obj_t *d = lv_obj_create(row);
+    lv_obj_set_size(d, DR_W, 34); lv_obj_align(d, LV_ALIGN_TOP_LEFT, 30, 34);
+    lv_obj_set_style_bg_color(d, lv_color_hex(0x415483), 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(d, 10, 0); lv_obj_set_style_clip_corner(d, true, 0);
+    lv_obj_set_style_border_width(d, 0, 0);
+    lv_obj_set_style_pad_all(d, 0, 0);
+    lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_ext_click_area(d, 8);
+    for (int k = 0; k < 5; k++) {
+        lv_obj_t *l = drum_num[i][k] = lv_label_create(d);
+        lv_obj_set_style_text_color(l, LIGHT, 0);
     }
-    step_val[i] = text(row, "", &lv_font_montserrat_20, 80);
-    lv_obj_align(step_val[i], LV_ALIGN_TOP_LEFT, 112, 22);
-    lv_obj_t *u = text(row, "seconds", &lv_font_montserrat_12, 80);      /* the number, and the word written out under it */
-    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 112, 46);
+    for (int j = 0; j < 2; j++) {                         /* the ends shade off into the dark, like a turning wheel */
+        lv_obj_t *sh = lv_obj_create(d);
+        lv_obj_set_size(sh, DR_W / 2 - 14, 34); lv_obj_align(sh, j ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, 0, 0);
+        lv_obj_set_style_radius(sh, 0, 0); lv_obj_set_style_border_width(sh, 0, 0);
+        lv_obj_set_style_bg_color(sh, NAVY, 0); lv_obj_set_style_bg_grad_color(sh, NAVY, 0);
+        lv_obj_set_style_bg_main_opa(sh, j ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_grad_opa(sh, j ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+        lv_obj_set_style_bg_grad_dir(sh, LV_GRAD_DIR_HOR, 0); lv_obj_set_style_bg_opa(sh, LV_OPA_COVER, 0);
+        lv_obj_remove_flag(sh, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    }
+    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSED, (void *)(intptr_t)i);
+    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSING, (void *)(intptr_t)i);
+    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_RELEASED, (void *)(intptr_t)i);
+    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESS_LOST, (void *)(intptr_t)i);
+    lv_obj_t *u = lv_label_create(row);
+    lv_label_set_text(u, "seconds"); lv_obj_set_style_text_font(u, &lv_font_montserrat_12, 0);
+    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 30 + DR_W + 6, 44);
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();

@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.27 (2026-12-24), development build
+
+Ofir's notes on the screensaver seconds and on Spin a seed.
+
+- **Seconds on a sideways drum**: each screensaver step shows its seconds with the lower and higher numbers
+  fading off to the left and right. Drag left for more, right for less, or tap a number at the side to step
+  to it. Same steps as before: 1 second up to 10, then 15 and 20, then 10 seconds at a time. The minus and
+  plus buttons are gone.
+- Each step's box now sits beside its words, with the drum under them.
+- **Spin a seed takes every flick**: the wheel used to ignore touches until a spin had fully stopped, which
+  took about five seconds. Now a touch while it turns grabs it: flick again to spin it on, or let go to stop
+  it where it is (that stop counts). A spin also slows down faster, about two seconds from a hard flick, so
+  the next one comes sooner, and a gentler flick is enough.
+- The small yellow ball on the wheel is gone; it only showed which way the wheel turned. The number under the
+  pointer at the top now stays readable while the wheel spins.
+- Not tried on the board yet.
+
 ## v0.0.26 (2026-12-24), development build
 
 The screensaver settings in three steps, as Ofir described them.
