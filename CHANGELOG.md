@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.272 (2026-12-24)
+Camera controls like the iPhone Camera app, a front camera, and a square you can see.
+
+- The lens buttons now look like the iPhone Camera app's: small grey round buttons at the bottom of the picture, 0.5 for the ultra-wide and 1 for the main camera (and 2 for a telephoto where there is one). The one in use is larger and reads 1× or 0.5×.
+- A switch button at the bottom right, a camera with two turning arrows like the Camera app's, turns to the front camera and back. The front camera picture is shown mirrored, as in the Camera app, and the lens buttons hide while it's on.
+- The square on a found code was drawn, but the scanner closed straight after the read, so it never showed. Now the square stays on the code for a moment before the scanner moves on.
+
 ## v1.0.271 (2026-12-24)
 A stronger, faster QR reader, and the puck key camera starts on the ultra-wide.
 

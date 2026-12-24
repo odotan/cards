@@ -110,7 +110,7 @@
     const info = el('div', 'w_small w_center'), msg = el('div', 'w_err'); box.append(cam, info, msg);
     // The picture on the screen shows the middle of what the camera sees, twice as big (v1.0.265). The phone can then be
     // held back where it focuses and a small code still looks big; the camera's full detail is read, not the screen's.
-    const VIEW = 2; video.style.transform = 'scale(' + VIEW + ')';
+    const VIEW = 2;
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
     let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0, Z = null;
@@ -120,7 +120,7 @@
     const toScreen = pts => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
       const k = Math.max(cw / W, ch / H) * VIEW;
-      return pts.map(q => [cw / 2 + (q.x - W / 2) * k, ch / 2 + (q.y - H / 2) * k]);
+      return pts.map(q => [cw / 2 + (q.x - W / 2) * k * (mirrored ? -1 : 1), ch / 2 + (q.y - H / 2) * k]);
     };
     // The part of the camera picture that is on the screen.
     const visible = () => {
@@ -140,7 +140,7 @@
       if (!now && Date.now() - infoAt < 250) return; infoAt = Date.now();
       const st = (track && track.getSettings && track.getSettings()) || {};
       const using = [...pick.children].find(x => x.classList.contains('w_sel'));
-      info.textContent = (using ? 'Using the ' + using.textContent + ' camera. ' : '') + 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
+      info.textContent = (mirrored ? 'Front camera. ' : using ? using.dataset.label + '\u00d7 camera. ' : '') + 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
         + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '') + (debug.light ? '. Light: ' + debug.light : '')
         + '. Browser lets the page set: ' + (debug.caps && debug.caps.length ? debug.caps.join(', ') : 'nothing') + (debug.set && debug.set.length ? ' (set ' + debug.set.join(', ') + ')' : '') + '.';
     }
@@ -252,10 +252,19 @@
        three), starting on the main one. Focus: the page asks for focus that keeps adjusting and, where the browser
        allows it (Chrome on Android), a tap on the picture focuses there. Safari on iPhone doesn't let a page set focus
        at all; the phone focuses by itself, and like every phone camera it can't focus closer than about 10 cm. */
-    const pick = el('div', 'w_cams'); pick.hidden = true; cam.append(pick);
+    /* v1.0.272: the lenses look like the iPhone Camera app's: small round buttons at the bottom with 0.5 and 1, the one
+       in use larger with an x (1x). A switch button at the bottom right turns to the front camera and back. */
+    const pick = el('div', 'w_cams'); pick.hidden = true;
+    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', 'Switch between the front and back camera');
+    flip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M8.5 7.5l1.2-2h4.6l1.2 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/>'
+      + '<path d="M9 12.2a3 3 0 0 1 5.4-1.4M15 13.8a3 3 0 0 1-5.4 1.4"/><path d="M14.6 9.6v1.4h-1.4M9.4 16.4V15h1.4"/></svg>';
+    cam.append(pick, flip);
+    let mirrored = false, lastBack = null;
+    const setView = () => { video.style.transform = (mirrored ? 'scaleX(-1) ' : '') + 'scale(' + VIEW + ')'; };
     const SIZE = { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
     const kindOf = l => /front|user|facetime/i.test(l) ? 'front' : /dual|triple/i.test(l) ? 'virtual' : /ultra/i.test(l) ? 'ultra' : /tele/i.test(l) ? 'tele' : 'main';
-    const NAMES = { main: 'Main', ultra: 'Ultra wide', tele: 'Telephoto' };
+    const NAMES = { main: '1', ultra: '0.5', tele: '2' };
     let current = null, picked = false, readOnce = false;
     async function focusAt(x, y) {
       const caps = (track && track.getCapabilities && track.getCapabilities()) || {};
@@ -264,7 +273,7 @@
       setTimeout(() => { try { track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }, 1500);
     }
     cam.addEventListener('click', e => {
-      if (e.target.closest('.w_cams')) return;
+      if (e.target.closest('.w_cams') || e.target.closest('.w_flip')) return;
       const r = cam.getBoundingClientRect(); focusAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     });
     // Focus and light: a QR on a bright screen burns out at normal exposure, so where the browser lets the page set it,
@@ -288,6 +297,10 @@
       if (stream) stream.getTracks().forEach(x => x.stop());
       stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
       current = (track.getSettings && track.getSettings().deviceId) || deviceId || null;
+      const facing = (track.getSettings && track.getSettings().facingMode) || '';
+      mirrored = facing === 'user' || kindOf(track.label || '') === 'front'; setView();
+      if (!mirrored) lastBack = current;
+      pick.hidden = mirrored || pick.children.length < 2;
       video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
       tune(); showInfo(true);
@@ -299,15 +312,27 @@
       let back = all.filter(d => d.label && kindOf(d.label) !== 'front' && kindOf(d.label) !== 'virtual');
       const named = back.length && back.every(d => /camera|back|rear|wide|tele/i.test(d.label)) && !back.every(d => kindOf(d.label) === 'main' && back.length > 1);
       if (!back.length) back = all.filter(d => !/front|user|facetime/i.test(d.label));
-      if (back.length < 2) return;
-      back.forEach((d, n) => {
+      const front = all.find(d => /front|user|facetime/i.test(d.label));
+      if (front || all.length > back.length) {
+        flip.hidden = false;
+        flip.onclick = e => {
+          e.stopPropagation(); picked = true;
+          if (mirrored) open(lastBack || (back[0] && back[0].deviceId)).catch(() => {});
+          else open(front ? front.deviceId : null).catch(() => {});
+        };
+      }
+      // Ordered like the Camera app: 0.5, 1, 2 from left to right.
+      const ORDER = { ultra: 0, main: 1, tele: 2 };
+      if (named) back.sort((a, b) => ORDER[kindOf(a.label)] - ORDER[kindOf(b.label)]);
+      if (back.length >= 2) back.forEach((d, n) => {
         const b = el('button', 'w_camB'); b.type = 'button'; b.dataset.id = d.deviceId;
-        b.innerHTML = SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-        b.append(el('span', null, named ? (NAMES[kindOf(d.label)] || ('Camera ' + (n + 1))) : 'Camera ' + (n + 1)));
+        const label = named ? (NAMES[kindOf(d.label)] || String(n + 1)) : String(n + 1);
+        b.dataset.label = label; b.setAttribute('aria-label', label + ' times');
+        b.append(el('span', null, label));
         b.onclick = e => { e.stopPropagation(); picked = true; if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
         pick.append(b);
       });
-      pick.hidden = false;
+      pick.hidden = mirrored || back.length < 2;
       // Start on the main camera (Safari often starts on a "dual" camera that switches lenses by itself), or on the
       // ultra-wide for the puck's small key code, which it focuses on closer (v1.0.271).
       const first = (prefer === 'ultra' && back.find(d => named && kindOf(d.label) === 'ultra')) || back.find(d => named && kindOf(d.label) === 'main');
@@ -342,7 +367,7 @@
       closeBtn(card, 'Cancel');
       const joiner = W().partJoiner();
       let stopped = false, last = '';
-      const finish = text => { stopped = true; view.stop(); setTimeout(() => { close(); onText(text); }, 350); };   // a moment to see the square
+      const finish = text => { stopped = true; setTimeout(() => { view.stop(); close(); onText(text); }, 700); };   // a moment to see the square on the code
       const feed = text => {
         if (stopped || !text || text === last) return; last = text;
         const r = joiner.add(text);
@@ -1008,8 +1033,8 @@
         const k = window.PUCK_SOUND.readKey(t);
         if (!k) { msg.textContent = 'That QR isn\u2019t a puck key.'; return; }
         if (key) return;
-        key = k; closeCam();                        // the camera is off before the sound starts
-        setTimeout(() => start(key), 350);
+        key = k;
+        setTimeout(() => { closeCam(); start(key); }, 700);   // a moment to see the square; the camera is off before the sound
       });
     };
     plain.onclick = e => { e.stopPropagation(); dropOut(); out = window.PUCK_SOUND.unlock(); start(null); };
