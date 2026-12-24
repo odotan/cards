@@ -2,6 +2,26 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.315 (2026-12-24)
+The first screen has a Scan watch key link, because the phone's own camera app can't read the puck's watch key.
+
+- Under Create a wallet and I have a wallet, a third link, Scan watch key, opens this app's scanner. It reads a watch key, a BIP39 mnemonic or a private key into the phrase box, the same as the scan icon at the top right.
+- The steps for the puck and for the old phone now say to tap Scan watch key in this app, and that the camera app can't read it.
+
+Samples, 12 words:
+- On Friday the pig cheers for a chilly golden canary  So its grandfather praises a shaggy fair purple fairy  At the fair with its grandma it finds a curly white tram  And so it likes a rainy bumpy spotted dam
+- Daniel whispers about a shaggy wobbly mighty red sign  Till his auntie hopes for a purple shrine  At noon with his teacher he names a snug peppy white rocket  So he discovers a quiet striped pocket
+- In the rain Nina describes a nimble cane  And yet she waves at a cheerful dashing mighty striped lane  On Sunday with her classmate she wants a rainy purple mule  But as she draws a tall white pool
+- Last night with his grandpa Michael sketches an icy lively spotted pew  And yet he discovers a cheerful avenue  Yesterday he laughs at a new hoop  And as he wishes for a breezy nimble white coop
+- On the way the woodpecker describes a striped cocoon  As it draws a bumpy groovy tender spotted balloon  In the evening it imagines a misty cloudy white clay  And as its teammate picks a tidy red bay
+
+Samples, 24 words:
+- By noon with its nanny the bumblebee reads about a slow wiggly zippy striped goat  But as it follows a nimble nifty chilly purple throat  At the fair it waves at a rosy coil  But its auntie paints a careful white foil  In June it names a polished friendly spotted reef  As it watches a jazzy leaf  On Tuesday it wishes for a wobbly red submarine  Till it meets a painted dainty lovely golden machine
+- The lion notices a spotted stamp  So its stepmother counts a fluffy sunny sleepy red ramp  At last it describes a jumpy purple armadillo  Till it pictures a snowy chilly golden pillow  In June with its stepfather it searches for a glowing fair white bowl  While it spots a new rosy curly striped foal  Yesterday it watches a twinkly mighty white tiramisu  And its nanny waits for a chirpy breezy white cashew
+- Hooray for Jane  And her shiny silver plane  On the train she watches a chatty groovy white parachute  But as she sees a faithful spotted newt  On Saturday she draws a wobbly tall golden canteen  So she praises a snug frosty striped bean  Yesterday she looks at a snazzy red sand  Till her godmother thinks of a tender purple hand  By noon she searches for a quiet spotted gong  As she hopes for a glossy icy breezy striped song
+- Here is Sam  With a noble wild zippy red lamb  Yesterday he follows a groovy playful golden giraffe  And so he greets a purple calf  In the evening with his stepmother he sketches a tidy chilly wobbly white tavern  But as he watches a curly breezy spotted cavern  On Friday he laughs at a snazzy striped truck  And his auntie wants a purple duck  On Monday with his grandfather he searches for a dreamy spotted snail  Till he admires a snug striped trail
+- At dusk the meerkat laughs at a clever striped peach  And next its teammate watches a snowy chatty spotted beach  In June it looks at an icy tender golden skunk  As its grandma paints a misty neat red trunk  On Monday it waits for a careful purple chime  Till it imagines a toasty white dime  In July it cheers for a bashful playful big red lagoon  And so its grandpa praises a squeaky rosy striped cartoon
+
 ## v1.0.314 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

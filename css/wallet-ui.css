@@ -108,6 +108,9 @@
 #a_app #w_hiddenLink[hidden], .printing #w_hiddenLink { display: none !important; }
 #a_app #w_puckLink { position: absolute; left: 50%; top: calc(58% + 60px); transform: translateX(-50%); z-index: 3; padding: 6px 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-family: -apple-system, system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; opacity: .85; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
 #a_app #w_puckLink[hidden], .printing #w_puckLink { display: none !important; }
+/* v1.0.315 (Ofir 17:00): Scan watch key under the two ways to start */
+#a_app #w_watchLink { position: absolute; left: 50%; top: calc(58% + 90px); transform: translateX(-50%); z-index: 3; padding: 6px 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-family: -apple-system, system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; opacity: .85; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+#a_app #w_watchLink[hidden], .printing #w_watchLink { display: none !important; }
 #w_sheet .w_prog { height: 6px; border-radius: 3px; border: 1.5px solid currentColor; overflow: hidden; }
 #w_sheet .w_prog[hidden] { display: none; }
 #w_sheet .w_prog i { display: block; height: 100%; width: 0; background: currentColor; transition: width .2s; }

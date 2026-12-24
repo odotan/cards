@@ -731,6 +731,12 @@
       pl.onclick = e => { e.stopPropagation(); openStart('have'); };
       tw.appendChild(pl);
     }
+    let wl = null;
+    if (dice && tw && !$('w_watchLink')) {   // v1.0.315 (Ofir 17:00): the phone camera can't read a watch key, so the first screen says where to scan it
+      wl = el('button', null, 'Scan watch key'); wl.id = 'w_watchLink'; wl.type = 'button';
+      wl.onclick = e => { e.stopPropagation(); scanIntoBox(); };
+      tw.appendChild(wl);
+    }
     if (pc && paste && !$('w_scanBox')) {
       scanB = el('button'); scanB.id = 'w_scanBox'; scanB.type = 'button'; scanB.dataset.icon = '1'; scanB.innerHTML = ICON.scan; scanB.setAttribute('aria-label', 'Scan a QR code'); scanB.title = 'Scan a QR code';
       scanB.onclick = e => { e.stopPropagation(); scanIntoBox(); };
@@ -748,6 +754,7 @@
       if (link) { const st = window.APP_STATE ? window.APP_STATE() : {}; link.hidden = !st.master; }
       if (hl) hl.hidden = dice.hidden || getComputedStyle(dice).display === 'none';
       if (pl) pl.hidden = hl ? hl.hidden : !empty;
+      if (wl) wl.hidden = hl ? hl.hidden : !empty;
       if (empty && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
       drawInfoCards(); watchLength();
     }, 300);
@@ -792,14 +799,14 @@
       phone: [[PHONE, own]].concat(make ? [[PHONE, paper]] : []).concat([[PHONE, 'your addresses and balances show on the cards. To pay, tap Send on a card.']]),
       puck: [[PUCK, make ? 'tap New seed: make a poem or spin a seed, and write it on paper.' : 'tap Type your words, or Seed by sound, and bring your seed.'],
         [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on the puck.'],
-        [PUCK, 'show the watch key. ' + PHONE + ', tap the scan icon in the empty box and scan it. This phone keeps it, so next time you can skip this.'],
+        [PUCK, 'show the watch key. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it (the phone\u2019s own camera app can\u2019t read it). This phone keeps it, so next time you can skip this.'],
         [PHONE, 'tap Send on a card: the address, the amount and the fee.'],
         [PUCK, 'on Ready to sign, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
         [PUCK, 'check the payment and hold to sign. ' + PHONE + ', scan the signed payment and send it.'],
         [PUCK, 'with Use once, wipe it. It is then empty and you can turn it off.']],
       old: [[OLD, 'reset it, open this page once while it is online, then turn on airplane mode and turn Wi-Fi off.'],
         [OLD, own.replace('the box', 'its box')]].concat(make ? [[OLD, paper]] : []).concat([
-        [OLD, 'tap the watch key icon on the words card. ' + PHONE + ', tap the scan icon in the empty box and scan it. This phone keeps it.'],
+        [OLD, 'tap the watch key icon on the words card. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it. This phone keeps it.'],
         [PHONE, 'tap Send on a card and make the payment. Tap Show it as a QR code.'],
         [OLD, 'tap Send on the same card, pick On an offline device, scan the payment, check it and sign.'],
         [PHONE, 'scan the signed payment and send it.'],
@@ -849,7 +856,7 @@
       card.append(el('h2', null, 'Using a puck'));
       const ol = el('ol', 'w_steps');
       [['On the puck', 'bring your seed and pick Use once or Keep on the puck. Keep on the puck holds it in the puck\u2019s own memory, with no SD card.'],
-        ['On the puck', 'show the watch key. On the phone, scan it. The phone keeps it, so next time tap The phone has it.'],
+        ['On the puck', 'show the watch key. On the phone, tap Scan watch key in this app and scan it; the camera app can\u2019t read it. The phone keeps it, so next time tap The phone has it.'],
         ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
         ['On the puck', 'on Ready to sign, tap Listen. On the phone, scan its lock and play the payment.'],
         ['On the puck', 'check the payment and hold to sign.'],
