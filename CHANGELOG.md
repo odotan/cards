@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.266 (2026-12-24)
+The Sound test text shows up on the puck as it comes in.
+
+- The puck shows the parts of a message it has so far, but a short test text went as one big part, so it only appeared at the end. The Sound test now sends its text in small parts of 24 bytes, so the puck shows it a few words at a time. This works the same with the puck's key. "Hello puck" is now 2 parts, or 3 with the key.
+- A longer test text takes a bit longer in all, because each part has its own start tone. The line in the Sound test shows the parts and the time for one round.
+- Payments still go in big parts, which take less time in all.
+- No puck update needed: the puck already takes any part size up to 124 bytes, up to 64 parts.
+
 ## v1.0.265 (2026-12-24)
 Scanning a small code from further back, and the square only on a real code.
 

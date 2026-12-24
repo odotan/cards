@@ -18,6 +18,10 @@
 (function () {
   'use strict';
   const MAGIC = 0xC4, DATA = 124, GAP_MS = 250, VOLUME = 25;
+  // A test message goes in small parts of 24 bytes, so the puck can show the text as it comes in (it shows the parts
+  // it has so far, in order). Payments keep the big parts, which take less time in all. The puck takes any part size
+  // up to 124 bytes and up to 64 parts, so a long test text gets bigger parts to stay within 64 (v1.0.266).
+  const LIVE = 24, MAX_PARTS = 64;
 
   function message(text) {
     const at = text.lastIndexOf(':');
@@ -50,6 +54,7 @@
   async function frames(text, key) {
     let all = message(text);
     if (key) all = await seal(all, key);
+    const live = /^CARDS:TEST1:/i.test(text), DATA = live ? Math.min(124, Math.max(LIVE, Math.ceil(all.length / MAX_PARTS))) : 124;
     const id = crypto.getRandomValues(new Uint8Array(1))[0];
     const count = Math.ceil(all.length / DATA), out = [];
     for (let i = 0; i < count; i++) {
