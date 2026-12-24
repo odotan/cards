@@ -375,7 +375,7 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     lv_label_set_text(l, t);
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
-    if (top < 300) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
+    if (top < 290) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
         lv_obj_set_size(b, 132, 132);                       /* under a full-size code the flat dome stays, clear of the code */
         lv_obj_set_pos(b, LCD_R - 66, 2 * LCD_R - 10 - 132);
         drop_in(b, 2 * LCD_R - 10 - 132, 60);
@@ -384,12 +384,8 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(l, lv_label_get_text(l)[0] && strlen(lv_label_get_text(l)) > 12 ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0);
         lv_obj_center(l);
-    } else {                                               /* under a full-size code: a small round button below it (Ofir, Dec 24: no old buttons) */
-        lv_obj_set_size(b, 50, 50); lv_obj_set_pos(b, LCD_R - 25, 2 * LCD_R - 4 - 50);
-        lv_obj_set_width(l, 46); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(l, strlen(lv_label_get_text(l)) > 4 ? &lv_font_montserrat_12 : &lv_font_montserrat_14, 0);
-        lv_obj_center(l);
+    } else {                                               /* under a full-size code: the edge dome (Ofir, Dec 24: the second standard), */
+        drop_in(b, top, 60);                                /* a big circle that falls from the top and comes to rest at the rim */
     }
     if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: two round buttons */
         round_choice(last_pill, false, true);
@@ -2395,8 +2391,6 @@ static void card_show(lv_screen_load_anim_t anim) {
         }
     }
     lv_obj_t *c = chord(s, "Back", card_back_cb, LV_EVENT_CLICKED, true, 292);
-    lv_obj_set_size(c, 64, 64); lv_obj_set_pos(c, LCD_R - 32, 2 * LCD_R - 6 - 64);   /* a small round button, clear of the code */
-    lv_obj_set_style_text_font(lv_obj_get_child(c, 0), &lv_font_montserrat_14, 0); lv_obj_set_width(lv_obj_get_child(c, 0), 60); lv_obj_center(lv_obj_get_child(c, 0));
     lv_obj_set_style_bg_color(c, lv_color_mix(lv_color_hex(ink), lv_color_hex(bg), 40), 0);   /* the card's colour, a shade deeper */
     lv_obj_set_style_text_color(lv_obj_get_child(c, 0), lv_color_hex(ink), 0);
     lv_screen_load_anim(s, anim, anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
@@ -2429,8 +2423,6 @@ static void key_show(lv_event_t *e) {
     lv_obj_add_event_cb(r, wipe_label, LV_EVENT_DELETE, NULL);
     memzero(k, sizeof k);
     lv_obj_t *c = chord(s, "Hide", key_hide, LV_EVENT_CLICKED, true, 296);
-    lv_obj_set_size(c, 64, 64); lv_obj_set_pos(c, LCD_R - 32, 2 * LCD_R - 6 - 64);   /* a small round button, clear of the code */
-    lv_obj_set_style_text_font(lv_obj_get_child(c, 0), &lv_font_montserrat_14, 0); lv_obj_set_width(lv_obj_get_child(c, 0), 60); lv_obj_center(lv_obj_get_child(c, 0));
     lv_obj_set_style_bg_color(c, lv_color_mix(lv_color_hex(ink), lv_color_hex(bg), 40), 0);
     lv_obj_set_style_text_color(lv_obj_get_child(c, 0), lv_color_hex(ink), 0);
     show(s);

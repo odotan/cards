@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.313 (2026-12-24), development build
+
+Ofir 14:37: on screens where a code fills most of the display, the buttons are edge domes, the second standard
+(marbles everywhere else). A dome is a big circle mostly off the screen, so it drops in like one.
+
+- **Edge domes on code screens, dropping in.** Under a full-size code (signed payment, sound test, seed by sound,
+  watch key, Wi-Fi) and on the address card and the private key, the button is the curved dome at the bottom rim
+  again, in place of the small round button of v1.0.306. Each dome is a circle 500 pixels across: it falls from
+  above the screen and bounces to rest with only its top showing at the rim.
+- Not tried on the board yet.
+
 ## v1.0.312 (2026-12-24), development build
 
 Ofir: the Watch key screen's two round buttons look the same and don't drop in like the marbles.
