@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.333 (2026-12-25), development build
+
+- **The eyes follow a finger.** While a finger is on the screen, dragging a marble or anywhere else, both pupils look
+  at it, looking less far when it is close; without a touch they look around as before (Ofir 01:35).
+- **The eyes stay true circles.** A blink is now a lid that slides down and up over each eye, instead of squashing
+  the eye flat for a moment.
+
 ## v1.0.331 (2026-12-25), development build
 
 The animations from Ofir's late notes, and the rest of them.

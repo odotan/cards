@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.333 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: the eyes follow a finger and stay round when they blink.
+
 ## v1.0.332 (2026-12-25)
 The eyes on the circle's first screen follow you (Ofir 01:35). On a computer they look at the mouse wherever it is, and go back to looking around a few seconds after it stops or leaves the window. On a phone they look at your finger while it touches the screen, so a marble you drag is followed, and they look around again when you let go. Each eye is now always a true circle: a blink is a lid that slides down inside the eye instead of squashing it, and the pupil keeps a margin inside the white.
 

@@ -4045,54 +4045,70 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
 }
 /* The puck's mark: the start-up ring with its ball on top, in the same proportions (ring 70 px to the middle of a
    10 px line, ball 26 across), drawn at any size. */
-/* Ofir 00:45 and 01:24: the mark is two eyes at the top, and they look around: now and then both pupils glide to a
-   new spot together, and once in a while the eyes blink. */
-static lv_obj_t *eye_w[2], *eye_p[2]; static lv_timer_t *eye_timer;
+/* Ofir 00:45, 01:24 and 01:35: the mark is two eyes at the top. While a finger is on the screen, dragging a marble
+   or anywhere else, both pupils look at it; otherwise now and then they glide to a new spot, and once in a while the
+   eyes blink. A blink is a lid that slides down and up over the eye, so the eye stays a true circle. */
+static lv_obj_t *eye_w[2], *eye_p[2], *eye_l[2]; static lv_timer_t *eye_timer; static uint32_t eye_next;
+static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from the eye's middle, now and wanted */
 #define EYE_R 15
 #define EYE_PR 7
-static void eye_px(void *o, int32_t v) { lv_obj_set_x(o, v); }
-static void eye_py(void *o, int32_t v) { lv_obj_set_y(o, v); }
-static void eye_lid(void *o, int32_t v) { lv_obj_set_height(o, v); lv_obj_set_y(o, lv_obj_get_style_y(o, LV_PART_SCROLLBAR) + (2 * EYE_R - v) / 2); }
-static void eye_look(lv_timer_t *t) {
+static void eye_lid(void *o, int32_t v) { lv_obj_set_height(o, v); }
+static void eye_tick(lv_timer_t *t) {
     if (!eye_p[0] || !eye_p[1]) return;
-    int reach = EYE_R - EYE_PR - 2;
-    float ang = lv_rand(0, 359) * 0.0174533f, rr = lv_rand(30, 100) / 100.0f * reach;
-    int px = EYE_R - EYE_PR + (int)(cosf(ang) * rr), py = EYE_R - EYE_PR + (int)(sinf(ang) * rr);
-    if (lv_rand(0, 4) == 0) { px = EYE_R - EYE_PR; py = EYE_R - EYE_PR; }   /* sometimes straight ahead */
+    float reach = EYE_R - EYE_PR - 1.5f;
+    lv_indev_t *in = lv_indev_get_next(NULL); bool down = in && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED;
+    uint32_t now = lv_tick_get();
     for (int e = 0; e < 2; e++) {
-        lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, eye_p[e]); lv_anim_set_duration(&a, 220); lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
-        lv_anim_set_exec_cb(&a, eye_px); lv_anim_set_values(&a, lv_obj_get_x(eye_p[e]), px); lv_anim_start(&a);
-        lv_anim_set_exec_cb(&a, eye_py); lv_anim_set_values(&a, lv_obj_get_y(eye_p[e]), py); lv_anim_start(&a);
-        if (lv_rand(0, 5) == 0) {                            /* a blink */
-            lv_anim_t b; lv_anim_init(&b); lv_anim_set_var(&b, eye_w[e]); lv_anim_set_exec_cb(&b, eye_lid);
-            lv_anim_set_values(&b, 2 * EYE_R, 4); lv_anim_set_duration(&b, 90); lv_anim_set_playback_duration(&b, 110); lv_anim_start(&b);
-        }
+        float wx, wy;
+        if (down) {                                         /* look at the finger */
+            lv_point_t pt; lv_indev_get_point(in, &pt);
+            lv_area_t a; lv_obj_get_coords(eye_w[e], &a);
+            float dx = pt.x - (a.x1 + a.x2) / 2.0f, dy = pt.y - (a.y1 + a.y2) / 2.0f, d = sqrtf(dx * dx + dy * dy);
+            float k = d > 1 ? reach * LV_MIN(1.0f, d / 60.0f) / d : 0;   /* near the eye it looks less far */
+            wx = dx * k; wy = dy * k;
+        } else { wx = eye_tx; wy = eye_ty; }
+        eye_x[e] += (wx - eye_x[e]) * (down ? 0.5f : 0.25f); eye_y[e] += (wy - eye_y[e]) * (down ? 0.5f : 0.25f);
+        lv_obj_set_pos(eye_p[e], (int)lrintf(EYE_R - EYE_PR + eye_x[e]), (int)lrintf(EYE_R - EYE_PR + eye_y[e]));
     }
-    lv_timer_set_period(t, 900 + lv_rand(0, 2200));
+    if (down) { eye_next = now + 1200; return; }
+    if (now < eye_next) return;
+    float ang = lv_rand(0, 359) * 0.0174533f, rr = lv_rand(30, 100) / 100.0f * reach;
+    eye_tx = cosf(ang) * rr; eye_ty = sinf(ang) * rr;
+    if (lv_rand(0, 4) == 0) { eye_tx = 0; eye_ty = 0; }      /* sometimes straight ahead */
+    if (lv_rand(0, 4) == 0) for (int e = 0; e < 2; e++) {    /* a blink */
+        lv_anim_t b; lv_anim_init(&b); lv_anim_set_var(&b, eye_l[e]); lv_anim_set_exec_cb(&b, eye_lid);
+        lv_anim_set_values(&b, 0, 2 * EYE_R); lv_anim_set_duration(&b, 90); lv_anim_set_playback_duration(&b, 110); lv_anim_start(&b);
+    }
+    eye_next = now + 900 + lv_rand(0, 2200);
 }
 static void eye_gone(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e);
-    for (int k = 0; k < 2; k++) if (eye_w[k] == o) { eye_w[k] = NULL; eye_p[k] = NULL; }
+    for (int k = 0; k < 2; k++) if (eye_w[k] == o) { eye_w[k] = NULL; eye_p[k] = NULL; eye_l[k] = NULL; }
     if (!eye_w[0] && !eye_w[1] && eye_timer) { lv_timer_delete(eye_timer); eye_timer = NULL; }
 }
 static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
     (void)k;
     int gap = 6;
+    eye_x[0] = eye_x[1] = eye_tx = -4; eye_y[0] = eye_y[1] = eye_ty = -4;   /* up and to the left at first */
     for (int e = 0; e < 2; e++) {
         int ex = cx + (e ? EYE_R + gap / 2 : -(EYE_R + gap / 2));
         lv_obj_t *w = eye_w[e] = lv_obj_create(s); lv_obj_remove_style_all(w);
         lv_obj_set_size(w, 2 * EYE_R, 2 * EYE_R); lv_obj_set_pos(w, ex - EYE_R, cy - EYE_R);
-        lv_obj_set_style_y(w, cy - EYE_R, LV_PART_SCROLLBAR);   /* where its top rests, for the blink */
         lv_obj_set_style_radius(w, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(w, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(w, LIGHT, 0); lv_obj_remove_flag(w, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_style_clip_corner(w, true, 0);
         lv_obj_t *p = eye_p[e] = lv_obj_create(w); lv_obj_remove_style_all(p);
-        lv_obj_set_size(p, 2 * EYE_PR, 2 * EYE_PR); lv_obj_set_pos(p, EYE_R - EYE_PR - 5, EYE_R - EYE_PR - 5);   /* up and to the left at first */
+        lv_obj_set_size(p, 2 * EYE_PR, 2 * EYE_PR); lv_obj_set_pos(p, EYE_R - EYE_PR - 4, EYE_R - EYE_PR - 4);
         lv_obj_set_style_radius(p, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_t *l = eye_l[e] = lv_obj_create(w); lv_obj_remove_style_all(l);   /* the lid, closed to nothing */
+        lv_obj_set_size(l, 2 * EYE_R, 0); lv_obj_set_pos(l, 0, 0);
+        lv_obj_set_style_bg_opa(l, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(l, lv_color_lighten(NAVY, 14), 0);
+        lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(w, eye_gone, LV_EVENT_DELETE, NULL);
     }
-    if (!eye_timer) eye_timer = lv_timer_create(eye_look, 1500, NULL);
+    eye_next = lv_tick_get() + 1200;
+    if (!eye_timer) eye_timer = lv_timer_create(eye_tick, 33, NULL);
 }
 static void screen_home(void) {
     lv_obj_t *s = new_screen();
