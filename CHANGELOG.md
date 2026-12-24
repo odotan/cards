@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.320 (2026-12-24)
+The circle's marbles come to rest. Before, a pile kept creeping a few pixels back and forth; now marbles that rest against the rim or each other lose speed and stop within a few seconds.
+
+Samples, 12 words:
+- With his godfather Ted imagines a smooth quiet striped flat  And as he visits a faithful spotted mat  In May with his grandma he sees a jazzy white lake  But as he remembers a jumpy snazzy red quake
+- In autumn Anna smiles at a snazzy fair red crumb  So she sketches a fuzzy bashful striped plum  At last she spots a cheerful golden track  And so her teammate loves a glowing yak
+- Charlie whispers about a jazzy purple hook  But he follows a nifty wavy neat striped brook  On the porch he sees a cloudy red coop  And yet his nanny praises a fair tender golden hoop
+- The crab finds a clever rosy fair white coat  And so its teammate praises a cheeky wiggly golden note  In July it waits for a polished purple hat  While it searches for a cloudy striped rat
+- Jessica hugs a wide snazzy white rock  So her teacher follows a tidy rainy golden wok  Yesterday she picks a jolly red soup  And she pictures a polished wiggly spotted hoop
+
+Samples, 24 words:
+- With its grandmother the lion describes a sweet jazzy white table  While it hugs a sturdy fair painted red cable  On Friday with its godfather it wishes for a lovely neat shiny purple brake  But as it discovers a snowy glossy golden snake  In June with its grandma it visits a twinkly spotted sign  As it hopes for a glittery valentine  At noon it spots a sparkly shaggy striped plug  And yet it dreams of a lively white rug
+- With her godfather Tina notices a wiggly glittery misty green bake  When she likes a fair wavy spotted brake  On Saturday she counts a wobbly purple avenue  Till her babysitter visits a mighty big bouncy golden pew  Last week with her teammate she points at a lively chirpy sleepy striped balloon  And so she sees a red baboon  At dusk with her godmother she waves at a sturdy white soap  As she discovers a striped telescope
+- At the fair with his nanny Charlie searches for a snazzy clean spotted indigo  While he smiles at a small golden crow  On Friday he counts a striped avenue  Till his tutor spots a windy fuzzy red statue  On Saturday he sketches a cheerful tidy snug white slider  So his grandmother finds a squeaky purple spider  On the porch he hugs a sleek careful white block  And as his teacher watches a rosy rainy striped peacock
+- Before bed Julian finds an icy silver seed  While he sketches a sleek misty white steed  At the fair he discovers a purple gate  But his playmate searches for a bashful chirpy spotted crate  On Thursday with his godmother he pictures a breezy gull  As he paints a rosy shaggy zippy red hull  On Monday he hopes for a rainy lively fuzzy striped buffalo  But as his auntie likes a cheeky indigo
+- With its schoolmate the firefly hears about a comfy rosy purple valentine  And as it looks for a playful brave spotted sign  At the fair with its babysitter it points at a dreamy snug white chime  But it wants a jazzy peppy red lime  At noon with its stepmother it laughs at a wobbly groovy golden map  And yet it meets a wiggly striped tap  In May it searches for a sleepy starry cheerful spotted radiator  As it watches a fuzzy red elevator
+
 ## v1.0.319 (2026-12-24)
 While the circle is open, the cards page under it is out of reach for Tab and screen readers, so a keyboard goes straight to the marbles.
 

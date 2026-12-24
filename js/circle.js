@@ -133,19 +133,20 @@
         const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
         if (d >= m) continue;
         const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = drag && a === drag.b, dc = drag && c === drag.b, wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
-        a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc;
+        a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc; a.touch = c.touch = true;
         const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
         if (rv < 0) { const q = rv * .5; if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
       }
       for (const b of balls) {
         if (drag && b === drag.b) continue;
         const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = R - b.r - 6;
-        if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny; } }
-        if (b.x < b.r + 6) { b.x = b.r + 6; if (b.vx < 0) b.vx *= -.4; }
-        if (b.x > W - b.r - 6) { b.x = W - b.r - 6; if (b.vx > 0) b.vx *= -.4; }
+        if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny; } }
+        if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
+        if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.touch = true; if (b.vx > 0) b.vx *= -.4; }
       }
     }
-    for (const b of balls) { b.vx *= .995; b.vy *= .995; }
+    // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
+    for (const b of balls) { const f = b.touch ? .93 : .995; b.vx *= f; b.vy *= f; b.touch = false; }
   }
 
   /* ---------- drawing ---------- */
