@@ -662,7 +662,8 @@
       balRun();
     });
     draw();
-    if (navigator.onLine !== false) check();
+    // The first check waits until the card is on the page (the page adds the card after this runs).
+    setTimeout(() => { if (navigator.onLine !== false) check(); }, 300);
     const iv = setInterval(() => { if (!c.isConnected) return clearInterval(iv); if (navigator.onLine !== false) check(); else draw(); }, 5 * 60 * 1000);
     window.addEventListener('offline', draw);
   }

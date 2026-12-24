@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.276 (2026-12-24)
+The first card's balance shows too.
+
+- The first address card checked its balance before the page had put the card on screen, so the check was skipped. The first check now waits a moment, so every card shows its balance.
+
 ## v1.0.275 (2026-12-24)
 The balance shows on every card, under the address.
 
