@@ -1,0 +1,245 @@
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style.
+   One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
+   drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
+   each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
+   Back goes back exactly one screen. The cards page underneath is the same as before: Use this poem, Use these words,
+   a scan and Classic view all lead to it, and the round button at its bottom right comes back here.
+   Plain script, no library. It works through the page's own controls (#a_go, #a_txt, #a_clear) and window.WALLET_UI. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const VIEW_KEY = 'phraseToSeed.view';          // 'classic' once someone chooses Classic view; anything else means the circle
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const BACK_C = '#C8D3EA', NAVY = '#1C2840', NAVY_LIGHT = '#34446A';
+
+  /* ---------- the screens ---------- */
+  let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
+  const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
+  const S = {
+    home: () => ({ zoom: 1.2, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
+      txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
+      txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
+      txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, act: scan },
+      txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Colors', r: 44, c: 4, act: colors },
+    ].concat(txt() ? [{ label: 'Colors', r: 40, c: 4, act: colors }] : []) }),
+    create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
+      { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
+      { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
+    any: () => ({ zoom: 1.3, title: 'ANY TEXT', sub: 'Make a poem, or type your own words', balls: [
+      { label: 'Make a poem', r: 90, c: 0, act: () => { clearBox(); gen(); go('poem'); } },
+      { label: 'Type my own', r: 66, c: 3, act: () => { clearBox(); go('type'); } }] }),
+    poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), foot: 'Change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.', balls: [
+      { label: 'Use this poem', r: 76, c: 0, act: showCards },
+      { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } },
+      { label: 'Change a word', r: 52, c: 3, go: 'type' }] }),
+    type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
+      { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
+    mnem: () => ({ zoom: 1.25, title: 'MNEMONIC PHRASE', sub: 'Standard BIP39 words', balls: [
+      { label: '12 words', r: 86, c: 5, act: () => { newWords(128); go('words'); } },
+      { label: '24 words', r: 64, c: 1, act: () => { newWords(256); go('words'); } }] }),
+    words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
+      { label: 'Use these words', r: 74, c: 0, act: () => { clearBox(); setBox(words); showCards(); } },
+      { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
+    // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
+    replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
+      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; show(); } }] }),
+    have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
+      { label: 'Type my words', r: 88, c: 3, act: () => { clearBox(); go('type'); } },
+      { label: 'Scan a QR code', r: 64, c: 1, act: scan }] }),
+  };
+
+  /* ---------- what the marbles do ---------- */
+  let after = 'create';
+  function replaceThen(name) { after = name; go('replace'); }
+  function gen() { const g = $('a_go'); if (g) g.click(); }
+  function clearBox() { if (txt() && window.APP_CLEAR) window.APP_CLEAR(); }
+  function setBox(v) { const t = $('a_txt'); if (!t) return; t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
+  function newWords(bits) { const H = window.HIU; if (H && H.generateMnemonic) words = H.generateMnemonic(H.wordlist, bits); }
+  let pendingScan = false;
+  function scan() { const U = window.WALLET_UI; if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } }
+  function colors() { const U = window.WALLET_UI; if (U && U.openColors) U.openColors(); }
+  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); showCards(); }
+
+  /* ---------- the stage ---------- */
+  let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
+  let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
+  const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const k = () => unit / 390;                     // marbles and text grow with the circle's base size
+
+  function build() {
+    root = document.createElement('div'); root.id = 'cz_app'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Phrase to seed');
+    cv = document.createElement('canvas'); x = cv.getContext('2d');
+    hits = document.createElement('div'); hits.id = 'cz_hits';
+    ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
+    ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
+    below = document.createElement('div'); below.id = 'cz_below';
+    const cl = document.createElement('button'); cl.type = 'button'; cl.textContent = 'Classic view';
+    cl.onclick = () => { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); };
+    below.append(cl);
+    root.append(cv, hits, ed, below); document.body.append(root);
+    back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
+    back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
+    document.body.append(back);
+    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', () => { drag = down = null; });
+    addEventListener('resize', size); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
+  }
+  const visible = () => root && !root.classList.contains('cz_off');
+  function size() {
+    if (!root) return;
+    DPR = Math.min(3, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    unit = Math.min(W, 480, H * .62);
+    const z = cur ? cur.zoom : 1.2; Dto = Dmax(z); D = Dto; Dfrom = Dto; zt = 1; layoutEditor();
+  }
+  const Dmax = z => Math.min(unit * z, H - 36);
+
+  function go(name) { stack.push(name); show(); }
+  function goBack() { if (stack.length > 1) { stack.pop(); show(); } }
+  function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
+  function show() {
+    cur = S[stack[stack.length - 1]]();
+    Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
+    const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
+    const cx = W / 2, R = Dto / 2;
+    balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 30 - i * 60 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
+    ed.hidden = !cur.editor;
+    if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
+    else if (document.activeElement === ed) ed.blur();
+    below.hidden = stack.length > 1;
+    paintHits();
+  }
+  function layoutEditor() {
+    if (!ed || !cur || !cur.editor) return;
+    const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.45);
+    ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 96 * k()) + 'px'; ed.style.height = (R * .82) + 'px';
+    ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
+  }
+  // Real buttons over the marbles, for keyboards and screen readers (the canvas takes the touches).
+  function paintHits() {
+    hits.innerHTML = '';
+    for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
+  }
+  function press(b) { if (b.go) go(b.go); else if (b.act) b.act(); }
+
+  /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
+  function step(dt) {
+    const cx = W / 2, cy = H / 2, R = D / 2, g = 1500 * k();
+    for (const b of balls) { if (drag && b === drag.b) continue; b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+    for (let it = 0; it < 6; it++) {
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
+        if (d >= m) continue;
+        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = drag && a === drag.b, dc = drag && c === drag.b, wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
+        a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc;
+        const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        if (rv < 0) { const q = rv * .5; if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
+      }
+      for (const b of balls) {
+        if (drag && b === drag.b) continue;
+        const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = R - b.r - 6;
+        if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny; } }
+        if (b.x < b.r + 6) { b.x = b.r + 6; if (b.vx < 0) b.vx *= -.4; }
+        if (b.x > W - b.r - 6) { b.x = W - b.r - 6; if (b.vx > 0) b.vx *= -.4; }
+      }
+    }
+    for (const b of balls) { b.vx *= .995; b.vy *= .995; }
+  }
+
+  /* ---------- drawing ---------- */
+  const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+  function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
+  const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
+  function draw() {
+    x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#C8D3EA'; x.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
+    x.save(); x.globalAlpha = Math.min(1, intro * 2.5); x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12;
+    x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
+    const g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); x.fillStyle = g; x.fill(); x.restore();
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (top > 44) { x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
+    if (intro < 1) return;
+    const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
+    x.fillStyle = BACK_C; x.font = font('600', 13); x.fillText(cur.title, cx, top + 40 * k());
+    let y = top + 62 * k();
+    if (cur.sub) { x.fillStyle = '#93a0bd'; x.font = font('400', 13); for (const l of wrap(cur.sub, R * 1.3)) { x.fillText(l, cx, y); y += 18 * k(); } }
+    if (cur.lines) {   // the poem, wrapped to the circle's width
+      x.fillStyle = BACK_C; x.font = font('600', 18); y = top + 96 * k();
+      for (const line of cur.lines) for (const l of wrap(line, Math.min(W - 40, R * 1.55))) { x.fillText(l, cx, y); y += 27 * k(); }
+    }
+    if (cur.grid) {    // BIP39 words in three columns, numbered
+      const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
+      x.font = font('600', n > 12 ? 15 : 18); x.fillStyle = BACK_C; y = top + 96 * k();
+      cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
+      y += rows * lh * k();
+    }
+    if (cur.foot) { x.fillStyle = '#93a0bd'; x.font = font('500', 12); y += 6 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.3))) { x.fillText(l, cx, y); y += 16 * k(); } }
+    x.globalAlpha = 1;
+    const P = pal();
+    for (const b of balls) {
+      const r = b.r * (b === down ? .94 : 1);
+      if (b.el) { b.el.style.left = (b.x - b.r) + 'px'; b.el.style.top = (b.y - b.r) + 'px'; b.el.style.width = b.el.style.height = (2 * b.r) + 'px'; }
+      if (b.back) {
+        x.strokeStyle = BACK_C; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
+        x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); continue;
+      }
+      const [paper, ink] = P[b.c % P.length], pc = hx(paper);
+      x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
+      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
+      const px = b.r >= 85 * k() ? 21 : b.r >= 65 * k() ? 17 : b.r >= 55 * k() ? 15 : 13; x.font = font('500', px);
+      const L = wrap(b.label, r * 1.45), lh = px * 1.22 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
+      x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh));
+      if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); x.globalAlpha = 1; }
+    }
+  }
+  function loop(t) {
+    if (!visible()) { running = false; return; }
+    const dt = Math.min(.033, (t - (last || t)) / 1000); last = t;
+    if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
+    else {
+      if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + dt / .45); D = Dfrom + (Dto - Dfrom) * ease(zt); }
+      for (let i = 0; i < 4; i++) step(dt / 4);
+      if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
+    }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  /* ---------- touch: drag any marble; a quick tap (under 0.4 s, under 10 px) presses it ---------- */
+  function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function pdown(e) {
+    if (intro < 1) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) return;
+    cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n }; down = b;
+  }
+  function pmove(e) {
+    if (!drag) return; const [a, c] = pt(e), n = performance.now(), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
+    b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
+  }
+  function pup(e) {
+    if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
+    drag = null; down = null; if (quick) { b.vx = b.vy = 0; setTimeout(() => press(b), 110); }
+  }
+
+  /* ---------- in and out ---------- */
+  function showCards() {
+    if (!root) return; root.classList.add('cz_off'); document.documentElement.classList.remove('cz_on'); back.hidden = false;
+    if (document.activeElement === ed) ed.blur();
+    window.scrollTo(0, 0);
+  }
+  function open() {
+    if (!root) build();
+    root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true;
+    stack = ['home']; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; size();
+    if (calm) show();
+    if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
+  }
+  function start() {
+    if (!$('a_go') || !$('a_txt')) return;
+    let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
+    build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open();
+  }
+  window.CIRCLE_UI = { open, showCards };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
+})();

@@ -1482,5 +1482,5 @@
     if (why && fg && fg.nextElementSibling !== why) why.before(fg);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
-  window.WALLET_UI = { decorate, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
+  window.WALLET_UI = { decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
 })();

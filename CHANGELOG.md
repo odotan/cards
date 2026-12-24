@@ -2,6 +2,31 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.318 (2026-12-24)
+The app opens in the puck's circle style.
+
+- One big navy circle, wider than the phone, with only its top and bottom curves showing. It zooms in from the back when the app opens, then the marbles drop in. Marbles roll and can be dragged; a quick tap presses one.
+- Each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room, such as typing your own words. The circle eases from one size to the next.
+- Screens: the first screen (Create a wallet, I have a wallet, Scan watch key, Colors); Create a wallet (Any text, a poem or your own words; Mnemonic phrase); Any text (Make a poem, Type my own); the poem (Use this poem, Another poem, Change a word); typing your words; Mnemonic phrase (12 or 24 words, then Use these words or New words); I have a wallet (Type my words, Scan a QR code).
+- The round arrow marble goes back exactly one screen. Escape does the same on a computer.
+- When a wallet is open, the first screen offers Your wallet, and starting another one asks first, with the same warning as the X on the poem card.
+- Use this poem, Use these words and a scan lead to the cards page as before, with everything it had. A round button at its bottom right comes back to the circle. Classic view, under the circle, opens the cards page and keeps it as the start page on this device until the round button is tapped.
+- The marbles take their colors from the palette in Colors, and every marble is also a real button for keyboards and screen readers.
+
+Samples, 12 words:
+- On Monday with its teacher the zebra sketches a snowy cheerful spotted tiramisu  And as it points at a cheeky zoo  On the porch it greets a shiny oar  So its teammate wishes for a sleepy neat golden boar
+- Cheers for Paul  With a golden mall  On the stairs with his nanny he hopes for a glowing stage  And so he visits a nifty icy red page  On Monday he notices a starry purple clay  Till he looks for a painted jay
+- Leo likes a new small spotted club  While his stepfather wishes for a shiny bouncy striped sub  In June he remembers a jumpy zippy golden catamaran  Till he greets a lovely purple sedan
+- At lunch with her grandfather Emily dreams of a chilly mighty white telephone  And yet she wishes for a wavy bumpy polished striped scone  On the porch she sees a red rice  And she waits for a sparkly slice
+- The raccoon hugs a mighty friendly golden vest  Till its schoolmate thinks of a white chest  On Tuesday it paints a sturdy purple stamp  And so its teammate admires a frosty dreamy wobbly red camp
+
+Samples, 24 words:
+- A rhyme for Ted  Who counts a glossy tall cloudy spotted sled  At home he wants a sunny white ski  While his teammate sketches a lively striped bee  At dusk he points at a tidy golden glue  And as he pictures a squeaky red avenue  On Saturday he visits a zippy purple nook  So his grandpa follows a chatty book  In the woods with his godfather he waits for a rosy golden moose  And he imagines a groovy fair purple goose
+- Under the stars with its auntie the turtle visits a careful big striped latch  So it finds a rainy spotted patch  On the porch it sings of a bashful mole  While its grandma waits for a twinkly purple bowl  On Tuesday it hugs a curly jumpy white magazine  But as it shows us a shaggy shiny red canteen  On Wednesday it describes a neat faithful groovy golden cyclone  And so its grandfather meets a jazzy tidy zippy purple cone
+- Cheers for Jane  And her clean brown crane  At supper she points at a peppy nimble red noodle  But she sketches a curly breezy big purple doodle  In July she picks a tidy wiggly jazzy golden magazine  And yet she spots a spotted queen  On Wednesday with her nanny she draws a sparkly buffalo  But as she looks for a wobbly striped banjo  In the evening with her godmother she dreams of a white pea  Till she notices a groovy snazzy striped pony
+- Cheers for Sam  Who meets a little small polished golden tram  On Thursday he spots a shiny lively groovy white torch  As he waves at a glossy purple porch  On Monday he wants a dashing careful striped ball  And as he searches for a jazzy red wall  At last he draws a mighty cheerful spotted dot  And his godmother smiles at a shaggy yacht  Yesterday he describes a purple ship  But his tutor paints a golden drip
+- Before bed the stork loves a white rock  While its big sister meets a peppy mighty striped block  On Saturday it looks at a sleek tidy tender spotted dingo  Till it remembers a new golden flamingo  On Sunday it waits for a misty balloon  And as its classmate admires a groovy snug chirpy red baboon  In the woods it wants a snazzy breezy starry purple centaur  And yet it counts a neat oar
+
 ## v1.0.317 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
