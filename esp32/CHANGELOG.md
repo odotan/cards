@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.307 (2026-12-24), development build
+
+Ofir: tapping a palette should put it on and stay on the Palettes screen, so he can try one after another.
+
+- **Palettes stay open.** Tapping Nord, Dracula or any other palette puts it on straight away and the Palettes
+  screen comes back in the new colours, with the marbles where they were and a light ring round the one now on.
+  Tap the next to try it; Back leaves with the one that's on. The line under the title says so.
+- **Long single words fit their marble.** A name like Catppuccin steps down a font size instead of breaking
+  across two lines.
+- Not tried on the board yet.
+
 ## v1.0.306 (2026-12-24), development build
 
 Ofir, trying v1.0.303 on the board: move the marbles, spin the wheel from anywhere and as fast as the flick, no

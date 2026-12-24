@@ -1972,6 +1972,18 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(l, r >= 70 ? &lv_font_montserrat_20 : r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
         if (back) lv_obj_set_style_text_font(l, r >= 40 ? &lv_font_montserrat_28 : &lv_font_montserrat_20, 0);
+        if (!back) {                                          /* a long single word (Catppuccin) steps down a size instead of breaking */
+            static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
+            const char *t = items[i].label; char w[32]; int longest = 0; const lv_font_t *f = lv_obj_get_style_text_font(l, 0);
+            for (int k = 0; k < 4; k++) {
+                if (steps[k] != f && longest == 0) continue;
+                f = steps[k]; longest = 0;
+                for (const char *q = t; *q; ) { int n = 0; while (q[n] && q[n] != ' ' && n < 31) n++; memcpy(w, q, n); w[n] = 0;
+                    lv_point_t sz; lv_text_get_size(&sz, w, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (sz.x > longest) longest = sz.x; q += n; while (*q == ' ') q++; }
+                if (longest <= 2 * r - 12) break;
+            }
+            lv_obj_set_style_text_font(l, f, 0);
+        }
         lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
         lv_obj_center(l);
         mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i] * 6, 0, (float)r, i * 5, false, false, false };   /* one after another, 80 ms apart */
@@ -2823,17 +2835,23 @@ static void pal_dots(lv_obj_t *s, int y) {                /* the whole palette i
         lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
     }
 }
-static void pal_pick(lv_event_t *e) {
+static void screen_palettes(lv_event_t *e);
+static int pal_chosen = -1;
+static void pal_pick(lv_event_t *e) {                       /* Ofir, Dec 24: put it on and stay here, to try the next one */
+    pal_chosen = menu_arg;
     const palette_t *p = &PRESETS[menu_arg];
     pal_n = p->n; memcpy(pal_c, p->c, sizeof pal_c); pal_save();
-    screen_colours(NULL);                                 /* the marbles drop in in the new colours */
+    screen_palettes(NULL);                                /* the same screen in the new colours, the marbles where they were */
 }
 static void screen_palettes(lv_event_t *e) {
     static menu_item it[N_PRESETS + 1];
     for (int i = 0; i < N_PRESETS; i++) it[i] = (menu_item){ PRESETS[i].name, pal_pick, i };
     it[N_PRESETS] = (menu_item){ "Back", screen_colours, 0 };
     lv_obj_t *s = new_screen();
-    marble_menu(s, "PALETTES", it, N_PRESETS + 1, "Well-known palettes, made into light and dark pairs");
+    marble_menu(s, "PALETTES", it, N_PRESETS + 1, "Tap one to try it. Back keeps the one on now");
+    if (pal_chosen >= 0 && pal_chosen < mm_n) {          /* the one on now has a ring */
+        lv_obj_set_style_border_width(mm[pal_chosen].b, 4, 0); lv_obj_set_style_border_color(mm[pal_chosen].b, LIGHT, 0);
+    }
     show(s);
 }
 /* Make one: a starting colour and the others spread round the colour wheel from it, all soft, each with its ink. */
