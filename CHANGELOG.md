@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.297 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: the marble buttons now fall at real gravity (1 g for the 1.8-inch screen) instead of about a fortieth of it. Details in esp32/CHANGELOG.md.
+
 ## v1.0.296 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

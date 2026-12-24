@@ -1734,9 +1734,12 @@ static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
 static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; }   /* the old screen goes after the new one is up */
 static void mm_tick(lv_timer_t *t) {
-    const float g = 1800, e = 0.5f, dt = 1.0f / 60 / 6;
+    /* Real gravity (Ofir, Dec 24): the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
+       1 g (9.8 m/s^2) is 77,000 px/s^2 and a marble falls across the screen in about a tenth of a second. Small
+       steps so a fast marble never jumps through another. */
+    const float g = 77000, e = 0.45f, dt = 1.0f / 60 / 16;
     float energy = 0;
-    for (int sub = 0; sub < 6; sub++) {
+    for (int sub = 0; sub < 16; sub++) {
         for (int i = 0; i < mm_n; i++) {
             mm_ball *b = &mm[i]; if (b->t0 > mm_frame) continue;
             b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt;
@@ -1768,7 +1771,7 @@ static void mm_tick(lv_timer_t *t) {
         energy += b->vx * b->vx + b->vy * b->vy;
     }
     mm_frame++;
-    mm_still = mm_frame > mm[mm_n - 1].t0 + 20 && energy < 400 * mm_n ? mm_still + 1 : 0;
+    mm_still = mm_frame > mm[mm_n - 1].t0 + 10 && energy < 2500 * mm_n ? mm_still + 1 : 0;
     if (mm_still > 20 || mm_frame > 360) mm_stop();          /* settled, or 6 seconds at most */
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
@@ -1816,7 +1819,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         if (back) lv_obj_set_style_text_font(l, r >= 40 ? &lv_font_montserrat_28 : &lv_font_montserrat_20, 0);
         lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
         lv_obj_center(l);
-        mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i], 0, (float)r, i * 9, false };
+        mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i] * 6, 0, (float)r, i * 5, false };   /* one after another, 80 ms apart */
     }
     {   /* the words stay readable over the marbles */
         lv_obj_t *words[8]; int nw = 0;

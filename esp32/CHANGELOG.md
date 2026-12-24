@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.297 (2026-12-24), development build
+
+Ofir: the marbles hover down; make them fall like real ones.
+
+- **Real gravity for the marbles.** They fell at 1,800 px/s², which on this 1.8-inch screen (45.7 mm across for
+  360 px, 7.9 px a millimetre) is 0.23 m/s², about a fortieth of real gravity. Now it is 1 g: 9.8 m/s², which is
+  77,000 px/s², so a marble crosses the screen in about a tenth of a second. They drop 80 ms apart instead of 150,
+  bounce a little less, and the physics takes 16 small steps a frame so a fast marble never passes through another.
+- Not tried on the board yet.
+
 ## v1.0.296 (2026-12-24), development build
 
 Ofir: bigger marbles, and no "Tap to wake" line.
