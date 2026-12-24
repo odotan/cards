@@ -431,6 +431,33 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     }
     return b;
 }
+/* A dome at the edge, as the bottom one but turned this many degrees from the bottom (negative to the left): Ofir 22:20
+   and 22:24, so two choices sit at the lower left and lower right, out of the way of a list. */
+#define SIDE_DEPTH 56
+static lv_obj_t *side_dome(lv_obj_t *s, const char *t, lv_event_cb_t cb, int deg, bool quiet) {
+    float a = deg * 0.0174533f, dx = sinf(a), dy = cosf(a), D = LCD_R - SIDE_DEPTH + DOME_R;
+    int cx = LCD_R + (int)lrintf(dx * D), cy = LCD_R + (int)lrintf(dy * D);
+    lv_obj_t *b = lv_button_create(s);
+    lv_obj_set_size(b, 2 * DOME_R, 2 * DOME_R); lv_obj_set_pos(b, cx - DOME_R, cy - DOME_R);
+    lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST | LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING);
+    lv_obj_set_style_shadow_width(b, 0, 0); lv_obj_set_style_border_width(b, 0, 0); lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
+    lv_obj_set_style_bg_color(b, quiet ? QUIET : LIGHT, 0);
+    lv_obj_set_style_bg_color(b, quiet ? lv_color_hex(0x4A5A80) : lv_color_white(), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *l = lv_label_create(b);
+    lv_label_set_text(l, t); lv_obj_set_width(l, 84); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
+    float r = LCD_R - SIDE_DEPTH + 26;                     /* the words near the dome's inner edge, clear of the rim */
+    int lx = LCD_R + (int)lrintf(dx * r) - (cx - DOME_R), ly = LCD_R + (int)lrintf(dy * r) - (cy - DOME_R);
+    lv_obj_update_layout(l);
+    lv_obj_set_pos(l, lx - 42, ly - lv_obj_get_height(l) / 2);
+    drop_in(b, cy - DOME_R, deg > 0 ? 140 : 0);             /* falls from the top and comes to rest, as the bottom dome does */
+    return b;
+}
 static lv_obj_t *edge_button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_event_code_t when) {
     return chord(parent, t, cb, when, false, ACT_TOP);
 }
@@ -995,8 +1022,8 @@ static void words_saved(lv_event_t *e) {          /* written down: now Use once 
 }
 static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); screen_home(); }
 
-/* Ofir 13:58: one list of all the words, scrolled with a finger, not pages of four. Written down comes once the list
-   has been scrolled to the last word, so every word has been on the screen. Cancel and Written down rest at the sides. */
+/* Ofir 13:58: one list of all the words, scrolled with a finger, not pages of four. Cancel and Written down rest at
+   the sides (Ofir 22:18). */
 static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r);
 static lv_obj_t *soft_fade(lv_obj_t *p, int x, int y, int w, int h, bool top, lv_color_t bg);
 static lv_obj_t *wl_done;
@@ -1011,7 +1038,6 @@ static void wl_fade(lv_obj_t *l) {                          /* rows fade out tow
 static void wl_scrolled(lv_event_t *e) {
     lv_obj_t *l = lv_event_get_target(e);
     wl_fade(l);
-    if (wl_done && lv_obj_has_flag(wl_done, LV_OBJ_FLAG_HIDDEN) && lv_obj_get_scroll_bottom(l) <= 4) lv_obj_remove_flag(wl_done, LV_OBJ_FLAG_HIDDEN);
 }
 static void screen_words(void) {
     lv_obj_t *s = new_screen();
@@ -1020,7 +1046,7 @@ static void screen_words(void) {
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 30);
     lv_obj_t *l = lv_obj_create(s);
     lv_obj_remove_style_all(l);
-    lv_obj_set_size(l, 196, 250); lv_obj_set_pos(l, LCD_R - 98, 54);
+    lv_obj_set_size(l, 196, 236); lv_obj_set_pos(l, LCD_R - 98, 54);
     lv_obj_set_flex_flow(l, LV_FLEX_FLOW_COLUMN); lv_obj_set_style_pad_row(l, 2, 0);
     lv_obj_set_style_pad_ver(l, 30, 0);
     lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_ON);
@@ -1042,15 +1068,16 @@ static void screen_words(void) {
     memzero(tmp, sizeof tmp);
     lv_obj_add_event_cb(l, wl_scrolled, LV_EVENT_SCROLL, NULL);
     lv_obj_t *n = text(s, "Anyone who sees these words can spend.", &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 306);
+    lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 302);
+    lv_obj_set_width(n, 128); lv_obj_move_foreground(n);
     /* the two buttons at the lower sides, the list between them */
-    small_round(s, "Cancel", (lv_event_cb_t)words_cancel, 0, 56, 236, 38);
-    wl_done = small_round(s, "Written down", (lv_event_cb_t)words_saved, 0, 2 * LCD_R - 66, 226, 50);
-    lv_obj_set_style_bg_color(wl_done, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(wl_done, 0), NAVY, 0);
-    lv_obj_add_flag(wl_done, LV_OBJ_FLAG_HIDDEN);
+    /* Ofir 22:18 picked "buttons settle at the sides of the list": both marbles there from the start, dropping in
+       and settling at the lower sides, Cancel in the palette's second colour, Written down the main one */
+    /* Ofir 22:24: not marbles in the way of the list but two edge domes, the bottom dome turned 40 degrees to each side */
+    side_dome(s, "Cancel", (lv_event_cb_t)words_cancel, -50, true);
+    wl_done = side_dome(s, "Written down", (lv_event_cb_t)words_saved, 50, false);
     show(s);
     lv_obj_update_layout(l); wl_fade(l);
-    if (lv_obj_get_scroll_bottom(l) <= 4) lv_obj_remove_flag(wl_done, LV_OBJ_FLAG_HIDDEN);   /* 12 words may all fit */
 }
 
 static void make_words(int count) {
@@ -1409,9 +1436,6 @@ static void screen_brightness(lv_event_t *e) {
     bright_pct = text(s, "", &lv_font_montserrat_28, 200);
     lv_label_set_text_fmt(bright_pct, "%d%%", setting_brightness());
     lv_obj_align(bright_pct, LV_ALIGN_CENTER, 0, -8);
-    lv_obj_t *h = text(s, "Slide round the ring", &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
-    lv_obj_align(h, LV_ALIGN_CENTER, 0, 26);
     chord(s, "Done", bright_done, LV_EVENT_CLICKED, false, 294);  /* in the ring's gap at the bottom */
     show(s);
 }
@@ -1424,7 +1448,7 @@ static void screen_brightness(lv_event_t *e) {
    ones after one letter, all of them after two, scrolling if they don't fit): tap one, or keep typing. Four letters always settle the word, and often
    fewer: then the word is written for you. */
 #define TW_STEP 15.0f                                  /* degrees between letters on the left-edge arc */
-#define TW_MID (-90.0f)                                 /* the arc's middle: 9 o'clock */
+#define TW_MID (90.0f)                                  /* the arc's middle: 3 o'clock (Ofir 22:24: on the right, like the iPhone's index) */
 #define TW_HALF 62.0f                                   /* the arc reaches this far up and down from its middle */
 #define TW_BAND 44                                       /* the letter ring, from the screen's edge inwards */
 #define TW_R (LCD_R - TW_BAND / 2)                       /* the letters' centre line */
@@ -1441,7 +1465,7 @@ static float tw_wrap(float a) { while (a > 180) a -= 360; while (a <= -180) a +=
 /* Ofir 21:59: the letters on a quarter arc along the left edge, not the whole ring (the A-B-C columns stay). The
    letters slide along the arc under a finger, 1:1; a tap on one writes it. tw_scroll is the letter at the middle. */
 static float tw_scroll = 3.0f, tw_s0, tw_a0; static bool tw_drag, tw_down;
-static float tw_base(int i) { return TW_MID - (i - tw_scroll) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
+static float tw_base(int i) { return TW_MID + (i - tw_scroll) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
 static bool tw_shown(int i) { return fabsf(tw_base(i) - TW_MID) <= TW_HALF - 4; }
 static int tw_matches(const char *pre, const char **out, int max) {   /* BIP-39 words starting with pre */
     int n = 0, l = (int)strlen(pre);
@@ -1605,7 +1629,7 @@ static void tw_touch(lv_event_t *e) {                    /* the rim: swell the l
         float da = tw_wrap(a - tw_a0);
         if (!tw_drag && fabsf(da) > 5) { tw_drag = true; tw_hover = -1; }
         if (tw_drag) {                                    /* the letters move with the finger */
-            tw_scroll = LV_CLAMP(0.0f, tw_s0 + da / TW_STEP, 25.0f);
+            tw_scroll = LV_CLAMP(0.0f, tw_s0 - da / TW_STEP, 25.0f);
             tw_paint();
         }
         return;
@@ -1626,7 +1650,7 @@ static void screen_type(void) {
     lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESS_LOST, NULL);
     lv_obj_t *band = lv_arc_create(s);                    /* the letter ring, right out to the edge */
     lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
-    lv_arc_set_bg_angles(band, (uint16_t)(180 - TW_HALF), (uint16_t)(180 + TW_HALF));   /* the left quarter, rounded ends */
+    lv_arc_set_bg_angles(band, (uint16_t)(360 - TW_HALF), (uint16_t)TW_HALF);   /* the left quarter, rounded ends */
     lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
     lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN);
@@ -1662,7 +1686,7 @@ static void screen_type(void) {
     tw_tpart[0] = word_window(s, TT_Y, 42); lv_obj_move_to_index(tw_tpart[0], 1);   /* under the words, over the ring */
     tw_tpart[1] = soft_fade(s, LCD_R - 110, TT_Y - 61, 220, 30, true, lv_color_hex(TYPE_BG));
     tw_tpart[2] = soft_fade(s, LCD_R - 110, TT_Y + 31, 220, 30, false, lv_color_hex(TYPE_BG));
-    tw_hint = text(s, "Tap a letter on the left, or slide them for more", &lv_font_montserrat_14, 170);
+    tw_hint = text(s, "Tap a letter on the right, or slide them for more", &lv_font_montserrat_14, 170);
     lv_obj_set_style_text_color(tw_hint, lv_color_hex(0x8D9AB8), 0);
     lv_obj_align(tw_hint, LV_ALIGN_TOP_MID, 0, TT_Y - 14);
     static const char *const bl[3] = { LV_SYMBOL_BACKSPACE, "List", LV_SYMBOL_CLOSE };
@@ -2044,10 +2068,10 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
     int y = 34;
     if (title) {
-        lv_obj_t *t = text(s, title, &lv_font_montserrat_14, 220);
+        lv_obj_t *t = text(s, title, &lv_font_montserrat_20, 240);   /* Ofir 22:39: bigger, for bad eyesight */
         lv_obj_set_style_text_letter_space(t, 2, 0);
-        lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
-        lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y); y += 26;
+        lv_obj_set_style_text_color(t, lv_color_hex(0xC0CBE2), 0);
+        lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y - 6); y += 28;
     }
     if (foot) {
         lv_obj_t *f = text(s, foot, &lv_font_montserrat_12, 230);
@@ -2081,14 +2105,16 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
         lv_obj_t *l = lv_label_create(b);
-        lv_label_set_text(l, back ? LV_SYMBOL_LEFT : items[i].label);
+        char up[48]; snprintf(up, sizeof up, "%s", items[i].label);   /* Ofir 22:39: try capitals in the marbles */
+        for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
+        lv_label_set_text(l, back ? LV_SYMBOL_LEFT : up);
         lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(l, r >= 70 ? &lv_font_montserrat_20 : r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
         if (back) lv_obj_set_style_text_font(l, r >= 40 ? &lv_font_montserrat_28 : &lv_font_montserrat_20, 0);
         if (!back) {                                          /* a long single word (Catppuccin) steps down a size instead of breaking */
             static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
-            const char *t = items[i].label; char w[32]; int longest = 0; const lv_font_t *f = lv_obj_get_style_text_font(l, 0);
+            const char *t = up; char w[32]; int longest = 0; const lv_font_t *f = lv_obj_get_style_text_font(l, 0);
             for (int k = 0; k < 4; k++) {
                 if (steps[k] != f && longest == 0) continue;
                 f = steps[k]; longest = 0;
@@ -2096,6 +2122,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
                     lv_point_t sz; lv_text_get_size(&sz, w, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (sz.x > longest) longest = sz.x; q += n; while (*q == ' ') q++; }
                 if (longest <= 2 * r - 12) break;
             }
+            if (longest > 2 * r - 12) lv_label_set_text(l, items[i].label);   /* a word too long in capitals: as written */
             lv_obj_set_style_text_font(l, f, 0);
         }
         lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
@@ -2456,7 +2483,7 @@ static void ft_paint(void) {
 }
 /* The same left-edge arc as the word typing (Ofir 21:59): slide the letters, tap one; "space" after z. */
 static float ft_scroll = 3.0f, ft_s0, ft_a0; static bool ft_drag, ft_down;
-static float ft_ang(int i) { return TW_MID - (i - ft_scroll) * TW_STEP; }
+static float ft_ang(int i) { return TW_MID + (i - ft_scroll) * TW_STEP; }
 static void ft_place(void) {
     for (int i = 0; i < FT_N; i++) {
         if (!ft_lab[i]) continue;
@@ -2476,7 +2503,7 @@ static void ft_touch(lv_event_t *e) {
     if (c == LV_EVENT_PRESSING) {
         float da = tw_wrap(a - ft_a0);
         if (!ft_drag && fabsf(da) > 5) ft_drag = true;
-        if (ft_drag) { ft_scroll = LV_CLAMP(0.0f, ft_s0 + da / TW_STEP, (float)(FT_N - 1)); ft_place(); }
+        if (ft_drag) { ft_scroll = LV_CLAMP(0.0f, ft_s0 - da / TW_STEP, (float)(FT_N - 1)); ft_place(); }
         return;
     }
     if (c == LV_EVENT_PRESS_LOST || (c == LV_EVENT_RELEASED && ft_drag)) { ft_drag = false; ft_scroll = roundf(ft_scroll); ft_place(); return; }
@@ -2507,7 +2534,7 @@ static void screen_free_text(lv_event_t *e) {
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, ft_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     lv_obj_t *band = lv_arc_create(s);                    /* the left quarter, rounded ends, as the word typing */
     lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
-    lv_arc_set_bg_angles(band, (uint16_t)(180 - TW_HALF), (uint16_t)(180 + TW_HALF));
+    lv_arc_set_bg_angles(band, (uint16_t)(360 - TW_HALF), (uint16_t)TW_HALF);
     lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
     lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(band, TW_BAND, LV_PART_MAIN);
@@ -2521,7 +2548,7 @@ static void screen_free_text(lv_event_t *e) {
     }
     ft_place();
     ft_text = text(s, "", &lv_font_montserrat_20, 220);
-    lv_label_set_long_mode(ft_text, LV_LABEL_LONG_WRAP); lv_obj_align(ft_text, LV_ALIGN_CENTER, 18, -36);
+    lv_label_set_long_mode(ft_text, LV_LABEL_LONG_WRAP); lv_obj_align(ft_text, LV_ALIGN_CENTER, -18, -36);
     ft_count = text(s, "", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(ft_count, lv_color_hex(0xA3B0CC), 0); lv_obj_align(ft_count, LV_ALIGN_CENTER, 0, 30);
     lv_obj_t *b;
@@ -2740,6 +2767,9 @@ static const uint32_t COIN_COL[AC_COUNT][2] = {
     { 0x33FF99, 0x003318 } };
 static menu_item addr_items[AC_COUNT + 2];
 static void screen_pick_coins(lv_event_t *e);
+static float lin_c(uint8_t v) { float c = v / 255.0f; return c <= 0.03928f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); }
+static float rel_lum(lv_color_t c) { return 0.2126f * lin_c(c.red) + 0.7152f * lin_c(c.green) + 0.0722f * lin_c(c.blue); }
+static float contrast_ratio(lv_color_t a, lv_color_t b) { float x = rel_lum(a), y = rel_lum(b); if (x < y) { float t = x; x = y; y = t; } return (x + 0.05f) / (y + 0.05f); }
 /* Ofir 21:48: coin marbles show the coin's logo, with its ticker small underneath. */
 static void mm_dress_logos(const menu_item *items, int n) {
     for (int i = 0; i < n && i < mm_n; i++) {
@@ -2752,9 +2782,11 @@ static void mm_dress_logos(const menu_item *items, int n) {
         lv_image_set_scale(im, (uint32_t)(256 * px / 32));
         /* Ofir 22:00: logo and ticker in the marble's own colour turned deep, a matched pair like the palette's
            light and dark, instead of white */
-        lv_color_t bgc = lv_color_hex(items[i].bg);
-        int lum = (bgc.red * 299 + bgc.green * 587 + bgc.blue * 114) / 1000;
-        lv_color_t deep = lum >= 120 ? lv_color_darken(bgc, 185) : lv_color_lighten(bgc, 205);   /* a dark marble gets the pale one */
+        /* Ofir 00:45: high contrast, like the palettes: a light logo and ticker, and the coin's colour deepened
+           until the pair reads at 4.5 to 1 or better (the WCAG contrast measure the palettes are checked with) */
+        lv_color_t bgc = lv_color_hex(items[i].bg), deep = lv_color_lighten(bgc, 235);
+        for (int k = 0; k <= 200 && contrast_ratio(deep, bgc) < 4.5f; k += 8) bgc = lv_color_darken(lv_color_hex(items[i].bg), (lv_opa_t)k);
+        lv_obj_set_style_bg_color(b, bgc, 0);
         lv_obj_set_style_image_recolor(im, deep, 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
         if (l) lv_obj_set_style_text_color(l, deep, 0);
         lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
@@ -2834,11 +2866,14 @@ static void screen_settings(lv_event_t *e);
 #define ODO_R 62
 #define ODO_STEP 42.0f
 static void odo_place(lv_obj_t *l, float deg, int cx, int cy) {   /* a number on the wheel at this turn from the front */
-    if (deg > 88 || deg < -88) { lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return; }
+    if (deg > 66 || deg < -66) { lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return; }   /* Ofir 22:35: fewer numbers, one each side */
     lv_obj_remove_flag(l, LV_OBJ_FLAG_HIDDEN);
     float a = deg * 0.0174533f, c = cosf(a);
     lv_obj_set_width(l, 76); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_text_opa(l, (lv_opa_t)(255 * (0.12f + 0.88f * c * c)), 0);   /* Ofir 16:41: flat, only dimmer as it turns away */
+    /* Ofir 22:35: on a wheel the side numbers are narrower, squashed as they turn away, as his iOS switcher does */
+    lv_obj_set_style_transform_pivot_x(l, 38, 0); lv_obj_set_style_transform_pivot_y(l, 16, 0);
+    lv_obj_set_style_transform_scale_x(l, (int32_t)(256 * LV_MAX(0.15f, c)), 0);
     lv_obj_align(l, LV_ALIGN_CENTER, cx + (int)lrintf(ODO_R * sinf(a)), cy);
 }
 static void odo_wheel(lv_obj_t *parent, int w, int h) {    /* Ofir 16:41: no wheel drawn, a flat background */
@@ -3000,12 +3035,12 @@ static int *const step_on[4] = { &set_dim_on, &set_sav_on, &set_off_on, &set_qr_
 static int *const step_s[4] = { &set_dim_s, &set_sav_s, &set_off_s, &set_qr_s };
 static const char *step_text(int i) {
     bool before = (i >= 1 && set_dim_on) || (i == 2 && set_sav_on);   /* "another" only after a step that is on */
-    if (i == 3) return "With a code, wait another";      /* short, so each fits its row */
+    if (i == 3) return "With a QR code, wait another";   /* Ofir 22:46 */
     if (i == 0) return "Dim after";
     if (i == 1) return before ? "Screensaver after another" : "Screensaver after";
     return before ? "Off after another" : "Off after";
 }
-static int secs_floor = 1;                               /* 0 for the code screens' extra wait, where 0 means none */
+static int secs_floor = 0;                               /* Ofir 22:24, 22:46: no check marks; slide a step to 0 to turn it off */
 static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
     if (d > 0) v = v < 10 ? v + 1 : v < 20 ? (v / 5 + 1) * 5 : (v / 10 + 1) * 10;
     else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
@@ -3014,7 +3049,7 @@ static int secs_step(int v, int d) {                     /* 1-second steps up to
 }
 static void dim_paint(void);
 static void drum_paint(int i) {
-    secs_floor = i == 3 ? 0 : 1;
+    secs_floor = 0;
     int v[5]; v[2] = *step_s[i];
     v[1] = secs_step(v[2], -1); v[0] = secs_step(v[1], -1);
     v[3] = secs_step(v[2], 1); v[4] = secs_step(v[3], 1);
@@ -3029,7 +3064,7 @@ static void drum_paint(int i) {
 }
 static void drum_ev(lv_event_t *e) {
     int i = (int)(intptr_t)lv_event_get_user_data(e);
-    secs_floor = i == 3 ? 0 : 1;
+    secs_floor = 0;
     lv_event_code_t c = lv_event_get_code(e);
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     if (c == LV_EVENT_PRESSED) { drum_x0[i] = p.x; drum_moved[i] = 0; drum_off[i] = 0; return; }
@@ -3050,6 +3085,7 @@ static void drum_ev(lv_event_t *e) {
             else if (x < -DR_GAP / 2) *step_s[i] = secs_step(*step_s[i], -1);
         }
         drum_off[i] = 0;
+        *step_on[i] = *step_s[i] > 0;                      /* 0 is off */
         dim_paint();
     }
 }
@@ -3058,10 +3094,11 @@ static void dim_paint(void) {
     for (int i = dim_first; i < dim_first + dim_rows; i++) {
         drum_paint(i);
         lv_label_set_text(step_lab[i], step_text(i));
-        lv_obj_set_style_opa(step_row[i], *step_on[i] ? LV_OPA_COVER : LV_OPA_60, 0);
+        lv_obj_set_style_opa(step_row[i], LV_OPA_COVER, 0);
     }
 }
 static void dim_done(lv_event_t *e) {
+    for (int i = 0; i < 3; i++) *step_on[i] = *step_s[i] > 0;
     setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
     setting_save_int("sav_on", set_sav_on); setting_save_int("sav_s", set_sav_s);
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
@@ -3084,13 +3121,13 @@ static void row_tap(lv_event_t *e) {                        /* a tap anywhere on
 static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left as tall as the words and the numbers; the whole row is its button */
     step_row[i] = row;
-    lv_obj_set_size(row, 250, 60); lv_obj_align(row, LV_ALIGN_TOP_LEFT, 60, y);   /* every row at the same left edge, the checks one above another */
+    lv_obj_set_size(row, 230, 60); lv_obj_align(row, LV_ALIGN_TOP_LEFT, LCD_R - 104, y);   /* no check marks now: the rows sit in the middle */
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(row, row_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
     lv_obj_set_style_text_color(row, LIGHT, 0);
-    int sh = -14;                                          /* all rows alike; the code row has no check, only the space for it */
+    int sh = -62;                                          /* no box at the left any more */
     lv_obj_t *box = step_box[i] = lv_obj_create(row);    /* the box itself only shows; the row takes the tap */
     lv_obj_set_size(box, 40, 40); lv_obj_align(box, LV_ALIGN_LEFT_MID, 0, 0);
     lv_obj_set_style_border_width(box, 0, 0);
@@ -3101,11 +3138,11 @@ static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_set_style_text_font(step_tick[i], &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(step_tick[i], NAVY, 0);
     lv_obj_center(step_tick[i]);
     step_box_paint(i);
-    if (i == 3) { lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE); }
+    lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);   /* Ofir 22:46: always on; 0 is off */
     lv_obj_t *l = step_lab[i] = lv_label_create(row);
     lv_label_set_text(l, step_text(i));
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
-    lv_obj_set_width(l, 200); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
+    lv_obj_set_width(l, 228); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
     lv_obj_align(l, LV_ALIGN_TOP_LEFT, 62 + sh, 3);
     lv_obj_t *d = lv_obj_create(row);                     /* the numbers alone, no wheel behind: the middle one big, the others smaller and fading */
     lv_obj_set_size(d, 2 * ODO_R + 20, 40); lv_obj_align(d, LV_ALIGN_TOP_LEFT, 64 + sh, 24);
@@ -3128,9 +3165,9 @@ static void check_row(lv_obj_t *s, int i, int y) {
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_16, 200);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 26);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 18);
+    lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_20, 200);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 14);
+    for (int i = 0; i < 3; i++) if (!*step_on[i]) *step_s[i] = 0;   /* a step that was off shows 0 */
     dim_first = 0; dim_rows = 4;                         /* Ofir 16:44: the code screens' extra wait is the fourth row here */
     for (int i = 0; i < 4; i++) check_row(s, i, 40 + 60 * i);
     chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, 296);   /* the dome at the bottom */
@@ -3316,7 +3353,7 @@ static void screen_my_colours(lv_event_t *e) {
 static void screen_colours(lv_event_t *e) {
     static const menu_item it[] = { { "Palettes", screen_palettes, 0 }, { "Make one", screen_make_pal, 0 }, { "My colors", screen_my_colours, 0 }, { "Back", settings_back, 0 } };
     lv_obj_t *s = new_screen();
-    marble_menu(s, "COLORS", it, 4, "The palette now in use");
+    marble_menu(s, NULL, it, 4, NULL);   /* Ofir 22:33: no title, no line */
     pal_dots(s, 90);
     show(s);
 }
@@ -3325,14 +3362,16 @@ static void screen_colours(lv_event_t *e) {
    The round screen is a bowl of marbles in the palette's colours, falling at real gravity (1 g at this screen's
    7.9 px a millimetre). Drag a finger through them to push them; flick to throw them. Tap empty space for a new
    marble there, tap a marble to take it away. The small round X at the top goes back to Settings. */
-#define GM_MAX 24
+#define GM_MAX 40
 typedef struct { lv_obj_t *o; float x, y, vx, vy, r; } gm_ball;
 static gm_ball gm[GM_MAX]; static int gm_n; static lv_timer_t *gm_timer; static lv_obj_t *gm_scr;
 static bool gm_down; static lv_point_t gm_p, gm_prev, gm_p0; static int64_t gm_t0; static int gm_moved;
 static void gm_stop(void) { if (gm_timer) { lv_timer_delete(gm_timer); gm_timer = NULL; } }
 static void gm_gone(lv_event_t *e) { if (lv_event_get_target(e) == gm_scr) { gm_stop(); gm_n = 0; gm_scr = NULL; } }
+static void gm_remove(int i);
 static void gm_add(float x, float y) {
-    if (gm_n >= GM_MAX || !gm_scr) return;
+    if (!gm_scr) return;
+    if (gm_n >= GM_MAX) gm_remove(0);                       /* Ofir 23:57: always room for one more; the oldest goes */
     static const uint8_t rs[6] = { 18, 24, 30, 22, 34, 16 };
     gm_ball *b = &gm[gm_n];
     b->r = rs[gm_n % 6]; b->x = x; b->y = y; b->vx = 0; b->vy = 0;
@@ -3417,11 +3456,12 @@ static void screen_game(lv_event_t *e) {
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, gm_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     for (int k = 0; k < 12; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
-    lv_obj_t *h = text(s, "Drag to push. Tap to add or take away.", &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_color(h, lv_color_mix(LIGHT, NAVY, 150), 0);
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 58);
-    lv_obj_t *x = small_round(s, LV_SYMBOL_CLOSE, game_close, 0, LCD_R, 30, 18);
-    lv_obj_move_foreground(x);
+    /* Ofir 23:56: no words and no close button; a long press anywhere leaves. A short note says so, then fades. */
+    lv_obj_add_event_cb(s, game_close, LV_EVENT_LONG_PRESSED, NULL);
+    lv_obj_t *h = text(s, "Long press to leave", &lv_font_montserrat_16, 220);
+    lv_obj_set_style_text_color(h, LIGHT, 0); lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 60);
+    lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_fade_out(h, 600, 2200);
     gm_timer = lv_timer_create(gm_tick, 16, NULL);
     show(s);
 }
@@ -3453,17 +3493,31 @@ static void screen_set_seed(lv_event_t *e) {
     it[n++] = (menu_item){ setting_int("forget", 0) ? "Forget on restart: on" : "Forget on restart: off", forget_toggle, 0 };
     it[n++] = (menu_item){ "Factory reset", screen_wipe, 2 };
     it[n++] = (menu_item){ "Back", settings_back, 0 };
-    lv_obj_t *s = new_screen(); marble_menu(s, "SEED AND CARD", it, n, NULL); show(s);
+    lv_obj_t *s = new_screen(); marble_menu(s, "SECURITY", it, n, NULL); show(s);
+}
+static void screen_set_extras(lv_event_t *e);
+static void home_logo(lv_obj_t *s, int cx, int cy, float k);
+static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the version, under Extras > About */
+    lv_obj_t *s = new_screen();
+    home_logo(s, LCD_R, 60, 0);
+    lv_obj_t *t = text(s, "puck", &lv_font_montserrat_28, 240); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 92);
+    lv_obj_t *v = text(s, "Version " PUCK_VERSION, &lv_font_montserrat_20, 260); lv_obj_align(v, LV_ALIGN_TOP_MID, 0, 132);
+    lv_obj_t *d = text(s, PUCK_BUILD[0] ? "Development build, with software updates over Wi-Fi" : "Final build, no Wi-Fi", &lv_font_montserrat_16, 250);
+    lv_obj_set_style_text_color(d, lv_color_hex(0xA3B0CC), 0); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 166);
+    lv_obj_t *o = text(s, "Open source: github.com/odotan/cards", &lv_font_montserrat_14, 260);
+    lv_obj_set_style_text_color(o, lv_color_hex(0x8D9AB8), 0); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, 218);
+    chord(s, "Back", screen_set_extras, LV_EVENT_CLICKED, true, 296);
+    show(s);
 }
 static void screen_set_extras(lv_event_t *e) {
-    static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "iPod", screen_wheel, 0 }, { "Back", settings_back, 0 } };
-    lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 4, NULL); show(s);
+    static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "iPod", screen_wheel, 0 }, { "About", screen_about, 0 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 5, NULL); show(s);
 }
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
     { "Colors", screen_colours, 0 },
     { "Sound", screen_set_sound, 0 },
-    { "Seed and card", screen_set_seed, 0 },
+    { "Security", screen_set_seed, 0 },   /* Ofir 22:44 */
 #if CONFIG_PUCK_DEV_UPDATE
     { "Update software", screen_update, 0 },
 #endif
@@ -3602,7 +3656,7 @@ static void screen_wipe(lv_event_t *e) {
 
 static void screen_settings(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    marble_menu(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]), "puck v" PUCK_VERSION PUCK_BUILD);   /* the version lives here now */
+    marble_menu(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]), NULL);   /* Ofir 22:44: the version is in Extras > About */
     lv_obj_add_event_cb(s, settings_swipe, LV_EVENT_GESTURE, NULL);  /* swipe right for Home */
     show(s);
 }
@@ -3824,6 +3878,8 @@ static void flow_ready(lv_event_t *e) {
     if (seed_once) pill(s, "Wipe the puck", flow_wipe_ask, LV_EVENT_CLICKED);
     else pill(s, "Home", done_cb, LV_EVENT_CLICKED);
     chord(s, "Listen", listen_pay, LV_EVENT_CLICKED, false, ACT_TOP);
+    {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, done_cb, 0, 76, 72, 22);   /* Ofir 22:44: a way back, to Home */
+        lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
     show(s);
 }
 static void flow_empty(void) {
@@ -3894,22 +3950,21 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
 /* The puck's mark: the start-up ring with its ball on top, in the same proportions (ring 70 px to the middle of a
    10 px line, ball 26 across), drawn at any size. */
 static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
-    /* Ofir 21:47 picked mark 4: a solid puck with the ball as a hole near the top, the start-up ring and ball
-       inverted. The hole is 16/75 of the puck's radius, its middle 49/75 above the centre, on the up-down centre line so
-       the two sides mirror exactly. */
-    int r = (int)lrintf((MARK_R + 5) * k);
-    lv_obj_t *disc = lv_obj_create(s); lv_obj_remove_style_all(disc);
-    lv_obj_set_size(disc, 2 * r, 2 * r); lv_obj_set_pos(disc, cx - r, cy - r);
-    lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(disc, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(disc, LIGHT, 0); lv_obj_remove_flag(disc, LV_OBJ_FLAG_CLICKABLE);
-    int h = LV_MAX(3, (int)lrintf(r * 16.0f / 75.0f)), hy = cy - (int)lrintf(r * 49.0f / 75.0f);   /* Ofir 22:02: option 4 as drawn, the hole near the top, on the centre line */
-    /* the hole shows the page: the page's shade at that height (top light to bottom dark, as sheen_tile) */
-    lv_color_t t = lv_color_lighten(NAVY, 18), bt = lv_color_darken(NAVY, 70);
-    lv_opa_t f = (lv_opa_t)LV_CLAMP(0, hy * 255 / (2 * LCD_R - 1), 255);
-    lv_obj_t *hole = lv_obj_create(s); lv_obj_remove_style_all(hole);
-    lv_obj_set_size(hole, 2 * h, 2 * h); lv_obj_set_pos(hole, cx - h, hy - h);
-    lv_obj_set_style_radius(hole, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(hole, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(hole, lv_color_mix(bt, t, f), 0); lv_obj_remove_flag(hole, LV_OBJ_FLAG_CLICKABLE);
+    /* Ofir 00:45: the mark is two eyes at the top, looking away to the top left: two light circles, each with a dark
+       pupil, in an eye's proportions. They also show which way is up. */
+    (void)k;
+    int er = 15, pr = 7, gap = 6;
+    for (int e = 0; e < 2; e++) {
+        int ex = cx + (e ? er + gap / 2 : -(er + gap / 2));
+        lv_obj_t *w = lv_obj_create(s); lv_obj_remove_style_all(w);
+        lv_obj_set_size(w, 2 * er, 2 * er); lv_obj_set_pos(w, ex - er, cy - er);
+        lv_obj_set_style_radius(w, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(w, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(w, LIGHT, 0); lv_obj_remove_flag(w, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_t *p = lv_obj_create(w); lv_obj_remove_style_all(p);
+        lv_obj_set_size(p, 2 * pr, 2 * pr); lv_obj_set_pos(p, er - pr - 5, er - pr - 5);   /* up and to the left */
+        lv_obj_set_style_radius(p, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
+    }
 }
 static void screen_home(void) {
     lv_obj_t *s = new_screen();
@@ -3927,7 +3982,7 @@ static void screen_home(void) {
     home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };   /* Update software lives in Settings (Ofir, Dec 24) */
     (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
     marble_menu(s, NULL, home_items, home_n, NULL);
-    home_logo(s, LCD_R, 50, 0.36f);                         /* the mark (Ofir picked 4: solid puck, ball as a hole), no word */
+    home_logo(s, LCD_R, 40, 0.36f);                         /* the mark: two eyes (Ofir 00:45) */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }
@@ -4264,6 +4319,7 @@ static void saver_hide(lv_timer_t *t) {
    from the stage before it that is on. A touch (the idle time drops) brings the screen back. */
 static int sleep_stage;
 static void sleep_check(void) {
+    for (int i = 0; i < 3; i++) if (*step_s[i] <= 0) *step_on[i] = 0;   /* 0 seconds is off (no check marks now) */
     if ((keep_awake && !set_qr_on) || (!set_dim_on && !set_sav_on && !set_off_on)) {
         if (display_sleeping()) display_wake();
         if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);

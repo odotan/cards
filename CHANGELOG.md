@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.329 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: Ofir's late notes (side domes, right-side letters, eyes mark, About, Security, high-contrast coins, game long press). Details in esp32/CHANGELOG.md.
+
 ## v1.0.328 (2026-12-24)
 The link preview picture is in the circle look (Ofir 22:56): the title and tagline on the left, and on the right the app's first screen, the navy circle with two eyes at the top and the four marbles. Its address now ends in ?v=24, so WhatsApp and others fetch the new picture.
 

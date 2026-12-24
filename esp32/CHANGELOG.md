@@ -3,6 +3,29 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.329 (2026-12-24), development build
+
+Ofir's notes from 22:20 to 01:09, the puck's part.
+
+- **Word list: two edge domes at the sides.** Cancel and Written down are the big edge dome turned about 50 degrees
+  to the lower left and the lower right, out of the way of the scrolling list (22:24), in place of the marbles.
+- **Letters on the right.** The letter arc moved to the right-hand edge, where the iPhone's index is (22:24), in
+  word typing and in typing your own text.
+- **Screensaver without check marks.** Every step is always there; slide a step to 0 to turn it off (22:24, 22:46).
+  "With a QR code, wait another". Only one number shows each side of the middle one, narrower as on a wheel (22:35).
+- **The mark is two eyes.** Two light circles with dark pupils looking up to the left, at the top of Home (00:45).
+- **Bigger words.** Screen titles are bigger and lighter, and the marbles' words are in capitals, falling back to
+  the usual letters when a long word would not fit (22:39).
+- **Colors** has no title and no line above its marbles (22:33).
+- **Settings:** "Seed and card" is now "Security"; the version and Wi-Fi line left Settings for Extras > About,
+  which shows the version, the kind of build and where the source is (22:44).
+- **Ready to sign** has a Back button, to Home (22:44, 22:51).
+- **Brightness** starts at 50%, and the "Slide round the ring" line is gone (22:46).
+- **Game:** no words and no close button; a long press anywhere leaves, as a short note says before it fades. There
+  is always room for one more marble: past 40 the oldest goes (23:56, 23:57).
+- **Coin marbles in high contrast.** Light logos and tickers on each coin's colour, deepened until the pair reaches
+  at least 4.5 to 1, the contrast measure the palettes are checked with (00:45).
+
 ## v1.0.326 (2026-12-24), development build
 
 - **Microphone picker as the iOS camera's zoom picker.** No dark pill around the two microphones. The one not chosen is
