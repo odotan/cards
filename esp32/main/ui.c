@@ -2592,6 +2592,21 @@ static const uint32_t COIN_COL[AC_COUNT][2] = {
     { 0x33FF99, 0x003318 } };
 static menu_item addr_items[AC_COUNT + 2];
 static void screen_pick_coins(lv_event_t *e);
+/* Ofir 21:48: coin marbles show the coin's logo, with its ticker small underneath. */
+static void mm_dress_logos(const menu_item *items, int n) {
+    for (int i = 0; i < n && i < mm_n; i++) {
+        if (!items[i].icon) continue;
+        lv_obj_t *b = mm[i].b; int r = (int)lrintf(mm[i].r);
+        lv_obj_t *l = lv_obj_get_child(b, 0);
+        if (l) { lv_obj_set_style_text_font(l, &lv_font_montserrat_12, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, r * 2 / 5 + 1); }
+        lv_obj_t *im = lv_image_create(b); lv_image_set_src(im, items[i].icon);
+        int px = LV_MIN(30, r * 9 / 10);                      /* the logos are drawn 32 across */
+        lv_image_set_scale(im, (uint32_t)(256 * px / 32));
+        lv_obj_set_style_image_recolor(im, lv_color_hex(items[i].ink), 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
+        lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_align(im, LV_ALIGN_CENTER, 0, -r / 5 - 2);
+    }
+}
 static void screen_addresses(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     int n = 0, at = 0;
@@ -2600,12 +2615,13 @@ static void screen_addresses(lv_event_t *e) {
         if (!coin_shown(i)) continue;
         static char tick[AC_COUNT][8];
         snprintf(tick[i], sizeof tick[i], "%s", APP_COINS[i].id); for (char *q = tick[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        addr_items[n++] = (menu_item){ tick[i], screen_address, i, NULL, COIN_COL[i][0], COIN_COL[i][1] };
+        addr_items[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], COIN_COL[i][0], COIN_COL[i][1] };
     }
     (void)at;
     addr_items[n++] = (menu_item){ "Choose coins", screen_pick_coins, 0 };
     addr_items[n++] = (menu_item){ "Back", done_cb, 0 };
     marble_menu(s, "ADDRESSES", addr_items, n, NULL);
+    mm_dress_logos(addr_items, n);
     show(s);
 }
 /* Choose coins: tap a coin to show or hide it; the list and the cards' up and down swipes go through the
@@ -2629,10 +2645,11 @@ static void pick_build(int at) {                            /* small marbles in 
     for (int i = 0; i < AC_COUNT; i++) {
         snprintf(pick_text[i], sizeof pick_text[i], "%s", APP_COINS[i].id);   /* the ticker: it fits a small marble */
         for (char *q = pick_text[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        pick_items[n++] = (menu_item){ pick_text[i], pick_toggle, i, NULL, COIN_COL[i][0], COIN_COL[i][1] };
+        pick_items[n++] = (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], COIN_COL[i][0], COIN_COL[i][1] };
     }
     pick_items[n++] = (menu_item){ "Back", pick_done, 0 };
     marble_menu(s, "CHOOSE COINS", pick_items, n, addr_pick ? "Ringed ones show" : "Tap to choose. None chosen shows all");
+    mm_dress_logos(pick_items, n);
     for (int i = 0; i < AC_COUNT && i < mm_n; i++) if (addr_pick && (addr_pick >> i & 1)) {
         lv_obj_set_style_border_width(mm[i].b, 4, 0); lv_obj_set_style_border_color(mm[i].b, LIGHT, 0);
     }
@@ -3724,16 +3741,21 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
 /* The puck's mark: the start-up ring with its ball on top, in the same proportions (ring 70 px to the middle of a
    10 px line, ball 26 across), drawn at any size. */
 static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
-    int r = (int)lrintf((MARK_R + 5) * k), w = LV_MAX(2, (int)lrintf(10 * k)), b = LV_MAX(6, (int)lrintf(BALL * k));
-    lv_obj_t *ring = lv_obj_create(s); lv_obj_remove_style_all(ring);
-    lv_obj_set_size(ring, 2 * r, 2 * r); lv_obj_set_pos(ring, cx - r, cy - r);
-    lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_border_width(ring, w, 0);
-    lv_obj_set_style_border_color(ring, LIGHT, 0); lv_obj_remove_flag(ring, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_t *ball = lv_obj_create(s); lv_obj_remove_style_all(ball);
-    int bm = cy - r + w / 2;                                 /* the ball's middle on the ring's line, at the top */
-    lv_obj_set_size(ball, b, b); lv_obj_set_pos(ball, cx - b / 2, bm - b / 2);
-    lv_obj_set_style_radius(ball, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(ball, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(ball, LIGHT, 0); lv_obj_remove_flag(ball, LV_OBJ_FLAG_CLICKABLE);
+    /* Ofir 21:47 picked mark 4: a solid puck with the ball as a hole near the top, the start-up ring and ball
+       inverted. The hole is 16/75 of the puck's radius, right in the middle, so the mark is symmetric every way. */
+    int r = (int)lrintf((MARK_R + 5) * k);
+    lv_obj_t *disc = lv_obj_create(s); lv_obj_remove_style_all(disc);
+    lv_obj_set_size(disc, 2 * r, 2 * r); lv_obj_set_pos(disc, cx - r, cy - r);
+    lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(disc, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(disc, LIGHT, 0); lv_obj_remove_flag(disc, LV_OBJ_FLAG_CLICKABLE);
+    int h = LV_MAX(3, (int)lrintf(r * 16.0f / 75.0f)), hy = cy;   /* Ofir 21:50: "absolutely symmetric": the hole in the middle */
+    /* the hole shows the page: the page's shade at that height (top light to bottom dark, as sheen_tile) */
+    lv_color_t t = lv_color_lighten(NAVY, 18), bt = lv_color_darken(NAVY, 70);
+    lv_opa_t f = (lv_opa_t)LV_CLAMP(0, hy * 255 / (2 * LCD_R - 1), 255);
+    lv_obj_t *hole = lv_obj_create(s); lv_obj_remove_style_all(hole);
+    lv_obj_set_size(hole, 2 * h, 2 * h); lv_obj_set_pos(hole, cx - h, hy - h);
+    lv_obj_set_style_radius(hole, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(hole, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(hole, lv_color_mix(bt, t, f), 0); lv_obj_remove_flag(hole, LV_OBJ_FLAG_CLICKABLE);
 }
 static void screen_home(void) {
     lv_obj_t *s = new_screen();
@@ -3751,7 +3773,7 @@ static void screen_home(void) {
     home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };   /* Update software lives in Settings (Ofir, Dec 24) */
     (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
     marble_menu(s, NULL, home_items, home_n, NULL);
-    home_logo(s, LCD_R, 50, 0.36f);                         /* the mark, as the start-up ring before the ball drops, no word */
+    home_logo(s, LCD_R, 50, 0.36f);                         /* the mark (Ofir picked 4: solid puck, ball as a hole), no word */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }

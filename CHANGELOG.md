@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.321 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: Home mark option 4, symmetric; coin logos on the Addresses and Choose coins marbles.
+
 ## v1.0.320 (2026-12-24)
 The circle's marbles come to rest. Before, a pile kept creeping a few pixels back and forth; now marbles that rest against the rim or each other lose speed and stop within a few seconds.
 

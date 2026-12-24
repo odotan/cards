@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.321 (2026-12-24), development build
+
+- **Home mark is option 4.** Ofir picked it from the four on the preview page: a solid light puck with the ball
+  as a hole, the start-up ring and ball turned inside out. Ofir asked for it "absolutely symmetric", so the hole
+  sits right in the middle.
+- **Coin logos on the coin marbles.** Addresses and Choose coins show each coin's logo in its ink colour, with the
+  ticker small underneath (Ofir 21:48). The logos are the app's own drawings already on the puck.
+
 ## v1.0.317 (2026-12-24), development build
 
 - **Watch key points to the app's button.** The app's first screen has a "Scan watch key" link since v1.0.315,
