@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.33 (2026-12-24), development build
+
+Ofir's note on the start-up animation.
+
+- **The ball grows and shrinks**: once the ball is inside the ring, at start-up and in the screensaver, it
+  swells to about 60 pixels across and back again, over and over, while it bounces. Its bounces keep to the
+  ring's inside edge at every size.
+- The other way, the ball growing with the ring up to a round button's size, is still in the code as a
+  second style and can be switched on instead.
+- Not tried on the board yet.
+
 ## v0.0.32 (2026-12-24), development build
 
 Ofir's note on the word list: columns like a spreadsheet.

@@ -2526,7 +2526,7 @@ static float mk_radius(float ms) {
 /* The ball's size. Style 0: always 26. Style 1: once it is inside the ring it swells to 60 and back, again and
    again. Style 2: it grows with the ring, up to the size of a round button (120), and in the screensaver it
    swells and shrinks slowly between 26 and 120. */
-static int mk_style = 0;
+static int mk_style = 1;                           /* Ofir, Dec 24: the ball grows and shrinks (style 1) */
 static float mk_ball(float ms) {
     float t = (ms - MK_GROW) / 1000.0f;
     if (mk_style == 0 || t <= 0) return BALL;
