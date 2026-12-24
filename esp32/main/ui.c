@@ -54,8 +54,9 @@
    The default is the app's seven colours (PASTELS in index.html), Deep Blue first. Settings > Colours changes it. */
 #define PAL_MAX 10
 static uint32_t pal_c[PAL_MAX][2] = { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 },
-                                      { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } };   /* Deep Blue, Glacier, Burgundy, Lavender, Sage, Citrus, Indigo */
-static int pal_n = 7;
+                                      { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 },
+                                      { 0xE3E4E5, 0x2E2C2E }, { 0xF0E4D3, 0x2E3642 } };   /* Deep Blue, Glacier, Burgundy, Lavender, Sage, Citrus, Indigo, Silver, Starlight (the app's 9, v1.0.293) */
+static int pal_n = 9;
 #define NAVY  lv_color_hex(pal_c[0][1])
 #define LIGHT lv_color_hex(pal_c[0][0])
 #define WARN  lv_color_hex(0xF0EDC2)
@@ -2698,7 +2699,7 @@ static void load_from_card(lv_event_t *e) {
    well-known palettes, make one from a colour, or set each colour yourself, and add or take away colours. */
 typedef struct { const char *name; int n; uint32_t c[PAL_MAX][2]; } palette_t;
 static const palette_t PRESETS[] = {
-    { "Pastels (the app's)", 7, { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 }, { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 } } },
+    { "Pastels (the app's)", 9, { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 }, { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 }, { 0xE3E4E5, 0x2E2C2E }, { 0xF0E4D3, 0x2E3642 } } },
     { "Nord", 7, { { 0xD8DEE9, 0x2E3440 }, { 0x88C0D0, 0x2E3440 }, { 0xA3BE8C, 0x2E3440 }, { 0xEBCB8B, 0x2E3440 }, { 0xD08770, 0x2E3440 }, { 0xB48EAD, 0x2E3440 }, { 0x81A1C1, 0x2E3440 } } },
     { "Catppuccin", 7, { { 0xB4BEFE, 0x1E1E2E }, { 0x89DCEB, 0x1E1E2E }, { 0xF5C2E7, 0x1E1E2E }, { 0xA6E3A1, 0x1E1E2E }, { 0xF9E2AF, 0x1E1E2E }, { 0xFAB387, 0x1E1E2E }, { 0xCBA6F7, 0x1E1E2E } } },
     { "Solarized", 7, { { 0xEEE8D5, 0x002B36 }, { 0x2AA198, 0xFDF6E3 }, { 0x268BD2, 0xFDF6E3 }, { 0x859900, 0xFDF6E3 }, { 0xB58900, 0xFDF6E3 }, { 0xCB4B16, 0xFDF6E3 }, { 0x6C71C4, 0xFDF6E3 } } },

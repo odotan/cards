@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.305 (2026-12-24), development build
+
+- **The palette matches the app's nine colours.** The app added two pairs at Ofir's 13:35 ask (v1.0.293): Silver
+  #E3E4E5 with Space Black #2E2C2E writing, and Starlight #F0E4D3 with Midnight #2E3642 writing. The puck's default
+  palette and its "Pastels (the app's)" choice in Settings > Colours now have them too, so marbles can take nine
+  colours. A palette already chosen in Settings > Colours stays as it is.
+- Not tried on the board yet.
+
 ## v1.0.304 (2026-12-24), development build
 
 Ofir: new words as one list to scroll, no Keep or Use once question, and keep the seed by default.
