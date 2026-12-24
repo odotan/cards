@@ -526,6 +526,7 @@ static void screen_poem(lv_event_t *e);
 static void screen_type_count(lv_event_t *e);
 static void flow_after_sign(lv_event_t *e);
 static void confirm_seed(char *words, const char *title);
+static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r);
 static void screen_error(const char *title, const char *msg);
 
 /* ---------------- QR codes ---------------- */
@@ -829,6 +830,10 @@ static void take_seed(bool keep) {
 static void save_heard_seed(lv_event_t *e) { take_seed(true); }
 static void use_seed_once(lv_event_t *e) { take_seed(false); }
 
+static void seed_drop(lv_event_t *e) {
+    if (pending_text) { memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = NULL; }
+    screen_home();
+}
 /* words: malloc'd "words" or "words\npassphrase", already checked. Shows the fingerprint, then saves on a tap. */
 static void confirm_seed(char *words, const char *title) {
     char w[300] = { 0 }; const char *pass = "";
@@ -856,6 +861,8 @@ static void confirm_seed(char *words, const char *title) {
     bool forget = setting_int("forget", 0);
     text(c, forget ? "Forgotten when the puck restarts (Settings, Seed and card)." : "Kept inside the puck, not on the SD card.", &lv_font_montserrat_14, 220);
     edge_button(s, "Next", forget ? use_seed_once : save_heard_seed, LV_EVENT_CLICKED);
+    {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, seed_drop, 0, LCD_R - 96, 2 * LCD_R - 66, 24);   /* Back: the seed is dropped, nothing kept */
+        lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
     show(s);
 }
 
@@ -2141,11 +2148,16 @@ static void poem_written(lv_event_t *e) {
     ring = edge_ring(s);
     text(c, "Making the seed", &lv_font_montserrat_20, 240);
     poem_pct = text(c, "0%", &lv_font_montserrat_28, 200);
-    text(c, "from your poem, the slow way, as the app does", &lv_font_montserrat_14, 220);
+    /* Ofir, Dec 24: say why it takes time, in a few words, while it does */
+    text(c, "Slow on purpose: 200,000 rounds of SHA-256.", &lv_font_montserrat_14, 230);
+    lv_obj_t *why = text(c, "Anyone trying to guess your poem has to do all of that work for every single guess, so guessing takes far longer.", &lv_font_montserrat_12, 220);
+    lv_obj_set_style_text_color(why, lv_color_hex(0xA3B0CC), 0);
     show(s);
     poem_timer = lv_timer_create(poem_tick, 10, NULL);
 }
 static lv_obj_t *poem_bar, *poem_box;
+static void screen_create_puck(lv_event_t *e);
+static void poem_back(lv_event_t *e) { memzero(poem_text, sizeof poem_text); screen_create_puck(NULL); }   /* Ofir, Dec 24: a way out, the poem dropped */
 static void poem_scrolled(lv_event_t *e) {                  /* the rim bar shows where in the poem you are */
     int32_t top = lv_obj_get_scroll_top(poem_box), bot = lv_obj_get_scroll_bottom(poem_box), all = top + bot;
     int span = 60, pos = all > 0 ? (int)(top * (90 - span) / all) : 0;
@@ -2159,7 +2171,7 @@ static void poem_show(void) {
     lv_obj_set_style_text_color(wn, lv_color_hex(0xF0EDC2), 0);
     lv_obj_align(wn, LV_ALIGN_TOP_MID, 0, 46);
     poem_box = lv_obj_create(s);                            /* the poem, scrolling between the heading and the buttons */
-    lv_obj_set_size(poem_box, 268, 228); lv_obj_align(poem_box, LV_ALIGN_TOP_MID, 0, 60);
+    lv_obj_set_size(poem_box, 2 * LCD_R, 246); lv_obj_align(poem_box, LV_ALIGN_TOP_MID, 0, 58);   /* the whole width: lines reach to the rim */
     lv_obj_set_style_bg_opa(poem_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(poem_box, 0, 0);
     lv_obj_set_style_pad_all(poem_box, 4, 0); lv_obj_set_style_pad_row(poem_box, 8, 0); lv_obj_set_style_pad_bottom(poem_box, 30, 0);
     lv_obj_set_style_pad_top(poem_box, 22, 0);              /* the first line starts clear of the top fade */
@@ -2177,7 +2189,30 @@ static void poem_show(void) {
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
-    drum_shade(s, 60, 288, 34);                             /* the poem fades at its top and bottom edges while there's more */
+    /* Ofir, Dec 24: each line as wide as the round screen is at its height, less a margin, so lines wrap less and
+       a poem fits on one screen. Laid out twice, as a wider line takes fewer rows and moves the ones below it up.
+       A poem still too long to fit scrolls, at the width of the screen's narrowest visible row. */
+    bool fits = false;
+    lv_obj_set_style_pad_row(poem_box, 4, 0); lv_obj_set_style_pad_top(poem_box, 8, 0);
+    for (int pass = 0; pass < 6 && !fits; pass++) {
+        if (pass == 3) {                                    /* still too long at 16: one size smaller before it has to scroll */
+            for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) lv_obj_set_style_text_font(lv_obj_get_child(poem_box, (int32_t)i), &lv_font_montserrat_14, 0);
+        }
+        lv_obj_update_layout(poem_box);
+        uint32_t n = lv_obj_get_child_count(poem_box);
+        for (uint32_t i = 0; i < n; i++) {
+            lv_obj_t *t = lv_obj_get_child(poem_box, (int32_t)i); lv_area_t a; lv_obj_get_coords(t, &a);
+            int y0 = a.y1 - LCD_R, y1 = a.y2 - LCD_R; int ym = LV_MAX(LV_ABS(y0), LV_ABS(y1)); if (ym > LCD_R - 4) ym = LCD_R - 4;
+            int w = 2 * (int)sqrtf((float)(LCD_R * LCD_R - ym * ym)) - 28;   /* at the row's narrower end */
+            lv_obj_set_width(t, LV_CLAMP(150, w, 330));
+        }
+        lv_obj_update_layout(poem_box);
+        fits = lv_obj_get_scroll_bottom(poem_box) <= 0;
+    }
+    if (!fits) for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) lv_obj_set_width(lv_obj_get_child(poem_box, (int32_t)i), 268);
+    if (!fits) lv_obj_set_style_pad_top(poem_box, 22, 0);
+    lv_obj_set_style_pad_bottom(poem_box, fits ? 0 : 30, 0);
+    if (!fits) drum_shade(s, 60, 288, 34);                  /* the poem fades at its top and bottom edges while there's more */
     poem_bar = lv_arc_create(s);                            /* the scroll position, a short bar on the right-hand rim */
     lv_obj_set_size(poem_bar, 348, 348); lv_obj_center(poem_bar);
     lv_obj_remove_style(poem_bar, NULL, LV_PART_KNOB); lv_obj_remove_flag(poem_bar, LV_OBJ_FLAG_CLICKABLE);
@@ -2185,12 +2220,16 @@ static void poem_show(void) {
     lv_obj_set_style_arc_color(poem_bar, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_MAIN);
     lv_obj_set_style_arc_color(poem_bar, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_INDICATOR);
     lv_obj_add_event_cb(poem_box, poem_scrolled, LV_EVENT_SCROLL, NULL);
+    if (fits) lv_obj_add_flag(poem_bar, LV_OBJ_FLAG_HIDDEN);   /* all on one screen: no scroll bar */
     static const char *const bl[2] = { "New poem", "Written down" };
     lv_event_cb_t bc[2] = { poem_again, poem_written };
     for (int i = 0; i < 2; i++) {                           /* two small buttons, so the poem gets the room */
-        lv_obj_t *b = small_round(s, bl[i], bc[i], 0, i ? 2 * LCD_R - 74 : 70, i ? 268 : 276, i ? 46 : 38);   /* round, at the lower sides */
+        lv_obj_t *b = small_round(s, bl[i], bc[i], 0, i ? LCD_R + 34 : LCD_R - 32, i ? 2 * LCD_R - 40 : 2 * LCD_R - 36, i ? 32 : 28);   /* round, at the bottom, under the poem */
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_12, 0); lv_obj_set_width(lv_obj_get_child(b, 0), i ? 60 : 52);
         if (i) { lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0); }
     }
+    {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, poem_back, 0, LCD_R - 86, 2 * LCD_R - 58, 22);   /* Back, the smallest */
+        lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
     show(s);
     lv_obj_update_layout(poem_box);
     poem_scrolled(NULL);

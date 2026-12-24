@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.309 (2026-12-24), development build
+
+Ofir, on the poem screens: wider lines, a way back, and say why making the seed is slow.
+
+- **Poem lines reach almost to the rim.** Each line is as wide as the round screen is at its height, less a small
+  margin, so lines wrap less. A 12-word poem now fits on one screen with no scrolling, no fade and no scroll bar;
+  if it doesn't fit at 16 points it tries 14 before it scrolls. A longer poem still scrolls, with the bar on the
+  right. New poem and Written down moved to small round buttons at the bottom, under the poem.
+- **Back on the poem screen.** A small Back marble drops the poem and goes back to "On this puck".
+- **Back on the fingerprint screen.** After a seed is made, typed, heard or loaded, a small Back next to Next drops
+  it and goes Home without keeping it.
+- **Why it's slow.** While the seed is made from the poem the screen says: "Slow on purpose: 200,000 rounds of
+  SHA-256. Anyone trying to guess your poem has to do all of that work for every single guess, so guessing takes
+  far longer."
+- Preview only, for Ofir: tapping a word of the poem to change it (previews/poem-edit-a-word.png). Not built.
+- Not tried on the board yet.
+
 ## v1.0.307 (2026-12-24), development build
 
 Ofir: tapping a palette should put it on and stay on the Palettes screen, so he can try one after another.
