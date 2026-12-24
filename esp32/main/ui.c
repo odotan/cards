@@ -813,10 +813,12 @@ static void make_words(int count) {
 static SHA256_CTX sp_hash;
 static int sp_need, sp_done, sp_count;
 static float sp_ang, sp_vel, sp_drag_from, sp_ang_from;      /* degrees, degrees a second */
-static float sp_hist_a[6]; static int64_t sp_hist_t[6]; static int sp_hist_n;
+#define SP_HIST 16
+static float sp_hist_a[SP_HIST]; static int64_t sp_hist_t[SP_HIST]; static int sp_hist_n;
+#define SP_MAX_V 1080.0f                                    /* three turns a second at most, so the eye can follow it */
 static bool sp_dragging, sp_spinning;
 static int64_t sp_last;
-static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint;
+static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint, *sp_mark;
 static lv_timer_t *sp_timer;
 static char sp_trail[80];
 static float sp_finger(void) { lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); return atan2f(p.x - LCD_R, -(p.y - LCD_R)) * 57.29578f; }
@@ -826,10 +828,17 @@ static int sp_under(void) {                                 /* the number under 
 }
 static void sp_paint(void) {
     int u = sp_under();
+    float fast = sp_spinning ? fabsf(sp_vel) : 0;          /* the numbers fade a little when it spins fast, like a blur */
+    lv_opa_t o = (lv_opa_t)(255 * LV_CLAMP(0.35f, 1 - (fast - 300) / 800, 1.0f));
     for (int i = 0; i < SP_N; i++) {
         float a = (i * 360.0f / SP_N + sp_ang) * 0.0174533f;
         lv_obj_set_pos(sp_lab[i], (int)lrintf(LCD_R + sinf(a) * (LCD_R - 22)) - 18, (int)lrintf(LCD_R - cosf(a) * (LCD_R - 22)) - 18);
         lv_obj_set_style_text_color(sp_lab[i], i == u && !sp_spinning ? NAVY : LIGHT, 0);
+        lv_obj_set_style_text_opa(sp_lab[i], i == u && !sp_spinning ? LV_OPA_COVER : o, 0);
+    }
+    {   /* one bright mark on the wheel, between 16 and 1, so the eye always sees which way it turns */
+        float a = (-360.0f / SP_N / 2 + sp_ang) * 0.0174533f, r = LCD_R - 52;
+        lv_obj_set_pos(sp_mark, (int)lrintf(LCD_R + sinf(a) * r) - 7, (int)lrintf(LCD_R - cosf(a) * r) - 7);
     }
     lv_label_set_text_fmt(sp_status, "Spin %d of %d", LV_MIN(sp_done + 1, sp_need), sp_need);
     lv_label_set_text(sp_last_l, sp_trail[0] ? sp_trail : "");
@@ -867,7 +876,7 @@ static void sp_tick(lv_timer_t *t) {
     int before = sp_under();
     sp_ang += sp_vel * dt;
     float sgn = sp_vel > 0 ? 1 : -1;                        /* air drag and a little friction, like a real wheel */
-    sp_vel -= sgn * (fabsf(sp_vel) * 0.55f + 60) * dt;
+    sp_vel -= sgn * (fabsf(sp_vel) * 0.45f + 50) * dt;
     if (sp_vel * sgn <= 8) { sp_spinning = false; sp_stopped(); return; }
     if (sp_under() != before) click_play();
     sp_paint();
@@ -879,7 +888,7 @@ static void sp_touch(lv_event_t *e) {
     int64_t now = esp_timer_get_time();
     if (c == LV_EVENT_PRESSED) {
         int dx = p.x - LCD_R, dy = p.y - LCD_R;
-        sp_dragging = dx * dx + dy * dy > 90 * 90;
+        sp_dragging = dx * dx + dy * dy > 40 * 40;           /* anywhere but the very middle: the wheel follows the finger */
         sp_drag_from = sp_finger(); sp_ang_from = sp_ang; sp_hist_n = 0;
         return;
     }
@@ -887,7 +896,7 @@ static void sp_touch(lv_event_t *e) {
     if (c == LV_EVENT_PRESSING) {
         float d = sp_finger() - sp_drag_from; while (d > 180) d -= 360; while (d < -180) d += 360;
         sp_ang = sp_ang_from + d; sp_drag_from += d; sp_ang_from = sp_ang;
-        if (sp_hist_n == 6) { memmove(sp_hist_a, sp_hist_a + 1, 5 * sizeof(float)); memmove(sp_hist_t, sp_hist_t + 1, 5 * sizeof(int64_t)); sp_hist_n = 5; }
+        if (sp_hist_n == SP_HIST) { memmove(sp_hist_a, sp_hist_a + 1, (SP_HIST - 1) * sizeof(float)); memmove(sp_hist_t, sp_hist_t + 1, (SP_HIST - 1) * sizeof(int64_t)); sp_hist_n = SP_HIST - 1; }
         sp_hist_a[sp_hist_n] = sp_ang; sp_hist_t[sp_hist_n] = now; sp_hist_n++;
         sha256_Update(&sp_hash, (uint8_t *)&p, sizeof p); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);   /* the finger's path */
         sp_paint();
@@ -896,9 +905,16 @@ static void sp_touch(lv_event_t *e) {
     if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
         sp_dragging = false;
         float v = 0;
-        if (sp_hist_n >= 2) { float dtt = (sp_hist_t[sp_hist_n - 1] - sp_hist_t[0]) / 1e6f; if (dtt > 0.005f) v = (sp_hist_a[sp_hist_n - 1] - sp_hist_a[0]) / dtt; }
-        if (fabsf(v) < 360) { lv_label_set_text(sp_hint, "Give it a faster flick"); sp_paint(); return; }   /* a turn a second at least */
-        if (fabsf(v) > 3000) v = v > 0 ? 3000 : -3000;
+        if (sp_hist_n >= 2) {                               /* the speed over the last tenth of a second before letting go */
+            int a = sp_hist_n - 1, b = a;
+            while (b > 0 && sp_hist_t[a] - sp_hist_t[b - 1] <= 100000) b--;
+            if (b == a) b = a - 1;
+            float dtt = (sp_hist_t[a] - sp_hist_t[b]) / 1e6f;
+            if (dtt > 0.004f) v = (sp_hist_a[a] - sp_hist_a[b]) / dtt;
+            if (now - sp_hist_t[a] > 80000) v = 0;          /* the finger stopped before lifting */
+        }
+        if (fabsf(v) < 240) { lv_label_set_text(sp_hint, "Give it a faster flick"); sp_paint(); return; }   /* two thirds of a turn a second at least */
+        if (fabsf(v) > SP_MAX_V) v = v > 0 ? SP_MAX_V : -SP_MAX_V;
         sha256_Update(&sp_hash, (uint8_t *)&v, sizeof v); sha256_Update(&sp_hash, (uint8_t *)&now, sizeof now);
         sp_vel = v; sp_spinning = true; sp_last = now;
         lv_label_set_text(sp_hint, "");
@@ -917,7 +933,7 @@ static void spin_start(int count) {
     lv_obj_add_event_cb(s, sp_touch, LV_EVENT_RELEASED, NULL);
     lv_obj_add_event_cb(s, sp_touch, LV_EVENT_PRESS_LOST, NULL);
     lv_obj_add_event_cb(s, sp_gone, LV_EVENT_DELETE, NULL);
-    lv_obj_t *band = lv_arc_create(s);                      /* the wheel's rim */
+    lv_obj_t *band = lv_arc_create(s);                      /* the wheel's rim, its inner edge marking it out */
     lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
     lv_arc_set_bg_angles(band, 0, 360);
     lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
@@ -928,6 +944,10 @@ static void spin_start(int count) {
     lv_obj_set_size(ptr, 46, 46); lv_obj_set_pos(ptr, LCD_R - 23, 22 - 23);
     lv_obj_set_style_radius(ptr, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(ptr, LIGHT, 0); lv_obj_set_style_border_width(ptr, 0, 0);
     lv_obj_remove_flag(ptr, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    sp_mark = lv_obj_create(s);
+    lv_obj_set_size(sp_mark, 14, 14); lv_obj_set_style_radius(sp_mark, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(sp_mark, lv_color_hex(0xF0EDC2), 0); lv_obj_set_style_border_width(sp_mark, 0, 0);
+    lv_obj_remove_flag(sp_mark, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     for (int i = 0; i < SP_N; i++) {
         sp_lab[i] = lv_label_create(s);
         lv_obj_set_size(sp_lab[i], 36, 36);
@@ -1616,25 +1636,59 @@ static void poem_written(lv_event_t *e) {
     show(s);
     poem_timer = lv_timer_create(poem_tick, 10, NULL);
 }
+static lv_obj_t *poem_bar, *poem_box;
+static void poem_scrolled(lv_event_t *e) {                  /* the rim bar shows where in the poem you are */
+    int32_t top = lv_obj_get_scroll_top(poem_box), bot = lv_obj_get_scroll_bottom(poem_box), all = top + bot;
+    int span = 60, pos = all > 0 ? (int)(top * (90 - span) / all) : 0;
+    lv_arc_set_angles(poem_bar, (uint16_t)(315 + pos), (uint16_t)(315 + pos + span));   /* along the right-hand rim */
+}
 static void poem_show(void) {
-    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
-    lv_obj_set_style_pad_row(c, 6, 0);
-    text(c, "Write this poem on paper", &lv_font_montserrat_14, 230);
+    lv_obj_t *s = new_screen();
+    lv_obj_t *h = text(s, "Write this poem on paper", &lv_font_montserrat_14, 220);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 26);
+    lv_obj_t *wn = text(s, "Anyone with it can spend", &lv_font_montserrat_12, 220);   /* a warning, in the warning colour */
+    lv_obj_set_style_text_color(wn, lv_color_hex(0xF0EDC2), 0);
+    lv_obj_align(wn, LV_ALIGN_TOP_MID, 0, 46);
+    poem_box = lv_obj_create(s);                            /* the poem, scrolling between the heading and the buttons */
+    lv_obj_set_size(poem_box, 268, 228); lv_obj_align(poem_box, LV_ALIGN_TOP_MID, 0, 60);
+    lv_obj_set_style_bg_opa(poem_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(poem_box, 0, 0);
+    lv_obj_set_style_pad_all(poem_box, 4, 0); lv_obj_set_style_pad_row(poem_box, 8, 0); lv_obj_set_style_pad_bottom(poem_box, 30, 0);
+    lv_obj_set_style_pad_top(poem_box, 22, 0);              /* the first line starts clear of the top fade */
+    lv_obj_set_flex_flow(poem_box, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(poem_box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scroll_dir(poem_box, LV_DIR_VER); lv_obj_set_scrollbar_mode(poem_box, LV_SCROLLBAR_MODE_OFF);
     char line[300]; const char *p = poem_text;
     while (*p) {                                            /* one line of the poem a row */
         const char *gap = strstr(p, "  ");
         size_t l = gap ? (size_t)(gap - p) : strlen(p);
         if (l >= sizeof line) l = sizeof line - 1;
         memcpy(line, p, l); line[l] = 0;
-        lv_obj_t *t = text(c, line, &lv_font_montserrat_16, 236);
+        lv_obj_t *t = text(poem_box, line, &lv_font_montserrat_16, 250);
         lv_obj_set_style_text_color(t, LIGHT, 0);
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
-    text(c, "Anyone with the poem can spend. Scroll to read it all.", &lv_font_montserrat_12, 230);
-    pill(s, "New poem", poem_again, LV_EVENT_CLICKED);
-    chord(s, "Written down", poem_written, LV_EVENT_CLICKED, false, ACT_TOP);
+    lv_obj_t *end = text(poem_box, "end of the poem", &lv_font_montserrat_12, 200);   /* so you know you've seen it all */
+    lv_obj_set_style_text_color(end, lv_color_hex(0x8D9AB8), 0);
+    drum_shade(s, 60, 288, 26);                             /* the poem fades at its top and bottom edges while there's more */
+    poem_bar = lv_arc_create(s);                            /* the scroll position, a short bar on the right-hand rim */
+    lv_obj_set_size(poem_bar, 348, 348); lv_obj_center(poem_bar);
+    lv_obj_remove_style(poem_bar, NULL, LV_PART_KNOB); lv_obj_remove_flag(poem_bar, LV_OBJ_FLAG_CLICKABLE);
+    lv_arc_set_bg_angles(poem_bar, 315, 45);
+    lv_obj_set_style_arc_color(poem_bar, lv_color_hex(0x33405C), LV_PART_MAIN); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(poem_bar, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(poem_bar, 5, LV_PART_INDICATOR);
+    lv_obj_add_event_cb(poem_box, poem_scrolled, LV_EVENT_SCROLL, NULL);
+    static const char *const bl[2] = { "New poem", "Written down" };
+    lv_event_cb_t bc[2] = { poem_again, poem_written };
+    for (int i = 0; i < 2; i++) {                           /* two small buttons, so the poem gets the room */
+        lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i == 0);
+        lv_obj_set_size(b, i ? 106 : 86, 34); lv_obj_set_style_radius(b, 17, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0);
+        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 58 : -50, 292);
+    }
     show(s);
+    lv_obj_update_layout(poem_box);
+    poem_scrolled(NULL);
 }
 static void poem_start(int words) {
     poem_words = words;
@@ -2032,10 +2086,31 @@ static const menu_item set_items[] = {
     { "Factory reset", screen_wipe, 2 },
     { "Back", done_cb, 0 },
 };
+/* Frame rate: a small count in the corner of every screen, frames sent each second, to tune scrolling by. */
+static lv_obj_t *fps_label; static lv_timer_t *fps_timer; static uint32_t fps_last;
+static void fps_tick(lv_timer_t *t) {
+    uint32_t f = display_frames();
+    if (fps_label) lv_label_set_text_fmt(fps_label, "%u fps", (unsigned)(f - fps_last));
+    fps_last = f;
+}
+static void fps_toggle(lv_event_t *e) {
+    if (fps_label) { lv_obj_delete(fps_label); fps_label = NULL; lv_timer_delete(fps_timer); fps_timer = NULL; return; }
+    fps_label = lv_label_create(lv_layer_top());
+    lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(fps_label, lv_color_hex(0xF0EDC2), 0);
+    lv_obj_set_style_bg_color(fps_label, NAVY, 0); lv_obj_set_style_bg_opa(fps_label, LV_OPA_70, 0);
+    lv_obj_set_style_pad_hor(fps_label, 6, 0);
+    lv_label_set_text(fps_label, "-- fps");
+    lv_obj_align(fps_label, LV_ALIGN_TOP_MID, 0, 8);
+    lv_obj_remove_flag(fps_label, LV_OBJ_FLAG_CLICKABLE);
+    fps_last = display_frames();
+    fps_timer = lv_timer_create(fps_tick, 1000, NULL);
+}
 static const menu_item disp_items[] = {
     { "Brightness", screen_brightness, 0 },
     { "Rotation", screen_angle, 0 },
     { "Screensaver", screen_dim, 0 },
+    { "Frame rate", fps_toggle, 0 },
     { "Back", settings_back, 0 },
 };
 static void screen_display(lv_event_t *e) {

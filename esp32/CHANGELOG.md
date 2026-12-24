@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.22 (2026-12-24), development build
+
+Smoother screens, a spin wheel that spins, and room for the poem.
+
+- **Faster drawing when turned**: with the screen at 90 degrees (the new 0), every frame used to be resent
+  whole, all 130,000 pixels. Now, for 90, 180 and 270, only the part that changed is sent, as when upright.
+  The screen also refreshes up to about 60 times a second instead of 30, and the touch is read as often.
+- **Frame rate** in Settings, Display: a small count at the top of every screen, frames sent each second.
+- **Spin a seed**: the wheel follows the finger from anywhere but the very middle, the flick's speed is taken
+  from its last tenth of a second, the speed is held to three turns a second so the eye can follow it, the
+  numbers fade a little while it spins fast, and a bright mark on the wheel shows which way it turns.
+- **The poem screen**: the warning ("Anyone with it can spend") is at the top in the warning colour, a bar on
+  the right-hand rim shows where you are in the poem, the poem fades at the bottom while there is more, it
+  ends with "end of the poem", and New poem and Written down are two small buttons.
+- Previews of round buttons as slices (halves, thirds, quarters, sixths) in previews/, not built yet.
+- Not tried on the board yet.
+
 ## v0.0.21 (2026-12-24), development build
 
 The app's poem on the puck.

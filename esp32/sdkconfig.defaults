@@ -45,3 +45,5 @@ CONFIG_LV_USE_CLIB_MALLOC=y
 CONFIG_LV_OS_NONE=y
 CONFIG_LV_BUILD_EXAMPLES=n
 CONFIG_LV_USE_DEMO_WIDGETS=n
+# Up to about 60 frames a second, and the touch read as often (LVGL reads the touch on the same timer)
+CONFIG_LV_DEF_REFR_PERIOD=15

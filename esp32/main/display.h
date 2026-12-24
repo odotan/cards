@@ -9,3 +9,4 @@ int  display_angle(void);
 void display_sleep(int level);      /* 0 awake, 1 dimmed, 2 screen light off */
 int  display_sleeping(void);
 bool display_wake(void);            /* true if the screen was dimmed or off (it is awake now) */
+uint32_t display_frames(void);     /* frames sent to the panel so far */

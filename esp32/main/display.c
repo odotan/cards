@@ -111,8 +111,34 @@ static void send_turned(void) {                            /* every panel pixel,
     }
 }
 
+/* A quarter turn (90, 180 or 270): only the panel rectangle that the changed part of the frame lands on, with
+   plain index arithmetic, so a turned puck draws as fast as an upright one instead of resending every pixel. */
+static void send_quarter(const lv_area_t *f) {
+    const int W = LCD_W - 1, H = LCD_H - 1, a = angle_deg;
+    int x1, y1, x2, y2;                                    /* the panel rectangle */
+    if (a == 90)       { x1 = H - f->y2; x2 = H - f->y1; y1 = f->x1;     y2 = f->x2; }
+    else if (a == 180) { x1 = W - f->x2; x2 = W - f->x1; y1 = H - f->y2; y2 = H - f->y1; }
+    else               { x1 = f->y1;     x2 = f->y2;     y1 = W - f->x2; y2 = W - f->x1; }
+    int w = x2 - x1 + 1;
+    for (int y = y1; y <= y2; y += strip_lines) {
+        int ye = y + strip_lines - 1 > y2 ? y2 : y + strip_lines - 1;
+        uint16_t *o = next_strip();
+        for (int py = y; py <= ye; py++) {
+            const uint16_t *src; int step;                 /* the frame pixels this panel row shows, left to right */
+            if (a == 90)       { src = frame + (H - x1) * LCD_W + py;       step = -LCD_W; }   /* frame (py, H - px) */
+            else if (a == 180) { src = frame + (H - py) * LCD_W + (W - x1); step = -1; }       /* frame (W - px, H - py) */
+            else               { src = frame + x1 * LCD_W + (W - py);       step = LCD_W; }    /* frame (W - py, px) */
+            for (int x = 0; x < w; x++, src += step) { uint16_t v = *src; *o++ = (uint16_t)(v << 8 | v >> 8); }
+        }
+        send_strip(x1, y, x2, ye);
+    }
+}
+
 static lv_area_t dirty; static bool have_dirty;
+static volatile uint32_t frames;                           /* frames sent, for the frame rate in Settings */
+uint32_t display_frames(void) { return frames; }
 static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
+    if (lv_display_flush_is_last(disp)) frames++;
     if (!direct) {                                         /* upright: as before, fast from internal memory */
         lv_draw_sw_rgb565_swap(px, (uint32_t)lv_area_get_size(a));
         send_rect(a->x1, a->y1, a->x2, a->y2, (uint16_t *)px);
@@ -121,7 +147,9 @@ static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
     if (!have_dirty) { dirty = *a; have_dirty = true; }
     else { dirty.x1 = LV_MIN(dirty.x1, a->x1); dirty.y1 = LV_MIN(dirty.y1, a->y1); dirty.x2 = LV_MAX(dirty.x2, a->x2); dirty.y2 = LV_MAX(dirty.y2, a->y2); }
     if (lv_display_flush_is_last(disp)) {
-        if (angle_deg || full_next) { if (angle_deg) send_turned(); else send_area(0, 0, LCD_W - 1, LCD_H - 1); full_next = false; }
+        bool quarter = angle_deg == 90 || angle_deg == 180 || angle_deg == 270;
+        if (quarter) { lv_area_t all = { 0, 0, LCD_W - 1, LCD_H - 1 }; send_quarter(full_next ? &all : &dirty); full_next = false; }
+        else if (angle_deg || full_next) { if (angle_deg) send_turned(); else send_area(0, 0, LCD_W - 1, LCD_H - 1); full_next = false; }
         else send_area(dirty.x1, dirty.y1, dirty.x2, dirty.y2);
         have_dirty = false;
         wait_all();

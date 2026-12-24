@@ -1,2 +1,2 @@
 #pragma once
-#define PUCK_VERSION "0.0.21"
+#define PUCK_VERSION "0.0.22"
