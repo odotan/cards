@@ -276,6 +276,26 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
 #define MARK_R 70                                  /* the middle of the mark's ring line */
 #define MARK_Y LCD_R                               /* the mark's centre: the centre of the screen */
 #define BALL 26                                    /* the ball: wider than the line, so it shows equally inside and out */
+/* Two choices: the bottom dome split down the middle into two matching halves, the quiet choice (Cancel,
+   Not yet) on the left and the main one on the right. Made by chord() when the screen already has a pill,
+   so every two-choice screen gets them. */
+static lv_obj_t *last_pill;
+static void half(lv_obj_t *b, lv_obj_t *dome, bool right, bool quiet, int h) {
+    lv_obj_set_parent(b, dome);
+    lv_obj_remove_flag(b, LV_OBJ_FLAG_ADV_HITTEST);
+    lv_obj_set_size(b, DOME_R - 3, h);
+    lv_obj_align(b, LV_ALIGN_TOP_LEFT, right ? DOME_R + 3 : 0, 0);   /* a pill was aligned to the top middle: undo that */
+    lv_obj_set_style_radius(b, 0, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0); lv_obj_set_style_border_width(b, 0, 0); lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_set_style_bg_color(b, quiet ? QUIET : LIGHT, 0);
+    lv_obj_set_style_bg_color(b, quiet ? lv_color_hex(0x4A5A80) : lv_color_white(), LV_STATE_PRESSED);
+    lv_obj_t *l = lv_obj_get_child(b, 0);
+    lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
+    lv_obj_set_width(l, 84); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(l, right ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, right ? 6 : -6, 16);   /* near the middle, where the dome is tallest */
+}
 static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_code_t when, bool quiet, int top) {
     lv_obj_t *b = lv_button_create(s);
     lv_obj_set_size(b, 2 * DOME_R, 2 * DOME_R);
@@ -295,6 +315,18 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     lv_label_set_text(l, t);
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
+    if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: the dome in two halves */
+        lv_obj_t *dome = lv_obj_create(s);
+        lv_obj_set_size(dome, 2 * DOME_R, 2 * DOME_R); lv_obj_set_pos(dome, LCD_R - DOME_R, top);
+        lv_obj_set_style_radius(dome, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_clip_corner(dome, true, 0);
+        lv_obj_set_style_bg_opa(dome, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(dome, 0, 0); lv_obj_set_style_pad_all(dome, 0, 0);
+        lv_obj_add_flag(dome, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING);
+        lv_obj_remove_flag(dome, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        int h = 2 * LCD_R - top;
+        half(last_pill, dome, false, true, h);
+        half(b, dome, true, quiet, h);
+        last_pill = NULL;
+    }
     return b;
 }
 static lv_obj_t *edge_button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_event_code_t when) {
@@ -307,6 +339,7 @@ static lv_obj_t *pill(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_cod
     lv_obj_set_style_radius(b, 21, 0);
     lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_16, 0);
     lv_obj_align(b, LV_ALIGN_TOP_MID, 0, PILL_Y);
+    last_pill = b;                                        /* a chord() after it makes the two of them bites */
     return b;
 }
 /* A ring around the edge of the circle, for countdowns and progress. */
@@ -337,7 +370,7 @@ static void bright_ev(lv_event_t *e) {
         lv_hit_test_info_t *hi = lv_event_get_hit_test_info(e);
         int dx = hi->point->x - 180, dy = hi->point->y - 180, d2 = dx * dx + dy * dy;
         hi->res = hi->point->x < 80 && d2 > 130 * 130 && d2 < 182 * 182;
-    } else if (c == LV_EVENT_VALUE_CHANGED) display_backlight((int)lv_arc_get_value(a));
+    } else if (c == LV_EVENT_VALUE_CHANGED) { int v = (int)lv_arc_get_value(a); if (v < 5) { v = 5; lv_arc_set_value(a, v); } display_backlight(v); }
     else if (c == LV_EVENT_RELEASED) setting_save_brightness((int)lv_arc_get_value(a));
 }
 static lv_obj_t *bright_arc(lv_obj_t *s) {
@@ -345,7 +378,7 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     lv_obj_set_size(a, 330, 330); lv_obj_center(a);
     lv_arc_set_rotation(a, 0);
     lv_arc_set_bg_angles(a, 150, 210);                    /* the left edge, from lower to upper */
-    lv_arc_set_range(a, 5, 100);
+    lv_arc_set_range(a, 0, 100);                          /* 0 to 100 along the arc, so 50 is its middle; 5 is the least */
     lv_arc_set_value(a, setting_brightness());
     lv_obj_add_flag(a, LV_OBJ_FLAG_ADV_HITTEST);
     lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
@@ -1111,7 +1144,7 @@ static void screen_brightness(lv_event_t *e) {
     lv_obj_set_size(a, 320, 320); lv_obj_center(a);
     lv_arc_set_rotation(a, 135);
     lv_arc_set_bg_angles(a, 0, 270);
-    lv_arc_set_range(a, 5, 100);
+    lv_arc_set_range(a, 0, 100);                          /* 0 to 100 along the arc, so 50 is its middle; 5 is the least */
     lv_arc_set_value(a, setting_brightness());
     lv_obj_set_style_arc_color(a, lv_color_hex(0x33405C), LV_PART_MAIN);
     lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR);
@@ -2048,13 +2081,13 @@ static void screen_angle(lv_event_t *e) {
 
 /* Two choices, each on its own: dim the display after N seconds, and turn it off after N seconds (counted
    from the dimming when both are on). A tap wakes the screen; that tap does nothing else. */
-static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row;
+static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row, *off_lab;
 static const char *off_text(void) { return set_dim_on && set_off_on ? "Turn display off after another" : "Turn display off after"; }
 static int secs_step(int v, int d) { v += d; return v < 1 ? 1 : v > 600 ? 600 : v; }   /* 1-second steps; hold to run */
 static void dim_paint(void) {
     lv_label_set_text_fmt(dim_val, "%d", set_dim_s);
     lv_label_set_text_fmt(off_val, "%d", set_off_s);
-    lv_checkbox_set_text(off_box, off_text());
+    lv_label_set_text(off_lab, off_text());
     lv_obj_set_style_opa(lv_obj_get_parent(dim_val), set_dim_on ? LV_OPA_COVER : LV_OPA_60, 0);
     lv_obj_set_style_opa(off_row, set_off_on ? LV_OPA_COVER : LV_OPA_60, 0);
 }
@@ -2071,35 +2104,52 @@ static void dim_done(lv_event_t *e) {
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
     screen_display(NULL);
 }
+static void check_tap(lv_event_t *e) {                       /* a tap on a row's words ticks its box too */
+    lv_obj_t *box = lv_event_get_user_data(e);
+    if (lv_obj_has_state(box, LV_STATE_CHECKED)) lv_obj_remove_state(box, LV_STATE_CHECKED); else lv_obj_add_state(box, LV_STATE_CHECKED);
+    lv_obj_send_event(box, LV_EVENT_VALUE_CHANGED, NULL);
+}
 static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv_obj_t **box, lv_obj_t **val) {
-    lv_obj_t *row = lv_obj_create(s);                     /* a checkbox line, then  -  30 s  +  under it */
-    lv_obj_set_size(row, 300, 92); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
+    lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left; beside it the words, then  -  30  +  under them */
+    lv_obj_set_size(row, 306, 92); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_text_color(row, LIGHT, 0);
     *box = lv_checkbox_create(row);
-    lv_checkbox_set_text(*box, t);
-    lv_obj_set_style_text_font(*box, &lv_font_montserrat_16, 0);   /* both lines the same size */
-    lv_obj_set_style_text_color(*box, LIGHT, 0);
+    lv_checkbox_set_text(*box, "");
+    lv_obj_set_style_text_font(*box, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_pad_all(*box, 10, LV_PART_INDICATOR);              /* about 44 pixels, easy to hit */
+    lv_obj_set_style_radius(*box, 10, LV_PART_INDICATOR);
+    lv_obj_set_style_border_width(*box, 3, LV_PART_INDICATOR);
     lv_obj_set_style_border_color(*box, LIGHT, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(*box, NAVY, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(*box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
     lv_obj_set_style_text_color(*box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_ext_click_area(*box, 14);
     if (on) lv_obj_add_state(*box, LV_STATE_CHECKED);
-    lv_obj_align(*box, LV_ALIGN_TOP_MID, 0, 0);
+    lv_obj_align(*box, LV_ALIGN_LEFT_MID, 4, 0);
     lv_obj_add_event_cb(*box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)k);
+    lv_obj_t *l = lv_label_create(row);
+    lv_label_set_text(l, t);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);   /* both lines the same size */
+    lv_obj_set_width(l, 248); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_letter_space(l, -1, 0);
+    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 56, 2);
+    lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(l, check_tap, LV_EVENT_CLICKED, *box);
+    if (k == 1) off_lab = l;
     for (int i = 0; i < 2; i++) {
         lv_obj_t *b = button(row, i ? "+" : "-", dim_ev, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 50, 44); lv_obj_set_style_radius(b, 22, 0);
+        lv_obj_set_size(b, 50, 40); lv_obj_set_style_radius(b, 20, 0);
         lv_obj_remove_event_cb(b, dim_ev);
         lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(k * 2 + 2 + i));
         lv_obj_add_event_cb(b, dim_ev, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(k * 2 + 2 + i));
-        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 70 : -70, 38);
+        lv_obj_align(b, LV_ALIGN_TOP_LEFT, i ? 222 : 62, 42);
     }
     *val = text(row, "", &lv_font_montserrat_20, 86);
-    lv_obj_align(*val, LV_ALIGN_TOP_MID, 0, 38);
+    lv_obj_align(*val, LV_ALIGN_TOP_LEFT, 128, 40);
     lv_obj_t *u = text(row, "seconds", &lv_font_montserrat_12, 86);      /* the number, and the word written out under it */
-    lv_obj_align(u, LV_ALIGN_TOP_MID, 0, 64);
+    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 128, 64);
     return row;
 }
 static void screen_dim(lv_event_t *e) {

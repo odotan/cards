@@ -3,6 +3,22 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.25 (2026-12-24), development build
+
+Ofir's notes on two-choice screens, the screensaver settings and brightness.
+
+- **Two matching choices**: every screen with two choices at the bottom (Wipe the puck or Not yet, Cancel
+  or Show key, Keep on the puck or Use once, Factory reset, Export, the payment check and the phone steps)
+  now splits the bottom dome down the middle into two halves of the same shape and size. The quiet choice
+  is on the left in dark blue; the main one is on the right in light blue, or yellow for the hold-to-confirm
+  ones.
+- **Screensaver settings**: each line has a big box at its left, about 44 pixels, and a tap on the line's
+  words ticks it too. The minus, the number with "seconds" under it, and the plus sit under the words.
+  "Turn display off after another" now fits on one line.
+- **Brightness**: the ring now runs from 0 to 100, so 50% sits exactly at the top. It still stops at 5%,
+  in 5% steps. The small slider by the big scan code works the same way.
+- Not tried on the board yet.
+
 ## v0.0.24 (2026-12-24), development build
 
 The big code you get by tapping an address card, made clear.
