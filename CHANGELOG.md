@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.261 (2026-12-24)
+Scanning the puck's key, and a square on every QR code the camera sees.
+
+- Why the puck's key didn't scan: the puck draws its key QR quite small (about 15 mm across), so the phone had to be very close, closer than most phone cameras can focus. The app also asked the camera for its default picture, which on many phones is small (640 by 480), so the code's dots were too fine to read from further away.
+- Every scanner now asks for a sharper picture (up to 1920 by 1080) and for focus that keeps adjusting, and reads the code from the part of the picture on the screen.
+- A Zoom button (1×, 2×, 3×) sits in the corner of the camera. It uses the phone's own zoom where the browser allows it, and otherwise looks closer at the middle of the picture. The puck key camera starts at 2×, so you can hold the phone further back, where it focuses.
+- As soon as the camera sees a QR code, a light blue square is drawn on it, following the code as you move, like the scanner for adding a device to a home. When the code is read, the square fills in for a moment before the sheet moves on.
+- On the puck side, a bigger key QR will help too. That change goes to the puck.
+
 ## v1.0.260 (2026-12-24)
 Encrypted sound to the puck, for puck v0.0.6 (v0.0.5 and older play without a key).
 

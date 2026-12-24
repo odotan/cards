@@ -76,51 +76,120 @@
     sheet(colors, card => { card.append(el('h2', null, title), el('p', 'w_text', message)); closeBtn(card); });
   }
 
+  /* ---------- the camera, shared by every scanner (v1.0.261) ----------
+     Asks for a sharp picture (up to 1920 by 1080) and for focus that keeps adjusting, offers a Zoom button
+     (the phone's own zoom where it has one, otherwise a closer look at the middle of the picture), reads the
+     QR code inside what is on the screen, and draws a square on the code as soon as it is seen, like the
+     scanner for adding a device to a home. onCode(text, msg) gets each QR text it reads; zoom is where to start. */
+  function cameraView(box, onCode, zoomStart) {
+    const cam = el('div', 'w_cam'), video = el('video'); video.setAttribute('playsinline', ''); video.muted = true;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), quad = document.createElementNS(NS, 'polygon');
+    svg.setAttribute('class', 'w_found'); svg.append(quad);
+    const aim = el('div', 'w_aim'), zoomB = el('button', 'w_zoom'); zoomB.type = 'button'; zoomB.hidden = true;
+    cam.append(video, aim, svg, zoomB);
+    const msg = el('div', 'w_err'); box.append(cam, msg);
+    const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
+    const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
+    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, hw = null, zoom = 1;
+    const ZOOMS = [1, 2, 3];
+    // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
+    const toScreen = pts => {
+      const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
+      const k = Math.max(cw / W, ch / H), z = hw ? 1 : zoom;
+      return pts.map(q => [cw / 2 + ((q.x - W / 2) * k) * z, ch / 2 + ((q.y - H / 2) * k) * z]);
+    };
+    // The part of the camera picture that is on the screen.
+    const visible = () => {
+      const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
+      const k = Math.max(cw / W, ch / H) * (hw ? 1 : zoom), w = Math.min(W, cw / k), h = Math.min(H, ch / k);
+      return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+    };
+    function show(pts) {
+      quad.setAttribute('points', toScreen(pts).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+      svg.classList.add('w_on'); aim.classList.add('w_off'); seenAt = Date.now();
+    }
+    // The QR reader gives the centres of the three big corner squares (and sometimes a fourth, smaller one).
+    // From those, the code's own four corners, a little outside the centres.
+    function cornersFrom(p) {
+      const a = p[0], b = p[1], c = p.length >= 4 ? p[3] : p[2], d = { x: b.x + c.x - a.x, y: b.y + c.y - a.y };   // top left, top right, bottom left
+      const m = { x: (a.x + d.x) / 2, y: (a.y + d.y) / 2 }, f = 1.3;
+      return [a, b, d, c].map(q => ({ x: m.x + (q.x - m.x) * f, y: m.y + (q.y - m.y) * f }));
+    }
+    async function tick() {
+      if (stopped) return;
+      if (!busy && video.readyState >= 2 && video.videoWidth) {
+        busy = true;
+        try {
+          let text = null;
+          const v = visible();
+          if (detector) {
+            const codes = await detector.detect(video);
+            const c = codes.find(x => { const q = x.boundingBox; return q.x + q.width > v.x && q.x < v.x + v.w && q.y + q.height > v.y && q.y < v.y + v.h; });
+            if (c) { show(c.cornerPoints); text = c.rawValue; }
+          } else {
+            const s = Math.min(1, 1000 / Math.max(v.w, v.h));
+            canvas.width = Math.round(v.w * s); canvas.height = Math.round(v.h * s);
+            g.drawImage(video, v.x, v.y, v.w, v.h, 0, 0, canvas.width, canvas.height);
+            const img = g.getImageData(0, 0, canvas.width, canvas.height);
+            try {
+              text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
+                pointsOnDetect: p => { if (p.length >= 3) show(cornersFrom(p).map(q => ({ x: v.x + q.x / s, y: v.y + q.y / s }))); }
+              });
+            } catch (e) { /* no code in this frame */ }
+          }
+          if (Date.now() - seenAt > 500) { svg.classList.remove('w_on'); aim.classList.remove('w_off'); }
+          if (text && !stopped) { svg.classList.add('w_read'); onCode(text, msg); }
+        } catch (e) {}
+        busy = false;
+      }
+      setTimeout(tick, 80);
+    }
+    async function setZoom(z) {
+      zoom = z; zoomB.textContent = z + '\u00d7';
+      if (hw) { try { await track.applyConstraints({ advanced: [{ zoom: Math.min(hw.max, Math.max(hw.min, z)) }] }); } catch (e) {} video.style.transform = ''; }
+      else video.style.transform = z > 1 ? 'scale(' + z + ')' : '';
+    }
+    zoomB.onclick = e => { e.stopPropagation(); setZoom(ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length]); };
+    async function tune() {
+      const caps = (track.getCapabilities && track.getCapabilities()) || {};
+      if (caps.focusMode && caps.focusMode.includes('continuous')) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }
+      if (caps.zoom && caps.zoom.max >= 2) hw = { min: caps.zoom.min || 1, max: caps.zoom.max };
+      zoomB.hidden = false; setZoom(zoomStart || 1);
+    }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const want = { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] };
+      navigator.mediaDevices.getUserMedia({ video: want, audio: false })
+        .catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }))
+        .then(st => {
+          if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
+          stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {}); tune(); tick();
+        })
+        .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page.'; });
+    } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here.'; }
+    return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
+  }
+
   /* ---------- the camera, for QR codes (with a box to paste the text instead) ---------- */
   function scan(colors, title, hint, onText) {
     sheet(colors, card => {
       card.append(el('h2', null, title));
       const hintP = el('p', 'w_text', hint); card.append(hintP);
-      const cam = el('div', 'w_cam'); const video = el('video'); video.setAttribute('playsinline', ''); video.muted = true; cam.append(video, el('div', 'w_aim')); card.append(cam);
-      const msg = el('div', 'w_err'); card.append(msg);
+      const camBox = el('div'); card.append(camBox);
       const paste = el('textarea', 'w_field'); paste.placeholder = 'Or paste the text of the QR code here'; paste.rows = 2; card.append(paste);
       const use = btn('Use pasted text'); card.append(use);
       closeBtn(card, 'Cancel');
       const joiner = W().partJoiner();
-      let stream = null, stopped = false, last = '', busy = false;
-      const finish = text => { stopped = true; close(); setTimeout(() => onText(text), 0); };
+      let stopped = false, last = '';
+      const finish = text => { stopped = true; view.stop(); setTimeout(() => { close(); onText(text); }, 350); };   // a moment to see the square
       const feed = text => {
-        if (!text || text === last) return; last = text;
+        if (stopped || !text || text === last) return; last = text;
         const r = joiner.add(text);
         if (r.done) finish(r.text); else hintP.textContent = 'Read ' + r.have + ' of ' + r.total + ' parts. Keep the camera on the code.';
       };
+      const view = cameraView(camBox, t => feed(t));
+      const msg = view.msg;
       use.onclick = () => { const t = paste.value.trim(); if (!t) return; const r = joiner.add(t); if (r.done) finish(r.text); else { msg.textContent = 'That was part ' + r.have + ' of ' + r.total + '. Paste the next part.'; paste.value = ''; } };
-      const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
-      const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
-      async function tick() {
-        if (stopped) return;
-        if (!busy && video.readyState >= 2) {
-          busy = true;
-          try {
-            if (detector) { const codes = await detector.detect(video); if (codes[0]) feed(codes[0].rawValue); }
-            else {
-              const s = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
-              canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
-              g.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const img = g.getImageData(0, 0, canvas.width, canvas.height);
-              try { feed(HIU.decodeQR({ width: img.width, height: img.height, data: img.data })); } catch (e) { /* no code in this frame */ }
-            }
-          } catch (e) {}
-          busy = false;
-        }
-        setTimeout(tick, 90);
-      }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-          .then(s => { if (stopped) { s.getTracks().forEach(t => t.stop()); return; } stream = s; video.srcObject = s; video.play().catch(() => {}); tick(); })
-          .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page, or paste the text below.'; });
-      } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here. Paste the text below.'; }
-      return () => { stopped = true; if (stream) stream.getTracks().forEach(t => t.stop()); };
+      return () => { stopped = true; view.stop(); };
     });
   }
   const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or this page isn\u2019t allowed online here (the Claude preview blocks it; open the page on GitHub Pages).' : e.message;
@@ -734,37 +803,8 @@
   /* ---------- sound to the puck (js/sound.js) ---------- */
   // A small camera inside the sheet, for the puck's key QR, so the sheet stays open. Returns stop().
   function keyCamera(box, onText) {
-    const cam = el('div', 'w_cam'); const video = el('video'); video.setAttribute('playsinline', ''); video.muted = true; cam.append(video, el('div', 'w_aim'));
-    const msg = el('div', 'w_err'); box.append(cam, msg);
-    const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
-    const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, stopped = false, busy = false;
-    async function tick() {
-      if (stopped) return;
-      if (!busy && video.readyState >= 2) {
-        busy = true;
-        try {
-          let t = null;
-          if (detector) { const codes = await detector.detect(video); if (codes[0]) t = codes[0].rawValue; }
-          else {
-            const s = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
-            canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
-            g.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const img = g.getImageData(0, 0, canvas.width, canvas.height);
-            try { t = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }); } catch (e) {}
-          }
-          if (t && !stopped) onText(t, msg);
-        } catch (e) {}
-        busy = false;
-      }
-      setTimeout(tick, 90);
-    }
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-        .then(st => { if (stopped) { st.getTracks().forEach(x => x.stop()); return; } stream = st; video.srcObject = st; video.play().catch(() => {}); tick(); })
-        .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page, or play without a key.'; });
-    } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here. You can play without a key.'; }
-    return () => { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); box.replaceChildren(); };
+    const view = cameraView(box, onText, 2);        // the puck's code is small, so start zoomed in
+    return () => { view.stop(); box.replaceChildren(); };
   }
   // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.
   // First it scans the secret key that the puck shows as a QR, and the sound goes encrypted with it.
@@ -797,7 +837,8 @@
       camStop = keyCamera(camBox, (t, msg) => {
         const k = window.PUCK_SOUND.readKey(t);
         if (!k) { msg.textContent = 'That QR isn\u2019t a puck key.'; return; }
-        key = k; start(key);
+        if (key) return;
+        key = k; setTimeout(() => start(key), 350);      // a moment to see the square on the code
       });
     };
     plain.onclick = e => { e.stopPropagation(); start(null); };
