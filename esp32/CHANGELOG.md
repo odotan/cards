@@ -3,6 +3,34 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.285 (2026-12-24), development build
+
+**One version number from now on.** The puck now shares the app's version number (PAGE_VERSION in index.html)
+instead of counting its own (Ofir, Dec 24). Every release of either bumps it; a release that changes the puck
+is `release/puck-v1.0.N.bin` with that same number, and the puck shows "puck v1.0.N". This release follows
+v0.0.39 and is the app's v1.0.285.
+
+Ofir's notes from 12:04 to 15:09 on Dec 24, all in one release:
+
+- **The letter ring and the word window on one screen.** From the first letter, every word that starts with
+  the letters typed so far shows in a list that moves under a fixed window in the middle, and the list shrinks
+  with each letter. All the letters typed for the word show at the top. The middle button is "Use" (takes the
+  word in the window) once a letter is typed, and "List" (the A-B-C columns) before that.
+- **No sharp lines.** The typing screen and the word list are one flat shade, and the list fades out softly at
+  both ends instead of being cut off by a hard line. The buttons below no longer sit against an edge.
+- **Brightness bar.** The unlit part is a clear pale track (it showed only as two thin lines before), and the
+  sun is now the bar's knob: it sits at the end of the lit part and moves as you slide.
+- **Screensaver on screens with a code.** Dimming, the screensaver and turning off now also happen on screens
+  that show a code, after an extra wait (60 seconds to start with). Settings > Display > Screens with a code
+  sets the extra wait, or turns it off so those screens stay lit as before.
+- **iPod.** The click-wheel interface after the iPod's is back, under Settings > iPod. MENU at the top of its
+  first list goes back to Settings.
+- **Sound research.** docs/SOUND-RESEARCH.md: today's speed and why, what the overlapping-windows idea gives,
+  fountain codes and Reed-Solomon, other open-source sound modems, and what to build first.
+- New previews for ideas not built yet (marble buttons, a marble bowl, arcs around the code, letters on the
+  left edge, the wallet flow) are on the preview page.
+- Not tried on the board yet.
+
 ## v0.0.39 (2026-12-24), development build
 
 Ofir's notes on the word list: it should feel like a window over the words.
