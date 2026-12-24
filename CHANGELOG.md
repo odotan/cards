@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.311 (2026-12-24)
+The line under the poem that says any word can be changed now lines up with the poem on the left, pencil first, instead of sitting centered with the pencil off to the side.
+
+Samples, 12 words:
+- The ferret likes a nifty tack  Till its piano teacher looks at a cheerful careful dashing purple lilac  Last week with its stepfather it follows a starry striped pet  But it names a sturdy golden baguette
+- Last week with its grandfather the fox looks for a frosty striped mole  And yet it counts a windy red bowl  On Monday it loves a dainty chirpy wavy spotted keg  And its godfather dreams of a squeaky peg
+- In summer the heron wants a rosy purple saw  And it finds a lovely spotted paw  Yesterday it sings of a friendly jazzy sleek red costume  So it smiles at a rainy quiet golden loom
+- A rhyme for Sam  With a bright yam  On Friday he visits a dreamy purple snake  Till his godfather looks for a golden brake  In June he points at a tidy red chandelier  While he remembers a misty chatty white gear
+- At the zoo with his stepfather Kevin sketches a friendly striped grill  And yet he thinks of a chilly cheeky golden daffodil  By noon he laughs at a sleek new spotted vest  So he admires a windy white crest
+
+Samples, 24 words:
+- The hamster talks about a shaggy comfy purple stall  And so its teammate laughs at a golden wall  In the evening it watches a playful toasty wavy spotted trailer  And as it waits for a zippy new sparkly striped sailor  In July it praises a squeaky dreamy red sheet  Till its grandmother cheers for a windy fair white treat  Last week it shows us a snug spotted mistletoe  And its stepmother follows a cheerful rainy purple crow
+- With its cousin the butterfly dreams of a peppy jolly purple sable  And now it hopes for a glowing spotted gable  In the woods with its teacher it admires a neat breezy golden bump  So it sketches a snug quiet striped stump  In May it likes a nimble red pony  And its playmate wishes for a rainy curly wavy white pea  On Sunday it meets a polished white shower  While it greets a fair playful spotted tower
+- Look out for Jane  And her yellow cane  At the library she sings of a sleek red avenue  While her grandpa waits for a fair striped statue  By noon she dreams of a lovely peppy white calico  Till her nanny points at a sleepy spotted indigo  On Saturday she hopes for a shaggy chatty golden bean  And as her auntie finds a fluffy tender purple canteen  In the evening she imagines a breezy purple church  As her playmate notices a big frosty golden birch
+- Arthur praises a bashful purple path  And his schoolmate hears about a twinkly eager tidy golden bath  On Monday with his grandfather he draws an icy striped lilac  So he searches for a glittery dashing red tack  In the evening he spots a friendly moat  As his auntie discovers a dreamy white boat  On Friday with his nanny he dreams of a windy sleepy fluffy spotted tower  Till he waits for a frosty neat red shower
+- Here is Sam  And his calm golden dam  In the kitchen he paints a playful yak  And so he wants a sleepy twinkly red track  In June with his godmother he discovers a nimble striped eel  While he likes a bouncy nifty white keel  At supper he praises a dashing friendly purple comb  And as his teacher follows a big dome  On Monday he loves a quiet rhino  But as he sings of a rosy tidy fluffy spotted meadow
+
 ## v1.0.310 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

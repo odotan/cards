@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.310';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.311';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -297,7 +297,7 @@
     #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print { #a_meter { display: none; } }
     /* v1.0.308 (Ofir): say on the card that the poem can be changed, and that a change makes a different seed */
-    #a_editHint { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 6px 8px 2px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: center; cursor: pointer; }
+    #a_editHint { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 6px 12px 2px 14px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: left; cursor: pointer; }  /* v1.0.311: lined up with the poem, left */
     #a_editHint[hidden] { display: none; }
     #a_editHint svg { flex: none; margin-top: 1px; }
     @media print { #a_editHint { display: none !important; } }
