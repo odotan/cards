@@ -3,6 +3,22 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.21 (2026-12-24), development build
+
+The app's poem on the puck.
+
+- **Make a poem** (Home): the puck makes a rhyming poem the way the app does, as strong as 12, 15, 18, 21
+  or 24 seed words, from the app's own word lists (core/poem_data.c, made from the app's dictionaries by
+  tools/poem_data.mjs, so bigger lists in the app drop in by running it again). Write it on paper, tap
+  Written down, and the puck makes the seed from it the slow way, as the app does (PBKDF2-SHA256, 200,000
+  rounds, salt "hiu-phrase-v1"), with a ring showing progress. Then Use once or Keep on the puck as for
+  any seed. New poem makes another.
+- **Checked against the app** (tests/host/poem-against-app.mjs, in the app's own js/page.js): 30 poems made
+  on the puck give the same seed words in the app, and 30 poems made by the app give the same seed words on
+  the puck, across all five lengths.
+- Typing a poem back in on the puck is not here yet: it needs a keyboard for any text.
+- Not tried on the board yet, so the stretch's time there is still to be measured.
+
 ## v0.0.20 (2026-12-24), development build
 
 Ofir's notes on the letter dial, a new way to make a seed, and every seed length.

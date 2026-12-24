@@ -32,3 +32,9 @@ SSRC = seal_test.c ../../core/seal.c ../../core/keys.c ../../core/parts.c \
   rfc6979.c rand.c pbkdf2.c bip39.c bip39_english.c base58.c segwit_addr.c address.c hasher.c blake256.c blake2b.c)
 seal: $(SSRC)
 	$(CC) $(CFLAGS) -I$(MB)/include -I$(MB)/library -o $(OUT3) $(SSRC)
+
+# The poem: the puck's generator and phrase-to-seed step, for poem-against-app.mjs.
+OUT3 ?= poem_host
+PSRC = poem_host.c ../../core/poem.c ../../core/poem_data.c $(addprefix $(TC)/, sha2.c memzero.c pbkdf2.c hmac.c bip39.c bip39_english.c consteq.c rand.c)
+poem: $(PSRC) ../../core/poem.h
+	$(CC) $(CFLAGS) -o $(OUT3) $(PSRC) -lm

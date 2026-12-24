@@ -1,0 +1,193 @@
+/*
+ * poem.c - the app's rhyming poem (phrase-to-seed js/page.js buildPoem, makeRunOn, normalisePhrase and
+ * stretchPhrase), ported to C for the puck. The word lists are in poem_data.c, made from the app's own.
+ * Every random pick counts its bits exactly as the app does, so a poem is as strong as the app's for the
+ * same length. Checked against the app by tests/host/poem-against-app.mjs.
+ */
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "poem.h"
+#include "pbkdf2.h"
+#include "bip39.h"
+#include "memzero.h"
+
+typedef struct {
+    double bits; int bip_left;
+    const char *used[96]; int n_used;                     /* nouns used in this poem (compared by value) */
+    uint32_t (*rnd)(void);
+} st_t;
+
+static uint32_t rand_int(st_t *s, uint32_t n) {            /* unbiased, as the app's randInt */
+    uint64_t limit = (4294967296ULL / n) * n; uint32_t x;
+    do x = s->rnd(); while (x >= limit);
+    return x % n;
+}
+static int choose_i(st_t *s, int n) { s->bits += log2((double)n); return (int)rand_int(s, (uint32_t)n); }
+static int pick_weighted(st_t *s, const int *w, int n) {
+    int total = 0; for (int i = 0; i < n; i++) total += w[i];
+    int r = (int)rand_int(s, (uint32_t)total);
+    for (int i = 0; i < n; i++) { if (r < w[i]) { s->bits += log2((double)total / w[i]); return i; } r -= w[i]; }
+    s->bits += log2((double)total / w[n - 1]); return n - 1;
+}
+static bool used(st_t *s, const char *w) { for (int i = 0; i < s->n_used; i++) if (!strcmp(s->used[i], w)) return true; return false; }
+static void use(st_t *s, const char *w) { if (s->n_used < 96) s->used[s->n_used++] = w; }
+/* pickNoun: among the entries that fit the BIP-39 budget, those not used yet if any. */
+static const char *pick_noun(st_t *s, const poem_list *l) {
+    const char *from[4096]; int nf = 0, nopt = 0;
+    static const char *opt[4096];
+    static int opt_i[4096];
+    for (int i = 0; i < l->n && nopt < 4096; i++) if (l->bip[i] <= s->bip_left) { opt_i[nopt] = i; opt[nopt++] = l->w[i]; }
+    for (int i = 0; i < nopt; i++) if (!used(s, opt[i])) from[nf++] = opt[i];
+    const char **src = nf ? from : opt; int n = nf ? nf : nopt;
+    int k = choose_i(s, n);
+    const char *w = src[k];
+    for (int i = 0; i < nopt; i++) if (opt[i] == w) { s->bip_left -= l->bip[opt_i[i]]; break; }
+    use(s, w);
+    return w;
+}
+static int fit_count(st_t *s, const poem_list *l) { int n = 0; for (int i = 0; i < l->n; i++) if (l->bip[i] <= s->bip_left) n++; return n; }
+static void indef_cat(char *o, size_t cap, const char *phrase) {   /* "a " or "an " by the next word's sound */
+    bool an = !(strncasecmp(phrase, "uni", 3) == 0 || strncasecmp(phrase, "use", 3) == 0 || strncasecmp(phrase, "eu", 2) == 0)
+              && strchr("aeiouAEIOU", phrase[0]);
+    size_t l = strlen(o); snprintf(o + l, cap - l, "%s%s", an ? "an " : "a ", phrase);
+}
+static void adjectives(st_t *s, char *o, size_t cap) {    /* 1 to 4: feelings, then a colour */
+    static const int w[4] = { 20, 30, 30, 20 };
+    int n = pick_weighted(s, w, 4) + 1;
+    o[0] = 0;
+    if (n == 1) {
+        const char *x = choose_i(s, 2) == 0 ? pick_noun(s, &P_POEM_FEELINGS) : pick_noun(s, &P_POEM_COLORS);
+        snprintf(o, cap, "%s", x);
+        return;
+    }
+    for (int k = 0; k < n - 1; k++) { size_t l = strlen(o); snprintf(o + l, cap - l, "%s%s", l ? " " : "", pick_noun(s, &P_POEM_FEELINGS)); }
+    size_t l = strlen(o); snprintf(o + l, cap - l, " %s", pick_noun(s, &P_POEM_COLORS));
+}
+typedef struct { const char *w[8]; int n; } rset;
+static bool in_rset(const rset *r, const char *w) { for (int i = 0; i < r->n; i++) if (r->w[i] == w) return true; return false; }
+static void thing(st_t *s, const poem_list *fam, rset *ur, char *o, size_t cap) {
+    char adj[120], ph[160]; adjectives(s, adj, sizeof adj);
+    const char *free_[64]; int nf = 0;
+    for (int i = 0; i < fam->n && nf < 64; i++) if (!in_rset(ur, fam->w[i])) free_[nf++] = fam->w[i];
+    const char *r = free_[choose_i(s, nf)];
+    if (ur->n < 8) ur->w[ur->n++] = r;
+    snprintf(ph, sizeof ph, "%s %s", adj, r);
+    indef_cat(o, cap, ph);
+}
+static int pick_family(st_t *s, const int *idx, int n) {  /* weight n(n-1): every ordered pair equally likely */
+    int total = 0; for (int i = 0; i < n; i++) { int m = P_RHYME_FAMILIES[idx[i]].n; total += m * (m - 1); }
+    int r = (int)rand_int(s, (uint32_t)total);
+    for (int i = 0; i < n; i++) { int m = P_RHYME_FAMILIES[idx[i]].n, w = m * (m - 1); if (r < w) { s->bits += log2((double)total / w); return idx[i]; } r -= w; }
+    return idx[n - 1];
+}
+#define CAT(...) do { size_t _l = strlen(line); snprintf(line + _l, sizeof line - _l, __VA_ARGS__); } while (0)
+static double build(int target, int bip_cap, uint32_t (*rnd)(void), char *out, size_t cap) {
+    st_t s = { 0 }; s.bip_left = bip_cap; s.rnd = rnd;
+    static bool fam_used[512];
+    memset(fam_used, 0, sizeof fam_used);
+    int lines = 0; out[0] = 0;
+    char line[400], name[64]; bool she = false, it = false;
+    const char *subj, *poss;
+#define PUSH() do { size_t _o = strlen(out); snprintf(out + _o, cap - _o, "%s%s", lines ? "  " : "", line); lines++; } while (0)
+    bool animals_fit = fit_count(&s, &P_ANIMALS) > 0;
+    int subject = animals_fit ? choose_i(&s, 2) : 0;       /* 0 a person, 1 an animal */
+    if (subject == 1) { it = true; snprintf(name, sizeof name, "the %s", pick_noun(&s, &P_ANIMALS)); }
+    else if (choose_i(&s, 2) == 0) {                        /* the opening pair rhymes on the name */
+        const poem_name_rhyme *nr = &P_NAME_RHYMES[choose_i(&s, P_NAME_RHYME_COUNT)];
+        snprintf(name, sizeof name, "%s", nr->name); she = nr->sex == 'f';
+        use(&s, nr->name);
+        rset ur = { 0 };
+        line[0] = 0; CAT("%s %s", pick_noun(&s, &P_POEM_INTROS), name); PUSH();
+        int form = choose_i(&s, 3);
+        line[0] = 0;
+        if (form == 0) { CAT("who %s ", pick_noun(&s, &P_POEM_VERBS)); thing(&s, &nr->rhymes, &ur, line, sizeof line); }
+        else if (form == 1) { CAT("with "); thing(&s, &nr->rhymes, &ur, line, sizeof line); }
+        else {
+            char adj[120]; adjectives(&s, adj, sizeof adj);
+            const char *rh = nr->rhymes.w[choose_i(&s, nr->rhymes.n)];
+            CAT("and %s %s %s", she ? "her" : "his", adj, rh);
+        }
+        PUSH();
+        for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++)     /* the families it rhymed on are not used again */
+            for (int a = 0; a < P_RHYME_FAMILIES[f].n && !fam_used[f]; a++)
+                for (int b = 0; b < nr->rhymes.n; b++) if (!strcmp(P_RHYME_FAMILIES[f].w[a], nr->rhymes.w[b])) { fam_used[f] = true; break; }
+    } else {
+        she = choose_i(&s, 2) == 0;
+        snprintf(name, sizeof name, "%s", pick_noun(&s, she ? &P_SHE_NAMES : &P_HE_NAMES));
+    }
+    subj = it ? "it" : she ? "she" : "he"; poss = it ? "its" : she ? "her" : "his";
+    static int freef[512];
+    while (s.bits < target) {
+        int nf = 0; for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) if (!fam_used[f]) freef[nf++] = f;
+        if (!nf) for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) freef[nf++] = f;
+        int fam = pick_family(&s, freef, nf); fam_used[fam] = true;
+        rset ur = { 0 };
+        int shape = choose_i(&s, 3);                        /* 0 second, 1 first, 2 neither */
+        line[0] = 0;
+        if (lines || choose_i(&s, 2) == 0) CAT("%s ", pick_noun(&s, &P_POEM_STARTS));
+        if (shape == 1) CAT("with %s %s ", poss, pick_noun(&s, &P_RELATIVES));
+        CAT("%s %s ", lines ? subj : name, pick_noun(&s, &P_POEM_VERBS));
+        thing(&s, &P_RHYME_FAMILIES[fam], &ur, line, sizeof line);
+        PUSH();
+        line[0] = 0;
+        CAT("%s ", pick_noun(&s, &P_POEM_JOINERS));
+        if (shape == 0) CAT("%s %s ", poss, pick_noun(&s, &P_RELATIVES)); else CAT("%s ", subj);
+        CAT("%s ", pick_noun(&s, &P_POEM_VERBS));
+        thing(&s, &P_RHYME_FAMILIES[fam], &ur, line, sizeof line);
+        PUSH();
+    }
+    return s.bits;
+}
+double poem_make(int words, uint32_t (*rnd)(void), char *out, size_t cap) {
+    static char cand[2048];
+    int target = words / 3 * 4 * 8;                         /* ENTROPY_BYTES * 8 */
+    double best = -1;
+    for (int attempt = 0; attempt < 300; attempt++) {      /* the fewest bits at or above the target */
+        double b = build(target, 0, rnd, cand, sizeof cand);
+        if (best < 0 || b < best) { best = b; if (strlen(cand) >= cap) return -1; strcpy(out, cand); }
+        if (best <= target * 1.03) break;
+    }
+    memzero(cand, sizeof cand);
+    for (size_t i = 0; out[i]; i++)                         /* a capital at the start and after each gap */
+        if ((i == 0 || (i >= 2 && out[i - 1] == ' ' && out[i - 2] == ' ') || out[i - 1] == '\n') && out[i] >= 'a' && out[i] <= 'z') out[i] = (char)(out[i] - 32);
+    return best;
+}
+size_t phrase_normalise(const char *in, char *out, size_t cap) {
+    size_t o = 0; bool sp = false;
+    for (; *in && o + 1 < cap; in++) {
+        unsigned char c = (unsigned char)*in;
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') { sp = o > 0; continue; }
+        if (sp) { out[o++] = ' '; sp = false; if (o + 1 >= cap) break; }
+        out[o++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    out[o] = 0;
+    return o;
+}
+static const uint8_t SALT[] = "hiu-phrase-v1";
+void phrase_stretch_begin(phrase_stretch *s, const char *n) {
+    _Static_assert(sizeof(PBKDF2_HMAC_SHA256_CTX) <= sizeof s->ctx, "ctx");
+    pbkdf2_hmac_sha256_Init((PBKDF2_HMAC_SHA256_CTX *)s->ctx, (const uint8_t *)n, (int)strlen(n), SALT, sizeof SALT - 1, 1);
+    s->done = 0;                                            /* Update does every round, as pbkdf2_hmac_sha256() */
+}
+bool phrase_stretch_step(phrase_stretch *s, uint32_t rounds, int *percent, uint8_t out[32]) {
+    uint32_t left = POEM_ROUNDS - s->done, k = rounds < left ? rounds : left;
+    if (k) pbkdf2_hmac_sha256_Update((PBKDF2_HMAC_SHA256_CTX *)s->ctx, k);
+    s->done += k;
+    if (percent) *percent = (int)((uint64_t)s->done * 100 / POEM_ROUNDS);
+    if (s->done < POEM_ROUNDS) return false;
+    pbkdf2_hmac_sha256_Final((PBKDF2_HMAC_SHA256_CTX *)s->ctx, out);
+    memzero(s->ctx, sizeof s->ctx);
+    return true;
+}
+bool phrase_seed_words(const char *text, int words, char *out, size_t cap) {
+    char n[2048]; uint8_t k[32]; phrase_stretch st;
+    if (!phrase_normalise(text, n, sizeof n)) return false;
+    phrase_stretch_begin(&st, n);
+    while (!phrase_stretch_step(&st, 20000, NULL, k)) {}
+    const char *m = mnemonic_from_data(k, words / 3 * 4);
+    bool ok = m && strlen(m) < cap;
+    if (ok) strcpy(out, m);
+    mnemonic_clear(); memzero(k, sizeof k); memzero(n, sizeof n);
+    return ok;
+}

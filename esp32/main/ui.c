@@ -34,6 +34,7 @@
 #include "nvs_flash.h"
 #include "seedstore.h"
 #include "touch.h"
+#include "poem.h"
 #include "audio_rx.h"
 #include "sdcard.h"
 #include "ui.h"
@@ -390,6 +391,7 @@ static bool load_seed(const char *words, const char *pass) {
 static void screen_home(void);
 static void screen_new(lv_event_t *e);
 static void screen_spin(lv_event_t *e);
+static void screen_poem(lv_event_t *e);
 static void screen_type_count(lv_event_t *e);
 static void flow_after_sign(lv_event_t *e);
 static void confirm_seed(char *words, const char *title);
@@ -1551,11 +1553,13 @@ static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *item
 static int count_mode;                                   /* 0 type your words, 1 new seed, 2 spin a seed */
 static void tw_start(int count);
 static void tw_cancel(lv_event_t *e);
+static void poem_start(int words);
 static void count_pick(lv_event_t *e) {
     int n = menu_arg;
-    if (count_mode == 0) tw_start(n); else if (count_mode == 1) make_words(n); else spin_start(n);
+    if (count_mode == 0) tw_start(n); else if (count_mode == 1) make_words(n); else if (count_mode == 2) spin_start(n); else poem_start(n);
 }
-static void count_back(lv_event_t *e) { if (count_mode == 0) tw_cancel(NULL); else words_cancel(NULL); }
+static void poem_cancel(lv_event_t *e);
+static void count_back(lv_event_t *e) { if (count_mode == 0) tw_cancel(NULL); else if (count_mode == 3) poem_cancel(NULL); else words_cancel(NULL); }
 static const menu_item count_items[] = {
     { "12 words", count_pick, 12 }, { "15 words", count_pick, 15 }, { "18 words", count_pick, 18 },
     { "21 words", count_pick, 21 }, { "24 words", count_pick, 24 }, { "Back", count_back, 0 },
@@ -1568,6 +1572,78 @@ static void screen_count(int mode, const char *title, const char *foot) {
 }
 static void screen_new(lv_event_t *e) { screen_count(1, "HOW MANY WORDS?", "Made from the chip's own noise, for you to write on paper"); }
 static void screen_spin(lv_event_t *e) { screen_count(2, "HOW MANY WORDS?", "A wheel of 16 numbers, 4 bits a spin: 32 spins for 12 words, 64 for 24"); }
+static void screen_poem(lv_event_t *e) { screen_count(3, "HOW MANY WORDS?", "A rhyming poem as strong as that many seed words, the same as the app makes"); }
+
+/* ---------------- make a poem: the app's rhyming poem, and its seed ---------------- */
+/* The puck makes a poem as the app does (core/poem.c, from the app's own word lists), for you to write on
+   paper. The poem is the backup: the seed comes from it by the app's slow stretch (PBKDF2-SHA256, 200,000
+   rounds), so the same poem typed into the app gives the same seed. */
+static char poem_text[2048];
+static int poem_words;
+static phrase_stretch poem_st;
+static lv_timer_t *poem_timer;
+static lv_obj_t *poem_pct;
+static uint32_t poem_rnd(void) { return esp_random(); }
+static void poem_cancel(lv_event_t *e) {
+    if (poem_timer) { lv_timer_delete(poem_timer); poem_timer = NULL; }
+    memzero(poem_text, sizeof poem_text); memzero(&poem_st, sizeof poem_st); screen_home();
+}
+static void poem_show(void);
+static void poem_again(lv_event_t *e) { poem_start(poem_words); }
+static void poem_tick(lv_timer_t *t) {                      /* the stretch, a little at a time, with a ring */
+    uint8_t k[32]; int pct = 0;
+    bool done = phrase_stretch_step(&poem_st, 3000, &pct, k);
+    if (ring) lv_arc_set_value(ring, pct);
+    if (poem_pct) lv_label_set_text_fmt(poem_pct, "%d%%", pct);
+    if (!done) return;
+    lv_timer_delete(poem_timer); poem_timer = NULL; ring = NULL; poem_pct = NULL;
+    const char *m = mnemonic_from_data(k, poem_words / 3 * 4);
+    char *w = malloc(400);
+    if (w) snprintf(w, 400, "%s", m);
+    mnemonic_clear(); memzero(k, sizeof k); memzero(poem_text, sizeof poem_text);
+    if (w) confirm_seed(w, "Poem seed"); else screen_home();
+}
+static void poem_written(lv_event_t *e) {
+    char n[2048];
+    phrase_normalise(poem_text, n, sizeof n);
+    phrase_stretch_begin(&poem_st, n);
+    memzero(n, sizeof n);
+    lv_obj_t *s = new_screen(), *c = column(s);
+    ring = edge_ring(s);
+    text(c, "Making the seed", &lv_font_montserrat_20, 240);
+    poem_pct = text(c, "0%", &lv_font_montserrat_28, 200);
+    text(c, "from your poem, the slow way, as the app does", &lv_font_montserrat_14, 220);
+    show(s);
+    poem_timer = lv_timer_create(poem_tick, 10, NULL);
+}
+static void poem_show(void) {
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    lv_obj_set_style_pad_row(c, 6, 0);
+    text(c, "Write this poem on paper", &lv_font_montserrat_14, 230);
+    char line[300]; const char *p = poem_text;
+    while (*p) {                                            /* one line of the poem a row */
+        const char *gap = strstr(p, "  ");
+        size_t l = gap ? (size_t)(gap - p) : strlen(p);
+        if (l >= sizeof line) l = sizeof line - 1;
+        memcpy(line, p, l); line[l] = 0;
+        lv_obj_t *t = text(c, line, &lv_font_montserrat_16, 236);
+        lv_obj_set_style_text_color(t, LIGHT, 0);
+        p += l; while (*p == ' ') p++;
+    }
+    memzero(line, sizeof line);
+    text(c, "Anyone with the poem can spend. Scroll to read it all.", &lv_font_montserrat_12, 230);
+    pill(s, "New poem", poem_again, LV_EVENT_CLICKED);
+    chord(s, "Written down", poem_written, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+static void poem_start(int words) {
+    poem_words = words;
+    bootloader_random_enable();                             /* the chip's true noise for every pick */
+    double bits = poem_make(words, poem_rnd, poem_text, sizeof poem_text);
+    bootloader_random_disable();
+    if (bits < 0) { screen_error("No poem", "The poem did not fit. Try again."); return; }
+    poem_show();
+}
 static void screen_type_count(lv_event_t *e) {
     screen_count(0, tw_practice ? "WORD LIST PRACTICE" : "HOW MANY WORDS?",
                  tw_practice ? "Try the letter ring and the word list. Nothing is saved." : "How many words are in your seed?");
@@ -2254,6 +2330,7 @@ static void screen_home(void) {
     } else {                                              /* bring your seed: it needs no SD card unless you keep it */
         home_items[home_n++] = (menu_item){ "Type your words", screen_type_count, 0 };
         home_items[home_n++] = (menu_item){ "New seed", screen_new, 0 };
+        home_items[home_n++] = (menu_item){ "Make a poem", screen_poem, 0 };
         home_items[home_n++] = (menu_item){ "Spin a seed", screen_spin, 0 };
         home_items[home_n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
         if (sd_ok() && seed_file_exists()) home_items[home_n++] = (menu_item){ "Load from the SD card", load_from_card, 0 };
