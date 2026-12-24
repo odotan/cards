@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.34 (2026-12-24), development build
+
+Ofir's notes on the poem screen.
+
+- The "end of the poem" line is gone.
+- **Softer fades**: the dark fade at the top and bottom of the poem, and of every list, now rises from
+  nothing at its edge and fades away again inward, so no hard line shows under "Anyone with it can spend".
+- A preview of scroll bars on both the left and the right of the poem is drawn, not built.
+- Not tried on the board yet.
+
 ## v0.0.33 (2026-12-24), development build
 
 Ofir's note on the start-up animation.

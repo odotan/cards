@@ -184,18 +184,21 @@ static void round_scroll_now(lv_obj_t *c) {
 }
 /* Shadows at the top and bottom of a list, as on the curve of a drum: the dark blue, a little darker,
    fading into the screen. Touches go through them. */
+/* A list's top and bottom fade: a soft dark band that rises from nothing at the list's edge and fades away
+   again inward, so neither end shows a line. */
 static void drum_shade(lv_obj_t *s, int top, int bottom, int h) {
-    for (int k = 0; k < 2; k++) {
+    int up = h / 3;                                          /* the short rise at the edge, then the long fade */
+    for (int k = 0; k < 2; k++) for (int j = 0; j < 2; j++) {
         lv_obj_t *o = lv_obj_create(s);
-        lv_obj_set_size(o, 2 * LCD_R, h);
-        lv_obj_set_pos(o, 0, k ? bottom - h : top);
+        int hh = j ? h - up : up, y = k ? (j ? bottom - h : bottom - up) : (j ? top + up : top);
+        lv_obj_set_size(o, 2 * LCD_R, hh); lv_obj_set_pos(o, 0, y);
         lv_obj_set_style_radius(o, 0, 0); lv_obj_set_style_border_width(o, 0, 0);
-        lv_obj_set_style_bg_color(o, lv_color_hex(0x111A2C), 0);
-        lv_obj_set_style_bg_grad_color(o, NAVY, 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(0x111A2C), 0); lv_obj_set_style_bg_grad_color(o, lv_color_hex(0x111A2C), 0);
         lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_VER, 0);
-        lv_obj_set_style_bg_grad_color(o, lv_color_hex(0x111A2C), 0);   /* one dark colour fading in, so no edge shows on the sheen */
-        lv_obj_set_style_bg_main_opa(o, k ? LV_OPA_TRANSP : LV_OPA_50, 0);
-        lv_obj_set_style_bg_grad_opa(o, k ? LV_OPA_50 : LV_OPA_TRANSP, 0);
+        bool dark_top = (k == 0) == (j == 1);                /* the piece's darker end: where the rise meets the fade */
+        lv_obj_set_style_bg_main_opa(o, dark_top ? LV_OPA_50 : LV_OPA_TRANSP, 0);
+        lv_obj_set_style_bg_grad_opa(o, dark_top ? LV_OPA_TRANSP : LV_OPA_50, 0);
+        lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
         lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     }
 }
@@ -1800,9 +1803,7 @@ static void poem_show(void) {
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
-    lv_obj_t *end = text(poem_box, "end of the poem", &lv_font_montserrat_12, 200);   /* so you know you've seen it all */
-    lv_obj_set_style_text_color(end, lv_color_hex(0x8D9AB8), 0);
-    drum_shade(s, 60, 288, 26);                             /* the poem fades at its top and bottom edges while there's more */
+    drum_shade(s, 60, 288, 34);                             /* the poem fades at its top and bottom edges while there's more */
     poem_bar = lv_arc_create(s);                            /* the scroll position, a short bar on the right-hand rim */
     lv_obj_set_size(poem_bar, 348, 348); lv_obj_center(poem_bar);
     lv_obj_remove_style(poem_bar, NULL, LV_PART_KNOB); lv_obj_remove_flag(poem_bar, LV_OBJ_FLAG_CLICKABLE);
