@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.328 (2026-12-24)
+The link preview picture is in the circle look (Ofir 22:56): the title and tagline on the left, and on the right the app's first screen, the navy circle with two eyes at the top and the four marbles. Its address now ends in ?v=24, so WhatsApp and others fetch the new picture.
+
 ## v1.0.327 (2026-12-24)
 The circle app follows the puck more closely, from Ofir's notes of 22:16 to 00:46.
 
