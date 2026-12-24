@@ -223,14 +223,16 @@
   }
 
   /* ---------- in and out ---------- */
+  // v1.0.319: while the circle is open, the cards page under it can't be reached by Tab or a screen reader
+  function setInert(on) { const a = $('a_app'); if (a) { a.inert = on; if (on) a.setAttribute('aria-hidden', 'true'); else a.removeAttribute('aria-hidden'); } }
   function showCards() {
-    if (!root) return; root.classList.add('cz_off'); document.documentElement.classList.remove('cz_on'); back.hidden = false;
+    if (!root) return; root.classList.add('cz_off'); document.documentElement.classList.remove('cz_on'); back.hidden = false; setInert(false);
     if (document.activeElement === ed) ed.blur();
     window.scrollTo(0, 0);
   }
   function open() {
     if (!root) build();
-    root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true;
+    root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true; setInert(true);
     stack = ['home']; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; size();
     if (calm) show();
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }

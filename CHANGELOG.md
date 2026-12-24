@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.319 (2026-12-24)
+While the circle is open, the cards page under it is out of reach for Tab and screen readers, so a keyboard goes straight to the marbles.
+
+Samples, 12 words:
+- The kingfisher watches a sturdy hungry sparkly purple fin  As it dreams of a wobbly painted red mandolin  Yesterday it counts a chatty spotted clay  And yet its stepfather describes a nimble cafe
+- In June with his piano teacher Thomas looks for a new tall golden sedan  And so he loves a rainy spotted pan  On Tuesday he smiles at a polished rosy red note  So his godmother discovers a purple boat
+- The koala smiles at a snowy yellow shrub  As its grandmother loves a sparkly sleek red tub  At the fair with its babysitter it laughs at a chirpy striped hoop  And yet it hugs a bumpy jolly golden scoop
+- On Tuesday with its uncle the sparrow watches a dashing purple cyclone  While it shows us a windy chilly quiet spotted cone  On Monday it sketches a tender golden path  And as it greets a peppy red bath
+- In spring the walrus likes a groovy snowy snug golden zoo  So it greets a spotted glue  At supper with its nanny it hugs a bumpy gutter  As it looks for a bashful cheerful striped butter
+
+Samples, 24 words:
+- In the snow with her piano teacher Ella spots a tall citadel  While she smiles at a jumpy glowing purple gazelle  On the porch she dreams of a peppy wavy red saute  And as she points at a snug white cafe  Yesterday she likes a sleepy jazzy cloudy golden shield  Till her teammate counts a cheerful lively new striped field  On Thursday she notices a breezy spotted banjo  So her teacher looks at a zippy dainty spotted meadow
+- At home with her godmother Emma looks at a long white thermostat  While she hugs a cheerful cheeky golden hat  On Sunday she paints a chatty mighty purple baboon  And so she remembers a nifty snug red balloon  In July she looks for a wobbly dinosaur  But as her babysitter discovers a groovy striped oar  In May she greets a faithful wiggly spotted ram  As her grandma imagines a glittery fair misty white lamb
+- Vera pictures a fuzzy striped bouquet  And next she looks at a twinkly jay  In April she waves at a sturdy wobbly red loom  And as her grandma points at a playful fair golden broom  At noon she picks a friendly snazzy spotted pocket  But as her teammate remembers a cheeky white socket  On Thursday she shows us a shiny icy lovely purple avenue  And she sketches a careful jazzy chatty striped zoo
+- On Tuesday the robin wishes for a calm pink farm  But it waves at a toasty wobbly jolly spotted arm  On the porch it names a snowy telescope  And its schoolmate pictures a squeaky white rope  In the evening it likes a lively friendly dreamy golden sink  And so its grandpa greets a starry shaggy red pink  At the fair it remembers a purple rhino  Till it smiles at a comfy bashful icy striped meadow
+- Look out for Ted  And his magic yellow shed  At last with his grandmother he finds a glowing striped submarine  But he waves at a windy purple trampoline  In June with his teammate he describes a sturdy spotted noodle  And yet he names a wobbly rosy sleek red poodle  At noon he dreams of a sparkly jumpy chatty white stripe  And so he praises a snug nimble golden pipe  At dusk with his classmate he likes a shaggy red lane  Till he spots a dainty chain
+
 ## v1.0.318 (2026-12-24)
 The app opens in the puck's circle style.
 
