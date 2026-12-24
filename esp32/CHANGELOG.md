@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.23 (2026-12-24), development build
+
+Ofir's notes on the address cards.
+
+- **Up and down for the next coin**: on a card, swipe left and right for the next and previous address, as
+  before, and up and down for the next and previous coin at the same address number.
+- **Choose coins** at the top of Addresses: tap coins to tick them; then the list and the up and down
+  swipes go through the ticked coins only. None ticked shows them all.
+- **Arrows at the rim** show which ways a card can be swiped: left and right, and up and down when there is
+  more than one coin.
+- **Tapping a card's code** still shows the same address as big as the screen, for an easier scan; it now
+  says so ("Scan: Bitcoin #1 address") and its button goes back to the card.
+- Not tried on the board yet.
+
 ## v0.0.22 (2026-12-24), development build
 
 Smoother screens, a spin wheel that spins, and room for the poem.

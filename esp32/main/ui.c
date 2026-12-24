@@ -497,6 +497,7 @@ static void qr_tick(lv_timer_t *t) {
 }
 static void done_cb(lv_event_t *e) { screen_home(); }
 static lv_event_cb_t qr_done = done_cb;                  /* what Done does under a full-size QR code */
+static const char *qr_done_text;                         /* its words, when not Done or Next */
 
 static void screen_qr(const char *title, const char *whole, const char *foot) {
     lv_obj_t *s = new_screen();
@@ -513,8 +514,8 @@ static void screen_qr(const char *title, const char *whole, const char *foot) {
     lv_obj_set_pos(qr_canvas, 0, 0);
     qr_label = top_line(s, title);                        /* above the code, never on it */
     bright_arc(s);
-    bottom_button(s, qr_done == done_cb ? "Done" : "Next", qr_done, false);
-    qr_done = done_cb;
+    bottom_button(s, qr_done_text ? qr_done_text : qr_done == done_cb ? "Done" : "Next", qr_done, false);
+    qr_done = done_cb; qr_done_text = NULL;
     draw_qr(qr_big[0]);
     if (qr_n > 1) { lv_label_set_text_fmt(qr_label, "%s · 1 of %d", qr_title, qr_n); qr_timer = lv_timer_create(qr_tick, 800, NULL); } fit_top(qr_label);
     (void)foot;
@@ -1772,15 +1773,29 @@ static lv_obj_t *eye_button(lv_obj_t *s, bool open, lv_event_cb_t cb, uint32_t i
     return b;
 }
 static void card_back_cb(lv_event_t *e) { screen_addresses(NULL); }
-static void addr_qr(lv_event_t *e) {
-    char t[48]; snprintf(t, sizeof t, "%s #%d", APP_COINS[addr_coin].name, addr_index + 1);
+static void card_show(lv_screen_load_anim_t anim);
+static void card_back_to(lv_event_t *e) { card_show(LV_SCR_LOAD_ANIM_FADE_IN); }
+static void addr_qr(lv_event_t *e) {                       /* tap the card's code: the same address, as big as the screen, to scan */
+    char t[64]; snprintf(t, sizeof t, "Scan: %s #%d address", APP_COINS[addr_coin].name, addr_index + 1);
+    qr_done = card_back_to; qr_done_text = "Back to the card";
     screen_qr(t, addr_text, NULL);
+}
+/* The coins shown: chosen in Choose coins (kept in Settings as a bit for each coin); none chosen means all. */
+static uint32_t addr_pick;
+static bool coin_shown(int i) { return !addr_pick || (addr_pick >> i & 1); }
+static int coin_step(int from, int d) {                    /* the next or previous shown coin, round the list */
+    for (int k = 1; k <= AC_COUNT; k++) { int c = ((from + d * k) % AC_COUNT + AC_COUNT) % AC_COUNT; if (coin_shown(c)) return c; }
+    return from;
 }
 static void card_show(lv_screen_load_anim_t anim);
 static void card_gesture(lv_event_t *e) {
     lv_dir_t d = lv_indev_get_gesture_dir(lv_indev_active());
     if (d == LV_DIR_LEFT && addr_index < 9999) { addr_index++; click_play(); card_show(LV_SCR_LOAD_ANIM_MOVE_LEFT); }
     else if (d == LV_DIR_RIGHT && addr_index > 0) { addr_index--; click_play(); card_show(LV_SCR_LOAD_ANIM_MOVE_RIGHT); }
+    else if (d == LV_DIR_TOP || d == LV_DIR_BOTTOM) {      /* up and down: the next or previous coin, same address number */
+        int c = coin_step(addr_coin, d == LV_DIR_TOP ? 1 : -1);
+        if (c != addr_coin) { addr_coin = c; click_play(); card_show(d == LV_DIR_TOP ? LV_SCR_LOAD_ANIM_MOVE_TOP : LV_SCR_LOAD_ANIM_MOVE_BOTTOM); }
+    }
 }
 static void key_warning(lv_event_t *e);
 static void card_show(lv_screen_load_anim_t anim) {
@@ -1806,6 +1821,19 @@ static void card_show(lv_screen_load_anim_t anim) {
         lv_obj_add_event_cb(cv, addr_qr, LV_EVENT_CLICKED, NULL);    /* tap for a big one */
     }
     code_rows(s, addr_text, 3, &mono_16, 226, ink);
+    {   /* small arrows at the rim: left and right for the next address, up and down for the next coin */
+        int shown = 0; for (int i = 0; i < AC_COUNT; i++) shown += coin_shown(i);
+        struct { const char *sym; int x, y; bool on; } ar[4] = {
+            { LV_SYMBOL_LEFT, -164, 0, addr_index > 0 }, { LV_SYMBOL_RIGHT, 164, 0, addr_index < 9999 },
+            { LV_SYMBOL_UP, -118, -96, shown > 1 }, { LV_SYMBOL_DOWN, -118, 96, shown > 1 } };
+        for (int k = 0; k < 4; k++) if (ar[k].on) {
+            lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, ar[k].sym);
+            lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
+            lv_obj_set_style_text_color(l, lv_color_hex(ink), 0); lv_obj_set_style_text_opa(l, LV_OPA_60, 0);
+            lv_obj_align(l, LV_ALIGN_CENTER, ar[k].x, ar[k].y);
+            lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
+        }
+    }
     lv_obj_t *c = chord(s, "Back", card_back_cb, LV_EVENT_CLICKED, true, 292);
     lv_obj_set_style_bg_color(c, lv_color_mix(lv_color_hex(ink), lv_color_hex(bg), 40), 0);   /* the card's colour, a shade deeper */
     lv_obj_set_style_text_color(lv_obj_get_child(c, 0), lv_color_hex(ink), 0);
@@ -1852,22 +1880,57 @@ static void key_warning(lv_event_t *e) {
     chord(s, "Show key", key_show, LV_EVENT_CLICKED, false, ACT_TOP);
     show(s);
 }
-static menu_item addr_items[AC_COUNT + 1];
+static menu_item addr_items[AC_COUNT + 2];
+static void screen_pick_coins(lv_event_t *e);
 static void screen_addresses(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    int n = 0;
+    int n = 0, at = 0;
+    addr_items[n++] = (menu_item){ "Choose coins", screen_pick_coins, 0 };
     for (int i = 0; i < AC_COUNT; i++) {
+        if (!coin_shown(i)) continue;
+        if (i == addr_coin) at = n;
         int k = (i * 3) % 7;                               /* light pastels only, so every row stands out from the dark blue */
         addr_items[n++] = (menu_item){ APP_COINS[i].name, screen_address, i, COIN_LOGO[i], PASTEL_BG[k], PASTEL_INK[k] };
     }
     addr_items[n++] = (menu_item){ "Back", done_cb, 0 };
-    menu_list(s, "ADDRESSES", addr_items, n, "The same coins and addresses as the app", e ? 0 : addr_coin);
+    menu_list(s, "ADDRESSES", addr_items, n, "On a card: left and right for the next address, up and down for the next coin", e ? 0 : at);
     show(s);
 }
+/* Choose coins: tap a coin to show or hide it; the list and the cards' up and down swipes go through the
+   shown ones only. */
+static char pick_text[AC_COUNT][40];
+static menu_item pick_items[AC_COUNT + 2];
+static void pick_build(int at);
+static void pick_toggle(lv_event_t *e) {
+    int i = menu_arg;
+    uint32_t all = (1u << AC_COUNT) - 1, cur = addr_pick ? addr_pick : all;
+    cur ^= 1u << i;
+    addr_pick = (cur == all || !cur) ? 0 : cur;            /* all, or none left: show them all */
+    setting_save_int("coins", (int32_t)addr_pick);
+    click_play();
+    pick_build(i);
+}
+static void pick_done(lv_event_t *e) { screen_addresses(e); }
+static void pick_build(int at) {
+    lv_obj_t *s = new_screen();
+    int n = 0;
+    for (int i = 0; i < AC_COUNT; i++) {
+        bool on = addr_pick && (addr_pick >> i & 1);
+        snprintf(pick_text[i], sizeof pick_text[i], "%s%s", on ? LV_SYMBOL_OK "  " : "", APP_COINS[i].name);
+        int k = (i * 3) % 7;
+        pick_items[n++] = on ? (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], PASTEL_INK[k], PASTEL_BG[k] }   /* chosen: dark */
+                             : (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], PASTEL_BG[k], PASTEL_INK[k] };
+    }
+    pick_items[n++] = (menu_item){ "Done", pick_done, 0 };
+    menu_list(s, "CHOOSE COINS", pick_items, n, addr_pick ? "Only the ticked coins are shown" : "Tap coins to choose them. None ticked shows them all", at);
+    show(s);
+}
+static void screen_pick_coins(lv_event_t *e) { pick_build(0); }
 
 /* ---------------- settings ---------------- */
 static int set_dim_on, set_dim_s, set_off_on, set_off_s;
 static void settings_read(void) {
+    addr_pick = (uint32_t)setting_int("coins", 0);
     set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 30);
     set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 10);
 }
