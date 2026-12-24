@@ -52,6 +52,12 @@
 #w_sheet .w_found.w_on { opacity: 1; }
 #w_sheet .w_found polygon { fill: #C8D3EA33; stroke: #C8D3EA; stroke-width: 3; stroke-linejoin: round; transition: all .08s linear; }
 #w_sheet .w_found.w_read polygon { fill: #C8D3EA66; stroke-width: 4; }
+/* One button for each back camera (v1.0.263). */
+#w_sheet .w_cams { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; }
+#w_sheet .w_cams[hidden] { display: none; }
+#w_sheet .w_camB { height: 30px; padding: 0 12px; border: 1.5px solid #C8D3EA; border-radius: 15px; background: #1C2840; color: #C8D3EA;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#w_sheet .w_camB.w_sel { background: #C8D3EA; color: #1C2840; }
 /* The watch key icon on the mnemonic card: top left, beside the X, in the card's own text color like its other icons */
 #a_seedWrap #w_watchKey { position: absolute; top: 6px; left: 46px; z-index: 2; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #a_seedWrap #w_watchKey:active { background: #00000014; }

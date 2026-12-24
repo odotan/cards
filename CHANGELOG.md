@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.263 (2026-12-24)
+A button for each camera in every scanner, and better focus where the browser allows it.
+
+- Under the camera picture there is one button for each back camera the phone has: Main and Ultra wide on a phone with two, plus Telephoto on a phone with three. On phones that don't name their cameras, they show as Camera 1, Camera 2 and so on. The one in use is filled in.
+- The scanner starts on the main camera. Safari on iPhone often starts on a "dual" camera that switches lenses by itself, which can make the picture jump and lose focus up close.
+- Focus: the scanner asks for focus that keeps adjusting, and on browsers that allow it (Chrome on Android) a tap on the picture focuses there. Safari on iPhone doesn't let a web page control focus at all, so the phone focuses by itself. Like every phone camera, it can't focus closer than about 10 cm, so holding the phone about 20 cm from the puck works best.
+
 ## v1.0.262 (2026-12-24)
 The scanners read at normal zoom, with no Zoom button.
 

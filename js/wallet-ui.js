@@ -145,29 +145,63 @@
       }
       setTimeout(tick, 80);
     }
-    // Focus that keeps adjusting, and the main back camera: some phones start on the ultra-wide one, which can't focus close.
+    /* Cameras (v1.0.263): one button for each back camera the phone has (two on an iPhone mini, three on a phone with
+       three), starting on the main one. Focus: the page asks for focus that keeps adjusting and, where the browser
+       allows it (Chrome on Android), a tap on the picture focuses there. Safari on iPhone doesn't let a page set focus
+       at all; the phone focuses by itself, and like every phone camera it can't focus closer than about 10 cm. */
+    const pick = el('div', 'w_cams'); pick.hidden = true; cam.append(pick);
+    const SIZE = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
+    const kindOf = l => /front|user|facetime/i.test(l) ? 'front' : /dual|triple/i.test(l) ? 'virtual' : /ultra/i.test(l) ? 'ultra' : /tele/i.test(l) ? 'tele' : 'main';
+    const NAMES = { main: 'Main', ultra: 'Ultra wide', tele: 'Telephoto' };
+    let current = null;
+    async function focusAt(x, y) {
+      const caps = (track && track.getCapabilities && track.getCapabilities()) || {};
+      if (!caps.pointsOfInterest && !(caps.focusMode && caps.focusMode.includes('single-shot'))) return;
+      try { await track.applyConstraints({ advanced: [{ pointsOfInterest: [{ x, y }], focusMode: 'single-shot' }] }); } catch (e) {}
+      setTimeout(() => { try { track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }, 1500);
+    }
+    cam.addEventListener('click', e => {
+      if (e.target.closest('.w_cams')) return;
+      const r = cam.getBoundingClientRect(); focusAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    });
     async function tune() {
       const caps = (track.getCapabilities && track.getCapabilities()) || {};
       if (caps.focusMode && caps.focusMode.includes('continuous')) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }
-      if (/ultra|wide|0\.5/i.test(track.label || '') && navigator.mediaDevices.enumerateDevices) {
-        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && /back|rear|environment/i.test(d.label) && !/ultra|wide|tele|macro|depth|0\.5/i.test(d.label));
-        if (cams[0] && !stopped) {
-          try {
-            const st = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: cams[0].deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }, audio: false });
-            if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
-            stream.getTracks().forEach(x => x.stop()); stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
-          } catch (e) {}
-        }
-      }
+    }
+    async function open(deviceId) {
+      const v = deviceId ? Object.assign({ deviceId: { exact: deviceId } }, SIZE) : Object.assign({ facingMode: { ideal: 'environment' } }, SIZE);
+      let st;
+      try { st = await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
+      catch (e) { st = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }, audio: false }); }
+      if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
+      if (stream) stream.getTracks().forEach(x => x.stop());
+      stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
+      current = (track.getSettings && track.getSettings().deviceId) || deviceId || null;
+      [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
+      tune();
+    }
+    // The back cameras, once the phone has said yes to the camera (only then do their names show).
+    async function listCameras() {
+      if (!navigator.mediaDevices.enumerateDevices) return;
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      let back = all.filter(d => d.label && kindOf(d.label) !== 'front' && kindOf(d.label) !== 'virtual');
+      const named = back.length && back.every(d => /camera|back|rear|wide|tele/i.test(d.label)) && !back.every(d => kindOf(d.label) === 'main' && back.length > 1);
+      if (!back.length) back = all.filter(d => !/front|user|facetime/i.test(d.label));
+      if (back.length < 2) return;
+      back.forEach((d, n) => {
+        const b = el('button', 'w_camB'); b.type = 'button'; b.dataset.id = d.deviceId;
+        b.textContent = named ? (NAMES[kindOf(d.label)] || ('Camera ' + (n + 1))) : 'Camera ' + (n + 1);
+        b.onclick = e => { e.stopPropagation(); if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
+        pick.append(b);
+      });
+      pick.hidden = false;
+      // Start on the main camera: Safari often starts on a "dual" camera that switches lenses by itself.
+      const main = back.find(d => named && kindOf(d.label) === 'main');
+      if (main && main.deviceId !== current) await open(main.deviceId).catch(() => {});
+      else [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      const want = { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] };
-      navigator.mediaDevices.getUserMedia({ video: want, audio: false })
-        .catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }))
-        .then(st => {
-          if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
-          stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {}); tune(); tick();
-        })
+      open(null).then(() => { if (!stopped) { tick(); listCameras().catch(() => {}); } })
         .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page.'; });
     } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here.'; }
     return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
