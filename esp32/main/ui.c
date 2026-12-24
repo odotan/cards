@@ -1788,10 +1788,14 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_text_color(f, lv_color_hex(0x8D9AB8), 0);
         lv_obj_align(f, LV_ALIGN_TOP_MID, 0, y);
     }
+    float area = 0;                                       /* grow them all alike until together they fill most of the round screen */
+    for (int i = 0; i < n; i++) { float r0 = row_is_back(&items[i]) ? 28 : sizes[n - 1][i]; area += r0 * r0; }
+    float grow = sqrtf(0.46f * LCD_R * LCD_R / area);     /* about as full as marbles poured into a bowl can be, below the words */
+    if (grow < 1) grow = 1;
     for (int i = 0; i < n; i++) {
         bool back = row_is_back(&items[i]), main = i == 0 && !back;
-        int r = sizes[n - 1][i];
-        if (back) r = 28;
+        int r = (int)lrintf((back ? 28 : sizes[n - 1][i]) * grow);
+        if (r > 96) r = 96;
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
@@ -1808,10 +1812,16 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_label_set_text(l, back ? LV_SYMBOL_LEFT : items[i].label);
         lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(l, r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_font(l, r >= 70 ? &lv_font_montserrat_20 : r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
+        if (back) lv_obj_set_style_text_font(l, r >= 40 ? &lv_font_montserrat_28 : &lv_font_montserrat_20, 0);
         lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
         lv_obj_center(l);
         mm[i] = (mm_ball){ b, LCD_R + sx[i], -r - 4.0f, svx[i], 0, (float)r, i * 9, false };
+    }
+    {   /* the words stay readable over the marbles */
+        lv_obj_t *words[8]; int nw = 0;
+        for (uint32_t i = 0; i < lv_obj_get_child_count(s) && nw < 8; i++) { lv_obj_t *o = lv_obj_get_child(s, (int32_t)i); if (lv_obj_check_type(o, &lv_label_class)) words[nw++] = o; }
+        for (int i = 0; i < nw; i++) lv_obj_move_foreground(words[i]);
     }
     mm_timer = lv_timer_create(mm_tick, 16, NULL);
     return s;
@@ -2491,9 +2501,6 @@ static void screen_dim(lv_event_t *e) {
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 26);
     dim_first = 0; dim_rows = 3;
     for (int i = 0; i < 3; i++) check_row(s, i, 52 + 70 * i);
-    lv_obj_t *h = text(s, "Tap to wake", &lv_font_montserrat_14, 200);
-    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 264);
     chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, 290);
     dim_paint();
     show(s);

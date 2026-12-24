@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.296 (2026-12-24), development build
+
+Ofir: bigger marbles, and no "Tap to wake" line.
+
+- **Bigger marbles.** Each screen's marbles keep their different sizes but grow together until they fill most of the
+  round screen (about as full as marbles poured into a bowl get), up to 192 px across. Their words get bigger with
+  them, and the screen's title and question stay on top, readable over the marbles.
+- The screensaver options no longer end with the "Tap to wake" line.
+- Not tried on the board yet.
+
 ## v1.0.294 (2026-12-24), development build
 
 Ofir's notes on the screensaver, and the app's short Type live parts.
