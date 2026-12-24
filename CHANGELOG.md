@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.270 (2026-12-24)
+Exposure that follows the light on the code.
+
+- Twice a second the scanner looks at the middle of the picture and counts how much of it is burnt out to white. If more than about 8% is, it turns the camera's exposure down one step, and keeps going until the dots show. When the middle gets dark again, it turns the exposure back up.
+- This only works where the browser lets a web page set the camera's exposure. Where it doesn't, the reader darkens and stretches every picture in software whenever the middle is burnt out.
+- The line under the camera now says which of the two is happening, the exposure step, and how much of the middle is burnt out.
+- The fixed two steps darker from v1.0.268 is gone, since the exposure now follows the light.
+
 ## v1.0.269 (2026-12-24)
 Fixes the app turning down the puck's key.
 

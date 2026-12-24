@@ -94,7 +94,7 @@
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
     let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0;
-    const debug = { last: '', crop: '', caps: null, set: null };
+    const debug = { last: '', crop: '', caps: null, set: null, light: '' };
     // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
     const toScreen = pts => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
@@ -119,7 +119,7 @@
       if (!now && Date.now() - infoAt < 250) return; infoAt = Date.now();
       const st = (track && track.getSettings && track.getSettings()) || {};
       info.textContent = 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
-        + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '')
+        + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '') + (debug.light ? '. Light: ' + debug.light : '')
         + '. Browser lets the page set: ' + (debug.caps && debug.caps.length ? debug.caps.join(', ') : 'nothing') + (debug.set && debug.set.length ? ' (set ' + debug.set.join(', ') + ')' : '') + '.';
     }
     // Three corner squares of a QR code sit at the corners of a square: two sides about the same length, at a right angle.
@@ -150,6 +150,30 @@
       for (let y = 0; y < 256; y++) { const x = Math.min(1, Math.max(0, (y - lo) / (hi - lo))); map[y] = 255 * x * x; }
       for (let i = 0; i < d.length; i += 4) { const y = map[(d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 | 0]; d[i] = d[i + 1] = d[i + 2] = y; }
     }
+    /* Light (v1.0.270): twice a second the scanner looks at the middle of the picture. If many of its pixels are
+       burnt out to white, it turns the camera's exposure down one step, where the browser allows that, and keeps going
+       until the dots show; when the middle gets dark it turns it back up. Where the browser doesn't allow it, the
+       reader darkens and stretches every picture in software instead. debug.light says which, for the line. */
+    const probe = document.createElement('canvas'), pg = probe.getContext('2d', { willReadFrequently: true });
+    let lightAt = 0, comp = null, burnt = 0;
+    async function checkLight(v) {
+      if (Date.now() - lightAt < 500) return; lightAt = Date.now();
+      const w = Math.min(v.w, v.h) / 3; probe.width = probe.height = 48;
+      pg.drawImage(video, v.x + (v.w - w) / 2, v.y + (v.h - w) / 2, w, w, 0, 0, 48, 48);
+      const d = pg.getImageData(0, 0, 48, 48).data; let hot = 0, dark = 0;
+      for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10; if (y >= 248) hot++; else if (y < 40) dark++; }
+      burnt = hot / (d.length / 4);
+      const caps = (track && track.getCapabilities && track.getCapabilities()) || {}, ec = caps.exposureCompensation;
+      if (ec && ec.max > ec.min) {
+        const step = ec.step || (ec.max - ec.min) / 12, now = comp == null ? ((track.getSettings && track.getSettings().exposureCompensation) || 0) : comp;
+        let next = now;
+        if (burnt > 0.08) next = Math.max(ec.min, now - step);
+        else if (burnt < 0.01 && dark / (d.length / 4) > 0.6 && now < 0) next = Math.min(0, now + step);
+        if (next !== now) { comp = next; try { await track.applyConstraints({ advanced: [{ exposureMode: 'continuous', exposureCompensation: next }] }); } catch (e) {} }
+        else comp = now;
+        debug.light = 'exposure ' + (Math.round(comp * 10) / 10) + ' (camera), ' + Math.round(burnt * 100) + '% burnt';
+      } else debug.light = 'exposure not adjustable here, darkening in software, ' + Math.round(burnt * 100) + '% burnt';
+    }
     async function tick() {
       if (stopped) return;
       if (!busy && video.readyState >= 2 && video.videoWidth) {
@@ -157,6 +181,7 @@
         try {
           let text = null, found = null;
           const v = visible();
+          checkLight(v);
           if (detector) {
             const codes = await detector.detect(video);
             const c = codes.find(x => { const q = x.boundingBox; return q.x + q.width > v.x && q.x < v.x + v.w && q.y + q.height > v.y && q.y < v.y + v.h; });
@@ -171,7 +196,7 @@
             canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
             g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
-            if (mode === 1) stretch(img.data, img.width, img.height);
+            if (mode === 1 || (burnt > 0.08 && mode !== 3)) stretch(img.data, img.width, img.height);
             try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
                 pointsOnDetect: p => { found = p.length >= 3 && squareLike(p) ? cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s })) : null; }
@@ -221,7 +246,6 @@
       if (caps.focusMode && caps.focusMode.includes('continuous')) await tryOne({ focusMode: 'continuous' });
       if (caps.exposureMode && caps.exposureMode.includes('continuous')) await tryOne({ exposureMode: 'continuous' });
       if (caps.pointsOfInterest) await tryOne({ pointsOfInterest: [{ x: 0.5, y: 0.5 }] });
-      if (caps.exposureCompensation && caps.exposureCompensation.min < 0) await tryOne({ exposureCompensation: Math.max(caps.exposureCompensation.min, -2) });
       debug.set = set;
       showInfo(true);
     }
