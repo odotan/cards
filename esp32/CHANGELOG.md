@@ -3,6 +3,28 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.331 (2026-12-25), development build
+
+The animations from Ofir's late notes, and the rest of them.
+
+- **The splash flows into Home.** The splash's balls are not left behind: when its ring has grown to the screen's
+  edge, Home takes over with no fade, and the three balls carry on bouncing and swell into Home's three marbles,
+  their words fading in (23:52).
+- **The screensaver plays with the screen's own marbles.** On a screen of marbles, the screensaver throws them up
+  and lets them bounce under lighter gravity; a touch ends it and they fall back and settle into the screen (23:53,
+  23:54). Other screens keep the old ring screensaver.
+- **A tapped marble grows to fill the screen,** then the next screen shows as the colour fades (22:33). Back is the
+  exception and goes back at once.
+- **The bottom Done dome grows as it falls:** a small marble at the top that swells past the screen's size and comes
+  to rest at the rim, its word fading in (22:38).
+- **The eyes look around.** Now and then both pupils glide together to a new spot, and once in a while they blink
+  (01:24).
+- **Wheel numbers as in Ofir's iOS switcher** (ANY.network-iOS, Carousel3D.swift): a side number narrows by the
+  cosine of its turn and also shrinks by 1 - turn/180.
+- **Coin marbles at 7 to 1,** the palettes' rule (they were at 4.5 to 1).
+- **More ways back:** Back on the watch key question, on "Sent?", and while the seed is being made (it stops and
+  goes back to the text) (22:51).
+
 ## v1.0.329 (2026-12-24), development build
 
 Ofir's notes from 22:20 to 01:09, the puck's part.

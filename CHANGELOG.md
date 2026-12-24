@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.331 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: splash flows into Home, marble screensaver, grow-to-fill, growing Done dome, looking eyes, 7:1 coin marbles, more Back buttons.
+
 ## v1.0.330 (2026-12-25)
 The eyes at the top of the circle's first screen look around (Ofir 01:24): every second or few they glance somewhere new, often at one of the marbles, they follow a marble while you drag it, and they blink now and then. With reduced motion turned on they stay still.
 
