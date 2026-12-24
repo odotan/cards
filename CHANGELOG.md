@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.277 (2026-12-24)
+Type live in the Sound test.
+
+- A new Type live switch under Play to the puck. With it on, what you type goes to the puck as you type: after a short pause (0.3 seconds) the new letters play once as a short chirp, as a CARDS:TYPE1 message, and the puck adds them to the text on its screen. This needs puck v0.0.11 or later, in its Sound test.
+- It uses the puck's key if you scanned one with Play to the puck in the same sheet, otherwise it plays plain. The line under the switch says what was sent and whether it was encrypted.
+- Deleting letters sends nothing for now; the next letters you type are sent from where the text is then.
+- Each piece goes as one part, so it has one start tone. A few letters plain take about 2 seconds to play; with the key about 4, since the key's lock adds 33 bytes.
+
 ## v1.0.276 (2026-12-24)
 The first card's balance shows too.
 

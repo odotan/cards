@@ -55,7 +55,8 @@
   async function frames(text, key) {
     let all = message(text);
     if (key) all = await seal(all, key);
-    const live = /^CARDS:TEST1:/i.test(text), DATA = live ? Math.min(124, Math.max(LIVE, Math.ceil(all.length / MAX_PARTS))) : 124;
+    const live = /^CARDS:TEST1:/i.test(text),   // a TYPE1 piece goes as one part: fewer start tones, so it shows sooner
+    DATA = live ? Math.min(124, Math.max(LIVE, Math.ceil(all.length / MAX_PARTS))) : 124;
     const id = crypto.getRandomValues(new Uint8Array(1))[0];
     const count = Math.ceil(all.length / DATA), out = [];
     for (let i = 0; i < count; i++) {
@@ -130,5 +131,22 @@
     })();
     return { frames: buffers.length, bytes: f.bytes, stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
   }
-  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, measure, play, unlock };
+  // Live typing (v1.0.277, with puck v0.0.11 and later): a few new letters as CARDS:TYPE1, played once, not looped.
+  // In its Sound test the puck keeps listening and adds each one to the text on its screen.
+  const typeText = typed => 'CARDS:TYPE1:' + HIU.base32nopad.encode(new TextEncoder().encode(typed));
+  let onceEnc = null, onceRate = 0;
+  async function playOnce(text, key, ctx) {
+    if (ctx.state !== 'running') { await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]); }
+    if (ctx.state !== 'running') { const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+    if (!onceEnc || onceRate !== ctx.sampleRate) { if (onceEnc) onceEnc.free(); onceEnc = await encoder(ctx.sampleRate); onceRate = ctx.sampleRate; }
+    const f = await frames(text, key);
+    for (const x of f.frames) {
+      const smp = onceEnc.encode(x), b = ctx.createBuffer(1, smp.length, ctx.sampleRate); b.copyToChannel(smp, 0);
+      const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
+      await new Promise(r => { src.onended = r; src.start(); });
+      await new Promise(r => setTimeout(r, GAP_MS));
+    }
+    return f.frames.length;
+  }
+  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, typeText, measure, play, playOnce, unlock };
 })();

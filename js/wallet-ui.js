@@ -1083,7 +1083,7 @@
       });
     };
     plain.onclick = e => { e.stopPropagation(); dropOut(); out = window.PUCK_SOUND.unlock(); start(null); };
-    return { stop };
+    return { stop, key: () => key };
   }
   // Sound test: type anything and play it to the puck with the same frames as a payment.
   function openSoundTest() {
@@ -1093,6 +1093,39 @@
       const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello puck'; f.spellcheck = false; card.append(f);
       const stats = el('div', 'w_strength'); card.append(stats);
       const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to the puck', 'Plays it over and over until you stop it');
+      /* Type live (v1.0.277): with it on, what you type goes to the puck as you type. After a short pause the new
+         letters play once as a short chirp, and the puck (v0.0.11 or later, in its Sound test) adds them to its screen.
+         It uses the puck's key if one was scanned above, otherwise it plays plain. Deleting letters sends nothing. */
+      const liveB = el('button', 'w_link w_center'); liveB.type = 'button'; liveB.textContent = 'Type live: off';
+      const liveS = el('div', 'w_small w_center'); liveS.hidden = true;
+      card.append(liveB, liveS);
+      let live = false, liveCtx = null, sent = '', pend = null, playing = false, queue = [];
+      const pump = async () => {
+        if (playing || !queue.length || !live) return; playing = true;
+        const piece = queue.shift(), k = ctl.key();
+        try {
+          await window.PUCK_SOUND.playOnce(window.PUCK_SOUND.typeText(piece), k, liveCtx);
+          liveS.textContent = 'Sent \u201c' + piece + '\u201d' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.');
+        } catch (e) { liveS.textContent = e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message; }
+        playing = false; pump();
+      };
+      const sendNew = () => {
+        const v = f.value;
+        if (!v.startsWith(sent)) { sent = v; return; }          // letters were deleted or changed: start again from here
+        const piece = v.slice(sent.length); if (!piece) return;
+        sent = v; queue.push(piece); pump();
+      };
+      liveB.onclick = e => {
+        e.stopPropagation();
+        live = !live; liveB.textContent = 'Type live: ' + (live ? 'on' : 'off'); liveS.hidden = !live;
+        if (live) {
+          ctl.stop(); if (liveCtx) { try { liveCtx.close(); } catch (x) {} }
+          liveCtx = window.PUCK_SOUND.unlock();                   // inside this tap, so the phone lets the sound out
+          sent = f.value; queue = [];
+          liveS.textContent = 'On the puck, open its Sound test. Then type here; each pause sends the new letters.';
+          f.focus();
+        } else { queue = []; if (liveCtx) { try { liveCtx.close(); } catch (x) {} liveCtx = null; } }
+      };
       closeBtn(card);
       let t = null, n = 0;
       const update = () => {
@@ -1107,8 +1140,9 @@
           } catch (e) { stats.textContent = 'Can\u2019t work out the sound here: ' + e.message; }
         }, 300);
       };
-      f.oninput = update; update();
-      return () => ctl.stop();
+      f.oninput = () => { if (live) { clearTimeout(pend); pend = setTimeout(sendNew, 300); } else update(); };
+      update();
+      return () => { ctl.stop(); live = false; if (liveCtx) { try { liveCtx.close(); } catch (x) {} } };
     });
   }
   function addSoundTest() {
