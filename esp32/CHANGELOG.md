@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.32 (2026-12-24), development build
+
+Ofir's note on the word list: columns like a spreadsheet.
+
+- **The side columns show their words**: instead of a letter at each side, the column to the left shows the
+  first words of the letter before, and the column to the right the first words of the letter after, level
+  with the chosen word and fading off towards the edge.
+- **A heading row**: the column's letter sits at the top in the middle, with the letter before on its left
+  and the letter after on its right.
+- Swiping left or right moves the whole row of columns with the finger, headings too, and snaps to the next
+  column. Tapping a side still steps to it.
+- Not tried on the board yet.
+
 ## v0.0.31 (2026-12-24), development build
 
 Ofir's note on the letter ring.
