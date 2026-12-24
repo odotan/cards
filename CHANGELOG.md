@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.278 (2026-12-24)
+Play to the puck plays 5 times and stops by itself.
+
+- A payment played to the puck (and the Sound test) now plays 5 times and then stops, instead of looping until you stop it. The line under the button says which time is playing, for example "Playing 2 of 5 times, part 1 of 3", and when it has finished, the button reads Play again.
+- Each time plays every part of the payment, so a part the puck missed once is caught on a later time.
+- No change to what is sent: every message already ends with a 4-byte check from SHA-256 of the whole message. The puck puts the parts together, checks it, and stops listening as soon as the check matches, even if the phone is still playing. A payment whose check doesn't match is never shown.
+
 ## v1.0.277 (2026-12-24)
 Type live in the Sound test.
 

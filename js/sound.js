@@ -107,7 +107,12 @@
     try { ctx.resume(); const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); } catch (e) {}
     return ctx;
   }
-  async function play(text, onFrame, key, given) {
+  // v1.0.278: plays a set number of rounds (ROUNDS) and then stops by itself; onDone(rounds) when it ends.
+  // The puck stops listening as soon as the message's check (the last 4 bytes, from SHA-256) comes out right,
+  // so rounds after that only cover parts it missed. Each round plays every part, so a part missed once is caught later.
+  const ROUNDS = 5;
+  async function play(text, onFrame, key, given, onDone, rounds) {
+    rounds = rounds || ROUNDS;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const ctx = given || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state !== 'running') {
@@ -119,7 +124,8 @@
     enc.free();
     let stopped = false, src = null;
     (async () => {
-      for (let round = 1; !stopped; round++) {
+      let round = 1;
+      for (; round <= rounds && !stopped; round++) {
         for (let i = 0; i < buffers.length && !stopped; i++) {
           if (onFrame) onFrame(i, buffers.length, round);
           src = ctx.createBufferSource(); src.buffer = buffers[i]; src.connect(ctx.destination);
@@ -128,8 +134,9 @@
         }
       }
       ctx.close();
+      if (!stopped && onDone) onDone(rounds);
     })();
-    return { frames: buffers.length, bytes: f.bytes, stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
+    return { frames: buffers.length, bytes: f.bytes, rounds, stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
   }
   // Live typing (v1.0.277, with puck v0.0.11 and later): a few new letters as CARDS:TYPE1, played once, not looped.
   // In its Sound test the puck keeps listening and adds each one to the text on its screen.
@@ -148,5 +155,5 @@
     }
     return f.frames.length;
   }
-  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, typeText, measure, play, playOnce, unlock };
+  window.PUCK_SOUND = { ROUNDS, frames, message, seal, readKey, keyId, testText, typeText, measure, play, playOnce, unlock };
 })();

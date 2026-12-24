@@ -558,7 +558,7 @@
       card.append(el('p', 'w_text', 'Scan this with the offline device. It shows the payment again, so you can check it before you sign.'));
       card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
       const stop = qrBox(card, built.text);
-      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound for the puck\u2019s microphone, over and over until you stop it');
+      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound for the puck\u2019s microphone, 5 times, then stops');
       const next = btn('Next: scan the signed payment'); card.append(next);
       next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment on the offline device.', text => {
         try {
@@ -1053,10 +1053,15 @@
       closeCam(); starting = true; b.firstChild.textContent = 'Starting\u2026';
       const ctx = out; out = null;
       try {
+        // v1.0.278: it plays ROUNDS times and stops by itself, showing which round is playing.
+        const R = window.PUCK_SOUND.ROUNDS;
         player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
           status.hidden = false;
-          status.textContent = (useKey ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ') + 'Part ' + (i + 1) + ' of ' + n + (round > 1 ? ', round ' + round : '');
-        }, useKey, ctx);
+          status.textContent = (useKey ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ') + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.';
+        }, useKey, ctx, () => {
+          player = null; b.firstChild.textContent = 'Play again';
+          status.hidden = false; status.textContent = 'Played ' + R + ' times. The puck shows the payment once it has heard all of it and its check matches. If it didn\u2019t, play again.';
+        });
         b.firstChild.textContent = 'Stop the sound';
       } catch (e) {
         status.hidden = false; b.firstChild.textContent = label;
@@ -1092,7 +1097,7 @@
       card.append(el('p', 'w_text', 'Type anything and play it to the puck, the way a payment goes. On the puck, open its sound test to see what it heard and how long it took.'));
       const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello puck'; f.spellcheck = false; card.append(f);
       const stats = el('div', 'w_strength'); card.append(stats);
-      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to the puck', 'Plays it over and over until you stop it');
+      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to the puck', 'Plays it 5 times, then stops');
       /* Type live (v1.0.277): with it on, what you type goes to the puck as you type. After a short pause the new
          letters play once as a short chirp, and the puck (v0.0.11 or later, in its Sound test) adds them to its screen.
          It uses the puck's key if one was scanned above, otherwise it plays plain. Deleting letters sends nothing. */
