@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.312 (2026-12-24), development build
+
+Ofir: the Watch key screen's two round buttons look the same and don't drop in like the marbles.
+
+- **Every pair of round buttons drops in.** On every two-choice screen (Watch key, Check before you sign, Delete
+  the seed, Ready to sign, Sent, the word list and the rest) the two buttons fall in from above and bounce to rest,
+  the main one a moment after the other, as the marbles do. A lone round button such as Next drops in the same way.
+- **Sized by importance there too.** The main choice (on the right) is now 136 pixels across and the quiet one 112,
+  in place of two of 128.
+- Not tried on the board yet.
+
 ## v1.0.310 (2026-12-24), development build
 
 Ofir: "wipes it at the end" sounds as if the seed is written and then wiped. With Forget on restart on, the seed is

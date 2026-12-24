@@ -310,12 +310,25 @@ static lv_obj_t *last_pill;
 #define RB_R 64                                    /* Ofir 13:56: much bigger, the pair fills the bottom half */
 #define RB_GAP 8
 #define RB_EDGE 8
+/* Every round button drops in like the marbles (Ofir, Dec 24): from above the screen to its place, with a bounce,
+   the main one a moment after the other. */
+static void drop_y_cb(void *o, int32_t v) { lv_obj_set_y(o, v); }
+static void drop_in(lv_obj_t *b, int y, int delay) {
+    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, b); lv_anim_set_exec_cb(&a, drop_y_cb);
+    lv_anim_set_values(&a, -lv_obj_get_height(b) - 10, y); lv_anim_set_duration(&a, 520); lv_anim_set_delay(&a, delay);
+    lv_anim_set_path_cb(&a, lv_anim_path_bounce);
+    lv_obj_set_y(b, -lv_obj_get_height(b) - 10); lv_anim_start(&a);
+}
 static void round_choice(lv_obj_t *b, bool right, bool quiet) {
-    float half_w = RB_R + RB_GAP / 2.0f, D = LCD_R - RB_R - RB_EDGE;
-    float cx = LCD_R + (right ? half_w : -half_w), cy = LCD_R + sqrtf(D * D - half_w * half_w);
+    /* sized by importance: the main choice (right) bigger than the quiet one, both inside the rim, 8 px apart */
+    int r = right ? RB_R + 6 : RB_R - 8, ro = right ? RB_R - 8 : RB_R + 6;
+    float half_w = (r + ro + RB_GAP) / 2.0f, D = LCD_R - r - RB_EDGE;
+    float off = right ? half_w + (r - ro) / 2.0f : -(half_w + (r - ro) / 2.0f);
+    float cx = LCD_R + off, cy = LCD_R + sqrtf(LV_MAX(0.0f, D * D - off * off));
     lv_obj_add_flag(b, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_ADV_HITTEST);
-    lv_obj_set_size(b, 2 * RB_R, 2 * RB_R);
-    lv_obj_align(b, LV_ALIGN_TOP_LEFT, (int)lrintf(cx - RB_R), (int)lrintf(cy - RB_R));
+    lv_obj_set_size(b, 2 * r, 2 * r);
+    lv_obj_align(b, LV_ALIGN_TOP_LEFT, (int)lrintf(cx - r), (int)lrintf(cy - r));
+    drop_in(b, (int)lrintf(cy - r), right ? 140 : 0);
     lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_shadow_width(b, 0, 0); lv_obj_set_style_border_width(b, 0, 0); lv_obj_set_style_pad_all(b, 0, 0);
     lv_obj_set_style_bg_color(b, quiet ? QUIET : LIGHT, 0);
@@ -323,7 +336,7 @@ static void round_choice(lv_obj_t *b, bool right, bool quiet) {
     lv_obj_t *l = lv_obj_get_child(b, 0);
     lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
-    lv_obj_set_width(l, 2 * RB_R - 22); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(l, 2 * r - 22); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(l);
 }
@@ -365,6 +378,7 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     if (top < 300) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
         lv_obj_set_size(b, 132, 132);                       /* under a full-size code the flat dome stays, clear of the code */
         lv_obj_set_pos(b, LCD_R - 66, 2 * LCD_R - 10 - 132);
+        drop_in(b, 2 * LCD_R - 10 - 132, 60);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_VER, 0);
         lv_obj_set_width(l, 112); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
