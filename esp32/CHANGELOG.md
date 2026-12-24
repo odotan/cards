@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.31 (2026-12-24), development build
+
+Ofir's note on the letter ring.
+
+- **The touched letter shows big in the middle**: the finger covers the letter it is on, so while you touch
+  the ring the letter also shows large in a round light in the middle of the screen. Let go when it is the
+  one you want. A letter that no word starts with shows dark there.
+- The magnify round the ring stays as it was.
+- The puck now carries the 48-pixel font for this.
+- Not tried on the board yet.
+
 ## v0.0.30 (2026-12-24), development build
 
 Ofir's notes on typing a word.

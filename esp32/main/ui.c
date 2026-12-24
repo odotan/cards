@@ -1213,7 +1213,7 @@ static void screen_brightness(lv_event_t *e) {
 static int tw_count, tw_n, tw_hover = -1;
 static char tw_words[300], tw_pre[12];
 static bool tw_ok[26];
-static lv_obj_t *tw_lab[26], *tw_word, *tw_pre_l, *tw_bubble, *tw_box;
+static lv_obj_t *tw_lab[26], *tw_word, *tw_pre_l, *tw_bubble, *tw_box, *tw_big, *tw_big_l;
 static const char *tw_cand_w[TW_MAXC];
 static void screen_type(void);
 static void tw_open_list(lv_event_t *e);
@@ -1245,8 +1245,20 @@ static void tw_paint(void) {
         lv_obj_set_style_bg_color(tw_bubble, tw_ok[tw_hover] ? LIGHT : lv_color_hex(0x33405C), 0);
         lv_obj_remove_flag(tw_bubble, LV_OBJ_FLAG_HIDDEN);
     }
+    if (tw_big) {                                        /* the finger hides the letter, so it shows big in the middle too */
+        if (tw_hover < 0) lv_obj_add_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
+        else {
+            char t[2] = { (char)('A' + tw_hover), 0 };
+            lv_label_set_text(tw_big_l, t);
+            lv_obj_set_style_bg_color(tw_big, tw_ok[tw_hover] ? LIGHT : QUIET, 0);
+            lv_obj_set_style_bg_grad_color(tw_big, tw_ok[tw_hover] ? lv_color_darken(LIGHT, 40) : lv_color_darken(QUIET, 40), 0);
+            lv_obj_set_style_text_color(tw_big_l, tw_ok[tw_hover] ? NAVY : lv_color_hex(0x6B7899), 0);
+            lv_obj_remove_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
 }
 static void tw_cand_cb(lv_event_t *e);
+static void tw_big_gone(lv_event_t *e) { tw_big = tw_big_l = NULL; }
 static void tw_refresh(void) {
     char t[12];
     for (int i = 0; i < 26; i++) {
@@ -1385,6 +1397,15 @@ static void screen_type(void) {
         lv_obj_set_style_text_font(lv_obj_get_child(b, 0), i == 1 ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0);
         lv_obj_align(b, LV_ALIGN_TOP_LEFT, cx - 32, cy - 32);
     }
+    tw_big = lv_obj_create(s);                           /* the letter under the finger, big in the middle, over the words */
+    lv_obj_set_size(tw_big, 120, 120); lv_obj_center(tw_big);
+    lv_obj_set_style_radius(tw_big, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_border_width(tw_big, 0, 0);
+    lv_obj_set_style_bg_grad_dir(tw_big, LV_GRAD_DIR_VER, 0);
+    lv_obj_remove_flag(tw_big, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    tw_big_l = lv_label_create(tw_big);
+    lv_obj_set_style_text_font(tw_big_l, &lv_font_montserrat_48, 0); lv_obj_center(tw_big_l);
+    lv_obj_add_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_event_cb(tw_big, tw_big_gone, LV_EVENT_DELETE, NULL);
     tw_hover = -1;
     tw_refresh();
     show(s);
