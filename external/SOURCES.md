@@ -170,3 +170,17 @@ Byte packing used by @scure/btc-signer. Added with cards.html v0.1.0.
   - `bd389eb8cfe61883bac2f31e1369498979fe1039c19d960088e863ef5d822b4d`  lib/esm/package.json
   - `4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec`  LICENSE
   - `bf7705cfbdbddfc37e1d1ccc09edd474b4974e309a45d4f088ddaff9113d464f`  package.json
+
+## ggwave 0.4.2
+Data over sound: plays a payment to the puck. The same library and tag the puck's firmware listens with.
+
+- Folder: external/ggwave-0.4.2/
+- Not from npm (npm has no 0.4.2 release): the file comes straight from the GitHub repository at the release tag.
+- Original repository: https://github.com/ggerganov/ggwave
+- Release tag: ggwave-v0.4.2
+- Commit: 268003b4b9520d27afb67cc00c76d5abe9c4b4d3
+- Licence: MIT (LICENSE, copied from the same tag)
+- Files (SHA-256), each identical to the file at that tag and at that commit:
+  - `b0f15dcda2537a43fc67f1298845273c6e0015dca3eca97539616a548513e7e2`  ggwave.js (bindings/javascript/ggwave.js; the WebAssembly is inside it)
+  - `463a87b0f9e9c23ccf82e4cae3ea50fc4653ed63fca5e3e148f6513cf03d38ae`  LICENSE
+- To check: `curl -sL https://raw.githubusercontent.com/ggerganov/ggwave/ggwave-v0.4.2/bindings/javascript/ggwave.js | sha256sum`

@@ -326,6 +326,7 @@
       card.append(el('p', 'w_text', 'Scan this with the offline device. It shows the payment again, so you can check it before you sign.'));
       card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
       const stop = qrBox(card, built.text);
+      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound for the puck\u2019s microphone, over and over until you stop it');
       const next = btn('Next: scan the signed payment'); card.append(next);
       next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment on the offline device.', text => {
         try {
@@ -336,7 +337,7 @@
         } catch (e) { errorSheet(info.colors, 'That didn\u2019t work', e.message); }
       });
       closeBtn(card, 'Cancel');
-      return stop;
+      return () => { stop(); sound.stop(); };
     });
   }
   function confirmBroadcast(info, s, built, target) {
@@ -395,25 +396,34 @@
     });
   }
   // Import: a scan icon in the phrase box, in the copy icon's place while the box is empty (nothing to copy then).
-  // Export: a "Watch key" link under the address cards, shown while a phrase or mnemonic is on the page.
+  // Export: a watch key icon on the mnemonic card, next to its X at the top left, shown while a phrase or mnemonic is on the page.
   function addBoxIcons() {
-    const pc = $('a_pcbar'), paste = $('a_paste'), copy = $('a_copy'), box = $('a_out');
+    const pc = $('a_pcbar'), paste = $('a_paste'), copy = $('a_copy'), sw = $('a_seedWrap');
     let scanB = null, link = null;
+    const dice = $('a_dice'), tw = $('a_txtWrap'); let hl = null;
+    if (dice && tw && !$('w_hiddenLink')) {   // under New phrase in the empty box: the other way to start
+      hl = el('button', null, 'or a hidden wallet'); hl.id = 'w_hiddenLink'; hl.type = 'button';
+      hl.onclick = e => { e.stopPropagation(); openHidden(); };
+      tw.appendChild(hl);
+    }
     if (pc && paste && !$('w_scanBox')) {
       scanB = el('button'); scanB.id = 'w_scanBox'; scanB.type = 'button'; scanB.dataset.icon = '1'; scanB.innerHTML = ICON.scan; scanB.setAttribute('aria-label', 'Scan a QR code'); scanB.title = 'Scan a QR code';
       scanB.onclick = e => { e.stopPropagation(); scanIntoBox(); };
       pc.insertBefore(scanB, copy || null);
     }
-    if (box && !$('w_watchLink')) {
-      link = el('button', 'w_link'); link.id = 'w_watchLink'; link.type = 'button'; link.hidden = true;
-      link.innerHTML = ICON.watch; link.append(el('span', null, 'Watch key'));
+    if (sw && !$('w_watchKey')) {
+      link = el('button'); link.id = 'w_watchKey'; link.type = 'button'; link.hidden = true; link.dataset.icon = '1';
+      link.innerHTML = ICON.watch; link.setAttribute('aria-label', 'Watch key'); link.title = 'Watch key';
       link.onclick = e => { e.stopPropagation(); showWatchKey(); };
-      const why = $('w_why'); if (why) why.before(link); else box.after(link);
+      sw.appendChild(link);
     }
     setInterval(() => {
       const t = $('a_txt'), empty = !(t && t.value.trim());
       if (scanB) { scanB.hidden = !empty; if (copy) copy.hidden = empty; }
       if (link) { const st = window.APP_STATE ? window.APP_STATE() : {}; link.hidden = !st.master; }
+      if (hl) hl.hidden = dice.hidden || getComputedStyle(dice).display === 'none';
+      if (empty && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
+      drawInfoCards(); watchLength();
     }, 300);
   }
 
@@ -465,13 +475,17 @@
       btc: 'bc1qm9a459rznlsny4hrvgc50cdf7xss3ad35pt58r', eth: '0x239407Fd44FF059D7613F12424963281d4ac9E8d' },
     { what: 'The standard BIP39 test mnemonic', words: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
       btc: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', eth: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94' },
+    { what: 'Apparent and actual wallets (24 words)', input: 'Hidden wallet test 5', order: '1 2 3 4 24 23 22 21 5 6 7 8 20 19 18 17 9 10 11 12 16 15 14 13',
+      words: 'abstract ivory step lounge rib also another release sauce fall fluid impose buffalo history code smoke lift process can edge solid aerobic soft dynamic',
+      hiddenWords: 'abstract ivory step lounge dynamic soft aerobic solid rib also another release edge can process lift sauce fall fluid impose smoke code history buffalo',
+      btc: 'bc1qctrfrp5lpx02yp05mdkgnw9pf75uyrhrw29r3w', hbtc: 'bc1qp3sm7ttpksfvyvk0p90yhhext6z9uzv3tjpp7z' },
   ];
   // The same steps as the page itself: lowercase, NFKD, single spaces; PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1, 200,000 rounds; the first 16 bytes become 12 BIP39 words.
-  async function phraseWords(text) {
+  async function phraseWords(text, bytes = 16) {
     const p = text.normalize('NFKD').toLowerCase().replace(/\s+/g, ' ').trim(), enc = new TextEncoder();
     const key = await crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('hiu-phrase-v1'), iterations: 200000 }, key, 256));
-    return HIU.entropyToMnemonic(bits.slice(0, 16), HIU.wordlist);
+    return HIU.entropyToMnemonic(bits.slice(0, bytes), HIU.wordlist);
   }
   function cardAddress(id, words) {
     const seed = HIU.mnemonicToSeedSync(words), master = HIU.HDKey.fromMasterSeed(seed);
@@ -490,7 +504,9 @@
       const box = el('div', 'w_vector');
       box.append(el('b', null, v.what));
       if (v.input) box.append(el('div', null, 'Phrase: ' + v.input));
-      box.append(el('div', null, '12 words: ' + v.words), el('div', 'w_mono', 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc), el('div', 'w_mono', 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth));
+      if (v.order) box.append(el('div', null, 'Apparent, 24 words as written: ' + v.words), el('div', 'w_mono', 'Apparent Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc),
+        el('div', null, 'Order: ' + v.order), el('div', null, 'Actual, the same words in that order: ' + v.hiddenWords), el('div', 'w_mono', 'Actual Bitcoin m/84\'/0\'/0\'/0/0: ' + v.hbtc));
+      else box.append(el('div', null, '12 words: ' + v.words), el('div', 'w_mono', 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc), el('div', 'w_mono', 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth));
       const r = el('div', 'w_result'); box.append(r); v.out = r; list.append(box);
     });
     p('To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):');
@@ -511,8 +527,10 @@
       for (const v of VECTORS) {
         v.out.textContent = 'checking\u2026';
         try {
-          const words = v.input ? await phraseWords(v.input) : v.words;
-          const ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
+          const words = v.input ? await phraseWords(v.input, v.order ? 32 : 16) : v.words;
+          let ok;
+          if (v.order) { const hw = rearrange(words, v.order.split(' ').map(Number)); ok = words === v.words && hw === v.hiddenWords && HIU.validateMnemonic(hw, HIU.wordlist) && cardAddress('btc', words) === v.btc && cardAddress('btc', hw) === v.hbtc; }
+          else ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
           v.out.textContent = ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.';
           v.out.classList.toggle('w_bad', !ok);
         } catch (e) { v.out.textContent = 'Couldn\u2019t check: ' + e.message; }
@@ -520,6 +538,253 @@
     });
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
+  }
+
+  /* ---------- Hidden wallet ----------
+     One poem, two wallets. Its words as written are the apparent wallet; the same words in the order you
+     chose are the actual wallet. Both are valid BIP39 mnemonics: the last word of each is its own checksum.
+     Any length works (12, 15, 18, 21 or 24 words). The checksum has length/3 bits, so one poem in 16 fits at
+     12 words and one in 256 at 24, and Generate tries poems until one does.
+     The order is kept only while the page is open (never stored): it belongs on its own paper. */
+  const LENGTHS = [12, 15, 18, 21, 24];
+  // How hard the actual wallet is to find for someone who has the poem and suspects a hidden wallet:
+  // every order of the words, less the ones the checksum rules out, each needing a full wallet derivation.
+  // Bits = log2(n!) - n/3. The times assume about a million wallets a second, a strong graphics card rig.
+  const STRENGTH = {
+    12: { bits: 25, text: 'Weak. A computer could try every order in under a minute.' },
+    15: { bits: 35, text: 'Weak. One strong computer could try every order in under a day.' },
+    18: { bits: 46, text: 'Fair. Years for one strong computer, much less for a big rig.' },
+    21: { bits: 58, text: 'Strong. Thousands of years for one strong computer.' },
+    24: { bits: 71, text: 'Very strong. Tens of millions of years for one strong computer.' },
+  };
+  // A new order is random (the browser's secure random source): a pattern is the first thing someone would try.
+  function randomOrder(n) {
+    const a = Array.from({ length: n }, (_, i) => i + 1);
+    for (let i = n - 1; i > 0; i--) { const r = new Uint32Array(1); let j; do { crypto.getRandomValues(r); } while (r[0] >= Math.floor(4294967296 / (i + 1)) * (i + 1)); j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.every((x, i) => x === i + 1) ? randomOrder(n) : a;
+  }
+  const hidden = { order: null, show: 'decoy', apparent: '', valid: false, cacheKey: '', last: '', expect: '', count: '' };
+  function parseOrder(text, n) {
+    const o = String(text).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (o.length !== n || o.some(x => !Number.isInteger(x) || x < 1 || x > n) || new Set(o).size !== n) throw new Error('Use each number from 1 to ' + n + ' once, with spaces between them.');
+    if (o.every((x, i) => x === i + 1)) throw new Error('This order is the words as written, so the actual wallet would be the apparent one. Pick another order.');
+    return o;
+  }
+  const rearrange = (words, order) => { const w = words.trim().split(/\s+/); return order.map(k => w[k - 1]).join(' '); };
+  const fits = (words, order) => words.trim().split(/\s+/).length === order.length && HIU.validateMnemonic(rearrange(words, order), HIU.wordlist);
+  // Called by index.html each time it works out the seed: returns the words of the wallet to show.
+  function walletWords(seed) {
+    hidden.apparent = seed;
+    if (seed !== hidden.last) {   // new words: show the apparent wallet, unless they are the poem the hidden wallet search just made
+      hidden.show = seed === hidden.expect ? 'hidden' : 'decoy'; hidden.expect = ''; hidden.last = seed; hidden.cacheKey = '';
+    }
+    const key = seed + '|' + (hidden.order || []).join(' ');
+    if (key !== hidden.cacheKey) { hidden.cacheKey = key; hidden.valid = !!(hidden.order && window.HIU && fits(seed, hidden.order)); }
+    drawSwitch();
+    return hidden.valid && hidden.show === 'hidden' ? rearrange(seed, hidden.order) : seed;
+  }
+  // Apparent wallet | Actual wallet, under the mnemonic card, while the words fit the order.
+  function drawSwitch() {
+    const card = $('a_seedCard'); if (!card) return;
+    let bar = $('w_hiddenSwitch');
+    if (!bar) {
+      bar = el('div'); bar.id = 'w_hiddenSwitch'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Which wallet to show');
+      for (const [k, t] of [['decoy', 'Apparent wallet'], ['hidden', 'Actual wallet']]) {
+        const b = el('button', null, t); b.type = 'button'; b.dataset.k = k;
+        b.onclick = e => { e.stopPropagation(); if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); };
+        bar.append(b);
+      }
+      card.after(bar);
+    }
+    bar.hidden = !(hidden.valid && $('a_app') && $('a_app').classList.contains('has'));
+    [...bar.children].forEach(b => b.classList.toggle('on', b.dataset.k === hidden.show));
+  }
+  // The pop-up. n: the number of words to start with (the order's own length, else the length picked on the mnemonic card).
+  function openHidden(nWanted) {
+    if (!window.HIU || !window.APP_MAKE_POEM) return;
+    let n = nWanted || (hidden.order ? hidden.order.length : +$('count').value || 24);
+    if (!LENGTHS.includes(n)) n = 24;
+    sheet(colorsOf($('a_phraseCard')), card => {
+      card.append(el('h2', null, 'Hidden wallet'));
+      card.append(el('p', 'w_text', 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet.'));
+      const seg = el('div', 'w_seg'); card.append(seg);
+      const strength = el('div', 'w_strength'); card.append(strength);
+      card.append(el('p', 'w_small', 'Your order: which word comes first, second and so on. The last number is the actual wallet\u2019s checksum word. It starts as a random order, which is much harder to guess than a pattern; you can type your own.'));
+      const field = el('textarea', 'w_field w_mono'); field.rows = 2; field.spellcheck = false; field.autocapitalize = 'off'; card.append(field);
+      const shuffle = btn('Another random order', 'w_soft'); card.append(shuffle);
+      const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.')); card.append(w);
+      const err = el('div', 'w_err'); card.append(err);
+      const prog = el('div', 'w_prog'); prog.hidden = true; const fill = el('i'); prog.append(fill); const progText = el('div', 'w_small'); progText.hidden = true; card.append(prog, progText);
+      const gen = btn('Generate a hidden wallet', null, ' '); card.append(gen);
+      const box = $('a_txt'), useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
+      const cancel = closeBtn(card, 'Cancel');
+      const cur = () => hidden.apparent && hidden.apparent.split(' ').length === n ? hidden.apparent : '';
+      const setLength = k => {
+        n = k; err.textContent = '';
+        [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+        field.value = (hidden.order && hidden.order.length === n ? hidden.order : randomOrder(n)).join(' ');
+        const st = STRENGTH[n]; strength.textContent = n + ' words, about ' + st.bits + ' bits: ' + st.text;
+        strength.classList.toggle('w_weak', st.bits < 40);
+        gen.querySelector('small').textContent = 'Tries poems until one fits your order: about ' + (1 << (n / 3)) + ' on average';
+        useBox.hidden = !(box && box.value.trim() && cur());
+      };
+      for (const k of LENGTHS) { const b = el('button', null, String(k)); b.type = 'button'; b.dataset.n = k; b.onclick = () => { if (!gen.disabled) setLength(k); }; seg.append(b); }
+      shuffle.onclick = () => { field.value = randomOrder(n).join(' '); };
+      setLength(n);
+      let stop = false;
+      const getOrder = () => { try { err.textContent = ''; return parseOrder(field.value, n); } catch (e) { err.textContent = e.message; return null; } };
+      useBox.onclick = () => {
+        const o = getOrder(); if (!o) return;
+        if (fits(cur(), o)) { hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true; close(); }
+        else err.textContent = 'The ' + n + ' words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in ' + (1 << (n / 3)) + ' fits; change a word, or tap Generate a hidden wallet.';
+      };
+      gen.onclick = async () => {
+        const o = getOrder(); if (!o) return;
+        const avg = 1 << (n / 3);
+        gen.disabled = true; useBox.hidden = true; shuffle.disabled = true; field.disabled = true; prog.hidden = false; progText.hidden = false;
+        cancel.firstChild.textContent = 'Stop';
+        cancel.onclick = () => { stop = true; };
+        const t0 = Date.now();
+        for (let tries = 1; tries <= avg * 16 && !stop; tries++) {
+          const g = window.APP_MAKE_POEM(n);
+          const words = await window.APP_PHRASE_WORDS(g.text, n);
+          fill.style.width = Math.min(100, tries / avg * 70) + '%';   // a rough guide: avg tries is the average
+          progText.textContent = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + Math.round((Date.now() - t0) / 1000) + ' s';
+          if (words && fits(words, o)) {
+            hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n);
+            close(); window.APP_SHOW_GENERATED(g); return;
+          }
+          if (!$('w_sheet')) return;   // the pop-up was closed
+        }
+        if (stop) close(); else { err.textContent = 'No poem fitted after ' + avg * 16 + ' tries. Try again, or try another order.'; gen.disabled = false; field.disabled = false; shuffle.disabled = false; }
+      };
+      return () => { stop = true; };
+    });
+  }
+  // Picking another length on the mnemonic card while a hidden wallet is showing: the order no longer fits,
+  // so the pop-up opens at the new length, ready to make a hidden wallet of that many words.
+  function watchLength() {
+    const c = $('count') ? $('count').value : '';
+    if (hidden.order && hidden.count && c && c !== hidden.count && LENGTHS.includes(+c) && !$('w_sheet')) {
+      hidden.order = null; hidden.count = ''; hidden.cacheKey = '';
+      openHidden(+c);
+    }
+  }
+
+  /* ---------- the order card and the passphrase card, under the mnemonic card ----------
+     Each is one solid palette color with plain line icons in its text color: X takes it away,
+     the pencil opens its pop-up, copy copies it. Neither the order nor the passphrase is ever stored. */
+  const PENCIL = SV('<path d="M4.5 19.5l1-4L15.8 5.2a2 2 0 0 1 2.9 0l.1.1a2 2 0 0 1 0 2.9L8.5 18.5z"/><path d="M13.8 7.2l3 3"/>');
+  const XICON = SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
+  const pass = { text: '' };
+  function infoCard(id, title, colors, light, onX, onEdit, copyText_) {
+    let c = $(id); if (c) return c;
+    c = el('div', 'w_card2 ' + (light ? 'w_light' : 'w_dark')); c.id = id;
+    c.style.background = colors[0]; c.style.color = colors[1];
+    const head = el('div', 'w_head');
+    const x = el('button', 'w_cicon'); x.type = 'button'; x.innerHTML = XICON; x.setAttribute('aria-label', 'Remove'); x.title = 'Remove'; x.onclick = e => { e.stopPropagation(); onX(); };
+    const right = el('span', 'w_right');
+    const ed = el('button', 'w_cicon'); ed.type = 'button'; ed.innerHTML = PENCIL; ed.setAttribute('aria-label', 'Change'); ed.title = 'Change'; ed.onclick = e => { e.stopPropagation(); onEdit(); };
+    const cp = el('button', 'w_cicon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; cp.onclick = e => { e.stopPropagation(); copyText(copyText_(), cp); };
+    right.append(ed, cp);
+    head.append(x, el('span', 'w_title', title), right);
+    c.append(head, el('div', 'w_body'));
+    return c;
+  }
+  function drawInfoCards() {
+    const seedCard = $('a_seedCard'); if (!seedCard) return;
+    const st = window.APP_STATE ? window.APP_STATE() : {}, on = !!(st.master && $('a_app') && $('a_app').classList.contains('has'));
+    // Word order: Sage, light
+    const oc = infoCard('w_orderCard', 'Word order', ['#DBEAC8', '#31401C'], true, () => { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; }, () => openHidden(), () => (hidden.order || []).join(' '));
+    // Passphrase: Lavender, dark
+    const pc = infoCard('w_passCard', 'Passphrase', ['#2C1C40', '#D7C8EA'], false, () => { pass.text = ''; window.RECOLOR = true; }, openPassphrase, () => pass.text);
+    const sw = $('w_hiddenSwitch');
+    if (!oc.isConnected) seedCard.after(oc);
+    if (!pc.isConnected) oc.after(pc);
+    if (sw && sw.previousElementSibling !== pc) pc.after(sw);
+    oc.hidden = !(on && hidden.valid);
+    pc.hidden = !(on && pass.text);
+    const ok = (hidden.order || []).join(' ');
+    if (oc.dataset.k !== ok) {
+      oc.dataset.k = ok; const b = oc.querySelector('.w_body'); b.replaceChildren();
+      const grid = el('div', 'w_grid');
+      (hidden.order || []).forEach((n, i) => { const d = el('div'); d.append(el('small', null, (i + 1) + '.'), document.createTextNode(' ' + n)); grid.append(d); });
+      b.append(grid, el('p', 'w_note2', 'The words of the poem in this order open the actual wallet. Keep this on its own paper, apart from the poem.'));
+    }
+    if (pc.dataset.k !== pass.text) {
+      pc.dataset.k = pass.text; const b = pc.querySelector('.w_body'); b.replaceChildren();
+      b.append(el('div', 'w_passText', pass.text), el('p', 'w_note2', 'Added to the words, this opens a different wallet from the words alone. Keep it on paper too.'));
+    }
+  }
+  function openPassphrase() {
+    sheet(colorsOf($('a_seedCard')), card => {
+      card.append(el('h2', null, 'Passphrase'));
+      card.append(el('p', 'w_text', 'An optional extra word or sentence added to your words, sometimes called the 25th word. Every passphrase opens a different wallet, and no passphrase gives the usual wallet of these words. It works with any number of words, and with the actual wallet too.'));
+      const f = el('input', 'w_field'); f.type = 'text'; f.autocomplete = 'off'; f.spellcheck = false; f.autocapitalize = 'off'; f.placeholder = 'Passphrase'; f.value = pass.text; card.append(f);
+      const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can\u2019t be opened, and this page doesn\u2019t keep it.')); card.append(w);
+      const go = btn(pass.text ? 'Use this passphrase' : 'Add passphrase'); card.append(go);
+      go.onclick = () => { pass.text = f.value; window.RECOLOR = true; close(); };
+      if (pass.text) { const rm = btn('Remove passphrase', 'w_soft'); rm.onclick = () => { pass.text = ''; window.RECOLOR = true; close(); }; card.append(rm); }
+      closeBtn(card, 'Cancel');
+      setTimeout(() => f.focus(), 50);
+    });
+  }
+
+
+  /* ---------- sound to the puck (js/sound.js) ---------- */
+  // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.
+  function soundButton(card, text, label, note) {
+    const b = btn(label, 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
+    card.append(b, status);
+    let player = null, starting = false;
+    const stop = () => { if (player) { player.stop(); player = null; } b.firstChild.textContent = label; status.hidden = true; };
+    b.onclick = async () => {
+      if (player) return stop();
+      if (starting || !window.PUCK_SOUND) return;
+      starting = true; b.firstChild.textContent = 'Starting\u2026';
+      try {
+        player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
+          status.hidden = false; status.textContent = 'Part ' + (i + 1) + ' of ' + n + (round > 1 ? ', round ' + round : '');
+        });
+        b.firstChild.textContent = 'Stop the sound';
+      } catch (e) { status.hidden = false; status.textContent = 'Can\u2019t play sound here: ' + e.message; b.firstChild.textContent = label; }
+      starting = false;
+    };
+    return { stop };
+  }
+  // Sound test: type anything and play it to the puck with the same frames as a payment.
+  function openSoundTest() {
+    sheet(['#C8D3EA', '#1C2840'], card => {
+      card.append(el('h2', null, 'Sound test'));
+      card.append(el('p', 'w_text', 'Type anything and play it to the puck, the way a payment goes. On the puck, open its sound test to see what it heard and how long it took.'));
+      const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello puck'; f.spellcheck = false; card.append(f);
+      const stats = el('div', 'w_strength'); card.append(stats);
+      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to the puck', 'Plays it over and over until you stop it');
+      closeBtn(card);
+      let t = null, n = 0;
+      const update = () => {
+        clearTimeout(t); ctl.stop();
+        const mine = ++n, bytes = new TextEncoder().encode(f.value).length;
+        stats.textContent = bytes + ' bytes of text\u2026';
+        t = setTimeout(async () => {
+          try {
+            const m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(f.value));
+            if (mine !== n) return;
+            stats.textContent = bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label and check, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
+          } catch (e) { stats.textContent = 'Can\u2019t work out the sound here: ' + e.message; }
+        }, 300);
+      };
+      f.oninput = update; update();
+      return () => ctl.stop();
+    });
+  }
+  function addSoundTest() {
+    if ($('w_soundTest')) return;
+    const b = el('button', 'w_link'); b.id = 'w_soundTest'; b.type = 'button';
+    b.innerHTML = SV('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>');
+    b.append(el('span', null, 'Sound test for the puck'));
+    b.onclick = e => { e.stopPropagation(); openSoundTest(); };
+    const v = $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
   }
 
   /* ---------- why it is safe, under the cards ---------- */
@@ -531,12 +796,12 @@
       'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software and its customer list.',
       'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.',
       'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.',
-      'Done with a payment? Reset the offline device again. The phrase in your head is the backup, so the device holds no keys at all until the next time you type it.',
+      'Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.',
       'Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.',
     ].forEach(t => d.append(el('p', null, t)));
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
   }
-  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { addWhy(); addVerify(); addBoxIcons(); keepWatchKey(); }, 300));
-  window.WALLET_UI = { decorate };
+  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { addWhy(); addVerify(); addSoundTest(); addBoxIcons(); keepWatchKey(); }, 300));
+  window.WALLET_UI = { decorate, openHidden, walletWords, openPassphrase, passphrase: () => pass.text };
 })();

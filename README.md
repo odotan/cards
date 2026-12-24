@@ -1,8 +1,9 @@
 # Natural language to BIP39 seed phrase
 
-Turns a sentence you can remember into a BIP-39 seed phrase and a wallet:
+Turns a sentence into a BIP-39 seed phrase and a wallet:
 addresses and QR codes for each coin, Receive and Send, and signing on a device
-that stays offline. Everything is worked out in the page.
+that stays offline. Everything is worked out in the page. The phrase is never
+meant to be memorised: it is always written down on paper, by hand or printed.
 
 ## Files written for this project ("created by me")
 
@@ -17,6 +18,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `css/wallet-ui.css` | The wallet's pop-ups, and the sections under the cards |
 | `js/page.js` | Phrase to seed, the sentence generator, coins and addresses |
 | `js/wallet.js` | Coins, payments, signing, block explorers and animated QR codes |
+| `js/sound.js` | Plays a payment or a test message to the puck as sound (ggwave frames) |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
 | `dictionaries/*.js` | Word lists for the random phrases |
@@ -40,6 +42,7 @@ published npm packages below, each in its own folder named with its version.
 | @scure/btc-signer | 1.3.2 | Bitcoin, Litecoin, Dogecoin and Dash payments |
 | micro-packed | 0.6.3 | Used by @scure/btc-signer |
 | @paulmillr/qr | 0.3.0 | QR codes: drawing, and reading with the camera |
+| ggwave | 0.4.2 | Sound to the puck (from its GitHub tag; npm has no 0.4.2) |
 
 - `external/HASHES.sha256` holds the SHA-256 of every outside file. Check them with
   `cd external && sha256sum -c HASHES.sha256`.

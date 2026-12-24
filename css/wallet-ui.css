@@ -45,7 +45,12 @@
 #w_sheet .w_cam[hidden] { display: none; }
 #w_sheet .w_cam video { width: 100%; height: 100%; object-fit: cover; }
 #w_sheet .w_aim { position: absolute; inset: 18%; border: 2px solid #ffffffcc; border-radius: 14px; }
-/* The watch key link under the address cards, in the page's own navy, like the New phrase link */
+/* The watch key icon on the mnemonic card: top left, beside the X, in the card's own text color like its other icons */
+#a_seedWrap #w_watchKey { position: absolute; top: 6px; left: 46px; z-index: 2; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#a_seedWrap #w_watchKey:active { background: #00000014; }
+#a_seedWrap #w_watchKey[hidden], .printing #w_watchKey { display: none !important; }
+@supports (corner-shape: squircle) { #a_seedWrap #w_watchKey { corner-shape: squircle; } }
+/* Text links under the address cards (Forget this watch key), in the page's own navy, like the New phrase link */
 #a_app .w_link { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px auto 0; padding: 8px 12px; border: 0; background: transparent; color: #1C2840; font: inherit; font-family: -apple-system, system-ui, sans-serif; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #a_app .w_link[hidden], #a_txtWrap #a_pcbar button[hidden] { display: none !important; }
 #a_app .w_link svg { width: 20px; height: 20px; }
@@ -64,4 +69,36 @@
 #a_app .w_vector .w_mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
 #a_app .w_result { margin-top: 4px; font-weight: 700; }
 #a_app .w_result.w_bad { color: #E5484D; filter: brightness(1.15); }
+/* Hidden wallet: the link under New phrase, the progress bar, and the Decoy | Hidden switch under the mnemonic card */
+#a_app #w_hiddenLink { position: absolute; left: 50%; top: calc(58% + 30px); transform: translateX(-50%); z-index: 3; padding: 6px 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-family: -apple-system, system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; opacity: .85; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+#a_app #w_hiddenLink[hidden], .printing #w_hiddenLink { display: none !important; }
+#w_sheet .w_prog { height: 6px; border-radius: 3px; border: 1.5px solid currentColor; overflow: hidden; }
+#w_sheet .w_prog[hidden] { display: none; }
+#w_sheet .w_prog i { display: block; height: 100%; width: 0; background: currentColor; transition: width .2s; }
+#a_app #w_hiddenSwitch { display: flex; gap: 4px; margin: 12px auto 0; padding: 3px; max-width: 320px; border: 1.5px solid #1C2840; border-radius: 14px; font-family: -apple-system, system-ui, sans-serif; }
+#a_app #w_hiddenSwitch[hidden], .printing #w_hiddenSwitch { display: none !important; }
+#a_app #w_hiddenSwitch button { flex: 1; min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: #1C2840; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#a_app #w_hiddenSwitch button.on { background: #1C2840; color: #C8D3EA; }
+@supports (corner-shape: squircle) { #a_app #w_hiddenSwitch, #a_app #w_hiddenSwitch button { corner-shape: squircle; } }
+/* The word order card and the passphrase card, under the mnemonic card: one solid palette color each, icons in its text color */
+#a_app .w_card2 { margin: 12px 0 0; padding: 6px 6px 14px; border-radius: 22px; box-shadow: 0 1px 3px #1C284026, 0 6px 16px #1C28401f; font-family: -apple-system, system-ui, sans-serif; }
+#a_app .w_card2.w_light { background-image: linear-gradient(135deg, #ffffff59 0%, #ffffff00 55%, #0000001a 100%) !important; }
+#a_app .w_card2.w_dark { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }
+#a_app .w_card2[hidden], .printing .w_card2 { display: none !important; }
+@supports (corner-shape: squircle) { #a_app .w_card2 { corner-shape: squircle; border-radius: 26px; } }
+#a_app .w_card2 .w_head { display: flex; align-items: center; justify-content: space-between; position: relative; min-height: 40px; }
+#a_app .w_card2 .w_title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; pointer-events: none; }
+#a_app .w_card2 .w_right { display: flex; gap: 2px; }
+#a_app .w_card2 .w_cicon { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#a_app .w_card2 .w_cicon:active { background: #00000014; }
+#a_app .w_card2 .w_body { padding: 2px 12px 0; }
+#a_app .w_card2 .w_grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 4px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#a_app .w_card2 .w_grid small { font-size: 11px; font-weight: 500; opacity: .6; }
+#a_app .w_card2 .w_passText { font-size: 18px; font-weight: 600; word-break: break-word; white-space: pre-wrap; }
+#a_app .w_card2 .w_note2 { margin: 10px 0 0; font-size: 13px; line-height: 1.35; opacity: .8; }
+#w_sheet .w_strength { font-size: 14px; font-weight: 600; line-height: 1.35; }
+#w_sheet .w_strength.w_weak { color: #E5484D; filter: brightness(1.15); }
+#w_sheet .w_center { text-align: center; font-weight: 600; opacity: 1; }
+#w_sheet .w_center[hidden] { display: none; }
+#a_app #w_soundTest { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { #w_sheet .w_card { animation: none; } }

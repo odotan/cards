@@ -2,6 +2,54 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.257 (2026-12-24)
+Sound to the puck.
+
+- "Play to the puck" on the online phone's "Payment to sign" sheet, under the QR code. It plays the payment as sound for the puck's microphone, over and over until you tap "Stop the sound", and shows "Part n of m" (and the round) as each part plays, so a part the puck missed comes round again. The QR code stays, for a phone used as the offline device. Closing the sheet stops the sound.
+- "Sound test for the puck", under Verify it yourself, opens a screen where you type anything and play it to the puck the same way a payment goes. It shows the bytes of text, the bytes in sound with the label and check, how many parts, and how long one round plays. The puck's own sound test (puck v0.0.2, Home, Sound test) shows what it heard.
+- The sound is ggwave 0.4.2, protocol Audible Fast, the same library and tag the puck listens with, with the same frames: 0xC4, message id, part, count and up to 124 bytes each, and a 4-byte SHA-256 check over the whole message. A test message is CARDS:TEST1 followed by the typed text.
+- New outside file: external/ggwave-0.4.2/ggwave.js (its WebAssembly is inside it) and its licence, taken unchanged from github.com/ggerganov/ggwave at tag ggwave-v0.4.2, commit 268003b4, with their SHA-256 in external/HASHES.sha256 and external/SOURCES.md. It loads only when sound is first played.
+- New file js/sound.js holds the framing and the player.
+
+## v1.0.256 (2026-12-22)
+A hidden wallet can now have 12, 15, 18, 21 or 24 words, not only 24.
+
+- The hidden wallet pop-up has a row of lengths at the top, starting on the length picked on the mnemonic card. The order field, "Another random order" and the order card all follow the length: the order uses the numbers 1 to 12 for 12 words, and so on.
+- Under the lengths, one line says how hard the actual wallet is for someone who has the poem and suspects a hidden wallet, worked out as every order of the words less the ones the checksum rules out, at about a million wallets a second: 12 words about 25 bits (weak, under a minute), 15 about 35 bits (weak, under a day), 18 about 46 bits (fair, years for one computer), 21 about 58 bits (strong, thousands of years), 24 about 71 bits (very strong). The two weak lengths show in red.
+- Shorter poems fit sooner: about one in 16 at 12 words, up to one in 256 at 24, and the Generate button says how many tries to expect.
+- Picking another length on the mnemonic card while a hidden wallet shows no longer just removes the apparent and actual switch: the pop-up opens at the new length, with a new random order, ready to make a hidden wallet of that many words.
+
+## v1.0.255 (2026-12-22)
+The hidden wallet pop-up now starts with a random word order, made from the browser's secure random source with no bias, in place of the 1 2 3 4 24 23 22 21 pattern, because a pattern is the first thing someone would try. "Another random order" makes a new one, and you can still type your own. An order you already set stays as it is when you open the pop-up again.
+
+## v1.0.254 (2026-12-22)
+- The two wallets of a hidden wallet poem are now called the apparent wallet (the 24 words as written) and the actual wallet (the same words in your order), on the switch, in the pop-up and in Verify it yourself.
+- New "Word order" card under the mnemonic card, in Sage, while a poem fits an order. It shows the 24 numbers in rows of six, each with its place, and a line saying to keep it on its own paper, apart from the poem. Its X takes the order away (back to the apparent wallet), the pencil opens the hidden wallet pop-up to change it, and copy copies the numbers.
+- The hidden wallet pop-up now says that a random order is much harder to guess than a pattern.
+- Optional passphrase, sometimes called the 25th word: "Passphrase…" at the bottom of the mnemonic card's word-count list. It is the standard BIP39 passphrase, so it works with any number of words and with the actual wallet too, and every passphrase opens a different wallet. Once added, a "Passphrase" card in Lavender shows it under the mnemonic card, with X to remove it, the pencil to change it and copy. The address cards, Receive, Send, the private key backs and the watch key all follow the wallet the passphrase opens. The pop-up says to write it on paper exactly as typed.
+- The page never stores the order or the passphrase. Clearing the phrase box takes both away.
+
+## v1.0.253 (2026-12-22)
+Hidden wallet: one poem, two wallets. Its 24 words as written open a decoy wallet; the same 24 words in an order you choose open a hidden wallet. Both are valid BIP39 mnemonics, each with its own checksum word.
+
+- To start: "or a hidden wallet" under New phrase in the empty phrase box, or "Hidden wallet…" at the bottom of the mnemonic card's word-count list.
+- The pop-up asks for your order: which word comes first, second and so on, as the numbers 1 to 24. It starts with 1 2 3 4 24 23 22 21 5 6 7 8 20 19 18 17 9 10 11 12 16 15 14 13, and "Random order" makes a new one from the browser's secure random source. A red note says to write the order on its own paper, kept apart from the poem, because the page doesn't keep it.
+- "Generate a hidden wallet" tries poems until one's 24 words are also valid in your order. About one in 256 fits, so it usually takes a minute or two; a bar and a count show progress, and Stop ends it. Each try goes through the same slow phrase-to-seed step as always, so the poem alone, with the order, recreates both wallets.
+- With a phrase already in the box, "Check the phrase in the box" tests it against your order, and says plainly if it doesn't fit.
+- Once a poem fits, a "Decoy wallet | Hidden wallet" switch sits under the mnemonic card. It shows the hidden wallet first. The mnemonic card, the address cards, Receive, Send, the private key backs and the watch key all follow the wallet the switch shows. Any other new phrase starts on the decoy, and the switch goes away when the words no longer fit.
+- Verify it yourself has a third test vector: the phrase "Hidden wallet test 5", its decoy and hidden 24 words in the order above, and the first Bitcoin address of each, checked live by the page.
+- js/page.js now shares its poem maker and its phrase-to-words step with the rest of the page (Generate uses the same two functions, so nothing about Generate changed).
+
+## v1.0.252 (2026-12-22)
+The watch key moved onto the 12-word mnemonic card. It is now a plain line icon (a small QR code) at the card's top left, right next to the X, in the card's own text color like its other icons, so the label stays centered and the copy and share icons stay on the right. Tapping it opens the watch key as before: a QR code with a copy icon, in the card's colors turned around. The "Watch key" link under the address cards is gone. "Forget this watch key" stays under the cards on the online device.
+
+## v1.0.251 (2026-12-22)
+Nothing in the app is meant to be memorised or kept in your head, not even the phrase: it is always written down on paper, by hand or printed. The wording now says so everywhere.
+
+- "Why this is the safest wallet": the last point now says that your phrase, written by hand or printed on paper, is the backup (it said "the phrase in your head").
+- The hidden generator's hints and the wallet sheet notes no longer ask you to remember or memorise anything: the phrase is typed exactly as written down, and the split-sheet key is written on its own paper, kept apart from the sheets.
+- The page description and the README say the same.
+
 ## v1.0.250 (2026-12-22)
 One page, one version, one change log. The wallet is now part of the app itself.
 

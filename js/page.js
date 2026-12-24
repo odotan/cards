@@ -860,12 +860,14 @@ window.addEventListener('DOMContentLoaded', function () {
     };
     $('slotOwn').onkeydown = e => { if (e.key === 'Enter') $('slotUse').click(); };
 
-    $('genPhrase').onclick = () => {
-      const target = ENTROPY_BYTES[Number($('count').value)] * 8;
-      const length = Number($('count').value);
+    // Make a random poem strong enough for this many seed words (nothing on the page changes).
+    function makePoem(length) {
       const allow = document.querySelector('input[name="bipMode"]:checked').value === 'allow';
       const rhyme = !!($('rhyme') && $('rhyme').checked);
-      const generated = makeRunOn(target, $('case').checked, allow ? Math.max(1, Math.floor(length / 12)) : 0, rhyme);
+      return makeRunOn(ENTROPY_BYTES[length] * 8, $('case').checked, allow ? Math.max(1, Math.floor(length / 12)) : 0, rhyme);
+    }
+    // Put a poem made by makePoem in the phrase box and work out its seed.
+    function usePoem(generated) {
       $('phrase').value = generated.text;
       generatedBits = generated.bits;
       edit = { segments: generated.segments, bits: generated.bits, cap: generated.cap,
@@ -874,7 +876,15 @@ window.addEventListener('DOMContentLoaded', function () {
       showWords();
       setSeedSource('phrase');
       runPhrase();
-    };
+    }
+    // The seed words of a phrase, with the same settings as the page, without showing them. The hidden wallet search uses these.
+    async function phraseSeedWords(text, length) {
+      const phrase = normalisePhrase(text, $('case').checked, $('punct').checked);
+      if (!phrase) return '';
+      return entropyToMnemonic((await stretchPhrase(phrase, $('stretch').checked)).slice(0, ENTROPY_BYTES[length]), wordlist);
+    }
+    window.APP_MAKE_POEM = makePoem; window.APP_USE_POEM = usePoem; window.APP_PHRASE_WORDS = phraseSeedWords;
+    $('genPhrase').onclick = () => usePoem(makePoem(Number($('count').value)));
 
     // Generate random seed words directly, with the seed length chosen in this section.
     // Their public key comes from SHA-256 of the entropy, as for a phrase-derived seed.

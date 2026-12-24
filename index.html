@@ -17,7 +17,7 @@
   loaded, it keeps working offline.
 
   What it does
-    A. Your phrase      Turns a memorised sentence into a BIP-39 seed phrase.
+    A. Your phrase      Turns a sentence, written down on paper, into a BIP-39 seed phrase.
     B. Convert          Two separate steps: phrase to seed, then seed to address and QR.
     C. Wallet sheets    Builds the master sheet (the whole seed). With two or more
                         sheets, the seed is split across split sheets, and the master
@@ -65,14 +65,14 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.250';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.257';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
       const v = document.querySelector('#a_title span'); if (v) v.textContent = PAGE_VERSION;  /* the app heading too */
     });
   </script>
-  <meta name="claude:search" content="Offline page that turns a memorized phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
+  <meta name="claude:search" content="Offline page that turns a written-down phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
   <link rel="stylesheet" href="css/style.css">
   <!-- Which file each outside library name comes from (used by js/libraries.js). -->
   <script type="importmap">
@@ -714,7 +714,7 @@
     <div class="orb"></div>
     <div>
       <h1 id="pageTitle">Natural language to BIP39 seed phrase</h1>
-      <div class="sub">A sentence you can remember becomes the same seed for anyone who types it exactly.</div>
+      <div class="sub">A sentence you write down becomes the same seed for anyone who types it exactly.</div>
     </div>
   </header>
 
@@ -759,7 +759,7 @@
         This section is greyed out until you clear the seed.
         <button class="ghost" id="unlockPhrase">Clear seed and type a phrase</button>
       </p>
-      <textarea id="phrase" placeholder="several unrelated words, typed the way you will remember them"></textarea>
+      <textarea id="phrase" placeholder="several unrelated words, typed exactly as you wrote them down"></textarea>
       <p class="note" id="wordHelp" hidden>Click a word below to change it. Randomize keeps the strength. A word you pick from the list or type yourself adds no strength, so the bits shown go down.</p>
       <div class="wordbox" id="wordBox" hidden></div>
       <div class="slotpanel" id="slotPanel" hidden>
@@ -819,11 +819,11 @@
     <!-- ===================================================
          SECTION F: wallet sheets
          The master sheet, or split sheets plus the master sheet,
-         with a memorised key for the split pattern.
+         with a written key for the split pattern.
          =================================================== -->
     <section class="card wide" id="wallet">
       <h2>Wallet sheets</h2>
-      <p class="note">Choose 1 sheet for the master sheet alone, which holds the whole seed. Choose 2, 3 or 4 to split the seed across split sheets. The master sheet is always made too: it holds the whole seed, with its address and QR code. Split sheets are complete 24-word phrases, so each looks like a real wallet backup. Recovery needs only pen, paper and the key you memorise.</p>
+      <p class="note">Choose 1 sheet for the master sheet alone, which holds the whole seed. Choose 2, 3 or 4 to split the seed across split sheets. The master sheet is always made too: it holds the whole seed, with its address and QR code. Split sheets are complete 24-word phrases, so each looks like a real wallet backup. Recovery needs only pen, paper and the key you wrote down.</p>
 
       <!-- Seed source: paste, reuse the words above, or generate a random seed -->
       <textarea id="seedIn" style="min-height: 70px; margin-top: 12px" placeholder="paste your seed words, use the words from above, or generate a random seed"></textarea>
@@ -919,7 +919,7 @@
         <button class="ghost" id="printMaster">Print master sheet</button>
       </div>
       <pre id="keyText" class="mono" hidden style="white-space: pre-wrap; margin-top: 10px"></pre>
-      <p class="warn">Keep the master sheet apart from the decoy sheets, in separate files or on separate paper. Never keep the key with any sheet. Memorise the key, then clear it from the screen.</p>
+      <p class="warn">Keep the master sheet apart from the decoy sheets, in separate files or on separate paper. Never keep the key with any sheet. Write the key on its own paper, kept apart from the sheets, then clear it from the screen.</p>
     </section>
 
   </main>
@@ -946,6 +946,7 @@
   <!-- The wallet: js/wallet.js does the coins, payments and network; js/wallet-ui.js adds Receive and Send to each card. -->
   <script type="module" src="js/wallet.js"></script>
   <link rel="stylesheet" href="css/wallet-ui.css">
+  <script src="js/sound.js"></script>
   <script src="js/wallet-ui.js"></script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
@@ -1489,10 +1490,14 @@
         // v1.0.81: a pasted BIP39 seed phrase (12 to 24 words, all from the BIP39 list) is used as the seed itself, not as a poem
         const pasted = PASTED_SEED ? pastedSeed() : null;
         if (pasted) seed = pasted.words;
+        // v1.0.253: a hidden wallet: the same 24 words in the order set in the hidden wallet pop-up (js/wallet-ui.js decides which wallet is showing)
+        if (window.WALLET_UI && seed) seed = window.WALLET_UI.walletWords(seed);
         if ($('a_countPick')) $('a_countPick').value = pasted ? String(pasted.words.split(' ').length) : $('count').value;
         const pl = document.querySelector('#a_txtWrap .a_boxLabel'); if (pl) pl.textContent = pasted ? 'BIP39 mnemonic' : 'Phrase';
-        if (seed === shownSeed) return;
-        shownSeed = seed;
+        const pp = window.WALLET_UI ? window.WALLET_UI.passphrase() : '';   // v1.0.254: the optional passphrase (25th word) is part of what makes the wallet
+        const seedKey = seed && pp ? seed + '\n' + pp : seed;
+        if (seedKey === shownSeed) return;
+        shownSeed = seedKey;
         // v1.0.208: colors change only on Generate or refresh (all cards) and on a word-count change (the mnemonic and address cards); typing, pasting or editing keeps every color
         if (seed && (window.RECOLOR || !$('a_seedCard')._base)) paintCard($('a_seedCard'));
         $('a_status').textContent = seed ? '' : ($('phrase').value ? 'making your 12 words…' : '');
@@ -1510,7 +1515,7 @@
         } else $('a_seed').textContent = seed || '';
         master = null;
         if (seed && ROWS.length) {
-          try { seedBytes = HIU.mnemonicToSeedSync(seed); master = HIU.HDKey.fromMasterSeed(seedBytes); }
+          try { seedBytes = HIU.mnemonicToSeedSync(seed, pp); master = HIU.HDKey.fromMasterSeed(seedBytes); }
           catch (e) { $('a_status').textContent = 'addresses failed: ' + e.message; }
         }
         ROWS.forEach(fillRow); fitTxt();
@@ -1565,7 +1570,9 @@
           sl.classList.add('a_seedLabel'); sl.textContent = '';
           const wrap = document.createElement('span'); wrap.className = 'a_coinWrap a_countWrap';
           const sel = document.createElement('select'); sel.id = 'a_countPick'; sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Number of seed words');
-          [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-WORD';  /* v1.0.218: reads as one name with the line under it, "12-WORD MNEMONIC" (was "12 WORDS") */ sel.append(o);  /* v1.0.194: "Mnemonic" sits on its own line above */ });  // v1.0.121: the whole label is the dropdown, arrow at the end
+          [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-WORD';  /* v1.0.218: reads as one name with the line under it, "12-WORD MNEMONIC" (was "12 WORDS") */ sel.append(o);  /* v1.0.194: "Mnemonic" sits on its own line above */ });
+          { const o = document.createElement('option'); o.value = 'hidden'; o.textContent = 'Hidden wallet\u2026'; sel.append(o); }
+          { const o = document.createElement('option'); o.value = 'pass'; o.textContent = 'Passphrase\u2026'; sel.append(o); }  // v1.0.254: the optional 25th word  // v1.0.253: opens the hidden wallet pop-up (js/wallet-ui.js)  // v1.0.121: the whole label is the dropdown, arrow at the end
           sel.value = $('count').value;
           wrap.append(sel); wrap.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
           // v1.0.215: two lines, the word count on top and MNEMONIC under it, with the arrow beside both; the dropdown covers the whole block, so a tap anywhere on it opens the picker
@@ -1580,6 +1587,8 @@
           sel.onchange = function () {
             sel.blur();  // v1.0.107
             // v1.0.200: no confirm and nothing removed: the phrase above stays exactly as it is, only the mnemonic (and its addresses) is worked out again at the new length
+            if (sel.value === 'hidden') { sel.value = prevCount; if (window.WALLET_UI) window.WALLET_UI.openHidden(); return; }
+            if (sel.value === 'pass') { sel.value = prevCount; if (window.WALLET_UI) window.WALLET_UI.openPassphrase(); return; }   // v1.0.253: not a length, it opens the hidden wallet pop-up
             if (pastedSeed()) { sel.value = prevCount; return; }   // a pasted mnemonic keeps its own number of words
             prevCount = sel.value; window.RECOLOR = true; applyCount();
           };
@@ -1608,6 +1617,8 @@
         syncLabels(); setInterval(syncLabels, 250);
         if ($('a_txt')) $('a_txt').addEventListener('input', syncLabels);
       }
+      // v1.0.253: show a poem that the hidden wallet search made, exactly as Generate shows its own
+      window.APP_SHOW_GENERATED = function (gen) { window.APP_USE_POEM(gen); paintCard($('a_phraseCard')); window.RECOLOR = true; $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt); };
       $('a_go').onclick = function () {
         const run = function () {
           $('genPhrase').click();
