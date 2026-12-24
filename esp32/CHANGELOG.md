@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.314 (2026-12-24), development build
+
+- **Update software moved into Settings** (Ofir 14:39). Home keeps only the main choices: Sign a payment, Watch
+  key, Addresses and Settings with a seed; Create a wallet, I have a wallet and Settings without one. Settings
+  now has Display, Colors, Sound, Seed and card, Update software, Extras and Back, so a screen can hold seven
+  marbles now.
+- Not tried on the board yet.
+
 ## v1.0.313 (2026-12-24), development build
 
 Ofir 14:37: on screens where a code fills most of the display, the buttons are edge domes, the second standard

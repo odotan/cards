@@ -1848,7 +1848,7 @@ static void menu_tap(lv_event_t *e) {
    The choices are round buttons of different sizes, the first and biggest the way most people go. They drop
    in from the top one after another, bounce off each other and the round edge like rubber marbles in a bowl,
    and settle at the bottom. They can be tapped while they fall. The same drop every time: no randomness. */
-#define MM_MAX 6
+#define MM_MAX 7
 /* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned; } mm_ball;
@@ -1942,8 +1942,8 @@ static void mm_touch(lv_event_t *e) {
     }
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
-    static const uint8_t sizes[MM_MAX][MM_MAX] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 } };
-    static const int8_t sx[MM_MAX] = { -18, 34, -46, 52, -6, 20 }, svx[MM_MAX] = { 30, -60, 80, -90, 20, -40 };
+    static const uint8_t sizes[MM_MAX][MM_MAX] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
+    static const int8_t sx[MM_MAX] = { -18, 34, -46, 52, -6, 20, -30 }, svx[MM_MAX] = { 30, -60, 80, -90, 20, -40, 60 };
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
     mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_scr = s;
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
@@ -3125,6 +3125,9 @@ static const menu_item set_items[] = {
     { "Colors", screen_colours, 0 },
     { "Sound", screen_set_sound, 0 },
     { "Seed and card", screen_set_seed, 0 },
+#if CONFIG_PUCK_DEV_UPDATE
+    { "Update software", screen_update, 0 },
+#endif
     { "Extras", screen_set_extras, 0 },
     { "Back", done_cb, 0 },
 };
@@ -3562,10 +3565,7 @@ static void screen_home(void) {
         home_items[home_n++] = (menu_item){ "Create a wallet", screen_create, 0 };
         home_items[home_n++] = (menu_item){ "I have a wallet", screen_have, 0 };
     }
-    home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };
-#if CONFIG_PUCK_DEV_UPDATE
-    home_items[home_n++] = (menu_item){ "Update software", screen_update, 0 };
-#endif
+    home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };   /* Update software lives in Settings (Ofir, Dec 24) */
     if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "never saved, gone when unplugged" : "kept inside the puck", PUCK_VERSION);
     else snprintf(b, sizeof b, "Do you have a wallet already?\npuck v%s" PUCK_BUILD, PUCK_VERSION);
     marble_menu(s, "PUCK", home_items, home_n, b);
