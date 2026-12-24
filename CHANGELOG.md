@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.269 (2026-12-24)
+Fixes the app turning down the puck's key.
+
+- The puck writes its key in base32 with = padding at the end (CARDS:KEY1:...JQ====). The app only took the key without the padding, so even when the scanner read the puck's code, it treated it as "not a puck key". It now takes the key with or without the padding. Checked on the puck's exact screen picture of its key code: our reader reads it, and the app now takes the key.
+- Tested further: on copies of that picture made blurry or small, the app's QR reader does worse than a phone's own camera. A stronger open-source reader may come next.
+
 ## v1.0.268 (2026-12-24)
 Reading a QR on a bright screen that burns out the picture.
 

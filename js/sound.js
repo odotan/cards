@@ -35,7 +35,8 @@
   }
   // The key from the puck's QR, or null if the text isn't one.
   function readKey(text) {
-    const m = /^CARDS:KEY1:([A-Z2-7]+)$/i.exec((text || '').trim());
+    // The puck writes the key in base32 with its = padding at the end (CARDS:KEY1:...JQ====); take it with or without.
+    const m = /^CARDS:KEY1:([A-Z2-7]+)=*$/i.exec((text || '').trim());
     if (!m) return null;
     try { const k = HIU.base32nopad.decode(m[1].toUpperCase()); return k.length === 32 ? k : null; } catch (e) { return null; }
   }
