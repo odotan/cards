@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.307';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.308';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -296,6 +296,12 @@
     #a_meterFill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .2s, background .2s; }
     #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print { #a_meter { display: none; } }
+    /* v1.0.308 (Ofir): say on the card that the poem can be changed, and that a change makes a different seed */
+    #a_editHint { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 6px 8px 2px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: center; cursor: pointer; }
+    #a_editHint[hidden] { display: none; }
+    #a_editHint svg { flex: none; margin-top: 1px; }
+    @media print { #a_editHint { display: none !important; } }
+    #a_app.keyMode #a_editHint { display: none !important; }
     /* v1.0.31: the start-over icon is a thin circular arrow with no background. */
     #a_reset { background: transparent !important; color: #9aa4b5; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
     #a_reset:active { background: #ffffff14 !important; }
@@ -703,6 +709,7 @@
         <textarea id="a_txt" rows="1" placeholder="Type or paste any phrase, BIP39 mnemonic, private key or watch key, or tap below to generate a new phrase."></textarea>
         <div id="a_pcbar"><button id="a_paste" data-icon="1" aria-label="Paste" title="Paste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v.7"/><path d="M9.5 11h5M9.5 14.5h5"/></svg></button><button id="a_copy" data-icon="1" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5c0-1.1-.9-2-2-2h-7c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2"/></svg></button></div>
         <div id="a_meter" hidden><div id="a_meterBar"><i id="a_meterFill"></i></div><div id="a_meterText"></div></div>
+        <div id="a_editHint" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg><span></span></div>
       </div>
     </div>
     <div id="a_status"></div>
@@ -1736,7 +1743,19 @@
         if (on) { v.innerHTML = ''; for (const line of t.value.split('\n')) { const d = document.createElement('div'); d.textContent = line || '\u00a0'; d.style.setProperty('--i', v.children.length); v.appendChild(d); } }
         w.classList.toggle('view', on);
       }
-      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_dice')) $('a_dice').hidden = !!t.value.trim(); if ($('a_genIcon')) $('a_genIcon').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); }
+      function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_dice')) $('a_dice').hidden = !!t.value.trim(); if ($('a_genIcon')) $('a_genIcon').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); paintEditHint(); }
+      // v1.0.308 (Ofir): make it clear that any word of a generated poem can be changed. The seed comes from the text itself
+      // (lowercase, single spaces), so a change of a word or a sign gives a different seed; capitals and line breaks don't.
+      function paintEditHint() {
+        const h = $('a_editHint'), t = $('a_txt'); if (!h || !t) return;
+        const norm = x => x.toLowerCase().normalize('NFKD').replace(/\s+/g, ' ').trim();
+        if (lastPoem === null || !t.value.trim()) { h.hidden = true; return; }
+        h.hidden = false;
+        h.lastChild.textContent = norm(t.value) === norm(lastPoem)
+          ? 'Tap the poem to change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.'
+          : 'You changed the poem, so this is a different seed. Write down the poem as it is now.';
+        if (!h._on) { h._on = 1; h.onclick = () => { const w = $('a_txtWrap'); if (w) w.classList.remove('view'); t.focus(); fitTxt(); }; }
+      }
       // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
@@ -1792,6 +1811,7 @@
         try {
           if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
           const t = await navigator.clipboard.readText();
+          if (lastPoem !== null && t.trim() !== String(lastPoem).trim()) lastPoem = null;  // v1.0.308: pasted text is not an edit of the poem
           $('a_txt').value = t; fitTxt(); send(t); $('a_status').textContent = '';
         } catch (e) {
           const x = $('a_txt'); x.focus(); // v1.0.66: no select(), which popped the full edit menu on iPhone

@@ -2,6 +2,27 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.308 (2026-12-24)
+The poem card now says that any word can be changed.
+
+- Under a generated poem, a line with a pencil says: "Tap the poem to change any word you like. A changed poem makes a different seed, so write down the poem as it ends up." Tapping the line opens the poem for editing, the same as tapping the poem.
+- Once a word or sign is changed, the line says: "You changed the poem, so this is a different seed. Write down the poem as it is now." Capitals and line breaks don't change the seed, so they don't count as a change.
+- The line is in the card's own writing color, and it isn't printed. Pasting other text over the poem no longer counts as an edit of it.
+
+Samples, 12 words:
+- With its grandma the sparrow picks a nimble boot  When it sees a polished red parachute  On Saturday it spots a rosy windy striped motel  And yet its babysitter praises a starry snazzy golden well
+- With her stepmother Susan finds a wild purple buffalo  And yet she praises a shaggy starry misty golden gizmo  By noon with her teacher she describes a sleek glue  As she cheers for a wavy white avenue
+- In the evening with its grandma the pony finds a tender frosty purple possum  And yet it names a breezy dainty white blossom  In the woods it follows a sparkly golden clarinet  And its playmate admires a starry red pet
+- With its stepmother the turtle finds a sleepy glossy red shrine  As it points at a peppy snowy faithful purple twine  In July it remembers a glowing striped reef  But its auntie wishes for a spotted leaf
+- Irene wishes for a tender warm red seat  And her babysitter follows a windy chatty golden sheet  At last she admires a starry spotted moon  As her godfather cheers for a dainty balloon
+
+Samples, 24 words:
+- The cow admires a sparkly drake  And yet its teacher hears about a bumpy misty orange cake  On Saturday with its playmate it pictures a twinkly jumpy golden wren  And it notices a nifty cheeky shiny spotted den  At dusk it hugs a purple bell  But its grandfather sees a fair white citadel  On Wednesday with its auntie it waves at a bouncy snowy striped sycamore  And as it likes a cloudy curly tender red centaur
+- Here comes Paul  With a faithful huge green hall  At the fair he draws a twinkly friendly red throat  So he loves a cloudy striped boat  At noon with his playmate he counts a fuzzy golden peel  But he points at a white meal  On Friday he sings of a new mighty purple antelope  While his classmate greets a nimble spotted slope  At supper he shows us a careful sturdy neat purple door  And as he laughs at a zippy icy red shore
+- Hooray for Sam  Who sees a spotted dam  In April he searches for a huge icy red cart  But as his nanny hugs a snug white tart  Last week with his teammate he paints a windy tidy purple dawn  And so he waits for a shaggy striped prawn  At supper he finds a wavy neat golden pet  And as his stepfather picks a chilly cheeky purple clarinet  In May he visits a nimble striped knob  Till he looks for a fluffy striped cob
+- Later with its nanny the kangaroo likes a wobbly glittery quiet golden park  As it counts a white shark  On Wednesday it wants a rainy tender jazzy red spade  And yet it remembers a rosy peppy purple shade  In the evening it paints a shaggy striped pill  So its grandpa describes a playful big spotted quill  In May with its tutor it sketches a frosty snazzy golden cashew  Till it smiles at a faithful purple tutu
+- In June Carol watches a nimble glowing shy striped cassette  And her teammate waits for a tender sleepy white jet  Before bed she visits a toasty golden machine  While she points at a sparkly red bean  At supper she remembers a chirpy purple lilac  But her babysitter hugs a neat quiet bumpy spotted track  On Sunday she counts a careful striped crown  And as her godmother names a mighty red clown
+
 ## v1.0.307 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
