@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.289 (2026-12-24)
+The old phone's steps say "On the old phone" at the top.
+
+- In Create a wallet and I have a wallet for this phone and an old phone, the label at the top now reads On the old phone, since that is where the first step happens, and the line under it says to start there with this page open.
+
 ## v1.0.288 (2026-12-24)
 Links inside pop-ups look like links.
 

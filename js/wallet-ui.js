@@ -50,9 +50,9 @@
   }
   // v1.0.282: the guided puck flow. Every step's sheet opens with where the next thing happens, the same words as the puck.
   function where(card, side, text) {
-    const w = el('div', 'w_where', side === 'puck' ? 'On the puck' : 'On the phone');
+    const NAME = { puck: 'On the puck', old: 'On the old phone' }, w = el('div', 'w_where', NAME[side] || 'On the phone');
     card.append(w); if (text) card.append(el('p', 'w_text w_whereText', text));
-    return { set(s2, t2) { w.textContent = s2 === 'puck' ? 'On the puck' : 'On the phone'; const n = w.nextSibling; if (n && n.classList && n.classList.contains('w_whereText')) n.textContent = t2; } };
+    return { set(s2, t2) { w.textContent = NAME[s2] || 'On the phone'; const n = w.nextSibling; if (n && n.classList && n.classList.contains('w_whereText')) n.textContent = t2; } };
   }
   function closeBtn(card, text) { const b = btn(text || 'Close', 'w_soft'); b.onclick = close; card.append(b); return b; }
   async function copyText(text, b) {
@@ -808,7 +808,7 @@
     const title = { phone: 'This phone only', puck: 'This phone and a puck', old: 'This phone and an old phone' }[mode];
     sheet(colorsOf($('a_phraseCard')), card => {
       const first = steps[0][0];
-      where(card, first === PUCK ? 'puck' : 'phone', first === OLD ? 'Start on the old phone.' : first === PUCK ? 'Start on the puck.' : 'Start here.');
+      where(card, first === PUCK ? 'puck' : first === OLD ? 'old' : 'phone', first === OLD ? 'Start on the old phone, with this page open there too.' : first === PUCK ? 'Start on the puck.' : 'Start here.');
       card.append(el('h2', null, (make ? 'Create a wallet: ' : 'I have a wallet: ') + title));
       const ol = el('ol', 'w_steps');
       steps.forEach(([w, t]) => { const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li); });
