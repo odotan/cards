@@ -2,6 +2,29 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.293 (2026-12-24)
+Colors: you can now change the app's palette, and two of Apple's laptop finishes join the default colors.
+
+- New Colors link at the bottom, after Download for offline use. It shows the palette as circles, each a card color with its writing color. Tap one to change either color; the editor shows a sample card and warns when the contrast is under 7 to 1, which QR codes on the cards need.
+- Add a color, Remove this color, and Back to the default colors. Use these colors keeps the palette on this device only (localStorage phraseToSeed.palette, a list of [card, writing] pairs) and reloads the page.
+- Make a palette builds seven pairs, each a light and a dark shade of one hue, from Open Color 1.9.1 or the Tailwind CSS 3.4.17 colors. Both files are copied unchanged from their npm releases into external/, with hashes in HASHES.sha256 and sources in SOURCES.md. The Tailwind file is read as text and never run.
+- Default palette: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus and Indigo, now with Silver (#E3E4E5) written in Space Black (#2E2C2E) and Starlight (#F0E4D3) written in Midnight (#2E3642). Apple publishes no hex values for its finishes; these were read from Apple's own swatches on apple.com/mac/compare. Sky Blue (#C8D8E0) is left out because it is almost the same as Glacier. Space Gray (#7D7E80) is left out because no writing color reaches 7 to 1 on it (black gets 5.2).
+- A color of your own close to the page's light blue is shown inverted, like Glacier and Indigo.
+
+Samples, 12 words:
+- Gabriel waits for a silly twinkly golden trapeze  And as his grandpa looks at a dainty nimble red breeze  On Saturday with his godmother he points at a shiny striped wok  Till he hugs a jolly spotted block
+- By noon Nina looks for a fresh peppy striped mule  And so she spots a chirpy spotted school  In the woods with her godfather she remembers a snowy misty white caravan  So she meets a windy golden pan
+- With his big brother Walter imagines a careful painted sleek white bassoon  So he waves at a faithful red baboon  On Thursday with his grandpa he sees a polished striped pew  And he dreams of a starry purple statue
+- With his teacher Harry spots a snug purple dam  And as he looks for an orange lamb  At dusk he counts a snowy tender golden mistletoe  As his playmate describes a fluffy shiny red banjo
+- In a dream Ava dreams of a peppy purple nest  And so she loves a twinkly fair golden vest  In June with her schoolmate she remembers a sleepy shaggy quiet white drone  And she sings of a striped stone
+
+Samples, 24 words:
+- The lamb whispers about a huge striped quake  But its grandma smiles at a starry squeaky frosty spotted cake  At dusk with its grandfather it waves at a fuzzy misty golden thermostat  But as it hugs a comfy bouncy red rat  At supper with its tutor it sees a shiny chilly white boar  And it admires a cheerful painted purple centaur  On Friday it points at a careful chirpy golden tack  Till its stepmother picks a rainy shack
+- Dave watches a bouncy silver suit  Just as he wants a spotted boot  Yesterday with his godfather he hugs a nifty red park  And he draws a shiny snowy white bark  In July he points at a mighty sparkly cloudy striped balloon  But as he discovers a windy polished shaggy golden prune  At last he picks a starry lovely cheeky purple ray  Till he admires a bumpy peppy curly spotted cafe
+- Meet Jane  With a huge blue plane  At last she sings of a painted sturdy white pan  But as she imagines a fluffy red sedan  By noon she loves a purple banjo  And her babysitter wishes for a mighty tall striped buffalo  At noon she watches a curly golden shack  So she pictures a wavy polished snug spotted snack  On Thursday she paints a jolly glossy spotted lamp  And as she shows us a lovely starry purple camp
+- Meet Ted  With a peppy royal green sled  On Monday he looks at a wobbly striped buffalo  As his schoolmate sketches a zippy purple calico  In July with his grandpa he dreams of a sleepy white smock  But as he names a careful spotted sock  On Saturday he wants a groovy red rope  And yet he discovers a shiny tender nimble golden antelope  On the porch he draws a chilly wiggly purple brake  Till his godfather follows an icy red quake
+- At the library with its grandma the dolphin draws a jolly stork  And yet it loves a golden cork  At dusk it counts a polished wiggly chirpy striped hound  But as its babysitter sings of a spotted mound  On Sunday it sketches a bashful cheerful white cuckoo  And it finds a squeaky careful wobbly red cashew  At the fair it describes a sturdy toasty peppy purple chain  But its stepmother searches for a dashing new golden crane
+
 ## v1.0.292 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

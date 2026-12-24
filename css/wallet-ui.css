@@ -157,3 +157,11 @@
 #w_sheet .w_link { display: block; margin: 2px auto 0; padding: 8px 10px; border: 0; background: transparent !important; box-shadow: none !important; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #w_sheet .w_link[hidden] { display: none; }
 #w_sheet .w_link:active { opacity: .6; }
+
+/* v1.0.293: Colors */
+#a_app #w_colors { margin-top: 6px; }
+#w_sheet .w_swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#w_sheet .w_swatch { width: 52px; height: 52px; border-radius: 50%; border: 0; font: 600 15px/1 -apple-system, system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 3px #0003; display: grid; place-items: center; }
+#w_sheet .w_colorPrev { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; }
+#w_sheet .w_colorRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+#w_sheet .w_colorRow input { width: 64px; height: 44px; border: 0; padding: 0; background: transparent; cursor: pointer; }

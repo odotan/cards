@@ -191,3 +191,33 @@ Data over sound: plays a payment to the puck. The same library and tag the puck'
 - Package: https://registry.npmjs.org/zxing-wasm/-/zxing-wasm-3.1.9.tgz, SHA-256 4f273385f024311f47ea4a183a13fc1fef21fac6fdca975c783353e6514fcb3c (npm integrity sha512-JcAPYEebzxAg739eg3d3x9CQEFFDL/kjeFExjAT976w2ULqdOz5spxSZhi+QC/Ge8vF6Q8jGHhNsjGtoNSeu/Q==).
 - Files, copied unchanged: package/dist/iife/reader/index.js as zxing-reader.js, package/dist/reader/zxing_reader.wasm, package/LICENSE (MIT). zxing-cpp itself is Apache-2.0.
 - Check: download the package, compare its SHA-256, and compare the three files with external/HASHES.sha256.
+
+## open-color 1.9.1 (color sets for Make a palette, added in v1.0.291)
+An open color scheme of 13 hues with 10 shades each, by heeyeun. Only read as data: the page fetches the JSON and takes a light and a dark shade of a hue for each palette pair.
+
+- Folder: external/open-color-1.9.1/
+- Original repository: https://github.com/yeun/open-color
+- Release tag: v1.9.1 (published to npm 2021-08-17)
+- Commit (npm gitHead): 0180ac6a4cbff62c5f9bb23d9dd6b1559d5f8c46
+- npm package: open-color@1.9.1
+- npm tarball: https://registry.npmjs.org/open-color/-/open-color-1.9.1.tgz
+- npm tarball integrity (as npm lists it): sha512-vCseG/EQ6/RcvxhUcGJiHViOgrtz4x0XbZepXvKik66TMGkvbmjeJrKFyBEx6daG5rNyyd14zYXhz0hZVwQFOw==
+- License: MIT (LICENSE)
+- Files (SHA-256):
+  - fdf2f910ba6dc9c907a46274ea74668813e65d6a5707f03167368bd3a671eb98  open-color.json
+  - 62f1f7f590dd772b61fe8e07eff8c52de11d545f3ba079bc25b38a82a6ea4bae  LICENSE
+
+## tailwindcss 3.4.17, colors only (color sets for Make a palette, added in v1.0.291)
+The Tailwind CSS default color palette: 22 hues with 11 shades each. Only the palette file is copied, unmodified. The page never runs it: it fetches it as text and reads the hex values out of it.
+
+- Folder: external/tailwindcss-3.4.17/
+- Original repository: https://github.com/tailwindlabs/tailwindcss
+- Release tag: v3.4.17 (published to npm 2024-12-17)
+- Commit (npm gitHead): 4f9f603e12b51cc53b8a09c7739b8f88c8eb87eb
+- npm package: tailwindcss@3.4.17
+- npm tarball: https://registry.npmjs.org/tailwindcss/-/tailwindcss-3.4.17.tgz
+- npm tarball integrity (as npm lists it): sha512-w33E2aCvSDP0tW9RZuNXadXlkHXqFzSkQew/aIa2i/Sj8fThxwovwlXHSPXTbAHwEIhBFXAedUhP2tueAKP8Og==
+- License: MIT (LICENSE)
+- Files (SHA-256):
+  - 09cca1e232d859d80e7e0e80c2c844810e576a8673b1025a65acaee61e9815a1  lib/public/colors.js
+  - 60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985  LICENSE

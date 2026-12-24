@@ -1339,6 +1339,111 @@
     });
   }
 
+  /* ---------- v1.0.293: Colors (Ofir): change the palette, add colors, or make one from well-known color sets ----------
+     The palette is a list of [card color, writing color] pairs, kept on this device by window.APP_PALETTE (index.html).
+     Make a palette takes a light and a dark shade of the same hue from Open Color 1.9.1 or the Tailwind CSS 3.4.17
+     colors (external/, MIT, see SOURCES.md), so every pair is one hue, like the default ones. */
+  function addColorsLink() {
+    if ($('w_colors') || !window.APP_PALETTE) return;
+    const b = el('button', 'w_link'); b.id = 'w_colors'; b.type = 'button';
+    b.innerHTML = SV('<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="8.5" cy="14" r="1.3"/><path d="M14 20.3c-1-1.4-.5-3.3 1.2-3.8 1.4-.4 3.3.1 4.7-.8"/>');
+    b.append(el('span', null, 'Colors'));
+    b.onclick = e => { e.stopPropagation(); openColors(); };
+    const v = $('w_download') || $('w_soundTest'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
+  }
+  const hex2 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const lum = c => { const [r, g, b] = hex2(c); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function swatch(q, label) {
+    const b = el('button', 'w_swatch'); b.type = 'button'; b.style.background = q[0]; b.style.color = q[1];
+    b.textContent = label || 'Aa'; b.setAttribute('aria-label', 'Card ' + q[0] + ', writing ' + q[1]); return b;
+  }
+  let colorWork = null;
+  function openColors() {
+    if (!colorWork) colorWork = window.APP_PALETTE.list();
+    sheet(colorsOf($('a_phraseCard')), card => {
+      card.append(el('h2', null, 'Colors'));
+      card.append(el('p', 'w_text', 'The cards take their colors from this palette. Each one is a card color with its writing color. Tap one to change it.'));
+      const grid = el('div', 'w_swatches');
+      colorWork.forEach((q, i) => { const b = swatch(q); b.onclick = () => editColor(i); grid.append(b); });
+      card.append(grid);
+      const add = btn('Add a color', 'w_soft');
+      add.onclick = () => { const q = colorWork[colorWork.length - 1]; colorWork.push([q[0], q[1]]); editColor(colorWork.length - 1); };
+      const make = btn('Make a palette', 'w_soft', 'From the well-known Open Color and Tailwind color sets');
+      make.onclick = () => openMakePalette();
+      const save = btn('Use these colors');
+      save.onclick = () => { if (window.APP_PALETTE.save(colorWork)) { colorWork = null; location.reload(); } };
+      const def = el('button', 'w_link w_center'); def.type = 'button'; def.textContent = 'Back to the default colors';
+      def.onclick = () => { colorWork = window.APP_PALETTE.defaults(); openColors(); };
+      card.append(save, add, make, def);
+      closeBtn(card, 'Cancel').onclick = () => { colorWork = null; close(); };
+    });
+  }
+  function editColor(i) {
+    const q = colorWork[i];
+    sheet([q[0], q[1]].reverse(), card => {
+      card.append(el('h2', null, 'Color ' + (i + 1)));
+      const prev = el('div', 'w_colorPrev'); prev.append(el('b', null, 'A card in these colors'), el('span', null, 'bc1q\u2026 0.0042 BTC'));
+      const paintPrev = () => { prev.style.background = q[0]; prev.style.color = q[1]; };
+      const row = (label, k) => {
+        const l = el('label', 'w_colorRow'), inp = el('input'); inp.type = 'color'; inp.value = q[k];
+        inp.oninput = () => { q[k] = inp.value.toLowerCase(); paintPrev(); check(); };
+        l.append(el('span', null, label), inp); return l;
+      };
+      const warn = el('div', 'w_small');
+      const check = () => { const c = contrast(q[0], q[1]); warn.textContent = c < 7 ? 'The writing is close to the card color (contrast ' + c.toFixed(1) + ' to 1). QR codes on the cards need a strong difference, about 7 to 1 or more.' : 'Good contrast (' + c.toFixed(1) + ' to 1), so QR codes on these cards scan well.'; };
+      card.append(prev, row('Card color', 0), row('Writing color', 1), warn);
+      paintPrev(); check();
+      const done = btn('Done'); done.onclick = () => openColors(); card.append(done);
+      if (colorWork.length > 2) { const rm = btn('Remove this color', 'w_soft'); rm.onclick = () => { colorWork.splice(i, 1); openColors(); }; card.append(rm); }
+    });
+  }
+  const colorSets = {};
+  async function loadSet(name) {
+    if (colorSets[name]) return colorSets[name];
+    const full = c => c.length === 4 ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.toLowerCase();
+    let hues = [];
+    if (name === 'Open Color') {
+      const j = await (await fetch('external/open-color-1.9.1/open-color.json')).json();
+      hues = Object.entries(j).filter(([k, v]) => Array.isArray(v) && k !== 'gray').map(([k, v]) => ({ name: k, light: [v[1], v[2]].map(full), dark: [v[9], v[8]].map(full) }));
+    } else {
+      const t = await (await fetch('external/tailwindcss-3.4.17/lib/public/colors.js')).text();   // read as text, never run
+      const skip = new Set(['slate', 'gray', 'zinc', 'neutral', 'stone', 'warmGray', 'trueGray', 'coolGray', 'blueGray', 'lightBlue']);
+      for (const m of t.matchAll(/\b([a-zA-Z]+): \{([^}]*)\}/g)) {
+        if (skip.has(m[1])) continue;
+        const sh = {}; for (const x of m[2].matchAll(/(\d+): "(#[0-9a-fA-F]{3,6})"/g)) sh[x[1]] = full(x[2]);
+        if (sh['100'] && sh['900']) hues.push({ name: m[1], light: [sh['100'], sh['200']], dark: [sh['950'] || sh['900'], sh['900']] });
+      }
+    }
+    return (colorSets[name] = hues);
+  }
+  function openMakePalette() {
+    let source = 'Open Color', made = null;
+    sheet(colorsOf($('a_phraseCard')), card => {
+      card.append(el('h2', null, 'Make a palette'));
+      card.append(el('p', 'w_text', 'Seven pairs, each a light and a dark shade of one hue, from a well-known open color set.'));
+      const seg = el('div', 'w_seg');
+      ['Open Color', 'Tailwind'].forEach(n => { const b = el('button', n === source ? 'on' : '', n); b.type = 'button'; b.onclick = () => { source = n; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); roll(); }; seg.append(b); });
+      const grid = el('div', 'w_swatches'), note = el('div', 'w_small w_center');
+      card.append(seg, grid, note);
+      const roll = async () => {
+        note.textContent = 'Loading\u2026';
+        try {
+          const hues = (await loadSet(source)).slice(), pick = [];
+          while (pick.length < 7 && hues.length) pick.push(hues.splice(Math.floor(Math.random() * hues.length), 1)[0]);
+          made = pick.map(h => { const p = h.light[Math.random() < .5 ? 0 : 1], k = h.dark.find(d => contrast(p, d) >= 7) || h.dark[0]; return [p, k]; });
+          grid.innerHTML = ''; made.forEach((q, i) => grid.append(swatch(q, pick[i].name.slice(0, 1).toUpperCase() + pick[i].name.slice(1, 4))));
+          note.textContent = source + ': ' + pick.map(h => h.name).join(', ');
+        } catch (e) { note.textContent = 'Couldn\u2019t load the color set: ' + e.message; }
+      };
+      const again = btn('Another one', 'w_soft'); again.onclick = roll;
+      const use = btn('Use this palette'); use.onclick = () => { if (made) { colorWork = made.map(q => q.slice()); openColors(); } };
+      card.append(use, again);
+      closeBtn(card, 'Back').onclick = () => openColors();
+      roll();
+    });
+  }
+
   /* ---------- why it is safe, under the cards ---------- */
   function addWhy() {
     const app = $('a_app'); if (!app || $('w_why')) return;
@@ -1358,7 +1463,7 @@
   // The sections under the cards are added by this file, so they are checked again every half second and put
   // back, in order, if anything on the page has taken one away (v1.0.259: the sound test link went missing).
   function keepSections() {
-    addExplain(); addWhy(); addVerify(); addSoundTest(); addDownload();
+    addExplain(); addWhy(); addVerify(); addSoundTest(); addDownload(); addColorsLink();
     const why = $('w_why'), ver = $('w_verify'), snd = $('w_soundTest'), fg = $('w_forget'), ex = $('w_explain'), dl = $('w_download');
     if (ex && why && ex.nextElementSibling !== why) ex.after(why);
     if (snd && dl && snd.nextElementSibling !== dl) snd.after(dl);

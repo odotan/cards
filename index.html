@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.292';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.293';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1115,14 +1115,29 @@
       }
       // Bright pastel palette: each new card gets its own colour, never the same as the one before.
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
-      const PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
+      const DEFAULT_PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040'], ['#E3E4E5', '#2E2C2E'], ['#F0E4D3', '#2E3642']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
+      // v1.0.293 (Ofir): Apple's laptop finishes, Silver with Space Black writing and Starlight with Midnight writing. Apple publishes
+      // no hex values for its finishes; these were read from the swatches on apple.com/mac/compare on 2026-12-24.
+      // v1.0.293 (Ofir): the palette can be changed in Colors (js/wallet-ui.js). It is kept on this device as JSON, a list of
+      // [card color, writing color] pairs in localStorage under phraseToSeed.palette; the 9 pairs above are the default.
+      const PALETTE_KEY = 'phraseToSeed.palette';
+      const okPair = q => Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c));
+      let PASTELS = DEFAULT_PASTELS;
+      try { const saved = JSON.parse(localStorage.getItem(PALETTE_KEY) || 'null'); if (Array.isArray(saved) && saved.length >= 2 && saved.every(okPair)) PASTELS = saved; } catch (e) {}
+      window.APP_PALETTE = {
+        list: () => PASTELS.map(q => q.slice()), defaults: () => DEFAULT_PASTELS.map(q => q.slice()), key: PALETTE_KEY,
+        save(list) { if (!(Array.isArray(list) && list.length >= 2 && list.every(okPair))) return false; try { localStorage.setItem(PALETTE_KEY, JSON.stringify(list)); } catch (e) { return false; } return true; },
+        reset() { try { localStorage.removeItem(PALETTE_KEY); } catch (e) {} },
+      };
       let lastPastel = null;
       function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the poem and seed boxes always use the plain pastel; only address cards get inverted
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
       function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.setProperty('--paper', p[0]); el.style.color = p[1]; }
       // v1.0.180: the poem and seed boxes can be inverted too, like the address cards: about half the time the dark ink is the background and the light color the text
       // v1.0.189: on the light blue page, the light blue palette colors (Glacier, Deep Blue, Indigo) would melt into the background, so those cards are always inverted
-      const NEAR_PAGE = ['#C8DDEA', '#C8D3EA', '#C8CCEA'];
+      const NEAR_PAGE_LIST = ['#C8DDEA', '#C8D3EA', '#C8CCEA'];
+      // v1.0.293: a color of your own that is close to the page's light blue gets the same treatment (always inverted)
+      const NEAR_PAGE = { includes(c) { if (NEAR_PAGE_LIST.includes(c)) return true; const h = n => parseInt(c.slice(n, n + 2), 16); return Math.hypot(h(1) - 0xC8, h(3) - 0xD3, h(5) - 0xEA) < 20; } };
       // v1.0.203: a card that refreshes always gets a different color from the one it had, and never the color of the other top card
       function paintCard(el) {
         const other = el.id === 'a_phraseCard' ? $('a_seedCard') : $('a_phraseCard');
