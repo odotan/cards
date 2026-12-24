@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.38 (2026-12-24), development build
+
+Ofir's note from typing words on the board.
+
+- The letter ring no longer picks a word by itself. When the letters typed leave only one word (E then F leaves "effort"), that word shows as one big button and waits for a tap, so you see the word before it moves on to the next one.
+
 ## v0.0.37 (2026-12-24), development build
 
 Ofir's notes from swiping the word columns on the board (v0.0.35).

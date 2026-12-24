@@ -1281,9 +1281,10 @@ static void tw_refresh(void) {
         lv_obj_t *b = button(tw_box, c[i], tw_cand_cb, LV_EVENT_CLICKED, false);
         lv_obj_remove_event_cb(b, tw_cand_cb);
         lv_obj_add_event_cb(b, tw_cand_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        lv_obj_set_size(b, LV_SIZE_CONTENT, 28); lv_obj_set_style_radius(b, 14, 0);
-        lv_obj_set_style_pad_hor(b, 10, 0);
-        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0);
+        bool only = n == 1;                               /* the letters settle it: one big word to tap */
+        lv_obj_set_size(b, LV_SIZE_CONTENT, only ? 44 : 28); lv_obj_set_style_radius(b, only ? 22 : 14, 0);
+        lv_obj_set_style_pad_hor(b, only ? 22 : 10, 0);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), only ? &lv_font_montserrat_20 : &lv_font_montserrat_14, 0);
         lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
     }
     lv_obj_update_layout(tw_box);
@@ -1304,10 +1305,7 @@ static void tw_letter(int i) {
     size_t l = strlen(tw_pre);
     if (l + 1 >= sizeof tw_pre) return;
     tw_pre[l] = 'a' + i; tw_pre[l + 1] = 0;
-    const char *c[2];
-    int n = tw_matches(tw_pre, c, 2);
-    if (n == 1) { tw_add_word(c[0]); return; }           /* the letters so far settle it */
-    click_play();
+    click_play();                                         /* even when the letters leave one word, it waits for a tap on it */
     tw_refresh();
 }
 static void tw_back(lv_event_t *e) {
