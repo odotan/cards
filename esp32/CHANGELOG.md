@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.24 (2026-12-24), development build
+
+The big code you get by tapping an address card, made clear.
+
+- Every address card says "tap the code to show it big" under the logo.
+- The big code's title is "Show to scan: Bitcoin #3" (the coin and number), and its button is "Back to the
+  card".
+- A small sun sits at the top of the brightness slider on the left of every full-size code, so it reads as
+  the light. The slider itself is as before.
+- Not tried on the board yet.
+
 ## v0.0.23 (2026-12-24), development build
 
 Ofir's notes on the address cards.

@@ -355,6 +355,23 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     lv_obj_set_style_bg_color(a, LIGHT, LV_PART_KNOB);
     lv_obj_set_style_pad_all(a, 5, LV_PART_KNOB);
     lv_obj_add_event_cb(a, bright_ev, LV_EVENT_ALL, NULL);
+    {   /* a small sun just past the slider's upper end, so it reads as the light */
+        static lv_point_precise_t ray[8][2];
+        float an = 222 * 0.0174533f; int cx = LCD_R + (int)lrintf(cosf(an) * 160), cy = LCD_R + (int)lrintf(sinf(an) * 160);
+        lv_obj_t *sun = lv_obj_create(s);
+        lv_obj_set_size(sun, 10, 10); lv_obj_set_pos(sun, cx - 5, cy - 5);
+        lv_obj_set_style_radius(sun, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(sun, lv_color_hex(0x33405C), 0); lv_obj_set_style_border_width(sun, 0, 0);
+        lv_obj_remove_flag(sun, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        for (int k = 0; k < 8; k++) {
+            float r = k * 0.785398f;
+            ray[k][0].x = cx + cosf(r) * 8; ray[k][0].y = cy + sinf(r) * 8;
+            ray[k][1].x = cx + cosf(r) * 12; ray[k][1].y = cy + sinf(r) * 12;
+            lv_obj_t *l = lv_line_create(s);
+            lv_line_set_points(l, ray[k], 2);
+            lv_obj_set_style_line_color(l, lv_color_hex(0x33405C), 0); lv_obj_set_style_line_width(l, 2, 0); lv_obj_set_style_line_rounded(l, true, 0);
+            lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
+        }
+    }
     return a;
 }
 
@@ -1776,7 +1793,7 @@ static void card_back_cb(lv_event_t *e) { screen_addresses(NULL); }
 static void card_show(lv_screen_load_anim_t anim);
 static void card_back_to(lv_event_t *e) { card_show(LV_SCR_LOAD_ANIM_FADE_IN); }
 static void addr_qr(lv_event_t *e) {                       /* tap the card's code: the same address, as big as the screen, to scan */
-    char t[64]; snprintf(t, sizeof t, "Scan: %s #%d address", APP_COINS[addr_coin].name, addr_index + 1);
+    char t[64]; snprintf(t, sizeof t, "Show to scan: %s #%d", APP_COINS[addr_coin].name, addr_index + 1);
     qr_done = card_back_to; qr_done_text = "Back to the card";
     screen_qr(t, addr_text, NULL);
 }
@@ -1806,7 +1823,7 @@ static void card_show(lv_screen_load_anim_t anim) {
     if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
     eye_button(s, true, key_warning, ink);
     lv_obj_t *row = lv_obj_create(s);                        /* the logo and the address number, as by the logo in the app */
-    lv_obj_set_size(row, LV_SIZE_CONTENT, 34); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 52);
+    lv_obj_set_size(row, LV_SIZE_CONTENT, 30); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 44);
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0); lv_obj_set_style_pad_all(row, 0, 0);
     lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW); lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(row, 8, 0);
@@ -1821,6 +1838,9 @@ static void card_show(lv_screen_load_anim_t anim) {
         lv_obj_add_event_cb(cv, addr_qr, LV_EVENT_CLICKED, NULL);    /* tap for a big one */
     }
     code_rows(s, addr_text, 3, &mono_16, 226, ink);
+    {   lv_obj_t *h = text(s, "tap the code to show it big", &lv_font_montserrat_12, 200);   /* what a tap on the code does */
+        lv_obj_set_style_text_color(h, lv_color_hex(ink), 0); lv_obj_set_style_text_opa(h, LV_OPA_60, 0);
+        lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 74); }
     {   /* small arrows at the rim: left and right for the next address, up and down for the next coin */
         int shown = 0; for (int i = 0; i < AC_COUNT; i++) shown += coin_shown(i);
         struct { const char *sym; int x, y; bool on; } ar[4] = {
