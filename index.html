@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.272';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.273';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -670,6 +670,7 @@
     #a_app.keyMode #a_seedCard, #a_app.keyMode #a_meter { display: none !important; }
     #a_app.viewMode #a_seedCard, #a_app.viewMode #a_meter, #a_app.viewMode .a_eye { display: none !important; }
     #a_keyNote { margin: 8px 6px 2px; font-size: 14px; line-height: 1.35; color: var(--ink); opacity: .8; }
+    #a_keyNote a { color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
     /* v1.0.213: the card labels in capitals: PHRASE, MNEMONIC, 12 WORDS, YOUR PASTED ... */
     #a_app .a_boxLabel, #a_app #a_seedWrap .a_seedLabel .a_seedWord1, #a_app #a_countPick, #a_app #a_dice { text-transform: uppercase; letter-spacing: .04em; }
     /* v1.0.215: the mnemonic card's label: arrow on the left, then "12 WORDS" over "MNEMONIC"; the real dropdown lies invisibly over the whole block */
@@ -1469,7 +1470,11 @@
           showSeedNote('');
           let kn = $('a_keyNote');
           if (!kn) { kn = document.createElement('div'); kn.id = 'a_keyNote'; $('a_phraseCard').appendChild(kn); }
-          kn.textContent = 'This is a watch key. This device sees your addresses and balances, and makes payments for your offline device to sign. It can never spend. This device remembers it until you clear the box or tap Forget this watch key; a private window forgets it when it closes.';
+          // v1.0.273: shorter, with Forget this watch key as an underlined link inside the text.
+          kn.textContent = 'This is a watch key. This device sees your addresses and balances and makes payments for your offline device to sign, but it can never spend. It stays on this device until you clear the box or ';
+          const fk = document.createElement('a'); fk.href = '#'; fk.id = 'a_forgetKey'; fk.textContent = 'forget this watch key';
+          fk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (window.WALLET_UI && window.WALLET_UI.forgetWatchKey) window.WALLET_UI.forgetWatchKey(); };
+          kn.append(fk, document.createTextNode('. A private window forgets it when it closes.'));
           ROWS.forEach(fillRow); fitTxt();
           return;
         }

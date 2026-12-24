@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.273 (2026-12-24)
+Forget this watch key, inside the watch key's own text.
+
+- The text under a watch key on the first card is a little shorter: "This is a watch key. This device sees your addresses and balances and makes payments for your offline device to sign, but it can never spend. It stays on this device until you clear the box or forget this watch key. A private window forgets it when it closes."
+- "forget this watch key" in that text is an underlined link that opens the same Forget question as before. The separate link under the cards is gone.
+
 ## v1.0.272 (2026-12-24)
 Camera controls like the iPhone Camera app, a front camera, and a square you can see.
 

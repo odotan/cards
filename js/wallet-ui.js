@@ -709,7 +709,7 @@
     const forget = el('button', 'w_link'); forget.id = 'w_forget'; forget.type = 'button'; forget.hidden = true;
     forget.innerHTML = SV('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>'); forget.append(el('span', null, 'Forget this watch key'));
     forget.onclick = e => { e.stopPropagation(); forgetWatchKey(); };
-    const why = $('w_why'); if (why) why.before(forget);
+    // v1.0.273: the link now sits inside the watch key's own text on the first card (index.html), not under the cards.
     setInterval(() => {
       if (!W() || !window.APP_STATE) return;
       const t = $('a_txt'); if (!t) return;
@@ -1100,5 +1100,5 @@
     if (why && fg && fg.nextElementSibling !== why) why.before(fg);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
-  window.WALLET_UI = { decorate, openHidden, walletWords, openPassphrase, passphrase: () => pass.text };
+  window.WALLET_UI = { decorate, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
 })();
