@@ -3,6 +3,30 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.306 (2026-12-24), development build
+
+Ofir, trying v1.0.303 on the board: move the marbles, spin the wheel from anywhere and as fast as the flick, no
+old-style buttons anywhere, and American spelling.
+
+- **Marbles can be moved.** Drag a marble anywhere and it stays where it is let go; the others roll out of its way
+  and settle round it. Only a quick tap presses a marble: let go within 0.4 seconds, having moved less than 10
+  pixels. A drag never presses, and a drag on a marble no longer counts as a swipe of the screen. The puck keeps
+  where each screen's marbles were, placed ones included, until it restarts.
+- **Spin a seed turns under the finger, anywhere.** The point under the finger moves with the finger at its own
+  speed, out at the numbers or in the middle; in the middle a push sideways turns it like a hand on the hub.
+  The speed limit went from 5 turns a second to 60, so flick after flick keeps adding speed, and only friction
+  slows it. Six spokes and a hub in the middle turn with the wheel. Above about a turn and a half a second the
+  numbers fade into a light blur ring, since at the screen's frame rate a number moving more than half a step
+  each frame seems to jump or turn backwards. The close button is round.
+- **Round buttons everywhere.** A single choice that used to be a flat pill is now a round button at the bottom,
+  and two choices are the pair of round buttons. Under a full-size code (sound test, signed payment, Wi-Fi) the
+  button is a small round one below the code. The address card's Back and the private key's Hide are small round
+  buttons, clear of the code. The poem's New poem and Written down are round, at the lower sides. Left as they
+  are: the coin lists (Addresses, Choose coins), since they can be long, and the iPod screen, which copies the
+  iPod.
+- **American spelling,** as in the app: Colors, My colors, Color 1 of 9.
+- Not tried on the board yet.
+
 ## v1.0.305 (2026-12-24), development build
 
 - **The palette matches the app's nine colours.** The app added two pairs at Ofir's 13:35 ask (v1.0.293): Silver
