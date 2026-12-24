@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.258 (2026-12-24)
+The page updates itself, the same way as hiu.sh. While it is open and in front, it checks every 5 seconds, and whenever you come back to it, whether the live page has a newer version (read from the live index.html, so PAGE_VERSION stays the only place the version is written), and reloads.
+
+- It never reloads in the middle of something: it waits while a pop-up is open (a payment, a scan, signing and playing sound all happen in one), while a card is turned over, or while the coin list is open.
+- While the phrase box holds a phrase, mnemonic or key, it doesn't reload by itself, because a reload would clear the box and the page never stores those. A small navy bar at the bottom says the new version is ready and updates when you tap it. A watch key doesn't count: the page puts it back after the reload.
+- After an update the address bar is tidied back to the plain address.
+- New file js/update.js.
+
 ## v1.0.257 (2026-12-24)
 Sound to the puck.
 

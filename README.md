@@ -19,6 +19,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/page.js` | Phrase to seed, the sentence generator, coins and addresses |
 | `js/wallet.js` | Coins, payments, signing, block explorers and animated QR codes |
 | `js/sound.js` | Plays a payment or a test message to the puck as sound (ggwave frames) |
+| `js/update.js` | Checks the live page for a newer version and reloads when nothing is in progress |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
 | `dictionaries/*.js` | Word lists for the random phrases |
