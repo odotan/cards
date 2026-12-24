@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.264 (2026-12-24)
+Fixes no sound after scanning the puck's key on iPhone.
+
+- The cause: an iPhone only lets a web page start sound inside a tap. After the key scan, the sound started from the scan rather than from a tap, so the phone held it back and the button stayed on Starting.
+- Now the sound output is opened during the tap on Play to the puck, before the camera opens, and the camera is turned off before the sound starts. The page also asks the iPhone for plain playback rather than recording, where Safari supports that.
+- If the phone still holds the sound back, the line under the button says so, and one more tap on Play to the puck plays it with the key it already has. "Play without a key" also opens the sound in its own tap.
+
+Reading the puck's small, bright key QR as it is now (puck v0.0.7):
+- The camera asks for a sharper picture, up to 3840 by 2160, so the code has more dots to read even when the phone is held back far enough to focus.
+- The scanner now tries a new frame about every 30 ms instead of 80, and takes turns between a small middle square at full detail, the same square with its contrast stretched (a bright screen washes out the dark dots), a bigger middle square, and the whole screen. In a test, a washed-out code that the reader missed was read once its contrast was stretched.
+
 ## v1.0.263 (2026-12-24)
 A button for each camera in every scanner, and better focus where the browser allows it.
 

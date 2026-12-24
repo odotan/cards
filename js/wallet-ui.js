@@ -114,6 +114,13 @@
       const m = { x: (a.x + d.x) / 2, y: (a.y + d.y) / 2 }, f = 1.3;
       return [a, b, d, c].map(q => ({ x: m.x + (q.x - m.x) * f, y: m.y + (q.y - m.y) * f }));
     }
+    // Spreads the picture's grey levels over the full range, so washed-out dark dots become dark again.
+    function stretch(d) {
+      let lo = 255, hi = 0;
+      for (let i = 0; i < d.length; i += 16) { const y = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10; if (y < lo) lo = y; if (y > hi) hi = y; }
+      const k = hi - lo > 8 ? 255 / (hi - lo) : 1;
+      for (let i = 0; i < d.length; i += 4) { const y = ((d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 - lo) * k; d[i] = d[i + 1] = d[i + 2] = y < 0 ? 0 : y > 255 ? 255 : y; }
+    }
     async function tick() {
       if (stopped) return;
       if (!busy && video.readyState >= 2 && video.videoWidth) {
@@ -126,12 +133,15 @@
             const c = codes.find(x => { const q = x.boundingBox; return q.x + q.width > v.x && q.x < v.x + v.w && q.y + q.height > v.y && q.y < v.y + v.h; });
             if (c) { show(c.cornerPoints); text = c.rawValue; }
           } else {
-            // Every other frame, the middle half of the screen at full detail (for small codes); otherwise all of it.
-            const r = (turn++ % 2) ? v : (() => { const w = Math.min(v.w, v.h) * 0.55; return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - w) / 2, w, h: w }; })();
+            // In turn: a small middle square at full detail (a small code held back far enough to focus), the same with
+            // its contrast stretched (a bright screen washes the dots out), a bigger middle square, and all of the screen.
+            const mode = turn++ % 4, mid = f => { const w = Math.min(v.w, v.h) * f; return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - w) / 2, w, h: w }; };
+            const r = mode === 3 ? v : mid(mode === 2 ? 0.6 : 0.35);
             const s = Math.min(1, 1100 / Math.max(r.w, r.h));
             canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
             g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
+            if (mode === 1) stretch(img.data);
             try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
                 pointsOnDetect: p => { if (p.length >= 3) show(cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s }))); }
@@ -143,14 +153,14 @@
         } catch (e) {}
         busy = false;
       }
-      setTimeout(tick, 80);
+      setTimeout(tick, 30);
     }
     /* Cameras (v1.0.263): one button for each back camera the phone has (two on an iPhone mini, three on a phone with
        three), starting on the main one. Focus: the page asks for focus that keeps adjusting and, where the browser
        allows it (Chrome on Android), a tap on the picture focuses there. Safari on iPhone doesn't let a page set focus
        at all; the phone focuses by itself, and like every phone camera it can't focus closer than about 10 cm. */
     const pick = el('div', 'w_cams'); pick.hidden = true; cam.append(pick);
-    const SIZE = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
+    const SIZE = { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
     const kindOf = l => /front|user|facetime/i.test(l) ? 'front' : /dual|triple/i.test(l) ? 'virtual' : /ultra/i.test(l) ? 'ultra' : /tele/i.test(l) ? 'tele' : 'main';
     const NAMES = { main: 'Main', ultra: 'Ultra wide', tele: 'Telephoto' };
     let current = null;
@@ -851,23 +861,31 @@
     const b = btn(label, 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
     const camBox = el('div'), plain = el('button', 'w_link w_center'); plain.type = 'button'; plain.textContent = 'Play without a key'; plain.hidden = true;
     card.append(b, camBox, plain, status);
-    let player = null, starting = false, key = null, camStop = null;
+    let player = null, starting = false, key = null, camStop = null, out = null;
     const closeCam = () => { if (camStop) { camStop(); camStop = null; } plain.hidden = true; };
-    const stop = () => { closeCam(); if (player) { player.stop(); player = null; } b.firstChild.textContent = label; status.hidden = true; };
+    const dropOut = () => { if (out && !player) { try { out.close(); } catch (e) {} } out = null; };
+    const stop = () => { closeCam(); if (player) { player.stop(); player = null; } dropOut(); b.firstChild.textContent = label; status.hidden = true; };
     const start = async useKey => {
       closeCam(); starting = true; b.firstChild.textContent = 'Starting\u2026';
+      const ctx = out; out = null;
       try {
         player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
           status.hidden = false;
           status.textContent = (useKey ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ') + 'Part ' + (i + 1) + ' of ' + n + (round > 1 ? ', round ' + round : '');
-        }, useKey);
+        }, useKey, ctx);
         b.firstChild.textContent = 'Stop the sound';
-      } catch (e) { status.hidden = false; status.textContent = 'Can\u2019t play sound here: ' + e.message; b.firstChild.textContent = label; }
+      } catch (e) {
+        status.hidden = false; b.firstChild.textContent = label;
+        // The phone only lets sound start inside a tap. The key is kept, so one more tap plays it.
+        status.textContent = e.needsTap ? (useKey ? 'Got the puck\u2019s key. Tap ' + label + ' to start the sound.' : 'Tap ' + label + ' again to start the sound.')
+          : 'Can\u2019t play sound here: ' + e.message;
+      }
       starting = false;
     };
     b.onclick = () => {
       if (player || camStop) return stop();
       if (starting || !window.PUCK_SOUND) return;
+      out = window.PUCK_SOUND.unlock();            // inside this tap, so the phone lets the sound out later
       if (key) return start(key);
       b.firstChild.textContent = 'Cancel';
       status.hidden = false; status.textContent = 'Point this camera at the key QR on the puck\u2019s screen.';
@@ -876,10 +894,11 @@
         const k = window.PUCK_SOUND.readKey(t);
         if (!k) { msg.textContent = 'That QR isn\u2019t a puck key.'; return; }
         if (key) return;
-        key = k; setTimeout(() => start(key), 350);      // a moment to see the square on the code
+        key = k; closeCam();                        // the camera is off before the sound starts
+        setTimeout(() => start(key), 350);
       });
     };
-    plain.onclick = e => { e.stopPropagation(); start(null); };
+    plain.onclick = e => { e.stopPropagation(); dropOut(); out = window.PUCK_SOUND.unlock(); start(null); };
     return { stop };
   }
   // Sound test: type anything and play it to the puck with the same frames as a payment.

@@ -92,9 +92,21 @@
     return { bytes: f.bytes, frames: f.frames.length, seconds: samples / 48000 + f.frames.length * GAP_MS / 1000 };
   }
   // Plays the frames in a loop until stop(). onFrame(index, count, round) as each frame starts.
-  async function play(text, onFrame, key) {
+  // A sound output made during a tap. iPhones only let a page start sound inside a tap, so the button makes this
+  // first (before the camera opens) and hands it to play(). It also asks iOS for plain playback, not recording.
+  function unlock() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
+    try { ctx.resume(); const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); } catch (e) {}
+    return ctx;
+  }
+  async function play(text, onFrame, key, given) {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    const ctx = given || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') {
+      await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+      if (ctx.state !== 'running') { try { ctx.close(); } catch (e) {} const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+    }
     const f = await frames(text, key), enc = await encoder(ctx.sampleRate);
     const buffers = f.frames.map(x => { const s = enc.encode(x); const b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.copyToChannel(s, 0); return b; });
     enc.free();
@@ -112,5 +124,5 @@
     })();
     return { frames: buffers.length, bytes: f.bytes, stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
   }
-  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, measure, play };
+  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, measure, play, unlock };
 })();
