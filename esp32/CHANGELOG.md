@@ -3,6 +3,32 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.17 (2026-12-24), development build
+
+The guided flow, and Ofir's notes on v0.0.16.
+
+- **The flow between puck and phone** (docs/FLOW.md), after Ofir's routine with an old phone from a drawer.
+  Each step says at the top where the next thing happens, ON THE PHONE or ON THE PUCK, then the one thing to
+  do, with one main button: bring your seed, check the fingerprint, show the watch key (or "The phone has
+  it"), Ready to sign, Listen, check and hold to sign, the signed code ("On the phone: scan this, then Send"),
+  then Sent? and Wipe the puck.
+- **Use once or Keep on the card.** After a seed is typed, heard or made, the puck asks. Use once (the main
+  button) keeps the seed only in memory: it is never written to the card, the flow ends by wiping it, and
+  turning the puck off wipes it too. Keep on the card saves it as before. Without a seed, Home is now "Bring
+  your seed" and needs no SD card.
+- **The bottom button is a dome**: the top of a large circle rising from the bottom edge, bulging up in the
+  middle and taller than the old straight band. Only a touch inside the dome presses it.
+- **Address cards**: the Back band is the card's own colour a shade deeper, not its colours swapped.
+- **Lists turn like a watch bezel**: a finger going round the rim (the outer 40 pixels) turns the list,
+  clockwise for further down; ordinary up and down swipes still scroll as before. Home and Settings sit side
+  by side: swipe left on Home for Settings, right on Settings for Home.
+- **Rotation**: turn-left and turn-right icons instead of arrows, and the picture can be turned by turning a
+  finger round the edge, in 5-degree steps.
+- **Auto-Lock** (the iOS name; was Sleep timer): "Dim display after 30 seconds" and "and turn off display
+  after another 10 seconds", with seconds written out.
+- Not tried on the board yet. Ofir saw a yellow and pink strip at the bottom of the screen on v0.0.16; it is
+  not yet known which screen. If it was the address cards' swapped-colour Back band, it is gone.
+
 ## v0.0.16 (2026-12-24), development build
 
 From Ofir's notes on v0.0.14 and v0.0.15.

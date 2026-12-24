@@ -30,7 +30,7 @@ You need a computer with Chrome or Edge, and a USB-C data cable.
 This replaces the AIDA64 screen software the board came with. To go back to it, flash the seller's own
 file from their zip (`9-Burn/Burn files/JC3636W518_2.0firmware.bin`) the same way, at `0x0`.
 
-1. Download `puck-v0.0.16.bin` from `release/` and check its SHA-256 against the `.sha256` file
+1. Download `puck-v0.0.17.bin` from `release/` and check its SHA-256 against the `.sha256` file
    beside it. The one file runs on both of the seller's board versions.
 2. Open Espressif's own browser flasher, https://espressif.github.io/esptool-js/ (open source,
    github.com/espressif/esptool-js).
@@ -107,7 +107,7 @@ cd esp32
 idf.py set-target esp32s3
 idf.py build                        # development build (Wi-Fi updates), both board versions
 idf.py -B build-offline -D SDKCONFIG=build-offline/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.offline" build   # offline build, no Wi-Fi
-python -m esptool --chip esp32s3 merge_bin -o puck-v0.0.16.bin @build/flash_args   # one file for the browser flasher, at 0x0
+python -m esptool --chip esp32s3 merge_bin -o puck-v0.0.17.bin @build/flash_args   # one file for the browser flasher, at 0x0
 ```
 
 ## Tests

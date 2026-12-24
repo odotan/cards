@@ -116,5 +116,12 @@ int main(void) {
     menu_arg = 2; screen_wipe(NULL); shot("21c-reset-pick");
     menu_arg = 1; reset_pick(NULL); shot("21d-reset-confirm");
     screen_practice(NULL); shot("22-practice");
+    seed_once = true; flow_watch_ask(); shot("23-flow-watch-ask");
+    flow_ready(NULL); shot("23b-flow-ready");
+    flow_after_sign(NULL); shot("23c-flow-sent");
+    flow_wipe_ask(NULL); shot("23d-flow-wipe-ask");
+    flow_wipe(NULL); shot("23e-flow-empty");
+    screen_home(); shot("23f-home-no-seed");
+    { char *w = malloc(400); strcpy(w, "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"); confirm_seed(w, "Seed typed"); shot("23g-use-once"); }
     return 0;
 }
