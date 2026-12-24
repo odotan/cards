@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.298 (2026-12-24), development build
+
+Ofir: the rotation screen should work like the screensaver's seconds, with nothing else on it.
+
+- **Rotation.** Just the angle and its neighbours, sideways like the screensaver's seconds: the angle big in the
+  middle, the ones 5 degrees either side smaller and fading towards the edge. Slide left or right anywhere (5 degrees
+  for every 30 px; the straight angles pull the last 10 degrees in), or tap a side number. The dial, its mark, the
+  plus and minus buttons and the "Turn round the edge, or slide the number" line are gone. Done stays at the bottom.
+- Not tried on the board yet.
+
 ## v1.0.297 (2026-12-24), development build
 
 Ofir: the marbles hover down; make them fall like real ones.

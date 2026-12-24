@@ -2280,6 +2280,8 @@ static void screen_settings(lv_event_t *e);
    you set. The angle shown is the user's: 0 is the way Ofir holds the puck, which is the panel turned 90. */
 #define ANGLE_BASE 90
 static lv_obj_t *angle_label;
+static lv_obj_t *rot_num[5];
+static void rot_paint(int off);
 static int user_angle(void) { return ((display_angle() - ANGLE_BASE) % 360 + 360) % 360; }
 static void set_user_angle(int a) {
     a = (a % 360 + 360) % 360;
@@ -2287,6 +2289,7 @@ static void set_user_angle(int a) {
     display_set_angle((a + ANGLE_BASE) % 360);
     if (angle_label) lv_label_set_text_fmt(angle_label, "%d°", a);
     click_play();
+    if (rot_num[0] && lv_obj_is_valid(rot_num[0])) rot_paint(0);
 }
 static int snap90(int a) {                                /* straight angles pull the last 10 degrees in */
     int r = ((a % 90) + 90) % 90;
@@ -2328,43 +2331,58 @@ static void angle_turn(lv_event_t *e) {
         set_user_angle(turn_start + (int)(up / 18) * 5);
     } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turn_mode = 0;
 }
+/* Rotation (Ofir, Dec 24): the same sideways numbers as the screensaver's seconds, nothing else on the screen. Slide
+   left or right: 5 degrees for every 30 px, the straight angles pulling the last 10 degrees in. The slide is read on
+   the glass, along "sideways" as the picture was when the finger came down, so the picture turning under the
+   finger doesn't make it jump. Tap a side number to step to it. */
+static int rot_moved;
+static void rot_paint(int off) {
+    int a = user_angle();
+    for (int k = 0; k < 5; k++) {
+        int v = ((a + (k - 2) * 5) % 360 + 360) % 360, x = (k - 2) * 90 + off, d = x < 0 ? -x : x;
+        lv_label_set_text_fmt(rot_num[k], "%d°", v);
+        lv_obj_set_style_text_font(rot_num[k], d < 45 ? &lv_font_montserrat_48 : &lv_font_montserrat_20, 0);
+        int o = 255 - d * 255 / 220; if (o < 0) o = 0;      /* the side numbers fade towards the edge: the only shading */
+        lv_obj_set_style_text_opa(rot_num[k], (lv_opa_t)o, 0);
+        lv_obj_align(rot_num[k], LV_ALIGN_CENTER, x, 0);
+    }
+}
+static void rot_ev(lv_event_t *e) {
+    lv_event_code_t code = lv_event_get_code(e);
+    if (!lv_indev_active()) return;
+    if (code == LV_EVENT_PRESSED) { turn_p0 = glass_point(); turn_start = user_angle(); rot_moved = 0; return; }
+    lv_point_t g = glass_point();
+    float r = (turn_start + ANGLE_BASE) * 0.0174533f, gx = g.x - turn_p0.x, gy = g.y - turn_p0.y;
+    float side = gx * cosf(r) + gy * sinf(r);             /* sideways, as the picture was */
+    if (code == LV_EVENT_PRESSING) {
+        int steps = (int)(-side / 30);
+        if (fabsf(side) > 8) rot_moved = 1;
+        set_user_angle(snap90(turn_start + steps * 5));
+        rot_paint(0);
+    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
+        if (!rot_moved) {                                 /* a tap on a side number steps to it */
+            lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+            int x = p.x - LCD_R;
+            if (x > 50) set_user_angle(user_angle() + 5); else if (x < -50) set_user_angle(user_angle() - 5);
+        }
+        rot_paint(0);
+    }
+}
 static void screen_angle(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *dial = lv_arc_create(s);                    /* a dial like Brightness: turn a finger round it */
-    lv_obj_set_size(dial, 320, 320); lv_obj_center(dial);
-    lv_arc_set_rotation(dial, 135); lv_arc_set_bg_angles(dial, 0, 270); lv_arc_set_value(dial, 0);
-    lv_obj_remove_style(dial, NULL, LV_PART_KNOB); lv_obj_remove_flag(dial, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_color(dial, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(dial, 16, LV_PART_MAIN);
-    lv_obj_set_style_arc_opa(dial, LV_OPA_TRANSP, LV_PART_INDICATOR);
-    lv_obj_t *knob = lv_obj_create(s);                    /* the dial's mark: always at the picture's top */
-    lv_obj_set_size(knob, 28, 28); lv_obj_set_style_radius(knob, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(knob, LIGHT, 0); lv_obj_set_style_border_width(knob, 0, 0);
-    lv_obj_remove_flag(knob, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_pos(knob, LCD_R - 14, LCD_R - 152 - 14);
     lv_obj_t *t = text(s, "Rotation", &lv_font_montserrat_16, 200);
-    lv_obj_align(t, LV_ALIGN_CENTER, 0, -104);
-    angle_label = text(s, "", &lv_font_montserrat_28, 140);
-    lv_label_set_text_fmt(angle_label, "%d°", user_angle());
-    lv_obj_align(angle_label, LV_ALIGN_CENTER, 0, -12);
-    for (int i = 0; i < 2; i++) {                         /* + right above the number, - right below: 5 degrees a tap */
-        lv_obj_t *b = button(s, i ? "-" : "+", angle_step, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 64, 44); lv_obj_set_style_radius(b, 22, 0);
-        lv_obj_remove_event_cb(b, angle_step);
-        lv_obj_add_event_cb(b, angle_step, LV_EVENT_CLICKED, (void *)(intptr_t)(i ? -5 : 5));
-        lv_obj_add_event_cb(b, angle_step, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(i ? -5 : 5));
-        lv_obj_align(b, LV_ALIGN_CENTER, 0, i ? 40 : -64);
-    }
-    lv_obj_t *h = text(s, "Turn round the edge, or slide the number", &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
-    lv_obj_align(h, LV_ALIGN_CENTER, 0, 78);
-    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSED, NULL);
-    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSING, NULL);
-    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESS_LOST, NULL);
-    chord(s, "Done", angle_done, LV_EVENT_CLICKED, false, 294);   /* in the dial's gap at the bottom */
+    lv_obj_align(t, LV_ALIGN_CENTER, 0, -90);
+    for (int k = 0; k < 5; k++) { rot_num[k] = lv_label_create(s); lv_obj_set_style_text_color(rot_num[k], LIGHT, 0); }
+    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_RELEASED, NULL);
+    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESS_LOST, NULL);
+    angle_label = NULL;
+    chord(s, "Done", angle_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    rot_paint(0);
     show(s);
 }
-
 /* Three steps, each on its own: dim the display after N seconds, then show the screensaver after another
    N, then turn the display off after another N. Each counts from the step before it that is on. A tap
    wakes the screen; that tap does nothing else. */
