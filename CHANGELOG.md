@@ -2,6 +2,26 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.295 (2026-12-24)
+Make a palette: every pair now reads well, and the circles are plain.
+
+- When none of a color set's dark shades reaches 7 to 1 on its light shade (Open Color's red on its pale red was 4.9), the darkest one is taken a little darker, keeping its hue, until it does, so QR codes on those cards scan.
+- The circles in Make a palette show "Aa" like the ones in Colors, instead of cut-off names such as "Grap"; the full names stay in the line under them.
+
+Samples, 12 words:
+- On Wednesday with its stepfather the rabbit discovers a peppy purple spade  And as it laughs at a curly white blade  In the woods it likes a chatty sleek tall spotted mug  And so its schoolmate thinks of a lively pug
+- A rhyme for Paul  And his sparkly red stall  By the lake he describes a dreamy new striped slab  But as he watches a starry crab  At supper he loves an icy squid  So he dreams of a jolly golden lid
+- On Friday the ferret picks a brave jolly new striped mitt  And yet it follows a zippy kit  In June it names a chirpy snowy purple quail  As it looks for a rosy white scale
+- The pig points at a lovely polished purple veil  While it names a wiggly tidy chirpy spotted trail  On Thursday with its grandma it wishes for a rosy faithful white king  So it sees a striped sling
+- The parakeet smiles at a cool purple baboon  And as it looks at a comfy bouncy red balloon  At noon it pictures a chirpy friendly tender golden hedge  And yet it admires a frosty wavy white wedge
+
+Samples, 24 words:
+- With her best friend Emily draws a wobbly lovely dainty spotted hub  And so she thinks of a squeaky friendly striped shrub  In July with her tutor she imagines a neat golden baguette  As she admires a fuzzy red pet  At last with her classmate she looks for a chatty icy cheeky purple trail  Till she looks at a starry white snail  At supper she cheers for a nifty striped cyclone  So her teacher meets a mighty quiet purple trombone
+- At night with its grandfather the beaver looks for a peppy starry silver cork  And it wishes for a dreamy stork  At last with its godfather it waits for a snug purple indigo  And as it thinks of a misty golden banjo  Last week with its grandma it remembers a bashful tidy toasty white gate  So it sings of a new red crate  By noon it looks at a twinkly tall striped chain  And so its tutor hopes for a chatty lovely spotted plane
+- With its stepmother the horse meets a big dashing golden stilt  And next it describes a neat quilt  At supper with its grandfather it looks for a lovely curly wavy striped queen  And as it waves at a squeaky cheeky purple submarine  At last it shows us a twinkly spotted bead  As its classmate follows a red steed  Yesterday it cheers for a sparkly glossy white alarm  Till it greets a snazzy frosty cheerful golden arm
+- At lunch with his grandma Martin hears about a nifty chatty striped jack  And as he admires a polished glossy spotted tack  On Tuesday he notices a white pet  But he describes a nimble dashing rosy red jet  On Saturday he points at a twinkly sleek chilly purple hill  But as he hopes for a bumpy sturdy golden grill  At noon he sketches a misty friendly cheeky striped parachute  And so he praises a white fruit
+- With her classmate Irene notices a fluffy faithful quiet green pram  But as she talks about a bumpy sturdy fair golden ham  By noon with her playmate she sketches a red mug  Till she paints a snazzy purple bug  In July she describes a curly twine  And yet she searches for a polished cheeky spotted spine  In the evening she dreams of a playful toasty white mandolin  So she imagines a shaggy squeaky nimble striped twin
+
 ## v1.0.294 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

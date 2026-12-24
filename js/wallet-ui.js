@@ -1417,6 +1417,9 @@
     }
     return (colorSets[name] = hues);
   }
+  // v1.0.295: when no dark shade of the set reaches 7 to 1 on the light one (QR codes on the cards need it), the darkest
+  // shade is taken a little darker, keeping its hue, until it does.
+  const deeper = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .92).toString(16).padStart(2, '0')).join('');
   function openMakePalette() {
     let source = 'Open Color', made = null;
     sheet(colorsOf($('a_phraseCard')), card => {
@@ -1431,8 +1434,8 @@
         try {
           const hues = (await loadSet(source)).slice(), pick = [];
           while (pick.length < 7 && hues.length) pick.push(hues.splice(Math.floor(Math.random() * hues.length), 1)[0]);
-          made = pick.map(h => { const p = h.light[Math.random() < .5 ? 0 : 1], k = h.dark.find(d => contrast(p, d) >= 7) || h.dark[0]; return [p, k]; });
-          grid.innerHTML = ''; made.forEach((q, i) => grid.append(swatch(q, pick[i].name.slice(0, 1).toUpperCase() + pick[i].name.slice(1, 4))));
+          made = pick.map(h => { const p = h.light[Math.random() < .5 ? 0 : 1]; let k = h.dark.find(d => contrast(p, d) >= 7) || h.dark[0]; for (let n = 0; contrast(p, k) < 7 && n < 20; n++) k = deeper(k); return [p, k]; });
+          grid.innerHTML = ''; made.forEach(q => grid.append(swatch(q)));
           note.textContent = source + ': ' + pick.map(h => h.name).join(', ');
         } catch (e) { note.textContent = 'Couldn\u2019t load the color set: ' + e.message; }
       };
