@@ -3,6 +3,21 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.303 (2026-12-24), development build
+
+Ofir: the buttons should be much bigger, and each one's size should show how much we want it pressed.
+
+- **Sized by importance.** On every marble screen the first choice is now clearly the biggest and the rest step down
+  in order, with Back smallest. The word count goes 12 (biggest), 24, 18, 15, 21. In Extras, Word list practice
+  comes before the Game. The orders: Home with a seed: Sign a payment, Watch key, Addresses, Settings, Update software.
+  Home without one: Create a wallet, I have a wallet, Update software, Settings. Create a wallet: On this puck, On my
+  phone. Seed and card: Export to the SD card, Delete the seed, Erase the SD card, Factory reset. Factory reset: Keep
+  the seed, Delete the seed, Delete seed and card.
+- **Bigger buttons.** The biggest marble can now be 224 pixels across (was 192). The two round buttons on two-choice
+  screens (Don't sign / Hold to sign, Cancel / Hold, Wipe / Listen) are 128 across (were 100), with bigger words, and
+  a lone button such as "This one hears me" is 132 across. The microphone pill and line moved up to make room.
+- Not tried on the board yet.
+
 ## v1.0.302 (2026-12-24), development build
 
 Ofir, trying it on the board: Settings still had the old look, and the microphone screen should feel like the iPhone camera's lens picker.

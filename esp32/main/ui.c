@@ -306,7 +306,7 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
 static lv_obj_t *last_pill;
 /* Ofir's pick (Dec 24, "100 fully inside"): two round buttons 100 across, wholly on the screen, 8 pixels in
    from its edge and 8 pixels apart. The quiet one on the left, the main one on the right. */
-#define RB_R 50
+#define RB_R 64                                    /* Ofir 13:56: much bigger, the pair fills the bottom half */
 #define RB_GAP 8
 #define RB_EDGE 8
 static void round_choice(lv_obj_t *b, bool right, bool quiet) {
@@ -321,8 +321,8 @@ static void round_choice(lv_obj_t *b, bool right, bool quiet) {
     lv_obj_set_style_bg_color(b, quiet ? lv_color_hex(0x4A5A80) : lv_color_white(), LV_STATE_PRESSED);
     lv_obj_t *l = lv_obj_get_child(b, 0);
     lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
-    lv_obj_set_width(l, 2 * RB_R - 18); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
+    lv_obj_set_width(l, 2 * RB_R - 22); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(l);
 }
@@ -362,12 +362,12 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
     if (top < 300) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
-        lv_obj_set_size(b, 96, 96);                         /* under a full-size code the flat dome stays, clear of the code */
-        lv_obj_set_pos(b, LCD_R - 48, 2 * LCD_R - 12 - 96);
+        lv_obj_set_size(b, 132, 132);                       /* under a full-size code the flat dome stays, clear of the code */
+        lv_obj_set_pos(b, LCD_R - 66, 2 * LCD_R - 10 - 132);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_VER, 0);
-        lv_obj_set_width(l, 80); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+        lv_obj_set_width(l, 112); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(l, lv_label_get_text(l)[0] && strlen(lv_label_get_text(l)) > 8 ? &lv_font_montserrat_14 : &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(l, lv_label_get_text(l)[0] && strlen(lv_label_get_text(l)) > 12 ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0);
         lv_obj_center(l);
     }
     if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: two round buttons */
@@ -1797,7 +1797,7 @@ static void mm_tick(lv_timer_t *t) {
     if (mm_still > 20 || mm_frame > 360) { mm_remember(); mm_stop(); }   /* settled, or 6 seconds at most */
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
-    static const uint8_t sizes[MM_MAX][MM_MAX] = { { 60 }, { 58, 48 }, { 52, 44, 38 }, { 48, 42, 38, 32 }, { 46, 40, 36, 34, 30 }, { 44, 38, 34, 32, 30, 28 } };
+    static const uint8_t sizes[MM_MAX][MM_MAX] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 } };
     static const int8_t sx[MM_MAX] = { -18, 34, -46, 52, -6, 20 }, svx[MM_MAX] = { 30, -60, 80, -90, 20, -40 };
     mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_scr = s;
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
@@ -1815,12 +1815,12 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     }
     float area = 0;                                       /* grow them all alike until together they fill most of the round screen */
     for (int i = 0; i < n; i++) { float r0 = row_is_back(&items[i]) ? 28 : sizes[n - 1][i]; area += r0 * r0; }
-    float grow = sqrtf(0.46f * LCD_R * LCD_R / area);     /* about as full as marbles poured into a bowl can be, below the words */
+    float grow = sqrtf(0.44f * LCD_R * LCD_R / area);     /* Ofir 13:56: together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
     if (grow < 1) grow = 1;
     for (int i = 0; i < n; i++) {
         bool back = row_is_back(&items[i]), main = i == 0 && !back;
         int r = (int)lrintf((back ? 28 : sizes[n - 1][i]) * grow);
-        if (r > 96) r = 96;
+        if (r > 112) r = 112;
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
@@ -1945,8 +1945,8 @@ static void count_pick(lv_event_t *e) {
 static void poem_cancel(lv_event_t *e);
 static void count_back(lv_event_t *e) { if (count_mode == 0) tw_cancel(NULL); else if (count_mode == 3) poem_cancel(NULL); else words_cancel(NULL); }
 static const menu_item count_items[] = {
-    { "12 words", count_pick, 12 }, { "15 words", count_pick, 15 }, { "18 words", count_pick, 18 },
-    { "21 words", count_pick, 21 }, { "24 words", count_pick, 24 }, { "Back", count_back, 0 },
+    { "12 words", count_pick, 12 }, { "24 words", count_pick, 24 }, { "18 words", count_pick, 18 },   /* 12 most likely, then 24 */
+    { "15 words", count_pick, 15 }, { "21 words", count_pick, 21 }, { "Back", count_back, 0 },
 };
 static void screen_count(int mode, const char *title, const char *foot) {
     count_mode = mode;
@@ -2897,7 +2897,7 @@ static void screen_set_seed(lv_event_t *e) {
     lv_obj_t *s = new_screen(); marble_menu(s, "SEED AND CARD", it, 5, NULL); show(s);
 }
 static void screen_set_extras(lv_event_t *e) {
-    static const menu_item it[] = { { "Game", screen_game, 0 }, { "Word list practice", screen_practice, 0 }, { "iPod", screen_wheel, 0 }, { "Back", settings_back, 0 } };
+    static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "iPod", screen_wheel, 0 }, { "Back", settings_back, 0 } };
     lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 4, NULL); show(s);
 }
 static const menu_item set_items[] = {
@@ -3601,8 +3601,8 @@ static void screen_mic_setup(void) {
     lv_obj_t *t = text(s, "Talk, and keep the microphone that shows your voice", &lv_font_montserrat_16, 210);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 42);
     wave = lv_chart_create(s);
-    lv_obj_set_size(wave, 300, 80);
-    lv_obj_align(wave, LV_ALIGN_CENTER, 0, -40);
+    lv_obj_set_size(wave, 300, 64);
+    lv_obj_align(wave, LV_ALIGN_CENTER, 0, -52);
     lv_chart_set_type(wave, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(wave, WAVE_POINTS);
     lv_chart_set_range(wave, LV_CHART_AXIS_PRIMARY_Y, -100, 100);
@@ -3614,7 +3614,7 @@ static void screen_mic_setup(void) {
     lv_chart_set_all_value(wave, wave_series, 0);
     lv_obj_t *pill = lv_obj_create(s);                       /* the dark pill, like the camera's */
     lv_obj_remove_style_all(pill);
-    lv_obj_set_size(pill, 150, 70); lv_obj_align(pill, LV_ALIGN_CENTER, 0, 34);
+    lv_obj_set_size(pill, 150, 70); lv_obj_align(pill, LV_ALIGN_CENTER, 0, 10);
     lv_obj_set_style_radius(pill, 35, 0); lv_obj_set_style_bg_opa(pill, LV_OPA_60, 0);
     lv_obj_set_style_bg_color(pill, lv_color_darken(NAVY, 60), 0);
     lv_obj_add_flag(pill, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(pill, LV_OBJ_FLAG_SCROLLABLE);
