@@ -21,7 +21,9 @@
   //   0xC5 | message id | index | count | up to 122 bytes | first 2 bytes of SHA-256(every byte before them in this part)
   // The puck drops a part whose check fails and keeps the good ones across plays, so a later play only needs the missing
   // ones. The whole message keeps its own 4-byte check at the end. (Older pucks read only 0xC4 parts, which had no check.)
-  const MAGIC = 0xC5, DATA = 122, GAP_MS = 250, VOLUME = 25;
+  // v1.0.280: kept off until puck v0.0.16 is out, so payments keep working on the puck as it is now. Turn CHECKED on then.
+  const CHECKED = false;
+  const MAGIC = CHECKED ? 0xC5 : 0xC4, DATA = CHECKED ? 122 : 124, TAIL = CHECKED ? 2 : 0, GAP_MS = 250, VOLUME = 25;
   // A test message goes in small parts of 24 bytes, so the puck can show the text as it comes in (it shows the parts
   // it has so far, in order). Payments keep the big parts, which take less time in all. The puck takes any part size
   // up to 124 bytes and up to 64 parts, so a long test text gets bigger parts to stay within 64 (v1.0.266).
@@ -65,9 +67,9 @@
     const count = Math.ceil(all.length / SIZE), out = [];
     for (let i = 0; i < count; i++) {
       const piece = all.slice(i * SIZE, (i + 1) * SIZE);
-      const f = new Uint8Array(4 + piece.length + 2);
+      const f = new Uint8Array(4 + piece.length + TAIL);
       f.set([MAGIC, id, i, count], 0); f.set(piece, 4);
-      f.set(HIU.sha256(f.subarray(0, 4 + piece.length)).slice(0, 2), 4 + piece.length);
+      if (CHECKED) f.set(HIU.sha256(f.subarray(0, 4 + piece.length)).slice(0, 2), 4 + piece.length);
       out.push(f);
     }
     return { frames: out, bytes: all.length };

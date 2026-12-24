@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.280 (2026-12-24)
+Back to the parts your puck reads now.
+
+- v1.0.279 sent the new parts with their own check, but puck v0.0.16, the first that reads them, isn't out yet, so payments would not have reached the puck you have. The app sends the old parts again (each message still ends with its 4-byte check). The new parts are ready in the code and switch on once puck v0.0.16 is out.
+
 ## v1.0.279 (2026-12-24)
 A check on every part of the sound, so the puck keeps each good part.
 
