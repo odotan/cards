@@ -562,7 +562,7 @@
   function showUnsigned(info, built, target) {
     const coin = W().COINS[info.coin.id];
     sheet(info.colors, card => {
-      const w = where(card, 'puck', 'Tap Ready to sign so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
+      const w = where(card, 'puck', 'On Ready to sign, tap Listen so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
       card.append(el('h2', null, 'Play the payment to the puck'));
       card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
       const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound, 5 times, then stops', {
@@ -759,9 +759,9 @@
       card.append(el('h2', null, 'Using a puck'));
       const ol = el('ol', 'w_steps');
       [['On the puck', 'bring your seed and pick Use once or Keep on the card.'],
-        ['On the puck', 'show the watch key. On the phone, scan it. The phone keeps it, so next time you can skip this.'],
+        ['On the puck', 'show the watch key. On the phone, scan it. The phone keeps it, so next time tap The phone has it.'],
         ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
-        ['On the puck', 'tap Ready to sign. On the phone, scan its lock and play the payment.'],
+        ['On the puck', 'on Ready to sign, tap Listen. On the phone, scan its lock and play the payment.'],
         ['On the puck', 'check the payment and hold to sign.'],
         ['On the phone', 'scan the signed payment and send it.'],
         ['On the puck', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {

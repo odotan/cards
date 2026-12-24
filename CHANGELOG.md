@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.283 (2026-12-24)
+The puck's button names in the guide now match the puck.
+
+- The steps now say to tap Listen on the puck's Ready to sign screen, which is the puck's own button name. The guide also names "The phone has it", the puck's button for skipping the watch key once the phone keeps it.
+
 ## v1.0.282 (2026-12-24)
 The app now guides you through paying with the puck, step by step.
 
