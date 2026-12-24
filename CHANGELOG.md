@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.279 (2026-12-24)
+A check on every part of the sound, so the puck keeps each good part.
+
+- Each part of a sound message now carries its own 2-byte check (the first 2 bytes of SHA-256 of the part). The puck drops a part whose check fails and keeps every good one across the 5 plays, so a later play only has to fill in the parts it missed. The check on the whole message, at its end, stays as it was, and the puck still stops listening once that one matches.
+- This needs puck v0.0.16 or later, which reads the new parts (kind 0xC5: 0xC5, message id, part number, part count, up to 122 bytes, 2-byte check). Older pucks don't read them, so update the puck first.
+- Locked sound (with the puck's key) is split the same way, after it is locked.
+
 ## v1.0.278 (2026-12-24)
 Play to the puck plays 5 times and stops by itself.
 

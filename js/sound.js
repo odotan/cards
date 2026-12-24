@@ -17,7 +17,11 @@
    The sealed bytes travel in the same frames. The puck tells them apart by the first byte: 0xE1 sealed, 'C' plain. */
 (function () {
   'use strict';
-  const MAGIC = 0xC4, DATA = 124, GAP_MS = 250, VOLUME = 25;
+  // v1.0.279: each part carries its own check (frame kind 0xC5, read by puck v0.0.16 and later):
+  //   0xC5 | message id | index | count | up to 122 bytes | first 2 bytes of SHA-256(every byte before them in this part)
+  // The puck drops a part whose check fails and keeps the good ones across plays, so a later play only needs the missing
+  // ones. The whole message keeps its own 4-byte check at the end. (Older pucks read only 0xC4 parts, which had no check.)
+  const MAGIC = 0xC5, DATA = 122, GAP_MS = 250, VOLUME = 25;
   // A test message goes in small parts of 24 bytes, so the puck can show the text as it comes in (it shows the parts
   // it has so far, in order). Payments keep the big parts, which take less time in all. The puck takes any part size
   // up to 124 bytes and up to 64 parts, so a long test text gets bigger parts to stay within 64 (v1.0.266).
@@ -56,13 +60,14 @@
     let all = message(text);
     if (key) all = await seal(all, key);
     const live = /^CARDS:TEST1:/i.test(text),   // a TYPE1 piece goes as one part: fewer start tones, so it shows sooner
-    DATA = live ? Math.min(124, Math.max(LIVE, Math.ceil(all.length / MAX_PARTS))) : 124;
+    SIZE = live ? Math.min(DATA, Math.max(LIVE, Math.ceil(all.length / MAX_PARTS))) : DATA;
     const id = crypto.getRandomValues(new Uint8Array(1))[0];
-    const count = Math.ceil(all.length / DATA), out = [];
+    const count = Math.ceil(all.length / SIZE), out = [];
     for (let i = 0; i < count; i++) {
-      const piece = all.slice(i * DATA, (i + 1) * DATA);
-      const f = new Uint8Array(4 + piece.length);
+      const piece = all.slice(i * SIZE, (i + 1) * SIZE);
+      const f = new Uint8Array(4 + piece.length + 2);
       f.set([MAGIC, id, i, count], 0); f.set(piece, 4);
+      f.set(HIU.sha256(f.subarray(0, 4 + piece.length)).slice(0, 2), 4 + piece.length);
       out.push(f);
     }
     return { frames: out, bytes: all.length };
