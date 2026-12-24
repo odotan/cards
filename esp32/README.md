@@ -7,8 +7,9 @@ separate from the app's version.
 Firmware that turns a round ESP32-S3 touch screen (Guition JC3636W518, 1.8 inch, 360 x 360) into the
 offline device of the Phrase to seed wallet.
 
-- **Seed on the SD card.** `PUCK/SEED.TXT` holds the BIP-39 words (and an optional passphrase line).
-  Take the card out and keep it somewhere safe; the puck keeps nothing in its own memory.
+- **The seed is used once by default.** After you type, hear or make the words, the puck keeps them only in
+  memory and wipes them at the end. You can pick Keep on the puck (its own flash) or, in Settings, Export to
+  the SD card. Nothing is written anywhere unless you ask (docs/STORAGE.md).
   The words written by hand or printed on paper stay the real backup.
 - **Payment in by sound, locked.** The puck shows a new lock (a key, as a QR code); the phone scans it and
   plays the payment encrypted with it, so nobody nearby can read it. Nothing is typed.
@@ -30,7 +31,7 @@ You need a computer with Chrome or Edge, and a USB-C data cable.
 This replaces the AIDA64 screen software the board came with. To go back to it, flash the seller's own
 file from their zip (`9-Burn/Burn files/JC3636W518_2.0firmware.bin`) the same way, at `0x0`.
 
-1. Download `puck-v0.0.17.bin` from `release/` and check its SHA-256 against the `.sha256` file
+1. Download `puck-v0.0.18.bin` from `release/` and check its SHA-256 against the `.sha256` file
    beside it. The one file runs on both of the seller's board versions.
 2. Open Espressif's own browser flasher, https://espressif.github.io/esptool-js/ (open source,
    github.com/espressif/esptool-js).
@@ -82,14 +83,15 @@ the board has no speaker.
 
 ## The SD card
 
-FAT32, up to 32 GB. Either:
-- **New seed** on the puck: it makes the words from the chip's hardware noise, shows them four at a time
-  to write on paper, and saves them to the card once you tap Written. Save.
-- **Seed by sound**: the app plays the seed and the puck asks to save it after showing its fingerprint.
-  Sound carries the seed through the air, so only in a quiet room with nobody else around.
+Optional, FAT32, up to 32 GB. The puck writes to it only when you tap Export to the SD card in Settings,
+and reads it only when you tap Load from the SD card on Home. Seeds come in by:
+- **New seed** on the puck: it makes the words from the chip's hardware noise and shows them four at a time
+  to write on paper.
+- **Type your words**, or **Seed by sound**: the app plays the seed. Sound carries the seed through the
+  air, so only in a quiet room with nobody else around.
 
-Keep the SD card in a safe place when you are not signing. The seed on it is not encrypted yet
-(see Next steps).
+An exported card holds the words as plain text, as does a kept seed in the puck's flash until flash
+encryption is on in the final build (docs/STORAGE.md).
 
 ## Sign a payment
 
@@ -107,7 +109,7 @@ cd esp32
 idf.py set-target esp32s3
 idf.py build                        # development build (Wi-Fi updates), both board versions
 idf.py -B build-offline -D SDKCONFIG=build-offline/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.offline" build   # offline build, no Wi-Fi
-python -m esptool --chip esp32s3 merge_bin -o puck-v0.0.17.bin @build/flash_args   # one file for the browser flasher, at 0x0
+python -m esptool --chip esp32s3 merge_bin -o puck-v0.0.18.bin @build/flash_args   # one file for the browser flasher, at 0x0
 ```
 
 ## Tests

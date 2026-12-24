@@ -32,6 +32,7 @@
 #include "puck_wallet.h"
 #include "coins.h"
 #include "nvs_flash.h"
+#include "seedstore.h"
 #include "audio_rx.h"
 #include "sdcard.h"
 #include "ui.h"
@@ -64,6 +65,7 @@ LV_FONT_DECLARE(mono_16);
 LV_FONT_DECLARE(mono_14);
 extern const lv_image_dsc_t *const COIN_LOGO[AC_COUNT];
 static bool have_seed;
+static char seed_words[300], seed_pass[260];      /* kept in memory while the seed is loaded, for Export to the SD card */
 static bool seed_once;                           /* Use once: the seed is only in memory, never saved, and wiped at the end */
 static uint32_t fingerprint;
 static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST } listen_mode;
@@ -151,7 +153,11 @@ static void round_scroll_now(lv_obj_t *c) {
             bool back = row_is_back(it);
             lv_color_t bg = back ? NAVY : it && it->bg ? lv_color_hex(it->bg) : LIGHT;
             lv_color_t ink = back ? LIGHT : it && it->bg ? lv_color_hex(it->ink) : NAVY;
-            lv_obj_set_style_bg_color(ch, lv_color_mix(bg, lv_color_hex(back ? 0x182236 : 0x3A4868), mix), 0);
+            lv_color_t face = lv_color_mix(bg, lv_color_hex(back ? 0x182236 : 0x3A4868), mix);
+            lv_obj_set_style_bg_color(ch, face, 0);
+            lv_obj_set_style_bg_grad_color(ch, lv_color_mix(lv_color_white(), face, back ? 30 : 110), 0);   /* a sheen at the top */
+            lv_obj_set_style_bg_grad_dir(ch, LV_GRAD_DIR_VER, 0);
+            lv_obj_set_style_bg_main_stop(ch, 255, 0); lv_obj_set_style_bg_grad_stop(ch, 0, 0);
             lv_color_t tc = lv_color_mix(ink, lv_color_hex(0x8D9AB8), mix);
             for (uint32_t k = 0; k < lv_obj_get_child_count(ch); k++) {
                 lv_obj_t *x = lv_obj_get_child(ch, k);
@@ -266,6 +272,9 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
    circle centred below the screen, so it bulges up in the middle and curves down to the round edge; only
    touches inside the dome press it. */
 #define DOME_R 250
+#define MARK_R 70                                  /* the middle of the mark's ring line */
+#define MARK_Y LCD_R                               /* the mark's centre: the centre of the screen */
+#define BALL 26                                    /* the ball: wider than the line, so it shows equally inside and out */
 static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_code_t when, bool quiet, int top) {
     lv_obj_t *b = lv_button_create(s);
     lv_obj_set_size(b, 2 * DOME_R, 2 * DOME_R);
@@ -373,6 +382,7 @@ static bool load_seed(const char *words, const char *pass) {
     ed_from_seed(&edm, seed);
     memzero(seed, sizeof seed);
     fingerprint = hd_fingerprint(&master);
+    snprintf(seed_words, sizeof seed_words, "%s", words); snprintf(seed_pass, sizeof seed_pass, "%s", pass ? pass : "");
     have_seed = true;
     return true;
 }
@@ -665,16 +675,17 @@ static void screen_check(const pay_summary *p) {
 /* ---------------- seed by sound ---------------- */
 
 static void flow_watch_ask(void);
-/* The seed waiting in pending_text ("words" or "words\npassphrase"): keep it on the card, or only in memory. */
+/* The seed waiting in pending_text ("words" or "words\npassphrase"): keep it inside the puck, or only in memory.
+   Nothing goes on the SD card here: that is only ever Export to the SD card, which the user starts. */
 static void take_seed(bool keep) {
     if (!pending_text) return;
     char *nl = strchr(pending_text, '\n');
     const char *pass = "";
     if (nl) { *nl = 0; pass = nl + 1; }
-    bool ok = (!keep || seed_file_write(pending_text, pass)) && load_seed(pending_text, pass);
+    bool ok = load_seed(pending_text, pass) && (!keep || puck_seed_save(pending_text, pass));
     memzero(pending_text, strlen(pending_text) + (nl ? strlen(pass) + 1 : 0));
     free(pending_text); pending_text = NULL;
-    if (!ok) { screen_error(keep ? "Not saved" : "Not a seed", keep ? "The seed could not be written to the SD card." : "Those words are not a valid BIP-39 seed."); return; }
+    if (!ok) { screen_error(keep ? "Not saved" : "Not a seed", keep ? "The seed could not be kept inside the puck. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
     seed_once = !keep;
     flow_watch_ask();
 }
@@ -698,9 +709,9 @@ static void confirm_seed(char *words, const char *title) {
     lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
     char b[120];
     text(c, title, &lv_font_montserrat_28, 240);
-    snprintf(b, sizeof b, "Fingerprint %08X\nCheck it matches your paper. Use once wipes it at the end; Keep saves it on the SD card.", (unsigned)fp);
+    snprintf(b, sizeof b, "Fingerprint %08X\nCheck it matches your paper. Use once wipes it at the end; Keep saves it inside the puck.", (unsigned)fp);
     text(c, b, &lv_font_montserrat_16, 240);
-    if (sd_ok()) pill(s, "Keep on the card", save_heard_seed, LV_EVENT_CLICKED);
+    pill(s, "Keep on the puck", save_heard_seed, LV_EVENT_CLICKED);
     chord(s, "Use once", use_seed_once, LV_EVENT_CLICKED, false, ACT_TOP);
     show(s);
 }
@@ -745,7 +756,7 @@ static int new_count, new_page;
 static void screen_words(void);
 
 static void words_next(lv_event_t *e) { new_page++; screen_words(); }
-static void words_saved(lv_event_t *e) {          /* written down: now Use once or Keep on the card, as for typed words */
+static void words_saved(lv_event_t *e) {          /* written down: now Use once or Keep on the puck, as for typed words */
     char *w = malloc(400);
     if (!w) return;
     snprintf(w, 400, "%s", new_words);
@@ -1671,7 +1682,7 @@ static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Auto-Lock", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
     check_row(s, "Dim display after", set_dim_on, 70, 0, &dim_box, &dim_val);
     off_row = check_row(s, "and turn off display after another", set_off_on, 164, 1, &off_box, &off_val);
@@ -1694,6 +1705,37 @@ static void settings_swipe(lv_event_t *e);
 static void screen_sound_test(lv_event_t *e);
 static void screen_practice(lv_event_t *e);
 static void screen_wipe(lv_event_t *e);
+/* Export to the SD card: only ever when the user asks. The words go on the card as plain text, so the card
+   becomes a second copy to keep as safe as the paper. */
+static void export_now(lv_event_t *e) {
+    bool ok = sd_ok() && have_seed && seed_file_write(seed_words, seed_pass);
+    lv_obj_t *s = new_screen(), *c = column(s);
+    text(c, ok ? "Exported" : "Not exported", &lv_font_montserrat_28, 240);
+    text(c, ok ? "The words are on the SD card in PUCK/SEED.TXT. Take the card out and keep it as safe as your paper." :
+                 "The SD card could not be written. Check it is in properly and try again.", &lv_font_montserrat_16, 240);
+    chord(s, "OK", done_cb, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+static void screen_export(lv_event_t *e) {
+    if (!have_seed) { screen_error("No seed", "Bring your seed to the puck first."); return; }
+    if (!sd_ok()) { screen_error("No SD card", "Put an SD card in, then try again."); return; }
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    text(c, "Export to the SD card?", &lv_font_montserrat_20, 240);
+    note(c, seed_file_exists() ? "This writes your words on the SD card as plain text, over the copy already there. Anyone with the card has your coins." :
+                                 "This writes your words on the SD card as plain text. Anyone with the card has your coins, so keep it as safe as your paper.");
+    pill(s, "Cancel", settings_back, LV_EVENT_CLICKED);
+    chord(s, "Export", export_now, LV_EVENT_CLICKED, false, ACT_TOP);
+    show(s);
+}
+/* Load from the SD card: a copy exported earlier, read only when the user asks. */
+static void load_from_card(lv_event_t *e) {
+    char words[300], pass[260];
+    if (!seed_file_read(words, sizeof words, pass, sizeof pass)) { screen_error("No seed", "There is no seed on this SD card."); return; }
+    char *w = malloc(600);
+    if (w) snprintf(w, 600, pass[0] ? "%s\n%s" : "%s", words, pass);
+    memzero(words, sizeof words); memzero(pass, sizeof pass);
+    if (w) confirm_seed(w, "From the SD card");
+}
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
     { "Microphone", again_mic, 0 },
@@ -1701,6 +1743,7 @@ static const menu_item set_items[] = {
     { "Word list practice", screen_practice, 0 },
     { "Set up again", again_screen, 0 },
     { "Click wheel test", screen_wheel, 0 },
+    { "Export to the SD card", screen_export, 0 },
     { "Delete the seed", screen_wipe, 0 },
     { "Erase the SD card", screen_wipe, 1 },
     { "Factory reset", screen_wipe, 2 },
@@ -1709,7 +1752,7 @@ static const menu_item set_items[] = {
 static const menu_item disp_items[] = {
     { "Brightness", screen_brightness, 0 },
     { "Rotation", screen_angle, 0 },
-    { "Auto-Lock", screen_dim, 0 },
+    { "Screensaver", screen_dim, 0 },
     { "Back", settings_back, 0 },
 };
 static void screen_display(lv_event_t *e) {
@@ -1729,16 +1772,19 @@ static int wipe_ms;
 static void forget_keys(void) {
     memzero(&master, sizeof master); memzero(&edm, sizeof edm);
     have_seed = false; fingerprint = 0; seed_once = false;
+    memzero(seed_words, sizeof seed_words); memzero(seed_pass, sizeof seed_pass);
     if (pending_text) { memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = NULL; }
 }
 static void wipe_now(void) {
     bool ok = true;
-    int card = wipe_what == 2 ? reset_card : wipe_what + 1;   /* 1 delete the seed, 2 erase the card */
-    if (card == 1) ok = seed_file_wipe();
-    else if (card == 2) ok = sd_format();
-    if (card) forget_keys();
+    /* wipe_what 0: the seed inside the puck; 1: the SD card; 2: factory reset, with reset_card 0 keep the seed,
+       1 delete it, 2 delete it and erase the SD card too */
+    if (wipe_what == 0) { ok = puck_seed_wipe(); forget_keys(); }
+    else if (wipe_what == 1) ok = sd_format();
     if (wipe_what == 2) {                                 /* every setting back as it came, then start again */
-        nvs_flash_erase();
+        bool card_ok = reset_card < 2 || (sd_ok() && sd_format());
+        ok = puck_settings_reset(reset_card == 0) && card_ok;
+        if (reset_card) forget_keys();
         lv_obj_t *s = new_screen(), *c = column(s);
         text(c, ok ? "Reset" : "Reset, but the card was not erased", &lv_font_montserrat_20, 240);
         text(c, "Restarting", &lv_font_montserrat_16, 240);
@@ -1746,10 +1792,10 @@ static void wipe_now(void) {
         vTaskDelay(pdMS_TO_TICKS(1200));
         esp_restart();
     }
-    if (!ok) { screen_error("Not done", card == 2 ? "The SD card could not be erased. Check it is in properly and try again." : "The seed file could not be deleted. Check the SD card and try again."); return; }
+    if (!ok) { screen_error("Not done", wipe_what == 1 ? "The SD card could not be erased. Check it is in properly and try again." : "The seed could not be deleted from the puck. Try again."); return; }
     lv_obj_t *s = new_screen(), *c = column(s);
-    text(c, card == 2 ? "SD card erased" : "Seed deleted", &lv_font_montserrat_28, 240);
-    text(c, "The keys are gone from this puck. Your words on paper still bring them back.", &lv_font_montserrat_16, 240);
+    text(c, wipe_what == 1 ? "SD card erased" : "Seed deleted", &lv_font_montserrat_28, 240);
+    text(c, wipe_what == 1 ? "The SD card is empty now. Your words on paper still bring your keys back." : "The keys are gone from this puck. Your words on paper still bring them back.", &lv_font_montserrat_16, 240);
     chord(s, "OK", done_cb, LV_EVENT_CLICKED, false, ACT_TOP);
     show(s);
 }
@@ -1763,11 +1809,11 @@ static void wipe_leave(lv_event_t *e) { if (wipe_timer) { lv_timer_delete(wipe_t
 static void wipe_confirm(void) {
     static const char *title[3] = { "Delete the seed?", "Erase the SD card?", "Factory reset?" };
     char b[400];
-    if (wipe_what == 0) snprintf(b, sizeof b, "This deletes the seed from the SD card and from the puck. Your coins stay yours only if you have the words on paper.");
+    if (wipe_what == 0) snprintf(b, sizeof b, "This deletes the seed from the puck. A copy you exported to an SD card stays there. Your coins stay yours only if you have the words on paper.");
     else if (wipe_what == 1) snprintf(b, sizeof b, "This erases everything on the SD card, the seed included, and makes it empty. Your coins stay yours only if you have the words on paper.");
     else snprintf(b, sizeof b, "All settings go back as they came and the puck restarts. %s",
-                  reset_card == 0 ? "The SD card and the seed stay." : reset_card == 1 ? "The seed is deleted too: keep your words on paper." :
-                  "The SD card is erased too: keep your words on paper.");
+                  reset_card == 0 ? "The seed and the SD card stay." : reset_card == 1 ? "The seed is deleted from the puck too; the SD card stays. Keep your words on paper." :
+                  "The seed is deleted and the SD card is erased too. Keep your words on paper.");
     lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
     ring = edge_ring(s);
     text(c, title[wipe_what], &lv_font_montserrat_20, 240);
@@ -1784,19 +1830,19 @@ static void reset_pick(lv_event_t *e) { reset_card = menu_arg; wipe_confirm(); }
 static const menu_item reset_items[] = {
     { "Keep the seed", reset_pick, 0 },
     { "Delete the seed", reset_pick, 1 },
-    { "Erase the SD card", reset_pick, 2 },
+    { "Delete seed and card", reset_pick, 2 },
     { "Back", settings_back, 0 },
 };
 static void screen_wipe(lv_event_t *e) {
     wipe_what = menu_arg;
     if (wipe_what == 2) {                                 /* first: what happens to the card */
         lv_obj_t *s = new_screen();
-        menu_list(s, "FACTORY RESET", reset_items, (int)(sizeof reset_items / sizeof reset_items[0]), "Every setting goes back as it came. And the SD card?", 0);
+        menu_list(s, "FACTORY RESET", reset_items, (int)(sizeof reset_items / sizeof reset_items[0]), "Every setting goes back as it came. And the seed?", 0);
         show(s);
         return;
     }
-    if (!sd_ok()) { screen_error("No SD card", "Put the SD card in first."); return; }
-    if (wipe_what == 0 && !seed_file_exists() && !have_seed) { screen_error("No seed", "There is no seed on this SD card."); return; }
+    if (wipe_what == 1 && !sd_ok()) { screen_error("No SD card", "Put the SD card in first."); return; }
+    if (wipe_what == 0 && !puck_seed_exists() && !have_seed) { screen_error("No seed", "The puck holds no seed."); return; }
     wipe_confirm();
 }
 
@@ -1809,44 +1855,110 @@ static void screen_settings(lv_event_t *e) {
 }
 
 /* ---------------- start-up ---------------- */
-/* The puck's mark: a ring drawn round once, a dot dropping into place at 12 o'clock like a dial's mark,
-   and the name fading in under it. About a second and a half, then Home. */
-static lv_obj_t *splash_dot, *splash_name;
-static void splash_ring(void *v, int32_t x) { lv_arc_set_value(v, x); }
-static void splash_drop(void *v, int32_t x) { lv_obj_set_y(splash_dot, x); lv_obj_set_style_opa(splash_dot, (lv_opa_t)LV_MIN(255, (x + 40) * 6), 0); }
-static void splash_fade(void *v, int32_t x) { lv_obj_set_style_opa(splash_name, (lv_opa_t)x, 0); }
-static void splash_end(lv_timer_t *t) { lv_timer_delete(t); screen_home(); }
+/* The puck mark, with a little physics. The ring draws itself, the ball falls onto it and settles centred on
+   the line, and "puck" shows inside. Then the ring grows, its line passes over the ball, the ball falls through
+   the middle and bounces on the inside of the growing ring, losing a little each bounce, until the ring is past
+   the round edge and the ball drops out of sight. Real gravity and bounces, worked out step by step. */
+#define G_PX 2200.0f                               /* gravity, pixels per second squared */
+typedef struct {
+    lv_obj_t *ring, *ball, *name;
+    lv_timer_t *timer;
+    uint32_t t0, last;
+    float x, y, vx, vy, r, energy;
+    bool inside, loop;
+    void (*done)(void);
+} mark_t;
+static mark_t mk;
+static float mk_ease(float x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+#define MK_GROW 2000                               /* ms: when the ring starts to grow */
+#define MK_SAVER_R 150                             /* the screensaver's ring stops growing here, just inside the edge */
+static float mk_radius(float ms) {
+    float t = (ms - MK_GROW) / 1000.0f;
+    if (t <= 0) return MARK_R;
+    if (mk.loop) return MARK_R + (MK_SAVER_R - MARK_R) * mk_ease(t / 1.2f);
+    return MARK_R + 25 * t + 55 * t * t;
+}
+static void mk_reset(void) {
+    mk.t0 = mk.last = lv_tick_get();
+    mk.x = LCD_R; mk.y = -40; mk.vx = mk.vy = 0; mk.r = MARK_R; mk.inside = false;
+}
+static void mk_physics(float ms, float dt) {
+    float r = mk_radius(ms), rdot = (mk_radius(ms + 1) - r) * 1000;
+    if (ms < 560) { mk.x = LCD_R; mk.y = -40; mk.vx = mk.vy = 0; return; }   /* the ball waits above the screen while the ring draws */
+    mk.vy += G_PX * dt; mk.x += mk.vx * dt; mk.y += mk.vy * dt;
+    float dx = mk.x - LCD_R, dy = mk.y - MARK_Y, d = sqrtf(dx * dx + dy * dy);
+    if (d < 0.01f) return;
+    float nx = dx / d, ny = dy / d;
+    if (ms < MK_GROW) {                            /* on the outside: the ball sits centred on the line */
+        if (d < r) {
+            float vn = mk.vx * nx + mk.vy * ny;
+            mk.x = LCD_R + nx * r; mk.y = MARK_Y + ny * r;
+            if (vn < 0) { vn = vn > -60 ? vn : vn * 1.45f; mk.vx -= vn * nx; mk.vy -= vn * ny; }   /* bounce back at 0.45, rest when slow */
+        }
+        return;
+    }
+    if (!mk.inside) {                              /* the ring has started to grow: the ball comes off the top */
+        mk.inside = d < r - 18;
+        if (mk.inside) mk.energy = 0.5f * (mk.vx * mk.vx + mk.vy * mk.vy) - G_PX * mk.y + 0.5f * 260 * 260;   /* the screensaver keeps this much, plus a lift */
+        if (mk.vx == 0) mk.vx = 35;                /* a slight nudge, so it doesn't bounce straight up and down */
+        return;
+    }
+    float in = r - 5 - BALL / 2.0f;                /* inside edge of the 10 px line, less the ball */
+    if (r < 230 && d > in) {
+        float vrel = mk.vx * nx + mk.vy * ny - rdot;
+        mk.x = LCD_R + nx * in; mk.y = MARK_Y + ny * in;
+        if (vrel > 0) {
+            if (!mk.loop) { mk.vx -= 1.75f * vrel * nx; mk.vy -= 1.75f * vrel * ny; }   /* 0.75 of the speed back */
+            else {                                 /* the screensaver: a full bounce, the speed set so it never runs down */
+                mk.vx -= 2 * vrel * nx; mk.vy -= 2 * vrel * ny;
+                float k = 2 * (mk.energy + G_PX * mk.y), v = sqrtf(mk.vx * mk.vx + mk.vy * mk.vy);
+                if (k > 0 && v > 1) { float f = sqrtf(k) / v; mk.vx *= f; mk.vy *= f; }
+            }
+        }
+    }
+}
+static void mk_tick(lv_timer_t *t) {
+    uint32_t now = lv_tick_get();
+    float ms = (float)(uint32_t)(now - mk.t0), step = (uint32_t)(now - mk.last) / 1000.0f;
+    mk.last = now;
+    for (float done = 0; done < step; done += 0.004f) mk_physics(ms - (step - done) * 1000, LV_MIN(0.004f, step - done));
+    mk.r = mk_radius(ms);
+    lv_obj_set_size(mk.ring, (int)(2 * (mk.r + 5)), (int)(2 * (mk.r + 5))); lv_obj_center(mk.ring);
+    lv_arc_set_value(mk.ring, (int)(360 * mk_ease(ms / 700.0f)));
+    lv_obj_set_pos(mk.ball, (int)lrintf(mk.x) - BALL / 2, (int)lrintf(mk.y) - BALL / 2);
+    float name = mk_ease((ms - 900) / 400.0f) * (1 - mk_ease((ms - MK_GROW) / 250.0f));
+    lv_obj_set_style_opa(mk.name, (lv_opa_t)(255 * name), 0);
+    if ((mk.y > 2 * LCD_R + BALL && mk.r > 200) || (!mk.loop && ms > 7000)) {   /* gone off the bottom */
+        if (mk.loop) mk_reset();                   /* should not happen: the screensaver's ring keeps the ball in */
+        else { void (*d)(void) = mk.done; lv_timer_delete(mk.timer); mk.timer = NULL; if (d) d(); }
+    }
+}
+static void mk_gone(lv_event_t *e) { if (mk.timer) { lv_timer_delete(mk.timer); mk.timer = NULL; } }   /* its screen went away */
+static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
+    mk.ring = lv_arc_create(parent);
+    lv_obj_add_event_cb(mk.ring, mk_gone, LV_EVENT_DELETE, NULL);
+    lv_arc_set_rotation(mk.ring, 270); lv_arc_set_bg_angles(mk.ring, 0, 360); lv_arc_set_range(mk.ring, 0, 360); lv_arc_set_value(mk.ring, 0);
+    lv_obj_remove_style(mk.ring, NULL, LV_PART_KNOB); lv_obj_remove_flag(mk.ring, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_opa(mk.ring, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(mk.ring, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(mk.ring, 10, LV_PART_INDICATOR);
+    mk.ball = lv_obj_create(parent);
+    lv_obj_set_size(mk.ball, BALL, BALL); lv_obj_set_style_radius(mk.ball, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(mk.ball, LIGHT, 0); lv_obj_set_style_border_width(mk.ball, 0, 0); lv_obj_set_style_pad_all(mk.ball, 0, 0);
+    lv_obj_remove_flag(mk.ball, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    mk.name = text(parent, "puck", &lv_font_montserrat_28, 200);
+    lv_obj_set_style_text_letter_space(mk.name, 4, 0); lv_obj_set_style_text_color(mk.name, LIGHT, 0);
+    lv_obj_align(mk.name, LV_ALIGN_CENTER, 2, 0);
+    mk.loop = loop; mk.done = done;
+    mk_reset();
+    if (mk.timer) lv_timer_delete(mk.timer);
+    mk.timer = lv_timer_create(mk_tick, 16, NULL);
+    mk_tick(mk.timer);
+}
+static void mk_stop(void) { if (mk.timer) { lv_timer_delete(mk.timer); mk.timer = NULL; } }
 static void screen_splash(void) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *r = lv_arc_create(s);
-    lv_obj_set_size(r, 150, 150); lv_obj_align(r, LV_ALIGN_CENTER, 0, -22);
-    lv_arc_set_rotation(r, 270); lv_arc_set_bg_angles(r, 0, 360); lv_arc_set_range(r, 0, 360); lv_arc_set_value(r, 0);
-    lv_obj_remove_style(r, NULL, LV_PART_KNOB); lv_obj_remove_flag(r, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_opa(r, LV_OPA_TRANSP, LV_PART_MAIN);
-    lv_obj_set_style_arc_color(r, LIGHT, LV_PART_INDICATOR);
-    lv_obj_set_style_arc_width(r, 10, LV_PART_INDICATOR);
-    splash_dot = lv_obj_create(s);
-    lv_obj_set_size(splash_dot, 22, 22);
-    lv_obj_set_style_radius(splash_dot, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(splash_dot, LIGHT, 0); lv_obj_set_style_border_width(splash_dot, 0, 0);
-    lv_obj_remove_flag(splash_dot, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_x(splash_dot, LCD_R - 11); lv_obj_set_y(splash_dot, -40); lv_obj_set_style_opa(splash_dot, 0, 0);
-    splash_name = text(s, "puck", &lv_font_montserrat_28, 200);
-    lv_obj_set_style_text_letter_space(splash_name, 8, 0);
-    lv_obj_align(splash_name, LV_ALIGN_CENTER, 4, 84);
-    lv_obj_set_style_opa(splash_name, 0, 0);
-    lv_anim_t a;
-    lv_anim_init(&a); lv_anim_set_var(&a, r); lv_anim_set_exec_cb(&a, splash_ring);
-    lv_anim_set_values(&a, 0, 360); lv_anim_set_duration(&a, 700); lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
-    lv_anim_start(&a);
-    lv_anim_init(&a); lv_anim_set_var(&a, splash_dot); lv_anim_set_exec_cb(&a, splash_drop);
-    lv_anim_set_values(&a, -40, LCD_R - 22 - 75 - 11); lv_anim_set_duration(&a, 420); lv_anim_set_delay(&a, 600);
-    lv_anim_set_path_cb(&a, lv_anim_path_bounce);
-    lv_anim_start(&a);
-    lv_anim_init(&a); lv_anim_set_var(&a, splash_name); lv_anim_set_exec_cb(&a, splash_fade);
-    lv_anim_set_values(&a, 0, 255); lv_anim_set_duration(&a, 400); lv_anim_set_delay(&a, 900);
-    lv_anim_start(&a);
-    lv_timer_create(splash_end, 1700, NULL);
+    mk_make(s, false, screen_home);
     show(s);
 }
 
@@ -1936,12 +2048,13 @@ static void screen_home(void) {
         home_items[home_n++] = (menu_item){ "Type your words", screen_type_count, 0 };
         home_items[home_n++] = (menu_item){ "New seed", screen_new, 0 };
         home_items[home_n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
+        if (sd_ok() && seed_file_exists()) home_items[home_n++] = (menu_item){ "Load from the SD card", load_from_card, 0 };
     }
     home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };
 #if CONFIG_PUCK_DEV_UPDATE
     home_items[home_n++] = (menu_item){ "Update software", screen_update, 0 };
 #endif
-    if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "used once: wiped at the end" : "kept on the SD card", PUCK_VERSION);
+    if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "used once: wiped at the end" : "kept inside the puck", PUCK_VERSION);
     else snprintf(b, sizeof b, "The puck holds no seed. Bring yours from your paper.\npuck v%s" PUCK_BUILD, PUCK_VERSION);
     menu_list(s, have_seed ? "PUCK" : "BRING YOUR SEED", home_items, home_n, b, 0);
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
@@ -2214,23 +2327,45 @@ void ui_start(void) {
     heb_font.fallback = &lv_font_montserrat_16;
     click_start();                               /* headphone click; the puck works without it */
     if (!sound_q) sound_q = xQueueCreate(16, sizeof(sound_event));
-    if (sd_ok()) {
+    {   /* only a seed the user chose to keep inside the puck; an SD card is read only on Load from the SD card */
         char words[300], pass[260];
-        if (seed_file_read(words, sizeof words, pass, sizeof pass)) {
-            if (!load_seed(words, pass)) { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Seed file", "The words in PUCK/SEED.TXT are not a valid BIP-39 seed."); return; }
-        }
+        if (puck_seed_read(words, sizeof words, pass, sizeof pass) && !load_seed(words, pass))
+            { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Kept seed", "The seed kept inside the puck is not a valid BIP-39 seed. Delete it in Settings."); return; }
         memzero(words, sizeof words); memzero(pass, sizeof pass);
     }
     screen_splash();
 }
 
 /* Dim the screen after a while without a touch, then turn its light off; a tap wakes it (display.c, touch.c). */
+/* The screensaver: when the screen dims, the start-up mark plays over and over on top of whatever was
+   showing; then the light goes off. A tap brings the light back with the mark still turning for
+   about a second, then it lifts and the last screen is there again, as it was. Taps in that second do nothing. */
+static lv_obj_t *saver;
+static lv_timer_t *saver_timer;
+static void saver_show(void) {
+    if (saver) return;
+    saver = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_set_pos(saver, 0, 0);
+    lv_obj_set_style_bg_color(saver, NAVY, 0); lv_obj_set_style_border_width(saver, 0, 0); lv_obj_set_style_radius(saver, 0, 0);
+    lv_obj_remove_flag(saver, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_style_pad_all(saver, 0, 0);
+    lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);          /* catches taps while it is up */
+    mk_make(saver, true, NULL);
+}
+static void saver_hide(lv_timer_t *t) {
+    if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
+    if (saver) { mk_stop(); lv_obj_delete(saver); saver = NULL; }
+}
 static void sleep_check(void) {
+    if (saver && !display_sleeping() && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);   /* woken: a second, then lift */
     if (keep_awake || !set_dim_on) { display_wake(); return; }
     uint32_t idle = lv_display_get_inactive_time(NULL);
     int level = idle > (uint32_t)set_dim_s * 1000 ? 1 : 0;
     if (level && set_off_on && idle > (uint32_t)(set_dim_s + set_off_s) * 1000) level = 2;
-    if (level > display_sleeping()) display_sleep(level);
+    if (level > display_sleeping()) {
+        display_sleep(level);
+        if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
+        saver_show();
+    }
 }
 
 void ui_poll(void) {

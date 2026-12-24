@@ -39,7 +39,8 @@ static esp_err_t tx_param(uint8_t cmd, const void *d, size_t n) {
 static uint16_t *frame;                                   /* LCD_W x LCD_H, as LVGL draws it */
 static uint16_t *strip[2];
 static SemaphoreHandle_t strip_free[2];
-#define STRIP_LINES 40
+#define STRIP_LINES 60                            /* bigger strips: fewer sends a frame (2 x 43 KB of internal memory) */
+static int strip_lines = STRIP_LINES;              /* 40 if the internal memory for 60 isn't there */
 static volatile int angle_deg;                             /* 0..355, clockwise */
 static int32_t rot_c = 1 << 16, rot_s = 0;                 /* cos and sin of the angle, 16.16 */
 static bool full_next;                                     /* the angle changed: send the whole frame once */
@@ -78,8 +79,8 @@ static void wait_all(void) {
 
 static void send_area(int x1, int y1, int x2, int y2) {    /* not turned: straight from the frame */
     int w = x2 - x1 + 1;
-    for (int y = y1; y <= y2; y += STRIP_LINES) {
-        int ye = y + STRIP_LINES - 1 > y2 ? y2 : y + STRIP_LINES - 1;
+    for (int y = y1; y <= y2; y += strip_lines) {
+        int ye = y + strip_lines - 1 > y2 ? y2 : y + strip_lines - 1;
         uint16_t *o = next_strip();
         for (int yy = y; yy <= ye; yy++) {
             const uint16_t *f = frame + yy * LCD_W + x1;
@@ -90,9 +91,9 @@ static void send_area(int x1, int y1, int x2, int y2) {    /* not turned: straig
 }
 static void send_turned(void) {                            /* every panel pixel, from the turned frame */
     const int cx = LCD_W / 2, cy = LCD_H / 2;
-    for (int y = 0; y < LCD_H; y += STRIP_LINES) {
+    for (int y = 0; y < LCD_H; y += strip_lines) {
         uint16_t *o = next_strip();
-        for (int yy = y; yy < y + STRIP_LINES; yy++) {
+        for (int yy = y; yy < y + strip_lines; yy++) {
             /* panel point (x, yy) shows frame point R(-angle) * (x - cx, yy - cy) + centre */
             int32_t dy = yy - cy, dx = -cx;
             int32_t fx = (dx * rot_c + dy * rot_s) + (cx << 16) + (1 << 15);
@@ -106,7 +107,7 @@ static void send_turned(void) {                            /* every panel pixel,
                 fx += rot_c; fy -= rot_s;
             }
         }
-        send_strip(0, y, LCD_W - 1, y + STRIP_LINES - 1);
+        send_strip(0, y, LCD_W - 1, y + strip_lines - 1);
     }
 }
 
@@ -134,7 +135,7 @@ void display_set_angle(int deg) {
     if (want != direct && the_disp) {                      /* switch how frames are drawn */
         direct = want;
         if (want) lv_display_set_buffers(the_disp, frame, NULL, LCD_W * LCD_H * 2, LV_DISPLAY_RENDER_MODE_DIRECT);
-        else lv_display_set_buffers(the_disp, strip[0], strip[1], LCD_W * STRIP_LINES * 2, LV_DISPLAY_RENDER_MODE_PARTIAL);
+        else lv_display_set_buffers(the_disp, strip[0], strip[1], LCD_W * strip_lines * 2, LV_DISPLAY_RENDER_MODE_PARTIAL);
     }
     float r = deg * 3.14159265f / 180.0f;
     rot_c = (int32_t)lrintf(cosf(r) * 65536.0f);
@@ -213,7 +214,7 @@ lv_display_t *display_start(int version) {
     ledc_channel_config(&ch);
     ledc_fade_func_install(0);
 
-    const int lines = 40;
+    const int lines = STRIP_LINES;
     spi_bus_config_t bus = {
         .sclk_io_num = LCD_PIN_SCLK, .data0_io_num = LCD_PIN_D0, .data1_io_num = LCD_PIN_D1,
         .data2_io_num = LCD_PIN_D2, .data3_io_num = LCD_PIN_D3,
@@ -233,10 +234,14 @@ lv_display_t *display_start(int version) {
     display_panel_init(version);
 
     size_t sz = LCD_W * STRIP_LINES * 2;
-    for (int k = 0; k < 2; k++) {
-        strip[k] = heap_caps_malloc(sz, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-        strip_free[k] = xSemaphoreCreateBinary(); xSemaphoreGive(strip_free[k]);
+    for (int k = 0; k < 2; k++) strip[k] = heap_caps_malloc(sz, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+    if (!strip[0] || !strip[1]) {                  /* not enough: fall back to the 40-line strips of v0.0.17 */
+        free(strip[0]); free(strip[1]);
+        strip_lines = 40; sz = LCD_W * strip_lines * 2;
+        for (int k = 0; k < 2; k++) strip[k] = heap_caps_malloc(sz, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     }
+    for (int k = 0; k < 2; k++) { strip_free[k] = xSemaphoreCreateBinary(); xSemaphoreGive(strip_free[k]); }
+    ESP_LOGI(TAG, "screen strips of %d lines", strip_lines);
     frame = heap_caps_malloc(LCD_W * LCD_H * 2, MALLOC_CAP_SPIRAM);
     assert(strip[0] && strip[1] && frame);
     the_disp = disp; direct = false;

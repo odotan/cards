@@ -3,6 +3,28 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.18 (2026-12-24), development build
+
+Where the seed lives, a bouncing start-up and screensaver, and smoother screens.
+
+- **Nothing goes on the SD card unless you ask** (docs/STORAGE.md). The backup is your words on paper.
+  "Keep on the card" is now **Keep on the puck**: the seed stays in the puck's own flash and survives a
+  restart, with no SD card needed. **Export to the SD card** in Settings writes `PUCK/SEED.TXT` after a
+  warning, for a copy to take out and keep safe. The puck no longer reads the card at start-up: **Load from
+  the SD card** on Home reads an exported copy when you tap it.
+- **Delete the seed** deletes the copy inside the puck and does a real erase of the flash area, so no old
+  copy stays behind. **Factory reset** asks: keep the seed, delete it, or delete it and erase the SD card.
+- **Start-up**: the ring draws itself in the middle of the screen and the ball drops onto its line, with
+  "puck" inside. Then the ring grows, the ball falls through the middle and bounces inside with real gravity,
+  each bounce lower, until the ring is past the edge and the ball drops out.
+- **Screensaver**: the same start, then the ring stops just inside the edge and the ball keeps bouncing
+  inside it forever. Each bounce gets its speed back, so it never runs down.
+- **Lists**: each row has a soft light sheen across its top.
+- **Smoother drawing**: the screen is sent in 60-line strips instead of 40, so each frame takes fewer sends.
+  If the memory for that isn't free, it falls back to 40.
+- Not tried on the board yet. The yellow and pink strip at the bottom from v0.0.16 is still waiting to hear
+  which screen it was on.
+
 ## v0.0.17 (2026-12-24), development build
 
 The guided flow, and Ofir's notes on v0.0.16.
