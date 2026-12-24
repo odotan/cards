@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.326 (2026-12-24), development build
+
+- **Microphone picker as the iOS camera's zoom picker.** No dark pill around the two microphones. The one not chosen is
+  just its number; the chosen one has a gray circle round it. Tap the other one, or swipe, and the circle moves to it
+  (Ofir 22:16). This is how small either-or choices look on the puck from now on.
+
 ## v1.0.325 (2026-12-24), development build
 
 - **Letters on a quarter arc at the left edge.** The full ring of letters is gone from Type my words and from typing

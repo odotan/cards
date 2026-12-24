@@ -4135,20 +4135,22 @@ static void wave_tick(lv_timer_t *t) {
     for (int i = 0; i < WAVE_POINTS; i++) lv_chart_set_value_by_id(wave, wave_series, i, pts[i]);
     lv_chart_refresh(wave);
 }
-/* The two microphones, like the iOS camera's lens picker (Ofir, Dec 24): a dark pill holding two round choices; the
-   chosen one is bigger and light, with "1×"-style words, the other small and dim. Tap one, or swipe the pill. */
+/* The two microphones, like the iOS camera's zoom picker (Ofir 22:16): no frame. The one not chosen is just its
+   number; the chosen one has a gray circle round it. Tap the other, or swipe, and the circle moves to it. This is
+   the puck's way for small either-or choices. */
 static void mic_size_cb(void *o, int32_t v) { lv_obj_set_size(o, v, v); lv_obj_align(o, LV_ALIGN_CENTER, lv_obj_get_style_x(o, 0), 0); }
 static void paint_mic_buttons(void) {
     for (int i = 0; i < 2; i++) {
         bool on = try_mic == i + 1;
-        lv_obj_set_style_bg_color(mic_btn[i], on ? LIGHT : lv_color_mix(LIGHT, NAVY, 70), 0);
+        lv_obj_set_style_bg_color(mic_btn[i], lv_color_hex(0x5A6378), 0);
+        lv_obj_set_style_bg_opa(mic_btn[i], on ? 220 : LV_OPA_TRANSP, 0);
         lv_obj_set_style_bg_grad_dir(mic_btn[i], LV_GRAD_DIR_NONE, 0);
         lv_obj_t *l = lv_obj_get_child(mic_btn[i], 0);
-        lv_label_set_text(l, i ? (on ? "Mic 2" : "2") : (on ? "Mic 1" : "1"));
-        lv_obj_set_style_text_color(l, on ? NAVY : LIGHT, 0);
-        lv_obj_set_style_text_font(l, on ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
+        lv_label_set_text(l, i ? "2" : "1");
+        lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_set_style_text_opa(l, on ? LV_OPA_COVER : 170, 0);
+        lv_obj_set_style_text_font(l, on ? &lv_font_montserrat_20 : &lv_font_montserrat_16, 0);
         lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, mic_btn[i]); lv_anim_set_exec_cb(&a, mic_size_cb);
-        lv_anim_set_values(&a, lv_obj_get_width(mic_btn[i]), on ? 58 : 36); lv_anim_set_duration(&a, 160);
+        lv_anim_set_values(&a, lv_obj_get_width(mic_btn[i]), on ? 52 : 40); lv_anim_set_duration(&a, 160);
         lv_anim_set_path_cb(&a, lv_anim_path_overshoot);  /* a little snap as it grows */
         lv_anim_start(&a);
     }
@@ -4191,11 +4193,9 @@ static void screen_mic_setup(void) {
     lv_obj_set_style_size(wave, 0, 0, LV_PART_INDICATOR);          /* a line, no dots */
     wave_series = lv_chart_add_series(wave, LIGHT, LV_CHART_AXIS_PRIMARY_Y);
     lv_chart_set_all_value(wave, wave_series, 0);
-    lv_obj_t *pill = lv_obj_create(s);                       /* the dark pill, like the camera's */
+    lv_obj_t *pill = lv_obj_create(s);                       /* an invisible strip to swipe on: no frame (Ofir 22:16) */
     lv_obj_remove_style_all(pill);
     lv_obj_set_size(pill, 150, 70); lv_obj_align(pill, LV_ALIGN_CENTER, 0, 10);
-    lv_obj_set_style_radius(pill, 35, 0); lv_obj_set_style_bg_opa(pill, LV_OPA_60, 0);
-    lv_obj_set_style_bg_color(pill, lv_color_darken(NAVY, 60), 0);
     lv_obj_add_flag(pill, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(pill, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(pill, mic_swipe, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(pill, mic_swipe, LV_EVENT_RELEASED, NULL);
     for (int i = 0; i < 2; i++) {
@@ -4203,9 +4203,9 @@ static void screen_mic_setup(void) {
         lv_obj_remove_style_all(mic_btn[i]);
         lv_obj_set_style_bg_opa(mic_btn[i], LV_OPA_COVER, 0);
         lv_obj_set_style_radius(mic_btn[i], LV_RADIUS_CIRCLE, 0);
-        lv_obj_set_size(mic_btn[i], 36, 36);
-        lv_obj_set_style_x(mic_btn[i], i ? 36 : -36, 0);
-        lv_obj_align(mic_btn[i], LV_ALIGN_CENTER, i ? 36 : -36, 0);
+        lv_obj_set_size(mic_btn[i], 40, 40);
+        lv_obj_set_style_x(mic_btn[i], i ? 34 : -34, 0);
+        lv_obj_align(mic_btn[i], LV_ALIGN_CENTER, i ? 34 : -34, 0);
         lv_obj_t *l = lv_label_create(mic_btn[i]); lv_obj_center(l);
         lv_obj_add_flag(mic_btn[i], LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_add_event_cb(mic_btn[i], mic_pick, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
