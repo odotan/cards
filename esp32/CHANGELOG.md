@@ -3,6 +3,30 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.20 (2026-12-24), development build
+
+Ofir's notes on the letter dial, a new way to make a seed, and every seed length.
+
+- **Letter ring**: the letters stay still round the rim, out to the screen's edge (no more thin outer
+  stroke). Touch the rim and the letter under the finger swells, its neighbours a little, like the Mac's
+  Dock; slide along to move it and lift to write it. The dial no longer turns.
+- **Words in the middle sooner**: once two letters are typed, every word that still fits shows inside the
+  ring to tap, scrolling if there are many; after one letter they show when there are 15 or fewer.
+- The Backspace, List and Cancel buttons are smaller and sit inside the ring, clear of the letters.
+- **Spin a seed** (Home): a wheel of 16 numbers flicked round the edge with momentum, slowing like a real
+  prize wheel. Each stop adds 4 bits: 32 spins for 12 words, 64 for 24. Every stop, the flick's speed, the
+  moment it was let go and the finger's path go into one SHA-256, and the chip's own noise is mixed in at
+  the end, so a weak spin can never make the seed weaker than the chip alone.
+- **Every seed length**: 12, 15, 18, 21 or 24 words, for Type your words, New seed and Spin a seed. The
+  question is now just "How many words are in your seed?".
+- **Word list columns**: the column follows the finger sideways and the next letter's column slides in;
+  let go past a third of the way, or flick, and it moves on, otherwise it springs back. The next columns
+  peek in at both sides with their letters (tap one too), the current letter is a big heading, and the
+  confusing "121 to choose" is gone. The two buttons are small (Letters, to go back, and Use word), so the
+  words get most of the screen.
+- Chip scan and the Click wheel test are gone from Settings (the scan found no motion sensor on Ofir's board).
+- Not tried on the board yet.
+
 ## v0.0.19 (2026-12-24), development build
 
 Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan.
