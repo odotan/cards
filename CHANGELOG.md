@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.274 (2026-12-24)
+Words on the card buttons, the balance on the card, and the address number by the coin logo.
+
+- The buttons on each address card are short words instead of icons: Key and Send on the left, Copy and Share on the right. Key turns the card over to its private key, and reads Hide while the back shows.
+- Receive is gone. Its QR code was already on the card, and the balance it used to check now shows on the card itself.
+- The balance: nothing shows until the balance has been seen once. While the device is online, each card checks its address when it appears and every five minutes, and shows the balance with a filled dot. When the device is offline, or a check fails, the card keeps the last balance seen, with a hollow dot and the time it was seen. For a watch key the balances are kept on this device along with the watch key. For a phrase they are kept only while the page is open, so an offline device keeps no record of its addresses. Checking a balance asks a public block explorer about that one address, as the old Check balance button did.
+- The address number (#1, #2 and so on) sits next to the coin logo in the middle of the card, and stays there when the card turns over. The back still shows the derivation path, the private key and its QR code, without the address number repeated.
+
 ## v1.0.273 (2026-12-24)
 Forget this watch key, inside the watch key's own text.
 

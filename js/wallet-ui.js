@@ -382,31 +382,7 @@
   const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or this page isn\u2019t allowed online here (the Claude preview blocks it; open the page on GitHub Pages).' : e.message;
 
   /* ---------- Receive ---------- */
-  function openReceive(info) {
-    const coin = info.coin, wc = W() && W().COINS[coin.id];
-    sheet(info.colors, card => {
-      card.append(el('h2', null, 'Receive ' + coin.short));
-      const stop = qrBox(card, info.address, true);
-      const row = el('div', 'w_addrRow'); row.append(el('span', 'w_mono', info.address));
-      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy address'); cp.onclick = () => copyText(info.address, cp); row.append(cp);
-      card.append(row);
-      card.append(el('p', 'w_small', 'Address ' + (info.index + 1) + '. Anyone can pay you with this address or this code; it can\u2019t spend.'));
-      if (wc) {
-        const out = el('div', 'w_balance'); card.append(out);
-        const check = btn('Check balance', null, 'Goes online and asks a public block explorer about this one address'); card.append(check);
-        check.onclick = async () => {
-          check.disabled = true; out.textContent = 'checking\u2026';
-          try {
-            const r = await W().addressInfo(coin.id, info.address);
-            out.textContent = fmt(wc, r.balance) + (r.pending ? ' (' + fmt(wc, r.pending) + ' still confirming)' : '');
-            check.hidden = true;
-          } catch (e) { out.textContent = netError(e); check.disabled = false; }
-        };
-      }
-      closeBtn(card);
-      return stop;
-    });
-  }
+
 
   /* ---------- Send ---------- */
   function openSend(info) {
@@ -614,13 +590,78 @@
   }
 
   /* ---------- the icons on each card ---------- */
+  /* v1.0.274: the card's buttons are short words instead of icons: Key and Send on the left, Copy and Share on the
+     right. Receive is gone: its QR code is already on the card, and the balance it used to check now shows on the card.
+     The address number sits next to the coin logo in the middle, and stays there when the card turns over. */
   function decorate(c, bar, before, info) {
-    const recv = el('button', 'a_cpy w_recv'); recv.type = 'button'; recv.dataset.icon = '1'; recv.innerHTML = ICON.receive; recv.setAttribute('aria-label', 'Receive'); recv.title = 'Receive';
-    const send = el('button', 'a_cpy w_send'); send.type = 'button'; send.dataset.icon = '1'; send.innerHTML = ICON.send; send.setAttribute('aria-label', 'Send'); send.title = 'Send';
-    recv.onclick = e => { e.stopPropagation(); openReceive(info); };
+    const send = el('button', 'a_cpy w_send w_word'); send.type = 'button'; send.textContent = 'Send'; send.title = 'Send from this address';
     send.onclick = e => { e.stopPropagation(); openSend(info); };
-    bar.insertBefore(recv, before);
     bar.append(send);
+    const word = (b, t, title) => { if (!b) return; delete b.dataset.icon; b.classList.add('w_word'); b.textContent = t; if (title) b.title = title; };
+    word(bar.querySelector('.a_cpy:not(.w_send)'), 'Copy', 'Copy this address');
+    word(bar.querySelector('.pr'), 'Share', 'Share this card');
+    const eye = bar.querySelector('.a_eye');
+    if (eye) {
+      word(eye, 'Key', 'Show the private key');
+      new MutationObserver(() => {                          // the page puts its eye icons back when the card turns
+        const t = /hide/i.test(eye.getAttribute('aria-label') || '') ? 'Hide' : 'Key';
+        if (eye.textContent !== t) eye.textContent = t;
+      }).observe(eye, { childList: true, attributes: true, attributeFilter: ['aria-label'] });
+    }
+    setTimeout(() => {                                       // the coin picker is added to the bar after this runs
+      const wrap = bar.querySelector('.a_coinWrap');
+      if (wrap && !wrap.querySelector('.w_num')) { const n = el('span', 'w_num', '#' + (info.index + 1)); n.title = 'Address ' + (info.index + 1); wrap.append(n); }
+    }, 0);
+    balanceLine(c, info);
+  }
+
+  /* ---------- the balance on each card (v1.0.274) ----------
+     Nothing shows until the balance has been seen once. While online it is checked when the card appears and every
+     five minutes, with a filled dot. Offline, or when a check fails, the last balance seen stays, with a hollow dot and
+     when it was seen. For a watch key the balances are kept on this device with the watch key; for a phrase they are
+     kept only while the page is open, so an offline device keeps no record of its addresses. */
+  const BAL_STORE = 'phraseToSeed.balances', balMem = new Map();
+  const balGet = a => { if (balMem.has(a)) return balMem.get(a); try { const all = JSON.parse(localStorage.getItem(BAL_STORE) || '{}'); return all[a] || null; } catch (e) { return null; } };
+  const balPut = (a, v) => {
+    balMem.set(a, v);
+    if (!(window.APP_STATE && window.APP_STATE().view)) return;
+    try { const all = JSON.parse(localStorage.getItem(BAL_STORE) || '{}'); all[a] = v; localStorage.setItem(BAL_STORE, JSON.stringify(all)); } catch (e) {}
+  };
+  const balQueue = []; let balBusy = false;
+  function balRun() {
+    if (balBusy || !balQueue.length) return; balBusy = true;
+    const job = balQueue.shift();
+    job().finally(() => { balBusy = false; setTimeout(balRun, 400); });
+  }
+  function balanceLine(c, info) {
+    const wc = W() && W().COINS[info.coin.id];
+    if (!wc) return;
+    const line = el('div', 'w_bal'); c.append(line);
+    const when = t => { const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm; };
+    const draw = () => {
+      const v = balGet(info.address);
+      if (!v) { line.textContent = ''; return; }
+      const live = v.live && Date.now() - v.t < 6 * 60 * 1000;
+      line.replaceChildren(el('span', 'w_dot' + (live ? ' w_live' : '')), el('span', null, fmt(wc, BigInt(v.b))));
+      if (!live) line.append(el('span', 'w_when', ' \u00b7 ' + when(v.t)));
+      line.title = live ? 'Checked online just now' : 'Last seen ' + when(v.t) + '; not checked online since';
+    };
+    const check = () => new Promise(done => {
+      balQueue.push(async () => {
+        if (!c.isConnected) return done();
+        try {
+          const r = await W().addressInfo(info.coin.id, info.address);
+          balPut(info.address, { b: String(r.balance), t: Date.now(), live: true });
+        } catch (e) { const v = balGet(info.address); if (v) balPut(info.address, Object.assign({}, v, { live: false })); }
+        draw(); done();
+      });
+      balRun();
+    });
+    draw();
+    if (navigator.onLine !== false) check();
+    const iv = setInterval(() => { if (!c.isConnected) return clearInterval(iv); if (navigator.onLine !== false) check(); else draw(); }, 5 * 60 * 1000);
+    window.addEventListener('offline', draw);
   }
 
   /* ---------- the watch key: export it from the mnemonic card, import it into the phrase box ---------- */

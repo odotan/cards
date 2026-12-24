@@ -1,7 +1,20 @@
 /* Wallet pop-ups, icons and the sections under the cards (js/wallet-ui.js). Written for this project.
    Each pop-up uses the colors of the card it came from, turned around (set inline). */
-#a_addrBox .a_card .a_cardbar .a_eye { margin-right: 0 !important; }
+/* v1.0.274: the card's buttons as short words: Key and Send on the left, Copy and Share on the right, the coin logo
+   and the address number in the middle. */
+#a_addrBox .a_card .a_cardbar .a_eye { order: -2; margin-right: 0 !important; }
 #a_addrBox .a_card .a_cardbar .w_send { order: -1; margin-right: auto; }
+#a_addrBox .a_card .a_cardbar .w_word { width: auto !important; min-width: 0 !important; height: 32px !important; min-height: 32px !important; padding: 0 8px !important;
+  font: 600 14px/1 -apple-system, system-ui, sans-serif !important; letter-spacing: .01em; color: var(--ink) !important; }
+#a_addrBox .a_card .a_cardbar .a_coinWrap .w_num { margin-left: 3px; font: 600 13px/1 -apple-system, system-ui, sans-serif; color: var(--ink); opacity: .75; }
+.printing .w_bal { display: none; }
+/* The balance on the card: a filled dot when just checked online, a hollow one with the time when it's the last seen. */
+#a_addrBox .a_card .w_bal { min-height: 16px; margin: 2px 4px -6px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  font: 600 13px/16px -apple-system, system-ui, sans-serif; color: var(--ink); }
+#a_addrBox .a_card .w_bal .w_dot { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; flex: none; }
+#a_addrBox .a_card .w_bal .w_dot.w_live { background: currentColor; }
+#a_addrBox .a_card .w_bal .w_when { font-weight: 400; opacity: .7; }
+#a_addrBox .a_card.a_flipped .w_bal { visibility: hidden; }
 #w_sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: #0000008c; font-family: -apple-system, system-ui, sans-serif; }
 #w_sheet .w_card { width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; padding: 18px; border-radius: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 3px 6px #00000066, 0 12px 28px #0000008c; animation: w_in .18s ease-out; }
 #w_sheet .w_card.w_light { background-image: linear-gradient(135deg, #ffffff59 0%, #ffffff00 55%, #0000001a 100%) !important; }
