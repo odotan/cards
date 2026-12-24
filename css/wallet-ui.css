@@ -56,9 +56,12 @@
 /* One button for each back camera (v1.0.263). */
 #w_sheet .w_cams { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; }
 #w_sheet .w_cams[hidden] { display: none; }
-#w_sheet .w_camB { height: 30px; padding: 0 12px; border: 1.5px solid #C8D3EA; border-radius: 15px; background: #1C2840; color: #C8D3EA;
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-#w_sheet .w_camB.w_sel { background: #C8D3EA; color: #1C2840; }
+#w_sheet .w_camB { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 1px solid #C8D3EA99; border-radius: 16px;
+  background: #1C284080; color: #C8D3EA; font: inherit; font-size: 13px; font-weight: 400; cursor: pointer; }
+/* The camera in use: solid light blue with dark blue text and a check mark; the others are see-through outlines (v1.0.267). */
+#w_sheet .w_camB.w_sel { background: #C8D3EA; color: #1C2840; border: 2px solid #C8D3EA; font-weight: 700; }
+#w_sheet .w_camB svg { display: none; width: 14px; height: 14px; }
+#w_sheet .w_camB.w_sel svg { display: block; }
 /* The watch key icon on the mnemonic card: top left, beside the X, in the card's own text color like its other icons */
 #a_seedWrap #w_watchKey { position: absolute; top: 6px; left: 46px; z-index: 2; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #a_seedWrap #w_watchKey:active { background: #00000014; }

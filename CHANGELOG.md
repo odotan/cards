@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.267 (2026-12-24)
+Easy to see which camera is in use.
+
+- The camera in use is now solid light blue with dark blue bold text and a check mark. The others are see-through outlines with plain text, so the difference shows at a glance.
+
 ## v1.0.266 (2026-12-24)
 The Sound test text shows up on the puck as it comes in.
 

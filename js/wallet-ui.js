@@ -229,7 +229,8 @@
       if (back.length < 2) return;
       back.forEach((d, n) => {
         const b = el('button', 'w_camB'); b.type = 'button'; b.dataset.id = d.deviceId;
-        b.textContent = named ? (NAMES[kindOf(d.label)] || ('Camera ' + (n + 1))) : 'Camera ' + (n + 1);
+        b.innerHTML = SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+        b.append(el('span', null, named ? (NAMES[kindOf(d.label)] || ('Camera ' + (n + 1))) : 'Camera ' + (n + 1)));
         b.onclick = e => { e.stopPropagation(); if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
         pick.append(b);
       });
