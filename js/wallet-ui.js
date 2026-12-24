@@ -633,10 +633,13 @@
     const job = balQueue.shift();
     job().finally(() => { balBusy = false; setTimeout(balRun, 400); });
   }
-  function balanceLine(c, info) {
-    const wc = W() && W().COINS[info.coin.id];
+  function balanceLine(c, info, tries) {
+    // The wallet code may still be loading for the first cards; try again shortly.
+    if (!W()) { if ((tries || 0) < 40) setTimeout(() => balanceLine(c, info, (tries || 0) + 1), 250); return; }
+    const wc = W().COINS[info.coin.id];
     if (!wc) return;
-    const line = el('div', 'w_bal'); c.append(line);
+    const line = el('div', 'w_bal');
+    setTimeout(() => c.append(line), 0);   // under the address, once the page has put the card's bar and picture in
     const when = t => { const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm; };
     const draw = () => {

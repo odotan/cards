@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.275 (2026-12-24)
+The balance shows on every card, under the address.
+
+- The first cards could show no balance, because they were made before the wallet code had loaded; they now wait for it. The balance line also went above the card's buttons on some cards; it now always sits under the address.
+
 ## v1.0.274 (2026-12-24)
 Words on the card buttons, the balance on the card, and the address number by the coin logo.
 
