@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines.
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -76,6 +76,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
+  let lastDt = 0;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
@@ -179,11 +180,26 @@
     if (c) out.push(c); return out;
   }
   // v1.0.327 (Ofir 00:45): two eyes at the top of the first screen, looking up to the left
+  // v1.0.329 (Ofir 01:24): the eyes look around: now and then they glance somewhere new, follow a marble you drag, and blink
+  const look = { x: -.7, y: -.7, tx: -.7, ty: -.7, next: 0, blink: 0, nextBlink: 2.5 };
+  function lookStep(dt, cx, cy) {
+    look.next -= dt; look.nextBlink -= dt;
+    if (drag) { const dx = drag.b.x - cx, dy = drag.b.y - cy, d = Math.hypot(dx, dy) || 1; look.tx = dx / d; look.ty = dy / d; look.next = 1.2; }
+    else if (look.next <= 0) {
+      const spots = [[-.7, -.7], [.7, -.7], [0, .9], [-.9, .2], [.9, .25], [0, 0]], b = balls.length && Math.random() < .45 ? balls[Math.floor(Math.random() * balls.length)] : null;
+      if (b) { const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || 1; look.tx = dx / d; look.ty = dy / d; } else { const p = spots[Math.floor(Math.random() * spots.length)]; look.tx = p[0]; look.ty = p[1]; }
+      look.next = 1.2 + Math.random() * 2.4;
+    }
+    const q = Math.min(1, dt * 9); look.x += (look.tx - look.x) * q; look.y += (look.ty - look.y) * q;
+    if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = 2.5 + Math.random() * 4; }
+    if (look.blink > 0) look.blink = Math.max(0, look.blink - dt / .16);
+  }
   function eyes(cx, cy) {
-    const r = 15 * k(), gap = 8 * k();
+    const r = 15 * k(), gap = 8 * k(), open = calm ? 1 : 1 - Math.sin(Math.min(1, look.blink) * Math.PI) * .92;
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
-      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill();
-      x.beginPath(); x.arc(ex - r * .36, cy - r * .36, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill(); }
+      x.save(); x.translate(ex, cy); x.scale(1, open);
+      x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill();
+      x.beginPath(); x.arc(look.x * r * .5, look.y * r * .5, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill(); x.restore(); }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
@@ -198,7 +214,7 @@
     if (intro < 1) return;
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const ty = top + (cur.eyes ? 76 : 44) * k();
-    if (cur.eyes) eyes(cx, top + 36 * k());
+    if (cur.eyes) { if (!calm) lookStep(lastDt, cx, top + 36 * k()); eyes(cx, top + 36 * k()); }
     caps(true); x.fillStyle = BACK_C; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false);
     let y = ty + 26 * k();
     if (cur.sub) { x.fillStyle = '#a3afc9'; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
@@ -235,7 +251,7 @@
   }
   function loop(t) {
     if (!visible()) { running = false; return; }
-    const dt = Math.min(.033, (t - (last || t)) / 1000); last = t;
+    const dt = Math.min(.033, (t - (last || t)) / 1000); last = t; lastDt = dt;
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + dt / .45); D = Dfrom + (Dto - Dfrom) * ease(zt); }
