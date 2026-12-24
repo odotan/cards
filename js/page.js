@@ -619,6 +619,11 @@ window.addEventListener('DOMContentLoaded', function () {
 
     function buildPoem(targetBits, bipCap) {
       const state = { bits: 0, used: new Set(), words: new Set(), bipLeft: bipCap, slots: [] };
+      // v1.0.285 (Ofir): rhymes may be BIP39 words, and they don't use up the sentence's BIP39 budget. With
+      // "Leave out BIP39 words" (bipCap 0), a poem rhymes only from the other words, and a family keeps only those.
+      const plain = f => f.filter(w => !WORD_SET.has(w));
+      const FAMILIES = bipCap === 0 ? RHYME_FAMILIES.map(plain).filter(f => f.length >= 2) : RHYME_FAMILIES;
+      const NAMES = bipCap === 0 ? NAME_RHYMES.map(([n, x, r]) => [n, x, plain(r)]).filter(e => e[2].length >= 2) : NAME_RHYMES;
       const usedFamilies = new Set();
       const lines = [];
       let name, she, it = false;
@@ -631,7 +636,7 @@ window.addEventListener('DOMContentLoaded', function () {
         name = 'the ' + pickNoun(ANIMALS, state);
       } else if (choose(['name', 'plain'], state) === 'name') {
         // The opening pair rhymes on the name: "meet ted  who dreams of a cozy bed".
-        const [n, sex, rhymes] = choose(NAME_RHYMES, state);
+        const [n, sex, rhymes] = choose(NAMES, state);
         name = n; she = sex === 'f';
         state.used.add(n);
         const usedRhymes = new Set();
@@ -645,15 +650,15 @@ window.addEventListener('DOMContentLoaded', function () {
           lines.push('and ' + (she ? 'her' : 'his') + ' ' + [...words, rhyme].join(' '));
         }
         // The things it rhymed on are not used again in a later pair.
-        RHYME_FAMILIES.filter(f => f.some(w => rhymes.includes(w))).forEach(f => usedFamilies.add(f));
+        FAMILIES.filter(f => f.some(w => rhymes.includes(w))).forEach(f => usedFamilies.add(f));
       } else {
         she = choose([true, false], state);
         name = pickNoun(she ? SHE_NAMES : HE_NAMES, state);
       }
       const who = it ? { subj: 'it', poss: 'its' } : { subj: she ? 'she' : 'he', poss: she ? 'her' : 'his' };
       while (state.bits < targetBits) {
-        const free = RHYME_FAMILIES.filter(f => !usedFamilies.has(f));
-        const family = pickFamily(free.length ? free : RHYME_FAMILIES, state);
+        const free = FAMILIES.filter(f => !usedFamilies.has(f));
+        const family = pickFamily(free.length ? free : FAMILIES, state);
         usedFamilies.add(family);
         const usedRhymes = new Set();
         // v1.0.73 (app): each pair picks a shape at random, so lines are not always short then long:

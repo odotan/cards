@@ -2,6 +2,36 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.285 (2026-12-24)
+Ofir's notes from the break: a way in for each kind of user, a bigger poem dictionary, and Type live that sends only what's new.
+
+- **One version number for the app and the puck.** From this version on there is one number, PAGE_VERSION. A release that changes the puck names its file release/puck-v1.0.N.bin with the same number.
+- **Create a wallet and I have a wallet.** The empty box now offers these two under New phrase, in place of "or a hidden wallet" and "or a puck". Each asks which devices you'll use: this phone only, this phone and a puck, or this phone and an old offline phone. Then it lists the same steps every time for that case, each saying which device it happens on, with the main button for the first step. The hidden wallet is now under Create a wallet.
+- **Phrase or seed?** A new section under the cards, also linked from Create a wallet and I have a wallet. It explains that most wallets use BIP39 words from one list of 2,048, while this app takes any phrase you like and turns it into those words. It also says that the phrase makes the seed but never the other way, and why a phrase is better than the seed alone. It asks you to keep both on paper and keep a copy of the page from GitHub. It shows the phrase-to-seed function in three plain steps, and suggests writing a phrase of your own, with the poems only for ideas.
+- **Download for offline use.** A new link under the cards, after the Sound test. It opens the steps and a button to download the zip from GitHub: unzip it, check it with sha256sum -c RELEASE.sha256, serve it with python3 -m http.server 8000, and keep it with your paper.
+- **Copy buttons** on the Python and command blocks in Verify it yourself.
+- **Why this is the safest wallet:** "and its customer list" is gone. It now says you trust the company's software, and trust that it hasn't been updated or modified, with or without your knowledge. A new line says that trust has to cover every future version too, since an update can change what the device does with your keys.
+- **Rhymes may be BIP39 words (Ofir).** Most plain things are BIP39 words (cat, boat, cake), so the rhyme list grew from 313 to 681 things in 196 families. Each was found and checked with WordNet, the CMU Pronouncing Dictionary and word frequencies: true rhymes only, no sound-alikes, no joined words, nothing odd or unpleasant. A BIP39 rhyme doesn't use up the poem's BIP39 limit. New poems allow BIP39 words by default. To leave them out, there is one quiet line in Create a wallet: "New poems may hold BIP39 words. Leave them out". Then a poem rhymes only from the other words. The choice stays on this device.
+- **More describing words, verbs and line starts:** describing words 37 to 116, verbs 24 to 50, line starts 42 to 76.
+- **Old poems keep their seed.** The seed comes only from the text, through the same steps as before. The word lists only shape the poems the page suggests.
+- **Type live sends only the new letters.** Each pause now plays one short part with the new letters, the one byte before them as an overlap, a position, a count and a check: 9 bytes for one letter, or 17 encrypted, instead of 25 or 57 before. The format is 0xC6 (plain) and 0xC7 (encrypted) in js/sound.js. The puck needs the matching update to read it.
+
+Five 12-word samples:
+
+- Here is Ted  And his lazy sparkly spotted sled  At the fair he describes a nifty wiggly white stamp  And as he names a striped lamp  On Thursday he visits a golden hub  Till he greets a shaggy rosy purple sub
+- Kate waves at a tender noble purple grill  And her tutor sketches a misty white pill  Yesterday with her stepfather she dreams of a fuzzy snowy striped mandolin  So she praises a lovely spotted chin
+- On Wednesday with its tutor the lion names a tidy sleepy spotted shrine  As it wishes for a cloudy curly red valentine  On Saturday it loves a dreamy golden fender  But its grandma smiles at a nifty blender
+- Hooray for Jane  With a toasty bright striped lane  On Monday she counts a wobbly white fig  But as her classmate wants a tender wig  In the woods she shows us a faithful red vat  And yet she waits for a spotted flat
+- Meet Ted  With a golden bed  On Tuesday he waits for a white pail  When his grandmother follows a quiet red scale  Yesterday he describes a snug purple trombone  And his auntie smiles at a zippy peppy spotted scone
+
+Five 24-word samples:
+
+- At home Ella spots a dreamy sweet sleepy golden mistletoe  Till her grandpa searches for a friendly breezy wiggly purple radio  On Tuesday she meets a tidy coat  And so her auntie sees a misty comfy striped oat  On Wednesday with her stepmother she shows us a peppy spotted citadel  But she laughs at a fluffy motel  On Monday with her playmate she names a cheeky chilly white wheel  But as she notices a shiny red peel
+- Hooray for Jane  And her zippy yellow lane  In June she reads about a glowing chilly white bin  And yet she names a fluffy chatty red fin  At noon she points at a sturdy fair striped pine  While she hopes for a sparkly icy bashful spotted shrine  In the evening she looks at a snowy purple cuckoo  So she hugs a starry twinkly golden kangaroo  On the porch with her grandfather she finds a spotted nail  But as she remembers a tidy purple snail
+- Meet Jane  With a groovy yellow plane  In October she points at a sleek dreamy spotted cork  And she sees a faithful rainy red fork  On Tuesday with her godfather she wants a jumpy white stamp  As she describes a peppy golden camp  In the woods with her stepfather she draws a painted striped wedge  And as she looks for a sleepy purple ledge  In the evening she searches for a chirpy tender red dome  But as she cheers for a friendly nimble frosty golden velodrome
+- At dawn the hamster waves at a comfy squeaky chirpy striped tarp  And it greets a golden harp  In May it watches a neat pew  While its grandpa discovers a spotted cashew  On Wednesday it praises a wiggly white pen  And yet it wants a new red hen  At the fair it shows us a purple rice  Till it pictures a frosty slice  In June it hugs a golden drone  And so its grandmother finds a dreamy red cone
+- By the window the tiger describes a jumpy shiny red canary  While it paints a wobbly cherry  On Thursday it waves at a shaggy twinkly chirpy striped spout  And so its tutor cheers for a dainty white snout  On Sunday it draws a chilly windy golden throat  And its stepfather likes a careful snug spotted coat  At dusk it looks for an icy purple telescope  As its playmate notices a cheeky comfy misty spotted rope
+
 ## v1.0.284 (2026-12-24)
 The puck guide now says Keep on the puck, as puck v0.0.18 and later do.
 

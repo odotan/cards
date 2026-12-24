@@ -147,3 +147,9 @@
 #w_sheet .w_steps b { font-weight: 700; }
 #w_sheet .w_qrSpot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 #w_sheet .w_qrSpot:empty { display: none; }
+
+/* v1.0.285: a copy button on each code block */
+#a_app .w_code { position: relative; }
+#a_app .w_code pre { padding-right: 44px; }
+#a_app .w_codeCopy { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; opacity: .85; }
+#a_app .w_codeCopy svg { width: 20px; height: 20px; }

@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.284';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.285';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -757,8 +757,8 @@
         </div>
         <div>
           <div class="note" title="The BIP39 word list is the 2,048 words that seed words are made of, such as dog, river or happy.">BIP39 words in the sentence</div>
-          <label class="toggle" title="BIP39 words are picked at random like any other word, but a sentence holds at most one for every 12 seed words: one for 12 words, two for 24."><input type="radio" name="bipMode" value="allow"> Allow BIP39 words</label>
-          <label class="toggle" title="The sentence holds no word from the BIP39 word list."><input type="radio" name="bipMode" value="none" checked> Do not include</label>
+          <label class="toggle" title="BIP39 words are picked at random like any other word, but a sentence holds at most one for every 12 seed words: one for 12 words, two for 24."><input type="radio" name="bipMode" value="allow" checked> Allow BIP39 words</label>
+          <label class="toggle" title="The sentence holds no word from the BIP39 word list."><input type="radio" name="bipMode" value="none"> Do not include</label>
         </div>
         <label class="toggle" title="A poem of rhyming pairs of lines instead of two sentences. Rhymes carry fewer bits, so a poem has a few more lines."><input type="checkbox" id="rhyme" checked> Rhyming poem</label>
         <button class="ghost" id="genPhrase">Generate random phrase</button>

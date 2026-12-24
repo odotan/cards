@@ -12,7 +12,7 @@
   // A poem is made of pairs of lines. Both lines of a pair end on a thing from the same rhyme family:
   //   emma paints a happy snail  while her cousin finds a little pail
   // Every word here is plain, easy to spell and written only one way (no "flower bed" or "flowerbed"),
-  // and none is a BIP39 word, so a rhyme never uses up the sentence's BIP39 budget. Each family has at
+  // and (until v1.0.285) none was a BIP39 word. Each family has at
   // least two words, so a pair always has a word for both lines. Each entry takes "a" or "an".
   // v1.0.108 (app): grown from 42 things in 16 families to 407 things in 125 families. Rules for every word:
   //   - a true rhyme with the rest of its family (checked against a pronouncing dictionary), with a
@@ -24,115 +24,85 @@
   //   - no word made of two words put together (no "bedspread", "snowball", "teacup"), and no "kazoo";
   //   - each word in one family only, and no word that is also in the names list.
   // v1.0.175 (app): joined-up words taken out (bedspread, snowball, teacup and the like), and kazoo: 313 things in 106 families.
+  // v1.0.285 (app, Ofir): rhymes may now be BIP39 words, since most plain things are (cat, boat, cake). With "Leave out
+  //   BIP39 words" on, a poem rhymes only from the others. Grown to 681 things in 196 families, found and checked with
+  //   phrase-to-seed-tools/rhymes: WordNet (Princeton) for plain things, the CMU Pronouncing Dictionary for true rhymes
+  //   and sound-alikes, and wordfreq to keep to well-known words. The other rules below are unchanged.
   // Bigger families are picked more often (a family of n words has n x (n-1) pairs), so every pair of
   // rhyming words is equally likely and each pair carries about 10 bits instead of about 6.
   words.RHYME_FAMILIES = [
-    ['avenue', 'screw', 'statue', 'pew', 'cuckoo', 'tutu'],
-    ['nail', 'snail', 'pail', 'trail', 'veil', 'quail'],
-    ['bay', 'ray', 'jay'],
-    ['queen', 'magazine', 'submarine', 'canteen', 'ravine', 'trampoline', 'sardine'],
-    ['rock', 'block', 'dock', 'wok', 'smock'],
-    ['lamb', 'clam', 'ram', 'dam', 'tram', 'yam', 'pram'],
-    ['rake', 'drake', 'brake'],
-    ['telephone', 'drone', 'cone', 'cyclone', 'trombone', 'scone'],
-    ['cartoon', 'balloon', 'lagoon', 'cocoon', 'prune', 'baboon', 'bassoon'],
-    ['bowl', 'mole', 'casserole', 'foal'],
-    ['sack', 'shack', 'tack', 'yak', 'lilac'],
-    ['calculator', 'radiator', 'alligator', 'grater'],
-    ['bat', 'rat', 'mat', 'vat', 'thermostat'],
-    ['bug', 'mug', 'jug', 'tug', 'pug'],
-    ['well', 'bell', 'motel', 'carousel', 'gazelle'],
-    ['pot', 'dot', 'cot'],
-    ['hall', 'shawl', 'mall', 'stall'],
-    ['map', 'cap', 'tap', 'strap', 'flap'],
-    ['pin', 'bin', 'tin', 'chin', 'fin', 'mandolin'],
-    ['seal', 'peel', 'eel'],
-    ['mill', 'grill', 'quill', 'sill'],
-    ['parachute', 'newt'],
-    ['crow', 'mistletoe'],
-    ['bee', 'pea'],
-    ['pine', 'spine', 'valentine', 'vine', 'shrine'],
-    ['costume', 'loom', 'plume'],
-    ['shore', 'boar', 'oar'],
-    ['jet', 'cassette', 'clarinet', 'baguette'],
-    ['hook', 'brook'],
-    ['pan', 'caravan', 'sedan', 'flan'],
-    ['arcade', 'spade', 'braid'],
-    ['coat', 'moat', 'throat'],
-    ['tie', 'pie'],
-    ['mop', 'lollipop'],
-    ['fairy', 'prairie', 'canary'],
-    ['sub', 'tub', 'cub', 'shrub'],
-    ['chick', 'wick'],
-    ['pocket', 'socket', 'locket'],
-    ['quilt', 'kilt', 'stilt'],
-    ['shark', 'bark', 'ark', 'lark'],
-    ['sheet', 'parakeet'],
-    ['bed', 'sled', 'thread'],
-    ['zipper', 'slipper', 'flipper'],
-    ['rope', 'slope', 'telescope', 'antelope'],
-    ['trout', 'sprout', 'spout', 'snout'],
-    ['poster', 'coaster', 'toaster'],
-    ['plane', 'chain', 'lane'],
-    ['holly', 'trolley', 'dolly', 'collie'],
-    ['scoop', 'hoop', 'coop'],
-    ['straw', 'paw', 'macaw'],
-    ['lime', 'dime', 'chime'],
-    ['pillow', 'willow', 'armadillo'],
-    ['satellite', 'meteorite'],
-    ['slate', 'crate'],
-    ['fig', 'wig', 'twig'],
-    ['doodle', 'poodle'],
-    ['rag', 'stag'],
-    ['trunk', 'bunk', 'skunk'],
-    ['cloak', 'artichoke'],
-    ['plum', 'crumb'],
-    ['nickel', 'pickle'],
-    ['cork', 'stork'],
-    ['kettle', 'nettle'],
-    ['den', 'wren'],
-    ['king', 'string', 'sling'],
-    ['sparrow', 'sombrero'],
-    ['whistle', 'thistle'],
-    ['bank', 'plank'],
-    ['dart', 'tart'],
-    ['sink', 'rink', 'mink'],
-    ['cutter', 'shutter', 'gutter'],
-    ['speaker', 'sneaker'],
-    ['tab', 'cab', 'crab'],
-    ['rod', 'cod', 'pod'],
-    ['mound', 'hound'],
-    ['dome', 'gnome'],
-    ['hedge', 'wedge', 'ledge'],
-    ['fawn', 'prawn'],
-    ['grove', 'cove'],
-    ['crib', 'bib'],
-    ['vest', 'crest'],
-    ['pump', 'stump'],
-    ['sheep', 'jeep'],
-    ['pit', 'mitt'],
-    ['pearl', 'curl'],
-    ['hatch', 'latch'],
-    ['lid', 'squid'],
-    ['computer', 'scooter'],
-    ['fiddle', 'griddle'],
-    ['chimp', 'blimp'],
-    ['birch', 'perch'],
-    ['bud', 'spud'],
-    ['cuff', 'muff'],
-    ['tile', 'crocodile'],
-    ['blender', 'fender'],
-    ['villa', 'chinchilla'],
-    ['steamer', 'streamer'],
-    ['cedar', 'feeder'],
-    ['hamper', 'camper'],
-    ['rover', 'clover'],
-    ['bolt', 'colt'],
-    ['mustang', 'boomerang'],
-    ['handle', 'sandal'],
-    ['locker', 'rocker'],
-    ['jumper', 'bumper'],
-    ['cooler', 'ruler'],
+    ['avenue', 'screw', 'statue', 'pew', 'cuckoo', 'tutu', 'kangaroo', 'cashew', 'zoo', 'glue', 'tiramisu'],
+    ['nail', 'snail', 'pail', 'trail', 'veil', 'quail', 'scale'],
+    ['bay', 'ray', 'jay', 'cafe', 'clay', 'bouquet', 'saute'],
+    ['queen', 'magazine', 'submarine', 'canteen', 'ravine', 'trampoline', 'sardine', 'bean', 'screen', 'machine'],
+    ['rock', 'block', 'dock', 'wok', 'smock', 'peacock', 'sock'],
+    ['lamb', 'clam', 'ram', 'dam', 'tram', 'yam', 'pram', 'ham'],
+    ['rake', 'drake', 'brake', 'snake', 'cake', 'lake', 'bake', 'quake'],
+    ['telephone', 'drone', 'cone', 'cyclone', 'trombone', 'scone', 'stone'],
+    ['cartoon', 'balloon', 'lagoon', 'cocoon', 'prune', 'baboon', 'bassoon', 'spoon', 'dune', 'moon'],
+    ['bowl', 'mole', 'casserole', 'foal', 'goal', 'scroll'],
+    ['sack', 'shack', 'tack', 'yak', 'lilac', 'snack', 'track', 'jack'],
+    ['calculator', 'radiator', 'alligator', 'grater', 'elevator', 'incinerator'],
+    ['bat', 'rat', 'mat', 'vat', 'thermostat', 'hat', 'flat'], ['bug', 'mug', 'jug', 'tug', 'pug', 'rug', 'plug'],
+    ['well', 'bell', 'motel', 'carousel', 'gazelle', 'shell', 'citadel', 'lapel'], ['pot', 'dot', 'cot', 'yacht'],
+    ['hall', 'shawl', 'mall', 'stall', 'wall', 'ball'], ['map', 'cap', 'tap', 'strap', 'flap'],
+    ['pin', 'bin', 'tin', 'chin', 'fin', 'mandolin', 'twin'], ['seal', 'peel', 'eel', 'wheel', 'meal', 'keel'],
+    ['mill', 'grill', 'quill', 'sill', 'daffodil', 'hill', 'pill'],
+    ['parachute', 'newt', 'flute', 'boot', 'fruit', 'suit'],
+    ['crow', 'mistletoe', 'rhino', 'buffalo', 'radio', 'banjo', 'meadow', 'indigo', 'calico', 'gizmo'],
+    ['bee', 'pea', 'pony', 'tree', 'ski'], ['pine', 'spine', 'valentine', 'vine', 'shrine', 'sign', 'twine'],
+    ['costume', 'loom', 'plume', 'broom'],
+    ['shore', 'boar', 'oar', 'drawer', 'door', 'floor', 'dinosaur', 'sycamore', 'centaur'],
+    ['jet', 'cassette', 'clarinet', 'baguette', 'pet'], ['hook', 'brook', 'book', 'cook', 'nook'],
+    ['pan', 'caravan', 'sedan', 'flan', 'fan', 'catamaran'],
+    ['arcade', 'spade', 'braid', 'lemonade', 'blade', 'shade', 'jade'],
+    ['coat', 'moat', 'throat', 'goat', 'note', 'boat', 'float', 'oat'], ['tie', 'pie', 'fly'], ['mop', 'lollipop'],
+    ['fairy', 'prairie', 'canary', 'cherry', 'raspberry', 'monastery'],
+    ['sub', 'tub', 'cub', 'shrub', 'club', 'hub'], ['chick', 'wick', 'stick', 'brick'],
+    ['pocket', 'socket', 'locket', 'rocket'], ['quilt', 'kilt', 'stilt'], ['shark', 'bark', 'ark', 'lark', 'park'],
+    ['sheet', 'parakeet', 'seat', 'treat'], ['bed', 'sled', 'thread', 'shed'], ['zipper', 'slipper', 'flipper'],
+    ['rope', 'slope', 'telescope', 'antelope', 'soap'], ['trout', 'sprout', 'spout', 'snout'],
+    ['poster', 'coaster', 'toaster'], ['plane', 'chain', 'lane', 'crane', 'cane'],
+    ['holly', 'trolley', 'dolly', 'collie'], ['scoop', 'hoop', 'coop', 'soup', 'loop'],
+    ['straw', 'paw', 'macaw', 'saw', 'claw'], ['lime', 'dime', 'chime'], ['pillow', 'willow', 'armadillo'],
+    ['satellite', 'meteorite', 'kite', 'bite'], ['slate', 'crate', 'gate', 'skate'],
+    ['fig', 'wig', 'twig', 'pig', 'jig'], ['doodle', 'poodle', 'noodle'], ['rag', 'stag', 'bag', 'flag'],
+    ['trunk', 'bunk', 'skunk'], ['cloak', 'artichoke', 'oak'], ['plum', 'crumb'], ['nickel', 'pickle'],
+    ['cork', 'stork', 'fork'], ['kettle', 'nettle'], ['den', 'wren', 'hen', 'pen', 'glen'],
+    ['king', 'string', 'sling', 'swing'], ['sparrow', 'sombrero'], ['whistle', 'thistle'],
+    ['bank', 'plank', 'tank'], ['dart', 'tart', 'cart'], ['sink', 'rink', 'mink', 'pink'],
+    ['cutter', 'shutter', 'gutter', 'butter'], ['speaker', 'sneaker', 'beaker'], ['tab', 'cab', 'crab', 'slab'],
+    ['rod', 'cod', 'pod'], ['mound', 'hound'], ['dome', 'gnome', 'comb', 'velodrome'], ['hedge', 'wedge', 'ledge'],
+    ['fawn', 'prawn', 'dawn', 'lawn'], ['grove', 'cove', 'stove', 'clove'], ['crib', 'bib'],
+    ['vest', 'crest', 'chest', 'nest'], ['pump', 'stump', 'bump'], ['sheep', 'jeep'], ['pit', 'mitt', 'kit'],
+    ['pearl', 'curl'], ['hatch', 'latch', 'match', 'patch', 'thatch'], ['lid', 'squid'], ['computer', 'scooter'],
+    ['fiddle', 'griddle'], ['chimp', 'blimp'], ['birch', 'perch', 'church'], ['bud', 'spud'], ['cuff', 'muff'],
+    ['tile', 'crocodile'], ['blender', 'fender'], ['villa', 'chinchilla', 'vanilla'],
+    ['steamer', 'streamer', 'lemur'], ['cedar', 'feeder'], ['hamper', 'camper'], ['rover', 'clover'],
+    ['bolt', 'colt'], ['mustang', 'boomerang', 'fang'], ['handle', 'sandal', 'candle'], ['locker', 'rocker'],
+    ['jumper', 'bumper'], ['cooler', 'ruler'], ['dog', 'log'], ['fox', 'box'], ['moose', 'goose', 'caboose'],
+    ['duck', 'puck', 'truck'], ['parrot', 'ferret'], ['eagle', 'beagle'], ['flamingo', 'dingo'],
+    ['mouse', 'blouse', 'house'], ['bunny', 'money'], ['weasel', 'easel'], ['possum', 'blossom'],
+    ['mule', 'stool', 'school', 'pool'], ['giraffe', 'calf'], ['jaguar', 'jar', 'guitar', 'car', 'bar'],
+    ['panda', 'veranda'], ['kitten', 'mitten'], ['puppy', 'guppy'], ['toad', 'road'], ['fish', 'dish', 'wish'],
+    ['pike', 'bike'], ['spider', 'slider'], ['apple', 'chapel'], ['peach', 'beach'],
+    ['grape', 'cape', 'shape', 'tape'], ['coconut', 'hut'], ['corn', 'horn', 'thorn'],
+    ['cheese', 'breeze', 'trapeze'], ['toast', 'coast'], ['egg', 'leg', 'peg', 'keg'], ['rice', 'slice', 'spice'],
+    ['glass', 'grass'], ['ladle', 'cradle'], ['chair', 'square', 'mare', 'snare'], ['bench', 'wrench'],
+    ['couch', 'pouch'], ['table', 'cable', 'gable', 'sable'], ['lamp', 'stamp', 'camp', 'ramp'], ['frame', 'game'],
+    ['porch', 'torch'], ['barn', 'yarn'], ['castle', 'tassel'], ['tower', 'shower', 'cauliflower'],
+    ['knob', 'cob', 'kebab'], ['ribbon', 'gibbon'], ['buckle', 'honeysuckle'], ['brush', 'plush'], ['harp', 'tarp'],
+    ['gong', 'song'], ['page', 'stage', 'cage'], ['globe', 'robe'], ['letter', 'sweater'], ['pencil', 'stencil'],
+    ['crayon', 'pylon'], ['racket', 'jacket'], ['hood', 'wood'], ['shirt', 'skirt'], ['dress', 'chess'],
+    ['gown', 'crown', 'clown', 'town'], ['mask', 'flask', 'cask'], ['leaf', 'reef'],
+    ['seed', 'bead', 'tweed', 'steed', 'centipede'], ['rose', 'hose'], ['ash', 'sash'], ['maple', 'staple'],
+    ['mountain', 'fountain'], ['valley', 'alley', 'galley'], ['field', 'shield'], ['cave', 'wave'],
+    ['sand', 'hand', 'stand'], ['river', 'sliver'], ['creek', 'teak'], ['pond', 'wand'],
+    ['ship', 'drip', 'clip', 'chip'], ['wagon', 'dragon'], ['trailer', 'sailor'], ['farm', 'arm', 'alarm', 'charm'],
+    ['station', 'duplication', 'inhalation', 'dalmatian'], ['path', 'bath'], ['gift', 'thrift'],
+    ['spear', 'gear', 'chandelier'], ['toy', 'soy'], ['pipe', 'stripe'], ['casino', 'cappuccino'],
+    ['booth', 'tooth'], ['hull', 'gull'], ['soda', 'pagoda'], ['lace', 'brace'], ['foil', 'coil', 'gargoyle'],
+    ['saddle', 'paddle'], ['tavern', 'cavern'],
   ];
 
   // Names that rhyme with things, for a poem that opens on its main character's name:
@@ -140,10 +110,10 @@
   // [name, 'f' or 'm', the things that rhyme with it]. Every name is from the names list in story.js.
   // v1.0.108 (app): each name takes its whole rhyme family.
   words.NAME_RHYMES = [
-    ['Ted', 'm', ['bed', 'sled', 'thread']],
-    ['Jane', 'f', ['plane', 'chain', 'lane']],
-    ['Paul', 'm', ['hall', 'shawl', 'mall', 'stall']],
-    ['Sam', 'm', ['lamb', 'clam', 'ram', 'dam', 'tram', 'yam', 'pram']],
+    ['Ted', 'm', ['bed', 'sled', 'thread', 'shed']],
+    ['Jane', 'f', ['plane', 'chain', 'lane', 'crane', 'cane']],
+    ['Paul', 'm', ['hall', 'shawl', 'mall', 'stall', 'wall', 'ball']],
+    ['Sam', 'm', ['lamb', 'clam', 'ram', 'dam', 'tram', 'yam', 'pram', 'ham']],
   ];
 
   // How a poem that opens on a name starts: "meet ted", "here comes jane". None holds a BIP39 word.
@@ -154,7 +124,9 @@
   // in the present tense for one person: "paints", "dreams of".
   words.POEM_VERBS = ['sees', 'finds', 'draws', 'paints', 'spots', 'loves', 'likes', 'sketches', 'admires',
     'notices', 'remembers', 'dreams of', 'sings of', 'laughs at', 'points at', 'looks at', 'smiles at',
-    'waves at', 'thinks of', 'brings home', 'wants', 'shows us', 'hugs', 'picks'];
+    'waves at', 'thinks of', 'brings home', 'wants', 'shows us', 'hugs', 'picks',
+    // v1.0.285: more (Ofir, grow the dictionary)
+    'talks about', 'writes about', 'reads about', 'hears about', 'asks about', 'waits for', 'looks for', 'searches for', 'hopes for', 'wishes for', 'cheers for', 'whispers about', 'jokes about', 'learns about', 'imagines', 'describes', 'praises', 'greets', 'visits', 'watches', 'meets', 'names', 'counts', 'discovers', 'pictures', 'follows'];
 
   // Describing words: a feeling or look, then a colour. Many hold no BIP39 word, so a poem has plenty to
   // pick from once its BIP39 budget is used. None has two spellings (no "cozy" or "cosy"). A thing takes one of them or one of each:
@@ -163,7 +135,9 @@
     'sleepy', 'friendly', 'jolly', 'gentle', 'merry', 'busy', 'quiet', 'sunny', 'fancy', 'magic',
     'happy', 'lucky', 'cheerful', 'silly', 'dreamy',
     'sparkly', 'fluffy', 'bouncy', 'fuzzy', 'snowy', 'rosy', 'frosty', 'tidy', 'comfy',
-    'toasty', 'twinkly', 'neat']; // v1.0.74: dropped proud, curious, cuddly, giggly, bubbly, wonderful, smiley, perky, grand (odd on things)
+    'toasty', 'twinkly', 'neat',
+    // v1.0.285: more (Ofir, grow the dictionary)
+    'bright', 'soft', 'warm', 'cool', 'round', 'smooth', 'fresh', 'clean', 'calm', 'sweet', 'kind', 'brave', 'wild', 'glossy', 'tall', 'long', 'wide', 'dainty', 'sturdy', 'wobbly', 'squeaky', 'glowing', 'glittery', 'misty', 'breezy', 'lazy', 'chirpy', 'peppy', 'zippy', 'jumpy', 'wiggly', 'giant', 'mighty', 'noble', 'royal', 'humble', 'cute', 'fine', 'fair', 'rare', 'clever', 'quick', 'slow', 'nimble', 'playful', 'starry', 'rainy', 'cloudy', 'windy', 'icy', 'chilly', 'snug', 'curly', 'wavy', 'bumpy', 'shaggy', 'huge', 'lively', 'sleek', 'polished', 'painted', 'patient', 'faithful', 'loyal', 'hungry', 'chatty', 'bashful', 'shy', 'tender', 'cheeky', 'daring', 'dashing', 'jazzy', 'snazzy', 'nifty', 'groovy', 'swift', 'eager', 'careful']; // v1.0.74: dropped proud, curious, cuddly, giggly, bubbly, wonderful, smiley, perky, grand (odd on things)
   words.POEM_COLORS = ['red', 'blue', 'green', 'yellow', 'pink', 'white', 'golden', 'silver', 'purple',
     'orange', 'brown', 'spotted', 'striped'];
 
@@ -175,7 +149,9 @@
     'at the park', 'on the way', 'after school', 'in a dream', 'up the hill', 'down the road',
     'on Sunday', 'at dusk', 'on Monday', 'on Tuesday', 'on Friday', 'on Saturday',
     'in June', 'in May', 'in July', 'at supper',
-    'on the porch', 'at night', 'yesterday'];
+    'on the porch', 'at night', 'yesterday',
+    // v1.0.285: more (Ofir, grow the dictionary)
+    'on Thursday', 'on Wednesday', 'in April', 'in March', 'in August', 'in October', 'in winter', 'in autumn', 'after lunch', 'before bed', 'after dinner', 'at the beach', 'at the zoo', 'in the garden', 'in the woods', 'by the lake', 'by the river', 'on the bus', 'on the train', 'at the shop', 'at the library', 'in the kitchen', 'on the stairs', 'by the window', 'under the stars', 'in the morning', 'in the evening', 'last night', 'last week', 'this morning', 'this evening', 'one day', 'one night', 'every day'];
 
   // How the second line of a pair starts, before someone close to the main character.
   words.POEM_JOINERS = ['while', 'as', 'and', 'but', 'so', 'just as', 'and soon', 'and now',

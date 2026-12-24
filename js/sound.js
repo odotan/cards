@@ -148,7 +148,47 @@
   // Live typing (v1.0.277, with puck v0.0.11 and later): a few new letters as CARDS:TYPE1, played once, not looped.
   // In its Sound test the puck keeps listening and adds each one to the text on its screen.
   const typeText = typed => 'CARDS:TYPE1:' + HIU.base32nopad.encode(new TextEncoder().encode(typed));
+  /* Type live, short form (v1.0.285, for puck v1.0.285 and later): only the new letters go, each with the one byte
+     before them as an overlap and a check, in one short part, so one letter is a short chirp and not the whole text.
+     Plain:  0xC6 | seq (2) | pos (2) | overlap byte (only when pos > 0) | new bytes | first 2 bytes of SHA-256(all before)
+     Sealed: 0xC7 | key id (2) | session (4) | seq (2) | pos (2) | AES-256-GCM(overlap byte | new bytes) | 4-byte tag
+       nonce = session | seq | pos | 0x00 0x00 (12 bytes), extra checked data = the 11 header bytes, key id = first 2
+       bytes of SHA-256(key). The session is 4 random bytes chosen when Type live is switched on, and seq counts up
+       from 0 in that session, so a nonce is never used twice with the same key.
+     pos is where the new bytes start in the UTF-8 text typed since Type live went on (counted in bytes, big-endian).
+     The overlap byte lets the puck check it has everything before: if its own byte at pos - 1 differs, it missed a
+     piece and can mark the gap. seq goes up by one each time, so the puck can tell a missed piece from a repeat. */
+  async function typeFrame(before, added, seq, key, session) {
+    const enc = new TextEncoder(), prev = enc.encode(before), add = enc.encode(added), pos = prev.length;
+    const body = new Uint8Array((pos ? 1 : 0) + add.length);
+    if (pos) body[0] = prev[pos - 1];
+    body.set(add, pos ? 1 : 0);
+    const two = n => [(n >> 8) & 255, n & 255];
+    if (!key) {
+      const head = [0xC6, ...two(seq), ...two(pos)], f = new Uint8Array(head.length + body.length + 2);
+      f.set(head, 0); f.set(body, head.length); f.set(HIU.sha256(f.subarray(0, head.length + body.length)).slice(0, 2), head.length + body.length);
+      return f;
+    }
+    if (!(window.crypto && crypto.subtle)) throw new Error('This browser can\u2019t encrypt here (it needs a secure https page).');
+    const head = new Uint8Array([0xC7, ...keyId(key).slice(0, 2), ...session, ...two(seq), ...two(pos)]);
+    const nonce = new Uint8Array(12); nonce.set(head.subarray(3, 11), 0);
+    const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: head, tagLength: 32 }, k, body));
+    const f = new Uint8Array(head.length + ct.length); f.set(head, 0); f.set(ct, head.length);
+    return f;
+  }
   let onceEnc = null, onceRate = 0;
+  // One short part played once, for Type live.
+  async function playFrame(frame, ctx) {
+    if (ctx.state !== 'running') { await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]); }
+    if (ctx.state !== 'running') { const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+    if (!onceEnc || onceRate !== ctx.sampleRate) { if (onceEnc) onceEnc.free(); onceEnc = await encoder(ctx.sampleRate); onceRate = ctx.sampleRate; }
+    const smp = onceEnc.encode(frame), b = ctx.createBuffer(1, smp.length, ctx.sampleRate); b.copyToChannel(smp, 0);
+    const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
+    await new Promise(r => { src.onended = r; src.start(); });
+    await new Promise(r => setTimeout(r, GAP_MS));
+    return smp.length / ctx.sampleRate;
+  }
   async function playOnce(text, key, ctx) {
     if (ctx.state !== 'running') { await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]); }
     if (ctx.state !== 'running') { const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
@@ -162,5 +202,5 @@
     }
     return f.frames.length;
   }
-  window.PUCK_SOUND = { ROUNDS, frames, message, seal, readKey, keyId, testText, typeText, measure, play, playOnce, unlock };
+  window.PUCK_SOUND = { ROUNDS, frames, message, seal, readKey, keyId, testText, typeText, typeFrame, playFrame, measure, play, playOnce, unlock };
 })();

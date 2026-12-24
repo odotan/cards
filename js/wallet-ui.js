@@ -720,14 +720,15 @@
     let scanB = null, link = null;
     const dice = $('a_dice'), tw = $('a_txtWrap'); let hl = null;
     if (dice && tw && !$('w_hiddenLink')) {   // under New phrase in the empty box: the other way to start
-      hl = el('button', null, 'or a hidden wallet'); hl.id = 'w_hiddenLink'; hl.type = 'button';
-      hl.onclick = e => { e.stopPropagation(); openHidden(); };
+      // v1.0.285: the two ways to start (Ofir): make a new wallet, or bring one you already have.
+      hl = el('button', null, 'Create a wallet'); hl.id = 'w_hiddenLink'; hl.type = 'button';
+      hl.onclick = e => { e.stopPropagation(); openStart('create'); };
       tw.appendChild(hl);
     }
     let pl = null;
     if (dice && tw && !$('w_puckLink')) {   // v1.0.282: the puck routine starts on the puck; this says so and lists every step
-      pl = el('button', null, 'or a puck'); pl.id = 'w_puckLink'; pl.type = 'button';
-      pl.onclick = e => { e.stopPropagation(); openPuckGuide(); };
+      pl = el('button', null, 'I have a wallet'); pl.id = 'w_puckLink'; pl.type = 'button';
+      pl.onclick = e => { e.stopPropagation(); openStart('have'); };
       tw.appendChild(pl);
     }
     if (pc && paste && !$('w_scanBox')) {
@@ -750,6 +751,95 @@
       if (empty && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
       drawInfoCards(); watchLength();
     }, 300);
+  }
+
+  /* v1.0.285: the three ways to use the app (Ofir), each with Create a wallet and I have a wallet. Every time you
+     use it for the same thing, you go through the same steps, and each step says which device it happens on. */
+  function openStart(kind) {
+    sheet(colorsOf($('a_phraseCard')), card => {
+      where(card, 'phone');
+      card.append(el('h2', null, kind === 'create' ? 'Create a wallet' : 'I have a wallet'));
+      card.append(el('p', 'w_text', kind === 'create' ? 'Which devices will you use it with?' : 'Which devices will you use it with? Your phrase or your 12 or 24 words work in all three.'));
+      const one = btn('This phone only', 'w_soft', 'Quick. Best for small amounts, since this phone goes online.');
+      const puck = btn('This phone and a puck', 'w_soft', 'Safest. The puck keeps the keys and never goes online.');
+      const old = btn('This phone and an old offline phone', 'w_soft', 'Safe. Any old phone can hold the keys with its internet turned off.');
+      one.onclick = () => openUseCase(kind, 'phone'); puck.onclick = () => openUseCase(kind, 'puck'); old.onclick = () => openUseCase(kind, 'old');
+      card.append(one, puck, old);
+      const why = el('button', 'w_link w_center'); why.type = 'button'; why.textContent = 'Phrase or seed? How this app is different';
+      why.onclick = () => openExplainer(); card.append(why);
+      closeBtn(card, 'Not now');
+    });
+  }
+  /* v1.0.285: new poems may hold BIP39 words, rhymes included (Ofir). The way to leave them out is one quiet line in
+     Create a wallet, not a setting on the main screen. The choice is kept on this device (it is not a key). */
+  const BIPKEY = 'phraseToSeed.bipWords';
+  const bipRadio = v => document.querySelector('input[name="bipMode"][value="' + v + '"]');
+  function setBip(v) { const r = bipRadio(v); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } try { localStorage.setItem(BIPKEY, v); } catch (e) {} }
+  function bipToggle() {
+    const b = el('button', 'w_link w_center'); b.type = 'button';
+    const draw = () => { const none = bipRadio('none') && bipRadio('none').checked; b.textContent = none ? 'BIP39 words are left out of new poems. Allow them' : 'New poems may hold BIP39 words. Leave them out'; };
+    b.onclick = () => { setBip(bipRadio('none') && bipRadio('none').checked ? 'allow' : 'none'); draw(); };
+    draw(); return b;
+  }
+  window.addEventListener('DOMContentLoaded', () => { try { const v = localStorage.getItem(BIPKEY); if (v === 'none' || v === 'allow') setBip(v); } catch (e) {} });
+  function openUseCase(kind, mode) {
+    const make = kind === 'create';
+    const PHONE = 'On this phone', PUCK = 'On the puck', OLD = 'On the old phone';
+    const own = make ? 'tap New phrase for a poem, or write a phrase of your own. You can change the poem as you like; it only needs to be long enough, and the bar under the box shows when it is.'
+      : 'type your phrase into the box, or your 12 or 24 words.';
+    const paper = 'write the phrase on paper, and its 12 words too, in case this page is ever gone.';
+    const steps = {
+      phone: [[PHONE, own]].concat(make ? [[PHONE, paper]] : []).concat([[PHONE, 'your addresses and balances show on the cards. To pay, tap Send on a card.']]),
+      puck: [[PUCK, make ? 'tap New seed: make a poem or spin a seed, and write it on paper.' : 'tap Type your words, or Seed by sound, and bring your seed.'],
+        [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on the puck.'],
+        [PUCK, 'show the watch key. ' + PHONE + ', tap the scan icon in the empty box and scan it. This phone keeps it, so next time you can skip this.'],
+        [PHONE, 'tap Send on a card: the address, the amount and the fee.'],
+        [PUCK, 'on Ready to sign, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
+        [PUCK, 'check the payment and hold to sign. ' + PHONE + ', scan the signed payment and send it.'],
+        [PUCK, 'with Use once, wipe it. It is then empty and you can turn it off.']],
+      old: [[OLD, 'reset it, open this page once while it is online, then turn on airplane mode and turn Wi-Fi off.'],
+        [OLD, own.replace('the box', 'its box')]].concat(make ? [[OLD, paper]] : []).concat([
+        [OLD, 'tap the watch key icon on the words card. ' + PHONE + ', tap the scan icon in the empty box and scan it. This phone keeps it.'],
+        [PHONE, 'tap Send on a card and make the payment. Tap Show it as a QR code.'],
+        [OLD, 'tap Send on the same card, pick On an offline device, scan the payment, check it and sign.'],
+        [PHONE, 'scan the signed payment and send it.'],
+        [OLD, 'reset it, so it holds no keys until the next time.']]),
+    }[mode];
+    const title = { phone: 'This phone only', puck: 'This phone and a puck', old: 'This phone and an old phone' }[mode];
+    sheet(colorsOf($('a_phraseCard')), card => {
+      const first = steps[0][0];
+      where(card, first === PUCK ? 'puck' : 'phone', first === OLD ? 'Start on the old phone.' : first === PUCK ? 'Start on the puck.' : 'Start here.');
+      card.append(el('h2', null, (make ? 'Create a wallet: ' : 'I have a wallet: ') + title));
+      const ol = el('ol', 'w_steps');
+      steps.forEach(([w, t]) => { const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li); });
+      card.append(ol);
+      const box = $('a_txt');
+      if (mode === 'phone' || mode === 'old') {
+        const go = btn(make ? 'Make a poem' : 'Type it in');
+        go.onclick = () => { close(); if (make) { const d = $('a_dice'); if (d) d.click(); } else if (box) box.focus(); };
+        card.append(go);
+        if (make) card.append(bipToggle());
+        if (make) { const hw = btn('Make a hidden wallet', 'w_soft', 'One poem, two wallets: the words as written, and the same words in your own order.'); hw.onclick = () => openHidden(); card.append(hw); }
+        if (mode === 'old') { const sc = btn('Scan the watch key', 'w_soft', 'On this phone, once the old phone shows it'); sc.onclick = () => scanIntoBox(); card.append(sc); }
+      } else { const sc = btn('Scan the puck\u2019s watch key'); sc.onclick = () => scanIntoBox(); card.append(sc); }
+      closeBtn(card, 'Back').onclick = () => openStart(kind);
+    });
+  }
+  /* v1.0.285: the explainer (Ofir): any phrase you like, how it makes the seed, and what to keep. */
+  const EXPLAIN = [
+    ['BIP39 words or a phrase of your own', 'Almost every wallet uses BIP39: 12 or 24 words from one list of 2,048. This app lets you write a phrase that is anything you want, not just words from that list, and it turns that phrase into the 12 or 24 words for you.'],
+    ['The phrase makes the seed, never the other way', 'The same phrase always gives the same 12 or 24 words, on any device and at any time. You can\u2019t go back: the 12 or 24 words never tell anyone your phrase.'],
+    ['Why a phrase is better than the seed alone', 'You choose it, so it can be a sentence you like, a poem you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other.'],
+    ['Keep both on paper', 'Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If this page ever goes offline, the words still work in any BIP39 wallet. Keep a copy of the page from GitHub too (Download for offline use, below).'],
+    ['A simple function anyone can rebuild', 'The phrase becomes the seed in three steps: make it lower case with single spaces, run PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1 and 200,000 rounds, and turn the first 16 bytes (32 for 24 words) into BIP39 words. Verify it yourself, below, has the same steps in a few lines of Python.'],
+    ['Use a phrase of your own', 'The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the bar under the box shows when it is.'],
+  ];
+  function openExplainer() {
+    sheet(colorsOf($('a_phraseCard')), card => {
+      card.append(el('h2', null, 'Phrase or seed?'));
+      EXPLAIN.forEach(([h, t]) => card.append(el('p', 'w_text w_whereText', h), el('p', 'w_small', t)));
+      closeBtn(card);
+    });
   }
 
   // v1.0.282: the whole routine with a puck, step by step, and where each step happens. It starts on the puck.
@@ -842,7 +932,13 @@
     const d = el('details', 'w_info'); d.id = 'w_verify';
     d.append(el('summary', null, 'Verify it yourself'));
     const h = t => d.append(el('h4', null, t)), p = t => { const x = el('p', null, t); d.append(x); return x; };
-    const code = t => { const x = el('pre'); x.textContent = t; d.append(x); };
+    // v1.0.285: each code block has a copy button (Ofir).
+    const code = t => {
+      const wrap = el('div', 'w_code'), x = el('pre'), cp = el('button', 'w_icon w_codeCopy'); x.textContent = t;
+      cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy';
+      cp.onclick = e => { e.preventDefault(); e.stopPropagation(); copyText(t, cp); };
+      wrap.append(x, cp); d.append(wrap);
+    };
     h('1. Same answers as other tools');
     p('Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:');
     const list = el('div', 'w_vectors'); d.append(list);
@@ -1151,21 +1247,24 @@
       const liveB = el('button', 'w_link w_center'); liveB.type = 'button'; liveB.textContent = 'Type live: off';
       const liveS = el('div', 'w_small w_center'); liveS.hidden = true;
       card.append(liveB, liveS);
-      let live = false, liveCtx = null, sent = '', pend = null, playing = false, queue = [];
+      // v1.0.285: only the new letters go, with the one byte before them and a check (PUCK_SOUND.typeFrame).
+      let live = false, liveCtx = null, base = '', sent = '', pend = null, playing = false, queue = [], seq = 0, session = null;
       const pump = async () => {
         if (playing || !queue.length || !live) return; playing = true;
-        const piece = queue.shift(), k = ctl.key();
+        const [before, piece] = queue.shift(), k = ctl.key();
         try {
-          await window.PUCK_SOUND.playOnce(window.PUCK_SOUND.typeText(piece), k, liveCtx);
-          liveS.textContent = 'Sent \u201c' + piece + '\u201d' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.');
+          const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
+          const secs = await window.PUCK_SOUND.playFrame(fr, liveCtx);
+          liveS.textContent = 'Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.');
         } catch (e) { liveS.textContent = e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message; }
         playing = false; pump();
       };
       const sendNew = () => {
         const v = f.value;
-        if (!v.startsWith(sent)) { sent = v; return; }          // letters were deleted or changed: start again from here
-        const piece = v.slice(sent.length); if (!piece) return;
-        sent = v; queue.push(piece); pump();
+        // Letters deleted or changed: what is sent from now on starts again from here, at position 0.
+        if (!v.startsWith(base + sent)) { base = v; sent = ''; return; }
+        const piece = v.slice(base.length + sent.length); if (!piece) return;
+        queue.push([sent, piece]); sent += piece; pump();
       };
       liveB.onclick = e => {
         e.stopPropagation();
@@ -1173,7 +1272,7 @@
         if (live) {
           ctl.stop(); if (liveCtx) { try { liveCtx.close(); } catch (x) {} }
           liveCtx = window.PUCK_SOUND.unlock();                   // inside this tap, so the phone lets the sound out
-          sent = f.value; queue = [];
+          base = f.value; sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
           liveS.textContent = 'On the puck, open its Sound test. Then type here; each pause sends the new letters.';
           f.focus();
         } else { queue = []; if (liveCtx) { try { liveCtx.close(); } catch (x) {} liveCtx = null; } }
@@ -1206,13 +1305,48 @@
     const v = $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
   }
 
+  /* ---------- v1.0.285: Phrase or seed, and Download for offline use, under the cards ---------- */
+  function addExplain() {
+    const app = $('a_app'); if (!app || $('w_explain')) return;
+    const d = el('details', 'w_info'); d.id = 'w_explain';
+    d.append(el('summary', null, 'Phrase or seed?'));
+    EXPLAIN.forEach(([h, t]) => d.append(el('h4', null, h), el('p', null, t)));
+    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
+    if (foot) app.insertBefore(d, foot); else app.append(d);
+  }
+  const ZIP = 'https://github.com/ODOTAN/cards/archive/refs/heads/main.zip';
+  function addDownload() {
+    if ($('w_download')) return;
+    const b = el('button', 'w_link'); b.id = 'w_download'; b.type = 'button';
+    b.innerHTML = SV('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>');
+    b.append(el('span', null, 'Download for offline use'));
+    b.onclick = e => { e.stopPropagation(); openDownload(); };
+    const v = $('w_soundTest') || $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
+  }
+  function openDownload() {
+    sheet(['#C8D3EA', '#1C2840'], card => {
+      card.append(el('h2', null, 'Download for offline use'));
+      card.append(el('p', 'w_text', 'Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.'));
+      const ol = el('ol', 'w_steps');
+      ['Download the zip from GitHub and unzip it on a computer.',
+        'Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.',
+        'Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.',
+        'Keep the zip with your paper, on a USB stick or a second computer.'].forEach(t => ol.append(el('li', null, t)));
+      card.append(ol);
+      const a = el('a', 'w_btn', 'Download the zip from GitHub'); a.href = ZIP; a.rel = 'noopener'; card.append(a);
+      card.append(el('p', 'w_small', 'Browsers won\u2019t run the page straight from a file, so step 3 serves the folder on your own computer only. Verify it yourself has more on checking the files.'));
+      closeBtn(card);
+    });
+  }
+
   /* ---------- why it is safe, under the cards ---------- */
   function addWhy() {
     const app = $('a_app'); if (!app || $('w_why')) return;
     const d = el('details', 'w_info'); d.id = 'w_why';
     d.append(el('summary', null, 'Why this is the safest wallet'));
     [
-      'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software and its customer list.',
+      'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software, and trust that it hasn\u2019t been updated or modified, with or without your knowledge.',
+      'That trust has to cover every future version too. An update can change what the device does with your keys, as when a hardware wallet maker shipped an update that could take the keys back out of its devices, after saying that couldn\u2019t be done.',
       'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.',
       'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.',
       'Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.',
@@ -1224,12 +1358,14 @@
   // The sections under the cards are added by this file, so they are checked again every half second and put
   // back, in order, if anything on the page has taken one away (v1.0.259: the sound test link went missing).
   function keepSections() {
-    addWhy(); addVerify(); addSoundTest();
-    const why = $('w_why'), ver = $('w_verify'), snd = $('w_soundTest'), fg = $('w_forget');
+    addExplain(); addWhy(); addVerify(); addSoundTest(); addDownload();
+    const why = $('w_why'), ver = $('w_verify'), snd = $('w_soundTest'), fg = $('w_forget'), ex = $('w_explain'), dl = $('w_download');
+    if (ex && why && ex.nextElementSibling !== why) ex.after(why);
+    if (snd && dl && snd.nextElementSibling !== dl) snd.after(dl);
     if (why && ver && why.nextElementSibling !== ver) why.after(ver);
     if (ver && snd && ver.nextElementSibling !== snd) ver.after(snd);
     if (why && fg && fg.nextElementSibling !== why) why.before(fg);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
-  window.WALLET_UI = { decorate, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
+  window.WALLET_UI = { decorate, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
 })();
