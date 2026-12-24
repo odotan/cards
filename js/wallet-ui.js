@@ -48,6 +48,12 @@
     for (const [k, v, mono] of rows) { const d = el('div'); d.append(el('span', null, k), el('b', mono ? 'w_mono' : null, v)); box.append(d); }
     return box;
   }
+  // v1.0.282: the guided puck flow. Every step's sheet opens with where the next thing happens, the same words as the puck.
+  function where(card, side, text) {
+    const w = el('div', 'w_where', side === 'puck' ? 'On the puck' : 'On the phone');
+    card.append(w); if (text) card.append(el('p', 'w_text w_whereText', text));
+    return { set(s2, t2) { w.textContent = s2 === 'puck' ? 'On the puck' : 'On the phone'; const n = w.nextSibling; if (n && n.classList && n.classList.contains('w_whereText')) n.textContent = t2; } };
+  }
   function closeBtn(card, text) { const b = btn(text || 'Close', 'w_soft'); b.onclick = close; card.append(b); return b; }
   async function copyText(text, b) {
     let ok = false;
@@ -409,6 +415,7 @@
     const coin = W().COINS[info.coin.id], st = window.APP_STATE();
     let speed = 'normal', max = false;
     sheet(info.colors, card => {
+      if (mode === 'watch') where(card, 'phone');
       card.append(el('h2', null, 'Send ' + info.coin.short));
       card.append(el('p', 'w_small', 'From address ' + (info.index + 1) + ': ' + info.address.slice(0, 10) + '\u2026' + info.address.slice(-6)));
       if (mode === 'here') {
@@ -426,7 +433,7 @@
       for (const s of speeds) { const b = el('button', s === speed ? 'on' : '', { slow: 'Slow, cheap', normal: 'Normal', fast: 'Fast' }[s]); b.type = 'button'; b.onclick = () => { speed = s; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); }; seg.append(b); }
       card.append(seg);
       const err = el('div', 'w_err'); card.append(err);
-      const goText = mode === 'here' ? 'Check the payment' : 'Make the payment QR code';
+      const goText = mode === 'here' ? 'Check the payment' : 'Next: play it to the puck';
       const go = btn(goText, null, 'Goes online for this address\u2019s coins and the fee'); card.append(go);
       closeBtn(card, 'Cancel');
       scanTo.onclick = () => {
@@ -494,12 +501,13 @@
       };
     });
   }
-  function sent(info, res) {
+  function sent(info, res, puck) {
     sheet(info.colors, card => {
+      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe the puck. It is then empty and you can turn it off. If you keep the seed on the card, it is ready for the next payment.');
       card.append(el('h2', null, 'Sent'), el('p', 'w_text', 'The payment is on its way. It takes a few minutes to confirm.'));
-      const a = el('a', 'w_btn', 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
+      const a = el('a', 'w_btn' + (puck ? ' w_soft' : ''), 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
       card.append(el('p', 'w_small w_mono', res.txid));
-      closeBtn(card);
+      closeBtn(card, puck ? 'Done' : null);
     });
   }
 
@@ -554,13 +562,15 @@
   function showUnsigned(info, built, target) {
     const coin = W().COINS[info.coin.id];
     sheet(info.colors, card => {
-      card.append(el('h2', null, 'Payment to sign'));
-      card.append(el('p', 'w_text', 'Scan this with the offline device. It shows the payment again, so you can check it before you sign.'));
+      const w = where(card, 'puck', 'Tap Ready to sign so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
+      card.append(el('h2', null, 'Play the payment to the puck'));
       card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
-      const stop = qrBox(card, built.text);
-      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound for the puck\u2019s microphone, 5 times, then stops');
-      const next = btn('Next: scan the signed payment'); card.append(next);
-      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment on the offline device.', text => {
+      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound, 5 times, then stops', {
+        main: true,
+        onDone: () => { w.set('puck', 'Check the payment on the puck and hold to sign. It then shows the signed payment as a QR. Tap Scan the signed payment here.'); next.className = 'w_btn'; },
+      });
+      const next = btn('Scan the signed payment', 'w_soft'); card.append(next);
+      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment QR on the puck.', text => {
         try {
           const s = W().readSigned(text);
           if (s.id !== coin.id) throw new Error('This signed payment is for ' + W().COINS[s.id].name + ', not ' + coin.name + '.');
@@ -568,13 +578,20 @@
           confirmBroadcast(info, s, built, target);
         } catch (e) { errorSheet(info.colors, 'That didn\u2019t work', e.message); }
       });
+      // An offline phone running this page has a camera, so it takes the payment as a QR code instead of sound.
+      let stopQr = () => {};
+      const qrLink = el('button', 'w_link w_center'); qrLink.type = 'button'; qrLink.textContent = 'Signing on an offline phone? Show it as a QR code';
+      const qrSpot = el('div', 'w_qrSpot');
+      qrLink.onclick = () => { qrLink.remove(); stopQr = qrBox(qrSpot, built.text); };
+      card.append(qrSpot, qrLink);
       closeBtn(card, 'Cancel');
-      return () => { stop(); sound.stop(); };
+      return () => { stopQr(); sound.stop(); };
     });
   }
   function confirmBroadcast(info, s, built, target) {
     const coin = W().COINS[s.id];
     sheet(info.colors, card => {
+      where(card, 'phone');
       card.append(el('h2', null, 'Ready to send'));
       card.append(el('p', 'w_text', 'The offline device signed this payment. Once it is sent it can\u2019t be taken back.'));
       card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee', fmt(coin, built.fee)]]));
@@ -583,7 +600,7 @@
       closeBtn(card, 'Not now');
       go.onclick = async () => {
         go.disabled = true; go.firstChild.textContent = 'Sending\u2026'; err.textContent = '';
-        try { sent(info, await W().broadcast(s.id, s.hex)); }
+        try { sent(info, await W().broadcast(s.id, s.hex), true); }
         catch (e) { err.textContent = 'Not sent: ' + netError(e); go.disabled = false; go.firstChild.textContent = 'Send to the network'; }
       };
     });
@@ -707,6 +724,12 @@
       hl.onclick = e => { e.stopPropagation(); openHidden(); };
       tw.appendChild(hl);
     }
+    let pl = null;
+    if (dice && tw && !$('w_puckLink')) {   // v1.0.282: the puck routine starts on the puck; this says so and lists every step
+      pl = el('button', null, 'or a puck'); pl.id = 'w_puckLink'; pl.type = 'button';
+      pl.onclick = e => { e.stopPropagation(); openPuckGuide(); };
+      tw.appendChild(pl);
+    }
     if (pc && paste && !$('w_scanBox')) {
       scanB = el('button'); scanB.id = 'w_scanBox'; scanB.type = 'button'; scanB.dataset.icon = '1'; scanB.innerHTML = ICON.scan; scanB.setAttribute('aria-label', 'Scan a QR code'); scanB.title = 'Scan a QR code';
       scanB.onclick = e => { e.stopPropagation(); scanIntoBox(); };
@@ -723,9 +746,31 @@
       if (scanB) { scanB.hidden = !empty; if (copy) copy.hidden = empty; }
       if (link) { const st = window.APP_STATE ? window.APP_STATE() : {}; link.hidden = !st.master; }
       if (hl) hl.hidden = dice.hidden || getComputedStyle(dice).display === 'none';
+      if (pl) pl.hidden = hl ? hl.hidden : !empty;
       if (empty && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
       drawInfoCards(); watchLength();
     }, 300);
+  }
+
+  // v1.0.282: the whole routine with a puck, step by step, and where each step happens. It starts on the puck.
+  function openPuckGuide() {
+    sheet(colorsOf($('a_phraseCard')), card => {
+      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on the card.');
+      card.append(el('h2', null, 'Using a puck'));
+      const ol = el('ol', 'w_steps');
+      [['On the puck', 'bring your seed and pick Use once or Keep on the card.'],
+        ['On the puck', 'show the watch key. On the phone, scan it. The phone keeps it, so next time you can skip this.'],
+        ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
+        ['On the puck', 'tap Ready to sign. On the phone, scan its lock and play the payment.'],
+        ['On the puck', 'check the payment and hold to sign.'],
+        ['On the phone', 'scan the signed payment and send it.'],
+        ['On the puck', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {
+        const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li);
+      });
+      card.append(ol);
+      const go = btn('Scan the puck\u2019s watch key'); go.onclick = () => scanIntoBox(); card.append(go);
+      closeBtn(card, 'Not now');
+    });
   }
 
   /* ---------- remembering the watch key on the online device ----------
@@ -1041,8 +1086,9 @@
   // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.
   // First it scans the secret key that the puck shows as a QR, and the sound goes encrypted with it.
   // "Play without a key" is there for a puck that shows no key. The key is kept only while this sheet is open.
-  function soundButton(card, text, label, note) {
-    const b = btn(label, 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
+  function soundButton(card, text, label, note, opts) {
+    opts = opts || {};
+    const b = btn(label, opts.main ? null : 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
     const camBox = el('div'), plain = el('button', 'w_link w_center'); plain.type = 'button'; plain.textContent = 'Play without a key'; plain.hidden = true;
     card.append(b, camBox, plain, status);
     let player = null, starting = false, key = null, camStop = null, out = null;
@@ -1061,6 +1107,7 @@
         }, useKey, ctx, () => {
           player = null; b.firstChild.textContent = 'Play again';
           status.hidden = false; status.textContent = 'Played ' + R + ' times. The puck shows the payment once it has heard all of it and its check matches. If it didn\u2019t, play again.';
+          if (opts.onDone) opts.onDone();
         });
         b.firstChild.textContent = 'Stop the sound';
       } catch (e) {

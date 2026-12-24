@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.281';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.282';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1474,7 +1474,7 @@
           kn.textContent = 'This is a watch key. This device sees your addresses and balances and makes payments for your offline device to sign, but it can never spend. It stays on this device until you clear the box or ';
           const fk = document.createElement('a'); fk.href = '#'; fk.id = 'a_forgetKey'; fk.textContent = 'forget this watch key';
           fk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (window.WALLET_UI && window.WALLET_UI.forgetWatchKey) window.WALLET_UI.forgetWatchKey(); };
-          kn.append(fk, document.createTextNode('. A private window forgets it when it closes.'));
+          kn.append(fk, document.createTextNode('. A private window forgets it when it closes. To pay, tap Send on a card.'));
           ROWS.forEach(fillRow); fitTxt();
           return;
         }

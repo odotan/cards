@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.282 (2026-12-24)
+The app now guides you through paying with the puck, step by step.
+
+- Each step of a puck payment opens with where the next thing happens, On the puck or On the phone, and one line on what to do there. The words match the puck's own screens.
+- In the empty phrase box, under "or a hidden wallet", there is a new link, "or a puck". It lists the whole routine and where each step happens: bring your seed on the puck, scan its watch key, make the payment, play it to the puck, hold to sign on the puck, scan the signed payment, send, then wipe the puck if you picked Use once.
+- The payment screen is now "Play the payment to the puck", with Play to the puck as its main button. When the 5 plays finish, it says to check the payment on the puck and hold to sign, and Scan the signed payment becomes the main button.
+- The payment's QR code is now behind a link, "Signing on an offline phone? Show it as a QR code", because the puck has no camera.
+- After sending, the Sent screen says to wipe the puck if you picked Use once.
+- The watch key note now ends with "To pay, tap Send on a card."
+
 ## v1.0.281 (2026-12-24)
 The check on every part is on again, for puck v0.0.16 and later.
 
