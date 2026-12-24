@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.304 (2026-12-24), development build
+
+Ofir: new words as one list to scroll, no Keep or Use once question, and keep the seed by default.
+
+- **New words in one list.** All the words are on one numbered list you scroll with a finger, with the scroll bar
+  on the right, in place of pages of four. Rows fade toward the top and bottom. Cancel rests at the lower left.
+  Written down rests at the lower right and shows once the list has been scrolled to the last word, so every word
+  has been on the screen (12 words fit at once, so it shows straight away).
+- **No Keep or Use once question.** After a seed is made, typed, heard or loaded, the fingerprint screen has one
+  Next button. A new seed says "Write this next to your words", and a loaded one says "Check it matches your paper".
+- **Kept on the puck by default** (Ofir 14:03), in the puck's own storage and never on the SD card, so a new seed
+  isn't lost by unplugging after money was sent to it. Settings > Seed and card > "Forget on restart" (off at
+  first) makes seeds memory only. Turning it on deletes the kept seed from the puck; turning it off keeps the seed
+  now in memory.
+- Previews only, for Ofir to pick: marbles that settle at the sides of the list, and a sideways list.
+- Not tried on the board yet.
+
 ## v1.0.303 (2026-12-24), development build
 
 Ofir: the buttons should be much bigger, and each one's size should show how much we want it pressed.

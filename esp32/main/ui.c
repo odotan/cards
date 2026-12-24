@@ -828,10 +828,16 @@ static void confirm_seed(char *words, const char *title) {
     lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
     char b[120];
     text(c, title, &lv_font_montserrat_28, 240);
-    snprintf(b, sizeof b, "Fingerprint %08X\nCheck it matches your paper. Use once wipes it at the end; Keep saves it inside the puck.", (unsigned)fp);
-    text(c, b, &lv_font_montserrat_16, 240);
-    pill(s, "Keep on the puck", save_heard_seed, LV_EVENT_CLICKED);
-    chord(s, "Use once", use_seed_once, LV_EVENT_CLICKED, false, ACT_TOP);
+    /* Ofir 14:00: no Keep or Use once choice here. The seed starts in memory only, wiped at the end; Keep on the puck
+       is offered later, in Settings > Seed and card. A seed made here has no paper yet, so the fingerprint goes on it. */
+    bool made = !strcmp(title, "New seed") || !strcmp(title, "Poem seed");
+    snprintf(b, sizeof b, "Fingerprint %08X\n%s", (unsigned)fp, made ? "Write this next to your words." : "Check it matches your paper.");
+    text(c, b, &lv_font_montserrat_20, 240);
+    /* Ofir 14:03: kept on the puck by default, so a seed is not lost by unplugging after money was sent to it.
+       Settings > Seed and card > Forget on restart makes it memory only. */
+    bool forget = setting_int("forget", 0);
+    text(c, forget ? "Forgotten when the puck restarts (Settings, Seed and card)." : "Kept inside the puck, not on the SD card.", &lv_font_montserrat_14, 220);
+    edge_button(s, "Next", forget ? use_seed_once : save_heard_seed, LV_EVENT_CLICKED);
     show(s);
 }
 
@@ -884,25 +890,62 @@ static void words_saved(lv_event_t *e) {          /* written down: now Use once 
 }
 static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); screen_home(); }
 
-static void screen_words(void) {
-    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
-    lv_obj_set_style_pad_row(c, 4, 0);
-    char b[200], word[12][16]; int n = 0;
-    { char tmp[300]; snprintf(tmp, sizeof tmp, "%s", new_words); char *save, *w = strtok_r(tmp, " ", &save);
-      int i = 0; while (w) { if (i >= new_page * 4 && i < new_page * 4 + 4) snprintf(word[n++], 16, "%s", w); i++; w = strtok_r(NULL, " ", &save); }
-      memzero(tmp, sizeof tmp); }
-    int pages = (new_count + 3) / 4;
-    snprintf(b, sizeof b, "Write on paper  %d/%d", new_page + 1, pages);
-    text(c, b, &lv_font_montserrat_16, 240);
-    for (int i = 0; i < n; i++) { snprintf(b, sizeof b, "%d  %s", new_page * 4 + i + 1, word[i]); text(c, b, &lv_font_montserrat_28, 240); }
-    memzero(word, sizeof word);
-    pill(s, "Cancel", words_cancel, LV_EVENT_CLICKED);
-    if (new_page + 1 < pages) chord(s, "Next", words_next, LV_EVENT_CLICKED, false, ACT_TOP);
-    else {
-        text(c, "Anyone who sees these words can spend.", &lv_font_montserrat_14, 230);
-        chord(s, "Written down", words_saved, LV_EVENT_CLICKED, false, ACT_TOP);
+/* Ofir 13:58: one list of all the words, scrolled with a finger, not pages of four. Written down comes once the list
+   has been scrolled to the last word, so every word has been on the screen. Cancel and Written down rest at the sides. */
+static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r);
+static lv_obj_t *soft_fade(lv_obj_t *p, int x, int y, int w, int h, bool top, lv_color_t bg);
+static lv_obj_t *wl_done;
+static void wl_fade(lv_obj_t *l) {                          /* rows fade out toward the top and bottom of the list: no hard edge */
+    lv_area_t la; lv_obj_get_coords(l, &la); int mid = (la.y1 + la.y2) / 2, half = (la.y2 - la.y1) / 2;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(l); i++) {
+        lv_obj_t *r = lv_obj_get_child(l, i); lv_area_t ra; lv_obj_get_coords(r, &ra);
+        float d = fabsf((ra.y1 + ra.y2) / 2.0f - mid) / half;   /* 0 in the middle, 1 at the edge */
+        lv_obj_set_style_opa(r, (lv_opa_t)(255 * LV_CLAMP(0.0f, 1.4f - d * d * 1.5f, 1.0f)), 0);
     }
+}
+static void wl_scrolled(lv_event_t *e) {
+    lv_obj_t *l = lv_event_get_target(e);
+    wl_fade(l);
+    if (wl_done && lv_obj_has_flag(wl_done, LV_OBJ_FLAG_HIDDEN) && lv_obj_get_scroll_bottom(l) <= 4) lv_obj_remove_flag(wl_done, LV_OBJ_FLAG_HIDDEN);
+}
+static void screen_words(void) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, "WRITE ON PAPER", &lv_font_montserrat_14, 220);
+    lv_obj_set_style_text_letter_space(t, 2, 0); lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 30);
+    lv_obj_t *l = lv_obj_create(s);
+    lv_obj_remove_style_all(l);
+    lv_obj_set_size(l, 196, 250); lv_obj_set_pos(l, LCD_R - 98, 54);
+    lv_obj_set_flex_flow(l, LV_FLEX_FLOW_COLUMN); lv_obj_set_style_pad_row(l, 2, 0);
+    lv_obj_set_style_pad_ver(l, 30, 0);
+    lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_ON);
+    lv_obj_set_style_bg_color(l, LIGHT, LV_PART_SCROLLBAR); lv_obj_set_style_bg_opa(l, LV_OPA_50, LV_PART_SCROLLBAR);
+    lv_obj_set_style_width(l, 4, LV_PART_SCROLLBAR);
+    char tmp[300]; snprintf(tmp, sizeof tmp, "%s", new_words); char *save, *w = strtok_r(tmp, " ", &save); int i = 0;
+    while (w) {
+        lv_obj_t *row = lv_obj_create(l); lv_obj_remove_style_all(row);
+        lv_obj_set_size(row, 180, 40); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
+        lv_obj_t *nb = lv_label_create(row); lv_label_set_text_fmt(nb, "%d", ++i);
+        lv_obj_set_style_text_font(nb, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(nb, lv_color_mix(LIGHT, NAVY, 150), 0);
+        lv_obj_set_width(nb, 30); lv_obj_set_style_text_align(nb, LV_TEXT_ALIGN_RIGHT, 0); lv_obj_align(nb, LV_ALIGN_LEFT_MID, 0, 2);
+        lv_obj_t *wd = lv_label_create(row); lv_label_set_text(wd, w);
+        lv_obj_set_style_text_font(wd, &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(wd, LIGHT, 0);
+        lv_obj_align(wd, LV_ALIGN_LEFT_MID, 40, 0);
+        w = strtok_r(NULL, " ", &save);
+    }
+    memzero(tmp, sizeof tmp);
+    lv_obj_add_event_cb(l, wl_scrolled, LV_EVENT_SCROLL, NULL);
+    lv_obj_t *n = text(s, "Anyone who sees these words can spend.", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 306);
+    /* the two buttons at the lower sides, the list between them */
+    small_round(s, "Cancel", (lv_event_cb_t)words_cancel, 0, 56, 236, 38);
+    wl_done = small_round(s, "Written down", (lv_event_cb_t)words_saved, 0, 2 * LCD_R - 66, 226, 50);
+    lv_obj_set_style_bg_color(wl_done, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(wl_done, 0), NAVY, 0);
+    lv_obj_add_flag(wl_done, LV_OBJ_FLAG_HIDDEN);
     show(s);
+    lv_obj_update_layout(l); wl_fade(l);
+    if (lv_obj_get_scroll_bottom(l) <= 4) lv_obj_remove_flag(wl_done, LV_OBJ_FLAG_HIDDEN);   /* 12 words may all fit */
 }
 
 static void make_words(int count) {
@@ -2738,7 +2781,9 @@ static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intpt
     lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_shadow_width(b, 0, 0);
     lv_obj_set_style_bg_color(b, QUIET, 0); lv_obj_set_style_pad_all(b, 0, 0);
     lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, (void *)arg);
-    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_center(l);
+    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_color(l, LIGHT, 0);
+    if (r >= 36) { lv_obj_set_width(l, 2 * r - 12); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); }
+    lv_obj_center(l);
     return b;
 }
 static void screen_my_colours(lv_event_t *e) {
@@ -2892,9 +2937,29 @@ static void screen_set_sound(lv_event_t *e) {
     static const menu_item it[] = { { "Microphone", again_mic, 0 }, { "Sound test", screen_sound_test, 0 }, { "Set up again", again_screen, 0 }, { "Back", settings_back, 0 } };
     lv_obj_t *s = new_screen(); marble_menu(s, "SOUND", it, 4, NULL); show(s);
 }
+static void screen_set_seed(lv_event_t *e);
+static void forget_toggle(lv_event_t *e) {                 /* Forget on restart: the seed lives in memory only */
+    bool on = !setting_int("forget", 0);
+    bool ok = true;
+    if (have_seed) ok = on ? (!puck_seed_exists() || puck_seed_wipe()) : puck_seed_save(seed_words, seed_pass);
+    if (!ok) { screen_error("Not changed", on ? "The kept seed could not be deleted from the puck." : "The seed could not be kept inside the puck."); return; }
+    setting_save_int("forget", on); if (have_seed) seed_once = on;
+    lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
+    text(c, on ? "Forget on restart" : "Kept on the puck", &lv_font_montserrat_28, 240);
+    text(c, on ? "Seeds stay in memory only and are gone when the puck restarts or is unplugged. Keep your paper safe."
+               : "Seeds are kept in the puck's own storage, not on the SD card, and are there after a restart.", &lv_font_montserrat_16, 240);
+    edge_button(s, "Done", screen_set_seed, LV_EVENT_CLICKED);
+    show(s);
+}
 static void screen_set_seed(lv_event_t *e) {
-    static const menu_item it[] = { { "Export to the SD card", screen_export, 0 }, { "Delete the seed", screen_wipe, 0 }, { "Erase the SD card", screen_wipe, 1 }, { "Factory reset", screen_wipe, 2 }, { "Back", settings_back, 0 } };
-    lv_obj_t *s = new_screen(); marble_menu(s, "SEED AND CARD", it, 5, NULL); show(s);
+    static menu_item it[6]; int n = 0;
+    it[n++] = (menu_item){ "Export to the SD card", screen_export, 0 };
+    it[n++] = (menu_item){ "Delete the seed", screen_wipe, 0 };
+    it[n++] = (menu_item){ "Erase the SD card", screen_wipe, 1 };
+    it[n++] = (menu_item){ setting_int("forget", 0) ? "Forget on restart: on" : "Forget on restart: off", forget_toggle, 0 };
+    it[n++] = (menu_item){ "Factory reset", screen_wipe, 2 };
+    it[n++] = (menu_item){ "Back", settings_back, 0 };
+    lv_obj_t *s = new_screen(); marble_menu(s, "SEED AND CARD", it, n, NULL); show(s);
 }
 static void screen_set_extras(lv_event_t *e) {
     static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "iPod", screen_wheel, 0 }, { "Back", settings_back, 0 } };
