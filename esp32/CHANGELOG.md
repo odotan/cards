@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.30 (2026-12-24), development build
+
+Ofir's notes on typing a word.
+
+- **Letter ring buttons**: the three buttons inside the ring (back one letter, the word list, cancel) are now
+  round, 64 pixels across, set along the inside of the ring, instead of small pills.
+- **Word list buttons**: "Letters" and "Use word" are the two round buttons, 100 across, as on every other
+  two-choice screen. The list shows five words so they have room.
+- **Side columns without a box**: the next letters' columns at the left and right now fade smoothly from the
+  middle to darker at the edge, with no box round them. Tap a side or swipe, as before.
+- The top and bottom shading of lists fades in without an edge on the new sheen.
+- Not tried on the board yet.
+
 ## v0.0.29 (2026-12-24), development build
 
 Ofir's pick for two-choice screens, and the app's soft sheen.

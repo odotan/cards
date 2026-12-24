@@ -193,9 +193,9 @@ static void drum_shade(lv_obj_t *s, int top, int bottom, int h) {
         lv_obj_set_style_bg_color(o, lv_color_hex(0x111A2C), 0);
         lv_obj_set_style_bg_grad_color(o, NAVY, 0);
         lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_VER, 0);
-        lv_obj_set_style_bg_main_opa(o, k ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_grad_opa(o, k ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
-        if (k) { lv_obj_set_style_bg_color(o, NAVY, 0); lv_obj_set_style_bg_grad_color(o, lv_color_hex(0x111A2C), 0); }
+        lv_obj_set_style_bg_grad_color(o, lv_color_hex(0x111A2C), 0);   /* one dark colour fading in, so no edge shows on the sheen */
+        lv_obj_set_style_bg_main_opa(o, k ? LV_OPA_TRANSP : LV_OPA_50, 0);
+        lv_obj_set_style_bg_grad_opa(o, k ? LV_OPA_50 : LV_OPA_TRANSP, 0);
         lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     }
 }
@@ -1365,7 +1365,7 @@ static void screen_type(void) {
     lv_obj_add_flag(tw_pre_l, LV_OBJ_FLAG_CLICKABLE);    /* tap the letters for the word list */
     lv_obj_add_event_cb(tw_pre_l, tw_open_list, LV_EVENT_CLICKED, NULL);
     tw_box = lv_obj_create(s);                            /* the words that still fit, inside the ring */
-    lv_obj_set_size(tw_box, 216, 120); lv_obj_align(tw_box, LV_ALIGN_TOP_MID, 0, 110);
+    lv_obj_set_size(tw_box, 216, 106); lv_obj_align(tw_box, LV_ALIGN_TOP_MID, 0, 110);
     lv_obj_set_style_bg_opa(tw_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(tw_box, 0, 0);
     lv_obj_set_style_pad_all(tw_box, 2, 0); lv_obj_set_style_pad_row(tw_box, 5, 0); lv_obj_set_style_pad_column(tw_box, 5, 0);
     lv_obj_set_flex_flow(tw_box, LV_FLEX_FLOW_ROW_WRAP);
@@ -1373,11 +1373,17 @@ static void screen_type(void) {
     lv_obj_set_scroll_dir(tw_box, LV_DIR_VER); lv_obj_set_scrollbar_mode(tw_box, LV_SCROLLBAR_MODE_OFF);
     static const char *const bl[3] = { LV_SYMBOL_BACKSPACE, "List", LV_SYMBOL_CLOSE };
     lv_event_cb_t bc[3] = { tw_back, tw_open_list, tw_cancel };
-    for (int i = 0; i < 3; i++) {                         /* back one letter (or word), the word list, cancel: inside the ring */
-        lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 54, 34); lv_obj_set_style_radius(b, 17, 0);
-        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0);
-        lv_obj_align(b, LV_ALIGN_TOP_MID, (i - 1) * 62, 238);
+    for (int i = 0; i < 3; i++) {                         /* back one letter (or word), the word list, cancel: three round buttons inside the ring */
+        lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i != 1);
+        float a = (90 - (i - 1) * 40) * 0.0174533f, D = LCD_R - TW_BAND - 32 - 6;
+        int cx = (int)lrintf(LCD_R + cosf(a) * D), cy = (int)lrintf(LCD_R + sinf(a) * D);
+        lv_obj_set_size(b, 64, 64); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_border_width(b, 0, 0);
+        lv_obj_set_style_bg_color(b, i == 1 ? LIGHT : QUIET, 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(b, 0), i == 1 ? NAVY : LIGHT, 0);
+        lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), i == 1 ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0);
+        lv_obj_align(b, LV_ALIGN_TOP_LEFT, cx - 32, cy - 32);
     }
     tw_hover = -1;
     tw_refresh();
@@ -1467,11 +1473,16 @@ static void tw_build_list(void) {
     lv_obj_t *s = new_screen();
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
-    for (int k = 0; k < 2; k++) {                         /* the next column peeking in at each side, with its letter */
-        lv_obj_t *p = lv_button_create(s);
-        lv_obj_set_size(p, 64, 220); lv_obj_align(p, k ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, k ? 30 : -30, 0);
-        lv_obj_set_style_radius(p, 30, 0); lv_obj_set_style_bg_color(p, QUIET, 0); lv_obj_set_style_shadow_width(p, 0, 0);
-        lv_obj_set_style_border_width(p, 0, 0);
+    for (int k = 0; k < 2; k++) {                         /* the next column at each side, with its letter: a soft fade, no box */
+        lv_obj_t *p = lv_obj_create(s);
+        lv_obj_set_size(p, 86, 2 * LCD_R); lv_obj_align(p, k ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, 0, 0);
+        lv_obj_set_style_radius(p, 0, 0); lv_obj_set_style_border_width(p, 0, 0); lv_obj_set_style_pad_all(p, 0, 0);
+        lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_set_style_bg_grad_color(p, NAVY, 0);
+        lv_obj_set_style_bg_grad_dir(p, LV_GRAD_DIR_HOR, 0);
+        lv_obj_set_style_bg_main_opa(p, k ? LV_OPA_TRANSP : LV_OPA_70, 0);     /* clear next to the middle, */
+        lv_obj_set_style_bg_grad_opa(p, k ? LV_OPA_70 : LV_OPA_TRANSP, 0);     /* darker towards the edge */
+        lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
+        lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(p, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(p, tw_side_tap, LV_EVENT_CLICKED, (void *)(intptr_t)(k ? 1 : -1));
         lv_obj_t *t = lv_label_create(p);
         char c = (char)(tw_next_letter(tw_lpre[0], k ? 1 : -1) - 32), b[8];
@@ -1479,7 +1490,7 @@ static void tw_build_list(void) {
         lv_label_set_text(t, b);
         lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(t, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(t, lv_color_hex(0xA3B0CC), 0);
-        lv_obj_align(t, LV_ALIGN_CENTER, k ? -14 : 14, 0);
+        lv_obj_align(t, LV_ALIGN_CENTER, k ? 8 : -8, 0);
     }
     char up[12]; snprintf(up, sizeof up, "%s", tw_lpre); for (char *q = up; *q; q++) *q = (char)(*q - 32);
     lv_obj_t *h = tw_head = text(s, up, &lv_font_montserrat_28, 200);    /* the column's letter, as a heading */
@@ -1490,10 +1501,10 @@ static void tw_build_list(void) {
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 56);
     tw_roller = lv_roller_create(s);
     lv_roller_set_options(tw_roller, tw_list, LV_ROLLER_MODE_NORMAL);
-    lv_roller_set_visible_row_count(tw_roller, 7);
+    lv_roller_set_visible_row_count(tw_roller, 5);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(tw_roller, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     lv_obj_set_width(tw_roller, 210);
-    lv_obj_set_height(tw_roller, 226);
+    lv_obj_set_height(tw_roller, 166);
     lv_obj_align(tw_roller, LV_ALIGN_TOP_MID, 0, 74);
     lv_obj_set_style_bg_opa(tw_roller, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(tw_roller, 0, 0);
     lv_obj_set_style_text_color(tw_roller, lv_color_hex(0x8D9AB8), 0);
@@ -1503,14 +1514,12 @@ static void tw_build_list(void) {
     lv_obj_set_style_radius(tw_roller, 18, LV_PART_SELECTED);
     lv_obj_set_style_text_color(tw_roller, NAVY, LV_PART_SELECTED);
     lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_28, LV_PART_SELECTED);
-    drum_shade(s, 72, 302, 34);                           /* the list's drum: darker towards its ends */
+    drum_shade(s, 72, 242, 30);                           /* the list's drum: darker towards its ends */
     static const char *const bl[2] = { LV_SYMBOL_LEFT " Letters", "Use word" };
     lv_event_cb_t bc[2] = { tw_list_back, tw_list_use };
-    for (int i = 0; i < 2; i++) {                         /* two small buttons, so the words get the room */
+    for (int i = 0; i < 2; i++) {                         /* the two round buttons, as on every two-choice screen */
         lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i == 0);
-        lv_obj_set_size(b, 98, 34); lv_obj_set_style_radius(b, 17, 0);
-        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0);
-        lv_obj_align(b, LV_ALIGN_TOP_MID, i ? 53 : -53, 304);
+        round_choice(b, i == 1, i == 0);
     }
     show(s);
     if (tw_slide_in) { int from = tw_slide_in * 160; tw_slide_in = 0; tw_col_x(NULL, from); tw_col_anim(from, 0, 0); }   /* the new column slides in */
