@@ -361,6 +361,15 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     lv_label_set_text(l, t);
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
+    if (top < 300) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
+        lv_obj_set_size(b, 96, 96);                         /* under a full-size code the flat dome stays, clear of the code */
+        lv_obj_set_pos(b, LCD_R - 48, 2 * LCD_R - 12 - 96);
+        lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_VER, 0);
+        lv_obj_set_width(l, 80); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_font(l, lv_label_get_text(l)[0] && strlen(lv_label_get_text(l)) > 8 ? &lv_font_montserrat_14 : &lv_font_montserrat_20, 0);
+        lv_obj_center(l);
+    }
     if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: two round buttons */
         round_choice(last_pill, false, true);
         round_choice(b, true, quiet);
@@ -2689,7 +2698,7 @@ static void screen_palettes(lv_event_t *e) {
     for (int i = 0; i < N_PRESETS; i++) it[i] = (menu_item){ PRESETS[i].name, pal_pick, i };
     it[N_PRESETS] = (menu_item){ "Back", screen_colours, 0 };
     lv_obj_t *s = new_screen();
-    menu_list(s, "PALETTES", it, N_PRESETS + 1, "Well-known palettes, made into light and dark pairs", 0);
+    marble_menu(s, "PALETTES", it, N_PRESETS + 1, "Well-known palettes, made into light and dark pairs");
     show(s);
 }
 /* Make one: a starting colour and the others spread round the colour wheel from it, all soft, each with its ink. */
@@ -2878,19 +2887,25 @@ static void screen_game(lv_event_t *e) {
     show(s);
 }
 static void screen_wheel(lv_event_t *e);
+/* Settings, as marbles (Ofir, Dec 24): six at most on a screen, so the settings come in groups. */
+static void screen_set_sound(lv_event_t *e) {
+    static const menu_item it[] = { { "Microphone", again_mic, 0 }, { "Sound test", screen_sound_test, 0 }, { "Set up again", again_screen, 0 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen(); marble_menu(s, "SOUND", it, 4, NULL); show(s);
+}
+static void screen_set_seed(lv_event_t *e) {
+    static const menu_item it[] = { { "Export to the SD card", screen_export, 0 }, { "Delete the seed", screen_wipe, 0 }, { "Erase the SD card", screen_wipe, 1 }, { "Factory reset", screen_wipe, 2 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen(); marble_menu(s, "SEED AND CARD", it, 5, NULL); show(s);
+}
+static void screen_set_extras(lv_event_t *e) {
+    static const menu_item it[] = { { "Game", screen_game, 0 }, { "Word list practice", screen_practice, 0 }, { "iPod", screen_wheel, 0 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 4, NULL); show(s);
+}
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
     { "Colours", screen_colours, 0 },
-    { "Microphone", again_mic, 0 },
-    { "Sound test", screen_sound_test, 0 },
-    { "Word list practice", screen_practice, 0 },
-    { "iPod", screen_wheel, 0 },
-    { "Game", screen_game, 0 },
-    { "Set up again", again_screen, 0 },
-    { "Export to the SD card", screen_export, 0 },
-    { "Delete the seed", screen_wipe, 0 },
-    { "Erase the SD card", screen_wipe, 1 },
-    { "Factory reset", screen_wipe, 2 },
+    { "Sound", screen_set_sound, 0 },
+    { "Seed and card", screen_set_seed, 0 },
+    { "Extras", screen_set_extras, 0 },
     { "Back", done_cb, 0 },
 };
 /* Frame rate: a small count in the corner of every screen, frames sent each second, to tune scrolling by. */
@@ -3015,7 +3030,7 @@ static void screen_wipe(lv_event_t *e) {
     wipe_what = menu_arg;
     if (wipe_what == 2) {                                 /* first: what happens to the card */
         lv_obj_t *s = new_screen();
-        menu_list(s, "FACTORY RESET", reset_items, (int)(sizeof reset_items / sizeof reset_items[0]), "Every setting goes back as it came. And the seed?", 0);
+        marble_menu(s, "FACTORY RESET", reset_items, (int)(sizeof reset_items / sizeof reset_items[0]), "Settings go back. And the seed?");
         show(s);
         return;
     }
@@ -3026,8 +3041,7 @@ static void screen_wipe(lv_event_t *e) {
 
 static void screen_settings(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    menu_list(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]),
-              "Set up again restarts the puck and asks which screen setting looks right", 0);
+    marble_menu(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]), NULL);
     lv_obj_add_event_cb(s, settings_swipe, LV_EVENT_GESTURE, NULL);  /* swipe right for Home */
     show(s);
 }
@@ -3542,14 +3556,36 @@ static void wave_tick(lv_timer_t *t) {
     for (int i = 0; i < WAVE_POINTS; i++) lv_chart_set_value_by_id(wave, wave_series, i, pts[i]);
     lv_chart_refresh(wave);
 }
+/* The two microphones, like the iOS camera's lens picker (Ofir, Dec 24): a dark pill holding two round choices; the
+   chosen one is bigger and light, with "1×"-style words, the other small and dim. Tap one, or swipe the pill. */
+static void mic_size_cb(void *o, int32_t v) { lv_obj_set_size(o, v, v); lv_obj_align(o, LV_ALIGN_CENTER, lv_obj_get_style_x(o, 0), 0); }
 static void paint_mic_buttons(void) {
     for (int i = 0; i < 2; i++) {
         bool on = try_mic == i + 1;
-        lv_obj_set_style_bg_color(mic_btn[i], on ? LIGHT : NAVY, 0);
-        lv_obj_set_style_text_color(lv_obj_get_child(mic_btn[i], 0), on ? NAVY : LIGHT, 0);
+        lv_obj_set_style_bg_color(mic_btn[i], on ? LIGHT : lv_color_mix(LIGHT, NAVY, 70), 0);
+        lv_obj_set_style_bg_grad_dir(mic_btn[i], LV_GRAD_DIR_NONE, 0);
+        lv_obj_t *l = lv_obj_get_child(mic_btn[i], 0);
+        lv_label_set_text(l, i ? (on ? "Mic 2" : "2") : (on ? "Mic 1" : "1"));
+        lv_obj_set_style_text_color(l, on ? NAVY : LIGHT, 0);
+        lv_obj_set_style_text_font(l, on ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
+        lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, mic_btn[i]); lv_anim_set_exec_cb(&a, mic_size_cb);
+        lv_anim_set_values(&a, lv_obj_get_width(mic_btn[i]), on ? 58 : 36); lv_anim_set_duration(&a, 160);
+        lv_anim_set_path_cb(&a, lv_anim_path_overshoot);  /* a little snap as it grows */
+        lv_anim_start(&a);
+    }
+}
+static int mic_x0;
+static void mic_swipe(lv_event_t *e) {
+    lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    if (c == LV_EVENT_PRESSED) { mic_x0 = p.x; return; }
+    if (c == LV_EVENT_RELEASED && LV_ABS(p.x - mic_x0) > 24) {
+        int want = p.x < mic_x0 ? 2 : 1;                  /* swipe left for 2, right for 1 */
+        if (want != try_mic) { try_mic = want; click_play(); mic_monitor_open(try_mic); paint_mic_buttons(); }
     }
 }
 static void mic_pick(lv_event_t *e) {
+    if ((int)(intptr_t)lv_event_get_user_data(e) == try_mic) return;
+    click_play();
     try_mic = (int)(intptr_t)lv_event_get_user_data(e);
     mic_monitor_open(try_mic);
     paint_mic_buttons();
@@ -3565,8 +3601,8 @@ static void screen_mic_setup(void) {
     lv_obj_t *t = text(s, "Talk, and keep the microphone that shows your voice", &lv_font_montserrat_16, 210);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 42);
     wave = lv_chart_create(s);
-    lv_obj_set_size(wave, 300, 96);
-    lv_obj_align(wave, LV_ALIGN_CENTER, 0, -18);
+    lv_obj_set_size(wave, 300, 80);
+    lv_obj_align(wave, LV_ALIGN_CENTER, 0, -40);
     lv_chart_set_type(wave, LV_CHART_TYPE_LINE);
     lv_chart_set_point_count(wave, WAVE_POINTS);
     lv_chart_set_range(wave, LV_CHART_AXIS_PRIMARY_Y, -100, 100);
@@ -3576,12 +3612,23 @@ static void screen_mic_setup(void) {
     lv_obj_set_style_size(wave, 0, 0, LV_PART_INDICATOR);          /* a line, no dots */
     wave_series = lv_chart_add_series(wave, LIGHT, LV_CHART_AXIS_PRIMARY_Y);
     lv_chart_set_all_value(wave, wave_series, 0);
+    lv_obj_t *pill = lv_obj_create(s);                       /* the dark pill, like the camera's */
+    lv_obj_remove_style_all(pill);
+    lv_obj_set_size(pill, 150, 70); lv_obj_align(pill, LV_ALIGN_CENTER, 0, 34);
+    lv_obj_set_style_radius(pill, 35, 0); lv_obj_set_style_bg_opa(pill, LV_OPA_60, 0);
+    lv_obj_set_style_bg_color(pill, lv_color_darken(NAVY, 60), 0);
+    lv_obj_add_flag(pill, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(pill, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(pill, mic_swipe, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(pill, mic_swipe, LV_EVENT_RELEASED, NULL);
     for (int i = 0; i < 2; i++) {
-        mic_btn[i] = button(s, i ? "2" : "1", mic_pick, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(mic_btn[i], 64, 64);                   /* round buttons */
-        lv_obj_set_style_radius(mic_btn[i], 32, 0);
-        lv_obj_align(mic_btn[i], LV_ALIGN_CENTER, i ? 52 : -52, 62);
-        lv_obj_remove_event_cb(mic_btn[i], mic_pick);
+        mic_btn[i] = lv_button_create(pill);
+        lv_obj_remove_style_all(mic_btn[i]);
+        lv_obj_set_style_bg_opa(mic_btn[i], LV_OPA_COVER, 0);
+        lv_obj_set_style_radius(mic_btn[i], LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_size(mic_btn[i], 36, 36);
+        lv_obj_set_style_x(mic_btn[i], i ? 36 : -36, 0);
+        lv_obj_align(mic_btn[i], LV_ALIGN_CENTER, i ? 36 : -36, 0);
+        lv_obj_t *l = lv_label_create(mic_btn[i]); lv_obj_center(l);
+        lv_obj_add_flag(mic_btn[i], LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_add_event_cb(mic_btn[i], mic_pick, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
     }
     edge_button(s, "This one hears me", mic_chosen, LV_EVENT_CLICKED);

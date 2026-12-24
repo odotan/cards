@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.302 (2026-12-24), development build
+
+Ofir, trying it on the board: Settings still had the old look, and the microphone screen should feel like the iPhone camera's lens picker.
+
+- **Settings is marbles now,** like Home and Display. Thirteen rows were too many for one bowl, so they come in groups:
+  Display, Colours, Sound (Microphone, Sound test, Set up again), Seed and card (Export to the SD card, Delete the
+  seed, Erase the SD card, Factory reset) and Extras (Game, Word list practice, iPod). Palettes and the Factory reset
+  question are marbles too. Only the coin lists (Addresses, Choose coins) stay lists, since they can hold many coins.
+- **Microphone picker like the camera's:** a dark pill holding two circles. The chosen one grows with a small snap and
+  turns light ("Mic 1"), the other stays small and dim ("2"). Tap one or swipe the pill to switch, with a click.
+- **A lone bottom button is a round marble now,** such as "This one hears me", in place of the old flat dome. Under a
+  full-size code the flat dome stays, so it doesn't cover the code.
+- Not tried on the board yet.
+
 ## v1.0.301 (2026-12-24), development build
 
 Ofir: the marble game, on the puck, under Settings.
