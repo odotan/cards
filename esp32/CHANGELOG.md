@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.29 (2026-12-24), development build
+
+Ofir's pick for two-choice screens, and the app's soft sheen.
+
+- **Two round buttons**: every screen with two choices at the bottom (Wipe the puck or Not yet, the payment
+  check, Keep on the puck or Use once, Factory reset, Export, the phone steps) now has two round buttons
+  100 pixels across, wholly on the screen, a little in from its edge and a little apart, so a tap can't land
+  on both. The quiet choice is on the left, the main one on the right.
+- **Soft sheen**: every screen's navy is lighter at the top and deepens towards the bottom, like the app's
+  page, and every button has a slight shade, its colour deepening a little at the bottom, so it stands out.
+- The ball that grows and shrinks in the start-up and the buttons that pop in are still previews only.
+- Not tried on the board yet. The sheen is a simple top-to-bottom blend, which the screen draws cheaply,
+  but its cost in frames hasn't been measured (Settings > Display > Frame rate shows it).
+
 ## v0.0.28 (2026-12-24), development build
 
 Spin a seed made to feel like a real wheel, after Ofir tried v0.0.27.

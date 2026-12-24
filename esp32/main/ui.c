@@ -116,13 +116,27 @@ static lv_obj_t *new_screen(void) {
     keep_awake = false;
     lv_obj_t *s = lv_obj_create(NULL);
     lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);           /* the dome reaches past the screen's edge */
-    lv_obj_set_style_bg_color(s, NAVY, 0);
+    lv_obj_set_style_bg_color(s, lv_color_hex(0x25345A), 0);    /* a soft sheen, like the app: lighter at the top, */
+    lv_obj_set_style_bg_grad_color(s, lv_color_hex(0x141C31), 0);   /* the navy deepening towards the bottom */
+    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_VER, 0);
     lv_obj_set_style_text_color(s, LIGHT, 0);
     lv_obj_set_scrollbar_mode(s, LV_SCROLLBAR_MODE_OFF);
     return s;
 }
+/* Buttons get a slight shade, their own colour at the top deepening a little at the bottom, so they stand up
+   from the page. Done once a screen is built, from each button's own colour, so every button gets it. */
+static void shade_tree(lv_obj_t *o) {
+    if (lv_obj_check_type(o, &lv_button_class)) {
+        lv_color_t c = lv_obj_get_style_bg_color(o, LV_PART_MAIN);
+        lv_obj_set_style_bg_grad_color(o, lv_color_darken(c, 40), 0);
+        lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_VER, 0);
+    }
+    uint32_t n = lv_obj_get_child_count(o);
+    for (uint32_t i = 0; i < n; i++) shade_tree(lv_obj_get_child(o, i));
+}
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
 static void show(lv_obj_t *s) {
+    shade_tree(s);
     lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
     show_anim = LV_SCR_LOAD_ANIM_FADE_IN;
 }
@@ -280,6 +294,28 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
    Not yet) on the left and the main one on the right. Made by chord() when the screen already has a pill,
    so every two-choice screen gets them. */
 static lv_obj_t *last_pill;
+/* Ofir's pick (Dec 24, "100 fully inside"): two round buttons 100 across, wholly on the screen, 8 pixels in
+   from its edge and 8 pixels apart. The quiet one on the left, the main one on the right. */
+#define RB_R 50
+#define RB_GAP 8
+#define RB_EDGE 8
+static void round_choice(lv_obj_t *b, bool right, bool quiet) {
+    float half_w = RB_R + RB_GAP / 2.0f, D = LCD_R - RB_R - RB_EDGE;
+    float cx = LCD_R + (right ? half_w : -half_w), cy = LCD_R + sqrtf(D * D - half_w * half_w);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_ADV_HITTEST);
+    lv_obj_set_size(b, 2 * RB_R, 2 * RB_R);
+    lv_obj_align(b, LV_ALIGN_TOP_LEFT, (int)lrintf(cx - RB_R), (int)lrintf(cy - RB_R));
+    lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0); lv_obj_set_style_border_width(b, 0, 0); lv_obj_set_style_pad_all(b, 0, 0);
+    lv_obj_set_style_bg_color(b, quiet ? QUIET : LIGHT, 0);
+    lv_obj_set_style_bg_color(b, quiet ? lv_color_hex(0x4A5A80) : lv_color_white(), LV_STATE_PRESSED);
+    lv_obj_t *l = lv_obj_get_child(b, 0);
+    lv_obj_set_style_text_color(l, quiet ? LIGHT : NAVY, 0);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
+    lv_obj_set_width(l, 2 * RB_R - 18); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_center(l);
+}
 static void half(lv_obj_t *b, lv_obj_t *dome, bool right, bool quiet, int h) {
     lv_obj_set_parent(b, dome);
     lv_obj_remove_flag(b, LV_OBJ_FLAG_ADV_HITTEST);
@@ -315,16 +351,9 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     lv_label_set_text(l, t);
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
-    if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: the dome in two halves */
-        lv_obj_t *dome = lv_obj_create(s);
-        lv_obj_set_size(dome, 2 * DOME_R, 2 * DOME_R); lv_obj_set_pos(dome, LCD_R - DOME_R, top);
-        lv_obj_set_style_radius(dome, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_clip_corner(dome, true, 0);
-        lv_obj_set_style_bg_opa(dome, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(dome, 0, 0); lv_obj_set_style_pad_all(dome, 0, 0);
-        lv_obj_add_flag(dome, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING);
-        lv_obj_remove_flag(dome, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
-        int h = 2 * LCD_R - top;
-        half(last_pill, dome, false, true, h);
-        half(b, dome, true, quiet, h);
+    if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: two round buttons */
+        round_choice(last_pill, false, true);
+        round_choice(b, true, quiet);
         last_pill = NULL;
     }
     return b;
@@ -2447,6 +2476,18 @@ static float mk_radius(float ms) {
     if (mk.loop) return MARK_R + (MK_SAVER_R - MARK_R) * mk_ease(t / 1.2f);
     return MARK_R + 25 * t + 55 * t * t;
 }
+/* The ball's size. Style 0: always 26. Style 1: once it is inside the ring it swells to 60 and back, again and
+   again. Style 2: it grows with the ring, up to the size of a round button (120), and in the screensaver it
+   swells and shrinks slowly between 26 and 120. */
+static int mk_style = 0;
+static float mk_ball(float ms) {
+    float t = (ms - MK_GROW) / 1000.0f;
+    if (mk_style == 0 || t <= 0) return BALL;
+    if (mk_style == 1) return BALL + 34 * (0.5f - 0.5f * cosf(t * 6.2832f / 1.2f));
+    if (mk.loop) return BALL + 94 * (0.5f - 0.5f * cosf(t * 6.2832f / 4.0f));
+    float d = BALL + (mk_radius(ms) - MARK_R) * 0.6f;
+    return d > 120 ? 120 : d;
+}
 static void mk_reset(void) {
     mk.t0 = mk.last = lv_tick_get();
     mk.x = LCD_R; mk.y = -40; mk.vx = mk.vy = 0; mk.r = MARK_R; mk.inside = false;
@@ -2472,7 +2513,7 @@ static void mk_physics(float ms, float dt) {
         if (mk.vx == 0) mk.vx = 35;                /* a slight nudge, so it doesn't bounce straight up and down */
         return;
     }
-    float in = r - 5 - BALL / 2.0f;                /* inside edge of the 10 px line, less the ball */
+    float in = r - 5 - mk_ball(ms) / 2.0f;         /* inside edge of the 10 px line, less the ball */
     if (r < 230 && d > in) {
         float vrel = mk.vx * nx + mk.vy * ny - rdot;
         mk.x = LCD_R + nx * in; mk.y = MARK_Y + ny * in;
@@ -2494,7 +2535,9 @@ static void mk_tick(lv_timer_t *t) {
     mk.r = mk_radius(ms);
     lv_obj_set_size(mk.ring, (int)(2 * (mk.r + 5)), (int)(2 * (mk.r + 5))); lv_obj_center(mk.ring);
     lv_arc_set_value(mk.ring, (int)(360 * mk_ease(ms / 700.0f)));
-    lv_obj_set_pos(mk.ball, (int)lrintf(mk.x) - BALL / 2, (int)lrintf(mk.y) - BALL / 2);
+    int bd = (int)lrintf(mk_ball(ms));
+    lv_obj_set_size(mk.ball, bd, bd);
+    lv_obj_set_pos(mk.ball, (int)lrintf(mk.x) - bd / 2, (int)lrintf(mk.y) - bd / 2);
     float name = mk_ease((ms - 900) / 400.0f) * (1 - mk_ease((ms - MK_GROW) / 250.0f));
     lv_obj_set_style_opa(mk.name, (lv_opa_t)(255 * name), 0);
     if ((mk.y > 2 * LCD_R + BALL && mk.r > 200) || (!mk.loop && ms > 7000)) {   /* gone off the bottom */
