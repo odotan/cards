@@ -859,7 +859,7 @@ static void confirm_seed(char *words, const char *title) {
     /* Ofir 14:03: kept on the puck by default, so a seed is not lost by unplugging after money was sent to it.
        Settings > Seed and card > Forget on restart makes it memory only. */
     bool forget = setting_int("forget", 0);
-    text(c, forget ? "Forgotten when the puck restarts (Settings, Seed and card)." : "Kept inside the puck, not on the SD card.", &lv_font_montserrat_14, 220);
+    text(c, forget ? "Never saved: gone when the puck restarts or is unplugged." : "Kept inside the puck, not on the SD card.", &lv_font_montserrat_14, 220);
     edge_button(s, "Next", forget ? use_seed_once : save_heard_seed, LV_EVENT_CLICKED);
     {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, seed_drop, 0, LCD_R - 96, 2 * LCD_R - 66, 24);   /* Back: the seed is dropped, nothing kept */
         lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0); }
@@ -3095,7 +3095,7 @@ static void forget_toggle(lv_event_t *e) {                 /* Forget on restart:
     setting_save_int("forget", on); if (have_seed) seed_once = on;
     lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
     text(c, on ? "Forget on restart" : "Kept on the puck", &lv_font_montserrat_28, 240);
-    text(c, on ? "Seeds stay in memory only and are gone when the puck restarts or is unplugged. Keep your paper safe."
+    text(c, on ? "Seeds are never saved on the puck. They are gone when it restarts or is unplugged. Your paper is the only copy."
                : "Seeds are kept in the puck's own storage, not on the SD card, and are there after a restart.", &lv_font_montserrat_16, 240);
     edge_button(s, "Done", screen_set_seed, LV_EVENT_CLICKED);
     show(s);
@@ -3560,7 +3560,7 @@ static void screen_home(void) {
 #if CONFIG_PUCK_DEV_UPDATE
     home_items[home_n++] = (menu_item){ "Update software", screen_update, 0 };
 #endif
-    if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "used once: wiped at the end" : "kept inside the puck", PUCK_VERSION);
+    if (have_seed) snprintf(b, sizeof b, "Seed %08X, %s\npuck v%s" PUCK_BUILD, (unsigned)fingerprint, seed_once ? "never saved, gone when unplugged" : "kept inside the puck", PUCK_VERSION);
     else snprintf(b, sizeof b, "Do you have a wallet already?\npuck v%s" PUCK_BUILD, PUCK_VERSION);
     marble_menu(s, "PUCK", home_items, home_n, b);
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */

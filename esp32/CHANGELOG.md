@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.310 (2026-12-24), development build
+
+Ofir: "wipes it at the end" sounds as if the seed is written and then wiped. With Forget on restart on, the seed is
+never written anywhere; it is only in memory and is gone when the puck restarts or is unplugged.
+
+- **Clearer words for Forget on restart.** The fingerprint screen says "Never saved: gone when the puck restarts or
+  is unplugged." The setting says "Seeds are never saved on the puck. They are gone when it restarts or is
+  unplugged. Your paper is the only copy." Home's top line says "never saved, gone when unplugged" in place of
+  "used once: wiped at the end". No screen says "wipes it at the end" any more.
+- Not tried on the board yet.
+
 ## v1.0.309 (2026-12-24), development build
 
 Ofir, on the poem screens: wider lines, a way back, and say why making the seed is slow.
