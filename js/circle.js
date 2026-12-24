@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger.
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -53,7 +53,7 @@
       { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
-      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; show(); } }] }),
+      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
       { label: 'Type my words', r: 88, c: 3, act: () => { clearBox(); go('type'); } },
       { label: 'Scan a QR code', r: 64, c: 1, act: scan }] }),
@@ -112,16 +112,34 @@
   }
   const Dmax = z => Math.min(unit * z, H - 36);
 
-  function go(name) { stack.push(name); show(); }
-  function goBack() { if (stack.length > 1) { stack.pop(); show(); } }
+  // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
+  // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
+  let tints = [null], saved = [], shrink = null, age = 0;
+  function go(name, c) { saved[stack.length - 1] = balls.map(b => ({ label: b.label, x: b.x, y: b.y })); stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function goBack() {
+    if (stack.length < 2) return;
+    const from = { c: tints[stack.length - 1], r: D / 2, name: stack[stack.length - 1] };
+    stack.pop(); tints.length = stack.length; show(true);
+    const g = balls.find(b => b.go === from.name);
+    if (g && !calm && from.c !== null) { shrink = { b: g, c: from.c, r0: from.r, t: 0 }; }
+  }
+  function theme() {
+    const c = tints[stack.length - 1]; if (c === null || c === undefined) return null;
+    const P = pal(), [paper, ink] = P[c % P.length]; return { c: c % P.length, paper, ink };
+  }
   function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
-  function show() {
-    cur = S[stack[stack.length - 1]]();
+  function show(restore) {
+    cur = S[stack[stack.length - 1]](); age = 0;
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
+    if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
+    const keep = restore && saved[stack.length - 1];
+    if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
     const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
+    const th = theme(); ed.style.color = th ? th.ink : ''; ed.style.borderColor = th ? th.ink + '66' : ''; ed.style.background = th ? '#ffffff55' : '';
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
     else if (document.activeElement === ed) ed.blur();
@@ -140,10 +158,10 @@
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
   }
-  let grow = null;   // v1.0.327 (Ofir 22:33): a marble that opens a screen grows until it fills the circle, then that screen comes
+  let grow = null, cameIn = false;   // v1.0.327 (Ofir 22:33), v1.0.337: a tapped marble moves to the middle and grows into the next screen's circle
   function press(b) {
-    if (b.go && !calm && !b.back) { if (grow) return; grow = { b, r0: b.r, t: 0, fade: 1 }; return; }
-    if (b.go) go(b.go); else if (b.act) b.act();
+    if (b.go && !calm && !b.back) { if (grow || shrink) return; grow = { b, r0: b.r, x0: b.x, y0: b.y, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
+    if (b.go) go(b.go, b.c); else if (b.act) b.act();
   }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
@@ -174,6 +192,12 @@
     }
     // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
     for (const b of balls) { const f = b.glide > 0 ? 1 : b.touch ? .93 : .995; b.vx *= f; b.vy *= f; b.touch = false; }
+    // v1.0.337 (Ofir 01:52): a screen's marbles are always at rest within about two seconds, so nobody waits for them
+    if (age > 1.1) for (const b of balls) {
+      if ((drag && b === drag.b) || b.glide > 0 || (grow && b === grow.b)) continue;
+      const f = Math.exp(-(age > 2 ? 14 : 5) * dt); b.vx *= f; b.vy *= f;
+      if (age > 2.2 && Math.hypot(b.vx, b.vy) < 25 * k()) b.vx = b.vy = 0;
+    }
   }
 
   /* ---------- drawing ---------- */
@@ -222,45 +246,57 @@
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12;
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
-    const g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); circGrad = g; x.fillStyle = g; x.fill(); x.restore();
+    const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     if (top > 44) { x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
     if (intro < 1) return;
+    const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const ty = top + (cur.eyes ? 76 : 44) * k();
     if (cur.eyes) { if (!calm) lookStep(lastDt, cx, top + 36 * k()); eyes(cx, top + 36 * k()); }
-    caps(true); x.fillStyle = BACK_C; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false);
+    caps(true); x.fillStyle = INK; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false);
     let y = ty + 26 * k();
-    if (cur.sub) { x.fillStyle = '#a3afc9'; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
+    if (cur.sub) { x.fillStyle = SOFT; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
     if (cur.lines) {   // the poem, wrapped to the circle's width
-      x.fillStyle = BACK_C; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
+      x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
       for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 26 * k(); } y += 12 * k(); }
     }
     if (cur.grid) {    // BIP39 words in three columns, numbered
       const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
-      x.font = font('600', n > 12 ? 15 : 18); x.fillStyle = BACK_C; y = top + 96 * k();
+      x.font = font('600', n > 12 ? 15 : 18); x.fillStyle = INK; y = top + 96 * k();
       cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
       y += rows * lh * k();
     }
-    if (cur.foot) { x.fillStyle = '#a3afc9'; x.font = font('500', 14); y += 4 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     x.globalAlpha = 1;
-    if (grow && grow.color && grow.fade > 0) { x.globalAlpha = Math.max(0, grow.fade); x.fillStyle = grow.color; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
-    const P = pal();
-    for (const b of balls) {
+    const P = pal(), sc = th2 ? th2.c : -1;
+    const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
+    for (const b of order) {
+      if (shrink && b === shrink.b) continue;
+      const fadeOthers = grow && b !== grow.b ? 1 - ease(grow.t) : 1; x.globalAlpha = fadeOthers;
       const r = b.r * (b === down ? .94 : 1);
       if (b.el) { b.el.style.left = (b.x - b.r) + 'px'; b.el.style.top = (b.y - b.r) + 'px'; b.el.style.width = b.el.style.height = (2 * b.r) + 'px'; }
       if (b.back) {
-        x.strokeStyle = BACK_C; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
-        x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); continue;
+        x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
+        x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; continue;
       }
-      const [paper, ink] = P[b.c % P.length], pc = hx(paper);
+      let ci = b.c % P.length; if (ci === sc && !(grow && b === grow.b)) ci = (ci + 1) % P.length;   // a marble never takes its own screen's colour
+      const [paper, ink] = P[ci], pc = hx(paper);
       x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
       const px = b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(true);
       const L = wrap(b.label.toUpperCase(), r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
-      x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh));
+      const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
-      if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); x.globalAlpha = 1; }
+      if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
+      x.globalAlpha = 1;
+    }
+    if (shrink) {   // Back: the screen's circle shrinks into the marble it came from, which shows its name again
+      const b = shrink.b, e = ease(shrink.t), r = shrink.r0 + (b.r - shrink.r0) * e, bx = W / 2 + (b.x - W / 2) * e, by = H / 2 + (b.y - H / 2) * e;
+      const [paper, ink] = P[shrink.c % P.length], pc = hx(paper);
+      x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2);
+      const sg = x.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
+      x.globalAlpha = Math.max(0, (shrink.t - .55) / .45); x.fillStyle = ink; x.font = font('600', 14); caps(true); x.fillText(b.label.toUpperCase(), bx, by); caps(false); x.globalAlpha = 1;
     }
   }
   function loop(t) {
@@ -269,11 +305,13 @@
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + dt / .45); D = Dfrom + (Dto - Dfrom) * ease(zt); }
-      if (grow && grow.t < 1) {
-        grow.t = Math.min(1, grow.t + dt / .32); const R = D / 2, g = grow.b;
-        g.r = grow.r0 + (Math.hypot(W, H) / 2 + 20 - grow.r0) * ease(grow.t); g.x += (W / 2 - g.x) * .18; g.y += (H / 2 - g.y) * .18;
-        if (grow.t >= 1) { const P = pal(); grow.color = P[g.c % P.length][0]; go(g.go); }
-      } else if (grow) { grow.fade -= dt / .35; if (grow.fade <= 0) grow = null; }
+      if (grow) {
+        grow.t = Math.min(1, grow.t + dt / .5); const g = grow.b, e = ease(grow.t);
+        g.r = grow.r0 + (grow.rT - grow.r0) * e; g.x = grow.x0 + (W / 2 - grow.x0) * e; g.y = grow.y0 + (H / 2 - grow.y0) * e;
+        if (grow.t >= 1) { const name = g.go, c = g.c; grow = null; cameIn = true; go(name, c); }
+      }
+      if (shrink) { shrink.t = Math.min(1, shrink.t + dt / .45); if (shrink.t >= 1) shrink = null; }
+      age += dt;
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }
@@ -312,7 +350,7 @@
   function open() {
     if (!root) build();
     root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true; setInert(true);
-    stack = ['home']; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; size();
+    stack = ['home']; tints = [null]; saved = []; shrink = grow = null; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; size();
     if (calm) show();
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   }
