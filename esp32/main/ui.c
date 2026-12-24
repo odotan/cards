@@ -3843,13 +3843,14 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
    10 px line, ball 26 across), drawn at any size. */
 static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
     /* Ofir 21:47 picked mark 4: a solid puck with the ball as a hole near the top, the start-up ring and ball
-       inverted. The hole is 16/75 of the puck's radius, right in the middle, so the mark is symmetric every way. */
+       inverted. The hole is 16/75 of the puck's radius, its middle 49/75 above the centre, on the up-down centre line so
+       the two sides mirror exactly. */
     int r = (int)lrintf((MARK_R + 5) * k);
     lv_obj_t *disc = lv_obj_create(s); lv_obj_remove_style_all(disc);
     lv_obj_set_size(disc, 2 * r, 2 * r); lv_obj_set_pos(disc, cx - r, cy - r);
     lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(disc, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(disc, LIGHT, 0); lv_obj_remove_flag(disc, LV_OBJ_FLAG_CLICKABLE);
-    int h = LV_MAX(3, (int)lrintf(r * 16.0f / 75.0f)), hy = cy;   /* Ofir 21:50: "absolutely symmetric": the hole in the middle */
+    int h = LV_MAX(3, (int)lrintf(r * 16.0f / 75.0f)), hy = cy - (int)lrintf(r * 49.0f / 75.0f);   /* Ofir 22:02: option 4 as drawn, the hole near the top, on the centre line */
     /* the hole shows the page: the page's shade at that height (top light to bottom dark, as sheen_tile) */
     lv_color_t t = lv_color_lighten(NAVY, 18), bt = lv_color_darken(NAVY, 70);
     lv_opa_t f = (lv_opa_t)LV_CLAMP(0, hy * 255 / (2 * LCD_R - 1), 255);

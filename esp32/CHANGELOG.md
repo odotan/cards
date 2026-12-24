@@ -3,6 +3,11 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.324 (2026-12-24), development build
+
+- **Home mark back to option 4 as drawn.** The solid light puck with the small hole near its top, as on the preview
+  Ofir picked, not in the middle; the hole sits on the up-down centre line, so the two sides mirror exactly.
+
 ## v1.0.323 (2026-12-24), development build
 
 - **Change a word of the poem.** "Tap a word to change it" sits above the poem. Tap a describing word (a feeling
