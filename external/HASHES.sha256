@@ -55,3 +55,6 @@ bd389eb8cfe61883bac2f31e1369498979fe1039c19d960088e863ef5d822b4d  micro-packed-0
 bf7705cfbdbddfc37e1d1ccc09edd474b4974e309a45d4f088ddaff9113d464f  micro-packed-0.6.3/package.json
 b0f15dcda2537a43fc67f1298845273c6e0015dca3eca97539616a548513e7e2  ggwave-0.4.2/ggwave.js
 463a87b0f9e9c23ccf82e4cae3ea50fc4653ed63fca5e3e148f6513cf03d38ae  ggwave-0.4.2/LICENSE
+456a27a109cfc6019695f19de634e8aac9e92b0b984757036de467a3c4f31057  zxing-wasm-3.1.9/zxing-reader.js
+98354cd653ca45dd875673c34ab4b0e995672f3eda758d6ab79a1ed8b77811f1  zxing-wasm-3.1.9/zxing_reader.wasm
+fb506e4ade12d7a9efa67c9d76a9a28c8e15d347ca49a69e48e29b40b34ad2ab  zxing-wasm-3.1.9/LICENSE

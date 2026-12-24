@@ -44,6 +44,7 @@ published npm packages below, each in its own folder named with its version.
 | micro-packed | 0.6.3 | Used by @scure/btc-signer |
 | @paulmillr/qr | 0.3.0 | QR codes: drawing, and reading with the camera |
 | ggwave | 0.4.2 | Sound to the puck (from its GitHub tag; npm has no 0.4.2) |
+| zxing-wasm (zxing-cpp) | 3.1.9 | Stronger QR reader for the camera scanners (built by GitHub Actions from Sec-ant/zxing-wasm commit 2c00298) |
 
 - `external/HASHES.sha256` holds the SHA-256 of every outside file. Check them with
   `cd external && sha256sum -c HASHES.sha256`.

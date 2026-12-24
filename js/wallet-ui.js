@@ -81,7 +81,27 @@
      and reads the QR code at normal zoom: the middle of the picture at full detail, so a small code still has
      enough dots, and the whole part on the screen. It draws a square on the code as soon as it is seen, like the
      scanner for adding a device to a home. onCode(text, msg) gets each QR text it reads. */
-  function cameraView(box, onCode) {
+  // The stronger QR reader (zxing-cpp built to WebAssembly, external/zxing-wasm-3.1.9, v1.0.271), loaded from this folder
+  // when a scanner first opens. Its own default address on a CDN is replaced, so nothing is fetched from anywhere else.
+  let zxing = null;
+  function loadZxing() {
+    if (zxing) return zxing;
+    zxing = new Promise((ok, fail) => {
+      const go = async () => {
+        try {
+          const Z = window.ZXingWASM;
+          await Z.prepareZXingModule({ overrides: { locateFile: f => 'external/zxing-wasm-3.1.9/' + f }, fireImmediately: true });
+          ok(Z);
+        } catch (e) { fail(e); }
+      };
+      if (window.ZXingWASM) return go();
+      const sc = document.createElement('script'); sc.src = 'external/zxing-wasm-3.1.9/zxing-reader.js';
+      sc.onload = go; sc.onerror = () => fail(new Error('The QR reader could not load.')); document.head.append(sc);
+    });
+    zxing.catch(() => { zxing = null; });
+    return zxing;
+  }
+  function cameraView(box, onCode, prefer) {
     const cam = el('div', 'w_cam'), video = el('video'); video.setAttribute('playsinline', ''); video.muted = true;
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), quad = document.createElementNS(NS, 'polygon');
     svg.setAttribute('class', 'w_found'); svg.append(quad);
@@ -93,7 +113,8 @@
     const VIEW = 2; video.style.transform = 'scale(' + VIEW + ')';
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0;
+    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0, Z = null;
+    loadZxing().then(z => { Z = z; }, () => {});
     const debug = { last: '', crop: '', caps: null, set: null, light: '' };
     // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
     const toScreen = pts => {
@@ -118,7 +139,8 @@
     function showInfo(now) {
       if (!now && Date.now() - infoAt < 250) return; infoAt = Date.now();
       const st = (track && track.getSettings && track.getSettings()) || {};
-      info.textContent = 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
+      const using = [...pick.children].find(x => x.classList.contains('w_sel'));
+      info.textContent = (using ? 'Using the ' + using.textContent + ' camera. ' : '') + 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
         + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '') + (debug.light ? '. Light: ' + debug.light : '')
         + '. Browser lets the page set: ' + (debug.caps && debug.caps.length ? debug.caps.join(', ') : 'nothing') + (debug.set && debug.set.length ? ' (set ' + debug.set.join(', ') + ')' : '') + '.';
     }
@@ -192,12 +214,20 @@
             // screen washes the dots out), a smaller middle square, and once in a while the camera's whole picture.
             const mode = turn++ % 4, mid = f => { const w = Math.min(v.w, v.h) * f; return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - w) / 2, w, h: w }; };
             const r = mode === 3 ? { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight } : mode === 2 ? mid(0.6) : v;
-            const s = Math.min(1, 1200 / Math.max(r.w, r.h));
+            const s = Math.min(1, (Z ? 1800 : 1200) / Math.max(r.w, r.h));
             canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
             g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
             if (mode === 1 || (burnt > 0.08 && mode !== 3)) stretch(img.data, img.width, img.height);
-            try {
+            if (Z) {
+              const res = await Z.readBarcodes(img, { formats: ['QRCode'], tryHarder: true, maxNumberOfSymbols: 1 });
+              const q = res && res.find(x => x.isValid);
+              if (q) {
+                const P = q.position;
+                show([P.topLeft, P.topRight, P.bottomRight, P.bottomLeft].map(c => ({ x: r.x + c.x / s, y: r.y + c.y / s })));
+                text = q.text;
+              }
+            } else try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
                 pointsOnDetect: p => { found = p.length >= 3 && squareLike(p) ? cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s })) : null; }
               });
@@ -207,12 +237,12 @@
             if (found && (text || Date.now() - seenAt < 600)) show(found);
             else if (found) { pending = (pending || 0) + 1; if (pending >= 2) show(found); }
             else pending = 0;
-            debug.last = text ? 'read' : found ? 'seen, not read yet' : 'no code';
+            debug.last = (text ? 'read' : found ? 'seen, not read yet' : 'no code') + (Z ? ' (zxing)' : ' (qr)');
             debug.crop = Math.round(r.w) + ' \u00d7 ' + Math.round(r.h) + ' at ' + Math.round(r.x) + ',' + Math.round(r.y);
             showInfo();
           }
           if (Date.now() - seenAt > 500) { svg.classList.remove('w_on'); aim.classList.remove('w_off'); }
-          if (text && !stopped) { svg.classList.add('w_read'); onCode(text, msg); }
+          if (text && !stopped) { readOnce = true; svg.classList.add('w_read'); onCode(text, msg); }
         } catch (e) {}
         busy = false;
       }
@@ -226,7 +256,7 @@
     const SIZE = { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
     const kindOf = l => /front|user|facetime/i.test(l) ? 'front' : /dual|triple/i.test(l) ? 'virtual' : /ultra/i.test(l) ? 'ultra' : /tele/i.test(l) ? 'tele' : 'main';
     const NAMES = { main: 'Main', ultra: 'Ultra wide', tele: 'Telephoto' };
-    let current = null;
+    let current = null, picked = false, readOnce = false;
     async function focusAt(x, y) {
       const caps = (track && track.getCapabilities && track.getCapabilities()) || {};
       if (!caps.pointsOfInterest && !(caps.focusMode && caps.focusMode.includes('single-shot'))) return;
@@ -260,7 +290,7 @@
       current = (track.getSettings && track.getSettings().deviceId) || deviceId || null;
       video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
-      tune();
+      tune(); showInfo(true);
     }
     // The back cameras, once the phone has said yes to the camera (only then do their names show).
     async function listCameras() {
@@ -274,14 +304,25 @@
         const b = el('button', 'w_camB'); b.type = 'button'; b.dataset.id = d.deviceId;
         b.innerHTML = SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
         b.append(el('span', null, named ? (NAMES[kindOf(d.label)] || ('Camera ' + (n + 1))) : 'Camera ' + (n + 1)));
-        b.onclick = e => { e.stopPropagation(); if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
+        b.onclick = e => { e.stopPropagation(); picked = true; if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
         pick.append(b);
       });
       pick.hidden = false;
-      // Start on the main camera: Safari often starts on a "dual" camera that switches lenses by itself.
-      const main = back.find(d => named && kindOf(d.label) === 'main');
-      if (main && main.deviceId !== current) await open(main.deviceId).catch(() => {});
+      // Start on the main camera (Safari often starts on a "dual" camera that switches lenses by itself), or on the
+      // ultra-wide for the puck's small key code, which it focuses on closer (v1.0.271).
+      const first = (prefer === 'ultra' && back.find(d => named && kindOf(d.label) === 'ultra')) || back.find(d => named && kindOf(d.label) === 'main');
+      if (first && first.deviceId !== current) await open(first.deviceId).catch(() => {});
       else [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
+      // No code read after 3 seconds: try the next back camera by itself, until a code is read or a button is pressed.
+      if (prefer === 'ultra') {
+        const cycle = () => {
+          if (stopped || readOnce || picked) return;
+          const i = back.findIndex(d => d.deviceId === current), next = back[(i + 1) % back.length];
+          if (next && next.deviceId !== current) open(next.deviceId).catch(() => {});
+          setTimeout(cycle, 3000);
+        };
+        setTimeout(cycle, 3000);
+      }
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       open(null).then(() => { if (!stopped) { tick(); listCameras().catch(() => {}); } })
@@ -924,7 +965,7 @@
   /* ---------- sound to the puck (js/sound.js) ---------- */
   // A small camera inside the sheet, for the puck's key QR, so the sheet stays open. Returns stop().
   function keyCamera(box, onText) {
-    const view = cameraView(box, onText);
+    const view = cameraView(box, onText, 'ultra');
     return () => { view.stop(); box.replaceChildren(); };
   }
   // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.

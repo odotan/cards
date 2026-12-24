@@ -184,3 +184,10 @@ Data over sound: plays a payment to the puck. The same library and tag the puck'
   - `b0f15dcda2537a43fc67f1298845273c6e0015dca3eca97539616a548513e7e2`  ggwave.js (bindings/javascript/ggwave.js; the WebAssembly is inside it)
   - `463a87b0f9e9c23ccf82e4cae3ea50fc4653ed63fca5e3e148f6513cf03d38ae`  LICENSE
 - To check: `curl -sL https://raw.githubusercontent.com/ggerganov/ggwave/ggwave-v0.4.2/bindings/javascript/ggwave.js | sha256sum`
+
+## zxing-wasm 3.1.9 (QR reader, added in v1.0.271)
+- What: zxing-cpp, the C++ port of the ZXing barcode reader, built to WebAssembly by Sec-ant/zxing-wasm. Only the reader part is used, and only for QR codes in the camera scanners. It is loaded when a scanner opens, from this folder; nothing is fetched from anywhere else (the library's default address on a CDN is replaced in js/wallet-ui.js).
+- Source: https://github.com/Sec-ant/zxing-wasm, built and published to npm by its GitHub Actions release workflow (.github/workflows/release.yml) from commit 2c002980a06a7159f30965837ad8fe91ce060101, as npm's provenance record for zxing-wasm@3.1.9 says. That commit pins the zxing-cpp source it builds.
+- Package: https://registry.npmjs.org/zxing-wasm/-/zxing-wasm-3.1.9.tgz, SHA-256 4f273385f024311f47ea4a183a13fc1fef21fac6fdca975c783353e6514fcb3c (npm integrity sha512-JcAPYEebzxAg739eg3d3x9CQEFFDL/kjeFExjAT976w2ULqdOz5spxSZhi+QC/Ge8vF6Q8jGHhNsjGtoNSeu/Q==).
+- Files, copied unchanged: package/dist/iife/reader/index.js as zxing-reader.js, package/dist/reader/zxing_reader.wasm, package/LICENSE (MIT). zxing-cpp itself is Apache-2.0.
+- Check: download the package, compare its SHA-256, and compare the three files with external/HASHES.sha256.

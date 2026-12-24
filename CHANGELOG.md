@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.271 (2026-12-24)
+A stronger, faster QR reader, and the puck key camera starts on the ultra-wide.
+
+- New QR reader: zxing-cpp, the C++ version of the widely used ZXing reader, built to WebAssembly (zxing-wasm 3.1.9). It's pinned like the other libraries: copied unchanged into external/zxing-wasm-3.1.9, hashes in external/HASHES.sha256, and where it comes from in external/SOURCES.md. npm's provenance record says GitHub Actions built it from Sec-ant/zxing-wasm commit 2c00298. It loads from this folder when a scanner opens, and nothing is fetched from anywhere else.
+- In a test on pictures the size of a phone's camera picture, it read the puck's key code four to five times faster than the old reader, so the scanner can look at more of the picture in full detail, more often. The old reader stays as a backup if the new one can't load.
+- The puck key camera starts on the ultra-wide camera where the phone has one, since that's the one that read the puck's code on your iPhone. If no code is read in 3 seconds, it switches to the next camera by itself, and keeps going until a code is read or you press a camera button.
+- The line under the camera says which reader is working (zxing or qr).
+- The camera buttons sit together on a dark blue strip. The camera in use is solid light blue with bold dark blue text and a check mark; the others have no fill and are dimmed. The line under the camera also starts with which camera is in use, for example "Using the Ultra wide camera".
+
 ## v1.0.270 (2026-12-24)
 Exposure that follows the light on the code.
 
