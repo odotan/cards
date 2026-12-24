@@ -1981,11 +1981,12 @@ static void pick_build(int at) {
 static void screen_pick_coins(lv_event_t *e) { pick_build(0); }
 
 /* ---------------- settings ---------------- */
-static int set_dim_on, set_dim_s, set_off_on, set_off_s;
+static int set_dim_on, set_dim_s, set_sav_on, set_sav_s, set_off_on, set_off_s;
 static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0);
     set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 30);
-    set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 10);
+    set_sav_on = setting_int("sav_on", 1); set_sav_s = setting_int("sav_s", 5);
+    set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 5);
 }
 static void screen_settings(lv_event_t *e);
 
@@ -2079,28 +2080,39 @@ static void screen_angle(lv_event_t *e) {
     show(s);
 }
 
-/* Two choices, each on its own: dim the display after N seconds, and turn it off after N seconds (counted
-   from the dimming when both are on). A tap wakes the screen; that tap does nothing else. */
-static lv_obj_t *dim_box, *off_box, *dim_val, *off_val, *off_row, *off_lab;
-static const char *off_text(void) { return set_dim_on && set_off_on ? "Turn display off after another" : "Turn display off after"; }
-static int secs_step(int v, int d) { v += d; return v < 1 ? 1 : v > 600 ? 600 : v; }   /* 1-second steps; hold to run */
+/* Three steps, each on its own: dim the display after N seconds, then show the screensaver after another
+   N, then turn the display off after another N. Each counts from the step before it that is on. A tap
+   wakes the screen; that tap does nothing else. */
+static lv_obj_t *step_box[3], *step_val[3], *step_row[3], *step_lab[3];
+static int *const step_on[3] = { &set_dim_on, &set_sav_on, &set_off_on };
+static int *const step_s[3] = { &set_dim_s, &set_sav_s, &set_off_s };
+static const char *step_text(int i) {
+    bool before = (i >= 1 && set_dim_on) || (i == 2 && set_sav_on);   /* "another" only after a step that is on */
+    if (i == 0) return "Dim display after";
+    if (i == 1) return before ? "Show screensaver after another" : "Show screensaver after";
+    return before ? "Turn display off after another" : "Turn display off after";
+}
+static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
+    if (d > 0) v = v < 10 ? v + 1 : v < 20 ? (v / 5 + 1) * 5 : (v / 10 + 1) * 10;
+    else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
+    return v < 1 ? 1 : v > 600 ? 600 : v;
+}
 static void dim_paint(void) {
-    lv_label_set_text_fmt(dim_val, "%d", set_dim_s);
-    lv_label_set_text_fmt(off_val, "%d", set_off_s);
-    lv_label_set_text(off_lab, off_text());
-    lv_obj_set_style_opa(lv_obj_get_parent(dim_val), set_dim_on ? LV_OPA_COVER : LV_OPA_60, 0);
-    lv_obj_set_style_opa(off_row, set_off_on ? LV_OPA_COVER : LV_OPA_60, 0);
+    for (int i = 0; i < 3; i++) {
+        lv_label_set_text_fmt(step_val[i], "%d", *step_s[i]);
+        lv_label_set_text(step_lab[i], step_text(i));
+        lv_obj_set_style_opa(step_row[i], *step_on[i] ? LV_OPA_COVER : LV_OPA_60, 0);
+    }
 }
 static void dim_ev(lv_event_t *e) {
-    int k = (int)(intptr_t)lv_event_get_user_data(e);
-    if (k == 0) set_dim_on = lv_obj_has_state(dim_box, LV_STATE_CHECKED);
-    else if (k == 1) set_off_on = lv_obj_has_state(off_box, LV_STATE_CHECKED);
-    else if (k == 2 || k == 3) set_dim_s = secs_step(set_dim_s, k == 2 ? -1 : 1);
-    else set_off_s = secs_step(set_off_s, k == 4 ? -1 : 1);
+    int k = (int)(intptr_t)lv_event_get_user_data(e);            /* 0-2 a box; 10 + 2*row (+1) the minus or plus */
+    if (k < 3) *step_on[k] = lv_obj_has_state(step_box[k], LV_STATE_CHECKED);
+    else { int i = (k - 10) / 2; *step_s[i] = secs_step(*step_s[i], (k - 10) % 2 ? 1 : -1); }
     dim_paint();
 }
 static void dim_done(lv_event_t *e) {
     setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
+    setting_save_int("sav_on", set_sav_on); setting_save_int("sav_s", set_sav_s);
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
     screen_display(NULL);
 }
@@ -2109,59 +2121,56 @@ static void check_tap(lv_event_t *e) {                       /* a tap on a row's
     if (lv_obj_has_state(box, LV_STATE_CHECKED)) lv_obj_remove_state(box, LV_STATE_CHECKED); else lv_obj_add_state(box, LV_STATE_CHECKED);
     lv_obj_send_event(box, LV_EVENT_VALUE_CHANGED, NULL);
 }
-static lv_obj_t *check_row(lv_obj_t *s, const char *t, bool on, int y, int k, lv_obj_t **box, lv_obj_t **val) {
+static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left; beside it the words, then  -  30  +  under them */
-    lv_obj_set_size(row, 306, 92); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, y);
+    step_row[i] = row;
+    lv_obj_set_size(row, 284, 70); lv_obj_align(row, LV_ALIGN_TOP_MID, i == 0 ? 10 : 0, y);   /* the top row in a little, where the circle is narrower */
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_text_color(row, LIGHT, 0);
-    *box = lv_checkbox_create(row);
-    lv_checkbox_set_text(*box, "");
-    lv_obj_set_style_text_font(*box, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_pad_all(*box, 10, LV_PART_INDICATOR);              /* about 44 pixels, easy to hit */
-    lv_obj_set_style_radius(*box, 10, LV_PART_INDICATOR);
-    lv_obj_set_style_border_width(*box, 3, LV_PART_INDICATOR);
-    lv_obj_set_style_border_color(*box, LIGHT, LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(*box, NAVY, LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(*box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
-    lv_obj_set_style_text_color(*box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
-    lv_obj_set_ext_click_area(*box, 14);
-    if (on) lv_obj_add_state(*box, LV_STATE_CHECKED);
-    lv_obj_align(*box, LV_ALIGN_LEFT_MID, 4, 0);
-    lv_obj_add_event_cb(*box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)k);
-    lv_obj_t *l = lv_label_create(row);
-    lv_label_set_text(l, t);
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);   /* both lines the same size */
-    lv_obj_set_width(l, 248); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-    lv_obj_set_style_text_letter_space(l, -1, 0);
-    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 56, 2);
-    lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(l, check_tap, LV_EVENT_CLICKED, *box);
-    if (k == 1) off_lab = l;
-    for (int i = 0; i < 2; i++) {
-        lv_obj_t *b = button(row, i ? "+" : "-", dim_ev, LV_EVENT_CLICKED, true);
-        lv_obj_set_size(b, 50, 40); lv_obj_set_style_radius(b, 20, 0);
+    lv_obj_t *box = step_box[i] = lv_checkbox_create(row);
+    lv_checkbox_set_text(box, "");
+    lv_obj_set_style_text_font(box, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_pad_all(box, 10, LV_PART_INDICATOR);              /* about 44 pixels, easy to hit */
+    lv_obj_set_style_radius(box, 10, LV_PART_INDICATOR);
+    lv_obj_set_style_border_width(box, 3, LV_PART_INDICATOR);
+    lv_obj_set_style_border_color(box, LIGHT, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(box, NAVY, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(box, LIGHT, LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_style_text_color(box, NAVY, LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_ext_click_area(box, 12);
+    if (*step_on[i]) lv_obj_add_state(box, LV_STATE_CHECKED);
+    lv_obj_align(box, LV_ALIGN_LEFT_MID, 2, 0);
+    lv_obj_add_event_cb(box, dim_ev, LV_EVENT_VALUE_CHANGED, (void *)(intptr_t)i);
+    lv_obj_t *l = step_lab[i] = lv_label_create(row);
+    lv_label_set_text(l, step_text(i));
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
+    lv_obj_set_width(l, 232); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
+    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 54, 0);
+    lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(l, 6);
+    lv_obj_add_event_cb(l, check_tap, LV_EVENT_CLICKED, box);
+    for (int j = 0; j < 2; j++) {
+        lv_obj_t *b = button(row, j ? "+" : "-", dim_ev, LV_EVENT_CLICKED, true);
+        lv_obj_set_size(b, 50, 36); lv_obj_set_style_radius(b, 18, 0);
         lv_obj_remove_event_cb(b, dim_ev);
-        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(k * 2 + 2 + i));
-        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(k * 2 + 2 + i));
-        lv_obj_align(b, LV_ALIGN_TOP_LEFT, i ? 222 : 62, 42);
+        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_CLICKED, (void *)(intptr_t)(10 + 2 * i + j));
+        lv_obj_add_event_cb(b, dim_ev, LV_EVENT_LONG_PRESSED_REPEAT, (void *)(intptr_t)(10 + 2 * i + j));
+        lv_obj_align(b, LV_ALIGN_TOP_LEFT, j ? 200 : 54, 24);
     }
-    *val = text(row, "", &lv_font_montserrat_20, 86);
-    lv_obj_align(*val, LV_ALIGN_TOP_LEFT, 128, 40);
-    lv_obj_t *u = text(row, "seconds", &lv_font_montserrat_12, 86);      /* the number, and the word written out under it */
-    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 128, 64);
-    return row;
+    step_val[i] = text(row, "", &lv_font_montserrat_20, 80);
+    lv_obj_align(step_val[i], LV_ALIGN_TOP_LEFT, 112, 22);
+    lv_obj_t *u = text(row, "seconds", &lv_font_montserrat_12, 80);      /* the number, and the word written out under it */
+    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 112, 46);
 }
 static void screen_dim(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_16, 200);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
-    check_row(s, "Dim display after", set_dim_on, 70, 0, &dim_box, &dim_val);
-    off_row = check_row(s, off_text(), set_off_on, 164, 1, &off_box, &off_val);
-    lv_obj_t *h = text(s, "A tap wakes it", &lv_font_montserrat_12, 200);   /* the second time counts from the dimming */
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 26);
+    for (int i = 0; i < 3; i++) check_row(s, i, 52 + 70 * i);
+    lv_obj_t *h = text(s, "Tap to wake", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(h, lv_color_hex(0x8D9AB8), 0);
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 256);
-    chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, ACT_TOP);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 264);
+    chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, 290);
     dim_paint();
     show(s);
 }
@@ -2712,17 +2721,30 @@ static void saver_hide(lv_timer_t *t) {
     if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
     if (saver) { mk_stop(); lv_obj_delete(saver); saver = NULL; }
 }
+/* Stages: 0 awake, 1 dimmed, 2 screensaver, 3 off. Each stage that is on starts after its seconds, counted
+   from the stage before it that is on. A touch (the idle time drops) brings the screen back. */
+static int sleep_stage;
 static void sleep_check(void) {
-    if (saver && !display_sleeping() && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);   /* woken: a second, then lift */
-    if (keep_awake || (!set_dim_on && !set_off_on)) { display_wake(); return; }
-    uint32_t idle = lv_display_get_inactive_time(NULL);
-    uint32_t dim_ms = set_dim_on ? (uint32_t)set_dim_s * 1000 : UINT32_MAX;
-    uint32_t off_ms = set_off_on ? (uint32_t)((set_dim_on ? set_dim_s : 0) + set_off_s) * 1000 : UINT32_MAX;
-    int level = idle > off_ms ? 2 : idle > dim_ms ? 1 : 0;
-    if (level > display_sleeping()) {
-        display_sleep(level);
+    if (keep_awake || (!set_dim_on && !set_sav_on && !set_off_on)) {
+        if (display_sleeping()) display_wake();
+        if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
+        sleep_stage = 0; return;
+    }
+    uint32_t idle = lv_display_get_inactive_time(NULL), t = 0, at[3];
+    for (int i = 0; i < 3; i++) { if (*step_on[i]) { t += (uint32_t)*step_s[i] * 1000; at[i] = t; } else at[i] = UINT32_MAX; }
+    int target = idle > at[2] ? 3 : idle > at[1] ? 2 : idle > at[0] ? 1 : 0;
+    if (target < sleep_stage) {                            /* woken: the light comes back; the screensaver lifts a second later */
+        sleep_stage = target;
+        if (display_sleeping() && target == 0) display_wake();
+        if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
+        return;
+    }
+    if (target > sleep_stage) {
+        sleep_stage = target;
         if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
-        saver_show();
+        if (target == 1) display_sleep(1);
+        else if (target == 2) saver_show();
+        else { if (set_sav_on) saver_show(); display_sleep(2); }
     }
 }
 

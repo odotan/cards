@@ -3,6 +3,23 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.26 (2026-12-24), development build
+
+The screensaver settings in three steps, as Ofir described them.
+
+- **Three steps, each with its own big box and seconds**: "Dim display after 30 seconds", "Show
+  screensaver after another 5 seconds" and "Turn display off after another 5 seconds". Each one can be on
+  or off by itself, and each counts from the step before it that is on. "another" shows only when an
+  earlier step is on.
+- The screensaver (the ball bouncing inside the ring) now starts at its own step, not when the screen
+  dims. With dimming off it plays at full light.
+- The minus and plus go in steps that fit the number: 1 second at a time up to 10, then 15 and 20, then
+  10 seconds at a time (30, 40, 50 and so on, up to 600). Hold one to run.
+- A tap on a line's words ticks its box too. "Tap to wake" is written at the bottom.
+- New defaults: dim after 30, screensaver after another 5, off after another 5. A puck that already saved
+  its own "off" seconds keeps them.
+- Not tried on the board yet.
+
 ## v0.0.25 (2026-12-24), development build
 
 Ofir's notes on two-choice screens, the screensaver settings and brightness.
