@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.294 (2026-12-24), development build
+
+Ofir's notes on the screensaver, and the app's short Type live parts.
+
+- **Screensaver.** Every few seconds a ball gets a sudden kick and flies up hard, nearly to the top of the ring,
+  bouncing off the walls, then slowly settles back to its usual bounce. Two more balls, in the palette's second and
+  third colours, come out of the main ball and bounce with it and off each other, each with kicks of its own.
+- **Type live, short parts.** The puck now reads the app's new Type live parts (app v1.0.285): 0xC6, and 0xC7 when
+  locked with the key the puck shows. Only the new letters travel, with the byte before them; the puck adds them
+  to the text, skips a repeat, and shows " ... " where a piece was missed. Checked on the computer with sample
+  parts made the app's way (plain ones); not yet tried with the phone and the board.
+- Not tried on the board yet.
+
 ## v1.0.292 (2026-12-24), development build
 
 Ofir: let people change the palette, add colours, and make one from well-known palettes.

@@ -79,3 +79,21 @@ size_t seal_close(const uint8_t *m, size_t ml, const uint8_t nonce[12], uint8_t 
     mbedtls_gcm_free(&g);
     return r ? 0 : SEAL_HEAD + ml + 16;
 }
+
+/* Type live, sealed short part (app v1.0.285): 0xC7 | key id (2) | session (4) | seq (2) | pos (2) | AES-256-GCM | 4-byte tag.
+   nonce = session | seq | pos | 0x00 0x00, the extra checked data is the 11 header bytes, key id = first 2 bytes of SHA-256(key). */
+int seal_open_live(const uint8_t *f, size_t n, uint8_t *m, size_t cap) {
+    if (n < 11 + 4 + 1 || f[0] != 0xC7) return SEAL_BAD;
+    if (!have_key || memcmp(f + 1, kid, 2)) return SEAL_OTHER_KEY;
+    size_t ml = n - 11 - 4;
+    if (ml > cap) return SEAL_BAD;
+    uint8_t nonce[12] = { 0 };
+    memcpy(nonce, f + 3, 8);
+    mbedtls_gcm_context g;
+    mbedtls_gcm_init(&g);
+    int r = mbedtls_gcm_setkey(&g, MBEDTLS_CIPHER_ID_AES, key, 256);
+    if (!r) r = mbedtls_gcm_auth_decrypt(&g, ml, nonce, 12, f, 11, f + n - 4, 4, f + 11, m);
+    mbedtls_gcm_free(&g);
+    if (r) { memzero(m, ml); return SEAL_BAD; }
+    return (int)ml;
+}

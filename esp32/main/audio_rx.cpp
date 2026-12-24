@@ -201,6 +201,19 @@ static void listen(void *) {
         int len = gg->rxTakeData(got);
         if (len > 0) {
             int id = len > 1 ? got.data()[1] : -1;             /* the message id: the phone repeats a message with the same id */
+            const uint8_t *g0 = (const uint8_t *)got.data();
+            if (g0[0] == 0xC6 || g0[0] == 0xC7) {              /* Type live, short: only the new letters */
+                static char add[200]; static int live_id = 100000;
+                int lr = live_piece(g0, (size_t)len, add, sizeof add);
+                if (lr > 0) {
+                    memcpy(text, "CARDS:TYPE1:", 12);
+                    size_t bl = b32_encode((const uint8_t *)add, (size_t)lr, text + 12, sizeof text - 12);
+                    memzero(add, sizeof add);
+                    if (bl) send(SOUND_DONE, 0, 0, strdup(text), live_id++);
+                } else if (lr == SEAL_OTHER_KEY) send(SOUND_OTHER_KEY, 0, 0, NULL);
+                else if (lr < 0) send(SOUND_BAD, 0, 0, NULL);
+                continue;
+            }
             int r = sound_add(&joiner, got.data(), (size_t)len, text, sizeof text);
             if (r == 1) send(SOUND_DONE, 0, 0, strdup(text), id);
             else if (r == 0) send(SOUND_PROGRESS, joiner.have, joiner.count, partial_on ? partial(&joiner) : NULL, id);
@@ -220,6 +233,7 @@ extern "C" bool sound_start(void *queue) {
     if (rx) mic_close();
     if (!mic_open_as(setting_mic() == 2)) { ESP_LOGE(TAG, "microphone did not start"); return false; }
     running = true;
+    live_reset();
     return xTaskCreatePinnedToCore(listen, "listen", 16384, NULL, 5, &task, 1) == pdPASS;
 }
 

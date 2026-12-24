@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.294 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: the screensaver's balls get sudden kicks and there are three of them, and the puck now reads the short Type live parts the app sends since v1.0.285. Details in esp32/CHANGELOG.md.
+
 ## v1.0.293 (2026-12-24)
 Colors: you can now change the app's palette, and two of Apple's laptop finishes join the default colors.
 

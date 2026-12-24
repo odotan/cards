@@ -149,6 +149,11 @@ size_t seal_key_text(char *out, size_t cap);                              /* CAR
 int    seal_open(const uint8_t *e, size_t n, uint8_t *m, size_t cap);      /* M's length, SEAL_BAD or SEAL_OTHER_KEY */
 size_t seal_peek(const uint8_t *e, size_t n, uint8_t *m);                  /* first bytes of M, not checked: progress only */
 size_t seal_close(const uint8_t *m, size_t ml, const uint8_t nonce[12], uint8_t *e, size_t cap);   /* the phone's side, for tests */
+int    seal_open_live(const uint8_t *f, size_t n, uint8_t *m, size_t cap);  /* a sealed Type live part (0xC7): its bytes, SEAL_BAD or SEAL_OTHER_KEY */
+/* Type live short parts (0xC6 plain, 0xC7 sealed; app v1.0.285): only the new letters, each with the byte before
+   them. live_piece turns one into the text to add, with " ... " where a piece was missed; 0 for a repeat. */
+void   live_reset(void);
+int    live_piece(const uint8_t *f, size_t n, char *out, size_t cap);   /* bytes of text to add, 0, SEAL_BAD or SEAL_OTHER_KEY */
 extern bool sound_was_sealed;                /* the last message sound_add finished came locked */
 
 #ifdef __cplusplus

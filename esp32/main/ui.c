@@ -2843,6 +2843,11 @@ typedef struct {
     void (*done)(void);
 } mark_t;
 static mark_t mk;
+/* The screensaver (Ofir, Dec 24): every few seconds a ball gets a sudden kick and flies up hard, nearly to the
+   top, then slowly settles back. Two more balls in the palette's colours bounce with it and off each other. */
+#define SV_N 2
+static lv_obj_t *sv_o[SV_N]; static float sv_x[SV_N], sv_y[SV_N], sv_vx[SV_N], sv_vy[SV_N], sv_kick[SV_N + 1], mk_base;
+static const float sv_r[SV_N] = { 17, 12 };
 static float mk_ease(float x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 #define MK_GROW 2000                               /* ms: when the ring starts to grow */
 #define MK_SAVER_R 150                             /* the screensaver's ring stops growing here, just inside the edge */
@@ -2885,11 +2890,47 @@ static void mk_physics(float ms, float dt) {
     }
     if (!mk.inside) {                              /* the ring has started to grow: the ball comes off the top */
         mk.inside = d < r - 18;
-        if (mk.inside) mk.energy = 0.5f * (mk.vx * mk.vx + mk.vy * mk.vy) - G_PX * mk.y + 0.5f * 260 * 260;   /* the screensaver keeps this much, plus a lift */
+        if (mk.inside) { mk.energy = 0.5f * (mk.vx * mk.vx + mk.vy * mk.vy) - G_PX * mk.y + 0.5f * 260 * 260; mk_base = mk.energy; }   /* the screensaver keeps this much, plus a lift */
         if (mk.vx == 0) mk.vx = 35;                /* a slight nudge, so it doesn't bounce straight up and down */
         return;
     }
     float in = r - 5 - mk_ball(ms) / 2.0f;         /* inside edge of the 10 px line, less the ball */
+    if (mk.loop) {
+        if (ms > sv_kick[SV_N]) {                  /* a sudden kick: up hard, nearly to the top of the ring */
+            float top = MARK_Y - in * (0.75f + lv_rand(0, 20) / 100.0f), h = mk.y - top;
+            if (h > 20) { mk.vy = -sqrtf(2 * G_PX * h); mk.vx += (float)lv_rand(0, 500) - 250; }
+            mk.energy = 0.5f * (mk.vx * mk.vx + mk.vy * mk.vy) - G_PX * mk.y;
+            sv_kick[SV_N] = ms + 1500 + lv_rand(0, 2500);
+        }
+        mk.energy -= (mk.energy - mk_base) * dt * 0.35f;   /* and it slowly settles back to its usual bounce */
+        for (int k = 0; k < SV_N; k++) {           /* the other balls */
+            if (!sv_o[k]) continue;
+            sv_vy[k] += G_PX * dt; sv_x[k] += sv_vx[k] * dt; sv_y[k] += sv_vy[k] * dt;
+            float ex = sv_x[k] - LCD_R, ey = sv_y[k] - MARK_Y, ed = sqrtf(ex * ex + ey * ey), lim = r - 5 - sv_r[k];
+            if (ed > lim && ed > 0.01f) {
+                float ux = ex / ed, uy = ey / ed, vn = sv_vx[k] * ux + sv_vy[k] * uy;
+                sv_x[k] = LCD_R + ux * lim; sv_y[k] = MARK_Y + uy * lim;
+                if (vn > 0) { sv_vx[k] -= 1.9f * vn * ux; sv_vy[k] -= 1.9f * vn * uy; }
+            }
+            if (ms > sv_kick[k]) {
+                float top = MARK_Y - lim * (0.7f + lv_rand(0, 25) / 100.0f), h = sv_y[k] - top;
+                if (h > 20) { sv_vy[k] = -sqrtf(2 * G_PX * h); sv_vx[k] += (float)lv_rand(0, 600) - 300; }
+                sv_kick[k] = ms + 1200 + lv_rand(0, 2800);
+            }
+            float bx[SV_N + 1], by[SV_N + 1], br[SV_N + 1]; int nb = 0;   /* bump into the main ball and each other */
+            bx[nb] = mk.x; by[nb] = mk.y; br[nb++] = mk_ball(ms) / 2;
+            for (int j = 0; j < SV_N; j++) if (j != k && sv_o[j]) { bx[nb] = sv_x[j]; by[nb] = sv_y[j]; br[nb++] = sv_r[j]; }
+            for (int j = 0; j < nb; j++) {
+                float cx = sv_x[k] - bx[j], cy = sv_y[k] - by[j], cd = sqrtf(cx * cx + cy * cy), m = sv_r[k] + br[j];
+                if (cd < m && cd > 0.01f) {
+                    float ux = cx / cd, uy = cy / cd, vn = sv_vx[k] * ux + sv_vy[k] * uy;
+                    sv_x[k] = bx[j] + ux * m; sv_y[k] = by[j] + uy * m;
+                    if (vn < 0) { sv_vx[k] -= 1.8f * vn * ux; sv_vy[k] -= 1.8f * vn * uy; }
+                    if (j == 0) { float vm = mk.vx * ux + mk.vy * uy; if (vm > 0) { mk.vx -= 0.6f * vm * ux; mk.vy -= 0.6f * vm * uy; } }
+                }
+            }
+        }
+    }
     if (r < 230 && d > in) {
         float vrel = mk.vx * nx + mk.vy * ny - rdot;
         mk.x = LCD_R + nx * in; mk.y = MARK_Y + ny * in;
@@ -2914,6 +2955,11 @@ static void mk_tick(lv_timer_t *t) {
     int bd = (int)lrintf(mk_ball(ms));
     lv_obj_set_size(mk.ball, bd, bd);
     lv_obj_set_pos(mk.ball, (int)lrintf(mk.x) - bd / 2, (int)lrintf(mk.y) - bd / 2);
+    for (int k = 0; k < SV_N; k++) if (sv_o[k]) {
+        if (mk.inside && ms > MK_GROW + 600) lv_obj_remove_flag(sv_o[k], LV_OBJ_FLAG_HIDDEN);
+        else { sv_x[k] = mk.x; sv_y[k] = mk.y; sv_vx[k] = k ? -220 : 260; sv_vy[k] = -300; }   /* they come out of the main ball */
+        lv_obj_set_pos(sv_o[k], (int)lrintf(sv_x[k] - sv_r[k]), (int)lrintf(sv_y[k] - sv_r[k]));
+    }
     float name = mk_ease((ms - 900) / 400.0f) * (1 - mk_ease((ms - MK_GROW) / 250.0f));
     lv_obj_set_style_opa(mk.name, (lv_opa_t)(255 * name), 0);
     if ((mk.y > 2 * LCD_R + BALL && mk.r > 200) || (!mk.loop && ms > 7000)) {   /* gone off the bottom */
@@ -2921,7 +2967,7 @@ static void mk_tick(lv_timer_t *t) {
         else { void (*d)(void) = mk.done; lv_timer_delete(mk.timer); mk.timer = NULL; if (d) d(); }
     }
 }
-static void mk_gone(lv_event_t *e) { if (mk.timer) { lv_timer_delete(mk.timer); mk.timer = NULL; } }   /* its screen went away */
+static void mk_gone(lv_event_t *e) { if (mk.timer) { lv_timer_delete(mk.timer); mk.timer = NULL; } for (int k = 0; k < SV_N; k++) sv_o[k] = NULL; }   /* its screen went away */
 static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
     mk.ring = lv_arc_create(parent);
     lv_obj_add_event_cb(mk.ring, mk_gone, LV_EVENT_DELETE, NULL);
@@ -2937,6 +2983,17 @@ static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
     mk.name = text(parent, "puck", &lv_font_montserrat_28, 200);
     lv_obj_set_style_text_letter_space(mk.name, 4, 0); lv_obj_set_style_text_color(mk.name, LIGHT, 0);
     lv_obj_align(mk.name, LV_ALIGN_CENTER, 2, 0);
+    for (int k = 0; k < SV_N; k++) {
+        sv_o[k] = NULL;
+        if (!loop) continue;
+        lv_obj_t *o = sv_o[k] = lv_obj_create(parent);
+        lv_obj_remove_style_all(o);
+        lv_obj_set_size(o, (int)(2 * sv_r[k]), (int)(2 * sv_r[k]));
+        lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(pal_c[(k + 1) % pal_n][0]), 0);
+        lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    }
+    for (int k = 0; k <= SV_N; k++) sv_kick[k] = MK_GROW + 2500 + k * 900;
     mk.loop = loop; mk.done = done;
     mk_reset();
     if (mk.timer) lv_timer_delete(mk.timer);
