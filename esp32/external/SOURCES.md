@@ -6,7 +6,7 @@ file; `VERIFY.md` says how to check them yourself.
 
 | Library | What it does here | Repository | Tag | Commit | Licence |
 |---|---|---|---|---|---|
-| trezor-crypto | secp256k1 keys and signatures (RFC 6979), SHA-2, Keccak, RIPEMD-160, HMAC, PBKDF2, BIP-39, base58, bech32 | github.com/trezor/trezor-firmware (folder `crypto/`) | core/v2.13.2 | ac0b9396ef4f54b5d546758159ab7bb6aeb2529b | MIT |
+| trezor-crypto | secp256k1 keys and signatures (RFC 6979), ed25519 public keys (ed25519-donna), SHA-2, Keccak, RIPEMD-160, HMAC, PBKDF2, BIP-39, base58, bech32, CashAddr | github.com/trezor/trezor-firmware (folder `crypto/`) | core/v2.13.2 | ac0b9396ef4f54b5d546758159ab7bb6aeb2529b | MIT |
 | ggwave | data over sound: hears the payment from the phone | github.com/ggerganov/ggwave | ggwave-v0.4.2 | 268003b4b9520d27afb67cc00c76d5abe9c4b4d3 | MIT |
 | LVGL | draws the round screens; its bundled qrcodegen (Project Nayuki, MIT) makes the QR codes | github.com/lvgl/lvgl | v9.2.2 | 7f07a129e8d77f4984fff8e623fd5be18ff42e74 | MIT |
 | ESP-IDF | Espressif's own toolkit: drivers, FreeRTOS, build | github.com/espressif/esp-idf | v5.4.2 | f5c3654a1c2d2a01f7f67def7a0dc48e691f63c0 | Apache-2.0 |
@@ -15,7 +15,15 @@ trezor-crypto and ggwave live in `components/`. LVGL is about 19 MB, so it is fe
 `tools/fetch-lvgl.sh`, which checks the commit and the SHA-256 of all 795 source files against
 `LVGL-v9.2.2.sha256`. ESP-IDF is installed as Espressif describes.
 
-Only the trezor-crypto files the puck needs are copied (24 source files and their headers).
+Only the trezor-crypto files the puck needs are copied (25 source files, the 8 ed25519-donna sources, and their
+headers; from v0.0.16 ed25519-donna and cash_addr.c, for the Addresses of Solana, Stellar, NEAR, Algorand and
+Kaspa).
+
+The address font `main/mono_14.c` and `main/mono_16.c` is DejaVu Sans Mono (fonts-dejavu 2.37, Bitstream Vera
+licence; the file used had SHA-256 c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88), turned into
+LVGL fonts with LVGL's own lv_font_conv (github.com/lvgl/lv_font_conv, npm lv_font_conv 1.5.3, MIT), the
+command in each file's header. The coin logos in `main/coin_logos.c` are the app's own drawings (index.html,
+coinIcon), drawn by `tools/coin_logos.py`.
 Its `fault_handler_noop.c` is kept for reference but not built: the puck has its own handler that stops
 the chip on a detected fault.
 

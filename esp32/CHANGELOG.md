@@ -3,6 +3,49 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v0.0.16 (2026-12-24), development build
+
+From Ofir's notes on v0.0.14 and v0.0.15.
+
+- **QR codes without the white square.** Every full-size code is now dark blue on the light blue, which fills
+  the whole round screen; the code sits square in the middle with a 2-module margin (the QR standard asks
+  for 4, but readers need far less on a plain surround). The app's reader (zxing) read all four drawn screens:
+  watch key, signed payment, lock code and sound test. A round version with decorative dots out to the edge
+  was tried and dropped at Ofir's word.
+- **The watch key is one code**, not two: version 15 at 3 pixels a module fills the light area. It is dense,
+  so in rough phone-camera tests it read as often as the old two-part code did; if a phone finds it slow,
+  going back to two codes is a small change.
+- **A check on every sound part.** New frames `0xC5 | id | index | count | up to 122 bytes | 2 bytes of
+  SHA-256`: a damaged part is dropped alone and the next play only has to fill that part in; the whole
+  message keeps its 4-byte SHA-256, and the puck stops listening as soon as that passes. The old `0xC4`
+  frames still work. See docs/SOUND.md.
+- **Addresses for all 16 of the app's coins**, in the app's order: Bitcoin, Ethereum, XRP, Solana, Tron,
+  Dogecoin, Stellar, Zcash, Litecoin, NEAR, Cosmos, Algorand, Kaspa, VeChain, Dash, THORChain. The four
+  ed25519 coins (Solana, Stellar, NEAR, Algorand) use SLIP-10 with trezor-crypto's ed25519; Kaspa uses its
+  CashAddr. Addresses, paths and private keys for addresses 1 and 2 of every coin are the same as the app's own
+  code makes (tests/host/coins-against-app.mjs, 32 of 32). Signing is still only Bitcoin, Ethereum,
+  Dogecoin, Litecoin and Dash.
+- **Address cards like the app's.** One solid colour from the app's palette (about half inverted), the coin's
+  logo (the app's own drawings) and number, the address's QR code right on the card, and the address in
+  three monospaced rows. Swipe left for the next address and right for the one before. Tap the QR code for a
+  full-size one. The eye shows the back after a warning: the card's colours swapped, the private key's QR code,
+  the key itself and its path. It turns back by itself after 10 seconds, and the key is wiped from memory
+  when it goes.
+- **The coin list** has each coin's logo and its own colour; Back is dark with an outline, so it never looks
+  like a coin.
+- **Settings:** Display, Microphone, Sound test (moved from Home), Word list practice (the letter dial and word
+  list with nothing read or saved), Set up again, Click wheel test, Delete the seed, Erase the SD card,
+  Factory reset. Each of the last three explains what goes, then needs the button held for 3 seconds while a
+  ring fills. Delete overwrites the seed file with zeros, deletes it and wipes the keys from memory. Erase
+  does that and then formats the whole card. Factory reset first asks whether to keep the seed, delete it or
+  erase the card, then puts every setting back and restarts. An SD card moves its data about inside itself,
+  so an old copy can survive in its chips: for full certainty, keep the card safe or destroy it.
+- **No text cut off with "..."** anywhere: a line too long for its room gets a smaller font, and only then
+  wraps. Every screen was drawn on the computer and checked.
+- New outside code: trezor-crypto's ed25519-donna and cash_addr.c (same repository, tag and commit as the
+  rest), and a monospaced font made from DejaVu Sans Mono with LVGL's lv_font_conv (see external/SOURCES.md).
+- Not tried on the board yet.
+
 ## v0.0.15 (2026-12-24), development build
 
 Fixes and changes from trying v0.0.14 on the board.

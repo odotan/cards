@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
@@ -16,6 +17,7 @@
 
 #define MOUNT "/sdcard"
 #define DIR   MOUNT "/PUCK"
+static sdmmc_card_t *card;
 #define FILE_ DIR "/SEED.TXT"
 static const char *TAG = "sd";
 static bool mounted;
@@ -29,7 +31,6 @@ bool sd_mount(void) {
     slot.clk = SD_PIN_CLK; slot.cmd = SD_PIN_CMD; slot.d0 = SD_PIN_D0;
     slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
     esp_vfs_fat_sdmmc_mount_config_t mc = { .format_if_mount_failed = false, .max_files = 3, .allocation_unit_size = 16 * 1024 };
-    sdmmc_card_t *card;
     esp_err_t e = esp_vfs_fat_sdmmc_mount(MOUNT, &host, &slot, &mc, &card);
     if (e != ESP_OK) { ESP_LOGW(TAG, "no SD card (%s)", esp_err_to_name(e)); return false; }
     mounted = true;
@@ -69,4 +70,28 @@ bool seed_file_write(const char *words, const char *pass) {
     bool ok = fflush(f) == 0;
     fclose(f);
     return ok;
+}
+
+bool seed_file_exists(void) { struct stat st; return mounted && stat(FILE_, &st) == 0; }
+
+bool seed_file_wipe(void) {
+    if (!mounted) return false;
+    struct stat st;
+    if (stat(FILE_, &st) != 0) return true;                 /* nothing there */
+    FILE *f = fopen(FILE_, "r+");
+    if (f) {
+        static const uint8_t z[256] = { 0 };
+        for (long left = st.st_size; left > 0; left -= (long)sizeof z) fwrite(z, 1, left < (long)sizeof z ? (size_t)left : sizeof z, f);
+        fflush(f); fsync(fileno(f));
+        fclose(f);
+    }
+    remove(FILE_);
+    return stat(FILE_, &st) != 0;
+}
+
+/* A fresh FAT file system on the whole card (after the seed file has been overwritten). */
+bool sd_format(void) {
+    if (!mounted || !card) return false;
+    seed_file_wipe();
+    return esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK;
 }

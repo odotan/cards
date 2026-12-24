@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "puck_wallet.h"
+#include "coins.h"
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: puck_host <words> <cmd> [text]\n"); return 2; }
@@ -13,6 +14,16 @@ int main(int argc, char **argv) {
     const char *cmd = argv[2], *text = argc > 3 ? argv[3] : "";
     static char out[16384]; char err[200], txid[67];
     if (!strcmp(cmd, "view")) { if (!view_key(&m, out, sizeof out)) return 1; puts(out); return 0; }
+    if (!strcmp(cmd, "all")) {   /* every coin of the app, addresses 0 and 1, with path and private key */
+        ed_node ed; ed_from_seed(&ed, seed); const char *kind;
+        for (int c = 0; c < AC_COUNT; c++) for (uint32_t i = 0; i < 2; i++) {
+            char a[200], k[200], p[64];
+            if (!app_address(&m, &ed, c, i, a, sizeof a) || !app_secret(&m, &ed, c, i, k, sizeof k, &kind)) { printf("%s %u ERR\n", APP_COINS[c].id, i); continue; }
+            app_path_text(c, i, p, sizeof p);
+            printf("%s %u %s %s %s %s\n", APP_COINS[c].id, i, a, p, kind, k);
+        }
+        return 0;
+    }
     if (!strcmp(cmd, "addr")) { for (int i = 0; i < COIN_COUNT; i++) { first_address(&m, i, out, sizeof out); printf("%s %s\n", COINS[i].tag, out); } return 0; }
     if (!strcmp(cmd, "read")) {
         pay_summary s;
@@ -53,3 +64,5 @@ void random_buffer(uint8_t *buf, size_t len) {
 }
 
 void tc_fault_handler(const char *msg) { fprintf(stderr, "crypto fault: %s\n", msg); abort(); }
+/* parts.c can open locked sound, which the host tool doesn't hear: its tests are seal_test.c */
+int seal_open(const uint8_t *e, size_t n, uint8_t *m, size_t cap) { (void)e; (void)n; (void)m; (void)cap; return -1; }

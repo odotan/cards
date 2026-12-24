@@ -1,9 +1,9 @@
 # Build the puck's wallet core for this computer: make, then node test-against-app.mjs
 TC = ../../components/trezor_crypto
-SRC = puck_host.c ../../core/keys.c ../../core/payment.c ../../core/parts.c \
-  $(addprefix $(TC)/, bignum.c ecdsa.c secp256k1.c sha2.c sha3.c ripemd160.c hmac.c hmac_drbg.c rfc6979.c \
+SRC = puck_host.c ../../core/keys.c ../../core/payment.c ../../core/parts.c ../../core/coins.c \
+  $(addprefix $(TC)/, cash_addr.c $(addprefix ed25519-donna/, ed25519.c curve25519-donna-32bit.c curve25519-donna-helpers.c curve25519-donna-scalarmult-base.c ed25519-donna-32bit-tables.c ed25519-donna-basepoint-table.c ed25519-donna-impl-base.c modm-donna-32bit.c) bignum.c ecdsa.c secp256k1.c sha2.c sha3.c ripemd160.c hmac.c hmac_drbg.c rfc6979.c \
   memzero.c rand.c pbkdf2.c bip39.c bip39_english.c base58.c segwit_addr.c address.c hasher.c blake256.c blake2b.c script.c consteq.c)
-CFLAGS = -O2 -Wall -Wno-unused-function -I../../core -I$(TC) -DUSE_KECCAK=1 -DUSE_ETHEREUM=1 -DRAND_PLATFORM_INDEPENDENT=1 -DUSE_PRECOMPUTED_CP=1
+CFLAGS = -O2 -Wall -Wno-unused-function -I../../core -I$(TC) -I$(TC)/ed25519-donna -DUSE_KECCAK=1 -DUSE_ETHEREUM=1 -DRAND_PLATFORM_INDEPENDENT=1 -DUSE_PRECOMPUTED_CP=1
 OUT ?= puck_host
 $(OUT): $(SRC) ../../core/*.h
 	$(CC) $(CFLAGS) -o $@ $(SRC)

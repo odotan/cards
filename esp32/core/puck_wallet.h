@@ -114,6 +114,11 @@ int text_to_parts(const char *text, size_t part_size, char parts[][256], int max
    and the joined message is
      prefix text (e.g. "CARDS:SIGN1:BTC") | 0x00 | payload bytes | first 4 bytes of SHA-256 of everything before. */
 #define SOUND_MAGIC 0xC4
+/* From puck v0.0.16 / app v1.0.279, each part carries its own check, so a damaged part is dropped alone and
+   the next play only has to fill that part in:
+     0xC5 | message id | index | count | up to 122 bytes | first 2 bytes of SHA-256 of everything before in this frame
+   The joined message (and its 4-byte SHA-256) is the same as for 0xC4. The puck hears both. */
+#define SOUND_MAGIC_CHECKED 0xC5
 #define SOUND_MAX_FRAMES 64
 #define SOUND_FRAME_DATA 124
 typedef struct {
@@ -124,10 +129,13 @@ typedef struct {
 } sound_joiner;
 void sound_reset(sound_joiner *j);
 /* Feed one received frame. Returns 1 when the message is complete and checked (text written, as the
-   app's CARDS text), 0 while waiting, -2 for a message locked with another key, -1 for a frame that isn't ours or a message that fails its check. */
+   app's CARDS text), 0 while waiting, -2 for a message locked with another key, -1 for a frame that isn't ours or a message that fails its check,
+   -3 for a 0xC5 part that fails its own check (dropped; the others are kept). */
 int sound_add(sound_joiner *j, const uint8_t *frame, size_t n, char *text, size_t cap);
 /* Make the frames for a text (used by the tests, and by a puck that answers by sound later). */
 int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max);
+/* The same, as 0xC5 frames with a check on every part. */
+int sound_frames_checked(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max);
 
 /* ---- locked sound (seal.c), the app's format: E = 0xE1 | key id | nonce | AES-256-GCM(M) | tag ---- */
 #define SEAL_MAGIC 0xE1

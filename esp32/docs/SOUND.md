@@ -25,6 +25,18 @@ text). The puck rebuilds exactly the app's text, `CARDS:SIGN1:BTC:<base32>`, and
 The phone plays the frames in a loop until the puck has them all; the puck keeps frames by index, so a
 missed frame is simply caught on the next round. A frame from a new message id starts over.
 
+### A check on every part (puck v0.0.16)
+
+```
+frame   = 0xC5 | message id | index (from 0) | count | up to 122 bytes | first 2 bytes of SHA-256(the frame up to here)
+```
+
+The message and its 4-byte SHA-256 are the same as above, cut into 122-byte pieces. The puck drops a part
+whose 2-byte check fails and keeps the others, so the next play only has to fill that part in. When it has
+every part and the whole message's check passes, it stops listening by itself, whatever the phone is still
+playing, and goes on to show the payment. The phone keeps the same message id for every play of one payment.
+The puck still hears `0xC4` frames.
+
 ## How long it takes
 
 Measured with `tests/host/sound_loop` (phone-style sound out, puck-style sound in, with noise added):

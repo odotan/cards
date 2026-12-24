@@ -22,7 +22,7 @@ int setting_int(const char *k, int d) { return d; } int mic_auto(void) { return 
 int setting_brightness(void) { return 70; } void setting_save_brightness(int v) {}
 int setting_screen(void) { return 1; } int setting_mic(void) { return 1; } void setting_save_screen(int v) {} void setting_save_mic(int v) {}
 bool mic_monitor_open(int k) { return true; } void mic_monitor_close(void) {} int mic_monitor_read(int16_t *o, int n) { return 0; }
-bool sd_ok(void) { return true; } bool seed_file_read(char *w, size_t a, char *p, size_t b) { return false; } bool seed_file_write(const char *w, const char *p) { return true; }
+bool sd_ok(void) { return true; } bool seed_file_read(char *w, size_t a, char *p, size_t b) { return false; } bool seed_file_write(const char *w, const char *p) { return true; } bool seed_file_wipe(void) { return true; } bool seed_file_exists(void) { return true; } bool sd_format(void) { return true; } void vTaskDelay(int t) {}
 static update_status_t ust; bool update_start(void) { return true; } void update_stop(void) {} const update_status_t *update_status(void) { return &ust; }
 /* display: draw into a 360x360 RGB565 buffer */
 static uint16_t fb[360 * 360];
@@ -59,7 +59,7 @@ int main(void) {
     system("mkdir -p shots");
     sound_q = xQueueCreate(16, sizeof(sound_event));
     sound_was_sealed = true;
-    have_seed = true; fingerprint = 0x1A2B3C4D;
+    load_seed("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", "");
     { uint8_t seed[64]; seed_from_words("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", "", seed); hd_from_seed(&master, seed, 64); }
     ui_start(); screen_home(); shot("01-home");
     screen_addresses((lv_event_t *)1); shot("01b-addresses");
@@ -100,6 +100,21 @@ int main(void) {
     stop_setup_timer();
     screen_mic_setup(); shot("15-setup-mic");
     stop_setup_timer();
+    watch_key(NULL); shot("16-watch-key");
     printf("test text: [%s]\n", test_acc);
+    watch_key(NULL); shot("16-watch-key");
+    menu_arg = 0; screen_address((lv_event_t *)1); shot("17-card-btc");
+    menu_arg = 12; screen_address((lv_event_t *)1); shot("17b-card-kaspa");
+    menu_arg = 3; screen_address((lv_event_t *)1); addr_index = 4; card_show(LV_SCR_LOAD_ANIM_NONE); shot("17c-card-sol-5");
+    key_warning(NULL); shot("18-key-warning");
+    key_show(NULL); shot("18b-key-back");
+    menu_arg = 3; screen_address((lv_event_t *)1); key_show(NULL); shot("18c-key-back-sol");
+    screen_addresses(NULL); shot("19-coin-list");
+    screen_settings(NULL); shot("20-settings");
+    menu_arg = 0; screen_wipe(NULL); shot("21-delete-seed");
+    menu_arg = 1; screen_wipe(NULL); shot("21b-erase-card");
+    menu_arg = 2; screen_wipe(NULL); shot("21c-reset-pick");
+    menu_arg = 1; reset_pick(NULL); shot("21d-reset-confirm");
+    screen_practice(NULL); shot("22-practice");
     return 0;
 }

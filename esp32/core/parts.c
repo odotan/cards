@@ -37,7 +37,12 @@ void sound_reset(sound_joiner *j) { memset(j, 0, sizeof(*j)); }
 bool sound_was_sealed;
 
 int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t cap) {
-    if (n < 5 || f[0] != SOUND_MAGIC || f[3] == 0 || f[3] > SOUND_MAX_FRAMES || f[2] >= f[3] || n - 4 > SOUND_FRAME_DATA) return -1;
+    if (n >= 7 && f[0] == SOUND_MAGIC_CHECKED) {           /* check this part on its own, then read it as 0xC4 */
+        uint8_t h[32]; sha256_Raw(f, n - 2, h);
+        if (memcmp(h, f + n - 2, 2)) return -3;
+        n -= 2;
+    } else if (n >= 5 && f[0] != SOUND_MAGIC) return -1;
+    if (n < 5 || f[3] == 0 || f[3] > SOUND_MAX_FRAMES || f[2] >= f[3] || n - 4 > SOUND_FRAME_DATA) return -1;
     if (j->id != f[1] || j->count != f[3]) { sound_reset(j); j->id = f[1]; j->count = f[3]; }
     if (!j->got[f[2]]) { j->got[f[2]] = 1; j->have++; }
     j->len[f[2]] = (uint8_t)(n - 4);
@@ -70,7 +75,7 @@ int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t ca
     return e ? 1 : -1;
 }
 
-int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max) {
+static int frames_of(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max, bool checked) {
     /* text is CARDS:<KIND>:<COIN>:<b32>; the base32 part travels as plain bytes */
     const char *last = strrchr(text, ':');
     if (!last) return 0;
@@ -82,13 +87,17 @@ int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FR
     if (b < 0) return 0;
     size_t t = pl + 1 + (size_t)b;
     uint8_t h[32]; sha256_Raw(all, t, h); memcpy(all + t, h, 4); t += 4;
-    int n = (int)((t + SOUND_FRAME_DATA - 1) / SOUND_FRAME_DATA);
+    size_t per = checked ? SOUND_FRAME_DATA - 2 : SOUND_FRAME_DATA;
+    int n = (int)((t + per - 1) / per);
     if (n > max || n > SOUND_MAX_FRAMES) return 0;
     for (int i = 0; i < n; i++) {
-        size_t off = (size_t)i * SOUND_FRAME_DATA, l = t - off < SOUND_FRAME_DATA ? t - off : SOUND_FRAME_DATA;
-        frames[i][0] = SOUND_MAGIC; frames[i][1] = msg_id; frames[i][2] = (uint8_t)i; frames[i][3] = (uint8_t)n;
+        size_t off = (size_t)i * per, l = t - off < per ? t - off : per;
+        frames[i][0] = checked ? SOUND_MAGIC_CHECKED : SOUND_MAGIC; frames[i][1] = msg_id; frames[i][2] = (uint8_t)i; frames[i][3] = (uint8_t)n;
         memcpy(frames[i] + 4, all + off, l);
         lens[i] = 4 + l;
+        if (checked) { sha256_Raw(frames[i], lens[i], h); memcpy(frames[i] + lens[i], h, 2); lens[i] += 2; }
     }
     return n;
 }
+int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max) { return frames_of(text, msg_id, frames, lens, max, false); }
+int sound_frames_checked(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max) { return frames_of(text, msg_id, frames, lens, max, true); }
