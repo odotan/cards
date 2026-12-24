@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.286 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- The puck's software is now puck v1.0.286 (release/puck-v1.0.286.bin in esp32/), the first under the shared number. It puts the letter ring and the word window on one screen, softens the word list's edges, moves the brightness sun with the bar, lets screens with a code dim after an extra wait, and brings back the iPod interface under Settings. The details are in esp32/CHANGELOG.md, and esp32/docs/SOUND-RESEARCH.md covers how to make the sound faster and more reliable.
+
 ## v1.0.285 (2026-12-24)
 Ofir's notes from the break: a way in for each kind of user, a bigger poem dictionary, and Type live that sends only what's new.
 

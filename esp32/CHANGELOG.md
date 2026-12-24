@@ -3,12 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
-## v1.0.285 (2026-12-24), development build
+## v1.0.286 (2026-12-24), development build
 
 **One version number from now on.** The puck now shares the app's version number (PAGE_VERSION in index.html)
 instead of counting its own (Ofir, Dec 24). Every release of either bumps it; a release that changes the puck
 is `release/puck-v1.0.N.bin` with that same number, and the puck shows "puck v1.0.N". This release follows
-v0.0.39 and is the app's v1.0.285.
+v0.0.39 and is the app's v1.0.286 (the app's v1.0.285 changed only the app).
 
 Ofir's notes from 12:04 to 15:09 on Dec 24, all in one release:
 

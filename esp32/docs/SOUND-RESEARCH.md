@@ -1,6 +1,6 @@
 # Sound: how fast it can go, and how to make it reliable one way
 
-Research note for puck v1.0.285 (Dec 24, 2026), answering Ofir's questions from the same day. Nothing in
+Research note for puck v1.0.286 (Dec 24, 2026), answering Ofir's questions from the same day. Nothing in
 it is built yet; the last section says what I'd build first.
 
 ## What we have now, and why it is slow
