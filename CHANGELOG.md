@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.265 (2026-12-24)
+Scanning a small code from further back, and the square only on a real code.
+
+- The camera picture on the screen now shows the middle of what the camera sees, twice as big, with no button. You can hold the phone back where it focuses, and the puck's small code still looks big. The reader uses the camera's full detail, not the screen's.
+- The square was sometimes far from the code. The reader's guesses at a code's three corner squares are often stray spots, and the square was drawn on those. Now it only goes up when the three spots form a square with a right angle, seen twice in a row, or when the code is read.
+- A small line under the camera says the camera's picture size and name, the part of the picture being read, and whether a code was read, seen but not read yet, or not seen. It's there to read out when a code doesn't scan.
+
 ## v1.0.264 (2026-12-24)
 Fixes no sound after scanning the puck's key on iPhone.
 

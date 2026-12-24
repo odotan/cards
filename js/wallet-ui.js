@@ -87,20 +87,24 @@
     svg.setAttribute('class', 'w_found'); svg.append(quad);
     const aim = el('div', 'w_aim');
     cam.append(video, aim, svg);
-    const msg = el('div', 'w_err'); box.append(cam, msg);
+    const info = el('div', 'w_small w_center'), msg = el('div', 'w_err'); box.append(cam, info, msg);
+    // The picture on the screen shows the middle of what the camera sees, twice as big (v1.0.265). The phone can then be
+    // held back where it focuses and a small code still looks big; the camera's full detail is read, not the screen's.
+    const VIEW = 2; video.style.transform = 'scale(' + VIEW + ')';
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0;
+    let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0;
+    const debug = { last: '', crop: '' };
     // Where a point of the camera picture shows on the screen (the picture fills the square and is cut to fit).
     const toScreen = pts => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
-      const k = Math.max(cw / W, ch / H);
+      const k = Math.max(cw / W, ch / H) * VIEW;
       return pts.map(q => [cw / 2 + (q.x - W / 2) * k, ch / 2 + (q.y - H / 2) * k]);
     };
     // The part of the camera picture that is on the screen.
     const visible = () => {
       const cw = cam.clientWidth, ch = cam.clientHeight, W = video.videoWidth, H = video.videoHeight;
-      const k = Math.max(cw / W, ch / H), w = Math.min(W, cw / k), h = Math.min(H, ch / k);
+      const k = Math.max(cw / W, ch / H) * VIEW, w = Math.min(W, cw / k), h = Math.min(H, ch / k);
       return { x: (W - w) / 2, y: (H - h) / 2, w, h };
     };
     function show(pts) {
@@ -109,6 +113,21 @@
     }
     // The QR reader gives the centres of the three big corner squares (and sometimes a fourth, smaller one).
     // From those, the code's own four corners, a little outside the centres.
+    // One small line on what the camera gives and what the reader sees, to read out when something doesn't scan.
+    let infoAt = 0;
+    function showInfo() {
+      if (Date.now() - infoAt < 250) return; infoAt = Date.now();
+      const st = (track && track.getSettings && track.getSettings()) || {};
+      info.textContent = 'Camera ' + (video.videoWidth || st.width || '?') + ' \u00d7 ' + (video.videoHeight || st.height || '?') + (track && track.label ? ' (' + track.label + ')' : '')
+        + (debug.crop ? '. Reading ' + debug.crop + ': ' + debug.last : '');
+    }
+    // Three corner squares of a QR code sit at the corners of a square: two sides about the same length, at a right angle.
+    function squareLike(p) {
+      const a = p[0], b = p[1], c = p.length >= 4 ? p[3] : p[2];
+      const ux = b.x - a.x, uy = b.y - a.y, vx = c.x - a.x, vy = c.y - a.y, lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+      if (lu < 12 || lv < 12 || Math.abs(lu - lv) / Math.max(lu, lv) > 0.25) return false;
+      return Math.abs((ux * vx + uy * vy) / (lu * lv)) < 0.3;
+    }
     function cornersFrom(p) {
       const a = p[0], b = p[1], c = p.length >= 4 ? p[3] : p[2], d = { x: b.x + c.x - a.x, y: b.y + c.y - a.y };   // top left, top right, bottom left
       const m = { x: (a.x + d.x) / 2, y: (a.y + d.y) / 2 }, f = 1.3;
@@ -126,27 +145,36 @@
       if (!busy && video.readyState >= 2 && video.videoWidth) {
         busy = true;
         try {
-          let text = null;
+          let text = null, found = null;
           const v = visible();
           if (detector) {
             const codes = await detector.detect(video);
             const c = codes.find(x => { const q = x.boundingBox; return q.x + q.width > v.x && q.x < v.x + v.w && q.y + q.height > v.y && q.y < v.y + v.h; });
             if (c) { show(c.cornerPoints); text = c.rawValue; }
+            debug.last = text ? 'read' : 'no code'; debug.crop = 'the whole picture'; showInfo();
           } else {
-            // In turn: a small middle square at full detail (a small code held back far enough to focus), the same with
-            // its contrast stretched (a bright screen washes the dots out), a bigger middle square, and all of the screen.
+            // In turn, all at the camera's full detail: what is on the screen, the same with its contrast stretched (a bright
+            // screen washes the dots out), a smaller middle square, and once in a while the camera's whole picture.
             const mode = turn++ % 4, mid = f => { const w = Math.min(v.w, v.h) * f; return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - w) / 2, w, h: w }; };
-            const r = mode === 3 ? v : mid(mode === 2 ? 0.6 : 0.35);
-            const s = Math.min(1, 1100 / Math.max(r.w, r.h));
+            const r = mode === 3 ? { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight } : mode === 2 ? mid(0.6) : v;
+            const s = Math.min(1, 1200 / Math.max(r.w, r.h));
             canvas.width = Math.round(r.w * s); canvas.height = Math.round(r.h * s);
             g.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, canvas.width, canvas.height);
             const img = g.getImageData(0, 0, canvas.width, canvas.height);
             if (mode === 1) stretch(img.data);
             try {
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
-                pointsOnDetect: p => { if (p.length >= 3) show(cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s }))); }
+                pointsOnDetect: p => { found = p.length >= 3 && squareLike(p) ? cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s })) : null; }
               });
             } catch (e) { /* no code in this frame */ }
+            // The square only goes up for a shape that really looks like a QR code: the reader's guesses at its three
+            // corner squares are often stray spots, which put the square far from the code (v1.0.265).
+            if (found && (text || Date.now() - seenAt < 600)) show(found);
+            else if (found) { pending = (pending || 0) + 1; if (pending >= 2) show(found); }
+            else pending = 0;
+            debug.last = text ? 'read' : found ? 'seen, not read yet' : 'no code';
+            debug.crop = Math.round(r.w) + ' \u00d7 ' + Math.round(r.h) + ' at ' + Math.round(r.x) + ',' + Math.round(r.y);
+            showInfo();
           }
           if (Date.now() - seenAt > 500) { svg.classList.remove('w_on'); aim.classList.remove('w_off'); }
           if (text && !stopped) { svg.classList.add('w_read'); onCode(text, msg); }
@@ -187,6 +215,7 @@
       if (stream) stream.getTracks().forEach(x => x.stop());
       stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
       current = (track.getSettings && track.getSettings().deviceId) || deviceId || null;
+      video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
       tune();
     }
