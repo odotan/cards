@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.326';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.327';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -618,6 +618,7 @@
     /* v1.0.195: more space between the phrase's lines */
     #a_app #a_poemView { line-height: 1.3 !important; }
     #a_app #a_poemView > div { margin-bottom: .85em !important; }
+    #a_poemView > div { text-wrap: balance; }  /* v1.0.327 (Ofir 23:24): a line that wraps splits into parts of about equal length */
     #a_app #a_txt { line-height: 1.6; }
     /* v1.0.196: the poem box is one solid color at all times, empty, filled or while typing: no tinted field, outline or inner shadow inside the card */
     #a_app #a_phraseCard #a_txtWrap, #a_app #a_phraseCard.a_inv #a_txtWrap { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }

@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style.
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -20,8 +20,19 @@
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
       txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
       txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, act: scan },
-      txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Colors', r: 44, c: 4, act: colors },
-    ].concat(txt() ? [{ label: 'Colors', r: 40, c: 4, act: colors }] : []) }),
+      txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
+    ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
+    // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
+    settings: () => ({ zoom: 1.5, title: 'SETTINGS', balls: [
+      { label: 'Colors', r: 64, c: 4, act: colors },
+      { label: 'Offline copy', r: 58, c: 2, act: () => ui('openDownload') },
+      { label: 'Sound test', r: 52, c: 1, act: () => { const b = $('w_soundTest'); if (b) b.click(); } },
+      { label: 'Phrase or seed?', r: 54, c: 3, act: () => ui('openExplainer') },
+      { label: 'Why it is safe', r: 50, c: 6, act: () => openDetails('w_why') },
+      { label: 'Verify it', r: 46, c: 5, act: () => openDetails('w_verify') },
+      { label: 'About', r: 42, c: 0, go: 'about' },
+      { label: 'Classic view', r: 42, c: 7, act: classic }] }),
+    about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
       { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
@@ -57,6 +68,9 @@
   function newWords(bits) { const H = window.HIU; if (H && H.generateMnemonic) words = H.generateMnemonic(H.wordlist, bits); }
   let pendingScan = false;
   function scan() { const U = window.WALLET_UI; if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } }
+  function ui(name) { const U = window.WALLET_UI; if (U && U[name]) U[name](); }
+  function openDetails(id) { showCards(); const d = $(id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
+  function classic() { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); }
   function colors() { const U = window.WALLET_UI; if (U && U.openColors) U.openColors(); }
   function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); showCards(); }
 
@@ -74,10 +88,7 @@
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
     ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
-    below = document.createElement('div'); below.id = 'cz_below';
-    const cl = document.createElement('button'); cl.type = 'button'; cl.textContent = 'Classic view';
-    cl.onclick = () => { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); };
-    below.append(cl);
+    below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     root.append(cv, hits, ed, below); document.body.append(root);
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
@@ -104,12 +115,11 @@
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
     const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
-    balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 30 - i * 60 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
     else if (document.activeElement === ed) ed.blur();
-    below.hidden = stack.length > 1;
     paintHits();
     // v1.0.322: with a keyboard, the first marble of the new screen takes the focus, so Enter, Tab and Escape carry on
     if (keys && !cur.editor && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
@@ -125,14 +135,19 @@
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
   }
-  function press(b) { if (b.go) go(b.go); else if (b.act) b.act(); }
+  let grow = null;   // v1.0.327 (Ofir 22:33): a marble that opens a screen grows until it fills the circle, then that screen comes
+  function press(b) {
+    if (b.go && !calm && !b.back) { if (grow) return; grow = { b, r0: b.r, t: 0, fade: 1 }; return; }
+    if (b.go) go(b.go); else if (b.act) b.act();
+  }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
   function step(dt) {
-    const cx = W / 2, cy = H / 2, R = D / 2, g = 1500 * k();
-    for (const b of balls) { if (drag && b === drag.b) continue; b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+    const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k();
+    for (const b of balls) { if ((drag && b === drag.b) || (grow && b === grow.b)) continue; b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
     for (let it = 0; it < 6; it++) {
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
         const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
         if (d >= m) continue;
         const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = drag && a === drag.b, dc = drag && c === drag.b, wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
@@ -141,7 +156,7 @@
         if (rv < 0) { const q = rv * .5; if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
       }
       for (const b of balls) {
-        if (drag && b === drag.b) continue;
+        if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
         const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = R - b.r - 6;
         if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny; } }
         if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
@@ -156,7 +171,22 @@
   const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
   function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
+  // v1.0.327 (Ofir 23:24): a line that fits stays one line; one that doesn't is split into lines of about equal length
+  function balance(t, max) {
+    if (x.measureText(t).width <= max) return [t];
+    const w = t.split(/\s+/), n = wrap(t, max).length, target = x.measureText(t).width / n, out = []; let c = '';
+    for (const s of w) { const nx = (c + ' ' + s).trim(), wd = x.measureText(nx).width; if (c && (wd > max || (wd > target * 1.04 && out.length < n - 1))) { out.push(c); c = s; } else c = nx; }
+    if (c) out.push(c); return out;
+  }
+  // v1.0.327 (Ofir 00:45): two eyes at the top of the first screen, looking up to the left
+  function eyes(cx, cy) {
+    const r = 15 * k(), gap = 8 * k();
+    for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
+      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill();
+      x.beginPath(); x.arc(ex - r * .36, cy - r * .36, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill(); }
+  }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
+  const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
   function draw() {
     x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#C8D3EA'; x.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
@@ -167,12 +197,14 @@
     if (top > 44) { x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
     if (intro < 1) return;
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
-    x.fillStyle = BACK_C; x.font = font('600', 13); x.fillText(cur.title, cx, top + 40 * k());
-    let y = top + 62 * k();
-    if (cur.sub) { x.fillStyle = '#93a0bd'; x.font = font('400', 13); for (const l of wrap(cur.sub, R * 1.3)) { x.fillText(l, cx, y); y += 18 * k(); } }
+    const ty = top + (cur.eyes ? 76 : 44) * k();
+    if (cur.eyes) eyes(cx, top + 36 * k());
+    caps(true); x.fillStyle = BACK_C; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false);
+    let y = ty + 26 * k();
+    if (cur.sub) { x.fillStyle = '#a3afc9'; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
     if (cur.lines) {   // the poem, wrapped to the circle's width
-      x.fillStyle = BACK_C; x.font = font('600', 18); y = top + 96 * k();
-      for (const line of cur.lines) for (const l of wrap(line, Math.min(W - 40, R * 1.55))) { x.fillText(l, cx, y); y += 27 * k(); }
+      x.fillStyle = BACK_C; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
+      for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 26 * k(); } y += 12 * k(); }
     }
     if (cur.grid) {    // BIP39 words in three columns, numbered
       const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
@@ -180,8 +212,9 @@
       cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
       y += rows * lh * k();
     }
-    if (cur.foot) { x.fillStyle = '#93a0bd'; x.font = font('500', 12); y += 6 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.3))) { x.fillText(l, cx, y); y += 16 * k(); } }
+    if (cur.foot) { x.fillStyle = '#a3afc9'; x.font = font('500', 14); y += 4 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     x.globalAlpha = 1;
+    if (grow && grow.color && grow.fade > 0) { x.globalAlpha = Math.max(0, grow.fade); x.fillStyle = grow.color; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
     const P = pal();
     for (const b of balls) {
       const r = b.r * (b === down ? .94 : 1);
@@ -193,9 +226,10 @@
       const [paper, ink] = P[b.c % P.length], pc = hx(paper);
       x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
-      const px = b.r >= 85 * k() ? 21 : b.r >= 65 * k() ? 17 : b.r >= 55 * k() ? 15 : 13; x.font = font('500', px);
-      const L = wrap(b.label, r * 1.45), lh = px * 1.22 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
+      const px = b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(true);
+      const L = wrap(b.label.toUpperCase(), r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh));
+      caps(false);
       if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); x.globalAlpha = 1; }
     }
   }
@@ -205,6 +239,11 @@
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + dt / .45); D = Dfrom + (Dto - Dfrom) * ease(zt); }
+      if (grow && grow.t < 1) {
+        grow.t = Math.min(1, grow.t + dt / .32); const R = D / 2, g = grow.b;
+        g.r = grow.r0 + (Math.hypot(W, H) / 2 + 20 - grow.r0) * ease(grow.t); g.x += (W / 2 - g.x) * .18; g.y += (H / 2 - g.y) * .18;
+        if (grow.t >= 1) { const P = pal(); grow.color = P[g.c % P.length][0]; go(g.go); }
+      } else if (grow) { grow.fade -= dt / .35; if (grow.fade <= 0) grow = null; }
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }

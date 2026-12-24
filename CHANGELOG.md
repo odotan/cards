@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.327 (2026-12-24)
+The circle app follows the puck more closely, from Ofir's notes of 22:16 to 00:46.
+
+- Settings, as on the puck. The first screen is Create a wallet, I have a wallet, Scan watch key and Settings; Colors moved from the first screen into Settings. Settings also holds Offline copy (download for offline use), Sound test, Phrase or seed?, Why it is safe, Verify it, About (the version and where the code is) and Classic view, which moved here from under the circle.
+- A marble that opens another screen grows until it fills the screen, then the next screen comes in its color and fades to the circle.
+- Marbles drop about twice as fast, like the puck's.
+- Bigger text: titles, notes and marble labels are larger, and marble labels are in capitals.
+- Two eyes at the top of the first screen, looking up to the left.
+- Poem lines: a line that fits stays on one line; one that doesn't is split into parts of about equal length, and poem lines have a bigger gap between them than the parts of one line. The same balanced split is on the classic poem card.
+- Either/or choices work like the iOS camera zoom picker: no frame, the other option plain, the chosen one in a soft gray round mark. That covers the payment speed, Make a palette's Open Color or Tailwind, and the other two-way choices in the sheets.
+
 ## v1.0.326 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
