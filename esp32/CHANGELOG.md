@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.301 (2026-12-24), development build
+
+Ofir: the marble game, on the puck, under Settings.
+
+- **Settings > Game.** The round screen is a bowl of marbles in the palette's colours, falling at real gravity.
+  Drag a finger through them to push them, or flick to throw them, and they bounce off each other and the edge.
+  Tap empty space to drop in a new marble there (up to 24), or tap a marble to take it away. The small round X at
+  the top goes back to Settings. Twelve marbles drop in to start.
+- Not tried on the board yet.
+
 ## v1.0.300 (2026-12-24), development build
 
 Ofir: the frame-rate count should look like part of the app.

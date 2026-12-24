@@ -2772,6 +2772,111 @@ static void screen_colours(lv_event_t *e) {
     pal_dots(s, 90);
     show(s);
 }
+
+/* ---------------- Settings > Game: marbles in a bowl (Ofir, Dec 24) ----------------
+   The round screen is a bowl of marbles in the palette's colours, falling at real gravity (1 g at this screen's
+   7.9 px a millimetre). Drag a finger through them to push them; flick to throw them. Tap empty space for a new
+   marble there, tap a marble to take it away. The small round X at the top goes back to Settings. */
+#define GM_MAX 24
+typedef struct { lv_obj_t *o; float x, y, vx, vy, r; } gm_ball;
+static gm_ball gm[GM_MAX]; static int gm_n; static lv_timer_t *gm_timer; static lv_obj_t *gm_scr;
+static bool gm_down; static lv_point_t gm_p, gm_prev, gm_p0; static int64_t gm_t0; static int gm_moved;
+static void gm_stop(void) { if (gm_timer) { lv_timer_delete(gm_timer); gm_timer = NULL; } }
+static void gm_gone(lv_event_t *e) { if (lv_event_get_target(e) == gm_scr) { gm_stop(); gm_n = 0; gm_scr = NULL; } }
+static void gm_add(float x, float y) {
+    if (gm_n >= GM_MAX || !gm_scr) return;
+    static const uint8_t rs[6] = { 18, 24, 30, 22, 34, 16 };
+    gm_ball *b = &gm[gm_n];
+    b->r = rs[gm_n % 6]; b->x = x; b->y = y; b->vx = 0; b->vy = 0;
+    b->o = lv_obj_create(gm_scr);
+    lv_obj_remove_style_all(b->o);
+    lv_obj_set_size(b->o, (int)(2 * b->r), (int)(2 * b->r));
+    lv_obj_set_style_radius(b->o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(b->o, LV_OPA_COVER, 0);
+    uint32_t c = pal_c[gm_n % pal_n][0];
+    lv_obj_set_style_bg_color(b->o, lv_color_hex(c), 0);
+    lv_obj_set_style_bg_grad_color(b->o, lv_color_darken(lv_color_hex(c), 50), 0);   /* a little roundness */
+    lv_obj_set_style_bg_grad_dir(b->o, LV_GRAD_DIR_VER, 0);
+    lv_obj_remove_flag(b->o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    gm_n++;
+}
+static void gm_remove(int i) {
+    lv_obj_delete(gm[i].o);
+    memmove(&gm[i], &gm[i + 1], (size_t)(gm_n - i - 1) * sizeof gm[0]); gm_n--;
+}
+static void gm_tick(lv_timer_t *t) {
+    const float g = 77000, e = 0.6f, dt = 1.0f / 60 / 16;
+    float fvx = 0, fvy = 0;
+    if (gm_down) { fvx = (gm_p.x - gm_prev.x) * 60.0f; fvy = (gm_p.y - gm_prev.y) * 60.0f; }   /* the finger's speed */
+    for (int sub = 0; sub < 16; sub++) {
+        float fx = gm_prev.x + (gm_p.x - gm_prev.x) * (sub + 1) / 16.0f, fy = gm_prev.y + (gm_p.y - gm_prev.y) * (sub + 1) / 16.0f;
+        for (int i = 0; i < gm_n; i++) {
+            gm_ball *b = &gm[i];
+            b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt;
+            float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R - 4 - b->r;
+            if (d > lim && d > 0.01f) {
+                float nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
+                b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim;
+                if (vn > 0) { b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; b->vx *= 0.99f; b->vy *= 0.99f; }
+            }
+            if (gm_down && gm_moved) {                    /* the finger is a round pusher */
+                float px = b->x - fx, py = b->y - fy, pd = sqrtf(px * px + py * py), m = b->r + 20;
+                if (pd < m && pd > 0.01f) {
+                    float nx = px / pd, ny = py / pd;
+                    b->x = fx + nx * m; b->y = fy + ny * m;
+                    float rv = (b->vx - fvx) * nx + (b->vy - fvy) * ny;
+                    if (rv < 0) { b->vx -= 1.7f * rv * nx; b->vy -= 1.7f * rv * ny; }
+                }
+            }
+        }
+        for (int i = 0; i < gm_n; i++) for (int j = i + 1; j < gm_n; j++) {
+            gm_ball *a = &gm[i], *c = &gm[j];
+            float dx = c->x - a->x, dy = c->y - a->y, d = sqrtf(dx * dx + dy * dy), m = a->r + c->r + 1;
+            if (d < 0.001f) d = 0.001f;
+            if (d < m) {
+                float nx = dx / d, ny = dy / d, ov = m - d, ma = a->r * a->r, mc = c->r * c->r, tot = ma + mc;
+                a->x -= nx * ov * mc / tot; a->y -= ny * ov * mc / tot; c->x += nx * ov * ma / tot; c->y += ny * ov * ma / tot;
+                float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny;
+                if (rv < 0) { float jj = -(1 + e) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
+            }
+        }
+    }
+    gm_prev = gm_p;
+    for (int i = 0; i < gm_n; i++) lv_obj_set_pos(gm[i].o, (int)lrintf(gm[i].x - gm[i].r), (int)lrintf(gm[i].y - gm[i].r));
+}
+static void gm_touch(lv_event_t *e) {
+    lv_event_code_t c = lv_event_get_code(e);
+    lv_indev_t *in = lv_indev_active(); if (!in) return;
+    lv_point_t p; lv_indev_get_point(in, &p);
+    if (c == LV_EVENT_PRESSED) { gm_down = true; gm_p = gm_prev = gm_p0 = p; gm_moved = 0; gm_t0 = esp_timer_get_time(); return; }
+    if (c == LV_EVENT_PRESSING) { gm_p = p; if (LV_ABS(p.x - gm_p0.x) + LV_ABS(p.y - gm_p0.y) > 10) gm_moved = 1; return; }
+    if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
+        gm_down = false;
+        if (!gm_moved && esp_timer_get_time() - gm_t0 < 400000) {   /* a tap: take away the marble under it, or add one */
+            for (int i = gm_n - 1; i >= 0; i--) {
+                float dx = p.x - gm[i].x, dy = p.y - gm[i].y;
+                if (dx * dx + dy * dy < gm[i].r * gm[i].r) { gm_remove(i); click_play(); return; }
+            }
+            gm_add(p.x, p.y); click_play();
+        }
+    }
+}
+static void game_close(lv_event_t *e) { gm_stop(); screen_settings(NULL); }
+static void screen_game(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(s, NAVY, 0);
+    gm_stop(); gm_n = 0; gm_scr = s;
+    lv_obj_add_event_cb(s, gm_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, gm_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
+    for (int k = 0; k < 12; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
+    lv_obj_t *h = text(s, "Drag to push. Tap to add or take away.", &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_color(h, lv_color_mix(LIGHT, NAVY, 150), 0);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 58);
+    lv_obj_t *x = small_round(s, LV_SYMBOL_CLOSE, game_close, 0, LCD_R, 30, 18);
+    lv_obj_move_foreground(x);
+    gm_timer = lv_timer_create(gm_tick, 16, NULL);
+    show(s);
+}
 static void screen_wheel(lv_event_t *e);
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
@@ -2780,6 +2885,7 @@ static const menu_item set_items[] = {
     { "Sound test", screen_sound_test, 0 },
     { "Word list practice", screen_practice, 0 },
     { "iPod", screen_wheel, 0 },
+    { "Game", screen_game, 0 },
     { "Set up again", again_screen, 0 },
     { "Export to the SD card", screen_export, 0 },
     { "Delete the seed", screen_wipe, 0 },
