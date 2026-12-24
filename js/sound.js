@@ -7,12 +7,19 @@
      frame   = 0xC4 | message id | index (from 0) | count | up to 124 bytes
      message = prefix | 0x00 | payload bytes | first 4 bytes of SHA-256(prefix | 0x00 | payload)
    prefix is the text up to its last colon (for example CARDS:SIGN1:BTC), payload the base32 part decoded.
-   A test message is CARDS:TEST1:<base32 of the UTF-8 bytes of the typed text>. */
+   A test message is CARDS:TEST1:<base32 of the UTF-8 bytes of the typed text>.
+
+   Encrypted sound (v1.0.260, with puck v0.0.6): the puck shows a fresh secret key as a QR,
+     CARDS:KEY1:<base32 of 32 random bytes>
+   and the app scans it, then sends the message sealed with AES-256-GCM (the browser's own Web Crypto):
+     sealed = 0xE1 | key id | nonce | ciphertext of the message with its 16-byte tag at the end
+   key id = first 4 bytes of SHA-256(key), nonce = 12 random bytes, extra checked data = 0xE1 | key id.
+   The sealed bytes travel in the same frames. The puck tells them apart by the first byte: 0xE1 sealed, 'C' plain. */
 (function () {
   'use strict';
   const MAGIC = 0xC4, DATA = 124, GAP_MS = 250, VOLUME = 25;
 
-  function frames(text) {
+  function message(text) {
     const at = text.lastIndexOf(':');
     const prefix = new TextEncoder().encode(text.slice(0, at).toUpperCase());
     const payload = HIU.base32nopad.decode(text.slice(at + 1).toUpperCase());
@@ -20,6 +27,29 @@
     body.set(prefix, 0); body.set(payload, prefix.length + 1);
     const all = new Uint8Array(body.length + 4);
     all.set(body, 0); all.set(HIU.sha256(body).slice(0, 4), body.length);
+    return all;
+  }
+  // The key from the puck's QR, or null if the text isn't one.
+  function readKey(text) {
+    const m = /^CARDS:KEY1:([A-Z2-7]+)$/i.exec((text || '').trim());
+    if (!m) return null;
+    try { const k = HIU.base32nopad.decode(m[1].toUpperCase()); return k.length === 32 ? k : null; } catch (e) { return null; }
+  }
+  const keyId = key => HIU.sha256(key).slice(0, 4);
+  async function seal(all, key, nonce) {
+    if (!(window.crypto && crypto.subtle)) throw new Error('This browser can\u2019t encrypt here (it needs a secure https page).');
+    nonce = nonce || crypto.getRandomValues(new Uint8Array(12));
+    const head = new Uint8Array([0xE1, ...keyId(key)]);
+    const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: head, tagLength: 128 }, k, all));
+    const out = new Uint8Array(head.length + nonce.length + ct.length);
+    out.set(head, 0); out.set(nonce, head.length); out.set(ct, head.length + nonce.length);
+    return out;
+  }
+  // Frames for a text, sealed with the puck's key when there is one.
+  async function frames(text, key) {
+    let all = message(text);
+    if (key) all = await seal(all, key);
     const id = crypto.getRandomValues(new Uint8Array(1))[0];
     const count = Math.ceil(all.length / DATA), out = [];
     for (let i = 0; i < count; i++) {
@@ -55,17 +85,17 @@
     return { encode, free: () => gg.free(inst) };
   }
   // How a text travels: bytes, frames and seconds for one full loop (sound plus the gaps).
-  async function measure(text) {
-    const f = frames(text), enc = await encoder(48000);
+  async function measure(text, key) {
+    const f = await frames(text, key), enc = await encoder(48000);
     let samples = 0; for (const x of f.frames) samples += enc.encode(x).length;
     enc.free();
     return { bytes: f.bytes, frames: f.frames.length, seconds: samples / 48000 + f.frames.length * GAP_MS / 1000 };
   }
   // Plays the frames in a loop until stop(). onFrame(index, count, round) as each frame starts.
-  async function play(text, onFrame) {
+  async function play(text, onFrame, key) {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') await ctx.resume();
-    const enc = await encoder(ctx.sampleRate), f = frames(text);
+    const f = await frames(text, key), enc = await encoder(ctx.sampleRate);
     const buffers = f.frames.map(x => { const s = enc.encode(x); const b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.copyToChannel(s, 0); return b; });
     enc.free();
     let stopped = false, src = null;
@@ -82,5 +112,5 @@
     })();
     return { frames: buffers.length, bytes: f.bytes, stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
   }
-  window.PUCK_SOUND = { frames, testText, measure, play };
+  window.PUCK_SOUND = { frames, message, seal, readKey, keyId, testText, measure, play };
 })();

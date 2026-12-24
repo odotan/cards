@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.260 (2026-12-24)
+Encrypted sound to the puck, for puck v0.0.6 (v0.0.5 and older play without a key).
+
+- Play to the puck (on a payment) and the Sound test now open a small camera first. Point it at the secret key the puck shows as a QR, and the sound goes encrypted with that key, so someone listening nearby hears only noise.
+- The encryption is AES-256-GCM, built into the browser (Web Crypto), so there is no new library. The puck's QR is CARDS:KEY1:<base32 of 32 random bytes>. The sound carries 0xE1, the key's id (first 4 bytes of its SHA-256), a random 12-byte nonce and the encrypted message with its 16-byte check. That adds 33 bytes, so "Hello puck" is 59 bytes and still one part. js/sound.js has the full layout, and the same test vector went to the puck side.
+- "Play without a key" stays under the camera for a puck that shows no key (v0.0.5 and older). The line under the button says whether the sound is encrypted.
+- The app keeps the key only while that sheet is open, and forgets it when you close it.
+- v1.0.259 (fresh code for each version) hasn't been pushed yet either, so both go in the next push.
+
+## v1.0.259 (2026-12-24)
+Fixes "Sound test for the puck" going missing under Verify it yourself.
+
+- The likely cause: the browser kept older copies of the page's own files (GitHub Pages lets them be kept for a few minutes), so a new index.html could run with an older js/wallet-ui.js that has no sound test. The page's own files now load with the version on their address (for example js/wallet-ui.js?v=1.0.259), worked out from PAGE_VERSION, so every version gets its own files and PAGE_VERSION stays the only place the version is written. The outside libraries keep their fixed addresses, since their versions never change.
+- Belt and braces: the sections under the cards (Why this is the safest wallet, Verify it yourself, Sound test for the puck and Forget this watch key) are checked every half second and put back in their order if anything has taken one away.
+
 ## v1.0.258 (2026-12-24)
 The page updates itself, the same way as hiu.sh. While it is open and in front, it checks every 5 seconds, and whenever you come back to it, whether the live page has a newer version (read from the live index.html, so PAGE_VERSION stays the only place the version is written), and reloads.
 

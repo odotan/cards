@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.258';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.260';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -73,7 +73,16 @@
     });
   </script>
   <meta name="claude:search" content="Offline page that turns a written-down phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
-  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* v1.0.259: the page's own files load with the version on their address (?v=...), so a browser that kept
+       an older copy of a file always gets the one that belongs to this version. It comes from PAGE_VERSION. */
+    const ASSET_V = '?v=' + PAGE_VERSION.slice(1);
+    function loadOwn(list) {
+      for (const f of list) document.write(f.endsWith('.css') ? '<link rel="stylesheet" href="' + f + ASSET_V + '">'
+        : '<script' + (f.startsWith('module:') ? ' type="module"' : '') + ' src="' + f.replace('module:', '') + ASSET_V + '"><\/script>');
+    }
+    loadOwn(['css/style.css']);
+  </script>
   <!-- Which file each outside library name comes from (used by js/libraries.js). -->
   <script type="importmap">
   {
@@ -934,21 +943,13 @@
           As a module it runs after the plain scripts and before the page
           finishes loading, so window.HIU is ready when the page code starts.
        =================================================== -->
-  <script src="dictionaries/adjectives.js"></script>
-  <script src="dictionaries/nouns.js"></script>
-  <script src="dictionaries/places-and-times.js"></script>
-  <script src="dictionaries/story.js"></script>
-  <script src="dictionaries/endings.js"></script>
-  <script src="dictionaries/grammar.js"></script>
-  <script src="dictionaries/rhymes.js"></script>
-  <script src="js/page.js"></script>
-  <script type="module" src="js/libraries.js"></script>
-  <!-- The wallet: js/wallet.js does the coins, payments and network; js/wallet-ui.js adds Receive and Send to each card. -->
-  <script type="module" src="js/wallet.js"></script>
-  <link rel="stylesheet" href="css/wallet-ui.css">
-  <script src="js/sound.js"></script>
-  <script src="js/update.js"></script>
-  <script src="js/wallet-ui.js"></script>
+  <!-- The page's own files, in this order (each with ?v=<version>, see loadOwn above). js/libraries.js and js/wallet.js are modules:
+       the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
+  <script>
+    loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
+      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'js/page.js', 'module:js/libraries.js',
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js']);
+  </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
        and the seed; this code only shows them, plus addresses and QR codes. */

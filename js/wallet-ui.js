@@ -732,24 +732,75 @@
 
 
   /* ---------- sound to the puck (js/sound.js) ---------- */
+  // A small camera inside the sheet, for the puck's key QR, so the sheet stays open. Returns stop().
+  function keyCamera(box, onText) {
+    const cam = el('div', 'w_cam'); const video = el('video'); video.setAttribute('playsinline', ''); video.muted = true; cam.append(video, el('div', 'w_aim'));
+    const msg = el('div', 'w_err'); box.append(cam, msg);
+    const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
+    const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
+    let stream = null, stopped = false, busy = false;
+    async function tick() {
+      if (stopped) return;
+      if (!busy && video.readyState >= 2) {
+        busy = true;
+        try {
+          let t = null;
+          if (detector) { const codes = await detector.detect(video); if (codes[0]) t = codes[0].rawValue; }
+          else {
+            const s = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
+            g.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const img = g.getImageData(0, 0, canvas.width, canvas.height);
+            try { t = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }); } catch (e) {}
+          }
+          if (t && !stopped) onText(t, msg);
+        } catch (e) {}
+        busy = false;
+      }
+      setTimeout(tick, 90);
+    }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .then(st => { if (stopped) { st.getTracks().forEach(x => x.stop()); return; } stream = st; video.srcObject = st; video.play().catch(() => {}); tick(); })
+        .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page, or play without a key.'; });
+    } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here. You can play without a key.'; }
+    return () => { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); box.replaceChildren(); };
+  }
   // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.
+  // First it scans the secret key that the puck shows as a QR, and the sound goes encrypted with it.
+  // "Play without a key" is there for a puck that shows no key. The key is kept only while this sheet is open.
   function soundButton(card, text, label, note) {
     const b = btn(label, 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
-    card.append(b, status);
-    let player = null, starting = false;
-    const stop = () => { if (player) { player.stop(); player = null; } b.firstChild.textContent = label; status.hidden = true; };
-    b.onclick = async () => {
-      if (player) return stop();
-      if (starting || !window.PUCK_SOUND) return;
-      starting = true; b.firstChild.textContent = 'Starting\u2026';
+    const camBox = el('div'), plain = el('button', 'w_link w_center'); plain.type = 'button'; plain.textContent = 'Play without a key'; plain.hidden = true;
+    card.append(b, camBox, plain, status);
+    let player = null, starting = false, key = null, camStop = null;
+    const closeCam = () => { if (camStop) { camStop(); camStop = null; } plain.hidden = true; };
+    const stop = () => { closeCam(); if (player) { player.stop(); player = null; } b.firstChild.textContent = label; status.hidden = true; };
+    const start = async useKey => {
+      closeCam(); starting = true; b.firstChild.textContent = 'Starting\u2026';
       try {
         player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
-          status.hidden = false; status.textContent = 'Part ' + (i + 1) + ' of ' + n + (round > 1 ? ', round ' + round : '');
-        });
+          status.hidden = false;
+          status.textContent = (useKey ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ') + 'Part ' + (i + 1) + ' of ' + n + (round > 1 ? ', round ' + round : '');
+        }, useKey);
         b.firstChild.textContent = 'Stop the sound';
       } catch (e) { status.hidden = false; status.textContent = 'Can\u2019t play sound here: ' + e.message; b.firstChild.textContent = label; }
       starting = false;
     };
+    b.onclick = () => {
+      if (player || camStop) return stop();
+      if (starting || !window.PUCK_SOUND) return;
+      if (key) return start(key);
+      b.firstChild.textContent = 'Cancel';
+      status.hidden = false; status.textContent = 'Point this camera at the key QR on the puck\u2019s screen.';
+      plain.hidden = false;
+      camStop = keyCamera(camBox, (t, msg) => {
+        const k = window.PUCK_SOUND.readKey(t);
+        if (!k) { msg.textContent = 'That QR isn\u2019t a puck key.'; return; }
+        key = k; start(key);
+      });
+    };
+    plain.onclick = e => { e.stopPropagation(); start(null); };
     return { stop };
   }
   // Sound test: type anything and play it to the puck with the same frames as a payment.
@@ -768,9 +819,9 @@
         stats.textContent = bytes + ' bytes of text\u2026';
         t = setTimeout(async () => {
           try {
-            const m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(f.value));
+            const m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(f.value), new Uint8Array(32));
             if (mine !== n) return;
-            stats.textContent = bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label and check, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
+            stats.textContent = bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label, check and encryption, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
           } catch (e) { stats.textContent = 'Can\u2019t work out the sound here: ' + e.message; }
         }, 300);
       };
@@ -802,6 +853,15 @@
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
   }
-  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { addWhy(); addVerify(); addSoundTest(); addBoxIcons(); keepWatchKey(); }, 300));
+  // The sections under the cards are added by this file, so they are checked again every half second and put
+  // back, in order, if anything on the page has taken one away (v1.0.259: the sound test link went missing).
+  function keepSections() {
+    addWhy(); addVerify(); addSoundTest();
+    const why = $('w_why'), ver = $('w_verify'), snd = $('w_soundTest'), fg = $('w_forget');
+    if (why && ver && why.nextElementSibling !== ver) why.after(ver);
+    if (ver && snd && ver.nextElementSibling !== snd) ver.after(snd);
+    if (why && fg && fg.nextElementSibling !== why) why.before(fg);
+  }
+  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
   window.WALLET_UI = { decorate, openHidden, walletWords, openPassphrase, passphrase: () => pass.text };
 })();
