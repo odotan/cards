@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.316 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- puck: Ofir's board notes on v1.0.312 (rotation, screensaver, Home mark, Any text typing, coin marbles, live listening wave). Details in esp32/CHANGELOG.md.
+
 ## v1.0.315 (2026-12-24)
 The first screen has a Scan watch key link, because the phone's own camera app can't read the puck's watch key.
 

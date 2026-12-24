@@ -130,6 +130,17 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
     return n;
 }
 
+/* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. */
+#define WAVE_N 32
+static int16_t live_wave[WAVE_N];
+static volatile uint32_t live_seq;
+extern "C" int sound_wave(int16_t *out, int n) {
+    static uint32_t seen;
+    if (live_seq == seen || n > WAVE_N) return 0;
+    seen = live_seq;
+    for (int i = 0; i < n; i++) out[i] = live_wave[i * WAVE_N / n];
+    return n;
+}
 /* Sound test: the text so far, from the parts that have come in order from the first, as UTF-8 that
    stops before any character cut in half. Not checked yet: the check is on the whole message. */
 static volatile bool partial_on;
@@ -196,6 +207,15 @@ static void listen(void *) {
                 int32_t v = raw[i] >> 14;                   /* 24-bit microphone in a 32-bit slot, with some gain */
                 pcm[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : (int16_t)v;
             }
+        }
+        if (k >= WAVE_N) {                                    /* the live wave the listening screen draws (Ofir, Dec 24) */
+            int step = k / WAVE_N;
+            for (int i = 0; i < WAVE_N; i++) {
+                int32_t best = 0;
+                for (int j = 0; j < step; j++) { int32_t v = pcm[i * step + j]; if ((v < 0 ? -v : v) > (best < 0 ? -best : best)) best = v; }
+                int32_t sc = best * 100 / 8000; live_wave[i] = (int16_t)(sc > 100 ? 100 : sc < -100 ? -100 : sc);
+            }
+            live_seq++;
         }
         gg->decode(pcm, (uint32_t)(k * sizeof(int16_t)));
         int len = gg->rxTakeData(got);

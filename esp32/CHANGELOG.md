@@ -3,6 +3,44 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.316 (2026-12-24), development build
+
+Ofir's notes from trying v1.0.312 on the board (16:41 to 17:11).
+
+- **Rotation as before, without the dial wheel.** The dial round the edge with its light mark at the top is back:
+  turn it by the edge. The middle shows the angle, one step either side smaller and dimmer, on the plain page,
+  with no wheel or shading behind; slide sideways there to step. Done is the dome at the bottom.
+- **No banding in the page's shade.** The 16-bit screen showed the page's soft fade as stripes. The fade is now
+  dithered: a 4 by 4 pattern mixes the two nearest shades pixel by pixel, so it reads as smooth. The number
+  pickers lost their wheel shading too: numbers on the flat page, only dimmer to the sides.
+- **Screensaver settings in one place.** "Screens with a code" left Display; its extra wait is the fourth row of
+  the screensaver screen ("With a code, wait another"). The rows line up one above another, each with a plain check
+  mark that is bright when on and faint when off, with no circle. Shorter words: Dim after, Screensaver after,
+  Off after. Done is the dome at the bottom.
+- **Home is only the choices.** No "Do you have a wallet already?", no version, dev or Wi-Fi line. At the top is
+  the mark: the start-up ring with its ball on top, no word. The start-up animation has no word either. The
+  version shows under Settings now. Four mark options are on the preview page.
+- **Any text, and new names.** On this puck: Any text (first), Spin a seed, Mnemonic phrase (was New words).
+  Any text offers Make me a poem or Type my own, with no word count to pick: either gives a 12-word seed, the
+  same as the app. Type my own is new: a ring of letters with a space, the text in the middle, a word count,
+  delete, Done and Back. I have a wallet now starts with Type my text, the same typing, for a seed from any
+  words or a poem written on paper; then Type my words (a mnemonic), Seed by sound and Load from SD.
+- **Back goes back one screen.** From the word count it goes to the screen before (it went Home); from a poem to
+  Any text; from listening to where the listening started.
+- **Bigger, shorter words.** Making the seed: the percentage large and one line, "Slow on purpose, so every guess
+  at your text is slow too". The fingerprint screen: the fingerprint large, then "Write it by your words" or
+  "Check it on your paper". The poem page lost its two small heading lines, so the poem has more room.
+- **Watch key:** "Scan with the cards app" (a phone's camera app can't use it). The question asks whether the
+  cards app has it yet.
+- **Listening shows it is listening.** A live wave of what the microphone hears sits at the top, over "Scan, then
+  play the chirps". The bottom dome says Back. The sound test has the wave too.
+- **Addresses and Choose coins as marbles.** Every coin is a small marble in its logo's colour with its ticker
+  (BTC, ETH, SOL...); tap one for its address card. Choose coins rings the chosen ones and stays open to tap more.
+  Up to 18 marbles fit a screen now; past seven they are all one size.
+- Left as is: the light square behind codes. It is the palette's light colour, not white, and keeps the codes
+  scanning at once; a dark code on a light page is what phone readers expect.
+- Not tried on the board yet.
+
 ## v1.0.314 (2026-12-24), development build
 
 - **Update software moved into Settings** (Ofir 14:39). Home keeps only the main choices: Sign a payment, Watch
