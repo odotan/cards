@@ -307,7 +307,7 @@
     if (!(U && U.camera)) { if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } return; }
     scanPre(); go('scan');
   }
-  function scanPre() { camMsg = 'Point the camera at a watch key, BIP39 words or a private key'; }
+  function scanPre() { camMsg = ''; }   // v1.1.379 (Ofir 03:58): no hint text; only progress or a camera problem shows
   function camStart() {
     const U = window.WALLET_UI; if (!U || !U.camera || camView) return;
     camBox = document.createElement('div'); camBox.id = 'cz_cam'; root.append(camBox); placeCam();

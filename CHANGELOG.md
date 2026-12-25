@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.379 (2026-12-25)
+The scan screen shows no hint text under the circle any more (Ofir 03:58). Text appears there only to show progress on a code in several parts, or when the camera can't start.
+
 ## v1.1.378 (2026-12-25)
 - **Scan window centred (Ofir 03:56):** the round camera view sits exactly in the middle of the circle.
 - **Camera buttons back, iOS style (Ofir 03:57):** the lens picker and the camera swap are back at the bottom of the round window. The picker has no frame round it, as in the iPhone Camera app: the lenses not in use are plain numbers, and the one in use has its number and × in a grey circle. Every scan in the circle view uses this one window.
