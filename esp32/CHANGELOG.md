@@ -3,6 +3,30 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.400 (2026-12-25)
+
+Smoother motion: what held the picture up is out of its way (Ofir 08:49: "Everything is still super jittery").
+
+Found by reading how a frame reaches the screen. Four things made frames long and uneven:
+
+- The screen sits turned by 90 degrees on this board, and a turned picture took a slow road: drawn in the slow outside
+  memory, read back sideways, sent as one rectangle round everything that had moved, with nothing else done until it
+  had gone. Now each piece is drawn and turned in the fast inside memory and goes out while the next is drawn. Angles
+  that are not a quarter turn send only what changed, too.
+- The touch chip sleeps when nobody touches it and then doesn't answer. Every ask, 60 times a second, waited for it and
+  wrote error lines to the USB log, in between frames. A task of its own on the other core asks it now, without the log.
+- The marbles and the picture ran on two clocks, 16 and 15 ms, so now and then a frame showed no step, or two. Each
+  step is now drawn at once, one step a frame, in the menus, the Game and Sing.
+- Sing waited for the microphone before each frame. It listens on the other core now.
+
+Also: the big word tables of the poem moved to the outside memory and the picture's strips are 40 lines, which leaves the
+inside memory, nearly full before, to the drawing; the cache for code is 32 KB, was 16; the page's sheen is laid in
+wider strips.
+
+- About shows how smooth the newest motion was, for the menus, the Game and Sing: frames a second, the time a frame
+  takes, and the slowest one. Play first, then look. Display > Frame rate also shows the time spent drawing each frame.
+- Display > Attraction works in the Game too.
+
 ## v1.1.399 (2026-12-25)
 
 A flat look you can switch on, and plain address cards.

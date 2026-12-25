@@ -11,6 +11,14 @@
 #include "pbkdf2.h"
 #include "bip39.h"
 #include "memzero.h"
+/* The big working tables live in the puck's slow outside memory: they are read once in a while, and the fast inside
+   memory is what the picture is drawn in. */
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define SLOW_MEM EXT_RAM_BSS_ATTR
+#else
+#define SLOW_MEM
+#endif
 
 typedef struct {
     double bits; int bip_left;
@@ -35,8 +43,8 @@ static void use(st_t *s, const char *w) { if (s->n_used < 96) s->used[s->n_used+
 /* pickNoun: among the entries that fit the BIP-39 budget, those not used yet if any. */
 static const char *pick_noun(st_t *s, const poem_list *l) {
     const char *from[4096]; int nf = 0, nopt = 0;
-    static const char *opt[4096];
-    static int opt_i[4096];
+    static SLOW_MEM const char *opt[4096];
+    static SLOW_MEM int opt_i[4096];
     for (int i = 0; i < l->n && nopt < 4096; i++) if (l->bip[i] <= s->bip_left) { opt_i[nopt] = i; opt[nopt++] = l->w[i]; }
     for (int i = 0; i < nopt; i++) if (!used(s, opt[i])) from[nf++] = opt[i];
     const char **src = nf ? from : opt; int n = nf ? nf : nopt;
@@ -106,7 +114,7 @@ static void things(st_t *s, const char *const *fam, int fam_n, rset *ur, char *o
     l = strlen(o); snprintf(o + l, cap - l, " %s", r);
 }
 /* The rhyme families of things, with the words made from a BIP-39 word left out, and only those still two or more. */
-static const char *tf_w[4096]; static int tf_off[512], tf_n[512], tf_count = -1;
+static SLOW_MEM const char *tf_w[4096]; static SLOW_MEM int tf_off[512], tf_n[512]; static int tf_count = -1;
 static void things_families(void) {
     if (tf_count >= 0) return;
     int w = 0; tf_count = 0;

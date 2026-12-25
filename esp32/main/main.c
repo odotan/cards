@@ -48,6 +48,6 @@ void app_main(void) {
     for (;;) {
         ui_poll();
         uint32_t wait = lv_timer_handler();
-        vTaskDelay(pdMS_TO_TICKS(wait < 5 ? 5 : wait > 30 ? 30 : wait));
+        vTaskDelay(pdMS_TO_TICKS(wait < 1 ? 1 : wait > 30 ? 30 : wait));
     }
 }

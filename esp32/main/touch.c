@@ -7,6 +7,7 @@
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
 #include "driver/gpio.h"
+#include "esp_log.h"
 #include "lvgl.h"
 #include "board.h"
 #include "touch.h"
@@ -17,10 +18,22 @@ static i2c_master_dev_handle_t dev;
 static i2c_master_bus_handle_t bus;
 static bool swallow;
 
+/* A task of its own asks the chip, on the other core. A sleeping chip doesn't answer, and each try then waits for the
+   wires and writes error lines to the USB log; that used to stand in the way of the picture, 60 times a second. */
+static volatile uint32_t newest;                           /* 0: no finger; else 1 << 31 | x << 12 | y, in one word */
+static void touch_task(void *arg) {
+    for (;;) {
+        uint8_t reg = 0x02, b[5]; uint32_t v = 0;
+        if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK && (b[0] & 0x0f))
+            v = 1u << 31 | (uint32_t)((b[1] & 0x0f) << 8 | b[2]) << 12 | (uint32_t)((b[3] & 0x0f) << 8 | b[4]);
+        newest = v;
+        vTaskDelay(pdMS_TO_TICKS(8));
+    }
+}
 static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
-    uint8_t reg = 0x02, b[5];
-    if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK && (b[0] & 0x0f)) {
-        int x = ((b[1] & 0x0f) << 8) | b[2], y = ((b[3] & 0x0f) << 8) | b[4];
+    uint32_t v = newest;
+    if (v) {
+        int x = (v >> 12) & 0xfff, y = v & 0xfff;
         int a = display_angle();
         if (a) {                                          /* the picture is turned: turn the touch back */
             float r = a * 3.14159265f / 180.0f, c = cosf(r), s = sinf(r), dx = x - 180, dy = y - 180;
@@ -45,6 +58,8 @@ void touch_start(void) {
     ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
     i2c_device_config_t dc = { .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = TP_ADDR, .scl_speed_hz = 400000 };
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &dc, &dev));
+    esp_log_level_set("i2c.master", ESP_LOG_NONE);         /* no answer from a sleeping chip is not news */
+    xTaskCreatePinnedToCore(touch_task, "touch", 3072, NULL, 3, NULL, 1);
     lv_indev_t *in = lv_indev_create();
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(in, read_cb);

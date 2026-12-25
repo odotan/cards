@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.400 (2026-12-25)
+The puck's motion, smoother. The web app itself is as in 1.1.399.
+
+- Puck (Ofir 08:49: "Everything is still super jittery"): the picture no longer goes through the slow outside memory, and no longer waits for the touch chip or the microphone, and every step of the marbles is drawn at once. Settings > Extras > About shows the frames a second and the slowest frame. The whole story is in esp32/CHANGELOG.md.
+- Puck 1.1.400: esp32/release/puck-v1.1.400.bin (sha256 db909ffb8c261174842219e26f12e5c85d41c9162f160bb5a1892a110ad0af51).
+
 ## v1.1.399 (2026-12-25)
 A flat look you can switch on under Settings.
 

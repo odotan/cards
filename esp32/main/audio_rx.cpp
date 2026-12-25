@@ -188,6 +188,24 @@ extern "C" int mic_pitch(int *hz) {
     return level;
 }
 
+/* Sing's ear: a task on the other core that reads the microphone and works out the note, so the picture never waits
+   for sound (each read had held it up for as long as the sound lasts). */
+static TaskHandle_t pitch_task; static volatile bool pitch_on; static volatile int pitch_hz, pitch_loud;
+static void pitch_loop(void *arg) {
+    while (pitch_on) { int hz = 0, loud = mic_pitch(&hz); pitch_hz = hz; pitch_loud = loud; vTaskDelay(1); }
+    pitch_task = NULL; vTaskDelete(NULL);
+}
+extern "C" void mic_pitch_start(int mic) {
+    mic_monitor_open(mic); pitch_hz = pitch_loud = 0; pitch_on = true;
+    if (!pitch_task && xTaskCreatePinnedToCore(pitch_loop, "pitch", 4096, NULL, 4, &pitch_task, 1) != pdPASS) pitch_task = NULL;
+}
+extern "C" int mic_pitch_now(int *hz) { *hz = pitch_hz; return pitch_loud; }
+extern "C" void mic_pitch_stop(void) {
+    pitch_on = false;
+    for (int i = 0; i < 40 && pitch_task; i++) vTaskDelay(pdMS_TO_TICKS(5));   /* it is done with the microphone before that closes */
+    mic_monitor_close();
+}
+
 /* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. */
 #define WAVE_N 32
 static int16_t live_wave[WAVE_N];

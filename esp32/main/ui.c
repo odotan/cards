@@ -169,10 +169,11 @@ static void shade_tree(lv_obj_t *o) {
 }
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
 /* The page's sheen without banding (Ofir, Dec 24): the 16-bit screen has too few shades for a smooth fade, so the
-   fade shows as stripes. A 4-pixel-wide strip of the whole fade is worked out with ordered dithering (a 4x4 Bayer
+   fade shows as stripes. A 16-pixel-wide strip of the whole fade is worked out with ordered dithering (a 4x4 Bayer
    pattern mixes the two nearest shades pixel by pixel) and tiled across the page. Made again when the palette
    changes. */
-static uint16_t sheen_px[4 * 360];
+#define SHEEN_W 16                                         /* wide enough that laying the strips side by side costs little */
+static uint16_t sheen_px[SHEEN_W * 360];
 static lv_image_dsc_t sheen_img;
 static uint32_t sheen_for = 0xFFFFFFFF;
 static const void *sheen_tile(void) {
@@ -183,17 +184,17 @@ static const void *sheen_tile(void) {
         for (int y = 0; y < 2 * LCD_R; y++) {
             float f = y / (float)(2 * LCD_R - 1);
             float rr = t.red + (b.red - t.red) * f, gg = t.green + (b.green - t.green) * f, bb = t.blue + (b.blue - t.blue) * f;
-            for (int x = 0; x < 4; x++) {
-                float d = (bayer[y & 3][x] + 0.5f) / 16.0f;
+            for (int x = 0; x < SHEEN_W; x++) {
+                float d = (bayer[y & 3][x & 3] + 0.5f) / 16.0f;
                 int r5 = (int)(rr / 255.0f * 31 + d), g6 = (int)(gg / 255.0f * 63 + d), b5 = (int)(bb / 255.0f * 31 + d);
                 if (r5 > 31) r5 = 31;
                 if (g6 > 63) g6 = 63;
                 if (b5 > 31) b5 = 31;
-                sheen_px[y * 4 + x] = (uint16_t)((r5 << 11) | (g6 << 5) | b5);
+                sheen_px[y * SHEEN_W + x] = (uint16_t)((r5 << 11) | (g6 << 5) | b5);
             }
         }
         sheen_img.header.magic = LV_IMAGE_HEADER_MAGIC; sheen_img.header.cf = LV_COLOR_FORMAT_RGB565;
-        sheen_img.header.w = 4; sheen_img.header.h = 2 * LCD_R; sheen_img.header.stride = 8;
+        sheen_img.header.w = SHEEN_W; sheen_img.header.h = 2 * LCD_R; sheen_img.header.stride = SHEEN_W * 2;
         sheen_img.data = (const uint8_t *)sheen_px; sheen_img.data_size = sizeof sheen_px;
         sheen_for = key;
         lv_image_cache_drop(&sheen_img);
@@ -2103,6 +2104,10 @@ static void mm_remember(void) {
     for (int i = 0; i < mm_n; i++) { mm_seen[k].x[i] = (int16_t)lrintf(mm[i].x); mm_seen[k].y[i] = (int16_t)lrintf(mm[i].y); }
 }
 static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; mm_saver = false; }   /* the old screen goes after the new one is up */
+/* One step, one frame: the picture is drawn right after the marbles have moved. On timers of their own, 16 ms for the
+   marbles and 15 for the picture, a frame now and then showed no step, or two. */
+static void mm_tick(lv_timer_t *t);
+static void mm_play(lv_timer_t *t) { mm_tick(t); lv_refr_now(NULL); }
 static void mm_tick(lv_timer_t *t) {
     /* Real gravity (Ofir, Dec 24): the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
        1 g (9.8 m/s^2) is 77,000 px/s^2 and a marble falls across the screen in about a tenth of a second. Small
@@ -2241,7 +2246,7 @@ static void mm_grow_done(lv_anim_t *a) {
     if (mm_grow_src && lv_screen_active() == mm_scr) for (int i = 0; i < mm_n; i++) if (mm[i].b == mm_grow_src && i != mm_back_k) {
         lv_obj_remove_flag(mm_grow_src, LV_OBJ_FLAG_HIDDEN);   /* its tap stayed on this screen (Frame rate): the marble is back, */
         scr_bg = mm_cur_bg; scr_ink = mm_cur_ink; int sk = mm_seen_find(mm_items, mm_n); if (sk >= 0) mm_seen[sk].opened = -1;   /* the screen's colours too */
-        mm_still = 0; mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL); break;
+        mm_still = 0; mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL); break;
     }
     mm_grow_src = NULL;
     if (mm_grow_o) { lv_obj_delete(mm_grow_o); mm_grow_o = NULL; mm_grow_l = NULL; }
@@ -2307,7 +2312,7 @@ static void mm_let_fall(void) {
     for (int i = 0; i < mm_n; i++) { any |= mm[i].pinned; mm[i].pinned = false; }
     if (!any) return;
     mm_still = 0; mm_clock(); if (mm_n && mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
-    if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+    if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
 }
 /* Moving the marbles (Ofir, Dec 24): a finger can drag a marble anywhere; the others make room. Let go, it drops back
    to the pile, or slides first if it was thrown (Ofir 2026-12-25 08:21: "I can just move the things and they don't drop
@@ -2344,7 +2349,7 @@ static void mm_touch(lv_event_t *e) {
         b->x = nx; b->y = ny; b->in = true;
         lv_obj_set_pos(o, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
         mm_still = 0; mm_clock(); if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
-        if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);   /* the others move out of the way */
+        if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);   /* the others move out of the way */
         return;
     }
     if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
@@ -2354,7 +2359,7 @@ static void mm_touch(lv_event_t *e) {
             float v = sqrtf(mm_fvx * mm_fvx + mm_fvy * mm_fvy), cap = v > 3000 ? 3000 / v : 1;
             if (v > 80) { b->glide = true; b->vx = mm_fvx * cap; b->vy = mm_fvy * cap; }   /* thrown: it slides on, then falls */
             mm_still = 0; mm_clock(); if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
-            if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+            if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
             return;
         }
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
@@ -2447,6 +2452,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
 #define MM_SX(i) ((i) < 7 ? (int)(int8_t[]){ -18, 34, -46, 52, -6, 20, -30 }[i] : (int)((i) * 37 % 100) - 50)
 #define MM_SVX(i) ((i) < 7 ? (int)(int8_t[]){ 30, -60, 80, -90, 20, -40, 60 }[i] : (int)((i) * 53 % 180) - 90)
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
+    display_motion(MOTION_MENU);
     mm_stop(); mm_brake = false; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
     {   /* back on a screen seen before, not zoomed into: it shows in the colours it was opened in */
         int k = mm_pop_next ? -1 : mm_seen_find(items, n);
@@ -2588,7 +2594,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         for (int i = 0; i < nw; i++) lv_obj_move_foreground(words[i]);
     }
     if (mm_popped) { mm_popped = false; mm_remember(); }   /* already at rest: no physics to run */
-    else mm_timer = lv_timer_create(mm_tick, 16, NULL);
+    else mm_timer = lv_timer_create(mm_play, 16, NULL);
     for (int i = 0; i < n; i++) if (mm[i].home) { mm_arc_rise(mm[i].b); arc_scr = s; }
     return s;
 }
@@ -3991,7 +3997,8 @@ static void gm_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(gm_last); gm_last = lv_tick_get(); ms = LV_CLAMP(4, ms, 50);
     if (gm_rest) { gm_prev = gm_p; return; }
     const int subs = 16;
-    const float g = 77000, dt = ms / 1000.0f / subs, slow = 2.5f * g * dt + 60;   /* slower than this, a touch is a rest and does not bounce */
+    const float g = 77000 * mm_attract[LV_CLAMP(1, set_attract, 5) - 1], dt = ms / 1000.0f / subs,   /* Display > Attraction, as on the menus */
+                slow = 2.5f * g * dt + 60;   /* slower than this, a touch is a rest and does not bounce */
     const float roll = expf(-6.0f * dt);                    /* touching something, a marble loses its speed in about a sixth of a second */
     float fvx = 0, fvy = 0;
     if (gm_down) { fvx = (gm_p.x - gm_prev.x) * 1000.0f / ms; fvy = (gm_p.y - gm_prev.y) * 1000.0f / ms; }   /* the finger's speed */
@@ -4041,6 +4048,7 @@ static void gm_tick(lv_timer_t *t) {
         if (still) { gm_rest = true; for (int i = 0; i < gm_n; i++) gm[i].vx = gm[i].vy = 0; }
     }
 }
+static void gm_play(lv_timer_t *t) { bool lay = gm_rest; gm_tick(t); if (!lay) lv_refr_now(NULL); }   /* one step, one frame, as mm_play */
 static void gm_touch(lv_event_t *e) {
     lv_event_code_t c = lv_event_get_code(e);
     lv_indev_t *in = lv_indev_active(); if (!in) return;
@@ -4069,7 +4077,8 @@ static void screen_game(lv_event_t *e) {
     for (int k = 0; k < 5; k++) lv_obj_add_event_cb(s, gm_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_LONG_PRESSED }[k], NULL);
     for (int k = 0; k < 12; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
     game_popup(s);
-    gm_timer = lv_timer_create(gm_tick, 16, NULL);
+    display_motion(MOTION_GAME);
+    gm_timer = lv_timer_create(gm_play, 16, NULL);
     show(s);
 }
 /* ---------------- Sing: the microphone game (Ofir 02:05) ----------------
@@ -4090,7 +4099,7 @@ static bool sg_hit[SG_GATES], sg_passed[SG_GATES]; static int sg_points, sg_flas
 #define SG_R 15
 #define SG_GAP 116
 #define SG_W 26
-static void sg_stop(void) { if (sg_timer) { lv_timer_delete(sg_timer); sg_timer = NULL; } mic_monitor_close(); }
+static void sg_stop(void) { if (sg_timer) { lv_timer_delete(sg_timer); sg_timer = NULL; } mic_pitch_stop(); }
 static void sg_gone(lv_event_t *e) { if (lv_event_get_target(e) == sg_scr) { sg_stop(); sg_scr = NULL; } }
 static void sg_place_gate(int g) {
     float top = sg_gy[g] - SG_GAP / 2.0f, bot = sg_gy[g] + SG_GAP / 2.0f;
@@ -4105,11 +4114,11 @@ static void sg_new_gate(int g, float x) {
 static void sg_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(sg_last); sg_last = lv_tick_get(); if (ms > 80) ms = 80;
     float dt = ms / 1000.0f;
-    int hz = 0, loud = mic_pitch(&hz);
+    int hz = 0, loud = mic_pitch_now(&hz);
     float top = 44, bottom = 2 * LCD_R - 44;
     if (hz >= 80 && hz <= 1000) {                         /* a note: the marble goes to its height */
         float l = log2f((float)hz);
-        sg_mid += (l - sg_mid) * 0.015f;                  /* the range follows the voice, slowly */
+        sg_mid += (l - sg_mid) * 0.45f * dt;                  /* the range follows the voice, slowly */
         float want = LCD_R - (l - sg_mid) / 0.5f * (LCD_R - top);
         if (want < top) want = top;
         if (want > bottom) want = bottom;
@@ -4167,6 +4176,7 @@ static void sg_tick(lv_timer_t *t) {
         lv_obj_set_size(sg_dust[i], 2 * dr, 2 * dr); lv_obj_set_pos(sg_dust[i], x, y);
     }
 }
+static void sg_play(lv_timer_t *t) { sg_tick(t); lv_refr_now(NULL); }
 static void sing_close(lv_event_t *e) { sg_stop(); game_exit(); }
 static void screen_sing(lv_event_t *e) {
     lv_obj_t *s = new_screen();
@@ -4198,9 +4208,10 @@ static void screen_sing(lv_event_t *e) {
     lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_fade_out(h, 600, 3200);
     game_popup(s);
-    mic_monitor_open(setting_mic() ? setting_mic() : 1);
+    mic_pitch_start(setting_mic() ? setting_mic() : 1);   /* it listens on its own, so the picture never waits for it */
     sg_last = lv_tick_get();
-    sg_timer = lv_timer_create(sg_tick, 33, NULL);
+    display_motion(MOTION_SING);
+    sg_timer = lv_timer_create(sg_play, 16, NULL);
     show(s);
 }
 static void screen_wheel(lv_event_t *e);
@@ -4309,6 +4320,13 @@ static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the v
     lv_obj_t *d = text(s, PUCK_BUILD[0] ? "Development build, with software updates over Wi-Fi" : "Final build, no Wi-Fi", &lv_font_montserrat_16, 250);
     lv_obj_set_style_text_color(d, SOFT, 0); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 166);
     /* Ofir 03:37: no GitHub address on any screen for now */
+    char b[200] = "Move some marbles, then look here for the frame times."; int o = 0;   /* how smooth the newest motion was, to read out to us */
+    static const char *const kind[MOTION_KINDS] = { NULL, "Menus", "Game", "Sing" };
+    for (int k = 1; k < MOTION_KINDS; k++) { frame_times m;
+        if (display_motion_times(k, &m) && m.frame_us) o += snprintf(b + o, sizeof b - (size_t)o, "%s%s: %u fps, %u ms, slowest %u ms", o ? "\n" : "", kind[k],
+                                                       (unsigned)(1000000 / m.frame_us), (unsigned)(m.frame_us + 500) / 1000, (unsigned)(m.worst_us + 500) / 1000); }
+    display_motion(MOTION_OTHER);
+    lv_obj_t *f = text(s, b, &lv_font_montserrat_14, 290); lv_obj_set_style_text_color(f, SOFT, 0); lv_obj_align(f, LV_ALIGN_TOP_MID, 0, 220);
     add_back(s, screen_set_extras);
     show(s);
 }
@@ -4328,21 +4346,21 @@ static const menu_do set_does[] = {                         /* Settings: what ea
 };
 static menu_item set_items[MM_MAX]; static int set_n;
 /* Frame rate: a small count in the corner of every screen, frames sent each second, to tune scrolling by. */
-static lv_obj_t *fps_label; static lv_timer_t *fps_timer; static uint32_t fps_last;
+static lv_obj_t *fps_label; static lv_timer_t *fps_timer; static uint32_t fps_last, fps_busy;   /* the ms: drawing and sending one frame */
 static void fps_tick(lv_timer_t *t) {
-    uint32_t f = display_frames();
-    if (fps_label) lv_label_set_text_fmt(fps_label, "%u fps", (unsigned)(f - fps_last));
-    fps_last = f;
+    uint32_t f = display_frames(), b = display_busy_us(), n = f - fps_last;
+    if (fps_label) { if (n) lv_label_set_text_fmt(fps_label, "%u fps, %u ms", (unsigned)n, (unsigned)((b - fps_busy) / n + 500) / 1000); else lv_label_set_text(fps_label, "0 fps"); }
+    fps_last = f; fps_busy = b;
 }
 static void fps_toggle(lv_event_t *e) {
     if (fps_label) { lv_obj_delete(fps_label); fps_label = NULL; lv_timer_delete(fps_timer); fps_timer = NULL; return; }
     fps_label = lv_label_create(lv_layer_top());
-    lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_20, 0);   /* like the app's other numbers: no box, the base blues */
+    lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_16, 0);   /* like the app's other numbers: no box, the base blues */
     lv_obj_set_style_text_color(fps_label, lv_color_mix(LIGHT, NAVY, 150), 0);   /* a mid blue that reads on the navy and on the light disc */
     lv_label_set_text(fps_label, "-- fps");
     lv_obj_align(fps_label, LV_ALIGN_TOP_MID, 0, 8);
     lv_obj_remove_flag(fps_label, LV_OBJ_FLAG_CLICKABLE);
-    fps_last = display_frames();
+    fps_last = display_frames(); fps_busy = display_busy_us();
     fps_timer = lv_timer_create(fps_tick, 1000, NULL);
 }
 static void screen_qr_wait(lv_event_t *e) {             /* screens with a code wait longer before the screensaver starts */
@@ -5263,7 +5281,7 @@ static void saver_show(void) {
         lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);   /* catches the waking tap */
         mm_saver = true; mm_still = 0; mm_saver_t0 = lv_tick_get();
         for (int i = 0; i < mm_n; i++) { mm_kick[i] = lv_tick_get() + i * 300; mm_wx[i] = mm_wy[i] = 0; }
-        mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+        mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
         return;
     }
     saver = lv_obj_create(lv_layer_top());
@@ -5278,7 +5296,7 @@ static void saver_hide(lv_timer_t *t) {
     if (saver && mm_saver) {                                /* the marbles fall back and settle: the screen is back */
         mm_saver = false; mm_brake = false; mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
         lv_obj_delete(saver); saver = NULL;
-        mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+        mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
         return;
     }
     if (saver) { mk_stop(); lv_obj_delete(saver); saver = NULL; }

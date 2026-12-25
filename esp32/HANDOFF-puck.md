@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.399)
+# Puck firmware: handoff (2026-12-25, after v1.1.400)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.399, one commit, web + esp32/,
-  release/puck-v1.1.399.bin, sha256 e8cc94ab843e3fff08994a49a67a18e60f73b70fc8bddd60ceb94704b12ec082.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.400, one commit, web + esp32/,
+  release/puck-v1.1.400.bin, sha256 db909ffb8c261174842219e26f12e5c85d41c9162f160bb5a1892a110ad0af51.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,17 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.400 changed (jitter)
+- display.c has three ways out: UPRIGHT, QUARTER (the usual: Rotation 0 is a 90-degree turn) and ANY_ANGLE. QUARTER draws
+  into strip 0 and turns into strip 1, all in internal memory. The cause was worked out from the code, not measured:
+  ask Ofir for the About numbers (Menus, Game, Sing: fps, ms, slowest). Goal 16 to 17 ms.
+- mm_play, gm_play, sg_play: step, then lv_refr_now(). Touch (touch.c) and Sing's pitch (audio_rx.cpp mic_pitch_start)
+  are tasks on core 1.
+- Internal memory: 77 KB left after linking (36 KB before). LV_ATTRIBUTE_FAST_MEM_USE_IRAM costs 63 KB: don't.
+  Build settings changed in sdkconfig.defaults; an old build-005/sdkconfig needs the same edits.
+- pf.c counts the changed pixels and host time of a frame for menus, Game and Sing.
+- If it still jitters: draw on both cores (LV_USE_OS FREERTOS, 2 draw units), or the panel's own sync if it is wired.
 
 ## What 1.1.398 changed
 - Back: marble screens opened by a zoom never ran their physics timer, so the arc stayed below the glass. It now rises by

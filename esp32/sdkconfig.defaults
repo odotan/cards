@@ -9,6 +9,8 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_SPIRAM_USE_MALLOC=y
 CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
+# big tables that are read now and then go to the outside memory (EXT_RAM_BSS_ATTR), leaving the inside for drawing
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
 CONFIG_COMPILER_OPTIMIZATION_PERF=y
@@ -48,3 +50,5 @@ CONFIG_LV_BUILD_EXAMPLES=n
 CONFIG_LV_USE_DEMO_WIDGETS=n
 # Up to about 60 frames a second, and the touch read as often (LVGL reads the touch on the same timer)
 CONFIG_LV_DEF_REFR_PERIOD=15
+# Twice the cache for code (32 KB): drawing runs through far more than 16 KB of it, and every miss is a wait for the flash
+CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
