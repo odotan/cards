@@ -18,7 +18,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 5 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
@@ -65,8 +65,10 @@
   function stopSnore() { if (!snore) return; clearTimeout(snore.timer); try { snore.out.gain.setTargetAtTime(0, actx.currentTime, .08); const o = snore.out; setTimeout(() => o.disconnect(), 400); } catch (e) {} snore = null; }
   function sleepTick(dt) {
     idle += dt;
-    const dimS = getSet('dim_s'), offS = getSet('off_s');
-    const lvl = getSet('dim_on') === 1 && idle > dimS ? (getSet('off_on') === 1 && idle > dimS + offS ? 2 : 1) : 0;
+    // v1.0.358 (Ofir 03:16): he falls asleep first, before the screen dims: eyes close after sleep_s, the page dims
+    // dim_s after that and goes dark off_s after that (short test timings for now, in shared/settings.js)
+    const slS = getSet('sleep_s'), dimS = getSet('dim_s'), offS = getSet('off_s');
+    const lvl = getSet('dim_on') !== 1 || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
     if (lvl && !asleep) startSnore();
     asleep = lvl;
   }
@@ -561,7 +563,7 @@
     }
     placeCam();
     draw();
-    dimNow += ((asleep === 2 ? .82 : asleep === 1 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
+    dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
     requestAnimationFrame(loop);
   }

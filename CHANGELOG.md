@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.358 (2026-12-25)
+He falls asleep before the screen dims (Ofir 03:16). With no touch for 5 seconds the eyes close and the sleep sounds start, with the screen still bright. 5 seconds later the screen dims, and 10 seconds after that it goes dark. These are short timings for testing, kept in the shared settings list (new sleep_s, and dim_s and off_s now count from the step before), so the puck gets the same ones. Your phone's own dimming is set by the phone, not the page.
+
 ## v1.0.357 (2026-12-25)
 - **Pinch a marble again (Ofir 03:15):** two fingers that both start on the same marble make it bigger or smaller, as in v1.0.344. A pinch anywhere else zooms the view. A spread with your fingers around a marble that opens a screen, past about 1.6 times, opens that screen with the usual zoom. A pinch out on a screen past the first still goes Back.
 - **First screen (Ofir 03:16):** the "Phrase to seed" title and the line under it are gone from inside the circle, where the marbles covered them. The name shows under the circle, with the version.
