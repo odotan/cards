@@ -3,6 +3,7 @@
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
+  "brightness": { "default": 50, "note": "per cent, 5 to 100; Ofir 2026-12-25 08:26: the default brightness should be 50%. The puck only: a web page cannot set a screen's light", "screen": "Display > Brightness" },
   "caps": { "default": 0, "values": [0, 1], "names": ["Normal", "Capitals"], "screen": "Display > Letters" },
   "inertia": { "default": 3, "values": [1, 2, 3, 4, 5], "drag": [7.0, 5.0, 3.2, 2.1, 1.3], "friction": [320, 240, 170, 115, 75], "note": "friction is the puck's steady slow-down while gliding, px/s^2; the app uses drag only", "screen": "Display > Inertia" },
   "attract": { "default": 3, "values": [1, 2, 3, 4, 5], "scale": [0.35, 0.5, 0.65, 0.85, 1.1], "screen": "Display > Attraction", "note": "Ofir 2026-12-25 03:35: how hard gravity pulls the marbles together; scale times the app's full gravity (3600 px/s^2 at the app's size); the old feel was 1.0; collisions now keep 0.72 of the closing speed as bounce, not 0.5" },

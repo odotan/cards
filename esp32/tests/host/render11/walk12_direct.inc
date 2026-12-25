@@ -1,0 +1,33 @@
+
+#define D(name, code) { home(); have_seed = true; code; direct(name); }
+    static pay_summary P0; memset(&P0, 0, sizeof P0); P0.coin = &COINS[0]; P0.n_sends = 1; P0.sends[0].amount = 1234567; strcpy(P0.sends[0].address, "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"); P0.fee = 1400; P0.change = 99999;
+    heard_locked = true;
+    D("check a payment", pending_text = strdup("x"); screen_check(&P0));
+    D("signed code, kept seed", qr_back = flow_ready; qr_next = NULL; screen_qr("On the phone: scan this, then Send", "CARDS:SIGNED1:0200000001ABCDEF0123456789ABCDEF0123456789", NULL));
+    D("signed code, seed used once", qr_back = flow_ready; qr_next = flow_after_sign; screen_qr("On the phone: scan this, then Send", "CARDS:SIGNED1:0200000001ABCDEF0123456789ABCDEF0123456789", NULL));
+    D("show the watch key, from the flow", flow_show_watch(NULL));
+    D("sent?", seed_once = true; flow_after_sign(NULL)); seed_once = false;
+    D("ready to sign, kept seed", flow_ready(NULL));
+    D("ready to sign, used once", seed_once = true; flow_ready(NULL)); seed_once = false;
+    D("wipe the puck?", flow_wipe_ask(NULL));
+    D("the puck is empty", flow_empty());
+    D("watch key question", flow_watch_ask());
+    D("listen for a payment", listen_pay(NULL));
+    D("new seed", confirm_seed(strdup(TW), "New seed"));
+    D("seed heard", confirm_seed(strdup(TW), "Seed heard"));
+    D("poem, change a word", poem_start(12); run(500); { const char *w = NULL; char b[40]; for (const char *q = poem_text; *q && !w; ) { while (*q && !isalpha((unsigned char)*q)) q++; int n = 0; while (isalpha((unsigned char)q[n]) && n < 39) n++; memcpy(b, q, n); b[n] = 0; if (n && (pe_list = pe_find(b))) { w = b; pe_at = q - poem_text; pe_len = n; } q += n; } snprintf(pe_line, sizeof pe_line, "%s", "the line"); if (w) pe_open(b); });
+    D("poem, making the seed", poem_start(12); poem_written(NULL));
+    D("word list", tw_start(12); tw_letter(12); tw_open_list(NULL));
+    D("practice done", tw_practice = true; snprintf(tw_words, sizeof tw_words, "%s", TW); tw_finish()); tw_practice = false;
+    D("check the words", snprintf(tw_words, sizeof tw_words, "abandon abandon"); tw_finish());
+    D("private key warning", addr_coin = 1; key_warning(NULL));
+    D("private key", addr_coin = 1; key_show(NULL));
+    D("address, big code", addr_coin = 1; card_show(LV_SCR_LOAD_ANIM_FADE_IN); run(500); addr_qr(NULL));
+    D("exported", export_now(NULL));
+    D("export?", screen_export(NULL));
+    D("deleted", wipe_what = 0; wipe_now()); load_seed(TW, "");
+    D("card erased", wipe_what = 1; wipe_now());
+    D("microphone failed", listen_mode = LISTEN_PAYMENT; mic_failed());
+    D("not a payment", listen_mode = LISTEN_PAYMENT; heard(strdup("hello")));
+    D("mic_setup", mic_from_settings = false; screen_mic_setup()); stop_setup_timer();
+    D("screen_setup", screen_setup()); stop_setup_timer();

@@ -66,7 +66,53 @@ window.SHARED_MENU = {
   "default": {
    "kind": "back",
    "label": "Back"
-  }
+  },
+  "rule": "Every screen has Back in its bottom arc, one screen back (Ofir 2026-12-25 08:21: 'virtually everything should have a back... the only reason it shouldn't have a back is if you started a process and you need to finish it'). Home shows its message instead. The only other screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
+  "no_back": [
+   {
+    "id": "splash",
+    "on": [
+     "puck"
+    ],
+    "why": "The opening: it goes on to Home by itself"
+   },
+   {
+    "id": "screen_setup",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: the puck needs to know which screen setting shows a picture before anything else can be seen"
+   },
+   {
+    "id": "mic_setup",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: picking the microphone, with no screen before it. From Settings > Sound it has Back"
+   },
+   {
+    "id": "restarting",
+    "on": [
+     "puck"
+    ],
+    "why": "After a factory reset: the puck is restarting"
+   },
+   {
+    "id": "game",
+    "on": [
+     "puck"
+    ],
+    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
+   },
+   {
+    "id": "sing",
+    "on": [
+     "puck"
+    ],
+    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
+   }
+  ],
+  "game_popup": "Long press to exit"
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "screens": {

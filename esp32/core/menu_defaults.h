@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: ab5fde2fff304bc83d1cc10f6a8978f934616b40cda0d312eabccb6ec4249572 */
+/* SHA-256 of shared/menu.js: 65df159b5a8b5fc8947bc0f3bf7abc5c29d2c206cded5bcd737764a7932fdbef */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -23,5 +23,15 @@ static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1 }, { "
 static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 7, MENU_I_settings }, { "display", "Display", 6, MENU_I_display }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
 #define MENU_SCREENS_N 10
 #define MENU_DOME_HOME "Welcome"   /* the bottom dome's message on Home */
+/* the screens without Back in the bottom arc (Home has its message), and why: */
+/*   splash: The opening: it goes on to Home by itself */
+/*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
+/*   mic_setup: First start: picking the microphone, with no screen before it. From Settings > Sound it has Back */
+/*   restarting: After a factory reset: the puck is restarting */
+/*   game: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
+/*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
+#define MENU_NO_BACK_N 6
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "splash", "screen_setup", "mic_setup", "restarting", "game", "sing" };
+#define MENU_GAME_POPUP "Long press to exit"
 static const char *const MENU_SAVER_WORDS[4] = { "Screensaver\nafter", "Dim\nafter", "Off\nafter", "With a QR code,\nwait another" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

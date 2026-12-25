@@ -3,6 +3,41 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.398 (2026-12-25)
+
+A Back you can see and use on every screen, steady marbles, and the notes Ofir gave by voice from 08:19 to 08:33.
+
+- Back (Ofir 08:21: "virtually everything should have a back... the only reason it shouldn't have a back is if you
+  started a process and you need to finish it"): on every screen opened by tapping a marble, the bottom arc had stayed
+  below the glass, so Settings, Create a wallet and some fifty more had no Back. The arc now rises by itself on every
+  screen, and Back always goes exactly one screen back. The rule and the short list of screens without it are in the
+  app's shared/menu.js (bottom_arc.no_back), and a screen that is neither on the list nor has a Back gets one by itself.
+  Cancel, OK, Hide, Not yet and Home buttons are gone; Back does their work.
+- Game and Sing have no arc: a long press leaves to Extras, one screen back, and "Long press to exit" shows for two
+  seconds when they open (Ofir 08:27). The iPod has the arc.
+- Game: the marbles no longer shake. They move by the real clock, small touches don't bounce, and once they lie still
+  they are left alone.
+- Marbles you move drop back down when you let go (Ofir: "there's no gravity"); a thrown one slides first. The Welcome
+  arc can no longer be dragged, and touching it moves nothing.
+- Sing: the little marbles lie at the bottom while it is quiet and are blown up by your voice, the louder the higher
+  and the bigger; before, a soft hum hardly moved them. Your marble follows the note more smoothly.
+- Palettes: a new palette now colours the screens already open too, and each palette's marble shows that palette's own
+  colour, as in the app. The one on now has its ring when the screen opens.
+- Going back, the screen shrinks into its marble more slowly and gently at both ends: 560 ms, was 330. The time is in the
+  app's shared/styles.js (zoom), for both.
+- Poem: a line too long for its row is split near its middle, its rows sit close, and a real new line has a gap
+  (Ofir 08:24). The rule is in shared/styles.js (poem).
+- Watch key and every other screen with a big code: the whole screen, sun and all, is in the code's own two colours
+  (Ofir 08:25: "like the sun is covered by a red background").
+- Brightness starts at 50%, from the app's shared/settings.js, on a new puck and after a factory reset.
+- Check before you sign shows the amount and the whole address at once: Hold to sign moved onto the right half of the
+  bottom arc, where it covered the address before.
+- Typing words, word by word, uses the screen's own colours; its writing hardly showed on the dark blue. Long titles
+  (How many words?, Word list practice) fit in one line inside the glass. Export and Show the private key show all
+  their words. My colors counts right ("Color 1 of 9", not "1 of 1"). The Back of About and Update software can be seen.
+- Two faults found while walking every screen by touch: Back from Make one stopped the puck, and every coin's marble
+  opened Bitcoin's address.
+
 ## v1.1.397 (2026-12-25)
 
 1.1.343-12 with Ofir's notes from 07:35 to 08:06. The puck and the web app now take their menus, colours and the bottom

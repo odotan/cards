@@ -62,7 +62,7 @@
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {};
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, GLOSS = ST.surface && ST.surface.flat ? 0 : 1, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -120,8 +120,8 @@
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
     x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r);
-    g.addColorStop(0, mix(pc, [255, 255, 255], dark ? .1 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], dark ? 0 : .1));
-    if (!busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
+    g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS));
+    if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.shadowColor = 'transparent';
     const f = ARC.arrow_fade, a = Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
     x.globalAlpha = a; x.strokeStyle = x.fillStyle = on;
@@ -152,7 +152,7 @@
     { name: 'Dracula', pairs: [['#BD93F9', '#282A36'], ['#8BE9FD', '#282A36'], ['#FF79C6', '#282A36'], ['#50FA7B', '#282A36'], ['#F1FA8C', '#282A36'], ['#FFB86C', '#282A36'], ['#FF5555', '#282A36']] }];
   const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : pal());
   const presetBase = p => p.pairs ? p.pairs[0].slice() : DEFAULT_BASE.slice();
-  let palOn = -1, livePal = null;
+  let livePal = null;
   // v1.0.370 (Ofir 03:41): on a screen no two marbles share a colour, and none takes the screen's own colour. Each
   // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
   // the same (the same light shade) count as one.
@@ -161,6 +161,11 @@
   // from the default palette.
   const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   function looksSame(a, b) { const p = rgbOf(a), q = rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db) < 25; }
+  // v1.1.398: a marble's colours remember which palette colour they are and which look, so a palette picked in Colors
+  // recolours the screens already open too (Ofir 08:31: "it looks like the palettes are not doing anything": the
+  // Palettes screen and the ones under it kept the old palette's colours until they were opened again)
+  const lookOf = (q, inv, ci) => { const c = inv ? [q[1], q[0]] : [q[0], q[1]]; if (ci !== undefined) { c.ci = ci; c.inv = inv; } return c; };
+  function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
   function tintBalls() {
     const P = pal(), n = P.length, th = theme(), used = [];
     const extra = (window.APP_PALETTE && window.APP_PALETTE.defaults && window.APP_PALETTE.defaults()) || [];
@@ -175,21 +180,26 @@
       free.forEach(b => { if (b.inv === undefined) b.inv = Math.random() < .5; });
       if (free.length >= 2 && free.every(b => b.inv === free[0].inv)) free[Math.floor(Math.random() * free.length)].inv = !free[0].inv;
     }
-    const look = (q, inv) => inv ? [q[1], q[0]] : q;
     for (const b of free) {
       let ci = (b.c || 0) % n, tries = 0, inv = !!b.inv;
-      while (taken(look(P[ci], inv)[0]) && taken(look(P[ci], !inv)[0]) && tries++ < n) ci = (ci + 1) % n;
-      if (taken(look(P[ci], inv)[0]) && !taken(look(P[ci], !inv)[0])) inv = !inv;   // the other look, when this one is taken
-      let shown = look(P[ci], inv);
+      while (taken(lookOf(P[ci], inv)[0]) && taken(lookOf(P[ci], !inv)[0]) && tries++ < n) ci = (ci + 1) % n;
+      if (taken(lookOf(P[ci], inv)[0]) && !taken(lookOf(P[ci], !inv)[0])) inv = !inv;   // the other look, when this one is taken
+      let shown = lookOf(P[ci], inv, ci);
       if (taken(shown[0])) { const f = extra.find(q => !taken(q[0])); if (f) shown = f; }
       b.ci = ci; b.shown = shown; used.push(shown[0]);
     }
   }
   function usePalette(base, pairs) {
     const A = window.APP_PALETTE; if (A && A.use) A.use(pairs); else if (A) A.save(pairs);
-    livePal = pairs.map(q => q.slice()); saveBase(base); circGrad = null; tintBalls();
+    livePal = pairs.map(q => q.slice()); saveBase(base); circGrad = null;
+    tints = tints.map(repaint); lastPress = repaint(lastPress);
+    for (const sv of saved) if (sv) { sv.tint = repaint(sv.tint); for (const b of sv.balls) b.pair = repaint(b.pair); }
+    tintBalls();
   }
-  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); palOn = i; for (const b of balls) if (b.preset !== undefined) b.on = b.preset === i; }
+  // the preset on now, by its colours, so it is marked from the first look (it was marked only after a tap)
+  const samePairs = (a, b) => a.length === b.length && a.every((q, i) => q[0].toUpperCase() === b[i][0].toUpperCase() && q[1].toUpperCase() === b[i][1].toUpperCase());
+  const presetOn = () => PRESETS.findIndex(p => samePairs(presetPairs(p), pal()));
+  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.on = b.preset === i; }
   const hex2 = v => Math.round(v).toString(16).padStart(2, '0');
   function hsv(h, s1, v1) { const f = n => { const k2 = (n + h / 60) % 6; return v1 - v1 * s1 * Math.max(0, Math.min(k2, 4 - k2, 1)); }; return '#' + [f(5), f(3), f(1)].map(q => hex2(q * 255)).join('').toUpperCase(); }
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
@@ -245,14 +255,14 @@
       palettes: { go: 'palettes' },
       make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
       mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(pal().map(q => q.slice())); myc = 0; } } }) }),
-    palettes: () => ({ zoom: 1.45, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: presetBase(p), preset: i, on: palOn === i, act: () => pickPreset(i) })) }),
+    palettes: () => ({ zoom: 1.45, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: presetBase(p), preset: i, on: presetOn() === i, act: () => pickPreset(i) })) }),
     make: () => ({ zoom: 1.35, title: 'MAKE A PALETTE', sub: 'Seven colors spread round the wheel from one', dots: () => made || [], dotsY: -.38, balls: [
-      { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); palOn = -1; goBack(); } } },
+      { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
     // My colors: each colour in turn, big in the middle; tap a colour on the rim to change it, or the big one for any colour
     // v1.1.397 (Ofir 08:04): no Done: the bottom arc is Back, and it keeps the colors as they are. The ring of colors runs
     // round the top and sides only, so the bottom arc has the bottom of the circle to itself.
-    mycol: () => ({ zoom: .98, title: '', backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); palOn = -1; } goBack(); }, balls: MYCOL_RING.map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .07, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
+    mycol: () => ({ zoom: .98, title: '', backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: MYCOL_RING.map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .07, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
       .concat([
         { label: 'Aa', big: true, rf: .29, fix: [0, -.05], pair: (cw && cw[myc]) || DEFAULT_BASE, note: (cw && myc > 0) ? 'Color ' + (myc + 1) + ' of ' + cw.length : 'Color 1 of ' + (cw ? cw.length : 1) + ', the base', act: mycPick },
         { label: '‹', rf: .11, fix: [-.5, -.05], c: 2, act: () => mycStep(-1) }, { label: '›', rf: .11, fix: [.5, -.05], c: 2, act: () => mycStep(1) },
@@ -351,6 +361,8 @@
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
   const ease = t => 1 - Math.pow(1 - t, 3);
+  const easeBack = t => t * t * (3 - 2 * t);   // v1.1.398 (Ofir 08:32): Back's zoom out starts and ends gently, and takes shared/styles.js zoom.back_ms
+  const backLeft = s1 => s1.e0 * (1 - easeBack(s1.t));   // how much of the zoom is left: from e0, where a pinch left the view (1 without one), to 0
   const k = () => unit / 390;                     // marbles and text grow with the circle's base size
 
   function build() {
@@ -419,7 +431,7 @@
     if (g && !calm && from.c !== null) {
       // v1.0.348: after a pinch out, the zoom out carries on from the size the pinch left the circle at
       const f = from.r / g.r, e = u !== 1 && f > 1 ? Math.max(0, Math.min(2, 1 + Math.log(u) / Math.log(f))) : 1;
-      shrink = { b: g, c: from.c, r0: from.r, t: 1 - Math.cbrt(e), p0, e0: e };   // e above 1 (zoomed in) starts the zoom out from further in
+      shrink = { b: g, c: from.c, r0: from.r, t: 0, p0, e0: e };   // e above 1 (zoomed in) starts the zoom out from further in
       if (p0) { panX = p0[0]; panY = p0[1]; }   // v1.1.386: it carries on from exactly where the pinch left the view
     }
   }
@@ -444,7 +456,8 @@
     const list = cur.balls.slice();
     // v1.1.395 (Ofir 07:28): the bottom arc is on every screen, from shared/menu.js: a message on Home, Back elsewhere.
     // v1.1.397 (Ofir 08:04): every Back is in it, on every screen; a screen may give its Back something to do first
-    const btm = MENU.bottom_arc ? (stack.length > 1 ? MENU.bottom_arc.default : MENU.bottom_arc.home) : (stack.length > 1 ? { kind: 'back', label: 'Back' } : null);
+    const noBack = MENU.bottom_arc && (MENU.bottom_arc.no_back || []).some(q => q.id === stack[stack.length - 1] && q.on.includes('web'));   // v1.1.398: every screen has Back but the few shared/menu.js lists (none on the web)
+    const btm = noBack ? null : MENU.bottom_arc ? (stack.length > 1 ? MENU.bottom_arc.default : MENU.bottom_arc.home) : (stack.length > 1 ? { kind: 'back', label: 'Back' } : null);
     if (btm) list.push({ label: btm.label, back: true, msg: btm.kind === 'message', act: btm.kind === 'back' ? (cur.backAct || goBack) : null, r: 0 });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
@@ -575,7 +588,7 @@
   function drawNests(R, scale) {
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
     const pc = hx(BACK_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
-    const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
+    const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = g; x.fill();
   }
   // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
   // blue first screen and its other marbles are still around it. Each level is mapped so that the marble you tapped is
@@ -597,7 +610,7 @@
       x.save(); x.transform(s, 0, 0, s, tx, ty);
       const tint = sv.tint, pr = tint === null || tint === undefined ? null : Array.isArray(tint) ? tint : P[tint % P.length];
       const g = x.createRadialGradient(cx - r * .25, cy - r * .35, 10, cx, cy, r);
-      if (pr) { const pc = hx(pr[0]); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); }
+      if (pr) { const pc = hx(pr[0]); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); } else { g.addColorStop(0, GLOSS ? NAVY_LIGHT : NAVY); g.addColorStop(1, NAVY); }
       x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = g; x.fill();
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
@@ -605,7 +618,7 @@
         if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
         const pp = b.pair || P[(b.c || 0) % P.length], pc = hx(pp[0]);
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill();
+        const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill();
         if (b.label && b.r * s * csc > 24) { x.fillStyle = pp[1]; x.font = font('600', 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(capsOn() ? b.label.toUpperCase() : b.label, b.x, b.y); }
       }
       x.restore();
@@ -653,18 +666,18 @@
     // v1.0.345 (Ofir 02:41): opening a screen is a camera zoom: everything grows together, centred on the tapped marble,
     // until that marble is the next screen's circle; Back zooms out the same way onto the marble it came from
     let csc = uz, ox = cx * (1 - uz) + panX, oy = cy * (1 - uz) + panY;
-    const cam = grow ? { m: grow.b, f: grow.rT / grow.b.r, e: ease(grow.t) } : shrink ? { m: shrink.b, f: shrink.r0 / shrink.b.r, e: 1 - ease(shrink.t) } : null;
+    const cam = grow ? { m: grow.b, f: grow.rT / grow.b.r, e: ease(grow.t) } : shrink ? { m: shrink.b, f: shrink.r0 / shrink.b.r, e: backLeft(shrink) } : null;
     if (cam && cam.e > 0) {
       const m = cam.m, msx = cx + (m.x - cx) * uz + panX, msy = cy + (m.y - cy) * uz + panY;
-      csc = uz * Math.pow(cam.f, cam.e); const wp = shrink ? Math.min(1, cam.e / Math.min(1, shrink.e0 || 1)) : cam.e;   // v1.1.386: the circle starts exactly where the view had it
+      csc = uz * Math.pow(cam.f, cam.e); const wp = shrink ? Math.min(1, cam.e / Math.min(1, shrink.e0)) : cam.e;   // v1.1.386: the circle starts exactly where the view had it
       const tcx = cx + (shrink ? panX : 0), tcy = cy + (shrink ? panY : 0), tx = msx + (tcx - msx) * wp, ty = msy + (tcy - msy) * wp;
       ox = tx - m.x * csc; oy = ty - m.y * csc;
     }
     x.setTransform(DPR * csc, 0, 0, DPR * csc, DPR * ox, DPR * oy);
     drawAround(cx, cy, csc);
-    x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (!busy()) { x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12; }
+    x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (GLOSS && !busy()) { x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
-    const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
+    const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); } else { g.addColorStop(0, GLOSS ? NAVY_LIGHT : NAVY); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     // v1.0.351 (Ofir 03:02): for now the version shows again, just below the first screen's circle
     // v1.0.364 (Ofir 03:28): nothing under the first circle now; the version is in the screen's corner
@@ -685,7 +698,7 @@
     }
     if (cur.lines) {   // the poem, wrapped to the circle's width
       x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
-      for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 26 * k(); } y += 12 * k(); }
+      for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 19 * PM.line_height * k(); } y += 19 * PM.gap * k(); }   // v1.1.398 (Ofir 08:24): rows of a wrapped line tight, a gap between real lines (shared/styles.js poem)
     }
     if (cur.grid) {    // BIP39 words in three columns, numbered
       const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
@@ -707,8 +720,8 @@
       if (b.back) { drawArc(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       const [paper, ink] = b.pair || b.shown || P[ci], pc = hx(paper);
-      x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
-      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
+      x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
+      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore();
       if (b.on) { x.save(); x.strokeStyle = th2 ? th2.ink || INK : INK; x.lineWidth = 3.5; x.beginPath(); x.arc(b.x, b.y, r + 5, 0, Math.PI * 2); x.stroke(); x.restore(); }
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
@@ -733,10 +746,10 @@
       if (springBack) { uz += (1 - uz) * Math.min(1, raw * 14); if (Math.abs(1 - uz) < .004) { uz = 1; springBack = false; } layoutEditor(); }
       if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
       else if (grow && !grow.manual) {
-        grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
+        grow.t = Math.min(1, grow.t + raw * 1000 / ZM.open_ms); const g = grow.b;
         if (grow.t >= 1) { const name = g.go, c = shownColour(g); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
-      if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.p0) { const q = Math.min(1, Math.pow(1 - shrink.t, 3) / Math.min(1, shrink.e0 || 1)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
+      if (shrink) { shrink.t = Math.min(1, shrink.t + raw * 1000 / ZM.back_ms); if (shrink.p0) { const q = Math.min(1, backLeft(shrink) / Math.min(1, shrink.e0)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / ARC.rise_ms);
       for (let i = 0; i < 4; i++) step(dt / 4);

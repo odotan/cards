@@ -6,6 +6,10 @@
    base pair (shared/settings.js has the default pair). */
 /* SHARED-STYLES-JSON */
 window.SHARED_STYLES = {
+ "surface": {
+  "flat": false,
+  "note": "Ofir 2026-12-25 08:32: the Screensaver screen looks flat, and everything might look like that. true: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow. One switch for the web app and the puck; previews first, then his word"
+ },
  "marble": {
   "max_r": 82,
   "min_label_px": 13,
@@ -84,6 +88,10 @@ window.SHARED_STYLES = {
   "messages": "under the circle, not in the window"
  },
  "zoom": {
+  "open_ms": 330,
+  "back_ms": 560,
+  "back_ease": "in-out",
+  "timing": "Ofir 2026-12-25 08:32: going Back, the zoom out should be a bit smoother and less fast: it starts and ends gently (3t^2 - 2t^3) and takes back_ms; it was 320 ms, fastest at its first moment. The same on the web and the puck",
   "pinch": "zooms round the point between the fingers and follows them",
   "release": "stays where it was left, no snap back",
   "pan": "one finger on empty space moves the view",
@@ -96,6 +104,13 @@ window.SHARED_STYLES = {
   "background": "base_light",
   "quiet_zone": 4,
   "note": "one QR, two at most"
+ },
+ "poem": {
+  "wrap": "balance",
+  "line_height": 1.3,
+  "gap": 0.85,
+  "gap_puck": 0.5,
+  "note": "Ofir 2026-12-25 08:24: a line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
  "bottom_arc": {
   "r": 1.39,

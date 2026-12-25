@@ -38,7 +38,7 @@ static void nvs_like_12(void) {      /* what a puck shows after 1.1 with a palet
 int setting_brightness(void) { return 70; } void setting_save_brightness(int v) {}
 int setting_screen(void) { return 1; } int setting_mic(void) { return 1; } void setting_save_screen(int v) {} void setting_save_mic(int v) {}
 bool mic_monitor_open(int k) { return true; } void mic_monitor_close(void) {} int mic_monitor_read(int16_t *o, int n) { return 0; }
-int mic_pitch(int *hz) { static int ph; ph++; float t = ph * 0.033f; *hz = (t > 9 && t < 10.5f) ? 0 : (int)(200 * powf(2, 0.42f * sinf(t * 1.1f) + 0.2f * sinf(t * 2.9f))); return 20 + (int)(30 * (0.5f + 0.5f * sinf(t * 0.7f))); }
+static int fake_quiet; int mic_pitch(int *hz) { if (fake_quiet) { *hz = 0; return 1; } static int ph; ph++; float t = ph * 0.033f; *hz = (t > 9 && t < 10.5f) ? 0 : (int)(200 * powf(2, 0.42f * sinf(t * 1.1f) + 0.2f * sinf(t * 2.9f))); return 20 + (int)(30 * (0.5f + 0.5f * sinf(t * 0.7f))); }
 bool sd_ok(void) { return true; } bool seed_file_read(char *w, size_t a, char *p, size_t b) { return false; } bool seed_file_write(const char *w, const char *p) { return true; } bool seed_file_wipe(void) { return true; } bool seed_file_exists(void) { return true; } bool sd_format(void) { return true; } void vTaskDelay(int t) {}
 bool puck_seed_save(const char *w, const char *p) { return true; } bool puck_seed_read(char *w, size_t a, char *p, size_t b) { w[0] = p[0] = 0; return false; } bool puck_seed_exists(void) { return false; } bool puck_seed_wipe(void) { return true; } bool puck_settings_reset(bool k) { return true; }
 static update_status_t ust; bool update_start(void) { return true; } void update_stop(void) {} const update_status_t *update_status(void) { return &ust; }
@@ -371,7 +371,7 @@ int main(void) {
       gm_down = false;
       for (int r = 0; r < 90; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); if (r % 2 == 0) { snprintf(nm, sizeof nm, "anim-game-%03d", f++); shot(nm); } }
       gm_add(180, 80); for (int r = 0; r < 40; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); if (r % 2 == 0) { snprintf(nm, sizeof nm, "anim-game-%03d", f++); shot(nm); } }
-      game_close(NULL); }
+      screen_set_extras(NULL); }
     { char nm[40]; int f = 0; screen_settings(NULL);
       for (int r = 0; r < 70; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); snprintf(nm, sizeof nm, "anim-drag-%03d", f++); shot(nm); }
       /* the finger picks up the biggest marble and carries it to the top left; the others fill its place */
@@ -393,7 +393,7 @@ int main(void) {
         for (int r = 0; r < 45; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); snprintf(nm, sizeof nm, "anim-pal-%03d", f++); shot(nm); }
         menu_arg = (k + 1) % 5; pal_pick(NULL); }
       for (int r = 0; r < 45; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); snprintf(nm, sizeof nm, "anim-pal-%03d", f++); shot(nm); }
-      menu_arg = 0; pal_pick(NULL); pal_chosen = -1; }
+      menu_arg = 0; pal_pick(NULL);  }
     { char nm[40]; int f = 0; seed_once = true; flow_watch_ask();
       for (int r = 0; r < 60; r++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); snprintf(nm, sizeof nm, "anim-twodrop-%03d", f++); shot(nm); } }
     { char nm[40]; int f = 0;

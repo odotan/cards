@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.398 (2026-12-25)
+Back everywhere on the puck, palettes that change every open screen, a gentler way back, and poem lines that split near the middle.
+
+- Back (Ofir 08:21: "virtually everything should have a back... the only reason it shouldn't have a back is if you started a process and you need to finish it"): shared/menu.js now holds the rule and the short list of screens without Back, with the reason for each. Both builds go by it. In the web app every screen but Home already had it; on the puck some fifty screens did not, and now do.
+- Palettes (Ofir 08:31): picking a palette now recolours the Palettes screen and every screen under it at once. Before, they kept the old palette's colours until they were opened again, so a palette seemed to do nothing. The palette that is on has its ring as soon as the screen opens.
+- Going back (Ofir 08:32: "a bit smoother or less fast"): the circle shrinks back into its marble in 560 ms instead of 330, gently at both ends. The time is in shared/styles.js under zoom, for the web app and the puck.
+- Poem (Ofir 08:24: "wrap it half the line... a difference between a real new line and a wrapping"): a line that wraps splits into rows of about equal length, close together, and a real new line has a gap. Both sizes are in shared/styles.js under poem, and the puck follows the same rule.
+- Brightness starts at 50% (shared/settings.js); the puck reads it for a new start and a factory reset.
+- A flat look, with no shading or shadows, can be switched on in one place for both (shared/styles.js, surface.flat). It is off.
+- Puck 1.1.398 is in this same commit: esp32/release/puck-v1.1.398.bin (sha256 ce60763ad992fb05b22eeee181f7a9253badc50c4bb2ff9d7a99168217156435). Steady marbles in the Game, "Long press to exit" in Game and Sing, marbles that fall back when you let go, a code screen in one pair of colours, and more in esp32/CHANGELOG.md.
+
 ## v1.1.397 (2026-12-25)
 Every Back is in the bottom arc, and the arcs have their names.
 

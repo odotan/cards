@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 62517adb07bf0f7ca3af98431490ee4a8cefccdcae6390e031b5e9ac8b2e65ad */
+/* SHA-256 of shared/styles.js: 88c20697bc38a0de54b69f519b4e593e797704fa36a9cf11492264a3f7c14714 */
 #pragma once
 #define STY_MARBLE_MAX_R 76
 #define STY_PICKER_GAP 9
@@ -19,3 +19,7 @@
 #define STY_DOME_WORD_PX 14   /* its message */
 #define STY_DOME_ARROW_PX 12   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */
 #define STY_DOME_ARROW_STROKE 2
+#define STY_FLAT 0   /* one plain colour each: no sheen on the page, no shading on marbles and buttons (styles.js surface.flat) */
+#define STY_ZOOM_OPEN_MS 330   /* a tapped marble grows into its screen */
+#define STY_ZOOM_BACK_MS 560   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
+#define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */

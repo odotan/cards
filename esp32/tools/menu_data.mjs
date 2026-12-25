@@ -46,8 +46,15 @@ for (const [key, s] of Object.entries(M.screens)) {
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
 o.push(`#define MENU_SCREENS_N ${scr.length}`);
-const B = M.bottom || {};
+const B = M.bottom_arc || M.bottom || {};   // Ofir 08:04: the dome is the bottom arc
 o.push(`#define MENU_DOME_HOME ${q((B.home && B.home.label) || 'Welcome')}   /* the bottom dome's message on Home */`);
+const NB = (B.no_back || []).filter(i => (i.on || []).includes('puck'));   // Ofir 2026-12-25 08:21: every other screen has Back
+if (!NB.length || !B.game_popup) throw new Error('no bottom_arc.no_back or game_popup in menu.js');
+o.push('/* the screens without Back in the bottom arc (Home has its message), and why: */');
+for (const i of NB) o.push(`/*   ${i.id}: ${i.why.replace(/\*\//g, '')} */`);
+o.push(`#define MENU_NO_BACK_N ${NB.length}`);
+o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
+o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 const SV = M.screens.screensaver;
 if (SV && Array.isArray(SV.rows)) {
   const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves
