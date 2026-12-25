@@ -116,7 +116,11 @@
     const info = el('div', 'w_small w_center'), msg = el('div', 'w_err'); box.append(cam, info, msg);
     // The picture on the screen shows the middle of what the camera sees, twice as big (v1.0.265). The phone can then be
     // held back where it focuses and a small code still looks big; the camera's full detail is read, not the screen's.
-    const VIEW = 2;
+    // v1.1.385 (Ofir 04:12): when the scanner tries the 0.5 lens by itself, the picture is enlarged twice as much, so it shows
+    // the same view as 1 and you don't see a jump. iPhones let a page use only one camera at a time, so both can't run
+    // together; at each swap the last picture stays on screen until the other camera's first one arrives.
+    let VIEW = 2;
+    const VIEW_BASE = 2;
     const detector = ('BarcodeDetector' in window) ? (() => { try { return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; } })() : null;
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
     let stream = null, track = null, stopped = false, busy = false, seenAt = 0, turn = 0, pending = 0, Z = null;
@@ -267,7 +271,15 @@
       + '<path d="M9 12.2a3 3 0 0 1 5.4-1.4M15 13.8a3 3 0 0 1-5.4 1.4"/><path d="M14.6 9.6v1.4h-1.4M9.4 16.4V15h1.4"/></svg>';
     cam.append(pick, flip);
     let mirrored = false, lastBack = null;
-    const setView = () => { video.style.transform = (mirrored ? 'scaleX(-1) ' : '') + 'scale(' + VIEW + ')'; };
+    const setView = () => { VIEW = VIEW_BASE * (track && !mirrored && kindOf(track.label || '') === 'ultra' ? 2 : 1); video.style.transform = (mirrored ? 'scaleX(-1) ' : '') + 'scale(' + VIEW + ')'; };
+    const snap = document.createElement('canvas'); snap.className = 'w_snap'; snap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s'; cam.insertBefore(snap, aim);
+    function holdFrame() {   // keep the last picture on screen while the camera changes
+      try { const cw = cam.clientWidth, ch = cam.clientHeight; if (!cw || !video.videoWidth) return; snap.width = cw; snap.height = ch; const sg = snap.getContext('2d');
+        const k2 = Math.max(cw / video.videoWidth, ch / video.videoHeight) * VIEW, dw = video.videoWidth * k2, dh = video.videoHeight * k2;
+        sg.save(); if (mirrored) { sg.translate(cw, 0); sg.scale(-1, 1); } sg.drawImage(video, (cw - dw) / 2, (ch - dh) / 2, dw, dh); sg.restore();
+        snap.style.transition = 'none'; snap.style.opacity = '1'; } catch (e) {}
+    }
+    function letGo() { snap.style.transition = 'opacity .25s'; snap.style.opacity = '0'; }
     const SIZE = { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] };
     const kindOf = l => /front|user|facetime/i.test(l) ? 'front' : /dual|triple/i.test(l) ? 'virtual' : /ultra/i.test(l) ? 'ultra' : /tele/i.test(l) ? 'tele' : 'main';
     const NAMES = { main: '1', ultra: '0.5', tele: '2' };
@@ -295,6 +307,7 @@
       showInfo(true);
     }
     async function open(deviceId) {
+      if (stream) holdFrame();   // before asking for the other camera, which can stop this one at once
       const v = deviceId ? Object.assign({ deviceId: { exact: deviceId } }, SIZE) : Object.assign({ facingMode: { ideal: 'environment' } }, SIZE);
       let st;
       try { st = await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
@@ -302,6 +315,7 @@
       if (stopped) { st.getTracks().forEach(x => x.stop()); return; }
       if (stream) stream.getTracks().forEach(x => x.stop());
       stream = st; track = st.getVideoTracks()[0]; video.srcObject = st; video.play().catch(() => {});
+      const freed = () => { video.removeEventListener('playing', freed); setTimeout(letGo, 60); }; video.addEventListener('playing', freed); setTimeout(letGo, 1500);
       current = (track.getSettings && track.getSettings().deviceId) || deviceId || null;
       const facing = (track.getSettings && track.getSettings().facingMode) || '';
       mirrored = facing === 'user' || kindOf(track.label || '') === 'front'; setView();

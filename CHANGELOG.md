@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.385 (2026-12-25)
+The scanner's lens swap is hidden now (Ofir 04:12). An iPhone lets a web page use only one camera at a time, so 1 and 0.5 can't run together. What you see stays the same instead. When the scanner tries 0.5, its picture is enlarged twice as much, so it shows the same view as 1. At each swap, the last picture stays on screen until the other camera's first picture arrives, then fades over in a quarter of a second, so there's no black flash or jump. The steady zoom from v1.1.384 stays.
+
 ## v1.1.384 (2026-12-25)
 Steady zoom (Ofir 04:11):
 - **No jumps:** a pinch only zooms and moves the view, smoothly, however far you go. It no longer goes Back, or opens a screen, by itself. Back is the Back marble.
