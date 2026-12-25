@@ -14,31 +14,36 @@ window.SHARED_STYLES = {
   "colours": "no two on a screen look alike, none like the screen's own colour"
  },
  "motion": {
-  "throw_max": 12,
-  "rest_speed": 0.33,
-  "rest_drag": 5,
+  "throw_real": 6.3,
+  "throw_hard": 30,
+  "throw_max": 17,
+  "rest_hop": 0.06,
+  "rest_drag": 2.5,
   "still": 0.009,
-  "settle_s": [1.1, 2],
-  "settle_drag": [5, 14],
+  "settle_falls": [2, 3],
+  "settle_drag": [2.5, 7],
   "break_out": 0.6,
   "out_below": 0.35,
-  "out_most": 20,
   "out_most_puck": 3,
   "glide_s": 0.45,
   "glide_per_speed": 0.085,
   "glide_max_s": 1.1,
   "glide_by_inertia": [0.5, 0.75, 1, 1.4, 2],
   "nudge": 0.2,
-  "note": "How the marbles move, the same on the web app and the puck (Ofir 2026-12-25 09:54 to 09:57: 'it slowly starts to drop down and then instantly snaps', 'just make it feel realistic, like dropping marbles'). Lengths are parts of the circle's radius, so a fall across the circle takes as long on any screen. Gravity works from the moment a marble is let go to when it lies still. Interaction > Fall time sets it: a fall from rest over the whole height of the circle takes that many seconds, so it is 4 / time squared radii per second squared (Ofir 10:00 to 10:13, picked on his marble test page). Once settling, a pile where nobody moves more than still radii in 0.4 seconds is at rest, so a marble nearly balanced on another doesn't creep for seconds. With a longer time than 1 second, what rests loses its speed slower too, down to a quarter of rest_drag. A bounce gives back Elasticity of the height; a touch slower than rest_speed plus 2.5 steps of gravity is a rest, and what rests loses rest_drag of its speed a second, more after settle_s seconds. At Elasticity 1 nothing is lost: no rest, no drag, no settling. throw_max: the fastest throw. A thrown marble that reaches the edge at break_out or faster, no lower than out_below under the middle, flies out past it, on any side, and gravity, there towards the circle, brings it back, stronger if it would go further than out_most radii (Ofir 10:16: 'throw them up and zoom out and see them drop... 5 or 10 times the size of the circle'; the fastest throw rises 9 circles high; the puck can't zoom out, so there it comes back sooner); every other marble bounces off the edge. Back on a screen, each marble hops up to nudge radii. For glide seconds a thrown marble slides with Inertia's drag where it touches"
+  "note": "How the marbles move, the same on the web app and the puck (Ofir 2026-12-25 09:54 to 09:57: 'it slowly starts to drop down and then instantly snaps', 'just make it feel realistic, like dropping marbles'). Lengths are parts of the circle's radius, so a fall across the circle takes as long on any screen. Gravity works from the moment a marble is let go to when it lies still. Interaction > Fall time or Gravity sets it: a fall from rest over the whole height of the circle takes that many seconds, so it is 4 / time squared radii per second squared (Ofir 10:00 to 10:13, picked on his marble test page). Once settling, a pile where nobody moves more than still radii in 0.4 seconds is at rest, so a marble nearly balanced on another doesn't creep for seconds. Everything keeps the pace of the fall, so with a fall of 0.5 seconds marbles settle in 1 to 2 (Ofir 10:45). A bounce gives back Elasticity of the height; a bounce that would rise less than rest_hop radii is a rest, and what rests loses rest_drag of its speed each fall time, settle_drag more once settle_falls fall times have gone by. At Elasticity 1 nothing is lost: no rest, no drag, no settling. A throw keeps the finger's own speed up to throw_real radii a second; faster ones are held back more and more, so that a finger at throw_hard makes throw_max, the fastest throw (Ofir 10:48: a gentle throw 'should go to about 1 or 2 times the diameter'; only a really hard one comes near the line). With a longer fall than the default a throw is slowed by the square root of how much longer, so a weaker pull sends it further, but not by the square. A thrown marble that reaches the edge at break_out or faster, no lower than out_below under the middle, flies out past it, on any side, and gravity, there towards the circle, brings it back, as strong as it takes to turn back inside the big circle's line, outer_circle.scale (Ofir 10:16: 'throw them up and zoom out and see them drop'; 10:45: 'if I throw it up, it goes like way beyond the 10 times'); the puck can't zoom out, so there it turns back within out_most_puck radii; every other marble bounces off the edge. Back on a screen, each marble hops up to nudge radii. For glide seconds a thrown marble slides with Inertia's drag where it touches"
  },
  "saver": {
   "kick_gap_ms": 180,
-  "lift": 0.9,
-  "side": 0.6,
+  "lift": 2,
+  "side": 1.2,
+  "pull": 4,
+  "hits_every_s": 2.6,
+  "pace_start": 0.16,
+  "pace": [0.012, 0.4],
   "slow_ms": 600,
   "slow_rate": 5,
   "sink_ramp_ms": 500,
-  "note": "The screensaver, on a screen of marbles (Ofir 2026-12-25 09:44: 'shuts the eyes and then bounces the marbles around'; 10:08: 'the screensaver puts the elasticity at 1. And it lets it randomly continue forever'). After Screensaver after the eyes shut (eyelids.sleep_ms), then the marbles are tossed up one after another, kick_gap_ms apart, fast enough to rise lift radii, up to side radians to a side. They move as everywhere else (motion), with Elasticity 1, so nothing is lost and they never stop. A touch only wakes: the marbles lose slow_rate of their speed a second for slow_ms, then gravity comes back over sink_ramp_ms, with your own Elasticity, and they settle at the bottom"
+  "note": "The screensaver, on a screen of marbles (Ofir 2026-12-25 09:44: 'shuts the eyes and then bounces the marbles around'; 10:08: 'the screensaver puts the elasticity at 1. And it lets it randomly continue forever'). After Screensaver after the eyes shut (eyelids.sleep_ms), then the marbles are tossed up one after another, kick_gap_ms apart, fast enough to rise lift radii, up to side radians to a side. They bounce with Elasticity 1, so nothing is lost and they never stop, in a slow world of their own, whatever Fall time says: the pull is pull radii per second squared, and the whole of it runs at a pace (1 is real time) between the two of pace, starting at pace_start and set, as they go, so that a marble meets another once in hits_every_s seconds, on a full screen as on an empty one (Ofir 11:01: 'they should still bounce and never stop, but just in a slower pace... maybe once every 1 or 2 seconds'). A touch only wakes: the marbles lose slow_rate of their speed a second for slow_ms, then gravity comes back over sink_ramp_ms, with your own Elasticity, and they settle at the bottom"
  },
  "back": {
   "r": 36,
@@ -90,7 +95,8 @@ window.SHARED_STYLES = {
   "turn_up": 0.44,
   "turn_up_deg": 90,
   "settle_ms": 220,
-  "note": "Ofir 2026-12-25 09:30 and 09:31 named it the carousel: the wheel of the Screensaver settings, for the numbers there and for the address cards. Things sit on a wheel, step_deg apart. Turned by d degrees, one sits at sin(d) times the wheel's radius, is cos(d) * (1 - d / 180) as wide and 1 - d / 180 as high, and has side_ink + (1 - side_ink) * cos(d) squared of its own colours, the rest being the screen's. The address card: sizes are parts of the circle's radius; left and right turn to the coin's other addresses on a wheel of turn_side, and stick out from behind the card; up and down turn to the other coins on a wheel of turn_up, turn_up_deg apart, so none shows until you turn it"
+  "shade_card": 0.55,
+  "note": "An address card goes shade_card of the way to its own deep colour, times 1 - cos of how far each part of it is turned (Ofir 2026-12-25 10:50: 'add some shading to this carousel to give it the look that it's 3D'). Ofir 2026-12-25 09:30 and 09:31 named it the carousel: the wheel of the Screensaver settings, for the numbers there and for the address cards. Things sit on a wheel, step_deg apart. Turned by d degrees, one sits at sin(d) times the wheel's radius, is cos(d) * (1 - d / 180) as wide and 1 - d / 180 as high, and has side_ink + (1 - side_ink) * cos(d) squared of its own colours, the rest being the screen's. The address card: sizes are parts of the circle's radius; left and right turn to the coin's other addresses on a wheel of turn_side, and stick out from behind the card; up and down turn to the other coins on a wheel of turn_up, turn_up_deg apart, so none shows until you turn it"
  },
  "coin_colours": {
   "btc": "#F7931A", "eth": "#627EEA", "xrp": "#A9B4C2", "sol": "#9945FF", "trx": "#EB0029", "doge": "#C2A633", "xlm": "#B8C0CC", "zec": "#F4B728",
@@ -125,7 +131,22 @@ window.SHARED_STYLES = {
   "step_deg": 90,
   "note": "Ofir 2026-12-25 09:39: nothing opens the old square pages. Longer reading, like Why it is safe, is pages on the carousel: a swipe sideways turns to the next, with a dot for each. top, bottom (bottom_marbles where a page has a marble) and width are parts of the circle's radius; the writing shrinks to smallest of its size at most when a page is long. Web only"
  },
+ "wheel": {
+  "radius": 0.2778,
+  "step_deg": 55,
+  "unit_ink": 0.8,
+  "rows": { "wheel_x": 0, "words_x": -0.3389, "first_y": -0.5556, "step_y": 0.3222 },
+  "words_right": 0.3278,
+  "seen_deg": 80,
+  "end_size": 0.5,
+  "size_curve": 1.6,
+  "ink_full_deg": 20,
+  "ink_none_deg": 52,
+  "px": 30,
+  "note": "Every wheel of numbers or words (Ofir 2026-12-25 10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'in the 70 the zero should be shrunk', 'the more to the center you are, the more you are close to your actual size... let's say it's 50% at the end of the carousel'; 11:02, of the two previews: 'the left one, definitely', Shaded numbers: no drum is drawn, only what is written on it). A drum of radius (in parts of the radius of a circle that fits the screen; 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), 'seconds' starting words_right of its middle, unit_ink dark. The Screensaver's rows: the wheels' middle wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x; on the puck the first row is first_y from the middle and the rest step_y apart. The drum has its numbers step_deg apart, seen seen_deg to each side. Every column of a number lies on it at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as high, and has all of the writing's colour up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:04: 'increase the shading so that I see less of the sides... I should just be able to see like half of the six'). A number too long for its place is a little smaller. A wheel of words is the same, turning up and down"
+ },
  "word_wheel": {
+  "step_deg": 38,
   "y": -0.2,
   "step": 44,
   "big": 28,
@@ -139,7 +160,7 @@ window.SHARED_STYLES = {
   "line_y": -0.63,
   "line_w": 1.3,
   "line_px": 15,
-  "note": "Ofir 2026-12-25 09:38: changing a word of the poem stays in the circle. Web only for now: the puck's is its own roller. The words that fit turn up and down on the carousel (its step_deg), the one in front at y of the circle's radius from the middle. step, big, side and line_px are for a circle of 390 px. A flick runs on, slowing by drag, until under snap_speed words a second; then it eases onto a word"
+  "note": "Ofir 2026-12-25 09:38: changing a word of the poem stays in the circle. Web only for now: the puck's is its own roller. The words that fit turn up and down on the drum of wheel, step_deg apart so that the words above and below can still be read, the one in front at y of the circle's radius from the middle. step, big, side and line_px are for a circle of 390 px. A flick runs on, slowing by drag, until under snap_speed words a second; then it eases onto a word"
  },
  "picker": {
   "frame": "none",
@@ -227,14 +248,12 @@ window.SHARED_STYLES = {
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
  "eyelids": {
-  "shade": 0.1,
-  "shade_front": 0.22,
   "edge": 0.62,
   "blink_down_ms": 160,
   "blink_up_ms": 200,
   "sleep_ms": 1500,
   "wake_ms": 280,
-  "note": "Ofir 2026-12-25 09:27: two lids like visors, one from above and one from below, that shut together in front; approved 09:29 from previews/eyelid-two-visors.gif. The eye is a ball seen from the front. A lid turned by b, 0 to 90 degrees, has its edge at height cos(b) * sqrt(1 - u * u) on both sides of the middle line, u being the way across over the eye's radius, so both edges meet on the middle line. b goes along t * t * (3 - 2 * t) of its time. A lid is the screen's own colour with shade, and shade_front more where the ball is nearest, of the eye's colour in it; its edge, and the hairline round an eye that is shutting, have edge of it"
+  "note": "Ofir 2026-12-25 09:27: two lids like visors, one from above and one from below, that shut together in front; approved 09:29 from previews/eyelid-two-visors.gif. The eye is a ball seen from the front. A lid turned by b, 0 to 90 degrees, has its edge at height cos(b) * sqrt(1 - u * u) on both sides of the middle line, u being the way across over the eye's radius, so both edges meet on the middle line. b goes along t * t * (3 - 2 * t) of its time. A lid is the background's own colour, exactly as it is behind it (Ofir 11:00: 'when they're closed, give them the same color as the blue background'); only its edge, the thin line where the two meet, has edge of the eye's colour"
  },
  "arcs": {
   "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."

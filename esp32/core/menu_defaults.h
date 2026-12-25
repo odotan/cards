@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 0d122b38602875ff096345430521435ecf6f6b2e1bd563058f4c8618387d0596 */
+/* SHA-256 of shared/menu.js: 3f548091b350e3b08bf2bcab929178169e92510f53074f93aebffdeca4963189 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -16,13 +16,13 @@ static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_settings[] = { { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
-static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
+static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "gravity", "Gravity", 4, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0 }, { "ipod", "iPod", 3, 1 }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1 }, { "make", "Make one", 0, 0 }, { "mine", "My colors", 1, 1 } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 8, MENU_I_settings }, { "display", "Display", 5, MENU_I_display }, { "interaction", "Interaction", 3, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 8, MENU_I_settings }, { "display", "Display", 5, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
 #define MENU_SCREENS_N 12
 #define MENU_DOME_HOME "Welcome"   /* the bottom dome's message on Home */
 /* the screens without Back in the bottom arc (Home has its message), and why: */
@@ -36,5 +36,5 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_
 #define MENU_NO_BACK_N 7
 static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "splash", "screen_setup", "mic_setup", "restarting", "game", "sing", "ipod" };
 #define MENU_GAME_POPUP "Long press to exit"
-static const char *const MENU_SAVER_WORDS[4] = { "Screensaver\nafter", "Dim\nafter", "Off\nafter", "With a QR code,\nwait another" };
+static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Extend QR\ntime by" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

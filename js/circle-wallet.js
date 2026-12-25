@@ -97,9 +97,17 @@ window.CIRCLE_WALLET = function (api) {
     g.beginPath(); g.roundRect(0, 0, w, h, C.card_corner * q); g.fillStyle = bg; g.fill();
     qr(g, a, (w - C.card_qr * q) / 2, C.qr_y * q, C.card_qr * q, ink);
     rows(g, a, a.length > 48 ? 4 : 3, w / 2, C.text_y * q, C.text_h * q, w * .88, .089 * q, ink);
-    const made = { cv, t: performance.now() }; car.cards.set(key, made); return made;
+    const made = { cv, ink, t: performance.now() }; car.cards.set(key, made); return made;
   }
-  function put(x, c, cx, cy, sx, sy, ink, R) { const w = C.card_w * R * sx, h = C.card_h * R * sy; if (ink <= 0 || w < 1 || h < 1) return; const a = x.globalAlpha; x.globalAlpha = a * ink; x.drawImage(c.cv, cx - w / 2, cy - h / 2, w, h); x.globalAlpha = a; }
+  // how far a card is turned, as shade over it: darker the further round each part of it is (Ofir 10:50: shading 'to give it the look that it's 3D')
+  function shadeCard(x, cx, cy, w, h, deg, up, R, ink) {
+    const rgb = hx(ink).join();
+    const g = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0), half = Math.asin(Math.min(1, C.card_w / 2 / C.turn_side)), a = deg * Math.PI / 180, c = Math.cos(up * Math.PI / 180);
+    for (let i = 0; i <= 10; i++) { const cs = Math.max(0, Math.cos(a + (i / 5 - 1) * half)) * Math.max(0, c); g.addColorStop(i / 10, 'rgba(' + rgb + ',' + (C.shade_card * (1 - cs)).toFixed(3) + ')'); }
+    x.beginPath(); const q = C.card_corner * R; if (x.roundRect && x.ellipse) { x.save(); x.translate(cx - w / 2, cy - h / 2); x.scale(w / (C.card_w * R), h / (C.card_h * R)); x.roundRect(0, 0, C.card_w * R, C.card_h * R, q); x.restore(); } else x.rect(cx - w / 2, cy - h / 2, w, h);
+    x.fillStyle = g; x.fill();
+  }
+  function put(x, c, cx, cy, sx, sy, ink, R, deg, up) { const w = C.card_w * R * sx, h = C.card_h * R * sy; if (ink <= 0 || w < 1 || h < 1) return; const a = x.globalAlpha; x.globalAlpha = a * ink; x.drawImage(c.cv, cx - w / 2, cy - h / 2, w, h); shadeCard(x, cx, cy, w, h, deg || 0, up || 0, R, c.ink); x.globalAlpha = a; }
   function step() {                                        // let go: it turns on to the next card, or back
     const g = car.go; if (!g) return; const t = Math.min(1, (performance.now() - g.t) / C.settle_ms), e = 1 - Math.pow(1 - t, 3), v = g.from + (g.to - g.from) * e;
     if (car.axis === 2) car.dy = v; else car.dx = v;
@@ -120,9 +128,9 @@ window.CIRCLE_WALLET = function (api) {
     if (car.dy) { const q = place(0, car.dy < 0 ? 1 : -1); if (q) { const a = coinPair(now.coin), b = coinPair(q.coin), m = (i) => hex(hx(a[i]).map((v, j) => v + (hx(b[i])[j] - v) * t)); api.setTint([m(0), m(1)]); } }
     const ink = api.theme().ink, side = Math.max(0, 1 - 3 * t) * car.side;
     const at = [-1, 1, 0].map(d => ({ d, p: place(d, 0), deg: (d + car.dx) * C.step_deg })).filter(q => q.p && !(q.d === 0 && car.dy)).sort((a, b) => Math.abs(b.deg) - Math.abs(a.deg));
-    for (const q of at) { const c = card(q.p, R), v = turned(q.deg, C.turn_side * R), fade = q.d ? side * Math.min(1, (performance.now() - c.t) / 180) : 1; put(x, c, cx + v.off, my, v.across, v.along, v.ink * fade, R); }
+    for (const q of at) { const c = card(q.p, R), v = turned(q.deg, C.turn_side * R), fade = q.d ? side * Math.min(1, (performance.now() - c.t) / 180) : 1; put(x, c, cx + v.off, my, v.across, v.along, v.ink * fade, R, q.deg); }
     if (car.dy) { const other = place(0, car.dy < 0 ? 1 : -1), l = [{ p: place(0, 0), d: car.dy }]; if (other) l.push({ p: other, d: car.dy + (car.dy < 0 ? 1 : -1) });
-      for (const q of l.sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { const v = turned(q.d * C.turn_up_deg, C.turn_up * R); put(x, card(q.p, R), cx, my + v.off, v.along, v.across, v.ink, R); } }
+      for (const q of l.sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { const v = turned(q.d * C.turn_up_deg, C.turn_up * R); put(x, card(q.p, R), cx, my + v.off, v.along, v.across, v.ink, R, 0, q.d * C.turn_up_deg); } }
     // the coin's logo, the address's number and what is on it, over the card
     const y = cy + C.row_y * R, bal = money(), words = '#' + (now.i + 1) + (flash.t > performance.now() ? '   ' + flash.text : bal ? '   ' + bal : '');
     let big = .15 * R, f = .0889 * R; const face = () => { x.font = '600 ' + f + 'px Inter, system-ui, sans-serif'; return x.measureText(words).width; };

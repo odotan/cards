@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.409 (2026-12-25)
+Marbles settle in 1 to 2 seconds, wheels look round, and Gravity is back.
+
+- Marbles settle in 1 to 2 seconds (Ofir 10:45). A fall takes 0.5 seconds instead of 1, the last tiny bounces are left out, and everything else keeps the pace of the fall. New defaults (10:53): Fall time 0.5, Elasticity 0.5, Inertia 1.
+- A throw always turns back before the line of the 10 times circle, in every direction (10:45), and a gentle one goes one to two diameters of the circle (10:48). The speed of a throw is read from when the finger really was there, not from when a busy phone passed it on, which made a gentle flick look far too fast.
+- Gravity is back under Settings > Interaction, beside Fall time (10:46). They are one number seen two ways, so turning either turns both. On Gravity, Fall time and Elasticity a marble drops from the top after every change, so it is felt at once; tap or throw it to try again.
+- Wheels look round (10:50 to 11:04): what is on them lies on the surface of a drum, so the next numbers turn away, their outer digits smaller, half size at the very end, and fade into the sides. The same on every number wheel and on the wheel of words in a poem. The address cards are shaded the same way.
+- The Screensaver's rows read Start screensaver, Dim screen, Screen off and Extend QR time by, each with its seconds (11:06 to 11:09), and no small s.
+- The screensaver is slower (11:01): it never stops, and a marble meets another about once every 1 to 2 seconds, whatever Fall time says.
+- Shut eyelids have the exact color of the background (11:00). Only the thin line where the two meet shows.
+- Puck 1.1.409 does all of the same: esp32/release/puck-v1.1.409.bin (sha256 b5caa1c5e53d4ec93c061ea61e2fd4be29c0dce5f7d3790eeda94f78ca3775ad).
+
 ## v1.1.408 (2026-12-25)
 The version number is back in the corner.
 

@@ -1,0 +1,5 @@
+static void shot0(const char*n);
+static void go(const char*w){ set_dim_on=1; set_sleep_s=3; set_dim_s=300; set_off_on=0; lv_display_trigger_activity(NULL); for(int t=0;t<130;t++){ run(100); sleep_check(); } static bool near[40][40]; memset(near,0,sizeof near); int hits=0,n=0; for(int i=0;i<mm_n;i++) n+=!mm[i].home; if(!mm_saver) printf("not on\n");
+ for(int f=0;f<60*60;f++){ lv_tick_inc(16); fake_us+=16000; lv_timer_handler(); if(f%20==0) sleep_check(); for(int i=0;i<mm_n;i++) for(int j=i+1;j<mm_n;j++) if(!mm[i].home&&!mm[j].home){ float d=hypotf(mm[i].x-mm[j].x,mm[i].y-mm[j].y)-mm[i].r-mm[j].r-4; if(d<1&&!near[i][j]){hits+=2;near[i][j]=true;} else if(d>2) near[i][j]=false; } }
+ printf("%s %d marbles: one hit in %.2f s per marble, pace %.3f\n",w,n,57.6/(hits/(float)n),mm_pace); shot0("sp"); lv_display_trigger_activity(NULL); sleep_check(); run(4000); }
+int main(void){ start(); go("Home"); screen_settings(NULL); run(4000); go("Settings"); screen_addresses(NULL); run(4000); go("Addresses"); return 0; }

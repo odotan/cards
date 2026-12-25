@@ -18,23 +18,29 @@ o.push('/* styles_defaults.h - made by tools/styles11_data.mjs from the app\'s s
 o.push(`/* SHA-256 of shared/styles.js: ${sha} */`);
 o.push('#pragma once');
 const MO = S.motion, F4 = (v, n) => num(v, 'motion.' + n).toFixed(4) + 'f', FA = (v, n) => '{ ' + v.map(q => F4(q, n)).join(', ') + ' }';   // parts of the circle's radius, a second
-for (const n of ['throw_max', 'rest_speed', 'rest_drag', 'break_out', 'out_below', 'out_most_puck', 'glide_s', 'glide_per_speed', 'glide_max_s', 'nudge', 'still']) o.push(`#define STY_MO_${n.toUpperCase()} ${F4(MO[n], n)}`);
-for (const n of ['settle_s', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
+for (const n of ['throw_real', 'throw_hard', 'throw_max', 'rest_hop', 'rest_drag', 'break_out', 'out_below', 'out_most_puck', 'glide_s', 'glide_per_speed', 'glide_max_s', 'nudge', 'still']) o.push(`#define STY_MO_${n.toUpperCase()} ${F4(MO[n], n)}`);
+for (const n of ['settle_falls', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
 o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 const C = S.carousel;    /* the wheel of the Screensaver settings and the address cards (Ofir 2026-12-25 09:31) */
-for (const k of ['step_deg', 'side_ink', 'turn_up_deg']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(C[k], 'carousel.' + k).toFixed(3)}f`);
+for (const k of ['step_deg', 'side_ink', 'turn_up_deg', 'shade_card']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(C[k], 'carousel.' + k).toFixed(3)}f`);
 for (const k of ['card_w', 'card_h', 'card_corner', 'card_qr', 'turn_side', 'turn_up', 'card_y', 'qr_y', 'text_y', 'text_h', 'arrow_in', 'row_y', 'marble_r']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(C[k], 'carousel.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 o.push(`#define STY_CAR_SETTLE_MS ${num(C.settle_ms, 'carousel.settle_ms')}`);
 const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); };
 o.push(`#define STY_COIN_COLOURS { ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').map(q => HX(CC[q])).join(', ')} }   /* ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').join(' ')} */`);
 o.push(`#define STY_COIN_LIGHT ${Math.round(num(CC.light, 'coin_colours.light') * 255)}`);
 o.push(`#define STY_COIN_CONTRAST ${num(CC.contrast, 'coin_colours.contrast').toFixed(1)}f`);
+const WE = S.wheel;    /* the wheels of numbers (Ofir 2026-12-25 10:56, 11:02) */
+for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg', 'ink_none_deg', 'unit_ink']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${num(WE[k], 'wheel.' + k).toFixed(3)}f`);
+for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'wheel.rows.' + k) * 180)}`);
+for (const k of ['words_right']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${Math.round(num(WE[k], 'wheel.' + k) * 180)}`);
+o.push(`#define STY_WHEEL_R ${Math.round(num(WE.radius, 'wheel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
 const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
 for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
-for (const k of ['lift', 'side', 'slow_rate']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
+for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);
+for (const k of ['lift', 'side', 'slow_rate', 'pull', 'hits_every_s', 'pace_start']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
 const L = S.eyelids;   /* the two visors over the eyes (Ofir 2026-12-25 09:27) */
-for (const k of ['shade', 'shade_front', 'edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
+for (const k of ['edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
 for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);
 o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.quiet_ink') * 255)}   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
@@ -50,6 +56,7 @@ o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RG
 const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dome) in styles.js');   // Ofir 08:04: the dome is called the bottom arc
 o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius (Ofir 07:28) */`);
 o.push(`#define STY_DOME_TOP ${Math.round(R + num(D.top, 'dome.top') * R)}   /* its top edge on the 360 px screen */`);
+o.push(`#define STY_DOME_EDGE_PX ${px(D.edge_px, 'dome.edge_px')}   /* the circle's own colour stays this wide round its edge, across the arc too */`);
 o.push(`#define STY_DOME_RISE_MS ${num(D.rise_ms, 'dome.rise_ms')}`);
 o.push(`#define STY_DOME_DELAY_MS ${num(D.delay_ms, 'dome.delay_ms')}`);
 o.push(`#define STY_DOME_FADE_FROM ${num(D.arrow_fade[0], 'dome.arrow_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);

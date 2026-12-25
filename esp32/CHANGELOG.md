@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.409 (2026-12-25)
+
+Marbles settle in 1 to 2 seconds, wheels look round, and Gravity is back. As in web app 1.1.409, from the same shared files.
+
+- Physics: Fall time 0.5 s, Elasticity 0.5 and Inertia 1 to start with (Ofir 10:53). Rests, rolling and settling go by the fall time (shared/styles.js motion: rest_hop, settle_falls), so a pile settles in 1 to 2 seconds. A throw keeps the finger's speed while gentle and is held back more and more when fast.
+- Settings > Interaction > Gravity (10:46). It and Fall time turn one saved number, fall_time, in hundredths of a second; an older saved "fall" is taken over. A small marble drops beside the wheel after every change.
+- Wheels (10:56, 11:02, 11:04): each number is drawn column by column on the round surface of a drum, as shared/styles.js wheel says. It is one small picture for each wheel instead of five turned labels, so there is less to draw.
+- Screensaver settings (11:06 to 11:09): Start screensaver, Dim screen, Screen off, Extend QR time by, the wheels in the middle and "seconds" beside each.
+- The screensaver runs in a slow world of its own (11:01) and sets its pace so that a marble meets another about once every 1 to 2 seconds, on a full screen too.
+- The bottom arc (10:59: "does not look like an arc of a circle"): its curve was a true circle, but it ran into the glass's edge, so it looked bitten off. The circle's own color now stays as a thin line all the way round, across the arc too, as in the web app since 1.1.402.
+- Shut eyelids have the page's exact color (11:00); only the thin line where they meet shows.
+- The address cards are shaded as they turn, and mixed pixel by pixel so that no stripes show. All 32 codes still read.
+
 ## v1.1.408 (2026-12-25)
 
 The same as 1.1.404 on the puck; the web app shows its version in the corner again.

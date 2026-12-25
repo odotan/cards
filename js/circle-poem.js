@@ -5,7 +5,7 @@
    before one, and the seed are worked out by the page as before (js/page.js APP_POEM). Sizes: shared/styles.js word_wheel. */
 window.CIRCLE_POEM = function (api) {
   'use strict';
-  const T = window.SHARED_STYLES.word_wheel, CAR = window.SHARED_STYLES.carousel, { hx, mix, font, k } = api, P = () => window.APP_POEM;
+  const T = window.SHARED_STYLES.word_wheel, { hx, mix, font, k } = api, P = () => window.APP_POEM;
   const at = { n: 0, slot: -1, was: '', list: [], line: [], own: '' };   // the word being changed: its place in the poem, the words that fit, and its line
   const wheel = { pos: 0, v: 0, held: false };
 
@@ -34,17 +34,17 @@ window.CIRCLE_POEM = function (api) {
   }
   const midY = (cy, R) => cy + T.y * R;
   function paint(x, cx, cy, R) {
-    step(); const st = T.step * k(), y0 = midY(cy, R), th = api.theme(), r = st / Math.sin(CAR.step_deg * Math.PI / 180), i0 = Math.round(wheel.pos);
+    step(); const st = T.step * k(), y0 = midY(cy, R), th = api.theme(), r = st / Math.sin(T.step_deg * Math.PI / 180), i0 = Math.round(wheel.pos);
     // the line it stands in, with the word in front in its place
     const w = front().split(' '), words = at.line.slice(), n = P().tokens(at.was); const edge = /^([^\p{L}\p{N}]*).*?([^\p{L}\p{N}]*)$/u.exec(words.slice(at.i, at.i + n).join(' ')) || ['', '', ''];
     words.splice(at.i, n, edge[1] + w.join(' ') + edge[2]); if (/^an?$/i.test(words[at.i - 1] || '')) words[at.i - 1] = P().article(w.join(' '), words[at.i - 1]); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', T.line_px);
     api.balance(words.join(' '), Math.min(2 * cx - 40, R * T.line_w)).forEach((l, i) => x.fillText(l, cx, cy + T.line_y * R + i * T.line_px * 1.35 * k()));
-    x.fillStyle = th.ink;
+    const items = [];
     for (let i = i0 - 2; i <= i0 + 2; i++) {
-      if (i < 0 || i >= at.list.length) continue; const t = i - wheel.pos, deg = t * CAR.step_deg; if (Math.abs(deg) > T.last_deg) continue;
-      const p = api.turned(deg, r), size = T.side + (T.big - T.side) * Math.max(0, 1 - Math.abs(t)); x.save(); x.translate(cx, y0 + p.off); x.globalAlpha *= p.ink; x.font = font(Math.abs(t) < .5 ? '600' : '500', size);
-      const wide = x.measureText(at.list[i]).width, fit = Math.min(1, T.wide * R / wide); x.scale(p.along * fit, p.across * fit); x.fillText(at.list[i], 0, 0); x.restore();
+      if (i < 0 || i >= at.list.length) continue; const deg = (i - wheel.pos) * T.step_deg; if (Math.abs(deg) > T.last_deg) continue;
+      x.font = font('600', T.big); items.push({ text: at.list[i], wt: '600', px: T.big, deg, wide: Math.min(1, T.wide * .92 * R / x.measureText(at.list[i]).width) });
     }
+    api.drum('word', cx, y0, r, .66 * R, true, items);
   }
   function grab(a, b) {
     const { cx, cy, R } = api.circle(), y0 = midY(cy, R), st = T.step * k(); if (Math.abs(b - y0) > 2.3 * st || Math.abs(a - cx) > T.wide * R / 2 + 20 * k()) return null;

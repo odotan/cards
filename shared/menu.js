@@ -735,6 +735,20 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "gravity",
+     "label": "Gravity",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 58,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "about": "How strong the pull is; 1 is the default (Ofir 10:46: 'Gravity should be in this screen as well'). The same number as Fall time, seen the other way round"
+    },
+    {
      "id": "fall",
      "label": "Fall time",
      "look": [
@@ -746,7 +760,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "about": "How long a marble takes from the top to the bottom (Ofir 10:13); it took the place of Gravity"
+     "about": "How long a marble takes from the top to the bottom (Ofir 10:13)"
     },
     {
      "id": "elasticity",
@@ -770,8 +784,8 @@ window.SHARED_MENU = {
     {
      "id": "sleep",
      "label": [
-      "Screensaver",
-      "after"
+      "Start",
+      "screensaver"
      ],
      "key": "sleep_s",
      "on_key": "dim_on"
@@ -780,15 +794,15 @@ window.SHARED_MENU = {
      "id": "dim",
      "label": [
       "Dim",
-      "after"
+      "screen"
      ],
      "key": "dim_s"
     },
     {
      "id": "off",
      "label": [
-      "Off",
-      "after"
+      "Screen",
+      "off"
      ],
      "key": "off_s",
      "on_key": "off_on"
@@ -796,8 +810,8 @@ window.SHARED_MENU = {
     {
      "id": "qr",
      "label": [
-      "With a QR code,",
-      "wait another"
+      "Extend QR",
+      "time by"
      ],
      "key": "qr_s",
      "on_key": "qr_on"
@@ -879,7 +893,7 @@ window.SHARED_MENU = {
      600
     ]
    },
-   "unit": "s",
+   "unit": "seconds",
    "off": "Off"
   },
   "factory_reset": {
