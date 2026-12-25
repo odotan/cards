@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.367 (2026-12-25)
+Looser marbles (Ofir 03:34-03:35):
+- **They bounce apart:** when marbles hit each other they now keep some of their speed and spring apart, instead of sticking and moving as one lump.
+- **A nudge when you come back:** going Back, each marble gets its own small random nudge, so they jostle, open small gaps and slide a little against each other before they settle.
+- **Attraction setting:** Settings > Display > Attraction, 1 to 5, sets how hard gravity pulls them together. 3, the default, pulls with about two thirds of the old force, so they move more freely. 5 is a bit stronger than before. It is in the shared settings list for the puck.
+
 ## v1.0.366 (2026-12-25)
 The big circle outside the blue one is now the app's own light blue, #C8D3EA, the colour of the page and the Generate button (Ofir 03:33). Its soft sheen shows its edge.
 

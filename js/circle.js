@@ -18,11 +18,15 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, sleep_kind: { default: 4, names: ['Soft breathing', 'Breathing with mm', 'Soft purr', 'Snore', 'Dreamy mix'] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, sleep_kind: { default: 4, names: ['Soft breathing', 'Breathing with mm', 'Soft purr', 'Snore', 'Dreamy mix'] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
   function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
+  // v1.0.367 (Ofir 03:35): Attraction is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
+  // than before, so they bounce apart and move a little against each other
+  const attract = () => SH().attract.scale[Math.max(1, Math.min(5, getSet('attract') | 0)) - 1];
+  function nextAttract() { const v = getSet('attract') % 5 + 1; putSet('attract', v); const b = balls.find(q => q.label === 'Attraction'); if (b) b.note = String(v); for (const q of balls) { q.sleep = false; q.rest = 0; } }
   function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
   // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
@@ -167,6 +171,7 @@
     display: () => ({ zoom: 1.3, title: 'DISPLAY', sub: 'Tap one to change it', balls: [
       { label: 'Letters', r: 54, c: 0, note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
       { label: 'Inertia', r: 50, c: 2, note: String(inertia() + 1), act: nextInertia },
+      { label: 'Attraction', r: 48, c: 1, note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract },
       { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
     // v1.0.365 (Ofir 03:31): Screensaver holds the sleep sounds: a switch, and five kinds to pick from; tapping a kind
     // picks it and plays a short preview right here. With sounds off he still sleeps, just quietly.
@@ -321,6 +326,8 @@
     balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
+    // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
+    if (keep && !calm) for (const b of balls) if (!b.back) { b.vx = (Math.random() - .5) * 220 * k(); b.vy = -Math.random() * 260 * k(); b.sleep = false; b.rest = 0; }
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
     // v1.0.356 (Ofir 03:14): after zooming into a marble, its marbles don't drop in from above: they were inside it all
     // along, so each one pops out where it rests, one after another, with a little bounce
@@ -357,7 +364,7 @@
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
   function step(dt) {
-    const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k();
+    const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k() * attract();
     for (const b of balls) { if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
       // v1.0.335 (Ofir 01:48): a marble you let go of glides on like an air hockey puck, then gravity takes it back to the pile
       // v1.0.347 (Ofir 02:53): a thrown marble flies like a real one: full gravity and almost no air drag, so it keeps its
@@ -377,7 +384,8 @@
         a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc; a.touch = c.touch = true;
         const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
         if (rv < -60 * k()) { if (a.sleep) { a.sleep = false; a.rest = 0; } if (c.sleep) { c.sleep = false; c.rest = 0; } }
-        if (rv < 0) { const q = rv * .5; if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
+        if (rv < 0) { const q = rv * .72;   // v1.0.367: some bounce, so marbles spring apart instead of moving as one lump
+ if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
       }
       for (const b of balls) {
         if ((drag && b === drag.b) || (grow && b === grow.b) || b.back) continue;
