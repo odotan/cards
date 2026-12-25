@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.376 (2026-12-25)
+- **Colours that look different (Ofir 03:52):** a palette you made can hold two colours that are nearly the same, like two pale pinks, so Create a wallet and Scan watch key could still look alike. Now two colours that look the same to the eye count as one. A marble skips any colour that looks like one already on the screen, or like the screen's own colour. If your palette runs out of different-looking colours, the rest come from the default palette.
+- **Smaller biggest marble (Ofir 03:53):** no marble is ever bigger than 82, halfway between I have a wallet (72) and the old Create a wallet (92). Create a wallet is 82 now. The bigger marbles on other screens (Any text, Make a poem, 12 words, Type my words, Your wallet) are capped the same way, and the order of sizes stays.
+
 ## v1.1.375 (2026-12-25)
 The screensaver timings are in Settings > Screensaver, as on the puck (Ofir 03:51). There are three marbles: Fall asleep (after 30 s), Dim (30 s later) and Go dark (a minute after that). Each counts from the step before. Tap one to move to its next step: 1 to 10 seconds one at a time, then 15 and 20, then every 10 seconds up to 2 minutes, then Off. With Fall asleep off, he stays awake. The Sleep sounds switch and its five kinds are on the same screen. The times use the shared settings keys, so the puck reads the same ones.
 

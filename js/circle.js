@@ -115,6 +115,8 @@
     if (lvl && !asleep) startSnore();
     asleep = lvl;
   }
+  // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
+  const MAX_R = 82;
   const TIME_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 0];
   const timeGet = w => w === 'sleep' ? (getSet('dim_on') === 1 ? getSet('sleep_s') : 0) : w === 'dim' ? getSet('dim_s') : (getSet('off_on') === 1 ? getSet('off_s') : 0);
   function timeNote(w) { const v = timeGet(w); if (!(v > 0)) return 'Off'; const t = v >= 60 && v % 60 === 0 ? (v / 60) + ' min' : v + ' s'; return w === 'sleep' ? 'after ' + t : '+' + t; }
@@ -151,15 +153,24 @@
   // v1.0.370 (Ofir 03:41): on a screen no two marbles share a colour, and none takes the screen's own colour. Each
   // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
   // the same (the same light shade) count as one.
+  // v1.1.376 (Ofir 03:52): "different" means different to the eye: two light colours closer than 25 (redmean
+  // distance) count as the same. If the palette runs out of colours that look different, the extra marbles take colours
+  // from the default palette.
+  const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function looksSame(a, b) { const p = rgbOf(a), q = rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db) < 25; }
   function tintBalls() {
-    const P = pal(), n = P.length, th = theme(), used = new Set();
-    if (th) used.add(th.paper.toUpperCase());
-    for (const b of balls) if (b.pair && !b.dot) used.add(b.pair[0].toUpperCase());
+    const P = pal(), n = P.length, th = theme(), used = [];
+    const extra = (window.APP_PALETTE && window.APP_PALETTE.defaults && window.APP_PALETTE.defaults()) || [];
+    const taken = c => used.some(u => looksSame(u, c));
+    if (th) used.push(th.paper);
+    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);
     for (const b of balls) {
       if (b.back || b.pair || b.dot) continue;
       let ci = (b.c || 0) % n, tries = 0;
-      while (used.has(P[ci][0].toUpperCase()) && tries++ < n) ci = (ci + 1) % n;
-      b.ci = ci; used.add(P[ci][0].toUpperCase());
+      while (taken(P[ci][0]) && tries++ < n) ci = (ci + 1) % n;
+      let shown = P[ci];
+      if (taken(shown[0])) { const f = extra.find(q => !taken(q[0])); if (f) shown = f; }
+      b.ci = ci; b.shown = shown; used.push(shown[0]);
     }
   }
   function usePalette(base, pairs) {
@@ -201,7 +212,7 @@
   }
   const S = {
     home: () => ({ zoom: 1.1, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
-      txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
+      txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 82, c: 0, go: 'create' },
       txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
       txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, go: 'scan', pre: scanPre },
       txt() ? { label: 'Scan watch key', r: 52, c: 1, go: 'scan', pre: scanPre } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
@@ -367,7 +378,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     const u = fromZoom || 1; if (fromZoom) { uz = 1; layoutEditor(); }
@@ -397,7 +408,7 @@
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
     const list = cur.balls.slice(); if (stack.length > 1 && !cur.noBack) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
-    balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
@@ -434,7 +445,7 @@
   function press(b) {
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
-    if (b.go) go(b.go, b.pair || (b.ci !== undefined ? b.ci : b.c)); else if (b.act) b.act();
+    if (b.go) go(b.go, b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c)); else if (b.act) b.act();
   }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
@@ -641,7 +652,7 @@
         x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; if (popT) x.restore(); continue;
       }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
-      const [paper, ink] = b.pair || P[ci], pc = hx(paper);
+      const [paper, ink] = b.pair || b.shown || P[ci], pc = hx(paper);
       x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
       if (b.on) { x.save(); x.strokeStyle = th2 ? th2.ink || INK : INK; x.lineWidth = 3.5; x.beginPath(); x.arc(b.x, b.y, r + 5, 0, Math.PI * 2); x.stroke(); x.restore(); }
@@ -667,7 +678,7 @@
       if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
       else if (grow && !grow.manual) {
         grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
-        if (grow.t >= 1) { const name = g.go, c = g.pair || (g.ci !== undefined ? g.ci : g.c); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
+        if (grow.t >= 1) { const name = g.go, c = g.pair || g.shown || (g.ci !== undefined ? g.ci : g.c); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.t >= 1) shrink = null; }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
@@ -774,6 +785,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards };
+  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0]]) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();
