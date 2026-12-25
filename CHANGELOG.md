@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.368 (2026-12-25)
+The two base colours are now fixed in code, in the shared settings file, so the app and the puck use the same two and a palette of your own never changes them (Ofir 03:37). Base dark is #1C2840 and base light is #C8D3EA, the dark and light Deep Blue from Apple's iPhone 17 Pro colours, picked in v1.0.134. The dark one is the Generate button and the first screen's circle. The light one is the page, the Generate button's writing and the big circle outside. Nothing changes on screen.
+
 ## v1.0.367 (2026-12-25)
 Looser marbles (Ofir 03:34-03:35):
 - **They bounce apart:** when marbles hit each other they now keep some of their speed and spring apart, instead of sticking and moving as one lump.

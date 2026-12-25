@@ -16,3 +16,15 @@ window.SHARED_SETTINGS = {
   "sleep_kind": { "default": 4, "values": [0, 1, 2, 3, 4], "names": ["Soft breathing", "Breathing with mm", "Soft purr", "Snore", "Dreamy mix"], "screen": "Screensaver > Sleep sounds", "note": "Ofir 2026-12-25 03:31; tap a kind to pick it and hear a preview; Dreamy mix = soft breathing with a rare sigh, lip smack, giggle, yawn or mumble; no whistles or high tones" }
 };
 /* END-SHARED-SETTINGS-JSON */
+
+/* v1.0.368 (Ofir 2026-12-25 03:37): the base colours, fixed in code. They never change with a palette of your own.
+   They are Deep Blue from Apple's iPhone 17 Pro colours, as picked for the card colours in v1.0.134: the dark one is the
+   Generate button and the first screen's circle, the light one is the page, the Generate button's writing and the
+   big circle outside. */
+/* SHARED-COLORS-JSON */
+window.SHARED_COLORS = {
+  "base_dark": "#1C2840",
+  "base_light": "#C8D3EA",
+  "from": "Deep Blue, iPhone 17 Pro"
+};
+/* END-SHARED-COLORS-JSON */

@@ -10,7 +10,9 @@
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'phraseToSeed.view';          // 'classic' once someone chooses Classic view; anything else means the circle
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BACK_C = '#C8D3EA', NAVY = '#1C2840', NAVY_LIGHT = '#34446A';
+  // v1.0.368 (Ofir 03:37): the two base colours come from shared/settings.js, fixed there; these are the same values
+  const BASE = window.SHARED_COLORS || { base_dark: '#1C2840', base_light: '#C8D3EA' };
+  const BACK_C = BASE.base_light, NAVY = BASE.base_dark, NAVY_LIGHT = '#34446A';
 
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
@@ -434,7 +436,7 @@
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
   // around it, and past that the page. No other circles.
-  const OUTER_X = 10, OUTER_C = '#C8D3EA', NEST_COLORS = [OUTER_C];
+  const OUTER_X = 10, OUTER_C = BASE.base_light, NEST_COLORS = [OUTER_C];
   function drawNests(R, scale) {
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
     const pc = hx(OUTER_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
