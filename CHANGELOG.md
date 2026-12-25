@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.362 (2026-12-25)
+- **One circle outside (Ofir 03:25):** when you zoom out past the blue circle, there is now just one more circle around it, ten times its size, and past that the page. The four stacked circles and the small circles beside them are gone.
+- **Version you can read (Ofir 03:25):** the version number in the corner has a light edge round its navy letters, so it stays readable on whatever is behind it.
+
 ## v1.0.361 (2026-12-25)
 The shared settings list now also holds the puck's gliding friction for each Inertia level, so both builds read their Inertia feel from one place. Nothing changes in how the app looks or moves.
 

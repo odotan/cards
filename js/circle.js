@@ -388,30 +388,14 @@
      circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
   let uz = 1, springBack = false; const touches = new Map(); let pinch = null;
   const toWorld = (px, py) => [W / 2 + (px - W / 2) / uz, H / 2 + (py - H / 2) / uz];
-  function setZoom(z) { const out = Math.pow(2.6, NEST_COLORS.length) * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
-  // v1.0.349 (Ofir 03:00): a few fixed circles around the first screen's circle, each always the same colour, just to
-  // give plenty of room to zoom out into; past the last one is the page
-  const NEST_COLORS = ['#EAC8CF', '#34446A', '#DBEAC8', '#D7C8EA'], SIB_COLORS = [['#F0EDC2', '#C8DDEA'], ['#EAC8CF', '#DBEAC8'], ['#C8CCEA', '#F0EDC2'], ['#C8DDEA', '#EAC8CF']];
-  function nests(R) {
-    const out = []; let r = R, y = H / 2, n = 0;
-    while (n < NEST_COLORS.length) {
-      const pr = r * 2.6, py = y - pr * .4, side = r * .5;   // the circle sits a little below the middle of the next one
-      out.push({ r: pr, x: W / 2, y: py, c: n, sibs: [[W / 2 - r - side - 8 * (r / R), y + r * .2, side], [W / 2 + r + side * .9 + 8 * (r / R), y + r * .15, side * .9]] });
-      r = pr; y = py; n++;
-    }
-    return out.reverse();
-  }
+  function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
+  // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
+  // around it, and past that the page. No other circles.
+  const OUTER_X = 10, OUTER_C = '#EAC8CF', NEST_COLORS = [OUTER_C];
   function drawNests(R, scale) {
-    for (const o of nests(R)) {
-      if (o.r * scale < 2) continue;
-      const pc = hx(NEST_COLORS[o.c]);
-      x.beginPath(); x.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-      const g = x.createRadialGradient(o.x - o.r * .25, o.y - o.r * .35, 1, o.x, o.y, o.r); g.addColorStop(0, mix(pc, [255, 255, 255], o.c === 1 ? .12 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
-      for (const [j, [sx, sy, sr]] of o.sibs.entries()) {
-        const sc = hx(SIB_COLORS[o.c][j]);
-        x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); const sg = x.createRadialGradient(sx - sr * .3, sy - sr * .35, 1, sx, sy, sr); sg.addColorStop(0, mix(sc, [255, 255, 255], .35)); sg.addColorStop(1, mix(sc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill();
-      }
-    }
+    const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
+    const pc = hx(OUTER_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
+    const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
   }
   // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
   // blue first screen and its other marbles are still around it. Each level is mapped so that the marble you tapped is
@@ -568,7 +552,9 @@
     draw();
     dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
     // v1.0.360 (Ofir 03:22): the version number alone, with no v, in the screen's bottom right corner, on every screen
-    if (typeof PAGE_VERSION !== 'undefined') { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.globalAlpha = .6; x.fillStyle = NAVY; x.font = '500 12px Inter, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(PAGE_VERSION.replace(/^v/, ''), W - 14, H - 16); x.globalAlpha = 1; x.textAlign = 'center'; x.textBaseline = 'middle'; }
+    if (typeof PAGE_VERSION !== 'undefined') { x.setTransform(DPR, 0, 0, DPR, 0, 0); const vt = PAGE_VERSION.replace(/^v/, ''); x.font = '600 12px Inter, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+      // v1.0.362 (Ofir 03:25): readable on whatever is behind it: navy letters with a light edge round them
+      x.globalAlpha = .9; x.strokeStyle = '#EEF2FA'; x.lineWidth = 3.5; x.strokeText(vt, W - 14, H - 16); x.globalAlpha = 1; x.fillStyle = NAVY; x.fillText(vt, W - 14, H - 16); x.globalAlpha = 1; x.textAlign = 'center'; x.textBaseline = 'middle'; }
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
     requestAnimationFrame(loop);
   }
