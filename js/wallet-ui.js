@@ -337,7 +337,7 @@
       if (front || all.length > back.length) {
         flip.hidden = false;
         flip.onclick = e => {
-          e.stopPropagation();
+          e.stopPropagation(); picked = true;
           if (mirrored) open(lastBack || (back[0] && back[0].deviceId)).catch(() => {});
           else open(front ? front.deviceId : null).catch(() => {});
         };
@@ -362,15 +362,15 @@
       // v1.1.383 (Ofir 04:09): the scanner chooses the lens itself, as the Camera app does for close-ups. It starts on 1 and,
       // while no code has been read, swaps between 1 and 0.5 (which focuses closer) every 2.5 seconds. With the front
       // camera on it waits, and it carries on when you switch back.
-      const lenses = named ? back.filter(d => ['main', 'ultra'].includes(kindOf(d.label))) : [];
-      if (lenses.length >= 2) {
-        const cycle = () => {
-          if (stopped || readOnce) return;
-          if (!mirrored) { const i = lenses.findIndex(d => d.deviceId === current), next = lenses[(i + 1) % lenses.length]; if (next && next.deviceId !== current) open(next.deviceId).catch(() => {}); }
-          setTimeout(cycle, 2500);
-        };
-        setTimeout(cycle, prefer === 'ultra' ? 1500 : 2500);
-      }
+      // v1.1.387 (Ofir 04:18): no more swapping back and forth. If no code is read after 4 seconds on 1, it tries 0.5 once,
+      // and then stays on whichever lens it is on until the scan screen opens again. The front camera never swaps, and
+      // once you press the camera button the scanner leaves the lens to you.
+      const ultra = named ? back.find(d => kindOf(d.label) === 'ultra') : null;
+      if (ultra) setTimeout(() => {
+        if (stopped || readOnce || picked || mirrored || current === ultra.deviceId) return;
+        const t = track && track.label || ''; if (kindOf(t) !== 'main') return;
+        open(ultra.deviceId).catch(() => {});
+      }, prefer === 'ultra' ? 1500 : 4000);
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       open(null).then(() => { if (!stopped) { tick(); listCameras().catch(() => {}); } })

@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.387 (2026-12-25)
+The scanner no longer keeps switching cameras (Ofir 04:18). It starts on the 1 lens. If no code is read after 4 seconds, it tries 0.5 once, behind the held picture, and then stays on whichever lens it's on until the scan screen opens again. The front camera never switches. Once you press the camera button, the scanner stops choosing for you.
+
 ## v1.1.386 (2026-12-25)
 Back is one smooth zoom from wherever you are (Ofir 04:14-04:15):
 - **From the current view:** tapping Back, a two-finger tap or a pinch out now starts from the view exactly as you left it, zoomed in, zoomed out or moved. It plays the opening zoom in reverse into the marble you came from, with no jump to the starting position first. You land on the previous screen as it was, marbles in place.
