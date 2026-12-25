@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.392 (2026-12-25)
+Back to 1.1. This version is the 1.1.391 page again, exactly as it was, with only its version number moved on (Ofir 07:03: "Can we actually just go revert to the latest 1.1? I'm tired of this").
+
+- Why: the 1.2 rebuild was worse to use than 1.1. On the phone it dropped back to Home after Create a wallet, Mnemonic phrase, 12 words, the Back arrow took about 10 seconds to rise, and the blue of the circle was wrong.
+- What changed: index.html, shared/settings.js and shared/styles.js are the 1.1.391 files again (only PAGE_VERSION differs), and the 1.2 screen code (js/puck/, js/poem.js, js/seed.js) is taken off the live page.
+- Nothing is lost: the 1.2 code is kept on the branch rebuild-1.2, at v1.2.22.
+- The 1.2 entries below stay as the record of what was tried.
+
 ## v1.2.22 (2026-12-25)
 The 1.2 screens now look as 1.1 did (Ofir 05:29: "Everything that looked right should stay looking exactly the same"), drawn from one style sheet with one part for each thing.
 
