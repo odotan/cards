@@ -3,6 +3,29 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.401 (2026-12-25)
+
+One bottom arc, coins you drop, and marbles that lie still.
+
+- The bottom arc is one size on every screen, the size Sound test had (Ofir 09:08: "It should be exactly the same
+  everywhere"). It comes from shared/styles.js, and no screen can set its own any more. Buttons and words above it moved
+  down with it, and "Hold to sign" fits its half.
+- Settings > Interaction holds Inertia and Gravity (Ofir 09:11). Gravity was called Attraction; its value is kept. Letters
+  stays under Display.
+- The iPod has no Back on it, so all of the wheel can be pressed; a long press exits, with the games' pop-up (Ofir 09:11).
+  The wheel has its play mark again. Turning the wheel never counts as a long press.
+- Jitter under Addresses (Ofir 09:14: "all those Bitcoin icons, and they are all very jittery"): the marbles, not the
+  drawing. Packed close, they kept bouncing off each other by a hair until a 2.8 second limit stopped them, more so the
+  longer a frame took. On every screen of marbles a slow touch no longer bounces, a slow frame moves them as a fast one
+  does, and a pile at rest stands still, as in the Game since 1.1.398.
+- Addresses starts with Bitcoin, Ethereum, XRP and Solana. Add coins, in place of Choose coins, has the others: tap as many
+  as you want, a picked one turns light, then Add (Ofir 09:17). Coins chosen before are kept.
+- Drag or throw a coin into Add coins and it falls in, off the first screen (Ofir 09:19). It waits under Add coins. A coin
+  that only rolls against it stays, and so does the last coin.
+- An address has one code, with no big one behind a tap (Ofir 09:15). The codes of all 16 coins were read back right.
+- Marbles no longer come to rest over a screen's title.
+- Colors > Palettes: no ring round the palette that is on (Ofir 09:23). Its name shows in full, the others are grayed.
+
 ## v1.1.400 (2026-12-25)
 
 Smoother motion: what held the picture up is out of its way (Ofir 08:49: "Everything is still super jittery").

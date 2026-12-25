@@ -22,7 +22,7 @@
     D("check the words", snprintf(tw_words, sizeof tw_words, "abandon abandon"); tw_finish());
     D("private key warning", addr_coin = 1; key_warning(NULL));
     D("private key", addr_coin = 1; key_show(NULL));
-    D("address, big code", addr_coin = 1; card_show(LV_SCR_LOAD_ANIM_FADE_IN); run(500); addr_qr(NULL));
+    D("add coins, two picked", screen_pick_coins(NULL); run(2600); for (int q = 0; q < 2; q++) tap((int)mm[q].x, (int)mm[q].y));
     D("exported", export_now(NULL));
     D("export?", screen_export(NULL));
     D("deleted", wipe_what = 0; wipe_now()); load_seed(TW, "");

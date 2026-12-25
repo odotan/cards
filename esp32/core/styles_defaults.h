@@ -1,7 +1,8 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: dd38ad1e21b17931d1aeec1fdf0bec29d4b267e0ffdfff6ed74844536cdfd8a6 */
+/* SHA-256 of shared/styles.js: fef9fba1eff8a9475073a874d9ec254184a70f63d5b3e1a4319e0a877a051a53 */
 #pragma once
 #define STY_MARBLE_MAX_R 76
+#define STY_CHOICE_QUIET 158   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */
 #define STY_PICKER_GAP 9
 #define STY_PICKER_OFF 28
 #define STY_PICKER_ON 37
@@ -11,7 +12,7 @@
 #define STY_QR_QUIET 4
 #define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */
 #define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
-#define STY_DOME_TOP 294   /* its top edge on the 360 px screen */
+#define STY_DOME_TOP 312   /* its top edge on the 360 px screen */
 #define STY_DOME_RISE_MS 700
 #define STY_DOME_DELAY_MS 120
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */

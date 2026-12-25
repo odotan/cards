@@ -38,10 +38,11 @@ tapped marble's colour.
 
 ## Watch key and Addresses
 - Watch key: the public key as a QR for the app's watch-only wallet.
-- Addresses: a marble per coin in its own colours, Choose coins, then one address as a QR.
+- Addresses: a marble per coin in its own colours, Add coins (the coins not here: tap some, then Add), then one address as a QR.
 
 ## Settings
-- Display: Brightness, Rotation (dial), Letters (Aa or AA on marbles), Inertia 1-5, Attraction 1-5, Frame rate.
+- Display: Brightness, Rotation (dial), Letters (Aa or AA on marbles), Flat look, Frame rate.
+- Interaction: Inertia 1-5, Gravity 1-5.
 - Screensaver: Fall asleep, Dim, Go dark, With a code (tap to step the time), Sleep sounds (Off/On and five kinds,
   9 s preview, headphones only).
 - Colors: Palettes (Pastels, Nord, Catppuccin, Solarized, Dracula), Make one, My colors.

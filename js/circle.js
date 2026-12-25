@@ -47,10 +47,10 @@
   function toggleFlat() { putSet('flat', GLOSS); setFlat(GLOSS === 1); const b = balls.find(q => q.label === 'Flat look'); if (b) b.note = GLOSS ? 'Off' : 'On'; }
   const capsOn = () => getSet('caps') === 1;
   function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
-  // v1.0.367 (Ofir 03:35): Attraction is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
+  // v1.0.367 (Ofir 03:35): Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
   // than before, so they bounce apart and move a little against each other
   const attract = () => SH().attract.scale[Math.max(1, Math.min(5, getSet('attract') | 0)) - 1];
-  function nextAttract() { const v = getSet('attract') % 5 + 1; putSet('attract', v); const b = balls.find(q => q.label === 'Attraction'); if (b) b.note = String(v); for (const q of balls) { q.sleep = false; q.rest = 0; } }
+  function nextAttract() { const v = getSet('attract') % 5 + 1; putSet('attract', v); const b = balls.find(q => q.label === 'Gravity'); if (b) b.note = String(v); for (const q of balls) { q.sleep = false; q.rest = 0; } }
   function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
   // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
@@ -68,7 +68,7 @@
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -116,7 +116,7 @@
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; its word or arrow is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const ARC = Object.assign({ r: 1.39, top: .633, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6 }, ST.bottom_arc || {});
+  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6 }, ST.bottom_arc || {});
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   function arcPlace(b, cx, cy, R) {
     const e = easeOut(Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)));
@@ -205,7 +205,7 @@
   // the preset on now, by its colours, so it is marked from the first look (it was marked only after a tap)
   const samePairs = (a, b) => a.length === b.length && a.every((q, i) => q[0].toUpperCase() === b[i][0].toUpperCase() && q[1].toUpperCase() === b[i][1].toUpperCase());
   const presetOn = () => PRESETS.findIndex(p => samePairs(presetPairs(p), pal()));
-  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.on = b.preset === i; }
+  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.quiet = b.preset !== i; }
   const hex2 = v => Math.round(v).toString(16).padStart(2, '0');
   function hsv(h, s1, v1) { const f = n => { const k2 = (n + h / 60) % 6; return v1 - v1 * s1 * Math.max(0, Math.min(k2, 4 - k2, 1)); }; return '#' + [f(5), f(3), f(1)].map(q => hex2(q * 255)).join('').toUpperCase(); }
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
@@ -261,7 +261,7 @@
       palettes: { go: 'palettes' },
       make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
       mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(pal().map(q => q.slice())); myc = 0; } } }) }),
-    palettes: () => ({ zoom: 1.45, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: presetBase(p), preset: i, on: presetOn() === i, act: () => pickPreset(i) })) }),
+    palettes: () => ({ zoom: 1.45, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: presetBase(p), preset: i, quiet: presetOn() !== i, act: () => pickPreset(i) })) }),
     make: () => ({ zoom: 1.35, title: 'MAKE A PALETTE', sub: 'Seven colors spread round the wheel from one', dots: () => made || [], dotsY: -.38, balls: [
       { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
@@ -276,16 +276,18 @@
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, balls: [] }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ zoom: 1.7, title: menuTitle('settings'), balls: menuBalls('settings', {
-      display: { go: 'display' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, factory_reset: { go: 'reset' },
+      display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, factory_reset: { go: 'reset' },
       offline: { act: () => ui('openDownload') }, sound_test: { act: () => { const b = $('w_soundTest'); if (b) b.click(); } },
       phrase_or_seed: { act: () => ui('openExplainer') }, why_safe: { act: () => openDetails('w_why') }, verify: { act: () => openDetails('w_verify') },
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       letters: { note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
       flat: { note: GLOSS ? 'Off' : 'On', act: toggleFlat },
-      inertia: { note: String(inertia() + 1), act: nextInertia },
-      attraction: { note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract },
       tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
+    // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
+    interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
+      inertia: { note: String(inertia() + 1), act: nextInertia },
+      gravity: { note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract } }) }),
     // v1.1.394 (Ofir 07:20): Screensaver is the puck's wheel screen, and the sleep sounds are gone (Ofir 07:32)
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, balls: [] }),
     // v1.1.394 (Ofir 07:37): a factory reset, for the cleanest start: it removes everything this page keeps on this phone
@@ -400,6 +402,7 @@
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Back to the circle'); back.title = 'Back to the circle';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';   // v1.1.397: the bottom arc's left arrow
     back.style.background = NAVY; back.style.color = BACK_C;
+    returnSize(); addEventListener('resize', returnSize);
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
     document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
@@ -412,6 +415,12 @@
     addEventListener('resize', size); addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
   }
   const visible = () => root && !root.classList.contains('cz_off');
+  // v1.1.401 (Ofir 09:08: the bottom arc is "exactly the same everywhere"): on the cards page too, it is the arc of the circle's own size
+  function returnSize() {
+    const u = Math.min(innerWidth, 480, innerHeight * .62), R = u / 2, q = u / 390, st = document.documentElement.style;
+    st.setProperty('--arc-r', ARC.r * R + 'px'); st.setProperty('--arc-h', (1 - ARC.top) * R + 'px');
+    st.setProperty('--arc-ico', ARC.arrow_px * 2.8 * q + 'px'); back.querySelector('svg').setAttribute('stroke-width', ARC.arrow_stroke * 24 / (ARC.arrow_px * 2.8));
+  }
   function size() {
     if (!root) return;
     // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3
@@ -551,7 +560,7 @@
     }
     // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
     for (const b of balls) {
-      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Display > Inertia sets how far a throw slides, as on the puck b.vx *= f; b.vy *= f;
+      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Interaction > Inertia sets how far a throw slides, as on the puck b.vx *= f; b.vy *= f;
       // v1.0.337, v1.0.347: a marble that sits on the rim or the pile comes to rest within about two seconds of being dropped
       // or thrown, so nobody waits for it; a marble in the air is never slowed this way
       if (b.touch && b.rest > 1.1 && !(drag && b === drag.b) && !(grow && b === grow.b) && !(b.glide > 0)) {
@@ -726,10 +735,9 @@
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) { drawArc(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
-      const [paper, ink] = b.pair || b.shown || P[ci], pc = hx(paper);
+      const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore();
-      if (b.on) { x.save(); x.strokeStyle = th2 ? th2.ink || INK : INK; x.lineWidth = 3.5; x.beginPath(); x.arc(b.x, b.y, r + 5, 0, Math.PI * 2); x.stroke(); x.restore(); }
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);

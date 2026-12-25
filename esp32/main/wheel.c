@@ -3,6 +3,7 @@
  *
  * Slide a finger round the outer ring (beyond 60% of the radius): every 15 degrees is one detent.
  * Spun fast, each detent moves 2 steps (over 500 degrees a second) or 3 (over 900), as the original sped up.
+ * A long press with the finger still is told apart from both (hold).
  * A tap in the middle chooses; a tap on the ring names where (the screen uses the top for MENU).
  * One wheel at a time: the screen being shown.
  */
@@ -15,7 +16,7 @@
 #define RING_IN  0.6f                       /* inner edge of the ring, as part of the radius */
 
 static wheel_cbs cb;
-static struct { bool on; float a, acc, moved, d; int64_t last; } drag;
+static struct { bool on; float a, acc, moved, d; int64_t last; lv_point_t p0; } drag;
 
 static void where(float *a, float *d) {
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
@@ -30,6 +31,11 @@ static void ev(lv_event_t *e) {
     if (code == LV_EVENT_PRESSED) {
         where(&a, &d);
         drag.on = true; drag.a = a; drag.d = d; drag.acc = 0; drag.moved = 0; drag.last = esp_timer_get_time();
+        lv_indev_get_point(lv_indev_active(), &drag.p0);
+    } else if (code == LV_EVENT_LONG_PRESSED && drag.on && cb.hold) {
+        lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+        if (drag.moved > 6 || LV_ABS(p.x - drag.p0.x) + LV_ABS(p.y - drag.p0.y) > 10) return;   /* the wheel is turning */
+        drag.on = false; cb.hold();
     } else if (code == LV_EVENT_PRESSING && drag.on && drag.d >= RING_IN) {
         where(&a, &d);
         float delta = a - drag.a;

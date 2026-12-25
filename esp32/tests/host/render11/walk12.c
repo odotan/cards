@@ -21,7 +21,7 @@ static int arc_state(void) {
     for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) { lv_obj_t *o = lv_obj_get_child(s, (int32_t)i);
         if (lv_obj_get_width(o) != 2 * DOME_R || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) continue;
         lv_area_t a; lv_obj_get_coords(o, &a); if (abs((a.x1 + a.x2) / 2 - LCD_R) > 3) continue;
-        int up = a.y1 >= DOME_TOP - 6 && a.y1 <= 314 && deepest_opa(o) > 240; if (up + 1 > st) st = up + 1; }
+        int up = a.y1 == DOME_TOP && deepest_opa(o) > 240; if (up + 1 > st) st = up + 1; }
     return st;
 }
 static bool must_ok(const char *name) {
@@ -35,10 +35,10 @@ static int net_seen, seed_n_save;
 static void check(const char *path, const char *want_back) {
     int st = arc_state(); const char *leaf = strrchr(path, '/'); leaf = leaf ? leaf + 1 : path;
     if (no_back_made != net_seen) { net_seen = no_back_made; bad++; printf("BAD  %s: had no Back of its own, the safety net gave it one\n", path); }
-    if (!st && ((!strcmp(leaf, "Game") && must_ok("game")) || (!strcmp(leaf, "Sing") && must_ok("sing")))) {   /* the games: a long press goes back, exactly one screen; a drag does not */
-        if (getenv("SHOTS")) shot(!strcmp(leaf, "Game") ? "anim-w-game" : "anim-w-sing");
+    if (!st && ((!strcmp(leaf, "Game") && must_ok("game")) || (!strcmp(leaf, "Sing") && must_ok("sing")) || (!strcmp(leaf, "iPod") && must_ok("ipod")))) {   /* the games: a long press goes back, exactly one screen; a drag does not */
+        if (getenv("SHOTS")) shot(!strcmp(leaf, "Game") ? "anim-w-game" : !strcmp(leaf, "iPod") ? "anim-w-ipod" : "anim-w-sing");
         char h[160]; snprintf(h, sizeof h, "%s", sig()); lv_obj_t *here = lv_screen_active();
-        ft_x = 60; ft_y = 180; ft_down = true; for (int i = 0; i < 70; i++) { ft_x += 3; run(10); } bool stayed = strcmp(leaf, "Game") || lv_screen_active() == here; ft_down = false; run(300);
+        ft_x = 60; ft_y = 180; ft_down = true; for (int i = 0; i < 70; i++) { ft_x += 3; run(10); } bool stayed = !strcmp(leaf, "Sing") || lv_screen_active() == here; ft_down = false; run(300);
         if (lv_screen_active() == here) { ft_x = 180; ft_y = 110; ft_down = true; run(700); ft_down = false; run(1500); }
         bool ok = stayed && want_back && !strcmp(sig(), want_back); if (!ok) bad++;
         printf("%s %-46s no arc, on the list; %s, long press -> %.40s\n", ok ? "ok  " : "BAD ", path, stayed ? "a drag stays" : "A DRAG LEFT IT", sig()); return;
@@ -53,7 +53,7 @@ static void home(void) { memset(mm_seen, 0, sizeof mm_seen); mm_n = 0; scr_bg = 
 static bool go_path(char path[8][48], int d) {
     home();
     for (int k = 0; k < d; k++) { int hit = -1;
-        for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (!strcmp(mm_menu_items[i].label, path[k])) hit = i;
+        for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (!strcmp(mm_items[i].label, path[k])) hit = i;
         if (hit < 0) return false;
         tap((int)mm[hit].x, (int)mm[hit].y - (int)(mm[hit].r * 0.4f)); run(2600); }
     return true;
@@ -66,7 +66,7 @@ static void walk(char path[8][48], int d) {
     char up[8][160]; if (d >= 2) { char keep[160]; snprintf(keep, sizeof keep, "%s", sig()); for (int k = 0; k < d - 1; k++) { go_path(path, k + 1); snprintf(up[k], 160, "%s", sig()); } go_path(path, d); for (int k = 0; k < d - 1; k++) if (strcmp(parent, sig()) && !strcmp(up[k], sig())) { printf("--   %s goes back by itself\n", name); return; } }
     if (d && !strcmp(parent, sig())) { printf("--   %s stays on its screen\n", name); return; }
     char items[MM_MAX][48]; int n = 0; bool marbles = mm_scr == lv_screen_active();
-    if (marbles) for (int i = 0; i < mm_n; i++) if (!row_is_dome(&mm_menu_items[i])) snprintf(items[n++], 48, "%s", mm_menu_items[i].label);
+    if (marbles) for (int i = 0; i < mm_n; i++) if (!row_is_dome(&mm_items[i])) snprintf(items[n++], 48, "%s", mm_items[i].label);
     char id[160]; snprintf(id, sizeof id, "%s", sig());
     if (d) check(name, parent); else printf("%s Home: %s arc %s\n", arc_state() == 2 ? "ok  " : "BAD ", MENU_DOME_HOME, arc_state() == 2 ? "up" : "NOT UP");
     for (int i = 0; i < seen_n; i++) if (!strcmp(seen[i], id)) return;

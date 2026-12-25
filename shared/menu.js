@@ -110,6 +110,13 @@ window.SHARED_MENU = {
      "puck"
     ],
     "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
+   },
+   {
+    "id": "ipod",
+    "on": [
+     "puck"
+    ],
+    "why": "The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too"
    }
   ],
   "game_popup": "Long press to exit"
@@ -342,6 +349,19 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "interaction",
+     "label": "Interaction",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "sound",
      "label": "Sound",
      "look": [
@@ -538,32 +558,6 @@ window.SHARED_MENU = {
      ]
     },
     {
-     "id": "inertia",
-     "label": "Inertia",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "attraction",
-     "label": "Attraction",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 48,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
      "id": "tapzoom",
      "label": "Double-tap zoom",
      "look": [
@@ -583,6 +577,39 @@ window.SHARED_MENU = {
       false
      ],
      "on": [
+      "puck"
+     ]
+    }
+   ]
+  },
+  "interaction": {
+   "title": "Interaction",
+   "sub": "Tap one to change it",
+   "about": "Ofir 2026-12-25 09:10-09:11: out of Display, 'under settings, we have interaction. And under interaction, we have inertia and gravity'. Gravity was called Attraction; its value keeps the key attract",
+   "items": [
+    {
+     "id": "inertia",
+     "label": "Inertia",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 60,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "gravity",
+     "label": "Gravity",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 56,
+     "on": [
+      "web",
       "puck"
      ]
     }

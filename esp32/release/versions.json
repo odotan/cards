@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.401",
+"file": "puck-v1.1.401.bin",
+"sha256": "74cda04600066796e9ce3be5c2d08736cf80cea34f40323913d06159a5876c81",
+"date": "2026-12-25",
+"what": "One bottom arc, coins you drop, and marbles that lie still."
+},
+{
 "version": "1.1.400",
 "file": "puck-v1.1.400.bin",
 "sha256": "db909ffb8c261174842219e26f12e5c85d41c9162f160bb5a1892a110ad0af51",

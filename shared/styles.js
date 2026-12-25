@@ -39,6 +39,10 @@ window.SHARED_STYLES = {
   ],
   "text": "number only, no v"
  },
+ "choice": {
+  "quiet_ink": 0.62,
+  "note": "Ofir 2026-12-25 09:23: marbles of which one is on, as the ready palettes: the one on has its writing in full, the others have theirs grayed, quiet_ink of the way from the marble's own colour to its writing colour. No ring, no line round any"
+ },
  "picker": {
   "frame": "none",
   "gap": 10,
@@ -110,7 +114,7 @@ window.SHARED_STYLES = {
  },
  "bottom_arc": {
   "r": 1.39,
-  "top": 0.633,
+  "top": 0.7333,
   "rise_ms": 700,
   "delay_ms": 120,
   "arrow_fade": [
@@ -120,7 +124,7 @@ window.SHARED_STYLES = {
   "word_px": 15,
   "arrow_px": 13,
   "arrow_stroke": 2.6,
-  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (the puck's DOME_R 250 and BACK_DOME_TOP 294 on its 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it."
+  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
  "arcs": {
   "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."

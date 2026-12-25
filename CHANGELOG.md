@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.401 (2026-12-25)
+One bottom arc everywhere, and Interaction in Settings.
+
+- The bottom arc is a little lower and exactly the same size on every screen of the web app and the puck (Ofir 09:08: "It should be exactly the same everywhere"), from one value in shared/styles.js. The way back from the cards page is the same arc too.
+- Settings has a new marble, Interaction, with Inertia and Gravity (Ofir 09:11). Gravity is the new name for Attraction, and your setting is kept. Letters stays under Display.
+- Colors > Palettes: no ring round the palette that is on (Ofir 09:23). Its name shows in full and the others are grayed, on the web app and the puck.
+- Puck: marbles under Addresses no longer tremble, Add coins takes the place of Choose coins, a coin dropped into it goes away, one code for each address, and no Back on the iPod, which a long press leaves. The whole story is in esp32/CHANGELOG.md.
+- Puck 1.1.401: esp32/release/puck-v1.1.401.bin (sha256 9b815eb59d27508df93737f61d3de9055b8e907aa2400d95f0d7bbfb8027d67c).
+
 ## v1.1.400 (2026-12-25)
 The puck's motion, smoother. The web app itself is as in 1.1.399.
 

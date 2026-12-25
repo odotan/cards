@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.400)
+# Puck firmware: handoff (2026-12-25, after v1.1.401)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.400, one commit, web + esp32/,
-  release/puck-v1.1.400.bin, sha256 db909ffb8c261174842219e26f12e5c85d41c9162f160bb5a1892a110ad0af51.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.401, one commit, web + esp32/,
+  release/puck-v1.1.401.bin, sha256 9b815eb59d27508df93737f61d3de9055b8e907aa2400d95f0d7bbfb8027d67c.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,16 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.401 changed
+- Arc: arc_make()/add_back()/arc_back_and()/arc_split() take no top; DOME_TOP is shared/styles.js bottom_arc.top (312).
+  round_main() is the one round main button (was chord() with ACT_TOP). chord, ACT_TOP and ACT_TOP_QR are gone.
+- mm_tick: contact rules as gm_tick's (slow, roll, soft overlap), steps of 1 ms or less, a rest check every 250 ms.
+  mm_settle_unseen() drops the marbles again, up to 6 times, when one rests over the words.
+- Tunnel: mm_tunnel, mm_tunnel_takes, mm_eat(). Set by screen_addresses; mm_items is the list, one for one with mm[].
+- menu_item.here: a tap acts in place (Add coins). Key "coins": 0 means the starting set, SET_DEF_COINS (15).
+- wheel.c hold: a long press with the finger still. menu.js no_back has ipod.
+- Host tests: aj.c (trembling per 250 ms at 16, 33, 50 ms a frame), ac.c (Add coins), tn.c (dropping coins), qrs.c + dq.mjs (codes).
 
 ## What 1.1.400 changed (jitter)
 - display.c has three ways out: UPRIGHT, QUARTER (the usual: Rotation 0 is a 90-degree turn) and ANY_ANGLE. QUARTER draws
