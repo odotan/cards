@@ -11,9 +11,20 @@
   const VIEW_KEY = 'phraseToSeed.view';          // 'classic' once someone chooses Classic view; anything else means the circle
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // v1.0.368 (Ofir 03:37): the two base colours come from shared/settings.js, fixed there; these are the same values
-  const BASE = window.SHARED_COLORS || { base_blue: '#1C2840', base_light_blue: '#C8D3EA' };
-  const BASE_BLUE = BASE.base_blue, BASE_LIGHT_BLUE = BASE.base_light_blue;
-  const BACK_C = BASE_LIGHT_BLUE, NAVY = BASE_BLUE, NAVY_LIGHT = '#34446A';
+  // v1.0.370 (Ofir 03:39): every palette has a base pair, a dark and a light shade of one colour that suit each other. The
+  // first screen's circle takes the dark one, the page and the big circle outside take the light one. The default pair,
+  // fixed in shared/settings.js, is Base blue and Base light blue; picking another palette brings its own pair.
+  const BASE = window.SHARED_COLORS || { default_base_blue: '#1C2840', default_base_light_blue: '#C8D3EA' };
+  const DEFAULT_BASE = [BASE.default_base_light_blue, BASE.default_base_blue], BASE_KEY = 'phraseToSeed.base';
+  const curBase = () => { try { const q = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c))) return q; } catch (e) {} return DEFAULT_BASE.slice(); };
+  let BACK_C, NAVY, NAVY_LIGHT;
+  function useBase(q) {
+    BACK_C = q[0]; NAVY = q[1];
+    const d = [1, 3, 5].map(i => parseInt(NAVY.slice(i, i + 2), 16)); NAVY_LIGHT = 'rgb(' + d.map(v => Math.round(v + (255 - v) * .1)).join(',') + ')';
+    try { if (root) root.style.background = BACK_C; if (verEl) verEl.style.color = NAVY; } catch (e) {}   // not made yet on the first call
+  }
+  function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
+  useBase(curBase());
 
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
@@ -116,14 +127,55 @@
   }
   // v1.0.346 (Ofir 02:21): Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null, cwi = 0, made = null, madeFrom = 'Open Color', madeNames = '';
+  // v1.0.370 (Ofir 03:26): Colors works as on the puck: Palettes, Make one, My colors. The presets are the puck's own.
+  const PRESETS = [
+    { name: 'Pastels', base: null },
+    { name: 'Nord', pairs: [['#D8DEE9', '#2E3440'], ['#88C0D0', '#2E3440'], ['#A3BE8C', '#2E3440'], ['#EBCB8B', '#2E3440'], ['#D08770', '#2E3440'], ['#B48EAD', '#2E3440'], ['#81A1C1', '#2E3440']] },
+    { name: 'Catppuccin', pairs: [['#B4BEFE', '#1E1E2E'], ['#89DCEB', '#1E1E2E'], ['#F5C2E7', '#1E1E2E'], ['#A6E3A1', '#1E1E2E'], ['#F9E2AF', '#1E1E2E'], ['#FAB387', '#1E1E2E'], ['#CBA6F7', '#1E1E2E']] },
+    { name: 'Solarized', pairs: [['#EEE8D5', '#002B36'], ['#2AA198', '#FDF6E3'], ['#268BD2', '#FDF6E3'], ['#859900', '#FDF6E3'], ['#B58900', '#FDF6E3'], ['#CB4B16', '#FDF6E3'], ['#6C71C4', '#FDF6E3']] },
+    { name: 'Dracula', pairs: [['#BD93F9', '#282A36'], ['#8BE9FD', '#282A36'], ['#FF79C6', '#282A36'], ['#50FA7B', '#282A36'], ['#F1FA8C', '#282A36'], ['#FFB86C', '#282A36'], ['#FF5555', '#282A36']] }];
+  const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : pal());
+  const presetBase = p => p.pairs ? p.pairs[0].slice() : DEFAULT_BASE.slice();
+  let palOn = -1, livePal = null;
+  // v1.0.370 (Ofir 03:41): on a screen no two marbles share a colour, and none takes the screen's own colour. Each
+  // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
+  // the same (the same light shade) count as one.
+  function tintBalls() {
+    const P = pal(), n = P.length, th = theme(), used = new Set();
+    if (th) used.add(th.paper.toUpperCase());
+    for (const b of balls) if (b.pair && !b.dot) used.add(b.pair[0].toUpperCase());
+    for (const b of balls) {
+      if (b.back || b.pair || b.dot) continue;
+      let ci = (b.c || 0) % n, tries = 0;
+      while (used.has(P[ci][0].toUpperCase()) && tries++ < n) ci = (ci + 1) % n;
+      b.ci = ci; used.add(P[ci][0].toUpperCase());
+    }
+  }
+  function usePalette(base, pairs) {
+    const A = window.APP_PALETTE; if (A && A.use) A.use(pairs); else if (A) A.save(pairs);
+    livePal = pairs.map(q => q.slice()); saveBase(base); circGrad = null; tintBalls();
+  }
+  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); palOn = i; for (const b of balls) if (b.preset !== undefined) b.on = b.preset === i; }
+  const hex2 = v => Math.round(v).toString(16).padStart(2, '0');
+  function hsv(h, s1, v1) { const f = n => { const k2 = (n + h / 60) % 6; return v1 - v1 * s1 * Math.max(0, Math.min(k2, 4 - k2, 1)); }; return '#' + [f(5), f(3), f(1)].map(q => hex2(q * 255)).join('').toUpperCase(); }
+  const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
+  let makeHue = 0;
+  function makePal() { made = []; for (let i = 0; i < 7; i++) made.push(pairFromHue((makeHue + i * 137) % 360)); }   // the golden angle: neighbours never alike
+  let myc = 0;
+  function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = cw[myc]; big.note = myc === 0 ? 'Color 1 of ' + cw.length + ', the base' : 'Color ' + (myc + 1) + ' of ' + cw.length; } }
+  function mycHue(h) { if (!cw) return; const q = h === -1 ? ['#D9D4CC', '#2B2620'] : h === -2 ? ['#E6E6E6', '#222222'] : pairFromHue(h); cw[myc][0] = q[0]; cw[myc][1] = q[1]; mycSync(); }
+  function mycStep(d) { if (!cw) return; myc = (myc + d + cw.length) % cw.length; mycSync(); }
+  function mycAdd() { if (!cw || cw.length >= 13) return; cw.push(pairFromHue((cw.length * 137) % 360)); myc = cw.length - 1; mycSync(); }
+  function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
+  function mycPick() { if (!cw) return; cwi = myc; pickColor(0); }
   const CT = () => (window.WALLET_UI && window.WALLET_UI.colorTools) || null;
-  function startColors() { if (!cw && window.APP_PALETTE) cw = window.APP_PALETTE.list(); }
+  function startColors() { cw = null; }
   function contrastLine(q) { const t = CT(); if (!t) return ''; const c = t.contrast(q[0], q[1]); return c < 7 ? 'Contrast ' + c.toFixed(1) + ' to 1: QR codes need about 7 to 1' : 'Contrast ' + c.toFixed(1) + ' to 1: QR codes scan well'; }
   let picker = null;
   function pickColor(k) {
     const q = cw && cw[cwi]; if (!q) return;
     if (!picker) { picker = document.createElement('input'); picker.type = 'color'; picker.style.cssText = 'position:fixed;left:50%;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0'; root.append(picker); }
-    picker.value = q[k]; picker.oninput = () => { q[k] = picker.value.toLowerCase(); redraw(); };
+    picker.value = q[k]; picker.oninput = () => { q[k] = picker.value.toLowerCase(); if (stack[stack.length - 1] === 'mycol') mycSync(); else redraw(); };
     picker.click();
   }
   async function rollPalette() {
@@ -143,22 +195,23 @@
       txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, go: 'scan', pre: scanPre },
       txt() ? { label: 'Scan watch key', r: 52, c: 1, go: 'scan', pre: scanPre } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
     ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
-    colors: () => ({ zoom: 1.75, title: 'COLORS', sub: 'Tap a color to change it', balls: (cw || []).map((q, i) => ({ label: 'Color ' + (i + 1), r: 40, pair: q, go: 'color', pre: () => { cwi = i; } }))
+    // v1.0.370 (Ofir 03:26): Colors as on the puck: no title, the palette as a row of dots, and three ways to change it
+    colors: () => ({ zoom: 1.2, title: '', dots: () => [curBase()].concat(pal()), dotsY: -.55, balls: [
+      { label: 'Palettes', r: 60, c: 2, go: 'palettes' },
+      { label: 'Make one', r: 54, c: 3, go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
+      { label: 'My colors', r: 56, c: 4, go: 'mycol', pre: () => { cw = [curBase()].concat(pal().map(q => q.slice())); myc = 0; } }] }),
+    palettes: () => ({ zoom: 1.45, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: presetBase(p), preset: i, on: palOn === i, act: () => pickPreset(i) })) }),
+    make: () => ({ zoom: 1.35, title: 'MAKE A PALETTE', sub: 'Seven colors spread round the wheel from one', dots: () => made || [], dotsY: -.38, balls: [
+      { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); palOn = -1; goBack(); } } },
+      { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
+    // My colors: each colour in turn, big in the middle; tap a colour on the rim to change it, or the big one for any colour
+    mycol: () => ({ zoom: .98, title: '', noBack: true, balls: [[0.0, -0.86, 0], [0.2058, -0.835, 15], [0.3997, -0.7615, 30], [0.5703, -0.6437, 45], [0.7078, -0.4885, 60], [0.8041, -0.305, 75], [0.8537, -0.1037, 90], [0.8537, 0.1037, 105], [0.8041, 0.305, 120], [0.7078, 0.4885, 135], [0.5703, 0.6437, 150], [0.3997, 0.7615, 165], [0.2058, 0.835, 180], [0.0, 0.86, 195], [-0.2058, 0.835, 210], [-0.3997, 0.7615, 225], [-0.5703, 0.6437, 240], [-0.7078, 0.4885, 255], [-0.8041, 0.305, 270], [-0.8537, 0.1037, 285], [-0.8537, -0.1037, 300], [-0.8041, -0.305, 315], [-0.7078, -0.4885, 330], [-0.5703, -0.6437, 345], [-0.3997, -0.7615, -1], [-0.2058, -0.835, -2]].map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .075, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
       .concat([
-        { label: 'Use these colors', r: 52, c: 0, act: () => { if (cw && window.APP_PALETTE && window.APP_PALETTE.save(cw)) { cw = null; location.reload(); } } },
-        { label: 'Add a color', r: 40, c: 2, go: 'color', pre: () => { const q = cw[cw.length - 1]; cw.push([q[0], q[1]]); cwi = cw.length - 1; } },
-        { label: 'Make a palette', r: 44, c: 3, go: 'make', pre: () => { made = null; madeNames = 'Loading…'; setTimeout(rollPalette, 0); } },
-        { label: 'Default colors', r: 38, c: 1, act: () => { if (window.APP_PALETTE) { cw = window.APP_PALETTE.defaults(); show(); } } }]) }),
+        { label: 'Aa', big: true, rf: .29, fix: [0, -.05], pair: (cw && cw[myc]) || DEFAULT_BASE, note: (cw && myc > 0) ? 'Color ' + (myc + 1) + ' of ' + cw.length : 'Color 1 of ' + (cw ? cw.length : 1) + ', the base', act: mycPick },
+        { label: '‹', rf: .11, fix: [-.5, -.05], c: 2, act: () => mycStep(-1) }, { label: '›', rf: .11, fix: [.5, -.05], c: 2, act: () => mycStep(1) },
+        { label: '+', rf: .1, fix: [-.18, .42], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: [.18, .42], c: 3, act: mycRemove },
+        { label: 'Done', rf: .13, fix: [0, -.56], c: 0, act: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); palOn = -1; } goBack(); } }]) }),
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, balls: [] }),
-    color: () => { const q = (cw && cw[cwi]) || ['#C8D3EA', '#1C2840']; return { zoom: 1.4, title: 'COLOR ' + (cwi + 1), sub: contrastLine(q), tintPair: q, balls: [
-      { label: 'Card color', r: 56, pair: [q[0], q[1]], act: () => pickColor(0) },
-      { label: 'Writing color', r: 56, pair: [q[1], q[0]], act: () => pickColor(1) }]
-      .concat(cw && cw.length > 2 ? [{ label: 'Remove', r: 40, c: 1, act: () => { cw.splice(cwi, 1); goBack(); } }] : []) }; },
-    make: () => ({ zoom: 1.6, title: 'MAKE A PALETTE', sub: madeNames, foot: 'Seven pairs from a well-known open color set', balls: (made || []).map((q, i) => ({ label: '', r: 30, pair: q }))
-      .concat([
-        { label: madeFrom === 'Open Color' ? 'Open Color' : 'Tailwind', note: 'Tap to switch', r: 46, c: 2, act: () => { madeFrom = madeFrom === 'Open Color' ? 'Tailwind' : 'Open Color'; rollPalette(); } },
-        { label: 'Another one', r: 42, c: 4, act: rollPalette },
-        { label: 'Use this palette', r: 52, c: 0, act: () => { if (made) { cw = made.map(q => q.slice()); made = null; goBack(); } } }]) }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ zoom: 1.7, title: 'SETTINGS', balls: [
       { label: 'Colors', r: 64, c: 4, go: 'colors', pre: startColors },
@@ -254,7 +307,7 @@
   let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0, verEl = null;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
-  const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
+  const pal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
   const ease = t => 1 - Math.pow(1 - t, 3);
   const k = () => unit / 390;                     // marbles and text grow with the circle's base size
 
@@ -269,6 +322,7 @@
     // phone's safe area and above everything, light with navy letters so it reads on any colour
     verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.setAttribute('aria-hidden', 'true'); verEl.textContent = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace(/^v/, '') : '';
     root.append(cv, hits, ed, below, verEl); document.body.append(root);
+    useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
@@ -296,7 +350,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.c, pair: b.pair, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     const u = fromZoom || 1; if (fromZoom) { uz = 1; layoutEditor(); }
@@ -324,10 +378,10 @@
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
-    const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
+    const list = cur.balls.slice(); if (stack.length > 1 && !cur.noBack) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
-    balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
-    for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; }
+    balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
     if (keep && !calm) for (const b of balls) if (!b.back) { b.vx = (Math.random() - .5) * 220 * k(); b.vy = -Math.random() * 260 * k(); b.sleep = false; b.rest = 0; }
@@ -339,6 +393,7 @@
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
     else if (document.activeElement === ed) ed.blur();
+    tintBalls();
     paintHits();
     // v1.0.322: with a keyboard, the first marble of the new screen takes the focus, so Enter, Tab and Escape carry on
     if (keys && !cur.editor && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
@@ -362,7 +417,7 @@
   function press(b) {
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
-    if (b.go) go(b.go, b.pair || b.c); else if (b.act) b.act();
+    if (b.go) go(b.go, b.pair || (b.ci !== undefined ? b.ci : b.c)); else if (b.act) b.act();
   }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
@@ -374,6 +429,7 @@
       // sideways speed and follows an arc; for a moment after the throw it slides along the rim with little friction
       // v1.0.359 (Ofir 03:20): Back always sits in the same spot, at the bottom of the circle, on every screen; the other
       // marbles pile around it and can't push it up. Dragged away, it slides back to its spot when let go
+      if (b.fix) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; continue; }
       if (b.back) { const hy = cy + R - b.r - 8; b.x += (cx - b.x) * Math.min(1, dt * 12); b.y += (hy - b.y) * Math.min(1, dt * 12); b.vx = b.vy = 0; continue; }
       if (b.sleep) continue;   // a marble at rest stays put until something moves it
       b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rest = (b.rest || 0) + dt;
@@ -383,7 +439,7 @@
         if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
         const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
         if (d >= m) continue;
-        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = (drag && a === drag.b) || (a.back && !(drag && c === drag.b)), dc = !da && ((drag && c === drag.b) || c.back), wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
+        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = (drag && a === drag.b) || ((a.back || a.fix) && !(drag && c === drag.b)), dc = !da && ((drag && c === drag.b) || c.back || c.fix), wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
         a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc; a.touch = c.touch = true;
         const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
         if (rv < -60 * k()) { if (a.sleep) { a.sleep = false; a.rest = 0; } if (c.sleep) { c.sleep = false; c.rest = 0; } }
@@ -391,7 +447,7 @@
  if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
       }
       for (const b of balls) {
-        if ((drag && b === drag.b) || (grow && b === grow.b) || b.back) continue;
+        if ((drag && b === drag.b) || (grow && b === grow.b) || b.back || b.fix) continue;
         const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = Math.max(0, R - b.r - 6);
         // v1.0.350 (Ofir 03:02): the top stays open for every marble, so any throw can fly up past the rim and see how
         // high it goes, then falls back in; below the top the rim holds every marble the same way
@@ -437,10 +493,10 @@
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
   // around it, and past that the page. No other circles.
-  const OUTER_X = 10, OUTER_C = BASE_LIGHT_BLUE, NEST_COLORS = [OUTER_C];
+  const OUTER_X = 10;
   function drawNests(R, scale) {
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
-    const pc = hx(OUTER_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
+    const pc = hx(BACK_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
     const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
   }
   // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
@@ -508,7 +564,7 @@
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
   function draw() {
-    x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#C8D3EA'; x.fillRect(0, 0, W, H);
+    x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     // v1.0.345 (Ofir 02:41): opening a screen is a camera zoom: everything grows together, centred on the tapped marble,
@@ -539,6 +595,10 @@
     if (!above) { caps(true); x.fillStyle = INK; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false); }
     let y = ty + 26 * k();
     if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
+    if (cur.dots) {   // v1.0.370: the palette as a row of small round swatches, as on the puck
+      const L2 = cur.dots(), d = (L2.length > 8 ? 22 : 26) * k(), gap = 6 * k(), w2 = L2.length * d + (L2.length - 1) * gap, yy = cy + (cur.dotsY || -.5) * R;
+      L2.forEach((q, i) => { const xx = cx - w2 / 2 + d / 2 + i * (d + gap); x.beginPath(); x.arc(xx, yy, d / 2, 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); });
+    }
     if (cur.lines) {   // the poem, wrapped to the circle's width
       x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
       for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 26 * k(); } y += 12 * k(); }
@@ -563,11 +623,12 @@
         x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
         x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; if (popT) x.restore(); continue;
       }
-      let ci = (b.c || 0) % P.length; if (ci === sc && !(grow && b === grow.b)) ci = (ci + 1) % P.length;   // a marble never takes its own screen's colour
+      let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       const [paper, ink] = b.pair || P[ci], pc = hx(paper);
       x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
       if (b.on) { x.save(); x.strokeStyle = th2 ? th2.ink || INK : INK; x.lineWidth = 3.5; x.beginPath(); x.arc(b.x, b.y, r + 5, 0, Math.PI * 2); x.stroke(); x.restore(); }
+      if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.370 (2026-12-25)
+Colors works as on the puck (Ofir 03:26-03:41):
+- **Colors:** no title. Your palette shows as a row of small dots, the base pair first, with three marbles: Palettes, Make one and My colors.
+- **Palettes:** the puck's five: Pastels (the app's own), Nord, Catppuccin, Solarized and Dracula. Tap one and it is on at once, with a ring, and you stay there to try the next. Back keeps the one that's on.
+- **Make one:** seven soft colours spread round the colour wheel from a random start, each with a deep writing colour of the same hue, shown as dots. Another gives a new set. Keep it uses it.
+- **My colors:** as on the puck, each colour in turn, big in the middle with "Aa" in its writing colour. 24 colours and two greys sit round the rim: tap one to change the colour. Tap the big one to choose any exact colour with your phone's own picker. ‹ and › step through them, + adds a colour, − removes one, and Done saves. Colour 1 is the base.
+- **Base pair:** every palette has a base pair, a dark and a light shade that suit each other. The first screen's circle takes the dark one, and the page and the big circle outside take the light one. Pastels uses Base blue and Base light blue, the defaults.
+- **No repeated colours:** on any screen, no two marbles share a colour, and none takes the screen's own colour. A marble keeps its usual colour when it's free, otherwise it takes the next unused one.
+- Open Color and Tailwind palettes and the old colour list screens are gone, replaced by these.
+
 ## v1.0.369 (2026-12-25)
 The two fixed base colours now have Ofir's names (Ofir 03:38): Base blue, #1C2840, and Base light blue, #C8D3EA (base_blue and base_light_blue in the shared settings file, BASE_BLUE and BASE_LIGHT_BLUE in the code). The history agrees: they are Deep Blue's dark and light shades from v1.0.134, and since v1.0.142 the Generate button has always been Base blue with Base light blue writing. Nothing changes on screen.
 

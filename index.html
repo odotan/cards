@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.0.369';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.0.370';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1136,6 +1136,7 @@
         list: () => PASTELS.map(q => q.slice()), defaults: () => DEFAULT_PASTELS.map(q => q.slice()), key: PALETTE_KEY,
         save(list) { if (!(Array.isArray(list) && list.length >= 2 && list.every(okPair))) return false; try { localStorage.setItem(PALETTE_KEY, JSON.stringify(list)); } catch (e) { return false; } return true; },
         reset() { try { localStorage.removeItem(PALETTE_KEY); } catch (e) {} },
+        use(list) { if (!window.APP_PALETTE.save(list)) return false; PASTELS = list.map(q => q.slice()); return true; },   // v1.0.370: a palette picked in Colors works at once, with no reload
       };
       let lastPastel = null;
       function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the poem and seed boxes always use the plain pastel; only address cards get inverted
