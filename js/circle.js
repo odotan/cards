@@ -41,8 +41,7 @@
   }
   function breath(t0) {   // a little purring snore in, a pause, then a tiny whistle out: "rrrr... fweee"
     tone('sawtooth', 95, 120, t0, 1.3, .16, { lp: 480, purr: 22, att: .6 });
-    tone('sine', 820, 1250, t0 + 1.6, .55, .05, { att: .3 });
-    tone('sine', 1250, 900, t0 + 2.15, .5, .04, { att: .1 });
+    // v1.0.360 (Ofir 03:21): the whistle out is gone, it got annoying
   }
   function hum(t0) {   // a contented "hmm-mm"
     tone('triangle', 260, 240, t0, .32, .09, { wob: 6, wobAmt: 6, lp: 1200 });
@@ -498,7 +497,7 @@
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     // v1.0.351 (Ofir 03:02): for now the version shows again, just below the first screen's circle
-    if (stack.length === 1 && typeof PAGE_VERSION !== 'undefined') { x.fillStyle = NAVY; x.globalAlpha = Math.min(1, intro * 2.5) * .75; x.font = '500 13px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Phrase to seed  ' + PAGE_VERSION, cx, cy + R + 20); x.globalAlpha = 1; }
+    if (stack.length === 1 && typeof PAGE_VERSION !== 'undefined') { x.fillStyle = NAVY; x.globalAlpha = Math.min(1, intro * 2.5) * .75; x.font = '500 13px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Phrase to seed', cx, cy + R + 20); x.globalAlpha = 1; }
     if (intro < 1) return;
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
@@ -568,6 +567,8 @@
     placeCam();
     draw();
     dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
+    // v1.0.360 (Ofir 03:22): the version number alone, with no v, in the screen's bottom right corner, on every screen
+    if (typeof PAGE_VERSION !== 'undefined') { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.globalAlpha = .6; x.fillStyle = NAVY; x.font = '500 12px Inter, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(PAGE_VERSION.replace(/^v/, ''), W - 14, H - 16); x.globalAlpha = 1; x.textAlign = 'center'; x.textBaseline = 'middle'; }
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
     requestAnimationFrame(loop);
   }
