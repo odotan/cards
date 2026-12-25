@@ -401,6 +401,8 @@
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
+    // v1.0.351 (Ofir 03:02): for now the version shows again, just below the first screen's circle
+    if (stack.length === 1 && typeof PAGE_VERSION !== 'undefined') { x.fillStyle = NAVY; x.globalAlpha = Math.min(1, intro * 2.5) * .75; x.font = '500 13px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Phrase to seed  ' + PAGE_VERSION, cx, cy + R + 20); x.globalAlpha = 1; }
     if (intro < 1) return;
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;

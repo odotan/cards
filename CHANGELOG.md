@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.351 (2026-12-25)
+For now the version shows again on the first screen, just below the blue circle, so it is in view at the normal zoom (Ofir 03:02). It moves with the circle when you zoom, and it is still in Settings > About.
+
 ## v1.0.350 (2026-12-25)
 Every marble can fly up past the rim again, and they all behave the same (Ofir 03:02). Since v1.0.345 the rim held a marble all the way round only once it had been inside, so a marble's first throw could go out over the top while later ones bounced back. Now the top of the circle is open for every marble every time: throw one up and it flies as high as the throw takes it, so you can zoom out and watch, then gravity brings it back down into the circle. Below the top, the rim holds every marble the same way.
 
