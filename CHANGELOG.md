@@ -2,13 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
-## v1.0.372 (2026-12-25)
+## v1.1.373 (2026-12-25)
+The circle interface is now version 1.1 (Ofir 03:47). The numbers keep counting; only the middle one changed. v1.0.317 was the last version of the square interface, and every version from the circle's first, v1.0.318, is now called v1.1.318 onwards, so this one is v1.1.373. The headings in this change log are renamed to match (55 of them, 1.1.318 to 1.1.372); the old commits keep their old names. The puck uses the same numbers from now on.
+
+## v1.1.372 (2026-12-25)
 If the circle view ever fails to start or to draw, it now says so (Ofir 03:44). It writes the error to the browser console and shows a pink line at the top of the page, rather than quietly leaving the old page on screen. This is what happened in v1.0.370: the circle read the base colours under names the shared file didn't have yet, stopped on its first line, and left the old page showing. v1.0.371 fixed the names, and the circle now also falls back to Base blue and Base light blue if a base colour can't be read.
 
-## v1.0.371 (2026-12-25)
+## v1.1.371 (2026-12-25)
 Fix for v1.0.370: the default base pair in the shared settings file is now named default_base_blue and default_base_light_blue, the names the circle reads, so the first screen's circle and the page get their colours again. Each palette brings its own base pair; these two are the default, used by Pastels.
 
-## v1.0.370 (2026-12-25)
+## v1.1.370 (2026-12-25)
 Colors works as on the puck (Ofir 03:26-03:41):
 - **Colors:** no title. Your palette shows as a row of small dots, the base pair first, with three marbles: Palettes, Make one and My colors.
 - **Palettes:** the puck's five: Pastels (the app's own), Nord, Catppuccin, Solarized and Dracula. Tap one and it is on at once, with a ring, and you stay there to try the next. Back keeps the one that's on.
@@ -18,114 +21,114 @@ Colors works as on the puck (Ofir 03:26-03:41):
 - **No repeated colours:** on any screen, no two marbles share a colour, and none takes the screen's own colour. A marble keeps its usual colour when it's free, otherwise it takes the next unused one.
 - Open Color and Tailwind palettes and the old colour list screens are gone, replaced by these.
 
-## v1.0.369 (2026-12-25)
+## v1.1.369 (2026-12-25)
 The two fixed base colours now have Ofir's names (Ofir 03:38): Base blue, #1C2840, and Base light blue, #C8D3EA (base_blue and base_light_blue in the shared settings file, BASE_BLUE and BASE_LIGHT_BLUE in the code). The history agrees: they are Deep Blue's dark and light shades from v1.0.134, and since v1.0.142 the Generate button has always been Base blue with Base light blue writing. Nothing changes on screen.
 
-## v1.0.368 (2026-12-25)
+## v1.1.368 (2026-12-25)
 The two base colours are now fixed in code, in the shared settings file, so the app and the puck use the same two and a palette of your own never changes them (Ofir 03:37). Base dark is #1C2840 and base light is #C8D3EA, the dark and light Deep Blue from Apple's iPhone 17 Pro colours, picked in v1.0.134. The dark one is the Generate button and the first screen's circle. The light one is the page, the Generate button's writing and the big circle outside. Nothing changes on screen.
 
-## v1.0.367 (2026-12-25)
+## v1.1.367 (2026-12-25)
 Looser marbles (Ofir 03:34-03:35):
 - **They bounce apart:** when marbles hit each other they now keep some of their speed and spring apart, instead of sticking and moving as one lump.
 - **A nudge when you come back:** going Back, each marble gets its own small random nudge, so they jostle, open small gaps and slide a little against each other before they settle.
 - **Attraction setting:** Settings > Display > Attraction, 1 to 5, sets how hard gravity pulls them together. 3, the default, pulls with about two thirds of the old force, so they move more freely. 5 is a bit stronger than before. It is in the shared settings list for the puck.
 
-## v1.0.366 (2026-12-25)
+## v1.1.366 (2026-12-25)
 The big circle outside the blue one is now the app's own light blue, #C8D3EA, the colour of the page and the Generate button (Ofir 03:33). Its soft sheen shows its edge.
 
-## v1.0.365 (2026-12-25)
+## v1.1.365 (2026-12-25)
 - **Sleep sounds you can pick (Ofir 03:31):** Settings has a new Screensaver screen. It holds the Sleep sounds switch (moved from Display) and five kinds of sound: Soft breathing, Breathing with mm, Soft purr, Snore and Dreamy mix. Tap a kind to pick it and hear about 9 seconds of it. The one in use has a ring. Dreamy mix is the default: soft breathing with, now and then, a sigh, a lip smack, a sleepy giggle, a tiny yawn or a mumble. Nothing whistles or goes high. With the switch off he still sleeps, just quietly. Both settings are in the shared settings list for the puck.
 - **No GitHub address on screen (Ofir 03:32):** the About screen and the Verify it text no longer show it.
 
-## v1.0.364 (2026-12-25)
+## v1.1.364 (2026-12-25)
 - **Longer sleep (Ofir 03:30):** with no touch he falls asleep after 30 seconds instead of 5. The screen dims 30 seconds after that, and goes dark a minute later. The timings are in the shared settings list, so the puck gets them too.
 - **Nothing under the circle (Ofir 03:28):** "Phrase to seed" is gone from under the first circle. Only the version in the corner stays.
 
-## v1.0.363 (2026-12-25)
+## v1.1.363 (2026-12-25)
 The version number in the corner is now its own small light label with navy letters, so it reads on any colour (Ofir 03:27). It sits above everything, inside the phone's safe area so the bottom edge or the browser bar can't hide it, and fades while he sleeps.
 
-## v1.0.362 (2026-12-25)
+## v1.1.362 (2026-12-25)
 - **One circle outside (Ofir 03:25):** when you zoom out past the blue circle, there is now just one more circle around it, ten times its size, and past that the page. The four stacked circles and the small circles beside them are gone.
 - **Version you can read (Ofir 03:25):** the version number in the corner has a light edge round its navy letters, so it stays readable on whatever is behind it.
 
-## v1.0.361 (2026-12-25)
+## v1.1.361 (2026-12-25)
 The shared settings list now also holds the puck's gliding friction for each Inertia level, so both builds read their Inertia feel from one place. Nothing changes in how the app looks or moves.
 
-## v1.0.360 (2026-12-25)
+## v1.1.360 (2026-12-25)
 - **No whistle (Ofir 03:21):** the little whistle after each snore is gone, since it got annoying. The soft purring snore, the "hmm-mm" and the mumble stay until you pick new sleep sounds from three samples.
 - **Version in the corner (Ofir 03:22):** the version number now sits alone in the screen's bottom right corner, on every screen, as just the number (like 1.0.360). "Phrase to seed" stays under the first circle.
 
-## v1.0.359 (2026-12-25)
+## v1.1.359 (2026-12-25)
 Back is always in the same place (Ofir 03:20). On every screen the Back marble sits at the bottom of the circle, in the middle, and the other marbles pile around it. Before, it dropped in last, so on a full screen like Settings it landed on top of the others. You can still drag it, and it slides back to its spot when you let go.
 
-## v1.0.358 (2026-12-25)
+## v1.1.358 (2026-12-25)
 He falls asleep before the screen dims (Ofir 03:16). With no touch for 5 seconds the eyes close and the sleep sounds start, with the screen still bright. 5 seconds later the screen dims, and 10 seconds after that it goes dark. These are short timings for testing, kept in the shared settings list (new sleep_s, and dim_s and off_s now count from the step before), so the puck gets the same ones. Your phone's own dimming is set by the phone, not the page.
 
-## v1.0.357 (2026-12-25)
+## v1.1.357 (2026-12-25)
 - **Pinch a marble again (Ofir 03:15):** two fingers that both start on the same marble make it bigger or smaller, as in v1.0.344. A pinch anywhere else zooms the view. A spread with your fingers around a marble that opens a screen, past about 1.6 times, opens that screen with the usual zoom. A pinch out on a screen past the first still goes Back.
 - **First screen (Ofir 03:16):** the "Phrase to seed" title and the line under it are gone from inside the circle, where the marbles covered them. The name shows under the circle, with the version.
 
-## v1.0.356 (2026-12-25)
+## v1.1.356 (2026-12-25)
 After zooming into a marble, its marbles no longer drop in from above (Ofir 03:14). They were inside it all along, so each one pops out right where it rests, one after another, growing from nothing with a little bounce, and stays still. The first screen still drops its marbles in when the app opens.
 
-## v1.0.355 (2026-12-25)
+## v1.1.355 (2026-12-25)
 Sleeping is sweeter (Ofir 03:11):
 - **Eyes:** they fall asleep as on the puck. The lids close slowly over the eyes, and open quickly at the touch that wakes them. The sleepy curves and the z's are gone.
 - **Sounds:** the breathing hiss is gone. Each breath is now a soft purring little snore in and a tiny whistle out, like a cartoon sleeper. Every third breath there is a contented "hmm-mm", and every fifth a sleepy mumble. They are plain tones made in the page, and a little louder than before.
 
-## v1.0.354 (2026-12-25)
+## v1.1.354 (2026-12-25)
 Scanning is part of the circle now (Ofir 03:07). Scan watch key on the first screen, and Scan a QR code under I have a wallet, zoom into a Scan screen in that marble's colour, with the camera in a round window in its middle and a Back marble below. It reads any QR code into the phrase box, a watch key, BIP39 words or a private key, as the old scan sheet did. A code in several parts is read part by part, and the screen says how many parts it has. Once the code is read, the circle zooms back out and the wallet's cards open. The camera starts the moment the zoom ends and stops as you leave. As before, there is no Zoom button: the code is read as it is, and the lens buttons and the flip button sit inside the round window when the phone has them.
 
-## v1.0.353 (2026-12-25)
+## v1.1.353 (2026-12-25)
 The eyes fall asleep, with the puck's timings (Ofir 03:06):
 - **Asleep:** after 20 seconds with no touch, mouse or key, the screen dims, the eyes close into sleepy curves and little z's drift up from them. 40 seconds later the screen goes darker still, as the puck turns its screen off. Any touch, mouse move or key wakes them, and the touch that wakes them does nothing else.
 - **Sleep sounds:** while asleep, soft sleeping sounds play: slow, gentle breaths in and out, now and then a sweet sleepy "mmm", and sometimes a little tossing and turning. They are made in the page with Web Audio, with no recordings, and stop the moment the eyes wake. A browser only plays sound after the first touch, so they start once you have tapped the page.
 - **Settings:** Display has a new Sleep sounds marble, On by default. The timings and this setting are in the shared settings list with the puck's names: dim after 20 s, dark 40 s later.
 
-## v1.0.352 (2026-12-25)
+## v1.1.352 (2026-12-25)
 Same settings and defaults as the puck (Ofir 03:04):
 - **Display:** Settings now has a Display marble, as on the puck, holding Letters, Inertia and Double-tap zoom. Tap one to change it; its choice shows under its name.
 - **Letters:** Normal or Capitals, Normal by default. The choice is saved under the puck's setting name, so a phone that had Capitals turned on in v1.0.340 starts over in Normal.
 - **Inertia:** 1 (short) to 5 (long), 3 by default, as on the puck. It sets how long a thrown marble slides along the rim, using the puck's own slowing-down numbers.
 - **One list for both:** the settings and their defaults are in one file, shared/settings.js, that the app reads and the puck's build can read too, so one change updates both.
 
-## v1.0.351 (2026-12-25)
+## v1.1.351 (2026-12-25)
 For now the version shows again on the first screen, just below the blue circle, so it is in view at the normal zoom (Ofir 03:02). It moves with the circle when you zoom, and it is still in Settings > About.
 
-## v1.0.350 (2026-12-25)
+## v1.1.350 (2026-12-25)
 Every marble can fly up past the rim again, and they all behave the same (Ofir 03:02). Since v1.0.345 the rim held a marble all the way round only once it had been inside, so a marble's first throw could go out over the top while later ones bounced back. Now the top of the circle is open for every marble every time: throw one up and it flies as high as the throw takes it, so you can zoom out and watch, then gravity brings it back down into the circle. Below the top, the rim holds every marble the same way.
 
-## v1.0.349 (2026-12-25)
+## v1.1.349 (2026-12-25)
 You stay inside the marble you zoomed into (Ofir 02:59 to 03:00):
 - **The real screen around you:** a screen is now drawn inside the real screen it came from. After zooming into Create a wallet, the blue first screen and its other marbles are still around the Create a wallet circle, just bigger, so the zoom ends exactly where it was heading and the new marbles simply drop in. This goes all the way up: a screen two levels in sits inside the one before, which sits inside the first.
 - **A few fixed circles outside:** the endless circles are replaced by four fixed circles around the first screen, each always the same colour, from pink to blue to green to lavender, with two marbles beside each. They show at any zoom, so the colour around the blue circle no longer changes as you zoom out. Zooming out stops once the last circle fits on the screen.
 
-## v1.0.348 (2026-12-25)
+## v1.1.348 (2026-12-25)
 One zoom for everything (Ofir 02:55). Every way in and out of a screen is now the same camera zoom:
 - **Into a screen:** tap a marble, double tap it, or spread two fingers on it. A spread follows your fingers, so the view zooms into the marble as you open them. Let go past about a third of the way and the screen opens; let go before that and it springs back.
 - **Out of a screen:** tap Back, pinch the circle smaller than 80% and let go, or tap once with two fingers. Each zooms back out onto the marble the screen came from, and a pinch carries on from wherever your fingers left the circle. A smaller pinch springs back to normal size.
 - **On the first screen:** pinching or a two-finger tap still zooms out through the circles inside circles, and a double tap on empty space still zooms in by your Double-tap zoom step.
 - Marbles that do something rather than open a screen, like Scan watch key, still change size when you pinch them.
 
-## v1.0.347 (2026-12-25)
+## v1.1.347 (2026-12-25)
 - **Fixed: the circle didn't know the screen's size in v1.0.346.** A code comment ran into the line that reads the screen's width and height, so the circle and its marbles were drawn at no size. It is back to the right size.
 - **Thrown marbles fly in arcs (Ofir 02:53):** a marble you throw keeps its sideways speed under full gravity, with almost no air drag, so it follows a curve like a real ball. For a moment after the throw it slides along the rim with little friction, and it bounces off the rim with a little more energy than a resting marble.
 - **Marbles settle quickly:** each marble sitting on the rim or the pile comes to rest within about two and a half seconds of being dropped or thrown, then stays put until something hits it. A marble in the air is never slowed this way.
 
-## v1.0.346 (2026-12-25)
+## v1.1.346 (2026-12-25)
 The zoom into a screen is fast and light, and Colors is now in the circle (Ofir 02:21 to 02:52):
 - **Fast zoom:** opening a screen and going Back now take about a third of a second, down from over half a second. The zoom runs on real time, so a slow frame can't stretch it out the way it stretched to 10 or 20 seconds before. A tap opens a marble after 0.25 seconds, down from 0.3.
 - **Light frames:** while the view zooms or you pinch, the soft shadows under the circle and the marbles are not drawn, since a blurred shadow under a circle many times the screen's size was the heaviest part of each frame. The hidden keyboard buttons only move when a marble really moves, and the drawing is at most twice the screen's pixel size.
 - **Colors:** each palette pair is a marble in its own colours. Tap one to open it as a circle in that colour, with Card color and Writing color marbles that open the colour picker, the contrast for QR codes, and Remove. The Colors screen also has Use these colors, Add a color, Make a palette and Default colors.
 - **Make a palette:** it shows seven pairs as small marbles, with a marble to switch between Open Color and Tailwind, Another one, and Use this palette.
 
-## v1.0.345 (2026-12-25)
+## v1.1.345 (2026-12-25)
 Three changes from Ofir's notes at 02:31 and 02:41:
 - **Opening a screen is a camera zoom:** tapping a marble now zooms the whole view in, centred on that marble, so the big circle and the other marbles grow too and slide off the edges, until the marble is the next screen's circle. Its name fades on the way, then the new screen's marbles drop in. Back zooms out the same way, onto the marble it came from, whose name comes back.
 - **Thrown marbles come back:** once a marble is inside the circle, the rim holds it all the way round, so a hard throw bounces off the rim instead of flying away. Marbles still drop in from above when a screen opens.
 - **No version line over the circle:** the version shows only in Settings > About.
 
-## v1.0.344 (2026-12-25)
+## v1.1.344 (2026-12-25)
 Pinch, double tap and circles inside circles (Ofir 02:18 to 02:20):
 - **Pinch to zoom:** two fingers on the big circle, or on the space around it, zoom the whole circle about the middle of the screen, from 3 times as big down to as small as you like. On a computer, a trackpad pinch or Ctrl and the mouse wheel do the same.
 - **Circles inside circles:** zoomed out, the big circle turns out to sit a little below the middle of a bigger circle, beside two other marbles, and that circle sits inside a bigger one, and so on without end.
@@ -134,48 +137,48 @@ Pinch, double tap and circles inside circles (Ofir 02:18 to 02:20):
 - **Settings:** a new Double-tap zoom marble steps through +10%, +20%, +30%, +50%, +100% and +200%, saved on this device. Settings opens a little bigger to make room.
 - **Start size:** the first screen opens at about 110% of a phone's width, down from 120%.
 
-## v1.0.343 (2026-12-24)
+## v1.1.343 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: thrown marbles glide further, with a Display > Inertia setting.
 
-## v1.0.342 (2026-12-24)
+## v1.1.342 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: Sing, a microphone game where your voice flies a marble through gates.
 
-## v1.0.341 (2026-12-24)
+## v1.1.341 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: normal-case marble words with a Letters setting, sleepy eyes, and every download listed on the update page.
 
-## v1.0.340 (2026-12-25)
+## v1.1.340 (2026-12-25)
 Marble names are back in normal case, like "Create a wallet", at the same bigger size (Ofir 02:04). A new Capitals marble in Settings switches them to capitals and back; it shows On or Off under its name, and the choice is saved on this device. Screen titles stay as they were.
 
-## v1.0.339 (2026-12-24)
+## v1.1.339 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: a touch stops moving marbles where they are.
 
-## v1.0.338 (2026-12-24)
+## v1.1.338 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: tapped marbles zoom in, marbles settle and float calmly, new USB update page at esp32/flash/.
 
-## v1.0.337 (2026-12-25)
+## v1.1.337 (2026-12-25)
 A marble you tap now really grows into its screen (Ofir 01:52). It moves to the middle of the screen while it grows, until it is exactly the size of the next screen's circle, and its name fades as it grows. The new screen keeps that marble's colour: "I have a wallet" opens a lavender circle with dark lavender text, and its marbles drop in. Back does the opposite: the circle shrinks back into the same marble, in its old place, and the marble's name comes back, with the other marbles still where you left them. The first screen stays navy, and a marble never takes the colour of the screen it sits on.
 
 The marbles are also always at rest within about two seconds of a screen opening, so you never wait for them to settle. A marble you have just flung still glides first.
 
-## v1.0.336 (2026-12-24)
+## v1.1.336 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - Puck: makes the same new poem as the app, and thrown marbles glide like air-hockey pucks.
 
-## v1.0.335 (2026-12-25)
+## v1.1.335 (2026-12-25)
 Marbles you drag now glide on after you let go, like pucks on an air hockey table (Ofir 01:48). The marble keeps the speed your finger had in the last tenth of a second, slides on with little friction for about half a second to a second depending on how fast it was going, and bounces off the rim and the other marbles on the way, then gravity takes it back to the pile. A finger that stops before lifting leaves the marble where it is, and a quick tap still presses it. Also fixed: two code comments named the bigger poem lists v1.0.333, which shipped as v1.0.334.
 
-## v1.0.334 (2026-12-25)
+## v1.1.334 (2026-12-25)
 Poems need far fewer words (Ofir 01:24: "definitely an actual natural language generator"). Each line is still a real sentence and each pair still rhymes, but the words come from much bigger lists, so each word carries more of the wallet's strength:
 - **Things:** 858 things in 217 rhyme families, up from 681. Each is said as a plural, "shiny boats" and "sleepy goats", so a line needs no "a" or "an", and the pair still rhymes.
 - **Describing words:** 337 to pick from, up from 116, plus the 12 simple colours. A thing takes one describing word, two, or one and a colour, with the colour last: "fluffy red coats".
@@ -200,31 +203,31 @@ Five 24-word samples:
 - By the sea the ram writes about spacious green sacks  And yet it coaxes blond red lilacs  It sorts lovely silver cornets  As its grandma washes soaring baguettes  It scouts foggy vibrant telephones  While it whispers about stunning trombones  It stamps busy rustic dams  Just as it whistles cracked blue clams
 - In March with its grandmother the frog grooms glowing red cones  So it smells shiny wishbones  It treasures gooey puffy cranberries  And it cheers for dusty wooded cherries  It traces waterproof sturdy matches  But its playmate chooses lukewarm fragrant patches  It chases compact handsets  And as its godmother pats tender orange clarinets
 
-## v1.0.333 (2026-12-24)
+## v1.1.333 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: the eyes follow a finger and stay round when they blink.
 
-## v1.0.332 (2026-12-25)
+## v1.1.332 (2026-12-25)
 The eyes on the circle's first screen follow you (Ofir 01:35). On a computer they look at the mouse wherever it is, and go back to looking around a few seconds after it stops or leaves the window. On a phone they look at your finger while it touches the screen, so a marble you drag is followed, and they look around again when you let go. Each eye is now always a true circle: a blink is a lid that slides down inside the eye instead of squashing it, and the pupil keeps a margin inside the white.
 
-## v1.0.331 (2026-12-24)
+## v1.1.331 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: splash flows into Home, marble screensaver, grow-to-fill, growing Done dome, looking eyes, 7:1 coin marbles, more Back buttons.
 
-## v1.0.330 (2026-12-25)
+## v1.1.330 (2026-12-25)
 The eyes at the top of the circle's first screen look around (Ofir 01:24): every second or few they glance somewhere new, often at one of the marbles, they follow a marble while you drag it, and they blink now and then. With reduced motion turned on they stay still.
 
-## v1.0.329 (2026-12-24)
+## v1.1.329 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: Ofir's late notes (side domes, right-side letters, eyes mark, About, Security, high-contrast coins, game long press). Details in esp32/CHANGELOG.md.
 
-## v1.0.328 (2026-12-24)
+## v1.1.328 (2026-12-24)
 The link preview picture is in the circle look (Ofir 22:56): the title and tagline on the left, and on the right the app's first screen, the navy circle with two eyes at the top and the four marbles. Its address now ends in ?v=24, so WhatsApp and others fetch the new picture.
 
-## v1.0.327 (2026-12-24)
+## v1.1.327 (2026-12-24)
 The circle app follows the puck more closely, from Ofir's notes of 22:16 to 00:46.
 
 - Settings, as on the puck. The first screen is Create a wallet, I have a wallet, Scan watch key and Settings; Colors moved from the first screen into Settings. Settings also holds Offline copy (download for offline use), Sound test, Phrase or seed?, Why it is safe, Verify it, About (the version and where the code is) and Classic view, which moved here from under the circle.
@@ -235,27 +238,27 @@ The circle app follows the puck more closely, from Ofir's notes of 22:16 to 00:4
 - Poem lines: a line that fits stays on one line; one that doesn't is split into parts of about equal length, and poem lines have a bigger gap between them than the parts of one line. The same balanced split is on the classic poem card.
 - Either/or choices work like the iOS camera zoom picker: no frame, the other option plain, the chosen one in a soft gray round mark. That covers the payment speed, Make a palette's Open Color or Tailwind, and the other two-way choices in the sheets.
 
-## v1.0.326 (2026-12-24)
+## v1.1.326 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: microphone picker without the frame, a gray circle on the chosen one, like the iOS camera zoom picker.
 
-## v1.0.325 (2026-12-24)
+## v1.1.325 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: letters on a quarter arc at the left edge instead of the full ring.
 
-## v1.0.324 (2026-12-24)
+## v1.1.324 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: Home mark back to option 4 as drawn (hole near the top).
 
-## v1.0.323 (2026-12-24)
+## v1.1.323 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: change a poem word by tapping it; coin marbles without the white ring, logos in a matched colour.
 
-## v1.0.322 (2026-12-24)
+## v1.1.322 (2026-12-24)
 With a keyboard, the first marble of each new circle screen takes the focus, so Enter, Tab and Escape carry on from screen to screen without reaching for the mouse.
 
 Samples, 12 words:
@@ -272,12 +275,12 @@ Samples, 24 words:
 - One day Toby shows us a dashing shiny striped tug  So he laughs at a lovely chilly icy golden rug  In the evening he waits for a zippy faithful spotted gnome  While his nanny discovers a playful squeaky tender white velodrome  On Monday with his schoolmate he draws a glowing red rhino  As he smiles at a nifty peppy purple indigo  On Tuesday he picks a quiet striped den  But as he hopes for a bumpy wren
 - Last week the kitten visits a playful chilly brave striped ham  And as its godfather counts a curly purple dam  In July it cheers for a tall squeaky jazzy spotted lake  So its babysitter waves at a fair misty red bake  On Sunday with its auntie it spots a white sill  And it sees a chatty starry golden quill  In May it paints a spotted pocket  Till it notices a lively painted spotted rocket
 
-## v1.0.321 (2026-12-24)
+## v1.1.321 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
 - puck: Home mark option 4, symmetric; coin logos on the Addresses and Choose coins marbles.
 
-## v1.0.320 (2026-12-24)
+## v1.1.320 (2026-12-24)
 The circle's marbles come to rest. Before, a pile kept creeping a few pixels back and forth; now marbles that rest against the rim or each other lose speed and stop within a few seconds.
 
 Samples, 12 words:
@@ -294,7 +297,7 @@ Samples, 24 words:
 - Before bed Julian finds an icy silver seed  While he sketches a sleek misty white steed  At the fair he discovers a purple gate  But his playmate searches for a bashful chirpy spotted crate  On Thursday with his godmother he pictures a breezy gull  As he paints a rosy shaggy zippy red hull  On Monday he hopes for a rainy lively fuzzy striped buffalo  But as his auntie likes a cheeky indigo
 - With its schoolmate the firefly hears about a comfy rosy purple valentine  And as it looks for a playful brave spotted sign  At the fair with its babysitter it points at a dreamy snug white chime  But it wants a jazzy peppy red lime  At noon with its stepmother it laughs at a wobbly groovy golden map  And yet it meets a wiggly striped tap  In May it searches for a sleepy starry cheerful spotted radiator  As it watches a fuzzy red elevator
 
-## v1.0.319 (2026-12-24)
+## v1.1.319 (2026-12-24)
 While the circle is open, the cards page under it is out of reach for Tab and screen readers, so a keyboard goes straight to the marbles.
 
 Samples, 12 words:
@@ -311,7 +314,7 @@ Samples, 24 words:
 - On Tuesday the robin wishes for a calm pink farm  But it waves at a toasty wobbly jolly spotted arm  On the porch it names a snowy telescope  And its schoolmate pictures a squeaky white rope  In the evening it likes a lively friendly dreamy golden sink  And so its grandpa greets a starry shaggy red pink  At the fair it remembers a purple rhino  Till it smiles at a comfy bashful icy striped meadow
 - Look out for Ted  And his magic yellow shed  At last with his grandmother he finds a glowing striped submarine  But he waves at a windy purple trampoline  In June with his teammate he describes a sturdy spotted noodle  And yet he names a wobbly rosy sleek red poodle  At noon he dreams of a sparkly jumpy chatty white stripe  And so he praises a snug nimble golden pipe  At dusk with his classmate he likes a shaggy red lane  Till he spots a dainty chain
 
-## v1.0.318 (2026-12-24)
+## v1.1.318 (2026-12-24)
 The app opens in the puck's circle style.
 
 - One big navy circle, wider than the phone, with only its top and bottom curves showing. It zooms in from the back when the app opens, then the marbles drop in. Marbles roll and can be dragged; a quick tap presses one.
