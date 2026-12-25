@@ -8,6 +8,7 @@
  * playing at 48 kHz with 1024-sample frames.
  */
 #include <string.h>
+#include <math.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
@@ -128,6 +129,47 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
         out[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s);
     }
     return n;
+}
+
+/* The singing game (Ofir 02:05): how loud, and the pitch of a hum or a sung note. Reads one frame (about 21 ms)
+   into a window of the newest 1024 samples and finds the period with YIN (de Cheveigne and Kawahara, 2002):
+   the squared difference of the sound with itself shifted, normalised by its running mean, and the first dip below
+   0.15 between 80 and 1000 Hz. Returns the loudness 0..100 and sets *hz to the pitch, or 0 when there is none. */
+extern "C" int mic_pitch(int *hz) {
+    static int32_t buf[FRAME];
+    static float win[1024];
+    *hz = 0;
+    size_t got = 0;
+    if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK) return 0;
+    int k = (int)(got / (pdm_mode ? 2 : 4));
+    if (k <= 0) return 0;
+    if (k > 1024) k = 1024;
+    memmove(win, win + k, (1024 - k) * sizeof(float));
+    double sq = 0;
+    for (int i = 0; i < k; i++) {
+        float v = (float)(pdm_mode ? ((int16_t *)buf)[i] : (buf[i] >> 14));
+        win[1024 - k + i] = v; sq += (double)v * v;
+    }
+    float rms = (float)sqrt(sq / k);
+    int level = (int)(rms * 100 / 3000); if (level > 100) level = 100;
+    if (rms < 60) return level;                           /* too quiet to have a pitch */
+    const int W = 700, T0 = RATE / 1000, T1 = RATE / 80;  /* 24..300 samples */
+    static float d[320];
+    float mean = 0; for (int i = 0; i < 1024; i++) mean += win[i]; mean /= 1024;
+    float run = 0; int best = 0;
+    for (int t = 1; t <= T1; t++) {
+        float acc = 0;
+        for (int j = 0; j < W; j++) { float x = win[j] - win[j + t]; acc += x * x; }
+        run += acc;
+        d[t] = run > 0 ? acc * t / run : 1;
+        if (t >= T0 + 1 && !best && d[t - 1] < 0.15f && d[t - 1] <= d[t]) best = t - 1;
+    }
+    (void)mean;
+    if (!best) return level;
+    float a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c;
+    float tau = best + (den != 0 ? 0.5f * (a - c) / den : 0);   /* between samples */
+    *hz = (int)lrintf(RATE / tau);
+    return level;
 }
 
 /* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. */

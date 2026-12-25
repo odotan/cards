@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.342 (2026-12-25), development build
+
+- Sing, a microphone game in Settings > Extras (Ofir 02:05). Hum or sing to fly a marble: a higher note lifts it, a
+  lower one lets it down, and with no sound it sinks. Gates slide in from the right; float through their gaps for a
+  point each, and touching a gate starts the count again. The little marbles behind are blown about by how loud you
+  are. The range follows your voice, so a low or a high voice both work. Long press to leave. The pitch comes from
+  the microphone with the YIN method (de Cheveigne and Kawahara, 2002), 80 to 1000 Hz.
+
 ## v1.0.341 (2026-12-25), development build
 
 - Marble words are in normal case again (Ofir 02:04), at the bigger size. Display > Letters switches them to

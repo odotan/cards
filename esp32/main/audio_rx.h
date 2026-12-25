@@ -15,7 +15,8 @@ bool mic_monitor_open(int kind);   /* setup: 1 = I2S microphone, 2 = PDM */
 void mic_monitor_close(void);
 int  mic_probe(int kind);          /* the hiss level heard on input kind (1 or 2), 0 if nothing real */
 int  mic_auto(void);              /* 1 or 2 when only one input has a microphone, else 0 */
-int  mic_monitor_read(int16_t *out, int n);   /* n points of waveform, -100..100; 0 if nothing yet */
+int  mic_monitor_read(int16_t *out, int n);
+int  mic_pitch(int *hz);           /* loudness 0..100; *hz the pitch of a hum or note, 0 if none */   /* n points of waveform, -100..100; 0 if nothing yet */
 #ifdef __cplusplus
 }
 #endif

@@ -3678,6 +3678,113 @@ static void screen_game(lv_event_t *e) {
     gm_timer = lv_timer_create(gm_tick, 16, NULL);
     show(s);
 }
+/* ---------------- Sing: the microphone game (Ofir 02:05) ----------------
+   Hum or sing to fly your marble: a higher note lifts it, a lower one lets it down, and with no sound it sinks.
+   Gates slide in from the right; float through their gaps. Each gap passed is a point; touching a gate starts the
+   count again. The little marbles behind are blown about by how loud you are. The note range follows your voice:
+   its middle is the average of your notes over the last few seconds, and the screen spans about an octave.
+   Long press anywhere to leave. */
+#define SG_GATES 3
+#define SG_DUST 6
+static lv_obj_t *sg_scr, *sg_me, *sg_score, *sg_bar[SG_GATES][2], *sg_dust[SG_DUST];
+static lv_timer_t *sg_timer;
+static float sg_y, sg_vy, sg_mid, sg_gx[SG_GATES], sg_gy[SG_GATES], sg_dx[SG_DUST], sg_dy[SG_DUST], sg_dvx[SG_DUST], sg_dvy[SG_DUST];
+static bool sg_hit[SG_GATES], sg_passed[SG_GATES]; static int sg_points, sg_flash; static uint32_t sg_last;
+#define SG_X 112
+#define SG_R 15
+#define SG_GAP 116
+#define SG_W 26
+static void sg_stop(void) { if (sg_timer) { lv_timer_delete(sg_timer); sg_timer = NULL; } mic_monitor_close(); }
+static void sg_gone(lv_event_t *e) { if (lv_event_get_target(e) == sg_scr) { sg_stop(); sg_scr = NULL; } }
+static void sg_place_gate(int g) {
+    float top = sg_gy[g] - SG_GAP / 2.0f, bot = sg_gy[g] + SG_GAP / 2.0f;
+    lv_obj_set_pos(sg_bar[g][0], (int)sg_gx[g], -20); lv_obj_set_height(sg_bar[g][0], (int)top + 20);
+    lv_obj_set_pos(sg_bar[g][1], (int)sg_gx[g], (int)bot); lv_obj_set_height(sg_bar[g][1], 2 * LCD_R + 20 - (int)bot);
+}
+static void sg_new_gate(int g, float x) {
+    sg_gx[g] = x; sg_gy[g] = 120 + (float)lv_rand(0, 120); sg_hit[g] = sg_passed[g] = false;
+    for (int k = 0; k < 2; k++) lv_obj_set_style_bg_color(sg_bar[g][k], lv_color_hex(pal_c[(g + 2) % pal_n][0]), 0);   /* never the marble's own light blue */
+    sg_place_gate(g);
+}
+static void sg_tick(lv_timer_t *t) {
+    uint32_t ms = lv_tick_elaps(sg_last); sg_last = lv_tick_get(); if (ms > 80) ms = 80;
+    float dt = ms / 1000.0f;
+    int hz = 0, loud = mic_pitch(&hz);
+    float top = 44, bottom = 2 * LCD_R - 44;
+    if (hz >= 80 && hz <= 1000) {                         /* a note: the marble goes to its height */
+        float l = log2f((float)hz);
+        sg_mid += (l - sg_mid) * 0.015f;                  /* the range follows the voice, slowly */
+        float want = LCD_R - (l - sg_mid) / 0.5f * (LCD_R - top);
+        if (want < top) want = top;
+        if (want > bottom) want = bottom;
+        sg_vy = (want - sg_y) * 6.0f;
+    } else sg_vy += 260 * dt;                             /* silence: it sinks */
+    if (sg_vy > 300) sg_vy = 300;
+    sg_y += sg_vy * dt;
+    if (sg_y < top) { sg_y = top; sg_vy = 0; }
+    if (sg_y > bottom) { sg_y = bottom; sg_vy = 0; }
+    lv_obj_set_pos(sg_me, SG_X - SG_R, (int)lrintf(sg_y) - SG_R);
+    for (int g = 0; g < SG_GATES; g++) {                  /* gates slide left, about one every 2.5 s */
+        sg_gx[g] -= 72 * dt;
+        if (sg_gx[g] < -SG_W - 10) {
+            float far = 0; for (int h = 0; h < SG_GATES; h++) if (sg_gx[h] > far) far = sg_gx[h];
+            sg_new_gate(g, far + 180);
+        }
+        sg_place_gate(g);
+        bool over = sg_gx[g] < SG_X + SG_R && sg_gx[g] + SG_W > SG_X - SG_R;
+        if (over && !sg_hit[g] && (sg_y - SG_R < sg_gy[g] - SG_GAP / 2.0f || sg_y + SG_R > sg_gy[g] + SG_GAP / 2.0f)) {
+            sg_hit[g] = true; sg_points = 0; sg_flash = 12;
+        }
+        if (!sg_passed[g] && !sg_hit[g] && sg_gx[g] + SG_W < SG_X - SG_R) { sg_passed[g] = true; sg_points++; click_play(); }
+    }
+    char b[16]; snprintf(b, sizeof b, "%d", sg_points); lv_label_set_text(sg_score, b);
+    lv_obj_set_style_bg_color(sg_me, sg_flash > 0 && (sg_flash / 3) % 2 ? lv_color_hex(0xF9BEBE) : LIGHT, 0);
+    if (sg_flash > 0) sg_flash--;
+    for (int i = 0; i < SG_DUST; i++) {                   /* blown by a loud voice, drifting when quiet */
+        float push = loud * 4.0f;
+        sg_dvx[i] += ((float)lv_rand(0, 200) - 100) / 100.0f * push * dt * 10; sg_dvy[i] += ((float)lv_rand(0, 200) - 100) / 100.0f * push * dt * 10;
+        sg_dvx[i] *= 0.96f; sg_dvy[i] *= 0.96f;
+        sg_dx[i] += sg_dvx[i] * dt; sg_dy[i] += sg_dvy[i] * dt;
+        float dx = sg_dx[i] - LCD_R, dy = sg_dy[i] - LCD_R, d = sqrtf(dx * dx + dy * dy);
+        if (d > LCD_R - 20) { sg_dx[i] = LCD_R + dx / d * (LCD_R - 20); sg_dy[i] = LCD_R + dy / d * (LCD_R - 20); sg_dvx[i] = -sg_dvx[i]; sg_dvy[i] = -sg_dvy[i]; }
+        lv_obj_set_pos(sg_dust[i], (int)sg_dx[i] - 7, (int)sg_dy[i] - 7);
+    }
+}
+static void sing_close(lv_event_t *e) { sg_stop(); screen_settings(NULL); }
+static void screen_sing(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(s, NAVY, 0);
+    sg_stop(); sg_scr = s;
+    lv_obj_add_event_cb(s, sg_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(s, sing_close, LV_EVENT_LONG_PRESSED, NULL);
+    for (int i = 0; i < SG_DUST; i++) {
+        lv_obj_t *o = sg_dust[i] = lv_obj_create(s); lv_obj_remove_style_all(o);
+        lv_obj_set_size(o, 14, 14); lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_40, 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(pal_c[i % pal_n][0]), 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+        sg_dx[i] = 90 + (i * 61) % 180; sg_dy[i] = 90 + (i * 97) % 180; sg_dvx[i] = sg_dvy[i] = 0;
+    }
+    for (int g = 0; g < SG_GATES; g++) for (int k = 0; k < 2; k++) {
+        lv_obj_t *o = sg_bar[g][k] = lv_obj_create(s); lv_obj_remove_style_all(o);
+        lv_obj_set_width(o, SG_W); lv_obj_set_style_radius(o, SG_W / 2, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+        lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    }
+    for (int g = 0; g < SG_GATES; g++) sg_new_gate(g, 2 * LCD_R + 40 + g * 180);
+    sg_me = lv_obj_create(s); lv_obj_remove_style_all(sg_me);
+    lv_obj_set_size(sg_me, 2 * SG_R, 2 * SG_R); lv_obj_set_style_radius(sg_me, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(sg_me, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(sg_me, LIGHT, 0); lv_obj_remove_flag(sg_me, LV_OBJ_FLAG_CLICKABLE);
+    sg_y = LCD_R; sg_vy = 0; sg_mid = log2f(200); sg_points = 0; sg_flash = 0;
+    sg_score = text(s, "0", &lv_font_montserrat_28, 100);
+    lv_obj_set_style_text_color(sg_score, LIGHT, 0); lv_obj_align(sg_score, LV_ALIGN_TOP_MID, 0, 18); lv_obj_remove_flag(sg_score, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t *h = text(s, "Hum high to rise, low to sink. Long press to leave", &lv_font_montserrat_16, 230);
+    lv_obj_set_style_text_color(h, LIGHT, 0); lv_obj_align(h, LV_ALIGN_CENTER, 0, 70);
+    lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_fade_out(h, 600, 3200);
+    mic_monitor_open(setting_mic() ? setting_mic() : 1);
+    sg_last = lv_tick_get();
+    sg_timer = lv_timer_create(sg_tick, 33, NULL);
+    show(s);
+}
 static void screen_wheel(lv_event_t *e);
 /* Settings, as marbles (Ofir, Dec 24): six at most on a screen, so the settings come in groups. */
 static void screen_set_sound(lv_event_t *e) {
@@ -3723,8 +3830,8 @@ static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the v
     show(s);
 }
 static void screen_set_extras(lv_event_t *e) {
-    static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "iPod", screen_wheel, 0 }, { "About", screen_about, 0 }, { "Back", settings_back, 0 } };
-    lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 5, NULL); show(s);
+    static const menu_item it[] = { { "Word list practice", screen_practice, 0 }, { "Game", screen_game, 0 }, { "Sing", screen_sing, 0 }, { "iPod", screen_wheel, 0 }, { "About", screen_about, 0 }, { "Back", settings_back, 0 } };
+    lv_obj_t *s = new_screen(); marble_menu(s, "EXTRAS", it, 6, NULL); show(s);
 }
 static const menu_item set_items[] = {
     { "Display", screen_display, 0 },
