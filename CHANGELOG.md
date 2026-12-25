@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.407 (2026-12-25)
+Paying with the puck stays in the circle.
+
+- With a watch key open, Send no longer leaves for the old square page (Ofir 09:39). One screen shows the payment and goes a step at a time: scan the puck's lock, play the payment to it, scan the code it shows once you have signed, then send.
+- The signed payment is checked against the one made here before it can be sent, as before. A code that isn't a whole signed payment says so in plain words.
+- As a QR code shows the payment for signing on an offline phone instead of the puck.
+- The money that comes back is now called Back to this address, on both views.
+- Puck 1.1.407 is the same as 1.1.404 but for its number: esp32/release/puck-v1.1.407.bin (sha256 0a74d075b6e25e559be3668fc0a9fdddf5f634488272108dfd0e6d933bf980a8).
+
 ## v1.1.406 (2026-12-25)
 Everything under Settings stays in the circle.
 

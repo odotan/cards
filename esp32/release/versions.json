@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.407",
+"file": "puck-v1.1.407.bin",
+"sha256": "0a74d075b6e25e559be3668fc0a9fdddf5f634488272108dfd0e6d933bf980a8",
+"date": "2026-12-25",
+"what": "The same as 1.1.404 on the puck; in the web app, paying with the puck stays in the circle."
+},
+{
 "version": "1.1.406",
 "file": "puck-v1.1.406.bin",
 "sha256": "b345ec7c7b8cd8e25c4b593aa867db73052955a60a21113699744b521ad501cb",

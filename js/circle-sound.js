@@ -4,24 +4,32 @@
 window.CIRCLE_SOUND = function (api) {
   'use strict';
   const { font, k } = api, UI = () => window.WALLET_UI || {}, PS = () => window.PUCK_SOUND;
-  const at = { text: 'Hello puck', key: null, size: '', status: '', player: null, starting: false, n: 0, timer: 0, live: null };
+  const at = { text: 'Hello puck', key: null, size: '', status: '', n: 0, timer: 0, live: null };
   const PLAY = 'Play to the puck', LIVE = 'Type live';
 
   function size() {                                        // how long this text plays, worked out a moment after the last letter
     clearTimeout(at.timer); const mine = ++at.n; at.timer = setTimeout(async () => { let t; try { t = await UI().soundSize(at.text); } catch (e) { t = 'Can\u2019t work out the sound here: ' + e.message; } if (mine === at.n) at.size = t; }, 300);
   }
   const live = () => at.live || (at.live = UI().liveTyper(() => at.text, () => at.key, t => { at.status = t; }));
-  function stop(say) { if (at.player) { at.player.stop(); at.player = null; } if (say !== false) at.status = ''; api.note(PLAY, '5 times'); }
-  async function play() {
-    if (at.player) { stop(); return; } if (at.starting || !PS()) return;
-    const ctx = PS().unlock(); if (live().on()) { live().stop(); api.note(LIVE, 'Off'); }   // unlock inside this tap, so the phone lets the sound out
-    at.starting = true; at.status = 'Starting\u2026'; const R = PS().ROUNDS, how = at.key ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ';
-    try {
-      const p = await PS().play(PS().testText(at.text), (i, n, round) => { at.status = how + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.'; }, at.key, ctx, () => { at.player = null; at.status = 'Played ' + R + ' times. If the puck didn\u2019t show it, play again.'; api.note(PLAY, 'again'); });
-      at.player = p; api.note(PLAY, 'Stop'); if (api.screen() !== 'sound_test') stop();
-    } catch (e) { at.status = e.needsTap ? 'Tap ' + PLAY + ' again to start the sound.' : 'Can\u2019t play sound here: ' + e.message; }
-    at.starting = false;
+  // Plays a text to the puck ROUNDS times, for the Sound test and for a payment. o: text() and key() to play, tell(words),
+  // state('idle' | 'playing' | 'played'), and here(), whether its screen is still open.
+  function player(o) {
+    let p = null, starting = false; const stop = () => { if (p) { p.stop(); p = null; } o.state('idle'); };
+    return { stop, on: () => !!p, async play() {
+      if (p) { stop(); o.tell(''); return; } if (starting || !PS()) return;
+      const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = key ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ';   // unlock inside this tap, so the phone lets the sound out
+      starting = true; o.tell('Starting\u2026');
+      try {
+        p = await PS().play(o.text(), (i, n, round) => o.tell(how + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.'), key, ctx, () => { p = null; o.tell(''); o.state('played'); });
+        o.state('playing'); if (!o.here()) stop();
+      } catch (e) { o.tell(e.needsTap ? 'Tap it once more to start the sound.' : 'Can\u2019t play sound here: ' + e.message); }
+      starting = false;
+    } };
   }
+  const pl = player({ text: () => PS().testText(at.text), key: () => at.key, tell: t => { at.status = t; }, here: () => api.screen() === 'sound_test',
+    state: q => { api.note(PLAY, q === 'playing' ? 'Stop' : q === 'played' ? 'again' : '5 times'); if (q === 'played') at.status = 'Played ' + PS().ROUNDS + ' times. If the puck didn\u2019t show it, play again.'; } });
+  const stop = () => { pl.stop(); at.status = ''; };
+  function play() { if (live().on()) { live().stop(); api.note(LIVE, 'Off'); } pl.play(); }
   function paint(x, cx, cy, R) {
     const t = at.status || at.size; if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
     api.wrap(t, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - .13 * R + i * 20 * k()));
@@ -36,5 +44,5 @@ window.CIRCLE_SOUND = function (api) {
           { label: 'Scan its key', note: at.key ? 'Got it' : 'to encrypt', r: 48, c: 5, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = q ? 'Got the puck\u2019s key. What you play now is encrypted.' : 'That QR isn\u2019t a puck key.'; }) }] };
     },
   };
-  return { screens: S, at };
+  return { screens: S, at, player };
 };

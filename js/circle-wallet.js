@@ -182,7 +182,7 @@ window.CIRCLE_WALLET = function (api) {
     if (form.busy) return; form.busy = true; form.note = 'Working it out…'; api.redraw();
     try {
       const p = await UI().pay.make(info(), form.to, form.max ? 'max' : form.amount, form.speed); form.note = '';
-      if (p.watch) UI().pay.onPuck(info(), p); else { form.made = p; form.busy = false; api.into('sendcheck', 'Check it'); return; }
+      form.made = p; form.busy = false; if (p.watch) puck.open(); api.into(p.watch ? 'puckpay' : 'sendcheck', 'Check it'); return;
     } catch (e) { form.note = UI().pay.error(e); }
     form.busy = false; api.redraw();
   }
@@ -190,6 +190,30 @@ window.CIRCLE_WALLET = function (api) {
     if (form.busy || !form.made) return; form.busy = true; form.note = 'Sending…'; api.redraw();
     try { form.done = await UI().pay.send(form.made); form.made = null; form.note = ''; form.busy = false; api.into('sent', 'Send it'); }
     catch (e) { form.busy = false; form.note = 'Not sent: ' + UI().pay.error(e); api.redraw(); }
+  }
+  /* v1.1.407 (Ofir 09:39): paying from a watch key, in the circle; it was a sheet of the old square page. This device makes the
+     payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
+  const puck = { step: 'lock', key: null, status: '', signed: null, pl: null,
+    open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
+    says: () => puck.status || form.note || ({ lock: 'On the puck, open Ready to sign and tap Listen. It shows a lock code: scan it, and the payment goes to it encrypted.',
+      play: 'Got the lock. Hold the puck near and play the payment.', signed: 'Check the payment on the puck and hold to sign. Then scan the code it shows.', send: 'The puck signed it, and it is the same payment. Once it is sent it can\u2019t be taken back.' })[puck.step],
+    to(step) { puck.step = step; puck.status = ''; },
+    player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: t => { puck.status = t; }, here: () => api.screen() === 'puckpay',
+      state: q => { for (const l of [PLAY, 'Play without it', 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') puck.to('signed'); } })) };
+  const PLAY = 'Play to the puck';
+  async function sendSigned() {
+    if (form.busy || !puck.signed) return; form.busy = true; puck.status = 'Sending…';
+    try { form.done = await UI().pay.broadcast(puck.signed); form.made = puck.signed = null; form.busy = false; api.into('sent', 'Send it'); }
+    catch (e) { form.busy = false; puck.status = 'Not sent: ' + UI().pay.error(e); }
+  }
+  function paintPuck(x, cx, cy, R) {
+    if (!form.made) return; const y = payRows(x, UI().pay.rows(info(), form.made), cx, cy - .68 * R, R);
+    lines(x, puck.says(), cx, y + 8 * k(), Math.min(2 * cx - 48, R * 1.4), 14.5, api.theme().ink, '500');
+  }
+  function paintPayQr(x, cx, cy, R) {                      // a longer payment is several codes in turn, as many a second as before
+    if (!form.made) return; const l = form.parts || (form.parts = UI().pay.parts(form.made)), i = Math.floor(performance.now() / 280) % l.length, u = api.dpr(), box = 1.2 * R;
+    x.save(); x.scale(1 / u, 1 / u); qr(x, l[i], (cx - box / 2) * u, (cy - .6 * R) * u, box * u, api.theme().ink, 'L'); x.restore();
+    if (l.length > 1) lines(x, 'Part ' + (i + 1) + ' of ' + l.length, cx, cy + .66 * R, R, 14, api.soft());
   }
   // The picker, as the camera's lens picker (shared/styles.js picker): plain words, the one on in a grey round shape.
   const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -202,13 +226,17 @@ window.CIRCLE_WALLET = function (api) {
     if (form.note) lines(x, form.note, cx, cy + .34 * R, R * 1.4, 14, ink);
   }
   function lines(x, text, cx, y, w, px, colour, wt) { x.font = font(wt || '500', px); x.fillStyle = colour; x.textAlign = 'center'; const L = api.wrap(text, w); L.forEach((l, i) => x.fillText(l, cx, y + i * px * 1.3 * k())); return y + L.length * px * 1.3 * k(); }
-  function paintCheck(x, cx, cy, R) {
-    const p = form.made, ink = api.theme().ink, soft = api.soft(); let y = cy - .66 * R; if (!p) return; x.textBaseline = 'middle';
-    for (const [name, v, mono] of p.rows) {
+  function payRows(x, list, cx, y, R) {                     // what a payment does, a name over each part; the next free height
+    const ink = api.theme().ink, soft = api.soft(); x.textBaseline = 'middle';
+    for (const [name, v, mono] of list) {
       x.textAlign = 'center'; x.font = font('500', 12.5); x.fillStyle = soft; x.fillText(name, cx, y); y += 17 * k();
       if (mono) { const n = v.length > 34 ? 2 : 1; rows(x, v, n, cx, y - 9 * k(), 18 * k() * n, R * 1.42, 14.5 * k(), ink); y += 18 * k() * n + 8 * k(); }
       else { x.font = font('600', 16); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(v, cx, y); y += 26 * k(); }
     }
+    return y;
+  }
+  function paintCheck(x, cx, cy, R) {
+    const p = form.made, ink = api.theme().ink, soft = api.soft(); if (!p) return; let y = payRows(x, p.rows, cx, cy - .66 * R, R);
     y += 2 * k(); for (const w of p.warnings) y = lines(x, w, cx, y, R * 1.5, 13, ink) + 4 * k();
     lines(x, form.note || 'Once it is sent it can’t be taken back.', cx, y, R * 1.45, 13.5, form.note ? ink : soft, form.note ? '600' : '500');
   }
@@ -262,7 +290,14 @@ window.CIRCLE_WALLET = function (api) {
       balls: [{ label: 'Check it', r: 50, c: 0, act: check }, { label: 'Scan address', r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); form.to = p.address; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
         { label: form.max ? 'Not all' : 'All of it', r: 34, c: 2, act: () => { form.max = !form.max; api.redraw(true); } }] }; },
     sendcheck: () => ({ zoom: 1.6, title: 'CHECK BEFORE YOU SEND', paint: paintCheck, balls: [{ label: 'Send it', r: 50, c: 0, act: sendIt }] }),
-    sent: () => ({ zoom: 1.2, title: 'SENT', sub: 'The payment is on its way. It takes a few minutes to confirm.', lines: [short(form.done ? form.done.txid : '', 10)], backAct: () => { api.dropUnder(2); api.back(); }, balls: [
+    puckpay: () => { const st = puck.step, play = (label, r, c) => ({ label, note: '5 times', r, c, now: true, act: () => puck.player().play() }), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = e.message; } }) }),
+        asQr = { label: 'As a QR code', note: 'for a phone', r: 42, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
+        lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t a puck\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
+      return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON THE PUCK', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
+        balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it', 44, 3), asQr] : st === 'play' ? [play(PLAY, 60, 0), asQr]
+          : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again', 42, 3), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
+    payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
+    sent: () => ({ zoom: 1.2, title: 'SENT', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on the puck, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backAct: () => { api.dropUnder(2); api.back(); }, balls: [
       { label: 'See it online', r: 58, c: 3, act: () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); } }] }),
   };
   async function copy() { await UI().copyText(addr(now)); say('Copied'); api.tick('Copy', ICON('check')); }

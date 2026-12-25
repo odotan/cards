@@ -453,7 +453,9 @@
       const r = W().readPayment(built.text, st.master);   // read back from the payment itself, not from what was typed
       return { built, target, rows: summaryRows(r), warnings: r.warnings };
     },
-    onPuck: (info, p) => showUnsigned(info, p.built, p.target),
+    // paying from a watch key in the circle: what the puck is asked to sign, the same as sound or as QR codes, and what comes back
+    rows: (info, p) => unsignedRows(W().COINS[info.coin.id], p.built, p.target), text: p => p.built.text, parts: p => W().toParts(p.built.text),
+    signed: (info, p, text) => readBack(p.built, info.coin.id, text), broadcast: s => W().broadcast(s.id, s.hex),
     async send(p) { const s = W().readSigned(W().signPayment(p.built.text, window.APP_STATE().master).text); return W().broadcast(s.id, s.hex); },
   };
   // The balance of an address, for the circle: null for a coin that can't be looked up here.
@@ -517,7 +519,7 @@
   function summaryRows(r) {
     const rows = [];
     r.sends.forEach((s, i) => { rows.push(['Pay', fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? 'To (' + (i + 1) + ')' : 'To', s.address, true]); });
-    if (r.change > 0n) rows.push(['Back to this card', fmt(r.coin, r.change)]);
+    if (r.change > 0n) rows.push(['Back to this address', fmt(r.coin, r.change)]);
     rows.push([r.feeIsMax ? 'Network fee, at most' : 'Network fee', fmt(r.coin, r.fee)]);
     rows.push(['Total leaving', fmt(r.coin, r.total)]);
     return rows;
@@ -604,12 +606,18 @@
   }
 
   // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
+  function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
+    let s; try { s = W().readSigned(text); } catch (e) { throw new Error(/^(This|Unknown)/.test(e.message) ? e.message : 'That isn\u2019t a whole signed payment. Scan it again.'); }
+    if (s.id !== id) throw new Error('This signed payment is for ' + W().COINS[s.id].name + ', not ' + W().COINS[id].name + '.');
+    W().checkSigned(built.text, text); return s;
+  }
+  const unsignedRows = (coin, built, target) => [['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this address', fmt(coin, built.change)]] : []);
   function showUnsigned(info, built, target) {
     const coin = W().COINS[info.coin.id];
     sheet(info.colors, card => {
       const w = where(card, 'puck', 'On Ready to sign, tap Listen so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
       card.append(el('h2', null, 'Play the payment to the puck'));
-      card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this card', fmt(coin, built.change)]] : [])));
+      card.append(lines(unsignedRows(coin, built, target)));
       const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound, 5 times, then stops', {
         main: true,
         onDone: () => { w.set('puck', 'Check the payment on the puck and hold to sign. It then shows the signed payment as a QR. Tap Scan the signed payment here.'); next.className = 'w_btn'; },
@@ -617,9 +625,7 @@
       const next = btn('Scan the signed payment', 'w_soft'); card.append(next);
       next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment QR on the puck.', text => {
         try {
-          const s = W().readSigned(text);
-          if (s.id !== coin.id) throw new Error('This signed payment is for ' + W().COINS[s.id].name + ', not ' + coin.name + '.');
-          W().checkSigned(built.text, text);
+          const s = readBack(built, coin.id, text);
           confirmBroadcast(info, s, built, target);
         } catch (e) { errorSheet(info.colors, 'That didn\u2019t work', e.message); }
       });

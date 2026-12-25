@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.406)
+# Puck firmware: handoff (2026-12-25, after v1.1.407)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.406, one commit, web + esp32/,
-  release/puck-v1.1.406.bin, sha256 b345ec7c7b8cd8e25c4b593aa867db73052955a60a21113699744b521ad501cb.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.407, one commit, web + esp32/,
+  release/puck-v1.1.407.bin, sha256 0a74d075b6e25e559be3668fc0a9fdddf5f634488272108dfd0e6d933bf980a8.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -34,9 +34,12 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
 
+## What 1.1.407 changed
+- Web only: paying from a watch key in the circle (js/circle-wallet.js puck, puckpay, payqr; the player is js/circle-sound.js player()). Test: phrase-to-seed-tools/puck12/puck-pay.mjs, with a signed payment made in the test and a network that refuses to send.
+- Hidden wallet and passphrase are only in Classic view; the circle has no way to them yet.
+
 ## What 1.1.406 changed
 - Web only: js/circle-pages.js (reading pages; words from js/wallet-ui.js pages(), sizes shared/styles.js reading) and js/circle-sound.js (Sound test; liveTyper in wallet-ui.js). Tests: phrase-to-seed-tools/puck12/pages.mjs, sound-test.mjs.
-- Still a square sheet: paying from a watch key (wallet-ui.js showUnsigned, confirmBroadcast).
 
 ## What 1.1.405 changed
 - Web only: js/circle-poem.js, the word wheel (Ofir 09:38), over js/page.js APP_POEM. Sizes: shared/styles.js word_wheel. Whole-app test: phrase-to-seed-tools/puck12/poem-words.mjs.
