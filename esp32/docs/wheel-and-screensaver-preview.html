@@ -12,12 +12,9 @@ main{max-width:460px;margin:0 auto;padding:0 16px;display:grid;gap:44px}
 h2{margin:0 0 4px;font-size:20px;font-weight:600;text-align:center;text-wrap:balance}
 p{margin:0 0 12px;text-align:center;font-size:15px}
 canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y}
-canvas.w{cursor:grab;width:min(100%,37svh);margin:0 auto}
-.pair{display:grid;gap:14px}.pair h2{margin-bottom:0;font-size:17px}.pair p{margin-bottom:6px;font-size:14px}
-@media(min-width:620px){main{max-width:880px}.pair{grid-template-columns:1fr 1fr;gap:24px}canvas.w{width:100%}#s{max-width:428px;margin:0 auto}}
+canvas.w{cursor:grab}
 </style></head><body><main>
-<div class="pair"><section><h2>1. Sideways</h2><p>Drag a wheel left or right</p><canvas class="w" data-mode="1" role="img" aria-label="Screensaver settings with four number wheels that turn sideways"></canvas></section>
-<section><h2>2. Up and down, one sentence</h2><p>Drag a number up or down</p><canvas class="w" data-mode="3" role="img" aria-label="Screensaver settings with four number wheels that turn up and down"></canvas></section></div>
+<section><h2>Number wheel</h2><p>Drag a wheel left or right</p><canvas class="w" data-mode="1" role="img" aria-label="Screensaver settings with four number wheels that turn sideways"></canvas></section>
 <section><h2>Screensaver, slower</h2><p>A marble meets another about every 1 to 2 seconds</p><canvas id="s" role="img" aria-label="Closed eyes and five marbles drifting slowly in a round screen"></canvas></section>
 </main><script>
 {
