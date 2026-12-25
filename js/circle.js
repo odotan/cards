@@ -650,7 +650,7 @@
       if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
       else if (grow && !grow.manual) {
         grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
-        if (grow.t >= 1) { const name = g.go, c = g.pair || g.c; grow = null; cameIn = true; go(name, c); }
+        if (grow.t >= 1) { const name = g.go, c = g.pair || (g.ci !== undefined ? g.ci : g.c); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.t >= 1) shrink = null; }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }

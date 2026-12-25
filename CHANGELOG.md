@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.374 (2026-12-25)
+You zoom into the marble you tapped, in its own colour (Ofir 03:50). Since marbles stopped repeating colours in v1.1.370, a marble could show a different colour from its usual one, but tapping it still opened the screen in the usual one, so the yellow Colors marble opened a pink circle. Now every way in (a tap, a spread, a double tap) opens the screen in the colour the marble showed, and Back zooms out to that same marble. Inside, no marble takes the screen's colour.
+
 ## v1.1.373 (2026-12-25)
 The circle interface is now version 1.1 (Ofir 03:47). The numbers keep counting; only the middle one changed. v1.0.317 was the last version of the square interface, and every version from the circle's first, v1.0.318, is now called v1.1.318 onwards, so this one is v1.1.373. The headings in this change log are renamed to match (55 of them, 1.1.318 to 1.1.372); the old commits keep their old names. The puck uses the same numbers from now on.
 
