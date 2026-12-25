@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.406 (2026-12-25)
+Everything under Settings stays in the circle.
+
+- Phrase or seed, Why it is safe, Verify it and Offline copy open inside the circle, no longer on the old square page (Ofir 09:39). Each is a few pages on the carousel: swipe sideways, tap a side or use the arrow keys, with a dot for each page.
+- Verify it runs its own checks and shows on each page whether this copy gets the same words and addresses. The commands have a Copy marble, and Offline copy has a Download marble.
+- Sound test is in the circle too: type a text, play it to the puck, type live, or scan the puck's key to encrypt it.
+- The words are the same as before, written once for both views; only pointers to a place on the old page are changed.
+- Puck 1.1.406 is the same as 1.1.404 but for its number: esp32/release/puck-v1.1.406.bin (sha256 b345ec7c7b8cd8e25c4b593aa867db73052955a60a21113699744b521ad501cb).
+
 ## v1.1.405 (2026-12-25)
 Tap a word in the poem to change it.
 

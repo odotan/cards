@@ -882,9 +882,9 @@
     ['BIP39 words or a phrase of your own', 'Almost every wallet uses BIP39: 12 or 24 words from one list of 2,048. This app lets you write a phrase that is anything you want, not just words from that list, and it turns that phrase into the 12 or 24 words for you.'],
     ['The phrase makes the seed, never the other way', 'The same phrase always gives the same 12 or 24 words, on any device and at any time. You can\u2019t go back: the 12 or 24 words never tell anyone your phrase.'],
     ['Why a phrase is better than the seed alone', 'You choose it, so it can be a sentence you like, a poem you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other.'],
-    ['Keep both on paper', 'Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If this page ever goes offline, the words still work in any BIP39 wallet. Keep a copy of the page from GitHub too (Download for offline use, below).'],
-    ['A simple function anyone can rebuild', 'The phrase becomes the seed in three steps: make it lower case with single spaces, run PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1 and 200,000 rounds, and turn the first 16 bytes (32 for 24 words) into BIP39 words. Verify it yourself, below, has the same steps in a few lines of Python.'],
-    ['Use a phrase of your own', 'The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the bar under the box shows when it is.'],
+    ['Keep both on paper', 'Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If this page ever goes offline, the words still work in any BIP39 wallet. Keep an offline copy of the page too.'],
+    ['A simple function anyone can rebuild', 'The phrase becomes the seed in three steps: make it lower case with single spaces, run PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1 and 200,000 rounds, and turn the first 16 bytes (32 for 24 words) into BIP39 words. Verify it has the same steps in a few lines of Python.'],
+    ['Use a phrase of your own', 'The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the poems made here are a good measure of that.'],
   ];
   function openExplainer() {
     sheet(colorsOf($('a_phraseCard')), card => {
@@ -979,6 +979,38 @@
     const seed = HIU.mnemonicToSeedSync(words), master = HIU.HDKey.fromMasterSeed(seed);
     return window.APP_COIN_ADDRESS(window.APP_COINS.find(c => c.id === id), seed, 0, master);   // the same code that draws the address cards
   }
+  // What Verify it says: { h: a heading, p: a paragraph, code: something to run or read, vector: a check the page runs itself }
+  const VERIFY = [
+    { h: '1. Same answers as other tools', p: 'Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:' },
+    ...VECTORS.map(vector => ({ vector })),
+    { title: 'The phrase step in Python', p: 'To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):' },
+    { code: "import hashlib, unicodedata\nfrom mnemonic import Mnemonic\nphrase = 'Correct horse battery staple'\np = ' '.join(unicodedata.normalize('NFKD', phrase).lower().split())\nkey = hashlib.pbkdf2_hmac('sha256', p.encode(), b'hiu-phrase-v1', 200000, 32)\nprint(Mnemonic('english').to_mnemonic(key[:16]))" },
+    { title: 'The addresses', p: 'For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet.' },
+    { h: '2. Honest randomness', p: 'New phrases come only from your browser\u2019s own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:' },
+    { code: 'do { crypto.getRandomValues(buf); } while (buf[0] >= limit);\nreturn buf[0] % n;' },
+    { h: '3. Your keys stay on this page', p: 'The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.' },
+    { h: '4. Check that the files are the published ones', p: 'Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:' },
+    { code: 'sha256sum -c RELEASE.sha256\npython3 -m http.server 8000' },
+    { title: 'Then run your own copy', p: 'Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)' },
+  ];
+  const vectorLines = v => [...(v.input ? ['Phrase: ' + v.input] : []), ...(v.order
+    ? ['Apparent, 24 words as written: ' + v.words, 'Apparent Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Order: ' + v.order, 'Actual, the same words in that order: ' + v.hiddenWords, 'Actual Bitcoin m/84\'/0\'/0\'/0/0: ' + v.hbtc]
+    : ['12 words: ' + v.words, 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth])];
+  let ran = false;
+  async function checkVectors() {   // each vector's result goes to v.res, and v.bad when it differs
+    if (ran || !window.HIU || !window.APP_COIN_ADDRESS) return; ran = true; const show = () => { for (const v of VECTORS) if (v.out) { v.out.textContent = v.res || ''; v.out.classList.toggle('w_bad', !!v.bad); } };
+    for (const v of VECTORS) {
+      v.res = 'checking\u2026'; show();
+      try {
+        const words = v.input ? await phraseWords(v.input, v.order ? 32 : 16) : v.words;
+        let ok;
+        if (v.order) { const hw = rearrange(words, v.order.split(' ').map(Number)); ok = words === v.words && hw === v.hiddenWords && HIU.validateMnemonic(hw, HIU.wordlist) && cardAddress('btc', words) === v.btc && cardAddress('btc', hw) === v.hbtc; }
+        else ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
+        v.res = ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.'; v.bad = !ok;
+      } catch (e) { v.res = 'Couldn\u2019t check: ' + e.message; }
+      show();
+    }
+  }
   function addVerify() {
     const app = $('a_app'); if (!app || $('w_verify')) return;
     const d = el('details', 'w_info'); d.id = 'w_verify';
@@ -991,45 +1023,16 @@
       cp.onclick = e => { e.preventDefault(); e.stopPropagation(); copyText(t, cp); };
       wrap.append(x, cp); d.append(wrap);
     };
-    h('1. Same answers as other tools');
-    p('Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:');
-    const list = el('div', 'w_vectors'); d.append(list);
-    VECTORS.forEach(v => {
-      const box = el('div', 'w_vector');
-      box.append(el('b', null, v.what));
-      if (v.input) box.append(el('div', null, 'Phrase: ' + v.input));
-      if (v.order) box.append(el('div', null, 'Apparent, 24 words as written: ' + v.words), el('div', 'w_mono', 'Apparent Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc),
-        el('div', null, 'Order: ' + v.order), el('div', null, 'Actual, the same words in that order: ' + v.hiddenWords), el('div', 'w_mono', 'Actual Bitcoin m/84\'/0\'/0\'/0/0: ' + v.hbtc));
-      else box.append(el('div', null, '12 words: ' + v.words), el('div', 'w_mono', 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc), el('div', 'w_mono', 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth));
-      const r = el('div', 'w_result'); box.append(r); v.out = r; list.append(box);
-    });
-    p('To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):');
-    code("import hashlib, unicodedata\nfrom mnemonic import Mnemonic\nphrase = 'Correct horse battery staple'\np = ' '.join(unicodedata.normalize('NFKD', phrase).lower().split())\nkey = hashlib.pbkdf2_hmac('sha256', p.encode(), b'hiu-phrase-v1', 200000, 32)\nprint(Mnemonic('english').to_mnemonic(key[:16]))");
-    p('For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet.');
-    h('2. Honest randomness');
-    p('New phrases come only from your browser\u2019s own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:');
-    code('do { crypto.getRandomValues(buf); } while (buf[0] >= limit);\nreturn buf[0] % n;');
-    h('3. Your keys stay on this page');
-    p('The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.');
-    h('4. Check that the files are the published ones');
-    p('Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:');
-    code('sha256sum -c RELEASE.sha256\npython3 -m http.server 8000');
-    p('Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)');
-    let ran = false;
-    d.addEventListener('toggle', async () => {
-      if (!d.open || ran || !window.HIU || !window.APP_COIN_ADDRESS) return; ran = true;
-      for (const v of VECTORS) {
-        v.out.textContent = 'checking\u2026';
-        try {
-          const words = v.input ? await phraseWords(v.input, v.order ? 32 : 16) : v.words;
-          let ok;
-          if (v.order) { const hw = rearrange(words, v.order.split(' ').map(Number)); ok = words === v.words && hw === v.hiddenWords && HIU.validateMnemonic(hw, HIU.wordlist) && cardAddress('btc', words) === v.btc && cardAddress('btc', hw) === v.hbtc; }
-          else ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
-          v.out.textContent = ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.';
-          v.out.classList.toggle('w_bad', !ok);
-        } catch (e) { v.out.textContent = 'Couldn\u2019t check: ' + e.message; }
+    let list = null;
+    VERIFY.forEach(q => {
+      if (q.h) h(q.h); if (q.p) p(q.p); if (q.code) code(q.code);
+      if (q.vector) {
+        if (!list) { list = el('div', 'w_vectors'); d.append(list); }
+        const v = q.vector, box = el('div', 'w_vector'); box.append(el('b', null, v.what)); vectorLines(v).forEach(t => box.append(el('div', / m\//.test(t) ? 'w_mono' : null, t)));
+        const r = el('div', 'w_result'); box.append(r); v.out = r; r.textContent = v.res || ''; r.classList.toggle('w_bad', !!v.bad); list.append(box);
       }
     });
+    d.addEventListener('toggle', () => { if (d.open) checkVectors(); });
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
   }
@@ -1285,6 +1288,44 @@
     plain.onclick = e => { e.stopPropagation(); dropOut(); out = window.PUCK_SOUND.unlock(); start(null); };
     return { stop, key: () => key };
   }
+  /* Type live (v1.0.277), for the sheet here and the circle's Sound test (js/circle-sound.js): what is typed goes to the puck
+     as it is typed, after a short pause, encrypted when the puck's key is known. Deleting letters sends nothing.
+     v1.0.285: only the new letters go, with the one byte before them and a check (PUCK_SOUND.typeFrame). */
+  function liveTyper(value, key, tell) {
+    let live = false, ctx = null, base = '', sent = '', pend = null, playing = false, queue = [], seq = 0, session = null;
+    const close = () => { if (ctx) { try { ctx.close(); } catch (x) {} ctx = null; } };
+    const pump = async () => {
+      if (playing || !queue.length || !live) return; playing = true;
+      const [before, piece] = queue.shift(), k = key();
+      try {
+        const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
+        const secs = await window.PUCK_SOUND.playFrame(fr, ctx);
+        tell('Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.'));
+      } catch (e) { tell(e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message); }
+      playing = false; pump();
+    };
+    const sendNew = () => {
+      const v = value();
+      // Letters deleted or changed: what is sent from now on starts again from here, at position 0.
+      if (!v.startsWith(base + sent)) { base = v; sent = ''; return; }
+      const piece = v.slice(base.length + sent.length); if (!piece) return;
+      queue.push([sent, piece]); sent += piece; pump();
+    };
+    const stop = () => { live = false; clearTimeout(pend); queue = []; close(); };
+    return {
+      on: () => live, stop, changed() { if (live) { clearTimeout(pend); pend = setTimeout(sendNew, 300); } },
+      toggle() {
+        if (live) { stop(); return false; }
+        live = true; close(); ctx = window.PUCK_SOUND.unlock();   // inside this tap, so the phone lets the sound out
+        base = value(); sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
+        tell('On the puck, open its Sound test. Then type here; each pause sends the new letters.'); return true;
+      },
+    };
+  }
+  async function soundSize(text) {   // how a text goes as sound, in a sentence
+    const bytes = new TextEncoder().encode(text).length, m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(text), new Uint8Array(32));
+    return bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label, check and encryption, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
+  }
   // Sound test: type anything and play it to the puck with the same frames as a payment.
   function openSoundTest() {
     sheet(['#C8D3EA', '#1C2840'], card => {
@@ -1299,35 +1340,10 @@
       const liveB = el('button', 'w_link w_center'); liveB.type = 'button'; liveB.textContent = 'Type live: off';
       const liveS = el('div', 'w_small w_center'); liveS.hidden = true;
       card.append(liveB, liveS);
-      // v1.0.285: only the new letters go, with the one byte before them and a check (PUCK_SOUND.typeFrame).
-      let live = false, liveCtx = null, base = '', sent = '', pend = null, playing = false, queue = [], seq = 0, session = null;
-      const pump = async () => {
-        if (playing || !queue.length || !live) return; playing = true;
-        const [before, piece] = queue.shift(), k = ctl.key();
-        try {
-          const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
-          const secs = await window.PUCK_SOUND.playFrame(fr, liveCtx);
-          liveS.textContent = 'Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.');
-        } catch (e) { liveS.textContent = e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message; }
-        playing = false; pump();
-      };
-      const sendNew = () => {
-        const v = f.value;
-        // Letters deleted or changed: what is sent from now on starts again from here, at position 0.
-        if (!v.startsWith(base + sent)) { base = v; sent = ''; return; }
-        const piece = v.slice(base.length + sent.length); if (!piece) return;
-        queue.push([sent, piece]); sent += piece; pump();
-      };
+      const live = liveTyper(() => f.value, () => ctl.key(), t => { liveS.textContent = t; });
       liveB.onclick = e => {
-        e.stopPropagation();
-        live = !live; liveB.textContent = 'Type live: ' + (live ? 'on' : 'off'); liveS.hidden = !live;
-        if (live) {
-          ctl.stop(); if (liveCtx) { try { liveCtx.close(); } catch (x) {} }
-          liveCtx = window.PUCK_SOUND.unlock();                   // inside this tap, so the phone lets the sound out
-          base = f.value; sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
-          liveS.textContent = 'On the puck, open its Sound test. Then type here; each pause sends the new letters.';
-          f.focus();
-        } else { queue = []; if (liveCtx) { try { liveCtx.close(); } catch (x) {} liveCtx = null; } }
+        e.stopPropagation(); if (!live.on()) ctl.stop();
+        const on = live.toggle(); liveB.textContent = 'Type live: ' + (on ? 'on' : 'off'); liveS.hidden = !on; if (on) f.focus();
       };
       closeBtn(card);
       let t = null, n = 0;
@@ -1337,15 +1353,13 @@
         stats.textContent = bytes + ' bytes of text\u2026';
         t = setTimeout(async () => {
           try {
-            const m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(f.value), new Uint8Array(32));
-            if (mine !== n) return;
-            stats.textContent = bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label, check and encryption, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
+            const line = await soundSize(f.value); if (mine === n) stats.textContent = line;
           } catch (e) { stats.textContent = 'Can\u2019t work out the sound here: ' + e.message; }
         }, 300);
       };
-      f.oninput = () => { if (live) { clearTimeout(pend); pend = setTimeout(sendNew, 300); } else update(); };
+      f.oninput = () => { if (live.on()) live.changed(); else update(); };
       update();
-      return () => { ctl.stop(); live = false; if (liveCtx) { try { liveCtx.close(); } catch (x) {} } };
+      return () => { ctl.stop(); live.stop(); };
     });
   }
   function addSoundTest() {
@@ -1375,18 +1389,21 @@
     b.onclick = e => { e.stopPropagation(); openDownload(); };
     const v = $('w_soundTest') || $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
   }
+  const OFFLINE = { intro: 'Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.',
+    steps: ['Download the zip from GitHub and unzip it on a computer.',
+        'Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.',
+        'Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.',
+        'Keep the zip with your paper, on a USB stick or a second computer.'],
+    note: 'Browsers won\u2019t run the page straight from a file, so step 3 serves the folder on your own computer only.' };
   function openDownload() {
     sheet(['#C8D3EA', '#1C2840'], card => {
       card.append(el('h2', null, 'Download for offline use'));
-      card.append(el('p', 'w_text', 'Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.'));
+      card.append(el('p', 'w_text', OFFLINE.intro));
       const ol = el('ol', 'w_steps');
-      ['Download the zip from GitHub and unzip it on a computer.',
-        'Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.',
-        'Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.',
-        'Keep the zip with your paper, on a USB stick or a second computer.'].forEach(t => ol.append(el('li', null, t)));
+      OFFLINE.steps.forEach(t => ol.append(el('li', null, t)));
       card.append(ol);
       const a = el('a', 'w_btn', 'Download the zip from GitHub'); a.href = ZIP; a.rel = 'noopener'; card.append(a);
-      card.append(el('p', 'w_small', 'Browsers won\u2019t run the page straight from a file, so step 3 serves the folder on your own computer only. Verify it yourself has more on checking the files.'));
+      card.append(el('p', 'w_small', OFFLINE.note + ' Verify it yourself has more on checking the files.'));
       closeBtn(card);
     });
   }
@@ -1500,18 +1517,19 @@
   }
 
   /* ---------- why it is safe, under the cards ---------- */
+  const WHY = [
+    ['Cold wallets that go online', 'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software, and trust that it hasn\u2019t been updated or modified, with or without your knowledge.'],
+    ['You trust every update too', 'That trust has to cover every future version too. An update can change what the device does with your keys, as when a hardware wallet maker shipped an update that could take the keys back out of its devices, after saying that couldn\u2019t be done.'],
+    ['Any old phone is a cold wallet', 'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.'],
+    ['Payments cross as QR codes', 'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.'],
+    ['Paper is the backup', 'Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.'],
+    ['Open source, checked by anyone', 'Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.'],
+  ];
   function addWhy() {
     const app = $('a_app'); if (!app || $('w_why')) return;
     const d = el('details', 'w_info'); d.id = 'w_why';
     d.append(el('summary', null, 'Why this is the safest wallet'));
-    [
-      'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software, and trust that it hasn\u2019t been updated or modified, with or without your knowledge.',
-      'That trust has to cover every future version too. An update can change what the device does with your keys, as when a hardware wallet maker shipped an update that could take the keys back out of its devices, after saying that couldn\u2019t be done.',
-      'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.',
-      'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.',
-      'Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.',
-      'Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.',
-    ].forEach(t => d.append(el('p', null, t)));
+    WHY.forEach(([h, t]) => d.append(el('p', null, t)));
     const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
     if (foot) app.insertBefore(d, foot); else app.append(d);
   }
@@ -1527,5 +1545,12 @@
     if (why && fg && fg.nextElementSibling !== why) why.before(fg);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
-  window.WALLET_UI = { pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
+  // v1.1.406: the same words for the circle's pages (js/circle-pages.js), one page each: { h, p, code, lines, vector }
+  const pages = () => ({
+    phrase_or_seed: EXPLAIN.map(([h, p]) => ({ h, p })), why_safe: WHY.map(([h, p]) => ({ h, p })),
+    verify: VERIFY.reduce((l, q) => { if (q.code) l[l.length - 1].code = q.code; else l.push(q.vector ? { h: q.vector.what, lines: vectorLines(q.vector), vector: q.vector } : { h: q.title || q.h, p: q.p }); return l; }, []),   // code stands under what is said about it
+    offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: 'Step ' + (i + 1) + ' of ' + OFFLINE.steps.length, p })), { h: 'Why a server', p: OFFLINE.note }],
+  });
+  const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
+  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
 })();

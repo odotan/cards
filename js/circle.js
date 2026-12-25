@@ -307,8 +307,8 @@
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ zoom: 1.7, title: menuTitle('settings'), balls: menuBalls('settings', {
       display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, factory_reset: { go: 'reset' },
-      offline: { act: () => ui('openDownload') }, sound_test: { act: () => { const b = $('w_soundTest'); if (b) b.click(); } },
-      phrase_or_seed: { act: () => ui('openExplainer') }, why_safe: { act: () => openDetails('w_why') }, verify: { act: () => openDetails('w_verify') },
+      offline: { go: 'offline' }, sound_test: { go: 'sound_test' },
+      phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' },
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
@@ -359,18 +359,22 @@
     home: () => { stack = ['home']; tints = [null]; saved = []; show(); },
     dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
-    tick: (label, icon) => { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); },
+    tick: (l, i) => tick(l, i),
     said: t => say(t),
   }) : null;
+  function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405 (Ofir 09:38): changing a word of the poem, in js/circle-poem.js
-  const CP = window.CIRCLE_POEM({
+  const PART = {
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, turned: CW.turned, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
     open: n => { const t = theme(); go(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
-  });
-  Object.assign(S, CP.screens);
+    wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2,
+    note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: () => { if (fields[0]) fields[0].el.focus({ preventScroll: true }); }, scanFor: f => { camMsg = ''; scanTo = f; },
+  };
+  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // the word wheel, the pages to read, and the Sound test
+  Object.assign(S, CP.screens, PG.screens, SO.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -412,7 +416,6 @@
     camBox.hidden = !!(grow || shrink) || zt < 1;   // v1.1.384: the camera stays on while you pinch
   }
   function ui(name) { const U = window.WALLET_UI; if (U && U[name]) U[name](); }
-  function openDetails(id) { showCards(); const d = $(id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
   function classic() { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); }
   function colors() { const U = window.WALLET_UI; if (U && U.openColors) U.openColors(); }
   function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', 'Use these words'); }
@@ -576,7 +579,7 @@
       e.placeholder = f.hint; e.setAttribute('aria-label', f.hint); e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); e.oninput = () => { const q = fields.find(o => o.el === e); if (q) q.f.set(e.value); }; e.onkeydown = v => { const q = fields.find(o => o.el === e); if (v.key === 'Enter' && q && q.f.enter) { v.preventDefault(); q.f.enter(); } }; root.append(e); return { el: e, f }; }); }
     const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
     fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = cy + f.y * R, px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
-      e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
+      e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows && !f.plain ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
       e.hidden = !!(grow || shrink) || zt < 1; });
   }
   function layoutEditor() {
@@ -1030,7 +1033,8 @@
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
     }
-    drag = null; down = null; if (b.back) b.at = a; if (quick) { b.vx = b.vy = 0; if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
+    drag = null; down = null; if (b.back) b.at = a; if (quick) { b.vx = b.vy = 0; if (b.now) press(b);   // sound may only start inside the tap itself, so it doesn't wait to see if a second tap comes
+      else if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 
   /* ---------- in and out ---------- */

@@ -3,6 +3,10 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.406 (2026-12-25)
+
+The same as 1.1.404 on the puck; in the web app, everything under Settings now stays in the circle.
+
 ## v1.1.405 (2026-12-25)
 
 The same as 1.1.404 on the puck; the web app got a new way to change a word of the poem, as the puck has it.

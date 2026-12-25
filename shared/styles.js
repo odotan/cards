@@ -107,6 +107,24 @@ window.SHARED_STYLES = {
   "hint_ink": 0.55,
   "note": "Ofir 2026-12-25 09:38: a text input field that is a rectangle 'doesn't fit well with the rest of the interface'. Text you type stands straight on the circle, in its writing colour, centred, with a cursor and nothing round it or behind it"
  },
+ "reading": {
+  "top": -0.72,
+  "bottom": 0.62,
+  "bottom_marbles": 0.24,
+  "width": 1.36,
+  "head_px": 18,
+  "text_px": 16,
+  "line": 1.42,
+  "gap": 12,
+  "mono_px": 12,
+  "smallest": 0.66,
+  "dots_y": 74,
+  "dot_px": 3,
+  "dot_gap": 13,
+  "chevron_px": 6,
+  "step_deg": 90,
+  "note": "Ofir 2026-12-25 09:39: nothing opens the old square pages. Longer reading, like Why it is safe, is pages on the carousel: a swipe sideways turns to the next, with a dot for each. top, bottom (bottom_marbles where a page has a marble) and width are parts of the circle's radius; the writing shrinks to smallest of its size at most when a page is long. Web only"
+ },
  "word_wheel": {
   "y": -0.2,
   "step": 44,
