@@ -356,9 +356,14 @@
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
-      css.textContent = '#cz_cam .w_cams{background:none;padding:0;gap:' + (pk.gap || 10) + 'px}' +
-        '#cz_cam .w_camB{width:' + (off.size || 30) + 'px;height:' + (off.size || 30) + 'px;background:' + (off.background || 'transparent') + ';color:' + (off.colour || '#fff') + ';font-size:' + (off.font_px || 12) + 'px}' +
-        '#cz_cam .w_camB.w_sel{width:' + (on.size || 40) + 'px;height:' + (on.size || 40) + 'px;background:' + (on.background || '#5A5F6ACC') + ';color:' + (on.colour || '#fff') + ';font-size:' + (on.font_px || 13) + 'px}' +
+      // v1.1.380 (Ofir 04:00): the iOS camera picker, on every camera view: plain numbers with nothing behind them; the one in
+      // use gets a grey circle and an x after its number
+      const I = ' !important';
+      css.textContent = '.w_cams{background:none' + I + ';padding:0' + I + ';border:0' + I + ';box-shadow:none' + I + ';gap:' + (pk.gap || 10) + 'px' + I + '}' +
+        '.w_camB{width:' + (off.size || 30) + 'px' + I + ';height:' + (off.size || 30) + 'px' + I + ';background:' + (off.background || 'transparent') + I + ';border:0' + I + ';box-shadow:none' + I + ';color:' + (off.colour || '#fff') + I + ';font-size:' + (off.font_px || 12) + 'px' + I + '}' +
+        '.w_camB span::after{content:none' + I + '}' +
+        '.w_camB.w_sel{width:' + (on.size || 40) + 'px' + I + ';height:' + (on.size || 40) + 'px' + I + ';background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + ';font-size:' + (on.font_px || 13) + 'px' + I + '}' +
+        '.w_camB.w_sel span::after{content:"' + (on.mark || 'x') + '"' + I + '}' +
         '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;background:' + (vl.background || '#EEF2FA') + ';border-radius:' + (vl.radius || 9) + 'px}';
       document.head.append(css); } catch (e) {}
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';

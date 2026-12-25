@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.380 (2026-12-25)
+The camera lens picker is exactly the iPhone Camera one (Ofir 04:00), on every camera view. It shows plain numbers, 0.5 on the left and 1 on the right, with no frame, pill or circle behind them. The one in use gets a grey circle and an x: 0.5x or 1x. Tap the other to switch. The camera swap button sits beside them. This is the toggle described in the shared style list.
+
 ## v1.1.379 (2026-12-25)
 The scan screen shows no hint text under the circle any more (Ofir 03:58). Text appears there only to show progress on a code in several parts, or when the camera can't start.
 
