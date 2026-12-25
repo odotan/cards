@@ -13,6 +13,8 @@
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/idf_additions.h"
+#include "esp_heap_caps.h"
 #include "freertos/queue.h"
 #include "driver/i2s_std.h"
 #include "driver/i2s_pdm.h"
@@ -33,6 +35,7 @@ static i2s_chan_handle_t rx;
 static TaskHandle_t task;
 static QueueHandle_t q;
 static volatile bool running;
+static bool task_caps;                                      /* its stack is in the slower memory: deleted the matching way */
 
 static void send(sound_event_kind k, int have, int count, char *text, int id = -1) {
     sound_event e = { k, have, count, text, id };
@@ -62,13 +65,13 @@ static bool mic_open_as(bool pdm) {
         sc.slot_cfg.slot_mask = I2S_STD_SLOT_LEFT;
         e = i2s_channel_init_std_mode(rx, &sc);
     }
-    if (e != ESP_OK || i2s_channel_enable(rx) != ESP_OK) { i2s_del_channel(rx); return false; }
+    if (e != ESP_OK || i2s_channel_enable(rx) != ESP_OK) { i2s_del_channel(rx); rx = NULL; return false; }   /* no handle left behind */
     gpio_pulldown_en(MIC_PIN_DIN);       /* a microphone that isn't clocked lets go of the line: read it as 0, not noise */
     pdm_mode = pdm;
     return true;
 }
 
-static void mic_close(void) { i2s_channel_disable(rx); i2s_del_channel(rx); rx = NULL; }
+static void mic_close(void) { if (!rx) return; i2s_channel_disable(rx); i2s_del_channel(rx); rx = NULL; }
 
 /* ---- the microphone test in setup: open one kind, read a short waveform, close ---- */
 extern "C" bool mic_monitor_open(int kind) { if (rx) mic_close(); return mic_open_as(kind == 2); }
@@ -135,9 +138,22 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
    into a window of the newest 1024 samples and finds the period with YIN (de Cheveigne and Kawahara, 2002):
    the squared difference of the sound with itself shifted, normalised by its running mean, and the first dip below
    0.15 between 80 and 1000 Hz. Returns the loudness 0..100 and sets *hz to the pitch, or 0 when there is none. */
+static float win[1024];                                   /* the newest 1024 samples that mic_pitch read */
+/* The sound mic_pitch last heard as n points, each the loudest sample in its slice, -100..100 as mic_monitor_read:
+   for drawing a live wave without a second read of the microphone. */
+extern "C" int mic_last_wave(int16_t *out, int n) {
+    if (n <= 0 || n > 1024) return 0;
+    int step = 1024 / n;
+    for (int i = 0; i < n; i++) {
+        float best = 0;
+        for (int j = 0; j < step; j++) { float v = win[i * step + j]; if (fabsf(v) > fabsf(best)) best = v; }
+        int s = (int)(best * 100 / 8000);
+        out[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s);
+    }
+    return n;
+}
 extern "C" int mic_pitch(int *hz) {
     static int32_t buf[FRAME];
-    static float win[1024];
     *hz = 0;
     size_t got = 0;
     if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK) return 0;
@@ -230,6 +246,7 @@ static void listen(void *) {
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_NORMAL, true);
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FASTEST, true);
+    i2s_chan_handle_t mine = rx;                            /* the microphone this listening opened */
     GGWave *gg = new GGWave(p);
     ESP_LOGI(TAG, "listening (%s microphone), ggwave uses %d bytes", pdm_mode ? "PDM" : "I2S", gg->heapSize());
 
@@ -284,19 +301,36 @@ static void listen(void *) {
         } else if (len == -1) send(SOUND_BAD, 0, 0, NULL);  /* heard a chirp but couldn't decode it */
     }
     delete gg;
-    mic_close();
+    if (rx == mine) mic_close();                             /* a newer listening may have opened its own already */
+    bool caps = task_caps;
     task = NULL;
-    vTaskDelete(NULL);
+    if (caps) vTaskDeleteWithCaps(NULL); else vTaskDelete(NULL);
 }
 
+/* Why the last start failed, in a few words, for the screen that says so: 0 none, 1 the microphone would not open,
+   2 no memory for the listening. */
+static int start_fail;
+extern "C" int sound_start_fail(void) { return start_fail; }
 extern "C" bool sound_start(void *queue) {
     if (running) return true;
     q = (QueueHandle_t)queue;
-    if (rx) mic_close();
-    if (!mic_open_as(setting_mic() == 2)) { ESP_LOGE(TAG, "microphone did not start"); return false; }
+    start_fail = 0;
+    for (int i = 0; task && i < 50; i++) vTaskDelay(pdMS_TO_TICKS(10));   /* the last listening is still closing: let it finish */
+    if (task) { ESP_LOGE(TAG, "the last listening did not stop"); start_fail = 1; return false; }
+    mic_close();
+    bool open = mic_open_as(setting_mic() == 2);
+    if (!open) { vTaskDelay(pdMS_TO_TICKS(60)); open = mic_open_as(setting_mic() == 2); }   /* once more, after a moment */
+    if (!open) { ESP_LOGE(TAG, "microphone did not start"); start_fail = 1; return false; }
     running = true;
     live_reset();
-    return xTaskCreatePinnedToCore(listen, "listen", 16384, NULL, 5, &task, 1) == pdPASS;
+    task_caps = false;
+    if (xTaskCreatePinnedToCore(listen, "listen", 16384, NULL, 5, &task, 1) == pdPASS) return true;
+    task_caps = true;
+    /* not enough fast memory for its stack: the slower memory does as well for this */
+    if (xTaskCreatePinnedToCoreWithCaps(listen, "listen", 16384, NULL, 5, &task, 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS) return true;
+    ESP_LOGE(TAG, "no memory to listen"); task = NULL;
+    running = false; mic_close(); start_fail = 2;
+    return false;
 }
 
 extern "C" void sound_stop(void) { running = false; }

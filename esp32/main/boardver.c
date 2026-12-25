@@ -60,6 +60,11 @@ void setting_save_int(const char *key, int v) {
     if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_i32(h, key, v); nvs_commit(h); nvs_close(h); }
 }
 
+void setting_erase(const char *key) {                       /* a setting gone: it reads as its default again */
+    nvs_handle_t h;
+    if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { if (nvs_erase_key(h, key) == ESP_OK) nvs_commit(h); nvs_close(h); }
+}
+
 static void watch(void *arg) {
     int held = 0;
     for (;;) {

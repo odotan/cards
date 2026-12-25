@@ -15,6 +15,7 @@ int  setting_brightness(void);   /* screen light, 5..100 percent; kept across re
 void setting_save_brightness(int v);
 int  setting_int(const char *key, int def);   /* "angle" (0..355), "dim_on", "dim_s", "off_on", "off_s" */
 void setting_save_int(const char *key, int v);
+void setting_erase(const char *key);
 void settings_button_start(void);   /* watches BOOT: held 3 s, clears both choices and restarts */
 #ifdef __cplusplus
 }

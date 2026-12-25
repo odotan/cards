@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.397 (2026-12-25)
+Every Back is in the bottom arc, and the arcs have their names.
+
+- Names (Ofir 08:04: "let's call it the bottom arc. let's call the other arcs the top arc, the left and right arcs"): what was called the dome is now the bottom arc, in the code and in the shared files (shared/styles.js bottom_arc, shared/menu.js bottom_arc). shared/styles.js also names the top arc, the left arc and the right arc, kept for later.
+- No Back in a small circle anywhere (Ofir 08:04): the round button at the bottom right of the cards, which brought you back to the circle, is now the bottom arc too, in the base dark colour with the left arrow, across the bottom of the window. The cards page leaves room for it.
+- My colors had a Done marble; it is gone, and its bottom arc is Back, which keeps the colors as you left them, as Done did. Its ring of colors now runs round the top and the sides only, so the bottom arc has the bottom of the circle to itself.
+- The web app and the puck are now one release (Ofir 08:06: "every puck version gets commited to git with the web app and every web app gets committed to git with the puck. they are one and the same"): this commit carries the puck at the same number, esp32/release/puck-v1.1.397.bin (sha256 0c46a7cd83a2a1d11cd014944b9ffd83274be8294028062bb526e87e9b12605f), and its source in esp32/, which replaces the 1.2.10 firmware that was still there.
+- Puck: its menus, palette, Screensaver words and bottom arc now come from shared/menu.js and shared/styles.js; Back is the bottom arc on every screen, with no small round Back or X. The puck's own change log is esp32/CHANGELOG.md.
+
 ## v1.1.396 (2026-12-25)
 The shared menu file now holds the puck's own menus too, and the QR wait has its own on and off.
 

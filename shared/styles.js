@@ -97,7 +97,7 @@ window.SHARED_STYLES = {
   "quiet_zone": 4,
   "note": "one QR, two at most"
  },
- "dome": {
+ "bottom_arc": {
   "r": 1.39,
   "top": 0.633,
   "rise_ms": 700,
@@ -109,7 +109,10 @@ window.SHARED_STYLES = {
   "word_px": 15,
   "arrow_px": 13,
   "arrow_stroke": 2.6,
-  "note": "Ofir 2026-12-25 07:28: the bottom dome. r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (the puck's DOME_R 250 and BACK_DOME_TOP 294 on its 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it."
+  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (the puck's DOME_R 250 and BACK_DOME_TOP 294 on its 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it."
+ },
+ "arcs": {
+  "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."
  }
 };
 /* END-SHARED-STYLES-JSON */

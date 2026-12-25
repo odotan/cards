@@ -1,0 +1,41 @@
+// styles11_data.mjs - writes core/styles_defaults.h for the 1.1 puck from the app's shared/styles.js, so the puck takes its
+// sizes, picker look and bottom dome from the one sheet the web app reads (Ofir 2026-12-25 03:57, 07:38).
+// Run: node tools/styles11_data.mjs /path/to/cards > core/styles_defaults.h
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+const file = path.join(process.argv[2], 'shared', 'styles.js');
+const src = fs.readFileSync(file, 'utf8');
+const m = src.match(/\/\* SHARED-STYLES-JSON \*\/\s*window\.SHARED_STYLES\s*=\s*(\{[\s\S]*?\});\s*\/\* END-SHARED-STYLES-JSON \*\//);
+if (!m) throw new Error('no SHARED-STYLES-JSON block in ' + file);
+const S = JSON.parse(m[1]);
+const sha = crypto.createHash('sha256').update(src).digest('hex');
+const SCALE = 0.928;            // the app's sizes on the puck's 180 px circle, as 1.1's headers used them (82 -> 76)
+const R = 180;                  // the puck's circle radius in pixels
+const num = (v, n) => { if (!Number.isFinite(v)) throw new Error('not a number: ' + n); return v; };
+const px = (v, n) => Math.round(num(v, n) * SCALE);
+const rgba = (v, n) => { const h = /^#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?$/.exec(v || ''); if (!h) throw new Error('not a colour: ' + n); return [h[1].toUpperCase(), h[2] ? parseInt(h[2], 16) : 255]; };
+const o = [];
+o.push('/* styles_defaults.h - made by tools/styles11_data.mjs from the app\'s shared/styles.js. Do not edit by hand. */');
+o.push(`/* SHA-256 of shared/styles.js: ${sha} */`);
+o.push('#pragma once');
+o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
+o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
+o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);
+o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
+if (!['x', '\u00d7'].includes(S.picker.on.mark)) throw new Error('bad picker.on.mark');
+o.push('#define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck\'s Montserrat has no multiplication sign) */');
+const [pb, pa] = rgba(S.picker.on.background, 'picker.on.background');
+o.push(`#define STY_PICKER_ON_BG 0x${pb}   /* the grey circle of the chosen number (Ofir 2026-12-24 22:16); its writing is the screen's own light, never white */`);
+o.push(`#define STY_PICKER_ON_OPA ${pa}`);
+o.push(`#define STY_QR_QUIET ${num(S.qr_display.quiet_zone, 'qr_display.quiet_zone')}`);
+o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */');
+const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dome) in styles.js');   // Ofir 08:04: the dome is called the bottom arc
+o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius (Ofir 07:28) */`);
+o.push(`#define STY_DOME_TOP ${Math.round(R + num(D.top, 'dome.top') * R)}   /* its top edge on the 360 px screen */`);
+o.push(`#define STY_DOME_RISE_MS ${num(D.rise_ms, 'dome.rise_ms')}`);
+o.push(`#define STY_DOME_DELAY_MS ${num(D.delay_ms, 'dome.delay_ms')}`);
+o.push(`#define STY_DOME_FADE_FROM ${num(D.arrow_fade[0], 'dome.arrow_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);
+o.push(`#define STY_DOME_FADE_TO ${num(D.arrow_fade[1], 'dome.arrow_fade').toFixed(3)}f`);
+o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
+o.push(`#define STY_DOME_ARROW_PX ${px(D.arrow_px, 'dome.arrow_px')}   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */`);
+o.push(`#define STY_DOME_ARROW_STROKE ${Math.max(1, Math.round(num(D.arrow_stroke, 'dome.arrow_stroke') * SCALE))}`);
+console.log(o.join('\n'));

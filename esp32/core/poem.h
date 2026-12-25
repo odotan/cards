@@ -23,8 +23,6 @@ double poem_make(int words, uint32_t (*rnd)(void), char *out, size_t cap);
 /* The app's clean-up of a phrase before it becomes a seed (case not kept, punctuation kept): lower case,
    every run of spaces and line breaks one space, none at the ends. Returns the length. */
 size_t phrase_normalise(const char *in, char *out, size_t cap);
-size_t phrase_normalise_with(const char *in, char *out, size_t cap, bool ignore_caps, bool ignore_punct);
-extern bool phrase_ignore_caps, phrase_ignore_punct;   /* the two cleanup settings, both on by default */
 /* The 32 bytes of the slow stretch, in steps so a screen can show progress: begin, then call step until it
    returns true (each step does some rounds and gives the percent done), then the result is in out. */
 typedef struct { uint8_t ctx[256]; uint32_t done; } phrase_stretch;

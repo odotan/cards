@@ -1,0 +1,59 @@
+// menu_data.mjs - writes core/menu_defaults.h from the app's shared/menu.js, so the puck's menus take their order,
+// words, titles and colours from the one file the web app reads (Ofir 2026-12-25 07:35, 07:38).
+// Run: node tools/menu_data.mjs /path/to/cards > core/menu_defaults.h
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+const file = path.join(process.argv[2], 'shared', 'menu.js');
+const src = fs.readFileSync(file, 'utf8');
+const m = src.match(/\/\* SHARED-MENU-JSON \*\/\s*window\.SHARED_MENU\s*=\s*(\{[\s\S]*?\});\s*\/\* END-SHARED-MENU-JSON \*\//);
+if (!m) throw new Error('no SHARED-MENU-JSON block in ' + file);
+const M = JSON.parse(m[1]);
+const sha = crypto.createHash('sha256').update(src).digest('hex');
+const q = s => JSON.stringify(String(s));                  // a C string: the same escapes as JSON for these words
+const hex = (v, n) => { if (!/^#[0-9A-Fa-f]{6}$/.test(v || '')) throw new Error('bad colour ' + n); return '0x' + v.slice(1).toUpperCase(); };
+// The palette: the puck keeps the base pair first, then the others in the shared order. A look's colour is found by
+// its place in the shared order, so with another palette chosen the colour at the same place is used.
+const P = M.palette, order = P.order, base = P.base;
+if (!order.includes(base)) throw new Error('the base is not in the palette order');
+const puckOrder = [base].concat(order.filter(n => n !== base));
+const placeOf = name => { const i = puckOrder.indexOf(name); if (i < 0) throw new Error('no colour called ' + name); return i; };
+const o = [];
+o.push('/* menu_defaults.h - made by tools/menu_data.mjs from the app\'s shared/menu.js. Do not edit by hand. */');
+o.push(`/* SHA-256 of shared/menu.js: ${sha} */`);
+o.push('#pragma once');
+o.push('#include <stdint.h>');
+o.push('#include <stddef.h>');
+o.push(`#define MENU_PAL_N ${puckOrder.length}`);
+o.push(`/* the default palette as the puck keeps it, base first: ${puckOrder.join(', ')} */`);
+o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n)}, ${hex(P.pairs[n][1], n)} }`).join(', ') + ' }');
+o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
+o.push('   with the default palette on, that colour sits at this place on the puck */');
+o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; } menu_look;      /* ci: the place in the shared order; inv: the inverse look */');
+o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
+const scr = [];
+for (const [key, s] of Object.entries(M.screens)) {
+  if (!Array.isArray(s.items)) {                          // a screen with no marbles (Screensaver): its title only
+    if (s.title) scr.push(`{ ${q(key)}, ${q(s.title)}, 0, NULL }`);
+    continue;
+  }
+  const items = s.items.filter(i => (i.on || []).includes('puck'));
+  if (!items.length) continue;
+  o.push(`static const menu_look MENU_I_${key}[] = { ` + items.map(i => {
+    if (!/^[a-z_]+$/.test(i.id)) throw new Error('bad id ' + i.id);
+    const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0} }`; }).join(', ') + ' };');
+  scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key} }`);
+}
+o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
+o.push(`#define MENU_SCREENS_N ${scr.length}`);
+const B = M.bottom || {};
+o.push(`#define MENU_DOME_HOME ${q((B.home && B.home.label) || 'Welcome')}   /* the bottom dome's message on Home */`);
+const SV = M.screens.screensaver;
+if (SV && Array.isArray(SV.rows)) {
+  const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves
+  const got = SV.rows.map(r => r.key + '/' + (r.on_key || ''));
+  if (got.join() !== want.join()) throw new Error('the Screensaver rows are not the puck\'s: ' + got.join(', '));
+  o.push('static const char *const MENU_SAVER_WORDS[4] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
+  o.push('static const char *const MENU_SAVER_KEYS[4] = { ' + SV.rows.map(r => q(r.key)).join(', ') + ' };   /* checked against the puck\'s rows */');
+}
+console.log(o.join('\n'));

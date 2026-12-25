@@ -57,8 +57,8 @@ window.SHARED_MENU = {
   },
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
- "bottom": {
-  "about": "The dome at the bottom of every screen (Ofir 07:28): it slides up from below when a screen opens and shows a message or a button. Home shows a message; every other screen shows Back as a left arrow. Coming back to a screen, it is already up.",
+ "bottom_arc": {
+  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows a message or a button. Home shows a message; every other screen shows Back as a left arrow. Coming back to a screen, it is already up.",
   "home": {
    "kind": "message",
    "label": "Welcome"

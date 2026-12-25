@@ -3,6 +3,261 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.397 (2026-12-25)
+
+1.1.343-12 with Ofir's notes from 07:35 to 08:06. The puck and the web app now take their menus, colours and the bottom
+arc from the same files, and from now on every version holds both.
+
+- One menu file for both (Ofir 07:35, 07:38): Home, Settings, Display, Sound, Security, Extras, Colors and Factory reset
+  take their marbles, their order, their words, their titles and their looks from the app's shared/menu.js
+  (tools/menu_data.mjs writes core/menu_defaults.h at each build). Only what each marble does is on the puck. A look
+  is a palette colour, light or inverse; one taken on the screen, or too like the screen, gives way as in the app.
+  The puck's own colour order and its mixing by name are gone from these screens.
+- The default palette comes from the same file, so Settings is Lavender, Create a wallet Glacier and so on, on both.
+- Settings has the colours of Home's Settings marble however you reach it, by tapping or by swiping, as in the app.
+- The bottom arc has the web app's curve again (Ofir 08:15): on marble screens it had been cut down to the largest
+  marble's size, so it curved much more than on the other screens and in the app. It is the same arc everywhere now.
+- The bottom arc (was the dome) takes its size, rise, delay and fade from the app's shared/styles.js
+  (tools/styles11_data.mjs), and Back on it is the app's own thin arrow. Coming back to a screen, it is already up.
+- No small round Back or X anywhere (Ofir 08:04): Back is the bottom arc on every screen. On the seed screens the arc
+  is split, Back on the left and Next on the right. Round buttons above it rest on it, a little smaller, and the poem
+  ends above its two buttons.
+- Screensaver has its title, and its rows' words come from the menu file. "With a QR code, wait another" has its own
+  switch, as in the app: Off adds no wait.
+
+## v1.1.343-12 (2026-12-25), development build, not on GitHub
+
+1.1.343-11 with Ofir's notes from 07:16 to 07:39.
+
+- Screensaver is a screen of wheels again, as in 1.2.20, on 1.1's own settings (Ofir 07:20): four rows, each with its
+  words on two lines at the left (Screensaver / after, Dim / after, Off / after, With a QR code, / wait another) and a
+  wheel of seconds, the wheels in one column down the middle. Slide a wheel, or tap a number beside the middle; 0 is
+  off; each saves as it stops. The marbles that stood for each step are gone.
+- No sleep sounds (Ofir 07:32: "they're terrible"): the screen and its sounds are gone, and the eyes sleep in silence.
+- The bottom dome (Ofir 07:28): the wide marble at the foot of each screen rises slowly from below, its word fading in.
+  On Home it says Welcome and does nothing when tapped; on every other screen it is Back, as a left arrow, the marbles
+  resting on it. The pages' Done is the same arrow now.
+- Marbles mix normal and inverse looks (Ofir 07:30): each takes its palette pair light on dark or dark on light, by
+  its own name, so a marble always looks the same, and never dark on a screen as dark.
+- The eye outline is the page's own colour where the eyes are (Ofir 07:21), so it can't be seen on the plain page and
+  shows the eye's edge only when a marble is under it.
+- Factory reset and the other "Hold for 3 seconds" questions (Ofir 07:39: "yellow over white... virtually impossible to
+  see"): plain words in the screen's own colours, clear of the buttons, and the hold button in the screen's own pair.
+  Warnings use the screen's pair inverted, never the fixed yellow. Factory reset > Delete seed and card already erases
+  everything the puck keeps, as a full erase does, and the SD card too.
+- No white anywhere: pressed buttons and marbles darken a touch towards their own words' colour, and chosen numbers
+  and rows use the screen's own light.
+
+## v1.1.343-11 (2026-12-25), development build, not on GitHub
+
+1.1.343-10 with listening by sound made to start every time (Ofir 07:14: Create a wallet > On my phone > Seed by sound
+worked, then I have a wallet > Seed by sound said "No microphone").
+
+- Back from Seed by sound always went to I have a wallet, even when it began under On my phone, so Seed by sound
+  there was always the second start in a row. Back now goes to where it began.
+- A second start right after the first could trip over the first: the first listening was still closing and could
+  close the new microphone, and a start that failed left a used-up handle behind. Now a start waits for the last one
+  to finish, the closing listening closes only its own microphone, a failed opening leaves nothing behind and is tried
+  once more after a moment, and when the fast memory is short the listening runs from the slower memory.
+- "No microphone" now shows only when the microphone itself won't open. If the puck runs short of memory, it says
+  so instead, so it no longer sends you to set up a microphone that works.
+- The eyes have a hairline outline in the screen's dark blue, outside each eye, so their edge shows when a light
+  marble slides under them (Ofir 07:16). The lid closes inside it, so the outline stays round through a blink.
+- No version number at the bottom of the screens any more; it shows only in Settings > About (Ofir 07:17, as asked
+  at 06:19).
+
+## v1.1.343-10 (2026-12-25), development build, not on GitHub
+
+Back to 1.1.343-9, the last good build (Ofir 07:04: "Can we actually just go revert to uh, the latest 1.1?"), with one
+fix: the colours the 1.2 test builds left on the puck are cleared once.
+
+- On 1.1.343-9 the colours came out wrong (Ofir 07:06). Flashing keeps saved settings, and 1.2 had saved its palette
+  over the keys 1.1 reads, in another order (1.2: pl0, pl1... light and pd0, pd1... dark; 1.1: pl0 light, pl1 dark,
+  in turn), so 1.1 took two light colours as a pair. On its first start this build finds 1.2's keys and removes every
+  palette key, so the puck starts from the default palette, as a new puck does. Settings > Colours saves a new one as
+  before. The seed, the screen and microphone choice and every other setting stay.
+- Everything else is 1.1.343-9's own code: its screens, its styles and its phrase cleanup (1.2's new cleanup, which
+  ignores punctuation, is left out, so a phrase gives the same wallet as on 1.1.343-9). The 1.2 work is kept in
+  snapshot-1.2.23.
+
+## v1.2.23 (2026-12-25), development build, not on GitHub
+
+A full check of every screen, beside 1.1 and the app's shared styles, and what it found fixed (Ofir 06:50: "you
+need to proactively do everything right"; 06:51: "I want you to care... and not care about speed").
+
+- Update software is back under Settings, as in 1.1 (development build only): a code joins the phone to the puck's
+  own Wi-Fi, a second code opens its page, an arc round the edge fills as the new version arrives, then the puck
+  restarts. About had kept saying "with software updates over Wi-Fi" while the screen was missing. The offline build
+  says "Offline build: no Wi-Fi in it".
+- The signed payment shows as the biggest code, as the watch key, with what to do written above it. With two codes, a
+  tap on the code shows the other one; the Next code marble sat over the code and is gone. Both codes read back.
+- Spin a seed: the 32 numbers sit evenly round a ring centred above Back, so none crowd or run off the top; the mark
+  points up from inside the ring, and 1.1's line is back: "Hold still to stop it. Each stop adds 5 bits, mixed with
+  the chip's own noise." "Spin 1 of 26" no longer ends with a colon.
+- Microphone shows what the chosen input hears now, as a live wave, as 1.1's setup did ("Talk, and keep the one that
+  shows your voice"), with the same shared wave as Sing.
+- Titles: a title that doesn't fit the narrow top of the glass gets smaller first, then sits a little lower where the
+  glass is wider, so Check before you sign, Mnemonic phrase and Seed by sound are no longer cut at the edges.
+- The poem gets smaller until all of it shows, so its last lines no longer hide under the marbles.
+- Kept on the puck has the same title as every page, in place of a 28 pt heading that ran over two lines.
+- My colors: the marbles are just their colours; "Turn" written on each of them is gone (the line at the top says it).
+- Screensaver has no title (Ofir 06:36) and its four rows are centred between the top and Back.
+- Sleep sounds has the same title as every page.
+- The iPod shows five rows, all inside its small round screen; the sixth was cut by the edge.
+- Learn's pages are at 14 pt, so the whole page shows with no scrolling.
+- Word list practice is out of Extras until it comes back with the swipe typing; it was an empty "Coming next" page.
+- Brightness and the update's progress share one edge arc.
+- Marbles pop in with the app's shared timing (shared/styles.js: 300 ms, 55 ms apart); the zoom stays at 750 ms.
+
+## v1.2.21 (2026-12-25), development build, not on GitHub
+
+The eyes close with a lid like a helmet's visor.
+
+- Each eye is a ball and its lid a shell that turns down over it (Ofir 06:44: "an arc that you spin around just like
+  the visor of a helmet... or just like eyelids"; 06:45: "it's perfect"). The lid's edge curves like the top of the
+  eye at first, is straight halfway, then curves the other way until it lies along the bottom of the eye. Shut, the
+  eye is fully closed, with no crescent left (Ofir 06:45), and its edge shows as the sleeping arc.
+- The lid is the screen's own colour, so it almost disappears (Ofir 06:45), a touch lighter where it faces you so the
+  turn still reads.
+- The eyes fall asleep slowly with the screensaver and open quickly on a touch. A blink is the same lid, quickly down
+  and up. Each eye is drawn smoothly on its own small canvas, by one shared piece.
+
+## v1.2.20 (2026-12-25), development build, not on GitHub
+
+The Screensaver screen in the new order, with its words beside the numbers.
+
+- Settings > Screensaver goes in Ofir's order (06:36): Screensaver after, Dim after, Off after, then With a QR code,
+  wait another. The puck follows that order too: first the screensaver (the eyes sleep and the sleep sounds play),
+  then the screen dims, then it goes dark. Each step counts from the one before it that is on, and 0 turns a step
+  off.
+- Each step's words sit on the left of its seconds, and each row is centred. The swipers there are a smaller size of
+  the same shared drum, so the words fit beside them.
+
+## v1.2.19 (2026-12-25), development build, not on GitHub
+
+Slower, clearer zooms, one size rule for every marble, gravity for every marble again, a bigger watch key code, and
+screens that change in place.
+
+- The zoom into a marble and back out is slower and easy to follow (Ofir 06:27: "the point of the animation is to
+  show you that the marble is zooming in and you're looking inside that marble"): the pressed marble grows with its
+  word until it is the whole glass, then the screen inside shows through; Back shrinks it the same way into the
+  marble where it rests. It takes 750 ms, and the marbles pop in more gently (450 ms, 80 ms apart). These times are
+  in the shared styles, so the app moves the same way.
+- New words, Next address, the next signed code, another palette and Make one again change the screen in place:
+  the marbles stay where they are and Back stays put, with no animation (Ofir 06:30).
+- One size rule for every marble on every screen (Ofir 06:30: "not the same as everywhere else"): the screens with
+  words or a code used a second, smaller rule. Now every marble follows the same sizes, and on those screens they are
+  only made smaller where the words above leave less room.
+- Every marble feels the pull again (Ofir 06:33: "if I move stuff up, it just stays up"): a thrown marble still
+  glides as in 1.1, then falls back down like the rest, and one you put down falls too. While you move a marble,
+  the resting ones feel the pull as well, so none is left hanging where another was.
+- When Back has risen into place, it gives the marbles a little push up, the lower ones most, so you see that they
+  move (Ofir 06:33).
+- The watch key's code fills the glass (Ofir 06:31: it "should occupy more of the screen"): the biggest square
+  between the top line and Back, with "In the app: Scan watch key" in the title's place. Every code now sizes its
+  modules alone, a whole number of pixels each, with the plain screen round them as the quiet edge.
+
+## v1.2.18 (2026-12-25), development build, not on GitHub
+
+Sing shows what it hears.
+
+- Sing draws a live wave of the sound across the middle of the screen, behind the gates and your marble (Ofir 06:25:
+  "Can you put on that microphone game like a waveform?"). It is the screen's writing colour, quietened, and comes
+  from the same sound Sing already reads for the pitch, so the microphone is read once a frame as before. The wave
+  is one shared piece, for any screen that shows what the puck hears.
+
+## v1.2.17 (2026-12-25), development build, not on GitHub
+
+Back rises into place, and the marbles under a poem, a code or a check are real marbles.
+
+- The marbles under Your poem (Use this poem, Another poem), Write it down, an address, Check before you sign and
+  the signed codes were fixed in place (Ofir 06:22: "they're stuck there"). They are now marbles like every other:
+  they rest low on the Back dome, clear of the words, and can be pushed and thrown. They are a little bigger, so
+  "Another poem" fits in one piece. Only the typing row stays fixed round its letters, until the swipe typing
+  screen replaces it.
+- A long title steps down in size until it fits on one line near the top of the glass, so "Check before you sign"
+  no longer breaks.
+
+- The Back dome slides up from below the edge of the glass, slowly, easing to a stop, with its arrow fading in as
+  it comes (Ofir 06:21: "slide up from below, kind of slowly and elegantly"). It does this the same way on every
+  screen, in place of dropping from the top. Only the strip at the bottom is redrawn while it rises.
+
+## v1.2.16 (2026-12-25), development build, not on GitHub
+
+Back on the game, Sing and the iPod, 1.1's game gravity on the real clock, marbles that never overlap, and the
+version number only under About.
+
+- The version number is gone from every screen; it shows only in Settings > About (Ofir 06:19: "it should just be
+  under about").
+- The arrow on the Back dome sits in the middle of the part of the dome you can see (Ofir 06:19: "It's like too
+  close to the top"), on every screen.
+- The game, Sing and the iPod have the Back dome (Ofir 06:16: "There's no back on the game"). The game's marbles
+  land on it and roll off its curve. A long press still leaves the game and Sing, and MENU still leaves the iPod.
+  The iPod's play mark at the bottom made room for Back.
+- The game's gravity is 1.1's, on the real clock (Ofir 06:16: "the gravity doesn't feel as natural and as smooth as
+  it was before"): 1.1 took every frame as a sixtieth of a second, so any slower frame slowed gravity. At sixty
+  frames a second it is exactly 1.1. The game and Sing draw on a plain colour, as in 1.1, so each frame is cheaper.
+- Marbles never overlap (Ofir 06:18): two marbles that are both holding still, resting or put down, now push apart
+  too; before, they were left where they were.
+- Smoother marble screens on the board (Ofir 06:16: "a lot of jitter under settings"): the Back dome no longer
+  animates under moving marbles, since redrawing a 500-pixel circle every frame took the frames the marbles need.
+  Coming to rest is judged by speed per second rather than per frame, so slow board frames still settle.
+
+## v1.2.15 (2026-12-25), development build, not on GitHub
+
+Back is one arrow on one dome everywhere, and the Screensaver is 1.1's again with a deeper drum.
+
+- No Done anywhere (Ofir 06:13: "the done buttons are actually back buttons"): every screen that had Done now has
+  the same Back dome as the marble screens, since settings save as they change. The dome shows a left arrow alone,
+  with no word (Ofir 06:13).
+- Settings > Screensaver has 1.1's order and words again (Ofir 06:11): Dim after, Screensaver after (another), Off
+  after (another), With a QR code, wait another. "Another" shows only after a step that is on, and 0 turns a step
+  off. The screen dims first, then the eyes sleep with the sleep sounds, then it goes dark.
+- The swipers are centred on the screen, each with its words centred above it (Ofir 06:11: "it needs to be
+  centered").
+- A deeper drum (Ofir 06:11): the side numbers sit further out, turn further away so they look narrower, shrink as
+  they go back and shade into the screen's colour. Every number swiper uses this one drum.
+
+## v1.2.14 (2026-12-25), development build, not on GitHub
+
+Back is now the same big dome as Done, the Screensaver is chosen with the 1.1 swipers again, the marbles are calm
+and thrown ones glide as in 1.1, Extras has the game, the iPod and Sing back, and the first start shows 1.1's
+screen test again.
+
+- Back is the Done dome with a back arrow (Ofir 05:44, yes 05:57): a big marble at the bottom of the glass with
+  its word near the edge. The other marbles fall onto it and rest on its curve. Done and Back are drawn by one
+  piece of code, so they always look alike. Typing keeps its small Back in the row of letters.
+- Settings > Screensaver is the 1.1 swiper again (Ofir 05:56): Fall asleep after, Dim after another, Go dark after
+  another and With a QR code, wait another, each swiped up and down, then Done. Sleep sounds moved to Sound.
+- No more jitter under Settings (Ofir 05:58): a marble that has come to rest stays perfectly still until another
+  marble knocks it or a finger moves one. On a render the Settings marbles stop moving in under a second.
+- A thrown marble glides as in 1.1 (Ofir 05:58: "they kind of fall back pretty quickly"): it slides on with no
+  pull, as far as Display > Inertia says, may fly past the edge and spring back, and then stays where it stopped.
+  A marble put down without a throw stays there too. A touch on empty space stops a gliding marble where it is.
+- Extras has the marble game, the iPod and Sing back from 1.1 (Ofir 05:57), in the screen's own colours. A long
+  press leaves the game and Sing; MENU on the iPod's first list leaves it. Word list practice comes next.
+- The first start shows 1.1's screen test again (Ofir 05:58-05:59): "Can you see this?" with a big Tap here and a
+  count, trying the other screen setting every 5 seconds until you tap. It also shows after Sound > Set up again.
+
+## v1.2.13 (2026-12-25), development build, not on GitHub
+
+What looked right in 1.1 looks the same again (Ofir 05:29: "Everything that looked right should stay looking exactly
+the same"), keeping only the agreed changes: no white, codes with no square, the two looks mixed, calmer marbles.
+
+- The 1.1 opening: the ring draws itself, a ball falls onto it, the ring grows and the balls bounce inside it, then
+  carry on as Home's marbles in one movement.
+- The 1.1 eyes: two eyes 30 across at the top that follow the finger and look round; a blink is a lid that slides
+  down over a round eye, not a flattened eye.
+- Marbles, titles and footers drawn as in 1.1: each marble its own colour deepening a little at the bottom, its
+  words at 1.1's sizes, titles in spaced capitals at 20 pt, footers small and muted.
+- Display is marbles again, leading to 1.1's screens: the Brightness dial, the Rotation dial, Letters (Aa or AA),
+  Inertia and Attraction, each with the Done dome dropping in at the bottom. Double-tap zoom is new there, and Frame
+  rate is 1.1's frames-a-second counter again.
+- Screensaver shows each time on its marble again, a tap moving it to the next, with 1.1's Sleep sounds screen.
+- Colors shows the palette as a row of dots, Security has 1.1's words and Forget on restart, and About is 1.1's.
+- A double tap on empty space zooms in round that point; a double tap again zooms back out. The marbles' feel is
+  read from the shared styles, the same numbers as the app.
+
 ## v1.2.10 (2026-12-25), development build
 
 The marbles are calmer (Ofir on 1.2.8: "very jittery... let's make them sticky, less attracted to each other. I

@@ -6,7 +6,8 @@ extern "C" {
 #endif
 typedef enum { SOUND_PROGRESS, SOUND_DONE, SOUND_BAD, SOUND_OTHER_KEY } sound_event_kind;
 typedef struct { sound_event_kind kind; int have, count; char *text; int id; } sound_event;   /* text: malloc'd or NULL, the UI frees it; id: the message id */
-bool sound_start(void *queue);   /* starts listening; events go to this FreeRTOS queue */
+bool sound_start(void *queue);
+int  sound_start_fail(void);   /* after a failed start: 1 the microphone would not open, 2 no memory to listen */   /* starts listening; events go to this FreeRTOS queue */
 void sound_stop(void);
 void sound_partial(bool on);
 int  sound_wave(int16_t *out, int n);   /* the listening screen's live wave: n points of the newest sound, 0 if none new */   /* sound test: progress events also carry the text so far (malloc'd) */
@@ -16,6 +17,7 @@ void mic_monitor_close(void);
 int  mic_probe(int kind);          /* the hiss level heard on input kind (1 or 2), 0 if nothing real */
 int  mic_auto(void);              /* 1 or 2 when only one input has a microphone, else 0 */
 int  mic_monitor_read(int16_t *out, int n);
+int  mic_last_wave(int16_t *out, int n);   /* what mic_pitch last heard as n points, -100..100 */
 int  mic_pitch(int *hz);           /* loudness 0..100; *hz the pitch of a hum or note, 0 if none */   /* n points of waveform, -100..100; 0 if nothing yet */
 #ifdef __cplusplus
 }

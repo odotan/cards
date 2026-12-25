@@ -3,7 +3,7 @@
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
    Back goes back exactly one screen. The cards page underneath is the same as before: Use this poem, Use these words,
-   a scan and Classic view all lead to it, and the round button at its bottom right comes back here.
+   a scan and Classic view all lead to it, and the bottom arc at its bottom (v1.1.397) comes back here.
    Plain script, no library. It works through the page's own controls (#a_go, #a_txt, #a_clear) and window.WALLET_UI. */
 (function () {
   'use strict';
@@ -21,7 +21,7 @@
   function useBase(q) {
     BACK_C = q[0]; NAVY = q[1];
     const d = [1, 3, 5].map(i => parseInt(NAVY.slice(i, i + 2), 16)); NAVY_LIGHT = 'rgb(' + d.map(v => Math.round(v + (255 - v) * .1)).join(',') + ')';
-    try { if (root) root.style.background = BACK_C; if (verEl) verEl.style.color = NAVY; } catch (e) {}   // not made yet on the first call
+    try { if (root) root.style.background = BACK_C; if (verEl) verEl.style.color = NAVY; if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
   try { useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
@@ -106,27 +106,27 @@
     });
   }
   let wdrag = null;
-  // v1.1.395 (Ofir 07:28): the bottom dome, one part for every screen. A big circle whose top shows at the bottom of the
-  // screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
+  // v1.1.395 (Ofir 07:28): the bottom arc (Ofir 08:04 named it; it was the dome), one part for every screen. A big
+  // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; its word or arrow is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const DOME = Object.assign({ r: 1.39, top: .633, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6 }, ST.dome || {});
+  const ARC = Object.assign({ r: 1.39, top: .633, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6 }, ST.bottom_arc || {});
   const easeOut = t => 1 - Math.pow(1 - t, 3);
-  function domePlace(b, cx, cy, R) {
+  function arcPlace(b, cx, cy, R) {
     const e = easeOut(Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)));
-    b.x = cx; b.y = cy + DOME.top * R + b.r + (1 - e) * (1 - DOME.top) * R; b.vx = b.vy = 0;
+    b.x = cx; b.y = cy + ARC.top * R + b.r + (1 - e) * (1 - ARC.top) * R; b.vx = b.vy = 0;
   }
-  function drawDome(b, cx, cy, R, fill, on) {
+  function drawArc(b, cx, cy, R, fill, on) {
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
     x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r);
     g.addColorStop(0, mix(pc, [255, 255, 255], dark ? .1 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], dark ? 0 : .1));
     if (!busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.shadowColor = 'transparent';
-    const f = DOME.arrow_fade, a = Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
+    const f = ARC.arrow_fade, a = Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
     x.globalAlpha = a; x.strokeStyle = x.fillStyle = on;
-    if (b.msg) { caps(false); x.textAlign = 'center'; x.font = font('600', DOME.word_px); x.fillText(b.label, cx, my); }
-    else { const s2 = DOME.arrow_px * k(); x.lineWidth = DOME.arrow_stroke * k(); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + s2 * .35, my - s2 * .7); x.lineTo(cx - s2 * .35, my); x.lineTo(cx + s2 * .35, my + s2 * .7); x.stroke(); }
+    if (b.msg) { caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(b.label, cx, my); }
+    else { const s2 = ARC.arrow_px * k(); x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + s2 * .35, my - s2 * .7); x.lineTo(cx - s2 * .35, my); x.lineTo(cx + s2 * .35, my + s2 * .7); x.stroke(); }
     x.restore(); x.globalAlpha = 1;
   }
   function factoryReset() {
@@ -231,6 +231,10 @@
       return { label: i.label, r: i.r, c: lookIndex(i.look[0]), inv: !!i.look[1], ...d };
     });
   }
+  // the 26 colors of My colors' ring: hues every 15 degrees, then a warm grey and a grey, spread 10 degrees apart from
+  // 125 degrees left of the top round to 125 degrees right of it
+  const MYCOL_RING = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345, -1, -2]
+    .map((h, i) => { const a = (-125 + i * 10) * Math.PI / 180; return [.86 * Math.sin(a), -.86 * Math.cos(a), h]; });
   const S = {
     home: () => ({ zoom: 1.1, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { act: showCards }, create_again: { go: 'replace', pre: () => { after = 'create'; } }, have_again: { go: 'replace', pre: () => { after = 'have'; } },
@@ -246,12 +250,13 @@
       { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); palOn = -1; goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
     // My colors: each colour in turn, big in the middle; tap a colour on the rim to change it, or the big one for any colour
-    mycol: () => ({ zoom: .98, title: '', noBack: true, balls: [[0.0, -0.86, 0], [0.2058, -0.835, 15], [0.3997, -0.7615, 30], [0.5703, -0.6437, 45], [0.7078, -0.4885, 60], [0.8041, -0.305, 75], [0.8537, -0.1037, 90], [0.8537, 0.1037, 105], [0.8041, 0.305, 120], [0.7078, 0.4885, 135], [0.5703, 0.6437, 150], [0.3997, 0.7615, 165], [0.2058, 0.835, 180], [0.0, 0.86, 195], [-0.2058, 0.835, 210], [-0.3997, 0.7615, 225], [-0.5703, 0.6437, 240], [-0.7078, 0.4885, 255], [-0.8041, 0.305, 270], [-0.8537, 0.1037, 285], [-0.8537, -0.1037, 300], [-0.8041, -0.305, 315], [-0.7078, -0.4885, 330], [-0.5703, -0.6437, 345], [-0.3997, -0.7615, -1], [-0.2058, -0.835, -2]].map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .075, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
+    // v1.1.397 (Ofir 08:04): no Done: the bottom arc is Back, and it keeps the colors as they are. The ring of colors runs
+    // round the top and sides only, so the bottom arc has the bottom of the circle to itself.
+    mycol: () => ({ zoom: .98, title: '', backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); palOn = -1; } goBack(); }, balls: MYCOL_RING.map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .07, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
       .concat([
         { label: 'Aa', big: true, rf: .29, fix: [0, -.05], pair: (cw && cw[myc]) || DEFAULT_BASE, note: (cw && myc > 0) ? 'Color ' + (myc + 1) + ' of ' + cw.length : 'Color 1 of ' + (cw ? cw.length : 1) + ', the base', act: mycPick },
         { label: '‹', rf: .11, fix: [-.5, -.05], c: 2, act: () => mycStep(-1) }, { label: '›', rf: .11, fix: [.5, -.05], c: 2, act: () => mycStep(1) },
-        { label: '+', rf: .1, fix: [-.18, .42], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: [.18, .42], c: 3, act: mycRemove },
-        { label: 'Done', rf: .13, fix: [0, -.56], c: 0, act: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); palOn = -1; } goBack(); } }]) }),
+        { label: '+', rf: .1, fix: [-.18, .42], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: [.18, .42], c: 3, act: mycRemove }]) }),
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, balls: [] }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ zoom: 1.7, title: menuTitle('settings'), balls: menuBalls('settings', {
@@ -373,8 +378,9 @@
         '.w_flip{background:' + (off.background || 'transparent') + I + ';color:' + (off.colour || '#fff') + I + '}.w_flip.w_sel{background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + '}' +
         '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;background:' + (vl.background || '#EEF2FA') + ';border-radius:' + (vl.radius || 9) + 'px}';
       document.head.append(css); } catch (e) {}
-    back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
-    back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
+    back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Back to the circle'); back.title = 'Back to the circle';
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';   // v1.1.397: the bottom arc's left arrow
+    back.style.background = NAVY; back.style.color = BACK_C;
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
     document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
@@ -436,12 +442,13 @@
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
     const list = cur.balls.slice();
-    // v1.1.395 (Ofir 07:28): the bottom dome is on every screen, from shared/menu.js: a message on Home, Back elsewhere
-    const btm = MENU.bottom ? (stack.length > 1 ? MENU.bottom.default : MENU.bottom.home) : (stack.length > 1 ? { kind: 'back', label: 'Back' } : null);
-    if (btm && !cur.noBack) list.push({ label: btm.label, back: true, msg: btm.kind === 'message', act: btm.kind === 'back' ? goBack : null, r: 0 });
+    // v1.1.395 (Ofir 07:28): the bottom arc is on every screen, from shared/menu.js: a message on Home, Back elsewhere.
+    // v1.1.397 (Ofir 08:04): every Back is in it, on every screen; a screen may give its Back something to do first
+    const btm = MENU.bottom_arc ? (stack.length > 1 ? MENU.bottom_arc.default : MENU.bottom_arc.home) : (stack.length > 1 ? { kind: 'back', label: 'Back' } : null);
+    if (btm) list.push({ label: btm.label, back: true, msg: btm.kind === 'message', act: btm.kind === 'back' ? (cur.backAct || goBack) : null, r: 0 });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
-    for (const b of balls) if (b.back) { b.r = DOME.r * R; b.rise = calm || keep ? 1 : -DOME.delay_ms / DOME.rise_ms; domePlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
+    for (const b of balls) if (b.back) { b.r = ARC.r * R; b.rise = calm || keep ? 1 : -ARC.delay_ms / ARC.rise_ms; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
     if (keep && !calm) for (const b of balls) if (!b.back) { b.vx = (Math.random() - .5) * 220 * k(); b.vy = -Math.random() * 260 * k(); b.sleep = false; b.rest = 0; }
@@ -496,7 +503,7 @@
       // v1.0.359 (Ofir 03:20): Back always sits in the same spot, at the bottom of the circle, on every screen; the other
       // marbles pile around it and can't push it up. Dragged away, it slides back to its spot when let go
       if (b.fix) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; continue; }
-      if (b.back) { b.r = DOME.r * R; domePlace(b, cx, cy, R); continue; }
+      if (b.back) { b.r = ARC.r * R; arcPlace(b, cx, cy, R); continue; }
       if (b.sleep) continue;   // a marble at rest stays put until something moves it
       b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rest = (b.rest || 0) + dt;
       if (b.glide > 0) b.glide -= dt; }
@@ -697,7 +704,7 @@
       if (pp <= 0) continue;
       const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
-      if (b.back) { drawDome(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
+      if (b.back) { drawArc(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       const [paper, ink] = b.pair || b.shown || P[ci], pc = hx(paper);
       x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
@@ -731,7 +738,7 @@
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.p0) { const q = Math.min(1, Math.pow(1 - shrink.t, 3) / Math.min(1, shrink.e0 || 1)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / DOME.rise_ms);
+      for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / ARC.rise_ms);
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }

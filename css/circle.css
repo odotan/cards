@@ -13,7 +13,11 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_below { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; }
 #cz_below[hidden] { display: none; }
 #cz_below button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: #1C2840; font: 500 13px Inter, -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-#cz_return { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 700; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; display: grid; place-items: center; box-shadow: 0 3px 6px #00000040, 0 10px 24px #00000059; cursor: pointer; }
+/* v1.1.397 (Ofir 08:04): the way back to the circle from the cards is the bottom arc too, never a small circle: the top of a
+   big circle at the bottom of the window, in the base dark colour, with a left arrow in the middle of the part you see */
+#cz_return { position: fixed; left: 50%; width: 170vw; height: 170vw; bottom: calc(64px + env(safe-area-inset-bottom) - 170vw); transform: translateX(-50%); z-index: 700; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; box-shadow: 0 -2px 14px #0a101e66; cursor: pointer; padding: 0; }
+#cz_return svg { position: absolute; left: 50%; top: calc((64px + env(safe-area-inset-bottom)) / 2 - env(safe-area-inset-bottom) / 2); transform: translate(-50%, -50%); }
+html:not(.cz_on) body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 #cz_return[hidden] { display: none; }
 @media print { #cz_app, #cz_return { display: none !important; } }
 

@@ -25,14 +25,19 @@ o.push(`#define STY_BACK_GAP ${px(S.back.gap, 'back.gap')}`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
 o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);
 o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
-const [onbg, onop] = hex(S.picker.on.background, 'picker.on.background');
-o.push(`#define STY_PICKER_ON_BG ${onbg}`); o.push(`#define STY_PICKER_ON_OPA ${onop}`);
-const [onc] = hex(S.picker.on.colour, 'picker.on.colour'); o.push(`#define STY_PICKER_ON_INK ${onc}`);
+// colours: the puck takes every colour from the palette and the screen's own pair (Ofir 2026-12-25 05:14: "white
+// should never appear"), so no colour from styles.js becomes a constant here. A colour role must be one of these names.
+const ROLES = ['base_dark', 'base_light', 'screen', 'screen_ink', 'marble', 'marble_ink'];
+const role = (v, name) => { if (!ROLES.includes(v)) throw new Error(`${name} must be one of ${ROLES.join(', ')}, not ${v}`); return v; };
 if (!['x', '\u00d7'].includes(S.picker.on.mark)) throw new Error('bad picker.on.mark');
 o.push('#define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck\'s Montserrat has no multiplication sign) */');
-const [vbg] = hex(S.version_label.background, 'version_label.background'); o.push(`#define STY_VERSION_BG ${vbg}`);
-o.push(`#define STY_VERSION_RADIUS ${px(S.version_label.radius, 'version_label.radius')}`);
-o.push(`#define STY_VERSION_INSET ${px(S.version_label.inset, 'version_label.inset')}`);
+// the version label: only in Settings > About now (Ofir 2026-12-25 06:19), drawn as About's own words, so the sheet
+// gives it no look; if a look comes back, its colours must still be roles
+if (S.version_label && S.version_label.colour !== undefined) {
+  o.push(`/* version label: ${role(S.version_label.colour, 'version_label.colour')} on ${role(S.version_label.background, 'version_label.background')} */`);
+  o.push(`#define STY_VERSION_RADIUS ${px(S.version_label.radius, 'version_label.radius')}`);
+  o.push(`#define STY_VERSION_INSET ${px(S.version_label.inset, 'version_label.inset')}`);
+}
 o.push(`#define STY_QR_QUIET ${num(S.qr_display.quiet_zone, 'qr_display.quiet_zone')}`);
 const frac = (v, name) => { if (!Number.isFinite(v) || v < -1 || v > 1) throw new Error('bad fraction ' + name); return v.toFixed(3) + 'f'; };
 const ms = (v, name) => { if (!Number.isInteger(v) || v < 0 || v > 2000) throw new Error('bad time ' + name); return v; };
@@ -44,5 +49,13 @@ if (S.pop) { o.push(`#define STY_POP_MS ${ms(S.pop.ms, 'pop.ms')}`); o.push(`#de
 if (S.open) o.push(`#define STY_OPEN_MS ${ms(S.open.ms, 'open.ms')}`);
 if (S.title) o.push(`#define STY_TITLE_K ${frac(S.title.px, 'title.px')}   /* the title: this part of the circle's radius */`);
 if (S.eyes) for (const k of ['y', 'gap', 'r', 'pupil']) o.push(`#define STY_EYES_${k.toUpperCase()} ${frac(S.eyes[k], 'eyes.' + k)}`);
+if (S.physics) {                                          // one source for the marbles' feel (puck 1.2.10, app 1.2.11)
+  const P = S.physics, f = (v, name, lo, hi) => { if (!Number.isFinite(v) || v < lo || v > hi) throw new Error('bad ' + name); return v; };
+  o.push(`#define STY_PULL ${f(P.pull, 'physics.pull', 1000, 100000).toFixed(1)}f   /* px/s^2 on the 360 screen, before Attraction */`);
+  o.push(`#define STY_DAMP ${f(P.damping, 'physics.damping', 0, 20).toFixed(3)}f`);
+  o.push(`#define STY_BOUNCE_ABOVE ${f(P.bounce_above, 'physics.bounce_above', 0, 2000).toFixed(1)}f   /* px/s: slower meetings stick */`);
+  o.push(`#define STY_GRIP ${f(P.grip, 'physics.grip', 0, 1).toFixed(3)}f`);
+  o.push(`#define STY_REST_BELOW ${f(P.rest_below, 'physics.rest_below', 0, 100).toFixed(1)}f   /* px/s: slower than this, it rests */`);
+}
 o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */');
 console.log(o.join('\n'));
