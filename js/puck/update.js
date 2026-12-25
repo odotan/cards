@@ -23,7 +23,7 @@
     try {
       const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
       const m = (await r.text()).match(/PAGE_VERSION = '([^']+)'/);
-      if (m && newer(m[1], PAGE_VERSION)) { waiting = m[1]; const el = document.getElementById('ver'); if (el) el.textContent = m[1].replace(/^v/, '') + ' ready'; }
+      if (m && newer(m[1], PAGE_VERSION)) { waiting = m[1]; }
     } catch (e) {}
     if (waiting && safe()) { const u = new URL(location.href); u.searchParams.set('v', waiting.replace(/^v/, '')); location.replace(u.toString()); }
   }

@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.22 (2026-12-25)
+The 1.2 screens now look as 1.1 did (Ofir 05:29: "Everything that looked right should stay looking exactly the same"), drawn from one style sheet with one part for each thing.
+
+- Sizes as 1.1: each screen's circle has 1.1's size (bigger circles for Settings, the poem, the words), marbles and writing are 1.1's sizes, and the screens you came from stay drawn round the open one.
+- Looks as 1.1: the soft sheen on circles and marbles, 1.1's shadows, titles in capitals at the top, the note under the title, 1.1's poem lines and word grid, and 1.1's eyes on Home (bigger pupils that look round, follow a finger and blink).
+- Marbles fall to the bottom and pile up as in 1.1, with calm contacts so they rest still; a throw flies up past the open top and falls back in.
+- Back is the Done dome (Ofir 05:44, 06:13, 06:19): a big marble below the circle whose top shows at the bottom, with only a left arrow in the middle of its visible part. It slides up slowly when a screen opens and the arrow fades in. The other marbles rest on it. It is the same on every screen, and Done is gone.
+- Opening a screen is a slower, smooth zoom (0.75 s, easing in and out): the tapped marble grows until you are inside it, and Back shrinks it back out the same way (Ofir 06:26).
+- The version number shows only in Settings > About (Ofir 06:19).
+- The marbles no longer jitter: a marble that is held up and slower than what one frame of gravity adds comes to rest, so none creeps down a slope; a resting marble whose support moves away falls again, so gravity works the same on every screen (Ofir 06:33, 06:47).
+- When a screen opens, its marbles start on the rim and the rising Back dome lifts them, so you see that they move (Ofir 06:32).
+- The watch key's code fills the circle so its detail scans (Ofir 06:31).
+- The drawing fills the whole browser window and follows its size, and a trackpad pinch on a computer zooms the circles, not the page.
+- Seed words and the new 12 or 24 words are in 1.1's numbered three-column grid.
+- Every look comes from shared/styles.js (new: layout, screen_zoom, sheen, sub, lines, grid, foot, the Back dome), with the puck's older keys kept until the puck moves to the new ones.
+- Release checks: a new gravity check opens every marble screen, waits, and lifts a marble to the top to see it fall back and rest; every screen walked, every QR read back from the picture (the watch key's two codes alternate by the page's own clock), every colour a palette colour lit or shaded by the sheen and never white.
+
 ## v1.2.10 (2026-12-25)
 A puck release; the page is unchanged apart from this number.
 

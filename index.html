@@ -31,21 +31,17 @@
   <title>Puck</title>
   <script>
     const PAGE_NAME = 'Puck';
-    const PAGE_VERSION = 'v1.2.12';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.2.22';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME;
   </script>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--light); touch-action: none; overscroll-behavior: none;
       -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-    #stage { position: fixed; inset: 0; display: block; touch-action: none; }
-    #ver { position: fixed; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); pointer-events: none;
-      font: 600 12px -apple-system, Helvetica, Arial, sans-serif; color: var(--dark); background: var(--light); border-radius: 9px; padding: 4px 7px; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   </style>
 </head>
 <body>
   <canvas id="stage" aria-label="Puck"></canvas>
-  <div id="ver"></div>
-  <script>document.getElementById('ver').textContent = PAGE_VERSION.replace(/^v/, '');</script>
   <script>
     // Every file of the page, loaded with its version (?v=), so an update never mixes old and new files
     const PUCK_FILES = ["shared/settings.js", "shared/styles.js", "js/seed.js", "dictionaries/adjectives.js", "dictionaries/nouns.js", "dictionaries/places-and-times.js", "dictionaries/story.js", "dictionaries/endings.js", "dictionaries/grammar.js", "dictionaries/rhymes.js", "dictionaries/poem-words.js", "js/poem.js", "js/puck/screens.js", "js/puck/ui.js", "js/puck/update.js"];
