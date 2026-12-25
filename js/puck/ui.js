@@ -34,7 +34,8 @@
       // every look of every palette colour, scored by how far it is from the colours already on the screen
       let pick = null, best = -1, pickPair = null;
       const pairs = PALETTE.map((q, j) => [q, j]); if (b.c !== undefined) pairs.unshift([PALETTE[b.c % PALETTE.length], -1]);
-      for (const [pair] of pairs.slice(k % pairs.length).concat(pairs.slice(0, k % pairs.length))) for (const v of [inv, !inv]) {
+      // a marble that opens a QR code is always the light look, so its QR sits straight on its light screen (Ofir 05:13)
+      for (const [pair] of pairs.slice(k % pairs.length).concat(pairs.slice(0, k % pairs.length))) for (const v of b.light ? [false] : [inv, !inv]) {
         const L = look(pair, v); if (contrast(L[0], L[1]) < 4.5) continue;
         const d = Math.min(...used.map(u => redmean(u, L[0]))), score = (d >= 25 ? 1000 : 0) + (usedPairs.has(pair) ? 0 : 400) + (v === inv ? 100 : 0) + Math.min(d, 99);
         if (score > best) { best = score; pick = L; pickPair = pair; }
@@ -81,26 +82,35 @@
   let drag = null;
   function step(s, dt, unseen) {
     const inert = SET.inertia, attr = SET.attract, ia = getSet('inertia') - 1, aa = getSet('attract') - 1;
-    const damp = inert.drag[Math.max(0, Math.min(4, ia))], g = 3600 * attr.scale[Math.max(0, Math.min(4, aa))] / 180;
+    const PH = ST.physics, damp = Math.max(PH.damping, inert.drag[Math.max(0, Math.min(4, ia))]), g = PH.pull * attr.scale[Math.max(0, Math.min(4, aa))] / 180;
     const bs = s.balls;
     for (const b of bs) {
       if (b.back) { const p = backPos(b); b.x += (p[0] - b.x) * Math.min(1, dt * 8); b.y += (p[1] - b.y) * Math.min(1, dt * 8); continue; }
       if (drag && drag.b === b) continue;
+      if (b.still > .3) continue;   // a marble at rest stays put until something moves it, so nothing jitters
       const oy = s.eyes ? 20 : 12;
       b.vx += -b.x * g * dt; b.vy += -(b.y - oy) * g * dt;
       const k = Math.exp(-damp * dt); b.vx *= k; b.vy *= k;
       b.x += b.vx * dt; b.y += b.vy * dt;
     }
-    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+    for (let it = 0; it < 4; it++) for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
       const a = bs[i], b = bs[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + b.r + 3;
-      if (d < m) { const o = (m - d) / 2, nx = dx / d, ny = dy / d, fa = a.back || (drag && drag.b === a) ? 0 : 1, fb = b.back || (drag && drag.b === b) ? 0 : 1, t = fa + fb || 1;
+      if (d < m - .6) { if (a.still > .3 && b.still > .3 && m - d < 3) continue;
+        const o = (m - .6 - d) / 2, nx = dx / d, ny = dy / d, fa = a.back || (drag && drag.b === a) ? 0 : 1, fb = b.back || (drag && drag.b === b) ? 0 : 1, t = fa + fb || 1;
+        if (m - d > 3) { a.still = 0; b.still = 0; }
         a.x -= nx * o * 2 * fa / t; a.y -= ny * o * 2 * fa / t; b.x += nx * o * 2 * fb / t; b.y += ny * o * 2 * fb / t;
+        // meeting fast, they bounce; slowly, they just stop against each other; either way they grip a little
         const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-        if (rv < 0) { const q = rv * .72; a.vx += nx * q * fa; a.vy += ny * q * fa; b.vx -= nx * q * fb; b.vy -= ny * q * fb; } }
+        if (rv < 0) { const e = -rv > ST.physics.bounce_above ? .72 : 0, q = rv * (1 + e) / 2 * 2 / (fa + fb || 1);
+          a.vx += nx * q * fa; a.vy += ny * q * fa; b.vx -= nx * q * fb; b.vy -= ny * q * fb;
+          const tx = -ny, ty = nx, rt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty, gq = rt * ST.physics.grip / 2;
+          a.vx += tx * gq * fa; a.vy += ty * gq * fa; b.vx -= tx * gq * fb; b.vy -= ty * gq * fb; } }
     }
     // the eyes and the title keep their band at the top of the circle clear of marbles
     const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : (s.lines || s.editor || s.def.note || s.def.qr) ? s.band : s.title ? -128 : -999;
     for (const b of bs) { if (b.back || (drag && drag.b === b)) continue; if (b.y - b.r < top) { b.y = top + b.r; if (b.vy < 0) b.vy *= -.5; } }
+    for (const b of bs) { if (b.back) continue; const sp = Math.hypot(b.vx, b.vy);
+      if (!unseen && sp < ST.physics.rest_below && !(drag && drag.b === b)) { b.vx = 0; b.vy = 0; b.still = (b.still || 0) + dt; } else b.still = 0; }
     for (const b of bs) { if (b.back) continue; const d = Math.hypot(b.x, b.y), m = 180 - b.r - 4; if (d > m) { b.x *= m / d; b.y *= m / d; const n = (b.vx * b.x + b.vy * b.y) / (d * d); if (n > 0) { b.vx -= 1.72 * n * b.x; b.vy -= 1.72 * n * b.y; } } }
   }
 
@@ -203,17 +213,21 @@
   function drawQR(s, ox, oy, k) {
     const text = s.def.qr(); if (!text || !window.PUCK_KEYS) return;
     let rows = qrCache.get(text); if (!rows) { try { rows = window.PUCK_KEYS.qr(text); } catch (e) { return; } qrCache.set(text, rows); if (qrCache.size > 20) qrCache.delete(qrCache.keys().next().value); }
+    // no square behind it: the dots in the screen's writing colour straight on the screen, whose light colour is the
+    // quiet zone round it (Ofir 05:13: "QRs should not have that white square around them")
     const n = rows.length, q = ST.qr_display.quiet_zone, size = (s.def.qrSize || 150) * k, cell = size / (n + 2 * q), x0 = ox - size / 2, y0 = oy + (s.def.qrY || -30) * k - size / 2;
-    cx.fillStyle = BASE[0]; cx.beginPath(); cx.roundRect ? cx.roundRect(x0, y0, size, size, cell * 2) : cx.rect(x0, y0, size, size); cx.fill();
-    cx.fillStyle = BASE[1];
+    const light = lum(s.paper) > lum(s.ink); cx.fillStyle = light ? s.ink : s.paper;
+    if (!light) { cx.fillStyle = s.ink; cx.fillRect(x0, y0, size, size); cx.fillStyle = s.paper; }   // a dark screen still needs light round the dots
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (rows[y][x]) cx.fillRect(x0 + (x + q) * cell, y0 + (y + q) * cell, cell + .3, cell + .3);
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
   function circle(x, y, r, fill) { cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); cx.fillStyle = fill; cx.fill(); }
-  function sheen(x, y, r, fill) {
+  // the soft sheen, from palette colours only (Ofir 05:14: no white, every colour is a palette colour or its
+  // inverse): lighter toward base light at the upper left, a touch toward its own writing colour at the rim
+  function sheen(x, y, r, fill, ink) {
     const g = cx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-    g.addColorStop(0, mix(fill, '#ffffff', .16)); g.addColorStop(.7, fill); g.addColorStop(1, mix(fill, '#000000', .1));
+    g.addColorStop(0, mix(fill, BASE[0], .16)); g.addColorStop(.7, fill); g.addColorStop(1, mix(fill, ink || BASE[1], .1));
     circle(x, y, r, g);
   }
   function words(text, x, y, px, color, maxW, weight = 600, top) {
@@ -232,7 +246,7 @@
   // one screen, with its circle at (ox, oy) of radius rr in pixels; inner: draw the marbles too
   function drawScreen(s, ox, oy, rr, inner, t) {
     const k = rr / 180;
-    sheen(ox, oy, rr, s.paper);
+    sheen(ox, oy, rr, s.paper, s.ink);
     if (!inner) return;
     if (s.eyes) drawEyes(ox, oy, k, s);
     else if (s.title) words(s.title.toUpperCase(), ox, oy - 150 * k, Math.max(9, ST.title.px * 180 * k), s.ink, 240 * k, ST.title.weight);
@@ -244,7 +258,7 @@
       const x = ox + b.x * k, y = oy + b.y * k, r = b.r * k * sc;
       if (r < .5) continue;
       if (b.back) { drawBack(x, y, r, s.ink); continue; }
-      sheen(x, y, r, b.fill);
+      sheen(x, y, r, b.fill, b.ink);
       if (r * ST.marble.label_px > 3) {
         const px = Math.max(ST.marble.min_label_px * k, b.r * ST.marble.label_px * k) * sc;
         words(getSet('caps') ? b.label.toUpperCase() : b.label, x, y - (b.note ? px * .45 : 0), px, b.ink, r * 1.55);
@@ -276,7 +290,7 @@
     const s = stack[stack.length - 1];
     step(s, dt); if (anim && anim.kind === 'back') step(stack[stack.length - 1], dt);
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    cx.fillStyle = mix(BASE[0], BASE[1], .1); cx.fillRect(0, 0, W, H);
+    cx.fillStyle = BASE[1]; cx.fillRect(0, 0, W, H);   // beyond the big outer circle: base blue
     const top = stack[stack.length - 1], o = S(0, 0), rr = 180 * cam.z * U;
     circle(o[0], o[1], rr * ST.outer_circle.scale, BASE[0]);       // the big circle outside, base light
     drawScreen(top, o[0], o[1], rr, true, t);
@@ -386,11 +400,11 @@
     if (!on) { if (cam_.on) { cam_.on = false; camStop(); cam_.video.style.display = 'none'; cam_.flip.style.display = 'none'; clearInterval(cam_.timer); } return; }
     if (!cam_.video) {
       const v = cam_.video = document.createElement('video'); v.playsInline = true; v.muted = true; v.setAttribute('playsinline', '');
-      Object.assign(v.style, { position: 'fixed', objectFit: 'cover', borderRadius: '50%', display: 'none', background: '#000' });
+      Object.assign(v.style, { position: 'fixed', objectFit: 'cover', borderRadius: '50%', display: 'none', background: BASE[1] });
       const f = cam_.flip = document.createElement('button'); f.setAttribute('aria-label', 'Front camera');
       f.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 4.6 1.3M14.5 12.5a2.5 2.5 0 0 0-4.6-1.3"/><path d="M14.2 15.6l-.1-.8.8-.1M9.8 10.4l.1.8-.8.1"/></svg>';
       Object.assign(f.style, { position: 'fixed', width: '34px', height: '34px', borderRadius: '50%', border: 'none', display: 'none', padding: '0', background: 'transparent' });
-      f.onclick = () => { cam_.front = !cam_.front; cam_.picked = true; f.style.background = cam_.front ? '#5A5F6ACC' : 'transparent'; camStart(); };
+      f.onclick = () => { cam_.front = !cam_.front; cam_.picked = true; const t = stack[stack.length - 1]; f.style.background = cam_.front ? mix(t.paper, t.ink, .3) : 'transparent'; camStart(); };
       document.body.append(v, f);
     }
     const o = S(0, 0), d = Math.min(180 * U * 2 * .52, W - 24, H * .5);

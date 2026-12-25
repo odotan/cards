@@ -24,6 +24,9 @@
   const typedBits = t => { const ws = new Set(window.PUCK_SEED.cleanPhrase(t).split(' ').filter(Boolean)); let b = 0; for (const w of ws) b += Math.min(14.3, 2.2 * w.length); return b; };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const checkBalances = () => { for (const c of K().coins()) { balances[c.id] = '...'; K().balance(c.id).then(v => { balances[c.id] = v; }).catch(e => { balances[c.id] = 'no answer'; }); } };
+  // the code of a long text: its parts one after another, a little under a second each
+  const part = ps => ps[Math.floor(Date.now() / 900) % ps.length];
+  let joiner = null;
   // BIP39 words in rows of three, numbered, for writing down
   const grid = m => { const w = (m || '').split(' ').filter(Boolean), rows = []; for (let i = 0; i < w.length; i += 3) rows.push(w.slice(i, i + 3).map((x, j) => ({ text: (i + j + 1) + ' ' + x + (j < 2 ? '   ' : '') }))); return rows; };
   const copy = (t, b) => { try { navigator.clipboard.writeText(t); b.note = 'Copied'; setTimeout(() => { b.note = ''; }, 1600); } catch (e) {} };
@@ -72,30 +75,30 @@
     wallet: () => K().isWatch() ? { title: 'Watch wallet', root: true, note: 'Watch only: it shows balances and addresses, and can never spend', balls: [
       { label: 'Balances', r: 74, go: 'balances', pre: checkBalances },
       { label: 'Receive', r: 58, go: 'coins' },
-      { label: 'Watch key', r: 48, go: 'watch' },
+      { label: 'Watch key', r: 48, go: 'watch', light: true },
       { label: 'Forget it', note: 'deletes the watch key', r: 44, go: 'forget' }] } : { title: 'Your wallet', root: true, balls: [
       { label: 'Receive', note: 'an address and its QR', r: 74, go: 'coins' },
       { label: 'Seed words', r: 56, go: 'seedwords' },
       ...(W.poem || W.text ? [{ label: 'Your phrase', r: 50, go: 'yourphrase' }] : []),
-      { label: 'Watch key', r: 52, go: 'watch' },
+      { label: 'Watch key', r: 52, go: 'watch', light: true },
       { label: 'Remove the wallet', r: 40, go: 'remove' }] },
-    coins: () => ({ title: 'Receive', note: 'Pick a coin', balls: K().coins().map((c, i) => ({ label: c.name, note: c.unit, r: [64, 58, 52, 48, 46][i] || 44, go: 'address', pre: () => { coin = c.id; addrIndex = 0; } })) }),
+    coins: () => ({ title: 'Receive', note: 'Pick a coin', balls: K().coins().map((c, i) => ({ label: c.name, note: c.unit, r: [64, 58, 52, 48, 46][i] || 44, go: 'address', light: true, pre: () => { coin = c.id; addrIndex = 0; } })) }),
     address: () => { const c = K().coins().find(q => q.id === coin);
       return { title: c.name + ' ' + (addrIndex + 1), qr: () => W.ready ? K().address(coin, addrIndex) : '', qrSize: 112, qrY: -66,
         note: () => W.ready ? K().address(coin, addrIndex) : 'One moment', balls: [
         { label: 'Copy', r: 40, act: b => copy(K().address(coin, addrIndex), b) },
         { label: 'Share', r: 36, act: () => share(c.name + ' address', K().address(coin, addrIndex)) },
         { label: 'Next address', r: 36, act: () => { addrIndex++; UI().top().title = c.name + ' ' + (addrIndex + 1); } },
-        { label: 'Private key', r: 32, go: 'privkey', pre: () => { showKeyUntil = 0; } }] }; },
+        { label: 'Private key', r: 32, go: 'privkey', light: true, pre: () => { showKeyUntil = 0; } }] }; },
     privkey: () => { const c = K().coins().find(q => q.id === coin), on = () => Date.now() < showKeyUntil;
       return { title: 'Private key', qr: () => on() ? K().privateKey(coin, addrIndex) : '', qrSize: 112, qrY: -66,
         note: () => on() ? K().privateKey(coin, addrIndex) : 'Anyone with this key can spend from ' + c.name + ' address ' + (addrIndex + 1) + '. It shows for 30 seconds, then hides.',
         balls: [{ label: 'Show it', r: 52, act: () => { showKeyUntil = Date.now() + 30000; } }] }; },
     seedwords: () => ({ title: 'Seed words', lines: wait(() => grid(K().mnemonic())), note: 'The BIP39 words of this wallet, in order' }),
     yourphrase: () => ({ title: 'Your phrase', lines: () => (W.poem ? P().lineParts(W.poem) : [[{ text: W.text }]]).map(l => l.map(x => ({ text: x.text }))), note: 'The words this wallet came from' }),
-    watch: () => ({ title: 'Watch key', qr: () => W.ready ? K().watchKey() : '', qrSize: 176, qrY: -36,
-      note: 'Shows balances and addresses, and can never spend. Scan it with Scan watch key on your online phone.', balls: [
-      { label: 'Copy', r: 44, act: b => copy(K().watchKey(), b) }] }),
+    watch: () => ({ title: 'Watch key', qr: () => W.ready ? part(K().parts(K().watchKey())) : '', qrSize: 146, qrY: -58,
+      note: () => (K().parts(K().watchKey()).length > 1 ? 'Two codes in turn. ' : '') + 'It shows balances and can never spend. Scan it with Scan watch key on your online phone.', balls: [
+      { label: 'Copy', r: 40, act: b => copy(K().watchKey(), b) }] }),
     balances: () => ({ title: 'Balances', lines: () => K().coins().map(c => [{ text: c.name + '  ' + (balances[c.id] || '...') }]), note: 'From public block explorers, for the addresses of this watch key', balls: [
       { label: 'Check again', r: 50, act: checkBalances }] }),
     forget: () => ({ title: 'Forget the watch key?', note: 'It is deleted from this phone. Scan it again from your offline phone or puck any time.', balls: [
@@ -117,13 +120,14 @@
       note: () => !W.text.trim() ? 'Type them exactly as they are on your paper' : K().readScan(W.text).kind === 'words' ? 'These are BIP39 words' : 'A phrase. Each change makes a different wallet.',
       balls: W.text.trim() ? [{ label: 'Open the wallet', r: 66, go: 'wallet', pre: () => { const r = K().readScan(W.text); if (r.kind === 'words') { W.mnemonic = r.text; W.text = ''; } openWallet(); } }] : [] }),
     // the one scanner; what it does with a code depends on where it was opened from
-    scan: () => ({ title: scanFor === 'watch' ? 'Scan watch key' : 'Scan', note: () => (UI().top().scanMsg || ''), scan: { onRead: text => {
-      const r = K().readScan(text), t = UI().top();
+    scan: () => { joiner = K().joiner(); return { title: scanFor === 'watch' ? 'Scan watch key' : 'Scan', note: () => (UI().top().scanMsg || ''), scan: { onRead: raw => {
+      const t = UI().top(), j = joiner.add(raw); if (!j.done) { t.scanMsg = 'Read ' + j.have + ' of ' + j.total + ', keep the camera on the codes'; return; }
+      const text = j.text, r = K().readScan(text);
       if (scanFor === 'watch' && r.kind !== 'watch') { t.scanMsg = 'That code is not a watch key'; return; }
       if (r.kind === 'watch') { try { K().fromWatchKey(r.text); W.ready = true; Object.assign(W, { poem: null, text: '', mnemonic: '' }); } catch (e) { t.scanMsg = e.message; return; } }
       else if (r.kind === 'words') { Object.assign(W, { mnemonic: r.text, poem: null, text: '' }); openWallet(); }
       else { Object.assign(W, { mnemonic: '', poem: null, text: r.text }); openWallet(); }
-      UI().openFrom('wallet', { x: 0, y: -26, r: 104 }); } } }),
+      UI().openFrom('wallet', { x: 0, y: -26, r: 104 }); } } }; },
 
     settings: () => ({ title: 'Settings', balls: [
       { label: 'Colors', r: 54, go: 'colors' },

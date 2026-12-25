@@ -7,6 +7,15 @@ A puck release; the page is unchanged apart from this number.
 
 - Puck v1.2.10: the puck's screens written new from the screen map, with calmer marbles, QR codes with no square behind them and no white anywhere.
 
+## v1.2.11 (2026-12-25)
+QR codes with no square, no white anywhere, and the puck's marble physics (1.2.10 was the puck's).
+
+- QR codes (Ofir 05:13: "QRs should not have that white square around them"): the code's dots are drawn straight on the screen, in its writing colour, and the screen itself is the quiet zone round them. Every marble that opens a QR (each coin, Private key, Watch key) now takes the light look, so its screen is light and the dots are dark.
+- The watch key is long, so it shows as two codes in turn (one QR, two at most), and Scan watch key joins them, saying "Read 1 of 2" in between.
+- No white (Ofir 05:14: "white should never appear because it's not in the palette"): the version label, the sheen on every marble, the page beyond the big circle and the camera button use only palette and base colours. The sheen now lightens toward base light and darkens toward the marble's own writing colour.
+- Marble physics from the puck, kept in shared/styles.js as the one source for both: a stronger pull scaled to the circle, damping 2.2, a bounce only when marbles meet faster than 120 px/s, grip 0.3 on contact, and a full stop below 8 px/s. Contacts are solved four times a frame, so marbles at rest stay still with no jitter.
+- New release checks: every QR on every screen reads back from the picture (five addresses, a private key, the watch key in two codes), and every colour on 63 screens is a palette or base colour or a blend of them.
+
 ## v1.2.9 (2026-12-25)
 I have a wallet, the scanner and the watch wallet, written new.
 

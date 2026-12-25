@@ -69,4 +69,6 @@ const qr = text => encodeQR(String(text), 'raw', { ecc: 'medium', border: 0 });
 // a watch key kept from before opens its watch wallet when the page opens
 const kept = savedWatchKey();
 if (kept) { try { fromWatchKey(kept); if (window.PUCK_WALLET) window.PUCK_WALLET.ready = true; setTimeout(() => window.PUCK_UI && window.PUCK_UI.restart(), 0); } catch (e) {} }
-window.PUCK_KEYS = { fromPhrase, fromMnemonic, fromWatchKey, savedWatchKey, forgetWatchKey, balance, readScan, readQR, isWatch: () => !!(open && open.watch), newMnemonic, coins, address, watchKey, privateKey, forget, qr, wordlist, isOpen: () => !!open, mnemonic: () => open && open.mnemonic };
+// a long code goes out as two QR codes in turn at most (Ofir: one QR, two at most), and the scanner joins them
+const parts = text => WALLET.toParts(text), joiner = () => WALLET.partJoiner();
+window.PUCK_KEYS = { parts, joiner, fromPhrase, fromMnemonic, fromWatchKey, savedWatchKey, forgetWatchKey, balance, readScan, readQR, isWatch: () => !!(open && open.watch), newMnemonic, coins, address, watchKey, privateKey, forget, qr, wordlist, isOpen: () => !!open, mnemonic: () => open && open.mnemonic };
