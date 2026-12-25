@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.408",
+"file": "puck-v1.1.408.bin",
+"sha256": "0cfcf691c41931506f73d23eba699466b879780b184c716ab14a52838db082e8",
+"date": "2026-12-25",
+"what": "The same as 1.1.404 on the puck; the web app shows its version in the corner again."
+},
+{
 "version": "1.1.407",
 "file": "puck-v1.1.407.bin",
 "sha256": "0a74d075b6e25e559be3668fc0a9fdddf5f634488272108dfd0e6d933bf980a8",

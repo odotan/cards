@@ -21,7 +21,7 @@
   function useBase(q) {
     BACK_C = q[0]; NAVY = q[1];
     const d = [1, 3, 5].map(i => parseInt(NAVY.slice(i, i + 2), 16)); NAVY_LIGHT = 'rgb(' + d.map(v => Math.round(v + (255 - v) * .1)).join(',') + ')';
-    try { if (root) root.style.background = BACK_C; if (verEl) verEl.style.color = NAVY; if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
+    try { if (root) root.style.background = BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
   try { useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
@@ -440,8 +440,9 @@
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363 (Ofir 03:27): the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
-    // v1.1.393 (Ofir 07:17): no version in the screen's corner any more; it shows only in Settings > About
-    root.append(cv, hits, ed, below); document.body.append(root);
+    // v1.1.408 (Ofir 10:42): and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
+    verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
+    root.append(cv, hits, ed, below, verEl); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
@@ -454,7 +455,7 @@
         '.w_camB.w_sel{width:' + (on.size || 40) + 'px' + I + ';height:' + (on.size || 40) + 'px' + I + ';background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + ';font-size:' + (on.font_px || 13) + 'px' + I + '}' +
         '.w_camB.w_sel span::after{content:"' + (on.mark || 'x') + '"' + I + '}' +
         '.w_flip{background:' + (off.background || 'transparent') + I + ';color:' + (off.colour || '#fff') + I + '}.w_flip.w_sel{background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + '}' +
-        '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;background:' + (vl.background || '#EEF2FA') + ';border-radius:' + (vl.radius || 9) + 'px}';
+        '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;border-radius:' + (vl.radius || 9) + 'px}';
       document.head.append(css); } catch (e) {}
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Back to the circle'); back.title = 'Back to the circle';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';   // v1.1.397: the bottom arc's left arrow

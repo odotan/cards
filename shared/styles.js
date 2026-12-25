@@ -60,7 +60,7 @@ window.SHARED_STYLES = {
   "font_px": 12,
   "weight": 600,
   "colour": "base_dark",
-  "background": "#EEF2FA",
+  "background": "base_light",
   "radius": 9,
   "pad": [
    4,

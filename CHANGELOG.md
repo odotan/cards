@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.408 (2026-12-25)
+The version number is back in the corner.
+
+- The version shows in the bottom right corner of the web app again, on every screen (Ofir 10:42), in the base colors. It is also still under Settings > About.
+- On the puck it stays only in About. Puck 1.1.408 is the same as 1.1.404 but for its number: esp32/release/puck-v1.1.408.bin (sha256 0cfcf691c41931506f73d23eba699466b879780b184c716ab14a52838db082e8).
+
 ## v1.1.407 (2026-12-25)
 Paying with the puck stays in the circle.
 
