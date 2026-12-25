@@ -2216,6 +2216,8 @@ static void mm_touch(lv_event_t *e) {
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
     }
 }
+/* Ofir 02:04: marble words in normal case by default; Display > Letters can switch them to capitals (key "caps") */
+static int set_caps;
 static void mm_screen_press(lv_event_t *e) { if (mm_timer && !mm_saver && lv_event_get_target(e) == mm_scr) { mm_brake = true; mm_clock(); } }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
     static const uint8_t sizes[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
@@ -2246,6 +2248,15 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         bool back = row_is_back(&items[i]), main = i == 0 && !back;
         int r = (int)lrintf((back ? (n > 7 ? 22 : 28) : MM_SIZE(n, i)) * grow);
         if (r > 112) r = 112;
+        if (!back) {                                        /* a marble is at least wide enough for its longest word at 12 pt */
+            const char *q = items[i].label; int longest = 0; char w[32];
+            while (*q) { int k = 0; while (q[k] && q[k] != ' ' && k < 31) k++; memcpy(w, q, k); w[k] = 0;
+                if (set_caps) for (int c = 0; c < k; c++) w[c] = (char)toupper((unsigned char)w[c]);
+                lv_point_t sz; lv_text_get_size(&sz, w, &lv_font_montserrat_12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+                if (sz.x > longest) longest = sz.x;
+                q += k; while (*q == ' ') q++; }
+            if (2 * r - 12 < longest) r = (longest + 13) / 2;
+        }
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
@@ -2266,7 +2277,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
         lv_obj_t *l = lv_label_create(b);
         char up[48]; snprintf(up, sizeof up, "%s", items[i].label);   /* Ofir 22:39: try capitals in the marbles */
-        for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
+        if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
         lv_label_set_text(l, back ? LV_SYMBOL_LEFT : up);
         lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
@@ -3038,6 +3049,7 @@ static void settings_read(void) {
         setting_save_int("dim_on", 1); setting_save_int("dim_s", 20); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
         setting_save_int("off_on", 1); setting_save_int("off_s", 40); setting_save_int("sleep_v", 2);
     }
+    set_caps = setting_int("caps", 0);
     set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 20);
     set_sav_on = setting_int("sav_on", 0); set_sav_s = setting_int("sav_s", 0);
     set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 40);
@@ -3757,10 +3769,44 @@ static void screen_qr_wait(lv_event_t *e) {             /* screens with a code w
     dim_paint();
     show(s);
 }
+/* Letters: the iOS camera-zoom style picker (Ofir 22:16): the chosen one in a gray circle, the other a plain word */
+static lv_obj_t *caps_btn[2];
+static void caps_paint(void) {
+    for (int i = 0; i < 2; i++) {
+        lv_obj_set_style_bg_opa(caps_btn[i], i == set_caps ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(caps_btn[i], 0), i == set_caps ? lv_color_white() : lv_color_hex(0xA9B6D3), 0);
+    }
+}
+static void caps_pick(lv_event_t *e) {
+    set_caps = (int)(intptr_t)lv_event_get_user_data(e);
+    setting_save_int("caps", set_caps); click_play(); caps_paint();
+}
+static void caps_done(lv_event_t *e) { screen_display(NULL); }
+static void screen_letters(lv_event_t *e) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, "Words on the marbles", &lv_font_montserrat_16, 220);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 70);
+    static const char *const look[2] = { "Aa", "AA" }, *const name[2] = { "Normal", "Capitals" };
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *b = caps_btn[i] = lv_button_create(s);
+        lv_obj_set_size(b, 84, 84); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_shadow_width(b, 0, 0);
+        lv_obj_set_style_bg_color(b, lv_color_hex(0x5A6378), 0);
+        lv_obj_align(b, LV_ALIGN_CENTER, i ? 56 : -56, -10);
+        lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, look[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0); lv_obj_center(l);
+        lv_obj_add_event_cb(b, caps_pick, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_t *n = text(s, name[i], &lv_font_montserrat_14, 100);
+        lv_obj_set_style_text_color(n, lv_color_hex(0x8D9AB8), 0);
+        lv_obj_align_to(n, b, LV_ALIGN_OUT_BOTTOM_MID, 0, 8);
+    }
+    caps_paint();
+    chord(s, "Done", caps_done, LV_EVENT_CLICKED, false, 290);
+    show(s);
+}
 static const menu_item disp_items[] = {
     { "Brightness", screen_brightness, 0 },
     { "Rotation", screen_angle, 0 },
     { "Screensaver", screen_dim, 0 },
+    { "Letters", screen_letters, 0 },
     { "Frame rate", fps_toggle, 0 },
     { "Back", settings_back, 0 },
 };
@@ -4170,8 +4216,18 @@ static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from 
 #define EYE_R 15
 #define EYE_PR 7
 static void eye_lid(void *o, int32_t v) { lv_obj_set_height(o, v); }
+/* Ofir 02:04: the eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
+   quickly on the waking touch */
+static int sleep_stage; static float eye_sleep;
 static void eye_tick(lv_timer_t *t) {
     if (!eye_p[0] || !eye_p[1]) return;
+    bool sleepy = (mm_saver || sleep_stage >= 1) && !(lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED);
+    if (sleepy || eye_sleep > 0.01f) {
+        eye_sleep += ((sleepy ? 1.0f : 0.0f) - eye_sleep) * (sleepy ? 0.04f : 0.3f);
+        if (!sleepy && eye_sleep < 0.01f) eye_sleep = 0;
+        for (int e = 0; e < 2; e++) { lv_anim_delete(eye_l[e], eye_lid); eye_lid(eye_l[e], (int32_t)lrintf(eye_sleep * 2 * EYE_R)); }
+        if (sleepy) return;
+    }
     float reach = EYE_R - EYE_PR - 1.5f;
     lv_indev_t *in = lv_indev_get_next(NULL); bool down = in && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED;
     uint32_t now = lv_tick_get();
@@ -4592,7 +4648,6 @@ static void saver_hide(lv_timer_t *t) {
 }
 /* Stages: 0 awake, 1 dimmed, 2 screensaver, 3 off. Each stage that is on starts after its seconds, counted
    from the stage before it that is on. A touch (the idle time drops) brings the screen back. */
-static int sleep_stage;
 static void sleep_check(void) {
     for (int i = 0; i < 3; i++) if (*step_s[i] <= 0) *step_on[i] = 0;   /* 0 seconds is off (no check marks now) */
     if ((keep_awake && !set_qr_on) || (!set_dim_on && !set_sav_on && !set_off_on)) {

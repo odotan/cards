@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.341 (2026-12-25), development build
+
+- Marble words are in normal case again (Ofir 02:04), at the bigger size. Display > Letters switches them to
+  capitals: Aa or AA, picked like the iOS camera zoom (the chosen one in a gray circle). A marble is now always wide
+  enough for its longest word, so "Screensaver" no longer breaks.
+- The update page lists every version ever released, newest first, each with its date, what changed and its
+  SHA-256, and a link to download it (Ofir 02:06). Each release writes release/versions.json for it.
+- The eyes sleep (Ofir 02:04): while the screen is dimmed or the screensaver runs, the lids close slowly; the waking
+  touch opens them.
+
 ## v1.0.339 (2026-12-25), development build
 
 - A touch hits the brakes (Ofir 02:02). When the marbles are moving, floating in the screensaver or still settling, a

@@ -1,0 +1,527 @@
+[
+{
+"version": "1.0.341",
+"file": "puck-v1.0.341.bin",
+"sha256": "2aab4fcaff1e87ddc145df3992d8815a090caffeff305c3558c9c4bc1f8af316",
+"date": "2026-12-25",
+"what": "Marble words are in normal case again (Ofir 02:04), at the bigger size."
+},
+{
+"version": "1.0.339",
+"file": "puck-v1.0.339.bin",
+"sha256": "413da6ea9031f5ad46b04fec071fa89de71152d2607c31e8803cf1cfb664bc5f",
+"date": "2026-12-25",
+"what": "A touch hits the brakes (Ofir 02:02)."
+},
+{
+"version": "1.0.338",
+"file": "puck-v1.0.338.bin",
+"sha256": "4a2ab1e96373311726783183e8550e6d04dda4de691a60efa96477ee97cb7cfd",
+"date": "2026-12-25",
+"what": "An update page for the puck: https://odotan.github.io/cards/esp32/flash/ (Chrome or Edge on a computer, puck on its USB-C cable)."
+},
+{
+"version": "1.0.336",
+"file": "puck-v1.0.336.bin",
+"sha256": "b3a973b08d606f47bc71cda09feb9684f4b3b75c9ba6264f115a34edfb5a509e",
+"date": "2026-12-25",
+"what": "The poem is the app's new one (v1.0.334)."
+},
+{
+"version": "1.0.333",
+"file": "puck-v1.0.333.bin",
+"sha256": "5e056205ef6e9f7406d8594bf5cbc93361deec73e034e208bc2ae844e5be3d23",
+"date": "2026-12-25",
+"what": "**The eyes follow a finger.** While a finger is on the screen, dragging a marble or anywhere else, both pupils look at it, looking less far when it is close; wi"
+},
+{
+"version": "1.0.331",
+"file": "puck-v1.0.331.bin",
+"sha256": "5b194b6b87687a1b02bef96192d390f01dce43ecca895264768dd7ada20e08ab",
+"date": "2026-12-25",
+"what": "The animations from Ofir's late notes, and the rest of them."
+},
+{
+"version": "1.0.329",
+"file": "puck-v1.0.329.bin",
+"sha256": "030053af99bb46f966f343c91aac2816a14f7217024b07ff1e2c0f8c61ace527",
+"date": "2026-12-24",
+"what": "Ofir's notes from 22:20 to 01:09, the puck's part."
+},
+{
+"version": "1.0.326",
+"file": "puck-v1.0.326.bin",
+"sha256": "e9b59130b81a8ae98bd30b8cba26517d7e6b903b52519dd2431c7203bc9fdc4e",
+"date": "2026-12-24",
+"what": "**Microphone picker as the iOS camera's zoom picker.** No dark pill around the two microphones."
+},
+{
+"version": "1.0.325",
+"file": "puck-v1.0.325.bin",
+"sha256": "3f1a263f6dfec8efccbd6d2faa717b1821862373674b222e8f1e0ad8554b5bca",
+"date": "2026-12-24",
+"what": "**Letters on a quarter arc at the left edge.** The full ring of letters is gone from Type my words and from typing your own text."
+},
+{
+"version": "1.0.324",
+"file": "puck-v1.0.324.bin",
+"sha256": "c44d75738f6d4db87e64857f9da821f6143e29ee214b07d33ba340dd9e434dd6",
+"date": "2026-12-24",
+"what": "**Home mark back to option 4 as drawn.** The solid light puck with the small hole near its top, as on the preview Ofir picked, not in the middle; the hole sits "
+},
+{
+"version": "1.0.323",
+"file": "puck-v1.0.323.bin",
+"sha256": "a8c71412cf45edb9767e5fb407b3f26d9ab7a8d44c56c1a2f8cf159aa33813cb",
+"date": "2026-12-24",
+"what": "**Change a word of the poem.** \"Tap a word to change it\" sits above the poem."
+},
+{
+"version": "1.0.321",
+"file": "puck-v1.0.321.bin",
+"sha256": "911ab515cb73f1db47f2289c1a37b5f6191465d10723d92f86699245dfe0d616",
+"date": "2026-12-24",
+"what": "**Home mark is option 4.** Ofir picked it from the four on the preview page: a solid light puck with the ball as a hole, the start-up ring and ball turned insid"
+},
+{
+"version": "1.0.317",
+"file": "puck-v1.0.317.bin",
+"sha256": "ed256d478cdba1919eeb0e30e5280af62f9d5d65497883ff911c034eb0974cea",
+"date": "2026-12-24",
+"what": "**Watch key points to the app's button.** The app's first screen has a \"Scan watch key\" link since v1.0.315, so the code screen now says \"In the cards app, tap "
+},
+{
+"version": "1.0.316",
+"file": "puck-v1.0.316.bin",
+"sha256": "661019a4bc261509e823799294cf07c9dcf8c1ea1e0f8b4e9a9242cc2d252aef",
+"date": "2026-12-24",
+"what": "Ofir's notes from trying v1.0.312 on the board (16:41 to 17:11)."
+},
+{
+"version": "1.0.314",
+"file": "puck-v1.0.314.bin",
+"sha256": "0160feef0e6dfc77e83ba611615ca0fea28c1cab9ef3afc05da73d6c8cce8d88",
+"date": "2026-12-24",
+"what": "**Update software moved into Settings** (Ofir 14:39)."
+},
+{
+"version": "1.0.313",
+"file": "puck-v1.0.313.bin",
+"sha256": "257be1a626d12249f66356207dc265f474a7cfdc1cc5ba134c986c6e7a616d54",
+"date": "2026-12-24",
+"what": "Ofir 14:37: on screens where a code fills most of the display, the buttons are edge domes, the second standard (marbles everywhere else)."
+},
+{
+"version": "1.0.312",
+"file": "puck-v1.0.312.bin",
+"sha256": "5c3bd757dfec5d655bddc4045862a43e313a6bab661bac4104e2540d6c5e9a2e",
+"date": "2026-12-24",
+"what": "Ofir: the Watch key screen's two round buttons look the same and don't drop in like the marbles."
+},
+{
+"version": "1.0.310",
+"file": "puck-v1.0.310.bin",
+"sha256": "2519c5e8d03b59a2555c30e3bff15d1af074ef31e476dbc4e2c6329cceabc7bc",
+"date": "2026-12-24",
+"what": "Ofir: \"wipes it at the end\" sounds as if the seed is written and then wiped."
+},
+{
+"version": "1.0.309",
+"file": "puck-v1.0.309.bin",
+"sha256": "75c513bfcddf0f5e6712ade8a17b2bff862d10ad3c3e52403326d7c3065a1222",
+"date": "2026-12-24",
+"what": "Ofir, on the poem screens: wider lines, a way back, and say why making the seed is slow."
+},
+{
+"version": "1.0.307",
+"file": "puck-v1.0.307.bin",
+"sha256": "7d25e56b60778a85fa08325d7741ed55f8150727a796e63e6748b6ffbfe00862",
+"date": "2026-12-24",
+"what": "Ofir: tapping a palette should put it on and stay on the Palettes screen, so he can try one after another."
+},
+{
+"version": "1.0.306",
+"file": "puck-v1.0.306.bin",
+"sha256": "7da1415a21f6188d5332803125136377f3f2fbe29de5f8e79e8192ab1c7b0b96",
+"date": "2026-12-24",
+"what": "Ofir, trying v1.0.303 on the board: move the marbles, spin the wheel from anywhere and as fast as the flick, no old-style buttons anywhere, and American spellin"
+},
+{
+"version": "1.0.305",
+"file": "puck-v1.0.305.bin",
+"sha256": "00ee53e56807609423e5b2de0c265918d92147609a46bbdc67299b541890fd5a",
+"date": "2026-12-24",
+"what": "**The palette matches the app's nine colours.** The app added two pairs at Ofir's 13:35 ask (v1.0.293): Silver #E3E4E5 with Space Black #2E2C2E writing, and Sta"
+},
+{
+"version": "1.0.304",
+"file": "puck-v1.0.304.bin",
+"sha256": "ad4ed1bbf59fee3d65279972cbbf8e37d01ffd2269badb761be4836920325014",
+"date": "2026-12-24",
+"what": "Ofir: new words as one list to scroll, no Keep or Use once question, and keep the seed by default."
+},
+{
+"version": "1.0.303",
+"file": "puck-v1.0.303.bin",
+"sha256": "71c2ef84331d4d4a449913f89b8a7564632c80f78f6085b404782c577d576279",
+"date": "2026-12-24",
+"what": "Ofir: the buttons should be much bigger, and each one's size should show how much we want it pressed."
+},
+{
+"version": "1.0.302",
+"file": "puck-v1.0.302.bin",
+"sha256": "2db76fb704aa1e14f12a26041738c21f707f414b5d35517a7b728cffb8f94e71",
+"date": "2026-12-24",
+"what": "Ofir, trying it on the board: Settings still had the old look, and the microphone screen should feel like the iPhone camera's lens picker."
+},
+{
+"version": "1.0.301",
+"file": "puck-v1.0.301.bin",
+"sha256": "2765236224536b1251e7a2620d0d31c9b8aa475bbddbe1513fc6e5301b292e0f",
+"date": "2026-12-24",
+"what": "Ofir: the marble game, on the puck, under Settings."
+},
+{
+"version": "1.0.300",
+"file": "puck-v1.0.300.bin",
+"sha256": "e8b4b204b5931c05807cf562b617177fd8aff0d03e674fc2e0749d855f690d89",
+"date": "2026-12-24",
+"what": "Ofir: the frame-rate count should look like part of the app."
+},
+{
+"version": "1.0.299",
+"file": "puck-v1.0.299.bin",
+"sha256": "213224a212b95e63e40b7d43fb2d0b8dee05bfbefaafaf2668676691f30e8cca",
+"date": "2026-12-24",
+"what": "Ofir's notes on the number pickers and on going back to a screen."
+},
+{
+"version": "1.0.298",
+"file": "puck-v1.0.298.bin",
+"sha256": "410f59f3162be2e8d0f7c8e8e37bcd825b8f6f20e2fca00a4fcdd8ba4685c052",
+"date": "2026-12-24",
+"what": "Ofir: the rotation screen should work like the screensaver's seconds, with nothing else on it."
+},
+{
+"version": "1.0.297",
+"file": "puck-v1.0.297.bin",
+"sha256": "d548dbcdef76f7df63f5ef0019a6d64b018e76be37492128cc907ec8372947f6",
+"date": "2026-12-24",
+"what": "Ofir: the marbles hover down; make them fall like real ones."
+},
+{
+"version": "1.0.296",
+"file": "puck-v1.0.296.bin",
+"sha256": "079bd2596bfa714f00669093535c536eae3970be537b7b8621b78ac698e510c0",
+"date": "2026-12-24",
+"what": "Ofir: bigger marbles, and no \"Tap to wake\" line."
+},
+{
+"version": "1.0.294",
+"file": "puck-v1.0.294.bin",
+"sha256": "6945da308e91a51a266cdb75db15d2827d8f59bfda92ecb45a8009eae9d20655",
+"date": "2026-12-24",
+"what": "Ofir's notes on the screensaver, and the app's short Type live parts."
+},
+{
+"version": "1.0.292",
+"file": "puck-v1.0.292.bin",
+"sha256": "52d0fc845e59139c5f5de41d370bbc876bb944efbf7ed5907265423a5827d3cf",
+"date": "2026-12-24",
+"what": "Ofir: let people change the palette, add colours, and make one from well-known palettes."
+},
+{
+"version": "1.0.291",
+"file": "puck-v1.0.291.bin",
+"sha256": "1d58b8c72aafbf65250508df53af3492360906557034ab588f644721c5ef175b",
+"date": "2026-12-24",
+"what": "Ofir: use the app's colours on the puck."
+},
+{
+"version": "1.0.290",
+"file": "puck-v1.0.290.bin",
+"sha256": "5ed0927e6c596b6babf0f964fa49ff21c9fdca04747269995aa8b2dda117687b",
+"date": "2026-12-24",
+"what": "Ofir's pick: the marble buttons are the puck's button style, and the puck starts with Create a wallet or I have a wallet."
+},
+{
+"version": "1.0.286",
+"file": "puck-v1.0.286.bin",
+"sha256": "46556262e026b51d7575315a13f3716249c4424a20c4bdfeca05330047fb67da",
+"date": "2026-12-24",
+"what": "**One version number from now on.** The puck now shares the app's version number (PAGE_VERSION in index.html) instead of counting its own (Ofir, Dec 24)."
+},
+{
+"version": "0.0.39",
+"file": "puck-v0.0.39.bin",
+"sha256": "762898281aceb0ac31b3f43daa94a7f73a24f6670fcf42c66809f5aeceeafb79",
+"date": "2026-12-24",
+"what": "Ofir's notes on the word list: it should feel like a window over the words."
+},
+{
+"version": "0.0.38",
+"file": "puck-v0.0.38.bin",
+"sha256": "3385b12252aa59195351f530d022d80e23aad608e8dc231aa4a1b1c423dec921",
+"date": "2026-12-24",
+"what": "Ofir's note from typing words on the board."
+},
+{
+"version": "0.0.37",
+"file": "puck-v0.0.37.bin",
+"sha256": "578abe10d6b8508227b2d7d222a51b0ca896750c50e101fbac4cf677de45a1e0",
+"date": "2026-12-24",
+"what": "Ofir's notes from swiping the word columns on the board (v0.0.35)."
+},
+{
+"version": "0.0.36",
+"file": "puck-v0.0.36.bin",
+"sha256": "826db1077f670da4cdf223456aaa9a55bec45a158903fc0ed37455ac9338b942",
+"date": "2026-12-24",
+"what": "Ofir's notes from trying the screensaver settings on the board."
+},
+{
+"version": "0.0.35",
+"file": "puck-v0.0.35.bin",
+"sha256": "f101c29979bd1b9e7eefd66459ce5f55fc0764e85dc7cbdc94062f56ca685b6d",
+"date": "2026-12-24",
+"what": "Ofir's note on the brightness slider beside full-size codes."
+},
+{
+"version": "0.0.34",
+"file": "puck-v0.0.34.bin",
+"sha256": "de904470ad8a9f480caebd479df0dba937c41cd514250c26d0ac53ad7c0313a4",
+"date": "2026-12-24",
+"what": "Ofir's notes on the poem screen."
+},
+{
+"version": "0.0.33",
+"file": "puck-v0.0.33.bin",
+"sha256": "1139f043dd1de257294bee50781c8af4898a9d51c0f48322a0364a8065b7ef6a",
+"date": "2026-12-24",
+"what": "Ofir's note on the start-up animation."
+},
+{
+"version": "0.0.32",
+"file": "puck-v0.0.32.bin",
+"sha256": "a0926cd67a46181f236fe21befeada0f1c496b76a1cc6309e5335a1e112d4607",
+"date": "2026-12-24",
+"what": "Ofir's note on the word list: columns like a spreadsheet."
+},
+{
+"version": "0.0.31",
+"file": "puck-v0.0.31.bin",
+"sha256": "11e2c199e5a9d1a8e953c29525499dd68216fda0e29cdbdd6db973e0ee82b087",
+"date": "2026-12-24",
+"what": "Ofir's note on the letter ring."
+},
+{
+"version": "0.0.30",
+"file": "puck-v0.0.30.bin",
+"sha256": "220d3b96cfaa8034c88d0f61c362ea8dd3973b57fac2911348f4283bf52e5e1f",
+"date": "2026-12-24",
+"what": "Ofir's notes on typing a word."
+},
+{
+"version": "0.0.29",
+"file": "puck-v0.0.29.bin",
+"sha256": "bb0ce9f6e316181cb87f6b3b8fc688f3fa84c22649c1890a63049ef1e62fa7cb",
+"date": "2026-12-24",
+"what": "Ofir's pick for two-choice screens, and the app's soft sheen."
+},
+{
+"version": "0.0.28",
+"file": "puck-v0.0.28.bin",
+"sha256": "246712525b2c487d50d77ab6e6cc3ad27c43737037c240034d4f8f3d8de5dcf9",
+"date": "2026-12-24",
+"what": "Spin a seed made to feel like a real wheel, after Ofir tried v0.0.27."
+},
+{
+"version": "0.0.27",
+"file": "puck-v0.0.27.bin",
+"sha256": "753f6a7a1743e030860d19495d59601e80a9205717df2f2f8db043384ce1fecd",
+"date": "2026-12-24",
+"what": "Ofir's notes on the screensaver seconds and on Spin a seed."
+},
+{
+"version": "0.0.26",
+"file": "puck-v0.0.26.bin",
+"sha256": "b96b1acc84ed428e5669e25b046030b9bb6e1fb0f2c9ea1926b3aa8f34b3213e",
+"date": "2026-12-24",
+"what": "The screensaver settings in three steps, as Ofir described them."
+},
+{
+"version": "0.0.25",
+"file": "puck-v0.0.25.bin",
+"sha256": "8aec61e78bf37d432e4b7497259bc6d4b1ffa9e88cda4071f7416ab19209d9bd",
+"date": "2026-12-24",
+"what": "Ofir's notes on two-choice screens, the screensaver settings and brightness."
+},
+{
+"version": "0.0.24",
+"file": "puck-v0.0.24.bin",
+"sha256": "68fc409e26c62a8b05b83006f62fefc25f33aa3b6cabeec58e8d81975e000e62",
+"date": "2026-12-24",
+"what": "The big code you get by tapping an address card, made clear."
+},
+{
+"version": "0.0.23",
+"file": "puck-v0.0.23.bin",
+"sha256": "ca61befcb17e5fa8916d729ac8bc35a750193b480284328b54512ea748d6e6fa",
+"date": "2026-12-24",
+"what": "Ofir's notes on the address cards."
+},
+{
+"version": "0.0.22",
+"file": "puck-v0.0.22.bin",
+"sha256": "ec23f2b62df29cba7c2a31eca26c5529bf65edd00539a41df435f73f6754e171",
+"date": "2026-12-24",
+"what": "Smoother screens, a spin wheel that spins, and room for the poem."
+},
+{
+"version": "0.0.21",
+"file": "puck-v0.0.21.bin",
+"sha256": "6e3379a5ed8b202d2b40560faaba5e84693c8822d5bb642d375faf9e4fb0060b",
+"date": "2026-12-24",
+"what": "The app's poem on the puck."
+},
+{
+"version": "0.0.20",
+"file": "puck-v0.0.20.bin",
+"sha256": "f5d484ed7a2e2c114e9abe63f8ce4e92cd8bad0b787063108da1262f21bd5a5a",
+"date": "2026-12-24",
+"what": "Ofir's notes on the letter dial, a new way to make a seed, and every seed length."
+},
+{
+"version": "0.0.19",
+"file": "puck-v0.0.19.bin",
+"sha256": "55f897e20a6b4411be3b67373a1ed9bdb9126cd7e9562395cd82c791bf035aa1",
+"date": "2026-12-24",
+"what": "Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
+},
+{
+"version": "0.0.18",
+"file": "puck-v0.0.18.bin",
+"sha256": "87c7f8c1394227dab60bc85be4a1221b60142dc9603f28fffa94e5499de9737f",
+"date": "2026-12-24",
+"what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
+},
+{
+"version": "0.0.17",
+"file": "puck-v0.0.17.bin",
+"sha256": "c14b5bec950a625d6c9afe08100b46cb2b46bf456cd967bf7b8ba1a5ac6664ad",
+"date": "2026-12-24",
+"what": "The guided flow, and Ofir's notes on v0.0.16."
+},
+{
+"version": "0.0.16",
+"file": "puck-v0.0.16.bin",
+"sha256": "070bc47d3da67412d02bc9bd3a2e3ca7fae7d1d09b92cee45d97a4dd87321eae",
+"date": "2026-12-24",
+"what": "From Ofir's notes on v0.0.14 and v0.0.15."
+},
+{
+"version": "0.0.15",
+"file": "puck-v0.0.15.bin",
+"sha256": "9655b969f5ed521612718a60ed8bbffe486aa5efe25bfd5f2f14b28c050d50fc",
+"date": "2026-12-24",
+"what": "Fixes and changes from trying v0.0.14 on the board."
+},
+{
+"version": "0.0.14",
+"file": "puck-v0.0.14.bin",
+"sha256": "4be1554e365188b0985698a8f0996e1e55c098fe75195163182dab1e0a544469",
+"date": "2026-12-24",
+"what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
+},
+{
+"version": "0.0.13",
+"file": "puck-v0.0.13.bin",
+"sha256": "aafb5a340e75852e4567baff751fd2c8013f34652da72ed4ca6a201b72ca32b5",
+"date": "2026-12-24",
+"what": "**Addresses.** Home has Addresses: pick a coin and the puck shows its receiving address 1 (the same numbering as the phone's watch key), in groups of four, with"
+},
+{
+"version": "0.0.12",
+"file": "puck-v0.0.12.bin",
+"sha256": "6cb88d30a0a29cd0c9aeadf8ebdafba8e170fe7ab050f0ed993dc050e419370f",
+"date": "2026-12-24",
+"what": "**The file now says its own version.** The update page and the puck's \"receiving\" line read the version stored in the file's header, and that had stayed at 0.0."
+},
+{
+"version": "0.0.11",
+"file": "puck-v0.0.11.bin",
+"sha256": "3a76a3dc09b6264974a203f05ad2d32c94b43c2e4e4c58ad822ec77ec4fa2045",
+"date": "2026-12-24",
+"what": "**The Sound test keeps listening.** After each message it adds the text to what's on the screen and waits for the next one, until you press Done."
+},
+{
+"version": "0.0.10",
+"file": "puck-v0.0.10.bin",
+"sha256": "edc90a1dd679abfbc5677a1700d0fd69532c8b7dee764ae41bc7a8bd708479dc",
+"date": "2026-12-24",
+"what": "**Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the signed payment, the watch key, the Wi-Fi codes) the one l"
+},
+{
+"version": "0.0.9",
+"file": "puck-v0.0.9.bin",
+"sha256": "130cad1fb0b98ab12df63400ac3cfa72e86776d079e19d103d1618aece49381e",
+"date": "2026-12-24",
+"what": "**Screen light.** A short arc on the left edge of every screen that shows a QR code (the lock, the signed payment, the watch key, the Wi-Fi codes): slide it up "
+},
+{
+"version": "0.0.8",
+"file": "puck-v0.0.8.bin",
+"sha256": "4a3bd797850486a594de49fc841f4bd0f6917b7fc550db0cd566fcec0550904f",
+"date": "2026-12-24",
+"what": "**The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about 15 mm, too small for a phone camera to focus on)."
+},
+{
+"version": "0.0.7",
+"file": "puck-v0.0.7.bin",
+"sha256": "c4a7b10b657d8fa33c436ace3f68597dce2aa11f9178a422a779d3d1396b7093",
+"date": "2026-12-24",
+"what": "**Locked sound now matches the app** (v1.0.260, js/sound.js)."
+},
+{
+"version": "0.0.6",
+"file": "puck-v0.0.6.bin",
+"sha256": "f007e00122f35dccf9554afa99ae061c6cda702568efcfc2f6d16f4ff7371ac1",
+"date": "2026-12-24",
+"what": "**Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new random key and shows it as a QR code, the lock."
+},
+{
+"version": "0.0.5",
+"file": "puck-v0.0.5.bin",
+"sha256": "f1f9baaed39254e32906d3d9ce828c8caea714297fa4b8d4437ad5a24fd95963",
+"date": "2026-12-24",
+"what": "**Hebrew on the puck.** The sound test shows Hebrew letters (they were squares) and lays out Hebrew right to left, mixed with English, by the Unicode rules."
+},
+{
+"version": "0.0.4",
+"file": "puck-v0.0.4.bin",
+"sha256": "02c93b32e14af3b37e7a097cbff90da39c42b03eda72897cb7eebf9bdfb5b369",
+"date": "2026-12-24",
+"what": "The signed payment and the watch key now show as **one QR code** instead of several 140-character parts."
+},
+{
+"version": "0.0.3",
+"file": "puck-v0.0.3.bin",
+"sha256": "5281297ac81bd2c3585f215958f78e4073e744a77ed2d1e44235a9a8b5f1fce3",
+"date": "2026-12-24",
+"what": "**Update software over Wi-Fi**, so new versions no longer need the USB cable."
+},
+{
+"version": "0.0.2",
+"file": "puck-v0.0.2.bin",
+"sha256": "7d063a618beaf2b2bb37cfa18ca32e8d3c26be58442da3572b01fbd030ac45af",
+"date": "2026-12-24",
+"what": "New **Sound test** on Home: the puck listens and shows what it heard, so the sound link can be checked by hand."
+},
+{
+"version": "0.0.1",
+"file": "puck-v0.0.1.bin",
+"sha256": "7305bee71ab93cae18a5f4698cea039b68a52b1b64c6e89985d0954268411e86",
+"date": "2026-12-24",
+"what": "First version: one firmware file for both board versions, `puck-v0.0.1.bin`."
+}
+]

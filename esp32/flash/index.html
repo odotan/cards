@@ -39,6 +39,13 @@
   .switch input:checked + span { background: #5A6E9E; }
   .switch input:checked + span::after { transform: translateX(20px); background: #E8EDF7; }
   details { color: #A9B6D3; font-size: 14px; }
+  .v { padding: 10px 0; border-top: 1px solid #33405C; }
+  .v:first-child { border-top: 0; }
+  .v a { color: #E8EDF7; font-weight: 600; text-decoration: none; }
+  .v a:hover { text-decoration: underline; }
+  .v .d { color: #8D9AB8; font-size: 13px; }
+  .v .w { color: #C0CBE2; font-size: 14px; margin-top: 2px; }
+  .v .h { color: #6D7A99; font-size: 11px; font-family: ui-monospace, Menlo, monospace; word-break: break-all; margin-top: 2px; }
   pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height: 260px; overflow: auto; color: #A9B6D3; }
   .note { color: #A9B6D3; font-size: 14px; }
 </style>
@@ -69,6 +76,12 @@
 
   <p class="note">The puck's settings and a seed kept on it stay as they are. The puck restarts when the new version is on.
     Connecting restarts the puck too, to read which version it runs.</p>
+
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:6px">Every version</div>
+    <div class="note" style="margin-bottom:10px">Newest first. Tap a version to download its file; flash it at address 0x0, or use the button above for the newest.</div>
+    <div id="versions" class="note">Loading…</div>
+  </div>
 
   <details><summary>What happened</summary><pre id="log"></pre></details>
 </main>
@@ -203,15 +216,36 @@ async function maybeAuto() {
   flash(port);
 }
 
+// Every version ever released, from release/versions.json (written by each release)
+async function listVersions() {
+  const box = $('versions');
+  try {
+    const r = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('GitHub answered ' + r.status);
+    const list = await r.json();
+    box.textContent = '';
+    for (const e of list) {
+      if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== 'puck-v' + e.version + '.bin') continue;
+      const row = document.createElement('div'); row.className = 'v';
+      const a = document.createElement('a'); a.href = RAW + e.file; a.textContent = 'v' + e.version; a.download = e.file;
+      const d = document.createElement('span'); d.className = 'd'; d.textContent = e.date ? '  ' + e.date : '';
+      const w = document.createElement('div'); w.className = 'w'; w.textContent = e.what || '';
+      const h = document.createElement('div'); h.className = 'h'; h.textContent = 'SHA-256 ' + e.sha256;
+      row.append(a, d, w, h); box.append(row);
+    }
+  } catch (e) { box.textContent = 'Could not read the list: ' + e.message; }
+}
+
 $('connect').onclick = connect;
 $('flash').onclick = () => flash();
 $('auto').checked = localStorage.getItem('puckAuto') === '1';
 $('auto').onchange = () => { localStorage.setItem('puckAuto', $('auto').checked ? '1' : '0'); maybeAuto(); };
 if (!('serial' in navigator)) status('This page needs Chrome or Edge on a computer, to reach the puck over USB.');
 else navigator.serial.addEventListener('connect', () => { log('A puck was plugged in.'); setTimeout(maybeAuto, 2500); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewest(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkNewest(); listVersions(); } });
 show();
 checkNewest();
+listVersions();
 setInterval(checkNewest, 120000);                     // GitHub allows this often without a sign-in
 </script>
 </body>
