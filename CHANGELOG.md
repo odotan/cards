@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.347 (2026-12-25)
+- **Fixed: the circle didn't know the screen's size in v1.0.346.** A code comment ran into the line that reads the screen's width and height, so the circle and its marbles were drawn at no size. It is back to the right size.
+- **Thrown marbles fly in arcs (Ofir 02:53):** a marble you throw keeps its sideways speed under full gravity, with almost no air drag, so it follows a curve like a real ball. For a moment after the throw it slides along the rim with little friction, and it bounces off the rim with a little more energy than a resting marble.
+- **Marbles settle quickly:** each marble sitting on the rim or the pile comes to rest within about two and a half seconds of being dropped or thrown, then stays put until something hits it. A marble in the air is never slowed this way.
+
 ## v1.0.346 (2026-12-25)
 The zoom into a screen is fast and light, and Colors is now in the circle (Ofir 02:21 to 02:52):
 - **Fast zoom:** opening a screen and going Back now take about a third of a second, down from over half a second. The zoom runs on real time, so a slow frame can't stretch it out the way it stretched to 10 or 20 seconds before. A tap opens a marble after 0.25 seconds, down from 0.3.
