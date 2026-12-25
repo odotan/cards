@@ -11,22 +11,22 @@
   // People, animals and things that can be a subject, or be held or placed in the scene.
   words.PEOPLE = ['girl', 'boy', 'father', 'mother', 'woman', 'man',
     'chef', 'farmer', 'dancer', 'baby', 'child', 'painter', 'sailor', 'gardener',
-    'baker', 'musician', 'teacher', 'nurse', 'scout', 'princess', 'king', 'queen', 'wizard', 'knight',
-    'grandmother', 'grandfather', 'aunt', 'uncle', 'sister', 'brother', 'student', 'doctor', 'pilot',
+    'baker', 'musician', 'teacher', 'nurse', 'scout', 'princess', 'king', 'queen', 'wizard', 'knight', 'aunt', 'uncle', 'sister', 'brother', 'student', 'doctor', 'pilot',
     'artist', 'singer', 'poet', 'writer', 'captain', 'shepherd', 'prince', 'bride', 'groom', 'clown',
     'juggler', 'skater', 'surfer', 'hiker', 'friend', 'builder', 'tailor',
-    'ranger', 'explorer', 'astronaut', 'firefighter', 'librarian', 'drummer'];
+    'ranger', 'explorer', 'astronaut', 'librarian', 'drummer'];
 
+  // v1.1.391 (Ofir 04:23): no animal that splits into two words (butterfly, goldfish, starfish...)
   words.ANIMALS = ['dog', 'horse', 'cat', 'fox', 'owl', 'deer', 'rabbit', 'goat', 'pony', 'duck', 'swan', 'lamb',
     'puppy', 'kitten', 'bear', 'cow', 'parrot', 'dolphin', 'turtle', 'eagle', 'lion', 'bird',
     'sheep', 'penguin', 'hen', 'chicken', 'rooster', 'pig', 'donkey', 'camel', 'zebra', 'giraffe',
-    'elephant', 'monkey', 'panda', 'koala', 'squirrel', 'hedgehog', 'otter', 'beaver', 'frog', 'butterfly',
+    'elephant', 'monkey', 'panda', 'koala', 'squirrel', 'hedgehog', 'otter', 'beaver', 'frog',
     'robin', 'peacock', 'flamingo', 'whale', 'tiger', 'kangaroo', 'hamster', 'raccoon', 'llama',
     'puffin', 'toucan', 'heron', 'stork', 'sparrow', 'finch', 'duckling', 'walrus', 'seal',
     'porcupine', 'chipmunk', 'badger', 'moose', 'reindeer', 'bison', 'alpaca', 'ram', 'gerbil', 'ferret',
-    'crab', 'starfish', 'seahorse', 'ladybug', 'bumblebee', 'firefly', 'caterpillar', 'snail', 'chameleon',
+    'crab', 'bumblebee', 'caterpillar', 'snail', 'chameleon',
     'meerkat', 'lemur', 'sloth', 'hippo', 'rhino', 'cheetah', 'koala bear', 'grizzly bear', 'cockatoo',
-    'parakeet', 'canary', 'goldfish', 'kingfisher', 'woodpecker', 'magpie'];
+    'parakeet', 'canary', 'woodpecker', 'magpie'];
 
   words.OBJECTS = ['lantern', 'boat', 'kite', 'bicycle', 'umbrella', 'balloon', 'cart', 'bench', 'lamp',
     'basket', 'ladder', 'guitar', 'mirror', 'chair', 'bell', 'flag', 'bag', 'hat', 'suitcase', 'vase',

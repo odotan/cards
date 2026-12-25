@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.391 (2026-12-25)
+No poem word splits into two real words any more (Ofir 04:23: "trapezes and keepsakes shouldn't be in the dictionary"). Written down, a word like keepsakes could be typed back as "keep sakes", which makes a different seed. 133 poem words are gone: trapezes, keepsakes and joined words like highways, keyboards, rainbows, sunflowers, handmade and waterproof, plus eight words whose only rhyme left with them (breezes, buckles, cards, frogs, moths, rafts, recliners, splints). Seven joined animal names (butterfly, firefly, goldfish, kingfisher, ladybug, seahorse, starfish), eleven joined relatives (grandmother, grandfather, godmother, godfather, stepmother, stepfather, classmate, schoolmate, playmate, teammate, babysitter) and three joined people (grandmother, grandfather, firefighter) are gone too. Grandma, grandpa, auntie and the rest stay. The reviewed list is phrase-to-seed-tools/bigdict/compounds.txt.
+
+12 words:
+- Charlie harnesses dark lakes  And later he chooses excited tranquil bakes  He treasures elastic white bonitos  But as his teacher serenades slippery grassy burritos
+- The frog taps lasting yellow fins  And as its auntie cherishes transparent orange bins  It nudges shiny heavenly flags  But as its grandma cheers for enchanted blue stags
+- With his grandpa Oscar lifts wacky gables  And soon he looks at hefty blue tables  With his grandma he rows tranquil invisible utensils  And yet he brightens compact golden pencils
+- Cheers for Paul  And his orange hall  He tames fabulous wobbly dunes  But his teacher reaches milky baboons  He praises fast magazines  And so he splashes mild silver limousines
+- At dawn Amelia sees playful yellow meteorites  As her grandma rinses serene red satellites  She sprinkles icy squishy chalets  But as she whistles witty bouquets
+
+24 words:
+- Meet Paul  And his chilly icy striped ball  With his best friend he sees slippery silver stereos  But he buys gorgeous patios  With his tutor he hugs triumphant sliders  And as he touches waxy pink spiders  With his grandma he reads about sandy transparent hams  Till he sculpts wintry rams  With his teacher he trails nutty pansies  And he harnesses glistening relaxed chimpanzees
+- Tonight the duckling rocks rare red clubs  And as its grandma finds bouncy dark shrubs  With its teacher it mends kindly rugs  Till it inspects radiant jugs  With its mother it looks at shadowy silver spoons  While it sews mysterious purple baboons  With its tutor it locates handy yellow chateaus  So it pats watchful glowing patios
+- At dusk the stork surprises bustling hatches  And so its little sister rocks luxurious furry thatches  With its auntie it praises hot brown goats  While it smells dusty choppy throats  With its grandpa it cherishes excited cheerful newts  So it studies festive pink flutes  With its nanny it buys dreamy quilted claws  But it celebrates nimble paws
+- In the kitchen Jane measures soft restful caps  But as her coach looks for pleasing verdant straps  She invents thick bongos  But her grandpa glimpses furry crows  She shepherds hearty white screws  As her nanny looks at chunky husky canoes  She locates tiled comfy telescopes  While her grandma picks groovy red ropes
+- Hooray for Jane  And her glittery blue plane  She rocks quilted crystalline coconuts  Till she hosts adorable huts  With her nanny she watches elastic hollow rhinos  And soon she entertains wintry white potatos  She counts stuffy shapes  And her auntie delights baggy golden grapes  With her grandma she touches angelic elevators  And yet she greets squishy thick gators
+
 ## v1.1.390 (2026-12-25)
 A double tap zooms smoothly now (Ofir 04:23). It eases in over a third of a second, the same speed and easing as opening a screen or going Back, and it's centred on where you tapped, so that spot stays under your finger.
 
