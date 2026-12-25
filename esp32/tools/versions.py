@@ -10,7 +10,7 @@ for m in re.finditer(r'^## v(\d+\.\d+\.\d+) \(([^)]*)\)[^\n]*\n(.*?)(?=^## |\Z)'
     body = re.sub(r'\s+', ' ', m.group(3)).strip()
     first = re.sub(r'^- ', '', body.split(' - ')[0]) if body else ''
     first = re.split(r'(?<=[.!?])\s', first)[0][:160]
-    notes[m.group(1)] = (m.group(2), first)
+    notes[m.group(1).split('.')[-1]] = (m.group(2), first)   # by the last number: 1.0.318 on and on became 1.1.N (Ofir 03:47)
 out = []
 for f in os.listdir(rel):
     m = re.fullmatch(r'puck-v(\d+\.\d+\.\d+)\.bin', f)
@@ -18,8 +18,8 @@ for f in os.listdir(rel):
     v = m.group(1)
     try: sha = open(os.path.join(rel, f + '.sha256')).read().split()[0]
     except OSError: continue
-    date, what = notes.get(v, ('', ''))
+    date, what = notes.get(v.split('.')[-1], ('', ''))
     out.append({'version': v, 'file': f, 'sha256': sha, 'date': date, 'what': what})
-out.sort(key=lambda e: [int(x) for x in e['version'].split('.')], reverse=True)
+out.sort(key=lambda e: [int(x) for x in e['version'].split('.')[2:]], reverse=True)
 json.dump(out, open(os.path.join(rel, 'versions.json'), 'w'), indent=0, ensure_ascii=False)
 print(len(out), 'versions')

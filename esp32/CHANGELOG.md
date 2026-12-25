@@ -3,13 +3,182 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
-## v1.0.343 (2026-12-25), development build
+## v1.2.10 (2026-12-25), development build
+
+The marbles are calmer (Ofir on 1.2.8: "very jittery... let's make them sticky, less attracted to each other. I
+think they snap too fast."), and the rest of Settings, Sign a payment and Seed by sound are built.
+
+- Marbles fall together at about a third of the old pull, are soft from the start, and settle by themselves.
+  Meeting slowly they lie still against each other with a little grip instead of bouncing; only a fast hit
+  bounces. A marble moves on the screen only by whole steps and stops when it is slow, so once they rest they
+  stay still.
+- Display: Capital letters, Inertia, Attraction, Brightness and Rotation, with the camera-style picker.
+- Colors: Palettes (Pastels, Nord, Catppuccin, Solarized, Dracula, the app's), Make one (seven colours from one
+  hue), My colors (tap a colour to turn it). The palette is kept across restarts.
+- Screensaver: Fall asleep (the eyes close, and sleep sounds play in headphones if on), then dim, then go dark,
+  each with its own time; Wait longer on a code; Sleep sounds Off or one of five, a tap plays a sample.
+- Sound: Sound test, Microphone (I2S or PDM), Set up again (asks first).
+- Security: Kept on the puck, Export to SD, Delete the seed, Erase SD and Factory reset, each asking first.
+- Learn: Phrase or seed?, Why it is safe, Verify it. Reset settings asks first and keeps the wallet.
+- Sign a payment: the puck shows a new lock as a QR code, the app scans it and plays the payment. Check before
+  you sign shows what is paid, to whom, the fee and the change, worked out from the payment itself, then Sign it
+  shows the signed payment as one QR code, or two.
+- Seed by sound and Load from SD open the wallet they bring.
+- QR codes have no square behind them (Ofir: "QRs should not have that white square around them"): the dark
+  modules sit straight on the screen, and the screen's colour is the quiet zone round the code. A screen with a
+  code is in a light look with dark writing at 7:1 or more; every code on the puck was read back by a decoder.
+- No white anywhere (Ofir: "white should never appear because it's not in the palette... all cards and all marbles
+  have a color and its inverse"). The picker's chosen number is the screen's own pair turned round, the version
+  label is in the base pair, and coin marbles take palette looks like every other marble, with the logo in the
+  marble's writing. A check in the build stops it if any colour outside the palettes and the base pair is used.
+
+## v1.2.8 (2026-12-25), development build, not on GitHub
+
+Create a wallet and Your wallet are built, all of them new 1.2 screens.
+
+- Any text: Your poem shows a new poem made on the puck. Tap a word to swap it for another from the same list,
+  Another poem makes a new one, and Use this poem goes on to Write it down.
+- Write it down shows the words while the puck stretches them into the key (with how far it has got), then
+  I wrote it down opens Your wallet.
+- Type my own and Type the words: a ring of letters round the glass, with digits and signs behind 123. Typing
+  words shows "Word 3 of 12" and up to three matching words to tap; none is picked for you. Use these words checks
+  the count and that the words add up.
+- Mnemonic phrase: 12 or 24 new words from the chip's random source, with New words to make others.
+- Spin a seed: a wheel of 32 numbers you swipe and fling. Each stop is mixed with the time and the chip's random
+  source; 26 spins make 12 words and 52 make 24.
+- Your wallet: Coins, a marble per coin in its own colours with its logo, each opening its address as a QR code in
+  Base blue on Base light blue, with Next address. Choose coins has a check mark for each of the 16 coins.
+  Watch key shows the QR code that Scan watch key in the app reads. Private key asks first, then shows each
+  chosen coin's key for 30 seconds and hides it. Hidden wallet types a passphrase on top of the words. Remove the
+  wallet asks first. Seed words and Your phrase show what the wallet came from.
+- A wallet kept on the puck opens at start.
+
+## v1.2.6 (2026-12-25), development build, not on GitHub
+
+The puck starts again as 1.2, with its screens written new from the screen map Ofir approved (Ofir 04:27 to
+04:44: "make a flowchart of all the screens and then you build each of those screens the right way"; "I don't
+need anything to carry over"). No 1.1 screen code is used; the 1.1 interface is kept in old-1.1/ui.c for the
+record. Only the words-to-seed math, sound transfer, storage and the board drivers stay.
+
+- One screen table, the map: every screen is a node listing its marbles and where each goes. Home, Create a
+  wallet (Any text, Mnemonic phrase, Spin a seed, On my phone), I have a wallet, Your wallet (Coins, Watch key,
+  Seed words, Your phrase, Hidden wallet, Private key, Remove the wallet), Sign a payment and Settings (Display,
+  Colors, Phrase, Screensaver, Sound, Security, Learn, Extras, Reset settings, About) are all there and can be
+  walked through. Screens not built yet say what they will hold and "Built next".
+- One marble part for every marble screen: real gravity scaled by Attraction, bouncing apart, settling, a touch
+  beside them brakes them, a drag throws one and it glides on with the feel of Inertia.
+- One way in: the pressed marble grows to fill the screen, the new screen is in that marble's colours, and its
+  marbles pop out where they rest. One way out: Back, pinned at the bottom centre, plays the same zoom backwards
+  into the marble you pressed. Going back, marbles start where they rested.
+- Colours mix the two looks of each palette colour (Ofir 04:46): normal, light with dark writing, and inverse,
+  dark with light writing. No two marbles on a screen look alike, and none looks like the screen. Home is always
+  Base blue.
+- Sizes from the shared style list: the marble most needed is biggest, none bigger than the cap, Back always the
+  same size, and every word fits its marble.
+- Home has the eyes, which follow the finger, look round on their own and blink. With no wallet: Create a wallet,
+  I have a wallet, Settings. With a wallet kept on the puck: Your wallet, Sign a payment, Settings (Watch key and
+  Addresses are inside Your wallet, the app thread's pick).
+- Settings > Phrase has the two check marks, Ignore punctuation and Ignore capitals, both on.
+- Settings > About shows the version. The version is also at the bottom right of every screen.
+- First start asks whether the picture is clear, with Try the other for the second kind of screen.
+- Phrase cleanup, the same as the app's js/seed.js (Ofir 04:39 to 04:41, like Electrum): NFKD, accents dropped,
+  any run of spaces one space, no space between two Chinese, Japanese or Korean characters. Ignore capitals
+  (on): lower case. Ignore punctuation (on): apostrophes dropped, and any other character that is not a letter,
+  a number or a space counts as a space. Checked against the app's own code: the same for 20 phrases in all
+  four settings, and the same seed words end to end (tests/host/norm-check.mjs). Tables by tools/fold_table.py.
+- The poem word lists are made again from the app's v1.1.391 lists, with no word that splits into two words.
+- Builds are numbered 1.2.N with the app, with no dash.
+
+## v1.1.343-9 (2026-12-25), development build, not on GitHub
+
+- Numbering (Ofir 03:47): every circle version is now 1.1.N, so the headings from v1.0.318 on read v1.1.N. Builds
+  already made keep the names they were made with. v1.0.317 stays the last square version.
+- The default base pair, Base blue #1C2840 and Base light blue #C8D3EA, now comes from the app's shared/settings.js
+  (SHARED_COLORS), the same place the app reads it. Pastels and the first start use it; the colours look the same.
+- One style list for the app and the puck (Ofir 03:57): the puck reads the app's shared/styles.js when it is built
+  (tools/styles_data.mjs, scaled from the app's 390-wide phone to the 360 screen), as it reads the settings.
+- Each screen opens in the colour of the marble you tapped, as in the app (Ofir 03:50): the marble grows into the
+  screen and the screen stays that colour, with its writing in the marble's dark colour. Back zooms out into that
+  same marble, and the screen before shows in its own colour again. Home is always Base blue. QR codes stay Base
+  blue on Base light blue on every screen.
+- No two marbles on a screen look alike, and none looks like the screen (Ofir 03:52): two colours closer than 25
+  (redmean distance) count as one, and when the palette runs out of different ones the rest come from the default
+  palette.
+- No marble is bigger than the style's biggest size, 76 here (Ofir 03:53), and Back is always the style's size at
+  the bottom.
+- Pickers look like the style's: the chosen one in a grey circle with white writing and, for numbers, an x after
+  it, as "3x"; the others plain.
+- Settings > Screensaver has a marble for each time, as in the app (Ofir 03:51): Fall asleep, Dim, Go dark and With
+  a code, the time written on each. A tap moves it on: 1 to 10 seconds, then 15 and 20, then every 10 seconds to 2
+  minutes, then off. Each counts from the step before; with Fall asleep off he stays awake. Sleep sounds is on the
+  same screen.
+
+## v1.1.343-8 (2026-12-25), development build, not on GitHub
+
+- Matching the app's v1.0.367:
+  - Settings > Screensaver holds the timings and Sleep sounds. Sleep sounds has Off and On and five kinds, all low with
+    no whistle: Soft breathing, Breathing with mm, Soft purr, Snore and Dreamy mix (the default). Tapping a kind
+    picks it and plays 9 seconds of it. Off, he still falls asleep, quietly.
+  - Display > Attraction, 1 to 5: how strongly the marbles fall (3, the default, is 0.65 of 1 g). Marbles bounce
+    apart more (they keep 0.72 of their closing speed, was 0.45), and going back each gets its own random nudge.
+  - The shared timings are longer: asleep after 30 s, dimmed 30 s later, off 60 s after that. The glide's friction
+    now comes from the shared list too.
+  - The version number is on a small light label. Extras > About no longer shows the GitHub address (Ofir 03:37).
+
+## v1.1.343-7 (2026-12-25), development build, not on GitHub
+
+- Matching the app's v1.0.359 and v1.0.360:
+  - Back sits at the bottom centre of the round screen on every screen. It doesn't fall, the other marbles can't push
+    it, and when it's dragged away and let go it slides back to its spot.
+  - The whistle after each snore is gone from the sleeping sounds (Ofir 03:21 found it annoying); no high tones.
+    New sleeping sounds come once Ofir picks one of the app's samples.
+  - The version number, alone and small, sits near the bottom edge, to the right, on every screen.
+
+## v1.1.343-6 (2026-12-25), development build, not on GitHub
+
+- Matching the app's v1.0.355 to v1.0.358:
+  - Sleeping sounds are the app's new cartoon ones, the same tones made on the puck: a purring snore in and a tiny
+    whistle out, a contented "hmm-mm" every third breath and a sleepy mumble every fifth, no hiss.
+  - Zoomed into a marble, the screen's marbles pop out where they rest, one after another 55 ms apart, over 0.3 s
+    with a small overshoot (the puck works out their resting places first, unseen).
+  - The eyes fall asleep first, after sleep_s with no touch (5 s for now), and the sleeping sounds start; the screen
+    dims dim_s later (5 s) and turns off off_s after that (10 s). These are Ofir's short test timings from the
+    shared settings list.
+  - The puck's touch screen senses one finger only, so it has no pinch.
+
+## v1.1.343-5 (2026-12-25), development build, not on GitHub
+
+- Zoomed into a marble, its screen's marbles pop out of the middle (Ofir 03:14), small at first, growing to their size
+  as they fly out, then settle; they no longer drop in from above. Coming back to a screen seen before, the marbles
+  are where they were, as before. A growing marble now always reaches its full size, so no word is cut at its edge.
+
+## v1.1.343-4 (2026-12-25), development build, not on GitHub
+
+- The puck's defaults now come from the app's shared/settings.js (Ofir 03:04: "the same setting that changes the both
+  of them"): Letters, Inertia and its drag table, dim and off times, and Sleep sounds. tools/settings_data.mjs writes
+  core/settings_defaults.h from it before each build. Sleep sounds is saved under the app's key, sleep_sounds.
+
+## v1.1.343-3 (2026-12-25), development build, not on GitHub
+
+- Sleeping sounds (Ofir 03:06). Once the eyes have closed, soft, sweet breathing plays in headphones: in about
+  1.5 s, out about 2 s with a quiet contented hum, never twice the same. Every few breaths something small happens at
+  random: a rustle of turning over, a sleepy "mm-hm", or a tiny squeaky yawn. It fades in, and stops at once on
+  waking. Settings > Sound > Sleep sounds turns it off (on by default). The board has no speaker, so it is heard
+  only with headphones in the jack. All of it is made by the puck from formulas, no recordings.
+
+## v1.1.343-2 (2026-12-25), development build, not on GitHub
+
+- The same feel as the app (Ofir 03:04). A hard throw can fly a marble off the edge of the screen; a pull like a spring
+  always brings it back, and then it glides to a stop as before. Zooming into a marble and back out takes about a
+  third of a second. A double tap beside the marbles goes up a level, the same as Back, with the same zoom out.
+
+## v1.1.343 (2026-12-25), development build
 
 - More inertia, and a setting for it (Ofir 02:15). A thrown marble glides further by default, and Display > Inertia
   sets how far, from 1 (short) to 5 (long), picked like the iOS camera zoom. The default, 3, glides a little longer
   than before.
 
-## v1.0.342 (2026-12-25), development build
+## v1.1.342 (2026-12-25), development build
 
 - Sing, a microphone game in Settings > Extras (Ofir 02:05). Hum or sing to fly a marble: a higher note lifts it, a
   lower one lets it down, and with no sound it sinks. Gates slide in from the right; float through their gaps for a
@@ -17,7 +186,7 @@ builds and are not versions. Every save after this bumps the last number (v0.0.2
   are. The range follows your voice, so a low or a high voice both work. Long press to leave. The pitch comes from
   the microphone with the YIN method (de Cheveigne and Kawahara, 2002), 80 to 1000 Hz.
 
-## v1.0.341 (2026-12-25), development build
+## v1.1.341 (2026-12-25), development build
 
 - Marble words are in normal case again (Ofir 02:04), at the bigger size. Display > Letters switches them to
   capitals: Aa or AA, picked like the iOS camera zoom (the chosen one in a gray circle). A marble is now always wide
@@ -27,13 +196,13 @@ builds and are not versions. Every save after this bumps the last number (v0.0.2
 - The eyes sleep (Ofir 02:04): while the screen is dimmed or the screensaver runs, the lids close slowly; the waking
   touch opens them.
 
-## v1.0.339 (2026-12-25), development build
+## v1.1.339 (2026-12-25), development build
 
 - A touch hits the brakes (Ofir 02:02). When the marbles are moving, floating in the screensaver or still settling, a
   touch anywhere slows them to a stop within a fraction of a second, and each stays where it stopped instead of
   falling back. In the screensaver that first touch only wakes the screen and stops them; the next tap presses.
 
-## v1.0.338 (2026-12-25), development build
+## v1.1.338 (2026-12-25), development build
 
 - An update page for the puck: https://odotan.github.io/cards/esp32/flash/ (Chrome or Edge on a computer, puck on
   its USB-C cable). It shows the newest version and the one on the puck, checks the file's SHA-256, and puts the
@@ -52,7 +221,7 @@ builds and are not versions. Every save after this bumps the last number (v0.0.2
 - New screen timing defaults (Ofir 01:57): dim after 20 seconds, then off 40 seconds later, with no screensaver step.
   A puck with the older timings saved takes these once; Settings can still change them.
 
-## v1.0.336 (2026-12-25), development build
+## v1.1.336 (2026-12-25), development build
 
 - The poem is the app's new one (v1.0.334). Each pair of lines rhymes on plural things from the app's big lists,
   with one or two describing words, the second sometimes a simple colour ("muddy sleepy figurines", "fluffy red
@@ -67,14 +236,14 @@ builds and are not versions. Every save after this bumps the last number (v0.0.2
   the other marbles, then stops and stays where it ended. A fast throw slides about a second, a gentle one about
   half a second; a marble put down without a throw stays where it is put, as before.
 
-## v1.0.333 (2026-12-25), development build
+## v1.1.333 (2026-12-25), development build
 
 - **The eyes follow a finger.** While a finger is on the screen, dragging a marble or anywhere else, both pupils look
   at it, looking less far when it is close; without a touch they look around as before (Ofir 01:35).
 - **The eyes stay true circles.** A blink is now a lid that slides down and up over each eye, instead of squashing
   the eye flat for a moment.
 
-## v1.0.331 (2026-12-25), development build
+## v1.1.331 (2026-12-25), development build
 
 The animations from Ofir's late notes, and the rest of them.
 
@@ -96,7 +265,7 @@ The animations from Ofir's late notes, and the rest of them.
 - **More ways back:** Back on the watch key question, on "Sent?", and while the seed is being made (it stops and
   goes back to the text) (22:51).
 
-## v1.0.329 (2026-12-24), development build
+## v1.1.329 (2026-12-24), development build
 
 Ofir's notes from 22:20 to 01:09, the puck's part.
 
@@ -119,13 +288,13 @@ Ofir's notes from 22:20 to 01:09, the puck's part.
 - **Coin marbles in high contrast.** Light logos and tickers on each coin's colour, deepened until the pair reaches
   at least 4.5 to 1, the contrast measure the palettes are checked with (00:45).
 
-## v1.0.326 (2026-12-24), development build
+## v1.1.326 (2026-12-24), development build
 
 - **Microphone picker as the iOS camera's zoom picker.** No dark pill around the two microphones. The one not chosen is
   just its number; the chosen one has a gray circle round it. Tap the other one, or swipe, and the circle moves to it
   (Ofir 22:16). This is how small either-or choices look on the puck from now on.
 
-## v1.0.325 (2026-12-24), development build
+## v1.1.325 (2026-12-24), development build
 
 - **Letters on a quarter arc at the left edge.** The full ring of letters is gone from Type my words and from typing
   your own text. The letters sit on a rounded band along the left edge, about seven at a time; slide them up or down
@@ -133,12 +302,12 @@ Ofir's notes from 22:20 to 01:09, the puck's part.
   too). Typing your own text has "space" after z. The A-B-C columns (List) stay as they were. The middle has more
   room now.
 
-## v1.0.324 (2026-12-24), development build
+## v1.1.324 (2026-12-24), development build
 
 - **Home mark back to option 4 as drawn.** The solid light puck with the small hole near its top, as on the preview
   Ofir picked, not in the middle; the hole sits on the up-down centre line, so the two sides mirror exactly.
 
-## v1.0.323 (2026-12-24), development build
+## v1.1.323 (2026-12-24), development build
 
 - **Change a word of the poem.** "Tap a word to change it" sits above the poem. Tap a describing word (a feeling
   or a colour) or a rhyming word, and a list of the others that fit there rolls up, with the word's line above it;
@@ -150,7 +319,7 @@ Ofir's notes from 22:20 to 01:09, the puck's part.
   it faint, not by ringing the chosen ones. The logo and ticker on each coin marble are the marble's own colour made
   deep (or pale, on a dark marble), like the palette's pairs.
 
-## v1.0.321 (2026-12-24), development build
+## v1.1.321 (2026-12-24), development build
 
 - **Home mark is option 4.** Ofir picked it from the four on the preview page: a solid light puck with the ball
   as a hole, the start-up ring and ball turned inside out. Ofir asked for it "absolutely symmetric", so the hole

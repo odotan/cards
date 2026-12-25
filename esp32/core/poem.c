@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "poem.h"
+#if __has_include("settings_defaults.h")
+#include "settings_defaults.h"
+#endif
 #include "pbkdf2.h"
 #include "bip39.h"
 #include "memzero.h"
@@ -197,17 +200,79 @@ double poem_make(int words, uint32_t (*rnd)(void), char *out, size_t cap) {
         if ((i == 0 || (i >= 2 && out[i - 1] == ' ' && out[i - 2] == ' ') || out[i - 1] == '\n') && out[i] >= 'a' && out[i] <= 'z') out[i] = (char)(out[i] - 32);
     return best;
 }
-size_t phrase_normalise(const char *in, char *out, size_t cap) {
-    size_t o = 0; bool sp = false;
-    for (; *in && o + 1 < cap; in++) {
-        unsigned char c = (unsigned char)*in;
-        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') { sp = o > 0; continue; }
-        if (sp) { out[o++] = ' '; sp = false; if (o + 1 >= cap) break; }
-        out[o++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
-    }
-    out[o] = 0;
-    return o;
+/* The phrase cleanup, the same as the app's js/seed.js cleanPhrase (Ofir 2026-12-25 04:39 and 04:41), like
+   Electrum's normalize_text:
+     1. Unicode NFKD, so an accented letter is a plain letter and its accent mark (always)
+     2. Ignore capitals (on by default): lower case
+     3. accent marks dropped (always)
+     4. Ignore punctuation (on by default): apostrophes dropped ("don't" is "dont"); any other character that is
+        not a letter, a number or a space becomes a space, so punctuation, symbols and emoji don't count
+     5. any run of spaces becomes one, none at either end (always)
+     6. no space between two Chinese, Japanese or Korean characters (always, as Electrum)
+   Steps 1 and 2 use core/fold_table.h, made by tools/fold_table.py, for Latin, Greek, Cyrillic, punctuation and
+   the other forms listed there; past those, a character is kept as it is. The puck's keyboard types only plain
+   letters, so its phrases never reach that edge. */
+#include "fold_table.h"
+static uint32_t utf8_next(const char **p) {                 /* one code point; a broken byte is taken as it is */
+    const unsigned char *s = (const unsigned char *)*p; uint32_t c = s[0]; int n = 0;
+    if (c >= 0xF0 && c < 0xF8) { c &= 7; n = 3; } else if (c >= 0xE0 && c < 0xF0) { c &= 15; n = 2; } else if (c >= 0xC0 && c < 0xE0) { c &= 31; n = 1; }
+    for (int k = 1; k <= n; k++) { if ((s[k] & 0xC0) != 0x80) { *p += 1; return s[0]; } c = (c << 6) | (s[k] & 63); }
+    *p += n + 1; return c;
 }
+static bool in_ranges(const uint32_t (*r)[2], size_t n, uint32_t c) {   /* binary search in sorted [first, last] ranges */
+    size_t lo = 0, hi = n;
+    while (lo < hi) { size_t m = (lo + hi) / 2; if (c < r[m][0]) hi = m; else if (c > r[m][1]) lo = m + 1; else return true; }
+    return false;
+}
+static bool is_space_cp(uint32_t c) {                       /* what JavaScript's \s matches */
+    return c == ' ' || (c >= 9 && c <= 13) || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A) ||
+           c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000 || c == 0xFEFF;
+}
+static bool is_apostrophe(uint32_t c) { return c == '\'' || c == 0x2018 || c == 0x2019 || c == 0x02BC; }
+static bool is_cjk(uint32_t c) {                            /* the app's CJK ranges */
+    return (c >= 0x1100 && c <= 0x11FF) || (c >= 0x2E80 && c <= 0x2FDF) || (c >= 0x2FF0 && c <= 0x303F) || (c >= 0x3040 && c <= 0x31FF) ||
+           (c >= 0x3200 && c <= 0x9FFF) || (c >= 0xA960 && c <= 0xA97F) || (c >= 0xAC00 && c <= 0xD7FF) || (c >= 0xF900 && c <= 0xFAFF) ||
+           (c >= 0xFF00 && c <= 0xFFEF);
+}
+typedef struct { char *out; size_t cap, o; bool space; uint32_t last; } clean_out;
+static void emit(clean_out *w, uint32_t c, bool ignore_punct) {   /* steps 3 to 6 for one character */
+    if (in_ranges(MARK, MARK_N, c)) return;
+    if (ignore_punct && is_apostrophe(c)) return;
+    if (is_space_cp(c) || (ignore_punct && !in_ranges(WORD, WORD_N, c))) { w->space = w->o > 0; return; }
+    char b[4]; int n;
+    if (c < 0x80) { b[0] = (char)c; n = 1; }
+    else if (c < 0x800) { b[0] = (char)(0xC0 | c >> 6); b[1] = (char)(0x80 | (c & 63)); n = 2; }
+    else if (c < 0x10000) { b[0] = (char)(0xE0 | c >> 12); b[1] = (char)(0x80 | (c >> 6 & 63)); b[2] = (char)(0x80 | (c & 63)); n = 3; }
+    else { b[0] = (char)(0xF0 | c >> 18); b[1] = (char)(0x80 | (c >> 12 & 63)); b[2] = (char)(0x80 | (c >> 6 & 63)); b[3] = (char)(0x80 | (c & 63)); n = 4; }
+    bool sp = w->space && !(is_cjk(w->last) && is_cjk(c));
+    if (w->o + n + (sp ? 1 : 0) + 1 > w->cap) return;      /* full: the rest is left off */
+    if (sp) w->out[w->o++] = ' ';
+    memcpy(w->out + w->o, b, (size_t)n); w->o += (size_t)n; w->space = false; w->last = c;
+}
+size_t phrase_normalise_with(const char *in, char *out, size_t cap, bool ignore_caps, bool ignore_punct) {
+    if (!cap) return 0;
+    clean_out w = { out, cap, 0, false, 0 };
+    while (*in) {
+        uint32_t c = utf8_next(&in);
+        if (c >= 'A' && c <= 'Z') { emit(&w, ignore_caps ? c + 32 : c, ignore_punct); continue; }
+        const char *to = NULL;
+        if (c >= 0x80) for (size_t k = 0; k < FOLD_N; k++) if (FOLD[k].cp == c) { to = ignore_caps ? FOLD[k].low : FOLD[k].keep; break; }
+        if (to) { while (*to) emit(&w, utf8_next(&to), ignore_punct); continue; }
+        emit(&w, c, ignore_punct);
+    }
+    out[w.o] = 0;
+    return w.o;
+}
+/* The two check marks in Settings > Phrase, shared with the app (shared/settings.js ignore_caps and
+   ignore_punct), both on by default */
+#ifndef SET_DEF_IGNORE_CAPS
+#define SET_DEF_IGNORE_CAPS 1
+#endif
+#ifndef SET_DEF_IGNORE_PUNCT
+#define SET_DEF_IGNORE_PUNCT 1
+#endif
+bool phrase_ignore_caps = SET_DEF_IGNORE_CAPS, phrase_ignore_punct = SET_DEF_IGNORE_PUNCT;
+size_t phrase_normalise(const char *in, char *out, size_t cap) { return phrase_normalise_with(in, out, cap, phrase_ignore_caps, phrase_ignore_punct); }
 static const uint8_t SALT[] = "hiu-phrase-v1";
 void phrase_stretch_begin(phrase_stretch *s, const char *n) {
     _Static_assert(sizeof(PBKDF2_HMAC_SHA256_CTX) <= sizeof s->ctx, "ctx");

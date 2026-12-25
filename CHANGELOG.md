@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.10 (2026-12-25)
+A puck release; the page is unchanged apart from this number.
+
+- Puck v1.2.10: the puck's screens written new from the screen map, with calmer marbles, QR codes with no square behind them and no white anywhere.
+
 ## v1.2.9 (2026-12-25)
 I have a wallet, the scanner and the watch wallet, written new.
 

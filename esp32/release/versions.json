@@ -476,6 +476,13 @@
 "what": "**Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the signed payment, the watch key, the Wi-Fi codes) the one l"
 },
 {
+"version": "1.2.10",
+"file": "puck-v1.2.10.bin",
+"sha256": "df9ce1235aa83396337c3a732e1bf9d184f047f4250415faf630981c492b6f69",
+"date": "2026-12-24",
+"what": "**Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the signed payment, the watch key, the Wi-Fi codes) the one l"
+},
+{
 "version": "0.0.9",
 "file": "puck-v0.0.9.bin",
 "sha256": "130cad1fb0b98ab12df63400ac3cfa72e86776d079e19d103d1618aece49381e",
@@ -490,6 +497,13 @@
 "what": "**The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about 15 mm, too small for a phone camera to focus on)."
 },
 {
+"version": "1.2.8",
+"file": "puck-v1.2.8.bin",
+"sha256": "5d8a5e994d636f97b001dbfe8da05cb764638f8e4797263fc23afba7bd3aba3e",
+"date": "2026-12-24",
+"what": "**The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about 15 mm, too small for a phone camera to focus on)."
+},
+{
 "version": "0.0.7",
 "file": "puck-v0.0.7.bin",
 "sha256": "c4a7b10b657d8fa33c436ace3f68597dce2aa11f9178a422a779d3d1396b7093",
@@ -500,6 +514,13 @@
 "version": "0.0.6",
 "file": "puck-v0.0.6.bin",
 "sha256": "f007e00122f35dccf9554afa99ae061c6cda702568efcfc2f6d16f4ff7371ac1",
+"date": "2026-12-24",
+"what": "**Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new random key and shows it as a QR code, the lock."
+},
+{
+"version": "1.2.6",
+"file": "puck-v1.2.6.bin",
+"sha256": "5f8f7ad853a3d29e5c66a6d2979c446e8fed3ca876b9772603149958e62261c6",
 "date": "2026-12-24",
 "what": "**Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new random key and shows it as a QR code, the lock."
 },
