@@ -102,8 +102,8 @@
     home: () => ({ zoom: 1.1, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
       txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
-      txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, act: scan },
-      txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
+      txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, go: 'scan', pre: scanPre },
+      txt() ? { label: 'Scan watch key', r: 52, c: 1, go: 'scan', pre: scanPre } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
     ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
     colors: () => ({ zoom: 1.75, title: 'COLORS', sub: 'Tap a color to change it', balls: (cw || []).map((q, i) => ({ label: 'Color ' + (i + 1), r: 40, pair: q, go: 'color', pre: () => { cwi = i; } }))
       .concat([
@@ -111,6 +111,7 @@
         { label: 'Add a color', r: 40, c: 2, go: 'color', pre: () => { const q = cw[cw.length - 1]; cw.push([q[0], q[1]]); cwi = cw.length - 1; } },
         { label: 'Make a palette', r: 44, c: 3, go: 'make', pre: () => { made = null; madeNames = 'Loading…'; setTimeout(rollPalette, 0); } },
         { label: 'Default colors', r: 38, c: 1, act: () => { if (window.APP_PALETTE) { cw = window.APP_PALETTE.defaults(); show(); } } }]) }),
+    scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, balls: [] }),
     color: () => { const q = (cw && cw[cwi]) || ['#C8D3EA', '#1C2840']; return { zoom: 1.4, title: 'COLOR ' + (cwi + 1), sub: contrastLine(q), tintPair: q, balls: [
       { label: 'Card color', r: 56, pair: [q[0], q[1]], act: () => pickColor(0) },
       { label: 'Writing color', r: 56, pair: [q[1], q[0]], act: () => pickColor(1) }]
@@ -160,7 +161,7 @@
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
       { label: 'Type my words', r: 88, c: 3, act: () => { clearBox(); go('type'); } },
-      { label: 'Scan a QR code', r: 64, c: 1, act: scan }] }),
+      { label: 'Scan a QR code', r: 64, c: 1, go: 'scan', pre: scanPre }] }),
   };
 
   /* ---------- what the marbles do ---------- */
@@ -171,7 +172,33 @@
   function setBox(v) { const t = $('a_txt'); if (!t) return; t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
   function newWords(bits) { const H = window.HIU; if (H && H.generateMnemonic) words = H.generateMnemonic(H.wordlist, bits); }
   let pendingScan = false;
-  function scan() { const U = window.WALLET_UI; if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } }
+  // v1.0.354 (Ofir 03:07): scanning is a screen of the circle, with the camera in a round window in the middle of it.
+  // Any QR code goes into the phrase box (a watch key, BIP39 words or a private key), as the old scan sheet did, and a
+  // code in several parts is read part by part. No Zoom button: the code is read as it is.
+  let camView = null, camBox = null, camJoin = null, camMsg = '';
+  function scan() {
+    const U = window.WALLET_UI;
+    if (!(U && U.camera)) { if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } return; }
+    scanPre(); go('scan');
+  }
+  function scanPre() { camMsg = 'Point the camera at a watch key, BIP39 words or a private key'; }
+  function camStart() {
+    const U = window.WALLET_UI; if (!U || !U.camera || camView) return;
+    camBox = document.createElement('div'); camBox.id = 'cz_cam'; root.append(camBox); placeCam();
+    camJoin = U.camera.joiner(); let last = '', done = false;
+    camView = U.camera.view(camBox, text => {
+      if (done || !text || text === last) return; last = text;
+      const r = camJoin.add(text);
+      if (!r.done) { camMsg = 'Read ' + r.have + ' of ' + r.total + ' parts. Keep the camera on the code'; redraw(); return; }
+      done = true; setTimeout(() => { camStop(); pendingScan = txt(); setBox(String(r.text).trim()); goBack(); }, 500);
+    });
+  }
+  function camStop() { if (camView) { try { camView.stop(); } catch (e) {} } camView = null; if (camBox) camBox.remove(); camBox = null; }
+  function placeCam() {
+    if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2, cy = H / 2 - R * .08;
+    camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
+    camBox.hidden = busy() || zt < 1;
+  }
   function ui(name) { const U = window.WALLET_UI; if (U && U[name]) U[name](); }
   function openDetails(id) { showCards(); const d = $(id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
   function classic() { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); }
@@ -244,6 +271,7 @@
   function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
   function show(restore) {
     cur = S[stack[stack.length - 1]](); age = 0;
+    if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
@@ -479,7 +507,7 @@
       cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
       y += rows * lh * k();
     }
-    if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy - R * .08 + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
@@ -522,6 +550,7 @@
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }
+    placeCam();
     draw();
     dimNow += ((asleep === 2 ? .82 : asleep === 1 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }

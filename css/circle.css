@@ -16,3 +16,38 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_return { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 700; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; display: grid; place-items: center; box-shadow: 0 3px 6px #00000040, 0 10px 24px #00000059; cursor: pointer; }
 #cz_return[hidden] { display: none; }
 @media print { #cz_app, #cz_return { display: none !important; } }
+
+/* v1.0.354 (Ofir 03:07): the camera inside the circle, a round window; the same camera parts as the old scan sheet */
+#cz_cam { position: absolute; z-index: 3; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #C8D3EA55; }
+#cz_cam[hidden] { display: none; }
+#cz_cam .w_err { font-size: 14px; font-weight: 600; color: #E5484D; filter: brightness(1.1); }
+#cz_cam .w_err:empty { display: none; }
+#cz_cam .w_steps { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.4; display: flex; flex-direction: column; gap: 6px; }
+#cz_cam .w_cam { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #000; }
+#cz_cam .w_cam[hidden] { display: none; }
+#cz_cam .w_cam video { width: 100%; height: 100%; object-fit: cover; }
+#cz_cam .w_aim { position: absolute; inset: 18%; border: 2px solid #ffffffcc; border-radius: 14px; }
+#cz_cam .w_aim { transition: opacity .2s; }
+#cz_cam .w_cam video { transform-origin: 50% 50%; }
+#cz_cam .w_aim.w_off { opacity: 0; }
+/* The square drawn on a QR code as soon as the camera sees it (v1.0.261). */
+#cz_cam .w_found { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .15s; }
+#cz_cam .w_found.w_on { opacity: 1; }
+#cz_cam .w_found polygon { fill: #C8D3EA33; stroke: #C8D3EA; stroke-width: 3; stroke-linejoin: round; transition: all .08s linear; }
+#cz_cam .w_found.w_read polygon { fill: #C8D3EA66; stroke-width: 4; }
+/* One button for each back camera (v1.0.263). */
+/* Lenses like the iPhone Camera app (v1.0.272): small grey round buttons with 0.5 and 1 at the bottom; the one in use
+   is larger, says 1x and has a grey circle. The front camera switch sits at the bottom right. */
+#cz_cam .w_cams { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; display: flex; align-items: center; gap: 10px;
+  padding: 4px 8px; border-radius: 24px; background: #1C284040; }
+#cz_cam .w_cams[hidden] { display: none; }
+#cz_cam .w_camB { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #1C284099; color: #C8D3EAcc;
+  font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#cz_cam .w_camB.w_sel { width: 40px; height: 40px; font-size: 13px; font-weight: 700; color: #C8D3EA; background: #1C2840cc; }
+#cz_cam .w_camB.w_sel span::after { content: "\00d7"; }
+#cz_cam .w_flip { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: #1C284099; color: #C8D3EA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#cz_cam .w_flip[hidden] { display: none; }
+#cz_cam .w_cam { border-radius: 50%; width: 100%; height: 100%; aspect-ratio: auto; }
+#cz_cam .w_small, #cz_cam .w_err { position: absolute; left: 0; right: 0; bottom: 18%; text-align: center; color: #C8D3EA; font: 600 13px Inter, system-ui, sans-serif; padding: 0 12%; }
+#cz_cam .w_small:empty { display: none; }
