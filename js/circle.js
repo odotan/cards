@@ -16,17 +16,20 @@
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
-  const CAPS_KEY = 'phraseToSeed.capitals';
-  const capsOn = () => { try { return localStorage.getItem(CAPS_KEY) === '1'; } catch (e) { return false; } };
-  function toggleCaps() {
-    const on = !capsOn(); try { if (on) localStorage.setItem(CAPS_KEY, '1'); else localStorage.removeItem(CAPS_KEY); } catch (e) {}
-    const b = balls.find(q => q.label === 'Capitals'); if (b) b.note = on ? 'On' : 'Off';
-  }
+  // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
+  // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] } };
+  const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
+  const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
+  const capsOn = () => getSet('caps') === 1;
+  function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
+  function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
+  const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
   // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
-  const STEP_KEY = 'phraseToSeed.tapZoom', STEPS = [10, 20, 30, 50, 100, 200];
-  const tapStep = () => { try { const v = +localStorage.getItem(STEP_KEY); return STEPS.includes(v) ? v : 30; } catch (e) { return 30; } };
+  const STEPS = [10, 20, 30, 50, 100, 200];
+  const tapStep = () => { const v = getSet('tapzoom'); return STEPS.includes(v) ? v : 30; };
   function nextStep() {
-    const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; try { localStorage.setItem(STEP_KEY, String(v)); } catch (e) {}
+    const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; putSet('tapzoom', v);
     const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
   }
   // v1.0.346 (Ofir 02:21): Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
@@ -83,8 +86,11 @@
       { label: 'Verify it', r: 46, c: 5, act: () => openDetails('w_verify') },
       { label: 'About', r: 42, c: 0, go: 'about' },
       { label: 'Classic view', r: 42, c: 7, act: classic },
-      { label: 'Capitals', r: 44, c: 5, note: capsOn() ? 'On' : 'Off', act: toggleCaps },
-      { label: 'Double-tap zoom', r: 46, c: 6, note: '+' + tapStep() + '%', act: nextStep }] }),
+      { label: 'Display', r: 50, c: 5, go: 'display' }] }),
+    display: () => ({ zoom: 1.3, title: 'DISPLAY', sub: 'Tap one to change it', balls: [
+      { label: 'Letters', r: 54, c: 0, note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
+      { label: 'Inertia', r: 50, c: 2, note: String(inertia() + 1), act: nextInertia },
+      { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
@@ -264,7 +270,7 @@
     }
     // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
     for (const b of balls) {
-      const f = b.touch ? Math.exp(-(b.glide > 0 ? 3 : 17) * dt) : Math.exp(-.12 * dt); b.vx *= f; b.vy *= f;
+      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Display > Inertia sets how far a throw slides, as on the puck b.vx *= f; b.vy *= f;
       // v1.0.337, v1.0.347: a marble that sits on the rim or the pile comes to rest within about two seconds of being dropped
       // or thrown, so nobody waits for it; a marble in the air is never slowed this way
       if (b.touch && b.rest > 1.1 && !(drag && b === drag.b) && !(grow && b === grow.b) && !(b.glide > 0)) {
@@ -523,7 +529,7 @@
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
-      b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k()));
+      b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k())) * [.5, .75, 1, 1.4, 2][inertia()];
     }
     drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped(b)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }

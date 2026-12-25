@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.352 (2026-12-25)
+Same settings and defaults as the puck (Ofir 03:04):
+- **Display:** Settings now has a Display marble, as on the puck, holding Letters, Inertia and Double-tap zoom. Tap one to change it; its choice shows under its name.
+- **Letters:** Normal or Capitals, Normal by default. The choice is saved under the puck's setting name, so a phone that had Capitals turned on in v1.0.340 starts over in Normal.
+- **Inertia:** 1 (short) to 5 (long), 3 by default, as on the puck. It sets how long a thrown marble slides along the rim, using the puck's own slowing-down numbers.
+- **One list for both:** the settings and their defaults are in one file, shared/settings.js, that the app reads and the puck's build can read too, so one change updates both.
+
 ## v1.0.351 (2026-12-25)
 For now the version shows again on the first screen, just below the blue circle, so it is in view at the normal zoom (Ofir 03:02). It moves with the circle when you zoom, and it is still in Settings > About.
 
