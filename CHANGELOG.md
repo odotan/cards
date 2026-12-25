@@ -2,7 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
-## v1.2.392 (2026-12-25)
+## v1.2.1 (2026-12-25)
+Numbered 1.2.1 (Ofir 04:33: "Actually, it's called 1.2.1"): under 1.2 the last number starts again at 1, so the next ones are 1.2.2, 1.2.3 and on. It went out as 1.2.392 a minute earlier, then was renamed.
+
 Version 1.2 starts fresh (Ofir 04:31: "a start fresh blank version that we start building from there"). The app is called Puck now. This page shows only the base screen: the puck circle in base blue on base light blue, the eyes that look round, follow your finger and blink, and the version at the bottom right.
 
 The screens come back one at a time, built fresh from the version 1.2 screen map once it's approved. The phrase-to-seed core, the poem generator and word lists, keys, signing, addresses, the pinned libraries and the shared looks and defaults (shared/styles.js, shared/settings.js) stay in the repo as they are. Versions 1.0 (the square cards) and 1.1 (the first circles, last one 1.1.391) are in the git history.
