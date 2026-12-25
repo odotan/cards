@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.340 (2026-12-25)
+Marble names are back in normal case, like "Create a wallet", at the same bigger size (Ofir 02:04). A new Capitals marble in Settings switches them to capitals and back; it shows On or Off under its name, and the choice is saved on this device. Screen titles stay as they were.
+
 ## v1.0.339 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 

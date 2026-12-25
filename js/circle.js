@@ -15,6 +15,13 @@
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
+  // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
+  const CAPS_KEY = 'phraseToSeed.capitals';
+  const capsOn = () => { try { return localStorage.getItem(CAPS_KEY) === '1'; } catch (e) { return false; } };
+  function toggleCaps() {
+    const on = !capsOn(); try { if (on) localStorage.setItem(CAPS_KEY, '1'); else localStorage.removeItem(CAPS_KEY); } catch (e) {}
+    const b = balls.find(q => q.label === 'Capitals'); if (b) b.note = on ? 'On' : 'Off';
+  }
   const S = {
     home: () => ({ zoom: 1.2, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
@@ -31,7 +38,8 @@
       { label: 'Why it is safe', r: 50, c: 6, act: () => openDetails('w_why') },
       { label: 'Verify it', r: 46, c: 5, act: () => openDetails('w_verify') },
       { label: 'About', r: 42, c: 0, go: 'about' },
-      { label: 'Classic view', r: 42, c: 7, act: classic }] }),
+      { label: 'Classic view', r: 42, c: 7, act: classic },
+      { label: 'Capitals', r: 44, c: 5, note: capsOn() ? 'On' : 'Off', act: toggleCaps }] }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
@@ -284,8 +292,8 @@
       const [paper, ink] = P[ci], pc = hx(paper);
       x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
-      const px = b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(true);
-      const L = wrap(b.label.toUpperCase(), r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
+      const px = b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
+      const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
       if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
@@ -296,7 +304,7 @@
       const [paper, ink] = P[shrink.c % P.length], pc = hx(paper);
       x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
-      x.globalAlpha = Math.max(0, (shrink.t - .55) / .45); x.fillStyle = ink; x.font = font('600', 14); caps(true); x.fillText(b.label.toUpperCase(), bx, by); caps(false); x.globalAlpha = 1;
+      x.globalAlpha = Math.max(0, (shrink.t - .55) / .45); x.fillStyle = ink; x.font = font('600', 14); caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, bx, by); caps(false); x.globalAlpha = 1;
     }
   }
   function loop(t) {
