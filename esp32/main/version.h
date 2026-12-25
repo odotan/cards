@@ -1,1 +1,1 @@
-#define PUCK_VERSION "1.0.342"
+#define PUCK_VERSION "1.0.343"

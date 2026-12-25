@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.343 (2026-12-25), development build
+
+- More inertia, and a setting for it (Ofir 02:15). A thrown marble glides further by default, and Display > Inertia
+  sets how far, from 1 (short) to 5 (long), picked like the iOS camera zoom. The default, 3, glides a little longer
+  than before.
+
 ## v1.0.342 (2026-12-25), development build
 
 - Sing, a microphone game in Settings > Extras (Ofir 02:05). Hum or sing to fly a marble: a higher note lifts it, a

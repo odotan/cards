@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.343 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- Puck: thrown marbles glide further, with a Display > Inertia setting.
+
 ## v1.0.342 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
