@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.401)
+# Puck firmware: handoff (2026-12-25, after v1.1.402)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.401, one commit, web + esp32/,
-  release/puck-v1.1.401.bin, sha256 9b815eb59d27508df93737f61d3de9055b8e907aa2400d95f0d7bbfb8027d67c.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.402, one commit, web + esp32/,
+  release/puck-v1.1.402.bin, sha256 41ca4c932cdde19b91d2903b21d5b9dc88f6cce377b15eb5e1ef716e01c6e0b1.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,10 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.402 changed
+- Eyelids: eye_lids() draws both lids into one shared 30x30 buffer from STY_LID_* (shared/styles.js eyelids), only when lid_t changes. Web: eyes() in js/circle.js, same rule. Host test: tests/host/render11/ey.c.
+- Web only: bottom_arc.edge_px, the stroke round the circle; Inertia friction line in js/circle.js restored.
 
 ## What 1.1.401 changed
 - Arc: arc_make()/add_back()/arc_back_and()/arc_split() take no top; DOME_TOP is shared/styles.js bottom_arc.top (312).
@@ -70,8 +74,6 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
   circle.js GLOSS and html.flat). FLAT=1 ./walk draws every screen flat: look at those too when you change a screen.
 - Check a payment: Hold to sign is the right half of the arc, so the whole address shows.
 - Build: dl.espressif.com can be blocked; install ESP-IDF's Python parts from PyPI and set IDF_PYTHON_CHECK_CONSTRAINTS=no.
-- Seen, not changed: in js/circle.js the line that applies friction ("b.vx *= f") sits inside a // comment, so Display >
-  Inertia changes only how long a throw glides on the web.
 
 ## What 1.1.397 changed (the shared-source work)
 - shared/menu.js (app) drives Home, home_kept, Settings, Display, Sound, Security, Extras, Colors, Factory reset:

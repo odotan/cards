@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.402 (2026-12-25)
+A line round the whole circle, and two eyelids that shut together.
+
+- A stroke in the circle's own colour goes all the way round it, across the bottom arc too (Ofir 09:26), so on every screen the circle reads as whole and Welcome stands out from the page. Its width is one value in shared/styles.js.
+- The eyes have two lids, one from above and one from below, like visors that shut together in front (Ofir 09:27), for a blink and for falling asleep and waking. The shape, the colours and the times are in shared/styles.js, and the puck draws the same.
+- The eyes are the palette's own light colour, as on the puck.
+- Interaction > Inertia works again in the web app: since 1.1.397 it had no effect here.
+- Puck 1.1.402: esp32/release/puck-v1.1.402.bin (sha256 41ca4c932cdde19b91d2903b21d5b9dc88f6cce377b15eb5e1ef716e01c6e0b1).
+
 ## v1.1.401 (2026-12-25)
 One bottom arc everywhere, and Interaction in Settings.
 

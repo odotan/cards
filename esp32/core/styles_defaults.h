@@ -1,7 +1,14 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: fef9fba1eff8a9475073a874d9ec254184a70f63d5b3e1a4319e0a877a051a53 */
+/* SHA-256 of shared/styles.js: 47487b4a929d88d197bfea55c092925d2bde298f33e0a19e3e510b3767488e4f */
 #pragma once
 #define STY_MARBLE_MAX_R 76
+#define STY_LID_SHADE 0.100f
+#define STY_LID_SHADE_FRONT 0.220f
+#define STY_LID_EDGE 0.620f
+#define STY_LID_BLINK_DOWN_MS 160
+#define STY_LID_BLINK_UP_MS 200
+#define STY_LID_SLEEP_MS 1500
+#define STY_LID_WAKE_MS 280
 #define STY_CHOICE_QUIET 158   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */
 #define STY_PICKER_GAP 9
 #define STY_PICKER_OFF 28

@@ -124,7 +124,19 @@ window.SHARED_STYLES = {
   "word_px": 15,
   "arrow_px": 13,
   "arrow_stroke": 2.6,
+  "edge_px": 3,
+  "edge_note": "Ofir 2026-12-25 09:26: a stroke round the whole circle, so that it reads as a full circle and the arc doesn't look bitten off its edge. The stroke is the circle's own colour, edge_px wide, just inside its edge, and the bottom arc stops at it. Web app only: on the puck the glass itself is the edge.",
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
+ },
+ "eyelids": {
+  "shade": 0.1,
+  "shade_front": 0.22,
+  "edge": 0.62,
+  "blink_down_ms": 160,
+  "blink_up_ms": 200,
+  "sleep_ms": 1500,
+  "wake_ms": 280,
+  "note": "Ofir 2026-12-25 09:27: two lids like visors, one from above and one from below, that shut together in front; approved 09:29 from previews/eyelid-two-visors.gif. The eye is a ball seen from the front. A lid turned by b, 0 to 90 degrees, has its edge at height cos(b) * sqrt(1 - u * u) on both sides of the middle line, u being the way across over the eye's radius, so both edges meet on the middle line. b goes along t * t * (3 - 2 * t) of its time. A lid is the screen's own colour with shade, and shade_front more where the ball is nearest, of the eye's colour in it; its edge, and the hairline round an eye that is shutting, have edge of it"
  },
  "arcs": {
   "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."

@@ -18,6 +18,9 @@ o.push('/* styles_defaults.h - made by tools/styles11_data.mjs from the app\'s s
 o.push(`/* SHA-256 of shared/styles.js: ${sha} */`);
 o.push('#pragma once');
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
+const L = S.eyelids;   /* the two visors over the eyes (Ofir 2026-12-25 09:27) */
+for (const k of ['shade', 'shade_front', 'edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
+for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);
 o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.quiet_ink') * 255)}   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
 o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);

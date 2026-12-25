@@ -1,8 +1,15 @@
 [
 {
+"version": "1.1.402",
+"file": "puck-v1.1.402.bin",
+"sha256": "41ca4c932cdde19b91d2903b21d5b9dc88f6cce377b15eb5e1ef716e01c6e0b1",
+"date": "2026-12-25",
+"what": "Two eyelids that shut together."
+},
+{
 "version": "1.1.401",
 "file": "puck-v1.1.401.bin",
-"sha256": "74cda04600066796e9ce3be5c2d08736cf80cea34f40323913d06159a5876c81",
+"sha256": "9b815eb59d27508df93737f61d3de9055b8e907aa2400d95f0d7bbfb8027d67c",
 "date": "2026-12-25",
 "what": "One bottom arc, coins you drop, and marbles that lie still."
 },

@@ -68,7 +68,7 @@
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, PM = ST.poem || { line_height: 1.3, gap: .85 };
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ shade: .1, shade_front: .22, edge: .62, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -116,15 +116,16 @@
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; its word or arrow is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6 }, ST.bottom_arc || {});
+  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6, edge_px: 3 }, ST.bottom_arc || {});
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   function arcPlace(b, cx, cy, R) {
     const e = easeOut(Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)));
     b.x = cx; b.y = cy + ARC.top * R + b.r + (1 - e) * (1 - ARC.top) * R; b.vx = b.vy = 0;
   }
+  const EDGE = () => ARC.edge_px * k();
   function drawArc(b, cx, cy, R, fill, on) {
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
-    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
+    x.save(); x.beginPath(); x.arc(cx, cy, R - EDGE() * R / (D / 2), 0, Math.PI * 2); x.clip();   // v1.1.402 (Ofir 09:26): the circle's own colour stays as a stroke all the way round, across the arc too
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS));
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
@@ -560,7 +561,8 @@
     }
     // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
     for (const b of balls) {
-      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Interaction > Inertia sets how far a throw slides, as on the puck b.vx *= f; b.vy *= f;
+      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Interaction > Inertia sets how far a throw slides, as on the puck
+      b.vx *= f; b.vy *= f;   // v1.1.402: this line had slipped into the note above in 1.1.397, so Inertia did nothing here
       // v1.0.337, v1.0.347: a marble that sits on the rim or the pile comes to rest within about two seconds of being dropped
       // or thrown, so nobody waits for it; a marble in the air is never slowed this way
       if (b.touch && b.rest > 1.1 && !(drag && b === drag.b) && !(grow && b === grow.b) && !(b.glide > 0)) {
@@ -631,7 +633,7 @@
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
         if (b.go === stack[L + 1]) continue;
-        if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
+        if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
         const pp = b.pair || P[(b.c || 0) % P.length], pc = hx(pp[0]);
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill();
@@ -654,23 +656,31 @@
     }
     const q = Math.min(1, dt * 9); look.x += (look.tx - look.x) * q; look.y += (look.ty - look.y) * q;
     if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = 2.5 + Math.random() * 4; }
-    if (look.blink > 0) look.blink = Math.max(0, look.blink - dt / .16);
+    if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
   function eyes(cx, cy) {
-    // v1.0.331: each eye is always a true circle; a blink is a lid that slides down inside it, and the pupil stays inside the white
-    // v1.0.355: asleep as on the puck: the lids close slowly over the eyes and open quickly on the waking touch
-    eyeSleep += ((asleep ? 1 : 0) - eyeSleep) * Math.min(1, lastDt * (asleep ? 1.4 : 10));
-    const r = 15 * k(), gap = 8 * k(), lid = Math.max(eyeSleep, calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI));
+    // v1.0.331: each eye is always a true circle, and the pupil stays inside it
+    // v1.1.402 (Ofir 09:27): two lids like visors, from above and from below, that shut together in front, for a blink and
+    // for falling asleep and waking, as on the puck. The shape, the colours and the times are shared/styles.js eyelids
+    eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
+    const gone = (1 - look.blink) * (LID.blink_down_ms + LID.blink_up_ms), bl = calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * (LID.blink_down_ms + LID.blink_up_ms) / LID.blink_up_ms;
+    const r = 15 * k(), gap = 8 * k(), t = Math.max(eyeSleep, bl), open = Math.cos(t * t * (3 - 2 * t) * Math.PI / 2), bg = hx(NAVY), eye = hx(BACK_C), edge = mix(bg, eye, LID.edge);
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
-      x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill(); x.clip();
+      x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.save(); x.clip();
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
-      if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
+      x.restore();
+      if (t > 0) {
+        const g = x.createRadialGradient(ex, cy, 0, ex, cy, r); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, mix(bg, eye, LID.shade + LID.shade_front * (GLOSS ? Math.sqrt(1 - i * i / 64) : 1)));
+        x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); if (open > .002) { x.moveTo(ex + r, cy); x.ellipse(ex, cy, r, r * open, 0, 0, Math.PI * 2); } x.fillStyle = g; x.fill('evenodd');
+        x.beginPath(); if (open > .002) x.ellipse(ex, cy, r, r * open, 0, 0, Math.PI * 2); else { x.moveTo(ex - r, cy); x.lineTo(ex + r, cy); } x.lineWidth = r / 15; x.strokeStyle = edge; x.stroke();
+      }
       x.restore();
       // v1.1.393 (Ofir 07:16): a super thin outline, a fifteenth of the eye's radius (1 px at the usual size), so an eye's
       // edge still shows when a marble of a similar colour slides under it
       // v1.1.394 (Ofir 07:21): the outline is painted with the circle's own fill (the same gradient, so the exact colour
       // at that spot), so with nothing under the eyes it can't be seen, and over a marble it shows
       x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.lineWidth = r / 15; x.strokeStyle = circGrad || NAVY; x.stroke();
+      if (t > 0) { const al = x.globalAlpha; x.globalAlpha = al * Math.min(1, t * 4); x.strokeStyle = edge; x.stroke(); x.globalAlpha = al; }   // shutting, the hairline shows round the lids
       }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';

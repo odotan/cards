@@ -4957,26 +4957,53 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
    10 px line, ball 26 across), drawn at any size. */
 /* Ofir 00:45, 01:24 and 01:35: the mark is two eyes at the top. While a finger is on the screen, dragging a marble
    or anywhere else, both pupils look at it; otherwise now and then they glide to a new spot, and once in a while the
-   eyes blink. A blink is a lid that slides down and up over the eye, so the eye stays a true circle. */
+   eyes blink. The lids are two visors, one from above and one from below, that shut together in front (Ofir 2026-12-25 09:27;
+   shared/styles.js eyelids has the shape and the times, the web app draws the same). The eye stays a true circle. */
 #define EYE_EDGE 1                                          /* the eye's outline, outside its disc, so the lid never covers it */
 static lv_obj_t *eye_w[2], *eye_p[2], *eye_l[2]; static lv_timer_t *eye_timer; static uint32_t eye_next;
 static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from the eye's middle, now and wanted */
 #define EYE_R 15
 #define EYE_PR 7
-static void eye_lid(void *o, int32_t v) { lv_obj_set_height(o, v); }
+static uint8_t lid_buf[4 * 4 * EYE_R * EYE_R];             /* both eyes have the same lids, so they are drawn once */
+static lv_color_t eye_bg, eye_ink, eye_edge; static float lid_t = -1;   /* lid_t: how far shut the lids are drawn, 0 to 1 */
+static float lid_cover(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
+/* Draws the lids t of the way shut, only when that changed. No angles are worked out for a pixel: the edge's height is
+   cos(b) * sqrt(1 - u * u), and the distance to it is taken across the edge, so the line is as thick everywhere. */
+static void eye_lids(float t) {
+    t = lid_cover(t); if (t == lid_t || !eye_l[0]) return;
+    lid_t = t;
+    float open = cosf(t * t * (3 - 2 * t) * 1.5707963f); if (open < 0.001f) open = 0;
+    lv_color32_t *px = (lv_color32_t *)lid_buf;
+    for (int x = 0; x < 2 * EYE_R; x++) {
+        float u = (x + 0.5f) / EYE_R - 1, w = sqrtf(LV_MAX(0.0f, 1 - u * u)), e = open * w, sl = w > 0.05f ? open * u / w : 20 * open, n = EYE_R / sqrtf(1 + sl * sl);
+        for (int y = 0; y < 2 * EYE_R; y++) {
+            float v = fabsf((y + 0.5f) / EYE_R - 1), rr = u * u + v * v, d = (v - e) * n, in = lid_cover((1 - sqrtf(rr)) * EYE_R + 0.5f);
+            float line = lid_cover(1.1f - fabsf(d)), lid = LV_MAX(line, lid_cover(d + 0.5f)), z = flat ? 1 : sqrtf(LV_MAX(0.0f, 1 - rr));
+            float m = STY_LID_SHADE + STY_LID_SHADE_FRONT * z; m += (STY_LID_EDGE - m) * line;
+            px[y * 2 * EYE_R + x] = lv_color_to_32(lv_color_mix(eye_ink, eye_bg, (uint8_t)(m * 255)), t > 0 ? (uint8_t)(in * lid * 255) : 0);
+        }
+    }
+    lv_color_t ring = lv_color_mix(lv_color_mix(eye_ink, eye_bg, (uint8_t)(STY_LID_EDGE * 255)), eye_edge, (uint8_t)(LV_MIN(1.0f, t * 4) * 255));
+    for (int e = 0; e < 2; e++) if (eye_l[e]) { lv_obj_update_flag(eye_l[e], LV_OBJ_FLAG_HIDDEN, t <= 0); lv_obj_invalidate(eye_l[e]); lv_obj_set_style_outline_color(eye_w[e], ring, 0); }
+}
 /* Ofir 02:04: the eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
    quickly on the waking touch */
-static int sleep_stage; static float eye_sleep; static bool eyes_asleep;   /* eyes_asleep: set by sleep_check */
+static int sleep_stage; static float eye_sleep; static uint32_t eye_blink, eye_last; static bool eyes_asleep;   /* eye_blink: when a blink began, 0 for none */    /* eyes_asleep: set by sleep_check */
 static void eye_tick(lv_timer_t *t) {
     if (!eye_p[0] || !eye_p[1]) return;
     bool sleepy = (mm_saver || sleep_stage >= 1 || eyes_asleep) && !(lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED);
-    if (sleepy || eye_sleep > 0.01f) {
-        eye_sleep += ((sleepy ? 1.0f : 0.0f) - eye_sleep) * (sleepy ? 0.04f : 0.3f);
-        if (!sleepy && eye_sleep < 0.01f) eye_sleep = 0;
-        for (int e = 0; e < 2; e++) { lv_anim_delete(eye_l[e], eye_lid); eye_lid(eye_l[e], (int32_t)lrintf(eye_sleep * 2 * EYE_R)); }
-        sleep_sound(sleepy && set_sleepsnd && eye_sleep > 0.6f);   /* soft breathing once the eyes are shut */
-        if (sleepy) return;
+    uint32_t gone = lv_tick_elaps(eye_last); eye_last = lv_tick_get(); gone = LV_MIN(gone, 100u);
+    eye_sleep = lid_cover(eye_sleep + (sleepy ? (float)gone / STY_LID_SLEEP_MS : -(float)gone / STY_LID_WAKE_MS));
+    float bl = 0;
+    if (eye_blink) {
+        uint32_t t = lv_tick_elaps(eye_blink);
+        if (t < STY_LID_BLINK_DOWN_MS) bl = (float)t / STY_LID_BLINK_DOWN_MS;
+        else if (t < STY_LID_BLINK_DOWN_MS + STY_LID_BLINK_UP_MS) bl = 1 - (float)(t - STY_LID_BLINK_DOWN_MS) / STY_LID_BLINK_UP_MS;
+        else eye_blink = 0;
     }
+    eye_lids(LV_MAX(eye_sleep, bl));
+    sleep_sound(sleepy && set_sleepsnd && eye_sleep > 0.6f);       /* soft breathing once the eyes are shut */
+    if (sleepy) return;
     float reach = EYE_R - EYE_PR - 1.5f;
     lv_indev_t *in = lv_indev_get_next(NULL); bool down = in && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED;
     uint32_t now = lv_tick_get();
@@ -4997,10 +5024,7 @@ static void eye_tick(lv_timer_t *t) {
     float ang = lv_rand(0, 359) * 0.0174533f, rr = lv_rand(30, 100) / 100.0f * reach;
     eye_tx = cosf(ang) * rr; eye_ty = sinf(ang) * rr;
     if (lv_rand(0, 4) == 0) { eye_tx = 0; eye_ty = 0; }      /* sometimes straight ahead */
-    if (lv_rand(0, 4) == 0) for (int e = 0; e < 2; e++) {    /* a blink */
-        lv_anim_t b; lv_anim_init(&b); lv_anim_set_var(&b, eye_l[e]); lv_anim_set_exec_cb(&b, eye_lid);
-        lv_anim_set_values(&b, 0, 2 * EYE_R); lv_anim_set_duration(&b, 90); lv_anim_set_playback_duration(&b, 110); lv_anim_start(&b);
-    }
+    if (lv_rand(0, 4) == 0) eye_blink = LV_MAX(now, 1u);     /* a blink */
     eye_next = now + 900 + lv_rand(0, 2200);
 }
 static void eye_gone(lv_event_t *e) {
@@ -5012,6 +5036,7 @@ static void eye_gone(lv_event_t *e) {
 static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
     (void)k;
     int gap = 6;
+    eye_bg = NAVY; eye_ink = LIGHT; eye_edge = sheen_at(cy); eye_blink = 0; eye_last = lv_tick_get(); lid_t = -1;
     eye_x[0] = eye_x[1] = eye_tx = -4; eye_y[0] = eye_y[1] = eye_ty = -4;   /* up and to the left at first */
     for (int e = 0; e < 2; e++) {
         int ex = cx + (e ? EYE_R + gap / 2 : -(EYE_R + gap / 2));
@@ -5019,19 +5044,17 @@ static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
         lv_obj_set_size(w, 2 * EYE_R, 2 * EYE_R); lv_obj_set_pos(w, ex - EYE_R, cy - EYE_R);
         lv_obj_set_style_radius(w, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(w, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(w, LIGHT, 0); lv_obj_remove_flag(w, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-        lv_obj_set_style_clip_corner(w, true, 0);
         lv_obj_set_style_outline_width(w, EYE_EDGE, 0); lv_obj_set_style_outline_pad(w, 0, 0);   /* a hairline round the eye, in */
-        lv_obj_set_style_outline_color(w, sheen_at(cy), 0); lv_obj_set_style_outline_opa(w, LV_OPA_COVER, 0);   /* the page's own colour there: unseen on the page, the eye's edge over a marble (Ofir 07:16, 07:21) */
+        lv_obj_set_style_outline_color(w, eye_edge, 0); lv_obj_set_style_outline_opa(w, LV_OPA_COVER, 0);   /* the page's own colour there: unseen on the page, the eye's edge over a marble (Ofir 07:16, 07:21) */
         lv_obj_t *p = eye_p[e] = lv_obj_create(w); lv_obj_remove_style_all(p);
         lv_obj_set_size(p, 2 * EYE_PR, 2 * EYE_PR); lv_obj_set_pos(p, EYE_R - EYE_PR - 4, EYE_R - EYE_PR - 4);
         lv_obj_set_style_radius(p, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_t *l = eye_l[e] = lv_obj_create(w); lv_obj_remove_style_all(l);   /* the lid, closed to nothing */
-        lv_obj_set_size(l, 2 * EYE_R, 0); lv_obj_set_pos(l, 0, 0);
-        lv_obj_set_style_bg_opa(l, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(l, lv_color_lighten(NAVY, 14), 0);
+        lv_obj_t *l = eye_l[e] = lv_canvas_create(w); lv_canvas_set_buffer(l, lid_buf, 2 * EYE_R, 2 * EYE_R, LV_COLOR_FORMAT_ARGB8888);   /* the two lids */
         lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(w, eye_gone, LV_EVENT_DELETE, NULL);
     }
+    eye_lids(eye_sleep);                                    /* still asleep if they were */
     eye_next = lv_tick_get() + 1200;
     if (!eye_timer) eye_timer = lv_timer_create(eye_tick, 33, NULL);
 }

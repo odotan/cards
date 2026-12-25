@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.402 (2026-12-25)
+
+Two eyelids that shut together.
+
+- The eyes have two lids like visors, one from above and one from below, that meet in front (Ofir 09:27), for a blink and
+  for falling asleep and waking. The shape, the colours and the times come from shared/styles.js, as in the web app. The
+  lids are drawn once for both eyes, and only while they move.
+- The stroke round the circle in web app 1.1.402 is not needed here: the glass is the edge.
+
 ## v1.1.401 (2026-12-25)
 
 One bottom arc, coins you drop, and marbles that lie still.
