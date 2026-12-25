@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.355 (2026-12-25)
+Sleeping is sweeter (Ofir 03:11):
+- **Eyes:** they fall asleep as on the puck. The lids close slowly over the eyes, and open quickly at the touch that wakes them. The sleepy curves and the z's are gone.
+- **Sounds:** the breathing hiss is gone. Each breath is now a soft purring little snore in and a tiny whistle out, like a cartoon sleeper. Every third breath there is a contented "hmm-mm", and every fifth a sleepy mumble. They are plain tones made in the page, and a little louder than before.
+
 ## v1.0.354 (2026-12-25)
 Scanning is part of the circle now (Ofir 03:07). Scan watch key on the first screen, and Scan a QR code under I have a wallet, zoom into a Scan screen in that marble's colour, with the camera in a round window in its middle and a Back marble below. It reads any QR code into the phrase box, a watch key, BIP39 words or a private key, as the old scan sheet did. A code in several parts is read part by part, and the screen says how many parts it has. Once the code is read, the circle zooms back out and the wallet's cards open. The camera starts the moment the zoom ends and stops as you leave. As before, there is no Zoom button: the code is read as it is, and the lens buttons and the flip button sit inside the round window when the phone has them.
 

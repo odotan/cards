@@ -29,34 +29,37 @@
   // wakes. While asleep, soft sleeping sounds play (Display > Sleep sounds), made here with Web Audio, no recordings.
   let idle = 0, asleep = 0, wokeAt = 0, actx = null, snore = null;
   function poke(e) { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); stopSnore(); } if (!actx && e && e.type === 'pointerdown') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) {} } else if (actx && actx.state === 'suspended') actx.resume(); }
-  function noiseBuf() { const n = actx.sampleRate * 2, b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = .97 * last + .03 * (Math.random() * 2 - 1); d[i] = last * 4; } return b; }
-  function breath(t0) {   // one breath: a soft rising in, a little pause, a sighing out
-    const src = actx.createBufferSource(); src.buffer = snore.buf; src.loop = true;
-    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .7; const gn = actx.createGain(); gn.gain.value = 0;
-    src.connect(f); f.connect(gn); gn.connect(snore.out);
-    f.frequency.setValueAtTime(700, t0); f.frequency.linearRampToValueAtTime(900, t0 + 1.5); f.frequency.setValueAtTime(520, t0 + 1.8); f.frequency.exponentialRampToValueAtTime(260, t0 + 4.2);
-    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.35, t0 + 1.5); gn.gain.linearRampToValueAtTime(.05, t0 + 1.75);
-    gn.gain.linearRampToValueAtTime(.55, t0 + 1.95); gn.gain.exponentialRampToValueAtTime(.001, t0 + 4.2);
-    src.start(t0); src.stop(t0 + 4.4);
+  // v1.0.355 (Ofir 03:11): cartoon sleeping sounds, sweet and a little funny, with no hiss: a soft purring snore in,
+  // a tiny whistle out, and now and then a contented "hmm-mm" or a sleepy mumble. All plain tones, made right here.
+  function tone(type, f0, f1, t0, len, vol, opt) {
+    const o = actx.createOscillator(), gn = actx.createGain(), lp = actx.createBiquadFilter(); o.type = type; lp.type = 'lowpass'; lp.frequency.value = (opt && opt.lp) || 2400;
+    o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+    if (opt && opt.wob) { const v = actx.createOscillator(), vg = actx.createGain(); v.frequency.value = opt.wob; vg.gain.value = opt.wobAmt || f0 * .05; v.connect(vg); vg.connect(o.frequency); v.start(t0); v.stop(t0 + len + .05); }
+    if (opt && opt.purr) { const a = actx.createOscillator(), ag = actx.createGain(); a.frequency.value = opt.purr; ag.gain.value = vol * .6; a.connect(ag); ag.connect(gn.gain); a.start(t0); a.stop(t0 + len + .05); }
+    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + len * ((opt && opt.att) || .35)); gn.gain.linearRampToValueAtTime(0, t0 + len);
+    o.connect(lp); lp.connect(gn); gn.connect(snore.out); o.start(t0); o.stop(t0 + len + .05);
   }
-  function hum(t0) {   // now and then a sweet sleepy "mmm"
-    const o = actx.createOscillator(), gn = actx.createGain(), v = actx.createOscillator(), vg = actx.createGain(); o.type = 'sine';
-    o.frequency.setValueAtTime(230, t0); o.frequency.exponentialRampToValueAtTime(170, t0 + .9); v.frequency.value = 5.5; vg.gain.value = 4; v.connect(vg); vg.connect(o.frequency);
-    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.08, t0 + .12); gn.gain.exponentialRampToValueAtTime(.001, t0 + 1); o.connect(gn); gn.connect(snore.out);
-    o.start(t0); v.start(t0); o.stop(t0 + 1.05); v.stop(t0 + 1.05);
+  function breath(t0) {   // a little purring snore in, a pause, then a tiny whistle out: "rrrr... fweee"
+    tone('sawtooth', 95, 120, t0, 1.3, .16, { lp: 480, purr: 22, att: .6 });
+    tone('sine', 820, 1250, t0 + 1.6, .55, .05, { att: .3 });
+    tone('sine', 1250, 900, t0 + 2.15, .5, .04, { att: .1 });
   }
-  function rustle(t0) {   // tossing and turning: a few soft brushes of noise
-    for (let i = 0; i < 3; i++) { const src = actx.createBufferSource(); src.buffer = snore.buf; const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + i * 300; f.Q.value = 1.2; const gn = actx.createGain(), s0 = t0 + i * .22;
-      gn.gain.setValueAtTime(0, s0); gn.gain.linearRampToValueAtTime(.25, s0 + .06); gn.gain.exponentialRampToValueAtTime(.001, s0 + .3); src.connect(f); f.connect(gn); gn.connect(snore.out); src.start(s0, Math.random()); src.stop(s0 + .35); }
+  function hum(t0) {   // a contented "hmm-mm"
+    tone('triangle', 260, 240, t0, .32, .09, { wob: 6, wobAmt: 6, lp: 1200 });
+    tone('triangle', 230, 190, t0 + .36, .5, .08, { wob: 5, wobAmt: 6, lp: 1100 });
+  }
+  function rustle(t0) {   // a sleepy mumble: a few soft, wobbly syllables
+    const notes = [340, 300, 380, 280];
+    notes.forEach((f, i) => tone('triangle', f, f * .9, t0 + i * .16, .14, .06, { lp: 900, att: .3 }));
   }
   function startSnore() {
     if (!actx || snore || getSet('sleep_sounds') !== 1 || calm) return;
     if (actx.state === 'suspended') actx.resume();
-    const out = actx.createGain(); out.gain.value = .22; out.connect(actx.destination);
-    snore = { buf: noiseBuf(), out, n: 0, timer: 0 };
+    const out = actx.createGain(); out.gain.value = .5; out.connect(actx.destination);
+    snore = { out, n: 0, timer: 0 };
     const next = () => { if (!snore) return; const t = actx.currentTime + .05; breath(t); snore.n++;
-      if (snore.n % 4 === 2) hum(t + 4.3); if (snore.n % 7 === 5) rustle(t + 4.4);
-      snore.timer = setTimeout(next, 5200 + Math.random() * 900); };
+      if (snore.n % 3 === 2) hum(t + 3.0); if (snore.n % 5 === 4) rustle(t + 3.1);
+      snore.timer = setTimeout(next, 4200 + Math.random() * 700); };
     next();
   }
   function stopSnore() { if (!snore) return; clearTimeout(snore.timer); try { snore.out.gain.setTargetAtTime(0, actx.currentTime, .08); const o = snore.out; setTimeout(() => o.disconnect(), 400); } catch (e) {} snore = null; }
@@ -207,7 +210,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
-  let lastDt = 0, circGrad = null, dimNow = 0;
+  let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
@@ -453,18 +456,15 @@
   }
   function eyes(cx, cy) {
     // v1.0.331: each eye is always a true circle; a blink is a lid that slides down inside it, and the pupil stays inside the white
-    const r = 15 * k(), gap = 8 * k(), lid = asleep ? 1 : calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI);
+    // v1.0.355: asleep as on the puck: the lids close slowly over the eyes and open quickly on the waking touch
+    eyeSleep += ((asleep ? 1 : 0) - eyeSleep) * Math.min(1, lastDt * (asleep ? 1.4 : 10));
+    const r = 15 * k(), gap = 8 * k(), lid = Math.max(eyeSleep, calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI));
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
       x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill(); x.clip();
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
       if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
       x.restore();
-      if (asleep) { x.strokeStyle = '#E6ECF7'; x.lineWidth = 2 * k(); x.lineCap = 'round'; x.beginPath(); x.arc(ex, cy - r * .1, r * .55, .15 * Math.PI, .85 * Math.PI); x.stroke(); } }
-    if (asleep) {   // little z's drifting up from the sleeping eyes
-      const t = performance.now() / 1000; x.fillStyle = '#E6ECF7'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      for (let i = 0; i < 3; i++) { const p = ((t * .35 + i / 3) % 1); x.globalAlpha = Math.sin(p * Math.PI) * .9; x.font = '600 ' + Math.round((10 + p * 10) * k()) + 'px Inter, system-ui, sans-serif'; x.fillText('z', cx + r * 2.2 + p * 26 * k(), cy - r - p * 46 * k()); }
-      x.globalAlpha = 1;
-    }
+      }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
