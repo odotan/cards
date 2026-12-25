@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.357 (2026-12-25)
+- **Pinch a marble again (Ofir 03:15):** two fingers that both start on the same marble make it bigger or smaller, as in v1.0.344. A pinch anywhere else zooms the view. A spread with your fingers around a marble that opens a screen, past about 1.6 times, opens that screen with the usual zoom. A pinch out on a screen past the first still goes Back.
+- **First screen (Ofir 03:16):** the "Phrase to seed" title and the line under it are gone from inside the circle, where the marbles covered them. The name shows under the circle, with the version.
+
 ## v1.0.356 (2026-12-25)
 After zooming into a marble, its marbles no longer drop in from above (Ofir 03:14). They were inside it all along, so each one pops out right where it rests, one after another, growing from nothing with a little bounce, and stays still. The first screen still drops its marbles in when the app opens.
 

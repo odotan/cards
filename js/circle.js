@@ -498,9 +498,12 @@
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const ty = top + (cur.eyes ? 76 : 44) * k();
     if (cur.eyes) { if (!calm) lookStep(lastDt, cx, top + 36 * k()); eyes(cx, top + 36 * k()); }
-    caps(true); x.fillStyle = INK; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false);
+    // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
+    // its name is under the circle with the version
+    const above = !!cur.eyes;
+    if (!above) { caps(true); x.fillStyle = INK; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false); }
     let y = ty + 26 * k();
-    if (cur.sub) { x.fillStyle = SOFT; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
+    if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
     if (cur.lines) {   // the poem, wrapped to the circle's width
       x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
       for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 26 * k(); } y += 12 * k(); }
@@ -569,7 +572,7 @@
   function pdown(e) {
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
-    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, on = drag ? drag.b : [...touches.values()].map(under).find(Boolean) || null; if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1 }; pinch.mode = !pinch.b ? 'zoom' : pinch.b.go && !calm ? 'open' : 'resize'; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
+    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1 }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
   }
@@ -612,6 +615,9 @@
         // pinching the circle below 80% goes Back, and anything less springs back to normal size
         if (performance.now() - q.t0 < 260 && Math.abs(q.f - 1) < .12) { if (grow && grow.manual) grow = null; zoomOut(); return; }
         if (q.mode === 'open' && grow && grow.manual) { if (grow.t > .33) grow.manual = false; else { grow.manual = false; grow.back = true; } }
+        // v1.0.357 (Ofir 03:15): two fingers both on one marble resize it again; a spread with the fingers around a marble
+        // that opens a screen, past 1.6 times, opens that screen
+        if (q.mode === 'zoom' && q.mid && uz > 1.6 && !grow && !shrink) { const b = q.mid; uz = 1; layoutEditor(); press(b); return; }
         if (q.mode === 'zoom' && stack.length > 1) { if (uz < .8) goBack(uz); else if (uz < 1) springBack = true; }
       }
       return;
