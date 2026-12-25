@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.361 (2026-12-25)
+The shared settings list now also holds the puck's gliding friction for each Inertia level, so both builds read their Inertia feel from one place. Nothing changes in how the app looks or moves.
+
 ## v1.0.360 (2026-12-25)
 - **No whistle (Ofir 03:21):** the little whistle after each snore is gone, since it got annoying. The soft purring snore, the "hmm-mm" and the mumble stay until you pick new sleep sounds from three samples.
 - **Version in the corner (Ofir 03:22):** the version number now sits alone in the screen's bottom right corner, on every screen, as just the number (like 1.0.360). "Phrase to seed" stays under the first circle.
