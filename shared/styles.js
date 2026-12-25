@@ -6,10 +6,6 @@
    base pair (shared/settings.js has the default pair). */
 /* SHARED-STYLES-JSON */
 window.SHARED_STYLES = {
- "surface": {
-  "flat": false,
-  "note": "Ofir 2026-12-25 08:32: the Screensaver screen looks flat, and everything might look like that. true: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow. One switch for the web app and the puck; previews first, then his word"
- },
  "marble": {
   "max_r": 82,
   "min_label_px": 13,

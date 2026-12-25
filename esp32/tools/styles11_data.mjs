@@ -38,7 +38,6 @@ o.push(`#define STY_DOME_FADE_TO ${num(D.arrow_fade[1], 'dome.arrow_fade').toFix
 o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
 o.push(`#define STY_DOME_ARROW_PX ${px(D.arrow_px, 'dome.arrow_px')}   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */`);
 o.push(`#define STY_DOME_ARROW_STROKE ${Math.max(1, Math.round(num(D.arrow_stroke, 'dome.arrow_stroke') * SCALE))}`);
-o.push(`#define STY_FLAT ${S.surface && S.surface.flat ? 1 : 0}   /* one plain colour each: no sheen on the page, no shading on marbles and buttons (styles.js surface.flat) */`);
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
 o.push(`#define STY_ZOOM_OPEN_MS ${num(Z.open_ms, 'zoom.open_ms')}   /* a tapped marble grows into its screen */`);
 o.push(`#define STY_ZOOM_BACK_MS ${num(Z.back_ms, 'zoom.back_ms')}   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */`);

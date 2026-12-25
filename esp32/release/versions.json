@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.399",
+"file": "puck-v1.1.399.bin",
+"sha256": "e8cc94ab843e3fff08994a49a67a18e60f73b70fc8bddd60ceb94704b12ec082",
+"date": "2026-12-25",
+"what": "A flat look you can switch on, and plain address cards."
+},
+{
 "version": "1.1.398",
 "file": "puck-v1.1.398.bin",
 "sha256": "ce60763ad992fb05b22eeee181f7a9253badc50c4bb2ff9d7a99168217156435",

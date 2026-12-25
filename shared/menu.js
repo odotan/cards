@@ -525,6 +525,19 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "flat",
+     "label": "Flat look",
+     "look": [
+      "Silver",
+      true
+     ],
+     "r": 52,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "inertia",
      "label": "Inertia",
      "look": [

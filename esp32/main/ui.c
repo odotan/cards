@@ -157,7 +157,7 @@ static lv_obj_t *new_screen(void) {
 }
 /* Buttons get a slight shade, their own colour at the top deepening a little at the bottom, so they stand up
    from the page. Done once a screen is built, from each button's own colour, so every button gets it. */
-static bool flat = STY_FLAT;                                /* shared/styles.js surface.flat: plain colours, no shading or sheen */
+static int flat = SET_DEF_FLAT;                              /* Display > Flat look (Ofir 08:45), key "flat": plain colours, no shading or sheen */
 static void shade_tree(lv_obj_t *o) {
     if (lv_obj_check_type(o, &lv_button_class)) {
         lv_color_t c = lv_obj_get_style_bg_color(o, LV_PART_MAIN);
@@ -221,11 +221,12 @@ static void show(lv_obj_t *s) {
     if (arc_scr != s && free_scr != s) { no_back_made++; add_back(s, done_cb); }
     if (lv_obj_get_style_bg_grad_dir(s, 0) == LV_GRAD_DIR_VER &&
         lv_color_eq(lv_obj_get_style_bg_color(s, 0), lv_color_lighten(NAVY, 18))) {   /* the usual page: the dithered sheen */
-        if (flat) { lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(s, NAVY, 0); }
+        if (flat) lv_obj_set_style_bg_color(s, NAVY, 0);
         else {
         lv_obj_set_style_bg_image_src(s, sheen_tile(), 0); lv_obj_set_style_bg_image_tiled(s, true, 0);
         }
     }
+    if (flat) lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
     shade_tree(s);
     lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_NONE ? 0 : show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
     show_anim = LV_SCR_LOAD_ANIM_FADE_IN;
@@ -264,7 +265,7 @@ static void round_scroll_now(lv_obj_t *c) {
             lv_color_t face = lv_color_mix(bg, back ? lv_color_darken(NAVY, 30) : lv_color_mix(LIGHT, NAVY, 44), mix);
             lv_obj_set_style_bg_color(ch, face, 0);
             lv_obj_set_style_bg_grad_color(ch, lv_color_mix(lv_color_white(), face, back ? 30 : 110), 0);   /* a sheen at the top */
-            lv_obj_set_style_bg_grad_dir(ch, LV_GRAD_DIR_VER, 0);
+            lv_obj_set_style_bg_grad_dir(ch, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
             lv_obj_set_style_bg_main_stop(ch, 255, 0); lv_obj_set_style_bg_grad_stop(ch, 0, 0);
             lv_color_t tc = lv_color_mix(ink, MUTED, mix);
             for (uint32_t k = 0; k < lv_obj_get_child_count(ch); k++) {
@@ -3148,7 +3149,7 @@ static void key_warning(lv_event_t *e);
 static void card_show(lv_screen_load_anim_t anim) {
     uint32_t bg, ink; card_colors(addr_coin, addr_index, &bg, &ink);
     lv_obj_t *s = new_screen();
-    lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);
+    lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);  lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* a card is one plain colour, so its code has no square round it */
     lv_obj_add_event_cb(s, card_gesture, LV_EVENT_GESTURE, NULL);
     if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
     eye_button(s, true, key_warning, ink);
@@ -3201,7 +3202,7 @@ static void key_show(lv_event_t *e) {
     char k[200], b[96], path[48]; const char *kind = "hex";
     lv_obj_t *s = new_screen();
     keep_awake = true;
-    lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);
+    lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);  lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* a card is one plain colour, so its code has no square round it */
     if (!app_secret(&master, &edm, addr_coin, (uint32_t)addr_index, k, sizeof k, &kind)) snprintf(k, sizeof k, "?");
     app_path_text(addr_coin, (uint32_t)addr_index, path, sizeof path);
     eye_button(s, false, key_hide, ink);
@@ -3333,7 +3334,7 @@ static void settings_read(void) {
         setting_save_int("dim_on", SET_DEF_DIM_ON); setting_save_int("dim_s", SET_DEF_DIM_S); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
         setting_save_int("off_on", SET_DEF_OFF_ON); setting_save_int("off_s", SET_DEF_OFF_S); setting_save_int("sleep_s", SET_DEF_SLEEP_S); setting_save_int("sleep_v", 4);
     }
-    set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_attract = setting_int("attract", SET_DEF_ATTRACT);
+    flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_attract = setting_int("attract", SET_DEF_ATTRACT);
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
     set_sav_on = setting_int("sav_on", 0); set_sav_s = setting_int("sav_s", 0);
@@ -4358,38 +4359,40 @@ static void screen_qr_wait(lv_event_t *e) {             /* screens with a code w
     dim_paint();
     show(s);
 }
-/* Letters: the iOS camera-zoom style picker (Ofir 22:16): the chosen one in a gray circle, the other a plain word */
-static lv_obj_t *caps_btn[2];
-static void caps_paint(void) {
-    for (int i = 0; i < 2; i++) {
-        pick_paint(caps_btn[i], i == set_caps);
-    }
-}
-static void caps_pick(lv_event_t *e) {
-    set_caps = (int)(intptr_t)lv_event_get_user_data(e);
-    setting_save_int("caps", set_caps); click_play(); caps_paint();
+/* Two choices, the iOS camera-zoom way (Ofir 22:16): the chosen one in a gray circle, the other plain. One part for
+   Letters and Flat look: each has its value, its key, and what to do once it is picked. */
+static lv_obj_t *two_btn[2], *two_arc; static int *two_val; static const char *two_key; static void (*two_then)(void);
+static void two_paint(void) { for (int i = 0; i < 2; i++) pick_paint(two_btn[i], i == *two_val); }
+static void two_pick(lv_event_t *e) {
+    int v = (int)(intptr_t)lv_event_get_user_data(e); bool same = v == *two_val;
+    *two_val = v; setting_save_int(two_key, v); click_play(); two_paint();
+    if (!same && two_then) two_then();
 }
 static void caps_done(lv_event_t *e) { screen_display(NULL); }
-static void screen_letters(lv_event_t *e) {
+static void two_picker(const char *title, int *val, const char *key, const char *const look[2], const char *const name[2], void (*then)(void)) {
+    two_val = val; two_key = key; two_then = then;
     lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Words on the marbles", &lv_font_montserrat_16, 220);
+    lv_obj_t *t = text(s, title, &lv_font_montserrat_16, 220);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 70);
-    static const char *const look[2] = { "Aa", "AA" }, *const name[2] = { "Normal", "Capitals" };
     for (int i = 0; i < 2; i++) {
-        lv_obj_t *b = caps_btn[i] = lv_button_create(s);
+        lv_obj_t *b = two_btn[i] = lv_button_create(s);
         lv_obj_set_size(b, 84, 84); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_shadow_width(b, 0, 0);
         lv_obj_set_style_bg_color(b, lv_color_hex(STY_PICKER_ON_BG), 0);
         lv_obj_align(b, LV_ALIGN_CENTER, i ? 56 : -56, -10);
         lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, look[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0); lv_obj_center(l);
-        lv_obj_add_event_cb(b, caps_pick, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_add_event_cb(b, two_pick, LV_EVENT_CLICKED, (void *)(intptr_t)i);
         lv_obj_t *n = text(s, name[i], &lv_font_montserrat_14, 100);
         lv_obj_set_style_text_color(n, MUTED, 0);
         lv_obj_align_to(n, b, LV_ALIGN_OUT_BOTTOM_MID, 0, 8);
     }
-    caps_paint();
-    chord(s, "Done", caps_done, LV_EVENT_CLICKED, false, 290);
+    two_paint();
+    two_arc = add_back(s, caps_done);
     show(s);
 }
+static void screen_letters(lv_event_t *e) { two_picker("Words on the marbles", &set_caps, "caps", (const char *const[2]){ "Aa", "AA" }, (const char *const[2]){ "Normal", "Capitals" }, NULL); }
+static void screen_flat(lv_event_t *e);
+static void flat_then(void) { show_anim = LV_SCR_LOAD_ANIM_NONE; screen_flat(NULL); lv_anim_delete(two_arc, dome_rise_exec); dome_rise_exec(two_arc, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); }   /* this screen again in the new look, so it shows at once */
+static void screen_flat(lv_event_t *e) { two_picker("Plain colors, with no shading", &flat, "flat", (const char *const[2]){ "Off", "On" }, (const char *const[2]){ "Shaded", "Flat" }, flat_then); }
 static lv_obj_t *in_btn[5]; static int *in_val = &set_inertia; static const char *in_key = "inertia";
 static void in_paint(void) {
     for (int i = 0; i < 5; i++) {
@@ -4426,7 +4429,7 @@ static void five_picker(const char *title, int *val, const char *key, const char
 static void screen_inertia(lv_event_t *e) { five_picker("How far a thrown marble glides", &set_inertia, "inertia", "Short", "Long"); }
 static void screen_attract(lv_event_t *e) { five_picker("How strongly the marbles fall", &set_attract, "attract", "Light", "Strong"); }   /* app v1.0.367 */
 static const menu_do disp_does[] = {
-    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", screen_letters, 0 },
+    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", screen_letters, 0 }, { "flat", screen_flat, 0 },
     { "inertia", screen_inertia, 0 }, { "attraction", screen_attract, 0 }, { "fps", fps_toggle, 0 },
 };
 static menu_item disp_items[MM_MAX]; static int disp_n;

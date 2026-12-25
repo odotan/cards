@@ -12,4 +12,6 @@ int main(int c, char **v){ start(); int m = atoi(v[1]);
  if (m==3) { fake_quiet=1; screen_sing(NULL); run(300); shot0("s0"); run(5200); shot0("s1"); int x=lv_obj_get_x(sg_dust[0]); run(1000); printf("dust quiet moved %d\n",(int)lv_obj_get_x(sg_dust[0])-x); fake_quiet=0; run(900); shot0("s2"); run(1500); shot0("s3"); fake_quiet=1; run(4000); shot0("s4"); }
  if (m==4) { shot0("v-home"); tapm("Create"); shot0("v-create"); tapm("On this puck"); tapm("Any text"); tapm("Make me"); run(1500); shot0("v-poem"); screen_home(); run(2500); tapm("Settings"); shot0("v-set"); tapm("Colors"); tapm("Palettes"); shot0("v-pal"); }
  if (m==5) { uint8_t seed[64]; seed_from_words("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", "", seed); hd_from_seed(&master, seed, 64); have_seed = true; watch_key(NULL); run(1500); shot0("v-watch"); menu_arg = 12; tw_start(15); run(1500); shot0("v-type"); }
+ if (m==6) { tapm("Settings"); tapm("Display"); shot0("f-display"); tapm("Flat look"); shot0("f-off"); ft_x=236; ft_y=170; ft_down=true; run(60); ft_down=false; run(500); shot0("f-on"); printf("saved flat=%d live %d\n", setting_int("flat",-1), flat);
+   ft_x=180; ft_y=330; ft_down=true; run(60); ft_down=false; run(2500); shot0("f-display2"); }
 }

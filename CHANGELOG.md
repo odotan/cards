@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.399 (2026-12-25)
+A flat look you can switch on under Settings.
+
+- Settings > Display > Flat look (Ofir 08:45: "give the flat option under settings"): tap it, and every screen, marble, card and the bottom arc is one plain palette colour, with no sheen, shading or shadow. Tap again for the look so far, which is how it starts. It is one shared setting (flat in shared/settings.js) and one marble in shared/menu.js, so the puck has it in the same place.
+- It takes the place of the switch 1.1.398 kept in shared/styles.js.
+- Puck 1.1.399 is in this same commit: esp32/release/puck-v1.1.399.bin (sha256 e8cc94ab843e3fff08994a49a67a18e60f73b70fc8bddd60ceb94704b12ec082). It also shows each address and private key on one plain colour, with no square round the code.
+
 ## v1.1.398 (2026-12-25)
 Back everywhere on the puck, palettes that change every open screen, a gentler way back, and poem lines that split near the middle.
 

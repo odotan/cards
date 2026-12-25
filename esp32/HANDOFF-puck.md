@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.398)
+# Puck firmware: handoff (2026-12-25, after v1.1.399)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.398, one commit, web + esp32/,
-  release/puck-v1.1.398.bin, sha256 ce60763ad992fb05b22eeee181f7a9253badc50c4bb2ff9d7a99168217156435.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.399, one commit, web + esp32/,
+  release/puck-v1.1.399.bin, sha256 e8cc94ab843e3fff08994a49a67a18e60f73b70fc8bddd60ceb94704b12ec082.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -44,8 +44,9 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Games: no arc, long press to Extras (game_exit), pop-up from shared/menu.js (MENU_GAME_POPUP). iPod has the arc.
 - Screens with a big code are drawn between code_page() and code_page_end(), wholly in the base pair.
 - Palettes: pal_begin()/pal_end() round every palette change recolour the open screens (as circle.js repaint()).
-- Zoom times, poem gap and the flat switch come from shared/styles.js (STY_ZOOM_*, STY_POEM_GAP_EM, STY_FLAT). Flat look:
-  set surface.flat true there and both builds draw flat; previews/flat-look-*.png. Off until Ofir says yes.
+- Zoom times and the poem gap come from shared/styles.js (STY_ZOOM_*, STY_POEM_GAP_EM).
+- 1.1.399: Settings > Display > Flat look, key "flat" in shared/settings.js, default 0, on both builds (ui.c `flat`,
+  circle.js GLOSS and html.flat). FLAT=1 ./walk draws every screen flat: look at those too when you change a screen.
 - Check a payment: Hold to sign is the right half of the arc, so the whole address shows.
 - Build: dl.espressif.com can be blocked; install ESP-IDF's Python parts from PyPI and set IDF_PYTHON_CHECK_CONSTRAINTS=no.
 - Seen, not changed: in js/circle.js the line that applies friction ("b.vx *= f") sits inside a // comment, so Display >

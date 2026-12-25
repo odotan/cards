@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.398';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.399';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -616,6 +616,10 @@
     #a_app #a_seedWrap .a_seedLabel .a_cardCoin { height: 26px !important; line-height: 26px !important; }
     #a_app #a_seedCard #a_seed { padding-top: 62px !important; }
     /* v1.0.195: more space between the phrase's lines */
+    /* v1.1.399 (Ofir 08:45): Settings > Display > Flat look, set by js/circle.js: every card one plain colour, no sheen or shadow */
+    html.flat, html.flat body, html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard,
+    html.flat #a_go, html.flat #w_sheet .w_card, html.flat #a_app .w_card2, html.flat #w_explain, html.flat #w_why, html.flat #w_verify { background-image: none !important; }
+    html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard, html.flat #w_sheet .w_card, html.flat #a_app .w_card2 { box-shadow: none !important; }
     #a_app #a_poemView { line-height: var(--poem-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js poem, the file the puck reads too (Ofir 08:24) */
     #a_app #a_poemView > div { margin-bottom: var(--poem-gap, .85em) !important; }
     #a_poemView > div { text-wrap: balance; }  /* v1.0.327 (Ofir 23:24): a line that wraps splits into parts of about equal length */

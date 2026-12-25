@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 65df159b5a8b5fc8947bc0f3bf7abc5c29d2c206cded5bcd737764a7932fdbef */
+/* SHA-256 of shared/menu.js: a769da9e7afee6e0b4c36593c9c9f08abdba7e3d9b625f67363453649790cc52 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -14,13 +14,13 @@ typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } m
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_settings[] = { { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
-static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "letters", "Letters", 1, 0 }, { "inertia", "Inertia", 3, 1 }, { "attraction", "Attraction", 0, 0 }, { "fps", "Frame rate", 7, 0 } };
+static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "letters", "Letters", 1, 0 }, { "flat", "Flat look", 7, 1 }, { "inertia", "Inertia", 3, 1 }, { "attraction", "Attraction", 0, 0 }, { "fps", "Frame rate", 7, 0 } };
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0 }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0 }, { "ipod", "iPod", 3, 1 }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1 }, { "make", "Make one", 0, 0 }, { "mine", "My colors", 1, 1 } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 7, MENU_I_settings }, { "display", "Display", 6, MENU_I_display }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 7, MENU_I_settings }, { "display", "Display", 7, MENU_I_display }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
 #define MENU_SCREENS_N 10
 #define MENU_DOME_HOME "Welcome"   /* the bottom dome's message on Home */
 /* the screens without Back in the bottom arc (Home has its message), and why: */

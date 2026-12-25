@@ -39,6 +39,12 @@
   const menuTitle = id => ((MENU.screens[id] || {}).title || '').toUpperCase();
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
+  // v1.1.399 (Ofir 08:45: "give the flat option under settings"): Display > Flat look. On, every screen, marble and card is
+  // one plain palette colour, with no sheen, shading or shadow; GLOSS 0 takes them out of every drawing, html.flat off the cards
+  let GLOSS = 1;
+  function setFlat(on) { GLOSS = on ? 0 : 1; document.documentElement.classList.toggle('flat', !!on); }
+  setFlat(getSet('flat') === 1);
+  function toggleFlat() { putSet('flat', GLOSS); setFlat(GLOSS === 1); const b = balls.find(q => q.label === 'Flat look'); if (b) b.note = GLOSS ? 'Off' : 'On'; }
   const capsOn = () => getSet('caps') === 1;
   function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
   // v1.0.367 (Ofir 03:35): Attraction is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
@@ -62,7 +68,7 @@
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, GLOSS = ST.surface && ST.surface.flat ? 0 : 1, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -276,6 +282,7 @@
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       letters: { note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
+      flat: { note: GLOSS ? 'Off' : 'On', act: toggleFlat },
       inertia: { note: String(inertia() + 1), act: nextInertia },
       attraction: { note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract },
       tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),

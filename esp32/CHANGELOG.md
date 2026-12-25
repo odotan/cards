@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.399 (2026-12-25)
+
+A flat look you can switch on, and plain address cards.
+
+- Settings > Display > Flat look (Ofir 08:45: "give the flat option under settings"): On, every screen, marble, button and
+  the bottom arc is one plain palette colour, with no sheen or shading. It changes at once. Off, the look so far, is
+  how it starts. The setting (key "flat") and its marble come from the app's shared settings and menu files.
+- An address and a private key are on one plain colour from edge to edge. They had been fading into the colour of the
+  coin's marble, which also left a square showing round the code.
+- Letters and Flat look are one shared screen part.
+
 ## v1.1.398 (2026-12-25)
 
 A Back you can see and use on every screen, steady marbles, and the notes Ofir gave by voice from 08:19 to 08:33.
