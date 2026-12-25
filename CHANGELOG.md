@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.369 (2026-12-25)
+The two fixed base colours now have Ofir's names (Ofir 03:38): Base blue, #1C2840, and Base light blue, #C8D3EA (base_blue and base_light_blue in the shared settings file, BASE_BLUE and BASE_LIGHT_BLUE in the code). The history agrees: they are Deep Blue's dark and light shades from v1.0.134, and since v1.0.142 the Generate button has always been Base blue with Base light blue writing. Nothing changes on screen.
+
 ## v1.0.368 (2026-12-25)
 The two base colours are now fixed in code, in the shared settings file, so the app and the puck use the same two and a palette of your own never changes them (Ofir 03:37). Base dark is #1C2840 and base light is #C8D3EA, the dark and light Deep Blue from Apple's iPhone 17 Pro colours, picked in v1.0.134. The dark one is the Generate button and the first screen's circle. The light one is the page, the Generate button's writing and the big circle outside. Nothing changes on screen.
 
