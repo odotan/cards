@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.4 (2026-12-25)
+The app's phrase cleanup now matches the puck's character for character. Ignore punctuation turns punctuation marks into spaces and drops apostrophes, but symbols and emoji ($, +, a smiley) still count. Electrum's extra step for Chinese, Japanese and Korean is left out, since the puck can't do it. The two settings are renamed ignore_caps and ignore_punct in shared/settings.js, both still on by default. A test phrase full of accents and punctuation gives the same 12 words on both: canal cargo cable ski two polar scrap spell again embark goat dragon. Generator poems still make the same wallet as in 1.1.
+
 ## v1.2.3 (2026-12-25)
 Two check marks for the phrase cleanup (Ofir 04:41), both on by default: Ignore punctuation and Ignore capitals. With both on, it works as in 1.2.2. Ignore capitals on is how Electrum does it; Electrum keeps punctuation, so Ignore punctuation is our own step. Accents and extra spaces are always ignored. The defaults are in shared/settings.js (ignore_punctuation and ignore_case), so the puck uses the same ones. The check marks go under Settings > Phrase once the Settings screen is built.
 
