@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.345 (2026-12-25)
+Three changes from Ofir's notes at 02:31 and 02:41:
+- **Opening a screen is a camera zoom:** tapping a marble now zooms the whole view in, centred on that marble, so the big circle and the other marbles grow too and slide off the edges, until the marble is the next screen's circle. Its name fades on the way, then the new screen's marbles drop in. Back zooms out the same way, onto the marble it came from, whose name comes back.
+- **Thrown marbles come back:** once a marble is inside the circle, the rim holds it all the way round, so a hard throw bounces off the rim instead of flying away. Marbles still drop in from above when a screen opens.
+- **No version line over the circle:** the version shows only in Settings > About.
+
 ## v1.0.344 (2026-12-25)
 Pinch, double tap and circles inside circles (Ofir 02:18 to 02:20):
 - **Pinch to zoom:** two fingers on the big circle, or on the space around it, zoom the whole circle about the middle of the screen, from 3 times as big down to as small as you like. On a computer, a trackpad pinch or Ctrl and the mouse wheel do the same.
