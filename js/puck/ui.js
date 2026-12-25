@@ -62,8 +62,8 @@
     const d = window.PUCK_SCREENS[name](), paper = from ? from.fill : BASE[1], ink = from ? from.ink : BASE[0];
     const balls = (d.balls || []).map(marble);
     if (d.back !== false && from) balls.push(marble({ label: '', r: ST.back.r, back: true, fill: paper, ink }));
-    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from, def: d, lines: d.lines || null, editor: d.editor || null, hits: [], band: -128 };
-    s.noteTop = d.qr ? (d.qrY || -30) + (d.qrSize || 150) / 2 + 8 : d.editor ? 12 : -124; s.band = s.noteTop + (d.note ? 26 : 4);
+    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from, def: d, scan: d.scan || null, scanMsg: '', lines: d.lines || null, editor: d.editor || null, hits: [], band: -128 };
+    s.noteTop = d.scan ? -137 : d.qr ? (d.qrY || -30) + (d.qrSize || 150) / 2 + 8 : d.editor ? 12 : -124; s.band = s.noteTop + (d.note ? 26 : 4);
     if (s.lines) layoutText(s);
     paint(balls.filter(b => !b.back), paper);
     for (const b of balls) b.r = Math.min(b.r, ST.marble.max_r);
@@ -286,7 +286,7 @@
       drawScreen(ch, p[0], p[1], br, anim.kind === 'back', t);
       if (anim.kind === 'open' && anim.t < .35) { cx.globalAlpha = 1 - anim.t / .35; words(b.label, p[0], p[1], Math.max(ST.marble.min_label_px * U, b.r * ST.marble.label_px * U) * cam.z, b.ink, br * 1.55); cx.globalAlpha = 1; }
     }
-    placeEditor();
+    placeEditor(); placeScanner();
     requestAnimationFrame(frame);
   }
 
@@ -349,6 +349,55 @@
     const o = S(0, 0), w = 270 * U, h = 120 * U;
     Object.assign(ta.style, { display: 'block', left: (o[0] - w / 2) + 'px', top: (o[1] - 112 * U) + 'px', width: w + 'px', height: h + 'px', color: s.ink, caretColor: s.ink });
     ta.placeholder = s.editor.hint || '';
+  }
+
+  // ---- the one scanner: a round camera view in the middle of the circle, nothing over it but the front/back button.
+  // It starts on the main back camera; if nothing is read in 4 seconds it tries the 0.5 lens once and stays there
+  // (Ofir 04:09, 04:18). A screen gives scan: { onRead(text) } and gets each QR text it reads.
+  const cam_ = { video: null, flip: null, stream: null, on: false, front: false, picked: false, tried: false, start: 0, busy: false, grab: null, timer: 0, det: null };
+  async function camStart(deviceId) {
+    camStop(true);
+    try {
+      cam_.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: cam_.front ? 'user' : 'environment', width: { ideal: 1280 } } });
+      cam_.video.srcObject = cam_.stream; cam_.video.style.transform = cam_.front ? 'scaleX(-1)' : ''; await cam_.video.play().catch(() => {});
+      cam_.start = now();
+    } catch (e) { const t = stack[stack.length - 1]; if (t.scan) t.scanMsg = 'The camera is off. Allow it in the browser to scan.'; }
+  }
+  function camStop(keepView) { if (cam_.stream) cam_.stream.getTracks().forEach(t => t.stop()); cam_.stream = null; if (!keepView && cam_.video) cam_.video.srcObject = null; }
+  async function tryUltra() {
+    cam_.tried = true;
+    try { const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && /ultra/i.test(d.label) && !/front/i.test(d.label));
+      if (ds.length) camStart(ds[0].deviceId); } catch (e) {}
+  }
+  async function readFrame() {
+    const v = cam_.video; if (cam_.busy || !v || v.readyState < 2) return; cam_.busy = true;
+    try {
+      let text = null;
+      if ('BarcodeDetector' in window) { cam_.det = cam_.det || new BarcodeDetector({ formats: ['qr_code'] }); const r = await cam_.det.detect(v); if (r[0]) text = r[0].rawValue; }
+      else if (window.PUCK_KEYS) { const g = cam_.grab = cam_.grab || document.createElement('canvas'), w = 480, h = Math.round(480 * v.videoHeight / v.videoWidth) || 360;
+        g.width = w; g.height = h; const c = g.getContext('2d', { willReadFrequently: true }); c.drawImage(v, 0, 0, w, h); text = window.PUCK_KEYS.readQR(c.getImageData(0, 0, w, h)); }
+      const t = stack[stack.length - 1];
+      if (text && t.scan) { if (navigator.vibrate) navigator.vibrate(30); t.scan.onRead(text); }
+    } catch (e) {}
+    cam_.busy = false;
+  }
+  function placeScanner() {
+    const s = stack[stack.length - 1], on = !!(s && s.scan && !anim && document.createElement);
+    if (!on) { if (cam_.on) { cam_.on = false; camStop(); cam_.video.style.display = 'none'; cam_.flip.style.display = 'none'; clearInterval(cam_.timer); } return; }
+    if (!cam_.video) {
+      const v = cam_.video = document.createElement('video'); v.playsInline = true; v.muted = true; v.setAttribute('playsinline', '');
+      Object.assign(v.style, { position: 'fixed', objectFit: 'cover', borderRadius: '50%', display: 'none', background: '#000' });
+      const f = cam_.flip = document.createElement('button'); f.setAttribute('aria-label', 'Front camera');
+      f.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 4.6 1.3M14.5 12.5a2.5 2.5 0 0 0-4.6-1.3"/><path d="M14.2 15.6l-.1-.8.8-.1M9.8 10.4l.1.8-.8.1"/></svg>';
+      Object.assign(f.style, { position: 'fixed', width: '34px', height: '34px', borderRadius: '50%', border: 'none', display: 'none', padding: '0', background: 'transparent' });
+      f.onclick = () => { cam_.front = !cam_.front; cam_.picked = true; f.style.background = cam_.front ? '#5A5F6ACC' : 'transparent'; camStart(); };
+      document.body.append(v, f);
+    }
+    const o = S(0, 0), d = Math.min(180 * U * 2 * .52, W - 24, H * .5);
+    Object.assign(cam_.video.style, { display: 'block', left: (o[0] - d / 2) + 'px', top: (o[1] - d / 2 - 30 * U) + 'px', width: d + 'px', height: d + 'px' });
+    Object.assign(cam_.flip.style, { display: 'block', left: (o[0] - 17) + 'px', top: (o[1] + d / 2 - 28 * U) + 'px', color: s.ink });
+    if (!cam_.on) { cam_.on = true; cam_.tried = false; cam_.picked = false; s.scanMsg = ''; camStart(); clearInterval(cam_.timer); cam_.timer = setInterval(readFrame, 140); }
+    if (!cam_.tried && !cam_.picked && !cam_.front && cam_.stream && now() - cam_.start > 4) tryUltra();
   }
 
   // ---- start -------------------------------------------------------------------------------------------------------

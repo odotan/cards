@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.9 (2026-12-25)
+I have a wallet, the scanner and the watch wallet, written new.
+
+- I have a wallet: Type my words takes your poem, your own words or BIP39 words. It tells you which it sees, then Open the wallet opens the same wallet as before. Scan a QR code reads a watch key, BIP39 words or a phrase.
+- The one scanner: a round camera view in the middle of the circle, with only the front/back camera button under it, and nothing written over it. It starts on the main back camera; if nothing is read in 4 seconds it tries the 0.5 lens once and stays there. A message, like "That code is not a watch key", shows above the camera.
+- Scan watch key: reads the watch key from your offline phone or puck and opens a Watch wallet straight on Home. It shows Balances (from public block explorers, with Check again), Receive with addresses and QR codes, the Watch key, and Forget it.
+- The watch key is the only thing kept on this phone (in the same place as 1.1), so the watch wallet opens again next time; Forget it deletes it. A watch key can never spend, and a key that can spend is refused.
+- Typing BIP39 words no longer shows them as Your phrase in the wallet.
+
 ## v1.2.8 (2026-12-25)
 Mnemonic phrase and Your wallet, written new.
 
