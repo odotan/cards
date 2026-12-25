@@ -12,17 +12,33 @@
   // The wallet being made or opened: the poem or typed words, and how many seed words. Kept in this page only.
   const W = window.PUCK_WALLET = window.PUCK_WALLET || { poem: null, text: '', words: 12, from: '' };
   const P = () => window.PUCK_POEM, UI = () => window.PUCK_UI;
-  let swapping = null, swapShown = [];
+  let swapping = null, swapShown = [], after = 'create', coin = 'btc', addrIndex = 0, showKeyUntil = 0;
+  const K = () => window.PUCK_KEYS;
+  // open the wallet from the words written down; the keys take a moment (PBKDF2, 200,000 rounds)
+  const openWallet = () => { W.ready = false; const done = () => { W.ready = true; };
+    if (W.mnemonic) { K().fromMnemonic(W.mnemonic); done(); } else K().fromPhrase(W.poem ? P().text(W.poem) : W.text, W.words).then(done); };
+  const wait = f => () => W.ready && K() && K().isOpen() ? f() : [[{ text: 'One moment' }]];
   const strength = (bits, words) => { const need = words === 24 ? 256 : 128; return bits >= need ? 'Strong enough for ' + words + ' words' : Math.round(bits) + ' of ' + need + ' bits: add a line'; };
   // a rough strength for typed text: up to 14.3 bits for each different word
   const typedBits = t => { const ws = new Set(window.PUCK_SEED.cleanPhrase(t).split(' ').filter(Boolean)); let b = 0; for (const w of ws) b += Math.min(14.3, 2.2 * w.length); return b; };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // BIP39 words in rows of three, numbered, for writing down
+  const grid = m => { const w = (m || '').split(' ').filter(Boolean), rows = []; for (let i = 0; i < w.length; i += 3) rows.push(w.slice(i, i + 3).map((x, j) => ({ text: (i + j + 1) + ' ' + x + (j < 2 ? '   ' : '') }))); return rows; };
+  const copy = (t, b) => { try { navigator.clipboard.writeText(t); b.note = 'Copied'; setTimeout(() => { b.note = ''; }, 1600); } catch (e) {} };
+  const share = (title, text) => { try { if (navigator.share) navigator.share({ title, text }); else navigator.clipboard.writeText(text); } catch (e) {} };
   window.PUCK_SCREENS = {
-    home: () => ({ eyes: true, balls: [
+    home: () => K() && K().isOpen() ? { eyes: true, balls: [
+      { label: 'Your wallet', r: 82, c: 0, go: 'wallet' },
+      { label: 'Create a wallet', r: 60, c: 2, go: 'replace', pre: () => { after = 'create'; } },
+      { label: 'I have a wallet', r: 56, c: 3, go: 'replace', pre: () => { after = 'have'; } },
+      { label: 'Settings', r: 48, c: 4, go: 'settings' }] } : { eyes: true, balls: [
       { label: 'Create a wallet', r: 82, c: 0, go: 'create' },
       { label: 'I have a wallet', r: 70, c: 3, go: 'have' },
       { label: 'Scan watch key', r: 60, c: 1, go: 'scan' },
-      { label: 'Settings', r: 52, c: 4, go: 'settings' }] }),
+      { label: 'Settings', r: 52, c: 4, go: 'settings' }] },
+    // starting another wallet while one is open: it asks first, since the open one leaves this page
+    replace: () => ({ title: 'Start another wallet?', note: 'The open wallet leaves this page. You can open it again any time from your paper.', balls: [
+      { label: after === 'have' ? 'Yes, bring one' : 'Yes, make one', r: 66, act: () => { K().forget(); Object.assign(W, { poem: null, text: '', mnemonic: '' }); UI().restart(after); } }] }),
 
     create: () => ({ title: 'Create a wallet', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 82, go: 'any' },
@@ -34,7 +50,7 @@
     poem: () => { if (!W.poem) W.poem = P().make(W.words); const p = W.poem, ok = P().bits(p) >= p.target;
       return { title: 'Your poem', lines: () => P().lineParts(p), note: () => 'Tap a word to swap it. ' + strength(P().bits(p), p.words),
         onWord: (slot, spot) => { swapping = slot; UI().openFrom('swap', spot); },
-        balls: [ok ? { label: 'Use this poem', r: 66, go: 'writeit', pre: true } : { label: 'Add a line', r: 62, act: () => { P().addPair(p); UI().refresh(); } },
+        balls: [ok ? { label: 'Use this poem', r: 66, go: 'writeit' } : { label: 'Add a line', r: 62, act: () => { P().addPair(p); UI().refresh(); } },
           { label: 'Another poem', r: 50, act: () => { W.poem = P().make(W.words); UI().refresh(); } }] }; },
     // the words a tapped word could become, from its own list
     swap: () => { const p = W.poem, s = swapping; if (!p || !s) return { title: 'Swap a word' };
@@ -46,15 +62,42 @@
         { label: 'Others', r: 34, act: () => { swapShown = []; UI().refresh(); } }] }; },
     writeit: () => ({ title: 'Write it down', lines: () => (W.poem ? P().lineParts(W.poem) : [[{ text: W.text }]]).map(l => l.map(x => ({ text: x.text }))),
       note: 'On paper, by hand or printed, exactly as it is here', balls: [
-        { label: 'I wrote it down', r: 66, go: 'wallet' }] }),
+        { label: 'I wrote it down', r: 66, go: 'wallet', pre: openWallet }] }),
     type: () => ({ title: 'Your words', editor: { get: () => W.text, set: v => { W.text = v; W.poem = null; }, hint: 'Type any words' },
       note: () => W.text.trim() ? strength(typedBits(W.text), W.words) : 'Any text works. Each change makes a different seed.',
       balls: W.text.trim() ? [{ label: 'Use these words', r: 66, go: 'writeit' }] : [] }),
-    wallet: () => ({ title: 'Your wallet' }),
-    mnem: () => ({ title: 'Mnemonic phrase', balls: [
-      { label: '12 words', r: 80, go: 'words' },
-      { label: '24 words', r: 62, go: 'words' }] }),
-    words: () => ({ title: 'Your words' }),
+    // Your wallet: everything about the open wallet, in one place (replaces 1.1's cards page)
+    wallet: () => ({ title: 'Your wallet', root: true, balls: [
+      { label: 'Receive', note: 'an address and its QR', r: 74, go: 'coins' },
+      { label: 'Seed words', r: 56, go: 'seedwords' },
+      ...(W.poem || W.text ? [{ label: 'Your phrase', r: 50, go: 'yourphrase' }] : []),
+      { label: 'Watch key', r: 52, go: 'watch' },
+      { label: 'Remove the wallet', r: 40, go: 'remove' }] }),
+    coins: () => ({ title: 'Receive', note: 'Pick a coin', balls: K().coins().map((c, i) => ({ label: c.name, note: c.unit, r: [64, 58, 52, 48, 46][i] || 44, go: 'address', pre: () => { coin = c.id; addrIndex = 0; } })) }),
+    address: () => { const c = K().coins().find(q => q.id === coin);
+      return { title: c.name + ' ' + (addrIndex + 1), qr: () => W.ready ? K().address(coin, addrIndex) : '', qrSize: 112, qrY: -66,
+        note: () => W.ready ? K().address(coin, addrIndex) : 'One moment', balls: [
+        { label: 'Copy', r: 40, act: b => copy(K().address(coin, addrIndex), b) },
+        { label: 'Share', r: 36, act: () => share(c.name + ' address', K().address(coin, addrIndex)) },
+        { label: 'Next address', r: 36, act: () => { addrIndex++; UI().top().title = c.name + ' ' + (addrIndex + 1); } },
+        { label: 'Private key', r: 32, go: 'privkey', pre: () => { showKeyUntil = 0; } }] }; },
+    privkey: () => { const c = K().coins().find(q => q.id === coin), on = () => Date.now() < showKeyUntil;
+      return { title: 'Private key', qr: () => on() ? K().privateKey(coin, addrIndex) : '', qrSize: 112, qrY: -66,
+        note: () => on() ? K().privateKey(coin, addrIndex) : 'Anyone with this key can spend from ' + c.name + ' address ' + (addrIndex + 1) + '. It shows for 30 seconds, then hides.',
+        balls: [{ label: 'Show it', r: 52, act: () => { showKeyUntil = Date.now() + 30000; } }] }; },
+    seedwords: () => ({ title: 'Seed words', lines: wait(() => grid(K().mnemonic())), note: 'The BIP39 words of this wallet, in order' }),
+    yourphrase: () => ({ title: 'Your phrase', lines: () => (W.poem ? P().lineParts(W.poem) : [[{ text: W.text }]]).map(l => l.map(x => ({ text: x.text }))), note: 'The words this wallet came from' }),
+    watch: () => ({ title: 'Watch key', qr: () => W.ready ? K().watchKey() : '', qrSize: 176, qrY: -36,
+      note: 'Shows balances and addresses, and can never spend. Scan it with Scan watch key on your online phone.', balls: [
+      { label: 'Copy', r: 44, act: b => copy(K().watchKey(), b) }] }),
+    remove: () => ({ title: 'Remove the wallet?', note: 'It leaves this page. Your paper is how you open it again.', balls: [
+      { label: 'Remove', r: 60, act: () => { K().forget(); Object.assign(W, { poem: null, text: '', mnemonic: '', ready: false }); UI().restart(); } }] }),
+    mnem: () => ({ title: 'Mnemonic phrase', note: 'Standard BIP39 words', balls: [
+      { label: '12 words', r: 80, go: 'words', pre: () => { W.mnemonic = K().newMnemonic(128); W.poem = null; W.text = ''; } },
+      { label: '24 words', r: 62, go: 'words', pre: () => { W.mnemonic = K().newMnemonic(256); W.poem = null; W.text = ''; } }] }),
+    words: () => ({ title: (W.mnemonic || '').split(' ').length + ' words', lines: () => grid(W.mnemonic), note: 'Write the words down in this order', balls: [
+      { label: 'I wrote them down', r: 64, go: 'wallet', pre: openWallet },
+      { label: 'New words', r: 46, act: () => { W.mnemonic = K().newMnemonic(W.mnemonic.split(' ').length === 24 ? 256 : 128); } }] }),
 
     have: () => ({ title: 'I have a wallet', balls: [
       { label: 'Type my words', r: 80, go: 'type' },

@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.8 (2026-12-25)
+Mnemonic phrase and Your wallet, written new.
+
+- Mnemonic phrase: 12 words or 24 words make new BIP39 words from the browser's secure random numbers, shown numbered in rows of three, with I wrote them down and New words.
+- Your wallet: the one place for the open wallet, replacing 1.1's cards page. It sits straight on Home, so Back from it zooms out into Home's Your wallet marble, whichever way you came in. Home then shows Your wallet, Create a wallet, I have a wallet and Settings; Create a wallet or I have a wallet asks first, since the open wallet leaves the page.
+- Receive: a marble per coin (Bitcoin, Ethereum, Dogecoin, Litecoin, Dash) opens its first address as a QR in base blue on base light, with the address under it, Copy, Share and Next address.
+- Private key: it asks first, then shows the key of that address as text and a QR for 30 seconds, and hides it again.
+- Seed words and Your phrase show what the wallet came from; Watch key shows the watch-only key as one QR, with Copy.
+- Remove the wallet asks first, then clears it from the page.
+- Keys come from the pinned libraries and js/wallet.js, unchanged from 1.1, so the same words open the same addresses. Nothing is stored or sent; the keys live in the page until it's closed or the wallet is removed.
+- A screen's note now gets the room it needs under its text or QR, the eyes blink with round lids, and the release check walks 63 screens, with and without a wallet open.
+
 ## v1.2.7 (2026-12-25)
 Create a wallet, written new: Any text, Your poem, Swap a word, Your words and Write it down (1.2.6 was the puck's).
 

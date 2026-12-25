@@ -62,7 +62,8 @@
     const d = window.PUCK_SCREENS[name](), paper = from ? from.fill : BASE[1], ink = from ? from.ink : BASE[0];
     const balls = (d.balls || []).map(marble);
     if (d.back !== false && from) balls.push(marble({ label: '', r: ST.back.r, back: true, fill: paper, ink }));
-    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from, def: d, lines: d.lines || null, editor: d.editor || null, hits: [], band: d.editor ? 20 : d.note ? -100 : -128 };
+    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from, def: d, lines: d.lines || null, editor: d.editor || null, hits: [], band: -128 };
+    s.noteTop = d.qr ? (d.qrY || -30) + (d.qrSize || 150) / 2 + 8 : d.editor ? 12 : -124; s.band = s.noteTop + (d.note ? 26 : 4);
     if (s.lines) layoutText(s);
     paint(balls.filter(b => !b.back), paper);
     for (const b of balls) b.r = Math.min(b.r, ST.marble.max_r);
@@ -98,7 +99,7 @@
         if (rv < 0) { const q = rv * .72; a.vx += nx * q * fa; a.vy += ny * q * fa; b.vx -= nx * q * fb; b.vy -= ny * q * fb; } }
     }
     // the eyes and the title keep their band at the top of the circle clear of marbles
-    const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : (s.lines || s.editor || s.def.note) ? s.band : s.title ? -128 : -999;
+    const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : (s.lines || s.editor || s.def.note || s.def.qr) ? s.band : s.title ? -128 : -999;
     for (const b of bs) { if (b.back || (drag && drag.b === b)) continue; if (b.y - b.r < top) { b.y = top + b.r; if (b.vy < 0) b.vy *= -.5; } }
     for (const b of bs) { if (b.back) continue; const d = Math.hypot(b.x, b.y), m = 180 - b.r - 4; if (d > m) { b.x *= m / d; b.y *= m / d; const n = (b.vx * b.x + b.vy * b.y) / (d * d); if (n > 0) { b.vx -= 1.72 * n * b.x; b.vy -= 1.72 * n * b.y; } } }
   }
@@ -129,6 +130,7 @@
   }
   function open(b) {
     if (anim) return;
+    if (typeof b.pre === 'function') b.pre(b);
     const s = stack[stack.length - 1], child = build(b.go, b);
     const to = camInParent({ z: 1, x: 0, y: 0 }, b);
     anim = { kind: 'open', from: { ...cam }, to, t: 0, b, child, ms: ST.open.ms / 1000 };
@@ -140,12 +142,21 @@
     const from = camInParent(cam, b);
     cam = from; anim = { kind: 'back', from, to: { z: 1, x: 0, y: 0 }, t: 0, b, child: s, ms: ST.open.ms / 1000 };
   }
+  // back to a fresh Home (after a wallet is removed or replaced), then straight into a screen if one is named
+  let pendingOpen = null;
+  function restart(name) {
+    anim = null; cam = { z: 1, x: 0, y: 0 }; stack.splice(0, stack.length, build('home', null)); popIn(stack[0]);
+    pendingOpen = name ? { name, at: now() + .45 } : null;
+  }
   function popIn(s) { const t = now(); let i = 0; for (const b of s.balls) { b.s = 0; b.popAt = t + (i++) * ST.pop.stagger_ms / 1000; } }
   function tickAnim(dt) {
     if (!anim) return;
     anim.t = Math.min(1, anim.t + dt / anim.ms); cam = lerpCam(anim.from, anim.to, ease(anim.t));
     if (anim.t < 1) return;
-    if (anim.kind === 'open') { stack.push(anim.child); cam = { z: 1, x: 0, y: 0 }; popIn(anim.child); }
+    if (anim.kind === 'open') { stack.push(anim.child); cam = { z: 1, x: 0, y: 0 }; popIn(anim.child);
+      // a root screen (Your wallet) sits straight on Home, so Back from it zooms out into Home's marble for it
+      if (anim.child.def.root && stack.length > 2) { const c = anim.child, home = build('home', null), m = home.balls.find(q => q.go === c.name);
+        stack.splice(0, stack.length, home, c); if (m) { c.from = m; } } }
     else { cam = { z: 1, x: 0, y: 0 }; anim = null; refresh(stack[stack.length - 1]); return; }
     anim = null;
   }
@@ -168,7 +179,7 @@
       for (const line of L) { const w = cx.measureText(line.map(x => x.text).join(' ')).width, half = Math.sqrt(Math.max(0, 172 * 172 - y * y)); if (w > half * 2 - 14) { ok = false; break; } y += px * 1.45; }
       if (ok && y < 30) break;
     }
-    s.textPx = px; s.band = TEXT_TOP + px * 1.45 * n + px + 8; cx.restore();
+    s.textPx = px; s.noteTop = TEXT_TOP + px * 1.45 * n + 2; s.band = s.noteTop + (s.def.note ? 26 : 6); cx.restore();
   }
   function drawText(s, ox, oy, k) {
     const L = s.lines(), px = s.textPx; s.hits = [];
@@ -187,6 +198,17 @@
     }
   }
 
+  // ---- a QR code: base blue dots on base light, with a quiet border, in the upper middle of the circle ---------------
+  const qrCache = new Map();
+  function drawQR(s, ox, oy, k) {
+    const text = s.def.qr(); if (!text || !window.PUCK_KEYS) return;
+    let rows = qrCache.get(text); if (!rows) { try { rows = window.PUCK_KEYS.qr(text); } catch (e) { return; } qrCache.set(text, rows); if (qrCache.size > 20) qrCache.delete(qrCache.keys().next().value); }
+    const n = rows.length, q = ST.qr_display.quiet_zone, size = (s.def.qrSize || 150) * k, cell = size / (n + 2 * q), x0 = ox - size / 2, y0 = oy + (s.def.qrY || -30) * k - size / 2;
+    cx.fillStyle = BASE[0]; cx.beginPath(); cx.roundRect ? cx.roundRect(x0, y0, size, size, cell * 2) : cx.rect(x0, y0, size, size); cx.fill();
+    cx.fillStyle = BASE[1];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (rows[y][x]) cx.fillRect(x0 + (x + q) * cell, y0 + (y + q) * cell, cell + .3, cell + .3);
+  }
+
   // ---- drawing ------------------------------------------------------------------------------------------------------
   function circle(x, y, r, fill) { cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); cx.fillStyle = fill; cx.fill(); }
   function sheen(x, y, r, fill) {
@@ -194,13 +216,14 @@
     g.addColorStop(0, mix(fill, '#ffffff', .16)); g.addColorStop(.7, fill); g.addColorStop(1, mix(fill, '#000000', .1));
     circle(x, y, r, g);
   }
-  function words(text, x, y, px, color, maxW, weight = 600) {
+  function words(text, x, y, px, color, maxW, weight = 600, top) {
     cx.fillStyle = color; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.font = weight + ' ' + px + 'px -apple-system, Helvetica, Arial, sans-serif';
     const lines = []; let line = '';
     for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
     if (line) lines.push(line);
-    lines.forEach((l, i) => cx.fillText(l, x, y + (i - (lines.length - 1) / 2) * px * 1.15));
+    if (top !== undefined) { lines.forEach((l, i) => cx.fillText(l, x, y + top + px * .6 + i * px * 1.16)); return lines.length; }
+    lines.forEach((l, i) => cx.fillText(l, x, y + (i - (lines.length - 1) / 2) * px * 1.15)); return lines.length;
   }
   function drawBack(x, y, r, ink) {
     cx.strokeStyle = ink; cx.lineWidth = Math.max(1.4, r * .06); cx.beginPath(); cx.arc(x, y, r * .92, 0, Math.PI * 2); cx.stroke();
@@ -214,7 +237,8 @@
     if (s.eyes) drawEyes(ox, oy, k, s);
     else if (s.title) words(s.title.toUpperCase(), ox, oy - 150 * k, Math.max(9, ST.title.px * 180 * k), s.ink, 240 * k, ST.title.weight);
     if (s.lines) drawText(s, ox, oy, k);
-    if (s.def.note) words(typeof s.def.note === 'function' ? s.def.note() : s.def.note, ox, oy + (s.band - (s.lines || s.editor ? 4 : 13)) * k, 10.5 * k, s.ink, (s.lines || s.editor ? 250 : 210) * k, 500);
+    if (s.def.qr) drawQR(s, ox, oy, k);
+    if (s.def.note) { const n = words(typeof s.def.note === 'function' ? s.def.note() : s.def.note, ox, oy, 10.5 * k, s.ink, 230 * k, 500, s.noteTop * k); s.band = s.noteTop + n * 12.2 + 10; }
     for (const b of s.balls) {
       let sc = 1; if (b.popAt) { const u = (t - b.popAt) / (ST.pop.ms / 1000); if (u < 0) continue; if (u >= 1) { b.popAt = 0; } else sc = u < .7 ? ST.pop.overshoot * ease(u / .7) : ST.pop.overshoot - (ST.pop.overshoot - 1) * ease((u - .7) / .3); }
       const x = ox + b.x * k, y = oy + b.y * k, r = b.r * k * sc;
@@ -236,7 +260,7 @@
       const x = ox + sx * E.gap * 180 * k, r = E.r * 180 * k;
       circle(x, y, r, s.ink); circle(x + eye.x * k * 1.8, y + eye.y * k * 1.8, E.pupil * 180 * k, s.paper);
       const b = eye.blink < 0 ? 0 : Math.max(0, 1 - Math.abs((now() - eye.blink) / .09 - 1));
-      if (b > 0) { cx.fillStyle = s.paper; cx.fillRect(x - r - 1, y - r - 1, 2 * r + 2, (2 * r + 2) * b); }
+      if (b > 0) { cx.save(); cx.beginPath(); cx.arc(x, y, r + .5, 0, Math.PI * 2); cx.clip(); cx.fillStyle = s.paper; cx.fillRect(x - r - 1, y - r - 1, 2 * r + 2, (2 * r + 2) * b); cx.restore(); }
     }
   }
   function tickEyes(t) {
@@ -248,6 +272,7 @@
   function frame() {
     const t = now(), dt = Math.min(.05, t - (frame.last || t)); frame.last = t;
     tickAnim(dt); tickEyes(t);
+    if (pendingOpen && t > pendingOpen.at && !anim) { const m = stack[0].balls.find(q => q.go === pendingOpen.name); pendingOpen = null; if (m) open(m); }
     const s = stack[stack.length - 1];
     step(s, dt); if (anim && anim.kind === 'back') step(stack[stack.length - 1], dt);
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -330,5 +355,5 @@
   addEventListener('resize', resize);
   document.documentElement.style.setProperty('--light', BASE[0]); document.documentElement.style.setProperty('--dark', BASE[1]);
   resize(); stack.push(build('home', null)); popIn(stack[0]); requestAnimationFrame(frame);
-  window.PUCK_UI = { stack, getSet, open, openFrom, refresh, back, build, top: () => stack[stack.length - 1], palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
+  window.PUCK_UI = { stack, getSet, open, openFrom, refresh, back, build, restart, top: () => stack[stack.length - 1], palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
 })();
