@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.375 (2026-12-25)
+The screensaver timings are in Settings > Screensaver, as on the puck (Ofir 03:51). There are three marbles: Fall asleep (after 30 s), Dim (30 s later) and Go dark (a minute after that). Each counts from the step before. Tap one to move to its next step: 1 to 10 seconds one at a time, then 15 and 20, then every 10 seconds up to 2 minutes, then Off. With Fall asleep off, he stays awake. The Sleep sounds switch and its five kinds are on the same screen. The times use the shared settings keys, so the puck reads the same ones.
+
 ## v1.1.374 (2026-12-25)
 You zoom into the marble you tapped, in its own colour (Ofir 03:50). Since marbles stopped repeating colours in v1.1.370, a marble could show a different colour from its usual one, but tapping it still opened the screen in the usual one, so the yellow Colors marble opened a pink circle. Now every way in (a tap, a spread, a double tap) opens the screen in the colour the marble showed, and Back zooms out to that same marble. Inside, no marble takes the screen's colour.
 

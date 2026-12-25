@@ -110,10 +110,21 @@
     idle += dt;
     // v1.0.358 (Ofir 03:16): he falls asleep first, before the screen dims: eyes close after sleep_s, the page dims
     // dim_s after that and goes dark off_s after that (short test timings for now, in shared/settings.js)
-    const slS = getSet('sleep_s'), dimS = getSet('dim_s'), offS = getSet('off_s');
-    const lvl = getSet('dim_on') !== 1 || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
+    const slS = getSet('sleep_s'), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
+    const lvl = getSet('dim_on') !== 1 || !(slS > 0) || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
     if (lvl && !asleep) startSnore();
     asleep = lvl;
+  }
+  const TIME_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 0];
+  const timeGet = w => w === 'sleep' ? (getSet('dim_on') === 1 ? getSet('sleep_s') : 0) : w === 'dim' ? getSet('dim_s') : (getSet('off_on') === 1 ? getSet('off_s') : 0);
+  function timeNote(w) { const v = timeGet(w); if (!(v > 0)) return 'Off'; const t = v >= 60 && v % 60 === 0 ? (v / 60) + ' min' : v + ' s'; return w === 'sleep' ? 'after ' + t : '+' + t; }
+  function nextTime(w) {
+    const v = timeGet(w); let i = TIME_STEPS.indexOf(v); if (i < 0) i = TIME_STEPS.findIndex(q => q > v) - 1; const nv = TIME_STEPS[(i + 1) % TIME_STEPS.length];
+    if (w === 'sleep') { putSet('dim_on', nv > 0 ? 1 : 0); if (nv > 0) putSet('sleep_s', nv); }
+    else if (w === 'dim') putSet('dim_s', nv);
+    else { putSet('off_on', nv > 0 ? 1 : 0); if (nv > 0) putSet('off_s', nv); }
+    const lab = { sleep: 'Fall asleep', dim: 'Dim', dark: 'Go dark' }[w], b = balls.find(q => q.label === lab); if (b) b.note = timeNote(w);
+    idle = 0;
   }
   function pickSleep(i) { putSet('sleep_kind', i); for (const b of balls) if (b.kind !== undefined) b.on = b.kind === i; if (snore) stopSnore(); startSnore(i, true); }
   function toggleSleepSounds() { putSet('sleep_sounds', getSet('sleep_sounds') === 1 ? 0 : 1); if (getSet('sleep_sounds') !== 1) stopSnore(); else if (asleep) startSnore(); const b = balls.find(q => q.label === 'Sleep sounds'); if (b) b.note = getSet('sleep_sounds') === 1 ? 'On' : 'Off'; }
@@ -231,7 +242,13 @@
       { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
     // v1.0.365 (Ofir 03:31): Screensaver holds the sleep sounds: a switch, and five kinds to pick from; tapping a kind
     // picks it and plays a short preview right here. With sounds off he still sleeps, just quietly.
-    saver: () => ({ zoom: 1.45, title: 'SCREENSAVER', sub: 'Tap a sound to pick it and hear it', balls: [
+    // v1.1.375 (Ofir 03:51): the timings are back here, as on the puck: when he falls asleep, when the screen dims, and
+    // when it goes dark, each counted from the step before. A tap moves to the next step: 1 s to 10, then 5 s to 20,
+    // then 10 s to 2 minutes, then Off.
+    saver: () => ({ zoom: 1.6, title: 'SCREENSAVER', sub: 'Tap a time to change it, a sound to hear it', balls: [
+      { label: 'Fall asleep', r: 50, c: 3, note: timeNote('sleep'), act: () => nextTime('sleep') },
+      { label: 'Dim', r: 46, c: 2, note: timeNote('dim'), act: () => nextTime('dim') },
+      { label: 'Go dark', r: 46, c: 4, note: timeNote('dark'), act: () => nextTime('dark') },
       { label: 'Sleep sounds', r: 52, c: 0, note: getSet('sleep_sounds') === 1 ? 'On' : 'Off', act: toggleSleepSounds }]
       .concat(SH().sleep_kind.names.map((nm, i) => ({ label: nm, r: 44, c: [2, 3, 4, 1, 5][i], kind: i, note: 'Play', on: getSet('sleep_kind') === i, act: () => pickSleep(i) }))) }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
