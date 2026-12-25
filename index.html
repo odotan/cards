@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.402';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.403';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -961,7 +961,7 @@
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
       'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'js/page.js', 'module:js/libraries.js',
-      'module:js/wallet.js', 'css/wallet-ui.css', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle.js']);
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle-wallet.js', 'js/circle.js']);
   </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
@@ -1072,6 +1072,22 @@
         if (window.KEYMODE) return row.coin.encode(window.KEYMODE.key);   // v1.0.210: the pasted key itself, on this coin
         return window.APP_COIN_ADDRESS(row.coin, seedBytes, i, master);   // v1.0.133: shared with js/page.js, so ed25519 coins work too
       }
+      // v1.1.403: what the circle's wallet screens (js/circle-wallet.js) ask of this page. The addresses and keys are worked
+      // out by the same functions as the cards'.
+      window.APP_WALLET = {
+        // which wallet is open: null while its words are still being worked out, so an address never shows from the one before
+        kind: function () { if (window.PHRASE_BUSY) return null; if (performance.now() - this._t > 60 || !this._t) { syncPage(); this._t = performance.now(); } return window.VIEWMODE ? 'watch' : window.KEYMODE ? 'key' : master ? 'words' : null; },
+        id: function () { const w = window.VIEWMODE || window.KEYMODE || master; if (w !== this._w) { this._w = w; this._n = (this._n || 0) + 1; } return this._n; },
+        coins: function () { const all = window.APP_COINS || []; return window.VIEWMODE ? all.filter(function (c) { return window.VIEWMODE.keys[c.id]; }) : all.slice(); },
+        address: function (coin, i) { return addressAt({ coin: coin }, i); },
+        secret: function (coin, i) {
+          if (window.VIEWMODE) return null;
+          const pk = window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master), sec = window.APP_COIN_SECRET(coin, pk);
+          return { kind: sec.kind, text: sec.text, path: window.KEYMODE ? 'Your pasted key' : window.APP_COIN_PATH(coin, i) };
+        },
+        words: function () { return master ? $('a_seed').textContent.trim() : ''; },
+        icon: coinIcon,
+      };
       // Draw one address card as a picture, so a long press can save or share it.
       var ADDR_TITLE = false; var ADDR_COIN_IN_BAR = true;  // set to true to bring back the "BTC address 1" title on each card
       var ADDR_ICONS = true;   // set to false to bring back the Copy and Print or save word buttons
@@ -1484,7 +1500,7 @@
         if (!n) { n = document.createElement('div'); n.id = 'a_seedNote'; const w = $('a_seedWrap') || $('a_seed'); w.after(n); }
         n.textContent = text; n.className = bad ? 'bad' : ''; n.style.display = text ? '' : 'none';
       }
-      setInterval(function () {
+      function syncPage() {
         let seed = window.currentSeedWords || '';
         try { fillCoins(); } catch (e) {}
         if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
@@ -1557,7 +1573,8 @@
         }
         ROWS.forEach(fillRow); fitTxt();
         if (seed) window.RECOLOR = false;
-      }, 150);
+      }
+      setInterval(syncPage, 150);
       function send(text) { $('phrase').value = text; $('phrase').dispatchEvent(new Event('input')); }
       // v1.0.41: move Generate poem into the phrase card (set to false to put it back on top)
       var GO_IN_CARD = false;

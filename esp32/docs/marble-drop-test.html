@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble drop test</title>
+<meta name="claude:search" content="A marble physics playground on a round screen, like a gravity toy. Drag or throw colored marbles around a dark blue circle, and change how tall the screen counts as in centimeters and how elastic the marbles are with two sliders.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA);--track:light-dark(#9FAFCF,#3A4A6B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+canvas{display:block;width:100%;height:min(112vw,62vh,600px);touch-action:none;cursor:grab}
+main{max-width:460px;margin:0 auto;padding:4px 20px 28px;display:grid;gap:16px}
+label{display:flex;justify-content:space-between;font-weight:600}
+output{font-variant-numeric:tabular-nums}
+input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:linear-gradient(var(--track) 0 0) center/100% 4px no-repeat;cursor:pointer}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ink)}
+input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink)}
+p{margin:0;font-size:14px}
+button{min-height:48px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button+button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style></head><body>
+<canvas id="c" role="img" aria-label="Marbles in a round screen. Drag and throw them."></canvas>
+<main>
+<div><label for="cm">The screen counts as <output id="cmo"></output></label><input id="cm" type="range" min="5" max="100" step="5" value="30"><p id="fall"></p></div>
+<div><label for="el">Elasticity <output id="elo"></output></label><input id="el" type="range" min="0" max="1" step="0.1" value="0.5"><p id="back"></p></div>
+<div class="row"><button id="drop" type="button">Drop again</button><button id="reset" type="button">30 cm and 0.5</button></div>
+</main>
+<script>
+{
+// Lengths are in circle diameters, times in seconds: the circle is cm centimeters tall, filmed at 1 g.
+const $ = i => document.getElementById(i), cv = $('c'), x = cv.getContext('2d');
+const DT = 1 / 960, GAP = .006, ARC = { y: 1.061, r: .694 };   // the app's bottom arc
+const LOOKS = [['Create a wallet', '#C8DDEA', '#1C3340', .19], ['I have a wallet', '#EAC8CF', '#411A23', .165], ['Settings', '#2C1C40', '#D7C8EA', .13], ['Colors', '#F0EDC2', '#494612', .105], ['Scan', '#DBEAC8', '#31401C', .095]];
+let W, H, D, cx, cy, balls = [], cm = 30, e = .5, drag = null, acc = 0, last = 0, E0 = null;
+const g = () => 9.81 / (cm / 100);
+function size() { const r = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); D = Math.min(W - 24, H * .84); cx = W / 2; cy = H - D / 2 - 14; }
+function drop() { drag = null; balls = LOOKS.map(([t, c, i, r], n) => ({ t, c, i, r, m: r * r, x: [-.1, .16, -.24, .3, .04][n], y: -.5 - r - n * .26, vx: 0, vy: 0, out: 2 })); E0 = null; }
+function label() {
+  $('cmo').textContent = cm + ' cm'; $('elo').textContent = e.toFixed(1);
+  $('fall').textContent = 'A marble falls from top to bottom in ' + Math.sqrt(2 / g()).toFixed(2) + ' seconds.';
+  $('back').textContent = e === 0 ? 'It doesn’t bounce.' : e === 1 ? 'It bounces back to the same height, every time.' : 'Dropped from 1 meter, it bounces back to ' + Math.round(e * 100) + ' cm.';
+}
+const energy = () => balls.reduce((s, b) => s + b.m * ((b.vx * b.vx + b.vy * b.vy) / 2 - g() * b.y), 0);
+// push b along the outward normal n back by p, then bounce it off a fixed wall
+function wall(b, nx, ny, p, k, slow) {
+  const y0 = b.y; b.x -= nx * p; b.y -= ny * p;
+  const v2 = b.vx * b.vx + b.vy * b.vy, n2 = Math.max(0, v2 + 2 * g() * (b.y - y0)); if (v2 > 1e-9) { const s = Math.sqrt(n2 / v2); b.vx *= s; b.vy *= s; }
+  const vn = b.vx * nx + b.vy * ny; b.touch = true;
+  if (vn > 0) { const q = (1 + (vn > slow ? k : 0)) * vn; b.vx -= q * nx; b.vy -= q * ny; }
+}
+function step() {
+  const G = g(), k = Math.sqrt(e), slow = e === 1 ? 0 : 4 * G * DT + .02;
+  for (const b of balls) { if (drag && drag.b === b) continue;
+    if (b.touch && e < 1) { const f = Math.exp(-5 * DT); b.vx *= f; b.vy *= f; }
+    b.touch = false; b.x += b.vx * DT; b.y += b.vy * DT + G * DT * DT / 2; b.vy += G * DT; }
+  for (let it = 0; it < 3; it++) {
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1e-6, m = a.r + c.r + GAP; if (d >= m) continue;
+      const nx = dx / d, ny = dy / d, ma = drag && drag.b === a ? 1e9 : a.m, mc = drag && drag.b === c ? 1e9 : c.m, tot = ma + mc, o = m - d;
+      a.x -= nx * o * mc / tot; a.y -= ny * o * mc / tot; c.x += nx * o * ma / tot; c.y += ny * o * ma / tot; a.touch = c.touch = true;
+      const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+      if (rv < 0) { const q = -(1 + (-rv > slow ? k : 0)) * rv / (1 / ma + 1 / mc); a.vx -= q * nx / ma; a.vy -= q * ny / ma; c.vx += q * nx / mc; c.vy += q * ny / mc; }
+    }
+    for (const b of balls) { if (drag && drag.b === b) continue;
+      const d = Math.hypot(b.x, b.y) || 1e-6, lim = .5 - b.r - GAP;
+      if (d > lim) {
+        const nx = b.x / d, ny = b.y / d;
+        if (b.out && b.y < .2) { b.out = 2; if (it === 0 && Math.abs(b.x) > .5) b.vx -= Math.sign(b.x) * (Math.abs(b.x) - .3) * 60 * DT; }   // over the edge: it comes back
+        else wall(b, nx, ny, d - lim, k, slow);
+      } else if (b.out && (b.out === 2 || (b.fly = (b.fly || 0) + DT / 3) > .6)) b.out = false;
+      const ax = b.x, ay = b.y - ARC.y, ad = Math.hypot(ax, ay), m = ARC.r + b.r + GAP;
+      if (ad < m) wall(b, -ax / ad, -ay / ad, m - ad, k, slow);
+    }
+  }
+  if (e === 1 && !drag) {   // a true 1: no energy is lost or gained
+    const now = energy(), K = balls.reduce((s, b) => s + b.m * (b.vx * b.vx + b.vy * b.vy) / 2, 0);
+    if (E0 === null || balls.some(b => Math.abs(b.x) > .5)) E0 = now; else if (K > 1e-6) { const s = Math.sqrt(Math.max(0, (K + E0 - now) / K)); for (const b of balls) { b.vx *= s; b.vy *= s; } }
+  }
+}
+function draw() {
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = '#1C2840'; x.beginPath(); x.arc(cx, cy, D / 2, 0, 7); x.fill();
+  x.save(); x.clip(); x.fillStyle = '#C8D3EA'; x.beginPath(); x.arc(cx, cy + ARC.y * D, ARC.r * D, 0, 7); x.fill(); x.restore();
+  x.strokeStyle = '#C8D3EA'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, D / 2 - 1, 0, 7); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const b of balls) { const X = cx + b.x * D, Y = cy + b.y * D, w = b.t.split(' '), ls = w.length > 2 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : [b.t], f = Math.max(12, b.r * D * .24);
+    x.fillStyle = b.c; x.beginPath(); x.arc(X, Y, b.r * D, 0, 7); x.fill();
+    x.fillStyle = b.i; x.font = '600 ' + f + 'px Inter, sans-serif'; ls.forEach((l, i) => x.fillText(l, X, Y + (i - (ls.length - 1) / 2) * f * 1.2)); }
+}
+function frame(t) { acc = Math.min(.05, acc + (t - last) / 1000); last = t; while (acc >= DT) { step(); acc -= DT; } draw(); requestAnimationFrame(frame); }
+const pt = v => { const r = cv.getBoundingClientRect(); return [(v.clientX - r.left - cx) / D, (v.clientY - r.top - cy) / D]; };
+cv.addEventListener('pointerdown', v => { const [a, c] = pt(v), b = [...balls].reverse().find(q => Math.hypot(q.x - a, q.y - c) < q.r + .02); if (!b) return; cv.setPointerCapture(v.pointerId); drag = { b, id: v.pointerId, ox: b.x - a, oy: b.y - c, h: [[v.timeStamp, a, c]] }; b.vx = b.vy = 0; });
+cv.addEventListener('pointermove', v => { if (!drag || v.pointerId !== drag.id) return; const [a, c] = pt(v), h = drag.h, p = h[h.length - 1], s = Math.max(.008, (v.timeStamp - p[0]) / 1000), b = drag.b; b.x = a + drag.ox; b.y = c + drag.oy; b.vx = (a - p[1]) / s; b.vy = (c - p[2]) / s; h.push([v.timeStamp, a, c]); if (h.length > 40) h.shift(); });
+function up(v) { if (!drag || v.pointerId !== drag.id) return; const b = drag.b, h = drag.h.filter(q => v.timeStamp - q[0] < 90), o = h[0], z = h[h.length - 1]; b.vx = b.vy = 0;
+  if (o && z !== o) { const s = Math.max(.016, (v.timeStamp - o[0]) / 1000); b.vx = (z[1] - o[1]) / s; b.vy = (z[2] - o[2]) / s; const q = Math.hypot(b.vx, b.vy); if (q > 14) { b.vx *= 14 / q; b.vy *= 14 / q; } }
+  b.out = 1; b.fly = 0; drag = null; E0 = null; }
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+$('cm').addEventListener('input', v => { cm = +v.target.value; E0 = null; label(); });
+$('el').addEventListener('input', v => { const was = e; e = +v.target.value; label(); if (e > was) drop(); E0 = null; });
+$('drop').addEventListener('click', drop);
+$('reset').addEventListener('click', () => { cm = 30; e = .5; $('cm').value = cm; $('el').value = e; label(); drop(); });
+new ResizeObserver(size).observe(cv);
+window.claude?.hot?.snapshot(() => ({ cm, e }));
+const start = s => { if (s && s.cm) { cm = s.cm; e = s.e; $('cm').value = cm; $('el').value = e; } size(); label(); drop(); requestAnimationFrame(t => { last = t; frame(t); }); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start({});
+window.T = { step, energy, get balls() { return balls; }, set(c, l) { cm = c; e = l; E0 = null; }, drop, only() { balls = [balls[0]]; } };
+}
+</script></body></html>

@@ -21,6 +21,8 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/sound.js` | Plays a payment or a test message to the puck as sound (ggwave frames) |
 | `js/update.js` | Checks the live page for a newer version and reloads when nothing is in progress |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
+| `js/circle.js` | The circle: its screens, marbles, eyes and settings |
+| `js/circle-wallet.js` | The open wallet inside the circle: addresses, keys, words and Send, on the wallet code in the files above |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
 | `dictionaries/*.js` | Word lists for the random phrases |
 
@@ -69,9 +71,9 @@ here every file can be.
    browser which file in `external/` each library name means.
 
 Every file comes from this folder; nothing is fetched from anywhere else. Once
-the page is open it keeps working with the network off. It goes online only when
-you tap Check balance or send a payment, and then only to the block explorers
-listed in js/wallet.js. Because the libraries
+the page is open it keeps working with the network off. It goes online only to
+look up the amount on an address you are looking at, or to send a payment, and
+then only to the block explorers listed in js/wallet.js. Because the libraries
 load as modules, the page has to be opened from a web address (a server or a
 hosted copy, or `python3 -m http.server` in this folder). Opened straight from
 a file on disk, browsers refuse to load modules.

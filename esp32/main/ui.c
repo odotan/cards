@@ -167,6 +167,16 @@ static void shade_tree(lv_obj_t *o) {
     uint32_t n = lv_obj_get_child_count(o);
     for (uint32_t i = 0; i < n; i++) shade_tree(lv_obj_get_child(o, i));
 }
+/* The carousel (Ofir 2026-12-25 09:31), one wheel for the numbers of the Screensaver settings and the address cards;
+   shared/styles.js carousel has the rule. Where something is, turned deg from the front on a wheel of radius r: off, how far
+   from the middle; across and along, its size across the turn and along the axis; ink, how much of its own colours it keeps.
+   As his iOS switcher (ANY.network-iOS, Carousel3D.swift; Ofir 22:35): things on a drum narrow by the cosine of the turn, and
+   the whole shrinks by 1 - turn/180. */
+typedef struct { float off, across, along, ink; } turned;
+static turned carousel(float deg, float r) {
+    float a = deg * 0.0174533f, c = LV_MAX(0.0f, cosf(a)), sh = 1.0f - fabsf(deg) / 180.0f;
+    return (turned){ r * sinf(a), c * sh, sh, STY_CAR_SIDE_INK + (1 - STY_CAR_SIDE_INK) * c * c };
+}
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
 /* The page's sheen without banding (Ofir, Dec 24): the 16-bit screen has too few shades for a smooth fade, so the
    fade shows as stripes. A 16-pixel-wide strip of the whole fade is worked out with ordered dithering (a 4x4 Bayer
@@ -218,15 +228,15 @@ static int no_back_made;                                    /* how often the saf
 static void no_back(lv_obj_t *s, const char *id) {
     for (int i = 0; i < MENU_NO_BACK_N; i++) if (!strcmp(MENU_NO_BACK[i], id)) { free_scr = s; return; }
 }
+static bool page_usual(lv_obj_t *s) { return lv_obj_get_style_bg_grad_dir(s, 0) == LV_GRAD_DIR_VER && lv_color_eq(lv_obj_get_style_bg_color(s, 0), lv_color_lighten(NAVY, 18)); }
+static void page_face(lv_obj_t *s) {                        /* the usual page: the dithered sheen, or one plain colour in the flat look */
+    lv_obj_set_style_bg_image_src(s, flat ? NULL : sheen_tile(), 0); lv_obj_set_style_bg_image_tiled(s, !flat, 0);
+    lv_obj_set_style_bg_color(s, flat ? NAVY : lv_color_lighten(NAVY, 18), 0);
+    lv_obj_set_style_bg_grad_dir(s, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
+}
 static void show(lv_obj_t *s) {
     if (arc_scr != s && free_scr != s) { no_back_made++; add_back(s, done_cb); }
-    if (lv_obj_get_style_bg_grad_dir(s, 0) == LV_GRAD_DIR_VER &&
-        lv_color_eq(lv_obj_get_style_bg_color(s, 0), lv_color_lighten(NAVY, 18))) {   /* the usual page: the dithered sheen */
-        if (flat) lv_obj_set_style_bg_color(s, NAVY, 0);
-        else {
-        lv_obj_set_style_bg_image_src(s, sheen_tile(), 0); lv_obj_set_style_bg_image_tiled(s, true, 0);
-        }
-    }
+    if (page_usual(s)) page_face(s);
     if (flat) lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
     shade_tree(s);
     lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_NONE ? 0 : show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
@@ -235,7 +245,7 @@ static void show(lv_obj_t *s) {
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; } menu_item;   /* here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); } menu_item;   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
 /* The bottom dome (Ofir 2026-12-25 07:28): the wide marble that rises from below at the foot of a screen. It holds a
    button, mostly Back as a left arrow, or a message with no button, as Welcome on Home. */
@@ -2297,7 +2307,7 @@ static void mm_pop_size(void *o, int32_t v) {          /* a marble popping out a
     for (int i = 0; i < mm_n; i++) if (mm[i].b == o) {
         float r = mm[i].r * v / 1000.0f; if (r < 0) r = 0;
         lv_obj_set_size(o, (int32_t)lrintf(2 * r), (int32_t)lrintf(2 * r)); lv_obj_set_pos(o, (int32_t)lrintf(mm[i].x - r), (int32_t)lrintf(mm[i].y - r));
-        lv_obj_t *l = lv_obj_get_child(o, 0); if (l) lv_obj_set_style_opa(l, (lv_opa_t)LV_CLAMP(0, v * 255 / 1000, 255), 0);
+        for (uint32_t c = 0; c < lv_obj_get_child_count(o); c++) { lv_obj_t *l = lv_obj_get_child(o, (int32_t)c); if (!c || lv_obj_check_type(l, &lv_label_class)) lv_obj_set_style_opa(l, (lv_opa_t)LV_CLAMP(0, v * 255 / 1000, 255), 0); }
         return;
     }
 }   /* Ofir 03:14: the screen a marble zooms into pops its marbles out of the middle */
@@ -2395,6 +2405,7 @@ static void mm_let_fall(void) {
    back down"). Only a quick tap presses it: let go within 0.4 s, having moved less than 10 px. A drag never presses. */
 static lv_point_t mm_p0, mm_grab, mm_pl; static uint32_t mm_t0, mm_tl; static bool mm_dragging;
 static float mm_fvx, mm_fvy;                           /* the finger's speed, smoothed, for the throw */
+static void mm_word(const menu_item *it, int i);
 static void mm_touch(lv_event_t *e) {
     lv_event_code_t code = lv_event_get_code(e);
     lv_obj_t *o = lv_event_get_target(e);
@@ -2440,7 +2451,12 @@ static void mm_touch(lv_event_t *e) {
             if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
             return;
         }
-        if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400 && mm_items[k].here) { menu_go(&mm_items[k], e); mm_let_fall(); }
+        const menu_item *it = &mm_items[k];
+        if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400 && it->here && !(it->asks && it->asks())) {
+            menu_go(it, e);
+            if (it->on && it == &mm_items[k] && lv_screen_active() == mm_scr) mm_word(it, k);   /* the toggle's new state */
+            mm_let_fall();
+        }
         else if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
         else mm_let_fall();
     }
@@ -2459,7 +2475,7 @@ static void mm_screen_press(lv_event_t *e) {
     }
     last = lv_tick_get();
 }
-static uint32_t mm_used[MM_MAX + 2]; static int mm_nused, mm_prev_r;
+static uint32_t mm_used[MM_MAX + 2]; static int mm_nused;
 static const uint32_t *mm_pick_colour(void) {             /* the next palette pair that looks unlike the screen and the marbles so far */
     for (int pass = 0; pass < 2; pass++) {
         int m = pass ? MENU_PAL_N : pal_n;
@@ -2475,7 +2491,7 @@ static const uint32_t *mm_pick_colour(void) {             /* the next palette pa
 /* The menus come from the app's shared/menu.js (Ofir 07:38): each screen's marbles in order, their words and looks, and
    which build shows each. Here is only what a marble does, by its id. An id the file has for the puck but nothing here
    does is left out (Update software in a build without Wi-Fi). */
-typedef struct { const char *id; void (*go)(lv_event_t *); int arg; } menu_do;
+typedef struct { const char *id; void (*go)(lv_event_t *); int arg; bool (*on)(void), (*asks)(void); } menu_do;   /* on, asks: a toggle's, see menu_item */
 static const menu_screen *menu_find(const char *key) {
     for (int i = 0; i < MENU_SCREENS_N; i++) if (!strcmp(MENU_SCREENS[i].key, key)) return &MENU_SCREENS[i];
     return NULL;
@@ -2485,7 +2501,11 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
     for (int i = 0; sc && i < sc->n && n < max; i++)
         for (int j = 0; j < nd; j++)
             if (!strcmp(does[j].id, sc->items[i].id)) {
-                if (does[j].go) out[n++] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
+                if (does[j].go) {
+                    out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
+                    if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].state = sc->items[i].state; out[n].on = does[j].on; out[n].asks = does[j].asks; }
+                    n++;
+                }
                 break;
             }
     return n;
@@ -2551,9 +2571,69 @@ static void mm_settle_unseen(lv_obj_t *s, int n) {
     MM_REPORT(best_top, free_from);
 #endif
 }
-static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
+/* How big each marble is: by its place, all grown alike until they fill their share of the glass, and wide enough for its words. */
+static void mm_radii(const menu_item *items, int n, int *out) {
     static const uint8_t sizes[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
 #define MM_SIZE(n, i) ((n) <= 7 ? sizes[(n) - 1][i] : 26)
+    float area = 0;
+    for (int i = 0; i < n; i++) { if (row_is_dome(&items[i])) continue; float r0 = MM_SIZE(n, i); area += r0 * r0; }   /* the dome takes the bottom band, not a marble's room */
+    float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Ofir 01:58: never this full; room to move without jostling. 13:56: together about the bottom half once settled, clear of the words */
+    if (grow < 1) grow = 1;
+    int prev = 999;
+    for (int i = 0; i < n; i++) {
+        if (row_is_dome(&items[i])) { out[i] = DOME_R; continue; }   /* wide, its top edge at DOME_TOP; its own radius (Ofir 08:15: the curve was wrong) */
+        int r = (int)lrintf(MM_SIZE(n, i) * grow);
+        if (r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;     /* Ofir 03:53: none bigger than halfway between I have a wallet and the old Create a wallet */
+        if (i > 0 && r > prev) r = prev;                    /* the order of sizes stays */
+        prev = r;
+        const char *q = items[i].label; int longest = 0; char w[32];   /* at least wide enough for its longest word at 12 pt */
+        while (*q) { int k = 0; while (q[k] && q[k] != ' ' && k < 31) k++; memcpy(w, q, k); w[k] = 0;
+            if (set_caps) for (int c = 0; c < k; c++) w[c] = (char)toupper((unsigned char)w[c]);
+            lv_point_t sz; lv_text_get_size(&sz, w, &lv_font_montserrat_12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+            if (sz.x > longest) longest = sz.x;
+            q += k; while (*q == ' ') q++; }
+        if (2 * r - 12 < longest) r = (longest + 13) / 2;
+        out[i] = items[i].r ? items[i].r : r;               /* or a size of its own */
+    }
+}
+/* A marble's words: its name, and for a toggle its state under it, small, as the web app's. Again when either changes. */
+static void mm_word(const menu_item *it, int i) {
+    lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0), *st = it->on ? lv_obj_get_child(b, 1) : NULL; int r = (int)lrintf(mm[i].r);
+    static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
+    char up[48]; snprintf(up, sizeof up, "%s", it->label);  /* Ofir 22:39: try capitals in the marbles */
+    if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
+    lv_label_set_text(l, up);
+    lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    const lv_font_t *f = steps[3]; int longest = 0;         /* a long single word (Catppuccin) steps down a size instead of breaking */
+    for (int k = r >= 70 ? 0 : r >= 50 ? 1 : r >= 38 ? 2 : 3; k < 4; k++) {
+        char w[32]; f = steps[k]; longest = 0;
+        for (const char *q = up; *q; ) { int n = 0; while (q[n] && q[n] != ' ' && n < 31) n++; memcpy(w, q, n); w[n] = 0;
+            lv_point_t sz; lv_text_get_size(&sz, w, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (sz.x > longest) longest = sz.x; q += n; while (*q == ' ') q++; }
+        if (longest <= 2 * r - 12) break;
+    }
+    if (longest > 2 * r - 12) lv_label_set_text(l, it->label);   /* a word too long in capitals: as written */
+    lv_obj_set_style_text_font(l, f, 0);
+    if (!it->on) { lv_obj_center(l); return; }
+    if (!st) {
+        st = lv_label_create(b); lv_obj_set_style_text_font(st, steps[3], 0);
+        lv_obj_set_style_text_color(st, lv_color_hex(mm[i].ink), 0); lv_obj_set_style_text_opa(st, STY_MARBLE_STATE_OPA, 0);
+    }
+    lv_label_set_text(st, it->state[it->on()]);
+    lv_point_t sz; lv_text_get_size(&sz, lv_label_get_text(l), f, 0, 0, 2 * r - 10, LV_TEXT_FLAG_NONE); int h = lv_font_get_line_height(steps[3]);
+    lv_obj_align(l, LV_ALIGN_CENTER, 0, -h / 2); lv_obj_align(st, LV_ALIGN_CENTER, 0, sz.y / 2);   /* the two together, in the middle */
+}
+/* Letters or Flat look changed on this very screen: its marbles take their new words and sizes where they are, and make room */
+static void mm_again(void) {
+    int radius[MM_MAX]; mm_radii(mm_items, mm_n, radius);
+    for (int i = 0; i < mm_n; i++) if (!mm[i].home) {
+        mm_ball *b = &mm[i]; b->r = radius[i];
+        lv_obj_set_size(b->b, 2 * radius[i], 2 * radius[i]); lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
+        mm_word(&mm_items[i], i);
+    }
+    mm_brake = true; mm_let_fall();                         /* they settle again */
+}
+static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
     display_motion(MOTION_MENU);
     mm_stop(); mm_brake = false; mm_tunnel = NULL; mm_tunnel_open = false; mm_eating = 0; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
@@ -2565,7 +2645,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
             lv_obj_set_style_text_color(s, LIGHT, 0);
         }
         mm_cur_bg = scr_bg; mm_cur_ink = scr_ink;
-        mm_nused = 0; mm_prev_r = 999;
+        mm_nused = 0;
         mm_used[mm_nused++] = lv_color_to_u32(NAVY) & 0xFFFFFF;   /* no marble in the screen's own colour */
     }
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
@@ -2578,26 +2658,10 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_text_color(f, MUTED, 0);
         lv_obj_align(f, LV_ALIGN_TOP_MID, 0, y);
     }
-    float area = 0;                                       /* grow them all alike until together they fill most of the round screen */
-    for (int i = 0; i < n; i++) { if (row_is_dome(&items[i])) continue; float r0 = MM_SIZE(n, i); area += r0 * r0; }   /* the dome takes the bottom band, not a marble's room */
-    float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Ofir 01:58: never this full; room to move without jostling */     /* Ofir 13:56: together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
-    if (grow < 1) grow = 1;
+    int radius[MM_MAX]; mm_radii(items, n, radius);
     for (int i = 0; i < n; i++) {
         bool back = row_is_dome(&items[i]), main = i == 0 && !back;   /* back: the bottom dome, Back or a message */
-        int r = back ? DOME_R : (int)lrintf(MM_SIZE(n, i) * grow);   /* the dome: wide, its top edge at DOME_TOP */
-        if (!back && r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;   /* Ofir 03:53: none bigger than halfway between I have a wallet and the old Create a wallet */
-        if (!back && i > 0 && r > mm_prev_r) r = mm_prev_r;        /* the order of sizes stays */
-        if (!back) mm_prev_r = r;
-        if (!back && r > 112) r = 112;                  /* the bottom arc keeps its own radius (Ofir 08:15: the curve was wrong) */
-        if (!back) {                                        /* a marble is at least wide enough for its longest word at 12 pt */
-            const char *q = items[i].label; int longest = 0; char w[32];
-            while (*q) { int k = 0; while (q[k] && q[k] != ' ' && k < 31) k++; memcpy(w, q, k); w[k] = 0;
-                if (set_caps) for (int c = 0; c < k; c++) w[c] = (char)toupper((unsigned char)w[c]);
-                lv_point_t sz; lv_text_get_size(&sz, w, &lv_font_montserrat_12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-                if (sz.x > longest) longest = sz.x;
-                q += k; while (*q == ' ') q++; }
-            if (2 * r - 12 < longest) r = (longest + 13) / 2;
-        }
+        int r = radius[i];
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
         lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
@@ -2620,31 +2684,11 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
         lv_obj_t *l = back ? dome_word(b, row_is_back(&items[i]) ? NULL : items[i].label, NAVY) : lv_label_create(b);   /* the bottom arc: Back's arrow or a message */
-        char up[48]; snprintf(up, sizeof up, "%s", items[i].label);   /* Ofir 22:39: try capitals in the marbles */
-        if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
-        if (!back) {
-        lv_label_set_text(l, up);
-        lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
-        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(l, r >= 70 ? &lv_font_montserrat_20 : r >= 50 ? &lv_font_montserrat_16 : r >= 38 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
-        }
-        if (!back) {                                          /* a long single word (Catppuccin) steps down a size instead of breaking */
-            static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
-            const char *t = up; char w[32]; int longest = 0; const lv_font_t *f = lv_obj_get_style_text_font(l, 0);
-            for (int k = 0; k < 4; k++) {
-                if (steps[k] != f && longest == 0) continue;
-                f = steps[k]; longest = 0;
-                for (const char *q = t; *q; ) { int n = 0; while (q[n] && q[n] != ' ' && n < 31) n++; memcpy(w, q, n); w[n] = 0;
-                    lv_point_t sz; lv_text_get_size(&sz, w, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (sz.x > longest) longest = sz.x; q += n; while (*q == ' ') q++; }
-                if (longest <= 2 * r - 12) break;
-            }
-            if (longest > 2 * r - 12) lv_label_set_text(l, items[i].label);   /* a word too long in capitals: as written */
-            lv_obj_set_style_text_font(l, f, 0);
-        }
         if (back) { dome_word_place(l, DOME_TOP); lv_obj_set_style_opa(l, 0, 0); }
-        else { lv_obj_set_style_text_color(l, lv_color_hex(pc[1]), 0); lv_obj_center(l); }
+        else lv_obj_set_style_text_color(l, lv_color_hex(pc[1]), 0);
         mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };
         mm[i].bg = back ? lv_color_to_u32(LIGHT) & 0xFFFFFF : pc[0]; mm[i].ink = back ? lv_color_to_u32(NAVY) & 0xFFFFFF : pc[1];
+        if (!back) mm_word(&items[i], i);
         if (back && !items[i].go) lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);   /* a message, as Welcome: touches pass through to the screen, a swipe too */
         if (back) { mm[i].home = true; mm[i].x = LCD_R; mm[i].y = 2 * LCD_R + r; mm[i].t0 = 0; mm[i].in = true; }   /* the dome starts below the glass and rises */
     }
@@ -3163,39 +3207,50 @@ static void type_have(lv_event_t *e) { tw_practice = type_from_phone = false; sc
 static void type_phone(lv_event_t *e) { tw_practice = false; type_from_phone = true; screen_type_count(NULL); }
 
 /* ---------------- your addresses: one card each, like the app's ---------------- */
-/* Every coin the app shows, in its order. A card is one solid colour from the app's palette, with the coin's
-   logo and number, the address's QR code and the address in three rows, as on the app's cards. Swipe left
-   for the next address, right for the one before. The eye shows the back: the private key and its path,
-   after a warning; it turns back by itself after 10 seconds. */
+/* Every coin the app shows, in its order, each on a screen of its own colour. An address is a card of one solid colour
+   from the app's palette, with its QR code and the address in rows. The cards are on the carousel (Ofir 2026-12-25
+   09:30 to 09:35): the next and the previous address stick out behind the one in front; up and down turn to the other
+   coins. The eye marble shows the private key and its path, after a question; it hides by itself after 10 seconds. */
+/* Each coin's own colour, from its logo, as a marble with dark or light words to stay readable (Ofir 17:09). Coins
+   whose logo is black get a soft grey of it. */
+static const uint32_t COIN_COL[] = STY_COIN_COLOURS; _Static_assert(sizeof COIN_COL / sizeof *COIN_COL == AC_COUNT, "shared/styles.js coin_colours: one for each coin");
+static float lin_c(uint8_t v) { float c = v / 255.0f; return c <= 0.03928f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); }
+static float rel_lum(lv_color_t c) { return 0.2126f * lin_c(c.red) + 0.7152f * lin_c(c.green) + 0.0722f * lin_c(c.blue); }
+static float contrast_ratio(lv_color_t a, lv_color_t b) { float x = rel_lum(a), y = rel_lum(b); if (x < y) { float t = x; x = y; y = t; } return (x + 0.05f) / (y + 0.05f); }
+/* A coin's own pair, for its marble and its address screen. Ofir 22:00: logo and ticker in the marble's own colour, a
+   matched pair like the palette's light and dark, instead of white. Ofir 00:45: high contrast: the coin's colour deepened
+   until the pair reads at 7 to 1 or better, the palettes' rule (WCAG contrast) */
+static void coin_pair(int coin, lv_color_t *bg, lv_color_t *ink) {
+    lv_color_t own = lv_color_hex(COIN_COL[coin]); *bg = own; *ink = lv_color_lighten(own, STY_COIN_LIGHT);
+    for (int k = 0; k <= 230 && contrast_ratio(*ink, *bg) < STY_COIN_CONTRAST; k += 6) *bg = lv_color_darken(own, (lv_opa_t)k);
+}
 static int addr_coin, addr_index;
 static void screen_addresses(lv_event_t *e);
 static void screen_address(lv_event_t *e);
-static const uint32_t PASTEL_BG[7]  = { 0xC8DDEA, 0xEAC8CF, 0xC8D3EA, 0xD7C8EA, 0xDBEAC8, 0xF0EDC2, 0xC8CCEA };   /* the app's PASTELS */
-static const uint32_t PASTEL_INK[7] = { 0x1C3340, 0x411A23, 0x1C2840, 0x2C1C40, 0x31401C, 0x494612, 0x1C2040 };
-static void card_colors(int coin, int i, uint32_t *bg, uint32_t *ink) {
-    int k = (i + coin * 3) % 7; bool inv = (i + coin) & 1;                 /* about half the cards inverted, as in the app */
-    *bg = inv ? PASTEL_INK[k] : PASTEL_BG[k]; *ink = inv ? PASTEL_BG[k] : PASTEL_INK[k];
+static void card_colors(int coin, int i, uint32_t *bg, uint32_t *ink) {   /* each address its own, from the palette on now; light, as every coin's screen is deep */
+    const uint32_t *c = mm_place((i + coin * 3) % LV_MIN(7, pal_n)); bool up = rel_lum(lv_color_hex(c[0])) > rel_lum(lv_color_hex(c[1]));
+    *bg = c[!up]; *ink = c[up];
 }
 static char addr_text[200];
-#define CARD_QR 132
-static uint16_t *card_bufs[3];                           /* two for card fronts (one per side of a swipe), one for a key */
-static uint16_t *card_buf;
-static int card_flip;
-/* a small QR in a card's own colours, error correction M like the app's cards */
-static bool card_qr(lv_obj_t *s, const char *t, int y, int box, uint32_t bg, uint32_t ink, bool key) {
-    int w = key ? 2 : (card_flip ^= 1);
-    if (!card_bufs[w]) card_bufs[w] = heap_caps_malloc(CARD_QR * CARD_QR * 2, MALLOC_CAP_SPIRAM);
-    card_buf = card_bufs[w];
-    if (!card_buf || !qrcodegen_encodeText(t, qr_tmp, qr_mod, key ? qrcodegen_Ecc_LOW : qrcodegen_Ecc_MEDIUM, 1, 10, qrcodegen_Mask_AUTO, true)) return false;
-    int n = qrcodegen_getSize(qr_mod), cell = box / (n + 2 * QR_MARGIN); if (cell < 2) cell = 2;
-    int px = cell * (n + 2 * QR_MARGIN);
-    uint16_t b = lv_color_to_u16(lv_color_hex(bg)), d = lv_color_to_u16(lv_color_hex(ink));
-    for (int i = 0; i < px * px; i++) card_buf[i] = b;
-    for (int yy = 0; yy < n; yy++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr_mod, x, yy))
-        qr_cell(card_buf, px, (QR_MARGIN + x) * cell, (QR_MARGIN + yy) * cell, cell, d);
+#define KEY_QR 128
+static uint16_t *key_qr_buf;                             /* a private key's code; wiped when it leaves the screen */
+/* a small QR drawn into a picture w wide, its box's top left corner at x0, y0 */
+static bool qr_into(uint16_t *buf, int w, int x0, int y0, int box, const char *t, enum qrcodegen_Ecc ecc, uint32_t ink) {
+    if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, ecc, 1, 10, qrcodegen_Mask_AUTO, true)) return false;
+    int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * QR_MARGIN)), at = (box - cell * n) / 2;
+    uint16_t d = lv_color_to_u16(lv_color_hex(ink));
+    for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr_mod, x, y))
+        for (int j = 0; j < cell; j++) for (int i = 0; i < cell; i++) buf[(y0 + at + y * cell + j) * w + x0 + at + x * cell + i] = d;
+    return true;
+}
+static bool key_qr_draw(lv_obj_t *s, const char *t, int y, uint32_t bg, uint32_t ink) {
+    if (!key_qr_buf) key_qr_buf = heap_caps_malloc(KEY_QR * KEY_QR * 2, MALLOC_CAP_SPIRAM);
+    if (!key_qr_buf) return false;
+    uint16_t b = lv_color_to_u16(lv_color_hex(bg)); for (int i = 0; i < KEY_QR * KEY_QR; i++) key_qr_buf[i] = b;
+    if (!qr_into(key_qr_buf, KEY_QR, 0, 0, KEY_QR, t, qrcodegen_Ecc_LOW, ink)) return false;
     lv_obj_t *cv = lv_canvas_create(s);
-    lv_canvas_set_buffer(cv, card_buf, px, px, LV_COLOR_FORMAT_RGB565);
-    lv_obj_align(cv, LV_ALIGN_TOP_MID, 0, y + (box - px) / 2);
+    lv_canvas_set_buffer(cv, key_qr_buf, KEY_QR, KEY_QR, LV_COLOR_FORMAT_RGB565);
+    lv_obj_align(cv, LV_ALIGN_TOP_MID, 0, y);
     return true;
 }
 /* a long code in equal rows, monospaced like the app's cards */
@@ -3214,22 +3269,7 @@ static lv_obj_t *code_rows(lv_obj_t *s, const char *t, int rows, const lv_font_t
 }
 static void wipe_label(lv_event_t *e) { char *t = lv_label_get_text(lv_event_get_target(e)); if (t) memzero(t, strlen(t)); }
 static lv_obj_t *key_cv;                                  /* the key QR now on screen, if any */
-static void wipe_card_buf(lv_event_t *e) { if (lv_event_get_target(e) == key_cv) { key_cv = NULL; if (card_bufs[2]) memzero(card_bufs[2], CARD_QR * CARD_QR * 2); } }
-static lv_obj_t *eye_button(lv_obj_t *s, bool open, lv_event_cb_t cb, uint32_t ink) {
-    lv_obj_t *b = lv_button_create(s);
-    lv_obj_set_size(b, 64, 40); lv_obj_align(b, LV_ALIGN_TOP_MID, 0, 12);
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0); lv_obj_set_style_shadow_width(b, 0, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_20, LV_STATE_PRESSED); lv_obj_set_style_bg_color(b, lv_color_hex(ink), LV_STATE_PRESSED);
-    lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *l = lv_label_create(b);
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_text_color(l, lv_color_hex(ink), 0);
-    lv_label_set_text(l, open ? LV_SYMBOL_EYE_OPEN : LV_SYMBOL_EYE_CLOSE);
-    lv_obj_center(l);
-    return b;
-}
-static void card_back_cb(lv_event_t *e) { screen_addresses(NULL); }
-static void card_show(lv_screen_load_anim_t anim);
+static void wipe_key_qr(lv_event_t *e) { if (lv_event_get_target(e) == key_cv) { key_cv = NULL; if (key_qr_buf) memzero(key_qr_buf, KEY_QR * KEY_QR * 2); } }
 /* The coins shown: a bit for each coin, kept in the settings. A new puck starts with a few, from shared/settings.js; Add
    coins puts more there (Ofir 2026-12-25 09:17). */
 static uint32_t addr_pick = SET_DEF_COINS;
@@ -3238,61 +3278,230 @@ static int coin_step(int from, int d) {                    /* the next or previo
     for (int k = 1; k <= AC_COUNT; k++) { int c = ((from + d * k) % AC_COUNT + AC_COUNT) % AC_COUNT; if (coin_shown(c)) return c; }
     return from;
 }
-static void card_show(lv_screen_load_anim_t anim);
-static void card_gesture(lv_event_t *e) {
-    lv_dir_t d = lv_indev_get_gesture_dir(lv_indev_active());
-    if (d == LV_DIR_LEFT && addr_index < 9999) { addr_index++; click_play(); card_show(LV_SCR_LOAD_ANIM_MOVE_LEFT); }
-    else if (d == LV_DIR_RIGHT && addr_index > 0) { addr_index--; click_play(); card_show(LV_SCR_LOAD_ANIM_MOVE_RIGHT); }
-    else if (d == LV_DIR_TOP || d == LV_DIR_BOTTOM) {      /* up and down: the next or previous coin, same address number */
-        int c = coin_step(addr_coin, d == LV_DIR_TOP ? 1 : -1);
-        if (c != addr_coin) { addr_coin = c; click_play(); card_show(d == LV_DIR_TOP ? LV_SCR_LOAD_ANIM_MOVE_TOP : LV_SCR_LOAD_ANIM_MOVE_BOTTOM); }
-    }
-}
 static void key_warning(lv_event_t *e);
-static void card_show(lv_screen_load_anim_t anim) {
-    uint32_t bg, ink; card_colors(addr_coin, addr_index, &bg, &ink);
-    lv_obj_t *s = new_screen();
-    lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);  lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* a card is one plain colour, so its code has no square round it */
-    lv_obj_add_event_cb(s, card_gesture, LV_EVENT_GESTURE, NULL);
-    if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
-    eye_button(s, true, key_warning, ink);
-    lv_obj_t *row = lv_obj_create(s);                        /* the logo and the address number, as by the logo in the app */
-    lv_obj_set_size(row, LV_SIZE_CONTENT, 30); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 44);
-    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0); lv_obj_set_style_pad_all(row, 0, 0);
-    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW); lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(row, 8, 0);
-    lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_t *im = lv_image_create(row); lv_image_set_src(im, COIN_LOGO[addr_coin]);
-    lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0); lv_obj_set_style_image_recolor(im, lv_color_hex(ink), 0);
-    char b[48]; snprintf(b, sizeof b, "#%d", addr_index + 1);
-    lv_obj_t *nl = lv_label_create(row); lv_label_set_text(nl, b);
-    lv_obj_set_style_text_font(nl, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(nl, lv_color_hex(ink), 0);
-    card_qr(s, addr_text, 90, CARD_QR, bg, ink, false);     /* the one code; no big one behind a tap (Ofir 2026-12-25 09:15) */
-    code_rows(s, addr_text, 3, &mono_16, 226, ink);
-    {   /* small arrows at the rim: left and right for the next address, up and down for the next coin */
-        int shown = 0; for (int i = 0; i < AC_COUNT; i++) shown += coin_shown(i);
-        struct { const char *sym; int x, y; bool on; } ar[4] = {
-            { LV_SYMBOL_LEFT, -164, 0, addr_index > 0 }, { LV_SYMBOL_RIGHT, 164, 0, addr_index < 9999 },
-            { LV_SYMBOL_UP, -118, -96, shown > 1 }, { LV_SYMBOL_DOWN, -118, 96, shown > 1 } };
-        for (int k = 0; k < 4; k++) if (ar[k].on) {
-            lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, ar[k].sym);
-            lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
-            lv_obj_set_style_text_color(l, lv_color_hex(ink), 0); lv_obj_set_style_text_opa(l, LV_OPA_60, 0);
-            lv_obj_align(l, LV_ALIGN_CENTER, ar[k].x, ar[k].y);
-            lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
+static void screen_addresses_back(lv_event_t *e);
+/* ---- the address carousel ---- */
+#define CR_W STY_CAR_CARD_W
+#define CR_H STY_CAR_CARD_H
+#define CR_TOP (LCD_R + STY_CAR_CARD_Y)                     /* the front card's top on the screen */
+#define CR_Y (CR_TOP - 4)                                             /* the picture the cards turn in: the screen's full width, from here */
+#define CR_BOX_H 238
+#define CR_MID (4 + CR_H / 2)
+#define CR_GAP (STY_CAR_TURN_SIDE * 2 / 3)                  /* a finger's way from one address to the next */
+#define CR_GAP_UP 130
+enum { CR_NOW, CR_PREV, CR_NEXT, CR_UP, CR_DOWN, CR_N };
+typedef struct { uint16_t *px; int coin, index; bool ok; uint32_t t; } cr_card;   /* t: when it was drawn; it fades in at the side */
+static cr_card cr[CR_N];
+static uint16_t *cr_px; static uint8_t cr_corner[STY_CAR_CARD_CORNER][STY_CAR_CARD_CORNER];
+static lv_obj_t *cr_cv, *cr_scr, *cr_arrow[4], *cr_logo, *cr_num; static lv_timer_t *cr_timer;
+static float cr_dx, cr_dy;                                  /* how far it is turned, in steps: to the right, down */
+static float cr_from, cr_to; static uint32_t cr_t0; static bool cr_going;   /* let go: on its way to the next card or back */
+static int cr_axis; static lv_point_t cr_p0, cr_p1; static float cr_v; static uint32_t cr_tp;
+static menu_item cr_items[2];
+
+static bool cr_place(int k, int *coin, int *index) {        /* which address belongs in place k; false where there is none */
+    *coin = addr_coin; *index = addr_index;
+    if (k == CR_PREV) return --*index >= 0;
+    if (k == CR_NEXT) return ++*index <= 9999;
+    if (k == CR_UP || k == CR_DOWN) { *coin = coin_step(addr_coin, k == CR_UP ? -1 : 1); return *coin != addr_coin; }
+    return true;
+}
+static uint8_t cr_alpha(int x, int y) {                     /* the card's round corners */
+    const int c = STY_CAR_CARD_CORNER; int i = x < c ? x : x >= CR_W - c ? CR_W - 1 - x : -1, j = y < c ? y : y >= CR_H - c ? CR_H - 1 - y : -1;
+    return i < 0 || j < 0 ? 32 : cr_corner[j][i];
+}
+/* Draws one address's card, once: its colour, its code and the address in rows. */
+static bool cr_draw_card(cr_card *c) {
+    if (!c->px) c->px = heap_caps_malloc(CR_W * CR_H * 2, MALLOC_CAP_SPIRAM);
+    if (!c->px) return false;
+    uint32_t bg, ink; card_colors(c->coin, c->index, &bg, &ink);
+    uint16_t b = lv_color_to_u16(lv_color_hex(bg)); for (int i = 0; i < CR_W * CR_H; i++) c->px[i] = b;
+    char a[200], rows[220]; if (!app_address(&master, &edm, c->coin, (uint32_t)c->index, a, sizeof a)) snprintf(a, sizeof a, "?");
+    if (c == &cr[CR_NOW]) snprintf(addr_text, sizeof addr_text, "%s", a);
+    qr_into(c->px, CR_W, (CR_W - STY_CAR_CARD_QR) / 2, STY_CAR_QR_Y, STY_CAR_CARD_QR, a, qrcodegen_Ecc_MEDIUM, ink);
+    int n = (int)strlen(a), nr = n > 48 ? 4 : 3, per = (n + nr - 1) / nr, o = 0;
+    for (int i = 0; i < n; i++) { if (i && i % per == 0) rows[o++] = '\n'; rows[o++] = a[i]; } rows[o] = 0;
+    const lv_font_t *f = nr > 3 ? &mono_14 : &mono_16; lv_point_t sz; lv_text_get_size(&sz, rows, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    static lv_draw_buf_t db; lv_draw_buf_init(&db, CR_W, CR_H, LV_COLOR_FORMAT_RGB565, CR_W * 2, c->px, CR_W * CR_H * 2);
+    lv_obj_t *cv = lv_canvas_create(cr_scr); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
+    lv_layer_t la; lv_canvas_init_layer(cv, &la);
+    lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_hex(ink); d.font = f; d.text = rows;
+    int top = STY_CAR_TEXT_Y + (STY_CAR_TEXT_H - sz.y) / 2; lv_area_t ar = { (CR_W - sz.x) / 2, top, (CR_W - sz.x) / 2 + sz.x, top + sz.y };
+    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+    c->ok = true; c->t = lv_tick_get();
+    return true;
+}
+static bool cr_need(int k) {                                /* has place k its card? draws it when it hasn't */
+    int coin, index; if (!cr_place(k, &coin, &index)) { cr[k].ok = false; return false; }
+    if (cr[k].ok && cr[k].coin == coin && cr[k].index == index) return true;
+    cr[k].coin = coin; cr[k].index = index; return cr_draw_card(&cr[k]);
+}
+static inline uint32_t px_wide(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81F; }   /* a pixel's three parts apart, to mix them at once */
+static inline uint16_t px_back(uint32_t v) { v &= 0x07E0F81F; return (uint16_t)(v | v >> 16); }
+/* Puts a card in the picture, turned: from the sizes of the shared rule. ink: 0 to 32, how much of its own colours. */
+static void cr_put(const cr_card *c, float cx, float cy, float sx, float sy, int ink, uint16_t bg) {
+    float w = CR_W * sx, h = CR_H * sy; if (w < 2 || h < 2 || ink <= 0) return;
+    int x0 = LV_MAX(0, (int)lrintf(cx - w / 2)), x1 = LV_MIN(2 * LCD_R, (int)lrintf(cx + w / 2)), y0 = LV_MAX(0, (int)lrintf(cy - h / 2)), y1 = LV_MIN(CR_BOX_H, (int)lrintf(cy + h / 2));
+    bool flat1 = sx > 0.999f && sy > 0.999f && ink >= 32;
+    static int16_t col[2 * LCD_R], col2[2 * LCD_R]; float ox = cx - w / 2, oy = cy - h / 2;
+    if (flat1) { ox = lrintf(ox); oy = lrintf(oy); }
+    for (int x = x0; x < x1; x++) { float u = (x + 0.5f - ox) / sx; col[x] = (int16_t)LV_CLAMP(0, (int)(u - 0.25f / sx), CR_W - 1); col2[x] = (int16_t)LV_CLAMP(0, (int)(u + 0.25f / sx), CR_W - 1); }
+    uint32_t wb = px_wide(bg);
+    for (int y = y0; y < y1; y++) {
+        float v = (y + 0.5f - oy) / sy; int r1 = LV_CLAMP(0, (int)(v - 0.25f / sy), CR_H - 1), r2 = LV_CLAMP(0, (int)(v + 0.25f / sy), CR_H - 1);
+        if (flat1) r1 = r2 = LV_CLAMP(0, (int)v, CR_H - 1);
+        const uint16_t *a = c->px + r1 * CR_W, *b = c->px + r2 * CR_W; uint16_t *o = cr_px + y * 2 * LCD_R;
+        bool edge = r1 < STY_CAR_CARD_CORNER || r1 >= CR_H - STY_CAR_CARD_CORNER;
+        for (int x = x0; x < x1; x++) {
+            int i = col[x], j = col2[x]; uint32_t m;
+            if (flat1) { i = LV_CLAMP(0, x - (int)ox, CR_W - 1); m = px_wide(a[i]); }
+            else { m = ((px_wide(a[i]) + px_wide(a[j]) + px_wide(b[i]) + px_wide(b[j])) >> 2) & 0x07E0F81F; m = ((m * (uint32_t)ink + wb * (uint32_t)(32 - ink)) >> 5) & 0x07E0F81F; }
+            int al = edge ? cr_alpha(i, r1) : 32;
+            o[x] = al >= 32 ? px_back(m) : al ? px_back((m * (uint32_t)al + px_wide(o[x]) * (uint32_t)(32 - al)) >> 5) : o[x];
         }
     }
-    lv_obj_t *c = arc_make(s, card_back_cb, true);
-    lv_obj_set_style_bg_color(c, lv_color_mix(lv_color_hex(ink), lv_color_hex(bg), 40), 0);   /* the card's colour, a shade deeper */
-    lv_obj_set_style_line_color(lv_obj_get_child(c, 0), lv_color_hex(ink), 0);   /* Back's arrow, in the card's writing colour */
-    lv_screen_load_anim(s, anim, anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
+}
+static uint32_t cr_bg_now;
+static void cr_colours(int from, int to, float t) {         /* the screen takes the coin's colours, on the way to the next coin's too */
+    lv_color_t b0, i0, b1, i1; coin_pair(from, &b0, &i0); coin_pair(to, &b1, &i1);
+    lv_opa_t m = (lv_opa_t)(255 * t); lv_color_t b = lv_color_mix(b1, b0, m), i = lv_color_mix(i1, i0, m);
+    uint32_t bb = lv_color_to_u32(b) & 0xFFFFFF; if (bb == cr_bg_now) return;
+    cr_bg_now = bb;
+    lv_obj_set_style_bg_color(cr_scr, b, 0);
+    lv_obj_set_style_image_recolor(cr_logo, i, 0); lv_obj_set_style_text_color(cr_num, i, 0);
+    lv_obj_t *arc = mm_n > 1 ? mm[1].b : NULL;
+    if (arc) { lv_obj_set_style_bg_color(arc, i, 0); lv_obj_set_style_bg_grad_color(arc, lv_color_darken(i, 40), 0); lv_obj_set_style_bg_color(arc, lv_color_mix(i, b, 200), LV_STATE_PRESSED);
+        lv_obj_t *w = lv_obj_get_child(arc, 0); if (w) lv_obj_set_style_line_color(w, b, 0); }
+    if (t <= 0) { scr_bg = mm_cur_bg = bb; scr_ink = mm_cur_ink = lv_color_to_u32(i) & 0xFFFFFF; }
+}
+static bool cr_paint(void) {                                /* the whole picture; true while a neighbour still fades in */
+    bool more = false; float t = fabsf(cr_dy);
+    if (cr_dy != 0) cr_colours(addr_coin, cr[cr_dy < 0 ? CR_DOWN : CR_UP].coin, t); else cr_colours(addr_coin, addr_coin, 0);
+    uint16_t bg = lv_color_to_u16(lv_color_hex(cr_bg_now)); for (int i = 0; i < 2 * LCD_R * CR_BOX_H; i++) cr_px[i] = bg;
+    float side = LV_CLAMP(0.0f, 1 - 3 * t, 1.0f);           /* the other addresses step back while the coin turns */
+    int order[3] = { CR_PREV, CR_NEXT, CR_NOW }; if (cr_dx > 0.5f) { order[1] = CR_NOW; order[0] = CR_NEXT; order[2] = CR_PREV; } else if (cr_dx < -0.5f) { order[1] = CR_NOW; order[2] = CR_NEXT; }
+    if (cr_dy == 0 || side > 0) for (int n = 0; n < 3; n++) {
+        int k = order[n]; if (!cr[k].ok || (k == CR_NOW && cr_dy != 0)) continue;
+        turned p = carousel(((k == CR_PREV ? -1 : k == CR_NEXT ? 1 : 0) + cr_dx) * STY_CAR_STEP_DEG, STY_CAR_TURN_SIDE);
+        float in = k == CR_NOW ? 1 : LV_MIN(1.0f, lv_tick_elaps(cr[k].t) / 180.0f) * side; if (in < 1 && side >= 1) more = true;
+        cr_put(&cr[k], LCD_R + p.off, CR_MID, p.across, p.along, (int)lrintf(32 * p.ink * in), bg);
+    }
+    if (cr_dy != 0) {
+        int k = cr_dy < 0 ? CR_DOWN : CR_UP; bool past = t > 0.5f;
+        for (int n = 0; n < 2; n++) {
+            bool now = (n == 0) == past; if (!now && !cr[k].ok) continue;
+            turned p = carousel((now ? cr_dy : cr_dy + (cr_dy < 0 ? 1 : -1)) * STY_CAR_TURN_UP_DEG, STY_CAR_TURN_UP);
+            cr_put(&cr[now ? CR_NOW : k], LCD_R, CR_MID + p.off, p.along, p.across, (int)lrintf(32 * p.ink), bg);
+        }
+    }
+    lv_obj_invalidate(cr_cv);
+    return more;
+}
+static void cr_words(void) {                                /* the coin's logo and the address's number, and the arrows where there is more */
+    uint32_t bg, ink; card_colors(addr_coin, addr_index, &bg, &ink); int c, i;
+    lv_image_set_src(cr_logo, COIN_LOGO[addr_coin]); lv_label_set_text_fmt(cr_num, "#%d", addr_index + 1);
+    static const uint8_t pl[4] = { CR_PREV, CR_NEXT, CR_UP, CR_DOWN };
+    for (int k = 0; k < 4; k++) { lv_obj_set_style_text_color(cr_arrow[k], lv_color_hex(ink), 0); lv_obj_update_flag(cr_arrow[k], LV_OBJ_FLAG_HIDDEN, cr_going || cr_axis || !cr_place(pl[k], &c, &i)); }
+}
+static void cr_swap(int a, int b) { cr_card t = cr[a]; cr[a] = cr[b]; cr[b] = t; }
+static void cr_land(void) {                                 /* the turn is over: the card that came round is the one in front now */
+    cr_going = false; cr_axis = 0;
+    if (cr_to != 0) {
+        if (cr_dy != 0) { addr_coin = cr[cr_to < 0 ? CR_DOWN : CR_UP].coin; cr_swap(CR_NOW, cr_to < 0 ? CR_DOWN : CR_UP); for (int k = CR_PREV; k < CR_N; k++) cr[k].ok = false; }
+        else if (cr_to < 0) { addr_index++; cr_swap(CR_PREV, CR_NOW); cr_swap(CR_NOW, CR_NEXT); cr[CR_NEXT].ok = false; }
+        else { addr_index--; cr_swap(CR_NEXT, CR_NOW); cr_swap(CR_NOW, CR_PREV); cr[CR_PREV].ok = false; }
+        if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
+    }
+    cr_dx = cr_dy = 0; cr_words(); cr_paint();
+}
+static void cr_tick(lv_timer_t *tm) {                       /* turns it to where it was let go for, then draws the cards still missing, one a step */
+    if (cr_going) {
+        float t = LV_MIN(1.0f, (float)lv_tick_elaps(cr_t0) / STY_CAR_SETTLE_MS), e = 1 - (1 - t) * (1 - t) * (1 - t), v = cr_from + (cr_to - cr_from) * e;
+        if (cr_axis == 2) cr_dy = v; else cr_dx = v;
+        if (t >= 1) cr_land(); else cr_paint();
+        lv_refr_now(NULL);
+        return;
+    }
+    if (cr_axis) return;                                    /* a finger holds it */
+    static const uint8_t todo[4] = { CR_NEXT, CR_PREV, CR_DOWN, CR_UP };
+    for (int n = 0; n < 4; n++) { int c, i, k = todo[n]; if (cr_place(k, &c, &i) && !(cr[k].ok && cr[k].coin == c && cr[k].index == i)) { cr_need(k); cr_paint(); return; } }
+    if (!cr_paint()) lv_timer_pause(cr_timer);              /* all drawn and still: nothing more to do until a touch */
+}
+static void cr_wake(void) { lv_timer_resume(cr_timer); }
+static void cr_go(int axis, float to) { cr_axis = axis; cr_from = axis == 2 ? cr_dy : cr_dx; cr_to = to; cr_t0 = lv_tick_get(); cr_going = true; if (to != 0) click_play(); cr_words(); cr_wake(); }
+static void cr_touch(lv_event_t *e) {
+    lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    if (c == LV_EVENT_PRESSED) { if (cr_going) { if (cr_axis == 2) cr_dy = cr_to; else cr_dx = cr_to; cr_land(); } cr_p0 = cr_p1 = p; cr_v = 0; cr_tp = lv_tick_get(); return; }
+    int dx = p.x - cr_p0.x, dy = p.y - cr_p0.y, a, b;
+    if (c == LV_EVENT_PRESSING) {
+        if (cr_going) return;
+        if (!cr_axis) { if (LV_ABS(dx) < 9 && LV_ABS(dy) < 9) return; cr_axis = LV_ABS(dx) >= LV_ABS(dy) ? 1 : 2; cr_p0 = p; dx = dy = 0; cr_words(); }
+        float ms = LV_MAX(1u, lv_tick_elaps(cr_tp)); int mv = cr_axis == 2 ? p.y - cr_p1.y : p.x - cr_p1.x;
+        if (mv || ms > 60) { cr_v = 0.5f * cr_v + 0.5f * mv / ms; cr_tp = lv_tick_get(); }
+        cr_p1 = p;
+        float t = cr_axis == 2 ? (float)dy / CR_GAP_UP : (float)dx / CR_GAP; int k = cr_axis == 2 ? (t < 0 ? CR_DOWN : CR_UP) : (t < 0 ? CR_NEXT : CR_PREV);
+        if (t != 0 && !cr_place(k, &a, &b)) t *= 0.2f; else if (t != 0) cr_need(k);
+        t = LV_CLAMP(-0.98f, t, 0.98f);
+        if (cr_axis == 2) { if (t != cr_dy) { cr_dy = cr_need(k) ? t : 0; cr_paint(); } } else if (t != cr_dx) { cr_dx = t; cr_paint(); }
+        return;
+    }
+    if (cr_going) return;                                   /* let go */
+    if (!cr_axis) {                                         /* a tap: on a card at the side, or at the top or bottom of the one in front */
+        int k = p.x < LCD_R - CR_W / 2 + 14 ? CR_PREV : p.x > LCD_R + CR_W / 2 - 14 ? CR_NEXT : p.y < CR_Y + 24 ? CR_UP : p.y > CR_Y + CR_BOX_H - 26 ? CR_DOWN : 0;
+        if (c != LV_EVENT_RELEASED || !k || !cr_place(k, &a, &b) || !cr_need(k)) return;
+        cr_go(k >= CR_UP ? 2 : 1, k == CR_PREV || k == CR_UP ? 1 : -1); return;
+    }
+    float t = cr_axis == 2 ? cr_dy : cr_dx, v = lv_tick_elaps(cr_tp) > 80 ? 0 : cr_v; int s = t < 0 ? -1 : 1, k = cr_axis == 2 ? (s < 0 ? CR_DOWN : CR_UP) : (s < 0 ? CR_NEXT : CR_PREV);
+    bool on = c == LV_EVENT_RELEASED && (fabsf(t) > 0.4f || (v * s > 0.3f && fabsf(t) > 0.06f)) && cr_place(k, &a, &b);
+    cr_go(cr_axis, on ? s : 0);
+}
+static void cr_gone(lv_event_t *e) { if (lv_event_get_target(e) != cr_scr) return; cr_scr = cr_cv = NULL; if (cr_timer) { lv_timer_delete(cr_timer); cr_timer = NULL; } }
+static void card_show(void) {
+    lv_color_t cb, ci; coin_pair(addr_coin, &cb, &ci); scr_bg = lv_color_to_u32(cb) & 0xFFFFFF; scr_ink = lv_color_to_u32(ci) & 0xFFFFFF;
+    const menu_do does[] = { { "key", key_warning, 0 } };   /* shared/menu.js address: on the puck only the private key's marble */
+    int n = menu_from("address", does, MENU_N(does), cr_items, 1); cr_items[0].r = STY_CAR_MARBLE_R; cr_items[n++] = menu_back(screen_addresses_back);
+    int k = mm_seen_find(cr_items, 2); if (k >= 0) { mm_seen[k].bg = scr_bg; mm_seen[k].ink = scr_ink; }   /* turned to another coin since */
+    lv_obj_t *s = new_screen(), *old = cr_scr; keep_awake = true;   /* a code on the screen */
+    if (old) { lv_obj_remove_event_cb(old, cr_gone); lv_timer_delete(cr_timer); cr_timer = NULL; }
+    cr_scr = s; cr_bg_now = 0xFFFFFFFF; cr_dx = cr_dy = 0; cr_axis = 0; cr_going = false;
+    lv_obj_set_style_bg_color(s, NAVY, 0); lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* plain, as the cards turn over it */
+    lv_obj_add_event_cb(s, cr_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_t *row = lv_obj_create(s); lv_obj_remove_style_all(row);   /* the logo and the address's number */
+    lv_obj_set_size(row, LV_SIZE_CONTENT, 32); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, LCD_R + STY_CAR_ROW_Y - 16);
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW); lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(row, 8, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    cr_logo = lv_image_create(row); lv_obj_set_style_image_recolor_opa(cr_logo, LV_OPA_COVER, 0);
+    cr_num = lv_label_create(row); lv_obj_set_style_text_font(cr_num, &lv_font_montserrat_20, 0);
+    if (!cr_px) {
+        cr_px = heap_caps_malloc(2 * LCD_R * CR_BOX_H * 2, MALLOC_CAP_SPIRAM);
+        for (int j = 0; j < STY_CAR_CARD_CORNER; j++) for (int i = 0; i < STY_CAR_CARD_CORNER; i++)
+            cr_corner[j][i] = (uint8_t)(32 * LV_CLAMP(0.0f, STY_CAR_CARD_CORNER - hypotf(STY_CAR_CARD_CORNER - i - 0.5f, STY_CAR_CARD_CORNER - j - 0.5f) + 0.5f, 1.0f));
+    }
+    cr_cv = lv_canvas_create(s); lv_canvas_set_buffer(cr_cv, cr_px, 2 * LCD_R, CR_BOX_H, LV_COLOR_FORMAT_RGB565); lv_obj_set_pos(cr_cv, 0, CR_Y);
+    lv_obj_add_flag(cr_cv, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(cr_cv, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    static const lv_event_code_t on[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
+    for (int i = 0; i < 4; i++) lv_obj_add_event_cb(cr_cv, cr_touch, on[i], NULL);
+    static const char *const sym[4] = { LV_SYMBOL_LEFT, LV_SYMBOL_RIGHT, LV_SYMBOL_UP, LV_SYMBOL_DOWN };
+    const int in = STY_CAR_ARROW_IN, mid = CR_TOP + STY_CAR_QR_Y + STY_CAR_CARD_QR / 2, ax[4] = { in - CR_W / 2, CR_W / 2 - in, 0, 0 }, ay[4] = { mid, mid, CR_TOP + in, CR_TOP + CR_H - in };
+    marble_menu(s, NULL, cr_items, 2, NULL);
+    lv_obj_t *eye = lv_obj_get_child(mm[0].b, 0); lv_label_set_text(eye, LV_SYMBOL_EYE_OPEN); lv_obj_set_style_text_font(eye, &lv_font_montserrat_20, 0); lv_obj_center(eye);
+    for (int i = 0; i < 4; i++) {                           /* at the middle of the code's sides, the one down under the address (Ofir 09:32) */
+        lv_obj_t *l = cr_arrow[i] = lv_label_create(s); lv_label_set_text(l, sym[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
+        lv_obj_align(l, LV_ALIGN_TOP_MID, ax[i], ay[i] - 9);
+    }
+    for (int i = 0; i < CR_N; i++) if (cr[i].coin != addr_coin) cr[i].ok = false;
+    for (int i = 0; i < CR_N; i++) cr[i].ok = false;        /* another seed may be open since */
+    cr_need(CR_NOW); cr_words(); cr_paint();
+    cr_timer = lv_timer_create(cr_tick, 16, NULL);
+    show(s);
+    lv_obj_set_style_bg_color(mm[0].b, lv_color_hex(mm[0].bg), 0);
 }
 static void screen_address(lv_event_t *e) {
     addr_coin = menu_arg; addr_index = 0;                   /* always from its marble, which zooms open with no event */
-    card_show(LV_SCR_LOAD_ANIM_FADE_IN);
+    card_show();
 }
-static void key_hide(lv_event_t *e) { if (key_timer) { lv_timer_delete(key_timer); key_timer = NULL; } card_show(LV_SCR_LOAD_ANIM_FADE_IN); }
-static void key_timeout(lv_timer_t *t) { key_timer = NULL; lv_timer_delete(t); card_show(LV_SCR_LOAD_ANIM_FADE_IN); }
+static void key_hide(lv_event_t *e) { if (key_timer) { lv_timer_delete(key_timer); key_timer = NULL; } card_show(); }
+static void key_timeout(lv_timer_t *t) { key_timer = NULL; lv_timer_delete(t); card_show(); }
 /* The back of the card: the card's colours swapped, the private key's QR and the key, and its path. */
 static void key_show(lv_event_t *e) {
     uint32_t bg, ink; card_colors(addr_coin, addr_index, &ink, &bg);   /* swapped */
@@ -3302,14 +3511,13 @@ static void key_show(lv_event_t *e) {
     lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);  lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* a card is one plain colour, so its code has no square round it */
     if (!app_secret(&master, &edm, addr_coin, (uint32_t)addr_index, k, sizeof k, &kind)) snprintf(k, sizeof k, "?");
     app_path_text(addr_coin, (uint32_t)addr_index, path, sizeof path);
-    eye_button(s, false, key_hide, ink);
     snprintf(b, sizeof b, "%s #%d private key (%s)", APP_COINS[addr_coin].name, addr_index + 1, kind);
     lv_obj_t *t = text(s, b, &lv_font_montserrat_14, 230);
     lv_obj_set_style_text_color(t, lv_color_hex(ink), 0); fit_line(t, 226);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 52);
     lv_obj_t *pl = text(s, path, &lv_font_montserrat_12, 230);
     lv_obj_set_style_text_color(pl, lv_color_hex(ink), 0); lv_obj_align(pl, LV_ALIGN_TOP_MID, 0, 72);
-    if (card_qr(s, k, 90, 128, bg, ink, true)) { key_cv = lv_obj_get_child(s, -1); lv_obj_add_event_cb(key_cv, wipe_card_buf, LV_EVENT_DELETE, NULL); }
+    if (key_qr_draw(s, k, 90, bg, ink)) { key_cv = lv_obj_get_child(s, -1); lv_obj_add_event_cb(key_cv, wipe_key_qr, LV_EVENT_DELETE, NULL); }
     size_t n = strlen(k);
     lv_obj_t *r = code_rows(s, k, n > 66 ? 4 : 3, n > 66 ? &mono_14 : &mono_16, 222, ink);
     lv_obj_add_event_cb(r, wipe_label, LV_EVENT_DELETE, NULL);
@@ -3328,18 +3536,9 @@ static void key_warning(lv_event_t *e) {
     add_back(s, key_hide);
     show(s);
 }
-/* Each coin's own colour, from its logo, as a marble with dark or light words to stay readable (Ofir 17:09). Coins
-   whose logo is black get a soft grey of it. */
-static const uint32_t COIN_COL[AC_COUNT][2] = {
-    { 0xF7931A, 0x2A1600 }, { 0x627EEA, 0xFFFFFF }, { 0xA9B4C2, 0x111820 }, { 0x9945FF, 0xFFFFFF }, { 0xEB0029, 0xFFFFFF },
-    { 0xC2A633, 0x221B00 }, { 0xB8C0CC, 0x10141A }, { 0xF4B728, 0x261A00 }, { 0x345D9D, 0xFFFFFF }, { 0x00EC97, 0x002A1B },
-    { 0x8F93B8, 0x10122A }, { 0xC4C4C4, 0x101010 }, { 0x70C7BA, 0x0C2A26 }, { 0x15BDFF, 0x002333 }, { 0x008CE7, 0xFFFFFF },
-    { 0x33FF99, 0x003318 } };
 static menu_item addr_items[AC_COUNT + 2];
 static void screen_pick_coins(lv_event_t *e);
-static float lin_c(uint8_t v) { float c = v / 255.0f; return c <= 0.03928f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); }
-static float rel_lum(lv_color_t c) { return 0.2126f * lin_c(c.red) + 0.7152f * lin_c(c.green) + 0.0722f * lin_c(c.blue); }
-static float contrast_ratio(lv_color_t a, lv_color_t b) { float x = rel_lum(a), y = rel_lum(b); if (x < y) { float t = x; x = y; y = t; } return (x + 0.05f) / (y + 0.05f); }
+static uint32_t coin_pair_hex(int coin, bool ink) { lv_color_t p[2]; coin_pair(coin, &p[0], &p[1]); return lv_color_to_u32(p[ink]) & 0xFFFFFF; }
 /* Ofir 21:48: coin marbles show the coin's logo, with its ticker small underneath. */
 static void mm_dress_logo(const menu_item *it, int i, bool picked) {   /* picked: the pair the other way round */
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0), *im = lv_obj_get_child(b, 1); int r = (int)lrintf(mm[i].r);
@@ -3351,15 +3550,12 @@ static void mm_dress_logo(const menu_item *it, int i, bool picked) {   /* picked
         lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(im, LV_ALIGN_CENTER, 0, -r / 5 - 2);
     }
-    /* Ofir 22:00: logo and ticker in the marble's own colour, a matched pair like the palette's light and dark, instead
-       of white. Ofir 00:45: high contrast: the coin's colour deepened until the pair reads at 7 to 1 or better, the
-       palettes' rule (WCAG contrast) */
-    lv_color_t bgc = lv_color_hex(it->bg), pale = lv_color_lighten(bgc, 235);
-    for (int k = 0; k <= 230 && contrast_ratio(pale, bgc) < 7.0f; k += 6) bgc = lv_color_darken(lv_color_hex(it->bg), (lv_opa_t)k);
+    lv_color_t bgc, pale; coin_pair(it->arg, &bgc, &pale);
     lv_color_t face = picked ? pale : bgc, ink = picked ? bgc : pale;
     lv_obj_set_style_bg_color(b, face, 0); lv_obj_set_style_bg_grad_color(b, lv_color_darken(face, 40), 0);
     lv_obj_set_style_image_recolor(im, ink, 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
     if (l) lv_obj_set_style_text_color(l, ink, 0);
+    mm[i].bg = lv_color_to_u32(face) & 0xFFFFFF; mm[i].ink = lv_color_to_u32(ink) & 0xFFFFFF;   /* it zooms open in the colours it shows */
 }
 static void mm_dress_logos(const menu_item *items, int n) { for (int i = 0; i < n && i < mm_n; i++) if (items[i].icon) mm_dress_logo(&items[i], i, false); }
 static bool coin_away(int c) {                             /* dropped into Add coins: off this screen, and there to add again; the last one stays */
@@ -3375,7 +3571,7 @@ static void screen_addresses(lv_event_t *e) {
         if (!coin_shown(i)) continue;
         static char tick[AC_COUNT][8];
         snprintf(tick[i], sizeof tick[i], "%s", APP_COINS[i].id); for (char *q = tick[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        addr_items[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], COIN_COL[i][0], COIN_COL[i][1] };
+        addr_items[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], coin_pair_hex(i, false), coin_pair_hex(i, true) };
     }
     (void)at;
     addr_items[n++] = (menu_item){ "Add coins", screen_pick_coins, 0 };
@@ -3384,6 +3580,11 @@ static void screen_addresses(lv_event_t *e) {
     mm_dress_logos(addr_items, n);
     mm_tunnel = mm[n - 2].b; mm_tunnel_takes = coin_away; lv_obj_move_background(mm_tunnel);   /* coins pass in front of it, and fall in */
     show(s);
+}
+static void screen_addresses_back(lv_event_t *e) {          /* the address screen shrinks into the marble of the coin it shows now, which may not be the one tapped */
+    int n = 0; while (addr_items[n].icon) n++;
+    int sk = mm_seen_find(addr_items, n + 2); if (sk >= 0) for (int i = 0; i < n; i++) if (addr_items[i].arg == addr_coin) mm_seen[sk].opened = (int8_t)i;
+    screen_addresses(NULL);
 }
 /* Add coins: every coin that isn't under Addresses yet, all alike. Tap as many as you want: a picked one turns to its
    inverse colours; Add, beside Back in the bottom arc, puts them there (Ofir 2026-12-25 09:17). Back adds nothing. */
@@ -3406,7 +3607,7 @@ static void screen_pick_coins(lv_event_t *e) {
         if (coin_shown(i)) continue;
         snprintf(pick_text[i], sizeof pick_text[i], "%s", APP_COINS[i].id);   /* the ticker: it fits a small marble */
         for (char *q = pick_text[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        pick_items[n++] = (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], COIN_COL[i][0], COIN_COL[i][1], .here = true };
+        pick_items[n++] = (menu_item){ pick_text[i], pick_toggle, i, COIN_LOGO[i], coin_pair_hex(i, false), coin_pair_hex(i, true), .here = true };
     }
     pick_items[n++] = (menu_item){ "Back", pick_leave, 0 };
     marble_menu(s, "ADD COINS", pick_items, n, n > 1 ? "Tap the ones you want, then Add" : "Every coin is under Addresses already");
@@ -3454,21 +3655,18 @@ static void screen_settings(lv_event_t *e);
    wheel is about two and a half numbers wide, so the next numbers curve away round it, narrowing and darkening,
    instead of sliding in flat. ODO_STEP degrees of turn for each number, ODO_R the wheel's radius. */
 #define ODO_R 62
-#define ODO_STEP 42.0f
+#define ODO_STEP STY_CAR_STEP_DEG
 static int odo_r = ODO_R;                                   /* the wheel's radius now: the Screensaver's wheels are narrower */
 static void odo_place(lv_obj_t *l, float deg, int cx, int cy) {   /* a number on the wheel at this turn from the front */
+    turned p = carousel(deg, odo_r);
     if (deg > 66 || deg < -66) { lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return; }   /* Ofir 22:35: fewer numbers, one each side */
     lv_obj_remove_flag(l, LV_OBJ_FLAG_HIDDEN);
-    float a = deg * 0.0174533f, c = cosf(a);
     lv_obj_set_width(l, 76); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_opa(l, (lv_opa_t)(255 * (0.12f + 0.88f * c * c)), 0);   /* Ofir 16:41: flat, only dimmer as it turns away */
-    /* Ofir 22:35: as his iOS switcher (ANY.network-iOS, Carousel3D.swift): each item turns on a drum about the upright
-       axis, so it narrows by the cosine of its turn, and the whole item also shrinks by 1 - turn/180 */
-    float sh = 1.0f - fabsf(deg) / 180.0f;
+    lv_obj_set_style_text_opa(l, (lv_opa_t)(255 * p.ink), 0);   /* Ofir 16:41: flat, only dimmer as it turns away */
     lv_obj_set_style_transform_pivot_x(l, 38, 0); lv_obj_set_style_transform_pivot_y(l, 16, 0);
-    lv_obj_set_style_transform_scale_x(l, (int32_t)(256 * LV_MAX(0.12f, c * sh)), 0);
-    lv_obj_set_style_transform_scale_y(l, (int32_t)(256 * sh), 0);
-    lv_obj_align(l, LV_ALIGN_CENTER, cx + (int)lrintf(odo_r * sinf(a)), cy);
+    lv_obj_set_style_transform_scale_x(l, (int32_t)(256 * LV_MAX(0.12f, p.across)), 0);
+    lv_obj_set_style_transform_scale_y(l, (int32_t)(256 * p.along), 0);
+    lv_obj_align(l, LV_ALIGN_CENTER, cx + (int)lrintf(p.off), cy);
 }
 static void odo_wheel(lv_obj_t *parent, int w, int h) {    /* Ofir 16:41: no wheel drawn, a flat background */
     return;
@@ -4382,26 +4580,30 @@ static void screen_set_sound(lv_event_t *e) {
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("sound"), it, n, NULL); show(s);
 }
 static void screen_set_seed(lv_event_t *e);
-static void forget_toggle(lv_event_t *e) {                 /* Forget on restart: the seed lives in memory only */
-    bool on = !setting_int("forget", 0);
+/* Forget on restart, a toggle: on, a seed lives in memory only. Turning it on deletes the seed kept on the puck, so with one
+   kept it asks first; every other change is at once. */
+static bool forget_on(void) { return setting_int("forget", 0) != 0; }
+static bool forget_asks(void) { return !forget_on() && puck_seed_exists(); }
+static void forget_set(bool on) {
     bool ok = true;
-    if (have_seed) ok = on ? (!puck_seed_exists() || puck_seed_wipe()) : puck_seed_save(seed_words, seed_pass);
+    if (on) ok = !puck_seed_exists() || puck_seed_wipe(); else if (have_seed) ok = puck_seed_save(seed_words, seed_pass);
     if (!ok) { screen_note("Not changed", on ? "The kept seed could not be deleted from the puck." : "The seed could not be kept inside the puck.", screen_set_seed); return; }
     setting_save_int("forget", on); if (have_seed) seed_once = on;
-    lv_obj_t *s = new_screen(), *c = column(s);
-    text(c, on ? "Forget on restart" : "Kept on the puck", &lv_font_montserrat_28, 240);
-    text(c, on ? "Seeds are never saved on the puck. They are gone when it restarts or is unplugged. Your paper is the only copy."
-               : "Seeds are kept in the puck's own storage, not on the SD card, and are there after a restart.", &lv_font_montserrat_16, 240);
+}
+static void forget_yes(lv_event_t *e) { forget_set(true); if (forget_on()) screen_set_seed(NULL); }
+static void forget_flip(lv_event_t *e) {
+    if (!forget_asks()) { forget_set(!forget_on()); return; }
+    lv_obj_t *s = new_screen(), *c = body(s, BODY_MAIN);
+    text(c, "Forget on restart?", &lv_font_montserrat_20, 240);
+    text(c, "This deletes the seed kept on the puck. It works until the puck restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236);
+    round_main(s, "Turn on", forget_yes, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
 }
 static void screen_set_seed(lv_event_t *e) {
     static const menu_do does[] = { { "export_sd", screen_export, 0 }, { "delete_seed_now", screen_wipe, 0 }, { "erase_sd", screen_wipe, 1 },
-                                    { "forget", forget_toggle, 0 }, { "factory_reset", screen_wipe, 2 } };
-    static menu_item it[MM_MAX]; static char forget_w[48]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1);
-    for (int i = 0; i < n; i++) if (it[i].go == forget_toggle) {    /* the file's words, and whether it is on now */
-        snprintf(forget_w, sizeof forget_w, "%s: %s", it[i].label, setting_int("forget", 0) ? "on" : "off"); it[i].label = forget_w; }
-    it[n++] = menu_back(settings_back);
+                                    { "forget", forget_flip, 0, forget_on, forget_asks }, { "factory_reset", screen_wipe, 2 } };
+    static menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("security"), it, n, NULL); show(s);
 }
 static void screen_set_extras(lv_event_t *e);
@@ -4472,39 +4674,12 @@ static void screen_qr_wait(lv_event_t *e) {             /* screens with a code w
     dim_paint();
     show(s);
 }
-/* Two choices, the iOS camera-zoom way (Ofir 22:16): the chosen one in a gray circle, the other plain. One part for
-   Letters and Flat look: each has its value, its key, and what to do once it is picked. */
-static lv_obj_t *two_btn[2], *two_arc; static int *two_val; static const char *two_key; static void (*two_then)(void);
-static void two_paint(void) { for (int i = 0; i < 2; i++) pick_paint(two_btn[i], i == *two_val); }
-static void two_pick(lv_event_t *e) {
-    int v = (int)(intptr_t)lv_event_get_user_data(e); bool same = v == *two_val;
-    *two_val = v; setting_save_int(two_key, v); click_play(); two_paint();
-    if (!same && two_then) two_then();
-}
-static void two_picker(const char *title, int *val, const char *key, const char *const look[2], const char *const name[2], void (*then)(void), lv_event_cb_t back) {
-    two_val = val; two_key = key; two_then = then;
-    lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, title, &lv_font_montserrat_16, 220);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 70);
-    for (int i = 0; i < 2; i++) {
-        lv_obj_t *b = two_btn[i] = lv_button_create(s);
-        lv_obj_set_size(b, 84, 84); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_shadow_width(b, 0, 0);
-        lv_obj_set_style_bg_color(b, lv_color_hex(STY_PICKER_ON_BG), 0);
-        lv_obj_align(b, LV_ALIGN_CENTER, i ? 56 : -56, -10);
-        lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, look[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0); lv_obj_center(l);
-        lv_obj_add_event_cb(b, two_pick, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        lv_obj_t *n = text(s, name[i], &lv_font_montserrat_14, 100);
-        lv_obj_set_style_text_color(n, MUTED, 0);
-        lv_obj_align_to(n, b, LV_ALIGN_OUT_BOTTOM_MID, 0, 8);
-    }
-    two_paint();
-    two_arc = add_back(s, back);
-    show(s);
-}
-static void screen_letters(lv_event_t *e) { two_picker("Words on the marbles", &set_caps, "caps", (const char *const[2]){ "Aa", "AA" }, (const char *const[2]){ "Normal", "Capitals" }, NULL, screen_display); }
-static void screen_flat(lv_event_t *e);
-static void flat_then(void) { show_anim = LV_SCR_LOAD_ANIM_NONE; screen_flat(NULL); lv_anim_delete(two_arc, dome_rise_exec); dome_rise_exec(two_arc, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); }   /* this screen again in the new look, so it shows at once */
-static void screen_flat(lv_event_t *e) { two_picker("Plain colors, with no shading", &flat, "flat", (const char *const[2]){ "Off", "On" }, (const char *const[2]){ "Shaded", "Flat" }, flat_then, screen_display); }
+/* Letters and Flat look, toggles (Ofir 2026-12-25 09:52): a tap changes the marbles on this very screen */
+static bool letters_on(void) { return set_caps != 0; }
+static void letters_flip(lv_event_t *e) { set_caps = !set_caps; setting_save_int("caps", set_caps); mm_again(); }
+static bool flat_on(void) { return flat != 0; }
+static void flat_flip(lv_event_t *e) { flat = !flat; setting_save_int("flat", flat); page_face(mm_scr); shade_tree(mm_scr); }
+static bool fps_on(void) { return fps_label != NULL; }
 static lv_obj_t *in_btn[5]; static int *in_val = &set_inertia; static const char *in_key = "inertia";
 static void in_paint(void) {
     for (int i = 0; i < 5; i++) {
@@ -4541,7 +4716,7 @@ static void five_picker(const char *title, int *val, const char *key, const char
 static void screen_inertia(lv_event_t *e) { five_picker("How far a thrown marble glides", &set_inertia, "inertia", "Short", "Long", screen_interaction); }
 static void screen_attract(lv_event_t *e) { five_picker("How strongly the marbles fall", &set_attract, "attract", "Light", "Strong", screen_interaction); }   /* app v1.0.367 */
 static const menu_do disp_does[] = {
-    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", screen_letters, 0 }, { "flat", screen_flat, 0 }, { "fps", fps_toggle, 0 },
+    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "fps", fps_toggle, 0, fps_on },
 };
 static menu_item disp_items[MM_MAX]; static int disp_n;
 static void screen_display(lv_event_t *e) {

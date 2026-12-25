@@ -147,13 +147,13 @@ window.addEventListener('DOMContentLoaded', function () {
     // Run the whole phrase-to-seed pipeline and show the results.
     async function runPhrase() {
       fitPhrase();
-      const myRevision = ++phraseRevision;
+      const myRevision = ++phraseRevision; window.PHRASE_BUSY = true;   // v1.1.403: the circle's wallet waits for the words of what is typed now
       const phrase = normalisePhrase($('phrase').value, $('case').checked, $('punct').checked);
       const words = Number($('count').value);
       paintMeter(phrase, words);
 
       if (!phrase) {
-        window.currentSeedWords = '';
+        window.currentSeedWords = ''; window.PHRASE_BUSY = false;
         $('words').replaceChildren();
         showAddress();
         return;
@@ -166,7 +166,7 @@ window.addEventListener('DOMContentLoaded', function () {
       const pub = toHex(secp256k1.getPublicKey(identityKey, true));
 
       if (myRevision !== phraseRevision) return;  // a newer keystroke has taken over
-      showSeed(seedWords, pub);
+      showSeed(seedWords, pub); window.PHRASE_BUSY = false;
     }
 
     // Show seed words, the identity public key and its QR code.

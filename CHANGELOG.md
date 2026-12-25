@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.403 (2026-12-25)
+Your wallet inside the circle, and addresses on a carousel.
+
+- An open wallet no longer leaves for the old square page (Ofir 09:39). Use this poem, Use these words and a scanned key all open Your wallet in the circle, with Addresses, Your words, Watch key and Remove. The addresses and keys are the same as before.
+- Addresses are a carousel (Ofir 09:30 to 09:35), like the numbers under Screensaver: the coin's other addresses stick out, shaded, at the left and the right, and up and down turn to the other coins. Arrows at the sides of the code show where there is more. Arrow keys work too.
+- An address shows its amount for Bitcoin, Ethereum, Dogecoin, Litecoin and Dash, and says so when it can't be looked up.
+- Its marbles are Send, Copy, Share and the eye, which asks before it shows the private key and hides it again by itself.
+- Send zooms into its own screen with From filled in: paste or scan the address, type the amount, pick the fee, then check it all on one screen before anything is sent.
+- Add coins has the rest of the coins. Drop a coin into it to hide it, as on the puck.
+- Text you type stands straight on the circle, with no rectangle (Ofir 09:38).
+- A setting with two states, as Letters and Flat look, is marked once in shared/menu.js and flips on a tap of its marble, here and on the puck (Ofir 09:52).
+- Puck 1.1.403: esp32/release/puck-v1.1.403.bin (sha256 7fb14199e8df5e8f2fde12edad5cef76c6ae01a8d95c79ea059b7dc651a93e1e).
+
 ## v1.1.402 (2026-12-25)
 A line round the whole circle, and two eyelids that shut together.
 

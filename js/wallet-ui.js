@@ -427,6 +427,44 @@
     });
   }
 
+  // Makes the payment, unsigned, from this one address; the change comes back to it. Used by the form below and the circle's Send.
+  async function buildPayment(info, target, amt, speed) {
+    const coin = W().COINS[info.coin.id], st = window.APP_STATE();
+    const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
+    if (coin.kind === 'account') {
+      const a = await W().addressInfo(coin.id, info.address);
+      return W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
+    }
+    const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
+    if (!list.length) throw new Error('This address has no ' + coin.unit + ' to send yet.');
+    const coins = list.map(u => ({ ...u, chain: 0, index: info.index }));
+    return W().buildUtxoPayment(coin.id, view, { coins, to: target, amount: amt, feeRate: rates[speed], changeIndex: info.index, changeChain: 0 });   // change comes back to this same card
+  }
+  // What the circle's Send screen needs (js/circle-wallet.js): the same steps as the sheets here.
+  const pay = {
+    can: id => !!(W() && W().COINS[id]),
+    unit: id => W().COINS[id].unit,
+    speeds: id => W().COINS[id].kind === 'account' ? ['normal', 'fast'] : ['slow', 'normal', 'fast'],
+    parseUri, error: netError,
+    async make(info, to, amount, speed) {   // amount: what was typed, or 'max' for everything
+      const id = info.coin.id, target = String(to).trim(); W().checkAddress(id, target);
+      const built = await buildPayment(info, target, amount === 'max' ? 'max' : W().parseAmount(amount, W().COINS[id].decimals), speed);
+      const st = window.APP_STATE(); if (st.view) return { built, target, watch: true };
+      const r = W().readPayment(built.text, st.master);   // read back from the payment itself, not from what was typed
+      return { built, target, rows: summaryRows(r), warnings: r.warnings };
+    },
+    onPuck: (info, p) => showUnsigned(info, p.built, p.target),
+    async send(p) { const s = W().readSigned(W().signPayment(p.built.text, window.APP_STATE().master).text); return W().broadcast(s.id, s.hex); },
+  };
+  // The balance of an address, for the circle: null for a coin that can't be looked up here.
+  const balances = {
+    can: id => !!(W() && W().COINS[id]),
+    seen: a => balGet(a),
+    text: (id, v) => fmt(W().COINS[id], BigInt(v.b)),
+    async check(id, a) { const r = await W().addressInfo(id, a), v = { b: String(r.balance), t: Date.now(), live: true }; balPut(a, v); return v; },
+    missed(a) { const v = balGet(a); if (v) balPut(a, Object.assign({}, v, { live: false })); },
+  };
+
   // The payment form. mode 'here': sign and send on this device. mode 'watch': make the payment QR code for the offline device.
   function payForm(info, mode, keep) {
     const coin = W().COINS[info.coin.id], st = window.APP_STATE();
@@ -462,17 +500,7 @@
         try {
           const target = to.value.trim(); W().checkAddress(coin.id, target);
           const amt = max ? 'max' : W().parseAmount(amount.value, coin.decimals);
-          const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
-          let built;
-          if (coin.kind === 'account') {
-            const a = await W().addressInfo(coin.id, info.address);
-            built = await W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
-          } else {
-            const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
-            if (!list.length) throw new Error('This address has no ' + coin.unit + ' to send yet.');
-            const coins = list.map(u => ({ ...u, chain: 0, index: info.index }));
-            built = await W().buildUtxoPayment(coin.id, view, { coins, to: target, amount: amt, feeRate: rates[speed], changeIndex: info.index, changeChain: 0 });   // change comes back to this same card
-          }
+          const built = await buildPayment(info, target, amt, speed);
           if (mode === 'here') confirmHere(info, built);
           else showUnsigned(info, built, target);
         } catch (e) { err.textContent = netError(e); go.disabled = false; go.firstChild.textContent = goText; }
@@ -982,7 +1010,7 @@
     p('New phrases come only from your browser\u2019s own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:');
     code('do { crypto.getRandomValues(buf); } while (buf[0] >= limit);\nreturn buf[0] % n;');
     h('3. Your keys stay on this page');
-    p('The page goes online only when you tap Check balance or send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.');
+    p('The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.');
     h('4. Check that the files are the published ones');
     p('Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:');
     code('sha256sum -c RELEASE.sha256\npython3 -m http.server 8000');
@@ -1499,5 +1527,5 @@
     if (why && fg && fg.nextElementSibling !== why) why.before(fg);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
-  window.WALLET_UI = { colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
+  window.WALLET_UI = { pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
 })();

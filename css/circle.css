@@ -6,9 +6,13 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_hits { position: absolute; inset: 0; pointer-events: none; }
 .cz_hit { position: absolute; border: 0; border-radius: 50%; background: transparent; color: transparent; font-size: 1px; overflow: hidden; pointer-events: none; }
 .cz_hit:focus-visible { outline: 3px solid #C8D3EA; outline-offset: 3px; }
-#cz_ed { position: absolute; z-index: 2; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #C8D3EA66; border-radius: 22px; background: #ffffff12; color: #E6ECF7; font: 600 18px/1.45 Inter, -apple-system, system-ui, sans-serif; resize: none; outline: none; touch-action: auto; -webkit-user-select: text; user-select: text; }
-#cz_ed::placeholder { color: #C8D3EA; opacity: .55; }
-#cz_ed:focus { border-color: #C8D3EA; }
+/* v1.1.403 (Ofir 09:38): what you type stands straight on the circle, with nothing round it (shared/styles.js text_input) */
+.cz_field { position: absolute; z-index: 2; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; resize: none; overflow: hidden; text-align: center; -webkit-user-select: text; user-select: text; }
+.cz_field::placeholder { color: inherit; opacity: var(--hint, .55); }
+.cz_field:disabled { opacity: .8; -webkit-text-fill-color: currentColor; }
+.cz_field[hidden] { display: none; }
+#cz_ed { position: absolute; z-index: 2; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: center; color: #C8D3EA; font: 600 18px/1.45 Inter, -apple-system, system-ui, sans-serif; resize: none; outline: none; touch-action: auto; -webkit-user-select: text; user-select: text; }
+#cz_ed::placeholder { color: inherit; opacity: .55; }
 #cz_ed[hidden] { display: none; }
 #cz_below { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; }
 #cz_below[hidden] { display: none; }

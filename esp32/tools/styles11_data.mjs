@@ -17,7 +17,16 @@ const o = [];
 o.push('/* styles_defaults.h - made by tools/styles11_data.mjs from the app\'s shared/styles.js. Do not edit by hand. */');
 o.push(`/* SHA-256 of shared/styles.js: ${sha} */`);
 o.push('#pragma once');
+o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
+const C = S.carousel;    /* the wheel of the Screensaver settings and the address cards (Ofir 2026-12-25 09:31) */
+for (const k of ['step_deg', 'side_ink', 'turn_up_deg']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(C[k], 'carousel.' + k).toFixed(3)}f`);
+for (const k of ['card_w', 'card_h', 'card_corner', 'card_qr', 'turn_side', 'turn_up', 'card_y', 'qr_y', 'text_y', 'text_h', 'arrow_in', 'row_y', 'marble_r']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(C[k], 'carousel.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+o.push(`#define STY_CAR_SETTLE_MS ${num(C.settle_ms, 'carousel.settle_ms')}`);
+const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); };
+o.push(`#define STY_COIN_COLOURS { ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').map(q => HX(CC[q])).join(', ')} }   /* ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').join(' ')} */`);
+o.push(`#define STY_COIN_LIGHT ${Math.round(num(CC.light, 'coin_colours.light') * 255)}`);
+o.push(`#define STY_COIN_CONTRAST ${num(CC.contrast, 'coin_colours.contrast').toFixed(1)}f`);
 const L = S.eyelids;   /* the two visors over the eyes (Ofir 2026-12-25 09:27) */
 for (const k of ['shade', 'shade_front', 'edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
 for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);

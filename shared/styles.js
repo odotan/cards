@@ -9,6 +9,7 @@ window.SHARED_STYLES = {
  "marble": {
   "max_r": 82,
   "min_label_px": 13,
+  "state_ink": 0.75,
   "shade": "soft sheen: lighter at upper left, a little darker at the rim",
   "colours": "no two on a screen look alike, none like the screen's own colour"
  },
@@ -42,6 +43,41 @@ window.SHARED_STYLES = {
  "choice": {
   "quiet_ink": 0.62,
   "note": "Ofir 2026-12-25 09:23: marbles of which one is on, as the ready palettes: the one on has its writing in full, the others have theirs grayed, quiet_ink of the way from the marble's own colour to its writing colour. No ring, no line round any"
+ },
+ "carousel": {
+  "step_deg": 42,
+  "side_ink": 0.12,
+  "card_w": 0.9556,
+  "card_h": 1.2778,
+  "card_corner": 0.1222,
+  "card_y": -0.7,
+  "qr_y": 0.0944,
+  "text_y": 0.8389,
+  "text_h": 0.3222,
+  "arrow_in": 0.0611,
+  "row_y": -0.8278,
+  "marble_r": 0.1167,
+  "card_qr": 0.7333,
+  "turn_side": 0.93,
+  "turn_up": 0.44,
+  "turn_up_deg": 90,
+  "settle_ms": 220,
+  "note": "Ofir 2026-12-25 09:30 and 09:31 named it the carousel: the wheel of the Screensaver settings, for the numbers there and for the address cards. Things sit on a wheel, step_deg apart. Turned by d degrees, one sits at sin(d) times the wheel's radius, is cos(d) * (1 - d / 180) as wide and 1 - d / 180 as high, and has side_ink + (1 - side_ink) * cos(d) squared of its own colours, the rest being the screen's. The address card: sizes are parts of the circle's radius; left and right turn to the coin's other addresses on a wheel of turn_side, and stick out from behind the card; up and down turn to the other coins on a wheel of turn_up, turn_up_deg apart, so none shows until you turn it"
+ },
+ "coin_colours": {
+  "btc": "#F7931A", "eth": "#627EEA", "xrp": "#A9B4C2", "sol": "#9945FF", "trx": "#EB0029", "doge": "#C2A633", "xlm": "#B8C0CC", "zec": "#F4B728",
+  "ltc": "#345D9D", "near": "#00EC97", "atom": "#8F93B8", "algo": "#C4C4C4", "kas": "#70C7BA", "vet": "#15BDFF", "dash": "#008CE7", "rune": "#33FF99",
+  "light": 0.784,
+  "contrast": 7,
+  "note": "Each coin's own colour (Ofir 2026-12-24 17:09), in the order of the coin list. A coin's marble and its address screen take a pair from it: the writing is the colour with light of white in it, and behind it the colour goes darker until the two read at contrast to 1 (Ofir 22:00 and 00:45: a matched pair, high contrast)"
+ },
+ "text_input": {
+  "frame": "none",
+  "tint": "none",
+  "px": 19,
+  "weight": 600,
+  "hint_ink": 0.55,
+  "note": "Ofir 2026-12-25 09:38: a text input field that is a rectangle 'doesn't fit well with the rest of the interface'. Text you type stands straight on the circle, in its writing colour, centred, with a cursor and nothing round it or behind it"
  },
  "picker": {
   "frame": "none",

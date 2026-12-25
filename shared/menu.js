@@ -122,6 +122,7 @@ window.SHARED_MENU = {
   "game_popup": "Long press to exit"
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
+ "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name (Ofir 2026-12-25 09:52: 'Let's toggle them from outside without needing to press to get inside'). key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "screens": {
   "home": {
    "title": "Phrase to seed",
@@ -242,6 +243,119 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ]
+    }
+   ]
+  },
+  "wallet": {
+   "title": "Your wallet",
+   "about": "Web: the open wallet, inside the circle (Ofir 2026-12-25 09:39: 'when I choose these words, I'm taken to the old Square interface'). The puck has the same on its Home, home_kept",
+   "items": [
+    {
+     "id": "addresses",
+     "label": "Addresses",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 82,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "words",
+     "label": "Your words",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 62,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "watch_key",
+     "label": "Watch key",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "remove",
+     "label": "Remove",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web"
+     ]
+    }
+   ]
+  },
+  "address": {
+   "title": "",
+   "about": "One address on the carousel (Ofir 2026-12-25 09:30 to 09:35), with its marbles; the puck, offline, has only the eye",
+   "items": [
+    {
+     "id": "send",
+     "label": "Send",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 21,
+     "on": [
+      "web"
+     ],
+     "icon": "send"
+    },
+    {
+     "id": "copy",
+     "label": "Copy",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 21,
+     "on": [
+      "web"
+     ],
+     "icon": "copy"
+    },
+    {
+     "id": "share",
+     "label": "Share",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 21,
+     "on": [
+      "web"
+     ],
+     "icon": "share"
+    },
+    {
+     "id": "key",
+     "label": "Private key",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 21,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "icon": "eye"
     }
    ]
   },
@@ -542,7 +656,14 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "toggle": {
+      "key": "caps",
+      "names": [
+       "Normal",
+       "Capitals"
+      ]
+     }
     },
     {
      "id": "flat",
@@ -555,7 +676,14 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "toggle": {
+      "key": "flat",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
     },
     {
      "id": "tapzoom",
@@ -578,7 +706,13 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "toggle": {
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
     }
    ]
   },
@@ -870,7 +1004,14 @@ window.SHARED_MENU = {
      "on": [
       "puck"
      ],
-     "note": "On or Off"
+     "toggle": {
+      "key": "forget",
+      "names": [
+       "Off",
+       "On"
+      ],
+      "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"
+     }
     },
     {
      "id": "factory_reset",

@@ -44,9 +44,12 @@
   let GLOSS = 1;
   function setFlat(on) { GLOSS = on ? 0 : 1; document.documentElement.classList.toggle('flat', !!on); }
   setFlat(getSet('flat') === 1);
-  function toggleFlat() { putSet('flat', GLOSS); setFlat(GLOSS === 1); const b = balls.find(q => q.label === 'Flat look'); if (b) b.note = GLOSS ? 'Off' : 'On'; }
   const capsOn = () => getSet('caps') === 1;
-  function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
+  // v1.1.403 (Ofir 09:52: "Let's toggle them from outside without needing to press to get inside"): a marble marked toggle in
+  // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
+  const TOGGLED = { flat: setFlat };
+  const toggleWord = t => t.names[getSet(t.key) === 1 ? 1 : 0];
+  function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); }
   // v1.0.367 (Ofir 03:35): Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
   // than before, so they bounce apart and move a little against each other
   const attract = () => SH().attract.scale[Math.max(1, Math.min(5, getSet('attract') | 0)) - 1];
@@ -79,7 +82,7 @@
     get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
     set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
   // One wheel part for every number wheel: where its rows sit, how it is drawn, and how a finger turns it
-  const WH = { step: 50, big: 30, side: 20, deg: 38, label_px: 15, label_lh: 18, label_gap: 72, unit_dx: 84, top: 100, row: 72, hit_left: 80, hit_right: 120, half: 30 };
+  const CAR = ST.carousel || { step_deg: 42 }, WH = { step: 50, big: 30, side: 20, label_px: 15, label_lh: 18, label_gap: 72, unit_dx: 84, top: 100, row: 72, hit_left: 80, hit_right: 120, half: 30 };
   const wIndex = v => { let i = SECS.indexOf(v); if (i < 0) i = Math.max(0, SECS.findIndex(q => q > v) - 1); if (i < 0) i = SECS.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
   function wheelAt(wx, wy) {
@@ -100,11 +103,11 @@
       x.textAlign = 'center';
       for (let d = -2; d <= 2; d++) {
         const i = i0 + d; if (i < 0 || i >= SECS.length) continue;
-        const px = d * st + (w.off || 0), t = px / st, deg = Math.min(90, Math.abs(t) * WH.deg); if (deg > 72) continue;   // at rest only the two neighbours show, as on the puck; further ones come round while it turns
-        const a = deg * Math.PI / 180, sy = 1 - deg / 180, sx = Math.cos(a) * sy;   // the puck's drum: squashed and smaller as it turns away
+        const px = d * st + (w.off || 0), t = px / st, deg = Math.min(90, Math.abs(t) * CAR.step_deg); if (deg > 72) continue;   // at rest only the two neighbours show, as on the puck; further ones come round while it turns
+        const p = CW ? CW.turned(deg * Math.sign(t), st * 1.06) : { off: 0, across: 1, along: 1, ink: 1 }, sy = p.along, sx = p.across;   // v1.1.403: the carousel, one rule with the address cards and the puck (shared/styles.js)
         const size = WH.side + (WH.big - WH.side) * Math.max(0, 1 - Math.abs(t));
-        x.save(); x.translate(cx + Math.sin(a) * Math.sign(t) * st * 1.15, y); x.scale(sx / sy, 1);
-        x.globalAlpha = Math.max(0, 1 - deg / 110); x.fillStyle = Math.abs(t) < .5 ? INK : SOFT;
+        x.save(); x.translate(cx + p.off, y); x.scale(sx / sy, 1);
+        x.globalAlpha = p.ink; x.fillStyle = INK;
         x.font = font(Math.abs(t) < .5 ? '500' : '400', size * sy); x.fillText(SECS[i] ? String(SECS[i]) : SV.off, 0, 0); x.restore();
       }
       if (v > 0) { x.globalAlpha = 1; x.fillStyle = SOFT; x.font = font('400', 15); x.fillText(SV.unit, cx + WH.unit_dx * k(), y); }
@@ -123,6 +126,11 @@
     b.x = cx; b.y = cy + ARC.top * R + b.r + (1 - e) * (1 - ARC.top) * R; b.vx = b.vy = 0;
   }
   const EDGE = () => ARC.edge_px * k();
+  // A marble with a picture on it: a line icon alone, or a coin's logo over its small name, as on the puck.
+  function face(b, r, ink) {
+    if (!b.tick) { CW.drawIcon(x, b.icon, b.x, b.y, r * 1.05, ink); return; }
+    CW.drawIcon(x, b.icon, b.x, b.y - r * .2, r * .86, ink); caps(false); x.font = font('600', b.r >= 50 * k() ? 15 : 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(b.label, b.x, b.y + r * .48);
+  }
   function drawArc(b, cx, cy, R, fill, on) {
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
     x.save(); x.beginPath(); x.arc(cx, cy, R - EDGE() * R / (D / 2), 0, Math.PI * 2); x.clip();   // v1.1.402 (Ofir 09:26): the circle's own colour stays as a stroke all the way round, across the arc too
@@ -133,6 +141,10 @@
     const f = ARC.arrow_fade, a = Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
     x.globalAlpha = a; x.strokeStyle = x.fillStyle = on;
     if (b.msg) { caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(b.label, cx, my); }
+    else if (cur.arcGo) {   // two halves, as on the puck: Back's arrow and the word of what else there is to do
+      const s2 = ARC.arrow_px * k(), ax = cx - .22 * R, y2 = my + .02 * R; x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax + s2 * .35, y2 - s2 * .7); x.lineTo(ax - s2 * .35, y2); x.lineTo(ax + s2 * .35, y2 + s2 * .7); x.stroke();
+      caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(cur.arcGo.word, cx + .22 * R, y2);
+      x.strokeStyle = on; x.beginPath(); x.moveTo(cx, top); x.lineTo(cx, cy + R); x.stroke(); }
     else { const s2 = ARC.arrow_px * k(); x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + s2 * .35, my - s2 * .7); x.lineTo(cx - s2 * .35, my); x.lineTo(cx + s2 * .35, my + s2 * .7); x.stroke(); }
     x.restore(); x.globalAlpha = 1;
   }
@@ -244,7 +256,7 @@
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web')).map(i => {
-      const d = does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
+      const d = i.toggle ? { note: toggleWord(i.toggle), act: () => flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
       return { label: i.label, r: i.r, c: lookIndex(i.look[0]), inv: !!i.look[1], ...d };
     });
   }
@@ -254,7 +266,7 @@
     .map((h, i) => { const a = (-125 + i * 10) * Math.PI / 180; return [.86 * Math.sin(a), -.86 * Math.cos(a), h]; });
   const S = {
     home: () => ({ zoom: 1.1, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
-      ? menuBalls('home_open', { wallet: { act: showCards }, create_again: { go: 'replace', pre: () => { after = 'create'; } }, have_again: { go: 'replace', pre: () => { after = 'have'; } },
+      ? menuBalls('home_open', { wallet: { go: 'wallet' }, create_again: { go: 'replace', pre: () => { after = 'create'; } }, have_again: { go: 'replace', pre: () => { after = 'have'; } },
           scan_watch: { go: 'scan', pre: scanPre }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, scan_watch: { go: 'scan', pre: scanPre }, settings: { go: 'settings' } }) }),
     // v1.0.370 (Ofir 03:26): Colors as on the puck: no title, the palette as a row of dots, and three ways to change it
@@ -282,8 +294,6 @@
       phrase_or_seed: { act: () => ui('openExplainer') }, why_safe: { act: () => openDetails('w_why') }, verify: { act: () => openDetails('w_verify') },
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
-      letters: { note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
-      flat: { note: GLOSS ? 'Off' : 'On', act: toggleFlat },
       tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
@@ -302,7 +312,7 @@
       { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { clearBox(); gen(); } },
       { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox }] }),
     poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), foot: 'Change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.', balls: [
-      { label: 'Use this poem', r: 76, c: 0, act: showCards },
+      { label: 'Use this poem', r: 76, c: 0, go: 'wallet' },
       { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } },
       { label: 'Change a word', r: 52, c: 3, go: 'type' }] }),
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
@@ -311,7 +321,7 @@
       { label: '12 words', r: 86, c: 5, go: 'words', pre: () => newWords(128) },
       { label: '24 words', r: 64, c: 1, go: 'words', pre: () => newWords(256) }] }),
     words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
-      { label: 'Use these words', r: 74, c: 0, act: () => { clearBox(); setBox(words); showCards(); } },
+      { label: 'Use these words', r: 74, c: 0, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
@@ -320,6 +330,20 @@
       { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
       { label: 'Scan a QR code', r: 64, c: 1, go: 'scan', pre: scanPre }] }),
   };
+
+  // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
+    dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
+    circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
+    setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
+    home: () => { stack = ['home']; tints = [null]; saved = []; show(); },
+    dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
+    repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
+    tick: (label, icon) => { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); },
+    said: t => { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; },
+  }) : null;
+  let sayer = null; if (CW) Object.assign(S, CW.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -338,7 +362,8 @@
     if (!(U && U.camera)) { if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } return; }
     scanPre(); go('scan');
   }
-  function scanPre() { camMsg = ''; }   // v1.1.379 (Ofir 03:58): no hint text; only progress or a camera problem shows
+  let scanTo = null;   // v1.1.403: Send scans the address to pay; anything else goes into the phrase box
+  function scanPre() { camMsg = ''; scanTo = null; }   // v1.1.379 (Ofir 03:58): no hint text; only progress or a camera problem shows
   function camStart() {
     const U = window.WALLET_UI; if (!U || !U.camera || camView) return;
     camBox = document.createElement('div'); camBox.id = 'cz_cam'; root.append(camBox); placeCam();
@@ -349,7 +374,8 @@
       if (done || !text || text === last) return; last = text;
       const r = camJoin.add(text);
       if (!r.done) { camMsg = 'Read ' + r.have + ' of ' + r.total + ' parts. Keep the camera on the code'; redraw(); return; }
-      done = true; setTimeout(() => { camStop(); pendingScan = txt(); setBox(String(r.text).trim()); goBack(); }, 500);
+      done = true; const to = scanTo; scanTo = null;
+      setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
     });
   }
   function camStop() { if (camView) { try { camView.stop(); } catch (e) {} } camView = null; if (camBox) camBox.remove(); camBox = null; }
@@ -362,7 +388,7 @@
   function openDetails(id) { showCards(); const d = $(id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
   function classic() { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); }
   function colors() { const U = window.WALLET_UI; if (U && U.openColors) U.openColors(); }
-  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); showCards(); }
+  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', 'Use these words'); }
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
@@ -411,7 +437,7 @@
     for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
     addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
     document.addEventListener('mouseleave', () => { look.ptr = null; });
-    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; drag = down = null; });
+    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; drag = down = null; if (custom) { const q = custom; custom = null; q.up(0, 0, true); } });
     cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
     addEventListener('resize', size); addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
   }
@@ -435,7 +461,8 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  const isDoor = (b, name) => b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the marble a screen came out of; the coins' marbles all open the address screen
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     // v1.1.386 (Ofir 04:15): every Back (the marble, a pinch, a two-finger tap) starts from the view as it is now, zoomed
@@ -444,7 +471,7 @@
     const u = fromZoom || 1, p0 = fromZoom ? [panX, panY] : null; panX = panY = 0; if (fromZoom) { uz = 1; layoutEditor(); }
     const from = { c: tints[stack.length - 1], r: D / 2, name: stack[stack.length - 1] };
     stack.pop(); tints.length = stack.length; show(true);
-    const g = balls.find(b => b.go === from.name);
+    const g = balls.find(b => isDoor(b, from.name));
     if (g && !calm && from.c !== null) {
       // v1.0.348: after a pinch out, the zoom out carries on from the size the pinch left the circle at
       const f = from.r / g.r, e = u !== 1 && f > 1 ? Math.max(0, Math.min(2, 1 + Math.log(u) / Math.log(f))) : 1;
@@ -457,10 +484,27 @@
     if (Array.isArray(c)) return { c: -1, paper: c[0], ink: c[1] };
     const P = pal(), [paper, ink] = P[c % P.length]; return { c: c % P.length, paper, ink };
   }
-  function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
+  function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); layFields(); }
+  // v1.1.403: a screen whose marbles depend on something that changes while it is open (which coin, whether the wallet is
+  // ready) says so with live; the marbles that stay keep their places, new ones drop in
+  let seenLive = null;
+  function sync() {
+    cur = S[stack[stack.length - 1]](); seenLive = cur.live ? cur.live() : null; const R = D / 2, want = cur.balls;
+    balls = balls.filter(b => b.back || want.some(q => q.label === b.label));
+    want.forEach((q, i) => { const b = balls.find(o => o.label === q.label); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; return; }
+      balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55, y: H / 2 - R - 60 * k(), vx: 0, vy: 0 }); });
+    for (const b of balls) if (!b.back) { b.sleep = false; b.rest = 0; }
+    tintBalls(); paintHits(); layFields();
+  }
+  // Goes on to a screen the app opens itself, once something is worked out, zooming into the marble that was pressed for it.
+  function into(name, label) {
+    const b = balls.find(q => q.label === label); if (!b || calm) { go(name); return; }
+    lastPress = shownColour(b); b.go = name; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[name]().zoom) / 2 };
+  }
   let lastEntry = '';
   function show(restore, how) {
-    cur = S[stack[stack.length - 1]](); age = 0;
+    if (cur && cur.leave) cur.leave();
+    cur = S[stack[stack.length - 1]](); age = 0; custom = null; seenLive = cur.live ? cur.live() : null; layFields(true);
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
     // v1.1.389 (Ofir 04:21): every screen enters the same way: its marbles pop out where they rest. Only the very first
@@ -486,7 +530,7 @@
     // v1.0.356 (Ofir 03:14): after zooming into a marble, its marbles don't drop in from above: they were inside it all
     // along, so each one pops out where it rests, one after another, with a little bounce
     if (popIn) { for (let i = 0; i < 300; i++) step(1 / 60); balls.forEach((b, i) => { if (b.back) return; b.vx = b.vy = 0; b.pop = -.04 - i * .055; b.rest = 3; b.sleep = true; }); }
-    const th = theme(); ed.style.color = th ? th.ink : ''; ed.style.borderColor = th ? th.ink + '66' : ''; ed.style.background = th ? '#ffffff55' : '';
+    const th = theme(); ed.style.color = ed.style.caretColor = th ? th.ink : BACK_C;
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
     else if (document.activeElement === ed) ed.blur();
@@ -495,10 +539,23 @@
     // v1.0.322: with a keyboard, the first marble of the new screen takes the focus, so Enter, Tab and Escape carry on
     if (keys && !cur.editor && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
   }
+  // v1.1.403 (Ofir 09:38): a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
+  const TI = ST.text_input || { px: 19, weight: 600, hint_ink: .55 };
+  let fields = [];
+  function layFields(fresh) {
+    if (!root) return; const want = (cur && cur.fields) || [];
+    if (fresh || fields.length !== want.length) { fields.forEach(f => f.el.remove()); fields = want.map(f => { const e = document.createElement(f.rows ? 'textarea' : 'input'); e.className = 'cz_field'; if (!f.rows) e.type = 'text'; else e.rows = f.rows; if (f.mode) e.inputMode = f.mode;
+      e.placeholder = f.hint; e.setAttribute('aria-label', f.hint); e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); e.oninput = () => { const q = fields.find(o => o.el === e); if (q) q.f.set(e.value); }; root.append(e); return { el: e, f }; }); }
+    const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
+    fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = cy + f.y * R, px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
+      e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
+      e.hidden = !!(grow || shrink) || zt < 1; });
+  }
   function layoutEditor() {
+    if (fields.length) layFields();
     if (!ed || !cur || !cur.editor) return;
     const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.45);
-    ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 96 * k()) + 'px'; ed.style.height = (R * .82) + 'px';
+    ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 126 * k()) + 'px'; ed.style.height = (R * .78) + 'px';
     ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
     ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
   }
@@ -506,6 +563,7 @@
   function paintHits() {
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
+    if (cur && cur.arcGo) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = cur.arcGo.word; h.onclick = () => cur.arcGo.act(); hits.append(h); }
   }
   // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
@@ -517,12 +575,20 @@
   let lastPress = null;
   const shownColour = b => b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c);
   function press(b) {
+    if (b.eaten) return; if (b.back && cur.arcGo && b.at > W / 2) { cur.arcGo.act(); return; }
     if (!b.back) lastPress = shownColour(b);
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
     if (b.go) go(b.go, shownColour(b)); else if (b.act) b.act();
   }
 
+  // v1.1.403 (Ofir 09:19): Add coins is a tunnel, as on the puck: a coin you drag onto it or throw at it goes in, and is
+  // off Addresses, to add again there. Coins that only roll against it are held off like any marble
+  function swallow(t, b) {
+    if (!t.tunnel || !b.coin) return false; if (b.eaten) return true; if (!(b.glide > 0) && !(drag && b === drag.b)) return false;
+    const d = Math.hypot(t.x - b.x, t.y - b.y); if (d < Math.max(t.r, b.r) * .75 && !(drag && b === drag.b) && CW.hide(b.coin)) { b.eaten = 1; b.vx = b.vy = 0; b.el && b.el.remove(); }
+    return true;
+  }
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
   function step(dt) {
     const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k() * attract();
@@ -534,12 +600,14 @@
       // marbles pile around it and can't push it up. Dragged away, it slides back to its spot when let go
       if (b.fix) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; continue; }
       if (b.back) { b.r = ARC.r * R; arcPlace(b, cx, cy, R); continue; }
+      if (b.eaten) { const t = balls.find(q => q.tunnel); b.eaten = Math.max(.01, b.eaten - dt / .22); if (t) { b.x += (t.x - b.x) * Math.min(1, dt * 16); b.y += (t.y - b.y) * Math.min(1, dt * 16); } continue; }
       if (b.sleep) continue;   // a marble at rest stays put until something moves it
       b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rest = (b.rest || 0) + dt;
       if (b.glide > 0) b.glide -= dt; }
     for (let it = 0; it < 6; it++) {
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
+        if (swallow(balls[i], balls[j]) || swallow(balls[j], balls[i])) continue;
         const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
         if (d >= m) continue;
         const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = (drag && a === drag.b) || ((a.back || a.fix) && !(drag && c === drag.b)), dc = !da && ((drag && c === drag.b) || c.back || c.fix), wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
@@ -555,6 +623,9 @@
         // v1.0.350 (Ofir 03:02): the top stays open for every marble, so any throw can fly up past the rim and see how
         // high it goes, then falls back in; below the top the rim holds every marble the same way
         if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { const e = b.glide > 0 ? 1.6 : 1.45; b.vx -= e * vn * nx; b.vy -= e * vn * ny; } }
+        if (cur && cur.block) {   // v1.1.403: a card stands in the middle: the marbles rest beside it, never on it
+          const q = cur.block, x0 = cx + q[0] * R - b.r - 4, x1 = cx + q[2] * R + b.r + 4, y0 = cy + (q[1] + q[3]) / 2 * R, y1 = cy + q[3] * R + b.r;
+          if (b.y > y0 && b.y < y1 && b.x > x0 && b.x < x1) { const left = b.x < cx, to = left ? x0 : x1, d2 = to - b.x, m = 5 * k(); b.x += Math.max(-m, Math.min(m, d2)); if (b.vx * d2 < 0) b.vx *= -.3; b.touch = true; } }
         if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
         if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.touch = true; if (b.vx > 0) b.vx *= -.4; }
       }
@@ -615,7 +686,7 @@
     let S = 1, Tx = 0, Ty = 0, R = D / 2; const levels = [];
     for (let L = stack.length - 2; L >= 0; L--) {
       const sv = saved[L]; if (!sv) break;
-      const o = sv.balls.find(b => b.go === stack[L + 1]); if (!o) break;
+      const o = sv.balls.find(b => isDoor(b, stack[L + 1])); if (!o) break;
       const s = R / o.r, nS = S * s, nTx = Tx + S * (cx - o.x * s), nTy = Ty + S * (cy - o.y * s);
       levels.push({ sv, o, S: nS, Tx: nTx, Ty: nTy, L }); S = nS; Tx = nTx; Ty = nTy; R = sv.D / 2;
       if (L === 0) break;
@@ -632,12 +703,13 @@
       x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = g; x.fill();
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
-        if (b.go === stack[L + 1]) continue;
+        if (isDoor(b, stack[L + 1])) continue;
         if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
         const pp = b.pair || P[(b.c || 0) % P.length], pc = hx(pp[0]);
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill();
-        if (b.label && b.r * s * csc > 24) { x.fillStyle = pp[1]; x.font = font('600', 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(capsOn() ? b.label.toUpperCase() : b.label, b.x, b.y); }
+        if (b.icon) { if (b.r * s * csc > 10) face(b, b.r, pp[1]); }
+        else if (b.label && b.r * s * csc > 24) { x.fillStyle = pp[1]; x.font = font('600', 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(capsOn() ? b.label.toUpperCase() : b.label, b.x, b.y); }
       }
       x.restore();
     }
@@ -734,6 +806,7 @@
     }
     if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
+    if (cur.paint) { x.save(); cur.paint(x, cx, cy, R); x.restore(); }
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
@@ -745,15 +818,17 @@
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) { drawArc(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
+      if (b.eaten) { x.save(); x.translate(b.x, b.y); x.scale(b.eaten, b.eaten); x.translate(-b.x, -b.y); }
       const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore();
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
+      if (b.icon) { x.globalAlpha = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; face(b, r, ink); x.globalAlpha = 1; if (popT) x.restore(); if (b.eaten) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
-      if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
+      if (b.note) { x.font = font('400', 12); x.globalAlpha = STM.state_ink || .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
       x.globalAlpha = 1; if (popT) x.restore();
     }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
@@ -775,10 +850,13 @@
         if (grow.t >= 1) { const name = g.go, c = shownColour(g); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw * 1000 / ZM.back_ms); if (shrink.p0) { const q = Math.min(1, backLeft(shrink) / Math.min(1, shrink.e0)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
+      if (cur.live && !grow && !shrink && !custom && cur.live() !== seenLive) sync();
+      if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
+      if (fields.length && fields[0].el.hidden !== (!!(grow || shrink) || zt < 1)) layFields();
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / ARC.rise_ms);
       for (let i = 0; i < 4; i++) step(dt / 4);
-      if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
+      if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
     draw();
@@ -794,8 +872,10 @@
   function pdown(e) {
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r && (!q.back || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (!b) { const wr = wheelAt(a, c); if (wr >= 0) { cv.setPointerCapture(e.pointerId); wdrag = { r: wr, x0: a, lx: a, t: performance.now(), moved: 0 }; cur.wheels[wr].off = 0; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r && (!q.back || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (!b && cur.grab && zt >= 1 && !grow && !shrink) { custom = cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (!b) { const wr = wheelAt(a, c); if (wr >= 0) { cv.setPointerCapture(e.pointerId); wdrag = { r: wr, x0: a, lx: a, t: performance.now(), moved: 0 }; cur.wheels[wr].off = 0; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
   }
   function pmove(e) {
@@ -810,6 +890,7 @@
       else { setZoom(pinch.z0 * f); const [mx, my] = midPt(); panX = mx - W / 2 - (pinch.wm[0] - W / 2) * uz; panY = my - H / 2 - (pinch.wm[1] - H / 2) * uz; clampPan(); }
       return;
     }
+    if (custom) { const [a, c] = pt(e); custom.move(a, c); return; }
     if (wdrag) {   // the wheel follows the finger; each whole step it passes moves the number by one
       const [a] = pt(e), w = cur.wheels[wdrag.r], st = WH.step * k(); wdrag.moved = Math.max(wdrag.moved, Math.abs(a - wdrag.x0)); w.off = (w.off || 0) + (a - wdrag.lx); wdrag.lx = a;
       while (w.off <= -st / 2 && wheelMove(w, 1)) w.off += st;
@@ -823,6 +904,7 @@
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
   // A quick tap on empty space, or on a marble, followed by another within 0.3 s is a double tap: it zooms in and presses nothing
+  let custom = null;   // v1.1.403: a finger on something a screen turns itself, as the address carousel
   let blank = null, lastTap = 0, pendingPress = null;
   function zoomOut() { if (stack.length > 1) goBack(); else setZoom(uz / (1 + tapStep() / 100)); }
   // v1.1.390 (Ofir 04:23): a double tap zooms smoothly, centred on where you tapped, with the same easing and time as the
@@ -867,6 +949,7 @@
       }
       return;
     }
+    if (custom) { const [a, c] = pt(e), q = custom; custom = null; q.up(a, c, false); return; }
     if (wdrag) {   // a tap on a side number steps once towards it
       const q = wdrag, w = cur.wheels[q.r]; wdrag = null;
       if (q.moved < 8 * k() && performance.now() - q.t < 400) { const d = q.x0 - W / 2; if (Math.abs(d) > WH.step * k() * .5 && wheelMove(w, d > 0 ? 1 : -1)) w.off = (d > 0 ? 1 : -1) * WH.step * k(); }
@@ -879,7 +962,7 @@
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
       b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k())) * [.5, .75, 1, 1.4, 2][inertia()];
     }
-    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
+    drag = null; down = null; if (b.back) b.at = a; if (quick) { b.vx = b.vy = 0; if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 
   /* ---------- in and out ---------- */
@@ -908,6 +991,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

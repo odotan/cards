@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.402)
+# Puck firmware: handoff (2026-12-25, after v1.1.403)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.402, one commit, web + esp32/,
-  release/puck-v1.1.402.bin, sha256 41ca4c932cdde19b91d2903b21d5b9dc88f6cce377b15eb5e1ef716e01c6e0b1.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.403, one commit, web + esp32/,
+  release/puck-v1.1.403.bin, sha256 7fb14199e8df5e8f2fde12edad5cef76c6ae01a8d95c79ea059b7dc651a93e1e.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,12 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.403 changed
+- Address carousel: cr_* in ui.c, one canvas picture with 5 cards in PSRAM; carousel(deg, r) is the wheel for the Screensaver's numbers too. Values: shared/styles.js carousel, coin_colours. Host tests: tests/host/render11/ca.c, qrs.c.
+- Toggles: "toggle" on an item in shared/menu.js. menu_do takes on (its state) and asks (a question first); menu_item .on/.state; mm_word() writes a marble's name and state; mm_radii() sizes; mm_again() after Letters changes. page_face() paints a page flat or with its sheen. Host test: tg.c.
+- Web: js/circle-wallet.js is the wallet inside the circle; circle.js calls it through CW. Whole-app test: phrase-to-seed-tools/puck12/whole.mjs.
+- NOT in this build: the new marble physics (one gravity, Elasticity), written and tested, held until Ofir has picked its two numbers on puck-firmware/docs/marble-drop-test.html. Its files are with the task's notes.
 
 ## What 1.1.402 changed
 - Eyelids: eye_lids() draws both lids into one shared 30x30 buffer from STY_LID_* (shared/styles.js eyelids), only when lid_t changes. Web: eyes() in js/circle.js, same rule. Host test: tests/host/render11/ey.c.

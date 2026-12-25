@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.403 (2026-12-25)
+
+Addresses on a carousel, and settings that switch with one tap.
+
+- An address screen is a carousel (Ofir 09:30 to 09:35), the wheel of the Screensaver settings: the coin's other addresses
+  stick out, shaded, at the left and the right; swipe up or down for another coin. Arrows at the sides of the code show
+  where there is more. The coin's icon and the address's number are at the top. Only the code in front can be scanned.
+- The private key's eye is a marble. It asks first, as before.
+- Flat look, Letters, Frame rate and Forget on restart switch with one tap of their marble, with the state under the name
+  (Ofir 09:52: "toggle them from outside without needing to press to get inside"). Flat look and Letters change the
+  marbles where they lie. Which marbles are toggles is in shared/menu.js.
+- Turning Forget on restart on deletes the seed kept on the puck, so with a seed kept it asks first. It used not to ask.
+- The size, the colours and the turn of the carousel, and the coins' colours, come from shared/styles.js.
+
 ## v1.1.402 (2026-12-25)
 
 Two eyelids that shut together.
