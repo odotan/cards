@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.394';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.395';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -956,7 +956,7 @@
        the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
-      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'js/page.js', 'module:js/libraries.js',
+      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'js/page.js', 'module:js/libraries.js',
       'module:js/wallet.js', 'css/wallet-ui.css', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle.js']);
   </script>
   <script>
@@ -1123,7 +1123,8 @@
       }
       // Bright pastel palette: each new card gets its own colour, never the same as the one before.
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
-      const DEFAULT_PASTELS = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040'], ['#E3E4E5', '#2E2C2E'], ['#F0E4D3', '#2E3642']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
+      // v1.1.395: the default palette and its order come from shared/menu.js, the file the puck reads too
+      const DEFAULT_PASTELS = window.SHARED_MENU ? SHARED_MENU.palette.order.map(n => SHARED_MENU.palette.pairs[n].slice()) : [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040'], ['#E3E4E5', '#2E2C2E'], ['#F0E4D3', '#2E3642']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
       // v1.0.293 (Ofir): Apple's laptop finishes, Silver with Space Black writing and Starlight with Midnight writing. Apple publishes
       // no hex values for its finishes; these were read from the swatches on apple.com/mac/compare on 2026-12-24.
       // v1.0.293 (Ofir): the palette can be changed in Colors (js/wallet-ui.js). It is kept on this device as JSON, a list of

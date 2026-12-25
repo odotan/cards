@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.395 (2026-12-25)
+One menu file for the web app and the puck, and the bottom dome.
+
+- One source (Ofir 07:38: "written in one place, but then executed in or implemented in two places... the entire menu structure should potentially be a single place... an exclude list or an include list for the web or for the puck"): the new file shared/menu.js holds the menus: each screen's marbles in order, their words, sizes and looks (a palette colour by name, light or inverse), and which build shows each one. It also holds the default palette and its order, the Screensaver rows and their steps, and the bottom dome's words. The web app now reads Home, Settings, Display, Screensaver, Factory reset and Colors from it, and the page's default palette comes from it too. The puck's build can read the same file, so a label, an order or a colour changes in one place for both. A new check, phrase-to-seed-tools/check-shared.mjs, makes sure the shared files agree.
+- Home colours (Ofir 07:35: "set on the puck settings is purple, and on the web app it's yellow"): Home's marbles now have fixed looks from the shared file: Create a wallet Glacier, I have a wallet Burgundy, Scan watch key Sage and Settings Lavender, all light on Home's dark blue. Screens from the shared file keep the same mix of light and inverse looks every time, so the puck can match them exactly.
+- The bottom dome (Ofir 07:28: "that area that slides up, and it says something like welcome... it displays either like a message or a button, mostly a back button"): every screen has the big dome at the bottom of its circle, in place of the small round Back. It slides up from below when a screen opens (0.7 s, easing out, after a short wait), and the marbles rest on it, so it lifts them as it rises. Home's dome says Welcome; every other screen's dome is Back, a left arrow in the middle of the part you can see, which fades in as it rises. Coming back to a screen, its dome is already up. Its sizes and timing are in shared/styles.js under dome.
+
 ## v1.1.394 (2026-12-25)
 The puck's Screensaver screen, no sleep sounds, both looks on every screen, a factory reset, and an eye outline you only see over a marble.
 

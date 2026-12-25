@@ -1,0 +1,746 @@
+/* One menu for the web app and the puck (Ofir 2026-12-25 07:38). The web app reads window.SHARED_MENU; the puck's
+   build reads the JSON between the two SHARED-MENU-JSON lines below and makes its C header from it. Change a label,
+   an order or a colour here, and both follow. */
+/* SHARED-MENU-JSON */
+window.SHARED_MENU = {
+ "about": "One menu for the web app and the puck (Ofir 2026-12-25 07:38: 'written in one place... implemented in two places... an exclude list or an include list for the web or for the puck'). Each screen lists its marbles in order of importance. look is [palette colour name, inverse]: false is the light colour with its ink, true is the ink colour with the light colour on it. Home is the base dark blue, so its marbles all use the light look there, where a dark marble would hardly show. A screen's own colour is the look of the marble that opened it, so no item uses its parent's look. on says which builds show it. r is the web app's marble radius (the puck sizes by order). Labels, titles and notes are written here only.",
+ "palette": {
+  "base": "Deep Blue",
+  "order": [
+   "Glacier",
+   "Burgundy",
+   "Deep Blue",
+   "Lavender",
+   "Sage",
+   "Citrus",
+   "Indigo",
+   "Silver",
+   "Starlight"
+  ],
+  "pairs": {
+   "Glacier": [
+    "#C8DDEA",
+    "#1C3340"
+   ],
+   "Burgundy": [
+    "#EAC8CF",
+    "#411A23"
+   ],
+   "Deep Blue": [
+    "#C8D3EA",
+    "#1C2840"
+   ],
+   "Lavender": [
+    "#D7C8EA",
+    "#2C1C40"
+   ],
+   "Sage": [
+    "#DBEAC8",
+    "#31401C"
+   ],
+   "Citrus": [
+    "#F0EDC2",
+    "#494612"
+   ],
+   "Indigo": [
+    "#C8CCEA",
+    "#1C2040"
+   ],
+   "Silver": [
+    "#E3E4E5",
+    "#2E2C2E"
+   ],
+   "Starlight": [
+    "#F0E4D3",
+    "#2E3642"
+   ]
+  },
+  "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
+ },
+ "bottom": {
+  "about": "The dome at the bottom of every screen (Ofir 07:28): it slides up from below when a screen opens and shows a message or a button. Home shows a message; every other screen shows Back as a left arrow. Coming back to a screen, it is already up.",
+  "home": {
+   "kind": "message",
+   "label": "Welcome"
+  },
+  "default": {
+   "kind": "back",
+   "label": "Back"
+  }
+ },
+ "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
+ "screens": {
+  "home": {
+   "title": "Phrase to seed",
+   "items": [
+    {
+     "id": "create",
+     "label": "Create a wallet",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 82,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "have",
+     "label": "I have a wallet",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 72,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "scan_watch",
+     "label": "Scan watch key",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 62,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "Settings",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ]
+    }
+   ]
+  },
+  "home_open": {
+   "title": "Phrase to seed",
+   "about": "Web: Home while a wallet is open on the page",
+   "items": [
+    {
+     "id": "wallet",
+     "label": "Your wallet",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 88,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "create_again",
+     "label": "Create a wallet",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 64,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "have_again",
+     "label": "I have a wallet",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 56,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "scan_watch",
+     "label": "Scan watch key",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 52,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "Settings",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 46,
+     "on": [
+      "web"
+     ]
+    }
+   ]
+  },
+  "home_kept": {
+   "title": "Phrase to seed",
+   "about": "Puck: Home while a seed is kept on the puck",
+   "items": [
+    {
+     "id": "sign",
+     "label": "Sign a payment",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "watch_key",
+     "label": "Watch key",
+     "look": [
+      "Sage",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "addresses",
+     "label": "Addresses",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "wipe",
+     "label": "Wipe the puck",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "Settings",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "title": "Settings",
+   "items": [
+    {
+     "id": "display",
+     "label": "Display",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "screensaver",
+     "label": "Screensaver",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "colors",
+     "label": "Colors",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 64,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "sound",
+     "label": "Sound",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "security",
+     "label": "Security",
+     "look": [
+      "Indigo",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "update",
+     "label": "Update software",
+     "look": [
+      "Silver",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "extras",
+     "label": "Extras",
+     "look": [
+      "Starlight",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "factory_reset",
+     "label": "Factory reset",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 44,
+     "on": [
+      "web"
+     ],
+     "about": "On the puck it is inside Security"
+    },
+    {
+     "id": "offline",
+     "label": "Offline copy",
+     "look": [
+      "Indigo",
+      true
+     ],
+     "r": 58,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "sound_test",
+     "label": "Sound test",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 52,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "phrase_or_seed",
+     "label": "Phrase or seed?",
+     "look": [
+      "Starlight",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "why_safe",
+     "label": "Why it is safe",
+     "look": [
+      "Silver",
+      true
+     ],
+     "r": 50,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "verify",
+     "label": "Verify it",
+     "look": [
+      "Deep Blue",
+      false
+     ],
+     "r": 46,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "about",
+     "label": "About",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 42,
+     "on": [
+      "web"
+     ],
+     "about": "On the puck it is inside Extras"
+    },
+    {
+     "id": "classic",
+     "label": "Classic view",
+     "look": [
+      "Sage",
+      true
+     ],
+     "r": 42,
+     "on": [
+      "web"
+     ]
+    }
+   ]
+  },
+  "display": {
+   "title": "Display",
+   "sub": "Tap one to change it",
+   "items": [
+    {
+     "id": "brightness",
+     "label": "Brightness",
+     "look": [
+      "Indigo",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "rotation",
+     "label": "Rotation",
+     "look": [
+      "Starlight",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "letters",
+     "label": "Letters",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "inertia",
+     "label": "Inertia",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "attraction",
+     "label": "Attraction",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 48,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "tapzoom",
+     "label": "Double-tap zoom",
+     "look": [
+      "Citrus",
+      true
+     ],
+     "r": 52,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "fps",
+     "label": "Frame rate",
+     "look": [
+      "Silver",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ]
+  },
+  "screensaver": {
+   "title": "Screensaver",
+   "rows": [
+    {
+     "id": "sleep",
+     "label": [
+      "Screensaver",
+      "after"
+     ],
+     "key": "sleep_s",
+     "on_key": "dim_on"
+    },
+    {
+     "id": "dim",
+     "label": [
+      "Dim",
+      "after"
+     ],
+     "key": "dim_s"
+    },
+    {
+     "id": "off",
+     "label": [
+      "Off",
+      "after"
+     ],
+     "key": "off_s",
+     "on_key": "off_on"
+    },
+    {
+     "id": "qr",
+     "label": [
+      "With a QR code,",
+      "wait another"
+     ],
+     "key": "qr_s"
+    }
+   ],
+   "steps": {
+    "note": "seconds, the puck's secs_step: 1 to 10, then 5 s up to 20, then 10 s up to 600; 0 is Off (the row's on_key goes to 0)",
+    "list": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     15,
+     20,
+     30,
+     40,
+     50,
+     60,
+     70,
+     80,
+     90,
+     100,
+     110,
+     120,
+     130,
+     140,
+     150,
+     160,
+     170,
+     180,
+     190,
+     200,
+     210,
+     220,
+     230,
+     240,
+     250,
+     260,
+     270,
+     280,
+     290,
+     300,
+     310,
+     320,
+     330,
+     340,
+     350,
+     360,
+     370,
+     380,
+     390,
+     400,
+     410,
+     420,
+     430,
+     440,
+     450,
+     460,
+     470,
+     480,
+     490,
+     500,
+     510,
+     520,
+     530,
+     540,
+     550,
+     560,
+     570,
+     580,
+     590,
+     600
+    ]
+   },
+   "unit": "s",
+   "off": "Off"
+  },
+  "factory_reset": {
+   "title": "Factory reset",
+   "items": [
+    {
+     "id": "reset_all",
+     "label": "Reset everything",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 60,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "keep_seed",
+     "label": "Keep the seed",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "delete_seed",
+     "label": "Delete the seed",
+     "look": [
+      "Sage",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "delete_all",
+     "label": "Delete seed and card",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ],
+   "sub_web": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet."
+  },
+  "colors": {
+   "title": "",
+   "items": [
+    {
+     "id": "palettes",
+     "label": "Palettes",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "r": 60,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "make",
+     "label": "Make one",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "mine",
+     "label": "My colors",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 56,
+     "on": [
+      "web",
+      "puck"
+     ]
+    }
+   ]
+  }
+ }
+};
+/* END-SHARED-MENU-JSON */

@@ -6,15 +6,110 @@
    base pair (shared/settings.js has the default pair). */
 /* SHARED-STYLES-JSON */
 window.SHARED_STYLES = {
-  "marble": { "max_r": 82, "min_label_px": 13, "shade": "soft sheen: lighter at upper left, a little darker at the rim", "colours": "no two on a screen look alike, none like the screen's own colour" },
-  "back": { "r": 36, "place": "bottom centre of the circle", "gap": 8, "look": "outline ring and a left chevron in the screen's writing colour" },
-  "outer_circle": { "scale": 10, "colour": "base_light" },
-  "home_circle": { "colour": "base_dark" },
-  "version_label": { "place": "bottom right of the screen, inside the safe area", "inset": 10, "font_px": 12, "weight": 600, "colour": "base_dark", "background": "#EEF2FA", "radius": 9, "pad": [4, 7], "text": "number only, no v" },
-  "picker": { "frame": "none", "gap": 10, "off": { "size": 30, "background": "transparent", "colour": "#FFFFFFD9", "font_px": 12 }, "on": { "size": 40, "background": "#5A5F6ACC", "colour": "#FFFFFF", "font_px": 13, "mark": "x" }, "labels": ["0.5", "1"], "note": "Ofir 04:00, the only toggle interface: like the iOS camera zoom picker; 0.5 on the left, 1 on the right, plain numbers, no frame or pill; the tapped one gets a grey circle and an x (0.5x, 1x): unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it" },
-  "icons": { "style": "plain line", "stroke": 1.6, "colour": "the card's writing colour", "close": "X with no circle" },
-  "scan_view": { "shape": "circle", "centre": "the circle's centre", "diameter": "min(circle radius x 1.25, screen width - 24, screen height x 0.5)", "show": ["camera picture", "outline round a found code", "front/back camera button at the bottom middle, grey circle when the front camera is on"], "never": ["square guide", "text", "lens buttons: the scanner starts on 1 and, if nothing is read in 4 s, tries 0.5 once, then stays (Ofir 04:09, 04:18); the front camera never swaps"], "messages": "under the circle, not in the window" },
-  "zoom": { "pinch": "zooms round the point between the fingers and follows them", "release": "stays where it was left, no snap back", "pan": "one finger on empty space moves the view", "steady": "a pinch never opens a screen and nothing jumps (Ofir 04:11); the camera stays on while pinching", "back": "let go below 0.6 of full size on a screen past the first and it goes Back, with the Back button's own zoom, from exactly where the view was (Ofir 04:14)", "reset": "opening a screen or going Back puts the view straight" },
-  "qr_display": { "modules": "base_dark", "background": "base_light", "quiet_zone": 4, "note": "one QR, two at most" }
+ "marble": {
+  "max_r": 82,
+  "min_label_px": 13,
+  "shade": "soft sheen: lighter at upper left, a little darker at the rim",
+  "colours": "no two on a screen look alike, none like the screen's own colour"
+ },
+ "back": {
+  "r": 36,
+  "place": "bottom centre of the circle",
+  "gap": 8,
+  "look": "outline ring and a left chevron in the screen's writing colour"
+ },
+ "outer_circle": {
+  "scale": 10,
+  "colour": "base_light"
+ },
+ "home_circle": {
+  "colour": "base_dark"
+ },
+ "version_label": {
+  "place": "bottom right of the screen, inside the safe area",
+  "inset": 10,
+  "font_px": 12,
+  "weight": 600,
+  "colour": "base_dark",
+  "background": "#EEF2FA",
+  "radius": 9,
+  "pad": [
+   4,
+   7
+  ],
+  "text": "number only, no v"
+ },
+ "picker": {
+  "frame": "none",
+  "gap": 10,
+  "off": {
+   "size": 30,
+   "background": "transparent",
+   "colour": "#FFFFFFD9",
+   "font_px": 12
+  },
+  "on": {
+   "size": 40,
+   "background": "#5A5F6ACC",
+   "colour": "#FFFFFF",
+   "font_px": 13,
+   "mark": "x"
+  },
+  "labels": [
+   "0.5",
+   "1"
+  ],
+  "note": "Ofir 04:00, the only toggle interface: like the iOS camera zoom picker; 0.5 on the left, 1 on the right, plain numbers, no frame or pill; the tapped one gets a grey circle and an x (0.5x, 1x): unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it"
+ },
+ "icons": {
+  "style": "plain line",
+  "stroke": 1.6,
+  "colour": "the card's writing colour",
+  "close": "X with no circle"
+ },
+ "scan_view": {
+  "shape": "circle",
+  "centre": "the circle's centre",
+  "diameter": "min(circle radius x 1.25, screen width - 24, screen height x 0.5)",
+  "show": [
+   "camera picture",
+   "outline round a found code",
+   "front/back camera button at the bottom middle, grey circle when the front camera is on"
+  ],
+  "never": [
+   "square guide",
+   "text",
+   "lens buttons: the scanner starts on 1 and, if nothing is read in 4 s, tries 0.5 once, then stays (Ofir 04:09, 04:18); the front camera never swaps"
+  ],
+  "messages": "under the circle, not in the window"
+ },
+ "zoom": {
+  "pinch": "zooms round the point between the fingers and follows them",
+  "release": "stays where it was left, no snap back",
+  "pan": "one finger on empty space moves the view",
+  "steady": "a pinch never opens a screen and nothing jumps (Ofir 04:11); the camera stays on while pinching",
+  "back": "let go below 0.6 of full size on a screen past the first and it goes Back, with the Back button's own zoom, from exactly where the view was (Ofir 04:14)",
+  "reset": "opening a screen or going Back puts the view straight"
+ },
+ "qr_display": {
+  "modules": "base_dark",
+  "background": "base_light",
+  "quiet_zone": 4,
+  "note": "one QR, two at most"
+ },
+ "dome": {
+  "r": 1.39,
+  "top": 0.633,
+  "rise_ms": 700,
+  "delay_ms": 120,
+  "arrow_fade": [
+   0.35,
+   1
+  ],
+  "word_px": 15,
+  "arrow_px": 13,
+  "arrow_stroke": 2.6,
+  "note": "Ofir 2026-12-25 07:28: the bottom dome. r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (the puck's DOME_R 250 and BACK_DOME_TOP 294 on its 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it."
+ }
 };
 /* END-SHARED-STYLES-JSON */
