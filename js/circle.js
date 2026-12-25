@@ -255,9 +255,9 @@
       for (const b of balls) {
         if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
         const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = Math.max(0, R - b.r - 6);
-        if (d < lim - 2) b.inside = true;
-        if (d > lim && (b.inside || dy > -R * .2)) {   // v1.0.345: once inside, the rim holds a marble all round, so a throw bounces back
-           const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { const e = b.glide > 0 ? 1.6 : 1.45; b.vx -= e * vn * nx; b.vy -= e * vn * ny; } }
+        // v1.0.350 (Ofir 03:02): the top stays open for every marble, so any throw can fly up past the rim and see how
+        // high it goes, then falls back in; below the top the rim holds every marble the same way
+        if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { const e = b.glide > 0 ? 1.6 : 1.45; b.vx -= e * vn * nx; b.vy -= e * vn * ny; } }
         if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
         if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.touch = true; if (b.vx > 0) b.vx *= -.4; }
       }

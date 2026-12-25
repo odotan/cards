@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.350 (2026-12-25)
+Every marble can fly up past the rim again, and they all behave the same (Ofir 03:02). Since v1.0.345 the rim held a marble all the way round only once it had been inside, so a marble's first throw could go out over the top while later ones bounced back. Now the top of the circle is open for every marble every time: throw one up and it flies as high as the throw takes it, so you can zoom out and watch, then gravity brings it back down into the circle. Below the top, the rim holds every marble the same way.
+
 ## v1.0.349 (2026-12-25)
 You stay inside the marble you zoomed into (Ofir 02:59 to 03:00):
 - **The real screen around you:** a screen is now drawn inside the real screen it came from. After zooming into Create a wallet, the blue first screen and its other marbles are still around the Create a wallet circle, just bigger, so the zoom ends exactly where it was heading and the new marbles simply drop in. This goes all the way up: a screen two levels in sits inside the one before, which sits inside the first.
