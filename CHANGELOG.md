@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.359 (2026-12-25)
+Back is always in the same place (Ofir 03:20). On every screen the Back marble sits at the bottom of the circle, in the middle, and the other marbles pile around it. Before, it dropped in last, so on a full screen like Settings it landed on top of the others. You can still drag it, and it slides back to its spot when you let go.
+
 ## v1.0.358 (2026-12-25)
 He falls asleep before the screen dims (Ofir 03:16). With no touch for 5 seconds the eyes close and the sleep sounds start, with the screen still bright. 5 seconds later the screen dims, and 10 seconds after that it goes dark. These are short timings for testing, kept in the shared settings list (new sleep_s, and dim_s and off_s now count from the step before), so the puck gets the same ones. Your phone's own dimming is set by the phone, not the page.
 

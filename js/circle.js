@@ -285,6 +285,7 @@
     const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
+    for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
     // v1.0.356 (Ofir 03:14): after zooming into a marble, its marbles don't drop in from above: they were inside it all
@@ -327,6 +328,9 @@
       // v1.0.335 (Ofir 01:48): a marble you let go of glides on like an air hockey puck, then gravity takes it back to the pile
       // v1.0.347 (Ofir 02:53): a thrown marble flies like a real one: full gravity and almost no air drag, so it keeps its
       // sideways speed and follows an arc; for a moment after the throw it slides along the rim with little friction
+      // v1.0.359 (Ofir 03:20): Back always sits in the same spot, at the bottom of the circle, on every screen; the other
+      // marbles pile around it and can't push it up. Dragged away, it slides back to its spot when let go
+      if (b.back) { const hy = cy + R - b.r - 8; b.x += (cx - b.x) * Math.min(1, dt * 12); b.y += (hy - b.y) * Math.min(1, dt * 12); b.vx = b.vy = 0; continue; }
       if (b.sleep) continue;   // a marble at rest stays put until something moves it
       b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rest = (b.rest || 0) + dt;
       if (b.glide > 0) b.glide -= dt; }
@@ -335,14 +339,14 @@
         if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
         const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
         if (d >= m) continue;
-        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = drag && a === drag.b, dc = drag && c === drag.b, wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
+        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = (drag && a === drag.b) || (a.back && !(drag && c === drag.b)), dc = !da && ((drag && c === drag.b) || c.back), wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
         a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc; a.touch = c.touch = true;
         const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
         if (rv < -60 * k()) { if (a.sleep) { a.sleep = false; a.rest = 0; } if (c.sleep) { c.sleep = false; c.rest = 0; } }
         if (rv < 0) { const q = rv * .5; if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
       }
       for (const b of balls) {
-        if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
+        if ((drag && b === drag.b) || (grow && b === grow.b) || b.back) continue;
         const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = Math.max(0, R - b.r - 6);
         // v1.0.350 (Ofir 03:02): the top stays open for every marble, so any throw can fly up past the rim and see how
         // high it goes, then falls back in; below the top the rim holds every marble the same way
