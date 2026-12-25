@@ -1,14 +1,13 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: b1fdeec346c41444576d0b36e5c681521ee7a82b7b7b738253c3d555667e364e */
+/* SHA-256 of shared/settings.js: e26471805facf9e08ce6dec24fa436ec951229c12fbf501c2eaeedca5953c975 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
 #define SET_DEF_INERTIA 3
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
-#define SET_INERTIA_FRICTION { 320.00f, 240.00f, 170.00f, 115.00f, 75.00f }
-#define SET_DEF_ATTRACT 3
-#define SET_ATTRACT_SCALE { 0.35f, 0.50f, 0.65f, 0.85f, 1.10f }
+#define SET_DEF_FALL 10
+#define SET_DEF_ELASTIC 4
 #define SET_DEF_COINS 15
 #define SET_DEF_TAPZOOM 30
 #define SET_DEF_DIM_ON 1

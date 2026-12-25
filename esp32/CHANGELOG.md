@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.404 (2026-12-25)
+
+Marbles that fall like marbles, and the screensaver is back.
+
+- One steady gravity from the moment a marble is let go, the same as in the web app: 1 second from the top of the circle
+  to the bottom (Ofir 10:10). The marbles in the Game fall the same way.
+- Settings > Interaction: Inertia, Fall time (0.1 to 4 seconds, in place of Gravity) and Elasticity (0 to 1, the share of
+  its height a bounce gives back; starts at 0.4, and 1 loses nothing).
+- The screensaver is back: the eyes shut, then the marbles of the screen bounce around with an Elasticity of 1 until you
+  touch it; then they slow down and sink to the bottom (Ofir 09:44, 10:08). Screens with words or codes only dim, as before.
+- A coin goes into Add coins when it is dropped there or thrown at it, and flies over the coins in between.
+- A thrown marble always comes back. Values: motion and saver in shared/styles.js, fall and elastic in shared/settings.js.
+
 ## v1.1.403 (2026-12-25)
 
 Addresses on a carousel, and settings that switch with one tap.

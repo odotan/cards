@@ -17,6 +17,9 @@ const o = [];
 o.push('/* styles_defaults.h - made by tools/styles11_data.mjs from the app\'s shared/styles.js. Do not edit by hand. */');
 o.push(`/* SHA-256 of shared/styles.js: ${sha} */`);
 o.push('#pragma once');
+const MO = S.motion, F4 = (v, n) => num(v, 'motion.' + n).toFixed(4) + 'f', FA = (v, n) => '{ ' + v.map(q => F4(q, n)).join(', ') + ' }';   // parts of the circle's radius, a second
+for (const n of ['throw_max', 'rest_speed', 'rest_drag', 'break_out', 'out_below', 'out_most_puck', 'glide_s', 'glide_per_speed', 'glide_max_s', 'nudge', 'still']) o.push(`#define STY_MO_${n.toUpperCase()} ${F4(MO[n], n)}`);
+for (const n of ['settle_s', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
 o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 const C = S.carousel;    /* the wheel of the Screensaver settings and the address cards (Ofir 2026-12-25 09:31) */
@@ -27,6 +30,9 @@ const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw n
 o.push(`#define STY_COIN_COLOURS { ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').map(q => HX(CC[q])).join(', ')} }   /* ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').join(' ')} */`);
 o.push(`#define STY_COIN_LIGHT ${Math.round(num(CC.light, 'coin_colours.light') * 255)}`);
 o.push(`#define STY_COIN_CONTRAST ${num(CC.contrast, 'coin_colours.contrast').toFixed(1)}f`);
+const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
+for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
+for (const k of ['lift', 'side', 'slow_rate']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
 const L = S.eyelids;   /* the two visors over the eyes (Ofir 2026-12-25 09:27) */
 for (const k of ['shade', 'shade_front', 'edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
 for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);

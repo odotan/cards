@@ -107,14 +107,15 @@ window.CIRCLE_WALLET = function (api) {
   }
   function land() {
     const g = car.go; car.go = null; const p = g && g.to ? (car.axis === 2 ? place(0, -g.to) : place(-g.to, 0)) : null, coin = now.coin;
-    if (p) { now.coin = p.coin; now.i = p.i; if (coin !== p.coin) { car.side = 0; api.setTint(coinPair(p.coin)); } api.said(sayNow()); }
+    if (p) { now.coin = p.coin; now.i = p.i; if (coin !== p.coin) { car.side = 0; api.setTint(coinPair(p.coin)); } }
     car.dx = car.dy = 0; car.axis = 0;
   }
   const sayNow = () => coinOf(now.coin).name + ' address ' + (now.i + 1) + ': ' + addr(now);
   function letGo(to) { car.go = { from: car.axis === 2 ? car.dy : car.dx, to, t: performance.now() }; }
   function turnTo(axis, to) { if (car.go) land(); if (!(axis === 2 ? place(0, -to) : place(-to, 0))) return; car.axis = axis; letGo(to); }
   function paintCarousel(x, cx, cy, R) {
-    step(); const my = cy + (C.card_y + C.card_h / 2) * R, t = Math.abs(car.dy); car.side = Math.min(1, car.side + api.dt() / .18);
+    step(); const key = [A().id(), now.coin, now.i].join(); if (!car.go && !car.axis && key !== car.said) { car.said = key; api.said(sayNow()); }   // for a screen reader: the address in front, once
+    const my = cy + (C.card_y + C.card_h / 2) * R, t = Math.abs(car.dy); car.side = Math.min(1, car.side + api.dt() / .18);
     // the screen takes the coin's colours, on the way to the next coin's too
     if (car.dy) { const q = place(0, car.dy < 0 ? 1 : -1); if (q) { const a = coinPair(now.coin), b = coinPair(q.coin), m = (i) => hex(hx(a[i]).map((v, j) => v + (hx(b[i])[j] - v) * t)); api.setTint([m(0), m(1)]); } }
     const ink = api.theme().ink, side = Math.max(0, 1 - 3 * t) * car.side;

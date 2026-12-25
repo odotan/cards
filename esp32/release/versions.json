@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.404",
+"file": "puck-v1.1.404.bin",
+"sha256": "bcd32b24a7a70be229e4e0c80537be4116c34279e3e8f846aa59d99933e828f9",
+"date": "2026-12-25",
+"what": "Marbles that fall like marbles, and the screensaver is back."
+},
+{
 "version": "1.1.403",
 "file": "puck-v1.1.403.bin",
 "sha256": "7fb14199e8df5e8f2fde12edad5cef76c6ae01a8d95c79ea059b7dc651a93e1e",

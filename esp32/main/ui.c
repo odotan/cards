@@ -2054,22 +2054,34 @@ static void menu_tap(lv_event_t *e) {
 #define MM_MAX 18                                  /* up to 7 choices sized by importance; more (coins) all alike */
 /* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
-typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, glide, home; float r_to; uint32_t bg, ink; bool touch; float ax, ay; } mm_ball;   /* home: Back, kept at the bottom centre */   /* r_to: grows to this size; glide: thrown, sliding to a stop */
+typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, thrown, home; float r_to; uint32_t bg, ink; bool touch, lay, may_out, out, aimed; float glide, pull; float ax, ay; } mm_ball;   /* home: Back, kept at the bottom centre; r_to: grows to this size; thrown: until it comes to rest; glide: the seconds it still slides with Inertia's drag; may_out, out: a throw that may fly past the edge, and one that has; aimed: a coin thrown at the tunnel; touch, lay: resting against something, in this step and this frame */
 /* Ofir 23:52: the splash hands its balls to Home, which carries on with them as its marbles */
 static struct { int n; float x[4], y[4], vx[4], vy[4], r[4]; } mm_hand;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
-/* Ofir 23:53: the screensaver bounces the screen's own marbles; when it ends they settle back into the screen */
-static bool mm_saver; static uint32_t mm_kick[MM_MAX];
+/* The screensaver bounces the screen's own marbles round (Ofir 23:53, 2026-12-25 09:44); a touch, and they settle back into the screen */
+static bool mm_saver, mm_sink; static uint32_t mm_saver_t; static int mm_kicked;   /* mm_sink: woken, they slow down and sink to the bottom; mm_saver_t: since when, for both (shared/styles.js saver) */
 /* Ofir 01:52: the marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
    after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
-static uint32_t mm_t_start, mm_t_last, mm_saver_t0;
+static uint32_t mm_t_start, mm_t_last;
 /* Ofir 02:02: a touch hits the brakes: moving marbles slow to a stop within a fraction of a second, where they are */
 static bool mm_brake;
-/* Ofir 02:15: how far a thrown marble glides, Interaction > Inertia, 1 (short) to 5 (long); 3 by default, a little more
-   than before (key "inertia"). Air drag per second and a small friction, in px/s^2. */
-static int set_inertia = SET_DEF_INERTIA, set_attract = SET_DEF_ATTRACT;   /* attract: how strongly marbles fall, 1 to 5 */
-static const float mm_attract[5] = SET_ATTRACT_SCALE;
-static const float mm_drag[5] = SET_INERTIA_DRAG, mm_fric[5] = SET_INERTIA_FRICTION; static float mm_wx[MM_MAX], mm_wy[MM_MAX];
+/* How the marbles move: shared/styles.js motion has the rule and the numbers, and the web app's step() does the same. Interaction
+   sets Inertia (how far a throw slides, 1 to 5), Fall time (from the top to the bottom, in tenths of a second) and Elasticity
+   (0 to 10 tenths of the height given back). */
+static int set_inertia = SET_DEF_INERTIA, set_fall = SET_DEF_FALL, set_elastic = SET_DEF_ELASTIC;
+static const float mm_drag[5] = SET_INERTIA_DRAG;
+static float mo_fall(void) { return LV_CLAMP(1, set_fall, 40) / 10.0f; }
+static float mo_gravity(void) { return 4 * LCD_R / (mo_fall() * mo_fall()); }
+static float mo_rest_drag(float calm) { return (STY_MO_REST_DRAG + calm) * LV_CLAMP(0.25f, 1 / mo_fall(), 1.0f); }   /* a slow world comes to rest slower too, or a marble would stop halfway down a slope */
+static float mo_bounce(void) { return sqrtf(LV_CLAMP(0, set_elastic, 10) / 10.0f); }   /* the share of the speed: the height goes with its square */
+/* At Elasticity 1 the marbles keep all their energy. The small steps and the pushing apart would add or lose a little, so
+   it is measured each frame (ke, and pe from the height) and the speeds are set right by this factor. hold: a finger, the
+   bottom arc or an arriving marble is changing it now, so what there is now counts. */
+static float mo_keep(float ke, float pe, float *e0, bool hold) {
+    if (hold) { *e0 = NAN; return 1; }
+    if (isnan(*e0)) { *e0 = ke + pe; return 1; }
+    float want = *e0 - pe; return want > 0 && ke > 0 ? LV_CLAMP(0.9f, sqrtf(want / ke), 1.1f) : 1;
+}
 static uint32_t mm_arc_t0;                                 /* when this screen's bottom arc started rising */
 static float dome_ease(uint32_t ms); static lv_opa_t dome_fade(uint32_t ms);
 static void mm_arc_place(mm_ball *b, uint32_t ms) {         /* the bottom arc, ms after its screen opened: the app's ease and fade */
@@ -2098,7 +2110,7 @@ static void mm_arc_rise(lv_obj_t *o) {
 static const menu_item *mm_items;                          /* the list this screen's marbles were made from, one for one */
 static lv_obj_t *mm_tunnel; static bool (*mm_tunnel_takes)(int arg); static bool mm_tunnel_open;
 static int mm_tunnel_at(void) { if (mm_tunnel) for (int i = 0; i < mm_n; i++) if (mm[i].b == mm_tunnel) return i; return -1; }
-static bool mm_flies(int k) { return (mm[k].held || mm[k].glide) && !mm[k].home && mm_items[k].icon; }
+static bool mm_flies(int k) { return (mm[k].held || (mm[k].thrown && mm[k].aimed)) && !mm[k].home && mm_items[k].icon; }
 static bool mm_over(int k, int t) {                         /* one's middle over the other: a big coin can't come as far down as a small tunnel */
     float dx = mm[k].x - mm[t].x, dy = mm[k].y - mm[t].y, m = LV_MAX(mm[k].r, mm[t].r); return dx * dx + dy * dy < m * m;
 }
@@ -2122,7 +2134,7 @@ static void mm_eat_step(void *o, int32_t v) {               /* v: 0 to 1000, sin
 static void mm_eat_done(lv_anim_t *a) { if (mm_eating) mm_eating--; if (!mm_eating) mm_tunnel_look(mm_tunnel_at(), false); lv_obj_delete_async(a->var); }
 static void mm_clock(void); static void mm_play(lv_timer_t *t);
 static bool mm_eat(int k) {                                 /* marble k goes into the tunnel, and the rest close the gap */
-    mm[k].held = mm[k].glide = false;
+    mm[k].held = mm[k].thrown = false;
     if (!mm_tunnel_takes(mm_items[k].arg)) { mm_tunnel_look(mm_tunnel_at(), false); return false; }
     mm_ball b = mm[k]; lv_obj_t *im = lv_obj_get_child(b.b, 1);
     mm_eat_x = b.x; mm_eat_y = b.y; mm_eat_r = b.r; mm_eat_s = im ? lv_image_get_scale(im) : 256;
@@ -2153,42 +2165,47 @@ static void mm_remember(void) {
     mm_seen[k].items = mm_items; mm_seen[k].n = mm_n; mm_seen[k].bg = mm_cur_bg; mm_seen[k].ink = mm_cur_ink;
     for (int i = 0; i < mm_n; i++) { mm_seen[k].x[i] = (int16_t)lrintf(mm[i].x); mm_seen[k].y[i] = (int16_t)lrintf(mm[i].y); }
 }
-static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; mm_saver = false; }   /* the old screen goes after the new one is up */
+static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; mm_saver = mm_sink = false; }   /* the old screen goes after the new one is up */
 /* One step, one frame: the picture is drawn right after the marbles have moved. On timers of their own, 16 ms for the
    marbles and 15 for the picture, a frame now and then showed no step, or two. */
 static void mm_tick(lv_timer_t *t);
-static void mm_play(lv_timer_t *t) { mm_tick(t); lv_refr_now(NULL); }
+static bool screen_dark(void);
+static void mm_play(lv_timer_t *t) {
+    if (mm_saver && screen_dark()) { mm_t_last = lv_tick_get(); return; }   /* nobody can see them */
+    mm_tick(t); lv_refr_now(NULL);
+}
+static bool mm_hurry; static float mm_e0 = NAN;
 static void mm_tick(lv_timer_t *t) {
-    /* Real gravity (Ofir, Dec 24): the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
-       1 g (9.8 m/s^2) is 77,000 px/s^2 and a marble falls across the screen in about a tenth of a second. Small
-       steps so a fast marble never jumps through another. */
+    /* The same gravity from the moment a marble is let go until it lies still (Ofir 2026-12-25 09:54), by the clock. mm_hurry:
+       finding out, unseen, where a new screen's marbles will rest; the pull is strong there, so that it takes no time. */
     uint32_t ms = lv_tick_elaps(mm_t_last); mm_t_last = lv_tick_get();
-    if (ms < 16) ms = 16;
-    if (ms > 50) ms = 50;
-    if (mm_brake) for (int i = 0; i < mm_n; i++) if (!mm[i].held && !mm[i].glide) { mm[i].vx *= 0.7f; mm[i].vy *= 0.7f; }
-    const int subs = (int)LV_MAX(16, ms);                   /* steps of a thousandth of a second or less, so a slow frame moves as a fast one does */
-    int al = set_attract < 1 ? 0 : set_attract > 5 ? 4 : set_attract - 1;
-    const float g = (mm_saver || mm_brake) ? 0 : 77000 * mm_attract[al], e = mm_saver ? 0.6f : 0.72f,   /* app v1.0.367: Attraction, and bouncier */ dt = ms / 1000.0f / subs;
-    /* As in the Game since 1.1.398: a touch slower than this is a rest and doesn't bounce, and what touches loses its speed.
-       Without it a packed pile, as the coins under Addresses, trembled until the 2.8 seconds were up, more the longer
-       a frame took (Ofir 2026-12-25 09:14: "all those Bitcoin icons, and they are all very jittery"). */
-    const float slow = mm_saver ? 0 : 2.5f * g * dt + 60, roll = mm_saver ? 1 : expf(-6.0f * dt);
-    float energy = 0;
+    ms = mm_hurry ? 16 : LV_CLAMP(1, ms, 50);
+    if (mm_brake) for (int i = 0; i < mm_n; i++) if (!mm[i].held && !mm[i].thrown) { mm[i].vx *= 0.7f; mm[i].vy *= 0.7f; }
+    const int subs = (int)LV_MAX(16, ms), il = LV_CLAMP(1, set_inertia, 5) - 1;   /* steps of a thousandth of a second or less, so a slow frame moves as a fast one does */
+    const bool ever = mm_saver || (!mm_hurry && set_elastic >= 10);   /* Elasticity 1: nothing is lost */
+    const uint32_t sv = lv_tick_elaps(mm_saver_t);
+    const float g = mm_hurry ? 50000 : !mm_sink ? mo_gravity() : sv < STY_SV_SLOW_MS ? 0 : mo_gravity() * LV_MIN(1.0f, (sv - STY_SV_SLOW_MS) / (float)STY_SV_SINK_RAMP_MS),
+                e = mm_saver ? 1 : mm_hurry ? 0.72f : mo_bounce(), dt = ms / 1000.0f / subs;
+    /* a touch slower than this is a rest: it doesn't bounce, and what rests loses its speed. Without it a packed pile, as the
+       coins under Addresses, trembled (Ofir 2026-12-25 09:14: "all those Bitcoin icons, and they are all very jittery"). */
+    static const float set_s[2] = STY_MO_SETTLE_S, set_d[2] = STY_MO_SETTLE_DRAG;
     uint32_t age = lv_tick_elaps(mm_t_start);
-    bool busy = false; for (int i = 0; i < mm_n; i++) busy |= mm[i].held || mm[i].glide;
+    bool busy = false; for (int i = 0; i < mm_n; i++) busy |= mm[i].held || mm[i].thrown;
+    const float longer = 1000 * LV_MAX(1.0f, mo_fall()), slow = 2.5f * g * dt + STY_MO_REST_SPEED * LCD_R,
+                calm = busy || mm_hurry || (mm_sink && sv < STY_SV_SLOW_MS) || age < set_s[0] * longer ? 0 : set_d[age < set_s[1] * longer ? 0 : 1],
+                roll = ever ? 1 : expf(-(mm_hurry ? STY_MO_REST_DRAG : mo_rest_drag(calm)) * dt), slide = ever ? 1 : expf(-mm_drag[il] * dt);
+    for (int i = 0; i < mm_n; i++) mm[i].lay = false;
+    float energy = 0;
     /* pinned: only while a finger's touch holds them still in the air (mm_brake); let go, they fall (mm_let_fall) */
-    /* Ofir 01:56: they come to rest smoothly, slowing like a glide, never stopping dead */
-    if (!mm_saver && !busy && age > 1400) for (int i = 0; i < mm_n; i++) { mm[i].vx *= 0.93f; mm[i].vy *= 0.93f; }
-    /* Ofir 01:58: the screensaver lets the marbles float slowly, as long as it lasts, smooth enough to read and tap:
-       no gravity, each drifts at 20 to 45 px a second and now and then turns gently to a new way */
-    const bool saver_over = false;
-    if (mm_saver) for (int i = 0; i < mm_n; i++) {          /* now and then a marble is thrown up, as in the old screensaver */
-        mm_ball *b = &mm[i]; b->pinned = false; b->held = false; b->glide = false;
-        if (lv_tick_get() > mm_kick[i]) {
-            float a = (float)lv_rand(0, 6283) / 1000.0f, sp = 20.0f + (float)lv_rand(0, 25);
-            mm_wx[i] = sp * cosf(a); mm_wy[i] = sp * sinf(a); mm_kick[i] = lv_tick_get() + 3000 + lv_rand(0, 4000);
+    if (mm_saver) {                                         /* the eyes shut, then each is tossed up in turn; Elasticity 1 does the rest */
+        if (!mm_kicked) for (int i = 0; i < mm_n; i++) mm[i].vx = mm[i].vy = 0;
+        while (mm_kicked < mm_n && sv > STY_LID_SLEEP_MS + (uint32_t)mm_kicked * STY_SV_KICK_GAP_MS) {
+            mm_ball *b = &mm[mm_kicked++]; if (b->home) continue;
+            float a = (float)lv_rand(0, 2000) / 1000.0f * STY_SV_SIDE - STY_SV_SIDE, v = sqrtf(2 * g * STY_SV_LIFT * LCD_R);
+            b->vx = v * sinf(a); b->vy = -v * cosf(a);
         }
-        b->vx += (mm_wx[i] - b->vx) * 0.03f; b->vy += (mm_wy[i] - b->vy) * 0.03f;   /* a gentle turn, never a jump */
+    } else if (mm_sink && sv < STY_SV_SLOW_MS) {
+        float f = expf(-STY_SV_SLOW_RATE * ms / 1000.0f); for (int i = 0; i < mm_n; i++) if (!mm[i].held && !mm[i].thrown) { mm[i].vx *= f; mm[i].vy *= f; }
     }
     const int tun = mm_tunnel_at(); int eat = -1;
     for (int sub = 0; sub < subs; sub++) {
@@ -2202,50 +2219,47 @@ static void mm_tick(lv_timer_t *t) {
                                                                and slides back there when dragged away and let go */
                 mm_arc_place(b, lv_tick_elaps(mm_arc_t0));
             } else if (b->held || b->pinned) { b->vx = b->vy = 0; }   /* under the finger, or held still by a touch */
-            else if (b->glide) {                            /* Ofir 01:48: a thrown marble slides on like an air-hockey puck */
-                float v = sqrtf(b->vx * b->vx + b->vy * b->vy);
-                float gx = b->x - LCD_R, gy = b->y - LCD_R, gd = sqrtf(gx * gx + gy * gy), glim = LCD_R - 5 - b->r;
-                if (gd > glim) {                            /* Ofir 03:04 (as in the app): a hard throw may fly off the edge;
-                                                               a pull like a spring always brings it back */
-                    b->vx -= gx / gd * (gd - glim) * 90.0f * dt; b->vy -= gy / gd * (gd - glim) * 90.0f * dt;
-                }
-                if (tun >= 0 && i != tun && mm_items[i].icon) {   /* thrown towards the tunnel, it is drawn in: no need to aim to the pixel */
-                    float tx = mm[tun].x - b->x, ty = mm[tun].y - b->y, td = sqrtf(tx * tx + ty * ty);
+            else {
+                float gx = 0, gy = mm_brake && !b->thrown ? 0 : g, ux = b->x - LCD_R, uy = b->y - LCD_R;
+                b->glide = LV_MAX(0.0f, b->glide - dt);
+                if (b->out) { float ud = LV_MAX(1.0f, sqrtf(ux * ux + uy * uy)); ux /= ud; uy /= ud; gx = -ux * b->pull; gy = -uy * b->pull;
+                    float side = (b->vy * ux - b->vx * uy) * LV_MIN(1.0f, 3 * dt); b->vx += side * uy; b->vy -= side * ux; }   /* past the edge, down is towards the circle */
+                else if (b->thrown && b->aimed && tun >= 0) {   /* thrown towards the tunnel, it is drawn in: no need to aim to the pixel */
+                    float tx = mm[tun].x - b->x, ty = mm[tun].y - b->y, td = sqrtf(tx * tx + ty * ty), v = sqrtf(b->vx * b->vx + b->vy * b->vy);
                     if (td > 1 && td < 170 && v > 1 && (b->vx * tx + b->vy * ty) > 0.8f * v * td) {
-                        float w = LV_MAX(v, 400.0f), k = LV_MIN(1.0f, 12 * dt);
-                        b->vx += (tx / td * w - b->vx) * k; b->vy += (ty / td * w - b->vy) * k; v = sqrtf(b->vx * b->vx + b->vy * b->vy);
+                        float w = LV_MAX(v, 400.0f), k = LV_MIN(1.0f, 12 * dt); gy = 0;
+                        b->vx += (tx / td * w - b->vx) * k; b->vy += (ty / td * w - b->vy) * k;
                     }
                 }
-                if (v < 25 && gd <= glim) { b->glide = false; mm_clock(); }   /* the slide is over: gravity takes it back to the pile (Ofir 2026-12-25 08:21) */
-                else {                                      /* air drag (about 4 per second) and a little friction: a fast
-                                                               throw slides about a second, a gentle one half a second */
-                    int il = set_inertia < 1 ? 0 : set_inertia > 5 ? 4 : set_inertia - 1;
-                    float k = 1.0f - mm_drag[il] * dt - mm_fric[il] * dt / v;
-                    b->vx *= k; b->vy *= k; b->x += b->vx * dt; b->y += b->vy * dt;
-                }
-            }
-            else {
-                if (b->touch) { b->vx *= roll; b->vy *= roll; }
-                b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt;
+                if (b->touch && b->thrown && b->glide <= 0) { b->thrown = b->may_out = false; mm_clock(); }   /* landed: from now on it settles */
+                if (b->touch) { float f = b->glide > 0 ? slide : roll; b->vx *= f; b->vy *= f; }
+                b->x += (b->vx + gx * dt / 2) * dt; b->y += (b->vy + gy * dt / 2) * dt; b->vx += gx * dt; b->vy += gy * dt;
             }
             b->touch = false;
             float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R - 5 - b->r;
-            if (d > lim && !b->glide && !b->home && (b->in || b->y > LCD_R - 60)) {
+            if (d > lim && !b->home && !b->out && (b->in || b->y > LCD_R - 60)) {
                 float nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
-                b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim;
-                b->touch = true;
-                if (vn > 0) { float ee = b->glide ? 0.8f : vn > slow ? e : 0; b->vx -= (1 + ee) * vn * nx; b->vy -= (1 + ee) * vn * ny; b->vx *= 0.985f; b->vy *= 0.985f; }
+                if (b->may_out && vn > STY_MO_BREAK_OUT * LCD_R && dy < STY_MO_OUT_BELOW * LCD_R) {   /* a throw flies on past the edge, and comes back */
+                    b->out = true; b->may_out = false; b->pull = LV_MAX(g, (b->vx * b->vx + b->vy * b->vy) / (2 * STY_MO_OUT_MOST_PUCK * LCD_R)); }
+                else {
+                    b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim;
+                    bool rest = vn <= slow; b->lay |= rest; b->touch = rest;
+                    if (!rest) b->may_out = false;
+                    if (vn > 0) { float ee = rest && !ever ? 0 : e; b->vx -= (1 + ee) * vn * nx; b->vy -= (1 + ee) * vn * ny; }
+                }
             }
+            if (b->out && d < lim) b->out = false;
             if (d < lim) b->in = true;
         }
         for (int i = 0; i < mm_n; i++) for (int j = i + 1; j < mm_n; j++) {
-            mm_ball *a = &mm[i], *c = &mm[j]; if (a->t0 > mm_frame || c->t0 > mm_frame) continue;
+            mm_ball *a = &mm[i], *c = &mm[j]; if (a->t0 > mm_frame || c->t0 > mm_frame || a->out || c->out) continue;   /* one past the edge meets nobody, so nothing can keep it out */
             float dx = c->x - a->x, dy = c->y - a->y, d2 = dx * dx + dy * dy, m = a->r + c->r + 4;
             if (d2 < m * m) {
                 if (tun >= 0 && ((i == tun && mm_flies(j)) || (j == tun && mm_flies(i)))) {   /* over the tunnel, not against it; thrown, it falls in */
-                    int k = i == tun ? j : i; if (mm[k].glide && mm_over(k, tun)) eat = k;
+                    int k = i == tun ? j : i; if (mm[k].thrown && mm_over(k, tun)) eat = k;
                     continue;
                 }
+                if (tun >= 0 && ((a->thrown && a->aimed && !c->home) || (c->thrown && c->aimed && !a->home))) continue;   /* and it flies over the coins in between */
                 float d = LV_MAX(sqrtf(d2), 0.001f);
                 float nx = dx / d, ny = dy / d, ov = m - d, ma = a->r * a->r, mc = c->r * c->r;
                 bool fa = a->held || a->pinned || a->home, fc = c->held || c->pinned || c->home;
@@ -2253,11 +2267,11 @@ static void mm_tick(lv_timer_t *t) {
                 if (fc) mc = 1e9f;
                 if (fa && fc) { ma = mc = 1; if (a->home && !a->held) ma = 1e9f; if (c->home && !c->held) mc = 1e9f; }
                 float tot = ma + mc;
-                a->touch = c->touch = true;
-                if (!mm_saver && !fa && !fc) ov = LV_MAX(0.0f, ov - 0.3f) * 0.8f;   /* a hair of overlap is left, and the rest let out softly: no trembling */
+                float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny; bool rest = -rv <= slow;
+                if (rest) a->touch = c->touch = a->lay = c->lay = true;
+                if (!fa && !fc) ov = LV_MAX(0.0f, ov - 0.3f) * 0.8f;   /* a hair of overlap is left, and the rest let out softly: no trembling */
                 a->x -= nx * ov * mc / tot; a->y -= ny * ov * mc / tot; c->x += nx * ov * ma / tot; c->y += ny * ov * ma / tot;
-                float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny;
-                if (rv < 0) { float jj = -(1 + (-rv > slow ? e : 0)) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
+                if (rv < 0) { float jj = -(1 + (rest && !ever ? 0 : e)) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
             }
         }
     }
@@ -2280,19 +2294,26 @@ static void mm_tick(lv_timer_t *t) {
         if (over || !mm_eating) mm_tunnel_look(tun, over);
     }
     mm_frame++;
-    bool holding = false; for (int i = 0; i < mm_n; i++) holding |= mm[i].held || mm[i].glide;
-    mm_still = !holding && mm_frame > mm[mm_n - 1].t0 + 10 && energy < 2500 * mm_n ? mm_still + 1 : 0;
+    bool holding = false, lay = true;                       /* lay: every one rests on something; one in the air is never stopped */
+    for (int i = 0; i < mm_n; i++) { holding |= mm[i].held || mm[i].thrown; if (!mm[i].home && !mm[i].lay) lay = false; }
+    if (ever) {
+        bool hold = mm_brake || (mm_saver && mm_kicked < mm_n) || mm_frame <= mm[mm_n - 1].t0 + 10 || lv_tick_elaps(mm_arc_t0) < STY_DOME_DELAY_MS + STY_DOME_RISE_MS + 50; float ke = 0, pe = 0;
+        for (int i = 0; i < mm_n; i++) if (!mm[i].home) { mm_ball *b = &mm[i]; float m = b->r * b->r / 2000; hold |= b->held || b->out || b->r_to > b->r; ke += m * (b->vx * b->vx + b->vy * b->vy) / 2; pe -= m * g * b->y; }
+        float f = mo_keep(ke, pe, &mm_e0, hold); if (f != 1) for (int i = 0; i < mm_n; i++) { mm[i].vx *= f; mm[i].vy *= f; }
+    }
+    mm_still = !holding && (lay || mm_hurry) && mm_frame > mm[mm_n - 1].t0 + 10 && energy < (mm_hurry ? 2500 : 16) * mm_n ? mm_still + 1 : 0;
     if (mm_brake && !holding && (energy < 400 * mm_n || age > 400)) {   /* stopped: each stays where it is */
         for (int i = 0; i < mm_n; i++) { mm[i].vx = mm[i].vy = 0; mm[i].pinned = true; }
         mm_brake = false; mm_remember(); mm_stop(); return;
     }
-    static uint32_t rest_t;                                 /* nobody moved 2 px in a quarter of a second: at rest */
-    if (lv_tick_elaps(rest_t) >= 250) {
-        bool lie = mm_frame > mm[mm_n - 1].t0 + 10;
-        for (int i = 0; i < mm_n; i++) { mm_ball *b = &mm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > 2 || b->r_to > b->r) lie = false; b->ax = b->x; b->ay = b->y; }
+    static uint32_t rest_t;                                 /* nobody moved a pixel in 0.4 seconds, a little more once settling: at rest */
+    const float near = !ever && age > set_s[0] * longer ? STY_MO_STILL * LCD_R : 1;
+    if (lv_tick_elaps(rest_t) >= 400) {
+        bool lie = lay && mm_frame > mm[mm_n - 1].t0 + 10;
+        for (int i = 0; i < mm_n; i++) { mm_ball *b = &mm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > near || b->r_to > b->r) lie = false; b->ax = b->x; b->ay = b->y; }
         rest_t = lv_tick_get(); if (lie) mm_still = 21;
     }
-    if (!mm_saver && !holding && (mm_still > 20 || age > 2800)) { mm_remember(); mm_stop(); }   /* settled, or 2.8 seconds at most */
+    if (!mm_saver && !holding && (mm_still > 20 || (lay && !ever && age > 8 * longer))) { mm_e0 = NAN; mm_sink = false; mm_remember(); mm_stop(); }   /* settled */
 }
 /* Ofir 22:33: a tapped marble grows until it fills the screen, then the next screen shows. Back is the exception: it
    goes back at once. The circle grows on the top layer, then fades away over the new screen. */
@@ -2418,7 +2439,7 @@ static void mm_touch(lv_event_t *e) {
         return;
     }
     if (code == LV_EVENT_PRESSED && mm_timer && !mm_saver) { mm_brake = true; mm_clock(); }
-    if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->glide = false; mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
+    if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->thrown = b->may_out = b->out = false; mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
     if (code == LV_EVENT_PRESSING) {
         uint32_t el = lv_tick_elaps(mm_tl);
         if (el >= 8) {                                     /* the finger's speed over the last moments */
@@ -2426,7 +2447,7 @@ static void mm_touch(lv_event_t *e) {
             mm_fvx = 0.5f * ivx + 0.5f * mm_fvx; mm_fvy = 0.5f * ivy + 0.5f * mm_fvy; mm_pl = p; mm_tl = lv_tick_get();
         }
         if (!mm_dragging && LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10) return;
-        if (!mm_dragging) { mm_dragging = true; mm_brake = false; for (int i = 0; i < mm_n; i++) mm[i].pinned = false; b->held = true; lv_obj_remove_state(o, LV_STATE_PRESSED); }
+        if (!mm_dragging) { mm_dragging = true; mm_brake = mm_sink = false; for (int i = 0; i < mm_n; i++) mm[i].pinned = false; b->held = true; lv_obj_remove_state(o, LV_STATE_PRESSED); }
         float lim = LCD_R - 5 - b->r, nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, dx = nx - LCD_R, dy = ny - LCD_R, d = sqrtf(dx * dx + dy * dy);
         if (d > lim) { nx = LCD_R + dx / d * lim; ny = LCD_R + dy / d * lim; }   /* kept on the screen */
         for (int i = 0; i < mm_n; i++) if (mm[i].home) {      /* and above the bottom arc */
@@ -2445,8 +2466,13 @@ static void mm_touch(lv_event_t *e) {
             b->held = false; mm_dragging = false;
             if (drop && mm_eat(k)) return;                  /* let go over the tunnel */
             if (lv_tick_elaps(mm_tl) > 90) mm_fvx = mm_fvy = 0;      /* the finger stopped before it lifted: no throw */
-            float v = sqrtf(mm_fvx * mm_fvx + mm_fvy * mm_fvy), cap = v > 3000 ? 3000 / v : 1;
-            if (v > 80) { b->glide = true; b->vx = mm_fvx * cap; b->vy = mm_fvy * cap; }   /* thrown: it slides on, then falls */
+            static const float by[5] = STY_MO_GLIDE_BY_INERTIA;
+            float v = sqrtf(mm_fvx * mm_fvx + mm_fvy * mm_fvy), top = STY_MO_THROW_MAX * LCD_R, cap = v > top ? top / v : 1;
+            if (v > 80) {
+                float tx = tun >= 0 ? mm[tun].x - b->x : 0, ty = tun >= 0 ? mm[tun].y - b->y : 0;
+                b->aimed = tun >= 0 && k != tun && mm_items[k].icon && mm_fvx * tx + mm_fvy * ty > 0.8f * v * sqrtf(tx * tx + ty * ty);
+                b->thrown = b->may_out = true; b->vx = mm_fvx * cap; b->vy = mm_fvy * cap;   /* thrown: up, slower, down, a bounce */
+                b->glide = LV_MIN(STY_MO_GLIDE_MAX_S, STY_MO_GLIDE_S + v * cap / LCD_R * STY_MO_GLIDE_PER_SPEED) * by[LV_CLAMP(1, set_inertia, 5) - 1]; }
             mm_still = 0; mm_clock(); if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
             if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
             return;
@@ -2560,7 +2586,7 @@ static void mm_settle_unseen(lv_obj_t *s, int n) {
     for (int t = 0; t < (n > 8 ? 1 : 6); t++) {             /* a screen full of coins fills whatever way it falls */
         memcpy(mm, start, sizeof start); mm_frame = mm_still = 0;
         for (int i = 0; t && i < n; i++) if (!mm[i].home) { int k = (i + t) % 7; mm[i].x = LCD_R + MM_SX(k) * (t & 1 ? -1.4f : 1.4f); mm[i].vx = MM_SVX(k) * 6; }
-        for (int k = 0; k < 400 && mm_still <= 20; k++) mm_tick(NULL);
+        mm_hurry = true; for (int k = 0; k < 400 && mm_still <= 20; k++) mm_tick(NULL); mm_hurry = false;
         float top = 2 * LCD_R; for (int i = 0; i < n; i++) if (!mm[i].home) top = LV_MIN(top, mm[i].y - mm[i].r);
         if (top > best_top) { best_top = top; memcpy(best, mm, sizeof best); }
         if (best_top >= free_from) break;
@@ -2636,7 +2662,7 @@ static void mm_again(void) {
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
     display_motion(MOTION_MENU);
-    mm_stop(); mm_brake = false; mm_tunnel = NULL; mm_tunnel_open = false; mm_eating = 0; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
+    mm_stop(); mm_brake = mm_sink = false; mm_tunnel = NULL; mm_tunnel_open = false; mm_eating = 0; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
     {   /* back on a screen seen before, not zoomed into: it shows in the colours it was opened in */
         int k = mm_pop_next ? -1 : mm_seen_find(items, n);
         if (k >= 0 && (mm_seen[k].bg != scr_bg || mm_seen[k].ink != scr_ink)) {
@@ -2660,7 +2686,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     }
     int radius[MM_MAX]; mm_radii(items, n, radius);
     for (int i = 0; i < n; i++) {
-        bool back = row_is_dome(&items[i]), main = i == 0 && !back;   /* back: the bottom dome, Back or a message */
+        bool back = row_is_dome(&items[i]);   /* back: the bottom dome, Back or a message */
         int r = radius[i];
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
@@ -2727,7 +2753,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     if (seen >= 0) for (int i = 0; i < n; i++) {          /* back on a screen seen before: from where they rested, a little jiggle */
         mm_ball *b = &mm[i];
         b->x = mm_seen[seen].x[i]; b->y = mm_seen[seen].y[i]; b->t0 = 0; b->in = true;
-        b->vx = (float)lv_rand(0, 1400) - 700; b->vy = -500 - (float)lv_rand(0, 1500);   /* app v1.0.367: each its own random nudge, so they jostle apart */
+        float up = sqrtf(2 * mo_gravity() * STY_MO_NUDGE * LCD_R); b->vx = up * ((float)lv_rand(0, 700) - 350) / 1000; b->vy = -up * (0.25f + (float)lv_rand(0, 750) / 1000);   /* app v1.0.367: each its own random nudge, so they jostle apart */
         lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
         lv_obj_remove_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     }
@@ -3635,10 +3661,10 @@ static void settings_read(void) {
         setting_save_int("dim_on", SET_DEF_DIM_ON); setting_save_int("dim_s", SET_DEF_DIM_S); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
         setting_save_int("off_on", SET_DEF_OFF_ON); setting_save_int("off_s", SET_DEF_OFF_S); setting_save_int("sleep_s", SET_DEF_SLEEP_S); setting_save_int("sleep_v", 4);
     }
-    flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_attract = setting_int("attract", SET_DEF_ATTRACT);
+    flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); set_fall = LV_CLAMP(1, setting_int("fall", SET_DEF_FALL), 40);
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
-    set_sav_on = setting_int("sav_on", 0); set_sav_s = setting_int("sav_s", 0);
+    set_sav_on = 0; set_sav_s = setting_int("sav_s", 0);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
     if (setting_int("paln", 0) >= 2) {                     /* a palette chosen in Settings > Colours */
         pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
@@ -3835,8 +3861,10 @@ static const char *step_text(int i) {
     if (i == 1) return before ? "Screensaver after another" : "Screensaver after";
     return before ? "Off after another" : "Off after";
 }
+static int drum_lo, drum_hi;                              /* one wheel of tenths, from drum_lo to drum_hi: Fall time, Elasticity; 0: the Screensaver's seconds */
 static int secs_floor = 0;                               /* Ofir 22:24, 22:46: no check marks; slide a step to 0 to turn it off */
 static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
+    if (drum_hi) return LV_CLAMP(drum_lo, v + d, drum_hi);
     if (d > 0) v = v < 10 ? v + 1 : v < 20 ? (v / 5 + 1) * 5 : (v / 10 + 1) * 10;
     else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
     if (d > 0 && v < 1) v = 1;
@@ -3851,7 +3879,7 @@ static void drum_paint(int i) {
     for (int k = 0; k < 5; k++) {
         lv_obj_t *l = drum_num[i][k];
         bool same = (k < 2 && v[k] == v[k + 1]) || (k > 2 && v[k] == v[k - 1]);   /* at 1 or 600: nothing past it */
-        if (same) lv_label_set_text(l, ""); else lv_label_set_text_fmt(l, "%d", v[k]);
+        if (same) lv_label_set_text(l, ""); else if (drum_hi) lv_label_set_text_fmt(l, "%d.%d", v[k] / 10, v[k] % 10); else lv_label_set_text_fmt(l, "%d", v[k]);
         float deg = ((k - 2) + drum_off[i] / (float)DR_GAP) * ODO_STEP;
         lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0);
         odo_r = drum_r; odo_place(l, deg, 0, 0); odo_r = ODO_R;
@@ -3965,7 +3993,7 @@ static void screen_dim(lv_event_t *e) {
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 14);
     for (int i = 0; i < 3; i++) if (!*step_on[i]) *step_s[i] = 0;   /* a step that was off shows 0 */
     dim_first = 0; dim_rows = 4;                         /* Ofir 16:44: the code screens' extra wait is the fourth row here */
-    for (int i = 0; i < 4; i++) { drum_s[i] = step_s[i]; drum_on[i] = step_on[i]; } drum_after = dim_after; drum_r = ODO_R;
+    for (int i = 0; i < 4; i++) { drum_s[i] = step_s[i]; drum_on[i] = step_on[i]; } drum_after = dim_after; drum_r = ODO_R; drum_hi = 0;
     for (int i = 0; i < 4; i++) check_row(s, i, 40 + 60 * i);
     add_back(s, dim_done);   /* the dome at the bottom */
     dim_paint();
@@ -4255,7 +4283,7 @@ static void game_exit(void) {                              /* back to Extras; th
    counted every frame as a sixtieth of a second however long it took; a slow touch no longer bounces, so a pile stops
    trembling; and a pile at rest stands still until something touches it. */
 #define GM_MAX 40
-typedef struct { lv_obj_t *o; float x, y, vx, vy, r, ax, ay; int px, py; bool touch; } gm_ball;   /* ax, ay: where it was when the rest was last looked at; px, py: where it is drawn */
+typedef struct { lv_obj_t *o; float x, y, vx, vy, r, ax, ay; int px, py; bool touch; bool lay; } gm_ball;   /* ax, ay: where it was when the rest was last looked at; px, py: where it is drawn */
 static uint32_t gm_last, gm_rest_t; static bool gm_rest;   /* the pile at rest: nothing moves until a touch */
 static void gm_wake(void) { gm_rest = false; gm_rest_t = lv_tick_get(); }
 static gm_ball gm[GM_MAX]; static int gm_n; static lv_timer_t *gm_timer; static lv_obj_t *gm_scr;
@@ -4285,13 +4313,15 @@ static void gm_remove(int i) {
     lv_obj_delete(gm[i].o);
     memmove(&gm[i], &gm[i + 1], (size_t)(gm_n - i - 1) * sizeof gm[0]); gm_n--; gm_wake();
 }
+static float gm_e0 = NAN;
 static void gm_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(gm_last); gm_last = lv_tick_get(); ms = LV_CLAMP(4, ms, 50);
     if (gm_rest) { gm_prev = gm_p; return; }
     const int subs = (int)LV_MAX(16, ms);                   /* as on the menus: a thousandth of a second a step, or less */
-    const float g = 77000 * mm_attract[LV_CLAMP(1, set_attract, 5) - 1], dt = ms / 1000.0f / subs,   /* Interaction > Gravity, as on the menus */
-                slow = 2.5f * g * dt + 60;   /* slower than this, a touch is a rest and does not bounce */
-    const float roll = expf(-6.0f * dt);                    /* touching something, a marble loses its speed in about a sixth of a second */
+    const bool ever = set_elastic >= 10;                    /* Interaction's Fall time and Elasticity, as on the menus */
+    const float g = mo_gravity(), e1 = mo_bounce(), dt = ms / 1000.0f / subs, slow = 2.5f * g * dt + STY_MO_REST_SPEED * LCD_R;   /* slower than this, a touch is a rest and does not bounce */
+    const float roll = ever ? 1 : expf(-mo_rest_drag(0) * dt);
+    for (int i = 0; i < gm_n; i++) gm[i].lay = false;
     float fvx = 0, fvy = 0;
     if (gm_down) { fvx = (gm_p.x - gm_prev.x) * 1000.0f / ms; fvy = (gm_p.y - gm_prev.y) * 1000.0f / ms; }   /* the finger's speed */
     for (int sub = 0; sub < subs; sub++) {
@@ -4299,12 +4329,12 @@ static void gm_tick(lv_timer_t *t) {
         for (int i = 0; i < gm_n; i++) {
             gm_ball *b = &gm[i];
             if (b->touch) { b->vx *= roll; b->vy *= roll; b->touch = false; }
-            b->vy += g * dt; b->x += b->vx * dt; b->y += b->vy * dt;
+            b->x += b->vx * dt; b->y += (b->vy + g * dt / 2) * dt; b->vy += g * dt;
             float dx = b->x - LCD_R, dy = b->y - LCD_R, d2 = dx * dx + dy * dy, lim = LCD_R - 4 - b->r;
             if (d2 > lim * lim) {
                 float d = sqrtf(d2), nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
-                b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim; b->touch = true;
-                if (vn > 0) { float e = vn > slow ? 0.6f : 0; b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; }
+                b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim; bool rest = vn <= slow; b->touch = rest; b->lay |= rest;
+                if (vn > 0) { float e = rest && !ever ? 0 : e1; b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; }
             }
             if (gm_down && gm_moved) {                    /* the finger is a round pusher */
                 float px = b->x - fx, py = b->y - fy, p2 = px * px + py * py, m = b->r + 20;
@@ -4323,19 +4353,23 @@ static void gm_tick(lv_timer_t *t) {
             float d = LV_MAX(sqrtf(d2), 0.001f), nx = dx / d, ny = dy / d, ma = a->r * a->r, mc = c->r * c->r, tot = ma + mc;
             float ov = LV_MAX(0.0f, m - d - 0.3f) * 0.8f;   /* a hair of overlap is left, and the rest let out softly: no trembling */
             a->x -= nx * ov * mc / tot; a->y -= ny * ov * mc / tot; c->x += nx * ov * ma / tot; c->y += ny * ov * ma / tot;
-            a->touch = c->touch = true;
-            float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny;
-            if (rv < 0) { float e = -rv > slow ? 0.6f : 0, jj = -(1 + e) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
+            float rv = (c->vx - a->vx) * nx + (c->vy - a->vy) * ny; bool rest = -rv <= slow; if (rest) a->touch = c->touch = a->lay = c->lay = true;
+            if (rv < 0) { float e = rest && !ever ? 0 : e1, jj = -(1 + e) * rv / (1 / ma + 1 / mc); a->vx -= jj * nx / ma; a->vy -= jj * ny / ma; c->vx += jj * nx / mc; c->vy += jj * ny / mc; }
         }
     }
     gm_prev = gm_p;
+    if (ever) {
+        static int was; bool hold = gm_down || was != gm_n; was = gm_n; float ke = 0, pe = 0;
+        for (int i = 0; i < gm_n; i++) { gm_ball *b = &gm[i]; float m = b->r * b->r / 2000; ke += m * (b->vx * b->vx + b->vy * b->vy) / 2; pe -= m * g * b->y; }
+        float f = mo_keep(ke, pe, &gm_e0, hold); if (f != 1) for (int i = 0; i < gm_n; i++) { gm[i].vx *= f; gm[i].vy *= f; }
+    }
     for (int i = 0; i < gm_n; i++) {                        /* drawn in a new place only when it has really moved, never back and forth between two */
         gm_ball *b = &gm[i]; float nx = b->x - b->r, ny = b->y - b->r;
         if (fabsf(nx - b->px) > 0.75f || fabsf(ny - b->py) > 0.75f) { b->px = (int)lrintf(nx); b->py = (int)lrintf(ny); lv_obj_set_pos(b->o, b->px, b->py); }
     }
     if (lv_tick_elaps(gm_rest_t) >= 250) {                  /* nobody moved 2 px in a quarter of a second, no finger: at rest */
         bool still = !gm_down;
-        for (int i = 0; i < gm_n; i++) { gm_ball *b = &gm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > 2) still = false; b->ax = b->x; b->ay = b->y; }
+        for (int i = 0; i < gm_n; i++) { gm_ball *b = &gm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > 2 || !b->lay) still = false; b->ax = b->x; b->ay = b->y; }
         gm_rest_t = lv_tick_get();
         if (still) { gm_rest = true; for (int i = 0; i < gm_n; i++) gm[i].vx = gm[i].vy = 0; }
     }
@@ -4539,17 +4573,18 @@ static void sv_save(int i) {
     setting_save_int("qr_on", set_qr_on); setting_save_int("qr_s", set_qr_s);
     for (int k = 0; k < 4; k++) drum_paint(k);
 }
-static void sv_row(lv_obj_t *s, int i, int y) {
-    int ww = 2 * SV_DRUM_R + 36;                            /* the wheel, centred on the puck's middle line */
+static void drum_make(lv_obj_t *s, int i, int y) {        /* a wheel of numbers, its middle at y */
     lv_obj_t *d = lv_obj_create(s);
-    lv_obj_set_size(d, ww, 40); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, y - 20);
+    lv_obj_set_size(d, 2 * drum_r + 36, 40); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, y - 20);   /* centred on the puck's middle line */
     lv_obj_set_style_bg_opa(d, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(d, 0, 0); lv_obj_set_style_pad_all(d, 0, 0);
     lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_ext_click_area(d, 4);
     for (int k = 0; k < 5; k++) { lv_obj_t *n = drum_num[i][k] = lv_label_create(d); lv_obj_set_style_text_color(n, LIGHT, 0); }
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSED, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSING, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_RELEASED, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESS_LOST, (void *)(intptr_t)i);
+    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
+    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(d, drum_ev, on[k], (void *)(intptr_t)i);
+}
+static void sv_row(lv_obj_t *s, int i, int y) {
+    drum_make(s, i, y);
     lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, SV_WORDS[i]);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_12, 0); lv_obj_set_style_text_color(l, LIGHT, 0);   /* 12 pt: the QR row's words fit the glass */
     lv_obj_set_width(l, SV_LAB_W); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_RIGHT, 0);
@@ -4568,7 +4603,7 @@ static void screen_set_saver(lv_event_t *e) {
     drum_s[1] = &set_dim_s;   drum_on[1] = NULL;
     drum_s[2] = &set_off_s;   drum_on[2] = &set_off_on;
     drum_s[3] = &set_qr_s;    drum_on[3] = &set_qr_on;
-    drum_after = sv_save; drum_r = SV_DRUM_R;
+    drum_after = sv_save; drum_r = SV_DRUM_R; drum_hi = 0;
     for (int i = 0; i < 4; i++) { drum_off[i] = 0; sv_row(s, i, SV_ROW_Y0 + SV_ROW_DY * i); }
     for (int i = 0; i < 4; i++) drum_paint(i);
     add_back(s, settings_back);   /* the dome at the bottom, as every 1.1 page */
@@ -4714,7 +4749,20 @@ static void five_picker(const char *title, int *val, const char *key, const char
     show(s);
 }
 static void screen_inertia(lv_event_t *e) { five_picker("How far a thrown marble glides", &set_inertia, "inertia", "Short", "Long", screen_interaction); }
-static void screen_attract(lv_event_t *e) { five_picker("How strongly the marbles fall", &set_attract, "attract", "Light", "Strong", screen_interaction); }   /* app v1.0.367 */
+/* Fall time and Elasticity (Ofir 2026-12-25 10:13), each one wheel of tenths */
+#define TN_R 84                                             /* its radius: "0.4" is wider than "30" */
+static const char *tn_key;
+static void tn_save(int i) { setting_save_int(tn_key, *drum_s[0]); click_play(); drum_paint(0); }
+static void tenths_picker(const char *title, int *val, const char *key, int lo, int hi, const char *unit) {
+    lv_obj_t *s = new_screen();
+    lv_obj_t *t = text(s, title, &lv_font_montserrat_16, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 70);
+    tn_key = key; drum_s[0] = val; drum_on[0] = NULL; drum_off[0] = 0; drum_after = tn_save; drum_r = TN_R; drum_lo = lo; drum_hi = hi;
+    drum_make(s, 0, LCD_R - 10); drum_paint(0);
+    if (unit) { lv_obj_t *u = lv_label_create(s); lv_label_set_text(u, unit); lv_obj_set_style_text_font(u, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(u, SOFT, 0); lv_obj_align(u, LV_ALIGN_TOP_MID, TN_R + 30, LCD_R - 22); }
+    add_back(s, screen_interaction); show(s);
+}
+static void screen_fall(lv_event_t *e) { tenths_picker("How long a fall takes, from the top to the bottom", &set_fall, "fall", 1, 40, "s"); }
+static void screen_elastic(lv_event_t *e) { tenths_picker("How much of its height a bounce gives back", &set_elastic, "elastic", 0, 10, NULL); }
 static const menu_do disp_does[] = {
     { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "fps", fps_toggle, 0, fps_on },
 };
@@ -4725,8 +4773,8 @@ static void screen_display(lv_event_t *e) {
     marble_menu(s, menu_title("display"), disp_items, disp_n, NULL);
     show(s);
 }
-/* Ofir 2026-12-25 09:11: "under settings, we have interaction. And under interaction, we have inertia and gravity" (Gravity was Attraction; its key is still attract) */
-static const menu_do inter_does[] = { { "inertia", screen_inertia, 0 }, { "gravity", screen_attract, 0 } };
+/* Ofir 2026-12-25 09:11: "under settings, we have interaction. And under interaction, we have inertia and gravity" (Gravity is Fall time since 10:13) */
+static const menu_do inter_does[] = { { "inertia", screen_inertia, 0 }, { "fall", screen_fall, 0 }, { "elasticity", screen_elastic, 0 } };
 static menu_item inter_items[MM_MAX]; static int inter_n;
 static void screen_interaction(lv_event_t *e) {
     lv_obj_t *s = new_screen();
@@ -5572,47 +5620,37 @@ void ui_start(void) {
 }
 
 /* Dim the screen after a while without a touch, then turn its light off; a tap wakes it (display.c, touch.c). */
-/* The screensaver: when the screen dims, the start-up mark plays over and over on top of whatever was
-   showing; then the light goes off. A tap brings the light back with the mark still turning for
-   about a second, then it lifts and the last screen is there again, as it was. Taps in that second do nothing. */
+/* The screensaver, on a screen of marbles: the eyes shut, then the marbles bounce round. A touch only wakes: they slow down,
+   sink to the bottom, and the screen is as it was. A screen with something to read or listen to is left as it is. */
 static lv_obj_t *saver;
-static lv_timer_t *saver_timer;
+
 static void saver_show(void) {
-    if (saver) return;
-    if (mm_n && mm_scr && mm_scr == lv_screen_active()) {   /* a screen of marbles: they are the screensaver */
-        saver = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(saver);
-        lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);   /* catches the waking tap */
-        mm_saver = true; mm_still = 0; mm_saver_t0 = lv_tick_get();
-        for (int i = 0; i < mm_n; i++) { mm_kick[i] = lv_tick_get() + i * 300; mm_wx[i] = mm_wy[i] = 0; }
-        mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
-        return;
-    }
-    saver = lv_obj_create(lv_layer_top());
-    lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_set_pos(saver, 0, 0);
-    lv_obj_set_style_bg_color(saver, NAVY, 0); lv_obj_set_style_border_width(saver, 0, 0); lv_obj_set_style_radius(saver, 0, 0);
-    lv_obj_remove_flag(saver, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_style_pad_all(saver, 0, 0);
-    lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);          /* catches taps while it is up */
-    mk_make(saver, true, NULL);
+    int n = 0; for (int i = 0; i < mm_n; i++) n += !mm[i].home;
+    if (saver || n < 2 || !mm_scr || mm_scr != lv_screen_active() || mm_grow_o || keep_awake) return;
+    saver = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(saver);
+    lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);   /* catches the waking touch */
+    mm_saver = true; mm_sink = false; mm_saver_t = lv_tick_get(); mm_kicked = 0; mm_e0 = NAN;
+    for (int i = 0; i < mm_n; i++) { mm[i].thrown = mm[i].may_out = mm[i].pinned = false; mm[i].glide = 0; }
+    mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
 }
-static void saver_hide(lv_timer_t *t) {
-    if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
-    if (saver && mm_saver) {                                /* the marbles fall back and settle: the screen is back */
-        mm_saver = false; mm_brake = false; mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
-        lv_obj_delete(saver); saver = NULL;
-        mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
-        return;
-    }
-    if (saver) { mk_stop(); lv_obj_delete(saver); saver = NULL; }
+static void saver_hide(void) {
+    if (!saver) return;
+    lv_obj_delete(saver); saver = NULL;
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) lv_indev_wait_release(in);   /* the waking touch presses nothing */
+    if (!mm_saver) return;                                  /* another screen came up meanwhile */
+    mm_saver = mm_brake = false; mm_sink = true; mm_saver_t = lv_tick_get();
+    mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
+    mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
 }
 /* Stages: 0 awake, 1 dimmed, 2 screensaver, 3 off. Each stage that is on starts after its seconds, counted
    from the stage before it that is on. A touch (the idle time drops) brings the screen back. */
+static bool screen_dark(void) { return sleep_stage >= 3; }
 static void sleep_check(void) {
     for (int i = 1; i < 3; i++) if (*step_s[i] <= 0) *step_on[i] = 0;   /* 0 seconds is off (no check marks now) */
     bool dim_step = set_dim_s > 0;                          /* app v1.1.375: dim_on is Fall asleep, dim_s 0 is no dimming */
     if (!set_dim_on && !dim_step && !set_sav_on && !set_off_on) {
         if (display_sleeping()) display_wake();
-        if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
-        sleep_stage = 0; eyes_asleep = false; return;
+        saver_hide(); sleep_stage = 0; eyes_asleep = false; return;
     }
     /* Ofir 01:56: a finger held still on the screen counts as using it, so the screensaver never starts under it */
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
@@ -5620,22 +5658,18 @@ static void sleep_check(void) {
     uint32_t idle = lv_display_get_inactive_time(NULL), t = keep_awake && set_qr_on ? (uint32_t)LV_MAX(0, set_qr_s) * 1000 : 0, at[3];   /* a code on the screen: the extra wait first; Off adds none (app v1.1.396) */
     /* v1.0.358 (Ofir 03:16, as in the app): the eyes fall asleep first, after sleep_s; dimming counts from then */
     eyes_asleep = set_dim_on && idle > t + (uint32_t)set_sleep_s * 1000;
+    if (eyes_asleep) saver_show(); else saver_hide();
     if (set_dim_on) t += (uint32_t)set_sleep_s * 1000;
     for (int i = 0; i < 3; i++) { if (i == 0 ? dim_step : *step_on[i]) { t += (uint32_t)*step_s[i] * 1000; at[i] = t; } else at[i] = UINT32_MAX; }
     int target = idle > at[2] ? 3 : idle > at[1] ? 2 : idle > at[0] ? 1 : 0;
-    if (target < sleep_stage) {                            /* woken: the light comes back; the screensaver lifts a second later */
+    if (target < sleep_stage) {                            /* woken: the light comes back */
         sleep_stage = target;
         if (display_sleeping() && target == 0) display_wake();
-        if (saver && mm_saver && target < 2) { saver_hide(NULL); return; }   /* a touch ends the marbles' screensaver at once */
-        if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
         return;
     }
     if (target > sleep_stage) {
         sleep_stage = target;
-        if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
-        if (target == 1) display_sleep(1);
-        else if (target == 2) saver_show();
-        else { if (set_sav_on) saver_show(); display_sleep(2); }
+        if (target == 1) display_sleep(1); else if (target == 3) display_sleep(2);
     }
 }
 

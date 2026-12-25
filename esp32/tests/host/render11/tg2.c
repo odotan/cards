@@ -1,0 +1,9 @@
+#define main render_main
+#include "render12k.c"
+#undef main
+static void run(int ms) { for (int t = 0; t < ms; t += 10) { lv_tick_inc(10); fake_us += 10000; lv_timer_handler(); } }
+static void tapm(const char *l) { for (int i=0;i<mm_n;i++) if(!strncmp(mm_items[i].label,l,strlen(l))) { ft_x=mm[i].x; ft_y=mm[i].y-mm[i].r*.4f; ft_down=true; run(60); ft_down=false; run(60); run(2600); return;} printf("no %s\n",l); }
+static void shot0(const char *n) { char b[80]; snprintf(b,sizeof b,"anim-%s",n); shot(b); }
+static void start(void){ lv_init(); static lv_color_t buf[360*360]; lv_display_t *d=lv_display_create(360,360); lv_display_set_flush_cb(d,flush); lv_display_set_buffers(d,buf,NULL,sizeof buf,LV_DISPLAY_RENDER_MODE_PARTIAL);
+ lv_indev_t *in = lv_indev_create(); lv_indev_set_type(in, LV_INDEV_TYPE_POINTER); lv_indev_set_read_cb(in, fake_read); ui_start(); run(6000); screen_home(); run(3000); }
+#include "tg.inc"

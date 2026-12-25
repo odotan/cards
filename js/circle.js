@@ -32,7 +32,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, qr_on: { default: 1 }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, fall: { default: 10, values: Array.from({ length: 40 }, (q, i) => i + 1) }, elastic: { default: 4, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
@@ -52,14 +52,28 @@
   function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); }
   // v1.0.367 (Ofir 03:35): Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
   // than before, so they bounce apart and move a little against each other
-  const attract = () => SH().attract.scale[Math.max(1, Math.min(5, getSet('attract') | 0)) - 1];
-  function nextAttract() { const v = getSet('attract') % 5 + 1; putSet('attract', v); const b = balls.find(q => q.label === 'Gravity'); if (b) b.note = String(v); for (const q of balls) { q.sleep = false; q.rest = 0; } }
+  const fall = () => Math.max(1, Math.min(40, getSet('fall'))) / 10, gravity = () => 4 / fall() ** 2;   // v1.1.404 (Ofir 10:13): Fall time in place of Gravity; radii of the circle a second squared
+  // v1.1.403 (Ofir 09:56): Elasticity, 0 to 1 in tenths: the share of its height a bounce gives back, on the puck too
+  const elastic = () => Math.max(0, Math.min(10, getSet('elastic'))) / 10;
+  const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
   function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
   // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
   // wakes. While asleep, soft sleeping sounds play (Display > Sleep sounds), made here with Web Audio, no recordings.
+  // v1.1.404 (Ofir 09:44): the screensaver, as on the puck, from shared/styles.js saver: the eyes shut, then the screen's marbles
+  // bounce round; a touch only wakes, they slow down and sink to the bottom. saver: 0 none, 1 bouncing, 2 sinking
+  let saver = 0, saverT = 0, kicked = 0;
+  const saverCan = () => !calm && !grow && !shrink && !drag && !custom && zt >= 1 && cur && !cur.block && !document.querySelector('.w_qr, #w_sheet') && stack[stack.length - 1] !== 'scan' && balls.filter(b => loose(b)).length > 1;
+  function saverRun(M, R, dt, g) {   // before the frame's steps: tossed up in turn, or slowing down
+    const t = saverT * 1000;
+    if (saver === 1) {
+      if (!kicked) for (const b of M) b.vx = b.vy = 0;
+      for (; kicked < M.length && t > LID.sleep_ms + kicked * SA.kick_gap_ms; kicked++) { const b = M[kicked], a = (Math.random() * 2 - 1) * SA.side, v = Math.sqrt(2 * g * SA.lift * R); b.vx = v * Math.sin(a); b.vy = -v * Math.cos(a); }
+    } else if (t < SA.slow_ms) { const f = Math.exp(-SA.slow_rate * dt); for (const b of M) if (!still(b) && !b.thrown) { b.vx *= f; b.vy *= f; } }
+  }
+  const saverG = () => saver !== 2 ? 1 : Math.max(0, Math.min(1, (saverT * 1000 - SA.slow_ms) / SA.sink_ramp_ms));   // how much of gravity there is
   let idle = 0, asleep = 0, wokeAt = 0;
-  function poke() { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); } }
+  function poke() { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); if (saver === 1) { saver = 2; saverT = 0; settled = 0; } } }
   // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
   function sleepTick(dt) {
     idle += dt;
@@ -68,7 +82,8 @@
     // v1.1.394 (Ofir 07:20): with a QR code on the screen he waits another qr_s seconds before falling asleep
     const slS = getSet('sleep_s') + (document.querySelector('.w_qr') && getSet('qr_on') === 1 ? Math.max(0, getSet('qr_s') | 0) : 0), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
     const lvl = getSet('dim_on') !== 1 || !(slS > 0) || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
-    asleep = lvl;
+    asleep = lvl; if (saver) saverT += dt;
+    if (lvl && !saver && saverCan()) { saver = 1; saverT = kicked = 0; for (const b of balls) { b.thrown = b.mayOut = b.sleep = false; b.glide = 0; } }
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ shade: .1, shade_front: .22, edge: .62, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
@@ -81,36 +96,38 @@
   const SAVER_ROWS = SV.rows.map(r => ({ label: r.label,
     get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
     set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
+  const tenths = (key, unit) => ({ label: [], unit, row: 1, wide: 1.6, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
+  const FALL_ROW = tenths('fall', 's'), ELASTIC_ROW = tenths('elastic', '');
   // One wheel part for every number wheel: where its rows sit, how it is drawn, and how a finger turns it
   const CAR = ST.carousel || { step_deg: 42 }, WH = { step: 50, big: 30, side: 20, label_px: 15, label_lh: 18, label_gap: 72, unit_dx: 84, top: 100, row: 72, hit_left: 80, hit_right: 120, half: 30 };
-  const wIndex = v => { let i = SECS.indexOf(v); if (i < 0) i = Math.max(0, SECS.findIndex(q => q > v) - 1); if (i < 0) i = SECS.length - 1; return i; };
+  const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
   function wheelAt(wx, wy) {
     if (!cur || !cur.wheels) return -1; const cx = W / 2, top = H / 2 - Dto / 2;
-    return cur.wheels.findIndex((w, i) => Math.abs(wy - wheelY(top, i)) < WH.half * k() && wx > cx - WH.hit_left * k() && wx < cx + WH.hit_right * k());
+    return cur.wheels.findIndex((w, i) => Math.abs(wy - wheelY(top, w.row || i)) < WH.half * k() && wx > cx - WH.hit_left * k() && wx < cx + WH.hit_right * k());
   }
   function wheelMove(w, by) {   // by steps, clamped at Off and 10 minutes
-    const i0 = wIndex(w.get()), i1 = Math.max(0, Math.min(SECS.length - 1, i0 + by)); if (i1 === i0) return false;
-    w.set(SECS[i1]); idle = 0; return true;
+    const l = wList(w), i0 = wIndex(w), i1 = Math.max(0, Math.min(l.length - 1, i0 + by)); if (i1 === i0) return false;
+    w.set(l[i1]); idle = 0; return true;
   }
   function drawWheels(cx, top, INK, SOFT) {
     const st = WH.step * k(), relax = Math.min(1, lastDt * 14);
     cur.wheels.forEach((w, r) => {
-      const y = wheelY(top, r), v = w.get(), i0 = wIndex(v);
+      const y = wheelY(top, w.row || r), v = w.get(), i0 = wIndex(w), list = wList(w), unit = w.unit === undefined ? SV.unit : w.unit;
       if (!(wdrag && wdrag.r === r)) w.off = (w.off || 0) * (1 - relax);   // let go, it eases back onto the number
       caps(false); x.textAlign = 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
       w.label.forEach((l, j) => x.fillText(l, cx - WH.label_gap * k(), y + (j - (w.label.length - 1) / 2) * WH.label_lh * k()));
       x.textAlign = 'center';
       for (let d = -2; d <= 2; d++) {
-        const i = i0 + d; if (i < 0 || i >= SECS.length) continue;
+        const i = i0 + d; if (i < 0 || i >= list.length) continue;
         const px = d * st + (w.off || 0), t = px / st, deg = Math.min(90, Math.abs(t) * CAR.step_deg); if (deg > 72) continue;   // at rest only the two neighbours show, as on the puck; further ones come round while it turns
-        const p = CW ? CW.turned(deg * Math.sign(t), st * 1.06) : { off: 0, across: 1, along: 1, ink: 1 }, sy = p.along, sx = p.across;   // v1.1.403: the carousel, one rule with the address cards and the puck (shared/styles.js)
+        const p = CW ? CW.turned(deg * Math.sign(t), st * (w.wide || 1.06)) : { off: 0, across: 1, along: 1, ink: 1 }, sy = p.along, sx = p.across;   // v1.1.403: the carousel, one rule with the address cards and the puck (shared/styles.js)
         const size = WH.side + (WH.big - WH.side) * Math.max(0, 1 - Math.abs(t));
         x.save(); x.translate(cx + p.off, y); x.scale(sx / sy, 1);
         x.globalAlpha = p.ink; x.fillStyle = INK;
-        x.font = font(Math.abs(t) < .5 ? '500' : '400', size * sy); x.fillText(SECS[i] ? String(SECS[i]) : SV.off, 0, 0); x.restore();
+        x.font = font(Math.abs(t) < .5 ? '500' : '400', size * sy); x.fillText(w.show ? w.show(list[i]) : list[i] ? String(list[i]) : SV.off, 0, 0); x.restore();
       }
-      if (v > 0) { x.globalAlpha = 1; x.fillStyle = SOFT; x.font = font('400', 15); x.fillText(SV.unit, cx + WH.unit_dx * k(), y); }
+      if (v > 0 && unit) { x.globalAlpha = 1; x.fillStyle = SOFT; x.font = font('400', 15); x.fillText(unit, cx + WH.unit_dx * k(), y); }
       x.globalAlpha = 1;
     });
   }
@@ -298,7 +315,10 @@
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
       inertia: { note: String(inertia() + 1), act: nextInertia },
-      gravity: { note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract } }) }),
+      fall: { note: fall().toFixed(1) + ' s', go: 'fall' },
+      elasticity: { note: elastic().toFixed(1), go: 'elasticity' } }) }),
+    fall: () => ({ zoom: 1.3, title: 'FALL TIME', sub: 'From the top of the circle to the bottom', wheels: [FALL_ROW], balls: [] }),
+    elasticity: () => ({ zoom: 1.3, title: 'ELASTICITY', sub: 'How much of its height a bounce gives back', wheels: [ELASTIC_ROW], balls: [] }),
     // v1.1.394 (Ofir 07:20): Screensaver is the puck's wheel screen, and the sleep sounds are gone (Ofir 07:32)
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, balls: [] }),
     // v1.1.394 (Ofir 07:37): a factory reset, for the cleanest start: it removes everything this page keeps on this phone
@@ -493,7 +513,7 @@
     balls = balls.filter(b => b.back || want.some(q => q.label === b.label));
     want.forEach((q, i) => { const b = balls.find(o => o.label === q.label); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; return; }
       balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55, y: H / 2 - R - 60 * k(), vx: 0, vy: 0 }); });
-    for (const b of balls) if (!b.back) { b.sleep = false; b.rest = 0; }
+    settled = 0; for (const b of balls) if (!b.back) b.sleep = false;
     tintBalls(); paintHits(); layFields();
   }
   // Goes on to a screen the app opens itself, once something is worked out, zooming into the marble that was pressed for it.
@@ -525,11 +545,11 @@
     for (const b of balls) if (b.back) { b.r = ARC.r * R; b.rise = calm || keep ? 1 : -ARC.delay_ms / ARC.rise_ms; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
-    if (keep && !calm) for (const b of balls) if (!b.back) { b.vx = (Math.random() - .5) * 220 * k(); b.vy = -Math.random() * 260 * k(); b.sleep = false; b.rest = 0; }
-    if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
+    if (keep && !calm) for (const b of balls) if (!b.back) { const up = hopV(1); b.vx = up * (Math.random() - .5) * .7; b.vy = -up * (.25 + Math.random() * .75); b.sleep = false; b.in = true; settled = 0; }
+    if (calm) { hurry = true; for (let i = 0; i < 400; i++) step(1 / 60); hurry = false; }
     // v1.0.356 (Ofir 03:14): after zooming into a marble, its marbles don't drop in from above: they were inside it all
     // along, so each one pops out where it rests, one after another, with a little bounce
-    if (popIn) { for (let i = 0; i < 300; i++) step(1 / 60); balls.forEach((b, i) => { if (b.back) return; b.vx = b.vy = 0; b.pop = -.04 - i * .055; b.rest = 3; b.sleep = true; }); }
+    settled = 0; if (popIn) { hurry = true; for (let i = 0; i < 300; i++) step(1 / 60); hurry = false; balls.forEach((b, i) => { if (b.back) return; b.vx = b.vy = 0; b.pop = -.04 - i * .055; b.sleep = true; }); }
     const th = theme(); ed.style.color = ed.style.caretColor = th ? th.ink : BACK_C;
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
@@ -585,63 +605,93 @@
   // v1.1.403 (Ofir 09:19): Add coins is a tunnel, as on the puck: a coin you drag onto it or throw at it goes in, and is
   // off Addresses, to add again there. Coins that only roll against it are held off like any marble
   function swallow(t, b) {
-    if (!t.tunnel || !b.coin) return false; if (b.eaten) return true; if (!(b.glide > 0) && !(drag && b === drag.b)) return false;
-    const d = Math.hypot(t.x - b.x, t.y - b.y); if (d < Math.max(t.r, b.r) * .75 && !(drag && b === drag.b) && CW.hide(b.coin)) { b.eaten = 1; b.vx = b.vy = 0; b.el && b.el.remove(); }
+    if (!t.tunnel || !b.coin) return false; if (b.eaten) return true; if (!(b.thrown && b.aimed) && !(drag && b === drag.b)) return false;
+    const d = Math.hypot(t.x - b.x, t.y - b.y); if (d < Math.max(t.r, b.r) && !(drag && b === drag.b) && CW.hide(b.coin)) { b.eaten = 1; b.vx = b.vy = 0; b.el && b.el.remove(); }
     return true;
   }
-  /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
+  /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ----------
+     v1.1.403 (Ofir 09:54 to 10:00: "make it feel realistic, like dropping marbles", "like 1G"): shared/styles.js motion has the
+     rule and the numbers, and the puck's mm_tick does the same: one gravity from the moment you let go, bounces that give back
+     Elasticity of the height, and a throw that may fly out past any side and always comes back. */
+  const MO = Object.assign({ throw_max: 12, rest_speed: .33, rest_drag: 5, still: .009, settle_s: [1.1, 2], settle_drag: [5, 14], break_out: .6, out_below: .35, out_most: 20, glide_s: .45, glide_per_speed: .085, glide_max_s: 1.1, glide_by_inertia: [.5, .75, 1, 1.4, 2] }, ST.motion || {});
+  const SA = Object.assign({ kick_gap_ms: 180, lift: .9, side: .6, slow_ms: 600, slow_rate: 5, sink_ramp_ms: 500 }, ST.saver || {});
+  let hurry = false, settled = 0, layN = 0, layT = 0, E0 = NaN;   // seconds since something last landed or was let go; the energy to keep at Elasticity 1
+  const loose = b => !b.back && !b.fix;
+  function throwBall(b, vx, vy) {
+    const R = D / 2, sp = Math.hypot(vx, vy), f = Math.min(1, MO.throw_max * R / (sp || 1)); b.vx = vx * f; b.vy = vy * f; b.sleep = false; settled = 0;
+    const t = b.coin && balls.find(q => q.tunnel), tx = t ? t.x - b.x : 0, ty = t ? t.y - b.y : 0, away = Math.hypot(tx, ty), over = !!t && away < Math.max(t.r, b.r); b.aimed = !!t && (over || vx * tx + vy * ty > .8 * sp * away);   // a coin let go over Add coins, or thrown at it, not just past it
+    if (sp > .45 * R || over) {      b.thrown = b.mayOut = true; b.glide = Math.min(MO.glide_max_s, MO.glide_s + sp * f / R * MO.glide_per_speed) * MO.glide_by_inertia[inertia()]; }
+  }
+  const dragged = b => !!(drag && b === drag.b), still = b => dragged(b) || !!(grow && b === grow.b);
   function step(dt) {
-    const cx = W / 2, cy = H / 2, R = D / 2, g = 3600 * k() * attract();
-    for (const b of balls) { if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
-      // v1.0.335 (Ofir 01:48): a marble you let go of glides on like an air hockey puck, then gravity takes it back to the pile
-      // v1.0.347 (Ofir 02:53): a thrown marble flies like a real one: full gravity and almost no air drag, so it keeps its
-      // sideways speed and follows an arc; for a moment after the throw it slides along the rim with little friction
-      // v1.0.359 (Ofir 03:20): Back always sits in the same spot, at the bottom of the circle, on every screen; the other
-      // marbles pile around it and can't push it up. Dragged away, it slides back to its spot when let go
-      if (b.fix) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; continue; }
-      if (b.back) { b.r = ARC.r * R; arcPlace(b, cx, cy, R); continue; }
-      if (b.eaten) { const t = balls.find(q => q.tunnel); b.eaten = Math.max(.01, b.eaten - dt / .22); if (t) { b.x += (t.x - b.x) * Math.min(1, dt * 16); b.y += (t.y - b.y) * Math.min(1, dt * 16); } continue; }
-      if (b.sleep) continue;   // a marble at rest stays put until something moves it
-      b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rest = (b.rest || 0) + dt;
-      if (b.glide > 0) b.glide -= dt; }
-    for (let it = 0; it < 6; it++) {
-      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
-        if (grow && (balls[i] === grow.b || balls[j] === grow.b)) continue;
-        if (swallow(balls[i], balls[j]) || swallow(balls[j], balls[i])) continue;
-        const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + c.r + 4;
-        if (d >= m) continue;
-        const nx = dx / d, ny = dy / d, o = (m - d) / 2, da = (drag && a === drag.b) || ((a.back || a.fix) && !(drag && c === drag.b)), dc = !da && ((drag && c === drag.b) || c.back || c.fix), wa = da ? 0 : dc ? 2 : 1, wc = 2 - wa;
-        a.x -= nx * o * wa; a.y -= ny * o * wa; c.x += nx * o * wc; c.y += ny * o * wc; a.touch = c.touch = true;
-        const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
-        if (rv < -60 * k()) { if (a.sleep) { a.sleep = false; a.rest = 0; } if (c.sleep) { c.sleep = false; c.rest = 0; } }
-        if (rv < 0) { const q = rv * .72;   // v1.0.367: some bounce, so marbles spring apart instead of moving as one lump
- if (!da) { a.vx += nx * q; a.vy += ny * q; } if (!dc) { c.vx -= nx * q; c.vy -= ny * q; } }
-      }
-      for (const b of balls) {
-        if ((drag && b === drag.b) || (grow && b === grow.b) || b.back || b.fix) continue;
-        const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = Math.max(0, R - b.r - 6);
-        // v1.0.350 (Ofir 03:02): the top stays open for every marble, so any throw can fly up past the rim and see how
-        // high it goes, then falls back in; below the top the rim holds every marble the same way
-        if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { const e = b.glide > 0 ? 1.6 : 1.45; b.vx -= e * vn * nx; b.vy -= e * vn * ny; } }
-        if (cur && cur.block) {   // v1.1.403: a card stands in the middle: the marbles rest beside it, never on it
-          const q = cur.block, x0 = cx + q[0] * R - b.r - 4, x1 = cx + q[2] * R + b.r + 4, y0 = cy + (q[1] + q[3]) / 2 * R, y1 = cy + q[3] * R + b.r;
-          if (b.y > y0 && b.y < y1 && b.x > x0 && b.x < x1) { const left = b.x < cx, to = left ? x0 : x1, d2 = to - b.x, m = 5 * k(); b.x += Math.max(-m, Math.min(m, d2)); if (b.vx * d2 < 0) b.vx *= -.3; b.touch = true; } }
-        if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
-        if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.touch = true; if (b.vx > 0) b.vx *= -.4; }
-      }
-    }
-    // v1.0.320: marbles that rest against the rim or each other lose speed, so a pile comes to rest instead of creeping
+    const cx = W / 2, cy = H / 2, R = D / 2, tun = balls.find(q => q.tunnel);
     for (const b of balls) {
-      const f = b.touch ? Math.exp(-(b.glide > 0 ? SH().inertia.drag[inertia()] : 17) * dt) : Math.exp(-.12 * dt);   // Interaction > Inertia sets how far a throw slides, as on the puck
-      b.vx *= f; b.vy *= f;   // v1.1.402: this line had slipped into the note above in 1.1.397, so Inertia did nothing here
-      // v1.0.337, v1.0.347: a marble that sits on the rim or the pile comes to rest within about two seconds of being dropped
-      // or thrown, so nobody waits for it; a marble in the air is never slowed this way
-      if (b.touch && b.rest > 1.1 && !(drag && b === drag.b) && !(grow && b === grow.b) && !(b.glide > 0)) {
-        const f2 = Math.exp(-(b.rest > 2 ? 14 : 5) * dt); b.vx *= f2; b.vy *= f2;
-        if (b.rest > 2.2 && Math.hypot(b.vx, b.vy) < 25 * k()) b.vx = b.vy = 0;
-        if (b.rest > 2.4 && Math.hypot(b.vx, b.vy) < 40 * k()) { b.vx = b.vy = 0; b.sleep = true; }
+      if (b.fix && !still(b)) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; }
+      if (b.back && !still(b)) { b.r = ARC.r * R; arcPlace(b, cx, cy, R); }
+      if (b.eaten) { b.eaten = Math.max(.01, b.eaten - dt / .22); if (tun) { b.x += (tun.x - b.x) * Math.min(1, dt * 16); b.y += (tun.y - b.y) * Math.min(1, dt * 16); } }
+    }
+    const M = balls.filter(b => loose(b) && !b.eaten);
+    if (!M.some(b => !b.sleep || dragged(b)) && !balls.some(b => b.back && b.rise < 1)) return;   // all at rest: nothing to do until something moves one
+    for (const b of M) { b.sleep = false; b.lay = false; }
+    const subs = Math.max(1, Math.ceil(dt * 1000)), h = dt / subs, ever = saver === 1 || (!hurry && elastic() >= 1), g = (hurry ? 278 : gravity() * saverG()) * R, e = saver === 1 ? 1 : hurry ? .72 : Math.sqrt(elastic());
+    if (saver) saverRun(M, R, dt, g);
+    const busy = M.some(b => dragged(b) || b.thrown); settled += dt;
+    const longer = Math.max(1, fall()), slow = 2.5 * g * h + MO.rest_speed * R, calmer = busy || hurry || (saver === 2 && saverT * 1000 < SA.slow_ms) || settled < MO.settle_s[0] * longer ? 0 : MO.settle_drag[settled < MO.settle_s[1] * longer ? 0 : 1];
+    // a slow world comes to rest slower too, or a marble would stop halfway down a slope
+    const roll = ever ? 1 : Math.exp(-(MO.rest_drag + calmer) * (hurry ? 1 : Math.max(.25, Math.min(1, 1 / fall()))) * h), slide = ever ? 1 : Math.exp(-SH().inertia.drag[inertia()] * h);
+    for (let n = 0; n < subs; n++) one(h, cx, cy, R, M, tun, g, e, ever, slow, roll, slide);
+    if (ever) {   // nothing is lost at 1: the small steps and the pushing apart would add or lose a little, so the speeds are set right
+      const hold = drag || grow || (saver === 1 && kicked < M.length) || M.some(b => b.out || !b.in) || balls.some(b => b.back && b.rise < 1); let ke = 0, pe = 0;
+      for (const b of M) { const m = b.r * b.r / 2000; ke += m * (b.vx * b.vx + b.vy * b.vy) / 2; pe -= m * g * b.y; }
+      if (hold) E0 = NaN; else if (isNaN(E0)) E0 = ke + pe; else if (ke > 0 && E0 > pe) { const f = Math.max(.9, Math.min(1.1, Math.sqrt((E0 - pe) / ke))); for (const b of M) { b.vx *= f; b.vy *= f; } }
+    } else E0 = NaN;
+    if (saver === 1 || busy || drag || grow || !M.every(b => b.lay)) { layT = 0; layN = 0; for (const b of M) { b.ax = b.x; b.ay = b.y; } return; }   // one in the air is never stopped
+    layT += dt;   // nobody has moved a pixel in 0.4 seconds, or all are as good as still: at rest
+    let en = 0; for (const b of M) en += b.vx * b.vx + b.vy * b.vy; layN = en < 16 * k() * k() * M.length ? layN + dt : 0;
+    let rest = layN > .33 || (!ever && settled > 8 * longer);
+    if (layT >= .4) { if (M.every(b => Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) <= (!ever && settled > MO.settle_s[0] * longer ? MO.still * R : k()))) rest = true; layT = 0; for (const b of M) { b.ax = b.x; b.ay = b.y; } }
+    if (rest) { saver = 0; E0 = NaN; layT = layN = 0; for (const b of M) { b.vx = b.vy = 0; b.sleep = true; } }
+  }
+  function one(h, cx, cy, R, M, tun, g, e, ever, slow, roll, slide) {
+    for (const b of M) {
+      if (still(b)) { b.touch = false; continue; }
+      let gx = 0, gy = g; const ux = b.x - cx, uy = b.y - cy, lim = Math.max(1, R - b.r - 5 * k()), side = W / 2 - b.r - 6;   // side: where the screen's own edge cuts the circle
+      b.glide = Math.max(0, (b.glide || 0) - h);
+      if (b.out) { const ud = Math.hypot(ux, uy) || 1; if (ud > lim) { const nx = ux / ud, ny = uy / ud, side = (b.vy * nx - b.vx * ny) * Math.min(1, 1.5 * h); gx = -nx * b.pull; gy = -ny * b.pull; b.vx += side * ny; b.vy -= side * nx; } else { gx = -Math.sign(ux) * b.pull; gy = 0; } }   // past the edge, down is towards the circle
+      else if (b.thrown && b.aimed && tun) {   // thrown towards the tunnel, it is drawn in: no need to aim to the pixel
+        const tx = tun.x - b.x, ty = tun.y - b.y, td = Math.hypot(tx, ty), v = Math.hypot(b.vx, b.vy);
+        if (td > 1 && td < .94 * R && v > 1 && b.vx * tx + b.vy * ty > .8 * v * td) { const w = Math.max(v, 2.2 * R), q = Math.min(1, 12 * h); gy = 0; b.vx += (tx / td * w - b.vx) * q; b.vy += (ty / td * w - b.vy) * q; }
       }
+      if (b.touch && b.thrown && b.glide <= 0) { b.thrown = b.mayOut = false; settled = 0; }   // landed: from now on it settles
+      if (b.touch) { const f = b.glide > 0 ? slide : roll; b.vx *= f; b.vy *= f; }
+      b.x += (b.vx + gx * h / 2) * h; b.y += (b.vy + gy * h / 2) * h; b.vx += gx * h; b.vy += gy * h;
       b.touch = false;
+      const hit = (nx, ny, back) => {   // the edge: out through it, or a bounce
+        const vn = b.vx * nx + b.vy * ny;
+        if (b.mayOut && vn > MO.break_out * R && b.y - cy < MO.out_below * R) { b.out = true; b.mayOut = false; b.pull = Math.max(g, (b.vx * b.vx + b.vy * b.vy) / (2 * MO.out_most * R)); return; }
+        back(); const rest = vn <= slow; b.lay = b.lay || rest; b.touch = b.touch || rest; if (!rest) b.mayOut = false;
+        if (vn > 0) { const q = 1 + (rest && !ever ? 0 : e); b.vx -= q * vn * nx; b.vy -= q * vn * ny; }
+      };
+      const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
+      if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
+      if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
+      if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
+      if (cur && cur.block && !b.out) {   // a card stands in the middle: the marbles rest beside it, never on it
+        const q = cur.block, x0 = cx + q[0] * R - b.r - 4, x1 = cx + q[2] * R + b.r + 4, y0 = cy + (q[1] + q[3]) / 2 * R, y1 = cy + q[3] * R + b.r;
+        if (b.y > y0 && b.y < y1 && b.x > x0 && b.x < x1) { const to = b.x < cx ? x0 : x1, d2 = to - b.x, m = k(); b.x += Math.max(-m, Math.min(m, d2)); if (b.vx * d2 < 0) b.vx *= -.3; b.touch = b.lay = true; } }
+    }
+    const L = balls.filter(b => !b.eaten && !b.out && !(grow && b === grow.b));   // one past the edge meets nobody, so nothing can keep it out
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], c = L[j], dx = c.x - a.x, dy = c.y - a.y, m = a.r + c.r + 4 * k(), d2 = dx * dx + dy * dy;
+      if (d2 >= m * m) continue;
+      if (swallow(a, c) || swallow(c, a)) continue;
+      if (tun && ((a.thrown && a.aimed && !c.back) || (c.thrown && c.aimed && !a.back))) continue;   // a coin thrown at Add coins flies over the ones in between
+      const fa = dragged(a) || !loose(a), fc = dragged(c) || !loose(c); if (fa && fc) continue;
+      const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d, ma = fa ? 1e9 : a.r * a.r, mc = fc ? 1e9 : c.r * c.r, tot = ma + mc;
+      const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny, rest = -rv <= slow; if (rest) a.touch = c.touch = a.lay = c.lay = true;
+      let o = m - d; if (!fa && !fc) o = Math.max(0, o - .3 * k()) * .8;   // a hair of overlap is left, and the rest let out softly: no trembling
+      a.x -= nx * o * mc / tot; a.y -= ny * o * mc / tot; c.x += nx * o * ma / tot; c.y += ny * o * ma / tot;
+      if (rv < 0) { const q = -(1 + (rest && !ever ? 0 : e)) * rv / (1 / ma + 1 / mc); if (!fa) { a.vx -= q * nx / ma; a.vy -= q * ny / ma; } if (!fc) { c.vx += q * nx / mc; c.vy += q * ny / mc; } }
     }
   }
 
@@ -678,6 +728,8 @@
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
     const pc = hx(BACK_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
     const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = g; x.fill();
+    // v1.1.404 (Ofir 10:16: "there's no 10 times circle now"): it is the page's own light colour, so it has a line round it in the dark one, as wide on the screen as the circle's own
+    const w = EDGE() / scale; x.beginPath(); x.arc(ox, oy, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
   }
   // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
   // blue first screen and its other marbles are still around it. Each level is mapped so that the marble you tapped is
@@ -855,7 +907,7 @@
       if (fields.length && fields[0].el.hidden !== (!!(grow || shrink) || zt < 1)) layFields();
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / ARC.rise_ms);
-      for (let i = 0; i < 4; i++) step(dt / 4);
+      step(dt);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
@@ -876,7 +928,7 @@
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r && (!q.back || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (!b && cur.grab && zt >= 1 && !grow && !shrink) { custom = cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b) { const wr = wheelAt(a, c); if (wr >= 0) { cv.setPointerCapture(e.pointerId); wdrag = { r: wr, x0: a, lx: a, t: performance.now(), moved: 0 }; cur.wheels[wr].off = 0; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
-    cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
+    cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }
   function pmove(e) {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -958,9 +1010,7 @@
     if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(null, e.clientX, e.clientY); return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
-      const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
-      let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
-      b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k())) * [.5, .75, 1, 1.4, 2][inertia()];
+      const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
     }
     drag = null; down = null; if (b.back) b.at = a; if (quick) { b.vx = b.vy = 0; if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
@@ -991,6 +1041,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, probe: { balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

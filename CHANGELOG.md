@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.404 (2026-12-25)
+Marbles that fall like marbles, and the screensaver is back.
+
+- One steady gravity from the moment a marble is let go: falling from the top of the circle to the bottom takes 1 second (Ofir 10:10). Nothing hangs in the air and then snaps down.
+- Settings > Interaction has Elasticity, 0 to 1: how much of its height a bounce gives back. It starts at 0.4, and at 1 nothing is lost (Ofir 09:56, 10:13). Fall time, 0.1 to 4 seconds, takes the place of Gravity.
+- A marble can be thrown out of the circle on any side, not only up, and it always comes back (Ofir 09:57). Straight up it can go about 9 circles high, so zoom out to watch it (Ofir 10:16).
+- The big circle, 10 times the size, has a line round it when you zoom out. It had the page's own colour, so it could not be seen (Ofir 10:16).
+- The screensaver is back: the eyes shut, then the marbles bounce around with an Elasticity of 1, for as long as nobody touches them. A touch slows them and they sink to the bottom (Ofir 09:44, 10:08).
+- A coin goes into Add coins when you drop it there or throw it at it, not when it is thrown past it.
+- For a screen reader, a second wallet now says its own address.
+- Puck 1.1.404: esp32/release/puck-v1.1.404.bin (sha256 bcd32b24a7a70be229e4e0c80537be4116c34279e3e8f846aa59d99933e828f9).
+
 ## v1.1.403 (2026-12-25)
 Your wallet inside the circle, and addresses on a carousel.
 

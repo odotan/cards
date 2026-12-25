@@ -13,6 +13,33 @@ window.SHARED_STYLES = {
   "shade": "soft sheen: lighter at upper left, a little darker at the rim",
   "colours": "no two on a screen look alike, none like the screen's own colour"
  },
+ "motion": {
+  "throw_max": 12,
+  "rest_speed": 0.33,
+  "rest_drag": 5,
+  "still": 0.009,
+  "settle_s": [1.1, 2],
+  "settle_drag": [5, 14],
+  "break_out": 0.6,
+  "out_below": 0.35,
+  "out_most": 20,
+  "out_most_puck": 3,
+  "glide_s": 0.45,
+  "glide_per_speed": 0.085,
+  "glide_max_s": 1.1,
+  "glide_by_inertia": [0.5, 0.75, 1, 1.4, 2],
+  "nudge": 0.2,
+  "note": "How the marbles move, the same on the web app and the puck (Ofir 2026-12-25 09:54 to 09:57: 'it slowly starts to drop down and then instantly snaps', 'just make it feel realistic, like dropping marbles'). Lengths are parts of the circle's radius, so a fall across the circle takes as long on any screen. Gravity works from the moment a marble is let go to when it lies still. Interaction > Fall time sets it: a fall from rest over the whole height of the circle takes that many seconds, so it is 4 / time squared radii per second squared (Ofir 10:00 to 10:13, picked on his marble test page). Once settling, a pile where nobody moves more than still radii in 0.4 seconds is at rest, so a marble nearly balanced on another doesn't creep for seconds. With a longer time than 1 second, what rests loses its speed slower too, down to a quarter of rest_drag. A bounce gives back Elasticity of the height; a touch slower than rest_speed plus 2.5 steps of gravity is a rest, and what rests loses rest_drag of its speed a second, more after settle_s seconds. At Elasticity 1 nothing is lost: no rest, no drag, no settling. throw_max: the fastest throw. A thrown marble that reaches the edge at break_out or faster, no lower than out_below under the middle, flies out past it, on any side, and gravity, there towards the circle, brings it back, stronger if it would go further than out_most radii (Ofir 10:16: 'throw them up and zoom out and see them drop... 5 or 10 times the size of the circle'; the fastest throw rises 9 circles high; the puck can't zoom out, so there it comes back sooner); every other marble bounces off the edge. Back on a screen, each marble hops up to nudge radii. For glide seconds a thrown marble slides with Inertia's drag where it touches"
+ },
+ "saver": {
+  "kick_gap_ms": 180,
+  "lift": 0.9,
+  "side": 0.6,
+  "slow_ms": 600,
+  "slow_rate": 5,
+  "sink_ramp_ms": 500,
+  "note": "The screensaver, on a screen of marbles (Ofir 2026-12-25 09:44: 'shuts the eyes and then bounces the marbles around'; 10:08: 'the screensaver puts the elasticity at 1. And it lets it randomly continue forever'). After Screensaver after the eyes shut (eyelids.sleep_ms), then the marbles are tossed up one after another, kick_gap_ms apart, fast enough to rise lift radii, up to side radians to a side. They move as everywhere else (motion), with Elasticity 1, so nothing is lost and they never stop. A touch only wakes: the marbles lose slow_rate of their speed a second for slow_ms, then gravity comes back over sink_ramp_ms, with your own Elasticity, and they settle at the bottom"
+ },
  "back": {
   "r": 36,
   "place": "bottom centre of the circle",
@@ -21,6 +48,7 @@ window.SHARED_STYLES = {
  },
  "outer_circle": {
   "scale": 10,
+  "edge": "base_dark",
   "colour": "base_light"
  },
  "home_circle": {

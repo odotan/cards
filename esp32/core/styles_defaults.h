@@ -1,6 +1,20 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 7a8bc6ecc9f21702045029e51c497725dd71d7b13ff7d45672e1b7e8e08d332b */
+/* SHA-256 of shared/styles.js: f2f3d1fbeb54c7408f85f1682185777ddd9671dc66577e94ae43cae0b613fdb8 */
 #pragma once
+#define STY_MO_THROW_MAX 12.0000f
+#define STY_MO_REST_SPEED 0.3300f
+#define STY_MO_REST_DRAG 5.0000f
+#define STY_MO_BREAK_OUT 0.6000f
+#define STY_MO_OUT_BELOW 0.3500f
+#define STY_MO_OUT_MOST_PUCK 3.0000f
+#define STY_MO_GLIDE_S 0.4500f
+#define STY_MO_GLIDE_PER_SPEED 0.0850f
+#define STY_MO_GLIDE_MAX_S 1.1000f
+#define STY_MO_NUDGE 0.2000f
+#define STY_MO_STILL 0.0090f
+#define STY_MO_SETTLE_S { 1.1000f, 2.0000f }
+#define STY_MO_SETTLE_DRAG { 5.0000f, 14.0000f }
+#define STY_MO_GLIDE_BY_INERTIA { 0.5000f, 0.7500f, 1.0000f, 1.4000f, 2.0000f }
 #define STY_MARBLE_STATE_OPA 191   /* a toggle's state under its name */
 #define STY_MARBLE_MAX_R 76
 #define STY_CAR_STEP_DEG 42.000f
@@ -23,6 +37,12 @@
 #define STY_COIN_COLOURS { 0xF7931A, 0x627EEA, 0xA9B4C2, 0x9945FF, 0xEB0029, 0xC2A633, 0xB8C0CC, 0xF4B728, 0x345D9D, 0x00EC97, 0x8F93B8, 0xC4C4C4, 0x70C7BA, 0x15BDFF, 0x008CE7, 0x33FF99 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
 #define STY_COIN_LIGHT 200
 #define STY_COIN_CONTRAST 7.0f
+#define STY_SV_KICK_GAP_MS 180
+#define STY_SV_SLOW_MS 600
+#define STY_SV_SINK_RAMP_MS 500
+#define STY_SV_LIFT 0.900f
+#define STY_SV_SIDE 0.600f
+#define STY_SV_SLOW_RATE 5.000f
 #define STY_LID_SHADE 0.100f
 #define STY_LID_SHADE_FRONT 0.220f
 #define STY_LID_EDGE 0.620f

@@ -735,17 +735,32 @@ window.SHARED_MENU = {
      ]
     },
     {
-     "id": "gravity",
-     "label": "Gravity",
+     "id": "fall",
+     "label": "Fall time",
      "look": [
       "Glacier",
       false
      ],
-     "r": 56,
+     "r": 58,
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "about": "How long a marble takes from the top to the bottom (Ofir 10:13); it took the place of Gravity"
+    },
+    {
+     "id": "elasticity",
+     "label": "Elasticity",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 58,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "about": "How much of its height a bounce gives back, 0 to 1 (Ofir 09:56)"
     }
    ]
   },
