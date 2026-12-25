@@ -6,7 +6,14 @@
    base pair (shared/settings.js has the default pair). */
 /* SHARED-STYLES-JSON */
 window.SHARED_STYLES = {
-  "marble": { "max_r": 82, "min_label_px": 13, "shade": "soft sheen: lighter at upper left, a little darker at the rim", "colours": "no two on a screen look alike, none like the screen's own colour" },
+  "marble": { "max_r": 82, "min_label_px": 13, "label_px": 0.21, "note_px": 0.14, "shade": "soft sheen: lighter at upper left, a little darker at the rim", "colours": "no two on a screen look alike, none like the screen's own colour",
+    "looks": { "normal": "the palette colour's light fill with its dark writing", "inverse": "the palette colour's dark fill with its light writing",
+      "mix": "Ofir 2026-12-25 04:46: every screen mixes the two looks, so no screen is all light or all dark. The biggest marble takes the look that stands out most from the screen; the rest alternate, biggest first",
+      "contrast": "a marble's writing keeps at least 4.5:1 against its fill; its fill differs from the screen's by redmean 25 or more" } },
+  "pop": { "ms": 300, "stagger_ms": 55, "overshoot": 1.12, "from": "each marble grows out of the place where it will rest" },
+  "open": { "ms": 320, "ease": "cubic in and out", "how": "the pressed marble zooms up until it is the screen, in its own colour and look; Back is the same zoom run backwards from the view as it is" },
+  "title": { "px": 0.085, "weight": 650, "place": "upper part of the circle, in the screen's writing colour, capitals", "home": "no title: the eyes" },
+  "eyes": { "y": -0.56, "gap": 0.13, "r": 0.1, "pupil": 0.042, "look": "look round on their own, follow a finger, blink now and then" },
   "back": { "r": 36, "place": "bottom centre of the circle", "gap": 8, "look": "outline ring and a left chevron in the screen's writing colour" },
   "outer_circle": { "scale": 10, "colour": "base_light" },
   "home_circle": { "colour": "base_dark" },

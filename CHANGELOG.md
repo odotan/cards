@@ -2,6 +2,25 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.5 (2026-12-25)
+Home and the way between screens, written new for 1.2 (Ofir 04:44 approved the screen map). Home shows the eyes and four marbles: Create a wallet, I have a wallet, Scan watch key and Settings. Every screen on the map can now be opened and closed, though most are still empty. Settings shows its nine marbles, and Display and Phrase already change their settings with a tap.
+
+- One way in: the pressed marble zooms up until it is the screen, in its own colour, and the new marbles pop out where they will rest.
+- One way back: the Back marble, or pinching out below 0.6, runs the same zoom backwards from the view as it is, with the screen still showing inside its marble.
+- Colours (Ofir 04:46): each palette colour comes in two looks, normal (light with dark writing) and inverse (dark with light writing). Every screen mixes the two: the biggest marble takes the look that stands out most from the screen, and the rest alternate. No two marbles share a colour, and none matches the screen.
+- Marbles pull together, bounce apart and can be thrown. They stay clear of the eyes and the title.
+- Zoom: pinch round your fingers and it stays; a double tap zooms in smoothly where you tapped.
+- All numbers come from shared/styles.js (marble looks, pop, open, title, eyes) and shared/settings.js, so the puck can follow.
+
+The seven open choices on the map, picked as Ofir asked:
+1. A double tap zooms in where you tap, on the app and the puck.
+2. One Learn marble in Settings holds Phrase or seed?, Why it is safe and Verify it.
+3. Reset settings is a marble in Settings and asks first.
+4. Create a wallet stays Glacier.
+5. Watch key and Addresses live inside Your wallet on the app and the puck.
+6. All three ways to sign stay: this phone, the puck by sound, an old offline phone.
+7. The square version stays in the git history only; index.html is the one page.
+
 ## v1.2.4 (2026-12-25)
 The app's phrase cleanup now matches the puck's character for character. Ignore punctuation turns punctuation marks into spaces and drops apostrophes, but symbols and emoji ($, +, a smiley) still count. Electrum's extra step for Chinese, Japanese and Korean is left out, since the puck can't do it. The two settings are renamed ignore_caps and ignore_punct in shared/settings.js, both still on by default. A test phrase full of accents and punctuation gives the same 12 words on both: canal cargo cable ski two polar scrap spell again embark goat dragon. Generator poems still make the same wallet as in 1.1.
 

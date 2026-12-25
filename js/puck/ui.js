@@ -1,0 +1,268 @@
+// Puck 1.2 interface, written new (Ofir 2026-12-25 04:44: build every screen fresh, app and puck as one design).
+// Every screen is a circle. Its marbles are made by one function (marble), it opens one way (open: the pressed
+// marble zooms up into the screen, then the new marbles pop out where they rest) and closes one way (back: the
+// same zoom run backwards from the view as it is). Looks and numbers come from shared/styles.js, defaults from
+// shared/settings.js. Screens are listed in js/puck/screens.js.
+(function () {
+  const ST = window.SHARED_STYLES, SET = window.SHARED_SETTINGS, COL = window.SHARED_COLORS || {};
+  const cv = document.getElementById('stage'), cx = cv.getContext('2d');
+  const now = () => performance.now() / 1000;
+
+  // ---- settings and colours --------------------------------------------------------------------------------
+  const getSet = k => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); if (v !== null) return +v; } catch (e) {} return SET[k] ? SET[k].default : 0; };
+  const okPair = q => Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c));
+  const DEFAULT_PALETTE = [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']];
+  const load = (k, ok, d) => { try { const q = JSON.parse(localStorage.getItem(k) || 'null'); if (ok(q)) return q; } catch (e) {} return d; };
+  const BASE = load('phraseToSeed.base', okPair, [COL.default_base_light_blue || '#C8D3EA', COL.default_base_blue || '#1C2840']);
+  const PALETTE = load('phraseToSeed.palette', q => Array.isArray(q) && q.length >= 2 && q.every(okPair), DEFAULT_PALETTE);
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const redmean = (a, b) => { const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b), r = (r1 + r2) / 2;
+    return Math.sqrt((2 + r / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - r) / 256) * (b1 - b2) ** 2) / 3; };
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  // A look is [fill, writing]: normal is the palette's light fill with dark writing, inverse the other way round.
+  const look = (pair, inverse) => inverse ? [pair[1], pair[0]] : [pair[0], pair[1]];
+  // Colours for one screen's marbles (Ofir 04:46): the biggest gets the look that stands out most from the screen,
+  // the rest alternate; no two alike, none like the screen; writing kept readable.
+  function paint(balls, paper) {
+    const order = balls.map((b, i) => i).sort((i, j) => balls[j].r - balls[i].r);
+    const paperDark = lum(paper) < .25, used = [paper], usedPairs = new Set();
+    let k = 0, inv = paperDark ? false : true;
+    for (const i of order) {
+      const b = balls[i]; if (b.fill) { used.push(b.fill); continue; }
+      // every look of every palette colour, scored by how far it is from the colours already on the screen
+      let pick = null, best = -1, pickPair = null;
+      const pairs = PALETTE.map((q, j) => [q, j]); if (b.c !== undefined) pairs.unshift([PALETTE[b.c % PALETTE.length], -1]);
+      for (const [pair] of pairs.slice(k % pairs.length).concat(pairs.slice(0, k % pairs.length))) for (const v of [inv, !inv]) {
+        const L = look(pair, v); if (contrast(L[0], L[1]) < 4.5) continue;
+        const d = Math.min(...used.map(u => redmean(u, L[0]))), score = (d >= 25 ? 1000 : 0) + (usedPairs.has(pair) ? 0 : 400) + (v === inv ? 100 : 0) + Math.min(d, 99);
+        if (score > best) { best = score; pick = L; pickPair = pair; }
+      }
+      k++;
+      if (!pick) pick = look(PALETTE[0], inv);
+      b.fill = pick[0]; b.ink = pick[1]; used.push(b.fill); usedPairs.add(pickPair); inv = !inv;
+    }
+  }
+
+  // ---- layout --------------------------------------------------------------------------------------------------
+  let W = 0, H = 0, R = 180, U = 1, DPR = 1;
+  function resize() {
+    DPR = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    R = Math.min(W, H) * .46; U = R / 180;
+    for (const s of stack) settle(s, true);
+  }
+
+  // ---- screens and marbles -------------------------------------------------------------------------------------
+  // A screen: { name, title, paper, ink, balls, eyes }. A marble: { label, note, r, go, act, fill, ink, x, y, vx, vy, s }.
+  const stack = [];
+  function marble(d) { return Object.assign({ x: 0, y: 0, vx: 0, vy: 0, s: 1, popAt: 0 }, d); }
+  function build(name, from) {
+    const d = window.PUCK_SCREENS[name](), paper = from ? from.fill : BASE[1], ink = from ? from.ink : BASE[0];
+    const balls = (d.balls || []).map(marble);
+    if (d.back !== false && from) balls.push(marble({ label: '', r: ST.back.r, back: true, fill: paper, ink }));
+    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from };
+    paint(balls.filter(b => !b.back), paper);
+    for (const b of balls) b.r = Math.min(b.r, ST.marble.max_r);
+    settle(s, false); return s;
+  }
+  // Where marbles rest: placed round the centre by size, then run unseen until still
+  function settle(s, keep) {
+    const bs = s.balls.filter(b => !b.back);
+    if (!keep) bs.forEach((b, i) => { const a = i * 2.39996 + .6; const d = 20 + i * 18; b.x = Math.cos(a) * d; b.y = Math.sin(a) * d + 20; b.vx = b.vy = 0; });
+    for (let i = 0; i < 400; i++) step(s, 1 / 60, true);
+  }
+  const backPos = b => [0, 180 - b.r - ST.back.gap];
+
+  // ---- physics: marbles pull together, bounce apart, stay inside the circle (app units, R = 180) -----------------
+  let drag = null;
+  function step(s, dt, unseen) {
+    const inert = SET.inertia, attr = SET.attract, ia = getSet('inertia') - 1, aa = getSet('attract') - 1;
+    const damp = inert.drag[Math.max(0, Math.min(4, ia))], g = 3600 * attr.scale[Math.max(0, Math.min(4, aa))] / 180;
+    const bs = s.balls;
+    for (const b of bs) {
+      if (b.back) { const p = backPos(b); b.x += (p[0] - b.x) * Math.min(1, dt * 8); b.y += (p[1] - b.y) * Math.min(1, dt * 8); continue; }
+      if (drag && drag.b === b) continue;
+      const oy = s.eyes ? 20 : 12;
+      b.vx += -b.x * g * dt; b.vy += -(b.y - oy) * g * dt;
+      const k = Math.exp(-damp * dt); b.vx *= k; b.vy *= k;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i], b = bs[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + b.r + 3;
+      if (d < m) { const o = (m - d) / 2, nx = dx / d, ny = dy / d, fa = a.back || (drag && drag.b === a) ? 0 : 1, fb = b.back || (drag && drag.b === b) ? 0 : 1, t = fa + fb || 1;
+        a.x -= nx * o * 2 * fa / t; a.y -= ny * o * 2 * fa / t; b.x += nx * o * 2 * fb / t; b.y += ny * o * 2 * fb / t;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rv < 0) { const q = rv * .72; a.vx += nx * q * fa; a.vy += ny * q * fa; b.vx -= nx * q * fb; b.vy -= ny * q * fb; } }
+    }
+    // the eyes and the title keep their band at the top of the circle clear of marbles
+    const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : s.title ? -128 : -999;
+    for (const b of bs) { if (b.back || (drag && drag.b === b)) continue; if (b.y - b.r < top) { b.y = top + b.r; if (b.vy < 0) b.vy *= -.5; } }
+    for (const b of bs) { if (b.back) continue; const d = Math.hypot(b.x, b.y), m = 180 - b.r - 4; if (d > m) { b.x *= m / d; b.y *= m / d; const n = (b.vx * b.x + b.vy * b.y) / (d * d); if (n > 0) { b.vx -= 1.72 * n * b.x; b.vy -= 1.72 * n * b.y; } } }
+  }
+
+  // ---- the one camera: zoom and pan, in the open screen's units ----------------------------------------------------
+  // cam: { z, x, y } shows screen point (x, y) at the middle of the view, z times its size
+  let cam = { z: 1, x: 0, y: 0 }, anim = null;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const S = (x, y) => [W / 2 + (x - cam.x) * cam.z * U, H / 2 + (y - cam.y) * cam.z * U];
+  const toWorld = (px, py) => [cam.x + (px - W / 2) / (cam.z * U), cam.y + (py - H / 2) / (cam.z * U)];
+  const lerpCam = (a, b, e) => { const z = a.z * Math.pow(b.z / a.z, e), w = (a.z === b.z) ? e : (1 / a.z - 1 / z) / (1 / a.z - 1 / b.z || 1);
+    return { z, x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w }; };
+  // A child screen drawn inside its marble: the camera on the parent that shows the child as cam shows it
+  const camInParent = (c, b) => ({ z: c.z * 180 / b.r, x: b.x + c.x * b.r / 180, y: b.y + c.y * b.r / 180 });
+  const clampCam = () => { const lim = Math.max(0, 180 * (1 - 1 / cam.z)) + (cam.z < 1 ? 1800 : 0); const d = Math.hypot(cam.x, cam.y); if (d > lim) { cam.x *= lim / d; cam.y *= lim / d; } };
+
+  function open(b) {
+    if (anim) return;
+    const s = stack[stack.length - 1], child = build(b.go, b);
+    const to = camInParent({ z: 1, x: 0, y: 0 }, b);
+    anim = { kind: 'open', from: { ...cam }, to, t: 0, b, child, ms: ST.open.ms / 1000 };
+    b.vx = b.vy = 0;
+  }
+  function back() {
+    if (anim || stack.length < 2) return;
+    const s = stack.pop(), p = stack[stack.length - 1], b = s.from;
+    const from = camInParent(cam, b);
+    cam = from; anim = { kind: 'back', from, to: { z: 1, x: 0, y: 0 }, t: 0, b, child: s, ms: ST.open.ms / 1000 };
+  }
+  function popIn(s) { const t = now(); let i = 0; for (const b of s.balls) { b.s = 0; b.popAt = t + (i++) * ST.pop.stagger_ms / 1000; } }
+  function tickAnim(dt) {
+    if (!anim) return;
+    anim.t = Math.min(1, anim.t + dt / anim.ms); cam = lerpCam(anim.from, anim.to, ease(anim.t));
+    if (anim.t < 1) return;
+    if (anim.kind === 'open') { stack.push(anim.child); cam = { z: 1, x: 0, y: 0 }; popIn(anim.child); }
+    else cam = { z: 1, x: 0, y: 0 };
+    anim = null;
+  }
+  // double tap: a smooth zoom round the tapped spot (same easing and time as open), at full zoom back to straight
+  function zoomAt(px, py, z1) {
+    if (anim) return; const w = toWorld(px, py), z = Math.max(.1, Math.min(3, z1));
+    const to = { z, x: w[0] - (px - W / 2) / (z * U), y: w[1] - (py - H / 2) / (z * U) };
+    if (z <= 1.001 && z >= .999) { to.x = 0; to.y = 0; }
+    anim = { kind: 'zoom', from: { ...cam }, to, t: 0, ms: ST.open.ms / 1000 };
+  }
+
+  // ---- drawing ------------------------------------------------------------------------------------------------------
+  function circle(x, y, r, fill) { cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); cx.fillStyle = fill; cx.fill(); }
+  function sheen(x, y, r, fill) {
+    const g = cx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+    g.addColorStop(0, mix(fill, '#ffffff', .16)); g.addColorStop(.7, fill); g.addColorStop(1, mix(fill, '#000000', .1));
+    circle(x, y, r, g);
+  }
+  function words(text, x, y, px, color, maxW, weight = 600) {
+    cx.fillStyle = color; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = weight + ' ' + px + 'px -apple-system, Helvetica, Arial, sans-serif';
+    const lines = []; let line = '';
+    for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    lines.forEach((l, i) => cx.fillText(l, x, y + (i - (lines.length - 1) / 2) * px * 1.15));
+  }
+  function drawBack(x, y, r, ink) {
+    cx.strokeStyle = ink; cx.lineWidth = Math.max(1.4, r * .06); cx.beginPath(); cx.arc(x, y, r * .92, 0, Math.PI * 2); cx.stroke();
+    cx.beginPath(); cx.moveTo(x + r * .12, y - r * .3); cx.lineTo(x - r * .2, y); cx.lineTo(x + r * .12, y + r * .3); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.stroke();
+  }
+  // one screen, with its circle at (ox, oy) of radius rr in pixels; inner: draw the marbles too
+  function drawScreen(s, ox, oy, rr, inner, t) {
+    const k = rr / 180;
+    sheen(ox, oy, rr, s.paper);
+    if (!inner) return;
+    if (s.eyes) drawEyes(ox, oy, k, s);
+    else if (s.title) words(s.title.toUpperCase(), ox, oy - 150 * k, Math.max(9, ST.title.px * 180 * k), s.ink, 240 * k, ST.title.weight);
+    for (const b of s.balls) {
+      let sc = 1; if (b.popAt) { const u = (t - b.popAt) / (ST.pop.ms / 1000); if (u < 0) continue; if (u >= 1) { b.popAt = 0; } else sc = u < .7 ? ST.pop.overshoot * ease(u / .7) : ST.pop.overshoot - (ST.pop.overshoot - 1) * ease((u - .7) / .3); }
+      const x = ox + b.x * k, y = oy + b.y * k, r = b.r * k * sc;
+      if (r < .5) continue;
+      if (b.back) { drawBack(x, y, r, s.ink); continue; }
+      sheen(x, y, r, b.fill);
+      if (r * ST.marble.label_px > 3) {
+        const px = Math.max(ST.marble.min_label_px * k, b.r * ST.marble.label_px * k) * sc;
+        words(getSet('caps') ? b.label.toUpperCase() : b.label, x, y - (b.note ? px * .45 : 0), px, b.ink, r * 1.55);
+        if (b.note) words(typeof b.note === 'function' ? b.note() : b.note, x, y + px * 1.05, px * .72, b.ink, r * 1.5, 500);
+      }
+    }
+  }
+  // eyes (Home): look round, follow a finger, blink
+  const eye = { x: -2.6, y: -2.6, tx: -2.6, ty: -2.6, next: 0, blink: -1, nextBlink: 2.5, held: false };
+  function drawEyes(ox, oy, k, s) {
+    const E = ST.eyes, y = oy + E.y * 180 * k;
+    for (const sx of [-1, 1]) {
+      const x = ox + sx * E.gap * 180 * k, r = E.r * 180 * k;
+      circle(x, y, r, s.ink); circle(x + eye.x * k * 1.8, y + eye.y * k * 1.8, E.pupil * 180 * k, s.paper);
+      const b = eye.blink < 0 ? 0 : Math.max(0, 1 - Math.abs((now() - eye.blink) / .09 - 1));
+      if (b > 0) { cx.fillStyle = s.paper; cx.fillRect(x - r - 1, y - r - 1, 2 * r + 2, (2 * r + 2) * b); }
+    }
+  }
+  function tickEyes(t) {
+    if (!eye.held && t > eye.next) { const a = Math.random() * Math.PI * 2, d = Math.random() * 5; eye.tx = Math.cos(a) * d; eye.ty = Math.sin(a) * d; eye.next = t + .9 + Math.random() * 2.2; }
+    eye.x += (eye.tx - eye.x) * .14; eye.y += (eye.ty - eye.y) * .14;
+    if (t > eye.nextBlink) { eye.blink = t; eye.nextBlink = t + 2.5 + Math.random() * 4; }
+    if (eye.blink >= 0 && t - eye.blink > .18) eye.blink = -1;
+  }
+  function frame() {
+    const t = now(), dt = Math.min(.05, t - (frame.last || t)); frame.last = t;
+    tickAnim(dt); tickEyes(t);
+    const s = stack[stack.length - 1];
+    step(s, dt); if (anim && anim.kind === 'back') step(stack[stack.length - 1], dt);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx.fillStyle = mix(BASE[0], BASE[1], .1); cx.fillRect(0, 0, W, H);
+    const top = stack[stack.length - 1], o = S(0, 0), rr = 180 * cam.z * U;
+    circle(o[0], o[1], rr * ST.outer_circle.scale, BASE[0]);       // the big circle outside, base light
+    drawScreen(top, o[0], o[1], rr, true, t);
+    if (anim && (anim.kind === 'open' || anim.kind === 'back')) {
+      const b = anim.b, p = S(b.x, b.y), br = b.r * cam.z * U, ch = anim.child;
+      // the child shows inside its marble: its colour on the way in, its marbles too on the way back
+      drawScreen(ch, p[0], p[1], br, anim.kind === 'back', t);
+      if (anim.kind === 'open' && anim.t < .35) { cx.globalAlpha = 1 - anim.t / .35; words(b.label, p[0], p[1], Math.max(ST.marble.min_label_px * U, b.r * ST.marble.label_px * U) * cam.z, b.ink, br * 1.55); cx.globalAlpha = 1; }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---- touch: tap presses, drag moves a marble or the view, pinch zooms round the fingers, double tap zooms ------
+  const ptrs = new Map(); let pinch = null, lastTap = { t: 0, x: 0, y: 0 };
+  const hit = (px, py) => { const s = stack[stack.length - 1], w = toWorld(px, py); for (let i = s.balls.length - 1; i >= 0; i--) { const b = s.balls[i]; if (Math.hypot(w[0] - b.x, w[1] - b.y) <= b.r) return b; } return null; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: now() });
+    eye.held = true; aimEyes(e.clientX, e.clientY); wake();
+    if (ptrs.size === 2) { drag = null; const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z, w: toWorld(mx, my) }; anim = anim && anim.kind === 'zoom' ? null : anim; return; }
+    if (anim) return;
+    const b = hit(e.clientX, e.clientY), w = toWorld(e.clientX, e.clientY);
+    drag = b && !b.back ? { b, dx: b.x - w[0], dy: b.y - w[1], hist: [] } : { pan: true, cam: { ...cam } };
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; aimEyes(p.x, p.y);
+    if (pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const z = Math.max(1 / (ST.outer_circle.scale * 1.6), Math.min(3, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+      cam = { z, x: pinch.w[0] - (mx - W / 2) / (z * U), y: pinch.w[1] - (my - H / 2) / (z * U) }; clampCam(); return; }
+    if (!drag || anim) return;
+    if (drag.b) { const w = toWorld(p.x, p.y); drag.b.x = w[0] + drag.dx; drag.b.y = w[1] + drag.dy; drag.hist.push([now(), drag.b.x, drag.b.y]); if (drag.hist.length > 6) drag.hist.shift(); }
+    else if (drag.pan && Math.hypot(p.x - p.x0, p.y - p.y0) > 6) { cam.x = drag.cam.x - (p.x - p.x0) / (cam.z * U); cam.y = drag.cam.y - (p.y - p.y0) / (cam.z * U); clampCam(); }
+  });
+  function up(e) {
+    const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId);
+    if (pinch) { if (ptrs.size < 2) { const z = cam.z; pinch = null; drag = null;
+        if (z < .6 && stack.length > 1) back(); } return; }
+    eye.held = false; eye.next = now() + 1.2;
+    const moved = Math.hypot(p.x - p.x0, p.y - p.y0), quick = now() - p.t0 < .35;
+    if (drag && drag.b && drag.hist.length > 1) { const h = drag.hist, a = h[0], z = h[h.length - 1], dt = Math.max(.016, z[0] - a[0]); drag.b.vx = (z[1] - a[1]) / dt; drag.b.vy = (z[2] - a[2]) / dt; }
+    const was = drag; drag = null;
+    if (moved > 10 || !quick || anim) return;
+    const b = hit(p.x, p.y), t = now();
+    if (!b) { if (t - lastTap.t < .3 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { lastTap.t = 0; zoomAt(p.x, p.y, cam.z >= 2.99 ? 1 : cam.z * (1 + getSet('tapzoom') / 100)); }
+      else lastTap = { t, x: p.x, y: p.y }; return; }
+    if (b.back) return back();
+    if (b.go) return open(b);
+    if (b.act) { b.act(b); }
+  }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  function aimEyes(px, py) { const s = stack[stack.length - 1]; if (!s || !s.eyes) return; const w = toWorld(px, py), dx = w[0], dy = w[1] - ST.eyes.y * 180, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 60) * 5; eye.tx = dx / d * k; eye.ty = dy / d * k; }
+  function wake() {}
+
+  // ---- start -------------------------------------------------------------------------------------------------------
+  addEventListener('resize', resize);
+  document.documentElement.style.setProperty('--light', BASE[0]); document.documentElement.style.setProperty('--dark', BASE[1]);
+  resize(); stack.push(build('home', null)); popIn(stack[0]); requestAnimationFrame(frame);
+  window.PUCK_UI = { stack, getSet, open, back, build, palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
+})();
