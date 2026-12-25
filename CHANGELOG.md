@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.384 (2026-12-25)
+Steady zoom (Ofir 04:11):
+- **No jumps:** a pinch only zooms and moves the view, smoothly, however far you go. It no longer goes Back, or opens a screen, by itself. Back is the Back marble.
+- **Camera stays:** on the scan screen the camera keeps running while you pinch, and zooms with the circle.
+- **Two-finger tap:** it still goes up a level, but only for a quick tap, never for a small pinch.
+
 ## v1.1.383 (2026-12-25)
 The scanner chooses the lens by itself (Ofir 04:09), on every camera view. The 0.5 and 1 buttons are gone, and only the front/back camera button stays, at the bottom middle of the round window. The scanner starts on 1. Until a code is read, it swaps between 1 and 0.5 every 2.5 seconds, since 0.5 focuses closer for a code held near the phone. With the front camera on it waits, and it carries on when you switch back. On a phone with only one back camera, nothing swaps.
 

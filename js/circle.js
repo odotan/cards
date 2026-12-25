@@ -325,7 +325,7 @@
   function placeCam() {
     if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2 + panX, cy = H / 2 + panY;   // v1.1.378: centred in the circle
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
-    camBox.hidden = busy() || zt < 1;
+    camBox.hidden = !!(grow || shrink) || zt < 1;   // v1.1.384: the camera stays on while you pinch
   }
   function ui(name) { const U = window.WALLET_UI; if (U && U[name]) U[name](); }
   function openDetails(id) { showCards(); const d = $(id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
@@ -762,12 +762,13 @@
         // v1.0.348 (Ofir 02:55): one zoom for everything. A quick two-finger tap zooms out a level; a spread on a marble
         // that went past a third of the way opens its screen, otherwise it springs back; on a screen past the first,
         // pinching the circle below 80% goes Back, and anything less springs back to normal size
-        if (performance.now() - q.t0 < 260 && Math.abs(q.f - 1) < .12) { if (grow && grow.manual) grow = null; zoomOut(); return; }
+        if (performance.now() - q.t0 < 200 && Math.abs(q.f - 1) < .05) {   // v1.1.384: only a real two-finger tap, never a small pinch
+          if (grow && grow.manual) grow = null; zoomOut(); return; }
         if (q.mode === 'open' && grow && grow.manual) { if (grow.t > .33) grow.manual = false; else { grow.manual = false; grow.back = true; } }
         // v1.0.357 (Ofir 03:15): two fingers both on one marble resize it again; a spread with the fingers around a marble
         // that opens a screen, past 1.6 times, opens that screen
-        if (q.mode === 'zoom' && q.mid && uz > 1.6 && !grow && !shrink) { const b = q.mid; uz = 1; layoutEditor(); press(b); return; }
-        if (q.mode === 'zoom' && stack.length > 1 && uz < .4) goBack(uz);   // v1.1.381: otherwise the view stays where you left it
+        // v1.1.384 (Ofir 04:11): a pinch only zooms and moves the view, steadily, with no jumps: it never goes Back or opens
+        // a screen by itself. Back is the Back marble.
       }
       return;
     }
