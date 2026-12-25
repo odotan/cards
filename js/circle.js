@@ -18,7 +18,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 5 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
@@ -484,7 +484,7 @@
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     // v1.0.351 (Ofir 03:02): for now the version shows again, just below the first screen's circle
-    if (stack.length === 1 && typeof PAGE_VERSION !== 'undefined') { x.fillStyle = NAVY; x.globalAlpha = Math.min(1, intro * 2.5) * .75; x.font = '500 13px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Phrase to seed', cx, cy + R + 20); x.globalAlpha = 1; }
+    // v1.0.364 (Ofir 03:28): nothing under the first circle now; the version is in the screen's corner
     if (intro < 1) return;
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;

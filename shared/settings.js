@@ -7,10 +7,10 @@ window.SHARED_SETTINGS = {
   "inertia": { "default": 3, "values": [1, 2, 3, 4, 5], "drag": [7.0, 5.0, 3.2, 2.1, 1.3], "friction": [320, 240, 170, 115, 75], "note": "friction is the puck's steady slow-down while gliding, px/s^2; the app uses drag only", "screen": "Display > Inertia" },
   "tapzoom": { "default": 30, "values": [10, 20, 30, 50, 100, 200], "screen": "Display > Double-tap zoom" },
   "dim_on": { "default": 1, "values": [0, 1], "screen": "Display > Screensaver" },
-  "sleep_s": { "default": 5, "note": "seconds with no touch before the eyes fall asleep (and the sleep sounds start); short for testing (Ofir 2026-12-25 03:16)" },
-  "dim_s": { "default": 5, "note": "seconds after falling asleep before the screen dims; short for testing (was 20)" },
+  "sleep_s": { "default": 30, "note": "seconds with no touch before the eyes fall asleep (and the sleep sounds start); Ofir 2026-12-25 03:30 asked for longer than the 5 s test" },
+  "dim_s": { "default": 30, "note": "seconds after falling asleep before the screen dims" },
   "off_on": { "default": 1, "values": [0, 1] },
-  "off_s": { "default": 10, "note": "seconds after dimming before the screen goes dark (the puck turns it off); short for testing (was 40)" },
+  "off_s": { "default": 60, "note": "seconds after dimming before the screen goes dark (the puck turns it off)" },
   "sleep_sounds": { "default": 1, "values": [0, 1], "names": ["Off", "On"], "screen": "Sound > Sleep sounds" }
 };
 /* END-SHARED-SETTINGS-JSON */

@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.364 (2026-12-25)
+- **Longer sleep (Ofir 03:30):** with no touch he falls asleep after 30 seconds instead of 5. The screen dims 30 seconds after that, and goes dark a minute later. The timings are in the shared settings list, so the puck gets them too.
+- **Nothing under the circle (Ofir 03:28):** "Phrase to seed" is gone from under the first circle. Only the version in the corner stays.
+
 ## v1.0.363 (2026-12-25)
 The version number in the corner is now its own small light label with navy letters, so it reads on any colour (Ofir 03:27). It sits above everything, inside the phone's safe area so the bottom edge or the browser bar can't hide it, and fades while he sleeps.
 
