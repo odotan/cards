@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.381 (2026-12-25)
+Free zoom (Ofir 04:03):
+- **Round your fingers:** a pinch now zooms round the point between your fingers and moves with them, not always round the middle.
+- **It stays:** let go and the view stays where you left it, with no snap back. You can zoom out on Settings until the whole circle fits and leave it there.
+- **Move the view:** one finger dragged on empty space moves the view.
+- **Back:** pinching a screen past the first below 0.4 still goes Back. Opening a screen or going Back puts the view straight again.
+The rule is in the shared style list.
+
 ## v1.1.380 (2026-12-25)
 The camera lens picker is exactly the iPhone Camera one (Ofir 04:00), on every camera view. It shows plain numbers, 0.5 on the left and 1 on the right, with no frame, pill or circle behind them. The one in use gets a grey circle and an x: 0.5x or 1x. Tap the other to switch. The camera swap button sits beside them. This is the toggle described in the shared style list.
 

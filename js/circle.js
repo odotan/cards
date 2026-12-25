@@ -323,7 +323,7 @@
   }
   function camStop() { if (camView) { try { camView.stop(); } catch (e) {} } camView = null; if (camBox) camBox.remove(); camBox = null; }
   function placeCam() {
-    if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2, cy = H / 2;   // v1.1.378: centred in the circle
+    if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2 + panX, cy = H / 2 + panY;   // v1.1.378: centred in the circle
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
     camBox.hidden = busy() || zt < 1;
   }
@@ -393,10 +393,10 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { panX = panY = 0; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
-    const u = fromZoom || 1; if (fromZoom) { uz = 1; layoutEditor(); }
+    const u = fromZoom || 1; panX = panY = 0; if (fromZoom) { uz = 1; layoutEditor(); }
     const from = { c: tints[stack.length - 1], r: D / 2, name: stack[stack.length - 1] };
     stack.pop(); tints.length = stack.length; show(true);
     const g = balls.find(b => b.go === from.name);
@@ -446,7 +446,7 @@
     const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.45);
     ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 96 * k()) + 'px'; ed.style.height = (R * .82) + 'px';
     ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
-    ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 ? '' : 'scale(' + uz + ')';
+    ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
   }
   // Real buttons over the marbles, for keyboards and screen readers (the canvas takes the touches).
   function paintHits() {
@@ -531,8 +531,13 @@
      Two fingers (or a trackpad pinch, or Ctrl and the mouse wheel) zoom the whole circle about the middle of the screen,
      from 3 times as big down to as small as you like. Zoomed out, the circle turns out to sit at the bottom of a bigger
      circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
-  let uz = 1, springBack = false; const touches = new Map(); let pinch = null;
-  const toWorld = (px, py) => [W / 2 + (px - W / 2) / uz, H / 2 + (py - H / 2) / uz];
+  // v1.1.381 (Ofir 04:03): free zoom. A pinch zooms round the point between your fingers and moves with them, and when you
+  // let go the view stays where you left it. One finger dragged on empty space moves the view. Opening a screen or going
+  // Back puts the view straight again.
+  let uz = 1, springBack = false, panX = 0, panY = 0; const touches = new Map(); let pinch = null;
+  const toWorld = (px, py) => [W / 2 + (px - panX - W / 2) / uz, H / 2 + (py - panY - H / 2) / uz];
+  function clampPan() { const lim = (D / 2) * uz + Math.max(W, H) * .5; panX = Math.max(-lim, Math.min(lim, panX)); panY = Math.max(-lim, Math.min(lim, panY)); }
+  const midPt = () => { const v = [...touches.values()]; return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2]; };
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
   // around it, and past that the page. No other circles.
@@ -612,10 +617,10 @@
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     // v1.0.345 (Ofir 02:41): opening a screen is a camera zoom: everything grows together, centred on the tapped marble,
     // until that marble is the next screen's circle; Back zooms out the same way onto the marble it came from
-    let csc = uz, ox = cx * (1 - uz), oy = cy * (1 - uz);
+    let csc = uz, ox = cx * (1 - uz) + panX, oy = cy * (1 - uz) + panY;
     const cam = grow ? { m: grow.b, f: grow.rT / grow.b.r, e: ease(grow.t) } : shrink ? { m: shrink.b, f: shrink.r0 / shrink.b.r, e: 1 - ease(shrink.t) } : null;
     if (cam && cam.e > 0) {
-      const m = cam.m, msx = cx + (m.x - cx) * uz, msy = cy + (m.y - cy) * uz;
+      const m = cam.m, msx = cx + (m.x - cx) * uz + panX, msy = cy + (m.y - cy) * uz + panY;
       csc = uz * Math.pow(cam.f, cam.e); const tx = msx + (cx - msx) * cam.e, ty = msy + (cy - msy) * cam.e;
       ox = tx - m.x * csc; oy = ty - m.y * csc;
     }
@@ -661,7 +666,7 @@
       const pp = b.pop === undefined ? 1 : b.pop <= 0 ? 0 : 1 + 2.7 * Math.pow(b.pop - 1, 3) + 1.7 * Math.pow(b.pop - 1, 2);   // ease out with a small overshoot
       if (pp <= 0) continue;
       const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }
-      if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz), sy = Math.round(cy + (b.y - b.r - cy) * uz), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
+      if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) {
         x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
         x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; if (popT) x.restore(); continue;
@@ -714,7 +719,7 @@
   function pdown(e) {
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
-    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1 }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
+    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
   }
@@ -727,9 +732,10 @@
         if (f > 1 && !grow && !shrink) { if (b.pre) b.pre(); b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2, manual: true }; }
         if (grow && grow.manual) grow.t = Math.max(0, Math.min(1, Math.log(Math.max(1, f)) / Math.log(3.5)));
       } else if (pinch.mode === 'resize') { pinch.b.r = Math.max(22 * k(), Math.min(D * .9, pinch.r0 * f)); pinch.b.vx = pinch.b.vy = 0; }
-      else setZoom(pinch.z0 * f);
+      else { setZoom(pinch.z0 * f); const [mx, my] = midPt(); panX = mx - W / 2 - (pinch.wm[0] - W / 2) * uz; panY = my - H / 2 - (pinch.wm[1] - H / 2) * uz; clampPan(); }
       return;
     }
+    if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > 10) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (!drag) return; const [a, c] = pt(e), n = performance.now(), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
@@ -760,11 +766,11 @@
         // v1.0.357 (Ofir 03:15): two fingers both on one marble resize it again; a spread with the fingers around a marble
         // that opens a screen, past 1.6 times, opens that screen
         if (q.mode === 'zoom' && q.mid && uz > 1.6 && !grow && !shrink) { const b = q.mid; uz = 1; layoutEditor(); press(b); return; }
-        if (q.mode === 'zoom' && stack.length > 1) { if (uz < .8) goBack(uz); else if (uz < 1) springBack = true; }
+        if (q.mode === 'zoom' && stack.length > 1 && uz < .4) goBack(uz);   // v1.1.381: otherwise the view stays where you left it
       }
       return;
     }
-    if (blank) { const q = blank; blank = null; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(); return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(); return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
