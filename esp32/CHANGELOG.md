@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.413 (2026-12-25)
+
+Addresses are round cards on a carousel that turns both ways, as in web app 1.1.413, from the same shared values (shared/styles.js carousel, turned as its wheel).
+
+- Each address is a circle with the coin's logo, the number, the QR code and the address inside it (Ofir 11:58). The next ones show at the sides, above and below, and only the rows that change are drawn.
+- A warning on Check before you sign is a round card too, in place of the one with corners.
+
 ## v1.1.412 (2026-12-25)
 
 The eyes close like someone asleep, and the wheels show more of the next number. As in web app 1.1.412, from the same shared files.

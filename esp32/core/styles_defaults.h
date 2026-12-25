@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 7ae7e8d990651aa6129adb453006a0daaf2b8c146fe4b9cf1221f17e549649e6 */
+/* SHA-256 of shared/styles.js: db1036c80461099fbc34bd8c7d167aa4e53706c199413aa873b4205927cd1d21 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -19,23 +19,21 @@
 #define STY_MO_GLIDE_BY_INERTIA { 0.5000f, 0.7500f, 1.0000f, 1.4000f, 2.0000f }
 #define STY_MARBLE_STATE_OPA 191   /* a toggle's state under its name */
 #define STY_MARBLE_MAX_R 76
-#define STY_CAR_STEP_DEG 42.000f
-#define STY_CAR_SIDE_INK 0.120f
-#define STY_CAR_TURN_UP_DEG 90.000f
-#define STY_CAR_SHADE_CARD 0.550f
-#define STY_CAR_CARD_W 172   /* 0.9556 of the circle's radius */
-#define STY_CAR_CARD_H 230   /* 1.2778 of the circle's radius */
-#define STY_CAR_CARD_CORNER 22   /* 0.1222 of the circle's radius */
-#define STY_CAR_CARD_QR 132   /* 0.7333 of the circle's radius */
-#define STY_CAR_TURN_SIDE 167   /* 0.93 of the circle's radius */
-#define STY_CAR_TURN_UP 79   /* 0.44 of the circle's radius */
-#define STY_CAR_CARD_Y -126   /* -0.7 of the circle's radius */
-#define STY_CAR_QR_Y 17   /* 0.0944 of the circle's radius */
-#define STY_CAR_TEXT_Y 151   /* 0.8389 of the circle's radius */
-#define STY_CAR_TEXT_H 58   /* 0.3222 of the circle's radius */
-#define STY_CAR_ARROW_IN 11   /* 0.0611 of the circle's radius */
-#define STY_CAR_ROW_Y -149   /* -0.8278 of the circle's radius */
+#define STY_CAR_CARD_R 126   /* 0.7 of the circle's radius */
+#define STY_CAR_CARD_Y -24   /* -0.1333 of the circle's radius */
+#define STY_CAR_TURN 220   /* 1.2222 of the circle's radius */
+#define STY_CAR_HEAD_Y -96   /* -0.5333 of the circle's radius */
+#define STY_CAR_LOGO 22   /* 0.1222 of the circle's radius */
+#define STY_CAR_CODE_Y -22   /* -0.1222 of the circle's radius */
+#define STY_CAR_CODE 112   /* 0.6222 of the circle's radius */
+#define STY_CAR_TEXT_Y 44   /* 0.2444 of the circle's radius */
+#define STY_CAR_LINE3 19   /* 0.1056 of the circle's radius */
+#define STY_CAR_LINE4 16   /* 0.0889 of the circle's radius */
+#define STY_CAR_ARROW_IN 9   /* 0.05 of the circle's radius */
 #define STY_CAR_MARBLE_R 21   /* 0.1167 of the circle's radius */
+#define STY_CAR_SWIPE_X 112   /* 0.62 of the circle's radius */
+#define STY_CAR_SWIPE_Y 130   /* 0.72 of the circle's radius */
+#define STY_CAR_ROWS4 { 0.285f, 0.265f, 0.240f, 0.210f }
 #define STY_CAR_SETTLE_MS 220
 #define STY_COIN_COLOURS { 0xF7931A, 0x627EEA, 0xA9B4C2, 0x9945FF, 0xEB0029, 0xC2A633, 0xB8C0CC, 0xF4B728, 0x345D9D, 0x00EC97, 0x8F93B8, 0xC4C4C4, 0x70C7BA, 0x15BDFF, 0x008CE7, 0x33FF99 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
 #define STY_COIN_LIGHT 200

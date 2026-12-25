@@ -10,7 +10,7 @@ int main(void){ start(); uint8_t seed[64]; seed_from_words("abandon abandon aban
  drag(180,120,180,220,200,true); run(1200); say("swiped down");
  drag(180,120,180,220,200,true); run(1200); say("swiped down again"); shot0("ca7");
  ft_x=330;ft_y=150;ft_down=true;run(60);ft_down=false;run(1200); say("tap at the right"); shot0("ca8");
- ft_x=180;ft_y=58;ft_down=true;run(60);ft_down=false;run(1200); say("tap at the top");
+ ft_x=180;ft_y=40;ft_down=true;run(60);ft_down=false;run(1200); say("tap at the top");
  ft_x=mm[0].x;ft_y=mm[0].y;ft_down=true;run(60);ft_down=false;run(1500); shot0("ca9"); 
  ft_x=180;ft_y=336;ft_down=true;run(60);ft_down=false;run(1500); say("Back from the question"); shot0("ca10"); printf("eye at %.0f %.0f\n",mm[0].x,mm[0].y);
  ft_x=180;ft_y=336;ft_down=true;run(60);ft_down=false;run(250); shot0("ca11"); run(2000); shot0("ca12"); printf("screen gone: %s\n",cr_scr?"no":"yes"); }

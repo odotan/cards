@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.412)
+# Puck firmware: handoff (2026-12-25, after v1.1.413)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.412, one commit, web + esp32/,
-  release/puck-v1.1.412.bin, sha256 27e8f1e8eb8b431818c9c212e63f011fb92dc6878476c74befcee9df7137c661.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.413, one commit, web + esp32/,
+  release/puck-v1.1.413.bin, sha256 ea1a0f71ca04f9e136003acdc8584a39f5d48a0e948543efc2c267c2b3fe993c.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -34,8 +34,13 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
 
+## What 1.1.413 changed
+- Addresses: round cards, cr_draw_card, cr_put and cr_paint in ui.c, card(), put() and paintCarousel in js/circle-wallet.js; sizes in shared/styles.js carousel, turning and fading by its wheel values. note() (warnings on Check before you sign) is a circle too. Looks: puck12/addresses-look.mjs, render11/pc.c, nt.c; codes: puck12/addresses-codes.mjs, render11/qrs.c with qrs-read.mjs; every web screen: puck12/every-screen.mjs.
+- Left as they are: the Classic view and its pop-ups (the square version he kept), the iPod's list, the rounded windows of the word wheels, the Long press to exit pill.
+- Decided (Ofir 12:03): the screen is not kept lit longer while words show.
+
 ## What 1.1.412 changed
-- Eyelids: eye_lids() in ui.c and drawEyes in js/circle.js, one low lid from shared/styles.js eyelids. Wheel shading: wheel.ink_*_deg; the web's wheel of words has its own in word_wheel. Looks: puck12/eyes-shut.mjs, puck12/wheels-look.mjs, render11/ey.c.
+- Eyelids: eye_lids() in ui.c and the eyes in js/circle.js, one low lid from shared/styles.js eyelids. Wheel shading: wheel.ink_*_deg; the web's wheel of words has its own in word_wheel. Looks: puck12/eyes-shut.mjs, puck12/wheels-look.mjs, render11/ey.c.
 - Waiting for Ofir: eyebrows, lashes, nose, mouth and faces (docs/faces-preview.html), the name in the bottom arc (previews/bottom-arc-names.png).
 
 ## What 1.1.411 changed

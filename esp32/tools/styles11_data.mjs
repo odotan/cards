@@ -22,9 +22,9 @@ for (const n of ['throw_real', 'throw_hard', 'throw_max', 'rest_hop', 'rest_drag
 for (const n of ['settle_falls', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
 o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
-const C = S.carousel;    /* the wheel of the Screensaver settings and the address cards (Ofir 2026-12-25 09:31) */
-for (const k of ['step_deg', 'side_ink', 'turn_up_deg', 'shade_card']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(C[k], 'carousel.' + k).toFixed(3)}f`);
-for (const k of ['card_w', 'card_h', 'card_corner', 'card_qr', 'turn_side', 'turn_up', 'card_y', 'qr_y', 'text_y', 'text_h', 'arrow_in', 'row_y', 'marble_r']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(C[k], 'carousel.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+const C = S.carousel;    /* the address cards (Ofir 2026-12-25 11:58); they turn as wheel says */
+for (const k of ['card_r', 'card_y', 'turn', 'head_y', 'logo', 'code_y', 'code', 'text_y', 'line3', 'line4', 'arrow_in', 'marble_r', 'swipe_x', 'swipe_y']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(C[k], 'carousel.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+o.push(`#define STY_CAR_ROWS4 { ${C.rows4.map(v => num(v, 'carousel.rows4').toFixed(3) + 'f').join(', ')} }`);
 o.push(`#define STY_CAR_SETTLE_MS ${num(C.settle_ms, 'carousel.settle_ms')}`);
 const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); };
 o.push(`#define STY_COIN_COLOURS { ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').map(q => HX(CC[q])).join(', ')} }   /* ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').join(' ')} */`);

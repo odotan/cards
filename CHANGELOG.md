@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.413 (2026-12-25)
+Addresses are round cards on a carousel that turns both ways.
+
+- Each address is a circle now (Ofir 11:58: "should be circular cards, just like every other thing in the app and in the puck"), with the coin's logo, the address number, the QR code and the address inside it. The colors and the swipes are as before.
+- The next address shows at the side and the next coin above and below, turning away and fading as the numbers on the wheels do, sideways and up and down alike.
+- Share sends the round card.
+- In My colors, the line under the big marble's letters no longer runs out of the marble.
+- Puck 1.1.413 does the same: esp32/release/puck-v1.1.413.bin (sha256 ea1a0f71ca04f9e136003acdc8584a39f5d48a0e948543efc2c267c2b3fe993c).
+
 ## v1.1.412 (2026-12-25)
 The eyes close like someone asleep, and the wheels show more of the next number.
 

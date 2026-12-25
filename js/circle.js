@@ -195,6 +195,8 @@
     if (!b.tick) { CW.drawIcon(x, b.icon, b.x, b.y, r * 1.05, ink); return; }
     CW.drawIcon(x, b.icon, b.x, b.y - r * .2, r * .86, ink); caps(false); x.font = font('600', b.r >= 50 * k() ? 15 : 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(b.label, b.x, b.y + r * .48);
   }
+  // how every marble and round card is painted: its own colour, lighter toward the top left (Flat look: plain)
+  function ballFill(g, bx, by, r, c) { const pc = hx(c), f = g.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); f.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); f.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); return f; }
   function arcFill(ax, ay, r, fill) {   // the arc's circle, shaded as a marble
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS)); return g;
@@ -412,6 +414,7 @@
   // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
   const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
+    wheel: { step: WE.step_deg, size: a => wheelSize(a), ink: a => wheelInk(a, WE) }, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
@@ -765,9 +768,9 @@
       if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
-      if (cur && cur.block && !b.out) {   // a card stands in the middle: the marbles rest beside it, never on it
-        const q = cur.block, x0 = cx + q[0] * R - b.r - 4, x1 = cx + q[2] * R + b.r + 4, y0 = cy + (q[1] + q[3]) / 2 * R, y1 = cy + q[3] * R + b.r;
-        if (b.y > y0 && b.y < y1 && b.x > x0 && b.x < x1) { const to = b.x < cx ? x0 : x1, d2 = to - b.x, m = k(); b.x += Math.max(-m, Math.min(m, d2)); if (b.vx * d2 < 0) b.vx *= -.3; b.touch = b.lay = true; } }
+      if (cur && cur.block && !b.out) {   // a round card stands in the middle: the marbles rest under it, never on it
+        const q = cur.block, ux = b.x - cx, uy = b.y - cy - q.y * R, u = Math.hypot(ux, uy) || 1, in2 = q.r * R + b.r + 4 - u;
+        if (in2 > 0 && uy > 0) { const nx = ux / u, ny = uy / u, m = Math.min(k(), in2), v = b.vx * nx + b.vy * ny; b.x += nx * m; b.y += ny * m; if (v < 0) { b.vx -= 1.3 * v * nx; b.vy -= 1.3 * v * ny; } b.touch = b.lay = true; } }
     }
     const L = balls.filter(b => !b.eaten && !b.out && !(grow && b === grow.b));   // one past the edge meets nobody, so nothing can keep it out
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
@@ -847,9 +850,9 @@
       for (const b of sv.balls) {
         if (isDoor(b, stack[L + 1])) continue;
         if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
-        const pp = b.pair || P[(b.c || 0) % P.length], pc = hx(pp[0]);
+        const pp = b.pair || P[(b.c || 0) % P.length];
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill();
+        x.fillStyle = ballFill(x, b.x, b.y, b.r, pp[0]); x.fill();
         if (b.icon) { if (b.r * s * csc > 10) face(b, b.r, pp[1]); }
         else if (b.label && b.r * s * csc > 24) { x.fillStyle = pp[1]; x.font = font('600', 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(capsOn() ? b.label.toUpperCase() : b.label, b.x, b.y); }
       }
@@ -966,14 +969,14 @@
       const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
       const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0; if (za) zoomArc(b, r, ink0, za, true);
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
-      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore(); if (za) zoomArc(b, r, ink0, za);
+      x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); x.restore(); if (za) zoomArc(b, r, ink0, za);
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.icon) { x.globalAlpha = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; face(b, r, ink); x.globalAlpha = 1; if (popT) x.restore(); if (b.eaten) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
-      const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
+      const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(), lab = x.font; x.font = font('400', 12); const N = !b.note ? [] : x.measureText(b.note).width > r * 1.7 ? wrap(b.note, r * 1.6) : [b.note], nh = 14 * k(); x.font = lab;   /* a note too wide for its marble takes more lines */ let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
-      if (b.note) { x.font = font('400', 12); x.globalAlpha = STM.state_ink || .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
+      if (b.note) { x.font = font('400', 12); x.globalAlpha = STM.state_ink || .75; N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); }
       x.globalAlpha = 1; if (popT) x.restore();
     }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline

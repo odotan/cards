@@ -167,16 +167,6 @@ static void shade_tree(lv_obj_t *o) {
     uint32_t n = lv_obj_get_child_count(o);
     for (uint32_t i = 0; i < n; i++) shade_tree(lv_obj_get_child(o, i));
 }
-/* The carousel (Ofir 2026-12-25 09:31), one wheel for the numbers of the Screensaver settings and the address cards;
-   shared/styles.js carousel has the rule. Where something is, turned deg from the front on a wheel of radius r: off, how far
-   from the middle; across and along, its size across the turn and along the axis; ink, how much of its own colours it keeps.
-   As his iOS switcher (ANY.network-iOS, Carousel3D.swift; Ofir 22:35): things on a drum narrow by the cosine of the turn, and
-   the whole shrinks by 1 - turn/180. */
-typedef struct { float off, across, along, ink; } turned;
-static turned carousel(float deg, float r) {
-    float a = deg * 0.0174533f, c = LV_MAX(0.0f, cosf(a)), sh = 1.0f - fabsf(deg) / 180.0f;
-    return (turned){ r * sinf(a), c * sh, sh, STY_CAR_SIDE_INK + (1 - STY_CAR_SIDE_INK) * c * c };
-}
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
 /* The page's sheen without banding (Ofir, Dec 24): the 16-bit screen has too few shades for a smooth fade, so the
    fade shows as stripes. A 16-pixel-wide strip of the whole fade is worked out with ordered dithering (a 4x4 Bayer
@@ -657,14 +647,17 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     return a;
 }
 
-/* One solid card in the screen's own pair inverted, for a warning. */
+/* A warning: a round card in the screen's own pair inverted, painted as every marble is, just big enough for its words. */
 static void note(lv_obj_t *parent, const char *t) {
+    const lv_font_t *f = &lv_font_montserrat_16; int d = 130; lv_point_t q;
+    for (; d < 250; d += 6) { const int w = d * 78 / 100; lv_text_get_size(&q, t, f, 0, lv_font_get_line_height(f) / 8, w, LV_TEXT_FLAG_NONE); if (q.y <= d * 58 / 100) break; }   /* the words fill the circle's own box */
     lv_obj_t *c = lv_obj_create(parent);
-    lv_obj_set_width(c, 250); lv_obj_set_height(c, LV_SIZE_CONTENT);
-    lv_obj_set_style_bg_color(c, LIGHT, 0); lv_obj_set_style_border_width(c, 0, 0);   /* the screen's pair inverted (Ofir 07:39: yellow on white was unreadable) */
-    lv_obj_set_style_radius(c, 18, 0); lv_obj_set_style_pad_all(c, 12, 0);
-    lv_obj_t *l = text(c, t, &lv_font_montserrat_16, 226);
-    lv_obj_set_style_text_color(l, NAVY, 0);
+    lv_obj_remove_style_all(c); lv_obj_set_size(c, d, d); lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(c, LIGHT, 0);   /* the screen's pair inverted (Ofir 07:39: yellow on white was unreadable) */
+    lv_obj_set_style_bg_grad_color(c, lv_color_darken(LIGHT, 40), 0); lv_obj_set_style_bg_grad_dir(c, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
+    lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *l = text(c, t, f, d * 78 / 100);
+    lv_obj_set_style_text_color(l, NAVY, 0); lv_obj_center(l);
 }
 /* An address in groups of four, easier to compare by eye. */
 static void grouped(const char *a, char *out, size_t cap) {
@@ -3309,10 +3302,10 @@ static void card_colors(int coin, int i, uint32_t *bg, uint32_t *ink) {   /* eac
 static char addr_text[200];
 #define KEY_QR 128
 static uint16_t *key_qr_buf;                             /* a private key's code; wiped when it leaves the screen */
-/* a small QR drawn into a picture w wide, its box's top left corner at x0, y0 */
-static bool qr_into(uint16_t *buf, int w, int x0, int y0, int box, const char *t, enum qrcodegen_Ecc ecc, uint32_t ink) {
+/* a small QR drawn into a picture w wide, its box's top left corner at x0, y0; margin: the empty cells the box keeps round it */
+static bool qr_into(uint16_t *buf, int w, int x0, int y0, int box, int margin, const char *t, enum qrcodegen_Ecc ecc, uint32_t ink) {
     if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, ecc, 1, 10, qrcodegen_Mask_AUTO, true)) return false;
-    int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * QR_MARGIN)), at = (box - cell * n) / 2;
+    int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * margin)), at = (box - cell * n) / 2;
     uint16_t d = lv_color_to_u16(lv_color_hex(ink));
     for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr_mod, x, y))
         for (int j = 0; j < cell; j++) for (int i = 0; i < cell; i++) buf[(y0 + at + y * cell + j) * w + x0 + at + x * cell + i] = d;
@@ -3322,7 +3315,7 @@ static bool key_qr_draw(lv_obj_t *s, const char *t, int y, uint32_t bg, uint32_t
     if (!key_qr_buf) key_qr_buf = heap_caps_malloc(KEY_QR * KEY_QR * 2, MALLOC_CAP_SPIRAM);
     if (!key_qr_buf) return false;
     uint16_t b = lv_color_to_u16(lv_color_hex(bg)); for (int i = 0; i < KEY_QR * KEY_QR; i++) key_qr_buf[i] = b;
-    if (!qr_into(key_qr_buf, KEY_QR, 0, 0, KEY_QR, t, qrcodegen_Ecc_LOW, ink)) return false;
+    if (!qr_into(key_qr_buf, KEY_QR, 0, 0, KEY_QR, QR_MARGIN, t, qrcodegen_Ecc_LOW, ink)) return false;
     lv_obj_t *cv = lv_canvas_create(s);
     lv_canvas_set_buffer(cv, key_qr_buf, KEY_QR, KEY_QR, LV_COLOR_FORMAT_RGB565);
     lv_obj_align(cv, LV_ALIGN_TOP_MID, 0, y);
@@ -3356,19 +3349,17 @@ static int coin_step(int from, int d) {                    /* the next or previo
 static void key_warning(lv_event_t *e);
 static void screen_addresses_back(lv_event_t *e);
 /* ---- the address carousel ---- */
-#define CR_W STY_CAR_CARD_W
-#define CR_H STY_CAR_CARD_H
-#define CR_TOP (LCD_R + STY_CAR_CARD_Y)                     /* the front card's top on the screen */
-#define CR_Y (CR_TOP - 4)                                             /* the picture the cards turn in: the screen's full width, from here */
-#define CR_BOX_H 238
-#define CR_MID (4 + CR_H / 2)
-#define CR_GAP (STY_CAR_TURN_SIDE * 2 / 3)                  /* a finger's way from one address to the next */
-#define CR_GAP_UP 130
+/* A card is a circle, and it turns on the number wheels' drum, sideways and up and down (Ofir 2026-12-25 11:58): shared/styles.js carousel */
+#define CR_R STY_CAR_CARD_R
+static float wheel_size(float a); static float wheel_ink(float a);
+#define CR_W (2 * CR_R)                                     /* a card's picture: the circle fills it */
+#define CR_MID (LCD_R + STY_CAR_CARD_Y)                     /* the front card's middle, down the screen */
+#define CR_BOX_H 344                                        /* the picture they turn in: the screen down to well under the arc's top */
 enum { CR_NOW, CR_PREV, CR_NEXT, CR_UP, CR_DOWN, CR_N };
 typedef struct { uint16_t *px; int coin, index; bool ok; uint32_t t; } cr_card;   /* t: when it was drawn; it fades in at the side */
 static cr_card cr[CR_N];
-static uint16_t *cr_px; static uint8_t cr_corner[STY_CAR_CARD_CORNER][STY_CAR_CARD_CORNER];
-static lv_obj_t *cr_cv, *cr_scr, *cr_arrow[4], *cr_logo, *cr_num; static lv_timer_t *cr_timer;
+static uint16_t *cr_px; static int cr_lo, cr_hi;             /* the rows the last picture put something in */
+static lv_obj_t *cr_cv, *cr_scr, *cr_arrow[4]; static lv_timer_t *cr_timer; static uint32_t cr_side_t, cr_over_t;   /* when the cards at the sides, and above and below, began to come in */
 static float cr_dx, cr_dy;                                  /* how far it is turned, in steps: to the right, down */
 static float cr_from, cr_to; static uint32_t cr_t0; static bool cr_going;   /* let go: on its way to the next card or back */
 static int cr_axis; static lv_point_t cr_p0, cr_p1; static float cr_v; static uint32_t cr_tp;
@@ -3381,28 +3372,31 @@ static bool cr_place(int k, int *coin, int *index) {        /* which address bel
     if (k == CR_UP || k == CR_DOWN) { *coin = coin_step(addr_coin, k == CR_UP ? -1 : 1); return *coin != addr_coin; }
     return true;
 }
-static uint8_t cr_alpha(int x, int y) {                     /* the card's round corners */
-    const int c = STY_CAR_CARD_CORNER; int i = x < c ? x : x >= CR_W - c ? CR_W - 1 - x : -1, j = y < c ? y : y >= CR_H - c ? CR_H - 1 - y : -1;
-    return i < 0 || j < 0 ? 32 : cr_corner[j][i];
-}
-/* Draws one address's card, once: its colour, its code and the address in rows. */
+/* Draws one address's card, once, in its plain colour: the coin's logo and the address's number, the code, and the address in rows. */
 static bool cr_draw_card(cr_card *c) {
-    if (!c->px) c->px = heap_caps_malloc(CR_W * CR_H * 2, MALLOC_CAP_SPIRAM);
+    if (!c->px) c->px = heap_caps_malloc(CR_W * CR_W * 2, MALLOC_CAP_SPIRAM);
     if (!c->px) return false;
     uint32_t bg, ink; card_colors(c->coin, c->index, &bg, &ink);
-    uint16_t b = lv_color_to_u16(lv_color_hex(bg)); for (int i = 0; i < CR_W * CR_H; i++) c->px[i] = b;
-    char a[200], rows[220]; if (!app_address(&master, &edm, c->coin, (uint32_t)c->index, a, sizeof a)) snprintf(a, sizeof a, "?");
+    { const uint16_t b = lv_color_to_u16(lv_color_hex(bg)); for (int i = 0; i < CR_W * CR_W; i++) c->px[i] = b; }
+    char a[200]; if (!app_address(&master, &edm, c->coin, (uint32_t)c->index, a, sizeof a)) snprintf(a, sizeof a, "?");
     if (c == &cr[CR_NOW]) snprintf(addr_text, sizeof addr_text, "%s", a);
-    qr_into(c->px, CR_W, (CR_W - STY_CAR_CARD_QR) / 2, STY_CAR_QR_Y, STY_CAR_CARD_QR, a, qrcodegen_Ecc_MEDIUM, ink);
-    int n = (int)strlen(a), nr = n > 48 ? 4 : 3, per = (n + nr - 1) / nr, o = 0;
-    for (int i = 0; i < n; i++) { if (i && i % per == 0) rows[o++] = '\n'; rows[o++] = a[i]; } rows[o] = 0;
-    const lv_font_t *f = nr > 3 ? &mono_14 : &mono_16; lv_point_t sz; lv_text_get_size(&sz, rows, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    static lv_draw_buf_t db; lv_draw_buf_init(&db, CR_W, CR_H, LV_COLOR_FORMAT_RGB565, CR_W * 2, c->px, CR_W * CR_H * 2);
+    qr_into(c->px, CR_W, CR_R - STY_CAR_CODE / 2, CR_R + STY_CAR_CODE_Y - STY_CAR_CODE / 2, STY_CAR_CODE, 0, a, qrcodegen_Ecc_MEDIUM, ink);
+    static lv_draw_buf_t db; lv_draw_buf_init(&db, CR_W, CR_W, LV_COLOR_FORMAT_RGB565, CR_W * 2, c->px, CR_W * CR_W * 2);
     lv_obj_t *cv = lv_canvas_create(cr_scr); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
     lv_layer_t la; lv_canvas_init_layer(cv, &la);
-    lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_hex(ink); d.font = f; d.text = rows;
-    int top = STY_CAR_TEXT_Y + (STY_CAR_TEXT_H - sz.y) / 2; lv_area_t ar = { (CR_W - sz.x) / 2, top, (CR_W - sz.x) / 2 + sz.x, top + sz.y };
-    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+    lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_hex(ink); d.text_local = 1;
+    char num[12]; snprintf(num, sizeof num, "#%d", c->index + 1); lv_point_t sz; d.font = &lv_font_montserrat_16; lv_text_get_size(&sz, num, d.font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    const int y0 = CR_R + STY_CAR_HEAD_Y, x0 = CR_R - (STY_CAR_LOGO + 6 + sz.x) / 2;
+    lv_draw_image_dsc_t im; lv_draw_image_dsc_init(&im); im.src = COIN_LOGO[c->coin]; im.recolor = lv_color_hex(ink); im.recolor_opa = LV_OPA_COVER; im.scale_x = im.scale_y = 256 * STY_CAR_LOGO / 32; im.antialias = 1;   /* the logos are drawn 32 across */
+    lv_area_t ia = { x0, y0 - STY_CAR_LOGO / 2, x0 + 31, y0 - STY_CAR_LOGO / 2 + 31 }; lv_draw_image(&la, &im, &ia);
+    d.text = num; lv_area_t na = { x0 + STY_CAR_LOGO + 6, y0 - sz.y / 2, x0 + STY_CAR_LOGO + 6 + sz.x, y0 + sz.y / 2 }; lv_draw_label(&la, &d, &na);
+    static const float four[4] = STY_CAR_ROWS4; const int n = (int)strlen(a), nr = n > 48 ? 4 : 3, lh = nr > 3 ? STY_CAR_LINE4 : STY_CAR_LINE3; int from = 0; float part = 0; d.font = nr > 3 ? &mono_14 : &mono_16;
+    for (int i = 0; i < nr; i++) {
+        part += nr > 3 ? four[i] : 0; int to = nr > 3 ? (int)lrintf(n * part) : LV_MIN(n, from + (n + 2) / 3); if (i == nr - 1) to = n;
+        char l[80]; snprintf(l, sizeof l, "%.*s", to - from, a + from); from = to; lv_text_get_size(&sz, l, d.font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        const int y = CR_R + STY_CAR_TEXT_Y + lh * i + (lh - sz.y) / 2; d.text = l; lv_area_t ar = { CR_R - sz.x / 2, y, CR_R - sz.x / 2 + sz.x, y + sz.y }; lv_draw_label(&la, &d, &ar);
+    }
+    lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
     c->ok = true; c->t = lv_tick_get();
     return true;
 }
@@ -3413,31 +3407,38 @@ static bool cr_need(int k) {                                /* has place k its c
 }
 static inline uint32_t px_wide(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81F; }   /* a pixel's three parts apart, to mix them at once */
 static inline uint16_t px_back(uint32_t v) { v &= 0x07E0F81F; return (uint16_t)(v | v >> 16); }
-/* Puts a card in the picture, turned: from the sizes of the shared rule. ink: 0 to 32, how much of its own colours. */
-static void cr_put(const cr_card *c, float cx, float cy, float sx, float sy, int ink, uint16_t bg, float deg, float up) {
-    static uint16_t lit[2 * LCD_R];                         /* of 512: darker the further round each part of the card is turned */
-    const float round = asinf((float)STY_CAR_CARD_W / 2 / STY_CAR_TURN_SIDE), rad = 0.0174533f, down = LV_MAX(0.0f, cosf(up * rad));
-    float w = CR_W * sx, h = CR_H * sy; if (w < 2 || h < 2 || ink <= 0) return;
-    int x0 = LV_MAX(0, (int)lrintf(cx - w / 2)), x1 = LV_MIN(2 * LCD_R, (int)lrintf(cx + w / 2)), y0 = LV_MAX(0, (int)lrintf(cy - h / 2)), y1 = LV_MIN(CR_BOX_H, (int)lrintf(cy + h / 2));
-    bool flat1 = sx > 0.999f && sy > 0.999f && ink >= 32;
-    static int16_t col[2 * LCD_R], col2[2 * LCD_R]; float ox = cx - w / 2, oy = cy - h / 2;
-    if (flat1) { ox = lrintf(ox); oy = lrintf(oy); }
-    for (int x = x0; x < x1; x++) { float u = (x + 0.5f - ox) / sx; col[x] = (int16_t)LV_CLAMP(0, (int)(u - 0.25f / sx), CR_W - 1); col2[x] = (int16_t)LV_CLAMP(0, (int)(u + 0.25f / sx), CR_W - 1); }
-    for (int x = x0; x < x1; x++) lit[x] = (uint16_t)lrintf(512 * (1 - STY_CAR_SHADE_CARD * (1 - down * LV_MAX(0.0f, cosf(deg * rad + ((x + 0.5f - cx) / (w / 2)) * round)))));
-    uint32_t cb, ci; card_colors(c->coin, c->index, &cb, &ci); uint32_t wb = px_wide(bg), wi = px_wide(lv_color_to_u16(lv_color_hex(ci)));
+/* Puts a card in the picture, turned deg sideways, or up and down: as big, as narrow and as strong as the number wheels' rule says for its
+   angle, each column (or row) of it for its own, and painted as every marble is, darker toward the bottom. in: 0 to 1, how far it has come in. */
+static void cr_put(const cr_card *c, float deg, bool up, float in, uint16_t bg) {
+    const float a = deg * 0.0174533f, z = wheel_size(a), thin = z * LV_MAX(0.0f, cosf(a)), sx = up ? z : thin, sy = up ? thin : z, off = STY_CAR_TURN * sinf(a);
+    const float cx = LCD_R + (up ? 0 : off), cy = CR_MID + (up ? off : 0), rx = CR_R * sx, ry = CR_R * sy; if (rx < 1 || ry < 1 || in <= 0) return;
+    const int x0 = LV_MAX(0, (int)floorf(cx - rx)), x1 = LV_MIN(2 * LCD_R, (int)ceilf(cx + rx)), y0 = LV_MAX(0, (int)floorf(cy - ry)), y1 = LV_MIN(CR_BOX_H, (int)ceilf(cy + ry)); if (x0 >= x1 || y0 >= y1) return;
+    cr_lo = LV_MIN(cr_lo, y0); cr_hi = LV_MAX(cr_hi, y1);
+    static int16_t col[2 * LCD_R], col2[2 * LCD_R]; static uint16_t ink[2 * LCD_R]; const bool plain = sx > 0.999f && sy > 0.999f;   /* ink: of 512 */
+    for (int x = x0; x < x1; x++) { float u = (x + 0.5f - cx) / sx + CR_R; col[x] = (int16_t)LV_CLAMP(0, (int)(u - (plain ? 0 : 0.25f / sx)), CR_W - 1); col2[x] = (int16_t)LV_CLAMP(0, (int)(u + (plain ? 0 : 0.25f / sx)), CR_W - 1); }
+    #define CR_INK(q) (uint16_t)lrintf(512 * in * wheel_ink(a + ((q) - CR_R) * z / STY_CAR_TURN))
+    if (!up) for (int x = x0; x < x1; x++) { ink[x] = CR_INK((x + 0.5f - cx) / sx + CR_R);  }
+    const uint32_t wb = px_wide(bg);
     for (int y = y0; y < y1; y++) {
-        float v = (y + 0.5f - oy) / sy; int r1 = LV_CLAMP(0, (int)(v - 0.25f / sy), CR_H - 1), r2 = LV_CLAMP(0, (int)(v + 0.25f / sy), CR_H - 1);
-        if (flat1) r1 = r2 = LV_CLAMP(0, (int)v, CR_H - 1);
-        const uint16_t *a = c->px + r1 * CR_W, *b = c->px + r2 * CR_W; uint16_t *o = cr_px + y * 2 * LCD_R;
-        bool edge = r1 < STY_CAR_CARD_CORNER || r1 >= CR_H - STY_CAR_CARD_CORNER;
-        for (int x = x0; x < x1; x++) {
-            int i = col[x], j = col2[x]; uint32_t m, li = (lit[x] + bayer[y & 3][x & 3]) >> 4;   /* of 32, the steps mixed pixel by pixel so that no stripes show */
-            if (flat1) { i = LV_CLAMP(0, x - (int)ox, CR_W - 1); m = ((px_wide(a[i]) * li + wi * (32 - li)) >> 5) & 0x07E0F81F; }
-            else { m = ((px_wide(a[i]) + px_wide(a[j]) + px_wide(b[i]) + px_wide(b[j])) >> 2) & 0x07E0F81F; m = ((m * li + wi * (32 - li)) >> 5) & 0x07E0F81F; m = ((m * (uint32_t)ink + wb * (uint32_t)(32 - ink)) >> 5) & 0x07E0F81F; }
-            int al = edge ? cr_alpha(i, r1) : 32;
-            o[x] = al >= 32 ? px_back(m) : al ? px_back((m * (uint32_t)al + px_wide(o[x]) * (uint32_t)(32 - al)) >> 5) : o[x];
+        const float v = (y + 0.5f - cy) / ry, w2 = 1 - v * v; const float qy = (y + 0.5f - cy) / sy + CR_R; if (w2 <= -0.05f) continue;
+        const int r1 = LV_CLAMP(0, (int)(qy - (plain ? 0 : 0.25f / sy)), CR_W - 1), r2 = LV_CLAMP(0, (int)(qy + (plain ? 0 : 0.25f / sy)), CR_W - 1), row = up ? CR_INK(qy) : 512; const uint32_t deep = flat ? 512 : 512 - 512 * 40 / 255 * LV_CLAMP(0, (int)qy, CR_W) / CR_W;
+        const uint16_t *p = c->px + r1 * CR_W, *q = c->px + r2 * CR_W; uint16_t *o = cr_px + y * 2 * LCD_R;
+        const float half = rx * sqrtf(LV_MAX(0.0f, w2)); const int xa = LV_MAX(x0, (int)floorf(cx - half) - 1), xb = LV_MIN(x1, (int)ceilf(cx + half) + 1);
+        const float iv = v * v * (ry / (ry - 1.5f)) * (ry / (ry - 1.5f)), in_h = rx > 2.5f && ry > 2.5f && iv < 1 ? (rx - 1.5f) * sqrtf(1 - iv) : 0; const int ia = (int)ceilf(cx - in_h), ib = (int)floorf(cx + in_h);   /* well inside the edge */
+        for (int x = xa; x < xb; x++) {
+            uint32_t m = plain ? px_wide(p[col[x]]) : ((px_wide(p[col[x]]) + px_wide(p[col2[x]]) + px_wide(q[col[x]]) + px_wide(q[col2[x]])) >> 2) & 0x07E0F81F;
+            const uint32_t k = up ? row : ink[x], by = bayer[y & 3][x & 3];   /* the steps mixed pixel by pixel, so that no stripes show */
+            if (k < 512) { const uint32_t bk = (k + by) >> 4, mk = LV_MIN(bk, (k * deep / 512 + by) >> 4); m = ((m * mk + wb * (32 - bk)) >> 5) & 0x07E0F81F; }
+            else if (deep < 512) m = ((m * ((deep + by) >> 4)) >> 5) & 0x07E0F81F;
+            if (x < ia || x >= ib) {                         /* the circle's soft edge */
+                const float dx = (x + 0.5f - cx) / rx, f = dx * dx + v * v, g = 2 * sqrtf(dx * dx / (rx * rx) + v * v / (ry * ry)); const int al = (int)(32 * LV_CLAMP(0.0f, (1 - f) / LV_MAX(g, 1e-4f) + 0.5f, 1.0f));
+                if (al <= 0) continue;
+                if (al < 32) m = (m * (uint32_t)al + px_wide(o[x]) * (uint32_t)(32 - al)) >> 5;
+            }
+            o[x] = px_back(m);
         }
     }
+    #undef CR_INK
 }
 static uint32_t cr_bg_now;
 static void cr_colours(int from, int to, float t) {         /* the screen takes the coin's colours, on the way to the next coin's too */
@@ -3446,38 +3447,29 @@ static void cr_colours(int from, int to, float t) {         /* the screen takes 
     uint32_t bb = lv_color_to_u32(b) & 0xFFFFFF; if (bb == cr_bg_now) return;
     cr_bg_now = bb;
     lv_obj_set_style_bg_color(cr_scr, b, 0);
-    lv_obj_set_style_image_recolor(cr_logo, i, 0); lv_obj_set_style_text_color(cr_num, i, 0);
     lv_obj_t *arc = mm_n > 1 ? mm[1].b : NULL;
     if (arc) { lv_obj_set_style_outline_color(arc, b, 0); lv_obj_set_style_bg_color(arc, i, 0); lv_obj_set_style_bg_grad_color(arc, lv_color_darken(i, 40), 0); lv_obj_set_style_bg_color(arc, lv_color_mix(i, b, 200), LV_STATE_PRESSED);
         lv_obj_t *w = lv_obj_get_child(arc, 0); if (w) lv_obj_set_style_line_color(w, b, 0); }
     if (t <= 0) { scr_bg = mm_cur_bg = bb; scr_ink = mm_cur_ink = lv_color_to_u32(i) & 0xFFFFFF; }
 }
 static bool cr_paint(void) {                                /* the whole picture; true while a neighbour still fades in */
-    bool more = false; float t = fabsf(cr_dy);
-    if (cr_dy != 0) cr_colours(addr_coin, cr[cr_dy < 0 ? CR_DOWN : CR_UP].coin, t); else cr_colours(addr_coin, addr_coin, 0);
-    uint16_t bg = lv_color_to_u16(lv_color_hex(cr_bg_now)); for (int i = 0; i < 2 * LCD_R * CR_BOX_H; i++) cr_px[i] = bg;
-    float side = LV_CLAMP(0.0f, 1 - 3 * t, 1.0f);           /* the other addresses step back while the coin turns */
-    int order[3] = { CR_PREV, CR_NEXT, CR_NOW }; if (cr_dx > 0.5f) { order[1] = CR_NOW; order[0] = CR_NEXT; order[2] = CR_PREV; } else if (cr_dx < -0.5f) { order[1] = CR_NOW; order[2] = CR_NEXT; }
-    if (cr_dy == 0 || side > 0) for (int n = 0; n < 3; n++) {
-        int k = order[n]; if (!cr[k].ok || (k == CR_NOW && cr_dy != 0)) continue;
-        turned p = carousel(((k == CR_PREV ? -1 : k == CR_NEXT ? 1 : 0) + cr_dx) * STY_CAR_STEP_DEG, STY_CAR_TURN_SIDE);
-        float in = k == CR_NOW ? 1 : LV_MIN(1.0f, lv_tick_elaps(cr[k].t) / 180.0f) * side; if (in < 1 && side >= 1) more = true;
-        cr_put(&cr[k], LCD_R + p.off, CR_MID, p.across, p.along, (int)lrintf(32 * p.ink * in), bg, ((k == CR_PREV ? -1 : k == CR_NEXT ? 1 : 0) + cr_dx) * STY_CAR_STEP_DEG, 0);
+    static uint32_t bg_was; static const int8_t at[CR_N] = { 0, -1, 1, -1, 1 }; bool more = false; const float tx = fabsf(cr_dx), ty = fabsf(cr_dy);
+    if (cr_dy != 0) cr_colours(addr_coin, cr[cr_dy < 0 ? CR_DOWN : CR_UP].coin, ty); else cr_colours(addr_coin, addr_coin, 0);
+    const bool all = bg_was != cr_bg_now || cr_hi <= cr_lo; bg_was = cr_bg_now; const int lo = all ? 0 : cr_lo, hi = all ? CR_BOX_H : cr_hi;
+    const uint16_t bg = lv_color_to_u16(lv_color_hex(cr_bg_now)); for (int i = lo * 2 * LCD_R; i < hi * 2 * LCD_R; i++) cr_px[i] = bg;
+    cr_lo = CR_BOX_H; cr_hi = 0;
+    /* the cards at the sides step back while the coins turn, and those above and below while the addresses do; two never overlap */
+    for (int k = CR_N - 1; k >= 0; k--) {
+        int c, i; const bool up = k == CR_NOW ? cr_dy != 0 : k >= CR_UP; if (!cr[k].ok || !cr_place(k, &c, &i) || cr[k].coin != c || cr[k].index != i) continue;
+        const float back = LV_CLAMP(0.0f, 1 - 3 * (up ? tx : ty), 1.0f); float in = 1;
+        if (k != CR_NOW) { in = LV_MIN(1.0f, LV_MIN(lv_tick_elaps(cr[k].t), lv_tick_elaps(up ? cr_over_t : cr_side_t)) / 180.0f); if (in < 1) more = true; in *= back; }
+        cr_put(&cr[k], (at[k] + (up ? cr_dy : cr_dx)) * STY_WHEEL_STEP_DEG, up, in, bg);
     }
-    if (cr_dy != 0) {
-        int k = cr_dy < 0 ? CR_DOWN : CR_UP; bool past = t > 0.5f;
-        for (int n = 0; n < 2; n++) {
-            bool now = (n == 0) == past; if (!now && !cr[k].ok) continue;
-            turned p = carousel((now ? cr_dy : cr_dy + (cr_dy < 0 ? 1 : -1)) * STY_CAR_TURN_UP_DEG, STY_CAR_TURN_UP);
-            cr_put(&cr[now ? CR_NOW : k], LCD_R, CR_MID + p.off, p.along, p.across, (int)lrintf(32 * p.ink), bg, 0, (now ? cr_dy : cr_dy + (cr_dy < 0 ? 1 : -1)) * STY_CAR_TURN_UP_DEG);
-        }
-    }
-    lv_obj_invalidate(cr_cv);
+    lv_area_t ar; lv_obj_get_coords(cr_cv, &ar); ar.y2 = ar.y1 + LV_MAX(hi, cr_hi) - 1; ar.y1 += LV_MIN(lo, cr_lo); lv_obj_invalidate_area(cr_cv, &ar);
     return more;
 }
 static void cr_words(void) {                                /* the coin's logo and the address's number, and the arrows where there is more */
     uint32_t bg, ink; card_colors(addr_coin, addr_index, &bg, &ink); int c, i;
-    lv_image_set_src(cr_logo, COIN_LOGO[addr_coin]); lv_label_set_text_fmt(cr_num, "#%d", addr_index + 1);
     static const uint8_t pl[4] = { CR_PREV, CR_NEXT, CR_UP, CR_DOWN };
     for (int k = 0; k < 4; k++) { lv_obj_set_style_text_color(cr_arrow[k], lv_color_hex(ink), 0); lv_obj_update_flag(cr_arrow[k], LV_OBJ_FLAG_HIDDEN, cr_going || cr_axis || !cr_place(pl[k], &c, &i)); }
 }
@@ -3485,9 +3477,8 @@ static void cr_swap(int a, int b) { cr_card t = cr[a]; cr[a] = cr[b]; cr[b] = t;
 static void cr_land(void) {                                 /* the turn is over: the card that came round is the one in front now */
     cr_going = false; cr_axis = 0;
     if (cr_to != 0) {
-        if (cr_dy != 0) { addr_coin = cr[cr_to < 0 ? CR_DOWN : CR_UP].coin; cr_swap(CR_NOW, cr_to < 0 ? CR_DOWN : CR_UP); for (int k = CR_PREV; k < CR_N; k++) cr[k].ok = false; }
-        else if (cr_to < 0) { addr_index++; cr_swap(CR_PREV, CR_NOW); cr_swap(CR_NOW, CR_NEXT); cr[CR_NEXT].ok = false; }
-        else { addr_index--; cr_swap(CR_NEXT, CR_NOW); cr_swap(CR_NOW, CR_PREV); cr[CR_PREV].ok = false; }
+        const int on = cr_dy != 0 ? cr_to < 0 ? CR_DOWN : CR_UP : cr_to < 0 ? CR_NEXT : CR_PREV, off = on >= CR_UP ? CR_UP + CR_DOWN - on : CR_PREV + CR_NEXT - on;   /* the one that comes to the front, and where the old one goes */
+        addr_coin = cr[on].coin; addr_index = cr[on].index; cr_swap(off, CR_NOW); cr_swap(CR_NOW, on); if (on >= CR_UP) cr_side_t = lv_tick_get(); else cr_over_t = lv_tick_get();
         if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
     }
     cr_dx = cr_dy = 0; cr_words(); cr_paint();
@@ -3502,7 +3493,7 @@ static void cr_tick(lv_timer_t *tm) {                       /* turns it to where
     }
     if (cr_axis) return;                                    /* a finger holds it */
     static const uint8_t todo[4] = { CR_NEXT, CR_PREV, CR_DOWN, CR_UP };
-    for (int n = 0; n < 4; n++) { int c, i, k = todo[n]; if (cr_place(k, &c, &i) && !(cr[k].ok && cr[k].coin == c && cr[k].index == i)) { cr_need(k); cr_paint(); return; } }
+    for (int n = 0; n < 4; n++) { int c, i, k = todo[n]; if (cr_place(k, &c, &i) && !(cr[k].ok && cr[k].coin == c && cr[k].index == i)) { cr_need(k); cr_paint(); return; } }   /* the ones of before are drawn over */
     if (!cr_paint()) lv_timer_pause(cr_timer);              /* all drawn and still: nothing more to do until a touch */
 }
 static void cr_wake(void) { lv_timer_resume(cr_timer); }
@@ -3517,15 +3508,15 @@ static void cr_touch(lv_event_t *e) {
         float ms = LV_MAX(1u, lv_tick_elaps(cr_tp)); int mv = cr_axis == 2 ? p.y - cr_p1.y : p.x - cr_p1.x;
         if (mv || ms > 60) { cr_v = 0.5f * cr_v + 0.5f * mv / ms; cr_tp = lv_tick_get(); }
         cr_p1 = p;
-        float t = cr_axis == 2 ? (float)dy / CR_GAP_UP : (float)dx / CR_GAP; int k = cr_axis == 2 ? (t < 0 ? CR_DOWN : CR_UP) : (t < 0 ? CR_NEXT : CR_PREV);
+        float t = cr_axis == 2 ? (float)dy / STY_CAR_SWIPE_Y : (float)dx / STY_CAR_SWIPE_X; int k = cr_axis == 2 ? (t < 0 ? CR_DOWN : CR_UP) : (t < 0 ? CR_NEXT : CR_PREV);
         if (t != 0 && !cr_place(k, &a, &b)) t *= 0.2f; else if (t != 0) cr_need(k);
         t = LV_CLAMP(-0.98f, t, 0.98f);
         if (cr_axis == 2) { if (t != cr_dy) { cr_dy = cr_need(k) ? t : 0; cr_paint(); } } else if (t != cr_dx) { cr_dx = t; cr_paint(); }
         return;
     }
     if (cr_going) return;                                   /* let go */
-    if (!cr_axis) {                                         /* a tap: on a card at the side, or at the top or bottom of the one in front */
-        int k = p.x < LCD_R - CR_W / 2 + 14 ? CR_PREV : p.x > LCD_R + CR_W / 2 - 14 ? CR_NEXT : p.y < CR_Y + 24 ? CR_UP : p.y > CR_Y + CR_BOX_H - 26 ? CR_DOWN : 0;
+    if (!cr_axis) {                                         /* a tap: on another card, or near the edge of the one in front */
+        const int tx = p.x - LCD_R, ty = p.y - CR_MID; int k = hypotf(tx, ty) < CR_R - 24 ? 0 : LV_ABS(tx) > LV_ABS(ty) ? (tx < 0 ? CR_PREV : CR_NEXT) : (ty < 0 ? CR_UP : CR_DOWN);
         if (c != LV_EVENT_RELEASED || !k || !cr_place(k, &a, &b) || !cr_need(k)) return;
         cr_go(k >= CR_UP ? 2 : 1, k == CR_PREV || k == CR_UP ? 1 : -1); return;
     }
@@ -3544,26 +3535,17 @@ static void card_show(void) {
     cr_scr = s; cr_bg_now = 0xFFFFFFFF; cr_dx = cr_dy = 0; cr_axis = 0; cr_going = false;
     lv_obj_set_style_bg_color(s, NAVY, 0); lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* plain, as the cards turn over it */
     lv_obj_add_event_cb(s, cr_gone, LV_EVENT_DELETE, NULL);
-    lv_obj_t *row = lv_obj_create(s); lv_obj_remove_style_all(row);   /* the logo and the address's number */
-    lv_obj_set_size(row, LV_SIZE_CONTENT, 32); lv_obj_align(row, LV_ALIGN_TOP_MID, 0, LCD_R + STY_CAR_ROW_Y - 16);
-    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW); lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(row, 8, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    cr_logo = lv_image_create(row); lv_obj_set_style_image_recolor_opa(cr_logo, LV_OPA_COVER, 0);
-    cr_num = lv_label_create(row); lv_obj_set_style_text_font(cr_num, &lv_font_montserrat_20, 0);
-    if (!cr_px) {
-        cr_px = heap_caps_malloc(2 * LCD_R * CR_BOX_H * 2, MALLOC_CAP_SPIRAM);
-        for (int j = 0; j < STY_CAR_CARD_CORNER; j++) for (int i = 0; i < STY_CAR_CARD_CORNER; i++)
-            cr_corner[j][i] = (uint8_t)(32 * LV_CLAMP(0.0f, STY_CAR_CARD_CORNER - hypotf(STY_CAR_CARD_CORNER - i - 0.5f, STY_CAR_CARD_CORNER - j - 0.5f) + 0.5f, 1.0f));
-    }
-    cr_cv = lv_canvas_create(s); lv_canvas_set_buffer(cr_cv, cr_px, 2 * LCD_R, CR_BOX_H, LV_COLOR_FORMAT_RGB565); lv_obj_set_pos(cr_cv, 0, CR_Y);
+    if (!cr_px) cr_px = heap_caps_malloc(2 * LCD_R * CR_BOX_H * 2, MALLOC_CAP_SPIRAM);
+    cr_lo = cr_hi = 0; cr_side_t = cr_over_t = lv_tick_get();
+    cr_cv = lv_canvas_create(s); lv_canvas_set_buffer(cr_cv, cr_px, 2 * LCD_R, CR_BOX_H, LV_COLOR_FORMAT_RGB565); lv_obj_set_pos(cr_cv, 0, 0);
     lv_obj_add_flag(cr_cv, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(cr_cv, LV_OBJ_FLAG_GESTURE_BUBBLE);
     static const lv_event_code_t on[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
     for (int i = 0; i < 4; i++) lv_obj_add_event_cb(cr_cv, cr_touch, on[i], NULL);
     static const char *const sym[4] = { LV_SYMBOL_LEFT, LV_SYMBOL_RIGHT, LV_SYMBOL_UP, LV_SYMBOL_DOWN };
-    const int in = STY_CAR_ARROW_IN, mid = CR_TOP + STY_CAR_QR_Y + STY_CAR_CARD_QR / 2, ax[4] = { in - CR_W / 2, CR_W / 2 - in, 0, 0 }, ay[4] = { mid, mid, CR_TOP + in, CR_TOP + CR_H - in };
+    const int in = STY_CAR_ARROW_IN, mid = CR_MID + STY_CAR_CODE_Y, side = (int)sqrtf(CR_R * CR_R - STY_CAR_CODE_Y * STY_CAR_CODE_Y) - in, ax[4] = { -side, side, 0, 0 }, ay[4] = { mid, mid, CR_MID - CR_R + in, CR_MID + CR_R - in };
     marble_menu(s, NULL, cr_items, 2, NULL);
     lv_obj_t *eye = lv_obj_get_child(mm[0].b, 0); lv_label_set_text(eye, LV_SYMBOL_EYE_OPEN); lv_obj_set_style_text_font(eye, &lv_font_montserrat_20, 0); lv_obj_center(eye);
-    for (int i = 0; i < 4; i++) {                           /* at the middle of the code's sides, the one down under the address (Ofir 09:32) */
+    for (int i = 0; i < 4; i++) {                           /* beside the code, over the number and under the address */
         lv_obj_t *l = cr_arrow[i] = lv_label_create(s); lv_label_set_text(l, sym[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
         lv_obj_align(l, LV_ALIGN_TOP_MID, ax[i], ay[i] - 9);
     }
@@ -3746,9 +3728,7 @@ static void screen_settings(lv_event_t *e);
    you set. The angle shown is the user's: 0 is the way Ofir holds the puck, which is the panel turned 90. */
 /* The numbers sit on a small wheel turning on an upright axle, like an odometer on its side (Ofir, Dec 24): the
    wheel is about two and a half numbers wide, so the next numbers curve away round it, narrowing and darkening,
-   instead of sliding in flat. ODO_STEP degrees of turn for each number, ODO_R the wheel's radius. */
-#define ODO_R 62
-#define ODO_STEP STY_CAR_STEP_DEG
+   instead of sliding in flat. Its turn and shading are the number wheels' own, from shared/styles.js. */
 #define ANGLE_BASE 90
 static lv_obj_t *angle_label;
 static lv_obj_t *rot_num[5];

@@ -68,13 +68,10 @@ window.CIRCLE_WALLET = function (api) {
   }
 
   /* ---------- the carousel ---------- */
-  // Where something is, turned deg from the front on a wheel of radius r (the puck's carousel()).
-  function turned(deg, r) {
-    const a = deg * Math.PI / 180, c = Math.max(0, Math.cos(a)), sh = 1 - Math.abs(deg) / 180;
-    return { off: r * Math.sin(a), across: c * sh, along: sh, ink: C.side_ink + (1 - C.side_ink) * c * c };
-  }
+  // Where a card is, turned deg from the front, and how big: the number wheels' own rule (shared/styles.js wheel), on a drum of radius C.turn
+  function turned(deg, R) { const W = api.wheel, a = deg * Math.PI / 180, z = W.size(a); return { off: C.turn * R * Math.sin(a), across: z * Math.max(0, Math.cos(a)), along: z, a, z }; }
   const now = { coin: 'btc', i: 0 };                       // the address in front
-  const car = { dx: 0, dy: 0, axis: 0, go: null, cards: new Map(), side: 1 };
+  const car = { dx: 0, dy: 0, axis: 0, go: null, cards: new Map(), side: 1, over: 1 };   // side, over: how far the cards at the sides, and above and below, have come in
   const shown = () => {                                    // the coins under Addresses, in the coin list's order; a bit each, as on the puck
     const all = coins(); if (A() && A().kind() === 'watch') return all;
     const bits = api.getSet('coins') | 0, on = all.filter((c, i) => bits >> i & 1); return on.length ? on : all.slice(0, 1);
@@ -90,24 +87,37 @@ window.CIRCLE_WALLET = function (api) {
   function cardPair(p) {                                   // each address its own colour from the palette; the light one is the card, as every coin's screen is deep
     const P = api.pal(), q = P[(p.i + coins().findIndex(c => c.id === p.coin) * 3) % Math.min(7, P.length)], a = hx(q[0]), b = hx(q[1]); return lum(a) > lum(b) ? [q[0], q[1]] : [q[1], q[0]];
   }
-  function card(p, R) {                                    // one address's card, drawn once at the size it has in front
-    const u = api.dpr(), key = [A().id(), p.coin, p.i, Math.round(R * u), cardPair(p)[0]].join(), had = car.cards.get(key); if (had) return had;
+  const PAD = .08;                                         // room round a card's picture for its shadow, in card radii
+  function card(p, R, words) {                             // one address's card, drawn once at the size it has in front: a circle, painted as every marble is
+    words = words || ''; const u = api.dpr(), flat = !api.gloss(), key = [A().id(), p.coin, p.i, Math.round(R * u), cardPair(p)[0], flat, words].join(), had = car.cards.get(key); if (had) return had;
     if (car.cards.size > 24) car.cards.delete(car.cards.keys().next().value);
-    const cv = document.createElement('canvas'), q = R * u, w = cv.width = Math.round(C.card_w * q), h = cv.height = Math.round(C.card_h * q), g = cv.getContext('2d'), [bg, ink] = cardPair(p), a = addr(p);
-    g.beginPath(); g.roundRect(0, 0, w, h, C.card_corner * q); g.fillStyle = bg; g.fill();
-    qr(g, a, (w - C.card_qr * q) / 2, C.qr_y * q, C.card_qr * q, ink);
-    rows(g, a, a.length > 48 ? 4 : 3, w / 2, C.text_y * q, C.text_h * q, w * .88, .089 * q, ink);
-    const made = { cv, ink, t: performance.now() }; car.cards.set(key, made); return made;
+    const q = R * u, r = C.card_r * q, m = Math.ceil(r * (1 + PAD)), cv = document.createElement('canvas'), g = cv.getContext('2d'), [bg, ink] = cardPair(p), a = addr(p); cv.width = cv.height = 2 * m; g.translate(m, m);
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.save(); if (!flat) { g.shadowColor = '#0a101e88'; g.shadowBlur = r * .06; g.shadowOffsetY = r * .02; } g.fillStyle = api.ball(g, 0, 0, r, bg); g.fill(); g.restore();
+    // the coin's logo and the address's number, and under them what is on it
+    const line = (t, y, px, logo) => { g.font = '600 ' + px + 'px Inter, system-ui, sans-serif'; const gap = logo * .3, room = 2 * Math.sqrt(Math.max(0, r * r - (Math.abs(y) + px * .5) ** 2)) - .08 * r; let w = g.measureText(t).width + (logo ? logo + gap : 0); const f = Math.min(1, room / w); w *= f; g.font = '600 ' + px * f + 'px Inter, system-ui, sans-serif';
+      if (logo) drawIcon(g, A().icon(p.coin), -w / 2 + logo * f / 2, y, logo * f, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, -w / 2 + (logo ? (logo + gap) * f : 0), y); };
+    const num = '#' + (p.i + 1), y = C.head_y * q; if (words) { line(num, y - .032 * q, C.head_px * q * .85, C.logo * q * .72); line(words, y + .058 * q, C.head_px * q * .78, 0); } else line(num, y, C.head_px * q, C.logo * q);
+    const code = HIU.qrcode(0, 'M'); code.addData(a); code.make(); const n = code.getModuleCount(), c = Math.max(1, Math.floor(C.code * q / n)), x0 = Math.round(-n * c / 2), y0 = Math.round(C.code_y * q - n * c / 2); g.fillStyle = ink;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (code.isDark(j, i)) g.fillRect(x0 + i * c, y0 + j * c, c, c);
+    const four = a.length > 48, L = []; let from = 0, part = 0; for (const s of four ? C.rows4 : [1 / 3, 1 / 3, 1 / 3]) { part += s; const to = four ? Math.round(a.length * part) : Math.min(a.length, from + Math.ceil(a.length / 3)); L.push(a.slice(from, to)); from = to; }
+    const lh = (four ? C.line4 : C.line3) * q; let px = lh * .84; g.font = MONO(px); g.textAlign = 'center';
+    const fit = Math.min(1, ...L.map((l, i) => (2 * Math.sqrt(Math.max(0, r * r - (C.text_y * q + lh * (i + 1)) ** 2)) - .06 * r) / g.measureText(l).width)); g.font = MONO(px * fit); L.forEach((l, i) => g.fillText(l, 0, C.text_y * q + lh * (i + .5)));
+    const made = { cv, t: performance.now() }; car.cards.set(key, made); return made;
   }
-  // how far a card is turned, as shade over it: darker the further round each part of it is (Ofir 10:50: shading 'to give it the look that it's 3D')
-  function shadeCard(x, cx, cy, w, h, deg, up, R, ink) {
-    const rgb = hx(ink).join();
-    const g = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0), half = Math.asin(Math.min(1, C.card_w / 2 / C.turn_side)), a = deg * Math.PI / 180, c = Math.cos(up * Math.PI / 180);
-    for (let i = 0; i <= 10; i++) { const cs = Math.max(0, Math.cos(a + (i / 5 - 1) * half)) * Math.max(0, c); g.addColorStop(i / 10, 'rgba(' + rgb + ',' + (C.shade_card * (1 - cs)).toFixed(3) + ')'); }
-    x.beginPath(); const q = C.card_corner * R; if (x.roundRect && x.ellipse) { x.save(); x.translate(cx - w / 2, cy - h / 2); x.scale(w / (C.card_w * R), h / (C.card_h * R)); x.roundRect(0, 0, C.card_w * R, C.card_h * R, q); x.restore(); } else x.rect(cx - w / 2, cy - h / 2, w, h);
-    x.fillStyle = g; x.fill();
+  // Puts a card on the screen, turned deg sideways, or up and down. Each part of it is as strong as the wheels' shading says for its angle
+  let mask = null;
+  function put(x, c, cx, cy, deg, up, R, ink) {
+    const v = turned(deg, R), full = 2 * C.card_r * R * (1 + PAD), w = full * (up ? v.along : v.across), h = full * (up ? v.across : v.along); if (ink <= 0 || w < 1 || h < 1) return; if (up) cy += v.off; else cx += v.off;
+    const half = C.card_r * (1 + PAD) * v.z / C.turn, a = x.globalAlpha; x.globalAlpha = a * ink;
+    if (api.wheel.ink(Math.abs(v.a) + half) > .999) x.drawImage(c.cv, cx - w / 2, cy - h / 2, w, h);
+    else {
+      const u = api.dpr(), mw = Math.ceil(w * u), mh = Math.ceil(h * u); mask = mask || document.createElement('canvas'); if (mask.width < mw || mask.height < mh) { mask.width = Math.max(mask.width, mw); mask.height = Math.max(mask.height, mh); }
+      const g = mask.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, mask.width, mask.height); g.drawImage(c.cv, 0, 0, mw, mh);
+      const l = up ? g.createLinearGradient(0, 0, 0, mh) : g.createLinearGradient(0, 0, mw, 0); for (let i = 0; i <= 12; i++) l.addColorStop(i / 12, 'rgba(0,0,0,' + api.wheel.ink(v.a + (i / 6 - 1) * half).toFixed(3) + ')');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = l; g.fillRect(0, 0, mw, mh); x.drawImage(mask, 0, 0, mw, mh, cx - w / 2, cy - h / 2, w, h);
+    }
+    x.globalAlpha = a;
   }
-  function put(x, c, cx, cy, sx, sy, ink, R, deg, up) { const w = C.card_w * R * sx, h = C.card_h * R * sy; if (ink <= 0 || w < 1 || h < 1) return; const a = x.globalAlpha; x.globalAlpha = a * ink; x.drawImage(c.cv, cx - w / 2, cy - h / 2, w, h); shadeCard(x, cx, cy, w, h, deg || 0, up || 0, R, c.ink); x.globalAlpha = a; }
   function step() {                                        // let go: it turns on to the next card, or back
     const g = car.go; if (!g) return; const t = Math.min(1, (performance.now() - g.t) / C.settle_ms), e = 1 - Math.pow(1 - t, 3), v = g.from + (g.to - g.from) * e;
     if (car.axis === 2) car.dy = v; else car.dx = v;
@@ -115,7 +125,7 @@ window.CIRCLE_WALLET = function (api) {
   }
   function land() {
     const g = car.go; car.go = null; const p = g && g.to ? (car.axis === 2 ? place(0, -g.to) : place(-g.to, 0)) : null, coin = now.coin;
-    if (p) { now.coin = p.coin; now.i = p.i; if (coin !== p.coin) { car.side = 0; api.setTint(coinPair(p.coin)); } }
+    if (p) { now.coin = p.coin; now.i = p.i; if (coin !== p.coin) { car.side = 0; api.setTint(coinPair(p.coin)); } else car.over = 0; }
     car.dx = car.dy = 0; car.axis = 0;
   }
   const sayNow = () => coinOf(now.coin).name + ' address ' + (now.i + 1) + ': ' + addr(now);
@@ -123,31 +133,28 @@ window.CIRCLE_WALLET = function (api) {
   function turnTo(axis, to) { if (car.go) land(); if (!(axis === 2 ? place(0, -to) : place(-to, 0))) return; car.axis = axis; letGo(to); }
   function paintCarousel(x, cx, cy, R) {
     step(); const key = [A().id(), now.coin, now.i].join(); if (!car.go && !car.axis && key !== car.said) { car.said = key; api.said(sayNow()); }   // for a screen reader: the address in front, once
-    const my = cy + (C.card_y + C.card_h / 2) * R, t = Math.abs(car.dy); car.side = Math.min(1, car.side + api.dt() / .18);
+    const my = cy + C.card_y * R, tx = Math.abs(car.dx), ty = Math.abs(car.dy), S = api.wheel.step, soon = api.dt() / .18; car.side = Math.min(1, car.side + soon); car.over = Math.min(1, car.over + soon);
     // the screen takes the coin's colours, on the way to the next coin's too
-    if (car.dy) { const q = place(0, car.dy < 0 ? 1 : -1); if (q) { const a = coinPair(now.coin), b = coinPair(q.coin), m = (i) => hex(hx(a[i]).map((v, j) => v + (hx(b[i])[j] - v) * t)); api.setTint([m(0), m(1)]); } }
-    const ink = api.theme().ink, side = Math.max(0, 1 - 3 * t) * car.side;
-    const at = [-1, 1, 0].map(d => ({ d, p: place(d, 0), deg: (d + car.dx) * C.step_deg })).filter(q => q.p && !(q.d === 0 && car.dy)).sort((a, b) => Math.abs(b.deg) - Math.abs(a.deg));
-    for (const q of at) { const c = card(q.p, R), v = turned(q.deg, C.turn_side * R), fade = q.d ? side * Math.min(1, (performance.now() - c.t) / 180) : 1; put(x, c, cx + v.off, my, v.across, v.along, v.ink * fade, R, q.deg); }
-    if (car.dy) { const other = place(0, car.dy < 0 ? 1 : -1), l = [{ p: place(0, 0), d: car.dy }]; if (other) l.push({ p: other, d: car.dy + (car.dy < 0 ? 1 : -1) });
-      for (const q of l.sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { const v = turned(q.d * C.turn_up_deg, C.turn_up * R); put(x, card(q.p, R), cx, my + v.off, v.along, v.across, v.ink, R, 0, q.d * C.turn_up_deg); } }
-    // the coin's logo, the address's number and what is on it, over the card
-    const y = cy + C.row_y * R, bal = money(), words = '#' + (now.i + 1) + (flash.t > performance.now() ? '   ' + flash.text : bal ? '   ' + bal : '');
-    let big = .15 * R, f = .0889 * R; const face = () => { x.font = '600 ' + f + 'px Inter, system-ui, sans-serif'; return x.measureText(words).width; };
-    x.textBaseline = 'middle'; let w = face(); const fit = .9 * R / (big + .05 * R + w); if (fit < 1) { f *= fit; big *= fit; w = face(); } const x0 = cx - (big + .05 * R + w) / 2;   // inside the circle, whose edge is near up there
-    drawIcon(x, A().icon(now.coin), x0 + big / 2, y, big, ink); face(); x.fillStyle = ink; x.textAlign = 'left'; x.fillText(words, x0 + big + .05 * R, y);
-    if (!car.axis && !car.go) {                            // the arrows, at the middle of the code's sides and under the address, where there is more that way
-      const c = cardPair(now)[1], s = .035 * R, mid = cy + (C.card_y + C.qr_y + C.card_qr / 2) * R, ex = (C.card_w / 2 - C.arrow_in) * R, y0 = cy + (C.card_y + C.arrow_in) * R, y1 = cy + (C.card_y + C.card_h - C.arrow_in) * R;
-      x.strokeStyle = c; x.lineWidth = .013 * R; x.lineCap = x.lineJoin = 'round';
-      for (const [on, ax, ay, dx, dy] of [[place(-1, 0), cx - ex, mid, -1, 0], [place(1, 0), cx + ex, mid, 1, 0], [place(0, -1), cx, y0, 0, -1], [place(0, 1), cx, y1, 0, 1]]) if (on) {
+    if (car.dy) { const q = place(0, car.dy < 0 ? 1 : -1); if (q) { const a = coinPair(now.coin), b = coinPair(q.coin), m = (i) => hex(hx(a[i]).map((v, j) => v + (hx(b[i])[j] - v) * ty)); api.setTint([m(0), m(1)]); } }
+    // the cards at the sides step back while the coins turn, and those above and below while the addresses do
+    const n = performance.now(), side = Math.max(0, 1 - 3 * ty) * car.side, over = Math.max(0, 1 - 3 * tx) * car.over, fresh = c => Math.min(1, (n - c.t) / 180); x.save(); x.beginPath(); x.arc(cx, cy, R * (1 - ST.bottom_arc.edge_px / 195), 0, Math.PI * 2); x.clip();   // nothing outside the circle
+    for (const d of [-1, 1]) {
+      const p = side > 0 && place(d, 0), q = over > 0 && place(0, d); if (p) { const c = card(p, R); put(x, c, cx, my, (d + car.dx) * S, false, R, side * fresh(c)); }
+      if (q) { const c = card(q, R); put(x, c, cx, my, (d + car.dy) * S, true, R, over * fresh(c)); }
+    }
+    put(x, card(now, R, flash.t > n ? flash.text : money()), cx, my, (car.dy || car.dx) * S, !!car.dy, R, 1); x.restore();
+    if (!car.axis && !car.go) {                            // the arrows, inside the card's edge, where there is more that way
+      const s = .035 * R, e = (C.card_r - C.arrow_in) * R, mid = my + C.code_y * R, ex = Math.sqrt((C.card_r * R) ** 2 - (C.code_y * R) ** 2) - C.arrow_in * R;
+      x.strokeStyle = cardPair(now)[1]; x.lineWidth = .013 * R; x.lineCap = x.lineJoin = 'round';
+      for (const [on, ax, ay, dx, dy] of [[place(-1, 0), cx - ex, mid, -1, 0], [place(1, 0), cx + ex, mid, 1, 0], [place(0, -1), cx, my - e, 0, -1], [place(0, 1), cx, my + e, 0, 1]]) if (on) {
         x.beginPath(); x.moveTo(ax - dx * s / 2 - dy * s, ay - dy * s / 2 - dx * s); x.lineTo(ax + dx * s / 2, ay + dy * s / 2); x.lineTo(ax - dx * s / 2 + dy * s, ay - dy * s / 2 + dx * s); x.stroke(); }
     }
   }
   function grabCarousel(wx, wy) {                          // a finger on the cards: it turns them, sideways or up and down
-    const { cx, cy, R } = api.circle(), my = cy + (C.card_y + C.card_h / 2) * R, ch = C.card_h * R / 2, cw = C.card_w * R / 2; if (Math.abs(wy - my) > ch) return null;
+    const { cx, cy, R } = api.circle(), my = cy + C.card_y * R, r = C.card_r * R; if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null;
     if (car.go) land();
     const h = [[performance.now(), wx, wy]]; let x0 = wx, y0 = wy;
-    const gapX = C.turn_side * R * 2 / 3, gapY = .72 * R;
+    const gapX = C.swipe_x * R, gapY = C.swipe_y * R;
     return {
       move(a, b) {
         const n = performance.now(); h.push([n, a, b]); while (h.length > 2 && n - h[0][0] > 90) h.shift();
@@ -156,9 +163,9 @@ window.CIRCLE_WALLET = function (api) {
         t = Math.max(-.98, Math.min(.98, t)); if (car.axis === 2) car.dy = t; else car.dx = t;
       },
       up(a, b, lost) {
-        if (!car.axis) {                                   // a tap: a card at the side, or the top or the bottom of the one in front
-          if (lost) return; const dx = a - cx, dy = b - my;
-          if (dx < -cw + .08 * R) turnTo(1, 1); else if (dx > cw - .08 * R) turnTo(1, -1); else if (dy < -ch + .13 * R) turnTo(2, 1); else if (dy > ch - .13 * R) turnTo(2, -1);
+        if (!car.axis) {                                   // a tap: on another card, or near the edge of the one in front
+          if (lost) return; const dx = a - cx, dy = b - my; if (Math.hypot(dx, dy) < r - .13 * R) return;
+          if (Math.abs(dx) > Math.abs(dy)) turnTo(1, dx < 0 ? 1 : -1); else turnTo(2, dy < 0 ? 1 : -1);
           return;
         }
         const t = car.axis === 2 ? car.dy : car.dx, s = t < 0 ? -1 : 1, o = h[0], n = performance.now(), v = ((car.axis === 2 ? b - o[2] : a - o[1]) / Math.max(16, n - o[0])) * s / k();
@@ -279,7 +286,7 @@ window.CIRCLE_WALLET = function (api) {
     addcoins: () => { const l = coins().filter(c => !shown().some(q => q.id === c.id)); return { zoom: 1.4, title: 'ADD COINS', sub: l.length ? 'Tap the ones you want, then Add' : 'Every coin is under Addresses already',
       arcGo: l.length ? { word: 'Add', act: () => { if (picked.size) keep(shown().concat(l.filter(c => picked.has(c.id)))); api.back(true); } } : null,
       balls: l.map(c => coinBall(c, l.length > 9 ? 34 : 42, { here: true, act: () => { if (picked.has(c.id)) picked.delete(c.id); else picked.add(c.id); api.repair(c.id, picked.has(c.id) ? coinPair(c.id).slice().reverse() : coinPair(c.id)); } })) }; },
-    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, paint: paintCarousel, grab: grabCarousel, live: () => now.coin, block: [-C.card_w / 2, C.card_y, C.card_w / 2, C.card_y + C.card_h],
+    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, paint: paintCarousel, grab: grabCarousel, live: () => now.coin, block: { y: C.card_y, r: C.card_r },
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
         .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marble_r })) }; },
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
@@ -310,7 +317,8 @@ window.CIRCLE_WALLET = function (api) {
   };
   async function copy() { await UI().copyText(addr(now)); say('Copied'); api.tick('Copy', ICON('check')); }
   function share() {
-    const a = addr(now), c = card(place(0, 0), api.circle().R).cv, name = coinOf(now.coin).id + '-address-' + (now.i + 1) + '.png';
+    const a = addr(now), q = card(place(0, 0), api.circle().R).cv, c = document.createElement('canvas'), name = coinOf(now.coin).id + '-address-' + (now.i + 1) + '.png';
+    c.width = q.width; c.height = q.height; { const g = c.getContext('2d'); g.fillStyle = coinPair(now.coin)[0]; g.fillRect(0, 0, c.width, c.height); g.drawImage(q, 0, 0); }   // the round card on its screen's colour
     c.toBlob(b => {
       const f = b && typeof File !== 'undefined' ? new File([b], name, { type: 'image/png' }) : null, save = () => { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); say('Saved as a picture'); };
       const what = f && navigator.canShare && navigator.canShare({ files: [f], text: a }) ? { files: [f], text: a } : { text: a };
