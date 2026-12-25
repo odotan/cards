@@ -140,10 +140,10 @@ window.SHARED_STYLES = {
   "seen_deg": 80,
   "end_size": 0.5,
   "size_curve": 1.6,
-  "ink_full_deg": 20,
-  "ink_none_deg": 52,
+  "ink_full_deg": 40,
+  "ink_none_deg": 70,
   "px": 30,
-  "note": "Every wheel of numbers or words (Ofir 2026-12-25 10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'in the 70 the zero should be shrunk', 'the more to the center you are, the more you are close to your actual size... let's say it's 50% at the end of the carousel'; 11:02, of the two previews: 'the left one, definitely', Shaded numbers: no drum is drawn, only what is written on it). A drum of radius (in parts of the radius of a circle that fits the screen; 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), 'seconds' starting words_right of its middle, unit_ink dark. The Screensaver's rows: the wheels' middle wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x; on the puck the first row is first_y from the middle and the rest step_y apart. The drum has its numbers step_deg apart, seen seen_deg to each side. Every column of a number lies on it at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as high, and has all of the writing's colour up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:04: 'increase the shading so that I see less of the sides... I should just be able to see like half of the six'). A number too long for its place is a little smaller. A wheel of words is the same, turning up and down"
+  "note": "Every wheel of numbers or words (Ofir 2026-12-25 10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'in the 70 the zero should be shrunk', 'the more to the center you are, the more you are close to your actual size... let's say it's 50% at the end of the carousel'; 11:02, of the two previews: 'the left one, definitely', Shaded numbers: no drum is drawn, only what is written on it). A drum of radius (in parts of the radius of a circle that fits the screen; 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), 'seconds' starting words_right of its middle, unit_ink dark. The Screensaver's rows: the wheels' middle wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x; on the puck the first row is first_y from the middle and the rest step_y apart. The drum has its numbers step_deg apart, seen seen_deg to each side. Every column of a number lies on it at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as high, and has all of the writing's colour up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:53: 'expand the shading so that we see some of the number... if there's two digits like 40 in the front and then 50, so we should see the 5 and maybe even half of the 0'; it was 20 and 52 since 11:04). A number too long for its place is a little smaller. A wheel of words is the same, turning up and down, with its own shading in word_wheel, as its neighbours stand closer"
  },
  "word_wheel": {
   "step_deg": 38,
@@ -153,6 +153,8 @@ window.SHARED_STYLES = {
   "side": 20,
   "wide": 1.3,
   "last_deg": 86,
+  "ink_full_deg": 20,
+  "ink_none_deg": 52,
   "drag": 2.2,
   "snap_speed": 2.5,
   "settle": 12,
@@ -251,12 +253,18 @@ window.SHARED_STYLES = {
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
  "eyelids": {
-  "edge": 0.62,
+  "open_y": -1.25,
+  "side_y": 0.12,
+  "middle_y": 0.8,
+  "reach": 1.02,
+  "line": [0.08, 0.19],
+  "line_end": 0.87,
+  "clear_from": 0.8,
   "blink_down_ms": 160,
   "blink_up_ms": 200,
   "sleep_ms": 1500,
   "wake_ms": 280,
-  "note": "Ofir 2026-12-25 09:27: two lids like visors, one from above and one from below, that shut together in front; approved 09:29 from previews/eyelid-two-visors.gif. The eye is a ball seen from the front. A lid turned by b, 0 to 90 degrees, has its edge at height cos(b) * sqrt(1 - u * u) on both sides of the middle line, u being the way across over the eye's radius, so both edges meet on the middle line. b goes along t * t * (3 - 2 * t) of its time. A lid is the background's own colour, exactly as it is behind it (Ofir 11:00: 'when they're closed, give them the same color as the blue background'); only its edge, the thin line where the two meet, has edge of the eye's colour"
+  "note": "Ofir 2026-12-25 11:50: 'they close towards the front... People sleep with their eyelids down', in place of the two visors that met in the middle. One lid from above, in radii of the eye from its middle, down being more. Its lower edge is a curve that hangs down: at u across it is at middle + (side - middle) * (u / reach) squared, where side and middle go from open_y (out of sight above) to side_y and middle_y as the lid shuts, along t * t * (3 - 2 * t) of its time. Above the edge the eye is the background's own colour, exactly as it is behind it (Ofir 11:00); from clear_from on, the last of the eye under the edge fades to it too, so a shut eye is only the edge. The edge is a line in the eye's colour, its width going between the two of line, with round ends at line_end across. For a blink and for sleep"
  },
  "arcs": {
   "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."

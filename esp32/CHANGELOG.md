@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.412 (2026-12-25)
+
+The eyes close like someone asleep, and the wheels show more of the next number. As in web app 1.1.412, from the same shared files.
+
+- One eyelid from above that rests low, for a blink and for sleep (Ofir 11:50), drawn by eye_lids() from shared/styles.js eyelids.
+- Number wheels are less dark at the sides (11:53): shared/styles.js wheel, ink_full_deg 40 and ink_none_deg 70. Sizes and spacing as before.
+
 ## v1.1.411 (2026-12-25)
 
 Each Screensaver time counts from the last touch, and the first tap only brings back the light. As in web app 1.1.411, from the same shared files.

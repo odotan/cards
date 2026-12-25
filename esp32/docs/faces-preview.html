@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faces preview</title>
+<meta name="claude:search" content="Preview of the round app character with eyebrows, eyelashes, a nose and a mouth, making faces and stretching out to tell the news.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:45vh 0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 16px;display:grid;gap:18px;justify-items:center}
+h1{margin:0;font-size:20px;font-weight:600;text-align:center;text-wrap:balance}
+p{margin:0;text-align:center;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;width:100%}
+figure{margin:0;display:grid;gap:8px;justify-items:center}figcaption{font-size:15px;text-align:center}
+canvas{display:block;width:100%;aspect-ratio:1}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;cursor:pointer}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:560px){.two{grid-template-columns:1fr}canvas{width:min(100%,37svh)}}
+</style></head><body><main>
+<h1>What he can say with his face</h1>
+<div class="two"><figure><canvas id="a" role="img"></canvas><figcaption>Up close</figcaption></figure><figure><canvas id="b" role="img"></canvas><figcaption>On Home, telling you the news</figcaption></figure></div>
+<div class="row" id="s"></div>
+<p>What he has</p>
+<div class="row" id="o"></div>
+</main><script>
+{
+/*CORE*/
+const TAU=Math.PI*2,BG='#1C2840',INK='#C8D3EA',mixn=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+// lid 1 = shut, low = cheeks pushed up, px/py = where he looks, bl/br = eyebrow height, tilt = inner ends up, mw/mc/mo = mouth width, smile, open
+const REST={lid:0,lidR:0,low:0,px:0,py:0,pr:.5,bl:0,br:0,tilt:0,mw:.75,mc:.35,mo:0,mx:0,wave:0};
+const FACES={
+ rest:{t:'At rest',m:''},
+ hear:{t:'Listening',m:'Listening',bl:.35,br:.35,pr:.58,mw:1,mc:.35,wave:.13},
+ work:{t:'Working',m:'Making your seed',px:.35,py:-.4,bl:.1,br:.5,mw:.5,mc:-.1,mx:.45,bar:1},
+ good:{t:'Done',m:'Payment sent',low:1,py:-.25,pr:.42,bl:.3,br:.3,mw:1.15,mc:1,mo:.5},
+ care:{t:'Careful',m:'Check the address',bl:.2,br:.2,tilt:.5,pr:.4,py:.1,mw:.8,mc:-.55},
+ huh:{t:'Puzzled',m:"Didn't hear that",bl:-.25,br:.55,px:-.15,pr:.45,mw:.22,mc:0,mo:.32,mx:.1},
+ wink:{t:'Wink',m:'Saved on paper?',lidR:1,bl:.35,br:-.1,mw:.85,mc:.8,mx:.2},
+ nap:{t:'Asleep',m:'',lid:1,lidR:1,bl:-.2,br:-.2,mw:.3,mc:.1,mo:.12}};
+const target=k=>({...REST,...(FACES[k].lid!==undefined&&FACES[k].lidR===undefined?{lidR:FACES[k].lid}:{}),...FACES[k]});
+const KEYS=Object.keys(REST);
+function face(x,cx,cy,e,p,has,tm){
+ x.save();x.translate(cx,cy);x.scale(e,e);x.lineCap=x.lineJoin='round';
+ for(const u of[-1,1]){const lid=u<0?p.lid:p.lidR;x.save();x.translate(u*1.2,0);
+  const E=mixn(-1.25,.12,lid),M=mixn(-1.25,.8,lid),shut=cl((lid-.8)/.2);
+  x.save();x.beginPath();x.arc(0,0,1,0,TAU);x.clip();x.globalAlpha=1-shut;x.fillStyle=INK;x.fillRect(-1,-1,2,2);
+  x.fillStyle=BG;x.beginPath();x.arc(p.px*.9,p.py*.9,p.pr,0,TAU);x.fill();x.fillStyle=INK;x.beginPath();x.arc(p.px*.9+p.pr*.35,p.py*.9-p.pr*.38,p.pr*.24,0,TAU);x.fill();x.globalAlpha=1;
+  const lidPath=()=>{x.moveTo(-1.02,E);x.quadraticCurveTo(0,2*M-E,1.02,E)};
+  x.restore();x.fillStyle=BG;x.beginPath();lidPath();x.lineTo(1.1,-1.15);x.lineTo(-1.1,-1.15);x.closePath();if(lid>0)x.fill();
+  if(p.low>0){const e2=mixn(1.4,.62,p.low),m2=mixn(1.4,.02,p.low);x.fillStyle=BG;x.beginPath();x.moveTo(-1.1,e2);x.quadraticCurveTo(0,2*m2-e2,1.1,e2);x.lineTo(1.1,1.15);x.lineTo(-1.1,1.15);x.closePath();x.fill()}
+  const lidY=X=>M+(E-M)*(X/1.02)**2;x.strokeStyle=INK;if(lid>.02){x.globalAlpha=cl(lid*4);x.lineWidth=mixn(.08,.19,lid);x.beginPath();let on=0;for(let i=-40;i<=40;i++){const X=i/41,Y=lidY(X);if(Y<-Math.sqrt(1-X*X))continue;on?x.lineTo(X,Y):x.moveTo(X,Y);on=1}x.stroke();x.globalAlpha=1}
+  if(has.lash){x.lineWidth=.13;for(const k of[-.8,-.4,0,.4,.8]){const a=-Math.PI/2+k*.95,o=[Math.cos(a),Math.sin(a)],L=.36+.1*k*u,bx=mixn(o[0]*.98,k*1.15,lid),by=Math.max(-Math.sqrt(Math.max(0,1-bx*bx)),lidY(bx)),vx=mixn(o[0]*1.05+u*.12,k*.75+u*.12,lid),vy=mixn(o[1],1,lid);x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+vx*L*.5,by+vy*L*.6,bx+vx*L*1.05,by+vy*L*.95);x.stroke()}}
+  if(has.brow){const b=u<0?p.bl:p.br,y=(has.lash?-1.72:-1.5)-b*.75+(lid>.5?.15:0),inn=-p.tilt*.55,out=p.tilt*.35;x.lineWidth=.27;x.beginPath();x.moveTo(-u*.72,y+inn);x.quadraticCurveTo(0,y-.26+(inn+out)/3,u*.82,y+.1+out);x.stroke()}
+  x.restore()}
+ x.strokeStyle=x.fillStyle=INK;
+ if(has.nose){x.lineWidth=.17;x.beginPath();x.moveTo(-.27,1.12);x.quadraticCurveTo(0,1.55,.27,1.12);x.stroke()}
+ if(has.mouth){const Y=has.nose?2.15:1.8,T=[],B=[];for(let i=0;i<=28;i++){const t=i/14-1,b=p.mc*.62*(.5-t*t)+p.wave*Math.sin(t*8+tm*9)*(1-t*t)*(.6+.4*Math.sin(tm*5.3)),o=p.mo*Math.sqrt(1-t*t);T.push([t*p.mw+p.mx,Y+b-o*.35]);B.unshift([t*p.mw+p.mx,Y+b+o])}
+  x.lineWidth=.18;x.beginPath();T.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));if(p.mo>.02){B.forEach(q=>x.lineTo(...q));x.closePath();x.fill()}x.stroke()}
+ x.restore()}
+const top=has=>has.brow?-2.3:has.lash?-1.45:-1,bot=has=>has.mouth?2.6:has.nose?1.45:1;
+function disc(x,W){const k=W/364;x.setTransform(k,0,0,k,W/2,W/2);x.globalAlpha=1;x.clearRect(-182,-182,364,364);x.fillStyle=BG;x.beginPath();x.arc(0,0,180,0,TAU);x.fill();x.strokeStyle=INK;x.lineWidth=1.5;x.stroke()}
+function close(x,W,p,has,tm){disc(x,W);const e=52;face(x,0,-(top(has)+bot(has))/2*e,e,p,has,tm)}
+const MB=[['Create a|wallet','#C8DDEA','#1C3340',-.4,.4,.31],['I have a|wallet','#EAC8CF','#411A23',.3,.52,.28],['Settings','#2C1C40','#D7C8EA',.54,0,.22],['Colors','#F0EDC2','#494612',.05,-.06,.18],['Scan','#DBEAC8','#31401C',-.52,-.12,.17]];
+function home(x,W,p,has,tm,open,msg,bar){disc(x,W);
+ for(const[t,c,i,X,Y,r]of MB){x.fillStyle=c;x.beginPath();x.arc(X*180,Y*180,r*180,0,TAU);x.fill();x.fillStyle=i;x.textAlign='center';x.textBaseline='middle';const f=Math.max(12,r*44),l=t.split('|');x.font='600 '+f+'px Inter,sans-serif';l.forEach((q,n)=>x.fillText(q,X*180,Y*180+(n-(l.length-1)/2)*f*1.2))}
+ const span=bot(has)-top(has),big=Math.min(15,54/span),e=mixn(big,Math.min(11,46/span),open),fw=5.3*e,y=-124;
+ x.font='600 14px Inter,sans-serif';const tw=x.measureText(msg).width,w=mixn(fw+6,fw+tw+26,open),h=mixn(46,58,open),L=-w/2;
+ if(open>.01){const pill=()=>{x.beginPath();x.roundRect(L,y-h/2,w,h,h/2)};x.globalAlpha=cl(open*1.5);x.fillStyle=BG;pill();x.fill();x.strokeStyle=INK;x.lineWidth=1.5;x.globalAlpha*=bar?.35:1;pill();x.stroke();x.globalAlpha=cl(open*1.5);
+  if(bar){const P=2*(w-h)+Math.PI*h;x.save();x.lineWidth=3;x.lineCap='round';x.setLineDash([Math.max(.01,P*bar),P*2]);pill();x.stroke();x.restore()}
+  x.save();pill();x.clip();x.globalAlpha=cl(open*2-1);x.fillStyle=INK;x.textAlign='left';x.textBaseline='middle';x.fillText(msg,L+fw+7,y+.5);x.restore();x.globalAlpha=1}
+ face(x,L+fw/2+mixn(3,4,open),y-(top(has)+bot(has))/2*e,e,p,has,tm)}
+/*END*/
+const A=document.getElementById('a'),B=document.getElementById('b'),has={brow:true,lash:true,nose:true,mouth:true};
+let at='rest',p={...REST},open=0,msg='',t0=performance.now(),last=t0,blink=2,look=[0,0],lookAt=1,mouse=null;
+const size=c=>{const w=Math.max(1,Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1)));if(c.width!==w)c.width=c.height=w;return w};
+function frame(now){const dt=Math.min(.05,(now-last)/1000),tm=(now-t0)/1000;last=now;const g={...target(at)};
+ if(tm>lookAt){look=[(Math.random()*2-1)*.42,(Math.random()*2-1)*.3];lookAt=tm+1.2+Math.random()*2.2}
+ if(mouse)[g.px,g.py]=mouse;else if(at==='rest'||at==='hear')[g.px,g.py]=look;
+ const f=1-Math.exp(-dt*(at==='nap'?3.2:11));for(const k of KEYS)p[k]=mixn(p[k],g[k],f);
+ const want=FACES[at].m?1:0;if(want)msg=FACES[at].m;open=mixn(open,want,1-Math.exp(-dt*8));if(!want&&open<.004)open=0;
+ const q={...p};if(tm>blink+.24)blink=tm+2+Math.random()*3.5;const b=tm>blink?Math.sin((tm-blink)/.24*Math.PI):0;q.lid=Math.max(q.lid,b);q.lidR=Math.max(q.lidR,b);
+ if(at==='nap'){q.mo+=.05*Math.sin(tm*1.6);q.bl+=.05*Math.sin(tm*1.6);q.br=q.bl}
+ close(A.getContext('2d'),size(A),q,has,tm);home(B.getContext('2d'),size(B),q,has,tm,open,msg,FACES[at].bar?((tm-went)/6)%1:0);requestAnimationFrame(frame)}
+let went=0;
+const say=()=>{A.setAttribute('aria-label','His face: '+FACES[at].t);B.setAttribute('aria-label','Home screen. '+(FACES[at].m?'He says: '+FACES[at].m:FACES[at].t))};
+const btn=(box,t,on,go)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=()=>go(b);document.getElementById(box).append(b);return b};
+const S=Object.entries(FACES).map(([k,v])=>[k,btn('s',v.t,k===at,()=>{at=k;went=(performance.now()-t0)/1000;S.forEach(([q,b])=>b.setAttribute('aria-pressed',q===at));say()})]);
+for(const[k,t]of[['brow','Eyebrows'],['lash','Eyelashes'],['nose','Nose'],['mouth','Mouth']])btn('o',t,true,b=>{has[k]=!has[k];b.setAttribute('aria-pressed',has[k])});
+A.addEventListener('pointermove',e=>{const r=A.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*2-1,Y=(e.clientY-r.top)/r.height*2-1,d=Math.max(1,Math.hypot(X,Y));mouse=[X/d*.48,Y/d*.48]});
+for(const n of['pointerleave','pointerup','pointercancel'])A.addEventListener(n,()=>mouse=null);
+say();requestAnimationFrame(frame);requestAnimationFrame(()=>document.querySelector('main').scrollIntoView({block:'center'}));
+}
+</script></body></html>

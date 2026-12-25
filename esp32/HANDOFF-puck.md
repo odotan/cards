@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.411)
+# Puck firmware: handoff (2026-12-25, after v1.1.412)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.411, one commit, web + esp32/,
-  release/puck-v1.1.411.bin, sha256 06eefcfc037d8b1627c0d6d4eca51c37fea1412ccd5b9eccae789bb07cb53595.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.412, one commit, web + esp32/,
+  release/puck-v1.1.412.bin, sha256 27e8f1e8eb8b431818c9c212e63f011fb92dc6878476c74befcee9df7137c661.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,10 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.412 changed
+- Eyelids: eye_lids() in ui.c and drawEyes in js/circle.js, one low lid from shared/styles.js eyelids. Wheel shading: wheel.ink_*_deg; the web's wheel of words has its own in word_wheel. Looks: puck12/eyes-shut.mjs, puck12/wheels-look.mjs, render11/ey.c.
+- Waiting for Ofir: eyebrows, lashes, nose, mouth and faces (docs/faces-preview.html), the name in the bottom arc (previews/bottom-arc-names.png).
 
 ## What 1.1.411 changed
 - Screensaver times: sleep_due/sleep_check in ui.c, sleepTick/poke in js/circle.js. sleep_stage is now display_sleep's level (0, 1 dim, 2 off). saver_held / held: between the first tap (light) and the second (ends it). saver_carry / saverCarry: older saved times, once (sleep_v 5).

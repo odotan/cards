@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.412 (2026-12-25)
+The eyes close like someone asleep, and the wheels show more of the next number.
+
+- The eyes close with one lid that comes all the way down and rests low (Ofir 11:50: "People sleep with their eyelids down"), in place of the two that met in the middle. The same for a blink and for sleep. The lid is the background's own color, so a shut eye is one curved line.
+- Number wheels are less dark at the sides (11:53): with 40 in front, the 5 of 50 is clear and about half of its 0 shows through the shading. The size of the wheels, their numbers and the space between them are as before. The wheel of words in a poem keeps its shading.
+- Puck 1.1.412 does the same: esp32/release/puck-v1.1.412.bin (sha256 27e8f1e8eb8b431818c9c212e63f011fb92dc6878476c74befcee9df7137c661).
+
 ## v1.1.411 (2026-12-25)
 Each Screensaver time counts from the last touch, and the first tap only brings back the light.
 

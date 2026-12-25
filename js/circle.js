@@ -93,7 +93,7 @@
     if (nap && lvl < 3 && !saver && saverCan()) { saver = 1; saverT = kicked = 0; pace = SA.pace_start; often = 1 / (SA.hits_every_s * pace); knocks = 0; for (const b of balls) { b.thrown = b.mayOut = b.sleep = false; b.glide = 0; } }
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ edge: .62, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -136,24 +136,24 @@
   // v1.1.409 (Ofir 10:56, 11:02): what is on a wheel lies on the round surface of a drum: each column of a number (or row of a word) is as big and as
   // dark as shared/styles.js wheel says for its angle, so the outer side of a number is smaller. No drum is drawn. items: { text, px, wt, deg, fit, wide }.
   // Drawn once at the screen's own pixels, and again only when something moved
-  const WE = Object.assign({ radius: .2778, step_deg: 55, rows: { wheel_x: 0, words_x: -.3389 }, unit_ink: .8, words_right: .3278, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 20, ink_none_deg: 52, px: 30 }, ST.wheel || {}), RAD = Math.PI / 180;
+  const WE = Object.assign({ radius: .2778, step_deg: 55, rows: { wheel_x: 0, words_x: -.3389 }, unit_ink: .8, words_right: .3278, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 }, ST.wheel || {}), RAD = Math.PI / 180;
   const drums = new Map(), faces = new Map();
   function faceOf(t, wt, px, ink) {
     const key = [t, wt, px, ink, DPR, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d'), f = wt + ' ' + px * k() * DPR + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(t).width;
     c.width = Math.max(1, Math.ceil(w) + 4); c.height = Math.ceil(px * k() * DPR * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, c.width / 2, c.height / 2 + px * k() * DPR * .04); faces.set(key, c); return c;
   }
-  const wheelSize = a => 1 - (1 - WE.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / WE.seen_deg), WE.size_curve), wheelInk = a => { const f = Math.max(0, Math.min(1, (WE.ink_none_deg - Math.abs(a) / RAD) / (WE.ink_none_deg - WE.ink_full_deg))); return f * f * (3 - 2 * f); };
+  const wheelSize = a => 1 - (1 - WE.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / WE.seen_deg), WE.size_curve), wheelInk = (a, sh) => { const f = Math.max(0, Math.min(1, (sh.ink_none_deg - Math.abs(a) / RAD) / (sh.ink_none_deg - sh.ink_full_deg))); return f * f * (3 - 2 * f); };
   function drum(id, cx, cy, r, half, up, items) {
     const th = theme(), pen = th ? th.ink : BACK_C, key = [r, half, pen, DPR, items.map(q => [q.text, q.px, q.wt, q.deg.toFixed(2), q.fit, q.wide].join(':'))].join('|'); let d = drums.get(id);
     if (!d || d.key !== key) {
       d = d || { cv: document.createElement('canvas') }; d.key = key; drums.set(id, d); const rr = Math.round(r * DPR), hh = Math.round(half * DPR); d.cv.width = 2 * (up ? hh : rr); d.cv.height = 2 * (up ? rr : hh); const g = d.cv.getContext('2d'); g.clearRect(0, 0, d.cv.width, d.cv.height);
-      const end = Math.min(WE.seen_deg, WE.ink_none_deg) * RAD;
+      const sh = up ? Object.assign({ ink_full_deg: 20, ink_none_deg: 52 }, ST.word_wheel) : WE, end = Math.min(WE.seen_deg, sh.ink_none_deg) * RAD;   // a wheel of words has its own shading
       for (const q of items) {
         const f = faceOf(q.text, q.wt, q.px, pen), len = up ? f.height : f.width, a0 = q.deg * RAD, small = wheelSize(a0) * (q.fit || 1), reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
         const at = p => Math.max(0, Math.min(len, (Math.asin(Math.max(-1, Math.min(1, p / rr - 1))) - a0) * rr / small + len / 2));
         for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-          const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = wheelSize(a) * (q.fit || 1) * (q.wide || 1); if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a);
+          const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = wheelSize(a) * (q.fit || 1) * (q.wide || 1); if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a, sh);
           if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
         }
       }
@@ -874,19 +874,22 @@
   }
   function eyes(cx, cy) {
     // v1.0.331: each eye is always a true circle, and the pupil stays inside it
-    // v1.1.402 (Ofir 09:27): two lids like visors, from above and from below, that shut together in front, for a blink and
+    // v1.1.402 (Ofir 09:27): one lid from above that rests low when shut, as asleep (Ofir 11:50), for a blink and
     // for falling asleep and waking, as on the puck. The shape, the colours and the times are shared/styles.js eyelids
     eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
     const gone = (1 - look.blink) * (LID.blink_down_ms + LID.blink_up_ms), bl = calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * (LID.blink_down_ms + LID.blink_up_ms) / LID.blink_up_ms;
-    const r = 15 * k(), gap = 8 * k(), t = Math.max(eyeSleep, bl), open = Math.cos(t * t * (3 - 2 * t) * Math.PI / 2), bg = hx(NAVY), eye = hx(BACK_C), edge = mix(bg, eye, LID.edge);
+    const r = 15 * k(), gap = 8 * k(), t = Math.max(eyeSleep, bl), shut = t * t * (3 - 2 * t), mx = (a, b) => a + (b - a) * shut, side = mx(LID.open_y, LID.side_y), mid = mx(LID.open_y, LID.middle_y), lidY = u => mid + (side - mid) * (u / LID.reach) ** 2;
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
       x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.save(); x.clip();
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
       x.restore();
       if (t > 0) {
-// the lids are the background's own colour, the circle's fill at that very spot, so shut eyes blend into it (Ofir 11:00); the thin line stays where they meet
-        x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); if (open > .002) { x.moveTo(ex + r, cy); x.ellipse(ex, cy, r, r * open, 0, 0, Math.PI * 2); } x.fillStyle = circGrad || NAVY; x.fill('evenodd');
-        x.beginPath(); if (open > .002) x.ellipse(ex, cy, r, r * open, 0, 0, Math.PI * 2); else { x.moveTo(ex - r, cy); x.lineTo(ex + r, cy); } x.lineWidth = r / 15; x.strokeStyle = edge; x.stroke();
+        // the lid is the background's own colour, the circle's fill at that very spot, so a shut eye blends into it (Ofir 11:00); its edge hangs down (11:50)
+        const edge = w => { for (let i = -20; i <= 20; i++) { const u = i / 20 * w, y = lidY(u); if (i === -20) x.moveTo(ex + u * r, cy + y * r); else x.lineTo(ex + u * r, cy + y * r); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
+        x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.clip(); x.fillStyle = circGrad || NAVY;
+        if (all > 0) { x.globalAlpha = all; x.fillRect(ex - r, cy - r, 2 * r, 2 * r); x.globalAlpha = 1; }
+        x.beginPath(); edge(LID.reach); x.lineTo(ex + 1.1 * r, cy - 1.1 * r); x.lineTo(ex - 1.1 * r, cy - 1.1 * r); x.closePath(); x.fill();
+        x.globalAlpha = Math.min(1, shut * 4); x.beginPath(); edge(LID.line_end); x.lineWidth = mx(LID.line[0], LID.line[1]) * r; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = BACK_C; x.stroke();
       }
       x.restore();
       // v1.1.393 (Ofir 07:16): a super thin outline, a fifteenth of the eye's radius (1 px at the usual size), so an eye's

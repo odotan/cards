@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 2848d11d65da1eaf58cc3775bf0f47dd6f6927993098433dd5f9913dc540d088 */
+/* SHA-256 of shared/styles.js: 7ae7e8d990651aa6129adb453006a0daaf2b8c146fe4b9cf1221f17e549649e6 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -44,8 +44,8 @@
 #define STY_WHEEL_SEEN_DEG 80.000f
 #define STY_WHEEL_END_SIZE 0.500f
 #define STY_WHEEL_SIZE_CURVE 1.600f
-#define STY_WHEEL_INK_FULL_DEG 20.000f
-#define STY_WHEEL_INK_NONE_DEG 52.000f
+#define STY_WHEEL_INK_FULL_DEG 40.000f
+#define STY_WHEEL_INK_NONE_DEG 70.000f
 #define STY_WHEEL_UNIT_INK 0.800f
 #define STY_ROWS_WHEEL_X 0
 #define STY_ROWS_WORDS_X -61
@@ -63,7 +63,14 @@
 #define STY_SV_PULL 4.000f
 #define STY_SV_HITS_EVERY_S 2.600f
 #define STY_SV_PACE_START 0.160f
-#define STY_LID_EDGE 0.620f
+#define STY_LID_OPEN_Y -1.250f
+#define STY_LID_SIDE_Y 0.120f
+#define STY_LID_MIDDLE_Y 0.800f
+#define STY_LID_REACH 1.020f
+#define STY_LID_LINE_END 0.870f
+#define STY_LID_CLEAR_FROM 0.800f
+#define STY_LID_LINE_OPEN 0.080f
+#define STY_LID_LINE_SHUT 0.190f
 #define STY_LID_BLINK_DOWN_MS 160
 #define STY_LID_BLINK_UP_MS 200
 #define STY_LID_SLEEP_MS 1500

@@ -5164,8 +5164,8 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
    10 px line, ball 26 across), drawn at any size. */
 /* Ofir 00:45, 01:24 and 01:35: the mark is two eyes at the top. While a finger is on the screen, dragging a marble
    or anywhere else, both pupils look at it; otherwise now and then they glide to a new spot, and once in a while the
-   eyes blink. The lids are two visors, one from above and one from below, that shut together in front (Ofir 2026-12-25 09:27;
-   shared/styles.js eyelids has the shape and the times, the web app draws the same). The eye stays a true circle. */
+   eyes blink. One lid comes down from above and rests low, as on someone asleep (Ofir 2026-12-25 11:50; shared/styles.js
+   eyelids has the shape and the times, the web app draws the same). The eye stays a true circle. */
 #define EYE_EDGE 1                                          /* the eye's outline, outside its disc, so the lid never covers it */
 static lv_obj_t *eye_w[2], *eye_p[2], *eye_l[2]; static lv_timer_t *eye_timer; static uint32_t eye_next;
 static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from the eye's middle, now and wanted */
@@ -5174,19 +5174,22 @@ static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from 
 static uint8_t lid_buf[4 * 4 * EYE_R * EYE_R];             /* both eyes have the same lids, so they are drawn once */
 static lv_color_t eye_bg, eye_ink, eye_edge; static int eye_at; static float lid_t = -1;   /* lid_t: how far shut the lids are drawn, 0 to 1 */
 static float lid_cover(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
-/* Draws the lids t of the way shut, only when that changed. No angles are worked out for a pixel: the edge's height is
-   cos(b) * sqrt(1 - u * u), and the distance to it is taken across the edge, so the line is as thick everywhere. */
+/* Draws the lids t of the way shut, only when that changed. All in radii of the eye, down being more: the lid's edge hangs at
+   mid + (side - mid) * (u / reach)^2, and the distance to it is taken across the edge, so the line is as thick everywhere. */
 static void eye_lids(float t) {
     t = lid_cover(t); if (t == lid_t || !eye_l[0]) return;
     lid_t = t;
-    float open = cosf(t * t * (3 - 2 * t) * 1.5707963f); if (open < 0.001f) open = 0;
-    lv_color32_t *px = (lv_color32_t *)lid_buf; lv_color_t back[2 * EYE_R]; for (int y = 0; y < 2 * EYE_R; y++) back[y] = sheen_at(eye_at - EYE_R + y);   /* the page's own colour behind the eye, so shut lids blend into it (Ofir 11:00); the thin line stays where they meet */
+    const float shut = t * t * (3 - 2 * t), side = STY_LID_OPEN_Y + (STY_LID_SIDE_Y - STY_LID_OPEN_Y) * shut, mid = STY_LID_OPEN_Y + (STY_LID_MIDDLE_Y - STY_LID_OPEN_Y) * shut,
+                bend = (side - mid) / (STY_LID_REACH * STY_LID_REACH), half = (STY_LID_LINE_OPEN + (STY_LID_LINE_SHUT - STY_LID_LINE_OPEN) * shut) / 2 * EYE_R,
+                all = lid_cover((shut - STY_LID_CLEAR_FROM) / (1 - STY_LID_CLEAR_FROM)), end_y = mid + bend * STY_LID_LINE_END * STY_LID_LINE_END, shown = LV_MIN(1.0f, shut * 4);
+    lv_color32_t *px = (lv_color32_t *)lid_buf; lv_color_t back[2 * EYE_R]; for (int y = 0; y < 2 * EYE_R; y++) back[y] = sheen_at(eye_at - EYE_R + y);   /* the page's own colour behind the eye, so a shut lid blends into it (Ofir 11:00) */
     for (int x = 0; x < 2 * EYE_R; x++) {
-        float u = (x + 0.5f) / EYE_R - 1, w = sqrtf(LV_MAX(0.0f, 1 - u * u)), e = open * w, sl = w > 0.05f ? open * u / w : 20 * open, n = EYE_R / sqrtf(1 + sl * sl);
+        const float u = (x + 0.5f) / EYE_R - 1, edge = mid + bend * u * u, slope = 2 * bend * u, n = EYE_R / sqrtf(1 + slope * slope), past = fabsf(u) - STY_LID_LINE_END;
         for (int y = 0; y < 2 * EYE_R; y++) {
-            float v = fabsf((y + 0.5f) / EYE_R - 1), rr = u * u + v * v, d = (v - e) * n, in = lid_cover((1 - sqrtf(rr)) * EYE_R + 0.5f);
-            float line = lid_cover(1.1f - fabsf(d)), lid = LV_MAX(line, lid_cover(d + 0.5f));
-            px[y * 2 * EYE_R + x] = lv_color_to_32(lv_color_mix(eye_ink, back[y], (uint8_t)(STY_LID_EDGE * line * 255)), t > 0 ? (uint8_t)(in * lid * 255) : 0);
+            const float v = (y + 0.5f) / EYE_R - 1, above = (edge - v) * n, in = lid_cover((1 - sqrtf(u * u + v * v)) * EYE_R + 1.5f);   /* over the eye's own soft rim too */
+            const float off = past > 0 ? EYE_R * sqrtf(past * past + (v - end_y) * (v - end_y)) : fabsf(above);   /* round ends */
+            const float line = shown * lid_cover(half - off + 0.5f), lid = LV_MAX(all, lid_cover(above + 0.5f)), a = 1 - (1 - line) * (1 - lid);   /* the line over the lid over the eye */
+            px[y * 2 * EYE_R + x] = lv_color_to_32(lv_color_mix(eye_ink, back[y], a > 0 ? (uint8_t)(line / a * 255) : 0), t > 0 ? (uint8_t)(in * a * 255) : 0);
         }
     }
     for (int e = 0; e < 2; e++) if (eye_l[e]) { lv_obj_update_flag(eye_l[e], LV_OBJ_FLAG_HIDDEN, t <= 0); lv_obj_invalidate(eye_l[e]); }
@@ -5255,7 +5258,7 @@ static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
         lv_obj_set_size(p, 2 * EYE_PR, 2 * EYE_PR); lv_obj_set_pos(p, EYE_R - EYE_PR - 4, EYE_R - EYE_PR - 4);
         lv_obj_set_style_radius(p, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_t *l = eye_l[e] = lv_canvas_create(w); lv_canvas_set_buffer(l, lid_buf, 2 * EYE_R, 2 * EYE_R, LV_COLOR_FORMAT_ARGB8888);   /* the two lids */
+        lv_obj_t *l = eye_l[e] = lv_canvas_create(w); lv_canvas_set_buffer(l, lid_buf, 2 * EYE_R, 2 * EYE_R, LV_COLOR_FORMAT_ARGB8888);   /* the lid */
         lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(w, eye_gone, LV_EVENT_DELETE, NULL);
     }

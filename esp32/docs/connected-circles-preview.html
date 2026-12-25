@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connected circles preview</title>
+<meta name="claude:search" content="Preview of a round-screen app where each screen is a circle that overlaps the bigger one it came from, and you travel between them.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:45vh 0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:0 16px;display:grid;gap:14px;justify-items:center}
+h1{margin:0;font-size:20px;font-weight:600;text-align:center;text-wrap:balance}
+p{margin:0;text-align:center;font-size:15px}
+canvas{display:block;width:min(100%,68svh);aspect-ratio:1;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;cursor:pointer}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+</style></head><body><main>
+<h1>Connected circles</h1>
+<p>Tap a smaller circle to go in. Tap the arc at the bottom to go back down.</p>
+<canvas id="c" tabindex="0" role="img" aria-label="Round screens that overlap. The arrow keys travel between them, down goes back."></canvas>
+<div class="row" id="f"><span>Each one down is bigger by</span></div>
+<div class="row" id="m"></div>
+</main><script>
+{
+/*CORE*/
+const DD=.31,TAU=Math.PI*2;
+const N=(t,c,i,kids=[])=>({t,c,i,kids});
+const root=N('Home','#1C2840','#C8D3EA',[
+ [-60,N('I have a wallet','#EAC8CF','#411A23',[[-60,N('Type it','#DBEAC8','#31401C')],[0,N('Scan it','#1C3340','#C8DDEA')],[60,N('Load it','#F0EDC2','#494612')]])],
+ [0,N('Create a wallet','#C8DDEA','#1C3340',[[-60,N('Poem','#411A23','#EAC8CF')],[0,N('Words','#F0EDC2','#494612')],[60,N('Spin','#2C1C40','#D7C8EA')]])],
+ [60,N('Settings','#2C1C40','#D7C8EA',[[-60,N('Colors','#F0EDC2','#494612')],[0,N('Display','#DBEAC8','#31401C',[[-40,N('Letters','#411A23','#EAC8CF')],[40,N('Rotate','#C8DDEA','#1C3340')]])],[60,N('Interaction','#1C3340','#C8DDEA',[[-60,N('Inertia','#EAC8CF','#411A23')],[0,N('Gravity','#D7C8EA','#2C1C40')],[60,N('Fall time','#F0EDC2','#494612')]])]])]]);
+(function link(n){n.kids=n.kids.map(([a,k])=>{k.p=n;k.a=a*Math.PI/180;link(k);return k})})(root);
+let F=2,puck=false,at=root,go=null;
+// a similarity q -> a*q+b, with complex a and b as [re,im]
+const mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],add=([a,b],[c,d])=>[a+c,b+d],inv=([a,b])=>{const m=a*a+b*b;return[a/m,-b/m]};
+const comp=(m,n)=>({a:mul(m.a,n.a),b:add(mul(m.a,n.b),m.b)}),minv=m=>{const a=inv(m.a),b=mul(a,m.b);return{a,b:[-b[0],-b[1]]}};
+const ID={a:[1,0],b:[0,0]};
+function toP(k){const s=1/F,d=1+s-DD*s;return{a:[s*Math.cos(k.a),s*Math.sin(k.a)],b:[d*Math.sin(k.a),-d*Math.cos(k.a)]}}
+function along(k,t){const m=toP(k),z=mul(m.b,inv([1-m.a[0],-m.a[1]])),r=Math.pow(1/F,t),q=[r*Math.cos(k.a*t),r*Math.sin(k.a*t)];return{a:q,b:add(z,mul([-q[0],-q[1]],z))}}
+function draw(x,W,t){ // t: 0 at the bigger circle, 1 at the smaller one of go.k
+ const k=go&&go.k,base=k?k.p:at,cam=minv(k?along(k,t):ID),s1=1/F,d1=1+s1-DD*s1,R=W*(puck?.485:Math.min(.3,.485/(d1*.866+s1),.53/(d1+s1))),items=[];
+ const put=(n,m,al)=>items.push({n,m,al});
+ let up=[],n=base,m=ID;while(n.p&&up.length<4){m=comp(m,minv(toP(n)));n=n.p;up.push([n,m])}
+ up.reverse().forEach(([n,m])=>put(n,m,1));put(base,ID,1);
+ base.kids.forEach(q=>put(q,toP(q),k?(q===k?1:1-t):1));
+ if(k)k.kids.forEach(q=>put(q,comp(toP(k),toP(q)),t));
+ x.save();x.clearRect(0,0,W,W);x.translate(W/2,W*(puck?.5:.54));
+ if(puck){x.beginPath();x.arc(0,0,R,0,TAU);x.clip()}
+ const S=new Map(items.map(o=>{const v=comp(cam,o.m);return[o.n,{x:v.b[0]*R,y:v.b[1]*R,r:Math.hypot(...v.a)*R,rot:Math.atan2(v.a[1],v.a[0]),al:o.al}]}));
+ const disc=s=>{x.beginPath();x.arc(s.x,s.y,s.r,0,TAU)};
+ const near=n=>k?(n===k?t:n===k.p?1-t:0):+(n===at);
+ for(const {n} of items){const s=S.get(n);x.globalAlpha=s.al;x.fillStyle=n.c;disc(s);x.fill();x.lineWidth=1.5;x.strokeStyle=n.i;x.globalAlpha=s.al*.55;disc(s);x.stroke();
+  const p=n.p&&S.get(n.p);if(p){const below=k?(n===k?t:n.p===k?0:n.p===k.p&&n!==k?0:1):+(n.p!==at);
+   if(below>0){x.save();disc(s);x.clip();x.globalAlpha=below*s.al;x.fillStyle=n.p.c;disc(p);x.fill();x.lineWidth=1.5;x.strokeStyle=n.p.i;x.globalAlpha=below*s.al*.55;disc(p);x.stroke();x.restore()}
+   // the arrow sits in the overlap and points at the circle it leads to
+   const d=1-DD/2,ux=-Math.sin(s.rot),uy=Math.cos(s.rot),X=s.x+ux*d*s.r,Y=s.y+uy*d*s.r,z=s.r*DD*.2;
+   const arrow=(al,c,sx,sy)=>{if(al<=0||z<1.5)return;x.globalAlpha=al*s.al;x.strokeStyle=c;x.lineWidth=Math.max(1.4,z*.24);x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(X-sx*z,Y-sy*z);x.lineTo(X+sx*z,Y+sy*z);x.moveTo(X+sx*z*.15-sy*z*.8,Y+sy*z*.15+sx*z*.8);x.lineTo(X+sx*z,Y+sy*z);x.lineTo(X+sx*z*.15+sy*z*.8,Y+sy*z*.15-sx*z*.8);x.stroke()};
+   arrow(below,n.p.i,ux,uy);arrow(1-below,n.i,-ux,-uy);
+   if(puck&&below<1){const D=DD*s.r,P=p.r-D-W*.045,L=n.t.split(' '),l=L.length>2?[L.slice(0,-1).join(' '),L.at(-1)]:[n.t];x.globalAlpha=(1-below)*s.al;x.fillStyle=n.p.i;x.textAlign='center';x.textBaseline='middle';x.font='500 '+W*.038+'px Inter,sans-serif';const lx=p.x-ux*(P-Math.abs(ux)*W*.07),ly=p.y-uy*P;l.forEach((q,i)=>x.fillText(q,lx,ly+(i-(l.length-1)/2)*W*.044))}}
+ }
+ x.textAlign='center';x.textBaseline='middle';
+ for(const {n} of items){const s=S.get(n),e=near(n);let al=puck?e:Math.max(e,n.p&&(n.p===at&&!k||k&&(n.p===k||n.p===k.p))?1:0);al*=s.al;const f=s.r*(n===root?.2:.17);if(al<=.01||f<6||f>W)continue;
+  x.globalAlpha=al;x.fillStyle=n.i;
+  if(n===root){for(const u of[-1,1]){x.beginPath();x.arc(s.x+u*s.r*.15,s.y+s.r*.12,s.r*.125,0,TAU);x.fill()}x.fillStyle=n.c;for(const u of[-1,1]){x.beginPath();x.arc(s.x+u*s.r*.15,s.y+s.r*.06,s.r*.062,0,TAU);x.fill()}continue}
+  const L=n.t.split(' '),l=L.length>2?[L.slice(0,-1).join(' '),L.at(-1)]:[n.t];x.font='600 '+f+'px Inter,sans-serif';l.forEach((q,i)=>x.fillText(q,s.x,s.y+(i-(l.length-1)/2)*f*1.2))}
+ x.restore();return S}
+/*END*/
+const c=document.getElementById('c'),still=matchMedia('(prefers-reduced-motion: reduce)');let last=null,t0=0;
+function paint(t){const d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(c.clientWidth*d));if(c.width!==W)c.width=c.height=W;last=draw(c.getContext('2d'),W,t)}
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function tick(now){if(!go)return;const u=Math.min(1,(now-t0)/(still.matches?1:1000)),e=ease(u);paint(go.down?1-e:e);if(u<1)return requestAnimationFrame(tick);at=go.down?go.k.p:go.k;go=null;paint(0);say()}
+function travel(k,down){if(go||!k)return;go={k,down};t0=performance.now();requestAnimationFrame(tick)}
+const say=()=>c.setAttribute('aria-label',at.t+'. '+(at.kids.length?'Smaller circles: '+at.kids.map(k=>k.t).join(', ')+'. ':'')+(at.p?'Down goes back to '+at.p.t+'.':''));
+c.addEventListener('click',e=>{if(go||!last)return;const r=c.getBoundingClientRect(),q=c.width/r.width,X=(e.clientX-r.left)*q-c.width/2,Y=(e.clientY-r.top)*q-c.width*(puck?.5:.54),d=n=>{const s=last.get(n);return Math.hypot(X-s.x,Y-s.y)-s.r};
+ if(at.p&&d(at.p)<6*q)return travel(at,true);const k=at.kids.map(n=>[d(n),n]).sort((a,b)=>a[0]-b[0])[0];if(k&&k[0]<(puck?c.width*.13:10*q))travel(k[1],false)});
+c.addEventListener('keydown',e=>{const a={ArrowUp:0,ArrowLeft:-1,ArrowRight:1}[e.key];if(e.key==='ArrowDown'){e.preventDefault();if(at.p)travel(at,true)}else if(a!==undefined){e.preventDefault();travel(at.kids.find(k=>Math.sign(k.a)===a),false)}});
+const pick=(id,list,get,set)=>{const box=document.getElementById(id),bs=list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(go)return;set(v);show();paint(0)};box.append(b);return[v,b]}),show=()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',v===get()));show()};
+pick('f',[[1.5,'1.5×'],[2,'2×'],[3,'3×'],[4,'4×']],()=>F,v=>F=v);
+pick('m',[[false,'See around it'],[true,'As on the puck']],()=>puck,v=>puck=v);
+addEventListener('resize',()=>{if(!go)paint(0)});document.fonts.load('600 20px Inter').then(()=>{if(!go)paint(0)}).catch(()=>{});
+paint(0);say();requestAnimationFrame(()=>document.querySelector('main').scrollIntoView({block:'center'}));
+}
+</script></body></html>

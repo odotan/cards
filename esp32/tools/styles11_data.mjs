@@ -39,8 +39,9 @@ const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
 for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
 for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);
 for (const k of ['lift', 'side', 'slow_rate', 'pull', 'hits_every_s', 'pace_start']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
-const L = S.eyelids;   /* the two visors over the eyes (Ofir 2026-12-25 09:27) */
-for (const k of ['edge']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
+const L = S.eyelids;   /* the lid over each eye (Ofir 2026-12-25 11:50) */
+for (const k of ['open_y', 'side_y', 'middle_y', 'reach', 'line_end', 'clear_from']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
+o.push(`#define STY_LID_LINE_OPEN ${num(L.line[0], 'eyelids.line').toFixed(3)}f`, `#define STY_LID_LINE_SHUT ${num(L.line[1], 'eyelids.line').toFixed(3)}f`);
 for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);
 o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.quiet_ink') * 255)}   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
