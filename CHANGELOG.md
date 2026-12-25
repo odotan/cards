@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.388 (2026-12-25)
+A screen always has the colour of the marble you pressed (Ofir 04:19). Before, seven marbles opened their screens through their own code and left the colour out, so the screen fell back to dark blue: Make a poem, Type my own, 12 words, 24 words and Type my words, plus Create a wallet and I have a wallet while a wallet is open. Now there is one rule in one place. The screen takes the colour of the marble you pressed, because the zoom goes into it. A screen the app opens by itself takes the colour of the last marble pressed, and Back restores the earlier screen's colour. Those seven marbles also zoom in now, like the others. Before every release, a check walks every marble on every screen and stops the release if a screen's colour differs from its marble's.
+
 ## v1.1.387 (2026-12-25)
 The scanner no longer keeps switching cameras (Ofir 04:18). It starts on the 1 lens. If no code is read after 4 seconds, it tries 0.5 once, behind the held picture, and then stays on whichever lens it's on until the scan screen opens again. The front camera never switches. Once you press the camera button, the scanner stops choosing for you.
 

@@ -214,8 +214,8 @@
   const S = {
     home: () => ({ zoom: 1.1, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 82, c: 0, go: 'create' },
-      txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
-      txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, go: 'scan', pre: scanPre },
+      txt() ? { label: 'Create a wallet', r: 64, c: 2, go: 'replace', pre: () => { after = 'create'; } } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
+      txt() ? { label: 'I have a wallet', r: 56, c: 3, go: 'replace', pre: () => { after = 'have'; } } : { label: 'Scan watch key', r: 62, c: 1, go: 'scan', pre: scanPre },
       txt() ? { label: 'Scan watch key', r: 52, c: 1, go: 'scan', pre: scanPre } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
     ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
     // v1.0.370 (Ofir 03:26): Colors as on the puck: no title, the palette as a row of dots, and three ways to change it
@@ -268,8 +268,8 @@
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
       { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
     any: () => ({ zoom: 1.3, title: 'ANY TEXT', sub: 'Make a poem, or type your own words', balls: [
-      { label: 'Make a poem', r: 90, c: 0, act: () => { clearBox(); gen(); go('poem'); } },
-      { label: 'Type my own', r: 66, c: 3, act: () => { clearBox(); go('type'); } }] }),
+      { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { clearBox(); gen(); } },
+      { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox }] }),
     poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), foot: 'Change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.', balls: [
       { label: 'Use this poem', r: 76, c: 0, act: showCards },
       { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } },
@@ -277,8 +277,8 @@
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ zoom: 1.25, title: 'MNEMONIC PHRASE', sub: 'Standard BIP39 words', balls: [
-      { label: '12 words', r: 86, c: 5, act: () => { newWords(128); go('words'); } },
-      { label: '24 words', r: 64, c: 1, act: () => { newWords(256); go('words'); } }] }),
+      { label: '12 words', r: 86, c: 5, go: 'words', pre: () => newWords(128) },
+      { label: '24 words', r: 64, c: 1, go: 'words', pre: () => newWords(256) }] }),
     words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
       { label: 'Use these words', r: 74, c: 0, act: () => { clearBox(); setBox(words); showCards(); } },
       { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
@@ -286,7 +286,7 @@
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
-      { label: 'Type my words', r: 88, c: 3, act: () => { clearBox(); go('type'); } },
+      { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
       { label: 'Scan a QR code', r: 64, c: 1, go: 'scan', pre: scanPre }] }),
   };
 
@@ -394,7 +394,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { panX = panY = 0; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     // v1.1.386 (Ofir 04:15): every Back (the marble, a pinch, a two-finger tap) starts from the view as it is now, zoomed
@@ -413,7 +413,6 @@
   }
   function theme() {
     const c = tints[stack.length - 1]; if (c === null || c === undefined) return null;
-    if (cur && cur.tintPair) return { c: -1, paper: cur.tintPair[0], ink: cur.tintPair[1] };
     if (Array.isArray(c)) return { c: -1, paper: c[0], ink: c[1] };
     const P = pal(), [paper, ink] = P[c % P.length]; return { c: c % P.length, paper, ink };
   }
@@ -462,10 +461,16 @@
   // circle) and the hidden keyboard buttons don't move, so each frame is light
   const busy = () => !!(grow || shrink || pinch);
   let grow = null, cameIn = false;   // v1.0.327 (Ofir 22:33), v1.0.337: a tapped marble moves to the middle and grows into the next screen's circle
+  // v1.1.388 (Ofir 04:19): one rule for a screen's colour: it is the colour of the marble you pressed to get there, because
+  // the zoom goes into that marble. A screen never picks a colour of its own; one opened by the app itself (after a
+  // question, say) takes the colour of the last marble pressed. Back restores the colour the earlier screen had.
+  let lastPress = null;
+  const shownColour = b => b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c);
   function press(b) {
+    if (!b.back) lastPress = shownColour(b);
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
-    if (b.go) go(b.go, b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c)); else if (b.act) b.act();
+    if (b.go) go(b.go, shownColour(b)); else if (b.act) b.act();
   }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
@@ -704,7 +709,7 @@
       if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
       else if (grow && !grow.manual) {
         grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
-        if (grow.t >= 1) { const name = g.go, c = g.pair || g.shown || (g.ci !== undefined ? g.ci : g.c); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
+        if (grow.t >= 1) { const name = g.go, c = shownColour(g); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.p0) { const q = Math.min(1, Math.pow(1 - shrink.t, 3) / Math.min(1, shrink.e0 || 1)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
@@ -815,6 +820,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0]]) };
+  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();
