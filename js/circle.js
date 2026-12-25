@@ -397,14 +397,18 @@
   function go(name, c) { panX = panY = 0; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
-    const u = fromZoom || 1; panX = panY = 0; if (fromZoom) { uz = 1; layoutEditor(); }
+    // v1.1.386 (Ofir 04:15): every Back (the marble, a pinch, a two-finger tap) starts from the view as it is now, zoomed
+    // or moved, and plays the opening zoom in reverse from there, with no jump first
+    if (!fromZoom && (uz !== 1 || panX || panY)) fromZoom = uz;
+    const u = fromZoom || 1, p0 = fromZoom ? [panX, panY] : null; panX = panY = 0; if (fromZoom) { uz = 1; layoutEditor(); }
     const from = { c: tints[stack.length - 1], r: D / 2, name: stack[stack.length - 1] };
     stack.pop(); tints.length = stack.length; show(true);
     const g = balls.find(b => b.go === from.name);
     if (g && !calm && from.c !== null) {
       // v1.0.348: after a pinch out, the zoom out carries on from the size the pinch left the circle at
-      const f = from.r / g.r, e = u < 1 && f > 1 ? Math.max(0, Math.min(1, 1 + Math.log(u) / Math.log(f))) : 1;
-      shrink = { b: g, c: from.c, r0: from.r, t: 1 - Math.cbrt(e) };
+      const f = from.r / g.r, e = u !== 1 && f > 1 ? Math.max(0, Math.min(2, 1 + Math.log(u) / Math.log(f))) : 1;
+      shrink = { b: g, c: from.c, r0: from.r, t: 1 - Math.cbrt(e), p0, e0: e };   // e above 1 (zoomed in) starts the zoom out from further in
+      if (p0) { panX = p0[0]; panY = p0[1]; }   // v1.1.386: it carries on from exactly where the pinch left the view
     }
   }
   function theme() {
@@ -622,7 +626,8 @@
     const cam = grow ? { m: grow.b, f: grow.rT / grow.b.r, e: ease(grow.t) } : shrink ? { m: shrink.b, f: shrink.r0 / shrink.b.r, e: 1 - ease(shrink.t) } : null;
     if (cam && cam.e > 0) {
       const m = cam.m, msx = cx + (m.x - cx) * uz + panX, msy = cy + (m.y - cy) * uz + panY;
-      csc = uz * Math.pow(cam.f, cam.e); const tx = msx + (cx - msx) * cam.e, ty = msy + (cy - msy) * cam.e;
+      csc = uz * Math.pow(cam.f, cam.e); const wp = shrink ? Math.min(1, cam.e / Math.min(1, shrink.e0 || 1)) : cam.e;   // v1.1.386: the circle starts exactly where the view had it
+      const tcx = cx + (shrink ? panX : 0), tcy = cy + (shrink ? panY : 0), tx = msx + (tcx - msx) * wp, ty = msy + (tcy - msy) * wp;
       ox = tx - m.x * csc; oy = ty - m.y * csc;
     }
     x.setTransform(DPR * csc, 0, 0, DPR * csc, DPR * ox, DPR * oy);
@@ -701,7 +706,7 @@
         grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
         if (grow.t >= 1) { const name = g.go, c = g.pair || g.shown || (g.ci !== undefined ? g.ci : g.c); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
-      if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.t >= 1) shrink = null; }
+      if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.p0) { const q = Math.min(1, Math.pow(1 - shrink.t, 3) / Math.min(1, shrink.e0 || 1)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
@@ -767,8 +772,10 @@
         if (q.mode === 'open' && grow && grow.manual) { if (grow.t > .33) grow.manual = false; else { grow.manual = false; grow.back = true; } }
         // v1.0.357 (Ofir 03:15): two fingers both on one marble resize it again; a spread with the fingers around a marble
         // that opens a screen, past 1.6 times, opens that screen
-        // v1.1.384 (Ofir 04:11): a pinch only zooms and moves the view, steadily, with no jumps: it never goes Back or opens
-        // a screen by itself. Back is the Back marble.
+        // v1.1.384 (Ofir 04:11): a pinch only zooms and moves the view, steadily, with no jumps, and never opens a screen.
+        // v1.1.386 (Ofir 04:14): let go below 0.6 on a screen past the first and it goes Back, with the Back zoom, carrying on
+        // from exactly where the pinch left the view
+        if (q.mode === 'zoom' && stack.length > 1 && uz < .6 && !grow && !shrink) goBack(uz);
       }
       return;
     }

@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.386 (2026-12-25)
+Back is one smooth zoom from wherever you are (Ofir 04:14-04:15):
+- **From the current view:** tapping Back, a two-finger tap or a pinch out now starts from the view exactly as you left it, zoomed in, zoomed out or moved. It plays the opening zoom in reverse into the marble you came from, with no jump to the starting position first. You land on the previous screen as it was, marbles in place.
+- **Pinch to go Back:** let go of a pinch below about 0.6 of full size on a screen past the first and it goes Back that way. Above that, the view stays where you leave it. The camera keeps running until the scan screen has actually left.
+
 ## v1.1.385 (2026-12-25)
 The scanner's lens swap is hidden now (Ofir 04:12). An iPhone lets a web page use only one camera at a time, so 1 and 0.5 can't run together. What you see stays the same instead. When the scanner tries 0.5, its picture is enlarged twice as much, so it shows the same view as 1. At each swap, the last picture stays on screen until the other camera's first picture arrives, then fades over in a quarter of a second, so there's no black flash or jump. The steady zoom from v1.1.384 stays.
 
