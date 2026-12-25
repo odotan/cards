@@ -1,10 +1,15 @@
-// v1.0.352 (Ofir 03:04): one list of the settings and their defaults, the same for the app and the puck. The app reads
+// v1.0.352 (Ofir 03:04), v1.0.353: sleep timings and sleep sounds (Ofir 03:06): one list of the settings and their defaults, the same for the app and the puck. The app reads
 // it here; the puck's build reads the JSON between the two markers below (esp32/tools can parse it), so a change to a
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
   "caps": { "default": 0, "values": [0, 1], "names": ["Normal", "Capitals"], "screen": "Display > Letters" },
   "inertia": { "default": 3, "values": [1, 2, 3, 4, 5], "drag": [7.0, 5.0, 3.2, 2.1, 1.3], "screen": "Display > Inertia" },
-  "tapzoom": { "default": 30, "values": [10, 20, 30, 50, 100, 200], "screen": "Display > Double-tap zoom" }
+  "tapzoom": { "default": 30, "values": [10, 20, 30, 50, 100, 200], "screen": "Display > Double-tap zoom" },
+  "dim_on": { "default": 1, "values": [0, 1], "screen": "Display > Screensaver" },
+  "dim_s": { "default": 20, "note": "seconds with no touch before the screen dims and the eyes fall asleep" },
+  "off_on": { "default": 1, "values": [0, 1] },
+  "off_s": { "default": 40, "note": "seconds after dimming before the screen goes dark (the puck turns it off)" },
+  "sleep_sounds": { "default": 1, "values": [0, 1], "names": ["Off", "On"], "screen": "Sound > Sleep sounds" }
 };
 /* END-SHARED-SETTINGS-JSON */

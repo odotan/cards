@@ -18,12 +18,56 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
   function toggleCaps() { putSet('caps', capsOn() ? 0 : 1); const b = balls.find(q => q.label === 'Letters'); if (b) b.note = capsOn() ? 'Capitals' : 'Normal'; }
   function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
+  // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
+  // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
+  // wakes. While asleep, soft sleeping sounds play (Display > Sleep sounds), made here with Web Audio, no recordings.
+  let idle = 0, asleep = 0, wokeAt = 0, actx = null, snore = null;
+  function poke(e) { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); stopSnore(); } if (!actx && e && e.type === 'pointerdown') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) {} } else if (actx && actx.state === 'suspended') actx.resume(); }
+  function noiseBuf() { const n = actx.sampleRate * 2, b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = .97 * last + .03 * (Math.random() * 2 - 1); d[i] = last * 4; } return b; }
+  function breath(t0) {   // one breath: a soft rising in, a little pause, a sighing out
+    const src = actx.createBufferSource(); src.buffer = snore.buf; src.loop = true;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .7; const gn = actx.createGain(); gn.gain.value = 0;
+    src.connect(f); f.connect(gn); gn.connect(snore.out);
+    f.frequency.setValueAtTime(700, t0); f.frequency.linearRampToValueAtTime(900, t0 + 1.5); f.frequency.setValueAtTime(520, t0 + 1.8); f.frequency.exponentialRampToValueAtTime(260, t0 + 4.2);
+    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.35, t0 + 1.5); gn.gain.linearRampToValueAtTime(.05, t0 + 1.75);
+    gn.gain.linearRampToValueAtTime(.55, t0 + 1.95); gn.gain.exponentialRampToValueAtTime(.001, t0 + 4.2);
+    src.start(t0); src.stop(t0 + 4.4);
+  }
+  function hum(t0) {   // now and then a sweet sleepy "mmm"
+    const o = actx.createOscillator(), gn = actx.createGain(), v = actx.createOscillator(), vg = actx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(230, t0); o.frequency.exponentialRampToValueAtTime(170, t0 + .9); v.frequency.value = 5.5; vg.gain.value = 4; v.connect(vg); vg.connect(o.frequency);
+    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.08, t0 + .12); gn.gain.exponentialRampToValueAtTime(.001, t0 + 1); o.connect(gn); gn.connect(snore.out);
+    o.start(t0); v.start(t0); o.stop(t0 + 1.05); v.stop(t0 + 1.05);
+  }
+  function rustle(t0) {   // tossing and turning: a few soft brushes of noise
+    for (let i = 0; i < 3; i++) { const src = actx.createBufferSource(); src.buffer = snore.buf; const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400 + i * 300; f.Q.value = 1.2; const gn = actx.createGain(), s0 = t0 + i * .22;
+      gn.gain.setValueAtTime(0, s0); gn.gain.linearRampToValueAtTime(.25, s0 + .06); gn.gain.exponentialRampToValueAtTime(.001, s0 + .3); src.connect(f); f.connect(gn); gn.connect(snore.out); src.start(s0, Math.random()); src.stop(s0 + .35); }
+  }
+  function startSnore() {
+    if (!actx || snore || getSet('sleep_sounds') !== 1 || calm) return;
+    if (actx.state === 'suspended') actx.resume();
+    const out = actx.createGain(); out.gain.value = .22; out.connect(actx.destination);
+    snore = { buf: noiseBuf(), out, n: 0, timer: 0 };
+    const next = () => { if (!snore) return; const t = actx.currentTime + .05; breath(t); snore.n++;
+      if (snore.n % 4 === 2) hum(t + 4.3); if (snore.n % 7 === 5) rustle(t + 4.4);
+      snore.timer = setTimeout(next, 5200 + Math.random() * 900); };
+    next();
+  }
+  function stopSnore() { if (!snore) return; clearTimeout(snore.timer); try { snore.out.gain.setTargetAtTime(0, actx.currentTime, .08); const o = snore.out; setTimeout(() => o.disconnect(), 400); } catch (e) {} snore = null; }
+  function sleepTick(dt) {
+    idle += dt;
+    const dimS = getSet('dim_s'), offS = getSet('off_s');
+    const lvl = getSet('dim_on') === 1 && idle > dimS ? (getSet('off_on') === 1 && idle > dimS + offS ? 2 : 1) : 0;
+    if (lvl && !asleep) startSnore();
+    asleep = lvl;
+  }
+  function toggleSleepSounds() { putSet('sleep_sounds', getSet('sleep_sounds') === 1 ? 0 : 1); if (getSet('sleep_sounds') !== 1) stopSnore(); else if (asleep) startSnore(); const b = balls.find(q => q.label === 'Sleep sounds'); if (b) b.note = getSet('sleep_sounds') === 1 ? 'On' : 'Off'; }
   const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
   // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
   const STEPS = [10, 20, 30, 50, 100, 200];
@@ -90,7 +134,8 @@
     display: () => ({ zoom: 1.3, title: 'DISPLAY', sub: 'Tap one to change it', balls: [
       { label: 'Letters', r: 54, c: 0, note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
       { label: 'Inertia', r: 50, c: 2, note: String(inertia() + 1), act: nextInertia },
-      { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
+      { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep },
+      { label: 'Sleep sounds', r: 46, c: 4, note: getSet('sleep_sounds') === 1 ? 'On' : 'Off', act: toggleSleepSounds }] }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
@@ -135,7 +180,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
-  let lastDt = 0, circGrad = null;
+  let lastDt = 0, circGrad = null, dimNow = 0;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
@@ -156,6 +201,7 @@
     document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
     addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
     document.addEventListener('mouseleave', () => { look.ptr = null; });
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; drag = down = null; });
@@ -379,12 +425,18 @@
   }
   function eyes(cx, cy) {
     // v1.0.331: each eye is always a true circle; a blink is a lid that slides down inside it, and the pupil stays inside the white
-    const r = 15 * k(), gap = 8 * k(), lid = calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI);
+    const r = 15 * k(), gap = 8 * k(), lid = asleep ? 1 : calm ? 0 : Math.sin(Math.min(1, look.blink) * Math.PI);
     for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
       x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = '#E6ECF7'; x.fill(); x.clip();
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
       if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
-      x.restore(); }
+      x.restore();
+      if (asleep) { x.strokeStyle = '#E6ECF7'; x.lineWidth = 2 * k(); x.lineCap = 'round'; x.beginPath(); x.arc(ex, cy - r * .1, r * .55, .15 * Math.PI, .85 * Math.PI); x.stroke(); } }
+    if (asleep) {   // little z's drifting up from the sleeping eyes
+      const t = performance.now() / 1000; x.fillStyle = '#E6ECF7'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (let i = 0; i < 3; i++) { const p = ((t * .35 + i / 3) % 1); x.globalAlpha = Math.sin(p * Math.PI) * .9; x.font = '600 ' + Math.round((10 + p * 10) * k()) + 'px Inter, system-ui, sans-serif'; x.fillText('z', cx + r * 2.2 + p * 26 * k(), cy - r - p * 46 * k()); }
+      x.globalAlpha = 1;
+    }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
@@ -455,6 +507,7 @@
   function loop(t) {
     if (!visible()) { running = false; return; }
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
+    sleepTick(raw);
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + raw / .3); D = Dfrom + (Dto - Dfrom) * ease(zt); }
@@ -469,13 +522,17 @@
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }
-    draw(); requestAnimationFrame(loop);
+    draw();
+    dimNow += ((asleep === 2 ? .82 : asleep === 1 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
+    if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
+    requestAnimationFrame(loop);
   }
 
   /* ---------- touch: drag any marble; a quick tap (under 0.4 s, under 10 px) presses it ---------- */
   function pt(e) { const r = cv.getBoundingClientRect(); return toWorld(e.clientX - r.left, e.clientY - r.top); }
   const gap2 = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
   function pdown(e) {
+    if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, on = drag ? drag.b : [...touches.values()].map(under).find(Boolean) || null; if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1 }; pinch.mode = !pinch.b ? 'zoom' : pinch.b.go && !calm ? 'open' : 'resize'; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }

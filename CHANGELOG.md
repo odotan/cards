@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.353 (2026-12-25)
+The eyes fall asleep, with the puck's timings (Ofir 03:06):
+- **Asleep:** after 20 seconds with no touch, mouse or key, the screen dims, the eyes close into sleepy curves and little z's drift up from them. 40 seconds later the screen goes darker still, as the puck turns its screen off. Any touch, mouse move or key wakes them, and the touch that wakes them does nothing else.
+- **Sleep sounds:** while asleep, soft sleeping sounds play: slow, gentle breaths in and out, now and then a sweet sleepy "mmm", and sometimes a little tossing and turning. They are made in the page with Web Audio, with no recordings, and stop the moment the eyes wake. A browser only plays sound after the first touch, so they start once you have tapped the page.
+- **Settings:** Display has a new Sleep sounds marble, On by default. The timings and this setting are in the shared settings list with the puck's names: dim after 20 s, dark 40 s later.
+
 ## v1.0.352 (2026-12-25)
 Same settings and defaults as the puck (Ofir 03:04):
 - **Display:** Settings now has a Display marble, as on the puck, holding Letters, Inertia and Double-tap zoom. Tap one to change it; its choice shows under its name.
