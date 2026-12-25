@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.378 (2026-12-25)
+- **Scan window centred (Ofir 03:56):** the round camera view sits exactly in the middle of the circle.
+- **Camera buttons back, iOS style (Ofir 03:57):** the lens picker and the camera swap are back at the bottom of the round window. The picker has no frame round it, as in the iPhone Camera app: the lenses not in use are plain numbers, and the one in use has its number and × in a grey circle. Every scan in the circle view uses this one window.
+- **One style list (Ofir 03:57):** the new file shared/styles.js describes how the parts look: the biggest marble size, Back, the outer circle, the version label, the picker, icons, the scan view and QR codes. The circle reads its marble size cap, Back size, picker and version label from it, and the puck can read the same list. New screens take their looks from it.
+
 ## v1.1.377 (2026-12-25)
 The scan window is only the round camera view now (Ofir 03:55). The square guide, the text and the camera buttons are gone from inside it. When a code is found, its outline still lights up. If the camera can't start, for example with no permission, the reason shows under the circle instead.
 

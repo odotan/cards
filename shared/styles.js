@@ -1,0 +1,19 @@
+/* v1.1.378 (Ofir 2026-12-25 03:57): "We should really, really, really have, like style sheets describing how things
+   should look, and we should only refer to those style sheets."
+   One list of how the app's parts look, for the app (js/circle.js reads it) and the puck build (its copy step reads the
+   JSON between the markers, as with shared/settings.js). New screens take their looks from here. Sizes are in the
+   app's units (a 390-wide phone; the puck scales them to its 360 screen). Colours named base_* come from the palette's
+   base pair (shared/settings.js has the default pair). */
+/* SHARED-STYLES-JSON */
+window.SHARED_STYLES = {
+  "marble": { "max_r": 82, "min_label_px": 13, "shade": "soft sheen: lighter at upper left, a little darker at the rim", "colours": "no two on a screen look alike, none like the screen's own colour" },
+  "back": { "r": 36, "place": "bottom centre of the circle", "gap": 8, "look": "outline ring and a left chevron in the screen's writing colour" },
+  "outer_circle": { "scale": 10, "colour": "base_light" },
+  "home_circle": { "colour": "base_dark" },
+  "version_label": { "place": "bottom right of the screen, inside the safe area", "inset": 10, "font_px": 12, "weight": 600, "colour": "base_dark", "background": "#EEF2FA", "radius": 9, "pad": [4, 7], "text": "number only, no v" },
+  "picker": { "frame": "none", "gap": 10, "off": { "size": 30, "background": "transparent", "colour": "#FFFFFFD9", "font_px": 12 }, "on": { "size": 40, "background": "#5A5F6ACC", "colour": "#FFFFFF", "font_px": 13, "mark": "\u00d7" }, "note": "like the iOS camera zoom picker: unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it" },
+  "icons": { "style": "plain line", "stroke": 1.6, "colour": "the card's writing colour", "close": "X with no circle" },
+  "scan_view": { "shape": "circle", "centre": "the circle's centre", "diameter": "min(circle radius x 1.25, screen width - 24, screen height x 0.5)", "show": ["camera picture", "outline round a found code", "lens picker", "camera swap"], "never": ["square guide", "text", "zoom button"], "messages": "under the circle, not in the window" },
+  "qr_display": { "modules": "base_dark", "background": "base_light", "quiet_zone": 4, "note": "one QR, two at most" }
+};
+/* END-SHARED-STYLES-JSON */

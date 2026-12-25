@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.377';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.378';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -956,7 +956,7 @@
        the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
-      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'js/page.js', 'module:js/libraries.js',
+      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'js/page.js', 'module:js/libraries.js',
       'module:js/wallet.js', 'css/wallet-ui.css', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle.js']);
   </script>
   <script>

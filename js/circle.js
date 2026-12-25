@@ -116,7 +116,8 @@
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const MAX_R = 82;
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {};
+  const MAX_R = STM.max_r || 82;
   const TIME_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 0];
   const timeGet = w => w === 'sleep' ? (getSet('dim_on') === 1 ? getSet('sleep_s') : 0) : w === 'dim' ? getSet('dim_s') : (getSet('off_on') === 1 ? getSet('off_s') : 0);
   function timeNote(w) { const v = timeGet(w); if (!(v > 0)) return 'Off'; const t = v >= 60 && v % 60 === 0 ? (v / 60) + ' min' : v + ' s'; return w === 'sleep' ? 'after ' + t : '+' + t; }
@@ -322,7 +323,7 @@
   }
   function camStop() { if (camView) { try { camView.stop(); } catch (e) {} } camView = null; if (camBox) camBox.remove(); camBox = null; }
   function placeCam() {
-    if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2, cy = H / 2 - R * .08;
+    if (!camBox) return; const R = D / 2 * uz, d = Math.min(R * 1.25, W - 24, H * .5), cx = W / 2, cy = H / 2;   // v1.1.378: centred in the circle
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
     camBox.hidden = busy() || zt < 1;
   }
@@ -353,6 +354,13 @@
     verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.setAttribute('aria-hidden', 'true'); verEl.textContent = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace(/^v/, '') : '';
     root.append(cv, hits, ed, below, verEl); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
+    // v1.1.378: the picker and the version label take their looks from shared/styles.js
+    try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
+      css.textContent = '#cz_cam .w_cams{background:none;padding:0;gap:' + (pk.gap || 10) + 'px}' +
+        '#cz_cam .w_camB{width:' + (off.size || 30) + 'px;height:' + (off.size || 30) + 'px;background:' + (off.background || 'transparent') + ';color:' + (off.colour || '#fff') + ';font-size:' + (off.font_px || 12) + 'px}' +
+        '#cz_cam .w_camB.w_sel{width:' + (on.size || 40) + 'px;height:' + (on.size || 40) + 'px;background:' + (on.background || '#5A5F6ACC') + ';color:' + (on.colour || '#fff') + ';font-size:' + (on.font_px || 13) + 'px}' +
+        '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;background:' + (vl.background || '#EEF2FA') + ';border-radius:' + (vl.radius || 9) + 'px}';
+      document.head.append(css); } catch (e) {}
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
@@ -408,7 +416,7 @@
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
-    const list = cur.balls.slice(); if (stack.length > 1 && !cur.noBack) list.push({ label: 'Back', r: 36, back: true, act: goBack });
+    const list = cur.balls.slice(); if (stack.length > 1 && !cur.noBack) list.push({ label: 'Back', r: (ST.back && ST.back.r) || 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
@@ -639,7 +647,7 @@
       cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
       y += rows * lh * k();
     }
-    if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy - R * .08 + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
