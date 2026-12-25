@@ -17,15 +17,16 @@ window.SHARED_SETTINGS = {
 };
 /* END-SHARED-SETTINGS-JSON */
 
-/* v1.0.368 (Ofir 2026-12-25 03:37): the base colours, fixed in code. They never change with a palette of your own.
+/* v1.0.368 (Ofir 2026-12-25 03:37): the default base colours, fixed in code.
+   v1.0.371 (Ofir 03:39): each palette has its own base pair; these two are the default pair, used by Pastels.
    Ofir names them Base blue and Base light blue. They are Deep Blue from Apple's iPhone 17 Pro colours, picked for the
    card colours in v1.0.134; since v1.0.142 the Generate button has always been Base blue with Base light blue writing. Base blue is the
    Generate button and the first screen's circle, the light one is the page, the Generate button's writing and the
    big circle outside. */
 /* SHARED-COLORS-JSON */
 window.SHARED_COLORS = {
-  "base_blue": "#1C2840",
-  "base_light_blue": "#C8D3EA",
+  "default_base_blue": "#1C2840",
+  "default_base_light_blue": "#C8D3EA",
   "from": "Deep Blue, iPhone 17 Pro"
 };
 /* END-SHARED-COLORS-JSON */

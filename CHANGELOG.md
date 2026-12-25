@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.371 (2026-12-25)
+Fix for v1.0.370: the default base pair in the shared settings file is now named default_base_blue and default_base_light_blue, the names the circle reads, so the first screen's circle and the page get their colours again. Each palette brings its own base pair; these two are the default, used by Pastels.
+
 ## v1.0.370 (2026-12-25)
 Colors works as on the puck (Ofir 03:26-03:41):
 - **Colors:** no title. Your palette shows as a row of small dots, the base pair first, with three marbles: Palettes, Make one and My colors.

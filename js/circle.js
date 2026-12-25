@@ -15,7 +15,7 @@
   // first screen's circle takes the dark one, the page and the big circle outside take the light one. The default pair,
   // fixed in shared/settings.js, is Base blue and Base light blue; picking another palette brings its own pair.
   const BASE = window.SHARED_COLORS || { default_base_blue: '#1C2840', default_base_light_blue: '#C8D3EA' };
-  const DEFAULT_BASE = [BASE.default_base_light_blue, BASE.default_base_blue], BASE_KEY = 'phraseToSeed.base';
+  const DEFAULT_BASE = [BASE.default_base_light_blue || '#C8D3EA', BASE.default_base_blue || '#1C2840'], BASE_KEY = 'phraseToSeed.base';
   const curBase = () => { try { const q = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c))) return q; } catch (e) {} return DEFAULT_BASE.slice(); };
   let BACK_C, NAVY, NAVY_LIGHT;
   function useBase(q) {
