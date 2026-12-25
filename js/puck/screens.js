@@ -9,6 +9,14 @@
   const next = k => { const vs = S[k].values, i = vs.indexOf(get(k)); put(k, vs[(i + 1) % vs.length]); };
   const onOff = k => get(k) ? 'On' : 'Off';
   const setting = (label, k, r, note) => ({ label, r, note: note || (() => S[k].names ? S[k].names[S[k].values.indexOf(get(k))] : String(get(k))), act: () => next(k) });
+  // The wallet being made or opened: the poem or typed words, and how many seed words. Kept in this page only.
+  const W = window.PUCK_WALLET = window.PUCK_WALLET || { poem: null, text: '', words: 12, from: '' };
+  const P = () => window.PUCK_POEM, UI = () => window.PUCK_UI;
+  let swapping = null, swapShown = [];
+  const strength = (bits, words) => { const need = words === 24 ? 256 : 128; return bits >= need ? 'Strong enough for ' + words + ' words' : Math.round(bits) + ' of ' + need + ' bits: add a line'; };
+  // a rough strength for typed text: up to 14.3 bits for each different word
+  const typedBits = t => { const ws = new Set(window.PUCK_SEED.cleanPhrase(t).split(' ').filter(Boolean)); let b = 0; for (const w of ws) b += Math.min(14.3, 2.2 * w.length); return b; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   window.PUCK_SCREENS = {
     home: () => ({ eyes: true, balls: [
       { label: 'Create a wallet', r: 82, c: 0, go: 'create' },
@@ -22,8 +30,27 @@
     any: () => ({ title: 'Any text', balls: [
       { label: 'Make a poem', r: 82, go: 'poem' },
       { label: 'Type my own', r: 64, go: 'type' }] }),
-    poem: () => ({ title: 'Your poem' }),
-    type: () => ({ title: 'Your words' }),
+    // Your poem: tap any underlined word to swap it (Ofir 04:23: "I cannot touch it to edit it")
+    poem: () => { if (!W.poem) W.poem = P().make(W.words); const p = W.poem, ok = P().bits(p) >= p.target;
+      return { title: 'Your poem', lines: () => P().lineParts(p), note: () => 'Tap a word to swap it. ' + strength(P().bits(p), p.words),
+        onWord: (slot, spot) => { swapping = slot; UI().openFrom('swap', spot); },
+        balls: [ok ? { label: 'Use this poem', r: 66, go: 'writeit', pre: true } : { label: 'Add a line', r: 62, act: () => { P().addPair(p); UI().refresh(); } },
+          { label: 'Another poem', r: 50, act: () => { W.poem = P().make(W.words); UI().refresh(); } }] }; },
+    // the words a tapped word could become, from its own list
+    swap: () => { const p = W.poem, s = swapping; if (!p || !s) return { title: 'Swap a word' };
+      if (!swapShown.length || !swapShown.includes(s.text)) swapShown = [s.text, ...shuffle(P().swapOptions(p, s).filter(x => x !== s.text)).slice(0, 6)];
+      const pickWord = w => { P().swap(p, s, w); swapShown = []; UI().back(); };
+      return { title: 'Swap ' + s.text, note: 'A changed poem makes a different seed, so write down the poem as it ends up.', balls: [
+        { label: 'Keep ' + s.text, r: 50, act: () => { swapShown = []; UI().back(); } },
+        ...swapShown.slice(1).map(w => ({ label: w, r: 40, act: () => pickWord(w) })),
+        { label: 'Others', r: 34, act: () => { swapShown = []; UI().refresh(); } }] }; },
+    writeit: () => ({ title: 'Write it down', lines: () => (W.poem ? P().lineParts(W.poem) : [[{ text: W.text }]]).map(l => l.map(x => ({ text: x.text }))),
+      note: 'On paper, by hand or printed, exactly as it is here', balls: [
+        { label: 'I wrote it down', r: 66, go: 'wallet' }] }),
+    type: () => ({ title: 'Your words', editor: { get: () => W.text, set: v => { W.text = v; W.poem = null; }, hint: 'Type any words' },
+      note: () => W.text.trim() ? strength(typedBits(W.text), W.words) : 'Any text works. Each change makes a different seed.',
+      balls: W.text.trim() ? [{ label: 'Use these words', r: 66, go: 'writeit' }] : [] }),
+    wallet: () => ({ title: 'Your wallet' }),
     mnem: () => ({ title: 'Mnemonic phrase', balls: [
       { label: '12 words', r: 80, go: 'words' },
       { label: '24 words', r: 62, go: 'words' }] }),

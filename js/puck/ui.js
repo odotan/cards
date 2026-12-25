@@ -62,7 +62,8 @@
     const d = window.PUCK_SCREENS[name](), paper = from ? from.fill : BASE[1], ink = from ? from.ink : BASE[0];
     const balls = (d.balls || []).map(marble);
     if (d.back !== false && from) balls.push(marble({ label: '', r: ST.back.r, back: true, fill: paper, ink }));
-    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from };
+    const s = { name, title: d.title || '', paper, ink, balls, eyes: !!d.eyes, from, def: d, lines: d.lines || null, editor: d.editor || null, hits: [], band: d.editor ? 20 : d.note ? -100 : -128 };
+    if (s.lines) layoutText(s);
     paint(balls.filter(b => !b.back), paper);
     for (const b of balls) b.r = Math.min(b.r, ST.marble.max_r);
     settle(s, false); return s;
@@ -97,7 +98,7 @@
         if (rv < 0) { const q = rv * .72; a.vx += nx * q * fa; a.vy += ny * q * fa; b.vx -= nx * q * fb; b.vy -= ny * q * fb; } }
     }
     // the eyes and the title keep their band at the top of the circle clear of marbles
-    const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : s.title ? -128 : -999;
+    const top = s.eyes ? ST.eyes.y * 180 + ST.eyes.r * 180 + 10 : (s.lines || s.editor || s.def.note) ? s.band : s.title ? -128 : -999;
     for (const b of bs) { if (b.back || (drag && drag.b === b)) continue; if (b.y - b.r < top) { b.y = top + b.r; if (b.vy < 0) b.vy *= -.5; } }
     for (const b of bs) { if (b.back) continue; const d = Math.hypot(b.x, b.y), m = 180 - b.r - 4; if (d > m) { b.x *= m / d; b.y *= m / d; const n = (b.vx * b.x + b.vy * b.y) / (d * d); if (n > 0) { b.vx -= 1.72 * n * b.x; b.vy -= 1.72 * n * b.y; } } }
   }
@@ -114,6 +115,18 @@
   const camInParent = (c, b) => ({ z: c.z * 180 / b.r, x: b.x + c.x * b.r / 180, y: b.y + c.y * b.r / 180 });
   const clampCam = () => { const lim = Math.max(0, 180 * (1 - 1 / cam.z)) + (cam.z < 1 ? 1800 : 0); const d = Math.hypot(cam.x, cam.y); if (d > lim) { cam.x *= lim / d; cam.y *= lim / d; } };
 
+  // open a screen from a spot that isn't a marble, like a word of a poem: the new screen takes the inverse of the
+  // screen it comes from, so it still reads as part of it
+  function openFrom(name, spot) {
+    const s = stack[stack.length - 1]; open(Object.assign({ go: name, fill: s.ink, ink: s.paper, label: '', vx: 0, vy: 0, spot: true }, spot));
+  }
+  // build a screen's marbles again (after a change), keeping the ones with the same label where they are
+  function refresh(s) {
+    s = s || stack[stack.length - 1]; const old = new Map(s.balls.map(b => [b.label, b])), n = build(s.name, s.from);
+    n.balls = n.balls.map(b => { const o = old.get(b.label); return o ? Object.assign(o, { note: b.note, act: b.act, go: b.go }) : b; });
+    paint(n.balls.filter(b => !b.back && !old.has(b.label)), s.paper);
+    Object.assign(s, { balls: n.balls, lines: n.lines, def: n.def, band: n.band, textPx: n.textPx }); if (s.lines) layoutText(s);
+  }
   function open(b) {
     if (anim) return;
     const s = stack[stack.length - 1], child = build(b.go, b);
@@ -133,7 +146,7 @@
     anim.t = Math.min(1, anim.t + dt / anim.ms); cam = lerpCam(anim.from, anim.to, ease(anim.t));
     if (anim.t < 1) return;
     if (anim.kind === 'open') { stack.push(anim.child); cam = { z: 1, x: 0, y: 0 }; popIn(anim.child); }
-    else cam = { z: 1, x: 0, y: 0 };
+    else { cam = { z: 1, x: 0, y: 0 }; anim = null; refresh(stack[stack.length - 1]); return; }
     anim = null;
   }
   // double tap: a smooth zoom round the tapped spot (same easing and time as open), at full zoom back to straight
@@ -142,6 +155,36 @@
     const to = { z, x: w[0] - (px - W / 2) / (z * U), y: w[1] - (py - H / 2) / (z * U) };
     if (z <= 1.001 && z >= .999) { to.x = 0; to.y = 0; }
     anim = { kind: 'zoom', from: { ...cam }, to, t: 0, ms: ST.open.ms / 1000 };
+  }
+
+  // ---- text in a circle (a poem, the words to write down): lines fit the circle's width where they sit, and each
+  // word that came from a list can be tapped ----------------------------------------------------------------------
+  const TEXT_TOP = -118, FONT = '-apple-system, Helvetica, Arial, sans-serif';
+  function layoutText(s) {
+    const L = s.lines(), n = L.length; cx.save();
+    let px = 19;
+    for (; px > 8; px -= .5) {
+      cx.font = '500 ' + px + 'px ' + FONT; let ok = true, y = TEXT_TOP + px;
+      for (const line of L) { const w = cx.measureText(line.map(x => x.text).join(' ')).width, half = Math.sqrt(Math.max(0, 172 * 172 - y * y)); if (w > half * 2 - 14) { ok = false; break; } y += px * 1.45; }
+      if (ok && y < 30) break;
+    }
+    s.textPx = px; s.band = TEXT_TOP + px * 1.45 * n + px + 8; cx.restore();
+  }
+  function drawText(s, ox, oy, k) {
+    const L = s.lines(), px = s.textPx; s.hits = [];
+    cx.font = '500 ' + px * k + 'px ' + FONT; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+    let y = TEXT_TOP + px;
+    for (const line of L) {
+      const full = line.map(x => x.text).join(' '), w = cx.measureText(full).width / k; let x = -w / 2;
+      for (const part of line) {
+        const pw = cx.measureText(part.text).width / k;
+        if (part.slot && s.def.onWord) { cx.fillStyle = s.ink; cx.globalAlpha = .16; cx.fillRect(ox + x * k, oy + (y + px * .62) * k, pw * k, Math.max(1, 1.2 * k)); cx.globalAlpha = 1;
+          s.hits.push({ x: x + pw / 2, y, w: pw, h: px * 1.4, slot: part.slot }); }
+        cx.fillStyle = s.ink; cx.fillText(part.text, ox + x * k, oy + y * k);
+        x += pw + cx.measureText(' ').width / k;
+      }
+      y += px * 1.45;
+    }
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
@@ -170,6 +213,8 @@
     if (!inner) return;
     if (s.eyes) drawEyes(ox, oy, k, s);
     else if (s.title) words(s.title.toUpperCase(), ox, oy - 150 * k, Math.max(9, ST.title.px * 180 * k), s.ink, 240 * k, ST.title.weight);
+    if (s.lines) drawText(s, ox, oy, k);
+    if (s.def.note) words(typeof s.def.note === 'function' ? s.def.note() : s.def.note, ox, oy + (s.band - (s.lines || s.editor ? 4 : 13)) * k, 10.5 * k, s.ink, (s.lines || s.editor ? 250 : 210) * k, 500);
     for (const b of s.balls) {
       let sc = 1; if (b.popAt) { const u = (t - b.popAt) / (ST.pop.ms / 1000); if (u < 0) continue; if (u >= 1) { b.popAt = 0; } else sc = u < .7 ? ST.pop.overshoot * ease(u / .7) : ST.pop.overshoot - (ST.pop.overshoot - 1) * ease((u - .7) / .3); }
       const x = ox + b.x * k, y = oy + b.y * k, r = b.r * k * sc;
@@ -216,6 +261,7 @@
       drawScreen(ch, p[0], p[1], br, anim.kind === 'back', t);
       if (anim.kind === 'open' && anim.t < .35) { cx.globalAlpha = 1 - anim.t / .35; words(b.label, p[0], p[1], Math.max(ST.marble.min_label_px * U, b.r * ST.marble.label_px * U) * cam.z, b.ink, br * 1.55); cx.globalAlpha = 1; }
     }
+    placeEditor();
     requestAnimationFrame(frame);
   }
 
@@ -250,7 +296,9 @@
     const was = drag; drag = null;
     if (moved > 10 || !quick || anim) return;
     const b = hit(p.x, p.y), t = now();
-    if (!b) { if (t - lastTap.t < .3 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { lastTap.t = 0; zoomAt(p.x, p.y, cam.z >= 2.99 ? 1 : cam.z * (1 + getSet('tapzoom') / 100)); }
+    if (!b) { const s = stack[stack.length - 1], w = toWorld(p.x, p.y), h = s.hits.find(q => Math.abs(w[0] - q.x) <= q.w / 2 + 3 && Math.abs(w[1] - q.y) <= q.h / 2);
+      if (h) { s.def.onWord(h.slot, { x: h.x, y: h.y, r: Math.max(8, h.w / 2) }); return; }
+      if (t - lastTap.t < .3 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { lastTap.t = 0; zoomAt(p.x, p.y, cam.z >= 2.99 ? 1 : cam.z * (1 + getSet('tapzoom') / 100)); }
       else lastTap = { t, x: p.x, y: p.y }; return; }
     if (b.back) return back();
     if (b.go) return open(b);
@@ -260,9 +308,27 @@
   function aimEyes(px, py) { const s = stack[stack.length - 1]; if (!s || !s.eyes) return; const w = toWorld(px, py), dx = w[0], dy = w[1] - ST.eyes.y * 180, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 60) * 5; eye.tx = dx / d * k; eye.ty = dy / d * k; }
   function wake() {}
 
+  // ---- typing: a real text box laid over the circle while a screen with an editor is open and still -------------------
+  let ta = null;
+  function placeEditor() {
+    const s = stack[stack.length - 1], on = !!(s && s.editor && !anim && cam.z === 1);
+    if (!ta && on && document.createElement) {
+      ta = document.createElement('textarea'); ta.id = 'typer'; ta.spellcheck = false; ta.autocapitalize = 'off'; ta.setAttribute('autocomplete', 'off');
+      Object.assign(ta.style, { position: 'fixed', border: 'none', outline: 'none', resize: 'none', background: 'transparent', textAlign: 'center', font: '500 16px ' + FONT, padding: '0' });
+      ta.addEventListener('input', () => { const t = stack[stack.length - 1]; if (t.editor) { t.editor.set(ta.value); refresh(t); } });
+      document.body.appendChild(ta);
+    }
+    if (!ta) return;
+    if (!on) { if (ta.style.display !== 'none') { ta.blur(); ta.style.display = 'none'; } return; }
+    if (ta.style.display === 'none' || ta.dataset.for !== s.name) { ta.value = s.editor.get(); ta.dataset.for = s.name; }
+    const o = S(0, 0), w = 270 * U, h = 120 * U;
+    Object.assign(ta.style, { display: 'block', left: (o[0] - w / 2) + 'px', top: (o[1] - 112 * U) + 'px', width: w + 'px', height: h + 'px', color: s.ink, caretColor: s.ink });
+    ta.placeholder = s.editor.hint || '';
+  }
+
   // ---- start -------------------------------------------------------------------------------------------------------
   addEventListener('resize', resize);
   document.documentElement.style.setProperty('--light', BASE[0]); document.documentElement.style.setProperty('--dark', BASE[1]);
   resize(); stack.push(build('home', null)); popIn(stack[0]); requestAnimationFrame(frame);
-  window.PUCK_UI = { stack, getSet, open, back, build, palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
+  window.PUCK_UI = { stack, getSet, open, openFrom, refresh, back, build, top: () => stack[stack.length - 1], palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
 })();

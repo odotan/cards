@@ -2,6 +2,24 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.7 (2026-12-25)
+Create a wallet, written new: Any text, Your poem, Swap a word, Your words and Write it down (1.2.6 was the puck's).
+
+- Your poem: a new poem maker for 1.2. It writes rhyming pairs of lines about one person or animal, from the big word lists with no joined words. Every pick is fair among the words still free and counted, so a poem is exactly as strong as the seed needs: 128 bits for 12 words. Another poem makes a new one.
+- Tap any word to swap it (Ofir 04:23: "I cannot touch it to edit it"). The words you can tap are underlined. A tap zooms into Swap, in the poem's inverse colours, with the word now, six others from the same list (for a rhyme, the same rhyme family) that aren't used elsewhere in the poem, and Others for six more. A word you pick yourself counts no bits, since it's your choice and not chance. If that leaves the poem short, Use this poem gives way to Add a line, which adds one more pair. The Change a word marble is gone.
+- Your words: type any text in the circle, with its strength under it, then Use these words.
+- Write it down: the poem or words to copy on paper, by hand or printed, then I wrote it down, which opens Your wallet. Your wallet comes next.
+- Screens with text keep their marbles below it, and a screen's note has its own space under the title.
+
+The new poems are a new design, so they read differently from 1.1's; a poem still makes the same wallet in 1.1 and 1.2.
+
+12-word poems from the new maker:
+- At home Jacob harnesses cracked yellow rats / And next he labels cool studded hats / He points at bushy dark bins / And later he hugs obedient smiling twins
+- On Tuesday David buys obedient knotted snares / Just as he rescues foggy compact squares / He shines rough brown centaurs / Till he trades friendly cool floors
+- That day the chicken amuses painted black stereos / And later it doodles cuddly golden tomatos / It observes windy shining fruits / And it inspects angelic yellow flutes
+- At night Joel harnesses jagged silent twins / When he welcomes studded delicate fins / He knits beaming black slices / And now he feeds bustling yellow spices
+- Next Noah frames famous green straws / And yet he impresses striped brown claws / He sniffs pleasing orange potatos / And now he brings hardy cloudy banjos
+
 ## v1.2.5 (2026-12-25)
 Home and the way between screens, written new for 1.2 (Ofir 04:44 approved the screen map). Home shows the eyes and four marbles: Create a wallet, I have a wallet, Scan watch key and Settings. Every screen on the map can now be opened and closed, though most are still empty. Settings shows its nine marbles, and Display and Phrase already change their settings with a tap.
 

@@ -31,7 +31,7 @@
   <title>Puck</title>
   <script>
     const PAGE_NAME = 'Puck';
-    const PAGE_VERSION = 'v1.2.5';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.2.7';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME;
   </script>
   <script src="shared/settings.js"></script>
@@ -49,6 +49,15 @@
   <canvas id="stage" aria-label="Puck"></canvas>
   <div id="ver"></div>
   <script>document.getElementById('ver').textContent = PAGE_VERSION.replace(/^v/, '');</script>
+  <script src="dictionaries/adjectives.js"></script>
+  <script src="dictionaries/nouns.js"></script>
+  <script src="dictionaries/places-and-times.js"></script>
+  <script src="dictionaries/story.js"></script>
+  <script src="dictionaries/endings.js"></script>
+  <script src="dictionaries/grammar.js"></script>
+  <script src="dictionaries/rhymes.js"></script>
+  <script src="dictionaries/poem-words.js"></script>
+  <script src="js/poem.js"></script>
   <script src="js/puck/screens.js"></script>
   <script src="js/puck/ui.js"></script>
 </body>
