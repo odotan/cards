@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.415 (2026-12-25)
+He makes faces, and he stretches out into a bar to tell something short.
+
+- His face shows how something went or asks for care, over the title of the screen: pleased when a payment is sent, careful before a payment, before the private key is shown and before a wallet is removed. The title and the words are all still there, a little lower.
+- The bar is his face and a few words in one pill. On Home it tells the news, such as "Wallet removed", and closes by itself. While something runs it shows in the place of the line that was there: working out your addresses, working out a payment, sending it, playing a sound to the puck and looking for a hidden wallet's poem. Where it is known how much is done, a line fills round it.
+- On Home the bar waits until no marble is in its way, and closes if one comes.
+- Puck 1.1.415 does the same: esp32/release/puck-v1.1.415.bin (sha256 cab9f35bf8d0bee99486aed745af4534c85de153ad93b7a35609c15f0470e709).
+
 ## v1.1.414 (2026-12-25)
 The bottom arc says where it leads, he has eyebrows and eyelashes, and the hidden wallet and the passphrase are in the circle.
 

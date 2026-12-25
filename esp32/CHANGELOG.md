@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.415 (2026-12-25)
+
+He makes faces, and he stretches out into a bar to tell something short, as in web app 1.1.415, from the same numbers (shared/styles.js face, moods and bar).
+
+- His face stands over the title on screens that say how something went or ask for care: pleased, careful, puzzled, or working while the seed is made. The words are all still there, a little lower.
+- While the puck listens, he comes in with "Part 2 of 5" and a line that fills round him, or "Play it again" when a part was missed, in the place of the line that was there.
+- On Home he tells "Wallet ready" and "Payment signed" once, when no marble is in the way.
+- "Hold to sign" sits a little higher in its arc, clear of the screen's edge.
+
 ## v1.1.414 (2026-12-25)
 
 The bottom arc says where it leads, and he has eyebrows and eyelashes, as in web app 1.1.414, from the same shared files (names in shared/menu.js, looks in shared/styles.js bottom_arc and face).

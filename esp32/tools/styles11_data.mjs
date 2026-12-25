@@ -79,6 +79,10 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   o.push('/* his face: shared/styles.js face says what each is */');
   for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
   for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
+  // his moods, each the resting face with its own numbers over it, in the order of face_pose in main/ui.c
+  const K = ['low', 'px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };
+  o.push(`#define STY_FACE_MOODS { ${[{}, ...['hear', 'work', 'good', 'care', 'huh'].map(m => F.moods[m]), F.asleep].map(m => { for (const k of Object.keys(m)) if (!K.includes(k)) throw new Error('a face number the puck does not know: ' + k); return '{ ' + K.map(k => f({ ...rest, ...m }[k], 'moods.' + k)).join(', ') + ' }'; }).join(', ')} }   /* rest, hear, work, good, care, huh, asleep */`);
+  d('FOLLOW', F.follow); for (const k of ['y', 'h', 'low_h', 'eye_px', 'room', 'face_w', 'pad', 'gap', 'word_px', 'ring_rest', 'speed', 'hold_ms', 'edge_gap', 'line', 'ring']) d('BAR_' + k.toUpperCase(), F.bar[k]);
   for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
 }
 console.log(o.join('\n'));

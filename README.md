@@ -22,7 +22,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/update.js` | Checks the live page for a newer version and reloads when nothing is in progress |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
 | `js/circle.js` | The circle: its screens, marbles, eyes and settings |
-| `js/circle-face.js` | His face: the eyes, eyebrows, eyelashes, nose and mouth |
+| `js/circle-face.js` | His face: the eyes, eyebrows, eyelashes, nose and mouth, the faces he makes, and the bar he stretches out into |
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
 | `js/circle-pages.js` | The pages to read inside the circle: Phrase or seed, Why it is safe, Verify it, Offline copy |
 | `js/circle-sound.js` | The Sound test inside the circle |

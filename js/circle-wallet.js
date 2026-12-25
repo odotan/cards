@@ -194,7 +194,7 @@ window.CIRCLE_WALLET = function (api) {
   const info = () => ({ coin: coinOf(form.from.coin), index: form.from.i, address: addr(form.from), colors: api.pairNow() });
   function openSend() { Object.assign(form, { to: '', amount: '', max: false, speed: 'normal', from: { coin: now.coin, i: now.i }, note: '', busy: false, made: null, done: null }); }
   async function check() {
-    if (form.busy) return; form.busy = true; form.note = 'Working it out…'; api.redraw();
+    if (form.busy) return; form.busy = true; form.note = 'Working it out'; api.redraw();
     try {
       const p = await UI().pay.make(info(), form.to, form.max ? 'max' : form.amount, form.speed); form.note = '';
       form.made = p; form.busy = false; if (p.watch) puck.open(); api.into(p.watch ? 'puckpay' : 'sendcheck', 'Check it'); return;
@@ -202,28 +202,29 @@ window.CIRCLE_WALLET = function (api) {
     form.busy = false; api.redraw();
   }
   async function sendIt() {
-    if (form.busy || !form.made) return; form.busy = true; form.note = 'Sending…'; api.redraw();
+    if (form.busy || !form.made) return; form.busy = true; form.note = 'Sending it'; api.redraw();
     try { form.done = await UI().pay.send(form.made); form.made = null; form.note = ''; form.busy = false; api.into('sent', 'Send it'); }
     catch (e) { form.busy = false; form.note = 'Not sent: ' + UI().pay.error(e); api.redraw(); }
   }
   /* v1.1.407 (Ofir 09:39): paying from a watch key, in the circle; it was a sheet of the old square page. This device makes the
      payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
-  const puck = { step: 'lock', key: null, status: '', signed: null, pl: null,
+  const puck = { step: 'lock', key: null, status: '', bar: null, signed: null, pl: null,
     open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
     says: () => puck.status || form.note || ({ lock: 'On the puck, open Ready to sign and tap Listen. It shows a lock code: scan it, and the payment goes to it encrypted.',
       play: 'Got the lock. Hold the puck near and play the payment.', signed: 'Check the payment on the puck and hold to sign. Then scan the code it shows.', send: 'The puck signed it, and it is the same payment. Once it is sent it can\u2019t be taken back.' })[puck.step],
-    to(step) { puck.step = step; puck.status = ''; },
-    player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: t => { puck.status = t; }, here: () => api.screen() === 'puckpay',
+    to(step) { puck.step = step; puck.status = ''; puck.bar = null; },
+    player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, 'Play without it', 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') puck.to('signed'); } })) };
   const PLAY = 'Play to the puck';
   async function sendSigned() {
-    if (form.busy || !puck.signed) return; form.busy = true; puck.status = 'Sending…';
+    if (form.busy || !puck.signed) return; form.busy = true; puck.status = 'Sending it';
     try { form.done = await UI().pay.broadcast(puck.signed); form.made = puck.signed = null; form.busy = false; api.into('sent', 'Send it'); }
     catch (e) { form.busy = false; puck.status = 'Not sent: ' + UI().pay.error(e); }
   }
   function paintPuck(x, cx, cy, R) {
-    if (!form.made) return; const y = payRows(x, UI().pay.rows(info(), form.made), cx, cy - .68 * R, R);
-    lines(x, puck.says(), cx, y + 8 * k(), Math.min(2 * cx - 48, R * 1.4), 14.5, api.theme().ink, '500');
+    if (!form.made) return; let y = payRows(x, UI().pay.rows(info(), form.made), cx, cy - .68 * R, R);
+    const now = !form.busy && puck.player().on() && puck.bar; if (form.busy && api.says(y + 16 * k() - cy, puck.status, 'work')) return;
+    y = lines(x, puck.says(), cx, y + 8 * k(), Math.min(2 * cx - 48, R * 1.4), 14.5, api.theme().ink, '500'); if (now) api.says(y + 18 * k() - cy, now.text, 'work', now.ring);
   }
   function paintPayQr(x, cx, cy, R) {                      // a longer payment is several codes in turn, as many a second as before
     if (!form.made) return; const l = form.parts || (form.parts = UI().pay.parts(form.made)), i = Math.floor(performance.now() / 280) % l.length, u = api.dpr(), box = 1.2 * R;
@@ -235,6 +236,7 @@ window.CIRCLE_WALLET = function (api) {
   function pickerAt() { const { cx, cy, R } = api.circle(), l = UI().pay.speeds(form.from.coin), w = 76 * k(); return l.map((s, i) => ({ s, x: cx + (i - (l.length - 1) / 2) * w, y: cy + .2 * R, w, h: 34 * k() })); }
   function paintSend(x, cx, cy, R) {
     const ink = api.theme().ink, soft = api.soft(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (form.busy && api.says(.15 * R, form.note, 'work')) return;   // in the fee's place: it can't be changed now
     x.font = font('500', 13); x.fillStyle = soft; x.fillText('Fee', cx, cy + .09 * R);
     for (const q of pickerAt()) { const on = form.speed === q.s; if (on) { x.fillStyle = PK.on.background; x.beginPath(); x.roundRect(q.x - q.w / 2 + 3, q.y - q.h / 2, q.w - 6, q.h, q.h / 2); x.fill(); }
       x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 15 : 14); x.fillText(SPEED[q.s], q.x, q.y); }
@@ -250,9 +252,10 @@ window.CIRCLE_WALLET = function (api) {
     }
     return y;
   }
-  function paintCheck(x, cx, cy, R) {
-    const p = form.made, ink = api.theme().ink, soft = api.soft(); if (!p) return; let y = payRows(x, p.rows, cx, cy - .66 * R, R);
+  function paintCheck(x, cx, cy, R, drop) {
+    const p = form.made, ink = api.theme().ink, soft = api.soft(); if (!p) return; let y = payRows(x, p.rows, cx, cy - .66 * R + drop, R);
     y += 2 * k(); for (const w of p.warnings) y = lines(x, w, cx, y, R * 1.5, 13, ink) + 4 * k();
+    if (form.busy && api.says(y + 16 * k() - cy, form.note, 'work')) return;
     lines(x, form.note || 'Once it is sent it can’t be taken back.', cx, y, R * 1.45, 13.5, form.note ? ink : soft, form.note ? '600' : '500');
   }
 
@@ -278,7 +281,7 @@ window.CIRCLE_WALLET = function (api) {
   const coinBall = (c, r, more) => ({ label: c.id.toUpperCase(), icon: A().icon(c.id), tick: true, r, pair: coinPair(c.id), coin: c.id, arg: c.id, ...more });
   let picked = new Set();
   const S = {
-    wallet: () => ({ zoom: 1.35, title: title('wallet'), live: () => [kind(), api.hid().which(), api.hid().also()].join(), sub: kind() ? (kind() === 'words' && UI().passphrase() ? 'With your passphrase' : '') : 'One moment, working out your addresses', balls: menu('wallet', {
+    wallet: () => ({ zoom: 1.35, title: title('wallet'), says: () => { if (!kind()) api.says(-.42 * api.circle().R, 'Working out your addresses', 'work'); }, live: () => [kind(), api.hid().which(), api.hid().also()].join(), sub: kind() ? (kind() === 'words' && UI().passphrase() ? 'With your passphrase' : '') : '', balls: menu('wallet', {
       addresses: { go: 'addresses' }, words: { go: 'mywords' }, watch_key: { go: 'watchkey', pre: () => { watch = null; } }, remove: { go: 'remove' },
       hidden: { go: 'hidden', pre: () => api.hid().open() }, passphrase: { go: 'passphrase', pre: () => api.hid().openPass() }, which: { which: true, note: api.hid().which(), act: () => { api.hid().flip(); api.redraw(true); } } })
       .filter(b => (kind() === 'words' || !['mywords', 'watchkey', 'hidden', 'passphrase'].includes(b.go)) && (!b.which || (kind() === 'words' && api.hid().which()))) }),
@@ -290,22 +293,22 @@ window.CIRCLE_WALLET = function (api) {
     address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, paint: paintCarousel, grab: grabCarousel, live: () => now.coin, block: { y: C.card_y, r: C.card_r },
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
         .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marble_r })) }; },
-    keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
+    keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
       { label: 'Show key', r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
     key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),
     watchkey: () => ({ zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It sees your addresses and can never spend.', code: true, paint: paintWatch, balls: [
       { label: 'Copy watch key', icon: ICON('copy'), r: 26, c: 5, act: async () => { if (watch) { await UI().copyText(watch); api.tick('Copy watch key', ICON('check')); } } }] }),
     mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: 'YOUR WORDS', lines: t.split('\n'), foot: 'Written on paper, exactly like this, ' + (api.hid().also() ? 'it opens this wallet again together with ' + api.hid().also() + '.' : 'it opens this wallet again.'), balls: [{ label: 'BIP39 words', r: 52, c: 2, go: 'bipwords' }] }; },
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: w.length + ' WORDS', grid: w, foot: UI().passphrase() ? 'These words and your passphrase open this wallet in other apps too.' : 'These words open this wallet in other apps too.', balls: [] }; },
-    remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? 'FORGET THIS WATCH KEY?' : 'REMOVE THIS WALLET?', sub: kind() === 'watch' ? 'This page stops showing its addresses.' : 'It goes from this page: the phrase, its words and its addresses. Make sure you have written down anything you need.', balls: [
-      { label: kind() === 'watch' ? 'Forget it' : 'Remove it', r: 62, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && kind() === 'watch') UI().forgetWatchKey(); api.home(); } }] }),
+    remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? 'FORGET THIS WATCH KEY?' : 'REMOVE THIS WALLET?', mood: 'care', sub: kind() === 'watch' ? 'This page stops showing its addresses.' : 'It goes from this page: the phrase, its words and its addresses. Make sure you have written down anything you need.', balls: [
+      { label: kind() === 'watch' ? 'Forget it' : 'Remove it', r: 62, c: 1, act: () => { const w = kind() === 'watch'; if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && w) UI().forgetWatchKey(); api.home(w ? 'Watch key forgotten' : 'Wallet removed'); } }] }),
     send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: 'SEND ' + unit, sub: 'From #' + (form.from.i + 1) + '  ' + short(addr(form.from), 7) + (UI().balances.seen(addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(addr(form.from))) : ''), paint: paintSend,
       fields: [{ id: 'to', y: -.5, h: .3, w: 1.42, rows: 2, hint: 'Address to pay', get: () => form.to, set: v => { form.to = v.replace(/\s+/g, ''); form.note = ''; } },
         { id: 'amount', y: -.14, h: .15, w: .9, mode: 'decimal', hint: 'Amount in ' + unit, off: form.max, get: () => form.max ? 'Everything, less the fee' : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
       grab: (wx, wy) => { const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
       balls: [{ label: 'Check it', r: 50, c: 0, act: check }, { label: 'Scan address', r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); form.to = p.address; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
         { label: form.max ? 'Not all' : 'All of it', r: 34, c: 2, act: () => { form.max = !form.max; api.redraw(true); } }] }; },
-    sendcheck: () => ({ zoom: 1.6, title: 'CHECK BEFORE YOU SEND', paint: paintCheck, balls: [{ label: 'Send it', r: 50, c: 0, act: sendIt }] }),
+    sendcheck: () => ({ zoom: 1.5, title: 'CHECK BEFORE YOU SEND', mood: 'care', paint: paintCheck, balls: [{ label: 'Send it', r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = (label, r, c) => ({ label, note: '5 times', r, c, now: true, act: () => puck.player().play() }), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = e.message; } }) }),
         asQr = { label: 'As a QR code', note: 'for a phone', r: 42, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
         lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t a puck\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
@@ -313,7 +316,7 @@ window.CIRCLE_WALLET = function (api) {
         balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it', 44, 3), asQr] : st === 'play' ? [play(PLAY, 60, 0), asQr]
           : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again', 42, 3), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
     payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', code: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
-    sent: () => ({ zoom: 1.2, title: 'SENT', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on the puck, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
+    sent: () => ({ zoom: 1.2, title: 'SENT', mood: 'good', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on the puck, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
       { label: 'See it online', r: 58, c: 3, act: () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); } }] }),
   };
   async function copy() { await UI().copyText(addr(now)); say('Copied'); api.tick('Copy', ICON('check')); }

@@ -7,6 +7,7 @@ window.CIRCLE_FACE = api => {
   const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
+  const MOODS = F.moods, BAR = F.bar, mood = n => ({ ...REST, ...(MOODS[n] || {}) });
   const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits
@@ -46,8 +47,24 @@ window.CIRCLE_FACE = api => {
     }
     x.restore();
   }
+  /* The bar he stretches out into to tell something short (Ofir 2026-12-25 11:49: "could we make him like a dynamic island?... He can convey a lot
+     of information"). cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
+     ring: how much is done, 0 to 1, or -1; font: px to a font. Answers false, and draws nothing, when the words are too long for the room they have */
+  const span = q => top(q) + bottom(q);
+  function barFits(x, text, room, font, k, q, h) { const e = Math.min(BAR.eye_px, BAR.room * h / (BAR.h * k) / span(q)) * k; for (const px of [BAR.word_px, BAR.word_px - 1, BAR.word_px - 2]) { x.font = font(px); const w = x.measureText(text).width; if (BAR.face_w * e + w + BAR.pad * k <= room) return { px, w, e, wide: BAR.face_w * e + w + BAR.pad * k }; } return null; }
+  function bar(x, cx, y, h, k, open, from, p, q, text, ring, room, font, ink, dark, back) {
+    const f = barFits(x, text, room, font, k, q, h); if (!f) return false;
+    const e = from ? mx(from.e, f.e, open) : f.e, fw = BAR.face_w * e, w = from ? mx(fw + 6 * k, f.wide, open) : f.wide * mx(.5, 1, open), hh = from ? mx(Math.min(h, span(q) * e + 6 * k), h, open) : h * mx(.5, 1, open), my = from ? mx(from.y, y, open) : y, L = cx - w / 2, a0 = x.globalAlpha;
+    const pill = () => { x.beginPath(); x.roundRect(L, my - hh / 2, w, hh, hh / 2); }, a = a0 * cl(open * 1.5);
+    x.save(); x.globalAlpha = a; pill(); x.fillStyle = back; x.fill(); x.strokeStyle = ink; x.lineWidth = BAR.line * k; x.globalAlpha = a * (ring >= 0 ? BAR.ring_rest : 1); pill(); x.stroke();
+    if (ring > 0) { const P = 2 * (w - hh) + Math.PI * hh; x.globalAlpha = a; x.lineWidth = BAR.ring * k; x.lineCap = 'round'; x.setLineDash([P * cl(ring), P * 2]); pill(); x.stroke(); x.setLineDash([]); }
+    pill(); x.clip(); x.globalAlpha = a0 * cl(open * 2 - 1); x.fillStyle = ink; x.font = font(f.px); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(text, L + fw + BAR.gap * k, my + .5); x.restore();
+    if (!from) { x.save(); x.globalAlpha = a; }
+    draw(x, L + fw / 2 + mx(3, 4, open) * k, my - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back);
+    if (!from) x.restore(); return true;
+  }
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, place, has, small, smallWide, REST, asleep: t => { const p = {}; for (const q of Object.keys(F.asleep)) p[q] = mx(F.rest[q], F.asleep[q], cl(t)); return p; } };
+  return { draw, place, bar, barFits, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

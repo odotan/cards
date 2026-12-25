@@ -4,7 +4,7 @@
 window.CIRCLE_HIDDEN = api => {
   'use strict';
   const { font, k } = api, H = () => window.WALLET_UI.hidden, P = () => window.WALLET_UI.pass, PK = window.SHARED_STYLES.picker;
-  const at = { n: 0, text: '', note: '', busy: false, stop: false, pass: '' };
+  const at = { n: 0, text: '', note: '', bar: null, busy: false, stop: false, pass: '' };
   const words = (n) => { if (at.n !== n || !at.text) { const o = H().order(); at.text = o && o.length === n ? o.join(' ') : H().random(n); } at.n = n; };
   const open = () => { at.note = ''; at.text = ''; words(H().length()); };
   const step = (f) => { try { at.note = ''; f(); } catch (e) { at.note = e.message; api.redraw(); return false; } return true; };
@@ -22,14 +22,15 @@ window.CIRCLE_HIDDEN = api => {
   addEventListener('keydown', e => { if (api.screen() !== 'hidden' || !api.up()) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const l = H().LENGTHS, n = l[Math.max(0, Math.min(l.length - 1, l.indexOf(at.n) + d))]; words(n); api.said(H().says(n)); });
 
   async function generate() {
-    if (at.busy) return; at.busy = true; at.stop = false; at.note = 'Tries poems until one fits your order: about ' + H().average(at.n) + ' on average'; api.redraw();
+    if (at.busy) return; at.busy = true; at.stop = false; at.bar = null; at.note = 'Tries poems until one fits your order: about ' + H().average(at.n) + ' on average'; api.redraw();
     try {
-      const ok = await H().search(at.text, at.n, (tries, secs) => { at.note = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + secs + ' s'; }, () => at.stop || api.screen() !== 'hidorder');
+      const ok = await H().search(at.text, at.n, (tries, secs) => { at.bar = { text: 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems'), ring: 1 - Math.exp(-tries / H().average(at.n)) }; }, () => at.stop || api.screen() !== 'hidorder');
       at.busy = false; at.note = ''; if (ok) { api.into('poem', 'Stop'); return; }
     } catch (e) { at.busy = false; at.note = e.message; }
     if (api.screen() === 'hidorder') api.redraw();
   }
   function paintOrder(x, cx, cy, R) {
+    if (at.busy && at.bar && api.says(.1 * R, at.bar.text, 'work', at.bar.ring)) return;
     const y = say(x, at.note || (at.busy ? '' : 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.'), cx, cy + .02 * R, R, at.note ? api.theme().ink : api.soft());
     return y;
   }

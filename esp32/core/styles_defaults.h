@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d5074dbfcda3c65c99e087b58ca5edf3a78554a4f76316b6b498f2dc122133af */
+/* SHA-256 of shared/styles.js: c8d494e806a47e2ef308ffeae00c9397207c3fa0bcd49d8bfcf2ed13621b829c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -147,6 +147,23 @@
 #define STY_FACE_ASLEEP_MW 0.3000f
 #define STY_FACE_ASLEEP_MC 0.1000f
 #define STY_FACE_ASLEEP_MO 0.1200f
+#define STY_FACE_MOODS { { 0.0000f, 0.0000f, 0.0000f, 0.4500f, 0.0000f, 0.0000f, 0.0000f, 0.7500f, 0.3500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.5200f, 0.3500f, 0.3500f, 0.0000f, 1.0000f, 0.3500f, 0.0000f, 0.0000f, 0.1300f }, { 0.0000f, 0.7500f, -0.8600f, 0.4500f, 0.1000f, 0.5000f, 0.0000f, 0.5000f, -0.1000f, 0.0000f, 0.4500f, 0.0000f }, { 1.0000f, 0.0000f, -0.5400f, 0.3800f, 0.3000f, 0.3000f, 0.0000f, 1.1500f, 1.0000f, 0.5000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.2100f, 0.3600f, 0.2000f, 0.2000f, 0.5000f, 0.8000f, -0.5500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, -0.3200f, 0.0000f, 0.4000f, -0.2500f, 0.5500f, 0.0000f, 0.2200f, 0.0000f, 0.3200f, 0.1000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.4500f, -0.2000f, -0.2000f, 0.0000f, 0.3000f, 0.1000f, 0.1200f, 0.0000f, 0.0000f } }   /* rest, hear, work, good, care, huh, asleep */
+#define STY_FACE_FOLLOW 11.0000f
+#define STY_FACE_BAR_Y 56.0000f
+#define STY_FACE_BAR_H 58.0000f
+#define STY_FACE_BAR_LOW_H 44.0000f
+#define STY_FACE_BAR_EYE_PX 11.0000f
+#define STY_FACE_BAR_ROOM 46.0000f
+#define STY_FACE_BAR_FACE_W 5.3000f
+#define STY_FACE_BAR_PAD 26.0000f
+#define STY_FACE_BAR_GAP 7.0000f
+#define STY_FACE_BAR_WORD_PX 14.0000f
+#define STY_FACE_BAR_RING_REST 0.3500f
+#define STY_FACE_BAR_SPEED 8.0000f
+#define STY_FACE_BAR_HOLD_MS 2600.0000f
+#define STY_FACE_BAR_EDGE_GAP 6.0000f
+#define STY_FACE_BAR_LINE 1.5000f
+#define STY_FACE_BAR_RING 3.0000f
 #define STY_FACE_LASH_AT { -0.8000f, -0.4000f, 0.0000f, 0.4000f, 0.8000f }
 #define STY_FACE_LASH_N 5
 #define STY_FACE_LASH_FAN 0.9500f

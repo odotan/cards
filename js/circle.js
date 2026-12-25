@@ -429,7 +429,7 @@
       { label: 'Use these words', r: 74, c: 0, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
-    replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
+    replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', mood: 'care', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
       { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
@@ -443,7 +443,7 @@
     dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
-    home: () => startAt(), hid: () => HW,
+    home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
     dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
@@ -460,7 +460,7 @@
     wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: () => { if (fields[0]) fields[0].el.focus({ preventScroll: true }); }, scanFor: f => { camMsg = ''; scanTo = f; },
   };
-  Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), lightInk: () => BACK_C });
+  Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), says: (...a) => says(...a), lightInk: () => BACK_C });
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // the word wheel, the pages to read, and the Sound test
   Object.assign(S, CP.screens, PG.screens, SO.screens);
@@ -903,10 +903,41 @@
     if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = 2.5 + Math.random() * 4; }
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
+  const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
-    const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all, bl = calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms, t = Math.max(eyeSleep, bl);
-    const h = HE.has(), at = HE.place(h, k()); HE.draw(x, cx, top + at.y, at.e, { ...HE.REST, ...HE.asleep(eyeSleep), lid: t, lidR: t, px: look.x, py: look.y }, h, BACK_IN(), pairOf(tints[stack.length - 1])[0], circGrad);
+    const t = Math.max(eyeSleep, blinkNow());
+    const h = HE.has(), at = HE.place(h, k()), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
+    if (him.open > .004 && him.news) { const y = HE.BAR.y * k(), hh = HE.BAR.h * k(); if (HE.bar(x, cx, top + y, hh, k(), him.open, { e: at.e, y: top + at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, -1, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
+    HE.draw(x, cx, top + at.y, at.e, p, h, ink, dark, circGrad);
+  }
+  /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
+     over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
+  const him = { p: { ...HE.REST }, open: 0, news: null, ask: null, last: null, wide: 0 };
+  const near = rate => calm ? 1 : 1 - Math.exp(-lastDt * rate);
+  function pose(name, lid) {
+    const g = HE.mood(name), f = near(HE.follow), free = name === 'rest' || name === 'hear'; if (free) { g.px = look.x; g.py = look.y; }
+    for (const q of Object.keys(HE.REST)) if (!['lid', 'lidR', 'tm'].includes(q)) him.p[q] += (g[q] - him.p[q]) * (free && (q === 'px' || q === 'py') ? near(24) : f);
+    const p = { ...him.p }; for (const q of Object.keys(HE.sleepy)) p[q] += (HE.sleepy[q] - p[q]) * eyeSleep;
+    return { ...p, lid, lidR: lid, tm: age };
+  }
+  const barRoom = (y, h) => { const R = D / 2, d = Math.abs(y - R), r = h / 2, a = R - HE.BAR.edge_gap * k() - r; return Math.min(W - 24, 2 * (Math.sqrt(Math.max(0, a * a - d * d)) + r)); };   // how wide a pill of this height fits there, its round ends inside the circle
+  function tell(text, mood) { him.news = { text, mood, wait: 0, t: 0 }; say(text); }
+  function newsNow(top) {   // his news on Home: he waits until the zoom is over and no marble is up there, and stops early if one comes
+    const n = him.news; if (!n || stack.length > 1) { him.open = 0; return null; }
+    const free = zt >= 1 && !grow && !shrink && balls.every(b => b.back || b.y - b.r > top + (HE.BAR.y + HE.BAR.h / 2 + 4) * k()), done = n.t > HE.BAR.hold_ms / 1000;
+    if (!n.t && !free) { n.wait += lastDt; if (n.wait > 8) him.news = null; return null; }
+    if (!done) n.t = free ? n.t + lastDt : 1e9; const want = n.t > HE.BAR.hold_ms / 1000 ? 0 : 1; him.open += (want - him.open) * near(HE.BAR.speed);
+    if (!want && him.open < .01) { him.open = 0; him.news = null; return null; } return want ? n : null;
+  }
+  function says(y, text, mood, ring) {   // y from the circle's middle; false when the words are too long for a bar there, and then the screen writes them as before
+    const h = HE.BAR.low_h * k(), at = D / 2 + y; if (!HE.barFits(x, text, barRoom(at, h), q => font('600', q), k(), HE.has(), h)) return false;
+    him.ask = { y, text, mood: mood || 'work', ring: ring === undefined ? -1 : ring, on: stack[stack.length - 1] }; return true;
+  }
+  function drawSays(cx, cy) {
+    const a = him.ask, l = a || him.last; if (!l) return; if (l.on !== stack[stack.length - 1]) { him.last = null; him.wide = 0; return; }
+    if (a && (!him.last || him.last.text !== a.text) && !/\d/.test(a.text)) say(a.text); him.last = l; him.wide += ((a ? 1 : 0) - him.wide) * near(HE.BAR.speed); if (!a && him.wide < .01) { him.last = null; him.wide = 0; return; }
+    lookStep(lastDt, cx, cy + l.y); const h = HE.BAR.low_h * k(), bl = blinkNow(), [dark, ink] = pairOf(tints[stack.length - 1]); HE.bar(x, cx, cy + l.y, h, k(), him.wide, null, pose(l.mood, bl), HE.has(), l.text, l.ring, barRoom(D / 2 + l.y, h), q => font('600', q), ink, dark, circGrad);
   }
   const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
@@ -936,8 +967,9 @@
     if (intro < 1) return;
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
-    const ty = top + (cur.eyes ? 76 : 44) * k();
-    if (cur.eyes && !calm) lookStep(lastDt, cx, top + HE.place(HE.has(), k()).y);   // the eyes themselves are drawn after the marbles, below
+    const hp = cur.mood && HE.place(HE.has(), k()), drop = hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0;   // with his face over the title, the title and what follows move down
+    const ty = top + (cur.eyes ? 76 : 44) * k() + drop;
+    if ((cur.eyes || cur.mood) && !calm) lookStep(lastDt, cx, top + HE.place(HE.has(), k()).y);   // the eyes themselves are drawn after the marbles, below
     // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes;
@@ -960,7 +992,7 @@
     }
     if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
-    if (cur.paint) { x.save(); cur.paint(x, cx, cy, R); x.restore(); }
+    him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop); x.restore(); } if (cur.says) cur.says(cy); drawSays(cx, cy);
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
@@ -988,7 +1020,7 @@
     }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
-    if (cur.eyes) { x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1; }
+    if (cur.eyes || cur.mood) { x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1; }
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {

@@ -4,7 +4,7 @@
 window.CIRCLE_SOUND = function (api) {
   'use strict';
   const { font, k } = api, UI = () => window.WALLET_UI || {}, PS = () => window.PUCK_SOUND;
-  const at = { text: 'Hello puck', key: null, size: '', status: '', n: 0, timer: 0, live: null };
+  const at = { text: 'Hello puck', key: null, size: '', status: '', bar: null, n: 0, timer: 0, live: null };
   const PLAY = 'Play to the puck', LIVE = 'Type live';
 
   function size() {                                        // how long this text plays, worked out a moment after the last letter
@@ -12,6 +12,7 @@ window.CIRCLE_SOUND = function (api) {
   }
   const live = () => at.live || (at.live = UI().liveTyper(() => at.text, () => at.key, t => { at.status = t; }));
   // Plays a text to the puck ROUNDS times, for the Sound test and for a payment. o: text() and key() to play, tell(words),
+  // tell's second part is what his bar says while it plays (v1.1.415);
   // state('idle' | 'playing' | 'played'), and here(), whether its screen is still open.
   let sounding = null;                                     // what plays now, on any screen: the page stays awake for it
   function player(o) {
@@ -21,20 +22,20 @@ window.CIRCLE_SOUND = function (api) {
       const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = key ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ';   // unlock inside this tap, so the phone lets the sound out
       starting = true; o.tell('Starting\u2026');
       try {
-        p = await PS().play(o.text(), (i, n, round) => o.tell(how + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.'), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
+        p = await PS().play(o.text(), (i, n, round) => o.tell(how.trim(), { text: 'Playing ' + round + ' of ' + R, ring: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
         sounding = p;
         o.state('playing'); if (!o.here()) stop();
       } catch (e) { o.tell(e.needsTap ? 'Tap it once more to start the sound.' : 'Can\u2019t play sound here: ' + e.message); }
       starting = false;
     } };
   }
-  const pl = player({ text: () => PS().testText(at.text), key: () => at.key, tell: t => { at.status = t; }, here: () => api.screen() === 'sound_test',
+  const pl = player({ text: () => PS().testText(at.text), key: () => at.key, tell: (t, bar) => { at.status = t; at.bar = bar; }, here: () => api.screen() === 'sound_test',
     state: q => { api.note(PLAY, q === 'playing' ? 'Stop' : q === 'played' ? 'again' : '5 times'); if (q === 'played') at.status = 'Played ' + PS().ROUNDS + ' times. If the puck didn\u2019t show it, play again.'; } });
   const stop = () => { pl.stop(); at.status = ''; };
   function play() { if (live().on()) { live().stop(); api.note(LIVE, 'Off'); } pl.play(); }
   function paint(x, cx, cy, R) {
-    const t = at.status || at.size; if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
-    api.wrap(t, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - .13 * R + i * 20 * k()));
+    const t = at.status || at.size, b = pl.on() && at.bar && api.says(-.02 * R, at.bar.text, 'work', at.bar.ring); if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
+    api.wrap(t, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - (b ? .21 : .13) * R + i * 20 * k()));
   }
   const S = {
     sound_test: () => {
