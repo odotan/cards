@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.339 (2026-12-25), development build
+
+- A touch hits the brakes (Ofir 02:02). When the marbles are moving, floating in the screensaver or still settling, a
+  touch anywhere slows them to a stop within a fraction of a second, and each stays where it stopped instead of
+  falling back. In the screensaver that first touch only wakes the screen and stops them; the next tap presses.
+
 ## v1.0.338 (2026-12-25), development build
 
 - An update page for the puck: https://odotan.github.io/cards/esp32/flash/ (Chrome or Edge on a computer, puck on

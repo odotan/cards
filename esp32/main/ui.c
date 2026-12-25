@@ -1994,7 +1994,9 @@ static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_
 static bool mm_saver; static uint32_t mm_kick[MM_MAX];
 /* Ofir 01:52: the marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
    after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
-static uint32_t mm_t_start, mm_t_last, mm_saver_t0; static float mm_wx[MM_MAX], mm_wy[MM_MAX];
+static uint32_t mm_t_start, mm_t_last, mm_saver_t0;
+/* Ofir 02:02: a touch hits the brakes: moving marbles slow to a stop within a fraction of a second, where they are */
+static bool mm_brake; static float mm_wx[MM_MAX], mm_wy[MM_MAX];
 static void mm_clock(void) { mm_t_start = mm_t_last = lv_tick_get(); }
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
 /* Where each screen's marbles came to rest, so going back to a screen starts them there with a little jiggle
@@ -2018,7 +2020,8 @@ static void mm_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(mm_t_last); mm_t_last = lv_tick_get();
     if (ms < 16) ms = 16;
     if (ms > 50) ms = 50;
-    const float g = mm_saver ? 0 : 77000, e = mm_saver ? 0.6f : 0.45f, dt = ms / 1000.0f / 16;
+    if (mm_brake) for (int i = 0; i < mm_n; i++) if (!mm[i].held && !mm[i].glide) { mm[i].vx *= 0.7f; mm[i].vy *= 0.7f; }
+    const float g = (mm_saver || mm_brake) ? 0 : 77000, e = mm_saver ? 0.6f : 0.45f, dt = ms / 1000.0f / 16;
     float energy = 0;
     uint32_t age = lv_tick_elaps(mm_t_start);
     bool busy = false; for (int i = 0; i < mm_n; i++) busy |= mm[i].held || mm[i].glide;
@@ -2087,6 +2090,10 @@ static void mm_tick(lv_timer_t *t) {
     mm_frame++;
     bool holding = false; for (int i = 0; i < mm_n; i++) holding |= mm[i].held || mm[i].glide;
     mm_still = !holding && mm_frame > mm[mm_n - 1].t0 + 10 && energy < 2500 * mm_n ? mm_still + 1 : 0;
+    if (mm_brake && !holding && (energy < 400 * mm_n || age > 400)) {   /* stopped: each stays where it is */
+        for (int i = 0; i < mm_n; i++) { mm[i].vx = mm[i].vy = 0; mm[i].pinned = true; }
+        mm_brake = false; mm_remember(); mm_stop(); return;
+    }
     if (!mm_saver && !holding && (mm_still > 20 || age > 2800)) { mm_remember(); mm_stop(); }   /* settled, or 2.8 seconds at most */
 }
 /* Ofir 22:33: a tapped marble grows until it fills the screen, then the next screen shows. Back is the exception: it
@@ -2177,6 +2184,7 @@ static void mm_touch(lv_event_t *e) {
     int k = -1; for (int i = 0; i < mm_n; i++) if (mm[i].b == o) k = i;
     if (k < 0) return;
     mm_ball *b = &mm[k]; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    if (code == LV_EVENT_PRESSED && mm_timer && !mm_saver) { mm_brake = true; mm_clock(); }
     if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->glide = false; mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
     if (code == LV_EVENT_PRESSING) {
         uint32_t el = lv_tick_elaps(mm_tl);
@@ -2185,7 +2193,7 @@ static void mm_touch(lv_event_t *e) {
             mm_fvx = 0.5f * ivx + 0.5f * mm_fvx; mm_fvy = 0.5f * ivy + 0.5f * mm_fvy; mm_pl = p; mm_tl = lv_tick_get();
         }
         if (!mm_dragging && LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10) return;
-        if (!mm_dragging) { mm_dragging = true; b->held = true; b->pinned = false; lv_obj_remove_state(o, LV_STATE_PRESSED); }
+        if (!mm_dragging) { mm_dragging = true; mm_brake = false; b->held = true; b->pinned = false; lv_obj_remove_state(o, LV_STATE_PRESSED); }
         float lim = LCD_R - 5 - b->r, nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, dx = nx - LCD_R, dy = ny - LCD_R, d = sqrtf(dx * dx + dy * dy);
         if (d > lim) { nx = LCD_R + dx / d * lim; ny = LCD_R + dy / d * lim; }   /* kept on the screen */
         b->x = nx; b->y = ny; b->in = true;
@@ -2208,14 +2216,16 @@ static void mm_touch(lv_event_t *e) {
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
     }
 }
+static void mm_screen_press(lv_event_t *e) { if (mm_timer && !mm_saver && lv_event_get_target(e) == mm_scr) { mm_brake = true; mm_clock(); } }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
     static const uint8_t sizes[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
 #define MM_SIZE(n, i) ((n) <= 7 ? sizes[(n) - 1][i] : 26)
 #define MM_SX(i) ((i) < 7 ? (int)(int8_t[]){ -18, 34, -46, 52, -6, 20, -30 }[i] : (int)((i) * 37 % 100) - 50)
 #define MM_SVX(i) ((i) < 7 ? (int)(int8_t[]){ 30, -60, 80, -90, 20, -40, 60 }[i] : (int)((i) * 53 % 180) - 90)
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
-    mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
+    mm_stop(); mm_brake = false; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_add_event_cb(s, mm_screen_press, LV_EVENT_PRESSED, NULL);   /* a touch beside the marbles brakes them too */
     int y = 34;
     if (title) {
         lv_obj_t *t = text(s, title, &lv_font_montserrat_20, 240);   /* Ofir 22:39: bigger, for bad eyesight */
@@ -4573,7 +4583,7 @@ static void saver_show(void) {
 static void saver_hide(lv_timer_t *t) {
     if (saver_timer) { lv_timer_delete(saver_timer); saver_timer = NULL; }
     if (saver && mm_saver) {                                /* the marbles fall back and settle: the screen is back */
-        mm_saver = false; mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
+        mm_saver = false; mm_brake = true; mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;   /* they stop where they float */
         lv_obj_delete(saver); saver = NULL;
         mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
         return;
