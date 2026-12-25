@@ -705,7 +705,7 @@
   function frame(t) {
     if (!visible()) { running = false; return; }
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
-    sleepTick(raw);
+    sleepTick(raw); zoomStep(raw);
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(false, 'intro'); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + raw / .3); D = Dfrom + (Dto - Dfrom) * ease(zt); }
@@ -758,12 +758,24 @@
   // A quick tap on empty space, or on a marble, followed by another within 0.3 s is a double tap: it zooms in and presses nothing
   let blank = null, lastTap = 0, pendingPress = null;
   function zoomOut() { if (stack.length > 1) goBack(); else setZoom(uz / (1 + tapStep() / 100)); }
-  function tapped(b) {
+  // v1.1.390 (Ofir 04:23): a double tap zooms smoothly, centred on where you tapped, with the same easing and time as the
+  // open and Back zoom; the view moves with it so the tapped spot stays under your finger
+  let zAnim = null;
+  function zoomTo(z, sx, sy) {
+    const out = OUTER_X * 1.6, z1 = Math.max(1 / out, Math.min(3, z)); if (sx === undefined) { sx = W / 2; sy = H / 2; }
+    zAnim = { z0: uz, z1, w: toWorld(sx, sy), sx, sy, t: 0 };
+  }
+  function zoomStep(raw) {
+    if (!zAnim) return; zAnim.t = Math.min(1, zAnim.t + raw / .32); const e = ease(zAnim.t);
+    uz = zAnim.z0 * Math.pow(zAnim.z1 / zAnim.z0, e); panX = zAnim.sx - W / 2 - (zAnim.w[0] - W / 2) * uz; panY = zAnim.sy - H / 2 - (zAnim.w[1] - H / 2) * uz; clampPan(); layoutEditor();
+    if (zAnim.t >= 1) zAnim = null;
+  }
+  function tapped(b, tx, ty) {
     const n = performance.now();
     if (n - lastTap < 250) {
       lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; }
       if (b && b.go) press(b);   // a double tap on a marble that opens a screen opens it, the same zoom as a tap
-      else setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100));
+      else zoomTo(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100), tx, ty);
       return true;
     }
     lastTap = n; return false;
@@ -788,14 +800,14 @@
       }
       return;
     }
-    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(); return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(null, e.clientX, e.clientY); return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
       b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k())) * [.5, .75, 1, 1.4, 2][inertia()];
     }
-    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped(b)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
+    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 
   /* ---------- in and out ---------- */

@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.390 (2026-12-25)
+A double tap zooms smoothly now (Ofir 04:23). It eases in over a third of a second, the same speed and easing as opening a screen or going Back, and it's centred on where you tapped, so that spot stays under your finger.
+
 ## v1.1.389 (2026-12-25)
 Every screen enters the same way now (Ofir 04:21). Its marbles pop out where they rest, one after another, whether you got there by a tap, a spread, the app moving on by itself after a question, or a palette change. Only the very first screen, when the app opens, still has its marbles drop in. Back brings the earlier screen back as it was. Before, a screen reached any way other than the zoom (Make a poem, Type my own, 12 words, 24 words, Type my words, and the screen after Remove and go on) had its marbles drop in from the top. Make a poem also opens in its own colour since v1.1.388. The check before each release now walks every marble on every screen and stops the release if a screen's colour or entrance differs.
 
