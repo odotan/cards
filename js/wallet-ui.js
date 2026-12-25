@@ -967,7 +967,7 @@
     h('3. Your keys stay on this page');
     p('The page goes online only when you tap Check balance or send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.');
     h('4. Check that the files are the published ones');
-    p('Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub (odotan/cards), then run:');
+    p('Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:');
     code('sha256sum -c RELEASE.sha256\npython3 -m http.server 8000');
     p('Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)');
     let ran = false;

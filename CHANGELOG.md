@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.365 (2026-12-25)
+- **Sleep sounds you can pick (Ofir 03:31):** Settings has a new Screensaver screen. It holds the Sleep sounds switch (moved from Display) and five kinds of sound: Soft breathing, Breathing with mm, Soft purr, Snore and Dreamy mix. Tap a kind to pick it and hear about 9 seconds of it. The one in use has a ring. Dreamy mix is the default: soft breathing with, now and then, a sigh, a lip smack, a sleepy giggle, a tiny yawn or a mumble. Nothing whistles or goes high. With the switch off he still sleeps, just quietly. Both settings are in the shared settings list for the puck.
+- **No GitHub address on screen (Ofir 03:32):** the About screen and the Verify it text no longer show it.
+
 ## v1.0.364 (2026-12-25)
 - **Longer sleep (Ofir 03:30):** with no touch he falls asleep after 30 seconds instead of 5. The screen dims 30 seconds after that, and goes dark a minute later. The timings are in the shared settings list, so the puck gets them too.
 - **Nothing under the circle (Ofir 03:28):** "Phrase to seed" is gone from under the first circle. Only the version in the corner stays.

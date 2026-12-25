@@ -11,6 +11,7 @@ window.SHARED_SETTINGS = {
   "dim_s": { "default": 30, "note": "seconds after falling asleep before the screen dims" },
   "off_on": { "default": 1, "values": [0, 1] },
   "off_s": { "default": 60, "note": "seconds after dimming before the screen goes dark (the puck turns it off)" },
-  "sleep_sounds": { "default": 1, "values": [0, 1], "names": ["Off", "On"], "screen": "Sound > Sleep sounds" }
+  "sleep_sounds": { "default": 1, "values": [0, 1], "names": ["Off", "On"], "screen": "Screensaver > Sleep sounds", "note": "off means he still sleeps, quietly" },
+  "sleep_kind": { "default": 4, "values": [0, 1, 2, 3, 4], "names": ["Soft breathing", "Breathing with mm", "Soft purr", "Snore", "Dreamy mix"], "screen": "Screensaver > Sleep sounds", "note": "Ofir 2026-12-25 03:31; tap a kind to pick it and hear a preview; Dreamy mix = soft breathing with a rare sigh, lip smack, giggle, yawn or mumble; no whistles or high tones" }
 };
 /* END-SHARED-SETTINGS-JSON */

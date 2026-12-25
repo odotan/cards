@@ -18,7 +18,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, sleep_kind: { default: 4, names: ['Soft breathing', 'Breathing with mm', 'Soft purr', 'Snore', 'Dreamy mix'] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
@@ -39,27 +39,53 @@
     gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + len * ((opt && opt.att) || .35)); gn.gain.linearRampToValueAtTime(0, t0 + len);
     o.connect(lp); lp.connect(gn); gn.connect(snore.out); o.start(t0); o.stop(t0 + len + .05);
   }
-  function breath(t0) {   // a little purring snore in, a pause, then a tiny whistle out: "rrrr... fweee"
-    tone('sawtooth', 95, 120, t0, 1.3, .16, { lp: 480, purr: 22, att: .6 });
-    // v1.0.360 (Ofir 03:21): the whistle out is gone, it got annoying
-  }
   function hum(t0) {   // a contented "hmm-mm"
     tone('triangle', 260, 240, t0, .32, .09, { wob: 6, wobAmt: 6, lp: 1200 });
     tone('triangle', 230, 190, t0 + .36, .5, .08, { wob: 5, wobAmt: 6, lp: 1100 });
   }
-  function rustle(t0) {   // a sleepy mumble: a few soft, wobbly syllables
-    const notes = [340, 300, 380, 280];
-    notes.forEach((f, i) => tone('triangle', f, f * .9, t0 + i * .16, .14, .06, { lp: 900, att: .3 }));
+  // v1.0.365 (Ofir 03:31): five kinds of sleep sound, picked in Settings > Screensaver, each with a preview. Nothing
+  // whistly or high: soft breaths of filtered noise, low tones, and the odd sigh, lip smack, giggle, yawn or mumble.
+  let noiseBuf = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function noise(t0, len, lo, hi, vol, att, hi2) {
+    if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const src = actx.createBufferSource(), hp = actx.createBiquadFilter(), lp = actx.createBiquadFilter(), gn = actx.createGain();
+    src.buffer = noiseBuf; src.loop = true; hp.type = 'highpass'; hp.frequency.value = lo; lp.type = 'lowpass'; lp.frequency.setValueAtTime(hi, t0); if (hi2) lp.frequency.linearRampToValueAtTime(hi2, t0 + len);
+    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + len * att); gn.gain.linearRampToValueAtTime(0, t0 + len);
+    src.connect(hp); hp.connect(lp); lp.connect(gn); gn.connect(snore.out); src.start(t0, Math.random()); src.stop(t0 + len + .05);
   }
-  function startSnore() {
-    if (!actx || snore || getSet('sleep_sounds') !== 1 || calm) return;
+  function soft(t0) {   // one breath, in and out; returns how long it took
+    const a = rnd(1.6, 2.2), b = rnd(2.2, 2.9), v = rnd(.8, 1) * 1.6, br = rnd(.9, 1.1);
+    noise(t0, a, 180, 520 * br, v, .7); noise(t0 + a + .25, b, 140, 420 * br, v * .8, .25); return a + .25 + b;
+  }
+  function mm(t0) { const f = rnd(165, 195); tone('triangle', f, f * .82, t0, .9, .07, { wob: 5, wobAmt: 2, lp: 700, att: .3 }); }
+  function purrOne(t0) { const L = rnd(3.4, 4.4), f = rnd(62, 74); tone('sawtooth', f, f * 1.03, t0, L, .12, { lp: 420, purr: rnd(21, 25), att: .5 }); noise(t0, L, 150, 400, .25, .5); return L; }
+  function snoreOne(t0) { tone('sawtooth', 95, 120, t0, 1.3, .16, { lp: 480, purr: 22, att: .6 }); return 1.6 + 1.2; }
+  function sigh(t0) { noise(t0, 2.6, 150, 700, 1.7, .25, 260); tone('triangle', 210, 150, t0 + .2, 1.6, .035, { lp: 500, att: .2 }); }
+  function smack(t0) { noise(t0, .05, 300, 1400, .9, .3); noise(t0 + .11, .04, 300, 1200, .6, .3); }
+  function giggle(t0) { [270, 300, 260].forEach((f, i) => tone('triangle', f, f * .92, t0 + i * .15, .12, .05, { lp: 900, wob: 9, wobAmt: 6, att: .3 })); }
+  function yawn(t0) { tone('triangle', 190, 280, t0, .7, .06, { lp: 650, att: .6 }); tone('triangle', 280, 150, t0 + .7, .8, .06, { lp: 600, att: .1 }); }
+  function mumble(t0) { [220, 200, 240, 185].forEach((f, i) => tone('triangle', f, f * .9, t0 + i * .17, .15, .05, { lp: 700, att: .3 })); }
+  const SLEEP_KINDS = [
+    { beat: (t0) => soft(t0) + rnd(1.2, 2.6) },
+    { beat: (t0) => { let d = soft(t0); if (--snore.till <= 0) { mm(t0 + d + .3); d += 1.1; snore.till = 3 + Math.floor(Math.random() * 2); } return d + rnd(1, 2.2); } },
+    { beat: (t0) => purrOne(t0) + rnd(.6, 1.6) },
+    { beat: (t0) => { const d = snoreOne(t0); snore.n++; if (snore.n % 3 === 2) hum(t0 + d); if (snore.n % 5 === 4) mumble(t0 + d + .2); return d + rnd(1.4, 2.1); } },
+    { beat: (t0) => { let d = soft(t0); if (--snore.till <= 0) { [sigh, smack, giggle, yawn, mumble][Math.floor(Math.random() * 5)](t0 + d + .3); d += 2.4; snore.till = 3 + Math.floor(Math.random() * 3); } return d + rnd(1.2, 2.4); } },
+  ];
+  function startSnore(kind, preview) {
+    if (!actx || calm) return;
+    if (snore && snore.preview && !preview) stopSnore();
+    if (snore) return;
+    if (!preview && getSet('sleep_sounds') !== 1) return;
     if (actx.state === 'suspended') actx.resume();
+    const K = SLEEP_KINDS[kind === undefined ? getSet('sleep_kind') : kind] || SLEEP_KINDS[0];
     const out = actx.createGain(); out.gain.value = .5; out.connect(actx.destination);
-    snore = { out, n: 0, timer: 0 };
-    const next = () => { if (!snore) return; const t = actx.currentTime + .05; breath(t); snore.n++;
-      if (snore.n % 3 === 2) hum(t + 3.0); if (snore.n % 5 === 4) rustle(t + 3.1);
-      snore.timer = setTimeout(next, 4200 + Math.random() * 700); };
+    snore = { out, n: 0, till: 2 + Math.floor(Math.random() * 2), timer: 0, preview: !!preview };
+    if (preview) snore.till = 1;   // so a preview of a mix plays one of its little sounds straight away
+    const me = snore, next = () => { if (snore !== me) return; const d = K.beat(actx.currentTime + .05); snore.timer = setTimeout(next, d * 1000); };
     next();
+    if (preview) setTimeout(() => { if (snore === me) stopSnore(); }, 9000);
   }
   function stopSnore() { if (!snore) return; clearTimeout(snore.timer); try { snore.out.gain.setTargetAtTime(0, actx.currentTime, .08); const o = snore.out; setTimeout(() => o.disconnect(), 400); } catch (e) {} snore = null; }
   function sleepTick(dt) {
@@ -71,6 +97,7 @@
     if (lvl && !asleep) startSnore();
     asleep = lvl;
   }
+  function pickSleep(i) { putSet('sleep_kind', i); for (const b of balls) if (b.kind !== undefined) b.on = b.kind === i; if (snore) stopSnore(); startSnore(i, true); }
   function toggleSleepSounds() { putSet('sleep_sounds', getSet('sleep_sounds') === 1 ? 0 : 1); if (getSet('sleep_sounds') !== 1) stopSnore(); else if (asleep) startSnore(); const b = balls.find(q => q.label === 'Sleep sounds'); if (b) b.note = getSet('sleep_sounds') === 1 ? 'On' : 'Off'; }
   const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
   // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
@@ -135,13 +162,18 @@
       { label: 'Verify it', r: 46, c: 5, act: () => openDetails('w_verify') },
       { label: 'About', r: 42, c: 0, go: 'about' },
       { label: 'Classic view', r: 42, c: 7, act: classic },
-      { label: 'Display', r: 50, c: 5, go: 'display' }] }),
+      { label: 'Display', r: 50, c: 5, go: 'display' },
+      { label: 'Screensaver', r: 46, c: 1, go: 'saver' }] }),
     display: () => ({ zoom: 1.3, title: 'DISPLAY', sub: 'Tap one to change it', balls: [
       { label: 'Letters', r: 54, c: 0, note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
       { label: 'Inertia', r: 50, c: 2, note: String(inertia() + 1), act: nextInertia },
-      { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep },
-      { label: 'Sleep sounds', r: 46, c: 4, note: getSet('sleep_sounds') === 1 ? 'On' : 'Off', act: toggleSleepSounds }] }),
-    about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
+      { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
+    // v1.0.365 (Ofir 03:31): Screensaver holds the sleep sounds: a switch, and five kinds to pick from; tapping a kind
+    // picks it and plays a short preview right here. With sounds off he still sleeps, just quietly.
+    saver: () => ({ zoom: 1.45, title: 'SCREENSAVER', sub: 'Tap a sound to pick it and hear it', balls: [
+      { label: 'Sleep sounds', r: 52, c: 0, note: getSet('sleep_sounds') === 1 ? 'On' : 'Off', act: toggleSleepSounds }]
+      .concat(SH().sleep_kind.names.map((nm, i) => ({ label: nm, r: 44, c: [2, 3, 4, 1, 5][i], kind: i, note: 'Play', on: getSet('sleep_kind') === i, act: () => pickSleep(i) }))) }),
+    about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
       { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
@@ -524,6 +556,7 @@
       const [paper, ink] = b.pair || P[ci], pc = hx(paper);
       x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
+      if (b.on) { x.save(); x.strokeStyle = th2 ? th2.ink || INK : INK; x.lineWidth = 3.5; x.beginPath(); x.arc(b.x, b.y, r + 5, 0, Math.PI * 2); x.stroke(); x.restore(); }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
