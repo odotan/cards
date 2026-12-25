@@ -276,6 +276,7 @@
     cur = S[stack[stack.length - 1]](); age = 0;
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
+    const popIn = cameIn && !calm;
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
@@ -284,6 +285,9 @@
     balls = list.map((b, i) => ({ ...b, r: b.r * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
+    // v1.0.356 (Ofir 03:14): after zooming into a marble, its marbles don't drop in from above: they were inside it all
+    // along, so each one pops out where it rests, one after another, with a little bounce
+    if (popIn) { for (let i = 0; i < 300; i++) step(1 / 60); balls.forEach((b, i) => { b.vx = b.vy = 0; b.pop = -.04 - i * .055; b.rest = 3; b.sleep = true; }); }
     const th = theme(); ed.style.color = th ? th.ink : ''; ed.style.borderColor = th ? th.ink + '66' : ''; ed.style.background = th ? '#ffffff55' : '';
     ed.hidden = !cur.editor;
     if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
@@ -513,11 +517,13 @@
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
     for (const b of order) {
       const fadeOthers = 1; x.globalAlpha = 1;
-      const r = b.r * (b === down ? .94 : 1);
+      const pp = b.pop === undefined ? 1 : b.pop <= 0 ? 0 : 1 + 2.7 * Math.pow(b.pop - 1, 3) + 1.7 * Math.pow(b.pop - 1, 2);   // ease out with a small overshoot
+      if (pp <= 0) continue;
+      const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz), sy = Math.round(cy + (b.y - b.r - cy) * uz), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) {
         x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
-        x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; continue;
+        x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; if (popT) x.restore(); continue;
       }
       let ci = (b.c || 0) % P.length; if (ci === sc && !(grow && b === grow.b)) ci = (ci + 1) % P.length;   // a marble never takes its own screen's colour
       const [paper, ink] = b.pair || P[ci], pc = hx(paper);
@@ -528,7 +534,7 @@
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
       if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
-      x.globalAlpha = 1;
+      x.globalAlpha = 1; if (popT) x.restore();
     }
 
   }
@@ -546,7 +552,7 @@
         if (grow.t >= 1) { const name = g.go, c = g.pair || g.c; grow = null; cameIn = true; go(name, c); }
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.t >= 1) shrink = null; }
-      age += dt;
+      age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
     }

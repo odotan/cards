@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.356 (2026-12-25)
+After zooming into a marble, its marbles no longer drop in from above (Ofir 03:14). They were inside it all along, so each one pops out right where it rests, one after another, growing from nothing with a little bounce, and stays still. The first screen still drops its marbles in when the app opens.
+
 ## v1.0.355 (2026-12-25)
 Sleeping is sweeter (Ofir 03:11):
 - **Eyes:** they fall asleep as on the puck. The lids close slowly over the eyes, and open quickly at the touch that wakes them. The sleepy curves and the z's are gone.
