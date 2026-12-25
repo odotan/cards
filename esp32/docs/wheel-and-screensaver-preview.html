@@ -17,13 +17,13 @@ canvas.w{cursor:grab;width:min(100%,37svh);margin:0 auto}
 @media(min-width:620px){main{max-width:880px}.pair{grid-template-columns:1fr 1fr;gap:24px}canvas.w{width:100%}#s{max-width:428px;margin:0 auto}}
 </style></head><body><main>
 <div class="pair"><section><h2>1. Sideways</h2><p>Drag a wheel left or right</p><canvas class="w" data-mode="1" role="img" aria-label="Screensaver settings with four number wheels that turn sideways"></canvas></section>
-<section><h2>2. Up and down</h2><p>Drag a wheel up or down</p><canvas class="w" data-mode="3" role="img" aria-label="Screensaver settings with four number wheels that turn up and down"></canvas></section></div>
+<section><h2>2. Up and down, one sentence</h2><p>Drag a number up or down</p><canvas class="w" data-mode="3" role="img" aria-label="Screensaver settings with four number wheels that turn up and down"></canvas></section></div>
 <section><h2>Screensaver, slower</h2><p>A marble meets another about every 1 to 2 seconds</p><canvas id="s" role="img" aria-label="Closed eyes and five marbles drifting slowly in a round screen"></canvas></section>
 </main><script>
 {
 const INK='#C8D3EA',BG='#1C2840',SP=46,R=50,TM=80*Math.PI/180,STEP=55*Math.PI/180,FI=20*Math.PI/180,FD=52*Math.PI/180,Q=4,TAU=7;
 const T=[1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,60,70,80,90,120,150,180,240,300,600];
-const ROWS=[['Start','screensaver',60],['Dim','screen',30],['Screen','off',120],['Extend QR','time by',60]],Y0=-100,RH=58,WX=0,LX=-61;
+const ROWS=[['Start','screensaver',60],['Dim','screen',30],['Screen','off',120],['Extend QR','time by',60]],Y0=-100,RH=58,WX=0,LX=-61,VZ=1.25,CELL=[[-68,-72,'Screensaver after','seconds,'],[68,-72,'then dim after','more,'],[-68,54,'then off after','more.'],[68,54,'QR codes add','seconds.']],cellAt=(X,Y)=>CELL.findIndex(c=>Math.abs(X-c[0])<=62&&Math.abs(Y-c[1])<=52);
 let strip,vstrip;const RV=30,SV=STEP*RV;
 function mkStrip(){const o=document.createElement('canvas');o.width=SP*T.length*Q;o.height=60*Q;const q=o.getContext('2d');q.scale(Q,Q);q.fillStyle=INK;q.textAlign='center';q.textBaseline='middle';T.forEach((n,i)=>{q.font='500 '+(n>99?23:30)+'px Inter,sans-serif';q.fillText(n,SP*(i+.5),31)});strip=o;const c=document.createElement('canvas');c.width=60*Q;c.height=Math.ceil(SV*T.length*Q);const z=c.getContext('2d');z.scale(Q,Q);z.fillStyle=INK;z.textAlign='center';z.textBaseline='middle';T.forEach((n,i)=>{z.font='500 '+(n>99?23:30)+'px Inter,sans-serif';z.fillText(n,30,SV*(i+.5)+1)});vstrip=c}
 function vdrum(x,k,y,pos){const H=RV*Math.sin(TM),dy=1/k;for(let Y=-H;Y<=H;Y+=dy){const t=Math.asin(Y/RV),n=Math.abs(t)/TM,s=1-.5*Math.pow(n,1.6);const f=Math.max(0,Math.min(1,(FD-Math.abs(t))/(FD-FI)));if(f<=0)continue;
@@ -41,14 +41,15 @@ function drum(x,k,y,pos,mode){const W=R*Math.sin(TM),dx=1/k;
 const wheels=[...document.querySelectorAll('.w')].map(cv=>({cv,mode:+cv.dataset.mode,pos:ROWS.map(r=>T.indexOf(r[2])),v:[0,0,0,0],drag:null,dirty:true}));
 const clamp=p=>Math.max(0,Math.min(T.length-1,p));
 wheels.forEach(o=>{const at=e=>{const r=o.cv.getBoundingClientRect();return[(e.clientX-r.left-r.width/2)*364/r.width,(e.clientY-r.top-r.height/2)*364/r.height]};
- o.cv.addEventListener('pointerdown',e=>{const[X,Y]=at(e),r=Math.round((Y-Y0)/RH);if(r<0||r>3||Math.abs(Y-(Y0+r*RH))>28||Math.abs(X-WX)>90)return;o.drag={r,x:o.mode===3?Y:X,t:e.timeStamp,id:e.pointerId};o.v[r]=0;try{o.cv.setPointerCapture(e.pointerId)}catch{}});
- o.cv.addEventListener('pointermove',e=>{const d=o.drag;if(!d||d.id!==e.pointerId)return;const X=at(e)[o.mode===3?1:0],dp=-(X-d.x)/(o.mode===3?SV:SP),dt=Math.max(.008,(e.timeStamp-d.t)/1000);o.pos[d.r]=clamp(o.pos[d.r]+dp);o.v[d.r]=.6*o.v[d.r]+.4*dp/dt;d.x=X;d.t=e.timeStamp;o.dirty=true});
- if(o.mode===3)o.cv.addEventListener('touchstart',e=>{const[X,Y]=at(e.touches[0]),r=Math.round((Y-Y0)/RH);if(e.cancelable&&r>=0&&r<4&&Math.abs(X)<=90)e.preventDefault()},{passive:false});
+ o.cv.addEventListener('pointerdown',e=>{const[X,Y]=at(e),r=o.mode===3?cellAt(X,Y):Math.round((Y-Y0)/RH);if(r<0||r>3||o.mode!==3&&(Math.abs(Y-(Y0+r*RH))>28||Math.abs(X-WX)>90))return;o.drag={r,x:o.mode===3?Y:X,t:e.timeStamp,id:e.pointerId};o.v[r]=0;try{o.cv.setPointerCapture(e.pointerId)}catch{}});
+ o.cv.addEventListener('pointermove',e=>{const d=o.drag;if(!d||d.id!==e.pointerId)return;const X=at(e)[o.mode===3?1:0],dp=-(X-d.x)/(o.mode===3?SV*VZ:SP),dt=Math.max(.008,(e.timeStamp-d.t)/1000);o.pos[d.r]=clamp(o.pos[d.r]+dp);o.v[d.r]=.6*o.v[d.r]+.4*dp/dt;d.x=X;d.t=e.timeStamp;o.dirty=true});
+ if(o.mode===3)o.cv.addEventListener('touchstart',e=>{const[X,Y]=at(e.touches[0]);if(e.cancelable&&cellAt(X,Y)>=0)e.preventDefault()},{passive:false});
  const up=()=>{o.drag=null;o.dirty=true};o.cv.addEventListener('pointerup',up);o.cv.addEventListener('pointercancel',up)});
 function drawWheel(o,dt){let move=false;for(let r=0;r<4;r++){if(o.drag&&o.drag.r===r)continue;let v=o.v[r];
   if(Math.abs(v)>1.5){o.pos[r]=clamp(o.pos[r]+v*dt);o.v[r]=v*Math.exp(-3*dt);move=true}else{o.v[r]=0;const g=Math.round(o.pos[r]),d=g-o.pos[r];if(Math.abs(d)>.002){o.pos[r]+=d*(1-Math.exp(-12*dt));move=true}else o.pos[r]=g}}
  if(!move&&!o.dirty)return;o.dirty=false;const[x,k]=base(o.cv);arrow(x);x.textBaseline='middle';
- ROWS.forEach((w,r)=>{const y=Y0+r*RH;x.fillStyle=INK;x.font='500 14px Inter,sans-serif';x.textAlign='right';x.fillText(w[0],LX,y-9);x.fillText(w[1],LX,y+10);x.save();x.translate(WX,0);if(o.mode===3)vdrum(x,k,y,o.pos[r]);else drum(x,k,y,o.pos[r],o.mode);x.restore();x.globalAlpha=.8;x.fillStyle=INK;x.textAlign='left';x.font='400 14px Inter,sans-serif';x.fillText('seconds',59,y);x.globalAlpha=1})}
+ if(o.mode===3){CELL.forEach(([X,Y,a,b],r)=>{x.save();x.translate(X,Y);x.fillStyle=INK;x.textAlign='center';x.font='500 15px Inter,sans-serif';x.fillText(a,0,-42);x.fillText(b,0,43);x.scale(VZ,VZ);vdrum(x,k*VZ,0,o.pos[r]);x.restore()});return}
+ ROWS.forEach((w,r)=>{const y=Y0+r*RH;x.fillStyle=INK;x.font='500 14px Inter,sans-serif';x.textAlign='right';x.fillText(w[0],LX,y-9);x.fillText(w[1],LX,y+10);x.save();x.translate(WX,0);drum(x,k,y,o.pos[r],o.mode);x.restore();x.globalAlpha=.8;x.fillStyle=INK;x.textAlign='left';x.font='400 14px Inter,sans-serif';x.fillText('seconds',59,y);x.globalAlpha=1})}
 /*SIM*/
 const ARC={y:382/180,r:250/180},G=.02;
 function sim(){const b=[['Create a wallet','#C8DDEA','#1C3340',.33],['I have a wallet','#EAC8CF','#411A23',.3],['Settings','#2C1C40','#D7C8EA',.24],['Colors','#F0EDC2','#494612',.2],['Scan','#DBEAC8','#31401C',.18]].map(([t,c,i,r],n)=>({t,c,i,r,m:r*r,x:[-.42,.4,-.1,.62,-.68][n],y:[.1,.2,-.52,-.35,-.42][n],a:n*2.4+.5,hits:0}));

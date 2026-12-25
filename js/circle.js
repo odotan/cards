@@ -164,7 +164,7 @@
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; its word or arrow is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6, edge_px: 3 }, ST.bottom_arc || {});
+  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, arrow_fade: [.35, 1], word_px: 15, arrow_px: 13, arrow_stroke: 2.6, edge_px: 3, zoom_in: .2, zoom_out: [.5, .95] }, ST.bottom_arc || {});
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   function arcPlace(b, cx, cy, R) {
     const e = easeOut(Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)));
@@ -176,14 +176,24 @@
     if (!b.tick) { CW.drawIcon(x, b.icon, b.x, b.y, r * 1.05, ink); return; }
     CW.drawIcon(x, b.icon, b.x, b.y - r * .2, r * .86, ink); caps(false); x.font = font('600', b.r >= 50 * k() ? 15 : 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(b.label, b.x, b.y + r * .48);
   }
+  function arcFill(ax, ay, r, fill) {   // the arc's circle, shaded as a marble
+    const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
+    g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS)); return g;
+  }
+  // v1.1.410 (Ofir 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in'): the
+  // whole circle of the next screen's bottom arc grows with the tapped marble, e going from 0 to 1, until only its top is left inside. behind: the part of
+  // it outside the marble, drawn before the marble; it goes as the marble becomes the screen. Back runs it the other way
+  function zoomArc(b, r, fill, e, behind) {
+    const ar = ARC.r * r, ay = b.y + (ARC.top + ARC.r) * r, a0 = x.globalAlpha, a = Math.min(1, e / ARC.zoom_in) * (behind ? 1 - easeOut(Math.max(0, Math.min(1, (e - ARC.zoom_out[0]) / (ARC.zoom_out[1] - ARC.zoom_out[0])))) : 1); if (a <= 0) return;
+    x.save(); if (!behind) { x.beginPath(); x.arc(b.x, b.y, r * (1 - ARC.edge_px / 195), 0, Math.PI * 2); x.clip(); }
+    x.globalAlpha = a0 * a; x.beginPath(); x.arc(b.x, ay, ar, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, ay, ar, fill); x.fill(); x.restore();
+  }
   function drawArc(b, cx, cy, R, fill, on) {
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
     x.save(); x.beginPath(); x.arc(cx, cy, R - EDGE() * R / (D / 2), 0, Math.PI * 2); x.clip();   // v1.1.402 (Ofir 09:26): the circle's own colour stays as a stroke all the way round, across the arc too
-    const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r);
-    g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS));
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
-    x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.shadowColor = 'transparent';
-    const f = ARC.arrow_fade, a = Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
+    x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent';
+    const f = ARC.arrow_fade, a = b.word !== undefined ? b.word : Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
     x.globalAlpha = a; x.strokeStyle = x.fillStyle = on;
     if (b.msg) { caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(b.label, cx, my); }
     else if (cur.arcGo) {   // two halves, as on the puck: Back's arrow and the word of what else there is to do
@@ -572,7 +582,7 @@
     // screen, when the app opens, has its marbles drop in; Back brings the earlier screen back as it was.
     const popIn = !calm && !restore && how !== 'intro';
     lastEntry = restore ? 'keep' : popIn ? 'pop' : 'drop';
-    if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
+    const zoomed = cameIn; if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
     const list = cur.balls.slice();
@@ -583,7 +593,7 @@
     if (btm) list.push({ label: btm.label, back: true, msg: btm.kind === 'message', act: btm.kind === 'back' ? (cur.backAct || goBack) : null, r: 0 });
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
-    for (const b of balls) if (b.back) { b.r = ARC.r * R; b.rise = calm || keep ? 1 : -ARC.delay_ms / ARC.rise_ms; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
+    for (const b of balls) if (b.back) { b.r = ARC.r * R; b.rise = calm || keep || zoomed ? 1 : -ARC.delay_ms / ARC.rise_ms; if (zoomed && !calm) b.word = 0; arcPlace(b, cx, H / 2, R); }   // zoomed into, the arc is there already: its circle grew with the marble (Ofir 10:58) else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
     if (keep && !calm) for (const b of balls) if (!b.back) { const up = hopV(1); b.vx = up * (Math.random() - .5) * .7; b.vy = -up * (.25 + Math.random() * .75); b.sleep = false; b.in = true; settled = 0; }
@@ -932,8 +942,9 @@
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { x.save(); x.translate(b.x, b.y); x.scale(b.eaten, b.eaten); x.translate(-b.x, -b.y); }
       const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
+      const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0; if (za) zoomArc(b, r, ink0, za, true);
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
-      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore();
+      const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = sg; x.fill(); x.restore(); if (za) zoomArc(b, r, ink0, za);
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.icon) { x.globalAlpha = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; face(b, r, ink); x.globalAlpha = 1; if (popT) x.restore(); if (b.eaten) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
@@ -966,6 +977,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!(grow || shrink) || zt < 1)) layFields();
       age += dt; for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
+      for (const b of balls) if (b.back && b.word < 1) b.word = Math.min(1, b.word + raw * 1000 / (ARC.rise_ms * (ARC.arrow_fade[1] - ARC.arrow_fade[0])));
       for (const b of balls) if (b.back && b.rise < 1) b.rise = Math.min(1, b.rise + raw * 1000 / ARC.rise_ms);
       step(dt);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }

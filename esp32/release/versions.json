@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.410",
+"file": "puck-v1.1.410.bin",
+"sha256": "5dcd53bdf708057ed592e199d0177680d111dac3d301f5f515c3cb2eea6880b1",
+"date": "2026-12-25",
+"what": "The bottom arc's whole circle is part of the zoom."
+},
+{
 "version": "1.1.409",
 "file": "puck-v1.1.409.bin",
 "sha256": "b5caa1c5e53d4ec93c061ea61e2fd4be29c0dce5f7d3790eeda94f78ca3775ad",

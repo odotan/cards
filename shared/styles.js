@@ -244,6 +244,9 @@ window.SHARED_STYLES = {
   "arrow_px": 13,
   "arrow_stroke": 2.6,
   "edge_px": 3,
+  "zoom_in": 0.2,
+  "zoom_out": [0.5, 0.95],
+  "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only the arrow fades in. Back runs it the other way",
   "edge_note": "Ofir 2026-12-25 09:26: a stroke round the whole circle, so that it reads as a full circle and the arc doesn't look bitten off its edge. The stroke is the circle's own colour, edge_px wide, just inside its edge, and the bottom arc stops at it. Web app only: on the puck the glass itself is the edge.",
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },

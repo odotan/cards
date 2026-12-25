@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 0ebb081b1a4a27f4ad9b88942edacfca143c89174840c61c4a1b0c7e5bc8114e */
+/* SHA-256 of shared/styles.js: 2848d11d65da1eaf58cc3775bf0f47dd6f6927993098433dd5f9913dc540d088 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -80,6 +80,7 @@
 #define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
 #define STY_DOME_TOP 312   /* its top edge on the 360 px screen */
 #define STY_DOME_EDGE_PX 3   /* the circle's own colour stays this wide round its edge, across the arc too */
+#define STY_DOME_ZOOM_IN 0.200f   /* its whole circle fades in over this part of the zoom into a marble */
 #define STY_DOME_RISE_MS 700
 #define STY_DOME_DELAY_MS 120
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */

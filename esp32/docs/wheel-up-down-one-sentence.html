@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheel and screensaver preview</title>
+<meta name="claude:search" content="Preview of a round-screen number wheel you can turn with a finger, and a calmer screensaver with slowly drifting marbles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:60vh 0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:460px;margin:0 auto;padding:0 16px;display:grid;gap:44px}
+h2{margin:0 0 4px;font-size:20px;font-weight:600;text-align:center;text-wrap:balance}
+p{margin:0 0 12px;text-align:center;font-size:15px}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y}
+canvas.w{cursor:grab;width:min(100%,37svh);margin:0 auto}
+.pair{display:grid;gap:14px}.pair h2{margin-bottom:0;font-size:17px}.pair p{margin-bottom:6px;font-size:14px}
+@media(min-width:620px){main{max-width:880px}.pair{grid-template-columns:1fr 1fr;gap:24px}canvas.w{width:100%}#s{max-width:428px;margin:0 auto}}
+</style></head><body><main>
+<div class="pair"><section><h2>1. Sideways</h2><p>Drag a wheel left or right</p><canvas class="w" data-mode="1" role="img" aria-label="Screensaver settings with four number wheels that turn sideways"></canvas></section>
+<section><h2>2. Up and down, one sentence</h2><p>Drag a number up or down</p><canvas class="w" data-mode="3" role="img" aria-label="Screensaver settings with four number wheels that turn up and down"></canvas></section></div>
+<section><h2>Screensaver, slower</h2><p>A marble meets another about every 1 to 2 seconds</p><canvas id="s" role="img" aria-label="Closed eyes and five marbles drifting slowly in a round screen"></canvas></section>
+</main><script>
+{
+const INK='#C8D3EA',BG='#1C2840',SP=46,R=50,TM=80*Math.PI/180,STEP=55*Math.PI/180,FI=20*Math.PI/180,FD=52*Math.PI/180,Q=4,TAU=7;
+const T=[1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,60,70,80,90,120,150,180,240,300,600];
+const ROWS=[['Start','screensaver',60],['Dim','screen',30],['Screen','off',120],['Extend QR','time by',60]],Y0=-100,RH=58,WX=0,LX=-61,VZ=1.25,CELL=[[-68,-72,'Screensaver after','seconds,'],[68,-72,'then dim after','more,'],[-68,54,'then off after','more.'],[68,54,'QR codes add','seconds.']],cellAt=(X,Y)=>CELL.findIndex(c=>Math.abs(X-c[0])<=62&&Math.abs(Y-c[1])<=52);
+let strip,vstrip;const RV=30,SV=STEP*RV;
+function mkStrip(){const o=document.createElement('canvas');o.width=SP*T.length*Q;o.height=60*Q;const q=o.getContext('2d');q.scale(Q,Q);q.fillStyle=INK;q.textAlign='center';q.textBaseline='middle';T.forEach((n,i)=>{q.font='500 '+(n>99?23:30)+'px Inter,sans-serif';q.fillText(n,SP*(i+.5),31)});strip=o;const c=document.createElement('canvas');c.width=60*Q;c.height=Math.ceil(SV*T.length*Q);const z=c.getContext('2d');z.scale(Q,Q);z.fillStyle=INK;z.textAlign='center';z.textBaseline='middle';T.forEach((n,i)=>{z.font='500 '+(n>99?23:30)+'px Inter,sans-serif';z.fillText(n,30,SV*(i+.5)+1)});vstrip=c}
+function vdrum(x,k,y,pos){const H=RV*Math.sin(TM),dy=1/k;for(let Y=-H;Y<=H;Y+=dy){const t=Math.asin(Y/RV),n=Math.abs(t)/TM,s=1-.5*Math.pow(n,1.6);const f=Math.max(0,Math.min(1,(FD-Math.abs(t))/(FD-FI)));if(f<=0)continue;
+ const u=(pos+.5)*SV*Q+t*RV*Q,w=Math.max(1,dy/Math.cos(t)*Q);if(u<0||u+w>=vstrip.height)continue;x.globalAlpha=f*f*(3-2*f);x.drawImage(vstrip,0,u,60*Q,w,-30*s,y+Y,60*s,dy*1.05)}x.globalAlpha=1}
+function base(cv){const d=Math.min(3,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*d)){cv.width=cv.height=Math.round(w*d)}const x=cv.getContext('2d'),k=cv.width/364;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,cv.width,cv.height);x.setTransform(k,0,0,k,cv.width/2,cv.height/2);
+ x.fillStyle=BG;x.beginPath();x.arc(0,0,180,0,TAU);x.fill();x.save();x.clip();x.fillStyle=INK;x.beginPath();x.arc(0,382,250,0,TAU);x.fill();x.restore();x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.arc(0,0,180,0,TAU);x.stroke();return [x,k]}
+function arrow(x){x.strokeStyle=BG;x.lineWidth=2.6;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(9,155);x.lineTo(-9,155);x.moveTo(-2,148);x.lineTo(-9,155);x.lineTo(-2,162);x.stroke()}
+const mix=(f,d)=>'rgb('+[[28,200],[40,211],[64,234]].map(([a,b])=>Math.round((a+(b-a)*f)*d)).join()+')';
+function drum(x,k,y,pos,mode){const W=R*Math.sin(TM),dx=1/k;
+ for(let X=-W;X<=W;X+=dx){const t=Math.asin(X/R),n=Math.abs(t)/TM,s=1-.5*Math.pow(n,1.6),v=Math.cos(t);
+  if(mode===2){x.globalAlpha=1;x.fillStyle=mix(.3*Math.pow(v,1.2),1-.55*Math.pow(n,2.5));x.fillRect(X,y-25*s,dx*1.4,50*s)}
+  const u=((pos+.5)*SP+t/STEP*SP)*Q,w=Math.max(1,dx/(R*v)/STEP*SP*Q);if(u<0||u+w>=strip.width)continue;
+  const f=Math.max(0,Math.min(1,(FD-Math.abs(t))/(FD-FI)));if(f<=0)continue;x.globalAlpha=f*f*(3-2*f);x.drawImage(strip,u,0,w,60*Q,X,y-30*s,dx*1.05,60*s)}
+ x.globalAlpha=1}
+const wheels=[...document.querySelectorAll('.w')].map(cv=>({cv,mode:+cv.dataset.mode,pos:ROWS.map(r=>T.indexOf(r[2])),v:[0,0,0,0],drag:null,dirty:true}));
+const clamp=p=>Math.max(0,Math.min(T.length-1,p));
+wheels.forEach(o=>{const at=e=>{const r=o.cv.getBoundingClientRect();return[(e.clientX-r.left-r.width/2)*364/r.width,(e.clientY-r.top-r.height/2)*364/r.height]};
+ o.cv.addEventListener('pointerdown',e=>{const[X,Y]=at(e),r=o.mode===3?cellAt(X,Y):Math.round((Y-Y0)/RH);if(r<0||r>3||o.mode!==3&&(Math.abs(Y-(Y0+r*RH))>28||Math.abs(X-WX)>90))return;o.drag={r,x:o.mode===3?Y:X,t:e.timeStamp,id:e.pointerId};o.v[r]=0;try{o.cv.setPointerCapture(e.pointerId)}catch{}});
+ o.cv.addEventListener('pointermove',e=>{const d=o.drag;if(!d||d.id!==e.pointerId)return;const X=at(e)[o.mode===3?1:0],dp=-(X-d.x)/(o.mode===3?SV*VZ:SP),dt=Math.max(.008,(e.timeStamp-d.t)/1000);o.pos[d.r]=clamp(o.pos[d.r]+dp);o.v[d.r]=.6*o.v[d.r]+.4*dp/dt;d.x=X;d.t=e.timeStamp;o.dirty=true});
+ if(o.mode===3)o.cv.addEventListener('touchstart',e=>{const[X,Y]=at(e.touches[0]);if(e.cancelable&&cellAt(X,Y)>=0)e.preventDefault()},{passive:false});
+ const up=()=>{o.drag=null;o.dirty=true};o.cv.addEventListener('pointerup',up);o.cv.addEventListener('pointercancel',up)});
+function drawWheel(o,dt){let move=false;for(let r=0;r<4;r++){if(o.drag&&o.drag.r===r)continue;let v=o.v[r];
+  if(Math.abs(v)>1.5){o.pos[r]=clamp(o.pos[r]+v*dt);o.v[r]=v*Math.exp(-3*dt);move=true}else{o.v[r]=0;const g=Math.round(o.pos[r]),d=g-o.pos[r];if(Math.abs(d)>.002){o.pos[r]+=d*(1-Math.exp(-12*dt));move=true}else o.pos[r]=g}}
+ if(!move&&!o.dirty)return;o.dirty=false;const[x,k]=base(o.cv);arrow(x);x.textBaseline='middle';
+ if(o.mode===3){CELL.forEach(([X,Y,a,b],r)=>{x.save();x.translate(X,Y);x.fillStyle=INK;x.textAlign='center';x.font='500 15px Inter,sans-serif';x.fillText(a,0,-42);x.fillText(b,0,43);x.scale(VZ,VZ);vdrum(x,k*VZ,0,o.pos[r]);x.restore()});return}
+ ROWS.forEach((w,r)=>{const y=Y0+r*RH;x.fillStyle=INK;x.font='500 14px Inter,sans-serif';x.textAlign='right';x.fillText(w[0],LX,y-9);x.fillText(w[1],LX,y+10);x.save();x.translate(WX,0);drum(x,k,y,o.pos[r],o.mode);x.restore();x.globalAlpha=.8;x.fillStyle=INK;x.textAlign='left';x.font='400 14px Inter,sans-serif';x.fillText('seconds',59,y);x.globalAlpha=1})}
+/*SIM*/
+const ARC={y:382/180,r:250/180},G=.02;
+function sim(){const b=[['Create a wallet','#C8DDEA','#1C3340',.33],['I have a wallet','#EAC8CF','#411A23',.3],['Settings','#2C1C40','#D7C8EA',.24],['Colors','#F0EDC2','#494612',.2],['Scan','#DBEAC8','#31401C',.18]].map(([t,c,i,r],n)=>({t,c,i,r,m:r*r,x:[-.42,.4,-.1,.62,-.68][n],y:[.1,.2,-.52,-.35,-.42][n],a:n*2.4+.5,hits:0}));
+ const V=.14;b.forEach(q=>{q.vx=Math.cos(q.a)*V;q.vy=Math.sin(q.a)*V});const E=()=>b.reduce((s,q)=>s+q.m*((q.vx*q.vx+q.vy*q.vy)/2-G*q.y),0),E0=E();const near=new Set;
+ return{b,step(dt){for(const q of b){q.vy+=G*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
+  for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const a=b[i],c=b[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1e-6,o=a.r+c.r+.01-d,key=i*9+j;if(o<=0){if(o<-.02)near.delete(key);continue}
+   const nx=dx/d,ny=dy/d,M=a.m+c.m;a.x-=nx*o*c.m/M;a.y-=ny*o*c.m/M;c.x+=nx*o*a.m/M;c.y+=ny*o*a.m/M;const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const p=-2*rv*a.m*c.m/M;a.vx-=p*nx/a.m;a.vy-=p*ny/a.m;c.vx+=p*nx/c.m;c.vy+=p*ny/c.m;if(!near.has(key)){near.add(key);a.hits++;c.hits++}}}
+  for(const q of b){const d=Math.hypot(q.x,q.y)||1e-6,l=.99-q.r;if(d>l){const nx=q.x/d,ny=q.y/d;q.x=nx*l;q.y=ny*l;const v=q.vx*nx+q.vy*ny;if(v>0){q.vx-=2*v*nx;q.vy-=2*v*ny}}
+   const ay=q.y-ARC.y,e=Math.hypot(q.x,ay),m=ARC.r+q.r+.01;if(e<m){const nx=q.x/e,ny=ay/e;q.x=nx*m;q.y=ARC.y+ny*m;const v=q.vx*nx+q.vy*ny;if(v<0){q.vx-=2*v*nx;q.vy-=2*v*ny}}}
+  const K=b.reduce((s,q)=>s+q.m*(q.vx*q.vx+q.vy*q.vy)/2,0),f=Math.sqrt(Math.max(.2,Math.min(4,(K+(E0-E()))/Math.max(K,1e-6))));for(const q of b){q.vx*=f;q.vy*=f}}}}
+/*END*/
+const S=sim(),sc=document.getElementById('s');let acc=0;
+function drawSaver(dt){acc=Math.min(.1,acc+dt);while(acc>=1/240){S.step(1/240);acc-=1/240}const[x]=base(sc);
+ S.b.forEach(q=>{const X=q.x*180,Y=q.y*180,r=q.r*180,w=q.t.split(' '),l=w.length>2?[w.slice(0,-1).join(' '),w.at(-1)]:[q.t],f=Math.max(11,r*.25);x.fillStyle=q.c;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();x.fillStyle=q.i;x.textAlign='center';x.textBaseline='middle';x.font='600 '+f+'px Inter,sans-serif';l.forEach((t,i)=>x.fillText(t,X,Y+(i-(l.length-1)/2)*f*1.2))});
+ for(const X of[-19,19]){x.fillStyle=BG;x.beginPath();x.arc(X,-140,15,0,TAU);x.fill();x.strokeStyle=INK;x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.moveTo(X-13,-140);x.lineTo(X+13,-140);x.stroke()}}
+let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(strip)wheels.forEach(o=>drawWheel(o,dt));const r=sc.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)drawSaver(dt);requestAnimationFrame(frame)}
+mkStrip();document.fonts.load('500 30px Inter').then(()=>{mkStrip();wheels.forEach(o=>o.dirty=true)}).catch(()=>{});
+addEventListener('resize',()=>wheels.forEach(o=>o.dirty=true));requestAnimationFrame(frame);
+}
+</script></body></html>

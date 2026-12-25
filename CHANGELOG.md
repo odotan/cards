@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.410 (2026-12-25)
+The bottom arc's whole circle is part of the zoom.
+
+- Tapping a marble now shows the whole circle that the next screen's bottom arc belongs to (Ofir 10:58: "draw for a second the circle that it belongs to... include that circle as part of the zoom in"). It grows with the marble until only its top is left inside, which is the arc. The arc no longer slides up afterwards; only its arrow fades in.
+- Back runs it the other way: the arc shrinks with the marble, its whole circle shows, and it fades away.
+- A screen that opens without a zoom still has its arc rise from below.
+- Puck 1.1.410 does the same: esp32/release/puck-v1.1.410.bin (sha256 5dcd53bdf708057ed592e199d0177680d111dac3d301f5f515c3cb2eea6880b1).
+
 ## v1.1.409 (2026-12-25)
 Marbles settle in 1 to 2 seconds, wheels look round, and Gravity is back.
 

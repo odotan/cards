@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.410 (2026-12-25)
+
+The bottom arc's whole circle is part of the zoom. As in web app 1.1.410, from the same shared files.
+
+- A second circle, of the bottom arc's own size and place on the marble (shared/styles.js bottom_arc), grows with the tapped marble and runs past the glass until only the arc is left (Ofir 10:58). The next screen's arc is then in place already, and only its arrow fades in.
+- Zooming out runs it backwards. The Game, Sing and iPod have no bottom arc, so they zoom without the circle.
+
 ## v1.1.409 (2026-12-25)
 
 Marbles settle in 1 to 2 seconds, wheels look round, and Gravity is back. As in web app 1.1.409, from the same shared files.

@@ -57,6 +57,7 @@ const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dom
 o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius (Ofir 07:28) */`);
 o.push(`#define STY_DOME_TOP ${Math.round(R + num(D.top, 'dome.top') * R)}   /* its top edge on the 360 px screen */`);
 o.push(`#define STY_DOME_EDGE_PX ${px(D.edge_px, 'dome.edge_px')}   /* the circle's own colour stays this wide round its edge, across the arc too */`);
+o.push(`#define STY_DOME_ZOOM_IN ${num(D.zoom_in, 'dome.zoom_in').toFixed(3)}f   /* its whole circle fades in over this part of the zoom into a marble */`);
 o.push(`#define STY_DOME_RISE_MS ${num(D.rise_ms, 'dome.rise_ms')}`);
 o.push(`#define STY_DOME_DELAY_MS ${num(D.delay_ms, 'dome.delay_ms')}`);
 o.push(`#define STY_DOME_FADE_FROM ${num(D.arrow_fade[0], 'dome.arrow_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);

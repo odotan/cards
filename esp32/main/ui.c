@@ -395,10 +395,12 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
    touches inside the dome press it. */
 #define DOME_R STY_DOME_R                                    /* from the app's shared/styles.js "dome" */
 #define DOME_TOP STY_DOME_TOP                               /* the bottom dome's top edge on a marble screen */
+static bool arc_up;                                         /* the screen now being made was zoomed into: its arc's circle grew with the marble, so it is in place and only its word fades in (Ofir 2026-12-25 10:58) */
 static float dome_ease(uint32_t ms) {                       /* how far the dome has risen, ms after its screen opened: as the app's domePlace */
     float t = ms <= STY_DOME_DELAY_MS ? 0 : LV_MIN(1.0f, (ms - STY_DOME_DELAY_MS) / (float)STY_DOME_RISE_MS);
     return 1 - (1 - t) * (1 - t) * (1 - t);                 /* easing out, the app's easeOut */
 }
+#define DOME_WORD_MS (STY_DOME_DELAY_MS + (int)(STY_DOME_FADE_FROM * STY_DOME_RISE_MS))   /* when its word starts to show */
 static lv_opa_t dome_fade(uint32_t ms) {                    /* its arrow or word fades in over STY_DOME_FADE_FROM..TO of the rise */
     float t = ms <= STY_DOME_DELAY_MS ? 0 : LV_MIN(1.0f, (ms - STY_DOME_DELAY_MS) / (float)STY_DOME_RISE_MS);
     float a = LV_CLAMP(0.0f, (t - STY_DOME_FADE_FROM) / (STY_DOME_FADE_TO - STY_DOME_FADE_FROM), 1.0f);
@@ -480,6 +482,7 @@ static void dome_words_opa(lv_obj_t *o, lv_opa_t opa) {     /* its word, or the 
         if (w) lv_obj_set_style_opa(w, opa, 0);
     }
 }
+static void dome_word_exec(void *o, int32_t v) { dome_words_opa(o, dome_fade((uint32_t)v)); }
 static void dome_rise_exec(void *o, int32_t v) {           /* v: ms since the screen opened */
     lv_obj_set_y(o, (int32_t)lrintf(2 * LCD_R + (DOME_TOP - 2 * LCD_R) * dome_ease((uint32_t)v)));
     dome_words_opa(o, dome_fade((uint32_t)v));
@@ -495,10 +498,11 @@ static void dome_edge_draw(lv_event_t *e) {
 static lv_color_t sheen_at(int y);
 static void dome_edge(lv_obj_t *b, lv_color_t c) { lv_obj_set_style_outline_color(b, c, 0); lv_obj_add_event_cb(b, dome_edge_draw, LV_EVENT_DRAW_MAIN_END, NULL); }
 static void dome_rise(lv_obj_t *b) {
-    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, b); lv_anim_set_exec_cb(&a, dome_rise_exec);
-    lv_anim_set_values(&a, 0, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); lv_anim_set_duration(&a, STY_DOME_DELAY_MS + STY_DOME_RISE_MS);
+    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, b); lv_anim_set_exec_cb(&a, arc_up ? dome_word_exec : dome_rise_exec);
+    const int from = arc_up ? DOME_WORD_MS : 0; lv_anim_set_values(&a, from, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); lv_anim_set_duration(&a, STY_DOME_DELAY_MS + STY_DOME_RISE_MS - from);
     lv_anim_set_path_cb(&a, lv_anim_path_linear);           /* the easing is dome_ease's, the app's */
-    dome_rise_exec(b, 0); lv_anim_start(&a);
+    if (arc_up) dome_word_exec(b, from); else dome_rise_exec(b, 0);
+    lv_anim_start(&a);
 }
 static lv_obj_t *act_base(lv_obj_t *s, int r, lv_event_cb_t cb, lv_event_code_t when, bool quiet) {   /* what the arc and the round main button share */
     lv_obj_t *b = lv_button_create(s);
@@ -2096,9 +2100,10 @@ static float mo_keep(float ke, float pe, float *e0, bool hold) {
     float want = *e0 - pe; return want > 0 && ke > 0 ? LV_CLAMP(0.9f, sqrtf(want / ke), 1.1f) : 1;
 }
 static uint32_t mm_arc_t0;                                 /* when this screen's bottom arc started rising */
+static bool mm_arc_up;                                      /* this screen's was in place from the start (arc_up) */
 static float dome_ease(uint32_t ms); static lv_opa_t dome_fade(uint32_t ms);
 static void mm_arc_place(mm_ball *b, uint32_t ms) {         /* the bottom arc, ms after its screen opened: the app's ease and fade */
-    b->vx = b->vy = 0; b->x = LCD_R; b->y = DOME_TOP + b->r + (1 - dome_ease(ms)) * (2 * LCD_R - DOME_TOP); b->in = true;
+    b->vx = b->vy = 0; b->x = LCD_R; b->y = DOME_TOP + b->r + (mm_arc_up ? 0 : 1 - dome_ease(ms)) * (2 * LCD_R - DOME_TOP); b->in = true;
 }
 static void mm_arc_exec(void *o, int32_t v) {
     for (int i = 0; i < mm_n; i++) if (mm[i].b == o) {
@@ -2114,7 +2119,7 @@ static void mm_arc_exec(void *o, int32_t v) {
    from the start, so nothing ran, and in 1.1.397 the arc stayed below the glass (Ofir 08:21: "settings, where's the back?") */
 static void mm_arc_rise(lv_obj_t *o) {
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_arc_exec);
-    lv_anim_set_values(&a, 0, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); lv_anim_set_duration(&a, STY_DOME_DELAY_MS + STY_DOME_RISE_MS);
+    const int from = mm_arc_up ? DOME_WORD_MS : 0; lv_anim_set_values(&a, from, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); lv_anim_set_duration(&a, STY_DOME_DELAY_MS + STY_DOME_RISE_MS - from);
     lv_anim_set_path_cb(&a, lv_anim_path_linear); lv_anim_start(&a);
 }
 /* A tunnel: one marble that takes in another one dragged or thrown onto it (Ofir 2026-12-25 09:19, Add coins: "like a tunnel
@@ -2354,15 +2359,36 @@ static void mm_pop_size(void *o, int32_t v) {          /* a marble popping out a
 static void mm_zoom_place(lv_obj_t *o, float cx, float cy, float r) {
     lv_obj_set_size(o, (int32_t)lrintf(2 * r), (int32_t)lrintf(2 * r)); lv_obj_set_pos(o, (int32_t)lrintf(cx - r), (int32_t)lrintf(cy - r));
 }
+/* The whole circle that the next screen's bottom arc is the top of (Ofir 2026-12-25 10:58): it is part of the zoom from the start,
+   of the same proportions to the marble as to the round screen, and grows until only its top is left. Zooming out runs it backwards. */
+static lv_obj_t *mm_arc_o, *mm_arc_of;                      /* that circle, and the zooming marble it goes with */
+static void zoom_arc_place(float cx, float cy, float r, float t) {   /* t: how far the marble has become the screen */
+    if (!mm_arc_o) return;
+    const float k = r / LCD_R;
+    mm_zoom_place(mm_arc_o, cx, cy + (DOME_TOP + DOME_R - LCD_R) * k, DOME_R * k);
+    lv_obj_set_style_bg_opa(mm_arc_o, (lv_opa_t)(255 * LV_MIN(1.0f, t / STY_DOME_ZOOM_IN)), 0);
+}
+static void zoom_arc_gone(lv_event_t *e) {
+    if (mm_arc_of != lv_event_get_target(e)) return;
+    if (mm_arc_o) lv_obj_delete(mm_arc_o);
+    mm_arc_o = mm_arc_of = NULL;
+}
+static void zoom_arc_make(lv_obj_t *o, uint32_t ink) {
+    if (mm_arc_o) lv_obj_delete(mm_arc_o);
+    mm_arc_o = lv_obj_create(lv_layer_top()); mm_arc_of = o; lv_obj_remove_style_all(mm_arc_o); lv_obj_set_style_radius(mm_arc_o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(mm_arc_o, lv_color_hex(ink), 0);
+    lv_obj_remove_flag(mm_arc_o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(o, zoom_arc_gone, LV_EVENT_DELETE, NULL);
+}
+static void screen_game(lv_event_t *e); static void screen_sing(lv_event_t *e); static void screen_wheel(lv_event_t *e);
 static void mm_grow_step(void *o, int32_t v) {
     float t = v / 1000.0f;
+    zoom_arc_place(mm_g_x + (LCD_R - mm_g_x) * t, mm_g_y + (LCD_R - mm_g_y) * t, mm_g_r + (LCD_R - mm_g_r) * t, t);
     mm_zoom_place(o, mm_g_x + (LCD_R - mm_g_x) * t, mm_g_y + (LCD_R - mm_g_y) * t, mm_g_r + (LCD_R + 2 - mm_g_r) * t);
     if (mm_grow_l) { lv_obj_set_style_opa(mm_grow_l, (lv_opa_t)(t < 0.45f ? 255 * (1 - t / 0.45f) : 0), 0); lv_obj_center(mm_grow_l); }
     if (t >= 0.55f && mm_grow_item) {                       /* the next screen goes up under the marble */
         const menu_item *it = mm_grow_item; mm_grow_item = NULL;
         click_play(); menu_arg = it->arg; show_anim = LV_SCR_LOAD_ANIM_NONE; mm_pop_next = true;
         scr_bg = mm_g_bg; scr_ink = mm_g_ink;               /* app v1.1.374: the screen opens in the colour the marble showed */
-        it->go(NULL); mm_pop_next = false;
+        arc_up = mm_arc_o != NULL; it->go(NULL); mm_pop_next = arc_up = false;
     }
     lv_obj_set_style_bg_opa(o, (lv_opa_t)(t < 0.6f ? 255 : 255 * (1 - (t - 0.6f) / 0.4f)), 0);   /* and shows through */
 }
@@ -2382,6 +2408,7 @@ static void mm_zoom_out_step(void *o, int32_t v) {
     float tx = mm_back_x, ty = mm_back_y, tr = mm_g_r;
     if (mm_back_k >= 0 && mm_back_k < mm_n) { tx = mm[mm_back_k].x; ty = mm[mm_back_k].y; tr = mm[mm_back_k].r; }   /* follows the marble */
     mm_zoom_place(o, LCD_R + (tx - LCD_R) * t, LCD_R + (ty - LCD_R) * t, LCD_R + 2 + (tr - LCD_R - 2) * t);
+    zoom_arc_place(LCD_R + (tx - LCD_R) * t, LCD_R + (ty - LCD_R) * t, LCD_R + (tr - LCD_R) * t, 1 - t);
     lv_obj_set_style_bg_opa(o, (lv_opa_t)(t < 0.25f ? 140 + 115 * t / 0.25f : 255), 0);
 }
 static void mm_zoom_out_done(lv_anim_t *a) {
@@ -2396,6 +2423,7 @@ static void mm_zoom_out(int k) {                            /* back on the scree
     lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
     mm_back_k = k; mm_back_x = b->x; mm_back_y = b->y; mm_g_r = b->r;
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
+    if (arc_scr && arc_scr == lv_screen_active()) zoom_arc_make(o, b->ink);   /* the screen left had one */
     mm_zoom_out_step(o, 0);
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_zoom_out_step);
     lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_ZOOM_BACK_MS);   /* slower, and gentle at both ends (Ofir 2026-12-25 08:32) */
@@ -2426,6 +2454,7 @@ static void mm_grow_open(int k, lv_event_t *e) {
     mm_g_x = b->x; mm_g_y = b->y; mm_g_r = b->r; mm_g_bg = b->bg; mm_g_ink = b->ink;
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     mm_grow_item = it; mm_grow_src = b->b;
+    if (it && it->go != screen_game && it->go != screen_sing && it->go != screen_wheel) zoom_arc_make(o, b->ink);   /* the screens with no arc: shared/menu.js no_back */
     mm_grow_step(o, 0);
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_grow_step);
     lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_ZOOM_OPEN_MS);   /* about a third of a second, as the app (Ofir 03:04) */
@@ -2750,16 +2779,17 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         mm_hand.n = 0;
     }
     int seen = mm_hand.n ? -1 : mm_seen_find(items, n);
+    mm_arc_up = mm_pop_next && seen < 0;
     mm_arc_t0 = lv_tick_get() - (seen >= 0 ? 100000u : 0);   /* coming back to a screen, its bottom arc is already up (shared/menu.js) */
     if (mm_pop_next && seen < 0) {                    /* zoomed into (app v1.0.356): each marble pops out where it will rest,
                                                        one after another 55 ms apart, over 0.3 s with a small overshoot */
         mm_arc_t0 = lv_tick_get() - 100000u;                /* find where they come to rest on the risen arc, unseen */
         mm_settle_unseen(s, n);
-        mm_arc_t0 = lv_tick_get();
+        mm_arc_t0 = lv_tick_get() - DOME_WORD_MS;           /* the arc is up already (mm_arc_up); its word comes now */
         for (int i = 0; i < n; i++) {
             mm_ball *b = &mm[i]; b->vx = b->vy = 0; b->t0 = 0; b->in = true;
-            if (b->home) {                                  /* the arc doesn't pop: it rises from below (mm_arc_rise) */
-                b->y = 2 * LCD_R + b->r; lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
+            if (b->home) {                                  /* the arc doesn't pop: its circle came in with the zoom */
+                b->y = DOME_TOP + b->r; lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
                 lv_obj_remove_flag(b->b, LV_OBJ_FLAG_HIDDEN); continue;
             }
             lv_obj_remove_flag(b->b, LV_OBJ_FLAG_HIDDEN); mm_pop_size(b->b, 0);

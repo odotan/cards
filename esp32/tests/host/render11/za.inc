@@ -1,0 +1,4 @@
+static void shot0(const char*n);
+int main(void){ start(); run(2000); char n[20]; int k=-1; for(int i=0;i<mm_n;i++) if(!strcmp(mm_items[i].label,"Settings")) k=i; ft_x=mm[k].x; ft_y=mm[k].y; ft_down=true; run(60); ft_down=false; for(int f=0;f<8;f++){ run(50); snprintf(n,20,"za%d",f); shot0(n);} run(3000); shot0("za8");
+ k=mm_n-1; for(int i=0;i<mm_n;i++) if(mm[i].home) k=i; ft_x=180; ft_y=335; ft_down=true; run(60); ft_down=false; for(int f=0;f<8;f++){ run(80); snprintf(n,20,"zb%d",f); shot0(n);} run(2000);
+ for(int i=0;i<mm_n;i++) if(!strcmp(mm_items[i].label,"Settings")) k=i; ft_x=mm[k].x; ft_y=mm[k].y; ft_down=true; run(60); ft_down=false; run(3000); for(int i=0;i<mm_n;i++) if(!strcmp(mm_items[i].label,"Screensaver")) k=i; ft_x=mm[k].x; ft_y=mm[k].y; ft_down=true; run(60); ft_down=false; run(400); shot0("zc0"); run(900); shot0("zc1"); printf("left over %d\n", mm_arc_o!=NULL); return 0; }
