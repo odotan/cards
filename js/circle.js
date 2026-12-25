@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back.
+/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back. v1.0.344: pinch to zoom through circles inside circles.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -22,15 +22,22 @@
     const on = !capsOn(); try { if (on) localStorage.setItem(CAPS_KEY, '1'); else localStorage.removeItem(CAPS_KEY); } catch (e) {}
     const b = balls.find(q => q.label === 'Capitals'); if (b) b.note = on ? 'On' : 'Off';
   }
+  // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
+  const STEP_KEY = 'phraseToSeed.tapZoom', STEPS = [10, 20, 30, 50, 100, 200];
+  const tapStep = () => { try { const v = +localStorage.getItem(STEP_KEY); return STEPS.includes(v) ? v : 30; } catch (e) { return 30; } };
+  function nextStep() {
+    const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; try { localStorage.setItem(STEP_KEY, String(v)); } catch (e) {}
+    const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
+  }
   const S = {
-    home: () => ({ zoom: 1.2, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
+    home: () => ({ zoom: 1.1, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
       txt() ? { label: 'Create a wallet', r: 64, c: 2, act: () => replaceThen('create') } : { label: 'I have a wallet', r: 72, c: 3, go: 'have' },
       txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, act: scan },
       txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
     ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
-    settings: () => ({ zoom: 1.5, title: 'SETTINGS', balls: [
+    settings: () => ({ zoom: 1.7, title: 'SETTINGS', balls: [
       { label: 'Colors', r: 64, c: 4, act: colors },
       { label: 'Offline copy', r: 58, c: 2, act: () => ui('openDownload') },
       { label: 'Sound test', r: 52, c: 1, act: () => { const b = $('w_soundTest'); if (b) b.click(); } },
@@ -39,7 +46,8 @@
       { label: 'Verify it', r: 46, c: 5, act: () => openDetails('w_verify') },
       { label: 'About', r: 42, c: 0, go: 'about' },
       { label: 'Classic view', r: 42, c: 7, act: classic },
-      { label: 'Capitals', r: 44, c: 5, note: capsOn() ? 'On' : 'Off', act: toggleCaps }] }),
+      { label: 'Capitals', r: 44, c: 5, note: capsOn() ? 'On' : 'Off', act: toggleCaps },
+      { label: 'Double-tap zoom', r: 46, c: 6, note: '+' + tapStep() + '%', act: nextStep }] }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes', 'github.com/ODOTAN/cards'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
@@ -107,7 +115,8 @@
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
     addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
     document.addEventListener('mouseleave', () => { look.ptr = null; });
-    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', () => { drag = down = null; });
+    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; drag = down = null; });
+    cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
     addEventListener('resize', size); addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
   }
   const visible = () => root && !root.classList.contains('cz_off');
@@ -160,6 +169,7 @@
     const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.45);
     ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 96 * k()) + 'px'; ed.style.height = (R * .82) + 'px';
     ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
+    ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 ? '' : 'scale(' + uz + ')';
   }
   // Real buttons over the marbles, for keyboards and screen readers (the canvas takes the touches).
   function paintHits() {
@@ -192,7 +202,7 @@
       }
       for (const b of balls) {
         if ((drag && b === drag.b) || (grow && b === grow.b)) continue;
-        const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = R - b.r - 6;
+        const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01, lim = Math.max(0, R - b.r - 6);
         if (d > lim && dy > -R * .2) { const nx = dx / d, ny = dy / d; b.x = cx + nx * lim; b.y = cy + ny * lim; b.touch = true; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny; } }
         if (b.x < b.r + 6) { b.x = b.r + 6; b.touch = true; if (b.vx < 0) b.vx *= -.4; }
         if (b.x > W - b.r - 6) { b.x = W - b.r - 6; b.touch = true; if (b.vx > 0) b.vx *= -.4; }
@@ -222,12 +232,43 @@
   // v1.0.327 (Ofir 00:45): two eyes at the top of the first screen, looking up to the left
   // v1.0.329 (Ofir 01:24): the eyes look around: now and then they glance somewhere new, follow a marble you drag, and blink
   const look = { x: -.7, y: -.7, tx: -.7, ty: -.7, next: 0, blink: 0, nextBlink: 2.5 };
+  /* ---------- v1.0.344 (Ofir 02:18): pinch to zoom, and circles inside circles ----------
+     Two fingers (or a trackpad pinch, or Ctrl and the mouse wheel) zoom the whole circle about the middle of the screen,
+     from 3 times as big down to as small as you like. Zoomed out, the circle turns out to sit at the bottom of a bigger
+     circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
+  let uz = 1; const touches = new Map(); let pinch = null;
+  const toWorld = (px, py) => [W / 2 + (px - W / 2) / uz, H / 2 + (py - H / 2) / uz];
+  function setZoom(z) { uz = Math.max(1e-5, Math.min(3, z)); layoutEditor(); }
+  function nests(R) {   // the bigger circles around the main one, as many as can show
+    const out = []; let r = R, y = H / 2, n = 0;
+    while (n < 40) {
+      const pr = r * 2.6, py = y - pr * .4, side = r * .5;   // the circle sits a little below the middle of the next one
+      out.push({ r: pr, x: W / 2, y: py, c: n, sibs: [[W / 2 - r - side - 8 * (r / R), y + r * .2, side], [W / 2 + r + side * .9 + 8 * (r / R), y + r * .15, side * .9]] });
+      r = pr; y = py; n++;
+      if (r * uz > Math.max(W, H) * 3) break;
+    }
+    return out.reverse();
+  }
+  function drawNests(R) {
+    if (uz >= .999) return;
+    const P = pal();
+    for (const o of nests(R)) {
+      if (o.r * uz < 2) continue;
+      const [paper] = o.c % 2 ? [NAVY] : P[(o.c * 3 + 1) % P.length], pc = hx(o.c % 2 ? NAVY : paper);
+      x.beginPath(); x.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      const g = x.createRadialGradient(o.x - o.r * .25, o.y - o.r * .35, 1, o.x, o.y, o.r); g.addColorStop(0, mix(pc, [255, 255, 255], o.c % 2 ? .12 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
+      for (const [sx, sy, sr] of o.sibs) {
+        const [sp] = P[Math.abs(o.c * 5 + Math.round(sx)) % P.length], sc = hx(sp);
+        x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); const sg = x.createRadialGradient(sx - sr * .3, sy - sr * .35, 1, sx, sy, sr); sg.addColorStop(0, mix(sc, [255, 255, 255], .35)); sg.addColorStop(1, mix(sc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill();
+      }
+    }
+  }
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt;
     // v1.0.331 (Ofir 01:35): they look at the pointer: the mouse wherever it is, a finger while it touches
     const p = look.ptr;
     if (p && (p.mouse ? performance.now() - p.t < 6000 : p.down)) {
-      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), f = Math.min(1, d / (60 * k())) / (d || 1); look.tx = dx * f; look.ty = dy * f; look.next = 1.2;
+      const [wx, wy] = toWorld(p.x, p.y), dx = wx - cx, dy = wy - cy, d = Math.hypot(dx, dy), f = Math.min(1, d / (60 * k())) / (d || 1); look.tx = dx * f; look.ty = dy * f; look.next = 1.2;
     }
     else if (look.next <= 0) {
       const spots = [[-.7, -.7], [.7, -.7], [0, .9], [-.9, .2], [.9, .25], [0, 0]], b = balls.length && Math.random() < .45 ? balls[Math.floor(Math.random() * balls.length)] : null;
@@ -252,11 +293,13 @@
   function draw() {
     x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#C8D3EA'; x.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
+    if ((cy - R) * uz + cy * (1 - uz) > 44 || uz < 1) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; if (uz >= .999 && top > 44) x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
+    x.setTransform(DPR * uz, 0, 0, DPR * uz, DPR * cx * (1 - uz), DPR * cy * (1 - uz));
+    drawNests(D / 2);
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12;
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (top > 44) { x.fillStyle = NAVY; x.font = '500 13px Inter, system-ui, sans-serif'; x.fillText('Phrase to seed  ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), cx, Math.min(40, top / 2)); }
     if (intro < 1) return;
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
@@ -283,7 +326,7 @@
       if (shrink && b === shrink.b) continue;
       const fadeOthers = grow && b !== grow.b ? 1 - ease(grow.t) : 1; x.globalAlpha = fadeOthers;
       const r = b.r * (b === down ? .94 : 1);
-      if (b.el) { b.el.style.left = (b.x - b.r) + 'px'; b.el.style.top = (b.y - b.r) + 'px'; b.el.style.width = b.el.style.height = (2 * b.r) + 'px'; }
+      if (b.el) { const sx = cx + (b.x - b.r - cx) * uz, sy = cy + (b.y - b.r - cy) * uz; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = (2 * b.r * uz) + 'px'; }
       if (b.back) {
         x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
         x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; continue;
@@ -292,7 +335,7 @@
       const [paper, ink] = P[ci], pc = hx(paper);
       x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
-      const px = b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
+      const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
       const la = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : 1; x.globalAlpha = fadeOthers * la; x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); x.globalAlpha = fadeOthers;
       caps(false);
@@ -327,24 +370,38 @@
   }
 
   /* ---------- touch: drag any marble; a quick tap (under 0.4 s, under 10 px) presses it ---------- */
-  function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function pt(e) { const r = cv.getBoundingClientRect(); return toWorld(e.clientX - r.left, e.clientY - r.top); }
+  const gap2 = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
   function pdown(e) {
-    if (intro < 1) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) return;
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, on = drag ? drag.b : [...touches.values()].map(under).find(Boolean) || null; if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0;
   }
   function pmove(e) {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && touches.size >= 2) { const f = gap2() / pinch.d0; if (pinch.b) { pinch.b.r = Math.max(22 * k(), Math.min(D * .9, pinch.r0 * f)); pinch.b.vx = pinch.b.vy = 0; } else setZoom(pinch.z0 * f); return; }
     if (!drag) return; const [a, c] = pt(e), n = performance.now(), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
+  // A quick tap on empty space, or on a marble, followed by another within 0.3 s is a double tap: it zooms in and presses nothing
+  let blank = null, lastTap = 0, pendingPress = null;
+  function tapped() {
+    const n = performance.now();
+    if (n - lastTap < 300) { lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; } setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100)); return true; }
+    lastTap = n; return false;
+  }
   function pup(e) {
+    touches.delete(e.pointerId); if (pinch) { if (touches.size < 2) pinch = null; return; }
+    if (blank) { const q = blank; blank = null; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(); return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000), top = 2600 * k();
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
       b.vx = vx; b.vy = vy; b.glide = Math.min(1.1, .45 + sp / (3000 * k()));
     }
-    drag = null; down = null; if (quick) { b.vx = b.vy = 0; setTimeout(() => press(b), 110); }
+    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped()) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 300); }
   }
 
   /* ---------- in and out ---------- */

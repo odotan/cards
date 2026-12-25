@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.344 (2026-12-25)
+Pinch, double tap and circles inside circles (Ofir 02:18 to 02:20):
+- **Pinch to zoom:** two fingers on the big circle, or on the space around it, zoom the whole circle about the middle of the screen, from 3 times as big down to as small as you like. On a computer, a trackpad pinch or Ctrl and the mouse wheel do the same.
+- **Circles inside circles:** zoomed out, the big circle turns out to sit a little below the middle of a bigger circle, beside two other marbles, and that circle sits inside a bigger one, and so on without end.
+- **Pinch a marble:** two fingers on a marble make it bigger or smaller, from small up to most of the big circle, even past its edge. A two-finger touch never presses or drags a marble.
+- **Double tap:** a quick double tap anywhere zooms in by a step, 30% unless you choose otherwise. At the largest zoom, a double tap goes back to normal. A double tap on a marble zooms and doesn't press it, so a single tap now presses a marble after a short pause of 0.3 seconds.
+- **Settings:** a new Double-tap zoom marble steps through +10%, +20%, +30%, +50%, +100% and +200%, saved on this device. Settings opens a little bigger to make room.
+- **Start size:** the first screen opens at about 110% of a phone's width, down from 120%.
+
 ## v1.0.343 (2026-12-24)
 A puck release; the page is unchanged apart from this number.
 
