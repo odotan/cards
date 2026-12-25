@@ -170,7 +170,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { saved[stack.length - 1] = balls.map(b => ({ label: b.label, x: b.x, y: b.y })); stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.c, pair: b.pair, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     const u = fromZoom || 1; if (fromZoom) { uz = 1; layoutEditor(); }
@@ -194,7 +194,7 @@
     cur = S[stack[stack.length - 1]](); age = 0;
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
-    const keep = restore && saved[stack.length - 1];
+    const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
     const list = cur.balls.slice(); if (stack.length > 1) list.push({ label: 'Back', r: 36, back: true, act: goBack });
     const cx = W / 2, R = Dto / 2;
@@ -296,29 +296,63 @@
      circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
   let uz = 1, springBack = false; const touches = new Map(); let pinch = null;
   const toWorld = (px, py) => [W / 2 + (px - W / 2) / uz, H / 2 + (py - H / 2) / uz];
-  function setZoom(z) { uz = Math.max(1e-5, Math.min(3, z)); layoutEditor(); }
-  function nests(R) {   // the bigger circles around the main one, as many as can show
+  function setZoom(z) { const out = Math.pow(2.6, NEST_COLORS.length) * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
+  // v1.0.349 (Ofir 03:00): a few fixed circles around the first screen's circle, each always the same colour, just to
+  // give plenty of room to zoom out into; past the last one is the page
+  const NEST_COLORS = ['#EAC8CF', '#34446A', '#DBEAC8', '#D7C8EA'], SIB_COLORS = [['#F0EDC2', '#C8DDEA'], ['#EAC8CF', '#DBEAC8'], ['#C8CCEA', '#F0EDC2'], ['#C8DDEA', '#EAC8CF']];
+  function nests(R) {
     const out = []; let r = R, y = H / 2, n = 0;
-    while (n < 40) {
+    while (n < NEST_COLORS.length) {
       const pr = r * 2.6, py = y - pr * .4, side = r * .5;   // the circle sits a little below the middle of the next one
       out.push({ r: pr, x: W / 2, y: py, c: n, sibs: [[W / 2 - r - side - 8 * (r / R), y + r * .2, side], [W / 2 + r + side * .9 + 8 * (r / R), y + r * .15, side * .9]] });
       r = pr; y = py; n++;
-      if (r * uz > Math.max(W, H) * 3) break;
     }
     return out.reverse();
   }
-  function drawNests(R) {
-    if (uz >= .999) return;
-    const P = pal();
+  function drawNests(R, scale) {
     for (const o of nests(R)) {
-      if (o.r * uz < 2) continue;
-      const [paper] = o.c % 2 ? [NAVY] : P[(o.c * 3 + 1) % P.length], pc = hx(o.c % 2 ? NAVY : paper);
+      if (o.r * scale < 2) continue;
+      const pc = hx(NEST_COLORS[o.c]);
       x.beginPath(); x.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-      const g = x.createRadialGradient(o.x - o.r * .25, o.y - o.r * .35, 1, o.x, o.y, o.r); g.addColorStop(0, mix(pc, [255, 255, 255], o.c % 2 ? .12 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
-      for (const [sx, sy, sr] of o.sibs) {
-        const [sp] = P[Math.abs(o.c * 5 + Math.round(sx)) % P.length], sc = hx(sp);
+      const g = x.createRadialGradient(o.x - o.r * .25, o.y - o.r * .35, 1, o.x, o.y, o.r); g.addColorStop(0, mix(pc, [255, 255, 255], o.c === 1 ? .12 : .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = g; x.fill();
+      for (const [j, [sx, sy, sr]] of o.sibs.entries()) {
+        const sc = hx(SIB_COLORS[o.c][j]);
         x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); const sg = x.createRadialGradient(sx - sr * .3, sy - sr * .35, 1, sx, sy, sr); sg.addColorStop(0, mix(sc, [255, 255, 255], .35)); sg.addColorStop(1, mix(sc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill();
       }
+    }
+  }
+  // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
+  // blue first screen and its other marbles are still around it. Each level is mapped so that the marble you tapped is
+  // exactly the next level's circle.
+  function drawAround(cx, cy, csc) {
+    let S = 1, Tx = 0, Ty = 0, R = D / 2; const levels = [];
+    for (let L = stack.length - 2; L >= 0; L--) {
+      const sv = saved[L]; if (!sv) break;
+      const o = sv.balls.find(b => b.go === stack[L + 1]); if (!o) break;
+      const s = R / o.r, nS = S * s, nTx = Tx + S * (cx - o.x * s), nTy = Ty + S * (cy - o.y * s);
+      levels.push({ sv, o, S: nS, Tx: nTx, Ty: nTy, L }); S = nS; Tx = nTx; Ty = nTy; R = sv.D / 2;
+      if (L === 0) break;
+    }
+    const rootOk = levels.length === stack.length - 1;
+    x.save(); x.transform(S, 0, 0, S, Tx, Ty); if (rootOk || stack.length === 1) drawNests(R, S * csc); x.restore();
+    const P = pal();
+    for (let i = levels.length - 1; i >= 0; i--) {
+      const { sv, S: s, Tx: tx, Ty: ty, L } = levels[i], r = sv.D / 2;
+      x.save(); x.transform(s, 0, 0, s, tx, ty);
+      const tint = sv.tint, pr = tint === null || tint === undefined ? null : Array.isArray(tint) ? tint : P[tint % P.length];
+      const g = x.createRadialGradient(cx - r * .25, cy - r * .35, 10, cx, cy, r);
+      if (pr) { const pc = hx(pr[0]); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); }
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = g; x.fill();
+      const ink = pr ? pr[1] : BACK_C;
+      for (const b of sv.balls) {
+        if (b.go === stack[L + 1]) continue;
+        if (b.back) { x.strokeStyle = ink; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.stroke(); continue; }
+        const pp = b.pair || P[(b.c || 0) % P.length], pc = hx(pp[0]);
+        x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        const sg = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, b.r * .05, b.x, b.y, b.r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill();
+        if (b.label && b.r * s * csc > 24) { x.fillStyle = pp[1]; x.font = font('600', 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(capsOn() ? b.label.toUpperCase() : b.label, b.x, b.y); }
+      }
+      x.restore();
     }
   }
   function lookStep(dt, cx, cy) {
@@ -362,7 +396,7 @@
       ox = tx - m.x * csc; oy = ty - m.y * csc;
     }
     x.setTransform(DPR * csc, 0, 0, DPR * csc, DPR * ox, DPR * oy);
-    drawNests(D / 2);
+    drawAround(cx, cy, csc);
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (!busy()) { x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();

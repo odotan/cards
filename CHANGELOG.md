@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.349 (2026-12-25)
+You stay inside the marble you zoomed into (Ofir 02:59 to 03:00):
+- **The real screen around you:** a screen is now drawn inside the real screen it came from. After zooming into Create a wallet, the blue first screen and its other marbles are still around the Create a wallet circle, just bigger, so the zoom ends exactly where it was heading and the new marbles simply drop in. This goes all the way up: a screen two levels in sits inside the one before, which sits inside the first.
+- **A few fixed circles outside:** the endless circles are replaced by four fixed circles around the first screen, each always the same colour, from pink to blue to green to lavender, with two marbles beside each. They show at any zoom, so the colour around the blue circle no longer changes as you zoom out. Zooming out stops once the last circle fits on the screen.
+
 ## v1.0.348 (2026-12-25)
 One zoom for everything (Ofir 02:55). Every way in and out of a screen is now the same camera zoom:
 - **Into a screen:** tap a marble, double tap it, or spread two fingers on it. A spread follows your fingers, so the view zooms into the marble as you open them. Let go past about a third of the way and the screen opens; let go before that and it springs back.
