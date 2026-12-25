@@ -418,5 +418,5 @@
   addEventListener('resize', resize);
   document.documentElement.style.setProperty('--light', BASE[0]); document.documentElement.style.setProperty('--dark', BASE[1]);
   resize(); stack.push(build('home', null)); popIn(stack[0]); requestAnimationFrame(frame);
-  window.PUCK_UI = { stack, getSet, open, openFrom, refresh, back, build, restart, top: () => stack[stack.length - 1], palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
+  window.PUCK_UI = { busy: () => !!anim || ptrs.size > 0, stack, getSet, open, openFrom, refresh, back, build, restart, top: () => stack[stack.length - 1], palette: () => PALETTE, base: () => BASE, screenNow: () => { const s = stack[stack.length - 1]; return [s.name, s.paper, s.balls.map(b => [b.label, b.fill, b.ink, Math.round(b.r)])]; } };
 })();

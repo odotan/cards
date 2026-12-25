@@ -7,6 +7,14 @@ A puck release; the page is unchanged apart from this number.
 
 - Puck v1.2.10: the puck's screens written new from the screen map, with calmer marbles, QR codes with no square behind them and no white anywhere.
 
+## v1.2.12 (2026-12-25)
+The page updates itself again (Ofir 05:22: "Do the web versions auto refresh?"), written new for 1.2.
+
+- Every 5 seconds it checks the live page's version, past any cache. When a newer one is out (all three numbers compared, so 1.2.12 is newer than 1.1.391), the version label says "ready" and the page reloads by itself at a safe moment.
+- A safe moment: nobody has touched the screen for 3 seconds, nothing is moving, and no wallet, words or key is open, since a reload would clear them. A watch wallet is fine, since it opens again by itself.
+- Every file now loads with the version in its address (?v=1.2.12), so a reload never mixes old and new files.
+- An offline copy opened from a file never updates itself.
+
 ## v1.2.11 (2026-12-25)
 QR codes with no square, no white anywhere, and the puck's marble physics (1.2.10 was the puck's).
 
