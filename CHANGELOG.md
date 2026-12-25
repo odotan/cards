@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.394 (2026-12-25)
+The puck's Screensaver screen, no sleep sounds, both looks on every screen, a factory reset, and an eye outline you only see over a marble.
+
+- Screensaver (Ofir 07:20: "Let's use this screensaver screen... instead of writing screensaver after on one line, we'll put it on two lines... all these scroll wheels should be centered"): the marbles are replaced by the puck's four number wheels, Screensaver after, Dim after, Off after, and With a QR code, wait another. Each label is on two lines, and each wheel's number sits in the middle of the circle. Swipe a wheel sideways, or tap the number beside it, to change it. The steps are the puck's: 1 s up to 10, then 5 s up to 20, then 10 s up to 10 minutes, with Off below 1 s. The wheels are one shared part, so every wheel looks and turns the same.
+- With a QR code (new setting qr_s, 60 s by default): while a QR code is on the screen, the eyes wait that much longer before they fall asleep.
+- Sleep sounds are gone (Ofir 07:32: "Let's remove the sleep sounds... We don't need that"). The eyes still fall asleep, quietly.
+- Both looks (Ofir 07:30): every screen mixes the light look (a palette colour with its ink) and the inverse look (the ink colour with the light colour on it) at random, so Settings is no longer all light. A marble keeps its look while its screen is open and when you come back to it, and a screen with two or more marbles always has both.
+- Factory reset (Ofir 07:37): a new marble in Settings. Its screen says what goes, and Reset everything removes everything this page keeps on this phone (settings, colors, balances and the watch key, every key that starts with phraseToSeed.) and opens the page fresh. Nothing of other pages on the same site is touched.
+- Eye outline (Ofir 07:21: "the stroke should be the exact same color as the puck"): the thin outline is painted with the circle's own colour, so with nothing under the eyes it can't be seen, and over a marble it shows.
+
 ## v1.1.393 (2026-12-25)
 The eyes stay in sight over a marble, and the version is gone from the corner.
 

@@ -32,7 +32,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, sleep_kind: { default: 4, names: ['Soft breathing', 'Breathing with mm', 'Soft purr', 'Snore', 'Dreamy mix'] }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 }, sleep_sounds: { default: 1 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? SH()[k].default : +v; } catch (e) { return SH()[k].default; } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   const capsOn = () => getSet('caps') === 1;
@@ -45,92 +45,68 @@
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
   // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
   // wakes. While asleep, soft sleeping sounds play (Display > Sleep sounds), made here with Web Audio, no recordings.
-  let idle = 0, asleep = 0, wokeAt = 0, actx = null, snore = null;
-  function poke(e) { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); stopSnore(); } if (!actx && e && e.type === 'pointerdown') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) {} } else if (actx && actx.state === 'suspended') actx.resume(); }
-  // v1.0.355 (Ofir 03:11): cartoon sleeping sounds, sweet and a little funny, with no hiss: a soft purring snore in,
-  // a tiny whistle out, and now and then a contented "hmm-mm" or a sleepy mumble. All plain tones, made right here.
-  function tone(type, f0, f1, t0, len, vol, opt) {
-    const o = actx.createOscillator(), gn = actx.createGain(), lp = actx.createBiquadFilter(); o.type = type; lp.type = 'lowpass'; lp.frequency.value = (opt && opt.lp) || 2400;
-    o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
-    if (opt && opt.wob) { const v = actx.createOscillator(), vg = actx.createGain(); v.frequency.value = opt.wob; vg.gain.value = opt.wobAmt || f0 * .05; v.connect(vg); vg.connect(o.frequency); v.start(t0); v.stop(t0 + len + .05); }
-    if (opt && opt.purr) { const a = actx.createOscillator(), ag = actx.createGain(); a.frequency.value = opt.purr; ag.gain.value = vol * .6; a.connect(ag); ag.connect(gn.gain); a.start(t0); a.stop(t0 + len + .05); }
-    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + len * ((opt && opt.att) || .35)); gn.gain.linearRampToValueAtTime(0, t0 + len);
-    o.connect(lp); lp.connect(gn); gn.connect(snore.out); o.start(t0); o.stop(t0 + len + .05);
-  }
-  function hum(t0) {   // a contented "hmm-mm"
-    tone('triangle', 260, 240, t0, .32, .09, { wob: 6, wobAmt: 6, lp: 1200 });
-    tone('triangle', 230, 190, t0 + .36, .5, .08, { wob: 5, wobAmt: 6, lp: 1100 });
-  }
-  // v1.0.365 (Ofir 03:31): five kinds of sleep sound, picked in Settings > Screensaver, each with a preview. Nothing
-  // whistly or high: soft breaths of filtered noise, low tones, and the odd sigh, lip smack, giggle, yawn or mumble.
-  let noiseBuf = null;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  function noise(t0, len, lo, hi, vol, att, hi2) {
-    if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const src = actx.createBufferSource(), hp = actx.createBiquadFilter(), lp = actx.createBiquadFilter(), gn = actx.createGain();
-    src.buffer = noiseBuf; src.loop = true; hp.type = 'highpass'; hp.frequency.value = lo; lp.type = 'lowpass'; lp.frequency.setValueAtTime(hi, t0); if (hi2) lp.frequency.linearRampToValueAtTime(hi2, t0 + len);
-    gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + len * att); gn.gain.linearRampToValueAtTime(0, t0 + len);
-    src.connect(hp); hp.connect(lp); lp.connect(gn); gn.connect(snore.out); src.start(t0, Math.random()); src.stop(t0 + len + .05);
-  }
-  function soft(t0) {   // one breath, in and out; returns how long it took
-    const a = rnd(1.6, 2.2), b = rnd(2.2, 2.9), v = rnd(.8, 1) * 1.6, br = rnd(.9, 1.1);
-    noise(t0, a, 180, 520 * br, v, .7); noise(t0 + a + .25, b, 140, 420 * br, v * .8, .25); return a + .25 + b;
-  }
-  function mm(t0) { const f = rnd(165, 195); tone('triangle', f, f * .82, t0, .9, .07, { wob: 5, wobAmt: 2, lp: 700, att: .3 }); }
-  function purrOne(t0) { const L = rnd(3.4, 4.4), f = rnd(62, 74); tone('sawtooth', f, f * 1.03, t0, L, .12, { lp: 420, purr: rnd(21, 25), att: .5 }); noise(t0, L, 150, 400, .25, .5); return L; }
-  function snoreOne(t0) { tone('sawtooth', 95, 120, t0, 1.3, .16, { lp: 480, purr: 22, att: .6 }); return 1.6 + 1.2; }
-  function sigh(t0) { noise(t0, 2.6, 150, 700, 1.7, .25, 260); tone('triangle', 210, 150, t0 + .2, 1.6, .035, { lp: 500, att: .2 }); }
-  function smack(t0) { noise(t0, .05, 300, 1400, .9, .3); noise(t0 + .11, .04, 300, 1200, .6, .3); }
-  function giggle(t0) { [270, 300, 260].forEach((f, i) => tone('triangle', f, f * .92, t0 + i * .15, .12, .05, { lp: 900, wob: 9, wobAmt: 6, att: .3 })); }
-  function yawn(t0) { tone('triangle', 190, 280, t0, .7, .06, { lp: 650, att: .6 }); tone('triangle', 280, 150, t0 + .7, .8, .06, { lp: 600, att: .1 }); }
-  function mumble(t0) { [220, 200, 240, 185].forEach((f, i) => tone('triangle', f, f * .9, t0 + i * .17, .15, .05, { lp: 700, att: .3 })); }
-  const SLEEP_KINDS = [
-    { beat: (t0) => soft(t0) + rnd(1.2, 2.6) },
-    { beat: (t0) => { let d = soft(t0); if (--snore.till <= 0) { mm(t0 + d + .3); d += 1.1; snore.till = 3 + Math.floor(Math.random() * 2); } return d + rnd(1, 2.2); } },
-    { beat: (t0) => purrOne(t0) + rnd(.6, 1.6) },
-    { beat: (t0) => { const d = snoreOne(t0); snore.n++; if (snore.n % 3 === 2) hum(t0 + d); if (snore.n % 5 === 4) mumble(t0 + d + .2); return d + rnd(1.4, 2.1); } },
-    { beat: (t0) => { let d = soft(t0); if (--snore.till <= 0) { [sigh, smack, giggle, yawn, mumble][Math.floor(Math.random() * 5)](t0 + d + .3); d += 2.4; snore.till = 3 + Math.floor(Math.random() * 3); } return d + rnd(1.2, 2.4); } },
-  ];
-  function startSnore(kind, preview) {
-    if (!actx || calm) return;
-    if (snore && snore.preview && !preview) stopSnore();
-    if (snore) return;
-    if (!preview && getSet('sleep_sounds') !== 1) return;
-    if (actx.state === 'suspended') actx.resume();
-    const K = SLEEP_KINDS[kind === undefined ? getSet('sleep_kind') : kind] || SLEEP_KINDS[0];
-    const out = actx.createGain(); out.gain.value = .5; out.connect(actx.destination);
-    snore = { out, n: 0, till: 2 + Math.floor(Math.random() * 2), timer: 0, preview: !!preview };
-    if (preview) snore.till = 1;   // so a preview of a mix plays one of its little sounds straight away
-    const me = snore, next = () => { if (snore !== me) return; const d = K.beat(actx.currentTime + .05); snore.timer = setTimeout(next, d * 1000); };
-    next();
-    if (preview) setTimeout(() => { if (snore === me) stopSnore(); }, 9000);
-  }
-  function stopSnore() { if (!snore) return; clearTimeout(snore.timer); try { snore.out.gain.setTargetAtTime(0, actx.currentTime, .08); const o = snore.out; setTimeout(() => o.disconnect(), 400); } catch (e) {} snore = null; }
+  let idle = 0, asleep = 0, wokeAt = 0;
+  function poke() { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); } }
+  // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
   function sleepTick(dt) {
     idle += dt;
     // v1.0.358 (Ofir 03:16): he falls asleep first, before the screen dims: eyes close after sleep_s, the page dims
     // dim_s after that and goes dark off_s after that (short test timings for now, in shared/settings.js)
-    const slS = getSet('sleep_s'), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
+    // v1.1.394 (Ofir 07:20): with a QR code on the screen he waits another qr_s seconds before falling asleep
+    const slS = getSet('sleep_s') + (document.querySelector('.w_qr') ? Math.max(0, getSet('qr_s') | 0) : 0), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
     const lvl = getSet('dim_on') !== 1 || !(slS > 0) || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
-    if (lvl && !asleep) startSnore();
     asleep = lvl;
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {};
   const MAX_R = STM.max_r || 82;
-  const TIME_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 0];
-  const timeGet = w => w === 'sleep' ? (getSet('dim_on') === 1 ? getSet('sleep_s') : 0) : w === 'dim' ? getSet('dim_s') : (getSet('off_on') === 1 ? getSet('off_s') : 0);
-  function timeNote(w) { const v = timeGet(w); if (!(v > 0)) return 'Off'; const t = v >= 60 && v % 60 === 0 ? (v / 60) + ' min' : v + ' s'; return w === 'sleep' ? 'after ' + t : '+' + t; }
-  function nextTime(w) {
-    const v = timeGet(w); let i = TIME_STEPS.indexOf(v); if (i < 0) i = TIME_STEPS.findIndex(q => q > v) - 1; const nv = TIME_STEPS[(i + 1) % TIME_STEPS.length];
-    if (w === 'sleep') { putSet('dim_on', nv > 0 ? 1 : 0); if (nv > 0) putSet('sleep_s', nv); }
-    else if (w === 'dim') putSet('dim_s', nv);
-    else { putSet('off_on', nv > 0 ? 1 : 0); if (nv > 0) putSet('off_s', nv); }
-    const lab = { sleep: 'Fall asleep', dim: 'Dim', dark: 'Go dark' }[w], b = balls.find(q => q.label === lab); if (b) b.note = timeNote(w);
-    idle = 0;
+  // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
+  // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
+  // up to 10, then 5 s up to 20, then 10 s up to 10 minutes, with Off below 1 s.
+  const SECS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20].concat(Array.from({ length: 58 }, (_, i) => 30 + i * 10));
+  const SAVER_ROWS = [
+    { label: ['Screensaver', 'after'], get: () => getSet('dim_on') === 1 ? getSet('sleep_s') : 0, set: v => { putSet('dim_on', v > 0 ? 1 : 0); if (v > 0) putSet('sleep_s', v); } },
+    { label: ['Dim', 'after'], get: () => getSet('dim_s'), set: v => putSet('dim_s', v) },
+    { label: ['Off', 'after'], get: () => getSet('off_on') === 1 ? getSet('off_s') : 0, set: v => { putSet('off_on', v > 0 ? 1 : 0); if (v > 0) putSet('off_s', v); } },
+    { label: ['With a QR code,', 'wait another'], get: () => getSet('qr_s'), set: v => putSet('qr_s', v) }];
+  // One wheel part for every number wheel: where its rows sit, how it is drawn, and how a finger turns it
+  const WH = { step: 50, big: 30, side: 20, deg: 38, label_px: 15, label_lh: 18, label_gap: 72, unit_dx: 84, top: 100, row: 72, hit_left: 80, hit_right: 120, half: 30 };
+  const wIndex = v => { let i = SECS.indexOf(v); if (i < 0) i = Math.max(0, SECS.findIndex(q => q > v) - 1); if (i < 0) i = SECS.length - 1; return i; };
+  const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
+  function wheelAt(wx, wy) {
+    if (!cur || !cur.wheels) return -1; const cx = W / 2, top = H / 2 - Dto / 2;
+    return cur.wheels.findIndex((w, i) => Math.abs(wy - wheelY(top, i)) < WH.half * k() && wx > cx - WH.hit_left * k() && wx < cx + WH.hit_right * k());
   }
-  function pickSleep(i) { putSet('sleep_kind', i); for (const b of balls) if (b.kind !== undefined) b.on = b.kind === i; if (snore) stopSnore(); startSnore(i, true); }
-  function toggleSleepSounds() { putSet('sleep_sounds', getSet('sleep_sounds') === 1 ? 0 : 1); if (getSet('sleep_sounds') !== 1) stopSnore(); else if (asleep) startSnore(); const b = balls.find(q => q.label === 'Sleep sounds'); if (b) b.note = getSet('sleep_sounds') === 1 ? 'On' : 'Off'; }
+  function wheelMove(w, by) {   // by steps, clamped at Off and 10 minutes
+    const i0 = wIndex(w.get()), i1 = Math.max(0, Math.min(SECS.length - 1, i0 + by)); if (i1 === i0) return false;
+    w.set(SECS[i1]); idle = 0; return true;
+  }
+  function drawWheels(cx, top, INK, SOFT) {
+    const st = WH.step * k(), relax = Math.min(1, lastDt * 14);
+    cur.wheels.forEach((w, r) => {
+      const y = wheelY(top, r), v = w.get(), i0 = wIndex(v);
+      if (!(wdrag && wdrag.r === r)) w.off = (w.off || 0) * (1 - relax);   // let go, it eases back onto the number
+      caps(false); x.textAlign = 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
+      w.label.forEach((l, j) => x.fillText(l, cx - WH.label_gap * k(), y + (j - (w.label.length - 1) / 2) * WH.label_lh * k()));
+      x.textAlign = 'center';
+      for (let d = -2; d <= 2; d++) {
+        const i = i0 + d; if (i < 0 || i >= SECS.length) continue;
+        const px = d * st + (w.off || 0), t = px / st, deg = Math.min(90, Math.abs(t) * WH.deg); if (deg > 72) continue;   // at rest only the two neighbours show, as on the puck; further ones come round while it turns
+        const a = deg * Math.PI / 180, sy = 1 - deg / 180, sx = Math.cos(a) * sy;   // the puck's drum: squashed and smaller as it turns away
+        const size = WH.side + (WH.big - WH.side) * Math.max(0, 1 - Math.abs(t));
+        x.save(); x.translate(cx + Math.sin(a) * Math.sign(t) * st * 1.15, y); x.scale(sx / sy, 1);
+        x.globalAlpha = Math.max(0, 1 - deg / 110); x.fillStyle = Math.abs(t) < .5 ? INK : SOFT;
+        x.font = font(Math.abs(t) < .5 ? '500' : '400', size * sy); x.fillText(SECS[i] ? String(SECS[i]) : 'Off', 0, 0); x.restore();
+      }
+      if (v > 0) { x.globalAlpha = 1; x.fillStyle = SOFT; x.font = font('400', 15); x.fillText('s', cx + WH.unit_dx * k(), y); }
+      x.globalAlpha = 1;
+    });
+  }
+  let wdrag = null;
+  function factoryReset() {
+    for (const st of [localStorage, sessionStorage]) { try { for (const key of Object.keys(st)) if (key.startsWith('phraseToSeed.')) st.removeItem(key); } catch (e) {} }
+    location.replace(location.pathname);   // a fresh load, with nothing in the address after the page's own name
+  }
   const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
   // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
   const STEPS = [10, 20, 30, 50, 100, 200];
@@ -163,13 +139,22 @@
     const P = pal(), n = P.length, th = theme(), used = [];
     const extra = (window.APP_PALETTE && window.APP_PALETTE.defaults && window.APP_PALETTE.defaults()) || [];
     const taken = c => used.some(u => looksSame(u, c));
-    if (th) used.push(th.paper);
+    used.push(th ? th.paper : NAVY);   // never the screen's own colour (Home is the base dark blue)
     for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);
-    for (const b of balls) {
-      if (b.back || b.pair || b.dot) continue;
-      let ci = (b.c || 0) % n, tries = 0;
-      while (taken(P[ci][0]) && tries++ < n) ci = (ci + 1) % n;
-      let shown = P[ci];
+    // v1.1.394 (Ofir 07:30): each screen mixes the two looks at random, a palette colour with its ink, or the same pair
+    // inverted (the ink colour with the light colour on it). A marble keeps its look while the screen is open and when
+    // you come back to it; a screen with two or more marbles always shows both looks.
+    const free = balls.filter(b => !(b.back || b.pair || b.dot));
+    if (free.some(b => b.inv === undefined)) {
+      free.forEach(b => { if (b.inv === undefined) b.inv = Math.random() < .5; });
+      if (free.length >= 2 && free.every(b => b.inv === free[0].inv)) free[Math.floor(Math.random() * free.length)].inv = !free[0].inv;
+    }
+    const look = (q, inv) => inv ? [q[1], q[0]] : q;
+    for (const b of free) {
+      let ci = (b.c || 0) % n, tries = 0, inv = !!b.inv;
+      while (taken(look(P[ci], inv)[0]) && taken(look(P[ci], !inv)[0]) && tries++ < n) ci = (ci + 1) % n;
+      if (taken(look(P[ci], inv)[0]) && !taken(look(P[ci], !inv)[0])) inv = !inv;   // the other look, when this one is taken
+      let shown = look(P[ci], inv);
       if (taken(shown[0])) { const f = extra.find(q => !taken(q[0])); if (f) shown = f; }
       b.ci = ci; b.shown = shown; used.push(shown[0]);
     }
@@ -246,23 +231,19 @@
       { label: 'About', r: 42, c: 0, go: 'about' },
       { label: 'Classic view', r: 42, c: 7, act: classic },
       { label: 'Display', r: 50, c: 5, go: 'display' },
-      { label: 'Screensaver', r: 46, c: 1, go: 'saver' }] }),
+      { label: 'Screensaver', r: 46, c: 1, go: 'saver' },
+      { label: 'Factory reset', r: 44, c: 6, go: 'reset' }] }),
     display: () => ({ zoom: 1.3, title: 'DISPLAY', sub: 'Tap one to change it', balls: [
       { label: 'Letters', r: 54, c: 0, note: capsOn() ? 'Capitals' : 'Normal', act: toggleCaps },
       { label: 'Inertia', r: 50, c: 2, note: String(inertia() + 1), act: nextInertia },
       { label: 'Attraction', r: 48, c: 1, note: String(Math.max(1, Math.min(5, getSet('attract') | 0))), act: nextAttract },
       { label: 'Double-tap zoom', r: 52, c: 3, note: '+' + tapStep() + '%', act: nextStep }] }),
-    // v1.0.365 (Ofir 03:31): Screensaver holds the sleep sounds: a switch, and five kinds to pick from; tapping a kind
-    // picks it and plays a short preview right here. With sounds off he still sleeps, just quietly.
-    // v1.1.375 (Ofir 03:51): the timings are back here, as on the puck: when he falls asleep, when the screen dims, and
-    // when it goes dark, each counted from the step before. A tap moves to the next step: 1 s to 10, then 5 s to 20,
-    // then 10 s to 2 minutes, then Off.
-    saver: () => ({ zoom: 1.6, title: 'SCREENSAVER', sub: 'Tap a time to change it, a sound to hear it', balls: [
-      { label: 'Fall asleep', r: 50, c: 3, note: timeNote('sleep'), act: () => nextTime('sleep') },
-      { label: 'Dim', r: 46, c: 2, note: timeNote('dim'), act: () => nextTime('dim') },
-      { label: 'Go dark', r: 46, c: 4, note: timeNote('dark'), act: () => nextTime('dark') },
-      { label: 'Sleep sounds', r: 52, c: 0, note: getSet('sleep_sounds') === 1 ? 'On' : 'Off', act: toggleSleepSounds }]
-      .concat(SH().sleep_kind.names.map((nm, i) => ({ label: nm, r: 44, c: [2, 3, 4, 1, 5][i], kind: i, note: 'Play', on: getSet('sleep_kind') === i, act: () => pickSleep(i) }))) }),
+    // v1.1.394 (Ofir 07:20): Screensaver is the puck's wheel screen, and the sleep sounds are gone (Ofir 07:32)
+    saver: () => ({ zoom: 1.3, title: 'SCREENSAVER', wheels: SAVER_ROWS, balls: [] }),
+    // v1.1.394 (Ofir 07:37): a factory reset, for the cleanest start: it removes everything this page keeps on this phone
+    // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
+    reset: () => ({ zoom: 1.3, title: 'FACTORY RESET', sub: 'Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet.', balls: [
+      { label: 'Reset everything', r: 60, c: 3, act: factoryReset }] }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Phrase to seed', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
     create: () => ({ zoom: 1.2, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
       { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
@@ -394,7 +375,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
-  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   function goBack(fromZoom) {
     if (stack.length < 2) return;
     // v1.1.386 (Ofir 04:15): every Back (the marble, a pinch, a two-finger tap) starts from the view as it is now, zoomed
@@ -433,7 +414,7 @@
     const cx = W / 2, R = Dto / 2;
     balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55, y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: (((i * 53) % 9) - 4) * 8, vy: 0 }));
     for (const b of balls) if (b.back) { b.x = cx; b.y = H / 2 + R - b.r - 8; } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
-    if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; } }
+    if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     // v1.0.367 (Ofir 03:34): coming back, each marble gets its own small nudge, so they jostle apart and settle again
     if (keep && !calm) for (const b of balls) if (!b.back) { b.vx = (Math.random() - .5) * 220 * k(); b.vy = -Math.random() * 260 * k(); b.sleep = false; b.rest = 0; }
     if (calm) for (let i = 0; i < 400; i++) step(1 / 60);
@@ -621,9 +602,11 @@
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
       if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
       x.restore();
-      // v1.1.393 (Ofir 07:16): a super thin outline in the screen's dark ink, a fifteenth of the eye's radius (1 px at
-      // the usual size), so an eye's edge still shows when a marble of a similar colour slides under it
-      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.lineWidth = r / 15; x.strokeStyle = NAVY; x.stroke();
+      // v1.1.393 (Ofir 07:16): a super thin outline, a fifteenth of the eye's radius (1 px at the usual size), so an eye's
+      // edge still shows when a marble of a similar colour slides under it
+      // v1.1.394 (Ofir 07:21): the outline is painted with the circle's own fill (the same gradient, so the exact colour
+      // at that spot), so with nothing under the eyes it can't be seen, and over a marble it shows
+      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.lineWidth = r / 15; x.strokeStyle = circGrad || NAVY; x.stroke();
       }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
@@ -676,6 +659,7 @@
       y += rows * lh * k();
     }
     if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;
     const order = grow ? balls.filter(b => b !== grow.b).concat([grow.b]) : balls;
@@ -740,7 +724,7 @@
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { const wr = wheelAt(a, c); if (wr >= 0) { cv.setPointerCapture(e.pointerId); wdrag = { r: wr, x0: a, lx: a, t: performance.now(), moved: 0 }; cur.wheels[wr].off = 0; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
   }
   function pmove(e) {
@@ -753,6 +737,13 @@
         if (grow && grow.manual) grow.t = Math.max(0, Math.min(1, Math.log(Math.max(1, f)) / Math.log(3.5)));
       } else if (pinch.mode === 'resize') { pinch.b.r = Math.max(22 * k(), Math.min(D * .9, pinch.r0 * f)); pinch.b.vx = pinch.b.vy = 0; }
       else { setZoom(pinch.z0 * f); const [mx, my] = midPt(); panX = mx - W / 2 - (pinch.wm[0] - W / 2) * uz; panY = my - H / 2 - (pinch.wm[1] - H / 2) * uz; clampPan(); }
+      return;
+    }
+    if (wdrag) {   // the wheel follows the finger; each whole step it passes moves the number by one
+      const [a] = pt(e), w = cur.wheels[wdrag.r], st = WH.step * k(); wdrag.moved = Math.max(wdrag.moved, Math.abs(a - wdrag.x0)); w.off = (w.off || 0) + (a - wdrag.lx); wdrag.lx = a;
+      while (w.off <= -st / 2 && wheelMove(w, 1)) w.off += st;
+      while (w.off >= st / 2 && wheelMove(w, -1)) w.off -= st;
+      w.off = Math.max(-st * .45, Math.min(st * .45, w.off));   // at Off or 10 minutes it stops
       return;
     }
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > 10) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
@@ -803,6 +794,11 @@
         // from exactly where the pinch left the view
         if (q.mode === 'zoom' && stack.length > 1 && uz < .6 && !grow && !shrink) goBack(uz);
       }
+      return;
+    }
+    if (wdrag) {   // a tap on a side number steps once towards it
+      const q = wdrag, w = cur.wheels[q.r]; wdrag = null;
+      if (q.moved < 8 * k() && performance.now() - q.t < 400) { const d = q.x0 - W / 2; if (Math.abs(d) > WH.step * k() * .5 && wheelMove(w, d > 0 ? 1 : -1)) w.off = (d > 0 ? 1 : -1) * WH.step * k(); }
       return;
     }
     if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(null, e.clientX, e.clientY); return; }

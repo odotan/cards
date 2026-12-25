@@ -7,13 +7,14 @@ window.SHARED_SETTINGS = {
   "inertia": { "default": 3, "values": [1, 2, 3, 4, 5], "drag": [7.0, 5.0, 3.2, 2.1, 1.3], "friction": [320, 240, 170, 115, 75], "note": "friction is the puck's steady slow-down while gliding, px/s^2; the app uses drag only", "screen": "Display > Inertia" },
   "attract": { "default": 3, "values": [1, 2, 3, 4, 5], "scale": [0.35, 0.5, 0.65, 0.85, 1.1], "screen": "Display > Attraction", "note": "Ofir 2026-12-25 03:35: how hard gravity pulls the marbles together; scale times the app's full gravity (3600 px/s^2 at the app's size); the old feel was 1.0; collisions now keep 0.72 of the closing speed as bounce, not 0.5" },
   "tapzoom": { "default": 30, "values": [10, 20, 30, 50, 100, 200], "screen": "Display > Double-tap zoom" },
-  "dim_on": { "default": 1, "values": [0, 1], "screen": "Display > Screensaver" },
+  "dim_on": { "default": 1, "values": [0, 1], "screen": "Settings > Screensaver > Screensaver after (0 = off)" },
   "sleep_s": { "default": 30, "note": "seconds with no touch before the eyes fall asleep (and the sleep sounds start); Ofir 2026-12-25 03:30 asked for longer than the 5 s test" },
   "dim_s": { "default": 30, "note": "seconds after falling asleep before the screen dims" },
   "off_on": { "default": 1, "values": [0, 1] },
   "off_s": { "default": 60, "note": "seconds after dimming before the screen goes dark (the puck turns it off)" },
-  "sleep_sounds": { "default": 1, "values": [0, 1], "names": ["Off", "On"], "screen": "Screensaver > Sleep sounds", "note": "off means he still sleeps, quietly" },
-  "sleep_kind": { "default": 4, "values": [0, 1, 2, 3, 4], "names": ["Soft breathing", "Breathing with mm", "Soft purr", "Snore", "Dreamy mix"], "screen": "Screensaver > Sleep sounds", "note": "Ofir 2026-12-25 03:31; tap a kind to pick it and hear a preview; Dreamy mix = soft breathing with a rare sigh, lip smack, giggle, yawn or mumble; no whistles or high tones" }
+  "qr_s": { "default": 60, "note": "with a QR code on the screen, seconds added before falling asleep (Settings > Screensaver > With a QR code, wait another); 0 adds none" },
+  "sleep_sounds": { "default": 0, "values": [0, 1], "names": ["Off", "On"], "note": "Ofir 2026-12-25 07:32: sleep sounds removed from the web app and the puck; kept here only until the puck no longer reads it, then delete" },
+  "sleep_kind": { "default": 4, "values": [0, 1, 2, 3, 4], "names": ["Soft breathing", "Breathing with mm", "Soft purr", "Snore", "Dreamy mix"], "note": "removed with sleep_sounds (Ofir 07:32); was Ofir 2026-12-25 03:31; tap a kind to pick it and hear a preview; Dreamy mix = soft breathing with a rare sigh, lip smack, giggle, yawn or mumble; no whistles or high tones" }
 };
 /* END-SHARED-SETTINGS-JSON */
 
