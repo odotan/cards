@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.392 (2026-12-25)
+Version 1.2 starts fresh (Ofir 04:31: "a start fresh blank version that we start building from there"). The app is called Puck now. This page shows only the base screen: the puck circle in base blue on base light blue, the eyes that look round, follow your finger and blink, and the version at the bottom right.
+
+The screens come back one at a time, built fresh from the version 1.2 screen map once it's approved. The phrase-to-seed core, the poem generator and word lists, keys, signing, addresses, the pinned libraries and the shared looks and defaults (shared/styles.js, shared/settings.js) stay in the repo as they are. Versions 1.0 (the square cards) and 1.1 (the first circles, last one 1.1.391) are in the git history.
+
 ## v1.1.391 (2026-12-25)
 No poem word splits into two real words any more (Ofir 04:23: "trapezes and keepsakes shouldn't be in the dictionary"). Written down, a word like keepsakes could be typed back as "keep sakes", which makes a different seed. 133 poem words are gone: trapezes, keepsakes and joined words like highways, keyboards, rainbows, sunflowers, handmade and waterproof, plus eight words whose only rhyme left with them (breezes, buckles, cards, frogs, moths, rafts, recliners, splints). Seven joined animal names (butterfly, firefly, goldfish, kingfisher, ladybug, seahorse, starfish), eleven joined relatives (grandmother, grandfather, godmother, godfather, stepmother, stepfather, classmate, schoolmate, playmate, teammate, babysitter) and three joined people (grandmother, grandfather, firefighter) are gone too. Grandma, grandpa, auntie and the rest stay. The reviewed list is phrase-to-seed-tools/bigdict/compounds.txt.
 
