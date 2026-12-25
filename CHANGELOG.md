@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.393 (2026-12-25)
+The eyes stay in sight over a marble, and the version is gone from the corner.
+
+- Eyes (Ofir 07:16: "maybe we can add like a super thin, super thin stroke on the eyes"): each eye has a super thin outline in the screen's dark blue, a fifteenth of the eye's size (about 1 px), so its edge shows over a light marble like Create a wallet. The eyes are now drawn on top of the marbles, as on the puck, so a marble slides under them instead of covering them.
+- Version (Ofir 07:17: "can we get rid of the 11343-9 in the bottom right corner?"): the small version label in the bottom right corner is gone. The version shows only in Settings > About.
+
 ## v1.1.392 (2026-12-25)
 Back to 1.1. This version is the 1.1.391 page again, exactly as it was, with only its version number moved on (Ofir 07:03: "Can we actually just go revert to the latest 1.1? I'm tired of this").
 

@@ -351,8 +351,8 @@
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363 (Ofir 03:27): the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
-    verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.setAttribute('aria-hidden', 'true'); verEl.textContent = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace(/^v/, '') : '';
-    root.append(cv, hits, ed, below, verEl); document.body.append(root);
+    // v1.1.393 (Ofir 07:17): no version in the screen's corner any more; it shows only in Settings > About
+    root.append(cv, hits, ed, below); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
@@ -621,6 +621,9 @@
       x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
       if (lid > 0) { x.fillStyle = circGrad || NAVY; x.fillRect(ex - r, cy - r, 2 * r, 2 * r * lid); }
       x.restore();
+      // v1.1.393 (Ofir 07:16): a super thin outline in the screen's dark ink, a fifteenth of the eye's radius (1 px at
+      // the usual size), so an eye's edge still shows when a marble of a similar colour slides under it
+      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.lineWidth = r / 15; x.strokeStyle = NAVY; x.stroke();
       }
   }
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
@@ -651,7 +654,7 @@
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const ty = top + (cur.eyes ? 76 : 44) * k();
-    if (cur.eyes) { if (!calm) lookStep(lastDt, cx, top + 36 * k()); eyes(cx, top + 36 * k()); }
+    if (cur.eyes && !calm) lookStep(lastDt, cx, top + 36 * k());   // the eyes themselves are drawn after the marbles, below
     // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes;
@@ -699,7 +702,9 @@
       if (b.note) { x.font = font('400', 12); x.globalAlpha = .75; x.fillText(b.note, b.x, y0 + L.length * lh + 2); }
       x.globalAlpha = 1; if (popT) x.restore();
     }
-
+    // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
+    // keeps their edge in sight over a marble of a similar colour
+    if (cur.eyes) { x.globalAlpha = a; eyes(cx, top + 36 * k()); x.globalAlpha = 1; }
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {
