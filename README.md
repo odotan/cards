@@ -22,6 +22,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/update.js` | Checks the live page for a newer version and reloads when nothing is in progress |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
 | `js/circle.js` | The circle: its screens, marbles, eyes and settings |
+| `js/circle-poem.js` | Changing a word of the poem inside the circle |
 | `js/circle-wallet.js` | The open wallet inside the circle: addresses, keys, words and Send, on the wallet code in the files above |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
 | `dictionaries/*.js` | Word lists for the random phrases |

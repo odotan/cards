@@ -331,10 +331,9 @@
     any: () => ({ zoom: 1.3, title: 'ANY TEXT', sub: 'Make a poem, or type your own words', balls: [
       { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { clearBox(); gen(); } },
       { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox }] }),
-    poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), foot: 'Change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.', balls: [
+    poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), tapWord: n => CP.open(n), foot: 'Tap a word to change it. A changed poem is a different seed, so write it down as it ends up.', balls: [
       { label: 'Use this poem', r: 76, c: 0, go: 'wallet' },
-      { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } },
-      { label: 'Change a word', r: 52, c: 3, go: 'type' }] }),
+      { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } }] }),
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ zoom: 1.25, title: 'MNEMONIC PHRASE', sub: 'Standard BIP39 words', balls: [
@@ -361,9 +360,17 @@
     dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     tick: (label, icon) => { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); },
-    said: t => { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; },
+    said: t => say(t),
   }) : null;
+  function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
+  // v1.1.405 (Ofir 09:38): changing a word of the poem, in js/circle-poem.js
+  const CP = window.CIRCLE_POEM({
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, turned: CW.turned, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
+    soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
+    open: n => { const t = theme(); go(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
+  });
+  Object.assign(S, CP.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -552,12 +559,13 @@
     settled = 0; if (popIn) { hurry = true; for (let i = 0; i < 300; i++) step(1 / 60); hurry = false; balls.forEach((b, i) => { if (b.back) return; b.vx = b.vy = 0; b.pop = -.04 - i * .055; b.sleep = true; }); }
     const th = theme(); ed.style.color = ed.style.caretColor = th ? th.ink : BACK_C;
     ed.hidden = !cur.editor;
-    if (cur.editor) { ed.value = stack[stack.length - 2] === 'poem' ? txt() : ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
+    if (cur.editor) { ed.value = ''; layoutEditor(); setTimeout(() => ed.focus({ preventScroll: true }), calm ? 0 : 420); }
     else if (document.activeElement === ed) ed.blur();
     tintBalls();
     paintHits();
     // v1.0.322: with a keyboard, the first marble of the new screen takes the focus, so Enter, Tab and Escape carry on
-    if (keys && !cur.editor && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
+    if (cur.focus) setTimeout(() => { const f = fields[0] && fields[0].el; if (cur.focus && f) { f.focus({ preventScroll: true }); f.select(); } }, calm ? 0 : 420);
+    if (keys && !cur.editor && !cur.focus && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
   }
   // v1.1.403 (Ofir 09:38): a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
   const TI = ST.text_input || { px: 19, weight: 600, hint_ink: .55 };
@@ -565,7 +573,7 @@
   function layFields(fresh) {
     if (!root) return; const want = (cur && cur.fields) || [];
     if (fresh || fields.length !== want.length) { fields.forEach(f => f.el.remove()); fields = want.map(f => { const e = document.createElement(f.rows ? 'textarea' : 'input'); e.className = 'cz_field'; if (!f.rows) e.type = 'text'; else e.rows = f.rows; if (f.mode) e.inputMode = f.mode;
-      e.placeholder = f.hint; e.setAttribute('aria-label', f.hint); e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); e.oninput = () => { const q = fields.find(o => o.el === e); if (q) q.f.set(e.value); }; root.append(e); return { el: e, f }; }); }
+      e.placeholder = f.hint; e.setAttribute('aria-label', f.hint); e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); e.oninput = () => { const q = fields.find(o => o.el === e); if (q) q.f.set(e.value); }; e.onkeydown = v => { const q = fields.find(o => o.el === e); if (v.key === 'Enter' && q && q.f.enter) { v.preventDefault(); q.f.enter(); } }; root.append(e); return { el: e, f }; }); }
     const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
     fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = cy + f.y * R, px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
       e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
@@ -580,10 +588,20 @@
     ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
   }
   // Real buttons over the marbles, for keyboards and screen readers (the canvas takes the touches).
+  // v1.1.405: which word of the lines is at this point, counted from 0, or -1. With a keyboard or a screen reader each word is a button of its own
+  let atWord = 0;
+  const spans = (l, cx) => { const all = x.measureText(l).width, out = []; for (const m of l.matchAll(/\S+/g)) { const a = cx - all / 2 + x.measureText(l.slice(0, m.index)).width; out.push([a, a + x.measureText(m[0]).width]); } return out; };
+  function wordAt(a, c) {
+    if (!cur.rows) return -1; x.save(); x.font = font('600', 19); const lh = 19 * PM.line_height * k(), room = 5 * k(); let n = 0, got = -1;
+    for (const [l, y] of cur.rows) { const s = spans(l, W / 2); if (got < 0 && Math.abs(c - y) <= lh * .62) { const i = s.findIndex(q => a >= q[0] - room && a <= q[1] + room); if (i >= 0) got = n + i; } n += s.length; } x.restore(); return got;
+  }
+  function underline(l, cx, y, ink) { let n = 0; for (const r of cur.rows) { if (r[0] === l && r[1] === y) break; n += r[0].split(/\s+/).filter(Boolean).length; } const s = spans(l, cx)[atWord - 1 - n]; if (s) { x.fillRect(s[0], y + 11 * k(), s[1] - s[0], 2 * k()); } }
   function paintHits() {
+    atWord = 0;
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
     if (cur && cur.arcGo) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = cur.arcGo.word; h.onclick = () => cur.arcGo.act(); hits.append(h); }
+    if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
@@ -848,7 +866,7 @@
     }
     if (cur.lines) {   // the poem, wrapped to the circle's width
       x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
-      for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); y += 19 * PM.line_height * k(); } y += 19 * PM.gap * k(); }   // v1.1.398 (Ofir 08:24): rows of a wrapped line tight, a gap between real lines (shared/styles.js poem)
+      cur.rows = []; for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); cur.rows.push([l, y]); if (atWord) underline(l, cx, y, INK); y += 19 * PM.line_height * k(); } y += 19 * PM.gap * k(); }   // v1.1.398 (Ofir 08:24): rows of a wrapped line tight, a gap between real lines (shared/styles.js poem)
     }
     if (cur.grid) {    // BIP39 words in three columns, numbered
       const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
@@ -1007,7 +1025,7 @@
       if (q.moved < 8 * k() && performance.now() - q.t < 400) { const d = q.x0 - W / 2; if (Math.abs(d) > WH.step * k() * .5 && wheelMove(w, d > 0 ? 1 : -1)) w.off = (d > 0 ? 1 : -1) * WH.step * k(); }
       return;
     }
-    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(null, e.clientX, e.clientY); return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = performance.now(), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.016, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
@@ -1041,6 +1059,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, probe: { balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

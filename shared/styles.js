@@ -107,6 +107,22 @@ window.SHARED_STYLES = {
   "hint_ink": 0.55,
   "note": "Ofir 2026-12-25 09:38: a text input field that is a rectangle 'doesn't fit well with the rest of the interface'. Text you type stands straight on the circle, in its writing colour, centred, with a cursor and nothing round it or behind it"
  },
+ "word_wheel": {
+  "y": -0.2,
+  "step": 44,
+  "big": 28,
+  "side": 20,
+  "wide": 1.3,
+  "last_deg": 86,
+  "drag": 2.2,
+  "snap_speed": 2.5,
+  "settle": 12,
+  "fastest": 45,
+  "line_y": -0.63,
+  "line_w": 1.3,
+  "line_px": 15,
+  "note": "Ofir 2026-12-25 09:38: changing a word of the poem stays in the circle. Web only for now: the puck's is its own roller. The words that fit turn up and down on the carousel (its step_deg), the one in front at y of the circle's radius from the middle. step, big, side and line_px are for a circle of 390 px. A flick runs on, slowing by drag, until under snap_speed words a second; then it eases onto a word"
+ },
  "picker": {
   "frame": "none",
   "gap": 10,

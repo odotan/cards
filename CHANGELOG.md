@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.405 (2026-12-25)
+Tap a word in the poem to change it.
+
+- A word of the poem changes inside the circle (Ofir 09:38): tap it where it stands, and a wheel turns up and down through the words that fit there and still rhyme. The line above shows how it reads. Type my own puts any word of yours in its place.
+- The poem is no longer opened as a text field, so the Change a word marble is gone.
+- Changing one word leaves the others changeable, and "a" or "an" before it follows the new word.
+- With a keyboard or a screen reader, every word of the poem is a button.
+- Puck 1.1.405 is the same as 1.1.404 but for its number: esp32/release/puck-v1.1.405.bin (sha256 ffe4b427bbdc234209cc61972371afcd07651a42ef10b64d68db63c5dfd204b9).
+
 ## v1.1.404 (2026-12-25)
 Marbles that fall like marbles, and the screensaver is back.
 

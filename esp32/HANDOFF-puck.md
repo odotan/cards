@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.404)
+# Puck firmware: handoff (2026-12-25, after v1.1.405)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.404, one commit, web + esp32/,
-  release/puck-v1.1.404.bin, sha256 bcd32b24a7a70be229e4e0c80537be4116c34279e3e8f846aa59d99933e828f9.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.405, one commit, web + esp32/,
+  release/puck-v1.1.405.bin, sha256 ffe4b427bbdc234209cc61972371afcd07651a42ef10b64d68db63c5dfd204b9.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,9 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.405 changed
+- Web only: js/circle-poem.js, the word wheel (Ofir 09:38), over js/page.js APP_POEM. Sizes: shared/styles.js word_wheel. Whole-app test: phrase-to-seed-tools/puck12/poem-words.mjs.
 
 ## What 1.1.404 changed
 - Marble physics: mm_tick in ui.c and step()/one() in js/circle.js are the same model. Gravity = 4 R / fall², bounce = sqrt(elasticity), an energy thermostat at 1 (mo_keep). A marble past the edge (out) meets no other and is pulled back to the circle. Values: shared/styles.js motion; out_most (web) and out_most_puck.

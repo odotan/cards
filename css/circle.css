@@ -5,6 +5,7 @@
 html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_hits { position: absolute; inset: 0; pointer-events: none; }
 .cz_hit { position: absolute; border: 0; border-radius: 50%; background: transparent; color: transparent; font-size: 1px; overflow: hidden; pointer-events: none; }
+.cz_word { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; pointer-events: none; }  /* a poem word, for a keyboard or a screen reader; the word is underlined on the circle */
 .cz_hit:focus-visible { outline: 3px solid #C8D3EA; outline-offset: 3px; }
 /* v1.1.403 (Ofir 09:38): what you type stands straight on the circle, with nothing round it (shared/styles.js text_input) */
 .cz_field { position: absolute; z-index: 2; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; resize: none; overflow: hidden; text-align: center; -webkit-user-select: text; user-select: text; }

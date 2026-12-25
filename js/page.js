@@ -863,6 +863,30 @@ window.addEventListener('DOMContentLoaded', function () {
       showWords();
     }
 
+    // v1.1.405: what the circle's word wheel (js/circle-poem.js) asks: which part of the poem a word of the shown text is, what
+    // else fits there, and to put another in. A word chosen by hand adds no strength, as in the panel here.
+    const wordsOf = t => [...t.matchAll(/\S+/g)], plain = t => t.toLowerCase().replace(/\s+/g, ' ').trim();
+    window.APP_POEM = {
+      tokens: t => wordsOf(t).length,
+      slotAt(text, n) {   // the changeable part that holds the n-th word, or -1; -1 too when the text is not the generated poem
+        if (!edit || plain(segmentsText(edit.segments)) !== plain(text)) return -1;
+        const w = wordsOf(segmentsText(edit.segments))[n]; let pos = 0; if (!w) return -1;
+        return edit.segments.findIndex(q => { const a = pos; pos += q.text.length; return q.slot && /\S/.test(q.text) && a < w.index + w[0].length && pos > w.index; });
+      },
+      first(i) { return wordsOf(segmentsText(edit.segments.slice(0, i)) + '|').length - 1; },   // the first word of a part
+      word: i => edit.segments[i].text,
+      article: (words, was) => { const a = indef(words).trim(); return was[0] === 'A' ? a[0].toUpperCase() + a.slice(1) : a; },   // a or an, as the poem will have it
+      options(i) { const now = edit.segments[i].text; return [now, ...slotOptions(i).filter(t => t.toLowerCase() !== now.toLowerCase())].sort((a, b) => a.localeCompare(b)); },
+      put(i, words) { setSlot(i, words, 0, true); editIndex = -1; showWords(); window.APP_POEM_SHOW(); },
+      replace(text, n, words) {   // any other word: the poem keeps its changeable parts; a typed text is just text
+        const swap = (t, m) => { const s = /^[^\p{L}\p{N}]*/u.exec(m[0])[0], e = s.length < m[0].length ? /[^\p{L}\p{N}]*$/u.exec(m[0])[0] : ''; return t.slice(0, m.index) + s + words + e + t.slice(m.index + m[0].length); };
+        if (edit && plain(segmentsText(edit.segments)) === plain(text)) {
+          const m = wordsOf(segmentsText(edit.segments))[n]; let pos = 0;
+          for (const q of edit.segments) { if (m.index >= pos && m.index + m[0].length <= pos + q.text.length && !q.slot) { q.text = swap(q.text, { 0: m[0], index: m.index - pos }); fixArticles(edit.segments); $('phrase').value = capitalise(segmentsText(edit.segments)); showWords(); runPhrase(); window.APP_POEM_SHOW(); return; } pos += q.text.length; }
+        }
+        const t = $('a_txt'); t.value = swap(text, wordsOf(text)[n]); t.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+    };
     // Randomize: another word from the same table, picked at random, so the strength stays.
     $('slotRandom').onclick = () => {
       const seg = edit.segments[editIndex];
