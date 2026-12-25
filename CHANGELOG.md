@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.2 (2026-12-25)
+The phrase cleanup for 1.2 (Ofir 04:39: "let's do the same cleanup as Electron [Electrum]", and of punctuation, "We also ignore it"). It works like the Electrum wallet's, plus no punctuation, with no switches: capitals, accents, punctuation, symbols and extra spaces don't count, so "Café, please!" and "cafe please" make the same wallet. Apostrophes are dropped (don't is dont) and other punctuation counts as a space (yes,please is yes please). After the cleanup, the seed is made as before: PBKDF2-SHA256, salt hiu-phrase-v1, 200,000 rounds.
+
+A poem from the generator makes the same wallet as in 1.1, since it has no accents or punctuation. A release check confirms it on every poem word and on sample poems. Text you typed yourself with punctuation or accents makes a different wallet than in 1.1, where punctuation and accents counted. It's in js/seed.js, written new for 1.2, and the screens will use it once they're built.
+
 ## v1.2.1 (2026-12-25)
 Numbered 1.2.1 (Ofir 04:33: "Actually, it's called 1.2.1"): under 1.2 the last number starts again at 1, so the next ones are 1.2.2, 1.2.3 and on. It went out as 1.2.392 a minute earlier, then was renamed.
 
