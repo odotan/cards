@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.383 (2026-12-25)
+The scanner chooses the lens by itself (Ofir 04:09), on every camera view. The 0.5 and 1 buttons are gone, and only the front/back camera button stays, at the bottom middle of the round window. The scanner starts on 1. Until a code is read, it swaps between 1 and 0.5 every 2.5 seconds, since 0.5 focuses closer for a code held near the phone. With the front camera on it waits, and it carries on when you switch back. On a phone with only one back camera, nothing swaps.
+
 ## v1.1.382 (2026-12-25)
 All three cameras are always on screen (Ofir 04:08), on every camera view: 0.5 and 1 side by side, and the front camera button right under them. Switching to the front camera no longer hides 0.5 and 1, so any one goes straight to any other. The one in use has the grey circle: 0.5x or 1x for the back lenses, or the front camera button when the selfie camera is on.
 

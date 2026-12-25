@@ -306,7 +306,7 @@
       const facing = (track.getSettings && track.getSettings().facingMode) || '';
       mirrored = facing === 'user' || kindOf(track.label || '') === 'front'; setView();
       if (!mirrored) lastBack = current;
-      pick.hidden = pick.children.length < 2;   // v1.1.382 (Ofir 04:08): the lenses stay on screen with the front camera too
+      pick.hidden = true;   // v1.1.383 (Ofir 04:09): no lens buttons; the scanner picks 1 or 0.5 by itself
       flip.classList.toggle('w_sel', mirrored);
       video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
@@ -323,7 +323,7 @@
       if (front || all.length > back.length) {
         flip.hidden = false;
         flip.onclick = e => {
-          e.stopPropagation(); picked = true;
+          e.stopPropagation();
           if (mirrored) open(lastBack || (back[0] && back[0].deviceId)).catch(() => {});
           else open(front ? front.deviceId : null).catch(() => {});
         };
@@ -339,21 +339,23 @@
         b.onclick = e => { e.stopPropagation(); picked = true; if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
         pick.append(b);
       });
-      pick.hidden = back.length < 2;
+      pick.hidden = true;
       // Start on the main camera (Safari often starts on a "dual" camera that switches lenses by itself), or on the
       // ultra-wide for the puck's small key code, which it focuses on closer (v1.0.271).
       const first = (prefer === 'ultra' && back.find(d => named && kindOf(d.label) === 'ultra')) || back.find(d => named && kindOf(d.label) === 'main');
       if (first && first.deviceId !== current) await open(first.deviceId).catch(() => {});
       else [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
-      // No code read after 3 seconds: try the next back camera by itself, until a code is read or a button is pressed.
-      if (prefer === 'ultra') {
+      // v1.1.383 (Ofir 04:09): the scanner chooses the lens itself, as the Camera app does for close-ups. It starts on 1 and,
+      // while no code has been read, swaps between 1 and 0.5 (which focuses closer) every 2.5 seconds. With the front
+      // camera on it waits, and it carries on when you switch back.
+      const lenses = named ? back.filter(d => ['main', 'ultra'].includes(kindOf(d.label))) : [];
+      if (lenses.length >= 2) {
         const cycle = () => {
-          if (stopped || readOnce || picked) return;
-          const i = back.findIndex(d => d.deviceId === current), next = back[(i + 1) % back.length];
-          if (next && next.deviceId !== current) open(next.deviceId).catch(() => {});
-          setTimeout(cycle, 3000);
+          if (stopped || readOnce) return;
+          if (!mirrored) { const i = lenses.findIndex(d => d.deviceId === current), next = lenses[(i + 1) % lenses.length]; if (next && next.deviceId !== current) open(next.deviceId).catch(() => {}); }
+          setTimeout(cycle, 2500);
         };
-        setTimeout(cycle, 3000);
+        setTimeout(cycle, prefer === 'ultra' ? 1500 : 2500);
       }
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
