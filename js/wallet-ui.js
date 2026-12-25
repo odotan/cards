@@ -1094,7 +1094,7 @@
       bar = el('div'); bar.id = 'w_hiddenSwitch'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Which wallet to show');
       for (const [k, t] of [['decoy', 'Apparent wallet'], ['hidden', 'Actual wallet']]) {
         const b = el('button', null, t); b.type = 'button'; b.dataset.k = k;
-        b.onclick = e => { e.stopPropagation(); if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); };
+        b.onclick = e => { e.stopPropagation(); HIDDEN.show(k); };
         bar.append(b);
       }
       card.after(bar);
@@ -1102,11 +1102,38 @@
     bar.hidden = !(hidden.valid && $('a_app') && $('a_app').classList.contains('has'));
     [...bar.children].forEach(b => b.classList.toggle('on', b.dataset.k === hidden.show));
   }
+  /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
+  const HIDDEN = {
+    LENGTHS, random: n => randomOrder(n).join(' '), average: n => 1 << (n / 3),
+    says: n => n + ' words, about ' + STRENGTH[n].bits + ' bits: ' + STRENGTH[n].text,
+    order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
+    length: () => { const n = hidden.order ? hidden.order.length : +$('count').value || 24; return LENGTHS.includes(n) ? n : 24; },
+    has: n => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && hidden.apparent.split(' ').length === n),   // a phrase of that many words is open
+    show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); },
+    drop() { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; },
+    // the phrase that is open, in this order: throws what is wrong with it
+    use(text, n) {
+      const o = parseOrder(text, n);
+      if (!fits(hidden.apparent, o)) throw new Error('The ' + n + ' words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in ' + HIDDEN.average(n) + ' fits; change a word, or tap Generate a hidden wallet.');
+      hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
+    },
+    // tries poems until one fits the order, and shows that one; tell(tries, seconds) after each. false when stopped() says so
+    async search(text, n, tell, stopped) {
+      const o = parseOrder(text, n), avg = HIDDEN.average(n), t0 = Date.now();
+      for (let tries = 1; tries <= avg * 16; tries++) {
+        if (stopped()) return false;
+        const g = window.APP_MAKE_POEM(n), words = await window.APP_PHRASE_WORDS(g.text, n);
+        tell(tries, Math.round((Date.now() - t0) / 1000)); if (stopped()) return false;
+        if (words && fits(words, o)) { hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n); window.APP_SHOW_GENERATED(g); return true; }
+      }
+      throw new Error('No poem fitted after ' + avg * 16 + ' tries. Try again, or try another order.');
+    },
+  };
+  const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase
   // The pop-up. n: the number of words to start with (the order's own length, else the length picked on the mnemonic card).
   function openHidden(nWanted) {
     if (!window.HIU || !window.APP_MAKE_POEM) return;
-    let n = nWanted || (hidden.order ? hidden.order.length : +$('count').value || 24);
-    if (!LENGTHS.includes(n)) n = 24;
+    let n = LENGTHS.includes(nWanted) ? nWanted : HIDDEN.length();
     sheet(colorsOf($('a_phraseCard')), card => {
       card.append(el('h2', null, 'Hidden wallet'));
       card.append(el('p', 'w_text', 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet.'));
@@ -1119,47 +1146,35 @@
       const err = el('div', 'w_err'); card.append(err);
       const prog = el('div', 'w_prog'); prog.hidden = true; const fill = el('i'); prog.append(fill); const progText = el('div', 'w_small'); progText.hidden = true; card.append(prog, progText);
       const gen = btn('Generate a hidden wallet', null, ' '); card.append(gen);
-      const box = $('a_txt'), useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
+      const useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
       const cancel = closeBtn(card, 'Cancel');
-      const cur = () => hidden.apparent && hidden.apparent.split(' ').length === n ? hidden.apparent : '';
       const setLength = k => {
         n = k; err.textContent = '';
         [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.n === n));
-        field.value = (hidden.order && hidden.order.length === n ? hidden.order : randomOrder(n)).join(' ');
-        const st = STRENGTH[n]; strength.textContent = n + ' words, about ' + st.bits + ' bits: ' + st.text;
-        strength.classList.toggle('w_weak', st.bits < 40);
-        gen.querySelector('small').textContent = 'Tries poems until one fits your order: about ' + (1 << (n / 3)) + ' on average';
-        useBox.hidden = !(box && box.value.trim() && cur());
+        field.value = hidden.order && hidden.order.length === n ? hidden.order.join(' ') : HIDDEN.random(n);
+        strength.textContent = HIDDEN.says(n);
+        strength.classList.toggle('w_weak', STRENGTH[n].bits < 40);
+        gen.querySelector('small').textContent = 'Tries poems until one fits your order: about ' + HIDDEN.average(n) + ' on average';
+        useBox.hidden = !HIDDEN.has(n);
       };
       for (const k of LENGTHS) { const b = el('button', null, String(k)); b.type = 'button'; b.dataset.n = k; b.onclick = () => { if (!gen.disabled) setLength(k); }; seg.append(b); }
-      shuffle.onclick = () => { field.value = randomOrder(n).join(' '); };
+      shuffle.onclick = () => { field.value = HIDDEN.random(n); };
       setLength(n);
       let stop = false;
-      const getOrder = () => { try { err.textContent = ''; return parseOrder(field.value, n); } catch (e) { err.textContent = e.message; return null; } };
-      useBox.onclick = () => {
-        const o = getOrder(); if (!o) return;
-        if (fits(cur(), o)) { hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true; close(); }
-        else err.textContent = 'The ' + n + ' words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in ' + (1 << (n / 3)) + ' fits; change a word, or tap Generate a hidden wallet.';
-      };
+      useBox.onclick = () => { try { err.textContent = ''; HIDDEN.use(field.value, n); close(); } catch (e) { err.textContent = e.message; } };
       gen.onclick = async () => {
-        const o = getOrder(); if (!o) return;
-        const avg = 1 << (n / 3);
+        const avg = HIDDEN.average(n);
+        try { err.textContent = ''; parseOrder(field.value, n); } catch (e) { err.textContent = e.message; return; }
         gen.disabled = true; useBox.hidden = true; shuffle.disabled = true; field.disabled = true; prog.hidden = false; progText.hidden = false;
         cancel.firstChild.textContent = 'Stop';
         cancel.onclick = () => { stop = true; };
-        const t0 = Date.now();
-        for (let tries = 1; tries <= avg * 16 && !stop; tries++) {
-          const g = window.APP_MAKE_POEM(n);
-          const words = await window.APP_PHRASE_WORDS(g.text, n);
-          fill.style.width = Math.min(100, tries / avg * 70) + '%';   // a rough guide: avg tries is the average
-          progText.textContent = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + Math.round((Date.now() - t0) / 1000) + ' s';
-          if (words && fits(words, o)) {
-            hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n);
-            close(); window.APP_SHOW_GENERATED(g); return;
-          }
-          if (!$('w_sheet')) return;   // the pop-up was closed
-        }
-        if (stop) close(); else { err.textContent = 'No poem fitted after ' + avg * 16 + ' tries. Try again, or try another order.'; gen.disabled = false; field.disabled = false; shuffle.disabled = false; }
+        try {
+          await HIDDEN.search(field.value, n, (tries, secs) => {
+            fill.style.width = Math.min(100, tries / avg * 70) + '%';   // a rough guide: avg tries is the average
+            progText.textContent = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + secs + ' s';
+          }, () => stop || !$('w_sheet'));   // Stop, or the pop-up was closed
+          close();
+        } catch (e) { err.textContent = e.message; gen.disabled = false; field.disabled = false; shuffle.disabled = false; }
       };
       return () => { stop = true; };
     });
@@ -1198,9 +1213,9 @@
     const seedCard = $('a_seedCard'); if (!seedCard) return;
     const st = window.APP_STATE ? window.APP_STATE() : {}, on = !!(st.master && $('a_app') && $('a_app').classList.contains('has'));
     // Word order: Sage, light
-    const oc = infoCard('w_orderCard', 'Word order', ['#DBEAC8', '#31401C'], true, () => { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; }, () => openHidden(), () => (hidden.order || []).join(' '));
+    const oc = infoCard('w_orderCard', 'Word order', ['#DBEAC8', '#31401C'], true, () => HIDDEN.drop(), () => openHidden(), () => (hidden.order || []).join(' '));
     // Passphrase: Lavender, dark
-    const pc = infoCard('w_passCard', 'Passphrase', ['#2C1C40', '#D7C8EA'], false, () => { pass.text = ''; window.RECOLOR = true; }, openPassphrase, () => pass.text);
+    const pc = infoCard('w_passCard', 'Passphrase', ['#2C1C40', '#D7C8EA'], false, () => PASS.set(''), openPassphrase, () => pass.text);
     const sw = $('w_hiddenSwitch');
     if (!oc.isConnected) seedCard.after(oc);
     if (!pc.isConnected) oc.after(pc);
@@ -1226,8 +1241,8 @@
       const f = el('input', 'w_field'); f.type = 'text'; f.autocomplete = 'off'; f.spellcheck = false; f.autocapitalize = 'off'; f.placeholder = 'Passphrase'; f.value = pass.text; card.append(f);
       const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can\u2019t be opened, and this page doesn\u2019t keep it.')); card.append(w);
       const go = btn(pass.text ? 'Use this passphrase' : 'Add passphrase'); card.append(go);
-      go.onclick = () => { pass.text = f.value; window.RECOLOR = true; close(); };
-      if (pass.text) { const rm = btn('Remove passphrase', 'w_soft'); rm.onclick = () => { pass.text = ''; window.RECOLOR = true; close(); }; card.append(rm); }
+      go.onclick = () => { PASS.set(f.value); close(); };
+      if (pass.text) { const rm = btn('Remove passphrase', 'w_soft'); rm.onclick = () => { PASS.set(''); close(); }; card.append(rm); }
       closeBtn(card, 'Cancel');
       setTimeout(() => f.focus(), 50);
     });
@@ -1558,5 +1573,5 @@
     offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: 'Step ' + (i + 1) + ' of ' + OFFLINE.steps.length, p })), { h: 'Why a server', p: OFFLINE.note }],
   });
   const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
-  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, forgetWatchKey };
+  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
 })();

@@ -48,6 +48,7 @@
   // v1.1.403 (Ofir 09:52: "Let's toggle them from outside without needing to press to get inside"): a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
   const TOGGLED = { flat: setFlat };
+  const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 });
   const toggleWord = t => t.names[getSet(t.key) === 1 ? 1 : 0];
   function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); }
   // v1.0.367 (Ofir 03:35): Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
@@ -209,7 +210,27 @@
     x.save(); if (!behind) { x.beginPath(); x.arc(b.x, b.y, r * (1 - ARC.edge_px / 195), 0, Math.PI * 2); x.clip(); }
     x.globalAlpha = a0 * a; x.beginPath(); x.arc(b.x, ay, ar, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, ay, ar, fill); x.fill(); x.restore();
   }
-  function drawArc(b, cx, cy, R, fill, on) {
+  // v1.1.414 (Ofir 11:47: "the back arrow should tell you which page you're going back to"): beside the arrow stands where it leads, the two
+  // eyes for Home and the page's name for any other (shared/menu.js bottom_arc.pages), and the arc has that page's own colour
+  const leads = () => { const to = stack[stack.length - 1 - (cur.backOver || 0) - 1] || 'home', n = MENU.bottom_arc.pages[to]; if (n === undefined) throw new Error('shared/menu.js bottom_arc.pages: ' + to); return { to, name: n }; };
+  const pairOf = c => { if (c === null || c === undefined) return [NAVY, BACK_C]; if (Array.isArray(c)) return c; const P = pal(); return P[c % P.length]; };   // a page's own pair, from its tint
+  const alike = (a, b) => { const p = hx(a), q = hx(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < ARC.alike; };
+  function arcPair(n) {   // the pair of the arc on the screen at this place in the stack
+    const L = n === undefined ? stack.length - 1 : n, own = pairOf(tints[L]); if (L < 1) return [own[1], own[0]];
+    const to = pairOf(tints[L - 1 - (n === undefined && cur.backOver || 0)]); return alike(to[0], own[0]) ? [to[1], to[0]] : to;
+  }
+  function backTo(cx, y, room, ink) {   // the arrow and where it leads, together in the middle of the room there is; a long name gets smaller letters, then a second line, never a wider arc
+    const s2 = ARC.arrow_px * k(), aw = s2 * .7, gap = ARC.arrow_gap * k(), home = !leads().name, h = s2 * 1.4; let rows = [leads().name], w = 0; x.textAlign = 'left'; caps(false);
+    if (home) w = HE.smallWide(h);
+    else { for (const px of ARC.word_steps) { x.font = font('600', px); w = x.measureText(rows[0]).width; if (aw + gap + w <= room) break; }
+      if (aw + gap + w > room) { rows = balance(rows[0], room - aw - gap); w = Math.max(...rows.map(l => x.measureText(l).width)); } }
+    const l = cx - (aw + gap + w) / 2; x.strokeStyle = x.fillStyle = ink; x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(l + aw, y - s2 * .7); x.lineTo(l, y); x.lineTo(l + aw, y + s2 * .7); x.stroke();
+    if (home) HE.small(x, l + aw + gap + w / 2, y, h, ink, arcPair()[0]); else rows.forEach((t, i) => x.fillText(t, l + aw + gap, y + (i - (rows.length - 1) / 2) * 15 * k()));
+    x.textAlign = 'center';
+  }
+  function drawArc(b, cx, cy, R) {
+    const [fill, on] = arcPair(), own = pairOf(tints[stack.length - 1]), go2 = [own[1], own[0]];
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
     x.save(); x.beginPath(); x.arc(cx, cy, R - EDGE() * R / (D / 2), 0, Math.PI * 2); x.clip();   // v1.1.402 (Ofir 09:26): the circle's own colour stays as a stroke all the way round, across the arc too
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
@@ -217,11 +238,13 @@
     const f = ARC.arrow_fade, a = b.word !== undefined ? b.word : Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
     x.globalAlpha = a; x.strokeStyle = x.fillStyle = on;
     if (b.msg) { caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(b.label, cx, my); }
-    else if (cur.arcGo) {   // two halves, as on the puck: Back's arrow and the word of what else there is to do
-      const s2 = ARC.arrow_px * k(), ax = cx - .22 * R, y2 = my + .02 * R; x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax + s2 * .35, y2 - s2 * .7); x.lineTo(ax - s2 * .35, y2); x.lineTo(ax + s2 * .35, y2 + s2 * .7); x.stroke();
-      caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillText(cur.arcGo.word, cx + .22 * R, y2);
-      x.strokeStyle = on; x.beginPath(); x.moveTo(cx, top); x.lineTo(cx, cy + R); x.stroke(); }
-    else { const s2 = ARC.arrow_px * k(); x.lineWidth = ARC.arrow_stroke * k(); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + s2 * .35, my - s2 * .7); x.lineTo(cx - s2 * .35, my); x.lineTo(cx + s2 * .35, my + s2 * .7); x.stroke(); }
+    else if (cur.arcGo) {   // two halves, as on the puck: where Back leads, and the word of what else there is to do, in the screen's own pair turned round
+      const cut = ARC.split * R;
+      x.save(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.clip(); x.beginPath(); x.rect(cx + cut, top, R, b.r); x.clip(); x.globalAlpha = 1; x.fillStyle = arcFill(b.x, b.y, b.r, go2[0]); x.fillRect(cx + cut, top, R, b.r); x.restore();
+      const y2 = my + .02 * R; backTo(cx + cut - .22 * R - cut / 2 - .015 * R, y2, .38 * R + cut, on);
+      caps(false); x.textAlign = 'center'; x.font = font('600', ARC.word_px); x.fillStyle = go2[1]; x.fillText(cur.arcGo.word, cx + (cut + .48 * R) / 2, y2);
+      x.strokeStyle = go2[1]; x.lineWidth = ARC.arrow_stroke * k(); x.beginPath(); x.moveTo(cx + cut, top); x.lineTo(cx + cut, cy + R); x.stroke(); }
+    else backTo(cx, my, 2 * Math.sqrt(Math.max(0, R * R - (my + 8 * k() - cy) ** 2)) - 24 * k(), on);
     x.restore(); x.globalAlpha = 1;
   }
   function factoryReset() {
@@ -370,7 +393,8 @@
       phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' },
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
-      tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
+      face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
+    face: () => ({ zoom: 1.3, title: '', eyes: true, balls: menuBalls('face', {}) }),   // v1.1.414 (Ofir 11:49): he is at the top, so each change shows on him
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
       inertia: { note: String(inertia() + 1), act: nextInertia },
@@ -391,7 +415,8 @@
       { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
     any: () => ({ zoom: 1.3, title: 'ANY TEXT', sub: 'Make a poem, or type your own words', balls: [
       { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { clearBox(); gen(); } },
-      { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox }] }),
+      { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox },
+      { label: 'Hidden wallet', r: 52, c: 7, go: 'hidden', pre: () => HW.open() }] }),
     poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), tapWord: n => CP.open(n), foot: 'Tap a word to change it. A changed poem is a different seed, so write it down as it ends up.', balls: [
       { label: 'Use this poem', r: 76, c: 0, go: 'wallet' },
       { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } }] }),
@@ -405,7 +430,7 @@
       { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
-      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
+      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ zoom: 1.2, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
       { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
       { label: 'Scan a QR code', r: 64, c: 1, go: 'scan', pre: scanPre }] }),
@@ -418,7 +443,7 @@
     dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
-    home: () => { stack = ['home']; tints = [null]; saved = []; show(); },
+    home: () => startAt(), hid: () => HW,
     dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
@@ -435,6 +460,8 @@
     wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: () => { if (fields[0]) fields[0].el.focus({ preventScroll: true }); }, scanFor: f => { camMsg = ''; scanTo = f; },
   };
+  Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), lightInk: () => BACK_C });
+  const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // the word wheel, the pages to read, and the Sound test
   Object.assign(S, CP.screens, PG.screens, SO.screens);
 
@@ -554,6 +581,7 @@
   // v1.0.337 (Ofir 01:52): a screen opened from a marble is that marble, grown: its circle takes the marble's colour and ink.
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
+  function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
   function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   const isDoor = (b, name) => b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the marble a screen came out of; the coins' marbles all open the address screen
   function goBack(fromZoom) {
@@ -679,7 +707,7 @@
   let lastPress = null;
   const shownColour = b => b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c);
   function press(b) {
-    if (b.eaten) return; if (b.back && cur.arcGo && b.at > W / 2) { cur.arcGo.act(); return; }
+    if (b.eaten) return; if (b.back && cur.arcGo && b.at > W / 2 + ARC.split * D / 2) { cur.arcGo.act(); return; }
     if (!b.back) lastPress = shownColour(b);
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
@@ -849,7 +877,7 @@
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
         if (isDoor(b, stack[L + 1])) continue;
-        if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = ink; x.fill(); x.restore(); continue; }
+        if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcPair(L)[0]; x.fill(); x.restore(); continue; }
         const pp = b.pair || P[(b.c || 0) % P.length];
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         x.fillStyle = ballFill(x, b.x, b.y, b.r, pp[0]); x.fill();
@@ -875,33 +903,12 @@
     if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = 2.5 + Math.random() * 4; }
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
-  function eyes(cx, cy) {
-    // v1.0.331: each eye is always a true circle, and the pupil stays inside it
-    // v1.1.402 (Ofir 09:27): one lid from above that rests low when shut, as asleep (Ofir 11:50), for a blink and
-    // for falling asleep and waking, as on the puck. The shape, the colours and the times are shared/styles.js eyelids
+  function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
-    const gone = (1 - look.blink) * (LID.blink_down_ms + LID.blink_up_ms), bl = calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * (LID.blink_down_ms + LID.blink_up_ms) / LID.blink_up_ms;
-    const r = 15 * k(), gap = 8 * k(), t = Math.max(eyeSleep, bl), shut = t * t * (3 - 2 * t), mx = (a, b) => a + (b - a) * shut, side = mx(LID.open_y, LID.side_y), mid = mx(LID.open_y, LID.middle_y), lidY = u => mid + (side - mid) * (u / LID.reach) ** 2;
-    for (const sx of [-1, 1]) { const ex = cx + sx * (r + gap / 2);
-      x.save(); x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.save(); x.clip();
-      x.beginPath(); x.arc(ex + look.x * r * .4, cy + look.y * r * .4, r * .44, 0, Math.PI * 2); x.fillStyle = NAVY; x.fill();
-      x.restore();
-      if (t > 0) {
-        // the lid is the background's own colour, the circle's fill at that very spot, so a shut eye blends into it (Ofir 11:00); its edge hangs down (11:50)
-        const edge = w => { for (let i = -20; i <= 20; i++) { const u = i / 20 * w, y = lidY(u); if (i === -20) x.moveTo(ex + u * r, cy + y * r); else x.lineTo(ex + u * r, cy + y * r); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
-        x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.clip(); x.fillStyle = circGrad || NAVY;
-        if (all > 0) { x.globalAlpha = all; x.fillRect(ex - r, cy - r, 2 * r, 2 * r); x.globalAlpha = 1; }
-        x.beginPath(); edge(LID.reach); x.lineTo(ex + 1.1 * r, cy - 1.1 * r); x.lineTo(ex - 1.1 * r, cy - 1.1 * r); x.closePath(); x.fill();
-        x.globalAlpha = Math.min(1, shut * 4); x.beginPath(); edge(LID.line_end); x.lineWidth = mx(LID.line[0], LID.line[1]) * r; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = BACK_C; x.stroke();
-      }
-      x.restore();
-      // v1.1.393 (Ofir 07:16): a super thin outline, a fifteenth of the eye's radius (1 px at the usual size), so an eye's
-      // edge still shows when a marble of a similar colour slides under it
-      // v1.1.394 (Ofir 07:21): the outline is painted with the circle's own fill (the same gradient, so the exact colour
-      // at that spot), so with nothing under the eyes it can't be seen, and over a marble it shows
-      x.beginPath(); x.arc(ex, cy, r, 0, Math.PI * 2); x.lineWidth = r / 15; x.strokeStyle = circGrad || NAVY; x.stroke();
-      }
+    const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all, bl = calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms, t = Math.max(eyeSleep, bl);
+    const h = HE.has(), at = HE.place(h, k()); HE.draw(x, cx, top + at.y, at.e, { ...HE.REST, ...HE.asleep(eyeSleep), lid: t, lidR: t, px: look.x, py: look.y }, h, BACK_IN(), pairOf(tints[stack.length - 1])[0], circGrad);
   }
+  const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
   function draw() {
@@ -930,7 +937,7 @@
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 ? th2.ink + 'B3' : '#a3afc9';
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const ty = top + (cur.eyes ? 76 : 44) * k();
-    if (cur.eyes && !calm) lookStep(lastDt, cx, top + 36 * k());   // the eyes themselves are drawn after the marbles, below
+    if (cur.eyes && !calm) lookStep(lastDt, cx, top + HE.place(HE.has(), k()).y);   // the eyes themselves are drawn after the marbles, below
     // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes;
@@ -963,13 +970,13 @@
       if (pp <= 0) continue;
       const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
-      if (b.back) { drawArc(b, cx, cy, R, INK, th2 ? th2.paper : NAVY); x.globalAlpha = 1; if (popT) x.restore(); continue; }
+      if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { x.save(); x.translate(b.x, b.y); x.scale(b.eaten, b.eaten); x.translate(-b.x, -b.y); }
       const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
-      const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0; if (za) zoomArc(b, r, ink0, za, true);
+      const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0; const zf = za ? (alike(pairOf(tints[stack.length - 1])[0], paper) ? pairOf(tints[stack.length - 1])[1] : pairOf(tints[stack.length - 1])[0]) : null; if (za) zoomArc(b, r, zf, za, true);   // the next screen's arc leads back here, so it has this screen's colour
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
-      x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); x.restore(); if (za) zoomArc(b, r, ink0, za);
+      x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); x.restore(); if (za) zoomArc(b, r, zf, za);
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.icon) { x.globalAlpha = grow && b === grow.b ? Math.max(0, 1 - grow.t * 2.2) : shrink && b === shrink.b ? Math.max(0, (shrink.t - .5) / .5) : 1; face(b, r, ink); x.globalAlpha = 1; if (popT) x.restore(); if (b.eaten) x.restore(); continue; }
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
@@ -981,7 +988,7 @@
     }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
-    if (cur.eyes) { x.globalAlpha = a; eyes(cx, top + 36 * k()); x.globalAlpha = 1; }
+    if (cur.eyes) { x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1; }
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {
@@ -1142,6 +1149,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { pace: () => pace, sleep: () => ({ level: asleep, saver: saver === 1 }), balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: saver === 1 }), balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

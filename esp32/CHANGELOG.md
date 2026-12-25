@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.414 (2026-12-25)
+
+The bottom arc says where it leads, and he has eyebrows and eyelashes, as in web app 1.1.414, from the same shared files (names in shared/menu.js, looks in shared/styles.js bottom_arc and face).
+
+- The arc shows an arrow and the name of the page it goes back to, in that page's color, or two small eyes when it leads Home. A long name gets smaller letters, and an arc with a second word (Next, Use, Add, Hold to sign) is cut a little right of the middle so that the name fits.
+- Eyebrows and eyelashes, and a nose and a mouth that start off: Settings > Display > Face, one tap each, with him at the top. Asleep, his lashes point down.
+
 ## v1.1.413 (2026-12-25)
 
 Addresses are round cards on a carousel that turns both ways, as in web app 1.1.413, from the same shared values (shared/styles.js carousel, turned as its wheel).

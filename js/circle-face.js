@@ -1,0 +1,53 @@
+/* circle-face.js: his face (Ofir 2026-12-25 11:49, 11:50, 12:19): two eyes, and the eyebrows, eyelashes, nose and mouth that
+   Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
+   bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
+   Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
+window.CIRCLE_FACE = api => {
+  'use strict';
+  const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
+  const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
+  const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
+  // an eye's radius and its middle under the circle's top, so that what he has on fits
+  function place(h, k) { const e = Math.min(F.eye_px, F.room / (top(h) + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + top(h) * e) * k }; }
+  /* cx, cy: between the eyes; e: an eye's radius; ink: the eyes' colour, dark: the pupils'; back: the page's own fill there, for the lids and for the thin
+     line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
+  function draw(x, cx, cy, e, p, h, ink, dark, back) {
+    x.save(); x.lineCap = x.lineJoin = 'round';
+    const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path, edge) => { if (edge && !back) return; x.beginPath(); path(); x.lineWidth = (w + (edge ? 2 * F.edge : 0)) * e; x.strokeStyle = edge ? back : ink; x.stroke(); };
+    for (const edge of [true, false]) {   // his thin edge first, all of it, so that no line's edge cuts into another part of him
+    for (const u of [-1, 1]) {
+      const t = u < 0 ? p.lid : p.lidR, shut = t * t * (3 - 2 * t), side = mx(LID.open_y, LID.side_y, shut), mid = mx(LID.open_y, LID.middle_y, shut), lidY = q => mid + (side - mid) * (q / LID.reach) ** 2, ex = cx + u * F.apart * e;
+      if (!edge) { x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = ink; x.fill(); x.clip();
+      x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = dark; x.fill();
+      if (p.low > 0) { const s = mx(1.4, .62, p.low), m = mx(1.4, .02, p.low); x.beginPath(); x.moveTo(...at(ex, -1.1, s)); x.quadraticCurveTo(...at(ex, 0, 2 * m - s), ...at(ex, 1.1, s)); x.lineTo(...at(ex, 1.1, 1.15)); x.lineTo(...at(ex, -1.1, 1.15)); x.closePath(); x.fillStyle = back || dark; x.fill(); }
+      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low (Ofir 11:00, 11:50)
+        const edge = w => { for (let i = -20; i <= 20; i++) { const q = i / 20 * w, a = at(ex, q, lidY(q)); if (i === -20) x.moveTo(...a); else x.lineTo(...a); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
+        x.fillStyle = back || dark; if (all > 0) { x.save(); x.globalAlpha *= all; x.fillRect(ex - e, cy - e, 2 * e, 2 * e); x.restore(); }
+        x.beginPath(); edge(LID.reach); x.lineTo(...at(ex, 1.1, -1.1)); x.lineTo(...at(ex, -1.1, -1.1)); x.closePath(); x.fill();
+        x.save(); x.globalAlpha *= Math.min(1, shut * 4); x.beginPath(); edge(LID.line_end); x.lineWidth = mx(LID.line[0], LID.line[1], shut) * e; x.strokeStyle = ink; x.stroke(); x.restore();
+      }
+      x.restore(); }
+      else if (back) { x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.lineWidth = 2 * F.edge * e; x.strokeStyle = back; x.stroke(); }
+      if (h.lash) { const L = F.lash; line(L.w, () => { for (const q of L.at) {
+        const a = -Math.PI / 2 + q * L.fan, ox = Math.cos(a), oy = Math.sin(a), len = L.len + L.len_out * q * u, bx = mx(ox * .98, q * 1.15, shut), by = Math.max(-Math.sqrt(Math.max(0, 1 - bx * bx)), lidY(bx)), vx = mx(ox * 1.05 + u * L.lean, q * .75 + u * L.lean, shut), vy = mx(oy, 1, shut);
+        x.moveTo(...at(ex, bx, by)); x.quadraticCurveTo(...at(ex, bx + vx * len * .5, by + vy * len * .6), ...at(ex, bx + vx * len * 1.05, by + vy * len * .95)); } }, edge); }
+      if (h.brow) { const B = F.brow, y = (h.lash ? B.y_lash : B.y) - (u < 0 ? p.bl : p.br) * B.lift + (t > .5 ? B.shut_y * Math.min(1, (t - .5) * 4) : 0), i = -p.tilt * B.tilt_in, o = p.tilt * B.tilt_out;
+        line(B.w, () => { x.moveTo(...at(ex, -u * B.in_x, y + i)); x.quadraticCurveTo(...at(ex, 0, y - B.arch + (i + o) / 3), ...at(ex, u * B.out_x, y + B.out_y + o)); }, edge); }
+    }
+    if (h.nose) { const N = F.nose; line(N.w, () => { x.moveTo(...at(cx, -N.x, N.y)); x.quadraticCurveTo(...at(cx, 0, N.tip), ...at(cx, N.x, N.y)); }, edge); }
+    if (h.mouth) {
+      const M = F.mouth, Y = h.nose ? M.y_nose : M.y, T = [], B = [];
+      for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * M.bend * (.5 - t * t) + p.wave * Math.sin(t * 8 + p.tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(p.tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t); T.push([t * p.mw + p.mx, Y + b - o * M.open_up]); B.unshift([t * p.mw + p.mx, Y + b + o]); }
+      const path = () => { T.forEach((q, i) => i ? x.lineTo(...at(cx, ...q)) : x.moveTo(...at(cx, ...q))); if (p.mo > .02) { B.forEach(q => x.lineTo(...at(cx, ...q))); x.closePath(); } };
+      line(M.w, path, edge); if (!edge && p.mo > .02) { x.fillStyle = ink; x.fill(); }
+    }
+    }
+    x.restore();
+  }
+  // the two small eyes that stand for Home, in the bottom arc
+  const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
+  const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
+  return { draw, place, has, small, smallWide, REST, asleep: t => { const p = {}; for (const q of Object.keys(F.asleep)) p[q] = mx(F.rest[q], F.asleep[q], cl(t)); return p; } };
+};

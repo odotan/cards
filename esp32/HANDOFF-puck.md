@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.413)
+# Puck firmware: handoff (2026-12-25, after v1.1.414)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.413, one commit, web + esp32/,
-  release/puck-v1.1.413.bin, sha256 ea1a0f71ca04f9e136003acdc8584a39f5d48a0e948543efc2c267c2b3fe993c.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.414, one commit, web + esp32/,
+  release/puck-v1.1.414.bin, sha256 315fec96f4b473ba2d4cbd8d7a4d3da82283c86775151c45d3850f9e39a63933.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,12 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.414 changed
+- Bottom arc: arc_leads in ui.c is the one table of what each Back opens (page name and colours; a new Back callback needs a row, or the walk test fails), dome_back draws the arrow and the name or the eyes, arc_split cuts at STY_DOME_SPLIT. Web: leads(), arcPair, backTo in js/circle.js. Names come from bottom_arc.pages in phrase-to-seed-tools/make-shared-menu.py. walk12.c and puck12/arc-names.mjs hold every arc against the screen Back opens.
+- His face: face_draw in ui.c and js/circle-face.js, numbers in shared/styles.js face, settings brow, lash, nose, mouth. render11/fc.c shows every mix awake and asleep. The web file already takes the parameters for faces (lids, brows, mouth), which come next.
+- Web only: hidden wallet and passphrase in the circle, js/circle-hidden.js over WALLET_UI.hidden and .pass, shared with the Classic pop-ups. Tests: puck12/face-hidden.mjs, hidden-check.mjs.
+- Waiting for his yes: the address wheel in docs/address-wheel-preview.html, which replaces the round cards. Next after that: faces and the stretching bar.
 
 ## What 1.1.413 changed
 - Addresses: round cards, cr_draw_card, cr_put and cr_paint in ui.c, card(), put() and paintCarousel in js/circle-wallet.js; sizes in shared/styles.js carousel, turning and fading by its wheel values. note() (warnings on Check before you sign) is a circle too. Looks: puck12/addresses-look.mjs, render11/pc.c, nt.c; codes: puck12/addresses-codes.mjs, render11/qrs.c with qrs-read.mjs; every web screen: puck12/every-screen.mjs.

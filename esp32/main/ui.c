@@ -415,6 +415,39 @@ static lv_obj_t *dome_word(lv_obj_t *b, const char *word, lv_color_t ink) {   /*
     lv_obj_set_style_text_color(l, ink, 0);
     return l;
 }
+/* Where Back leads (Ofir 2026-12-25 11:47: "the back arrow should tell you which page you're going back to"): the arrow, and beside it the two
+   small eyes for Home or the page's name for any other (shared/menu.js bottom_arc.pages), never the word Back. The arc is in that page's own
+   colours, or in its pair turned round where it would not show on this screen. The web app does the same. */
+static uint32_t code_bg, code_ink; static bool code_on;     /* see code_page() */
+typedef struct { const char *name; lv_color_t bg, ink; } arc_to;   /* name NULL: Home */
+static arc_to arc_said;                                     /* the last one asked for: the walk test holds it against the screen Back opens */
+static arc_to arc_leads(lv_event_cb_t back, lv_color_t own);  /* at the end of this file, where every screen is known; own: the colour of the screen the arc is on */
+static bool alike(lv_color_t a, lv_color_t b) { const int r = a.red - b.red, g = a.green - b.green, u = a.blue - b.blue; return r * r + g * g + u * u < STY_DOME_ALIKE * STY_DOME_ALIKE; }
+static void dot(lv_obj_t *p, float x, float y, float r, lv_color_t c) {
+    lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); const int d = (int)lrintf(2 * r); lv_obj_set_size(o, d, d); lv_obj_set_pos(o, (int)lrintf(x - r), (int)lrintf(y - r));
+    lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(o, c, 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+}
+static lv_obj_t *dome_back(lv_obj_t *b, const arc_to *to, int room) {   /* the arc's one child, as wide as its arrow and name; a long name gets smaller letters, then a second line, never a wider arc */
+    lv_obj_t *c = lv_obj_create(b); lv_obj_remove_style_all(c); lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *a = dome_word(c, NULL, to->ink); const int ah = (int)lrintf(STY_DOME_ARROW_PX * 1.4f + STY_DOME_ARROW_STROKE), aw = (int)lrintf(STY_DOME_ARROW_PX * 0.7f + STY_DOME_ARROW_STROKE) + STY_DOME_GAP_PX;
+    int w, h = ah;
+    if (!to->name) {
+        const float r = ah * STY_FACE_SMALL_R; w = (int)ceilf(2 * (STY_FACE_APART + 1) * r); h = LV_MAX(h, (int)ceilf(2 * r));
+        for (int e = -1; e <= 1; e += 2) { const float x = aw + w / 2.0f + e * STY_FACE_APART * r; dot(c, x, h / 2.0f, r, to->ink); dot(c, x + STY_FACE_SMALL_X * r, h / 2.0f + STY_FACE_SMALL_Y * r, STY_FACE_PUPIL * r, to->bg); }
+    } else {
+        static const lv_font_t *const step[] = { &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
+        lv_obj_t *l = lv_label_create(c); lv_label_set_text(l, to->name); lv_obj_set_style_text_color(l, to->ink, 0); lv_point_t z = { 0, 0 };
+        for (int k = 0; k < 3; k++) { lv_text_get_size(&z, to->name, step[k], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); lv_obj_set_style_text_font(l, step[k], 0); if (aw + z.x <= room) break; }
+        if (aw + z.x > room) { lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP); lv_obj_set_width(l, room - aw); lv_obj_set_style_text_line_space(l, -1, 0); lv_text_get_size(&z, to->name, &lv_font_montserrat_12, 0, -1, room - aw, LV_TEXT_FLAG_NONE); }
+        w = z.x; h = LV_MAX(h, z.y); lv_obj_set_pos(l, aw, (h - z.y) / 2);
+    }
+    lv_obj_set_pos(a, 0, (h - ah) / 2); lv_obj_set_size(c, aw + w, h);
+    return c;
+}
+#define ARC_ROOM 158                                        /* how wide the arc shows at its words' height, less a little air */
+#define ARC_HALF (STY_DOME_SPLIT + 68)                                        /* the same for the left half of a split one */
+#define ARC_SIDE 86                                         /* and how far right of the middle the arc shows there */
+static void dome_colours(lv_obj_t *b, const arc_to *to) { lv_obj_set_style_bg_color(b, to->bg, 0); lv_obj_set_style_bg_color(b, lv_color_mix(to->bg, to->ink, 200), LV_STATE_PRESSED); }
 static void dome_word_place(lv_obj_t *l, int top) {          /* in the middle of the part of the dome that shows, as the app's my */
     lv_obj_update_layout(l);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top - lv_obj_get_height(l)) / 2);
@@ -513,8 +546,9 @@ static lv_obj_t *act_base(lv_obj_t *s, int r, lv_event_cb_t cb, lv_event_code_t 
 static lv_obj_t *arc_make(lv_obj_t *s, lv_event_cb_t cb, bool quiet) {
     lv_obj_t *b = act_base(s, DOME_R, cb, LV_EVENT_CLICKED, quiet);
     lv_obj_set_pos(b, LCD_R - DOME_R, DOME_TOP);
+    const arc_to to = arc_leads(cb, quiet ? LIGHT : NAVY); dome_colours(b, &to);
     arc_scr = s; dome_edge(b, quiet ? LIGHT : sheen_at(345));
-    dome_word_place(dome_word(b, NULL, quiet ? LIGHT : NAVY), DOME_TOP);
+    dome_word_place(dome_back(b, &to, ARC_ROOM), DOME_TOP);
     dome_rise(b);                                          /* rises from below (Ofir 07:28), as the marbles' bottom arc */
     return b;
 }
@@ -582,9 +616,8 @@ static lv_obj_t *edge_ring(lv_obj_t *parent) {
 /* A page with a full-size code is in the base pair from edge to edge, as its code is (Ofir 2026-12-25 08:25: the sun
    "is covered by a red background": the page kept the colours of the marble that opened it, and only the code and its
    disc were in the base pair). Called round the building of such a page; the screens before and after keep theirs. */
-static uint32_t code_bg, code_ink;
-static void code_page(void) { code_bg = scr_bg; code_ink = scr_ink; scr_bg = scr_ink = 0; }
-static void code_page_end(void) { scr_bg = code_bg; scr_ink = code_ink; }
+static void code_page(void) { code_bg = scr_bg; code_ink = scr_ink; code_on = true; scr_bg = scr_ink = 0; }
+static void code_page_end(void) { scr_bg = code_bg; scr_ink = code_ink; code_on = false; }
 /* Screen light: a short arc on the left edge of the circle (slide up for brighter), on every screen
    that shows a QR code, since a bright screen can wash the code out for a phone camera. Kept across restarts. */
 static void bright_sun(lv_obj_t *a);
@@ -2166,14 +2199,15 @@ static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer 
 /* Where each screen's marbles came to rest, so going back to a screen starts them there with a little jiggle
    instead of dropping them all again (Ofir, Dec 24). Kept until the puck restarts. */
 #define MM_SEEN 16
-static struct { const void *items; int n; int16_t x[MM_MAX], y[MM_MAX]; int8_t opened; uint32_t bg, ink; } mm_seen[MM_SEEN];   /* bg, ink: the screen's own colours */
+static struct { const void *items; int n; int16_t x[MM_MAX], y[MM_MAX]; int8_t opened; uint32_t bg, ink, when; char name[24]; } mm_seen[MM_SEEN];   /* name: what the arc of a screen that leads back to it says; when: the last seen of two with one name counts */   /* bg, ink: the screen's own colours */
+static char mm_name[24]; static const char *mm_called;      /* the marble screen up now by its name: its title's, or mm_called set just before for one with no title */
 static uint32_t mm_cur_bg, mm_cur_ink;                  /* the colours the marble screen up now was opened in */   /* opened: the marble tapped to leave, -1 none */
 static int mm_seen_find(const void *items, int n) { for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].items == items && mm_seen[i].n == n) return i; return -1; }
 static void mm_remember(void) {
     if (!mm_items || !mm_n) return;
     int k = mm_seen_find(mm_items, mm_n);
     if (k < 0) { static int next; k = next++ % MM_SEEN; mm_seen[k].opened = -1; }
-    mm_seen[k].items = mm_items; mm_seen[k].n = mm_n; mm_seen[k].bg = mm_cur_bg; mm_seen[k].ink = mm_cur_ink;
+    mm_seen[k].items = mm_items; mm_seen[k].n = mm_n; mm_seen[k].bg = mm_cur_bg; mm_seen[k].ink = mm_cur_ink; static uint32_t when; mm_seen[k].when = ++when; memcpy(mm_seen[k].name, mm_name, sizeof mm_name);
     for (int i = 0; i < mm_n; i++) { mm_seen[k].x[i] = (int16_t)lrintf(mm[i].x); mm_seen[k].y[i] = (int16_t)lrintf(mm[i].y); }
 }
 static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; mm_saver = mm_sink = false; }   /* the old screen goes after the new one is up */
@@ -2366,7 +2400,8 @@ static void zoom_arc_gone(lv_event_t *e) {
     if (mm_arc_o) lv_obj_delete(mm_arc_o);
     mm_arc_o = mm_arc_of = NULL;
 }
-static void zoom_arc_make(lv_obj_t *o, uint32_t ink) {
+static void zoom_arc_make(lv_obj_t *o, uint32_t face) {     /* the arc of the screen inside the marble leads back to this one, so it has this one's colour, turned round where the marble's is like it */
+    const uint32_t ink = lv_color_to_u32(alike(NAVY, lv_color_hex(face)) ? LIGHT : NAVY) & 0xFFFFFF;
     if (mm_arc_o) lv_obj_delete(mm_arc_o);
     mm_arc_o = lv_obj_create(lv_layer_top()); mm_arc_of = o; lv_obj_remove_style_all(mm_arc_o); lv_obj_set_style_radius(mm_arc_o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(mm_arc_o, lv_color_hex(ink), 0);
     lv_obj_remove_flag(mm_arc_o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(o, zoom_arc_gone, LV_EVENT_DELETE, NULL);
@@ -2416,7 +2451,7 @@ static void mm_zoom_out(int k) {                            /* back on the scree
     lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
     mm_back_k = k; mm_back_x = b->x; mm_back_y = b->y; mm_g_r = b->r;
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
-    if (arc_scr && arc_scr == lv_screen_active()) zoom_arc_make(o, b->ink);   /* the screen left had one */
+    if (arc_scr && arc_scr == lv_screen_active()) zoom_arc_make(o, b->bg);   /* the screen left had one */
     mm_zoom_out_step(o, 0);
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_zoom_out_step);
     lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_ZOOM_BACK_MS);   /* slower, and gentle at both ends (Ofir 2026-12-25 08:32) */
@@ -2424,6 +2459,7 @@ static void mm_zoom_out(int k) {                            /* back on the scree
     lv_anim_start(&a);
 }
 static int set_caps;                                    /* set further down, with the other display settings */
+static void face_load(void);
 static void mm_grow_open(int k, lv_event_t *e) {
     const menu_item *it = &mm_items[k];
     if (rim_turned > 0.15f) { rim_turned = 0; return; }
@@ -2447,7 +2483,7 @@ static void mm_grow_open(int k, lv_event_t *e) {
     mm_g_x = b->x; mm_g_y = b->y; mm_g_r = b->r; mm_g_bg = b->bg; mm_g_ink = b->ink;
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     mm_grow_item = it; mm_grow_src = b->b;
-    if (it && it->go != screen_game && it->go != screen_sing && it->go != screen_wheel) zoom_arc_make(o, b->ink);   /* the screens with no arc: shared/menu.js no_back */
+    if (it && it->go != screen_game && it->go != screen_sing && it->go != screen_wheel) zoom_arc_make(o, b->bg);   /* the screens with no arc: shared/menu.js no_back */
     mm_grow_step(o, 0);
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_grow_step);
     lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_ZOOM_OPEN_MS);   /* about a third of a second, as the app (Ofir 03:04) */
@@ -2702,6 +2738,7 @@ static void mm_again(void) {
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
+    snprintf(mm_name, sizeof mm_name, "%s", mm_called ? mm_called : title ? title : ""); mm_called = NULL;
     display_motion(MOTION_MENU);
     mm_stop(); mm_brake = mm_sink = false; mm_tunnel = NULL; mm_tunnel_open = false; mm_eating = 0; if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
     {   /* back on a screen seen before, not zoomed into: it shows in the colours it was opened in */
@@ -2743,18 +2780,19 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_bg_color(b, lv_color_hex(pc[0]), 0);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
         lv_obj_set_style_bg_color(b, lv_color_mix(lv_color_hex(pc[1]), lv_color_hex(pc[0]), 40), LV_STATE_PRESSED);   /* pressed: a touch towards its words' colour, never white */
-        if (back) { lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_bg_color(b, lv_color_mix(LIGHT, NAVY, 200), LV_STATE_PRESSED); }   /* the dome: the screen's pair inverted */
+        arc_to to = { NULL, LIGHT, NAVY }; if (back && items[i].go) to = arc_leads(items[i].go, NAVY);   /* Home's message: the screen's pair inverted; Back: the page it leads to */
+        if (back) dome_colours(b, &to);
         lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST | LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(b, LV_OBJ_FLAG_GESTURE_BUBBLE);    /* a drag on a marble is not a swipe of the screen */
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESSED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESSING, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
-        lv_obj_t *l = back ? dome_word(b, row_is_back(&items[i]) ? NULL : items[i].label, NAVY) : lv_label_create(b);   /* the bottom arc: Back's arrow or a message */
+        lv_obj_t *l = !back ? lv_label_create(b) : row_is_back(&items[i]) ? dome_back(b, &to, ARC_ROOM) : dome_word(b, items[i].label, NAVY);
         if (back) { dome_word_place(l, DOME_TOP); lv_obj_set_style_opa(l, 0, 0); dome_edge(b, sheen_at(345)); }
         else lv_obj_set_style_text_color(l, lv_color_hex(pc[1]), 0);
         mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };
-        mm[i].bg = back ? lv_color_to_u32(LIGHT) & 0xFFFFFF : pc[0]; mm[i].ink = back ? lv_color_to_u32(NAVY) & 0xFFFFFF : pc[1];
+        mm[i].bg = back ? lv_color_to_u32(to.bg) & 0xFFFFFF : pc[0]; mm[i].ink = back ? lv_color_to_u32(to.ink) & 0xFFFFFF : pc[1];
         if (!back) mm_word(&items[i], i);
         if (back && !items[i].go) lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);   /* a message, as Welcome: touches pass through to the screen, a swipe too */
         if (back) { mm[i].home = true; mm[i].x = LCD_R; mm[i].y = 2 * LCD_R + r; mm[i].t0 = 0; mm[i].in = true; }   /* the dome starts below the glass and rises */
@@ -3448,8 +3486,7 @@ static void cr_colours(int from, int to, float t) {         /* the screen takes 
     cr_bg_now = bb;
     lv_obj_set_style_bg_color(cr_scr, b, 0);
     lv_obj_t *arc = mm_n > 1 ? mm[1].b : NULL;
-    if (arc) { lv_obj_set_style_outline_color(arc, b, 0); lv_obj_set_style_bg_color(arc, i, 0); lv_obj_set_style_bg_grad_color(arc, lv_color_darken(i, 40), 0); lv_obj_set_style_bg_color(arc, lv_color_mix(i, b, 200), LV_STATE_PRESSED);
-        lv_obj_t *w = lv_obj_get_child(arc, 0); if (w) lv_obj_set_style_line_color(w, b, 0); }
+    if (arc) { lv_obj_set_style_outline_color(arc, b, 0); }   /* the arc itself keeps the colours of Addresses, where it leads */
     if (t <= 0) { scr_bg = mm_cur_bg = bb; scr_ink = mm_cur_ink = lv_color_to_u32(i) & 0xFFFFFF; }
 }
 static bool cr_paint(void) {                                /* the whole picture; true while a neighbour still fades in */
@@ -3543,7 +3580,7 @@ static void card_show(void) {
     for (int i = 0; i < 4; i++) lv_obj_add_event_cb(cr_cv, cr_touch, on[i], NULL);
     static const char *const sym[4] = { LV_SYMBOL_LEFT, LV_SYMBOL_RIGHT, LV_SYMBOL_UP, LV_SYMBOL_DOWN };
     const int in = STY_CAR_ARROW_IN, mid = CR_MID + STY_CAR_CODE_Y, side = (int)sqrtf(CR_R * CR_R - STY_CAR_CODE_Y * STY_CAR_CODE_Y) - in, ax[4] = { -side, side, 0, 0 }, ay[4] = { mid, mid, CR_MID - CR_R + in, CR_MID + CR_R - in };
-    marble_menu(s, NULL, cr_items, 2, NULL);
+    mm_called = PAGE_ADDRESS; marble_menu(s, NULL, cr_items, 2, NULL);
     lv_obj_t *eye = lv_obj_get_child(mm[0].b, 0); lv_label_set_text(eye, LV_SYMBOL_EYE_OPEN); lv_obj_set_style_text_font(eye, &lv_font_montserrat_20, 0); lv_obj_center(eye);
     for (int i = 0; i < 4; i++) {                           /* beside the code, over the number and under the address */
         lv_obj_t *l = cr_arrow[i] = lv_label_create(s); lv_label_set_text(l, sym[i]); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
@@ -3582,9 +3619,7 @@ static void key_show(lv_event_t *e) {
     lv_obj_t *r = code_rows(s, k, n > 66 ? 4 : 3, n > 66 ? &mono_14 : &mono_16, 222, ink);
     lv_obj_add_event_cb(r, wipe_label, LV_EVENT_DELETE, NULL);
     memzero(k, sizeof k);
-    lv_obj_t *c = arc_make(s, key_hide, true);
-    lv_obj_set_style_bg_color(c, lv_color_mix(lv_color_hex(ink), lv_color_hex(bg), 40), 0);
-    lv_obj_set_style_line_color(lv_obj_get_child(c, 0), lv_color_hex(ink), 0);   /* Back's arrow, in the card's writing colour */
+    lv_obj_t *c = arc_make(s, key_hide, true); dome_edge(c, lv_color_hex(bg));
     show(s);
     key_timer = lv_timer_create(key_timeout, 10000, NULL);
 }
@@ -3711,7 +3746,7 @@ static void settings_read(void) {
     }
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
-    flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
+    face_load(); flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
@@ -4131,26 +4166,27 @@ static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intpt
 /* The bottom arc split in two (Ofir 07:28: "mostly a back button, but maybe other buttons"): Back on the left,
    the screen's one way on, in words, on the right. */
 static void arc_split(lv_obj_t *b, lv_event_cb_t back, const char *word, lv_event_cb_t go, bool quiet) {   /* b: an arc with Back's arrow in it */
-    lv_color_t face = quiet ? QUIET : LIGHT, press = quiet ? lv_color_mix(LIGHT, NAVY, 68) : lv_color_mix(LIGHT, NAVY, 200);
-    lv_obj_t *arrow = lv_obj_get_child(b, 0);
+    lv_color_t face = quiet ? QUIET : LIGHT, press = quiet ? lv_color_mix(LIGHT, NAVY, 68) : lv_color_mix(LIGHT, NAVY, 200);   /* the right half's; the left one is Back's, in the colours of the page it leads to */
+    const arc_to to = arc_leads(back, quiet ? LIGHT : NAVY);
+    lv_obj_delete(lv_obj_get_child(b, 0)); lv_obj_t *arrow = dome_back(b, &to, ARC_HALF);
     lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0); lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, LV_STATE_PRESSED);
     lv_obj_set_style_clip_corner(b, true, 0); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
     int h = 2 * LCD_R - DOME_TOP;
     for (int k = 0; k < 2; k++) {
         lv_obj_t *p = lv_button_create(b);
-        lv_obj_set_size(p, DOME_R - 2, h); lv_obj_set_pos(p, k ? DOME_R + 2 : 0, 0);
+        lv_obj_set_size(p, DOME_R - 2 + (k ? -STY_DOME_SPLIT : STY_DOME_SPLIT), h); lv_obj_set_pos(p, k ? DOME_R + STY_DOME_SPLIT + 2 : 0, 0);
         lv_obj_set_style_radius(p, 0, 0); lv_obj_set_style_shadow_width(p, 0, 0); lv_obj_set_style_pad_all(p, 0, 0);
-        lv_obj_set_style_bg_color(p, face, 0); lv_obj_set_style_bg_color(p, press, LV_STATE_PRESSED);
+        if (k) { lv_obj_set_style_bg_color(p, face, 0); lv_obj_set_style_bg_color(p, press, LV_STATE_PRESSED); } else dome_colours(p, &to);
         lv_obj_add_event_cb(p, k ? go : back, LV_EVENT_CLICKED, NULL);
         lv_obj_t *w = k ? dome_word(p, word, quiet ? LIGHT : NAVY) : arrow;
         if (!k) lv_obj_set_parent(arrow, p);
         lv_obj_update_layout(w);
-        lv_obj_align(w, LV_ALIGN_TOP_LEFT, k ? 34 : DOME_R - 34 - lv_obj_get_width(w), (h - lv_obj_get_height(w)) / 2);   /* near the middle, where it shows */
+        lv_obj_align(w, LV_ALIGN_TOP_LEFT, k ? (ARC_SIDE - STY_DOME_SPLIT - lv_obj_get_width(w)) / 2 : DOME_R + STY_DOME_SPLIT - 8 - (ARC_HALF + lv_obj_get_width(w)) / 2, (h - lv_obj_get_height(w)) / 2);   /* near the middle, where it shows */
         lv_obj_set_style_opa(w, 0, 0);
     }
 }
 static lv_obj_t *arc_back_and(lv_obj_t *s, lv_event_cb_t back, const char *word, lv_event_cb_t go, bool quiet) {   /* quiet: the dark one, for the light disc round a code */
-    lv_obj_t *b = arc_make(s, NULL, quiet);
+    lv_obj_t *b = arc_make(s, back, quiet); lv_obj_remove_event_cb(b, back);   /* its halves are the buttons */
     arc_split(b, back, word, go, quiet);
     return b;
 }
@@ -4211,7 +4247,7 @@ static void screen_colours(lv_event_t *e) {
     static const menu_do does[] = { { "palettes", screen_palettes, 0 }, { "make", make_new, 0 }, { "mine", mine_open, 0 } };
     static menu_item it[MM_MAX]; int n = menu_from("colors", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen();
-    marble_menu(s, menu_title("colors"), it, n, NULL);   /* Ofir 22:33: no title (the file has none), no line */
+    mm_called = PAGE_COLORS; marble_menu(s, menu_title("colors"), it, n, NULL);   /* Ofir 22:33: no title (the file has none), no line */
     pal_dots(s, 90);
     show(s);
 }
@@ -4597,10 +4633,10 @@ static void screen_set_seed(lv_event_t *e) {
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("security"), it, n, NULL); show(s);
 }
 static void screen_set_extras(lv_event_t *e);
-static void home_logo(lv_obj_t *s, int cx, int cy, float k);
+static void home_logo(lv_obj_t *s, int cx, int cy);
 static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the version, under Extras > About */
     lv_obj_t *s = new_screen();
-    home_logo(s, LCD_R, 60, 0);
+    home_logo(s, LCD_R, 60);
     lv_obj_t *t = text(s, "puck", &lv_font_montserrat_28, 240); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 92);
     lv_obj_t *v = text(s, "Version " PUCK_VERSION, &lv_font_montserrat_20, 260); lv_obj_align(v, LV_ALIGN_TOP_MID, 0, 132);
     lv_obj_t *d = text(s, PUCK_BUILD[0] ? "Development build, with software updates over Wi-Fi" : "Final build, no Wi-Fi", &lv_font_montserrat_16, 250);
@@ -4727,7 +4763,23 @@ static void say_tenths(char *b, size_t n, int v) { snprintf(b, n, "%d.%d", v / 1
 static void screen_fall(lv_event_t *e) { wheel_picker("How long a fall takes, from the top to the bottom", &set_fall, "fall_time", 10, 160, 5, say_fall, true); }
 static void screen_pull(lv_event_t *e) { wheel_picker("More pull makes a shorter fall", &set_fall, "fall_time", 10, 160, -5, say_pull, false); }
 static void screen_elastic(lv_event_t *e) { wheel_picker("How much of its height a bounce gives back", &set_elastic, "elastic", 0, 10, 1, say_tenths, false); }
+static int face_has[4] = { SET_DEF_BROW, SET_DEF_LASH, SET_DEF_NOSE, SET_DEF_MOUTH }; enum { F_BROW, F_LASH, F_NOSE, F_MOUTH };
+static const char *const FACE_KEY[4] = { "brow", "lash", "nose", "mouth" };
+/* Display > Face: he is at the top of the screen, so each change shows on him at once */
+static bool face_on0(void) { return face_has[0]; } static bool face_on1(void) { return face_has[1]; } static bool face_on2(void) { return face_has[2]; } static bool face_on3(void) { return face_has[3]; }
+static menu_item look_items[MM_MAX]; static int look_n;
+static void face_logo(lv_obj_t *s);
+static void face_flip(lv_event_t *e) {
+    const int k = menu_arg; face_has[k] = !face_has[k]; setting_save_int(FACE_KEY[k], face_has[k]); mm_again();
+    lv_obj_t *s = lv_screen_active(); if (s == mm_scr && mm_items == look_items) face_logo(s);
+}
+static void screen_face(lv_event_t *e) {
+    static const menu_do does[] = { { "brow", face_flip, F_BROW, face_on0 }, { "lash", face_flip, F_LASH, face_on1 }, { "nose", face_flip, F_NOSE, face_on2 }, { "mouth", face_flip, F_MOUTH, face_on3 } };
+    lv_obj_t *s = new_screen(); look_n = menu_from("face", does, MENU_N(does), look_items, MM_MAX - 1); look_items[look_n++] = menu_back(screen_display);
+    marble_menu(s, menu_title("face"), look_items, look_n, NULL); face_logo(s); show(s);
+}
 static const menu_do disp_does[] = {
+    { "face", screen_face, 0 },
     { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "fps", fps_toggle, 0, fps_on },
 };
 static menu_item disp_items[MM_MAX]; static int disp_n;
@@ -5149,39 +5201,88 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
 #define EYE_EDGE 1                                          /* the eye's outline, outside its disc, so the lid never covers it */
 static lv_obj_t *eye_w[2], *eye_p[2], *eye_l[2]; static lv_timer_t *eye_timer; static uint32_t eye_next;
 static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from the eye's middle, now and wanted */
-#define EYE_R 15
-#define EYE_PR 7
-static uint8_t lid_buf[4 * 4 * EYE_R * EYE_R];             /* both eyes have the same lids, so they are drawn once */
-static lv_color_t eye_bg, eye_ink, eye_edge; static int eye_at; static float lid_t = -1;   /* lid_t: how far shut the lids are drawn, 0 to 1 */
+#define EYE_MAX ((int)STY_FACE_EYE_PX)
+static int eye_r = EYE_MAX; static float eye_pr;           /* an eye's radius and its pupil's: smaller with a nose or a mouth, so that all of him fits */
+static uint8_t lid_buf[4 * 4 * EYE_MAX * EYE_MAX];         /* both eyes have the same lids, so they are drawn once */
+static lv_obj_t *face_o[2]; static lv_color_t eye_bg, eye_ink, eye_edge; static int eye_at; static float lid_t = -1;   /* lid_t: how far shut the lids are drawn, 0 to 1 */
 static float lid_cover(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
+/* The rest of him: eyebrows, eyelashes, a nose and a mouth, each on or off under Settings > Display > Face (Ofir 2026-12-25 11:49, 11:50, 12:19).
+   Lines with round ends, in radii of an eye from its middle, down being more; the numbers are shared/styles.js face and the drawing is the web app's
+   js/circle-face.js. Two layers: under the eyes a thin edge in the page's own colour, which keeps him in sight over a marble, and over them the lines. */
+static float eye_sleep;
+static float face_top(void) { return face_has[F_BROW] ? STY_FACE_TOPS_BROW : face_has[F_LASH] ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
+static float face_low(void) { return face_has[F_MOUTH] ? STY_FACE_BOTTOMS_MOUTH : face_has[F_NOSE] ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
+static void face_again(void) { for (int i = 0; i < 2; i++) if (face_o[i]) lv_obj_invalidate(face_o[i]); }
+typedef struct { lv_layer_t *l; lv_draw_line_dsc_t d; float cx, cy, x, y; } pen;
+static void pen_move(pen *p, float u, float v) { p->x = p->cx + u * eye_r; p->y = p->cy + v * eye_r; }
+static void pen_line(pen *p, float u, float v) {
+    const float x = p->cx + u * eye_r, y = p->cy + v * eye_r;
+    p->d.p1.x = p->x; p->d.p1.y = p->y; p->d.p2.x = x; p->d.p2.y = y; lv_draw_line(p->l, &p->d); p->x = x; p->y = y;
+}
+static void pen_curve(pen *p, float u0, float v0, float u1, float v1, float u2, float v2, int n) {   /* from where u0, v0 is, bent towards u1, v1 */
+    pen_move(p, u0, v0); for (int i = 1; i <= n; i++) { const float t = (float)i / n, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; pen_line(p, a * u0 + b * u1 + c * u2, a * v0 + b * v1 + c * v2); }
+}
+static void face_draw(lv_event_t *e) {
+    const bool edge = lv_event_get_user_data(e) != NULL; lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a);
+    pen p = { .l = lv_event_get_layer(e) }; lv_draw_line_dsc_init(&p.d); p.d.color = edge ? eye_edge : eye_ink; p.d.round_start = p.d.round_end = 1;
+    const float cx = (a.x1 + a.x2 + 1) / 2.0f, cy = eye_at, t = LV_MAX(lid_t, 0.0f), shut = t * t * (3 - 2 * t), z = eye_sleep, side = STY_LID_OPEN_Y + (STY_LID_SIDE_Y - STY_LID_OPEN_Y) * shut,
+                mid = STY_LID_OPEN_Y + (STY_LID_MIDDLE_Y - STY_LID_OPEN_Y) * shut, more = edge ? 2 * EYE_EDGE : 0;
+    #define FACE_W(w) LV_MAX(1, (int)lrintf((w) * eye_r + more))
+    #define FACE_MIX(n) (STY_FACE_REST_##n + (STY_FACE_ASLEEP_##n - STY_FACE_REST_##n) * z)
+    p.cy = cy;
+    for (int u = -1; u <= 1; u += 2) {
+        p.cx = cx + u * lrintf(STY_FACE_APART * eye_r);
+        if (face_has[F_LASH]) {
+            static const float at[STY_FACE_LASH_N] = STY_FACE_LASH_AT; p.d.width = FACE_W(STY_FACE_LASH_W);
+            for (int i = 0; i < STY_FACE_LASH_N; i++) {
+                const float q = at[i], an = -1.5708f + q * STY_FACE_LASH_FAN, ox = cosf(an), oy = sinf(an), len = STY_FACE_LASH_LEN + STY_FACE_LASH_LEN_OUT * q * u, bx = ox * 0.98f + (q * 1.15f - ox * 0.98f) * shut, rx = bx / STY_LID_REACH,
+                            by = LV_MAX(-sqrtf(LV_MAX(0.0f, 1 - bx * bx)), mid + (side - mid) * rx * rx), vx0 = ox * 1.05f + u * STY_FACE_LASH_LEAN, vx = vx0 + (q * 0.75f + u * STY_FACE_LASH_LEAN - vx0) * shut, vy = oy + (1 - oy) * shut;
+                pen_curve(&p, bx, by, bx + vx * len * 0.5f, by + vy * len * 0.6f, bx + vx * len * 1.05f, by + vy * len * 0.95f, 2);
+            }
+        }
+        if (face_has[F_BROW]) {
+            const float y = (face_has[F_LASH] ? STY_FACE_BROW_Y_LASH : STY_FACE_BROW_Y) - (u < 0 ? FACE_MIX(BL) : FACE_MIX(BR)) * STY_FACE_BROW_LIFT + STY_FACE_BROW_SHUT_Y * LV_CLAMP(0.0f, (t - 0.5f) * 4, 1.0f);
+            p.d.width = FACE_W(STY_FACE_BROW_W); pen_curve(&p, -u * STY_FACE_BROW_IN_X, y, 0, y - STY_FACE_BROW_ARCH, u * STY_FACE_BROW_OUT_X, y + STY_FACE_BROW_OUT_Y, 8);
+        }
+    }
+    p.cx = cx;
+    if (face_has[F_NOSE]) { p.d.width = FACE_W(STY_FACE_NOSE_W); pen_curve(&p, -STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 0, STY_FACE_NOSE_TIP, STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 6); }
+    if (face_has[F_MOUTH]) {
+        const float my = face_has[F_NOSE] ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y, mw = FACE_MIX(MW), mc = FACE_MIX(MC), mo = FACE_MIX(MO); p.d.width = FACE_W(STY_FACE_MOUTH_W);
+        for (int k = 0; k < (mo > 0.02f ? 2 : 1); k++) for (int i = 0; i <= 14; i++) {   /* its upper line, and its lower one while it is open */
+            const float q = i / 7.0f - 1, o = mo * sqrtf(LV_MAX(0.0f, 1 - q * q)), v = my + mc * STY_FACE_MOUTH_BEND * (0.5f - q * q) + (k ? o : -o * STY_FACE_MOUTH_OPEN_UP); if (i) pen_line(&p, q * mw, v); else pen_move(&p, q * mw, v);
+        }
+    }
+}
 /* Draws the lids t of the way shut, only when that changed. All in radii of the eye, down being more: the lid's edge hangs at
    mid + (side - mid) * (u / reach)^2, and the distance to it is taken across the edge, so the line is as thick everywhere. */
 static void eye_lids(float t) {
     t = lid_cover(t); if (t == lid_t || !eye_l[0]) return;
     lid_t = t;
     const float shut = t * t * (3 - 2 * t), side = STY_LID_OPEN_Y + (STY_LID_SIDE_Y - STY_LID_OPEN_Y) * shut, mid = STY_LID_OPEN_Y + (STY_LID_MIDDLE_Y - STY_LID_OPEN_Y) * shut,
-                bend = (side - mid) / (STY_LID_REACH * STY_LID_REACH), half = (STY_LID_LINE_OPEN + (STY_LID_LINE_SHUT - STY_LID_LINE_OPEN) * shut) / 2 * EYE_R,
+                bend = (side - mid) / (STY_LID_REACH * STY_LID_REACH), half = (STY_LID_LINE_OPEN + (STY_LID_LINE_SHUT - STY_LID_LINE_OPEN) * shut) / 2 * eye_r,
                 all = lid_cover((shut - STY_LID_CLEAR_FROM) / (1 - STY_LID_CLEAR_FROM)), end_y = mid + bend * STY_LID_LINE_END * STY_LID_LINE_END, shown = LV_MIN(1.0f, shut * 4);
-    lv_color32_t *px = (lv_color32_t *)lid_buf; lv_color_t back[2 * EYE_R]; for (int y = 0; y < 2 * EYE_R; y++) back[y] = sheen_at(eye_at - EYE_R + y);   /* the page's own colour behind the eye, so a shut lid blends into it (Ofir 11:00) */
-    for (int x = 0; x < 2 * EYE_R; x++) {
-        const float u = (x + 0.5f) / EYE_R - 1, edge = mid + bend * u * u, slope = 2 * bend * u, n = EYE_R / sqrtf(1 + slope * slope), past = fabsf(u) - STY_LID_LINE_END;
-        for (int y = 0; y < 2 * EYE_R; y++) {
-            const float v = (y + 0.5f) / EYE_R - 1, above = (edge - v) * n, in = lid_cover((1 - sqrtf(u * u + v * v)) * EYE_R + 1.5f);   /* over the eye's own soft rim too */
-            const float off = past > 0 ? EYE_R * sqrtf(past * past + (v - end_y) * (v - end_y)) : fabsf(above);   /* round ends */
+    lv_color32_t *px = (lv_color32_t *)lid_buf; lv_color_t back[2 * EYE_MAX]; for (int y = 0; y < 2 * eye_r; y++) back[y] = sheen_at(eye_at - eye_r + y);   /* the page's own colour behind the eye, so a shut lid blends into it (Ofir 11:00) */
+    for (int x = 0; x < 2 * eye_r; x++) {
+        const float u = (x + 0.5f) / eye_r - 1, edge = mid + bend * u * u, slope = 2 * bend * u, n = eye_r / sqrtf(1 + slope * slope), past = fabsf(u) - STY_LID_LINE_END;
+        for (int y = 0; y < 2 * eye_r; y++) {
+            const float v = (y + 0.5f) / eye_r - 1, above = (edge - v) * n, in = lid_cover((1 - sqrtf(u * u + v * v)) * eye_r + 1.5f);   /* over the eye's own soft rim too */
+            const float off = past > 0 ? eye_r * sqrtf(past * past + (v - end_y) * (v - end_y)) : fabsf(above);   /* round ends */
             const float line = shown * lid_cover(half - off + 0.5f), lid = LV_MAX(all, lid_cover(above + 0.5f)), a = 1 - (1 - line) * (1 - lid);   /* the line over the lid over the eye */
-            px[y * 2 * EYE_R + x] = lv_color_to_32(lv_color_mix(eye_ink, back[y], a > 0 ? (uint8_t)(line / a * 255) : 0), t > 0 ? (uint8_t)(in * a * 255) : 0);
+            px[y * 2 * eye_r + x] = lv_color_to_32(lv_color_mix(eye_ink, back[y], a > 0 ? (uint8_t)(line / a * 255) : 0), t > 0 ? (uint8_t)(in * a * 255) : 0);
         }
     }
     for (int e = 0; e < 2; e++) if (eye_l[e]) { lv_obj_update_flag(eye_l[e], LV_OBJ_FLAG_HIDDEN, t <= 0); lv_obj_invalidate(eye_l[e]); }
+    face_again();
 }
 /* Ofir 02:04: the eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
    quickly on the waking touch */
-static int sleep_stage; static float eye_sleep; static uint32_t eye_blink, eye_last; static bool eyes_asleep;   /* eye_blink: when a blink began, 0 for none */    /* eyes_asleep: set by sleep_check */
+static int sleep_stage; static uint32_t eye_blink, eye_last; static bool eyes_asleep;   /* eye_blink: when a blink began, 0 for none */    /* eyes_asleep: set by sleep_check */
 static void eye_tick(lv_timer_t *t) {
     if (!eye_p[0] || !eye_p[1]) return;
     bool sleepy = (mm_saver || sleep_stage >= 1 || eyes_asleep) && !(lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED);
     uint32_t gone = lv_tick_elaps(eye_last); eye_last = lv_tick_get(); gone = LV_MIN(gone, 100u);
-    eye_sleep = lid_cover(eye_sleep + (sleepy ? (float)gone / STY_LID_SLEEP_MS : -(float)gone / STY_LID_WAKE_MS));
+    const float was = eye_sleep; eye_sleep = lid_cover(eye_sleep + (sleepy ? (float)gone / STY_LID_SLEEP_MS : -(float)gone / STY_LID_WAKE_MS));
     float bl = 0;
     if (eye_blink) {
         uint32_t t = lv_tick_elaps(eye_blink);
@@ -5189,10 +5290,10 @@ static void eye_tick(lv_timer_t *t) {
         else if (t < STY_LID_BLINK_DOWN_MS + STY_LID_BLINK_UP_MS) bl = 1 - (float)(t - STY_LID_BLINK_DOWN_MS) / STY_LID_BLINK_UP_MS;
         else eye_blink = 0;
     }
-    eye_lids(LV_MAX(eye_sleep, bl));
+    eye_lids(LV_MAX(eye_sleep, bl)); if (was != eye_sleep) face_again();
     sleep_sound(sleepy && set_sleepsnd && eye_sleep > 0.6f);       /* soft breathing once the eyes are shut */
     if (sleepy) return;
-    float reach = EYE_R - EYE_PR - 1.5f;
+    float reach = eye_r * STY_FACE_LOOK;
     lv_indev_t *in = lv_indev_get_next(NULL); bool down = in && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED;
     uint32_t now = lv_tick_get();
     for (int e = 0; e < 2; e++) {
@@ -5205,7 +5306,7 @@ static void eye_tick(lv_timer_t *t) {
             wx = dx * k; wy = dy * k;
         } else { wx = eye_tx; wy = eye_ty; }
         eye_x[e] += (wx - eye_x[e]) * (down ? 0.5f : 0.25f); eye_y[e] += (wy - eye_y[e]) * (down ? 0.5f : 0.25f);
-        lv_obj_set_pos(eye_p[e], (int)lrintf(EYE_R - EYE_PR + eye_x[e]), (int)lrintf(EYE_R - EYE_PR + eye_y[e]));
+        lv_obj_set_pos(eye_p[e], (int)lrintf(eye_r - eye_pr + eye_x[e]), (int)lrintf(eye_r - eye_pr + eye_y[e]));
     }
     if (down) { eye_next = now + 1200; return; }
     if (now < eye_next) return;
@@ -5219,26 +5320,32 @@ static void eye_gone(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e);
     sleep_sound(false);
     for (int k = 0; k < 2; k++) if (eye_w[k] == o) { eye_w[k] = NULL; eye_p[k] = NULL; eye_l[k] = NULL; }
+    if (!eye_w[0] && !eye_w[1]) face_o[0] = face_o[1] = NULL;
     if (!eye_w[0] && !eye_w[1] && eye_timer) { lv_timer_delete(eye_timer); eye_timer = NULL; }
 }
-static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
-    (void)k;
-    int gap = 6;
+static void home_logo(lv_obj_t *s, int cx, int cy) {        /* cy: the eyes' middle with nothing over them; with brows or lashes he sits as low as they need */
+    eye_r = (int)LV_MIN(STY_FACE_EYE_PX, STY_FACE_ROOM / (face_top() + face_low())); eye_pr = STY_FACE_PUPIL * eye_r;
+    cy = LV_MAX(cy, (int)lrintf(STY_FACE_TOP_GAP + face_top() * eye_r));
     eye_bg = NAVY; eye_ink = LIGHT; eye_edge = sheen_at(cy); eye_at = cy; eye_blink = 0; eye_last = lv_tick_get(); lid_t = -1;
-    eye_x[0] = eye_x[1] = eye_tx = -4; eye_y[0] = eye_y[1] = eye_ty = -4;   /* up and to the left at first */
-    for (int e = 0; e < 2; e++) {
-        int ex = cx + (e ? EYE_R + gap / 2 : -(EYE_R + gap / 2));
+    eye_x[0] = eye_x[1] = eye_tx = eye_y[0] = eye_y[1] = eye_ty = -0.7f * STY_FACE_LOOK * eye_r;   /* up and to the left at first */
+    for (int k = 0; k < 4; k++) {                           /* the edge under the eyes, the two eyes, his lines over them */
+        if (k == 0 || k == 3) {
+            lv_obj_t *o = face_o[k / 3] = lv_obj_create(s); lv_obj_remove_style_all(o); const int up = (int)ceilf((face_top() + 0.4f) * eye_r), w = 6 * eye_r;
+            lv_obj_set_size(o, w, up + (int)ceilf((face_low() + 0.3f) * eye_r)); lv_obj_set_pos(o, cx - w / 2, cy - up); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_add_event_cb(o, face_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)(k == 0)); continue;
+        }
+        const int e = k - 1, ex = cx + (e ? 1 : -1) * (int)lrintf(STY_FACE_APART * eye_r), pd = (int)lrintf(2 * eye_pr);
         lv_obj_t *w = eye_w[e] = lv_obj_create(s); lv_obj_remove_style_all(w);
-        lv_obj_set_size(w, 2 * EYE_R, 2 * EYE_R); lv_obj_set_pos(w, ex - EYE_R, cy - EYE_R);
+        lv_obj_set_size(w, 2 * eye_r, 2 * eye_r); lv_obj_set_pos(w, ex - eye_r, cy - eye_r);
         lv_obj_set_style_radius(w, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(w, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(w, LIGHT, 0); lv_obj_remove_flag(w, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_style_outline_width(w, EYE_EDGE, 0); lv_obj_set_style_outline_pad(w, 0, 0);   /* a hairline round the eye, in */
         lv_obj_set_style_outline_color(w, eye_edge, 0); lv_obj_set_style_outline_opa(w, LV_OPA_COVER, 0);   /* the page's own colour there: unseen on the page, the eye's edge over a marble (Ofir 07:16, 07:21) */
         lv_obj_t *p = eye_p[e] = lv_obj_create(w); lv_obj_remove_style_all(p);
-        lv_obj_set_size(p, 2 * EYE_PR, 2 * EYE_PR); lv_obj_set_pos(p, EYE_R - EYE_PR - 4, EYE_R - EYE_PR - 4);
+        lv_obj_set_size(p, pd, pd); lv_obj_set_pos(p, (int)lrintf(eye_r - eye_pr + eye_x[e]), (int)lrintf(eye_r - eye_pr + eye_y[e]));
         lv_obj_set_style_radius(p, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(p, NAVY, 0); lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_t *l = eye_l[e] = lv_canvas_create(w); lv_canvas_set_buffer(l, lid_buf, 2 * EYE_R, 2 * EYE_R, LV_COLOR_FORMAT_ARGB8888);   /* the lid */
+        lv_obj_t *l = eye_l[e] = lv_canvas_create(w); lv_canvas_set_buffer(l, lid_buf, 2 * eye_r, 2 * eye_r, LV_COLOR_FORMAT_ARGB8888);   /* the lid */
         lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(w, eye_gone, LV_EVENT_DELETE, NULL);
     }
@@ -5246,6 +5353,11 @@ static void home_logo(lv_obj_t *s, int cx, int cy, float k) {
     eye_next = lv_tick_get() + 1200;
     if (!eye_timer) eye_timer = lv_timer_create(eye_tick, 33, NULL);
 }
+static void face_logo(lv_obj_t *s) {                        /* the Face screen: him as he is set now, in place of the one before */
+    for (int i = 0; i < 2; i++) { if (face_o[i]) lv_obj_delete(face_o[i]); face_o[i] = NULL; if (eye_w[i]) lv_obj_delete(eye_w[i]); }
+    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y);
+}
+static void face_load(void) { for (int i = 0; i < 4; i++) face_has[i] = setting_int(FACE_KEY[i], face_has[i]) != 0; }
 static void screen_home(void) {
     scr_bg = scr_ink = 0;                                  /* home is always in the base pair */
     lv_obj_t *s = new_screen();
@@ -5261,7 +5373,7 @@ static void screen_home(void) {
     home_items[home_n++] = (menu_item){ MENU_DOME_HOME, NULL, 0 };   /* the bottom dome with a message, no button (Ofir 07:28) */
     (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
     marble_menu(s, NULL, home_items, home_n, NULL);
-    home_logo(s, LCD_R, 40, 0.36f);                         /* the mark: two eyes (Ofir 00:45) */
+    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y);                         /* the mark: two eyes (Ofir 00:45) */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }
@@ -5669,4 +5781,31 @@ void ui_poll(void) {
             heard(e.text);
         }
     }
+}
+
+/* ---------------- where each Back leads ---------------- */
+static const char *back_count(void) { return count_mode ? PAGE_ON_PUCK : tw_practice ? PAGE_EXTRAS : type_from_phone ? PAGE_ON_PHONE : PAGE_HAVE; }
+static const char *back_listen(void) { return listen_mode == LISTEN_TEST ? PAGE_SOUND : listen_mode == LISTEN_SEED ? (listen_from_phone ? PAGE_ON_PHONE : PAGE_HAVE) : PAGE_READY; }
+static const char *back_making(void) { return ft_typed_have ? PAGE_HAVE : poem_text[0] ? PAGE_POEM : PAGE_ANY; }
+static const char *back_text(void) { return ft_from ? PAGE_HAVE : PAGE_ANY; }
+static const char *back_letters(void) { return tw_practice ? PAGE_PRACTICE : PAGE_COUNT; }
+static const char *back_seed(void) { return seed_made ? PAGE_ON_PUCK : PAGE_HAVE; }
+static const char *back_wipe(void) { return wipe_what == 2 ? PAGE_FACTORY_RESET : PAGE_SECURITY; }
+static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
+    static const struct { lv_event_cb_t back; const char *name; const char *(*says)(void); } to[] = {   /* a Back that isn't here says nothing, and tests/host/render11/walk12.c fails on it */
+        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { poem_stop_making, NULL, back_making },
+        { poem_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_POEM }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
+        { screen_create, PAGE_CREATE }, { screen_create_puck, PAGE_ON_PUCK }, { screen_create_phone, PAGE_ON_PHONE }, { screen_have, PAGE_HAVE }, { screen_any_text, PAGE_ANY },
+        { screen_addresses_back, PAGE_ADDRESSES }, { screen_addresses, PAGE_ADDRESSES }, { pick_leave, PAGE_ADDRESSES }, { key_hide, PAGE_ADDRESS },
+        { settings_back, PAGE_SETTINGS }, { upd_cancel, PAGE_SETTINGS }, { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
+        { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { practice_done, PAGE_EXTRAS },
+        { screen_set_seed, PAGE_SECURITY }, { wipe_leave, NULL, back_wipe }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY }, { flow_watch_back, PAGE_WATCH_KEY },
+    };
+    if (back == done_cb || back == go_home) { arc_to a = { NULL, BASE_DARK, BASE_LIGHT }; if (alike(a.bg, own)) { a.bg = BASE_LIGHT; a.ink = BASE_DARK; } return arc_said = a; }
+    arc_to a = { "", lv_color_hex(0), lv_color_hex(0) }; uint32_t bg = code_on ? code_bg : scr_bg, ink = code_on ? code_ink : scr_ink, when = 0;
+    for (size_t i = 0; i < sizeof to / sizeof to[0]; i++) if (to[i].back == back) a.name = to[i].says ? to[i].says() : to[i].name;
+    if (a.name[0]) for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].when > when && !strcasecmp(mm_seen[i].name, a.name)) { when = mm_seen[i].when; bg = mm_seen[i].bg; ink = mm_seen[i].ink; }   /* a marble screen has its own colours; any other keeps those of the screen before */
+    a.bg = bg ? lv_color_hex(bg) : BASE_DARK; a.ink = bg ? lv_color_hex(ink) : BASE_LIGHT; if (back == key_hide) coin_pair(addr_coin, &a.bg, &a.ink);   /* an address: its coin's, whichever was in front last */
+    if (alike(a.bg, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }
+    return arc_said = a;
 }

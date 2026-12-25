@@ -64,6 +64,9 @@ o.push(`#define STY_DOME_DELAY_MS ${num(D.delay_ms, 'dome.delay_ms')}`);
 o.push(`#define STY_DOME_FADE_FROM ${num(D.arrow_fade[0], 'dome.arrow_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);
 o.push(`#define STY_DOME_FADE_TO ${num(D.arrow_fade[1], 'dome.arrow_fade').toFixed(3)}f`);
 o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
+o.push(`#define STY_DOME_GAP_PX ${px(D.arrow_gap, 'dome.arrow_gap')}   /* between the arrow and the name of the page it leads to */`);
+o.push(`#define STY_DOME_SPLIT ${Math.round(num(D.split, 'dome.split') * R)}   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */`);
+o.push(`#define STY_DOME_ALIKE ${num(D.alike, 'dome.alike')}   /* two colours closer than this are the same to the eye: the arc turns its pair round */`);
 o.push(`#define STY_DOME_ARROW_PX ${px(D.arrow_px, 'dome.arrow_px')}   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */`);
 o.push(`#define STY_DOME_ARROW_STROKE ${Math.max(1, Math.round(num(D.arrow_stroke, 'dome.arrow_stroke') * SCALE))}`);
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
@@ -71,4 +74,11 @@ o.push(`#define STY_ZOOM_OPEN_MS ${num(Z.open_ms, 'zoom.open_ms')}   /* a tapped
 o.push(`#define STY_ZOOM_BACK_MS ${num(Z.back_ms, 'zoom.back_ms')}   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */`);
 const Q = S.poem; if (!Q || Q.wrap !== 'balance') throw new Error('no poem in styles.js, or a wrap the puck does not know');
 o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */`);
+{ const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye (Ofir 2026-12-25 11:49)
+  const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
+  o.push('/* his face: shared/styles.js face says what each is */');
+  for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
+  for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
+  for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
+}
 console.log(o.join('\n'));

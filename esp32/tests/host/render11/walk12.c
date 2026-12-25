@@ -44,7 +44,14 @@ static void check(const char *path, const char *want_back) {
         printf("%s %-46s no arc, on the list; %s, long press -> %.40s\n", ok ? "ok  " : "BAD ", path, stayed ? "a drag stays" : "A DRAG LEFT IT", sig()); return;
     } char here[160]; snprintf(here, sizeof here, "%s", sig());
     if (getenv("SHOTS")) { char n[80]; snprintf(n, sizeof n, "w-%s", path); for (char *q = n; *q; q++) if (*q == ' ' || *q == '>' || *q == '/') *q = '_'; char p[128]; snprintf(p, sizeof p, "%s", n); strncpy(n, p, 79); /* no extra settling */ char f[160]; snprintf(f, sizeof f, "anim%s", n); shot(f); }
+    const arc_to said = arc_said; if (said.name && !said.name[0]) { bad++; printf("BAD  %s: the arc doesn't say where it leads\n", path); }
     ft_x = 150; if (st) tap(150, 340); run(1500);          /* left of the middle: Back on a split arc too */
+    {   /* Ofir 2026-12-25 11:47: the arc says which page Back goes to, and has its colours */
+        const bool home = mm_scr == lv_screen_active() && mm_items == home_items; char all[600] = { 0 }; if (mm_scr == lv_screen_active()) snprintf(all, sizeof all, "%s|", mm_name); sig_of(lv_screen_active(), all, 500);
+        for (char *q = all; *q; q++) *q = (char)tolower((unsigned char)*q); char nm[40]; snprintf(nm, sizeof nm, "%s", said.name ? said.name : ""); for (char *q = nm; *q; q++) *q = (char)tolower((unsigned char)*q);
+        const bool named = said.name ? !home && strstr(all, nm) != NULL : home, col = lv_color_eq(said.bg, NAVY) || lv_color_eq(said.bg, LIGHT);
+        if (!named) printf("NAME %s: says \"%s\", and Back opened %.60s\n", path, said.name ? said.name : "Home", all); if (!col) { bad++; printf("BAD  %s: the arc's colour is not that of the screen it leads to\n", path); }
+    }
     const char *after = sig(); bool left = strcmp(here, after) != 0, right = !want_back || !strcmp(after, want_back);
     bool ok = st == 2 && left && right; if (!ok) bad++;
     printf("%s %-46s arc %s, Back -> %.40s%s\n", ok ? "ok  " : "BAD ", path, st == 2 ? "up" : st ? "NOT UP" : "NONE", left ? after : "(nothing)", right ? "" : "  (not the screen before)");

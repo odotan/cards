@@ -119,7 +119,60 @@ window.SHARED_MENU = {
     "why": "The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too"
    }
   ],
-  "game_popup": "Long press to exit"
+  "game_popup": "Long press to exit",
+  "about_pages": "What Back's arc shows beside its arrow: where it leads. Home is the two eyes, every other page its name, never the word Back; the arc is in that page's own colour, or in its pair turned round where it would not show on this screen. A name with web or puck as its key's page id is that build's screen; a page opened by a marble of this file has the marble's words",
+  "pages": {
+   "home": "",
+   "create": "Create a wallet",
+   "have": "I have a wallet",
+   "settings": "Settings",
+   "wallet": "Your wallet",
+   "addresses": "Addresses",
+   "keyask": "Private key",
+   "send": "Send",
+   "hidden": "Hidden wallet",
+   "passphrase": "Passphrase",
+   "mywords": "Your words",
+   "remove": "Remove",
+   "watch_key": "Watch key",
+   "face": "Face",
+   "fall": "Fall time",
+   "gravity": "Gravity",
+   "elasticity": "Elasticity",
+   "palettes": "Palettes",
+   "make": "Make one",
+   "mycol": "My colors",
+   "display": "Display",
+   "colors": "Colors",
+   "interaction": "Interaction",
+   "sound": "Sound",
+   "security": "Security",
+   "extras": "Extras",
+   "factory_reset": "Factory reset",
+   "offline": "Offline copy",
+   "sound_test": "Sound test",
+   "phrase_or_seed": "Phrase or seed?",
+   "why_safe": "Why it is safe",
+   "verify": "Verify it",
+   "practice": "Word list practice",
+   "any": "Any text",
+   "poem": "Your poem",
+   "type": "Your own text",
+   "word": "Change a word",
+   "count": "How many words?",
+   "words": "Your words",
+   "mnem": "Mnemonic phrase",
+   "address": "Address",
+   "hidorder": "Your order",
+   "sendcheck": "Check it",
+   "puckpay": "Sign on the puck",
+   "replace": "Start another",
+   "on_puck": "On this puck",
+   "on_phone": "On my phone",
+   "letters": "Letters",
+   "ready": "Ready to sign",
+   "paper": "Write on paper"
+  }
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name (Ofir 2026-12-25 09:52: 'Let's toggle them from outside without needing to press to get inside'). key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
@@ -287,13 +340,51 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "hidden",
+     "label": "Hidden wallet",
+     "look": [
+      "Starlight",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web"
+     ],
+     "about": "Ofir 2026-12-25 12:19: moved into the circle; it was only in the Classic view"
+    },
+    {
+     "id": "passphrase",
+     "label": "Passphrase",
+     "look": [
+      "Indigo",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "which",
+     "label": "Showing",
+     "look": [
+      "Silver",
+      false
+     ],
+     "r": 48,
+     "on": [
+      "web"
+     ],
+     "about": "Only while a hidden wallet is open: which of the two is shown, the actual or the apparent one; a tap changes it"
+    },
+    {
      "id": "remove",
      "label": "Remove",
      "look": [
       "Burgundy",
       true
      ],
-     "r": 48,
+     "r": 44,
      "on": [
       "web"
      ]
@@ -686,6 +777,19 @@ window.SHARED_MENU = {
      }
     },
     {
+     "id": "face",
+     "label": "Face",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "tapzoom",
      "label": "Double-tap zoom",
      "look": [
@@ -708,6 +812,92 @@ window.SHARED_MENU = {
       "puck"
      ],
      "toggle": {
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    }
+   ]
+  },
+  "face": {
+   "title": "",
+   "about": "Display > Face: he is at the top of the screen, so each change shows on him (Ofir 2026-12-25 11:49: 'Can we kind of give him optionally like in the settings mouth and nose and eyes and eyebrows')",
+   "items": [
+    {
+     "id": "brow",
+     "label": "Eyebrows",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 58,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "brow",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "lash",
+     "label": "Eyelashes",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 58,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "lash",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "mouth",
+     "label": "Mouth",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 52,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "mouth",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "nose",
+     "label": "Nose",
+     "look": [
+      "Sage",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "nose",
       "names": [
        "Off",
        "On"

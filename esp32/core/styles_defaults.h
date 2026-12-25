@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: db1036c80461099fbc34bd8c7d167aa4e53706c199413aa873b4205927cd1d21 */
+/* SHA-256 of shared/styles.js: d5074dbfcda3c65c99e087b58ca5edf3a78554a4f76316b6b498f2dc122133af */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -91,8 +91,66 @@
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */
 #define STY_DOME_FADE_TO 1.000f
 #define STY_DOME_WORD_PX 14   /* its message */
+#define STY_DOME_GAP_PX 8   /* between the arrow and the name of the page it leads to */
+#define STY_DOME_SPLIT 22   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */
+#define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
 #define STY_DOME_ARROW_PX 12   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */
 #define STY_DOME_ARROW_STROKE 2
 #define STY_ZOOM_OPEN_MS 330   /* a tapped marble grows into its screen */
 #define STY_ZOOM_BACK_MS 560   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
 #define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */
+/* his face: shared/styles.js face says what each is */
+#define STY_FACE_EYE_PX 15.0000f
+#define STY_FACE_EYE_Y 38.0000f
+#define STY_FACE_TOP_GAP 13.0000f
+#define STY_FACE_ROOM 54.0000f
+#define STY_FACE_APART 1.2000f
+#define STY_FACE_EDGE 0.0667f
+#define STY_FACE_PUPIL 0.4500f
+#define STY_FACE_LOOK 0.4200f
+#define STY_FACE_SMALL_R 0.6200f
+#define STY_FACE_SMALL_X -0.3500f
+#define STY_FACE_SMALL_Y 0.3500f
+#define STY_FACE_TOPS_BROW 2.3000f
+#define STY_FACE_TOPS_LASH 1.4500f
+#define STY_FACE_TOPS_EYE 1.0000f
+#define STY_FACE_BOTTOMS_MOUTH 2.6000f
+#define STY_FACE_BOTTOMS_NOSE 1.4500f
+#define STY_FACE_BOTTOMS_EYE 1.0000f
+#define STY_FACE_BROW_Y -1.5000f
+#define STY_FACE_BROW_Y_LASH -1.7200f
+#define STY_FACE_BROW_IN_X 0.7200f
+#define STY_FACE_BROW_OUT_X 0.8200f
+#define STY_FACE_BROW_ARCH 0.2600f
+#define STY_FACE_BROW_OUT_Y 0.1000f
+#define STY_FACE_BROW_W 0.2700f
+#define STY_FACE_BROW_LIFT 0.7500f
+#define STY_FACE_BROW_TILT_IN 0.5500f
+#define STY_FACE_BROW_TILT_OUT 0.3500f
+#define STY_FACE_BROW_SHUT_Y 0.1500f
+#define STY_FACE_NOSE_X 0.2700f
+#define STY_FACE_NOSE_Y 1.1200f
+#define STY_FACE_NOSE_TIP 1.5500f
+#define STY_FACE_NOSE_W 0.1700f
+#define STY_FACE_MOUTH_Y 1.8000f
+#define STY_FACE_MOUTH_Y_NOSE 2.1500f
+#define STY_FACE_MOUTH_BEND 0.6200f
+#define STY_FACE_MOUTH_W 0.1800f
+#define STY_FACE_MOUTH_OPEN_UP 0.3500f
+#define STY_FACE_REST_BL 0.0000f
+#define STY_FACE_REST_BR 0.0000f
+#define STY_FACE_REST_MW 0.7500f
+#define STY_FACE_REST_MC 0.3500f
+#define STY_FACE_REST_MO 0.0000f
+#define STY_FACE_ASLEEP_BL -0.2000f
+#define STY_FACE_ASLEEP_BR -0.2000f
+#define STY_FACE_ASLEEP_MW 0.3000f
+#define STY_FACE_ASLEEP_MC 0.1000f
+#define STY_FACE_ASLEEP_MO 0.1200f
+#define STY_FACE_LASH_AT { -0.8000f, -0.4000f, 0.0000f, 0.4000f, 0.8000f }
+#define STY_FACE_LASH_N 5
+#define STY_FACE_LASH_FAN 0.9500f
+#define STY_FACE_LASH_LEN 0.3600f
+#define STY_FACE_LASH_LEN_OUT 0.1000f
+#define STY_FACE_LASH_LEAN 0.1200f
+#define STY_FACE_LASH_W 0.1300f

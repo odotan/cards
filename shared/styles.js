@@ -242,7 +242,11 @@ window.SHARED_STYLES = {
    1
   ],
   "word_px": 15,
+  "word_steps": [15, 13, 12],
   "arrow_px": 13,
+  "arrow_gap": 9,
+  "split": 0.12,
+  "alike": 26,
   "arrow_stroke": 2.6,
   "edge_px": 3,
   "zoom_in": 0.2,
@@ -250,6 +254,26 @@ window.SHARED_STYLES = {
   "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only the arrow fades in. Back runs it the other way",
   "edge_note": "Ofir 2026-12-25 09:26: a stroke round the whole circle, so that it reads as a full circle and the arc doesn't look bitten off its edge. The stroke is the circle's own colour, edge_px wide, just inside its edge, and the bottom arc stops at it. Web app only: on the puck the glass itself is the edge.",
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
+ },
+ "face": {
+  "eye_px": 15,
+  "eye_y": 38,
+  "top_gap": 13,
+  "room": 54,
+  "apart": 1.2,
+  "edge": 0.0667,
+  "pupil": 0.45,
+  "look": 0.42,
+  "tops": { "brow": 2.3, "lash": 1.45, "eye": 1 },
+  "bottoms": { "mouth": 2.6, "nose": 1.45, "eye": 1 },
+  "brow": { "y": -1.5, "y_lash": -1.72, "in_x": 0.72, "out_x": 0.82, "arch": 0.26, "out_y": 0.1, "w": 0.27, "lift": 0.75, "tilt_in": 0.55, "tilt_out": 0.35, "shut_y": 0.15 },
+  "lash": { "at": [-0.8, -0.4, 0, 0.4, 0.8], "fan": 0.95, "len": 0.36, "len_out": 0.1, "lean": 0.12, "w": 0.13 },
+  "nose": { "x": 0.27, "y": 1.12, "tip": 1.55, "w": 0.17 },
+  "mouth": { "y": 1.8, "y_nose": 2.15, "bend": 0.62, "w": 0.18, "open_up": 0.35 },
+  "rest": { "bl": 0, "br": 0, "mw": 0.75, "mc": 0.35, "mo": 0 },
+  "asleep": { "bl": -0.2, "br": -0.2, "mw": 0.3, "mc": 0.1, "mo": 0.12 },
+  "small": { "r": 0.62, "look": [-0.35, 0.35] },
+  "note": "His face (Ofir 2026-12-25 11:49: 'can we give him some eyebrows... a mouth or a sort of a nose... optionally like in the settings', 11:50 'eyelashes', 12:19 'yes do all'). Everything but the first four is in radii of an eye from its middle, down being more; the drawing is docs/faces-preview.html's face(). eye_px is an eye's radius and eye_y its middle from the circle's top, both in the 390 (web) and 360 (puck) unit; with brows or lashes he sits lower, top_gap under the edge, and with a nose or a mouth the eyes get smaller so that all of him fits room. brow, lash, nose and mouth are drawn when their setting is on. bl and br: how high the left and right brow go; mw, mc, mo: how wide the mouth is, how much it smiles, how open. Lashes fan round the open eye and hang from the lid when it is shut. small: the two eyes in the bottom arc of a screen whose Back leads Home, r in parts of the arrow's height"
  },
  "eyelids": {
   "open_y": -1.25,

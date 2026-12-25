@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.414 (2026-12-25)
+The bottom arc says where it leads, he has eyebrows and eyelashes, and the hidden wallet and the passphrase are in the circle.
+
+- The bottom arc shows an arrow and the name of the page it goes back to, in that page's color; when it leads Home, two small eyes stand in place of the name. "Back" is no longer written anywhere on it. The arc keeps its one size: a long name gets smaller letters.
+- Where the arc has a second word, such as Add, the cut sits a little right of the middle so that the name fits.
+- He has eyebrows and eyelashes. Settings > Display > Face switches each of the eyebrows, eyelashes, nose and mouth on or off with one tap, with him at the top to see it; the nose and the mouth start off. When he sleeps, his lashes point down.
+- Hidden wallet and Passphrase are marbles on Your wallet, with the same steps as the pop-ups they had. While a hidden wallet is open, a Showing marble switches between the actual and the apparent wallet, and Your words says what else is needed to open it again.
+- Puck 1.1.414 has the same arc and face: esp32/release/puck-v1.1.414.bin (sha256 315fec96f4b473ba2d4cbd8d7a4d3da82283c86775151c45d3850f9e39a63933).
+
 ## v1.1.413 (2026-12-25)
 Addresses are round cards on a carousel that turns both ways.
 
