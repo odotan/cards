@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.2.3 (2026-12-25)
+Two check marks for the phrase cleanup (Ofir 04:41), both on by default: Ignore punctuation and Ignore capitals. With both on, it works as in 1.2.2. Ignore capitals on is how Electrum does it; Electrum keeps punctuation, so Ignore punctuation is our own step. Accents and extra spaces are always ignored. The defaults are in shared/settings.js (ignore_punctuation and ignore_case), so the puck uses the same ones. The check marks go under Settings > Phrase once the Settings screen is built.
+
 ## v1.2.2 (2026-12-25)
 The phrase cleanup for 1.2 (Ofir 04:39: "let's do the same cleanup as Electron [Electrum]", and of punctuation, "We also ignore it"). It works like the Electrum wallet's, plus no punctuation, with no switches: capitals, accents, punctuation, symbols and extra spaces don't count, so "Café, please!" and "cafe please" make the same wallet. Apostrophes are dropped (don't is dont) and other punctuation counts as a space (yes,please is yes please). After the cleanup, the seed is made as before: PBKDF2-SHA256, salt hiu-phrase-v1, 200,000 rounds.
 
