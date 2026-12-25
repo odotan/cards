@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.348 (2026-12-25)
+One zoom for everything (Ofir 02:55). Every way in and out of a screen is now the same camera zoom:
+- **Into a screen:** tap a marble, double tap it, or spread two fingers on it. A spread follows your fingers, so the view zooms into the marble as you open them. Let go past about a third of the way and the screen opens; let go before that and it springs back.
+- **Out of a screen:** tap Back, pinch the circle smaller than 80% and let go, or tap once with two fingers. Each zooms back out onto the marble the screen came from, and a pinch carries on from wherever your fingers left the circle. A smaller pinch springs back to normal size.
+- **On the first screen:** pinching or a two-finger tap still zooms out through the circles inside circles, and a double tap on empty space still zooms in by your Double-tap zoom step.
+- Marbles that do something rather than open a screen, like Scan watch key, still change size when you pinch them.
+
 ## v1.0.347 (2026-12-25)
 - **Fixed: the circle didn't know the screen's size in v1.0.346.** A code comment ran into the line that reads the screen's width and height, so the circle and its marbles were drawn at no size. It is back to the right size.
 - **Thrown marbles fly in arcs (Ofir 02:53):** a marble you throw keeps its sideways speed under full gravity, with almost no air drag, so it follows a curve like a real ball. For a moment after the throw it slides along the rim with little friction, and it bounces off the rim with a little more energy than a resting marble.

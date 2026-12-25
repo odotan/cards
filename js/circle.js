@@ -171,12 +171,17 @@
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
   function go(name, c) { saved[stack.length - 1] = balls.map(b => ({ label: b.label, x: b.x, y: b.y })); stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
-  function goBack() {
+  function goBack(fromZoom) {
     if (stack.length < 2) return;
+    const u = fromZoom || 1; if (fromZoom) { uz = 1; layoutEditor(); }
     const from = { c: tints[stack.length - 1], r: D / 2, name: stack[stack.length - 1] };
     stack.pop(); tints.length = stack.length; show(true);
     const g = balls.find(b => b.go === from.name);
-    if (g && !calm && from.c !== null) { shrink = { b: g, c: from.c, r0: from.r, t: 0 }; }
+    if (g && !calm && from.c !== null) {
+      // v1.0.348: after a pinch out, the zoom out carries on from the size the pinch left the circle at
+      const f = from.r / g.r, e = u < 1 && f > 1 ? Math.max(0, Math.min(1, 1 + Math.log(u) / Math.log(f))) : 1;
+      shrink = { b: g, c: from.c, r0: from.r, t: 1 - Math.cbrt(e) };
+    }
   }
   function theme() {
     const c = tints[stack.length - 1]; if (c === null || c === undefined) return null;
@@ -289,7 +294,7 @@
      Two fingers (or a trackpad pinch, or Ctrl and the mouse wheel) zoom the whole circle about the middle of the screen,
      from 3 times as big down to as small as you like. Zoomed out, the circle turns out to sit at the bottom of a bigger
      circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
-  let uz = 1; const touches = new Map(); let pinch = null;
+  let uz = 1, springBack = false; const touches = new Map(); let pinch = null;
   const toWorld = (px, py) => [W / 2 + (px - W / 2) / uz, H / 2 + (py - H / 2) / uz];
   function setZoom(z) { uz = Math.max(1e-5, Math.min(3, z)); layoutEditor(); }
   function nests(R) {   // the bigger circles around the main one, as many as can show
@@ -411,7 +416,9 @@
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + raw / .3); D = Dfrom + (Dto - Dfrom) * ease(zt); }
-      if (grow) {
+      if (springBack) { uz += (1 - uz) * Math.min(1, raw * 14); if (Math.abs(1 - uz) < .004) { uz = 1; springBack = false; } layoutEditor(); }
+      if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
+      else if (grow && !grow.manual) {
         grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
         if (grow.t >= 1) { const name = g.go, c = g.pair || g.c; grow = null; cameIn = true; go(name, c); }
       }
@@ -428,26 +435,53 @@
   const gap2 = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
   function pdown(e) {
     touches.set(e.pointerId, [e.clientX, e.clientY]);
-    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, on = drag ? drag.b : [...touches.values()].map(under).find(Boolean) || null; if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
+    if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, on = drag ? drag.b : [...touches.values()].map(under).find(Boolean) || null; if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1 }; pinch.mode = !pinch.b ? 'zoom' : pinch.b.go && !calm ? 'open' : 'resize'; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r); if (!b) { blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = performance.now(); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.sleep = false;
   }
   function pmove(e) {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch && touches.size >= 2) { const f = gap2() / pinch.d0; if (pinch.b) { pinch.b.r = Math.max(22 * k(), Math.min(D * .9, pinch.r0 * f)); pinch.b.vx = pinch.b.vy = 0; } else setZoom(pinch.z0 * f); return; }
+    if (pinch && touches.size >= 2) {
+      const f = gap2() / pinch.d0; pinch.f = f;
+      if (pinch.mode === 'open') {   // v1.0.348 (Ofir 02:55): spreading two fingers on a marble that opens a screen is the same zoom as a tap, under your fingers
+        const b = pinch.b;
+        if (f > 1 && !grow && !shrink) { if (b.pre) b.pre(); b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2, manual: true }; }
+        if (grow && grow.manual) grow.t = Math.max(0, Math.min(1, Math.log(Math.max(1, f)) / Math.log(3.5)));
+      } else if (pinch.mode === 'resize') { pinch.b.r = Math.max(22 * k(), Math.min(D * .9, pinch.r0 * f)); pinch.b.vx = pinch.b.vy = 0; }
+      else setZoom(pinch.z0 * f);
+      return;
+    }
     if (!drag) return; const [a, c] = pt(e), n = performance.now(), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
   // A quick tap on empty space, or on a marble, followed by another within 0.3 s is a double tap: it zooms in and presses nothing
   let blank = null, lastTap = 0, pendingPress = null;
-  function tapped() {
+  function zoomOut() { if (stack.length > 1) goBack(); else setZoom(uz / (1 + tapStep() / 100)); }
+  function tapped(b) {
     const n = performance.now();
-    if (n - lastTap < 250) { lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; } setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100)); return true; }
+    if (n - lastTap < 250) {
+      lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; }
+      if (b && b.go) press(b);   // a double tap on a marble that opens a screen opens it, the same zoom as a tap
+      else setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100));
+      return true;
+    }
     lastTap = n; return false;
   }
   function pup(e) {
-    touches.delete(e.pointerId); if (pinch) { if (touches.size < 2) pinch = null; return; }
+    touches.delete(e.pointerId);
+    if (pinch) {
+      if (touches.size < 2) {
+        const q = pinch; pinch = null;
+        // v1.0.348 (Ofir 02:55): one zoom for everything. A quick two-finger tap zooms out a level; a spread on a marble
+        // that went past a third of the way opens its screen, otherwise it springs back; on a screen past the first,
+        // pinching the circle below 80% goes Back, and anything less springs back to normal size
+        if (performance.now() - q.t0 < 260 && Math.abs(q.f - 1) < .12) { if (grow && grow.manual) grow = null; zoomOut(); return; }
+        if (q.mode === 'open' && grow && grow.manual) { if (grow.t > .33) grow.manual = false; else { grow.manual = false; grow.back = true; } }
+        if (q.mode === 'zoom' && stack.length > 1) { if (uz < .8) goBack(uz); else if (uz < 1) springBack = true; }
+      }
+      return;
+    }
     if (blank) { const q = blank; blank = null; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) tapped(); return; }
     if (!drag) return; const [a, c] = pt(e), b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
@@ -455,7 +489,7 @@
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
       b.vx = vx; b.vy = vy; b.rest = 0; b.sleep = false; b.glide = Math.min(1.1, .45 + sp / (3000 * k()));
     }
-    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped()) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
+    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped(b)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 
   /* ---------- in and out ---------- */
