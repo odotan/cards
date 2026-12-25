@@ -426,7 +426,7 @@
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
   // around it, and past that the page. No other circles.
-  const OUTER_X = 10, OUTER_C = '#EAC8CF', NEST_COLORS = [OUTER_C];
+  const OUTER_X = 10, OUTER_C = '#C8D3EA', NEST_COLORS = [OUTER_C];
   function drawNests(R, scale) {
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
     const pc = hx(OUTER_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);

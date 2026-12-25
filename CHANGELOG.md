@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.366 (2026-12-25)
+The big circle outside the blue one is now the app's own light blue, #C8D3EA, the colour of the page and the Generate button (Ofir 03:33). Its soft sheen shows its edge.
+
 ## v1.0.365 (2026-12-25)
 - **Sleep sounds you can pick (Ofir 03:31):** Settings has a new Screensaver screen. It holds the Sleep sounds switch (moved from Display) and five kinds of sound: Soft breathing, Breathing with mm, Soft purr, Snore and Dreamy mix. Tap a kind to pick it and hear about 9 seconds of it. The one in use has a ring. Dreamy mix is the default: soft breathing with, now and then, a sigh, a lip smack, a sleepy giggle, a tiny yawn or a mumble. Nothing whistles or goes high. With the switch off he still sleeps, just quietly. Both settings are in the shared settings list for the puck.
 - **No GitHub address on screen (Ofir 03:32):** the About screen and the Verify it text no longer show it.
