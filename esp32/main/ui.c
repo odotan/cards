@@ -1986,23 +1986,27 @@ static void menu_tap(lv_event_t *e) {
 #define MM_MAX 18                                  /* up to 7 choices sized by importance; more (coins) all alike */
 /* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
-typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, glide; float r_to; } mm_ball;   /* r_to: grows to this size; glide: thrown, sliding to a stop */
+typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, glide; float r_to; uint32_t bg, ink; } mm_ball;   /* r_to: grows to this size; glide: thrown, sliding to a stop */
 /* Ofir 23:52: the splash hands its balls to Home, which carries on with them as its marbles */
 static struct { int n; float x[4], y[4], vx[4], vy[4], r[4]; } mm_hand;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
 /* Ofir 23:53: the screensaver bounces the screen's own marbles; when it ends they settle back into the screen */
 static bool mm_saver; static uint32_t mm_kick[MM_MAX];
+/* Ofir 01:52: the marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
+   after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
+static uint32_t mm_t_start, mm_t_last, mm_saver_t0; static float mm_wx[MM_MAX], mm_wy[MM_MAX];
+static void mm_clock(void) { mm_t_start = mm_t_last = lv_tick_get(); }
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
 /* Where each screen's marbles came to rest, so going back to a screen starts them there with a little jiggle
    instead of dropping them all again (Ofir, Dec 24). Kept until the puck restarts. */
 #define MM_SEEN 16
-static struct { const void *items; int n; int16_t x[MM_MAX], y[MM_MAX]; bool pin[MM_MAX]; } mm_seen[MM_SEEN];
+static struct { const void *items; int n; int16_t x[MM_MAX], y[MM_MAX]; bool pin[MM_MAX]; int8_t opened; } mm_seen[MM_SEEN];   /* opened: the marble tapped to leave, -1 none */
 static const void *mm_items;
 static int mm_seen_find(const void *items, int n) { for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].items == items && mm_seen[i].n == n) return i; return -1; }
 static void mm_remember(void) {
     if (!mm_items || !mm_n) return;
     int k = mm_seen_find(mm_items, mm_n);
-    if (k < 0) { static int next; k = next++ % MM_SEEN; }
+    if (k < 0) { static int next; k = next++ % MM_SEEN; mm_seen[k].opened = -1; }
     mm_seen[k].items = mm_items; mm_seen[k].n = mm_n;
     for (int i = 0; i < mm_n; i++) { mm_seen[k].x[i] = (int16_t)lrintf(mm[i].x); mm_seen[k].y[i] = (int16_t)lrintf(mm[i].y); mm_seen[k].pin[i] = mm[i].pinned; }
 }
@@ -2011,11 +2015,25 @@ static void mm_tick(lv_timer_t *t) {
     /* Real gravity (Ofir, Dec 24): the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
        1 g (9.8 m/s^2) is 77,000 px/s^2 and a marble falls across the screen in about a tenth of a second. Small
        steps so a fast marble never jumps through another. */
-    const float g = mm_saver ? 20000 : 77000, e = mm_saver ? 0.92f : 0.45f, dt = 1.0f / 60 / 16;
+    uint32_t ms = lv_tick_elaps(mm_t_last); mm_t_last = lv_tick_get();
+    if (ms < 16) ms = 16;
+    if (ms > 50) ms = 50;
+    const float g = mm_saver ? 0 : 77000, e = mm_saver ? 0.6f : 0.45f, dt = ms / 1000.0f / 16;
     float energy = 0;
+    uint32_t age = lv_tick_elaps(mm_t_start);
+    bool busy = false; for (int i = 0; i < mm_n; i++) busy |= mm[i].held || mm[i].glide;
+    /* Ofir 01:56: they come to rest smoothly, slowing like a glide, never stopping dead */
+    if (!mm_saver && !busy && age > 1400) for (int i = 0; i < mm_n; i++) { mm[i].vx *= 0.93f; mm[i].vy *= 0.93f; }
+    /* Ofir 01:58: the screensaver lets the marbles float slowly, as long as it lasts, smooth enough to read and tap:
+       no gravity, each drifts at 20 to 45 px a second and now and then turns gently to a new way */
+    const bool saver_over = false;
     if (mm_saver) for (int i = 0; i < mm_n; i++) {          /* now and then a marble is thrown up, as in the old screensaver */
         mm_ball *b = &mm[i]; b->pinned = false; b->held = false; b->glide = false;
-        if (lv_tick_get() > mm_kick[i]) { b->vy = -1400.0f - lv_rand(0, 900); b->vx += (float)lv_rand(0, 1200) - 600; mm_kick[i] = lv_tick_get() + 1200 + lv_rand(0, 2600); }
+        if (lv_tick_get() > mm_kick[i]) {
+            float a = (float)lv_rand(0, 6283) / 1000.0f, sp = 20.0f + (float)lv_rand(0, 25);
+            mm_wx[i] = sp * cosf(a); mm_wy[i] = sp * sinf(a); mm_kick[i] = lv_tick_get() + 3000 + lv_rand(0, 4000);
+        }
+        b->vx += (mm_wx[i] - b->vx) * 0.03f; b->vy += (mm_wy[i] - b->vy) * 0.03f;   /* a gentle turn, never a jump */
     }
     for (int sub = 0; sub < 16; sub++) {
         for (int i = 0; i < mm_n; i++) {
@@ -2069,16 +2087,57 @@ static void mm_tick(lv_timer_t *t) {
     mm_frame++;
     bool holding = false; for (int i = 0; i < mm_n; i++) holding |= mm[i].held || mm[i].glide;
     mm_still = !holding && mm_frame > mm[mm_n - 1].t0 + 10 && energy < 2500 * mm_n ? mm_still + 1 : 0;
-    if (!mm_saver && !holding && (mm_still > 20 || mm_frame > 360)) { mm_remember(); mm_stop(); }   /* settled, or 6 seconds at most */
+    if (!mm_saver && !holding && (mm_still > 20 || age > 2800)) { mm_remember(); mm_stop(); }   /* settled, or 2.8 seconds at most */
 }
 /* Ofir 22:33: a tapped marble grows until it fills the screen, then the next screen shows. Back is the exception: it
    goes back at once. The circle grows on the top layer, then fades away over the new screen. */
-static const menu_item *mm_grow_item; static lv_obj_t *mm_grow_o; static int mm_grow_cx, mm_grow_cy;
-static void mm_grow_size(void *o, int32_t v) { lv_obj_set_size(o, 2 * v, 2 * v); lv_obj_set_pos(o, mm_grow_cx - v, mm_grow_cy - v); }
+/* Ofir 01:52: the tapped marble itself zooms in. In its own colours, it moves its centre to the screen's centre while
+   it grows, until it is exactly the round screen; its word fades as it grows, the next screen is put up under it
+   and shows through as it fades away. Coming back, that marble zooms out again: the screen's colour shrinks back
+   into the marble where it rested. */
+static const menu_item *mm_grow_item; static lv_obj_t *mm_grow_o, *mm_grow_l; static float mm_g_x, mm_g_y, mm_g_r;
+static int mm_back_k = -1; static float mm_back_x, mm_back_y;
+static void mm_zoom_place(lv_obj_t *o, float cx, float cy, float r) {
+    lv_obj_set_size(o, (int32_t)lrintf(2 * r), (int32_t)lrintf(2 * r)); lv_obj_set_pos(o, (int32_t)lrintf(cx - r), (int32_t)lrintf(cy - r));
+}
+static void mm_grow_step(void *o, int32_t v) {
+    float t = v / 1000.0f;
+    mm_zoom_place(o, mm_g_x + (LCD_R - mm_g_x) * t, mm_g_y + (LCD_R - mm_g_y) * t, mm_g_r + (LCD_R + 2 - mm_g_r) * t);
+    if (mm_grow_l) { lv_obj_set_style_opa(mm_grow_l, (lv_opa_t)(t < 0.45f ? 255 * (1 - t / 0.45f) : 0), 0); lv_obj_center(mm_grow_l); }
+    if (t >= 0.55f && mm_grow_item) {                       /* the next screen goes up under the marble */
+        const menu_item *it = mm_grow_item; mm_grow_item = NULL;
+        click_play(); menu_arg = it->arg; show_anim = LV_SCR_LOAD_ANIM_NONE; it->go(NULL);
+    }
+    lv_obj_set_style_bg_opa(o, (lv_opa_t)(t < 0.6f ? 255 : 255 * (1 - (t - 0.6f) / 0.4f)), 0);   /* and shows through */
+}
 static void mm_grow_done(lv_anim_t *a) {
-    const menu_item *it = mm_grow_item; mm_grow_item = NULL;
-    if (it) { click_play(); menu_arg = it->arg; show_anim = LV_SCR_LOAD_ANIM_NONE; it->go(NULL); }
-    if (mm_grow_o) { lv_obj_fade_out(mm_grow_o, 220, 40); lv_obj_delete_delayed(mm_grow_o, 300); mm_grow_o = NULL; }
+    if (mm_grow_item) mm_grow_step(a->var, 1000);
+    if (mm_grow_o) { lv_obj_delete(mm_grow_o); mm_grow_o = NULL; mm_grow_l = NULL; }
+}
+static void mm_zoom_out_step(void *o, int32_t v) {
+    float t = v / 1000.0f;
+    float tx = mm_back_x, ty = mm_back_y, tr = mm_g_r;
+    if (mm_back_k >= 0 && mm_back_k < mm_n) { tx = mm[mm_back_k].x; ty = mm[mm_back_k].y; tr = mm[mm_back_k].r; }   /* follows the marble */
+    mm_zoom_place(o, LCD_R + (tx - LCD_R) * t, LCD_R + (ty - LCD_R) * t, LCD_R + 2 + (tr - LCD_R - 2) * t);
+    lv_obj_set_style_bg_opa(o, (lv_opa_t)(t < 0.25f ? 140 + 115 * t / 0.25f : 255), 0);
+}
+static void mm_zoom_out_done(lv_anim_t *a) {
+    if (mm_back_k >= 0 && mm_back_k < mm_n) lv_obj_remove_flag(mm[mm_back_k].b, LV_OBJ_FLAG_HIDDEN);
+    mm_back_k = -1;
+    lv_obj_delete(a->var);
+}
+static void mm_zoom_out(int k) {                            /* back on the screen the marble was tapped on */
+    mm_ball *b = &mm[k];
+    lv_obj_t *o = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(o);
+    lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(o, lv_color_hex(b->bg), 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    mm_back_k = k; mm_back_x = b->x; mm_back_y = b->y; mm_g_r = b->r;
+    lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
+    mm_zoom_out_step(o, 0);
+    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_zoom_out_step);
+    lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, 380);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_set_completed_cb(&a, mm_zoom_out_done);
+    lv_anim_start(&a);
 }
 static void mm_grow_open(int k, lv_event_t *e) {
     const menu_item *it = lv_event_get_user_data(e);
@@ -2086,17 +2145,26 @@ static void mm_grow_open(int k, lv_event_t *e) {
     if (mm_grow_o) return;                                  /* already opening one */
     if (!it || row_is_back(it)) { menu_tap(e); return; }
     mm_ball *b = &mm[k];
+    mm_remember(); int sk = mm_seen_find(mm_items, mm_n); if (sk >= 0) mm_seen[sk].opened = (int8_t)k;   /* to zoom back out of */
     lv_obj_t *o = mm_grow_o = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(o);
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(o, lv_obj_get_style_bg_color(b->b, 0), 0);
-    mm_grow_cx = (int)b->x; mm_grow_cy = (int)b->y;
+    lv_obj_set_style_bg_color(o, lv_color_hex(b->bg), 0);   /* its own colour, not the pressed white */
     lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
-    mm_grow_size(o, (int32_t)b->r);
-    float fx = b->x < LCD_R ? 2 * LCD_R - b->x : b->x, fy = b->y < LCD_R ? 2 * LCD_R - b->y : b->y;
+    lv_obj_t *src = lv_obj_get_child(b->b, 0);
+    if (src) {                                              /* its word, fading as it grows */
+        mm_grow_l = lv_label_create(o); lv_label_set_text(mm_grow_l, lv_label_get_text(src));
+        lv_obj_set_width(mm_grow_l, lv_obj_get_width(src)); lv_label_set_long_mode(mm_grow_l, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_align(mm_grow_l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_font(mm_grow_l, lv_obj_get_style_text_font(src, 0), 0);
+        lv_obj_set_style_text_color(mm_grow_l, lv_color_hex(b->ink), 0);
+    }
+    mm_g_x = b->x; mm_g_y = b->y; mm_g_r = b->r;
+    lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     mm_grow_item = it;
-    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_grow_size);
-    lv_anim_set_values(&a, (int32_t)b->r, (int32_t)sqrtf(fx * fx + fy * fy) + 4); lv_anim_set_duration(&a, 280);
-    lv_anim_set_path_cb(&a, lv_anim_path_ease_in); lv_anim_set_completed_cb(&a, mm_grow_done);
+    mm_grow_step(o, 0);
+    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_grow_step);
+    lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, 460);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out); lv_anim_set_completed_cb(&a, mm_grow_done);
     lv_anim_start(&a);
 }
 /* Moving the marbles (Ofir, Dec 24): a finger can drag a marble anywhere, and it stays where it is put; the others
@@ -2122,7 +2190,7 @@ static void mm_touch(lv_event_t *e) {
         if (d > lim) { nx = LCD_R + dx / d * lim; ny = LCD_R + dy / d * lim; }   /* kept on the screen */
         b->x = nx; b->y = ny; b->in = true;
         lv_obj_set_pos(o, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
-        mm_still = 0; if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
+        mm_still = 0; mm_clock(); if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
         if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);   /* the others move out of the way */
         return;
     }
@@ -2133,7 +2201,7 @@ static void mm_touch(lv_event_t *e) {
             float v = sqrtf(mm_fvx * mm_fvx + mm_fvy * mm_fvy), cap = v > 3000 ? 3000 / v : 1;
             if (v > 80) { b->glide = true; b->pinned = false; b->vx = mm_fvx * cap; b->vy = mm_fvy * cap; }   /* thrown: it slides on */
             else b->pinned = true;                                  /* put down: it stays */
-            mm_still = 0; if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
+            mm_still = 0; mm_clock(); if (mm_frame > mm[mm_n - 1].t0 + 11) mm_frame = mm[mm_n - 1].t0 + 11;
             if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
             return;
         }
@@ -2146,7 +2214,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
 #define MM_SX(i) ((i) < 7 ? (int)(int8_t[]){ -18, 34, -46, 52, -6, 20, -30 }[i] : (int)((i) * 37 % 100) - 50)
 #define MM_SVX(i) ((i) < 7 ? (int)(int8_t[]){ 30, -60, 80, -90, 20, -40, 60 }[i] : (int)((i) * 53 % 180) - 90)
     if (mm_scr && mm_n) mm_remember();                    /* the screen left: where its marbles are now, placed ones too */
-    mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_scr = s;
+    mm_stop(); if (n > MM_MAX) n = MM_MAX; mm_n = n; mm_frame = mm_still = 0; mm_clock(); mm_scr = s;
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
     int y = 34;
     if (title) {
@@ -2162,7 +2230,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     }
     float area = 0;                                       /* grow them all alike until together they fill most of the round screen */
     for (int i = 0; i < n; i++) { float r0 = row_is_back(&items[i]) ? 28 : MM_SIZE(n, i); area += r0 * r0; }
-    float grow = sqrtf(0.44f * LCD_R * LCD_R / area);     /* Ofir 13:56: together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
+    float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Ofir 01:58: never this full; room to move without jostling */     /* Ofir 13:56: together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
     if (grow < 1) grow = 1;
     for (int i = 0; i < n; i++) {
         bool back = row_is_back(&items[i]), main = i == 0 && !back;
@@ -2209,7 +2277,8 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         }
         lv_obj_set_style_text_color(l, back ? LIGHT : lv_color_hex(pc[1]), 0);
         lv_obj_center(l);
-        mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };   /* one after another, 80 ms apart */
+        mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };
+        mm[i].bg = back ? 0x1B2440 : pc[0]; mm[i].ink = back ? 0xC6D4EE : pc[1];   /* one after another, 80 ms apart */
     }
     mm_items = items;
     if (mm_hand.n) {                                        /* straight from the splash: its balls become these marbles */
@@ -2230,6 +2299,10 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         b->vx = (float)((i * 37) % 9 - 4) * 90; b->vy = -1100 - (float)((i * 53) % 5) * 260;   /* a small hop each (10 to 30 px at 1 g), not all alike */
         lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
         lv_obj_remove_flag(b->b, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (seen >= 0 && mm_seen[seen].opened >= 0 && mm_seen[seen].opened < n) {   /* zoom back out of the marble tapped here */
+        int k = mm_seen[seen].opened; mm_seen[seen].opened = -1;
+        mm[k].vx = mm[k].vy = 0; mm_zoom_out(k);
     }
     {   /* the words stay readable over the marbles */
         lv_obj_t *words[8]; int nw = 0;
@@ -2949,9 +3022,15 @@ static void screen_pick_coins(lv_event_t *e) { pick_build(0); }
 static int set_dim_on, set_dim_s, set_sav_on, set_sav_s, set_off_on, set_off_s, set_qr_on, set_qr_s;   /* qr: extra seconds on screens with a code */
 static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0);
-    set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 30);
-    set_sav_on = setting_int("sav_on", 1); set_sav_s = setting_int("sav_s", 5);
-    set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 5);
+    /* Ofir 01:57: by default the screen dims after 20 s, stays dimmed another 40 s, then goes off; no screensaver
+       step (0 is off). A puck with the older timings saved takes these once; Settings can still change them. */
+    if (setting_int("sleep_v", 0) < 2) {
+        setting_save_int("dim_on", 1); setting_save_int("dim_s", 20); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
+        setting_save_int("off_on", 1); setting_save_int("off_s", 40); setting_save_int("sleep_v", 2);
+    }
+    set_dim_on = setting_int("dim_on", 1); set_dim_s = setting_int("dim_s", 20);
+    set_sav_on = setting_int("sav_on", 0); set_sav_s = setting_int("sav_s", 0);
+    set_off_on = setting_int("off_on", 1); set_off_s = setting_int("off_s", 40);
     if (setting_int("paln", 0) >= 2) {                     /* a palette chosen in Settings > Colours */
         pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
         for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); pal_c[i][0] = (uint32_t)setting_int(k, 0xC8D3EA); snprintf(k, sizeof k, "pl%d", 2 * i + 1); pal_c[i][1] = (uint32_t)setting_int(k, 0x1C2840); }
@@ -4479,9 +4558,9 @@ static void saver_show(void) {
     if (mm_n && mm_scr && mm_scr == lv_screen_active()) {   /* a screen of marbles: they are the screensaver */
         saver = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(saver);
         lv_obj_set_size(saver, 2 * LCD_R, 2 * LCD_R); lv_obj_add_flag(saver, LV_OBJ_FLAG_CLICKABLE);   /* catches the waking tap */
-        mm_saver = true; mm_still = 0;
-        for (int i = 0; i < mm_n; i++) mm_kick[i] = lv_tick_get() + 100 + i * 220;
-        if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+        mm_saver = true; mm_still = 0; mm_saver_t0 = lv_tick_get();
+        for (int i = 0; i < mm_n; i++) { mm_kick[i] = lv_tick_get() + i * 300; mm_wx[i] = mm_wy[i] = 0; }
+        mm_clock(); if (!mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
         return;
     }
     saver = lv_obj_create(lv_layer_top());
@@ -4496,7 +4575,7 @@ static void saver_hide(lv_timer_t *t) {
     if (saver && mm_saver) {                                /* the marbles fall back and settle: the screen is back */
         mm_saver = false; mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
         lv_obj_delete(saver); saver = NULL;
-        if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
+        mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_tick, 16, NULL);
         return;
     }
     if (saver) { mk_stop(); lv_obj_delete(saver); saver = NULL; }
@@ -4511,12 +4590,16 @@ static void sleep_check(void) {
         if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
         sleep_stage = 0; return;
     }
+    /* Ofir 01:56: a finger held still on the screen counts as using it, so the screensaver never starts under it */
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
+        if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
     uint32_t idle = lv_display_get_inactive_time(NULL), t = keep_awake ? (uint32_t)set_qr_s * 1000 : 0, at[3];   /* a code on the screen: the extra wait first */
     for (int i = 0; i < 3; i++) { if (*step_on[i]) { t += (uint32_t)*step_s[i] * 1000; at[i] = t; } else at[i] = UINT32_MAX; }
     int target = idle > at[2] ? 3 : idle > at[1] ? 2 : idle > at[0] ? 1 : 0;
     if (target < sleep_stage) {                            /* woken: the light comes back; the screensaver lifts a second later */
         sleep_stage = target;
         if (display_sleeping() && target == 0) display_wake();
+        if (saver && mm_saver && target < 2) { saver_hide(NULL); return; }   /* a touch ends the marbles' screensaver at once */
         if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
         return;
     }

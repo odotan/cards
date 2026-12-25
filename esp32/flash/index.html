@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puck software</title>
+<!--
+  Puts the newest puck software on the puck over its USB-C cable, from Chrome or Edge on a computer (Web Serial).
+  The newest version is read from esp32/release/latest.json on GitHub; the file is checked against its SHA-256
+  before anything is written. Flashing writes from 0x0 to the end of the app, the same as Espressif's own browser
+  flasher at address 0x0, so the puck's settings and a kept seed (nvs at 0xC10000) stay.
+  Flashing is done by Espressif's esptool-js 0.7.1 (github.com/espressif/esptool-js, tag v0.7.1, commit
+  d5b779b0314bdec367125f4c7e3c6d2206b14311, Apache-2.0), its npm bundle copied unchanged: see esp32/external/SOURCES.md.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(170deg, #1E2945 0%, #121A2E 100%); color: #E8EDF7;
+         font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; }
+  main { width: min(520px, 92vw); padding: 40px 0 60px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+  .sub { color: #A9B6D3; margin: 0 0 28px; }
+  .card { background: #25314F; border-radius: 22px; padding: 20px 22px; margin-bottom: 14px; box-shadow: 0 6px 18px #00000040; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .label { color: #A9B6D3; }
+  .ver { font-size: 22px; font-weight: 600; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 13px 22px; cursor: pointer;
+           background: #C6D4EE; color: #16203A; }
+  button.quiet { background: transparent; color: #C6D4EE; box-shadow: inset 0 0 0 2px #C6D4EE; }
+  button:disabled { opacity: .45; cursor: default; }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .bar { height: 10px; border-radius: 5px; background: #16203A; overflow: hidden; margin-top: 14px; display: none; }
+  .bar > div { height: 100%; width: 0; background: #C6D4EE; transition: width .15s; }
+  #status { margin-top: 14px; min-height: 1.4em; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .switch { position: relative; width: 52px; height: 32px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; border-radius: 16px; background: #16203A; transition: background .2s; cursor: pointer; }
+  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #6D7A99; transition: transform .2s, background .2s; }
+  .switch input:checked + span { background: #5A6E9E; }
+  .switch input:checked + span::after { transform: translateX(20px); background: #E8EDF7; }
+  details { color: #A9B6D3; font-size: 14px; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height: 260px; overflow: auto; color: #A9B6D3; }
+  .note { color: #A9B6D3; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Puck software</h1>
+  <p class="sub">Plug the puck into this computer with its USB-C cable. This page puts the newest version on it.</p>
+
+  <div class="card">
+    <div class="row"><span class="label">Newest version</span><span class="ver" id="newest">…</span></div>
+    <div class="row" style="margin-top:8px"><span class="label">On the puck</span><span class="ver" id="onpuck">not checked</span></div>
+    <div class="buttons">
+      <button id="connect">Connect the puck</button>
+      <button id="flash" class="quiet" disabled>Put the newest on the puck</button>
+    </div>
+    <div class="bar" id="bar"><div></div></div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card toggle">
+    <div>
+      <div style="font-weight:600">Update by itself</div>
+      <div class="note">While this page is open and the puck is plugged in, a new version goes on the puck as soon as it comes out.</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="auto"><span></span></label>
+  </div>
+
+  <p class="note">The puck's settings and a seed kept on it stay as they are. The puck restarts when the new version is on.
+    Connecting restarts the puck too, to read which version it runs.</p>
+
+  <details><summary>What happened</summary><pre id="log"></pre></details>
+</main>
+
+<script type="module">
+import { ESPLoader, Transport } from './esptool-js-0.7.1/bundle.js';
+
+const RAW = 'https://raw.githubusercontent.com/odotan/cards/main/esp32/release/';
+const ESPRESSIF = 0x303a;
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+const log = t => { logEl.textContent += t + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+const status = t => { $('status').textContent = t; log(t); };
+const terminal = { clean() {}, writeLine: log, write: t => { logEl.textContent += t; } };
+
+let newest = null;                                    // { version, file, sha256 }
+let onPuck = localStorage.getItem('puckVersion');     // the last version read from or put on the puck
+let busy = false;
+
+const num = v => (v || '').split('.').map(Number);
+const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const text = (u8, at, n) => { let s = ''; for (let i = 0; i < n && u8[at + i]; i++) s += String.fromCharCode(u8[at + i]); return s; };
+
+function show() {
+  $('newest').textContent = newest ? 'v' + newest.version : '…';
+  $('onpuck').textContent = onPuck ? 'v' + onPuck : 'not checked';
+  $('flash').disabled = busy || !newest;
+  $('connect').disabled = busy;
+  $('flash').textContent = newest && onPuck && !newer(newest.version, onPuck) ? 'Put it on again' : 'Put the newest on the puck';
+}
+
+async function checkNewest() {
+  try {
+    const r = await fetch(RAW + 'latest.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('GitHub answered ' + r.status);
+    const j = await r.json();
+    if (!/^\d+\.\d+\.\d+$/.test(j.version) || j.file !== 'puck-v' + j.version + '.bin' || !/^[0-9a-f]{64}$/.test(j.sha256)) throw new Error('the version list looks wrong');
+    if (!newest || newest.version !== j.version) log('Newest on GitHub: v' + j.version);
+    newest = j;
+  } catch (e) { log('Could not read the newest version: ' + e.message); }
+  show();
+  maybeAuto();
+}
+
+async function grantedPort() {
+  const ports = await navigator.serial.getPorts();
+  return ports.find(p => p.getInfo().usbVendorId === ESPRESSIF) || ports[0] || null;
+}
+
+// Open the puck's boot loader, run job(loader), restart the puck.
+async function withPuck(port, job) {
+  const transport = new Transport(port, true);
+  const loader = new ESPLoader({ transport, baudrate: 921600, terminal, debugLogging: false });
+  try {
+    const chip = await loader.main();
+    log('Connected: ' + chip);
+    if (!/ESP32-S3/i.test(chip)) throw new Error('this is not the puck\'s chip (' + chip + ')');
+    return await job(loader);
+  } finally {
+    try { await loader.after('hard_reset'); } catch (e) {}
+    try { await transport.disconnect(); } catch (e) {}
+  }
+}
+
+// Which app slot runs (from otadata at 0xD000), and its version from the app description.
+async function readVersion(loader) {
+  const ota = await loader.readFlash(0xd000, 0x2000);
+  const dv = new DataView(ota.buffer, ota.byteOffset, ota.byteLength);
+  let seq = 0;
+  for (const at of [0, 0x1000]) { const s = dv.getUint32(at, true); if (s !== 0xffffffff && s > seq) seq = s; }
+  const slot = seq ? ((seq - 1) % 2 ? 0x610000 : 0x10000) : 0x10000;
+  const d = await loader.readFlash(slot + 0x20, 0x60);
+  const magic = new DataView(d.buffer, d.byteOffset).getUint32(0, true);
+  if (magic !== 0xabcd5432) return null;
+  return { version: text(d, 16, 32), project: text(d, 48, 32) };
+}
+
+async function connect() {
+  if (!('serial' in navigator)) { status('This page needs Chrome or Edge on a computer.'); return; }
+  let port;
+  try { port = await navigator.serial.requestPort({ filters: [{ usbVendorId: ESPRESSIF }] }); }
+  catch (e) { status('No puck chosen.'); return; }
+  busy = true; show();
+  try {
+    status('Reading the puck…');
+    const v = await withPuck(port, readVersion);
+    if (v && v.project === 'puck') { onPuck = v.version; localStorage.setItem('puckVersion', onPuck); status('The puck runs v' + onPuck + '.'); }
+    else status(v ? 'The puck runs something else: ' + v.project + ' ' + v.version + '.' : 'The puck has no software this page knows.');
+  } catch (e) { status('Could not reach the puck: ' + e.message); }
+  busy = false; show(); maybeAuto();
+}
+
+async function flash(port) {
+  if (!newest || busy) return;
+  port = port || await grantedPort();
+  if (!port) { status('Connect the puck first.'); return; }
+  busy = true; show();
+  const bar = $('bar'), fill = bar.firstElementChild;
+  try {
+    status('Downloading v' + newest.version + '…');
+    const [bin, side] = await Promise.all([
+      fetch(RAW + newest.file + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('download ' + r.status); return r.arrayBuffer(); }),
+      fetch(RAW + newest.file + '.sha256?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text())
+    ]);
+    const sum = hex(await crypto.subtle.digest('SHA-256', bin));
+    if (sum !== newest.sha256 || side.trim().split(/\s+/)[0] !== sum) throw new Error('the file\'s SHA-256 does not match, so nothing was written');
+    const data = new Uint8Array(bin);
+    const desc = new DataView(bin, 0x10020, 4).getUint32(0, true);
+    if (desc !== 0xabcd5432 || text(data, 0x10050, 32) !== 'puck' || text(data, 0x10030, 32) !== newest.version)
+      throw new Error('the file is not puck v' + newest.version + ', so nothing was written');
+    log('SHA-256 ' + sum + ' matches.');
+    status('Putting v' + newest.version + ' on the puck…');
+    bar.style.display = 'block'; fill.style.width = '0';
+    await withPuck(port, loader => loader.writeFlash({
+      fileArray: [{ data, address: 0 }], flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep', eraseAll: false, compress: true,
+      reportProgress: (i, done, total) => { fill.style.width = (100 * done / total).toFixed(1) + '%'; }
+    }));
+    onPuck = newest.version; localStorage.setItem('puckVersion', onPuck);
+    fill.style.width = '100%';
+    status('v' + onPuck + ' is on the puck. It is starting up.');
+  } catch (e) { status('Stopped: ' + e.message); }
+  setTimeout(() => { bar.style.display = 'none'; }, 1500);
+  busy = false; show();
+}
+
+async function maybeAuto() {
+  if (!$('auto').checked || busy || !newest || !onPuck || !newer(newest.version, onPuck) || !('serial' in navigator)) return;
+  const port = await grantedPort();
+  if (!port) return;
+  log('v' + newest.version + ' is out: putting it on by itself.');
+  flash(port);
+}
+
+$('connect').onclick = connect;
+$('flash').onclick = () => flash();
+$('auto').checked = localStorage.getItem('puckAuto') === '1';
+$('auto').onchange = () => { localStorage.setItem('puckAuto', $('auto').checked ? '1' : '0'); maybeAuto(); };
+if (!('serial' in navigator)) status('This page needs Chrome or Edge on a computer, to reach the puck over USB.');
+else navigator.serial.addEventListener('connect', () => { log('A puck was plugged in.'); setTimeout(maybeAuto, 2500); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewest(); });
+show();
+checkNewest();
+setInterval(checkNewest, 120000);                     // GitHub allows this often without a sign-in
+</script>
+</body>
+</html>

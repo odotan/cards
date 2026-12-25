@@ -19,6 +19,16 @@ cmp components/ggwave/include/ggwave/ggwave.h /tmp/ggwave/include/ggwave/ggwave.
 ./tools/fetch-lvgl.sh
 ```
 
+```sh
+# esptool-js, used by the update page
+curl -sLO https://registry.npmjs.org/esptool-js/-/esptool-js-0.7.1.tgz
+openssl dgst -sha512 -binary esptool-js-0.7.1.tgz | base64   # vw1isT5ROHgpRmMG3y6B81dceeZ7O1WhF1x05qFbAlH8N0N/pOQqODzJLA+36lCbOXCw06iA4CWctyrQQ7VeSA==
+tar xzf esptool-js-0.7.1.tgz
+for f in bundle.js LICENSE package.json; do cmp package/$f flash/esptool-js-0.7.1/$f; done
+npm audit signatures   # in a project with esptool-js@0.7.1 installed: checks npm's signature and provenance
+git ls-remote https://github.com/espressif/esptool-js 'refs/tags/v0.7.1^{}'   # d5b779b0314bdec367125f4c7e3c6d2206b14311
+```
+
 No output from `cmp` means the files are the same.
 
 To check the firmware file itself, build it (see README) and compare: `sha256sum build/puck.bin`.

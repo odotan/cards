@@ -3,6 +3,25 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.0.338 (2026-12-25), development build
+
+- An update page for the puck: https://odotan.github.io/cards/esp32/flash/ (Chrome or Edge on a computer, puck on
+  its USB-C cable). It shows the newest version and the one on the puck, checks the file's SHA-256, and puts the
+  newest on the puck, keeping its settings and a kept seed. With **Update by itself** on, every new version goes on
+  while the page is open. It uses Espressif's esptool-js 0.7.1, copied unchanged into flash/. Each release now writes
+  release/latest.json (version, file and SHA-256), which the page reads.
+- A tapped marble zooms in (Ofir 01:52): the marble itself, in its own colour (it no longer turns white), moves its
+  centre to the screen's centre as it grows to fill the round screen, its word fading; the next screen shows through
+  as it fades. Coming back, the screen's colour shrinks back into that marble.
+- Marbles always come to rest within about three seconds, slowing smoothly; the physics follows the real clock, so a
+  slow frame no longer stretches the settling out (Ofir 01:52, 01:56).
+- Marbles take less of the screen (34% instead of 44%), so they have room and don't jostle (Ofir 01:58).
+- The screensaver on a marble screen lets the marbles float slowly, 20 to 45 px a second, turning gently now and
+  then, for as long as it lasts, easy to read and tap (Ofir 01:58). A touch ends it at once, and a finger held still
+  on the screen keeps it from starting (Ofir 01:56).
+- New screen timing defaults (Ofir 01:57): dim after 20 seconds, then off 40 seconds later, with no screensaver step.
+  A puck with the older timings saved takes these once; Settings can still change them.
+
 ## v1.0.336 (2026-12-25), development build
 
 - The poem is the app's new one (v1.0.334). Each pair of lines rhymes on plural things from the app's big lists,

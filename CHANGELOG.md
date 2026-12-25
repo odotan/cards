@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.338 (2026-12-24)
+A puck release; the page is unchanged apart from this number.
+
+- Puck: tapped marbles zoom in, marbles settle and float calmly, new USB update page at esp32/flash/.
+
 ## v1.0.337 (2026-12-25)
 A marble you tap now really grows into its screen (Ofir 01:52). It moves to the middle of the screen while it grows, until it is exactly the size of the next screen's circle, and its name fades as it grows. The new screen keeps that marble's colour: "I have a wallet" opens a lavender circle with dark lavender text, and its marbles drop in. Back does the opposite: the circle shrinks back into the same marble, in its old place, and the marble's name comes back, with the other marbles still where you left them. The first screen stays navy, and a marble never takes the colour of the screen it sits on.
 
