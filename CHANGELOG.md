@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.363 (2026-12-25)
+The version number in the corner is now its own small light label with navy letters, so it reads on any colour (Ofir 03:27). It sits above everything, inside the phone's safe area so the bottom edge or the browser bar can't hide it, and fades while he sleeps.
+
 ## v1.0.362 (2026-12-25)
 - **One circle outside (Ofir 03:25):** when you zoom out past the blue circle, there is now just one more circle around it, ten times its size, and past that the page. The four stacked circles and the small circles beside them are gone.
 - **Version you can read (Ofir 03:25):** the version number in the corner has a light edge round its navy letters, so it stays readable on whatever is behind it.

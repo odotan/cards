@@ -211,7 +211,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
-  let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0;
+  let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0, verEl = null;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
@@ -225,7 +225,10 @@
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
     ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
-    root.append(cv, hits, ed, below); document.body.append(root);
+    // v1.0.363 (Ofir 03:27): the version is a small label of its own in the screen's bottom right corner, inside the
+    // phone's safe area and above everything, light with navy letters so it reads on any colour
+    verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.setAttribute('aria-hidden', 'true'); verEl.textContent = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace(/^v/, '') : '';
+    root.append(cv, hits, ed, below, verEl); document.body.append(root);
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';
     back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="14" r="2.2"/><circle cx="14.6" cy="14.6" r="1.6"/></svg>';
     back.onclick = () => { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
@@ -551,10 +554,7 @@
     placeCam();
     draw();
     dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
-    // v1.0.360 (Ofir 03:22): the version number alone, with no v, in the screen's bottom right corner, on every screen
-    if (typeof PAGE_VERSION !== 'undefined') { x.setTransform(DPR, 0, 0, DPR, 0, 0); const vt = PAGE_VERSION.replace(/^v/, ''); x.font = '600 12px Inter, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
-      // v1.0.362 (Ofir 03:25): readable on whatever is behind it: navy letters with a light edge round them
-      x.globalAlpha = .9; x.strokeStyle = '#EEF2FA'; x.lineWidth = 3.5; x.strokeText(vt, W - 14, H - 16); x.globalAlpha = 1; x.fillStyle = NAVY; x.fillText(vt, W - 14, H - 16); x.globalAlpha = 1; x.textAlign = 'center'; x.textBaseline = 'middle'; }
+    if (verEl) verEl.style.opacity = String(Math.max(.15, 1 - dimNow * 1.1));
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
     requestAnimationFrame(loop);
   }

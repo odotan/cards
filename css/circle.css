@@ -51,3 +51,6 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_cam .w_cam { border-radius: 50%; width: 100%; height: 100%; aspect-ratio: auto; }
 #cz_cam .w_small, #cz_cam .w_err { position: absolute; left: 0; right: 0; bottom: 18%; text-align: center; color: #C8D3EA; font: 600 13px Inter, system-ui, sans-serif; padding: 0 12%; }
 #cz_cam .w_small:empty { display: none; }
+
+/* v1.0.363: the version in the bottom right corner, inside the safe area, readable on any colour */
+#cz_ver { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; pointer-events: none; font: 600 12px/1 Inter, -apple-system, system-ui, sans-serif; color: #1C2840; background: #EEF2FA; border: 1px solid #1C284033; border-radius: 9px; padding: 4px 7px; letter-spacing: .02em; }
