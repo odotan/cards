@@ -417,11 +417,15 @@
     const P = pal(), [paper, ink] = P[c % P.length]; return { c: c % P.length, paper, ink };
   }
   function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
-  function show(restore) {
+  let lastEntry = '';
+  function show(restore, how) {
     cur = S[stack[stack.length - 1]](); age = 0;
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dfrom = D || Dmax(cur.zoom) * .15; Dto = Dmax(cur.zoom); zt = 0;
-    const popIn = cameIn && !calm;
+    // v1.1.389 (Ofir 04:21): every screen enters the same way: its marbles pop out where they rest. Only the very first
+    // screen, when the app opens, has its marbles drop in; Back brings the earlier screen back as it was.
+    const popIn = !calm && !restore && how !== 'intro';
+    lastEntry = restore ? 'keep' : popIn ? 'pop' : 'drop';
     if (cameIn) { Dfrom = Dto; D = Dto; cameIn = false; }   // the grown marble is already this circle's size
     const keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls;
     if (keep) { Dfrom = Dto; D = Dto; zt = 1; }
@@ -702,7 +706,7 @@
     if (!visible()) { running = false; return; }
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
     sleepTick(raw);
-    if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
+    if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(false, 'intro'); }
     else {
       if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + raw / .3); D = Dfrom + (Dto - Dfrom) * ease(zt); }
       if (springBack) { uz += (1 - uz) * Math.min(1, raw * 14); if (Math.abs(1 - uz) < .004) { uz = 1; springBack = false; } layoutEditor(); }
@@ -820,6 +824,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null]; } };
+  window.CIRCLE_UI = { open, showCards, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

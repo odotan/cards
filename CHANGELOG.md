@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.389 (2026-12-25)
+Every screen enters the same way now (Ofir 04:21). Its marbles pop out where they rest, one after another, whether you got there by a tap, a spread, the app moving on by itself after a question, or a palette change. Only the very first screen, when the app opens, still has its marbles drop in. Back brings the earlier screen back as it was. Before, a screen reached any way other than the zoom (Make a poem, Type my own, 12 words, 24 words, Type my words, and the screen after Remove and go on) had its marbles drop in from the top. Make a poem also opens in its own colour since v1.1.388. The check before each release now walks every marble on every screen and stops the release if a screen's colour or entrance differs.
+
 ## v1.1.388 (2026-12-25)
 A screen always has the colour of the marble you pressed (Ofir 04:19). Before, seven marbles opened their screens through their own code and left the colour out, so the screen fell back to dark blue: Make a poem, Type my own, 12 words, 24 words and Type my words, plus Create a wallet and I have a wallet while a wallet is open. Now there is one rule in one place. The screen takes the colour of the marble you pressed, because the zoom goes into it. A screen the app opens by itself takes the colour of the last marble pressed, and Back restores the earlier screen's colour. Those seven marbles also zoom in now, like the others. Before every release, a check walks every marble on every screen and stops the release if a screen's colour differs from its marble's.
 
