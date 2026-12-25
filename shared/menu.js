@@ -564,7 +564,8 @@ window.SHARED_MENU = {
       "With a QR code,",
       "wait another"
      ],
-     "key": "qr_s"
+     "key": "qr_s",
+     "on_key": "qr_on"
     }
    ],
    "steps": {
@@ -696,6 +697,168 @@ window.SHARED_MENU = {
     }
    ],
    "sub_web": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet."
+  },
+  "sound": {
+   "title": "Sound",
+   "about": "Puck only: the web app's Sound test is a Settings marble",
+   "items": [
+    {
+     "id": "microphone",
+     "label": "Microphone",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "sound_test_puck",
+     "label": "Sound test",
+     "look": [
+      "Sage",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "setup_again",
+     "label": "Set up again",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ]
+  },
+  "security": {
+   "title": "Security",
+   "about": "Puck only",
+   "items": [
+    {
+     "id": "export_sd",
+     "label": "Export to the SD card",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "delete_seed_now",
+     "label": "Delete the seed",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "erase_sd",
+     "label": "Erase the SD card",
+     "look": [
+      "Sage",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "forget",
+     "label": "Forget on restart",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "on": [
+      "puck"
+     ],
+     "note": "On or Off"
+    },
+    {
+     "id": "factory_reset",
+     "label": "Factory reset",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ]
+  },
+  "extras": {
+   "title": "Extras",
+   "about": "Puck only",
+   "items": [
+    {
+     "id": "practice",
+     "label": "Word list practice",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "game",
+     "label": "Game",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "sing",
+     "label": "Sing",
+     "look": [
+      "Sage",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "ipod",
+     "label": "iPod",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "about",
+     "label": "About",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    }
+   ]
   },
   "colors": {
    "title": "",

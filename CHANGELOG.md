@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.396 (2026-12-25)
+The shared menu file now holds the puck's own menus too, and the QR wait has its own on and off.
+
+- shared/menu.js gains the menus only the puck has: Sound (Microphone, Sound test, Set up again), Security (Export to the SD card, Delete the seed, Erase the SD card, Forget on restart, Factory reset) and Extras (Word list practice, Game, Sing, iPod, About), each marked for the puck only, with looks that mix light and inverse and never match their screen. So the puck can take every menu from the one file.
+- With a QR code, wait another now has its own switch, qr_on, as on the puck: turning its wheel to Off sets qr_on to 0 and keeps the seconds for later.
+
 ## v1.1.395 (2026-12-25)
 One menu file for the web app and the puck, and the bottom dome.
 

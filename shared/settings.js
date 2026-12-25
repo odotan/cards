@@ -12,6 +12,7 @@ window.SHARED_SETTINGS = {
   "dim_s": { "default": 30, "note": "seconds after falling asleep before the screen dims" },
   "off_on": { "default": 1, "values": [0, 1] },
   "off_s": { "default": 60, "note": "seconds after dimming before the screen goes dark (the puck turns it off)" },
+  "qr_on": { "default": 1, "values": [0, 1], "note": "the With a QR code wait is on (0 when its wheel is set to Off); the puck's key too" },
   "qr_s": { "default": 60, "note": "with a QR code on the screen, seconds added before falling asleep (Settings > Screensaver > With a QR code, wait another); 0 adds none" },
   "sleep_sounds": { "default": 0, "values": [0, 1], "names": ["Off", "On"], "note": "Ofir 2026-12-25 07:32: sleep sounds removed from the web app and the puck; kept here only until the puck no longer reads it, then delete" },
   "sleep_kind": { "default": 4, "values": [0, 1, 2, 3, 4], "names": ["Soft breathing", "Breathing with mm", "Soft purr", "Snore", "Dreamy mix"], "note": "removed with sleep_sounds (Ofir 07:32); was Ofir 2026-12-25 03:31; tap a kind to pick it and hear a preview; Dreamy mix = soft breathing with a rare sigh, lip smack, giggle, yawn or mumble; no whistles or high tones" }

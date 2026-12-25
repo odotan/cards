@@ -32,7 +32,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 3, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, attract: { default: 3, scale: [.35, .5, .65, .85, 1.1] }, qr_on: { default: 1 }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
@@ -57,7 +57,7 @@
     // v1.0.358 (Ofir 03:16): he falls asleep first, before the screen dims: eyes close after sleep_s, the page dims
     // dim_s after that and goes dark off_s after that (short test timings for now, in shared/settings.js)
     // v1.1.394 (Ofir 07:20): with a QR code on the screen he waits another qr_s seconds before falling asleep
-    const slS = getSet('sleep_s') + (document.querySelector('.w_qr') ? Math.max(0, getSet('qr_s') | 0) : 0), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
+    const slS = getSet('sleep_s') + (document.querySelector('.w_qr') && getSet('qr_on') === 1 ? Math.max(0, getSet('qr_s') | 0) : 0), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
     const lvl = getSet('dim_on') !== 1 || !(slS > 0) || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
     asleep = lvl;
   }
