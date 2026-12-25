@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.372 (2026-12-25)
+If the circle view ever fails to start or to draw, it now says so (Ofir 03:44). It writes the error to the browser console and shows a pink line at the top of the page, rather than quietly leaving the old page on screen. This is what happened in v1.0.370: the circle read the base colours under names the shared file didn't have yet, stopped on its first line, and left the old page showing. v1.0.371 fixed the names, and the circle now also falls back to Base blue and Base light blue if a base colour can't be read.
+
 ## v1.0.371 (2026-12-25)
 Fix for v1.0.370: the default base pair in the shared settings file is now named default_base_blue and default_base_light_blue, the names the circle reads, so the first screen's circle and the page get their colours again. Each palette brings its own base pair; these two are the default, used by Pastels.
 

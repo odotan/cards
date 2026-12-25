@@ -24,7 +24,7 @@
     try { if (root) root.style.background = BACK_C; if (verEl) verEl.style.color = NAVY; } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
-  useBase(curBase());
+  try { useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
 
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
@@ -638,7 +638,8 @@
     }
 
   }
-  function loop(t) {
+  function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
+  function frame(t) {
     if (!visible()) { running = false; return; }
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
     sleepTick(raw);
@@ -745,10 +746,16 @@
     if (calm) show();
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   }
+  // v1.0.372 (Ofir 03:44): if the circle view ever fails to start, it says so, in the console and in a line at the top
+  // of the page, instead of quietly leaving the old page showing
+  function failed(where, e) {
+    try { console.error('Circle view failed (' + where + ')', e); } catch (er) {}
+    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:900;padding:8px 10px;border-radius:10px;background:#EAC8CF;color:#411A23;font:600 13px system-ui,sans-serif'; n.textContent = 'The circle view hit an error (' + where + ': ' + ((e && e.message) || e) + '). Reload to try again.'; document.body.append(n); } } catch (er) {}
+  }
   function start() {
     if (!$('a_go') || !$('a_txt')) return;
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
-    build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open();
+    try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
   window.CIRCLE_UI = { open, showCards };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
