@@ -310,6 +310,8 @@
   function camStart() {
     const U = window.WALLET_UI; if (!U || !U.camera || camView) return;
     camBox = document.createElement('div'); camBox.id = 'cz_cam'; root.append(camBox); placeCam();
+    // v1.1.377: the window shows no text, so a camera problem (like no permission) is shown under the circle instead
+    try { new MutationObserver(() => { const e = camBox.querySelector('.w_err'); const t = e && e.textContent.trim(); if (t && t !== camMsg) { camMsg = t; redraw(); } }).observe(camBox, { subtree: true, childList: true, characterData: true }); } catch (e) {}
     camJoin = U.camera.joiner(); let last = '', done = false;
     camView = U.camera.view(camBox, text => {
       if (done || !text || text === last) return; last = text;

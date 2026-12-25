@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.377 (2026-12-25)
+The scan window is only the round camera view now (Ofir 03:55). The square guide, the text and the camera buttons are gone from inside it. When a code is found, its outline still lights up. If the camera can't start, for example with no permission, the reason shows under the circle instead.
+
 ## v1.1.376 (2026-12-25)
 - **Colours that look different (Ofir 03:52):** a palette you made can hold two colours that are nearly the same, like two pale pinks, so Create a wallet and Scan watch key could still look alike. Now two colours that look the same to the eye count as one. A marble skips any colour that looks like one already on the screen, or like the screen's own colour. If your palette runs out of different-looking colours, the rest come from the default palette.
 - **Smaller biggest marble (Ofir 03:53):** no marble is ever bigger than 82, halfway between I have a wallet (72) and the old Create a wallet (92). Create a wallet is 82 now. The bigger marbles on other screens (Any text, Make a poem, 12 words, Type my words, Your wallet) are capped the same way, and the order of sizes stays.

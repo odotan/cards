@@ -54,3 +54,6 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 
 /* v1.0.363: the version in the bottom right corner, inside the safe area, readable on any colour */
 #cz_ver { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; pointer-events: none; font: 600 12px/1 Inter, -apple-system, system-ui, sans-serif; color: #1C2840; background: #EEF2FA; border: 1px solid #1C284033; border-radius: 9px; padding: 4px 7px; letter-spacing: .02em; }
+/* v1.1.377 (Ofir 03:55): the scan window is only the round camera view: no square, no text, no buttons over it.
+   The outline still lights up round a code when it is found. */
+#cz_cam .w_aim, #cz_cam .w_small, #cz_cam .w_err, #cz_cam .w_steps, #cz_cam .w_cams, #cz_cam .w_flip { display: none !important; }
