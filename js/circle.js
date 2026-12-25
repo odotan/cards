@@ -32,7 +32,7 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 30 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 60 }, dim_on: { default: 1 }, dim_s: { default: 20 }, off_on: { default: 1 }, off_s: { default: 40 } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 5 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
@@ -57,13 +57,13 @@
   const elastic = () => Math.max(0, Math.min(10, getSet('elastic'))) / 10;
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
   function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
-  // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: after dim_s seconds with no touch, mouse or key the
-  // screen dims and the eyes close, and dim_s + off_s seconds in it goes dark. Any touch wakes them, and that touch only
-  // wakes. While asleep, soft sleeping sounds play (Display > Sleep sounds), made here with Web Audio, no recordings.
+  // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
+  // Any touch wakes them, and that touch only wakes.
   // v1.1.404 (Ofir 09:44): the screensaver, as on the puck, from shared/styles.js saver: the eyes shut, then the screen's marbles
   // bounce round; a touch only wakes, they slow down and sink to the bottom. saver: 0 none, 1 bouncing, 2 sinking
   let saver = 0, saverT = 0, kicked = 0, pace = 1, knocks = 0, often = 0;   // pace: how fast the screensaver's world runs; knocks: marble against marble; often: knocks a marble gets in a second of that world
-  const saverCan = () => !calm && !grow && !shrink && !drag && !custom && zt >= 1 && cur && !cur.block && !document.querySelector('.w_qr, #w_sheet') && stack[stack.length - 1] !== 'scan' && balls.filter(b => loose(b)).length > 1;
+  const onCode = () => !!(cur && cur.code) || !!document.querySelector('.w_qr') || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
+  const saverCan = () => !calm && !grow && !shrink && !drag && !custom && zt >= 1 && cur && !cur.block && !onCode() && !document.querySelector('#w_sheet') && stack[stack.length - 1] !== 'scan' && balls.filter(b => loose(b)).length > 1;
   function saverRun(M, R, dt, g) {   // before the frame's steps: tossed up in turn, or slowing down
     const t = saverT * 1000;
     if (saver === 1) {
@@ -72,18 +72,25 @@
     } else if (t < SA.slow_ms) { const f = Math.exp(-SA.slow_rate * dt); for (const b of M) if (!still(b) && !b.thrown) { b.vx *= f; b.vy *= f; } }
   }
   const saverG = () => saver !== 2 ? 1 : Math.max(0, Math.min(1, (saverT * 1000 - SA.slow_ms) / SA.sink_ramp_ms));   // how much of gravity there is
-  let idle = 0, asleep = 0, wokeAt = 0;
-  function poke() { idle = 0; if (asleep) { asleep = 0; wokeAt = performance.now(); if (saver === 1) { saver = 2; saverT = 0; settled = 0; for (const b of balls) { b.vx *= pace; b.vy *= pace; } } } }
+  let idle = 0, asleep = 0, wokeAt = 0, held = false, waking = false;   // held: the light came back and the screensaver goes on; waking: the press going on now only wakes
+  // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
+  // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
+  function poke(e) {
+    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
+    if (press || dark) wokeAt = performance.now();
+    if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
+    if (saver === 1 && (dark || (held && !press))) { held = true; asleep = 1; return; }
+    asleep = 0; held = false; if (saver === 1) { saver = 2; saverT = 0; settled = 0; for (const b of balls) { b.vx *= pace; b.vy *= pace; } }
+  }
   // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
   function sleepTick(dt) {
-    idle += dt;
-    // v1.0.358 (Ofir 03:16): he falls asleep first, before the screen dims: eyes close after sleep_s, the page dims
-    // dim_s after that and goes dark off_s after that (short test timings for now, in shared/settings.js)
-    // v1.1.394 (Ofir 07:20): with a QR code on the screen he waits another qr_s seconds before falling asleep
-    const slS = getSet('sleep_s') + (document.querySelector('.w_qr') && getSet('qr_on') === 1 ? Math.max(0, getSet('qr_s') | 0) : 0), dimS = getSet('dim_s') > 0 ? getSet('dim_s') : Infinity, offS = getSet('off_s');   // v1.1.375: 0 means Off
-    const lvl = getSet('dim_on') !== 1 || !(slS > 0) || !(idle > slS) ? 0 : idle > slS + dimS ? (getSet('off_on') === 1 && idle > slS + dimS + offS ? 3 : 2) : 1;
+    idle = SO.playing() || touches.size ? 0 : idle + dt;    // playing to the puck counts as using it, and so does a finger held on the screen
+    // v1.1.411 (Ofir 11:28): each time counts from the last touch on its own, in any order, the lowest first; while a QR code
+    // is on the screen none of them happens before Show QR's seconds (shared/settings.js sleep_s to qr_s). 0 is Off
+    const hold = onCode() && getSet('qr_on') === 1 ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
+    const nap = due('sleep_s', 'dim_on'), lvl = due('off_s', 'off_on') ? 3 : due('dim_s') ? 2 : nap || (held = held && saver === 1) ? 1 : 0;
     asleep = lvl; if (saver) saverT += dt;
-    if (lvl && !saver && saverCan()) { saver = 1; saverT = kicked = 0; pace = SA.pace_start; often = 1 / (SA.hits_every_s * pace); knocks = 0; for (const b of balls) { b.thrown = b.mayOut = b.sleep = false; b.glide = 0; } }
+    if (nap && lvl < 3 && !saver && saverCan()) { saver = 1; saverT = kicked = 0; pace = SA.pace_start; often = 1 / (SA.hits_every_s * pace); knocks = 0; for (const b of balls) { b.thrown = b.mayOut = b.sleep = false; b.glide = 0; } }
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, ZM = Object.assign({ open_ms: 330, back_ms: 560 }, ST.zoom || {}), QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ edge: .62, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
@@ -96,6 +103,18 @@
   const SAVER_ROWS = SV.rows.map(r => ({ label: r.label,
     get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
     set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
+  // v1.1.411: times saved while each counted from the one before are carried over, once: the old default becomes the new one, a changed
+  // time the sum it stood for (shared/settings.js sleep_v)
+  function saverCarry() {
+    const K = 'phraseToSeed.set.', V = SH().sleep_v; let had; try { had = k => localStorage.getItem(K + k); if (+had('sleep_v') >= V.default) return; } catch (e) { return; }
+    if (['sleep_s', 'dim_s', 'off_s', 'qr_s', 'dim_on', 'off_on', 'qr_on'].some(k => had(k) !== null)) {
+      const old = (k, i, on) => on && getSet(on) !== 1 ? 0 : Math.max(0, had(k) === null ? V.was[i] : +had(k) || 0), [nap, dim, off, qr] = [old('sleep_s', 0, 'dim_on'), old('dim_s', 1), old('off_s', 2, 'off_on'), old('qr_s', 3, 'qr_on')];
+      const near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
+      [[nap, nap], [dim, nap + dim], [off, nap + dim + off], [qr, nap + qr]].forEach(([was, sum], i) => SAVER_ROWS[i].set(!was ? 0 : was === V.was[i] ? SH()[SV.rows[i].key].default : near(sum)));
+    }
+    putSet('sleep_v', V.default);
+  }
+  saverCarry();
   const tenths = (key, unit) => ({ label: [], unit, row: 1, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
   // v1.1.409 (Ofir 10:46): Fall time and Gravity are one saved number seen two ways, so they can't disagree
   const oneFall = (list, show, unit) => ({ label: [], unit, row: 1, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
@@ -505,7 +524,7 @@
     document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
-    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); for (const ev of ['mousedown', 'click']) addEventListener(ev, e => { if (waking && e.isTrusted !== false) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
     addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
     document.addEventListener('mouseleave', () => { look.ptr = null; });
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; drag = down = null; if (custom) { const q = custom; custom = null; q.up(0, 0, true); } });
@@ -1117,6 +1136,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { pace: () => pace, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { pace: () => pace, sleep: () => ({ level: asleep, saver: saver === 1 }), balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

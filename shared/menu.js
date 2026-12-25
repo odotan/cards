@@ -810,8 +810,8 @@ window.SHARED_MENU = {
     {
      "id": "qr",
      "label": [
-      "Extend QR",
-      "time by"
+      "Show",
+      "QR"
      ],
      "key": "qr_s",
      "on_key": "qr_on"

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3f548091b350e3b08bf2bcab929178169e92510f53074f93aebffdeca4963189 */
+/* SHA-256 of shared/menu.js: 1b2d7f17234780e67ba377fcd81173ada6a0909306c7643aa3fa7151f630b520 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -36,5 +36,5 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_
 #define MENU_NO_BACK_N 7
 static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "splash", "screen_setup", "mic_setup", "restarting", "game", "sing", "ipod" };
 #define MENU_GAME_POPUP "Long press to exit"
-static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Extend QR\ntime by" };
+static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.411",
+"file": "puck-v1.1.411.bin",
+"sha256": "06eefcfc037d8b1627c0d6d4eca51c37fea1412ccd5b9eccae789bb07cb53595",
+"date": "2026-12-25",
+"what": "Each Screensaver time counts from the last touch, and the first tap only brings back the light."
+},
+{
 "version": "1.1.410",
 "file": "puck-v1.1.410.bin",
 "sha256": "5dcd53bdf708057ed592e199d0177680d111dac3d301f5f515c3cb2eea6880b1",

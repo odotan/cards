@@ -13,14 +13,16 @@ window.CIRCLE_SOUND = function (api) {
   const live = () => at.live || (at.live = UI().liveTyper(() => at.text, () => at.key, t => { at.status = t; }));
   // Plays a text to the puck ROUNDS times, for the Sound test and for a payment. o: text() and key() to play, tell(words),
   // state('idle' | 'playing' | 'played'), and here(), whether its screen is still open.
+  let sounding = null;                                     // what plays now, on any screen: the page stays awake for it
   function player(o) {
-    let p = null, starting = false; const stop = () => { if (p) { p.stop(); p = null; } o.state('idle'); };
+    let p = null, starting = false; const stop = () => { if (p) { p.stop(); p = sounding = null; } o.state('idle'); };
     return { stop, on: () => !!p, async play() {
       if (p) { stop(); o.tell(''); return; } if (starting || !PS()) return;
       const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = key ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ';   // unlock inside this tap, so the phone lets the sound out
       starting = true; o.tell('Starting\u2026');
       try {
-        p = await PS().play(o.text(), (i, n, round) => o.tell(how + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.'), key, ctx, () => { p = null; o.tell(''); o.state('played'); });
+        p = await PS().play(o.text(), (i, n, round) => o.tell(how + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.'), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
+        sounding = p;
         o.state('playing'); if (!o.here()) stop();
       } catch (e) { o.tell(e.needsTap ? 'Tap it once more to start the sound.' : 'Can\u2019t play sound here: ' + e.message); }
       starting = false;
@@ -44,5 +46,5 @@ window.CIRCLE_SOUND = function (api) {
           { label: 'Scan its key', note: at.key ? 'Got it' : 'to encrypt', r: 48, c: 5, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = q ? 'Got the puck\u2019s key. What you play now is encrypted.' : 'That QR isn\u2019t a puck key.'; }) }] };
     },
   };
-  return { screens: S, at, player };
+  return { screens: S, at, player, playing: () => !!sounding };
 };

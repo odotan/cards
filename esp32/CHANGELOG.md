@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.411 (2026-12-25)
+
+Each Screensaver time counts from the last touch, and the first tap only brings back the light. As in web app 1.1.411, from the same shared files.
+
+- Start screensaver, Dim screen and Screen off each count from the last touch, in any order, the lowest first (Ofir 11:28). Show QR, once Extend QR time by, holds all three back while a code is on the screen or the puck is listening.
+- New defaults 5, 10, 20 and 30 seconds (11:30). Times saved before are carried over once: a changed one becomes the sum it stood for, one at its old default takes the new default, and Off stays Off.
+- On a screensaver gone dim or dark, the first tap brings the light back and the second ends the screensaver (11:33).
+- Hearing the phone, and humming in Sing, count as using the puck, so the light stays on.
+- Two old settings screens that nothing opened any more are gone from the code.
+
 ## v1.1.410 (2026-12-25)
 
 The bottom arc's whole circle is part of the zoom. As in web app 1.1.410, from the same shared files.

@@ -3695,7 +3695,28 @@ static void screen_pick_coins(lv_event_t *e) {
 }
 
 /* ---------------- settings ---------------- */
-static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_sav_on, set_sav_s, set_off_on, set_off_s, set_qr_on, set_qr_s;   /* qr: extra seconds on screens with a code */
+/* Settings > Screensaver, seconds after the last touch, each on its own: Start screensaver (dim_on, sleep_s), Dim screen (dim_s),
+   Screen off (off_on, off_s), and Show QR (qr_on, qr_s), before which none of them happens on a screen with a code. 0 is Off */
+static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_off_on, set_off_s, set_qr_on, set_qr_s;
+static int secs_near(int v) { return v <= 10 ? v : v < 23 ? (v + 2) / 5 * 5 : LV_MIN(600, (v + 5) / 10 * 10); }   /* the nearest step on the wheel */
+/* Times saved while each counted from the one before are carried over, once (shared/settings.js sleep_v): one still at its old default
+   takes the new one, a changed one becomes the sum it stood for, and a row that was Off stays Off and adds nothing. Older ones than that take the defaults, as they would have. */
+static void saver_carry(void) {
+    const int v = setting_int("sleep_v", 0); if (v >= SET_DEF_SLEEP_V) return;
+    int on[3] = { SET_DEF_DIM_ON, SET_DEF_OFF_ON, SET_DEF_QR_ON }, t[4] = { SET_DEF_SLEEP_S, SET_DEF_DIM_S, SET_DEF_OFF_S, SET_DEF_QR_S };
+    if (v == 4) {
+        static const float was[4] = SET_SLEEP_V_WAS;
+        on[0] = setting_int("dim_on", on[0]); on[1] = setting_int("off_on", on[1]); on[2] = setting_int("qr_on", on[2]);
+        const int nap = on[0] ? LV_MAX(0, setting_int("sleep_s", (int)was[0])) : 0, dim = LV_MAX(0, setting_int("dim_s", (int)was[1])),
+                  off = on[1] ? LV_MAX(0, setting_int("off_s", (int)was[2])) : 0, qr = on[2] ? LV_MAX(0, setting_int("qr_s", (int)was[3])) : 0;
+        const int had[4] = { nap, dim, off, qr }, sum[4] = { nap, nap + dim, nap + dim + off, nap + qr };
+        for (int i = 0; i < 4; i++) if (!had[i]) t[i] = 0; else if (had[i] != (int)was[i]) t[i] = secs_near(sum[i]);
+        on[0] = nap > 0; on[1] = off > 0; on[2] = qr > 0;
+    }
+    setting_save_int("dim_on", on[0]); setting_save_int("off_on", on[1]); setting_save_int("qr_on", on[2]);
+    setting_save_int("sleep_s", t[0]); setting_save_int("dim_s", t[1]); setting_save_int("off_s", t[2]); setting_save_int("qr_s", t[3]);
+    setting_erase("sav_on"); setting_erase("sav_s"); setting_save_int("sleep_v", SET_DEF_SLEEP_V);
+}
 static void settings_read(void) {
     /* Once, after the 1.2 test builds (Ofir 2026-12-25 07:06: "the colors are wrong"): 1.2 kept its palette as pal_n,
        pl0.. (light) and pd0.. (dark), over the pl keys this build reads as light and dark in turn (paln, pl0, pl1...).
@@ -3707,22 +3728,16 @@ static void settings_read(void) {
         for (int i = 0; i < 18; i++) { snprintf(k, sizeof k, "pl%d", i); setting_erase(k); snprintf(k, sizeof k, "pd%d", i); setting_erase(k); }
     }
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
-    /* Ofir 01:57: by default the screen dims after 20 s, stays dimmed another 40 s, then goes off; no screensaver
-       step (0 is off). A puck with the older timings saved takes these once; Settings can still change them. */
-    if (setting_int("sleep_v", 0) < 4) {                  /* v1.0.367's timings (Ofir: longer than the 5 s test) */
-        setting_save_int("dim_on", SET_DEF_DIM_ON); setting_save_int("dim_s", SET_DEF_DIM_S); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
-        setting_save_int("off_on", SET_DEF_OFF_ON); setting_save_int("off_s", SET_DEF_OFF_S); setting_save_int("sleep_s", SET_DEF_SLEEP_S); setting_save_int("sleep_v", 4);
-    }
+    saver_carry();
     flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
-    set_sav_on = 0; set_sav_s = setting_int("sav_s", 0);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
     if (setting_int("paln", 0) >= 2) {                     /* a palette chosen in Settings > Colours */
         pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
         for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); pal_c[i][0] = (uint32_t)setting_int(k, 0xC8D3EA); snprintf(k, sizeof k, "pl%d", 2 * i + 1); pal_c[i][1] = (uint32_t)setting_int(k, 0x1C2840); }
     }
-    set_qr_on = setting_int("qr_on", SET_DEF_QR_ON); set_qr_s = setting_int("qr_s", SET_DEF_QR_S);   /* app v1.1.396: its own switch, off at 0 */   /* Ofir, Dec 24: the screensaver on code screens too, later */
+    set_qr_on = setting_int("qr_on", SET_DEF_QR_ON); set_qr_s = setting_int("qr_s", SET_DEF_QR_S);
 }
 static void screen_settings(lv_event_t *e);
 
@@ -3861,10 +3876,6 @@ static void screen_angle(lv_event_t *e) {
     rot_paint(0);
     show(s);
 }
-/* Three steps, each on its own: dim the display after N seconds, then show the screensaver after another
-   N, then turn the display off after another N. Each counts from the step before it that is on. A tap
-   wakes the screen; that tap does nothing else. */
-static lv_obj_t *step_box[4], *step_row[4], *step_lab[4];
 /* Each step's seconds sit on a small sideways drum: the number in the middle, the ones a step lower and higher
    fading to its left and right. Drag it sideways (left for more), or tap a number at the side. */
 #define DR_W 168
@@ -3918,15 +3929,6 @@ static void drum_write(int i, const char *t, float deg) {   /* one number on it,
 static int drum_off[4], drum_x0[4], drum_moved[4];
 static int *drum_s[4], *drum_on[4];                         /* what each drum turns, and the step it turns on or off (or none) */
 static void (*drum_after)(int i);                           /* after a turn: save it and redraw */
-static int *const step_on[4] = { &set_dim_on, &set_sav_on, &set_off_on, &set_qr_on };   /* the 4th is the code screens' extra wait */
-static int *const step_s[4] = { &set_dim_s, &set_sav_s, &set_off_s, &set_qr_s };
-static const char *step_text(int i) {
-    bool before = (i >= 1 && set_dim_on) || (i == 2 && set_sav_on);   /* "another" only after a step that is on */
-    if (i == 3) return "With a QR code, wait another";   /* Ofir 22:46 */
-    if (i == 0) return "Dim after";
-    if (i == 1) return before ? "Screensaver after another" : "Screensaver after";
-    return before ? "Off after another" : "Off after";
-}
 static int drum_lo, drum_hi, drum_inc; static void (*drum_text)(char *b, size_t n, int v);   /* one wheel from drum_lo to drum_hi, drum_inc apart (below 0: from the high end), written by drum_text: Gravity, Fall time, Elasticity; drum_hi 0: the Screensaver's seconds */
 static int secs_floor = 0;                               /* Ofir 22:24, 22:46: no check marks; slide a step to 0 to turn it off */
 static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
@@ -3936,7 +3938,6 @@ static int secs_step(int v, int d) {                     /* 1-second steps up to
     if (d > 0 && v < 1) v = 1;
     return v < secs_floor ? secs_floor : v > 600 ? 600 : v;
 }
-static void dim_paint(void);
 static void drum_paint(int i) {
     secs_floor = 0;
     int v[5]; v[2] = *drum_s[i];
@@ -3979,90 +3980,6 @@ static void drum_ev(lv_event_t *e) {
         drum_after(i);
     }
 }
-static int dim_rows = 3, dim_first;                      /* the rows on the screen now: the three steps, or the code screens' row */
-static void dim_paint(void) {
-    for (int i = dim_first; i < dim_first + dim_rows; i++) {
-        drum_paint(i);
-        lv_label_set_text(step_lab[i], step_text(i));
-        lv_obj_set_style_opa(step_row[i], LV_OPA_COVER, 0);
-    }
-}
-static void dim_after(int i) { dim_paint(); }
-static void dim_done(lv_event_t *e) {
-    for (int i = 1; i < 3; i++) *step_on[i] = *step_s[i] > 0;   /* dim_on is Fall asleep now, set on its own marble */
-    setting_save_int("dim_on", set_dim_on); setting_save_int("dim_s", set_dim_s);
-    setting_save_int("sav_on", set_sav_on); setting_save_int("sav_s", set_sav_s);
-    setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
-    setting_save_int("qr_on", set_qr_on); setting_save_int("qr_s", set_qr_s);
-    screen_set_saver(NULL);
-}
-static lv_obj_t *step_tick[4];
-static void step_box_paint(int i) {                         /* Ofir 16:44: just the check mark, on or off, no circle round it */
-    bool on = *step_on[i];
-    lv_obj_set_style_bg_opa(step_box[i], LV_OPA_TRANSP, 0);
-    lv_obj_remove_flag(step_tick[i], LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_style_text_color(step_tick[i], LIGHT, 0);
-    lv_obj_set_style_text_opa(step_tick[i], on ? LV_OPA_COVER : 50, 0);
-}
-static void row_tap(lv_event_t *e) {                        /* a tap anywhere on a row but its numbers turns that step on or off */
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
-    *step_on[i] = !*step_on[i];
-    step_box_paint(i); click_play(); dim_paint();
-}
-static void check_row(lv_obj_t *s, int i, int y) {
-    lv_obj_t *row = lv_obj_create(s);                     /* a big box at the left as tall as the words and the numbers; the whole row is its button */
-    step_row[i] = row;
-    lv_obj_set_size(row, 230, 60); lv_obj_align(row, LV_ALIGN_TOP_LEFT, LCD_R - 104, y);   /* no check marks now: the rows sit in the middle */
-    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(row, 0, 0);
-    lv_obj_set_style_pad_all(row, 0, 0); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(row, row_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-    lv_obj_set_style_text_color(row, LIGHT, 0);
-    int sh = -62;                                          /* no box at the left any more */
-    lv_obj_t *box = step_box[i] = lv_obj_create(row);    /* the box itself only shows; the row takes the tap */
-    lv_obj_set_size(box, 40, 40); lv_obj_align(box, LV_ALIGN_LEFT_MID, 0, 0);
-    lv_obj_set_style_border_width(box, 0, 0);
-    lv_obj_set_style_pad_all(box, 0, 0);
-    lv_obj_remove_flag(box, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    step_tick[i] = lv_label_create(box);
-    lv_label_set_text(step_tick[i], LV_SYMBOL_OK);
-    lv_obj_set_style_text_font(step_tick[i], &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(step_tick[i], NAVY, 0);
-    lv_obj_center(step_tick[i]);
-    step_box_paint(i);
-    lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);   /* Ofir 22:46: always on; 0 is off */
-    lv_obj_t *l = step_lab[i] = lv_label_create(row);
-    lv_label_set_text(l, step_text(i));
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
-    lv_obj_set_width(l, 228); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP);
-    lv_obj_align(l, LV_ALIGN_TOP_LEFT, 62 + sh, 3);
-    lv_obj_t *d = lv_obj_create(row);                     /* the numbers alone, no wheel behind: the middle one big, the others smaller and fading */
-    lv_obj_set_size(d, 2 * ODO_R + 20, 40); lv_obj_align(d, LV_ALIGN_TOP_LEFT, 64 + sh, 24);
-    lv_obj_set_style_bg_opa(d, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(d, 0, 0); lv_obj_set_style_pad_all(d, 0, 0);
-    drum_face(d, i, ODO_R + 10, 20);
-    lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
-    lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSED, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESSING, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_RELEASED, (void *)(intptr_t)i);
-    lv_obj_add_event_cb(d, drum_ev, LV_EVENT_PRESS_LOST, (void *)(intptr_t)i);
-    lv_obj_t *u = lv_label_create(row);
-    lv_label_set_text(u, "s"); lv_obj_set_style_text_font(u, &lv_font_montserrat_20, 0);   /* seconds */
-    lv_obj_set_style_text_color(u, SOFT, 0);
-    lv_obj_align(u, LV_ALIGN_TOP_LEFT, 64 + sh + 2 * ODO_R + 20 + 8, 31);
-}
-static void screen_dim(lv_event_t *e) {
-    lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_20, 200);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 14);
-    for (int i = 0; i < 3; i++) if (!*step_on[i]) *step_s[i] = 0;   /* a step that was off shows 0 */
-    dim_first = 0; dim_rows = 4;                         /* Ofir 16:44: the code screens' extra wait is the fourth row here */
-    for (int i = 0; i < 4; i++) { drum_s[i] = step_s[i]; drum_on[i] = step_on[i]; } drum_after = dim_after; drum_hi = 0;
-    for (int i = 0; i < 4; i++) check_row(s, i, 40 + 60 * i);
-    add_back(s, dim_done);   /* the dome at the bottom */
-    dim_paint();
-    show(s);
-}
-
 static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_mic(0); esp_restart(); }
 static void stop_setup_timer(void);
 static void screen_mic_setup(void);
@@ -4505,7 +4422,8 @@ static void sg_tick(lv_timer_t *t) {
     float dt = ms / 1000.0f;
     int hz = 0, loud = mic_pitch_now(&hz);
     float top = 44, bottom = 2 * LCD_R - 44;
-    if (hz >= 80 && hz <= 1000) {                         /* a note: the marble goes to its height */
+    if (hz >= 80 && hz <= 1000) {                         /* a note: the marble goes to its height, and the screen stays lit */
+        lv_display_trigger_activity(NULL);
         float l = log2f((float)hz);
         sg_mid += (l - sg_mid) * 0.45f * dt;                  /* the range follows the voice, slowly */
         float want = LCD_R - (l - sg_mid) / 0.5f * (LCD_R - top);
@@ -4617,11 +4535,7 @@ static void pick_paint(lv_obj_t *b, bool on) {
 /* Settings > Screensaver (Ofir 2026-12-25 07:20): 1.2.20's screen of wheels, on 1.1's keys and steps. Four rows, each
    its words on two lines at the left and a wheel of seconds; the wheels all in one column down the middle of the
    puck. Slide a wheel sideways, or tap a number beside the middle; 0 is off. Each saves as it stops.
-     Start screensaver dim_on, sleep_s   the eyes fall asleep and the sleep sounds start
-     Dim screen         dim_s             then the screen dims (0: it doesn't)
-     Screen off         off_on, off_s     then it goes dark
-     Extend QR time by  qr_on, qr_s       how much longer all of it waits while a code is on the screen
-   Sleep sounds is under Settings > Sound. */
+   What each row does: set_sleep_s above, and sleep_check. */
 #define SV_X (LCD_R + STY_ROWS_WHEEL_X)                     /* the wheels' middle; their words end at SV_LAB_END, from shared/styles.js wheel.rows */
 #define SV_LAB_W 120                                        /* room for the words */
 #define SV_LAB_END (LCD_R + STY_ROWS_WORDS_X)
@@ -4755,20 +4669,6 @@ static void fps_toggle(lv_event_t *e) {
     lv_obj_remove_flag(fps_label, LV_OBJ_FLAG_CLICKABLE);
     fps_last = display_frames(); fps_busy = display_busy_us();
     fps_timer = lv_timer_create(fps_tick, 1000, NULL);
-}
-static void screen_qr_wait(lv_event_t *e) {             /* screens with a code wait longer before the screensaver starts */
-    lv_obj_t *s = new_screen();
-    lv_obj_t *t = text(s, "Screens with a code", &lv_font_montserrat_16, 220);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 40);
-    dim_first = 3; dim_rows = 1;
-    check_row(s, 3, 110);
-    lv_obj_set_x(step_row[3], 30);
-    lv_obj_t *h = text(s, "While a code is on the screen, dimming and the screensaver wait this much longer, so there's time to scan it. 0: no longer than usual.", &lv_font_montserrat_14, 250);
-    lv_obj_set_style_text_color(h, MUTED, 0);
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 186);
-    add_back(s, dim_done);
-    dim_paint();
-    show(s);
 }
 /* Letters and Flat look, toggles (Ofir 2026-12-25 09:52): a tap changes the marbles on this very screen */
 static bool letters_on(void) { return set_caps != 0; }
@@ -5725,41 +5625,36 @@ static void saver_hide(void) {
     mm_frame = mm_n ? mm[mm_n - 1].t0 + 11 : 0; mm_still = 0;
     mm_clock(); if (mm_n && !mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
 }
-/* Stages: 0 awake, 1 dimmed, 2 screensaver, 3 off. Each stage that is on starts after its seconds, counted
-   from the stage before it that is on. A touch (the idle time drops) brings the screen back. */
-static bool screen_dark(void) { return sleep_stage >= 3; }
+/* v1.1.411 (Ofir 2026-12-25 11:28): the screensaver, the dimming and the screen going off each count from the last touch on their own,
+   in any order, the lowest first; with a code on the screen none of them comes before Show QR's seconds. sleep_stage is
+   display_sleep's level: 0 lit, 1 dimmed, 2 off. Once it is off nothing more starts. A touch brings the screen back. */
+/* Ofir 11:33: on a screensaver gone dim or dark, the first tap only brings the light back (touch.c lets it press nothing) and the
+   next one ends it. saver_held: between the two; it dims and goes off again after the usual seconds from that tap. */
+static bool saver_held; static uint32_t idle_was;
+static bool screen_dark(void) { return sleep_stage >= 2; }
+static bool sleep_due(bool on, int s, uint32_t idle) {
+    return on && s > 0 && idle > (uint32_t)LV_MAX(s, keep_awake && set_qr_on ? set_qr_s : 0) * 1000;
+}
 static void sleep_check(void) {
-    for (int i = 1; i < 3; i++) if (*step_s[i] <= 0) *step_on[i] = 0;   /* 0 seconds is off (no check marks now) */
-    bool dim_step = set_dim_s > 0;                          /* app v1.1.375: dim_on is Fall asleep, dim_s 0 is no dimming */
-    if (!set_dim_on && !dim_step && !set_sav_on && !set_off_on) {
-        if (display_sleeping()) display_wake();
-        saver_hide(); sleep_stage = 0; eyes_asleep = false; return;
-    }
     /* Ofir 01:56: a finger held still on the screen counts as using it, so the screensaver never starts under it */
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
-    uint32_t idle = lv_display_get_inactive_time(NULL), t = keep_awake && set_qr_on ? (uint32_t)LV_MAX(0, set_qr_s) * 1000 : 0, at[3];   /* a code on the screen: the extra wait first; Off adds none (app v1.1.396) */
-    /* v1.0.358 (Ofir 03:16, as in the app): the eyes fall asleep first, after sleep_s; dimming counts from then */
-    eyes_asleep = set_dim_on && idle > t + (uint32_t)set_sleep_s * 1000;
-    if (eyes_asleep) saver_show(); else saver_hide();
-    if (set_dim_on) t += (uint32_t)set_sleep_s * 1000;
-    for (int i = 0; i < 3; i++) { if (i == 0 ? dim_step : *step_on[i]) { t += (uint32_t)*step_s[i] * 1000; at[i] = t; } else at[i] = UINT32_MAX; }
-    int target = idle > at[2] ? 3 : idle > at[1] ? 2 : idle > at[0] ? 1 : 0;
-    if (target < sleep_stage) {                            /* woken: the light comes back */
-        sleep_stage = target;
-        if (display_sleeping() && target == 0) display_wake();
-        return;
-    }
-    if (target > sleep_stage) {
-        sleep_stage = target;
-        if (target == 1) display_sleep(1); else if (target == 3) display_sleep(2);
-    }
+    const uint32_t idle = lv_display_get_inactive_time(NULL);
+    const int target = sleep_due(set_off_on, set_off_s, idle) ? 2 : sleep_due(true, set_dim_s, idle) ? 1 : 0;
+    if (idle < idle_was) saver_held = sleep_stage > 0;       /* touched since the last look: was it to bring the light back? */
+    idle_was = idle; saver_held = saver_held && mm_saver;
+    eyes_asleep = saver_held || sleep_due(set_dim_on, set_sleep_s, idle);
+    if (!eyes_asleep) saver_hide(); else if (target < 2) saver_show();
+    if (target == sleep_stage) return;
+    sleep_stage = target;
+    if (target) display_sleep(target); else if (display_sleeping()) display_wake();   /* woken: the light comes back */
 }
 
 void ui_poll(void) {
     sound_event e;
     sleep_check();
     while (xQueueReceive(sound_q, &e, 0) == pdTRUE) {
+        if (e.kind == SOUND_PROGRESS || e.kind == SOUND_DONE) lv_display_trigger_activity(NULL);   /* hearing the phone counts as using it */
         if (e.kind == SOUND_PROGRESS && listen_mode == LISTEN_TEST) {
             int64_t now = esp_timer_get_time();
             if (e.id != test_cur_id) { test_cur_id = e.id; test_t0 = now; }   /* a new message starts its own clock */

@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-25, after v1.1.410)
+# Puck firmware: handoff (2026-12-25, after v1.1.411)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.410, one commit, web + esp32/,
-  release/puck-v1.1.410.bin, sha256 5dcd53bdf708057ed592e199d0177680d111dac3d301f5f515c3cb2eea6880b1.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.411, one commit, web + esp32/,
+  release/puck-v1.1.411.bin, sha256 06eefcfc037d8b1627c0d6d4eca51c37fea1412ccd5b9eccae789bb07cb53595.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,11 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.411 changed
+- Screensaver times: sleep_due/sleep_check in ui.c, sleepTick/poke in js/circle.js. sleep_stage is now display_sleep's level (0, 1 dim, 2 off). saver_held / held: between the first tap (light) and the second (ends it). saver_carry / saverCarry: older saved times, once (sleep_v 5).
+- A web screen with a QR code is marked code: true (circle-wallet.js); the puck's have keep_awake.
+- Tests: render11/so.inc, and phrase-to-seed-tools/puck12/sleep-order.mjs with SLEEPS=1. whole.mjs keeps every other web test awake.
 
 ## What 1.1.410 changed
 - The bottom arc's whole circle in the zoom: zoom_arc_make/zoom_arc_place beside the growing marble, arc_up / mm_arc_up = the next screen's arc is in place already, only its word fades in. Web: zoomArc() in circle.js. Test: tests/host/render11/za.inc and phrase-to-seed-tools/puck12/zoom-arc.mjs.
@@ -120,7 +125,7 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
   chord(); Back is a drawn chevron like the app's.
 - No small round Back or X anywhere: add_back() makes the bottom arc and lifts ROUND_RESTS buttons onto it
   (ARC_REST_K 0.78 size). arc_back_and() splits the arc: Back left, a word right (seed screens: Next).
-- Screensaver: title and row words from menu.js; qr_on is its own switch (Off adds no wait), defaults from settings.js.
+- Screensaver: title and row words from menu.js; qr_on is its own switch, defaults and what each time means from settings.js.
 
 ## Open
 - Screens not yet in menu.js still use the puck's own colour order (mm_pick_colour): Create a wallet and its

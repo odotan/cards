@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.411 (2026-12-25)
+Each Screensaver time counts from the last touch, and the first tap only brings back the light.
+
+- Start screensaver, Dim screen and Screen off each count from the last touch, on their own and in any order (Ofir 11:28: "whatever is the lowest is actually what happens first"). Nothing is added up any more. Once the screen is off, nothing more starts until a touch.
+- Extend QR time by is now Show QR. While a QR code is on the screen, none of the three happens until that many seconds after the last touch. The codes on the circle's own screens count too, which they didn't since 1.1.403, and so does the camera looking for one.
+- New defaults (11:30): Start screensaver 5, Dim screen 10, Screen off 20, Show QR 30. A time you changed yourself becomes the sum it stood for, at the nearest step on the wheel. One still at its old default takes the new one, and a row that was Off stays Off.
+- On a screensaver gone dim or dark, the first tap brings the light back and the second ends the screensaver (11:33). Without a second tap it dims and goes off again, counted from that tap. In every other case one tap is enough, and no waking tap presses what is under it.
+- Playing to the puck, and holding a finger on the screen, count as using it.
+- Puck 1.1.411 does the same: esp32/release/puck-v1.1.411.bin (sha256 06eefcfc037d8b1627c0d6d4eca51c37fea1412ccd5b9eccae789bb07cb53595).
+
 ## v1.1.410 (2026-12-25)
 The bottom arc's whole circle is part of the zoom.
 
