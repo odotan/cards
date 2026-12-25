@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.0.346 (2026-12-25)
+The zoom into a screen is fast and light, and Colors is now in the circle (Ofir 02:21 to 02:52):
+- **Fast zoom:** opening a screen and going Back now take about a third of a second, down from over half a second. The zoom runs on real time, so a slow frame can't stretch it out the way it stretched to 10 or 20 seconds before. A tap opens a marble after 0.25 seconds, down from 0.3.
+- **Light frames:** while the view zooms or you pinch, the soft shadows under the circle and the marbles are not drawn, since a blurred shadow under a circle many times the screen's size was the heaviest part of each frame. The hidden keyboard buttons only move when a marble really moves, and the drawing is at most twice the screen's pixel size.
+- **Colors:** each palette pair is a marble in its own colours. Tap one to open it as a circle in that colour, with Card color and Writing color marbles that open the colour picker, the contrast for QR codes, and Remove. The Colors screen also has Use these colors, Add a color, Make a palette and Default colors.
+- **Make a palette:** it shows seven pairs as small marbles, with a marble to switch between Open Color and Tailwind, Another one, and Use this palette.
+
 ## v1.0.345 (2026-12-25)
 Three changes from Ofir's notes at 02:31 and 02:41:
 - **Opening a screen is a camera zoom:** tapping a marble now zooms the whole view in, centred on that marble, so the big circle and the other marbles grow too and slide off the edges, until the marble is the next screen's circle. Its name fades on the way, then the new screen's marbles drop in. Back zooms out the same way, onto the marble it came from, whose name comes back.

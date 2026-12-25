@@ -29,6 +29,28 @@
     const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; try { localStorage.setItem(STEP_KEY, String(v)); } catch (e) {}
     const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
   }
+  // v1.0.346 (Ofir 02:21): Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
+  let cw = null, cwi = 0, made = null, madeFrom = 'Open Color', madeNames = '';
+  const CT = () => (window.WALLET_UI && window.WALLET_UI.colorTools) || null;
+  function startColors() { if (!cw && window.APP_PALETTE) cw = window.APP_PALETTE.list(); }
+  function contrastLine(q) { const t = CT(); if (!t) return ''; const c = t.contrast(q[0], q[1]); return c < 7 ? 'Contrast ' + c.toFixed(1) + ' to 1: QR codes need about 7 to 1' : 'Contrast ' + c.toFixed(1) + ' to 1: QR codes scan well'; }
+  let picker = null;
+  function pickColor(k) {
+    const q = cw && cw[cwi]; if (!q) return;
+    if (!picker) { picker = document.createElement('input'); picker.type = 'color'; picker.style.cssText = 'position:fixed;left:50%;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0'; root.append(picker); }
+    picker.value = q[k]; picker.oninput = () => { q[k] = picker.value.toLowerCase(); redraw(); };
+    picker.click();
+  }
+  async function rollPalette() {
+    const t = CT(); if (!t) return; made = null; madeNames = 'Loading…'; redraw();
+    try {
+      const hues = (await t.loadSet(madeFrom)).slice(), pick = [];
+      while (pick.length < 7 && hues.length) pick.push(hues.splice(Math.floor(Math.random() * hues.length), 1)[0]);
+      made = pick.map(h => { const pp = h.light[Math.random() < .5 ? 0 : 1]; let kk = h.dark.find(d => t.contrast(pp, d) >= 7) || h.dark[0]; for (let n = 0; t.contrast(pp, kk) < 7 && n < 20; n++) kk = t.deeper(kk); return [pp, kk]; });
+      madeNames = pick.map(h => h.name).join(', ');
+    } catch (e) { madeNames = 'Couldn’t load the color set'; }
+    if (stack[stack.length - 1] === 'make') show();
+  }
   const S = {
     home: () => ({ zoom: 1.1, title: 'PHRASE TO SEED', sub: txt() ? 'A wallet is open' : 'Your words make the wallet', balls: [
       txt() ? { label: 'Your wallet', r: 88, c: 0, act: showCards } : { label: 'Create a wallet', r: 92, c: 0, go: 'create' },
@@ -36,9 +58,24 @@
       txt() ? { label: 'I have a wallet', r: 56, c: 3, act: () => replaceThen('have') } : { label: 'Scan watch key', r: 62, c: 1, act: scan },
       txt() ? { label: 'Scan watch key', r: 52, c: 1, act: scan } : { label: 'Settings', r: 50, c: 4, go: 'settings' },
     ].concat(txt() ? [{ label: 'Settings', r: 46, c: 4, go: 'settings' }] : []), eyes: true }),
+    colors: () => ({ zoom: 1.75, title: 'COLORS', sub: 'Tap a color to change it', balls: (cw || []).map((q, i) => ({ label: 'Color ' + (i + 1), r: 40, pair: q, go: 'color', pre: () => { cwi = i; } }))
+      .concat([
+        { label: 'Use these colors', r: 52, c: 0, act: () => { if (cw && window.APP_PALETTE && window.APP_PALETTE.save(cw)) { cw = null; location.reload(); } } },
+        { label: 'Add a color', r: 40, c: 2, go: 'color', pre: () => { const q = cw[cw.length - 1]; cw.push([q[0], q[1]]); cwi = cw.length - 1; } },
+        { label: 'Make a palette', r: 44, c: 3, go: 'make', pre: () => { made = null; madeNames = 'Loading…'; setTimeout(rollPalette, 0); } },
+        { label: 'Default colors', r: 38, c: 1, act: () => { if (window.APP_PALETTE) { cw = window.APP_PALETTE.defaults(); show(); } } }]) }),
+    color: () => { const q = (cw && cw[cwi]) || ['#C8D3EA', '#1C2840']; return { zoom: 1.4, title: 'COLOR ' + (cwi + 1), sub: contrastLine(q), tintPair: q, balls: [
+      { label: 'Card color', r: 56, pair: [q[0], q[1]], act: () => pickColor(0) },
+      { label: 'Writing color', r: 56, pair: [q[1], q[0]], act: () => pickColor(1) }]
+      .concat(cw && cw.length > 2 ? [{ label: 'Remove', r: 40, c: 1, act: () => { cw.splice(cwi, 1); goBack(); } }] : []) }; },
+    make: () => ({ zoom: 1.6, title: 'MAKE A PALETTE', sub: madeNames, foot: 'Seven pairs from a well-known open color set', balls: (made || []).map((q, i) => ({ label: '', r: 30, pair: q }))
+      .concat([
+        { label: madeFrom === 'Open Color' ? 'Open Color' : 'Tailwind', note: 'Tap to switch', r: 46, c: 2, act: () => { madeFrom = madeFrom === 'Open Color' ? 'Tailwind' : 'Open Color'; rollPalette(); } },
+        { label: 'Another one', r: 42, c: 4, act: rollPalette },
+        { label: 'Use this palette', r: 52, c: 0, act: () => { if (made) { cw = made.map(q => q.slice()); made = null; goBack(); } } }]) }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ zoom: 1.7, title: 'SETTINGS', balls: [
-      { label: 'Colors', r: 64, c: 4, act: colors },
+      { label: 'Colors', r: 64, c: 4, go: 'colors', pre: startColors },
       { label: 'Offline copy', r: 58, c: 2, act: () => ui('openDownload') },
       { label: 'Sound test', r: 52, c: 1, act: () => { const b = $('w_soundTest'); if (b) b.click(); } },
       { label: 'Phrase or seed?', r: 54, c: 3, act: () => ui('openExplainer') },
@@ -122,7 +159,7 @@
   const visible = () => root && !root.classList.contains('cz_off');
   function size() {
     if (!root) return;
-    DPR = Math.min(3, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1);   // v1.0.346: 2 is sharp on any phone, and a third less to draw than 3 W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     unit = Math.min(W, 480, H * .62);
     const z = cur ? cur.zoom : 1.2; Dto = Dmax(z); D = Dto; Dfrom = Dto; zt = 1; layoutEditor();
@@ -142,6 +179,8 @@
   }
   function theme() {
     const c = tints[stack.length - 1]; if (c === null || c === undefined) return null;
+    if (cur && cur.tintPair) return { c: -1, paper: cur.tintPair[0], ink: cur.tintPair[1] };
+    if (Array.isArray(c)) return { c: -1, paper: c[0], ink: c[1] };
     const P = pal(), [paper, ink] = P[c % P.length]; return { c: c % P.length, paper, ink };
   }
   function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); }
@@ -176,10 +215,14 @@
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
   }
+  // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
+  // circle) and the hidden keyboard buttons don't move, so each frame is light
+  const busy = () => !!(grow || shrink || pinch);
   let grow = null, cameIn = false;   // v1.0.327 (Ofir 22:33), v1.0.337: a tapped marble moves to the middle and grows into the next screen's circle
   function press(b) {
+    if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
-    if (b.go) go(b.go, b.c); else if (b.act) b.act();
+    if (b.go) go(b.go, b.pair || b.c); else if (b.act) b.act();
   }
 
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ---------- */
@@ -307,7 +350,7 @@
     }
     x.setTransform(DPR * csc, 0, 0, DPR * csc, DPR * ox, DPR * oy);
     drawNests(D / 2);
-    x.save(); x.globalAlpha = Math.min(1, intro * 2.5); x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12;
+    x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (!busy()) { x.shadowColor = '#1c284066'; x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const th = theme(), g = x.createRadialGradient(cx - R * .25, cy - R * .35, 10, cx, cy, R); if (th) { const pc = hx(th.paper); g.addColorStop(0, mix(pc, [255, 255, 255], .35)); g.addColorStop(1, mix(pc, [0, 0, 0], .1)); } else { g.addColorStop(0, NAVY_LIGHT); g.addColorStop(1, NAVY); } circGrad = g; x.fillStyle = g; x.fill(); x.restore();
     x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -336,14 +379,14 @@
     for (const b of order) {
       const fadeOthers = 1; x.globalAlpha = 1;
       const r = b.r * (b === down ? .94 : 1);
-      if (b.el) { const sx = cx + (b.x - b.r - cx) * uz, sy = cy + (b.y - b.r - cy) * uz; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = (2 * b.r * uz) + 'px'; }
+      if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz), sy = Math.round(cy + (b.y - b.r - cy) * uz), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) {
         x.strokeStyle = INK; x.lineWidth = 2.2; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2); x.stroke();
         x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(b.x + r * .12, b.y - r * .34); x.lineTo(b.x - r * .22, b.y); x.lineTo(b.x + r * .12, b.y + r * .34); x.stroke(); x.globalAlpha = 1; continue;
       }
-      let ci = b.c % P.length; if (ci === sc && !(grow && b === grow.b)) ci = (ci + 1) % P.length;   // a marble never takes its own screen's colour
-      const [paper, ink] = P[ci], pc = hx(paper);
-      x.save(); x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
+      let ci = (b.c || 0) % P.length; if (ci === sc && !(grow && b === grow.b)) ci = (ci + 1) % P.length;   // a marble never takes its own screen's colour
+      const [paper, ink] = b.pair || P[ci], pc = hx(paper);
+      x.save(); if (!busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       const sg = x.createRadialGradient(b.x - r * .3, b.y - r * .35, r * .05, b.x, b.y, r); sg.addColorStop(0, mix(pc, [255, 255, 255], .35)); sg.addColorStop(1, mix(pc, [0, 0, 0], .1)); x.fillStyle = sg; x.fill(); x.restore();
       const px = b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.font = font('600', px); caps(capsOn());
       const L = wrap(capsOn() ? b.label.toUpperCase() : b.label, r * 1.5), lh = px * 1.2 * k(); let y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 : 0);
@@ -356,15 +399,15 @@
   }
   function loop(t) {
     if (!visible()) { running = false; return; }
-    const dt = Math.min(.033, (t - (last || t)) / 1000); last = t; lastDt = dt;
+    const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
     if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / .7); if (intro >= 1) show(); }
     else {
-      if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + dt / .45); D = Dfrom + (Dto - Dfrom) * ease(zt); }
+      if (zt < 1) { zt = calm ? 1 : Math.min(1, zt + raw / .3); D = Dfrom + (Dto - Dfrom) * ease(zt); }
       if (grow) {
-        grow.t = Math.min(1, grow.t + dt / .55); const g = grow.b;
-        if (grow.t >= 1) { const name = g.go, c = g.c; grow = null; cameIn = true; go(name, c); }
+        grow.t = Math.min(1, grow.t + raw / .32); const g = grow.b;
+        if (grow.t >= 1) { const name = g.go, c = g.pair || g.c; grow = null; cameIn = true; go(name, c); }
       }
-      if (shrink) { shrink.t = Math.min(1, shrink.t + dt / .55); if (shrink.t >= 1) shrink = null; }
+      if (shrink) { shrink.t = Math.min(1, shrink.t + raw / .32); if (shrink.t >= 1) shrink = null; }
       age += dt;
       for (let i = 0; i < 4; i++) step(dt / 4);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) showCards(); }
@@ -392,7 +435,7 @@
   let blank = null, lastTap = 0, pendingPress = null;
   function tapped() {
     const n = performance.now();
-    if (n - lastTap < 300) { lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; } setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100)); return true; }
+    if (n - lastTap < 250) { lastTap = 0; if (pendingPress) { clearTimeout(pendingPress); pendingPress = null; } setZoom(uz >= 2.99 ? 1 : uz * (1 + tapStep() / 100)); return true; }
     lastTap = n; return false;
   }
   function pup(e) {
@@ -404,7 +447,7 @@
       let vx = (a - o[1]) / t, vy = (c - o[2]) / t; const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp; }
       b.vx = vx; b.vy = vy; b.glide = Math.min(1.1, .45 + sp / (3000 * k()));
     }
-    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped()) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 300); }
+    drag = null; down = null; if (quick) { b.vx = b.vy = 0; if (!tapped()) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 
   /* ---------- in and out ---------- */
