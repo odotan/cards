@@ -2,6 +2,9 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.382 (2026-12-25)
+All three cameras are always on screen (Ofir 04:08), on every camera view: 0.5 and 1 side by side, and the front camera button right under them. Switching to the front camera no longer hides 0.5 and 1, so any one goes straight to any other. The one in use has the grey circle: 0.5x or 1x for the back lenses, or the front camera button when the selfie camera is on.
+
 ## v1.1.381 (2026-12-25)
 Free zoom (Ofir 04:03):
 - **Round your fingers:** a pinch now zooms round the point between your fingers and moves with them, not always round the middle.

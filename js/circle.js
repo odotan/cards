@@ -364,6 +364,7 @@
         '.w_camB span::after{content:none' + I + '}' +
         '.w_camB.w_sel{width:' + (on.size || 40) + 'px' + I + ';height:' + (on.size || 40) + 'px' + I + ';background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + ';font-size:' + (on.font_px || 13) + 'px' + I + '}' +
         '.w_camB.w_sel span::after{content:"' + (on.mark || 'x') + '"' + I + '}' +
+        '.w_flip{background:' + (off.background || 'transparent') + I + ';color:' + (off.colour || '#fff') + I + '}.w_flip.w_sel{background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + '}' +
         '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;background:' + (vl.background || '#EEF2FA') + ';border-radius:' + (vl.radius || 9) + 'px}';
       document.head.append(css); } catch (e) {}
     back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Circle view'); back.title = 'Circle view';

@@ -169,3 +169,7 @@
 #w_sheet .w_colorPrev { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; }
 #w_sheet .w_colorRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
 #w_sheet .w_colorRow input { width: 64px; height: 44px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+
+/* v1.1.382 (Ofir 04:08): on every camera view the front camera button sits right under the 0.5 and 1 lenses */
+#w_sheet .w_cams { bottom: 64px; }
+#w_sheet .w_flip { right: auto; left: 50%; transform: translateX(-50%); bottom: 14px; }

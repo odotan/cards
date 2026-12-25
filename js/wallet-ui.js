@@ -261,7 +261,7 @@
     /* v1.0.272: the lenses look like the iPhone Camera app's: small round buttons at the bottom with 0.5 and 1, the one
        in use larger with an x (1x). A switch button at the bottom right turns to the front camera and back. */
     const pick = el('div', 'w_cams'); pick.hidden = true;
-    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', 'Switch between the front and back camera');
+    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', 'Front camera');
     flip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
       + '<path d="M8.5 7.5l1.2-2h4.6l1.2 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/>'
       + '<path d="M9 12.2a3 3 0 0 1 5.4-1.4M15 13.8a3 3 0 0 1-5.4 1.4"/><path d="M14.6 9.6v1.4h-1.4M9.4 16.4V15h1.4"/></svg>';
@@ -306,7 +306,8 @@
       const facing = (track.getSettings && track.getSettings().facingMode) || '';
       mirrored = facing === 'user' || kindOf(track.label || '') === 'front'; setView();
       if (!mirrored) lastBack = current;
-      pick.hidden = mirrored || pick.children.length < 2;
+      pick.hidden = pick.children.length < 2;   // v1.1.382 (Ofir 04:08): the lenses stay on screen with the front camera too
+      flip.classList.toggle('w_sel', mirrored);
       video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
       tune(); showInfo(true);
@@ -338,7 +339,7 @@
         b.onclick = e => { e.stopPropagation(); picked = true; if (d.deviceId !== current) open(d.deviceId).catch(() => {}); };
         pick.append(b);
       });
-      pick.hidden = mirrored || back.length < 2;
+      pick.hidden = back.length < 2;
       // Start on the main camera (Safari often starts on a "dual" camera that switches lenses by itself), or on the
       // ultra-wide for the puck's small key code, which it focuses on closer (v1.0.271).
       const first = (prefer === 'ultra' && back.find(d => named && kindOf(d.label) === 'ultra')) || back.find(d => named && kindOf(d.label) === 'main');
