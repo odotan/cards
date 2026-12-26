@@ -21,17 +21,17 @@ main { padding: 3vh 0 60px }
 .him { position: absolute; left: 50%; top: 7%; width: 30%; transform: translateX(-50%); transition: width .5s, top .5s }
 .him svg { display: none; width: 100% } .him[data-mood=good] .good, .him[data-mood=work] .work, .him[data-mood=care] .care { display: block }
 .him g path { transition: transform .3s }
-.less .him { width: 19%; top: 6% }
-.say { position: absolute; left: 12%; right: 12%; top: 46%; transition: top .5s } .less .say { top: 31% }
+.less .him { width: 15%; top: 5% }
+.say { position: absolute; left: 12%; right: 12%; top: 46%; transition: top .5s } .less .say { top: 24.5% }
 h1 { font-size: 1.75em; line-height: 1.15; font-weight: 600; margin: 0 0 .35em } .say p { margin: 0 auto; max-width: 25em }
 .big { font-size: 3em; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: .1em }
-.draw { height: calc(var(--s) * .23); margin: .7em auto 0; display: block }
+.draw { height: calc(var(--s) * .2); margin: .6em auto 0; display: block }
 .steps { list-style: none; margin: .5em 0 0; padding: 0; display: flex; justify-content: center; gap: 1.2em } .steps li { width: 9em } .steps svg { height: calc(var(--s) * .13); display: block; margin: 0 auto .4em }
 .round { position: absolute; left: 0; right: 0; bottom: 6%; display: flex; justify-content: center; align-items: center; gap: 4% }
 button { font: inherit; font-weight: 600; border: 0; cursor: pointer; color: var(--go-ink); background: var(--go) }
 .round button { width: 25%; aspect-ratio: 1; border-radius: 50%; font-size: 1.2em; line-height: 1.1; padding: .4em; transition: transform .15s; box-shadow: inset 0 -.5em 1em #0000001c, inset 0 .35em .7em #ffffff30 } .round button:hover { transform: scale(1.04) } .round button:active { transform: scale(.96) }
 .round .second { width: 18%; font-size: 1em; color: var(--side-ink); background: var(--side) }
-.round:has(button + button) { bottom: 8% }
+.round:has(button + button) { bottom: 8% } .less .round button { width: 19% } .less .round .second { width: 15% }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px } .glass :focus-visible { outline-color: var(--b) }
 .below { max-width: 480px; margin: 18px auto 0; padding: 0 18px }
 summary { cursor: pointer; font-weight: 600; padding: 12px } details > div { text-align: left }
@@ -110,7 +110,7 @@ function again() { if (last && last.connected !== false) it.run(last, 'again'); 
 async function self(port) { if (it.calm() || state === 'confirm') return; last = port; await wait(1500); if (!it.calm()) it.run(port, 'self'); }
 addEventListener('beforeunload', e => { if (state === 'writing') e.preventDefault(); });
 const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
-if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.1.452', part: .43, yes() {} });
+if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, how: '', yes() {} });
 else if (!navigator.serial) show('browser');
 else { show('ready'); navigator.serial.addEventListener('connect', e => { if (ours(e.target)) self(e.target); }); navigator.serial.getPorts().then(p => { p = p.filter(ours); if (p.length === 1) self(p[0]); }); }
 $('list').addEventListener('toggle', async () => {

@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.459 (2026-12-26)
+
+On jonemo.com/install nothing stands on top of anything any more: the picture of the board and the steps with the BOOT button have their own room above the round buttons.
+
 ## v1.1.458 (2026-12-26)
 
 It's Jonemo everywhere now, and jonemo.com/install puts the software on it.
