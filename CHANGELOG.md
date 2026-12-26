@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.451 (2026-12-26)
+
+A newer picture for a shared link.
+
+- **Whoever is sent jonemo.com** now sees Jonemo with the coins, a poem in turquoise and an open Ethereum address dropped around him, some lying over others, as they fall in the app (Ofir 2026-12-26 17:17: "in the app they kind of drop onto each other randomly. So do something like that"; 17:20: "let's do one").
+- The app itself is as it was in 1.1.450.
+
 ## v1.1.450 (2026-12-26)
 
 Jonemo has a new look, a code is in the center of its circle, and every coin opens in white on its own color.
