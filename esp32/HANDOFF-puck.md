@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.421)
+# Puck firmware: handoff (2026-12-26, after v1.1.422)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.421, one commit, web + esp32/,
-  release/puck-v1.1.421.bin, sha256 09e260838491537706dab5784bc62e0f1637481ffa1c1cd3865503ce4271d15d.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.422, one commit, web + esp32/,
+  release/puck-v1.1.422.bin, sha256 b7ebb146849e9f1d0c14590abe31ab8355740aa64cde9b8f3c942a264ceda370.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,9 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.422 changed
+- An arc always reaches the rim: dome_edge() and bottom_arc.edge_px are gone; web toRim() clips a pixel past the circle. outer_circle.line_px is the web's line round the 10 times circle.
 
 ## What 1.1.421 changed
 - No arrows: dome_back() draws only the page's name or the small eyes; a swipe up from the arc is Back. My colors: myc_dots, shared/styles.js palette_dots. Home is on shared/menu.js bottom_arc.no_back; row_is_dome() and message arcs are gone. Tests na.c, ar.c, walk12.c.

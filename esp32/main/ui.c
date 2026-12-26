@@ -560,16 +560,8 @@ static void dome_rise_exec(void *o, int32_t v) {           /* v: ms since the sc
     lv_obj_set_y(o, (int32_t)lrintf(2 * LCD_R + (DOME_TOP - 2 * LCD_R) * dome_ease((uint32_t)v)));
     dome_words_opa(o, dome_fade((uint32_t)v));
 }
-/* The circle's own colour stays as a thin stroke all the way round, across the arc too, as in the web app since 1.1.402: without
-   it the arc ran into the glass's edge and looked bitten off instead of a piece of a circle (Ofir 2026-12-25 10:59). The colour
-   is kept on the arc itself, as its unused outline's. */
-static void dome_edge_draw(lv_event_t *e) {
-    lv_obj_t *b = lv_event_get_target(e); lv_draw_arc_dsc_t d; lv_draw_arc_dsc_init(&d);
-    lv_area_t a; lv_obj_get_coords(lv_obj_get_screen(b), &a); d.center.x = a.x1 + LCD_R; d.center.y = a.y1 + LCD_R; d.radius = LCD_R; d.width = STY_DOME_EDGE_PX;
-    d.start_angle = 45; d.end_angle = 135; d.color = lv_obj_get_style_outline_color(b, 0); lv_draw_arc(lv_event_get_layer(e), &d);
-}
-static lv_color_t sheen_at(int y);
-static void dome_edge(lv_obj_t *b, lv_color_t c) { lv_obj_set_style_outline_color(b, c, 0); lv_obj_add_event_cb(b, dome_edge_draw, LV_EVENT_DRAW_MAIN_END, NULL); }
+/* The arc reaches the glass's rim: no line of the screen's colour under it (Ofir 2026-12-26 03:46: "an arc area button should always
+   reach all the way to the end, because it extends beyond the end of the screen"; there was one from 1.1.409 to 1.1.421). */
 static void dome_rise(lv_obj_t *b) {
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, b); lv_anim_set_exec_cb(&a, arc_up ? dome_word_exec : dome_rise_exec);
     const int from = arc_up ? DOME_WORD_MS : 0; lv_anim_set_values(&a, from, STY_DOME_DELAY_MS + STY_DOME_RISE_MS); lv_anim_set_duration(&a, STY_DOME_DELAY_MS + STY_DOME_RISE_MS - from);
@@ -597,7 +589,7 @@ static lv_obj_t *arc_make(lv_obj_t *s, lv_event_cb_t cb, bool quiet) {
     lv_obj_t *b = act_base(s, DOME_R, cb, LV_EVENT_CLICKED, quiet);
     lv_obj_set_pos(b, LCD_R - DOME_R, DOME_TOP);
     const arc_to to = arc_leads(cb, quiet ? LIGHT : NAVY); dome_colours(b, &to);
-    arc_scr = s; dome_edge(b, quiet ? LIGHT : sheen_at(345));
+    arc_scr = s;
     dome_word_place(dome_back(b, &to, ARC_ROOM), DOME_TOP);
     dome_rise(b);                                          /* rises from below (Ofir 07:28), as the marbles' bottom arc */
     return b;
@@ -2874,7 +2866,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
         lv_obj_t *l = back ? dome_back(b, &to, ARC_ROOM) : lv_label_create(b);
-        if (back) { dome_word_place(l, DOME_TOP); lv_obj_set_style_opa(l, 0, 0); dome_edge(b, sheen_at(345)); }
+        if (back) { dome_word_place(l, DOME_TOP); lv_obj_set_style_opa(l, 0, 0); }
         else lv_obj_set_style_text_color(l, lv_color_hex(pc[1]), 0);
         mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };
         mm[i].bg = back ? lv_color_to_u32(to.bg) & 0xFFFFFF : pc[0]; mm[i].ink = back ? lv_color_to_u32(to.ink) & 0xFFFFFF : pc[1];
@@ -3577,7 +3569,7 @@ static void key_show(lv_event_t *e) {
     lv_obj_t *r = code_rows(s, k, n > 66 ? 4 : 3, n > 66 ? &mono_14 : &mono_16, 222, ink);
     lv_obj_add_event_cb(r, wipe_label, LV_EVENT_DELETE, NULL);
     memzero(k, sizeof k);
-    lv_obj_t *c = arc_make(s, key_hide, true); dome_edge(c, lv_color_hex(bg));
+    arc_make(s, key_hide, true);
     show(s);
     key_timer = lv_timer_create(key_timeout, 10000, NULL);
 }

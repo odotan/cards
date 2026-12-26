@@ -200,13 +200,14 @@
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; what stands in it is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, word_fade: [.35, 1], word_px: 15, eyes_px: 20, split_line: 2.6, edge_px: 3, zoom_in: .2, zoom_out: [.5, .95] }, ST.bottom_arc || {});
+  const ARC = Object.assign({ r: 1.39, top: .7333, rise_ms: 700, delay_ms: 120, word_fade: [.35, 1], word_px: 15, eyes_px: 20, split_line: 2.6, zoom_in: .2, zoom_out: [.5, .95] }, ST.bottom_arc || {});
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   function arcPlace(b, cx, cy, R) {
     const e = easeOut(Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)));
     b.x = cx; b.y = cy + ARC.top * R + b.r + (1 - e) * (1 - ARC.top) * R; b.vx = b.vy = 0;
   }
-  const EDGE = () => ARC.edge_px * k();
+  // v1.1.422 (Ofir 2026-12-26 03:46): an arc reaches all the way to the rim, a pixel of the screen past it, so that nothing of the circle behind it shows at its edge
+  const toRim = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r + 1 / Math.abs(x.getTransform().a), 0, Math.PI * 2); x.clip(); };
   // A marble with a picture on it: a line icon alone, or a coin's logo over its small name, as on the puck.
   function face(b, r, ink) {
     if (!b.tick) { CW.drawIcon(x, b.icon, b.x, b.y, r * 1.05, ink); return; }
@@ -231,7 +232,7 @@
   // it outside the marble, drawn before the marble; it goes as the marble becomes the screen. Back runs it the other way
   function zoomArc(b, r, fill, e, behind) {
     const ar = ARC.r * r, ay = b.y + (ARC.top + ARC.r) * r, a0 = x.globalAlpha, a = Math.min(1, e / ARC.zoom_in) * (behind ? 1 - easeOut(Math.max(0, Math.min(1, (e - ARC.zoom_out[0]) / (ARC.zoom_out[1] - ARC.zoom_out[0])))) : 1); if (a <= 0) return;
-    x.save(); if (!behind) { x.beginPath(); x.arc(b.x, b.y, r * (1 - ARC.edge_px / 195), 0, Math.PI * 2); x.clip(); }
+    x.save(); if (!behind) toRim(b.x, b.y, r);
     x.globalAlpha = a0 * a; x.beginPath(); x.arc(b.x, ay, ar, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, ay, ar, fill); x.fill(); overGlass(b.x, ay, ar, fill); x.restore();
   }
   // v1.1.414 (Ofir 11:47: "the back arrow should tell you which page you're going back to"): the arc shows where it leads, the two
@@ -251,7 +252,7 @@
   function drawArc(b, cx, cy, R) {
     const [fill, on] = arcPair(), own = pairOf(tints[stack.length - 1]), go2 = [own[1], own[0]];
     const e = Math.max(0, Math.min(1, b.rise === undefined ? 1 : b.rise)); if (e <= 0) return;
-    x.save(); x.beginPath(); x.arc(cx, cy, R - EDGE() * R / (D / 2), 0, Math.PI * 2); x.clip();   // v1.1.402 (Ofir 09:26): the circle's own colour stays as a stroke all the way round, across the arc too
+    x.save(); toRim(cx, cy, R);
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent'; overGlass(b.x, b.y, b.r, fill);
     const f = ARC.word_fade, a = b.word !== undefined ? b.word : Math.max(0, Math.min(1, (e - f[0]) / (f[1] - f[0]))), top = b.y - b.r, my = (top + cy + R) / 2;
@@ -878,13 +879,13 @@
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
   // around it, and past that the page. No other circles.
-  const OUTER_X = (ST.outer_circle || {}).scale || 10;
+  const OUTER_X = (ST.outer_circle || {}).scale || 10, OUTER_LINE = (ST.outer_circle || {}).line_px || 3;
   function drawNests(R, scale) {
     const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
     const pc = hx(BACK_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
     const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = g; x.fill();
-    // v1.1.404 (Ofir 10:16: "there's no 10 times circle now"): it is the page's own light colour, so it has a line round it in the dark one, as wide on the screen as the circle's own
-    const w = EDGE() / scale; x.beginPath(); x.arc(ox, oy, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
+    // v1.1.404 (Ofir 10:16: "there's no 10 times circle now"): it is the page's own light colour, so it has a line round it in the dark one
+    const w = OUTER_LINE * k() / scale; x.beginPath(); x.arc(ox, oy, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
   }
   // v1.0.349 (Ofir 02:59): a screen is drawn inside the real screen it came from, so after zooming into Create a wallet the
   // blue first screen and its other marbles are still around it. Each level is mapped so that the marble you tapped is
@@ -911,7 +912,7 @@
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
         if (isDoor(b, stack[L + 1])) continue;
-        if (b.back) { x.save(); x.beginPath(); x.arc(cx, cy, r - EDGE() * r / (D / 2), 0, Math.PI * 2); x.clip(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcPair(L)[0]; x.fill(); overGlass(b.x, b.y, b.r, arcPair(L)[0]); x.restore(); continue; }
+        if (b.back) { x.save(); toRim(cx, cy, r); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcPair(L)[0]; x.fill(); overGlass(b.x, b.y, b.r, arcPair(L)[0]); x.restore(); continue; }
         const pp = b.pair || P[(b.c || 0) % P.length];
         x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         fillBall(b.x, b.y, b.r, pp[0], 1, false, !!b.tick);

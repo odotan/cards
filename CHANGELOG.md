@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.422 (2026-12-26)
+The bottom arc reaches all the way to the edge of the circle.
+
+- The thin line of the screen's own color under the arc is gone, on every screen, in the zooms and in the view from outside (Ofir 03:46: 'an arc area button should always reach all the way to the end, because it extends beyond the end of the screen').
+- An address moved by a finger is drawn up to the very edge too.
+- Puck 1.1.422 has the same: esp32/release/puck-v1.1.422.bin (sha256 b7ebb146849e9f1d0c14590abe31ab8355740aa64cde9b8f3c942a264ceda370).
+
 ## v1.1.421 (2026-12-26)
 No arrows anywhere, and Home is just his eyes and the marbles.
 

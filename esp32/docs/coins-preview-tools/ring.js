@@ -1,0 +1,13 @@
+const {run,ev,tap,shot,T,els,W}=require('./sim.js');const ok=(n,c,m='')=>console.log(c?'ok  ':'FAIL',n,m);
+run(.1);ev('pointerdown',0,-.6);ev('pointerup',0,-.6);run(4);els.five.onclick();run(3);
+const S=W/2-6,cv=els.c,g=()=>Buffer.from(cv.getContext('2d').getImageData(0,0,W,W).data);
+const each=(f,d=2)=>{els.dome.kids[d].onclick();for(const k of [0,1,2]){els.ring.kids[k].onclick();run(.04);f(k)}els.ring.kids[1].onclick();els.dome.kids[2].onclick()};
+each(k=>shot('r-main'+k));tap(0,-.88);run(2.6);each(k=>shot('r-up'+k));tap(0,.9);run(2.6);
+// how well each name reads: its ink against the shaded screen under it, the worst spot of its box
+const {curve,tone,rgb,rounded,RINGS,DOME,PAPER,INK,NEXT}=T.fn,lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,lum=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),con=(a,b)=>{a=lum(a);b=lum(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+const worst=(bg,ink,x0,x1,y0,y1,k,str)=>{const D=rounded(RINGS[k][1],DOME.glass);let w=99;for(let x=x0;x<=x1;x+=.01)for(let y=y0;y<=y1;y+=.01){const q=curve(x,y,D)*DOME.strengths[str],t=tone(rgb(bg),q>0?1:-1),a=Math.abs(q);w=Math.min(w,con(rgb(bg).map((v,i)=>v+(t[i]-v)*a),rgb(ink)))}return w.toFixed(1)};
+for(const [n,...a] of [['Removed coins on the arc',INK,PAPER,-.33,.33,-.9,-.82],['Your wallet',...NEXT,-.23,.23,.82,.9],['Addresses',PAPER,INK,-.22,.22,.82,.9],['REMOVED COINS title',INK,PAPER,-.37,.37,-.8,-.72],['Tap one line',INK,PAPER,-.36,.36,-.66,-.6]])console.log(n,'flat',con(rgb(a[0]),rgb(a[1])).toFixed(1),'| 2x thin/medium/thick',[0,1,2].map(k=>worst(...a,k,2)).join(' '),'| 3x',[0,1,2].map(k=>worst(...a,k,3)).join(' '));
+let low={};const seen=new Set();
+for(const c of T.all.filter(b=>b.out).concat(T.all.filter(b=>!b.out)).slice(0,16)){const a=[c.address_fill,c.address_ink];const v=[['logo',-.09,.09,-.88,-.7],['address',-.35,.35,.33,.61],['number',.59,.77,-.46,.1]].map(b=>Math.min(...[2,3].map(s=>+worst(...a,...b.slice(1),2,s))));low[c.id]=v}console.log('address screens, thick, worst of 2x and 3x: logo, address, number',JSON.stringify(low));
+const c=T.outs()[0];tap(c.x,c.y);run(2.8);
+for(const wh of [0,3]){els.wheel.kids[wh].onclick();const up=wh===3?.03:0;els.dome.kids[0].onclick();run(.05);const flat=g();for(const d of [2,3]){els.dome.kids[d].onclick();for(const k of [0,1,2]){els.ring.kids[k].onclick();run(.04);const a=g();let n=0,m=0,q=0;for(let y=Math.floor(W/2-(.6+up)*S);y<W/2+(.24-up)*S;y++)for(let x=Math.floor(W/2-.42*S);x<W/2+.42*S;x++){const i=(y*W+x)*4,e=Math.max(...[0,1,2].map(j=>Math.abs(a[i+j]-flat[i+j])));q++;if(e){n++;m=Math.max(m,e)}}console.log('code',wh?'Bottom':'Right',d+'x',k,'changed',n,'of',q,'by at most',m);if(d===2)shot('r-addr'+k+(wh?'b':''))}}}

@@ -90,7 +90,7 @@ window.CIRCLE_WALLET = function (api) {
     if (!A().kind()) return;                               // the wallet is still being worked out: its address shows when it is there
     if (car.go) { const g = car.go, t = Math.min(1, (performance.now() - g.t) / C.settle_ms); car.dy = g.from + (g.to - g.from) * (1 - Math.pow(1 - t, 3)); if (t >= 1) land(); }
     const id = [A().id(), now.coin, now.i].join(); if (!car.go && !car.held && id !== car.said) { car.said = id; api.said(sayNow()); }   // for a screen reader: the address in front, once
-    x.save(); x.beginPath(); x.arc(cx, cy, R * (1 - ST.bottom_arc.edge_px / 195), 0, Math.PI * 2); x.clip();
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip();
     const own = api.still() && x.getTransform().a, other = car.dy < 0 ? 1 : -1; put(x, sheet(now.i, R, flash.t > performance.now() ? flash.text : money(), own), cx, cy, R, car.dy); if (car.dy && there(other)) put(x, sheet(now.i + other, R, '', own), cx, cy, R, car.dy + other); x.restore();
   }
   function grabAddress(wx, wy) {                           // a finger anywhere over the arc moves the addresses up and down with it; sideways does nothing

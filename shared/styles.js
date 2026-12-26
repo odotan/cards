@@ -67,6 +67,7 @@ window.SHARED_STYLES = {
  },
  "outer_circle": {
   "scale": 10,
+  "line_px": 3,
   "edge": "base_dark",
   "colour": "base_light"
  },
@@ -315,11 +316,10 @@ window.SHARED_STYLES = {
   "split": 0.12,
   "alike": 26,
   "split_line": 2.6,
-  "edge_px": 3,
   "zoom_in": 0.2,
   "zoom_out": [0.5, 0.95],
   "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only what stands in it fades in. Back runs it the other way",
-  "edge_note": "Ofir 2026-12-25 09:26: a stroke round the whole circle, so that it reads as a full circle and the arc doesn't look bitten off its edge. The stroke is the circle's own colour, edge_px wide, just inside its edge, and the bottom arc stops at it. Web app only: on the puck the glass itself is the edge.",
+  "edge_note": "Ofir 2026-12-26 03:46: 'an arc area button should always reach all the way to the end, because it extends beyond the end of the screen': no line of the screen's own colour between an arc and the rim (there was one, from 1.1.402 to 1.1.421), on the puck and the web.",
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; where it leads fades in over word_fade of the rise: the two eyes for Home, eyes_px high, or the page's name, in the middle of the part that shows, and nothing else (Ofir 2026-12-26 03:30: no arrows, and no Welcome on Home, which has no arc: 'the eyes are what we need'). It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
  "face": {

@@ -3,6 +3,10 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.422 (2026-12-26)
+
+The bottom arc reaches all the way to the edge of the glass: the thin line of the screen's own color under it, there since 1.1.409, is gone on every screen.
+
 ## v1.1.421 (2026-12-26)
 
 No arrows anywhere, and Home is just his eyes and the marbles.

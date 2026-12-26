@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 5b2525c7509e08df25988cc00b15a20abb908470de1c29d56186c77a0a86aee7 */
+/* SHA-256 of shared/styles.js: 8074f4953e10545136a60e51087876ccfed899bb2f24fc74c77041175df86e82 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -124,7 +124,6 @@
 #define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */
 #define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
 #define STY_DOME_TOP 312   /* its top edge on the 360 px screen */
-#define STY_DOME_EDGE_PX 3   /* the circle's own colour stays this wide round its edge, across the arc too */
 #define STY_DOME_ZOOM_IN 0.200f   /* its whole circle fades in over this part of the zoom into a marble */
 #define STY_DOME_RISE_MS 700
 #define STY_DOME_DELAY_MS 120

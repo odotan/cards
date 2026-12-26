@@ -13,6 +13,33 @@ Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `
 - Glass: from 0.82, shine 0.92, width 0.035. Marbles and coins, any size: from 0.50, shine 0.80, width 0.10.
 - Strength: x 1/3, 2/3, 1.
 
+## 1b. The coins' own edge (Ofir 2026-12-26 03:39 and 03:43: "I like medium"; replaces the coins' part of the line above)
+- A second setting, Edge: Thin, Medium, Thick, starts on Medium. How wide a coin's rounded edge is, apart from the Dome strength. Coins only: the glass and all other marbles keep the numbers above.
+- w = twice the edge's share of the coin's width. from = 1 - w, shine = 1 - 0.4 w, width = 0.2 w. In parts of the coin's radius:
+
+| Edge | share of the width | from | shine | width |
+|---|---|---|---|---|
+| Thin | 1/20 | 0.90 | 0.96 | 0.02 |
+| Medium | 1/10 | 0.80 | 0.92 | 0.04 |
+| Thick | 1/4 | 0.50 | 0.80 | 0.10 |
+
+- Thin and Medium edges are only a few pixels on a small coin (radius 22: 2 and 4). Work the curve out at 3 by 3 spots inside each pixel and take their average, or the shine breaks into dots. Make each picture at the size it is drawn, not scaled from one of radius 128.
+- Preview and code: docs/coins-circle-above-preview.html, `RIMS`, `rounded()` and `soft()`.
+
+## 1c. The screen's own edge (Ofir 2026-12-26 03:44)
+- Screen edge: Thin, Medium, Thick, starts on Medium, which is the glass as it was. Apart from Coin edge and from the Dome strength. It goes for every circle that is a screen, and for one sliding in. Same rule as the coins, with the glass's own places: with k = 2 x share / 0.18, from = 1 - 2 x share, shine = 1 - 0.08 k, width = 0.035 k.
+
+| Screen edge | share of the width | from | shine | width |
+|---|---|---|---|---|
+| Thin | 1/20 | 0.900 | 0.956 | 0.019 |
+| Medium | 0.09 | 0.820 | 0.920 | 0.035 |
+| Thick | 1/6 | 0.667 | 0.852 | 0.065 |
+
+- At Thick the shading would reach the corners of an address code (0.73 of the radius). The preview fades it out in a soft band 0.05 wide around the code, so no pixel of the code or of the ground between its squares changes, at any strength. The puck needs the same: leave the code's square, and 0.01 round it, unshaded.
+- Thick touches about 56% of the glass, Medium 33% of the circle, so the puck's time for a whole screen goes up in step. Not timed.
+- Worst contrast of a name at Thick: 5.2 to 7 at 2x, 4.2 to 6 at 3x. Address letters 4.5 or more on every coin.
+- Code: `RINGS`, and the first lines of `page()`.
+
 ## 2. The color rule: two tones for any color, both its own
 - In OKLab. Light tone: lightness + 0.17, never above 0.985. Deep tone: lightness - (0.06 + 0.24 x its lightness), and half of what the light tone could not reach comes off as well.
 - The deep tone keeps its color: chroma x (1 + 0.35 L), at least 0.07 or five times its own on light colors, leaning toward its strongest part (power 0.7). Exact code in `tone()`.
