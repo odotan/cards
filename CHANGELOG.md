@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.439 (2026-12-26)
+
+A poem longer than the screen can be scrolled (Ofir 10:00: "I cannot scroll to see the bottom of the poem if it's a long poem"). Web app.
+
+- The poem has an area of its own between its name and the circles. It is written as big as fits there; when it is longer it moves with the finger and runs on a little, and a mouse wheel moves it too.
+- While there is more below, a small arrow pointing down floats over the text in the gray circle of the camera button (10:00: "with a circle around it to indicate that it's above the text"). A tap on it goes on.
+- "How do I know this is the end?" (09:59): a short line stands under the last row, and under the name it says how many lines the poem has, a line that wraps counted once. The words of a phrase have the short line too.
+- A Copy circle: the poem alone, with its lines. Pasted back it gives the same words, whatever the line breaks.
+- The circles are smaller and stand in the lower corners, so they no longer cover the poem (09:58).
+- A finger on a page that is all in sight no longer moves the whole circle away.
+
 ## v1.1.438 (2026-12-26)
 
 A new hidden wallet always has 24 words (Ofir 09:52: "it can only be 24 words... we don't want to make this easy to hack"). Web app.

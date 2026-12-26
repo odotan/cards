@@ -341,10 +341,22 @@ window.SHARED_STYLES = {
   "quiet_zone": 4,
   "note": "one QR, two at most"
  },
+ "scroll": {
+  "arrow_r": 19, "arrow_up": 12, "arrow_line": 2.2, "fade": 26, "end_w": 28, "end_h": 2, "drag": 4.5, "page": 0.75, "catch": 44,
+  "note": "A text longer than its area (js/circle-scroll.js; Ofir 2026-12-26 10:00: 'one of those small arrows pointing down near the bottom of the scroll area... with a circle around it to indicate that it's above the text'). arrow_r: the round arrow over the text, in the gray circle of picker.on; arrow_up: how far its middle is over the area's lower edge; fade: over how much a row fades where there is more past an edge; end_w, end_h: the short line under the last row, which says that this is all (09:59: 'how do I know this is the end?'); page: how much of the area a tap on the arrow goes on by; lengths in the 390 unit"
+ },
+ "keyboard": {
+  "least": 120, "edge": 8, "speed": 12,
+  "note": "While something is typed on a phone, its keyboard covers the lower part of the window (Ofir 2026-12-26 09:57: 'if I tap the text entry area, then the two buttons disappear'). The round screen moves up, and gets smaller where it must, until the text and the circles under it are in what is left. least: a window this much shorter has a keyboard on it; edge: the least room to its edges, in px; speed: how fast it gets there"
+ },
+ "clear": {
+  "gap": 3, "step": 0.94, "least": 34, "tries": 14,
+  "note": "Circles never come to rest on a text (Ofir 2026-12-26 09:58: 'some of the text is hidden by the buttons'). Where they would, they get smaller by step until they rest clear of it, gap away, but never below a radius of least; one thrown there glides back. Lengths in the 390 unit"
+ },
  "poem": {
   "wrap": "balance",
   "line_height": 1.3,
-  "gap": 0.85,
+  "gap": 0.85, "px": [19, 16], "count_y": 66, "top": 82, "low": 0.33, "use_r": 47, "other_r": 43, "copy_r": 28,
   "gap_puck": 0.5,
   "note": "Ofir 2026-12-25 08:24: a line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
