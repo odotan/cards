@@ -189,6 +189,7 @@ window.SHARED_STYLES = {
   "hint_ink": 0.55,
   "note": "Ofir 2026-12-25 09:38: a text input field that is a rectangle 'doesn't fit well with the rest of the interface'. Text you type stands straight on the circle, in its writing colour, centred, with a cursor and nothing round it or behind it"
  },
+ "add_steps": { "text_px": 16, "line": 1.25, "sign_px": 34, "beside_px": 14, "gap_px": 20, "width": 1.42, "middle": 0.06, "note": "The steps of Add to Home Screen (js/circle-add.js): each with its sign beside it, on px of a 390 wide phone; middle in parts of the circle's radius, down being more" },
  "reading": {
   "top": -0.72,
   "bottom": 0.62,

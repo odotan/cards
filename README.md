@@ -25,6 +25,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/qr.js` | Every QR code on the screen: each square a whole number of the screen's own pixels |
 | `js/circle-face.js` | His face: the eyes, eyebrows, eyelashes, nose and mouth, what he wears, the faces he makes, and the bar he stretches out into |
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
+| `js/circle-add.js` | Add to Home Screen in Settings: the browser's own question, or the steps |
 | `js/circle-pages.js` | The pages to read inside the circle: Phrase or seed, Why it is safe, Verify it, Offline copy |
 | `js/circle-sound.js` | The Sound test inside the circle |
 | `js/circle-poem.js` | Changing a word of the poem inside the circle |

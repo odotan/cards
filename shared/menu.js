@@ -168,6 +168,7 @@ window.SHARED_MENU = {
    "extras": "Extras",
    "update": "Update software",
    "factory_reset": "Factory reset",
+   "home_screen": "Add to Home Screen",
    "offline": "Offline copy",
    "sound_test": "Sound test",
    "phrase_or_seed": "Phrase or seed?",
@@ -743,6 +744,20 @@ window.SHARED_MENU = {
       "web"
      ],
      "about": "On the puck it is inside Security"
+    },
+    {
+     "id": "home_screen",
+     "label": "Add to Home Screen",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 48,
+     "on": [
+      "web"
+     ],
+     "when": "can_add",
+     "about": "Ofir 2026-12-26 18:13: 'like a home screen icon... somewhere where it makes sense and doesn't clutter'. Only where it can be done, and not once the app runs from there (js/circle-add.js)"
     },
     {
      "id": "offline",

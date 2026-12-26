@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.460 (2026-12-26)
+
+Settings has a circle that puts Jonemo on your home screen, with his face as the icon.
+
+- **Add to Home Screen.** In Chrome and Edge one tap asks and adds it. On an iPhone, an iPad and in other Android browsers it shows the three or four taps it takes, with the signs as they look there: in Safari, in Chrome for iPhone, and where only Safari can do it.
+- **Out of the way.** The circle isn't there once Jonemo runs from the home screen, nor in a browser that can't do it.
+
 ## v1.1.459 (2026-12-26)
 
 On jonemo.com/install nothing stands on top of anything any more: the picture of the board and the steps with the BOOT button have their own room above the round buttons.

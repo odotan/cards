@@ -430,9 +430,10 @@
   }
   // v1.1.395 (Ofir 07:38): the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
+  const WHEN = { can_add: () => AD.can() };                 // a circle that is only there when it can do something
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
-    return sc.items.filter(i => i.on.includes('web')).map(i => {
+    return sc.items.filter(i => i.on.includes('web') && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => i.toggle.icon ? modeFlip(i.toggle, i.label) : flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
       return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...d };
     });
@@ -466,7 +467,7 @@
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
       display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, factory_reset: { go: 'reset' },
-      offline: { go: 'offline' }, sound_test: { go: 'sound_test' },
+      offline: { go: 'offline' }, sound_test: { go: 'sound_test' }, home_screen: AD.item,
       phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' },
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
@@ -559,8 +560,8 @@
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : AW.rest(ofArc(), !!cur.turns); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
-  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // changing a word, the pages to read, and the Sound test
-  Object.assign(S, CP.screens, PG.screens, SO.screens);
+  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), AD = window.CIRCLE_ADD(PART);   // changing a word, the pages to read, the Sound test, and the home screen
+  Object.assign(S, CP.screens, PG.screens, SO.screens, AD.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
