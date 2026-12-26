@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.474",
+   "board": "big",
+   "file": "jonemo-big-v1.1.474.bin",
+   "sha256": "19e860812f167162851be5e2c8a6f96d74dfee0d39867372af281d5401cffb14",
+   "date": "2026-12-26",
+   "what": "A voice recorder under Extras, on the SD card"
+ },
+ {
+   "version": "1.1.474",
+   "board": "small",
+   "file": "jonemo-small-v1.1.474.bin",
+   "sha256": "77428795295e8adb182da94a1acb70d93f6195981ea038591c7524b61b798223",
+   "date": "2026-12-26",
+   "what": "The same as 1.1.473 to use; the number goes with the big Jonemo's"
+ },
+ {
    "version": "1.1.473",
    "board": "big",
    "file": "jonemo-big-v1.1.473.bin",

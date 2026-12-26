@@ -1,6 +1,6 @@
 set(srcs main.c boards.c crash.c boardver.c light.c dome.c globe.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c address.c guide.c guide_lv.c mono_14.c mono_16.c coin_logos.c)
 if(IDF_TARGET STREQUAL "esp32s3")         # what this family of boards draws, hears and reads with (boards.h)
-    list(APPEND srcs display.c audio_rx.cpp click.c sdcard.c)
+    list(APPEND srcs display.c audio_rx.cpp click.c sdcard.c recorder.c recfile.c)
     set(parts ggwave esp_driver_i2s esp_driver_sdmmc fatfs sdmmc esp_wifi esp_netif esp_event esp_http_server esp_http_client esp-tls mbedtls lwip)
 else()
     list(APPEND srcs display_strips.c absent.c)

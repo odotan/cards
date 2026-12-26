@@ -27,6 +27,8 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
 | `js/circle-globe.js` | the color globe behind My colors, and the maths of its colors, which the device's build uses too |
 | `js/circle-add.js` | Add to Home Screen in Settings: the browser's own question, or the steps |
+| `js/circle-extras.js` | Settings > Extras: Game, Sing and iPod, as on the device |
+| `js/click.js` | The one click: the iPod's wheel, the Game, Sing |
 | `js/circle-pages.js` | The pages to read inside the circle: Phrase or seed, Why it is safe, Verify it, Offline copy |
 | `js/circle-sound.js` | The Sound test inside the circle |
 | `js/circle-poem.js` | Changing a word of the poem inside the circle |

@@ -23,6 +23,7 @@ bool click_start(void) { return false; }
 void click_play(void) { }
 bool sd_mount(void) { return false; }
 bool sd_ok(void) { return false; }
+bool sd_check(void) { return false; }
 bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) { return false; }
 bool seed_file_write(const char *words, const char *pass) { return false; }
 bool seed_file_wipe(void) { return true; }

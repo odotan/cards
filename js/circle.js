@@ -313,7 +313,8 @@
   // distance) count as the same. If the palette runs out of colours that look different, the extra marbles take colours
   // from the default palette.
   const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  function looksSame(a, b) { const p = rgbOf(a), q = rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db) < 25; }
+  function apart(a, b) { const p = rgbOf(a), q = rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); }
+  const looksSame = (a, b) => apart(a, b) < 25;
   // v1.1.398: a marble's colours remember which palette colour they are and which look, so a palette picked in Colors
   // recolours the screens already open too (Ofir 08:31: "it looks like the palettes are not doing anything": the
   // Palettes screen and the ones under it kept the old palette's colours until they were opened again)
@@ -451,7 +452,7 @@
       display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { practice: { go: 'practice' }, about: { go: 'about' }, classic: { act: classic } }) }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: MENU.screens.display.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
@@ -533,16 +534,18 @@
   }
   const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
   const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixY = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big);   // what has a place of its own over the arc makes room for it
-  const arcAt = () => { ARC.top = AW.rest(ofArc(), !!cur.turns); };   // a screen's arc has its height from the start
+  const arcRestAt = () => cur.bare ? ARC.gone : AW.rest(ofArc(), !!cur.turns);   // bare: a page with no arc, which needs the whole glass; the arc goes out past the edge
+  const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
   function padTell(raw) {
     if (!padTip.told && AW.shows(ofArc()) === 1) { padTip.told = true; let n = 1; try { n = +localStorage.getItem('phraseToSeed.guide.pad') || 0; localStorage.setItem('phraseToSeed.guide.pad', n + 1); } catch (e) {} if (!n && getSet('guide') === 1) { padTip.t = TIP.arc_s; say(TIP.arc); } }
     if (padTip.t > 0) { padTip.t -= raw; if (AW.shows(ofArc()) < 1 || AW.big > 0) padTip.t = Math.min(padTip.t, .3); } const to = padTip.t > .3 ? 1 : 0; if (padTip.much !== to) { padTip.much = calm ? to : Math.abs(to - padTip.much) < .02 ? to : padTip.much + (to - padTip.much) * Math.min(1, raw * 9); idle = 0; }
   }
-  let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : AW.rest(ofArc(), !!cur.turns); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
+  let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
-  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART);   // changing a word, the pages to read, the Sound test, Word list practice, and the home screen
-  Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens);
+  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
+    alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list practice, the home screen, and Extras
+  Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -826,6 +829,7 @@
     hits.innerHTML = '';
     for (const b of balls) { if (b.demo) continue; const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); b.el = h; hits.append(h); }
     atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.dataset.check = i; h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
+    if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = q.label; h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
@@ -1356,13 +1360,14 @@
      shared/styles.js hover; x, y, r: where they are now, on their way there; a: how much of them shows */
   const HOVER = window.CIRCLE_HOVER, hv = { at: null, x: 0, y: 0, r: 0, a: 0, id: null, t: 0, c: null };
   const hvOwn = () => !!(cur.live_color || cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
+  let looking = false;   // the page is drawn only to see where there is room for his eyes: what moves about on it doesn't count
   function hvPlace(now) {   // of the screen up now; its circles count where they come to rest
     const R = D / 2, cx = W / 2, cy = H / 2, u = 180 / R, L = balls.filter(b => !b.back && !b.demo && !b.eaten), at = b => cur.map && b.sx !== undefined ? [b.sx, b.sy, b.sr] : [b.x, b.y, b.r], was = x, dt = lastDt, g0 = circGrad, glass = GLASS;
-    const seen = HOVER.look((g, n) => { x = g; lastDt = 0; try {
+    const seen = HOVER.look((g, n) => { x = g; lastDt = 0; looking = true; try {
       g.setTransform(n / D, 0, 0, n / D, (R - cx) * n / D, (R - cy) * n / D); if (cur.codeBox) { const [mid, , half] = cur.codeBox; g.fillRect(cx - half * R, cy + (mid - half) * R, 2 * half * R, 2 * half * R); } if (cur.wheelBox) { const [y, h] = cur.wheelBox; g.fillRect(cx - .3 * R, cy + (y - h) * R, .6 * R, 2 * h * R); } drawInside(cx, cy, R, 1, []);
       for (const b of L) { const q = [b.x, b.y, b.r]; [b.x, b.y, b.r] = at(b); if (b.icon) face(b, b.r, '#000000'); else label(b, b.r, '#000000'); [b.x, b.y, b.r] = q; }
       g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, fieldTop(f), w, f.h * R); } if (cur.lines && RO.max) g.fillRect(cx - .8 * R, cy - R + PM.top * k(), 1.6 * R, (1 + PM.low) * R - PM.top * k()); if (cur.editor) g.fillRect(cx - .72 * R, editTop(R), 1.45 * R, .78 * R); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, H * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
-    } finally { x = was; lastDt = dt; circGrad = g0; GLASS = glass; } });
+    } finally { looking = false; x = was; lastDt = dt; circGrad = g0; GLASS = glass; } });
     const C = [...L, { arc: true }].map(b => { const [X, Y, r] = b.arc ? [cx, cy + (ARC.top + ARC.r) * R, ARC.r * R] : at(b); return { x: (X - cx) * u, y: (Y - cy) * u, r: r * u, b }; }), q = HOVER.find(seen, C, now); if (q && q !== now) q.pair = q.on < 0 ? null : (b => b.arc ? arcPair() : b.pair || b.shown)(C[q.on].b); return q;
   }
   function hvStep() {   // each frame, off the way: looks again when the screen is another one, and now and then, as what is on it may change
@@ -1488,7 +1493,7 @@
     if (cur.drops) { x.globalAlpha = a; drawBalls(cx, cy, R, list.filter(b => b.demo), DP.ink); x.globalAlpha = a; list = list.filter(b => !b.demo); }   // behind the numbers
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare) clothes(cx, top);
-    him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
+    him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; drawBalls(cx, cy, R, list);
   }
   /* The poem, in an area of its own between its name and the circles (Ofir 2026-12-26 09:58 to 10:00): as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
@@ -1733,6 +1738,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { globe: GB, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { extras: EX.probe, globe: GB, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

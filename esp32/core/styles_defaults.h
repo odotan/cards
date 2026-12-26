@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b57edc7ccce466a2958546bab9de8a39009ef286eaaeb62b194261fe10f45630 */
+/* SHA-256 of shared/styles.js: b95a530b64620382599fa7c9c9c29d2cf7747301a23870f4116e845c8ca155be */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -245,6 +245,50 @@
 #define STY_PICKER_ON_OPA 204
 #define STY_QR_QUIET 4
 #define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */
+#define GM_MOST 40
+#define GM_START 12
+#define GM_RIM 4
+#define GM_FINGER 20
+#define GM_LOOK_MS 250
+#define GM_STILL_PX 2
+#define GM_PUSH 1.700f
+#define GM_SIZES { 18, 24, 30, 22, 34, 16 }
+#define SG_X 112
+#define SG_R 15
+#define SG_EDGE 44
+#define SG_GATES 3
+#define SG_GAP 116
+#define SG_WIDE 26
+#define SG_APART 180
+#define SG_DUST 6
+#define SG_DUST_R 7
+#define SG_PACE 72.000f
+#define SG_SINK 260.000f
+#define SG_MIDDLE_HZ 200.000f
+#define SG_GAP_Y0 120
+#define SG_GAP_Y1 240
+#define SG_HZ0 80
+#define SG_HZ1 1000
+#define SG_DUST_OPA 178
+#define SG_WORDS_MS 3200
+#define SG_WORDS_FADE_MS 600
+#define POD_SCREEN 216
+#define POD_ROW 26
+#define POD_ROW_W 172
+#define POD_ROW_Y 50
+#define POD_LINE_Y 45
+#define POD_RING 0.600f
+#define POD_STEP_DEG 15.000f
+#define POD_TAP_DEG 6.000f
+#define POD_ROWS 5
+#define POD_FAST_2 500.000f
+#define POD_FAST_3 900.000f
+#define POPUP_Y -70
+#define POPUP_R 24
+#define POPUP_SHOWS_MS 2500
+#define POPUP_FADE_MS 500
+#define POPUP_PAD_X 20
+#define POPUP_PAD_Y 13
 #define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
 #define STY_DOME_TOP 310   /* its top edge on the 360 px screen */
 #define STY_DOME_ZOOM_IN 0.200f   /* its whole circle fades in over this part of the zoom into a marble */
@@ -259,6 +303,37 @@
 #define STY_METER_MS 200
 #define STY_METER_EYES_PX 11
 #define STY_METER_EYES_ROOM 22
+/* the voice recorder: shared/styles.js recorder */
+#define STY_REC_LIVE_BARS 38
+#define STY_REC_A_PAGE 8
+#define STY_REC_SAID_MS 2400
+#define STY_REC_TELL_S 3600
+#define STY_REC_LIVE_STEP 0.0420f
+#define STY_REC_LIVE_Y -0.0500f
+#define STY_REC_LIVE_H 0.1500f
+#define STY_REC_LIVE_ASK_Y -0.1080f
+#define STY_REC_LIVE_ASK_H 0.0850f
+#define STY_REC_WHOLE_STEP 0.0359f
+#define STY_REC_WHOLE_Y -0.2000f
+#define STY_REC_WHOLE_H 0.1900f
+#define STY_REC_WHOLE_REST 0.3800f
+#define STY_REC_WHOLE_REACH 0.2500f
+#define STY_REC_BAR 0.0220f
+#define STY_REC_WORD_Y -0.5450f
+#define STY_REC_TIME_Y -0.3250f
+#define STY_REC_ASK_TEXT_Y 0.0450f
+#define STY_REC_STOP_R 0.2650f
+#define STY_REC_NAME_Y -0.6000f
+#define STY_REC_LINE_Y -0.4750f
+#define STY_REC_TIMES_Y 0.0850f
+#define STY_REC_PLAY_R 0.2800f
+#define STY_REC_SURE_R 0.3700f
+#define STY_REC_BEAT_S 1.0000f
+#define STY_REC_LOUD 0.2500f
+#define STY_REC_LEAST 0.1800f
+#define STY_REC_MORE 0.0800f
+#define STY_REC_FROM_S 5.0000f
+#define STY_REC_TIMES 20.0000f
 #define STY_METER_TRACK 0.1800f
 #define STY_METER_Y 50   /* the bar's middle, from the top of the glass */
 #define STY_METER_EYES_Y 27

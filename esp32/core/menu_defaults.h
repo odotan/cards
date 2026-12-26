@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 8e88c53a07b0d79ec8b544941a4f7e1c2fafd14825fffe3daa7646c0d9f69786 */
+/* SHA-256 of shared/menu.js: 06d6134425b805a55eea5d8ec51d79cfda30ab1ec572e2ebff78f8517570df6a */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -24,10 +24,11 @@ static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed"
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 }, { "why_safe", "Why it is safe", 7, 0 }, { "phrase_or_seed", "Phrase or seed?", 8, 0 } };
 static const menu_look MENU_I_update[] = { { "update_mode", "Update by itself?", 0, 0, .pick = { "Yes", "Ask", "No" }, .pick_n = 3, .r = 65, .says = { "While it rests", "It asks you first", "Only with Look now" } }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Look now", 4, 1 }, { "from_file", "From a file", 3, 1 } };
-static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "about", "About", 5, 0 } };
+static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "recorder", "Voice recorder", 6, 0 }, { "about", "About", 5, 0 } };
+static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 0.90f } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f }, { "shading", "Shading", 4, 0, .edge = 0.70f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 4, MENU_I_colors }, { "shading", "Shading", 0, NULL } };
-#define MENU_SCREENS_N 15
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 6, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "colors", "", 4, MENU_I_colors }, { "shading", "Shading", 0, NULL } };
+#define MENU_SCREENS_N 16
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
@@ -76,6 +77,9 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_WHY_SAFE "Why it is safe"
 #define PAGE_VERIFY "Verify it"
 #define PAGE_PRACTICE "Word list practice"
+#define PAGE_RECORDER "Voice recorder"
+#define PAGE_RECORDINGS "Recordings"
+#define PAGE_RECORDING "Recording"
 #define PAGE_ANY "Any text"
 #define PAGE_POEM "Your poem"
 #define PAGE_TYPE "Your own text"
@@ -108,6 +112,57 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_BRING "Write it down, then bring it here"
 #define MENU_PHONE_SOUND "Seed by sound"
 #define MENU_PHONE_TYPE "Type the words"
+/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */
+static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
+#define MENU_REC_RECORDING "Recording"
+#define MENU_REC_STOP "Stop"
+#define MENU_REC_SAVED "Saved"
+#define MENU_REC_LIST "Recordings"
+#define MENU_REC_OLDER "Older"
+#define MENU_REC_TODAY "Today"
+#define MENU_REC_PLAY "Play"
+#define MENU_REC_PAUSE "Pause"
+#define MENU_REC_DELETE "Delete"
+#define MENU_REC_ASK "Set the time?"
+#define MENU_REC_NOT_NOW "Not now"
+#define MENU_REC_SET_TIME "Set time"
+#define MENU_REC_SET "Set"
+#define MENU_REC_IT_IS "It's"
+#define MENU_REC_SURE "Delete this?"
+#define MENU_REC_GONE "You can't get it back"
+#define MENU_REC_PLAYS "Plays in the headphones"
+#define MENU_REC_UNSURE "The time may be off"
+#define MENU_REC_FULL "The SD card is full"
+#define MENU_REC_CUT "A piece is missing"
+#define MENU_REC_LONG "It stopped at 12 hours"
+#define MENU_REC_NEARLY "SD card nearly full"
+#define MENU_REC_NO_CARD "No SD card"
+#define MENU_REC_NO_CARD_SAY "Put one in, then press Record."
+#define MENU_REC_STRANGE "Can't read the SD card"
+#define MENU_REC_STRANGE_SAY "It has to be FAT32. A computer can format it."
+#define MENU_REC_NO_ROOM "The SD card is full"
+#define MENU_REC_NO_ROOM_SAY "Delete some recordings, or put another card in."
+#define MENU_REC_OUT "The SD card is out"
+#define MENU_REC_OUT_SAY "What was recorded before that is on it."
+#define MENU_REC_NO_MIC "No microphone"
+#define MENU_REC_NO_MIC_SAY "The microphone did not start. Try again."
+#define MENU_REC_NOT_MADE "It can't record"
+#define MENU_REC_NOT_MADE_SAY "The SD card takes no new file."
+#define MENU_REC_EMPTY "Nothing here yet"
+#define MENU_REC_EMPTY_SAY "Press Record to make one."
+#define MENU_REC_NOT_DELETED "Not deleted"
+#define MENU_REC_NOT_DELETED_SAY "The SD card may be locked. Try again."
+#define MENU_SING_HOW "Hum high to rise, low to sink"
+#define MENU_POD_MENU "MENU"
+#define MENU_POD_HOW "Tap to choose"
+#define MENU_POD_ONLY "%s is just a menu here"
+typedef struct { const char *name; int8_t opens; } pod_row;   /* opens: the list behind it, or -1 */
+typedef struct { const char *title; uint8_t n; const pod_row *rows; const char *each; } pod_list;   /* no rows: each with its number, 1 to n */
+static const pod_row POD_TOP[] = { { "Music", 1 }, { "Photos", -1 }, { "Extras", 3 }, { "Settings", 4 }, { "Shuffle", -1 }, { "Now playing", -1 } };
+static const pod_row POD_MUSIC[] = { { "Playlists", -1 }, { "Artists", -1 }, { "Albums", -1 }, { "Songs", 2 }, { "Genres", -1 } };
+static const pod_row POD_EXTRAS[] = { { "Clock", -1 }, { "Notes", -1 }, { "Stopwatch", -1 } };
+static const pod_row POD_SETTINGS[] = { { "Clicker", -1 }, { "Brightness", -1 }, { "About", -1 } };
+static const pod_list POD_LISTS[] = { { "Jonemo", 6, POD_TOP, NULL }, { "Music", 5, POD_MUSIC, NULL }, { "Songs", 60, NULL, "Song" }, { "Extras", 3, POD_EXTRAS, NULL }, { "Settings", 3, POD_SETTINGS, NULL } };
 enum { MENU_INTER_FALL = 0, MENU_INTER_GRAVITY = 1, MENU_INTER_ELASTICITY = 2, MENU_INTER_INERTIA = 3 };
 static const char *const MENU_INTER_WORDS[4] = { "Fall\ntime", "Gravity", "Elasticity", "Inertia" };
 static const char *const MENU_CLOCK_WORDS[4] = { "Month", "Day", "Hour", "Minute" };

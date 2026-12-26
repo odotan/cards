@@ -70,6 +70,15 @@ o.push(`#define MENU_SETTINGS_INSIDE ${M.screens.settings.inside.toFixed(2)}f`);
 const AP = M.app; if (!/^[a-z0-9.-]+$/.test(AP.address) || !/^#[a-z]+$/.test(AP.create)) throw new Error('app.address in menu.js');   // Ofir 2026-12-26 10:31
 // code: where the code leads while the address isn't set up yet; the page there sends people on once it is
 o.push(`#define MENU_APP_ADDRESS ${q(AP.address)}`, `#define MENU_APP_CREATE ${q((AP.code || 'https://' + AP.address + '/') + AP.create)}`, ...Object.entries(AP.phone).map(([k, v]) => `#define MENU_PHONE_${k.toUpperCase()} ${q(v)}`));
+{ const V = M.screens.recorder; if (V.tints.length !== 8) throw new Error('recorder.tints'); o.push('/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */', `static const uint8_t MENU_REC_TINTS[8] = { ${V.tints.map(n => { const i = order.indexOf(n); if (i < 0) throw new Error('recorder.tints: ' + n); return i; }).join(', ')} };`, ...Object.entries(V.words).map(([k, v]) => `#define MENU_REC_${k.toUpperCase()} ${q(v)}`)); }
+/* Extras > Sing and iPod: their words and lists, the same as the web app's (js/circle-extras.js). A list is an order of rows; its number is its place in here */
+{ const S = M.screens.sing, I = M.screens.ipod, ids = Object.keys(I.lists), C = [];
+  for (const [id, l] of Object.entries(I.lists)) { if (!/^[a-z]+$/.test(id)) throw new Error('ipod: bad list ' + id); if (!l.items && !(l.count > 0 && l.each)) throw new Error('ipod: an empty list ' + id);
+    for (const [, to] of l.items || []) if (to && !ids.includes(to)) throw new Error('ipod: no list ' + to);
+    if (l.items) C.push(`static const pod_row POD_${id.toUpperCase()}[] = { ${l.items.map(([t, to]) => `{ ${q(t)}, ${to ? ids.indexOf(to) : -1} }`).join(', ')} };`); }
+  if (ids[0] !== 'top' || I.only.split('{}').length !== 2) throw new Error('ipod: the first list is top, and only has one {}');
+  o.push(`#define MENU_SING_HOW ${q(S.how)}`, `#define MENU_POD_MENU ${q(I.menu)}`, `#define MENU_POD_HOW ${q(I.how)}`, `#define MENU_POD_ONLY ${q(I.only.replace('{}', '%s'))}`, 'typedef struct { const char *name; int8_t opens; } pod_row;   /* opens: the list behind it, or -1 */', 'typedef struct { const char *title; uint8_t n; const pod_row *rows; const char *each; } pod_list;   /* no rows: each with its number, 1 to n */', ...C,
+    `static const pod_list POD_LISTS[] = { ${Object.entries(I.lists).map(([id, l]) => `{ ${q(l.title)}, ${l.items ? l.items.length : l.count}, ${l.items ? 'POD_' + id.toUpperCase() : 'NULL'}, ${l.each ? q(l.each) : 'NULL'} }`).join(', ')} };`); }
 const SV = M.screens.screensaver;
 if (SV && Array.isArray(SV.rows)) {
   const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves

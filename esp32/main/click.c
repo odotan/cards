@@ -11,6 +11,7 @@
  */
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/i2s_std.h"
@@ -18,9 +19,11 @@
 #include "esp_log.h"
 #include "board.h"
 #include "click.h"
+#include "recorder.h"
 
 #define RATE      48000
 #define FRAMES    (RATE * 12 / 1000)            /* 12 ms */
+#define CHUNK     480                             /* 10 ms of a recording at a time */
 #define LOUDNESS  0.45f                          /* of full scale; headphones are close to the ear */
 
 static i2s_chan_handle_t tx;
@@ -45,7 +48,14 @@ static void make_click(void) {
 }
 
 static void play_task(void *arg) {
-    for (;;) { ulTaskNotifyTake(pdTRUE, portMAX_DELAY); size_t done; i2s_channel_write(tx, sound, FRAMES * 4, &done, pdMS_TO_TICKS(100)); }
+    static int16_t chunk[CHUNK * 2]; size_t done; int at = FRAMES;                                  /* at: how far a click inside a recording has come */
+    for (;;) {
+        uint32_t bits = 0; xTaskNotifyWait(0, 0xffffffff, &bits, rec_sounds() ? 0 : portMAX_DELAY);   /* bit 1 a click, bit 2 a recording to play */
+        if (!rec_sounds()) { if (bits & 1) i2s_channel_write(tx, sound, FRAMES * 4, &done, pdMS_TO_TICKS(100)); at = FRAMES; continue; }
+        if (bits & 1) at = 0;
+        const int n = FRAMES - at < CHUNK ? FRAMES - at : CHUNK; memset(chunk, 0, sizeof chunk); memcpy(chunk, sound + 2 * at, n * 4); at += n;
+        rec_mix(chunk, CHUNK); i2s_channel_write(tx, chunk, sizeof chunk, &done, pdMS_TO_TICKS(100));
+    }
 }
 
 bool click_start(void) {
@@ -74,4 +84,5 @@ bool click_start(void) {
     return true;
 }
 
-void click_play(void) { if (player) xTaskNotifyGive(player); }
+void click_play(void) { if (player) xTaskNotify(player, 1, eSetBits); }
+void click_more(void) { if (player) xTaskNotify(player, 2, eSetBits); }

@@ -12,8 +12,9 @@
 #include "esp_timer.h"
 #include "wheel.h"
 
-#define DETENT   15.0f
-#define RING_IN  0.6f                       /* inner edge of the ring, as part of the radius */
+#include "styles_defaults.h"                /* POD_: shared/styles.js click_wheel */
+#define DETENT   POD_STEP_DEG
+#define RING_IN  POD_RING                   /* inner edge of the ring, as part of the radius */
 
 static wheel_cbs cb;
 static struct { bool on; float a, acc, moved, d; int64_t last; lv_point_t p0; } drag;
@@ -34,7 +35,7 @@ static void ev(lv_event_t *e) {
         lv_indev_get_point(lv_indev_active(), &drag.p0);
     } else if (code == LV_EVENT_LONG_PRESSED && drag.on && cb.hold) {
         lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-        if (drag.moved > 6 || LV_ABS(p.x - drag.p0.x) + LV_ABS(p.y - drag.p0.y) > 10) return;   /* the wheel is turning */
+        if (drag.moved > POD_TAP_DEG || LV_ABS(p.x - drag.p0.x) + LV_ABS(p.y - drag.p0.y) > 10) return;   /* the wheel is turning */
         drag.on = false; cb.hold();
     } else if (code == LV_EVENT_PRESSING && drag.on && drag.d >= RING_IN) {
         where(&a, &d);
@@ -46,7 +47,7 @@ static void ev(lv_event_t *e) {
         float speed = fabsf(delta) / dt;
         drag.a = a; drag.last = now; drag.acc += delta; drag.moved += fabsf(delta);
         if (cb.turn) cb.turn((int)a);
-        int jump = speed > 900 ? 3 : speed > 500 ? 2 : 1;
+        int jump = speed > POD_FAST_3 ? 3 : speed > POD_FAST_2 ? 2 : 1;
         while (fabsf(drag.acc) >= DETENT) {
             int dir = drag.acc > 0 ? 1 : -1;
             drag.acc -= dir * DETENT;
@@ -54,7 +55,7 @@ static void ev(lv_event_t *e) {
         }
     } else if (code == LV_EVENT_RELEASED && drag.on) {
         drag.on = false;
-        if (drag.moved > 6) return;                 /* it was a slide, not a tap */
+        if (drag.moved > POD_TAP_DEG) return;                 /* it was a slide, not a tap */
         if (drag.d < RING_IN) { if (cb.center) cb.center(); }
         else if (cb.ring_tap) cb.ring_tap((int)drag.a);
     } else if (code == LV_EVENT_PRESS_LOST) drag.on = false;

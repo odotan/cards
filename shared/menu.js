@@ -121,21 +121,24 @@ window.SHARED_MENU = {
    {
     "id": "game",
     "on": [
-     "puck"
+     "puck",
+     "web"
     ],
     "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
    },
    {
     "id": "sing",
     "on": [
-     "puck"
+     "puck",
+     "web"
     ],
     "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
    },
    {
     "id": "ipod",
     "on": [
-     "puck"
+     "puck",
+     "web"
     ],
     "why": "The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too"
    }
@@ -177,6 +180,9 @@ window.SHARED_MENU = {
    "why_safe": "Why it is safe",
    "verify": "Verify it",
    "practice": "Word list practice",
+   "recorder": "Voice recorder",
+   "recordings": "Recordings",
+   "recording": "Recording",
    "any": "Any text",
    "poem": "Your poem",
    "type": "Your own text",
@@ -1423,7 +1429,9 @@ window.SHARED_MENU = {
       "Burgundy",
       true
      ],
+     "r": 66,
      "on": [
+      "web",
       "puck"
      ]
     },
@@ -1434,7 +1442,9 @@ window.SHARED_MENU = {
       "Sage",
       false
      ],
+     "r": 58,
      "on": [
+      "web",
       "puck"
      ],
      "edge": 0.9
@@ -1446,10 +1456,23 @@ window.SHARED_MENU = {
       "Lavender",
       true
      ],
+     "r": 52,
      "on": [
+      "web",
       "puck"
      ],
      "edge": 0.74
+    },
+    {
+     "id": "recorder",
+     "label": "Voice recorder",
+     "look": [
+      "Indigo",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
     },
     {
      "id": "about",
@@ -1477,6 +1500,68 @@ window.SHARED_MENU = {
      ]
     }
    ]
+  },
+  "recorder": {
+   "title": "Voice recorder",
+   "about": "Extras > Voice recorder (Ofir 2026-12-26 10:02: 'make a voice recorder', 'let's put it on the extras screen'; 10:18: 'let's just use the same interface concept for everything', so the recordings are circles). Nothing records before a press on Record, and nothing is written before it. words: all it says. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
+   "items": [
+    {
+     "id": "record",
+     "label": "Record",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "recordings",
+     "label": "Recordings",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "on": [
+      "puck"
+     ],
+     "edge": 0.9
+    }
+   ],
+   "tints": ["Citrus", "Lavender", "Sage", "Glacier", "Starlight", "Silver", "Indigo", "Burgundy"],
+   "words": {
+    "recording": "Recording", "stop": "Stop", "saved": "Saved", "list": "Recordings", "older": "Older", "today": "Today", "play": "Play", "pause": "Pause", "delete": "Delete",
+    "ask": "Set the time?", "not_now": "Not now", "set_time": "Set time", "set": "Set", "it_is": "It's",
+    "sure": "Delete this?", "gone": "You can't get it back",
+    "plays": "Plays in the headphones", "unsure": "The time may be off", "full": "The SD card is full", "cut": "A piece is missing", "long": "It stopped at 12 hours", "nearly": "SD card nearly full",
+    "no_card": "No SD card", "no_card_say": "Put one in, then press Record.", "strange": "Can't read the SD card", "strange_say": "It has to be FAT32. A computer can format it.", "no_room": "The SD card is full", "no_room_say": "Delete some recordings, or put another card in.",
+    "out": "The SD card is out", "out_say": "What was recorded before that is on it.", "no_mic": "No microphone", "no_mic_say": "The microphone did not start. Try again.", "not_made": "It can't record", "not_made_say": "The SD card takes no new file.",
+    "empty": "Nothing here yet", "empty_say": "Press Record to make one.", "not_deleted": "Not deleted", "not_deleted_say": "The SD card may be locked. Try again."
+   }
+  },
+  "game": { "title": "", "about": "Extras > Game: no words of its own; how to leave it is bottom_arc.game_popup. Its numbers: shared/styles.js game" },
+  "sing": {
+   "title": "", "about": "Extras > Sing. how: how it is played, there at the start. web: what only a page has to say, since a phone asks before a page may listen: keeps stands under how; the others stand in its place, big and small, while the phone asks (ask), when it was not allowed (no), when there is no microphone (none) and when the phone let go of it (tap)",
+   "how": "Hum high to rise, low to sink",
+   "web": {
+    "keeps": "It listens only here, and keeps nothing",
+    "ask": ["Allow the microphone", "It listens only here, and keeps nothing"],
+    "no": ["The microphone isn\u2019t allowed", "Allow it for this page in your browser\u2019s settings, then tap here"],
+    "none": ["No microphone here", "Tap to try again"],
+    "tap": ["Tap to go on", "The microphone is off"]
+   }
+  },
+  "ipod": {
+   "title": "", "about": "Extras > iPod: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",
+   "menu": "MENU", "how": "Tap to choose", "only": "{} is just a menu here",
+   "lists": {
+    "top": { "title": "Jonemo", "items": [["Music", "music"], ["Photos"], ["Extras", "extras"], ["Settings", "settings"], ["Shuffle"], ["Now playing"]] },
+    "music": { "title": "Music", "items": [["Playlists"], ["Artists"], ["Albums"], ["Songs", "songs"], ["Genres"]] },
+    "songs": { "title": "Songs", "each": "Song", "count": 60 },
+    "extras": { "title": "Extras", "items": [["Clock"], ["Notes"], ["Stopwatch"]] },
+    "settings": { "title": "Settings", "items": [["Clicker"], ["Brightness"], ["About"]] }
+   }
   },
   "colors": {
    "title": "",

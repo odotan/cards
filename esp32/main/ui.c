@@ -58,6 +58,7 @@
 #include "rows.h"
 #include "roll.h"
 #include "clock.h"
+#include "recorder.h"
 #include "address.h"
 #include "film.h"
 #include "him.h"
@@ -4863,12 +4864,12 @@ static void game_popup(lv_obj_t *s) {
     lv_obj_remove_style_all(c);
     lv_obj_set_size(c, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     lv_obj_set_style_bg_color(c, LIGHT, 0); lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);   /* the screen's pair inverted */
-    lv_obj_set_style_radius(c, 24, 0); lv_obj_set_style_pad_hor(c, 20, 0); lv_obj_set_style_pad_ver(c, 13, 0);
+    lv_obj_set_style_radius(c, POPUP_R, 0); lv_obj_set_style_pad_hor(c, POPUP_PAD_X, 0); lv_obj_set_style_pad_ver(c, POPUP_PAD_Y, 0);
     lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_t *l = lv_label_create(c); lv_label_set_text(l, MENU_GAME_POPUP);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, NAVY, 0);
-    lv_obj_align(c, LV_ALIGN_CENTER, 0, -70);
-    lv_obj_fade_out(c, 500, 2500); lv_obj_delete_delayed(c, 3100);
+    lv_obj_align(c, LV_ALIGN_CENTER, 0, POPUP_Y);
+    lv_obj_fade_out(c, POPUP_FADE_MS, POPUP_SHOWS_MS); lv_obj_delete_delayed(c, POPUP_SHOWS_MS + POPUP_FADE_MS + 100);
 }
 static void game_exit(void) {                              /* back to Extras; the finger still down presses nothing there */
     lv_indev_t *in = lv_indev_active(); if (in) lv_indev_wait_release(in);
@@ -4881,7 +4882,8 @@ static void game_exit(void) {                              /* back to Extras; th
    Steady since 1.1.398 (Ofir 08:27: "there's a lot of jitter"): the marbles follow the real clock, where they had
    counted every frame as a sixtieth of a second however long it took; a slow touch no longer bounces, so a pile stops
    trembling; and a pile at rest stands still until something touches it. */
-#define GM_MAX 40
+/* The numbers of all three, GM_, SG_, POD_ and POPUP_, are shared/styles.js game, sing, click_wheel and popup, their words shared/menu.js, for the web app too */
+#define GM_MAX GM_MOST
 typedef struct { lv_obj_t *o; float x, y, vx, vy, r, ax, ay; int px, py; bool touch; bool lay; } gm_ball;   /* ax, ay: where it was when the rest was last looked at; px, py: where it is drawn */
 static uint32_t gm_last, gm_rest_t; static bool gm_rest;   /* the pile at rest: nothing moves until a touch */
 static void gm_wake(void) { gm_rest = false; gm_rest_t = lv_tick_get(); }
@@ -4894,7 +4896,7 @@ static void gm_remove(int i);
 static void gm_add(float x, float y) {
     if (!gm_scr) return;
     if (gm_n >= GM_MAX) gm_remove(0);                       /* Ofir 23:57: always room for one more; the oldest goes */
-    static const uint8_t rs[6] = { 18, 24, 30, 22, 34, 16 };
+    static const uint8_t rs[6] = GM_SIZES;
     gm_ball *b = &gm[gm_n];
     b->r = rs[gm_n % 6]; b->x = x; b->y = y; b->vx = 0; b->vy = 0; b->ax = b->ay = -999; b->px = b->py = -999; gm_wake();
     b->o = lv_obj_create(gm_scr);
@@ -4929,19 +4931,19 @@ static void gm_tick(lv_timer_t *t) {
             gm_ball *b = &gm[i];
             if (b->touch) { b->vx *= roll; b->vy *= roll; b->touch = false; }
             b->x += b->vx * dt; b->y += (b->vy + g * dt / 2) * dt; b->vy += g * dt;
-            float dx = b->x - LCD_R, dy = b->y - LCD_R, d2 = dx * dx + dy * dy, lim = LCD_R - 4 - b->r;
+            float dx = b->x - LCD_R, dy = b->y - LCD_R, d2 = dx * dx + dy * dy, lim = LCD_R - GM_RIM - b->r;
             if (d2 > lim * lim) {
                 float d = sqrtf(d2), nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
                 b->x = LCD_R + nx * lim; b->y = LCD_R + ny * lim; bool rest = vn <= slow; b->touch = rest; b->lay |= rest;
                 if (vn > 0) { float e = rest && !ever ? 0 : e1; b->vx -= (1 + e) * vn * nx; b->vy -= (1 + e) * vn * ny; }
             }
             if (gm_down && gm_moved) {                    /* the finger is a round pusher */
-                float px = b->x - fx, py = b->y - fy, p2 = px * px + py * py, m = b->r + 20;
+                float px = b->x - fx, py = b->y - fy, p2 = px * px + py * py, m = b->r + GM_FINGER;
                 if (p2 < m * m && p2 > 0.0001f) {
                     float pd = sqrtf(p2), nx = px / pd, ny = py / pd;
                     b->x = fx + nx * m; b->y = fy + ny * m;
                     float rv = (b->vx - fvx) * nx + (b->vy - fvy) * ny;
-                    if (rv < 0) { b->vx -= 1.7f * rv * nx; b->vy -= 1.7f * rv * ny; }
+                    if (rv < 0) { b->vx -= GM_PUSH * rv * nx; b->vy -= GM_PUSH * rv * ny; }
                 }
             }
         }
@@ -4966,9 +4968,9 @@ static void gm_tick(lv_timer_t *t) {
         gm_ball *b = &gm[i]; float nx = b->x - b->r, ny = b->y - b->r;
         if (fabsf(nx - b->px) > 0.75f || fabsf(ny - b->py) > 0.75f) { b->px = (int)lrintf(nx); b->py = (int)lrintf(ny); lv_obj_set_pos(b->o, b->px, b->py); }
     }
-    if (lv_tick_elaps(gm_rest_t) >= 250) {                  /* nobody moved 2 px in a quarter of a second, no finger: at rest */
+    if (lv_tick_elaps(gm_rest_t) >= GM_LOOK_MS) {                  /* nobody moved 2 px in a quarter of a second, no finger: at rest */
         bool still = !gm_down;
-        for (int i = 0; i < gm_n; i++) { gm_ball *b = &gm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > 2 || !b->lay) still = false; b->ax = b->x; b->ay = b->y; }
+        for (int i = 0; i < gm_n; i++) { gm_ball *b = &gm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > GM_STILL_PX || !b->lay) still = false; b->ax = b->x; b->ay = b->y; }
         gm_rest_t = lv_tick_get();
         if (still) { gm_rest = true; for (int i = 0; i < gm_n; i++) gm[i].vx = gm[i].vy = 0; }
     }
@@ -4999,7 +5001,7 @@ static void screen_game(lv_event_t *e) {
     lv_obj_add_event_cb(s, gm_gone, LV_EVENT_DELETE, NULL);
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
     for (int k = 0; k < 5; k++) lv_obj_add_event_cb(s, gm_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_LONG_PRESSED }[k], NULL);
-    for (int k = 0; k < 12; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
+    for (int k = 0; k < GM_START; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
     game_popup(s);
     display_motion(MOTION_GAME);
     gm_timer = lv_timer_create(gm_play, 16, NULL);
@@ -5011,18 +5013,13 @@ static void screen_game(lv_event_t *e) {
    count again. The little marbles behind are blown about by how loud you are. The note range follows your voice:
    its middle is the average of your notes over the last few seconds, and the screen spans about an octave.
    A long press goes back to Extras. */
-#define SG_GATES 3
-#define SG_DUST 6
 static lv_obj_t *sg_scr, *sg_me, *sg_score, *sg_bar[SG_GATES][2], *sg_dust[SG_DUST];
 static lv_timer_t *sg_timer;
 static float sg_y, sg_vy, sg_mid, sg_gx[SG_GATES], sg_gy[SG_GATES], sg_dx[SG_DUST], sg_dy[SG_DUST], sg_dvx[SG_DUST], sg_dvy[SG_DUST];
 static float sg_amp;                                       /* how loud, smoothed, 0..1 */
 static float sg_want;                                      /* the height the voice asks for, smoothed: the pitch read from a voice trembles */
 static bool sg_hit[SG_GATES], sg_passed[SG_GATES]; static int sg_points, sg_flash; static uint32_t sg_last;
-#define SG_X 112
-#define SG_R 15
-#define SG_GAP 116
-#define SG_W 26
+#define SG_W SG_WIDE
 static void sg_stop(void) { if (sg_timer) { lv_timer_delete(sg_timer); sg_timer = NULL; } mic_pitch_stop(); }
 static void sg_gone(lv_event_t *e) { if (lv_event_get_target(e) == sg_scr) { sg_stop(); sg_scr = NULL; } }
 static void sg_place_gate(int g) {
@@ -5031,7 +5028,7 @@ static void sg_place_gate(int g) {
     lv_obj_set_pos(sg_bar[g][1], (int)sg_gx[g], (int)bot); lv_obj_set_height(sg_bar[g][1], 2 * LCD_R + 20 - (int)bot);
 }
 static void sg_new_gate(int g, float x) {
-    sg_gx[g] = x; sg_gy[g] = 120 + (float)lv_rand(0, 120); sg_hit[g] = sg_passed[g] = false;
+    sg_gx[g] = x; sg_gy[g] = SG_GAP_Y0 + (float)lv_rand(0, SG_GAP_Y1 - SG_GAP_Y0); sg_hit[g] = sg_passed[g] = false;
     static uint8_t next; const uint32_t page = scr_bg ? scr_bg : PAL(0, 1); uint32_t c[2]; next = (next + 1) % pal_n; for (int k = 0; k < 2; k++) c[k] = PAL(next, k);
     const uint32_t bar = colour_dist(c[0], page) > colour_dist(c[1], page) ? c[0] : c[1];   /* each in the palette's next look, in that of its two colours that stands clear of the page */
     for (int k = 0; k < 2; k++) lv_obj_set_style_bg_color(sg_bar[g][k], lv_color_hex(bar), 0);
@@ -5041,8 +5038,8 @@ static void sg_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(sg_last); sg_last = lv_tick_get(); if (ms > 80) ms = 80;
     float dt = ms / 1000.0f;
     int hz = 0, loud = mic_pitch_now(&hz);
-    float top = 44, bottom = 2 * LCD_R - 44;
-    if (hz >= 80 && hz <= 1000) {                         /* a note: the marble goes to its height, and the screen stays lit */
+    float top = SG_EDGE, bottom = 2 * LCD_R - SG_EDGE;
+    if (hz >= SG_HZ0 && hz <= SG_HZ1) {                         /* a note: the marble goes to its height, and the screen stays lit */
         lv_display_trigger_activity(NULL);
         float l = log2f((float)hz);
         sg_mid += (l - sg_mid) * 0.45f * dt;                  /* the range follows the voice, slowly */
@@ -5051,17 +5048,17 @@ static void sg_tick(lv_timer_t *t) {
         if (want > bottom) want = bottom;
         sg_want += (want - sg_want) * LV_MIN(1.0f, 9.0f * dt);
         sg_vy = (sg_want - sg_y) * 7.0f;
-    } else { sg_vy += 260 * dt; sg_want = sg_y; }                             /* silence: it sinks */
+    } else { sg_vy += SG_SINK * dt; sg_want = sg_y; }                             /* silence: it sinks */
     if (sg_vy > 300) sg_vy = 300;
     sg_y += sg_vy * dt;
     if (sg_y < top) { sg_y = top; sg_vy = 0; }
     if (sg_y > bottom) { sg_y = bottom; sg_vy = 0; }
     lv_obj_set_pos(sg_me, SG_X - SG_R, (int)lrintf(sg_y) - SG_R);
     for (int g = 0; g < SG_GATES; g++) {                  /* gates slide left, about one every 2.5 s */
-        sg_gx[g] -= 72 * dt;
+        sg_gx[g] -= SG_PACE * dt;
         if (sg_gx[g] < -SG_W - 10) {
             float far = 0; for (int h = 0; h < SG_GATES; h++) if (sg_gx[h] > far) far = sg_gx[h];
-            sg_new_gate(g, far + 180);
+            sg_new_gate(g, far + SG_APART);
         }
         sg_place_gate(g);
         bool over = sg_gx[g] < SG_X + SG_R && sg_gx[g] + SG_W > SG_X - SG_R;
@@ -5077,9 +5074,9 @@ static void sg_tick(lv_timer_t *t) {
        and the bigger (Ofir 08:31: "it looks like the pellets are not doing anything": they barely moved for a soft hum).
        The square root of the loudness, so that a soft hum shows too. */
     sg_amp += (sqrtf(LV_MIN(loud, 100) / 100.0f) - sg_amp) * LV_MIN(1.0f, 8.0f * dt);
-    float blow = sg_amp < 0.12f ? 0 : sg_amp, keep = expf(-1.3f * dt); int dr = 7 + (int)(blow * 6);
+    float blow = sg_amp < 0.12f ? 0 : sg_amp, keep = expf(-1.3f * dt); int dr = SG_DUST_R + (int)(blow * 6);
     for (int i = 0; i < SG_DUST; i++) {
-        sg_dvy[i] += (260 - blow * 1100 * (sg_dy[i] / (2 * LCD_R)) * (0.4f + lv_rand(0, 100) / 100.0f)) * dt;   /* strongest near the bottom: the louder, the higher they float */
+        sg_dvy[i] += (SG_SINK - blow * 1100 * (sg_dy[i] / (2 * LCD_R)) * (0.4f + lv_rand(0, 100) / 100.0f)) * dt;   /* strongest near the bottom: the louder, the higher they float */
         sg_dvx[i] += blow * 1800 * ((float)lv_rand(0, 200) - 100) / 100.0f * dt;
         for (int k = 0; k < i; k++) {                       /* they lie beside each other, never on top */
             float dx = sg_dx[i] - sg_dx[k], dy = sg_dy[i] - sg_dy[k], d = sqrtf(dx * dx + dy * dy), over = 2 * dr + 2 - d;
@@ -5113,7 +5110,7 @@ static void screen_sing(lv_event_t *e) {
     lv_obj_add_event_cb(s, sing_close, LV_EVENT_LONG_PRESSED, NULL);
     for (int i = 0; i < SG_DUST; i++) {
         lv_obj_t *o = sg_dust[i] = lv_obj_create(s); lv_obj_remove_style_all(o);
-        lv_obj_set_size(o, 14, 14); lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_70, 0);
+        lv_obj_set_size(o, 2 * SG_DUST_R, 2 * SG_DUST_R); lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, SG_DUST_OPA, 0);
         lv_obj_set_style_bg_color(o, lv_color_hex(PAL(i % pal_n, 0)), 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
         sg_dx[i] = 90 + (i * 61) % 180; sg_dy[i] = 90 + (i * 97) % 180; sg_dvx[i] = sg_dvy[i] = 0;
     }
@@ -5122,17 +5119,17 @@ static void screen_sing(lv_event_t *e) {
         lv_obj_set_width(o, SG_W); lv_obj_set_style_radius(o, SG_W / 2, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
         lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
     }
-    for (int g = 0; g < SG_GATES; g++) sg_new_gate(g, 2 * LCD_R + 40 + g * 180);
+    for (int g = 0; g < SG_GATES; g++) sg_new_gate(g, 2 * LCD_R + 40 + g * SG_APART);
     sg_me = lv_obj_create(s); lv_obj_remove_style_all(sg_me);
     lv_obj_set_size(sg_me, 2 * SG_R, 2 * SG_R); lv_obj_set_style_radius(sg_me, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_opa(sg_me, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(sg_me, LIGHT, 0); lv_obj_remove_flag(sg_me, LV_OBJ_FLAG_CLICKABLE); ball_make(sg_me, 0);
-    sg_y = sg_want = LCD_R; sg_vy = 0; sg_amp = 0; sg_mid = log2f(200); sg_points = 0; sg_flash = 0;
+    sg_y = sg_want = LCD_R; sg_vy = 0; sg_amp = 0; sg_mid = log2f(SG_MIDDLE_HZ); sg_points = 0; sg_flash = 0;
     sg_score = text(s, "0", &lv_font_montserrat_28, 100);
     lv_obj_set_style_text_color(sg_score, LIGHT, 0); lv_obj_align(sg_score, LV_ALIGN_TOP_MID, 0, 18); lv_obj_remove_flag(sg_score, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_t *h = text(s, "Hum high to rise, low to sink", &lv_font_montserrat_16, 230);
+    lv_obj_t *h = text(s, MENU_SING_HOW, &lv_font_montserrat_16, 230);
     lv_obj_set_style_text_color(h, LIGHT, 0); lv_obj_align(h, LV_ALIGN_CENTER, 0, 70);
     lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_fade_out(h, 600, 3200);
+    lv_obj_fade_out(h, SG_WORDS_FADE_MS, SG_WORDS_MS);
     game_popup(s);
     mic_pitch_start(setting_mic() ? setting_mic() : 1);   /* it listens on its own, so the picture never waits for it */
     sg_last = lv_tick_get();
@@ -5251,10 +5248,10 @@ static void forget_flip(lv_event_t *e) {
     show(s);
 }
 /* The pages to read, Phrase or seed? and Why it is safe, as in the web app (js/circle-pages.js, words in shared/reading.js): each part is a page, a swipe sideways or a tap at a side turns it, a dot for each stands under the name. */
-static struct { const reading_page *all; int at[8], n, i; lv_obj_t *s, *pg, *side, *dots; float dx, from, to; int way; bool on; lv_point_t p0; uint32_t t0; } rd;
-#define RD_DOTS_Y 54
-static lv_obj_t *rd_page(int i) {
-    const reading_page *p = &rd.all[rd.at[i]]; const int top = RD_DOTS_Y + 14, room = DOME_TOP - 10 - top;
+static struct { const reading_page *all; int at[8], n, i; lv_obj_t *s, *pg, *side, *dots; float dx, from, to; int way; bool on; lv_point_t p0; uint32_t t0; } rg;
+#define RG_DOTS_Y 54
+static lv_obj_t *rg_page(int i) {
+    const reading_page *p = &rg.all[rg.at[i]]; const int top = RG_DOTS_Y + 14, room = DOME_TOP - 10 - top;
     lv_obj_t *const aside = lv_obj_create(NULL), *o = lv_obj_create(aside); lv_obj_remove_style_all(o);   /* made off the glass: a text on it is cut into rows at once, where it doesn't stand yet */
     lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     static const lv_font_t *const f[][2] = { { &lv_font_montserrat_16, &lv_font_montserrat_14 }, { &lv_font_montserrat_16, &lv_font_montserrat_12 } };
@@ -5265,50 +5262,50 @@ static lv_obj_t *rd_page(int i) {
         t = text(o, p->p, f[k][1], 292); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y + lv_obj_get_height(h) + 8); texts_even(o); lv_obj_update_layout(o);
         if (k || y + lv_obj_get_height(h) + 8 + lv_obj_get_height(t) <= top + room) break;
     }
-    lv_obj_set_parent(o, rd.s); lv_obj_move_to_index(o, 0); lv_obj_delete(aside); return o;
+    lv_obj_set_parent(o, rg.s); lv_obj_move_to_index(o, 0); lv_obj_delete(aside); return o;
 }
-static void rd_put(lv_obj_t *o, float d) {                  /* a page d turns from the front, on the drum of the web app's pages */
+static void rg_put(lv_obj_t *o, float d) {                  /* a page d turns from the front, on the drum of the web app's pages */
     if (!o) return; const float a = LV_CLAMP(-1.0f, d, 1.0f) * (float)M_PI / 2; lv_obj_set_style_translate_x(o, (int)lrintf(STY_READ_TURN * LCD_R * sinf(a)), 0); lv_obj_set_style_text_opa(o, (lv_opa_t)lrintf(255 * LV_MAX(0.0f, 1 - fabsf(d) * 1.6f)), 0);
 }
-static void rd_show(float dx) {
-    if (rd.on && dx * rd.way < 0 && rd.side) { lv_obj_delete(rd.side); rd.side = NULL; }
-    if (dx != 0) { const int way = dx < 0 ? 1 : -1, j = rd.i + way; if (!rd.side && j >= 0 && j < rd.n) { rd.side = rd_page(j); rd.way = -way; } }
-    rd.dx = dx; rd_put(rd.pg, dx); if (rd.side) rd_put(rd.side, dx - rd.way); lv_obj_invalidate(rd.dots);
+static void rg_show(float dx) {
+    if (rg.on && dx * rg.way < 0 && rg.side) { lv_obj_delete(rg.side); rg.side = NULL; }
+    if (dx != 0) { const int way = dx < 0 ? 1 : -1, j = rg.i + way; if (!rg.side && j >= 0 && j < rg.n) { rg.side = rg_page(j); rg.way = -way; } }
+    rg.dx = dx; rg_put(rg.pg, dx); if (rg.side) rg_put(rg.side, dx - rg.way); lv_obj_invalidate(rg.dots);
 }
-static void rd_land(void) {
-    if (rd.to != 0 && rd.side) { lv_obj_delete(rd.pg); rd.pg = rd.side; rd.side = NULL; rd.i -= (int)rd.to; click_play(); } else if (rd.side) { lv_obj_delete(rd.side); rd.side = NULL; }
-    rd.to = 0; rd_show(0); hv_again(rd.s);
+static void rg_land(void) {
+    if (rg.to != 0 && rg.side) { lv_obj_delete(rg.pg); rg.pg = rg.side; rg.side = NULL; rg.i -= (int)rg.to; click_play(); } else if (rg.side) { lv_obj_delete(rg.side); rg.side = NULL; }
+    rg.to = 0; rg_show(0); hv_again(rg.s);
 }
-static void rd_step(void *s, int32_t v) { rd_show(rd.from + (rd.to - rd.from) * v / 1000.0f); }
-static void rd_landed(lv_anim_t *a) { rd_land(); }
-static void rd_go(float to) {
-    rd.from = rd.dx; rd.to = to; lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, rd.s); lv_anim_set_exec_cb(&a, rd_step); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_READ_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_set_completed_cb(&a, rd_landed); lv_anim_start(&a);
+static void rg_step(void *s, int32_t v) { rg_show(rg.from + (rg.to - rg.from) * v / 1000.0f); }
+static void rg_landed(lv_anim_t *a) { rg_land(); }
+static void rg_go(float to) {
+    rg.from = rg.dx; rg.to = to; lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, rg.s); lv_anim_set_exec_cb(&a, rg_step); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_READ_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_set_completed_cb(&a, rg_landed); lv_anim_start(&a);
 }
-static bool rd_has(int i) { return i >= 0 && i < rd.n; }
-static void rd_touch(lv_event_t *e) {
-    const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const int dx = p.x - rd.p0.x, dy = p.y - rd.p0.y;
-    if (c == LV_EVENT_PRESSED) { if (lv_anim_delete(rd.s, rd_step)) rd_land(); rd.p0 = p; rd.on = false; rd.t0 = lv_tick_get(); return; }
+static bool rg_has(int i) { return i >= 0 && i < rg.n; }
+static void rg_touch(lv_event_t *e) {
+    const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const int dx = p.x - rg.p0.x, dy = p.y - rg.p0.y;
+    if (c == LV_EVENT_PRESSED) { if (lv_anim_delete(rg.s, rg_step)) rg_land(); rg.p0 = p; rg.on = false; rg.t0 = lv_tick_get(); return; }
     if (c == LV_EVENT_PRESSING) {
-        if (!rd.on) { if (LV_ABS(dx) < 9 || LV_ABS(dx) < LV_ABS(dy)) return; rd.on = true; }
-        float t = dx / (LCD_R * 1.1f); if (!rd_has(rd.i - (t < 0 ? -1 : 1))) t *= .2f; rd_show(LV_CLAMP(-.98f, t, .98f)); return;
+        if (!rg.on) { if (LV_ABS(dx) < 9 || LV_ABS(dx) < LV_ABS(dy)) return; rg.on = true; }
+        float t = dx / (LCD_R * 1.1f); if (!rg_has(rg.i - (t < 0 ? -1 : 1))) t *= .2f; rg_show(LV_CLAMP(-.98f, t, .98f)); return;
     }
-    if (!rd.on) { if (c == LV_EVENT_RELEASED && LV_ABS(dy) < 9 && LV_ABS(p.x - LCD_R) > LCD_R * .44f && p.y < DOME_TOP) { const int to = p.x < LCD_R ? 1 : -1; if (rd_has(rd.i - to)) rd_go(to); } return; }
-    rd.on = false; const int to = rd.dx < 0 ? -1 : 1; const float v = LV_ABS(dx) / (float)LV_MAX(16u, lv_tick_elaps(rd.t0)); rd_go(c == LV_EVENT_RELEASED && rd_has(rd.i - to) && (fabsf(rd.dx) > .35f || (v > .3f && fabsf(rd.dx) > .04f)) ? to : 0);
+    if (!rg.on) { if (c == LV_EVENT_RELEASED && LV_ABS(dy) < 9 && LV_ABS(p.x - LCD_R) > LCD_R * .44f && p.y < DOME_TOP) { const int to = p.x < LCD_R ? 1 : -1; if (rg_has(rg.i - to)) rg_go(to); } return; }
+    rg.on = false; const int to = rg.dx < 0 ? -1 : 1; const float v = LV_ABS(dx) / (float)LV_MAX(16u, lv_tick_elaps(rg.t0)); rg_go(c == LV_EVENT_RELEASED && rg_has(rg.i - to) && (fabsf(rg.dx) > .35f || (v > .3f && fabsf(rg.dx) > .04f)) ? to : 0);
 }
-static void rd_dots(lv_event_t *e) {
-    lv_area_t a; lv_obj_get_coords(rd.dots, &a); const float y = (a.y1 + a.y2) / 2.0f, x0 = (a.x1 + a.x2) / 2.0f - (rd.n - 1) / 2.0f * STY_READ_DOT_GAP; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE;
-    for (int i = 0; i < rd.n; i++) {
-        const float near_ = LV_MAX(0.0f, 1 - fabsf(i - (rd.i - rd.dx))), r = STY_READ_DOT_R + near_, x = x0 + i * STY_READ_DOT_GAP; d.bg_color = lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * (.3f + .7f * near_)));
+static void rg_dots(lv_event_t *e) {
+    lv_area_t a; lv_obj_get_coords(rg.dots, &a); const float y = (a.y1 + a.y2) / 2.0f, x0 = (a.x1 + a.x2) / 2.0f - (rg.n - 1) / 2.0f * STY_READ_DOT_GAP; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE;
+    for (int i = 0; i < rg.n; i++) {
+        const float near_ = LV_MAX(0.0f, 1 - fabsf(i - (rg.i - rg.dx))), r = STY_READ_DOT_R + near_, x = x0 + i * STY_READ_DOT_GAP; d.bg_color = lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * (.3f + .7f * near_)));
         const lv_area_t o = { (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r) - 1, (int)lrintf(y + r) - 1 }; lv_draw_rect(lv_event_get_layer(e), &d, &o);
     }
 }
 static void screen_read(lv_event_t *e) {
     static const struct { const reading_page *all; int n; const char *name; } what[] = { { READING_PHRASE_OR_SEED, MENU_N(READING_PHRASE_OR_SEED), PAGE_PHRASE_OR_SEED }, { READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), PAGE_WHY_SAFE } };
-    const int k = menu_arg == 1; lv_obj_t *s = new_screen(); memset(&rd, 0, sizeof rd); rd.s = s; rd.all = what[k].all; for (int i = 0; i < what[k].n; i++) if (!rd.all[i].needs || board_has(rd.all[i].needs)) rd.at[rd.n++] = i;
+    const int k = menu_arg == 1; lv_obj_t *s = new_screen(); memset(&rg, 0, sizeof rg); rg.s = s; rg.all = what[k].all; for (int i = 0; i < what[k].n; i++) if (!rg.all[i].needs || board_has(rg.all[i].needs)) rg.at[rg.n++] = i;
     lv_obj_t *t = text(s, what[k].name, &lv_font_montserrat_14, 200); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 26);
-    rd.dots = lv_obj_create(s); lv_obj_remove_style_all(rd.dots); lv_obj_set_size(rd.dots, (int)(rd.n * STY_READ_DOT_GAP), 12); lv_obj_align(rd.dots, LV_ALIGN_TOP_MID, 0, RD_DOTS_Y - 6); lv_obj_remove_flag(rd.dots, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(rd.dots, rd_dots, LV_EVENT_DRAW_MAIN, NULL);
-    add_back(s, screen_set_seed); rd.pg = rd_page(0);
-    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(s, rd_touch, on[i], NULL);
+    rg.dots = lv_obj_create(s); lv_obj_remove_style_all(rg.dots); lv_obj_set_size(rg.dots, (int)(rg.n * STY_READ_DOT_GAP), 12); lv_obj_align(rg.dots, LV_ALIGN_TOP_MID, 0, RG_DOTS_Y - 6); lv_obj_remove_flag(rg.dots, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(rg.dots, rg_dots, LV_EVENT_DRAW_MAIN, NULL);
+    add_back(s, screen_set_seed); rg.pg = rg_page(0);
+    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(s, rg_touch, on[i], NULL);
     show(s);
 }
 static void screen_set_seed(lv_event_t *e) {
@@ -5341,8 +5338,15 @@ static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the v
     add_back(s, screen_set_extras); show_here(s, screen_about);
     show(s);
 }
+#if ROOMY                                                   /* a board without outside memory has no microphone either */
+#include "recorder_ui.inc"
+#endif
 static void screen_set_extras(lv_event_t *e) {
-    static const menu_do does[] = { { "practice", screen_practice, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "about", screen_about, 0 } };
+    static const menu_do does[] = {
+#if ROOMY
+                                    { "recorder", screen_recorder, 0 },
+#endif
+                                    { "practice", screen_practice, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "about", screen_about, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
@@ -5511,15 +5515,15 @@ static void ck_turned(void *ctx, int i, bool done) {
 static void ck_tick(lv_timer_t *q) { struct tm t; clock_now(&t); for (int k = 0; k < 4; k++) if (carousel_turns(ck.wheel[k])) return; for (int k = 0; k < 4; k++) if (carousel_at(ck.wheel[k]) != ck_of(k, &t)) carousel_set(ck.wheel[k], ck_of(k, &t)); }   /* it goes on while the page is open */
 static void ck_gone(lv_event_t *e) { if (ck.t) lv_timer_delete(ck.t); memset(&ck, 0, sizeof ck); }
 static void ck_next(lv_event_t *e) { void (*f)(void) = ck.next; struct tm t; clock_now(&t); clock_set(&t); if (f) f(); }   /* going on says that it is right */
-static void clock_page(void (*next)(void)) {
-    lv_obj_t *s = new_screen(); menu_heading(s, menu_title("clock"), MENU_TITLE_Y); if (ck.t) lv_timer_delete(ck.t); struct tm t; clock_now(&t);
+static void clock_page(void (*next)(void), lv_event_cb_t back, const char *word, void (*top)(lv_obj_t *s)) {   /* next: the setup or a screen that asked goes on there, with word at the side; back: and it has a way back; top: what stands in the title's place */
+    lv_obj_t *s = new_screen(); if (top) top(s); else menu_heading(s, menu_title("clock"), MENU_TITLE_Y); if (ck.t) lv_timer_delete(ck.t); struct tm t; clock_now(&t);
     static const int n[4] = { 12, 31, 24, 60 }; for (int k = 0; k < 4; k++) ck.wheel[k] = wheel_row(s, k, MENU_CLOCK_WORDS[k], NULL, &(carousel){ .n = n[k], .loop = true, .runs = k == 3, .item = ck_item, .turned = ck_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, ck_of(k, &t));
     ck.next = next; ck.t = lv_timer_create(ck_tick, 1000, NULL); lv_obj_add_event_cb(s, ck_gone, LV_EVENT_DELETE, NULL);
-    if (next) { no_back(s, "clock_setup"); side_next(s, "Next", ck_next, false); } else { add_back(s, screen_display); show_here(s, screen_clock); }
+    if (next) { if (back) add_back(s, back); else no_back(s, "clock_setup"); side_next(s, word, ck_next, false); } else { add_back(s, screen_display); show_here(s, screen_clock); }
     show(s);
 }
-static void clock_ask(void (*next)(void)) { clock_page(next); }
-static void screen_clock(lv_event_t *e) { clock_page(NULL); }
+static void clock_ask(void (*next)(void)) { clock_page(next, NULL, "Next", NULL); }
+static void screen_clock(lv_event_t *e) { clock_page(NULL, NULL, NULL, NULL); }
 /* Display > Face: one page with a check box for each part, and he is at the top wearing what is checked, so each change shows on him at once
    (Ofir 2026-12-26 02:09). He starts with eyebrows and a mouth (04:51). The boxes and their words are shared/menu.js face. */
 typedef struct { const char *key, *label, *group; } check_box; static const check_box face_box[MENU_CHECKS_FACE_N] = MENU_CHECKS_FACE;
@@ -5627,14 +5631,17 @@ static void wipe_tick(lv_timer_t *t) {
     if (wipe_ms >= 3000) { lv_timer_delete(wipe_timer); wipe_timer = NULL; wipe_btn = NULL; wipe_now(); }
 }
 static void wipe_leave(lv_event_t *e) { if (wipe_timer) { lv_timer_delete(wipe_timer); wipe_timer = NULL; } wipe_btn = NULL; if (wipe_what == 2) { menu_arg = 2; screen_wipe(NULL); } else screen_set_seed(NULL); }   /* one screen back */
+#if !ROOMY
+static const char *rec_too(const char *w, const char *end) { return ""; }
+#endif
 static void wipe_confirm(void) {
     static const char *title[3] = { "Delete the seed?", "Erase the SD card?", "Factory reset?" };
     char b[400];
     if (wipe_what == 0) snprintf(b, sizeof b, "This deletes the seed from Jonemo. A copy you exported to an SD card stays there. Your coins stay yours only if you have the words on paper.");
-    else if (wipe_what == 1) snprintf(b, sizeof b, "This erases everything on the SD card, the seed included, and makes it empty. Your coins stay yours only if you have the words on paper.");
-    else snprintf(b, sizeof b, "All settings go back as they came and Jonemo restarts. %s",
+    else if (wipe_what == 1) snprintf(b, sizeof b, "This erases everything on the SD card, %s. Your coins stay yours only if you have the words on paper.", rec_too("the seed and", "")[0] ? rec_too("the seed and", "") : "the seed included, and makes it empty");
+    else snprintf(b, sizeof b, "All settings go back as they came and Jonemo restarts. %s%s",
                   reset_card == 0 ? "The seed and the SD card stay." : reset_card == 1 ? "The seed is deleted from Jonemo too; the SD card stays. Keep your words on paper." :
-                  "The seed is deleted and the SD card is erased too. Keep your words on paper.");
+                  "The seed is deleted and the SD card is erased too. Keep your words on paper.", reset_card == 2 ? rec_too(" Erased with it:", ".") : "");
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);   /* ends above the hold button, so nothing covers it */
     held_title(c, title[wipe_what], &lv_font_montserrat_20);
     text(c, b, &lv_font_montserrat_14, 230);                 /* plain words in the screen's own colours (Ofir 07:39), no card */
@@ -5657,7 +5664,7 @@ static void screen_wipe(lv_event_t *e) {
         show(s);
         return;
     }
-    if (wipe_what == 1 && !sd_ok()) { screen_note(MOOD_HUH, "No SD card", "Put the SD card in first.", screen_set_seed); return; }
+    if (wipe_what == 1 && !sd_check()) { screen_note(MOOD_HUH, "No SD card", "Put the SD card in first.", screen_set_seed); return; }
     if (wipe_what == 0 && !puck_seed_exists() && !have_seed) { screen_note(MOOD_HUH, "No seed", "Jonemo holds no seed.", screen_set_seed); return; }
     wipe_confirm();
 }
@@ -6490,33 +6497,19 @@ static void screen_home(void) {
    tap MENU to go back; from the first list that is Extras. A long press leaves for Extras from anywhere. Just menus:
    nothing plays. */
 
-typedef struct w_menu { const char *title; int n; const char *const *items; const struct w_menu *const *sub; } w_menu;
-static const w_menu m_songs = { "Songs", 60, NULL, NULL };       /* items made as "Song 1".."Song 60" */
-static const char *const music_items[] = { "Playlists", "Artists", "Albums", "Songs", "Genres" };
-static const w_menu *const music_sub[] = { NULL, NULL, NULL, &m_songs, NULL };
-static const w_menu m_music = { "Music", 5, music_items, music_sub };
-static const char *const extras_items[] = { "Clock", "Notes", "Stopwatch" };
-static const w_menu m_extras = { "Extras", 3, extras_items, NULL };
-static const char *const settings_items[] = { "Clicker", "Brightness", "About" };
-static const w_menu m_settings = { "Settings", 3, settings_items, NULL };
-static const char *const top_items[] = { "Music", "Photos", "Extras", "Settings", "Shuffle", "Now playing" };
-static const w_menu *const top_sub[] = { &m_music, NULL, &m_extras, &m_settings, NULL, NULL };
-static const w_menu m_top = { "Jonemo", 6, top_items, top_sub };
-
-#define W_ROWS 5                                       /* the hint has the room of the sixth */
-#define W_HINT "Tap to choose"
-static const w_menu *w_path[4];
+#define W_ROWS POD_ROWS                                       /* the hint has the room of the sixth */
+static const pod_list *w_path[4];                     /* shared/menu.js ipod.lists */
 static int w_sel[4], w_depth;
 static lv_obj_t *w_title, *w_row[W_ROWS], *w_lab[W_ROWS], *w_hint;
 
-static const char *w_label(const w_menu *m, int i) {
+static const char *w_label(const pod_list *m, int i) {
     static char b[16];
-    if (m->items) return m->items[i];
-    snprintf(b, sizeof b, "Song %d", i + 1);
+    if (m->rows) return m->rows[i].name;
+    snprintf(b, sizeof b, "%s %d", m->each, i + 1);
     return b;
 }
 static void w_paint(void) {
-    const w_menu *m = w_path[w_depth];
+    const pod_list *m = w_path[w_depth];
     int s = w_sel[w_depth];
     int start = s - 2; if (start > m->n - W_ROWS) start = m->n - W_ROWS; if (start < 0) start = 0;
     lv_label_set_text(w_title, m->title);
@@ -6531,7 +6524,7 @@ static void w_paint(void) {
     }
 }
 static void w_step(int dir) {
-    const w_menu *m = w_path[w_depth];
+    const pod_list *m = w_path[w_depth];
     int ni = w_sel[w_depth] + dir;
     if (ni < 0) ni = 0;
     if (ni > m->n - 1) ni = m->n - 1;
@@ -6539,15 +6532,15 @@ static void w_step(int dir) {
     w_sel[w_depth] = ni; w_paint(); click_play();
 }
 static void w_center(void) {
-    const w_menu *m = w_path[w_depth];
+    const pod_list *m = w_path[w_depth];
     int i = w_sel[w_depth];
     click_play();
-    if (m->sub && m->sub[i] && w_depth < 3) { w_path[++w_depth] = m->sub[i]; w_sel[w_depth] = 0; w_paint(); }
-    else lv_label_set_text_fmt(w_hint, "%s is just a menu here", w_label(m, i));
+    if (m->rows && m->rows[i].opens >= 0 && w_depth < 3) { w_path[++w_depth] = &POD_LISTS[m->rows[i].opens]; w_sel[w_depth] = 0; w_paint(); }
+    else lv_label_set_text_fmt(w_hint, MENU_POD_ONLY, w_label(m, i));
 }
 static void w_back(lv_event_t *e) {                    /* MENU: one list back; from the first list, to Extras */
     click_play();
-    if (w_depth > 0) { w_depth--; w_paint(); lv_label_set_text(w_hint, W_HINT); }
+    if (w_depth > 0) { w_depth--; w_paint(); lv_label_set_text(w_hint, MENU_POD_HOW); }
     else screen_set_extras(NULL);
 }
 static void w_ring_tap(int deg) {
@@ -6566,9 +6559,9 @@ static lv_obj_t *w_mark(lv_obj_t *parent, const char *sym, lv_align_t al, int x,
 static void screen_wheel(lv_event_t *e) {
     keep_awake = false;
     lv_obj_t *s = new_screen();
-    w_depth = 0; w_path[0] = &m_top; w_sel[0] = 0;
+    w_depth = 0; w_path[0] = &POD_LISTS[0]; w_sel[0] = 0;
 
-    lv_obj_t *menu_l = w_mark(s, "MENU", LV_ALIGN_TOP_MID, 0, 18);
+    lv_obj_t *menu_l = w_mark(s, MENU_POD_MENU, LV_ALIGN_TOP_MID, 0, 18);
     lv_obj_set_style_text_font(menu_l, &lv_font_montserrat_16, 0);
     lv_obj_set_style_text_letter_space(menu_l, 2, 0);
     w_mark(s, LV_SYMBOL_PREV, LV_ALIGN_LEFT_MID, 24, 0);
@@ -6576,7 +6569,7 @@ static void screen_wheel(lv_event_t *e) {
     w_mark(s, LV_SYMBOL_PLAY " " LV_SYMBOL_PAUSE, LV_ALIGN_BOTTOM_MID, 0, -20);
 
     lv_obj_t *scr = lv_obj_create(s);                  /* the small round screen in the middle: the page's pair the other way round (Ofir 2026-12-26 21:23) */
-    lv_obj_set_size(scr, 216, 216); lv_obj_center(scr);
+    lv_obj_set_size(scr, POD_SCREEN, POD_SCREEN); lv_obj_center(scr);
     lv_obj_set_style_radius(scr, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_clip_corner(scr, true, 0);
     lv_obj_set_style_bg_color(scr, LIGHT, 0);
@@ -6589,12 +6582,12 @@ static void screen_wheel(lv_event_t *e) {
     lv_obj_set_style_text_font(w_title, &lv_font_montserrat_14, 0);
     lv_obj_align(w_title, LV_ALIGN_TOP_MID, 0, 22);
     lv_obj_t *rule = lv_obj_create(scr);
-    lv_obj_set_size(rule, 216, 1); lv_obj_align(rule, LV_ALIGN_TOP_MID, 0, 45);
+    lv_obj_set_size(rule, POD_SCREEN, 1); lv_obj_align(rule, LV_ALIGN_TOP_MID, 0, POD_LINE_Y);
     lv_obj_set_style_bg_color(rule, lv_color_mix(NAVY, LIGHT, 60), 0); lv_obj_set_style_border_width(rule, 0, 0);
     lv_obj_remove_flag(rule, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < W_ROWS; k++) {
         lv_obj_t *r = lv_obj_create(scr);
-        lv_obj_set_size(r, 172, 26); lv_obj_align(r, LV_ALIGN_TOP_MID, 0, 50 + k * 26);
+        lv_obj_set_size(r, POD_ROW_W, POD_ROW); lv_obj_align(r, LV_ALIGN_TOP_MID, 0, POD_ROW_Y + k * POD_ROW);
         lv_obj_set_style_radius(r, 6, 0);
         lv_obj_set_style_bg_color(r, NAVY, 0);
         lv_obj_set_style_border_width(r, 0, 0);
@@ -6608,7 +6601,7 @@ static void screen_wheel(lv_event_t *e) {
     w_hint = lv_label_create(scr);
     lv_obj_set_style_text_font(w_hint, &lv_font_montserrat_12, 0);
     lv_obj_set_style_text_color(w_hint, lv_color_mix(NAVY, LIGHT, 190), 0);
-    lv_label_set_text(w_hint, W_HINT); lv_obj_set_width(w_hint, 150); lv_label_set_long_mode(w_hint, LV_LABEL_LONG_WRAP);
+    lv_label_set_text(w_hint, MENU_POD_HOW); lv_obj_set_width(w_hint, 150); lv_label_set_long_mode(w_hint, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(w_hint, LV_TEXT_ALIGN_CENTER, 0); lv_obj_align(w_hint, LV_ALIGN_TOP_MID, 0, 184);
 
     w_paint();
@@ -6962,6 +6955,9 @@ static void sleep_check(void) {
 void ui_poll(void) {
     sound_event e; clock_keep(false);
     sleep_check();
+#if ROOMY
+    rec_watch();
+#endif
     while (xQueueReceive(sound_q, &e, 0) == pdTRUE) {
         if (e.kind == SOUND_PROGRESS || e.kind == SOUND_DONE) lv_display_trigger_activity(NULL);   /* hearing the phone counts as using it */
         if (e.kind == SOUND_PROGRESS && listen_mode == LISTEN_TEST) {
@@ -7020,6 +7016,9 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #endif
         { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
         { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { practice_done, PAGE_EXTRAS },
+#if ROOMY
+        { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
+#endif
         { screen_set_seed, PAGE_SECURITY }, { wipe_leave, NULL, back_wipe }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY }, { flow_watch_back, PAGE_WATCH_KEY },
     };
     if (back == done_cb || back == go_home) { arc_to a = { PAGE_HOME, BASE_BG, BASE_INK };   /* by name, as every page: his eyes are on every screen, and there is never a second pair (Ofir 2026-12-26 15:11) */
@@ -7028,6 +7027,9 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     for (size_t i = 0; i < sizeof to / sizeof to[0]; i++) if (to[i].back == back) a.name = to[i].says ? to[i].says() : to[i].name;
     if (a.name[0]) for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].when > when && !strcasecmp(mm_seen[i].name, a.name)) { when = mm_seen[i].when; bg = mm_seen[i].bg; ink = mm_seen[i].ink; }   /* a marble screen has its own colours; any other keeps those of the screen before */
     a.bg = bg ? lv_color_hex(bg) : BASE_BG; a.ink = bg ? lv_color_hex(ink) : BASE_INK; if (back == key_hide) { a.bg = lv_color_hex(COIN_ADDRESS[addr_coin][0]); a.ink = lv_color_hex(COIN_ADDRESS[addr_coin][1]); }   /* an address: its coin's, whichever was in front last */
+#if ROOMY
+    { uint32_t c[2]; if (rec_leads(back, c)) { a.bg = lv_color_hex(c[0]); a.ink = lv_color_hex(c[1]); } }
+#endif
     if (back == globe_back) { uint32_t b = gl.page[0], i = gl.page[1]; pal_put(MM_SEEN, &b, &i); a.bg = lv_color_hex(b); a.ink = lv_color_hex(i); }   /* My colors, whose own colour may be the one that is changing */
     if (alike(a.bg, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }
     return arc_said = a;

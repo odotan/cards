@@ -120,6 +120,12 @@ window.SHARED_STYLES = {
   "w": 150, "h": 8, "track": 0.18, "gap": 5, "word_px": 13, "ms": 200, "y": -130, "eyes_y": -153, "eyes_px": 11, "eyes_room": 22,
   "note": "The one progress bar, on every screen that shows how far something is: the app's own, from the step where a poem's strength is worked out (Ofir 2026-12-26 08:18: 'Let's have the same progress bar as we have for the rest of the app, such as we did in the entropy progress bar'). Round ends, the empty part track of the ink, the words word_px high gap under it. Lengths are parts of a circle 360 across. Over a code that fills the glass his eyes, the bar and its words take the place of the line there: eyes_y, y, from the middle; he is eyes_px a radius, or smaller, with a face on, so that all of him is eyes_room high. No ring anywhere"
  },
+ "recorder": {
+  "live": { "bars": 38, "step": 0.042, "y": -0.05, "h": 0.15, "ask_y": -0.108, "ask_h": 0.085 }, "whole": { "step": 0.0359, "y": -0.2, "h": 0.19, "rest": 0.38, "reach": 0.25 }, "bar": 0.022,
+  "word_y": -0.545, "time_y": -0.325, "ask_text_y": 0.045, "stop_r": 0.265, "name_y": -0.6, "line_y": -0.475, "times_y": 0.085, "play_r": 0.28, "sure_r": 0.37, "beat_s": 1, "loud": 0.25, "said_ms": 2400, "tell_s": 3600,
+  "least": 0.18, "more": 0.08, "from_s": 5, "times": 20, "a_page": 8,
+  "note": "The voice recorder. Lengths are parts of the glass's radius from its middle, down being more. live: the wave while it records, a bar for each 80 ms, lower while it asks for the time. whole: a recording's wave, 40 bars, what is still to be played as faint as rest; a finger as near as reach goes to that place. loud: so much of the most a sample can be fills the height. least, more, from_s, times: a recording's circle grows with the logarithm of its length, from 5 seconds to 100. tell_s: with less room than that left, it says how much"
+ },
  "side": {
   "r": 0.42, "peek": 0.3, "small": 0.24, "y": -0.02, "low": 0.46,
   "note": "A circle that peeks in at the left or right edge beside a page's own things: Next, Use or Add on the right; on the left the way out, only where the bottom arc is something else (Don't sign). r its radius, peek how far in it shows, small beside a code that fills the glass, y its middle, or low beside a column of words, as parts of the circle's radius. The bottom arc is never split in two (Ofir 2026-12-26 08:18: 'I've never seen that anywhere in our app, so we actually should avoid it')"
@@ -239,6 +245,26 @@ window.SHARED_STYLES = {
  "drops": {
   "r": 0.105, "x": 0.72, "most": 7, "gap_ms": 160, "first_ms": 450, "push": 1.6, "ink": 0.4, "leave_ms": 250,
   "note": "The balls on Settings > Interaction (Ofir 2026-12-26 09:05: 'two balls drop, one on the left and one on the right of the carousel'; 09:06: 'every time you make a change, a new one drops', 'every time you tap, anywhere... another one drops from that spot'). r: a ball's radius; x: how far beside the middle they start, both in radii of the circle; most: how many at once, the oldest leaves; gap_ms: at most one this often while a carousel turns; push: how fast one is sent sideways when Inertia changes, in radii a second; ink: how much of a ball shows, behind the numbers"
+ },
+ "hold": { "ms": 400, "px": 10, "note": "A finger held still: for so many ms, having moved no more than px pixels of a circle 360 across, it leaves Game, Sing and iPod, which have no bottom arc" },
+ "popup": { "y": -70, "px": 20, "pad": [20, 13], "r": 24, "shows_ms": 2500, "fade_ms": 500, "note": "The line that says how to leave those three (shared/menu.js bottom_arc.game_popup), in the page's two colors turned round: its middle y from the circle's middle, its letters px high, the room round them, its corners r; there for shows_ms, gone in fade_ms. Pixels of a circle 360 across, as game, sing and click_wheel" },
+ "game": {
+  "most": 40, "start": 12, "sizes": [18, 24, 30, 22, 34, 16], "rim": 4, "finger": 20, "push": 1.7, "look_ms": 250, "still_px": 2,
+  "note": "Extras > Game (Ofir 2026-12-24): at most most balls, the oldest goes first; it opens with start of them, of the radii sizes in turn. rim: how far they stay from the edge. finger: how thick a finger is, push: how hard it hits. Where none has moved still_px in look_ms the pile lies still until a touch. They fall and bounce by Settings > Interaction. Colors: the palette's looks in turn, each and then its inverse, but none like the page's own (Ofir 2026-12-26 21:23)"
+ },
+ "sing": {
+  "x": 112, "r": 15, "edge": 44, "gates": 3, "gap": 116, "gap_y": [120, 240], "wide": 26, "apart": 180, "pace": 72, "sink": 260, "middle_hz": 200, "hz": [80, 1000],
+  "dust": 6, "dust_r": 7, "dust_ink": 0.7, "points_y": 35, "words_y": 250, "words_ms": [3200, 600],
+  "ear": { "rate": 24000, "quiet": 0.0018, "full": 0.0916 },
+  "note": "Extras > Sing (Ofir 2026-12-25 02:05). The ball stands at x and is r big, never nearer than edge to the top or the foot. gates of them, wide, apart from one to the next, come in at pace pixels a second, each with a gap round gap_y; with no sound the ball sinks. middle_hz: the note in the middle to start with; hz: the notes it hears. dust: the little balls the voice blows about. Each gate is in the palette's next look, in that of its two colors that stands clear of the page. words_ms: how long the lines that say how to play are there, and how long they take to go. ear: samples a second it looks at; quieter than quiet there is no note, full is as loud as it gets, both the sound's root mean square, 1 being the most a microphone gives"
+ },
+ "click_wheel": {
+  "ring": 0.6, "step_deg": 15, "fast": [500, 900], "tap_deg": 6, "screen": 216, "rows": 5, "row": 26, "row_w": 172, "row_y": 50, "title_y": 30, "line_y": 45, "how_y": 192, "menu_y": 26, "sign_x": 32, "play_y": 328,
+  "note": "Extras > iPod: the ring begins at ring of the radius; every step_deg is one row of the list, two rows where the finger turns faster than fast[0] degrees a second and three past fast[1]; turned less than tap_deg it was a tap. screen: how wide the little screen in the middle is, in the page's two colors turned round (Ofir 2026-12-26 21:23); rows: how many rows it shows, each row high and row_w wide, the chosen one in the page's color. The other numbers are places, from the top of that screen, and for menu_y, sign_x and play_y from the edge of the circle"
+ },
+ "click": {
+  "ms": 12, "noise": [0.7, 0.6], "tones": [[3200, 0.55, 1.2], [1150, 0.25, 2.5]], "less": 0.6, "loud": 0.45,
+  "note": "The click of the wheel, of the Game and of Sing, made from a formula (Ofir 2026-12-24: 'it made that amazing sound'), not from a recording: noise [how much, gone in ms], tones [Hz, how much, gone in ms], each sample less so much of the one before, loud of all there is. js/click.js; main/click.c has the same"
  },
  "view": { "pages": 0.45, "note": "The web app's round screen (Ofir 2026-12-26 10:44 to 10:50). Its size is shared/settings.js view_size; nothing shows outside it, and every screen is in the same one, as on the puck. pages: how much smaller a page with much on it writes" },
  "map": {
@@ -406,6 +432,7 @@ window.SHARED_STYLES = {
  "bottom_arc": {
   "r": 1.39,
   "top": 0.72,
+  "gone": 1.3,
   "rise_ms": 700,
   "delay_ms": 120,
   "word_fade": [
@@ -421,7 +448,7 @@ window.SHARED_STYLES = {
   "zoom_out": [0.5, 0.95],
   "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only what stands in it fades in. Back runs it the other way",
   "edge_note": "Ofir 2026-12-26 03:46: 'an arc area button should always reach all the way to the end, because it extends beyond the end of the screen': no line of the screen's own colour between an arc and the rim (there was one, from 1.1.402 to 1.1.421), on the puck and the web.",
-  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; where it leads fades in over word_fade of the rise: the page's name, in the middle of the part that shows, and nothing else (Ofir 2026-12-26 03:30: no arrows, and no Welcome on Home, which has no arc: 'the eyes are what we need'). It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
+  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; where it leads fades in over word_fade of the rise: the page's name, in the middle of the part that shows, and nothing else (Ofir 2026-12-26 03:30: no arrows, and no Welcome on Home, which has no arc: 'the eyes are what we need'). It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own. gone: where its top goes on the way to a page without one (Game, Sing, iPod), out of sight."
  },
  "arc_pad": {
   "on": 1, "top": 0.6, "held_top": 0.5, "grow": 14,

@@ -84,6 +84,12 @@ o.push(`#define STY_PICKER_ON_BG 0x${pb}   /* the grey circle of the chosen numb
 o.push(`#define STY_PICKER_ON_OPA ${pa}`);
 o.push(`#define STY_QR_QUIET ${num(S.qr_display.quiet_zone, 'qr_display.quiet_zone')}`);
 o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */');
+{ const f = (v, n) => num(v, n).toFixed(3) + 'f', put = (up, q, ints, floats) => { for (const k of ints) o.push(`#define ${up}_${k.toUpperCase()} ${Math.round(num(q[k], k))}`); for (const k of floats) o.push(`#define ${up}_${k.toUpperCase()} ${f(q[k], k)}`); };   /* Extras > Game, Sing and iPod, as in the web app's js/circle-extras.js */
+  const G = S.game, N = S.sing, K = S.click_wheel, P = S.popup; if (G.sizes.length !== 6) throw new Error('game.sizes needs six');
+  put('GM', G, ['most', 'start', 'rim', 'finger', 'look_ms', 'still_px'], ['push']); o.push(`#define GM_SIZES { ${G.sizes.map(v => Math.round(num(v, 'game.sizes'))).join(', ')} }`);
+  put('SG', N, ['x', 'r', 'edge', 'gates', 'gap', 'wide', 'apart', 'dust', 'dust_r'], ['pace', 'sink', 'middle_hz']); o.push(`#define SG_GAP_Y0 ${N.gap_y[0]}`, `#define SG_GAP_Y1 ${N.gap_y[1]}`, `#define SG_HZ0 ${N.hz[0]}`, `#define SG_HZ1 ${N.hz[1]}`, `#define SG_DUST_OPA ${Math.floor(num(N.dust_ink, 'dust_ink') * 255)}`, `#define SG_WORDS_MS ${N.words_ms[0]}`, `#define SG_WORDS_FADE_MS ${N.words_ms[1]}`);
+  put('POD', K, ['screen', 'row', 'row_w', 'row_y', 'line_y'], ['ring', 'step_deg', 'tap_deg']); o.push(`#define POD_ROWS ${K.rows}`, `#define POD_FAST_2 ${f(K.fast[0], 'fast')}`, `#define POD_FAST_3 ${f(K.fast[1], 'fast')}`);
+  put('POPUP', P, ['y', 'r', 'shows_ms', 'fade_ms'], []); o.push(`#define POPUP_PAD_X ${P.pad[0]}`, `#define POPUP_PAD_Y ${P.pad[1]}`); }
 const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dome) in styles.js');   // Ofir 08:04: the dome is called the bottom arc
 o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius (Ofir 07:28) */`);
 o.push(`#define STY_DOME_TOP ${Math.round(R + num(D.top, 'dome.top') * R)}   /* its top edge on the 360 px screen */`);
@@ -95,6 +101,8 @@ o.push(`#define STY_DOME_FADE_TO ${num(D.word_fade[1], 'dome.word_fade').toFixed
 o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
 const part = (v, n) => num(v, n).toFixed(4) + 'f', MT = S.meter, SD = S.side, AD = S.address;
 for (const k of ['w', 'h', 'gap', 'ms', 'eyes_px', 'eyes_room']) o.push(`#define STY_METER_${k.toUpperCase()} ${num(MT[k], 'meter.' + k)}`);
+{ const V = S.recorder, L = V.live, W = V.whole; o.push('/* the voice recorder: shared/styles.js recorder */', `#define STY_REC_LIVE_BARS ${num(L.bars, 'recorder')}`, `#define STY_REC_A_PAGE ${num(V.a_page, 'recorder')}`, `#define STY_REC_SAID_MS ${num(V.said_ms, 'recorder')}`, `#define STY_REC_TELL_S ${num(V.tell_s, 'recorder')}`);
+  for (const [n, g, ks] of [['LIVE_', L, ['step', 'y', 'h', 'ask_y', 'ask_h']], ['WHOLE_', W, ['step', 'y', 'h', 'rest', 'reach']], ['', V, ['bar', 'word_y', 'time_y', 'ask_text_y', 'stop_r', 'name_y', 'line_y', 'times_y', 'play_r', 'sure_r', 'beat_s', 'loud', 'least', 'more', 'from_s', 'times']]]) for (const k of ks) o.push(`#define STY_REC_${n}${k.toUpperCase()} ${part(g[k], 'recorder.' + k)}`); }
 o.push(`#define STY_METER_TRACK ${part(MT.track, 'meter.track')}`, `#define STY_METER_Y ${180 + num(MT.y, 'meter.y')}   /* the bar's middle, from the top of the glass */`, `#define STY_METER_EYES_Y ${180 + num(MT.eyes_y, 'meter.eyes_y')}`);
 for (const k of ['r', 'peek', 'small', 'y', 'low']) o.push(`#define STY_SIDE_${k.toUpperCase()} ${part(SD[k], 'side.' + k)}   /* of the glass's radius */`);
 for (const k of ['base', 'share', 'biggest']) o.push(`#define STY_COINS_${k.toUpperCase()} ${part(S.coins[k], 'coins.' + k)}`);

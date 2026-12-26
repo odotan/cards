@@ -3,6 +3,18 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.474 (2026-12-26)
+
+The big Jonemo has a voice recorder.
+
+- **Extras > Voice recorder**, on the big Jonemo with an SD card in it. Press Record and it records, with the time, a moving wave and a blinking dot to see; press Stop and the recording opens, to play or delete. It never records unless you press Record, and only while that page is up: Back, or anything that brings another page, stops it and keeps what was said.
+- Recordings are circles with their time and day, the longer the bigger, eight on a page. They play in the headphones; put a finger on the wave to go to that place.
+- If Jonemo isn't sure of the time, the page asks "Set the time?" once while it records. The recordings made since it was plugged in then get the right time too.
+- They are ordinary WAV files on the card, in JONEMO/REC, named by date and time, that any computer plays. An hour takes about 170 MB. When the card is nearly full the page says how much is left, and it stops by itself with everything kept. If the power goes in the middle, at most the last 5 seconds are lost.
+- "Erase the SD card?" and "Factory reset?" say how many recordings go with it.
+- A card put in, or taken out, while Jonemo is on is noticed on these pages.
+- The small Jonemo has no microphone and no card, so it has no recorder. Game, Sing and iPod look and play as before; their words and numbers now come from the same files as the web app's.
+
 ## v1.1.473 (2026-12-26)
 
 The web app and both Jonemos have the same Settings now.

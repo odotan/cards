@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.474 (2026-12-26)
+
+Game, Sing and iPod are in the web app too, in Settings > Extras, as on Jonemo: the same pages, words, colors and numbers.
+
+- **Game:** push the balls with a finger, tap an empty spot to add one, tap a ball to take it away; 40 at most.
+- **Sing:** hum high to rise and low to sink, through the gates. The microphone is asked for when you open Sing and is off again when you leave; nothing is kept or sent. If it isn't allowed, the page says so, and a tap asks again.
+- **iPod:** a finger round the wheel runs through the lists, the middle opens, MENU goes back. As on Jonemo it is only menus: nothing plays.
+- A long press leaves all three, back to Extras, and a line says so when you come in.
+- The big Jonemo has a voice recorder now; the web app's comes next.
+
 ## v1.1.473 (2026-12-26)
 
 The web app and both Jonemos have the same Settings now.

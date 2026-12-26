@@ -22,7 +22,7 @@ static sdmmc_card_t *card;
 #define FILE_ DIR "/SEED.TXT"
 #define OLD_  MOUNT "/PUCK/SEED.TXT"                       /* where it was before 1.1.458: still read, and wiped with the other */
 static const char *TAG = "sd";
-static bool mounted;
+static bool mounted, strange;
 
 bool sd_mount(void) {
     if (mounted) return true;
@@ -34,12 +34,19 @@ bool sd_mount(void) {
     slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
     esp_vfs_fat_sdmmc_mount_config_t mc = { .format_if_mount_failed = false, .max_files = 3, .allocation_unit_size = 16 * 1024 };
     esp_err_t e = esp_vfs_fat_sdmmc_mount(MOUNT, &host, &slot, &mc, &card);
+    strange = e == ESP_FAIL;                               /* it answered, but its file system isn't one that is known here */
     if (e != ESP_OK) { ESP_LOGW(TAG, "no SD card (%s)", esp_err_to_name(e)); return false; }
     mounted = true;
     return true;
 }
 
 bool sd_ok(void) { return mounted; }
+bool sd_strange(void) { return strange; }
+bool sd_check(void) {
+    if (mounted && sdmmc_get_status(card) == ESP_OK) return true;
+    if (mounted) { esp_vfs_fat_sdcard_unmount(MOUNT, card); mounted = false; card = NULL; }
+    return sd_mount();
+}
 
 static void trim(char *s) {
     size_t n = strlen(s);

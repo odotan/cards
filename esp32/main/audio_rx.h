@@ -14,6 +14,8 @@ int  sound_wave(int16_t *out, int n);   /* the listening screen's live wave: n p
 #include <stdint.h>
 bool mic_monitor_open(int kind);   /* setup: 1 = I2S microphone, 2 = PDM */
 void mic_monitor_close(void);
+bool mic_rec_open(int kind);       /* the voice recorder: only while nothing else has the microphone */
+int  mic_rec_read(int32_t *out, int n);   /* up to n samples, 16 bits and a little more; 0 if none came */
 int  mic_probe(int kind);          /* the hiss level heard on input kind (1 or 2), 0 if nothing real */
 int  mic_auto(void);              /* 1 or 2 when only one input has a microphone, else 0 */
 int  mic_monitor_read(int16_t *out, int n);

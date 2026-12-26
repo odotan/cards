@@ -77,6 +77,16 @@ static void mic_close(void) { if (!rx) return; i2s_channel_disable(rx); i2s_del_
 /* ---- the microphone test in setup: open one kind, read a short waveform, close ---- */
 extern "C" bool mic_monitor_open(int kind) { if (rx) mic_close(); return mic_open_as(kind == 2); }
 extern "C" void mic_monitor_close(void) { if (rx) mic_close(); }
+extern "C" bool mic_rec_open(int kind) {
+    for (int i = 0; (rx || task) && i < 50; i++) vTaskDelay(pdMS_TO_TICKS(10));   /* what listened last is still closing */
+    return !rx && !task && mic_open_as(kind == 2);
+}
+extern "C" int mic_rec_read(int32_t *out, int n) {
+    size_t got = 0; if (!rx || i2s_channel_read(rx, out, (size_t)n * (pdm_mode ? 2 : 4), &got, pdMS_TO_TICKS(100)) != ESP_OK) return 0;
+    const int k = (int)(got / (pdm_mode ? 2 : 4));
+    if (pdm_mode) for (int i = k; i-- > 0; ) out[i] = ((int16_t *)out)[i]; else for (int i = 0; i < k; i++) out[i] >>= 14;
+    return k;
+}
 /* Is a microphone on this input? Listens for about a third of a second: a real one gives the room's quiet
    hiss, small and always changing; an input with nothing on it reads all zero, stuck at one value, or
    pinned at the ends. Returns the hiss level (above 0) or 0 when nothing real is there. */
