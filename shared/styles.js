@@ -54,7 +54,7 @@ window.SHARED_STYLES = {
  "opening": {
   "ring_ms": 900,
   "drop_ms": 700,
-  "grow_ms": 2000,
+  "grow_ms": 2650,
   "grow": [12, 12.7],
   "gravity": 1100,
   "swell_px": 34,
@@ -64,7 +64,7 @@ window.SHARED_STYLES = {
   "from": 0.35,
   "speed": 80,
   "home_px": 130,
-  "note": "The puck's opening (the web app has none). Ofir 2026-12-26 02:34: 'slow that animation down slightly so that it doesn't look like things coming out of nowhere, but like I can sort of follow what's happening', 02:50: 'slow enough to actually really emphasize that this is just a bunch of physical circles that are sliding in and out'. The ring draws itself in ring_ms, the ball falls from drop_ms on, under gravity (px a second squared), and rests on the ring. From grow_ms the ring grows by grow[0] * t + grow[1] * t * t px, t in seconds, until it is the screen's edge, and the ball inside it swells by swell_px and back once in swell_ms. split_ms after grow_ms each coloured ball slides out from behind the ball, for slide_ms, from that part of its size to all of it, and moves on by itself at speed px a second. At the edge the balls become Home's marbles where they are, each in its own colour (the coloured ones Create a wallet and I have a wallet, the first Settings), growing home_px a second, and the eyes open"
+  "note": "The puck's opening (the web app has none). Ofir 2026-12-26 02:34: 'slow that animation down slightly so that it doesn't look like things coming out of nowhere, but like I can sort of follow what's happening', 02:50: 'slow enough to actually really emphasize that this is just a bunch of physical circles that are sliding in and out'. The ring draws itself in ring_ms, the ball falls from drop_ms on, under gravity (px a second squared), and comes to a full stop on the ring, where it stays for about 0.7 s (Ofir 03:07: 'Before it kind of hit the ring, stuck there, and then started something new'). From grow_ms the ring grows by grow[0] * t + grow[1] * t * t px, t in seconds, until it is the screen's edge, and the ball inside it swells by swell_px and back once in swell_ms. split_ms after grow_ms each coloured ball slides out from behind the ball, for slide_ms, from that part of its size to all of it, and moves on by itself at speed px a second. At the edge the balls become Home's marbles where they are, each in its own colour (the coloured ones Create a wallet and I have a wallet, the first Settings), growing home_px a second, and the eyes open"
  },
  "outer_circle": {
   "scale": 10,

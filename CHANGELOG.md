@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.419 (2026-12-26)
+The puck's opening ball stops on the ring again. Nothing in the web app itself changed.
+
+- Puck 1.1.419: in the opening, the ball lands on the ring, comes to a full stop and stays there for about 0.7 seconds before it drops in (Ofir 03:07): esp32/release/puck-v1.1.419.bin (sha256 f83e7fe8a95ef1b338634183020a070ac030ebb85deac14ae1dc79765e67ac97).
+
 ## v1.1.418 (2026-12-26)
 He can wear headphones, earphones or earbuds, and the puck's opening can be followed ball by ball.
 

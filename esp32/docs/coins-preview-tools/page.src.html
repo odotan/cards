@@ -7,7 +7,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;padding:45vh 0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+body{margin:0;padding:0 0 45vh;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+#news{margin:0;height:45vh;padding:14px 16px 0;font-size:14px;text-align:center;text-wrap:balance}
 canvas{display:block;width:100vw;max-width:460px;height:100vw;max-height:460px;margin:0 auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:12px 16px 0}
 h2{margin:55vh 16px 12px;font-size:16px;font-weight:600;text-align:center}
@@ -16,6 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent)}
 canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
+<p id="news">Version 5, Dec 26 at 03:11. New: every arrow points to where its circle is.</p>
 <canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas>
 <div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
 <h2>The drawer from before</h2>
@@ -121,19 +123,24 @@ function coin(b) {
   const c = mix(b.fill, b.inverse_fill, b.lit), i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
   x.save(); x.translate(b.x * S, b.y * S); if (b.turns) x.rotate(b.a); disc(0, 0, b.r, c); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
-function arrow(cx, cy, t, c, px = .08) { x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .062, l = cx - (w + .1) / 2; x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo((l + h * .7) * S, (cy - h * .7) * S); x.lineTo(l * S, cy * S); x.lineTo((l + h * .7) * S, (cy + h * .7) * S); x.stroke(); word(t, l + .1 + w / 2, cy, px, c); }
+// The arrow beside a circle's name points to where that circle is: at is its middle seen from the middle of the one you are in. TOWARD 1: to the circle itself; -1: the way your finger swipes to bring it in. This is the only place a direction comes from
+const TOWARD = 1, BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r];
+function arrow(cx, cy, t, c, at, px = .08) {
+  x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .043 * px / .08, dir = Math.atan2(at[1] * TOWARD, at[0] * TOWARD), l = cx - (w + .14) / 2;
+  x.save(); x.translate((l + h) * S, cy * S); x.rotate(dir); x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(-h / 2 * S, -h * S); x.lineTo(h / 2 * S, 0); x.lineTo(-h / 2 * S, h * S); x.stroke(); x.restore(); word(t, l + .14 + w / 2, cy, px, c);
+}
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
 const clip = c => { x.beginPath(); x.arc(0, c.y * S, c.r * S, 0, 7); x.clip(); };
 function space() {   // both circles, and where they overlap: the arc, in the color of the circle you are not in
   const t = ease(go), n = ins().length, a = clamp(1 - t * 3, 0, 1), u = clamp(t * 3 - 2, 0, 1), h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
   disc(0, U.y, U.r, INK); disc(0, M.y, M.r, PAPER);
-  inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1]); });
+  inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1], BELOW); });
   x.save(); clip(M); disc(0, U.y, U.r, mix(INK, PAPER, t)); x.restore();
   inside(U, () => { x.globalAlpha = u; word('REMOVED COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } x.globalAlpha = 1; });
   inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
-  x.globalAlpha = a * l; word('Removed coins', 0, n ? -.885 : -.86, .072, PAPER); if (n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
+  x.globalAlpha = a * l; arrow(0, n ? -.885 : -.86, 'Removed coins', PAPER, ABOVE_AT, .072); if (n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
   x.globalAlpha = a * h; word('Drop to remove', 0, -.73, .078, PAPER);
-  x.globalAlpha = u * l; arrow(0, .87, 'Addresses', INK); x.globalAlpha = u * h; word('Drop to put back', 0, .73, .078, INK); x.globalAlpha = 1;
+  x.globalAlpha = u * l; arrow(0, .87, 'Addresses', INK, BELOW); x.globalAlpha = u * h; word('Drop to put back', 0, .73, .078, INK); x.globalAlpha = 1;
   inside(M, () => { for (const b of outs()) if (b !== top && !(view && view.b === b)) coin(b); });
   if (!outs().length && !top) { x.globalAlpha = a; word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }
   inside(U, () => { for (const b of ins()) if ((b.exit || b.rise > 0) && b !== top) coin(b); });
@@ -153,7 +160,7 @@ function addresses() {
   for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); x.translate(0, d * 1.15 * S); const z = 1 - .5 * near1 ** 1.6; x.scale(z, z * Math.cos(near1)); address(b, p, light, dark); x.restore(); }
   x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
   for (let p = Math.max(0, Math.floor(view.p) - 2); p <= Math.min(9, view.p + 2.4); p++) { const d = p - view.p, q = Math.abs(d), z = 1 - .45 * Math.min(1, q / 2); x.globalAlpha = f * clamp(1.05 - q * .42, 0, 1); word(p + 1, .74 - q * q * .035, -.18 + d * .17, .12 * z, dark); }
-  x.globalAlpha = f; disc(0, ARC.top + ARC.r, ARC.r, PAPER); arrow(0, .87, 'Addresses', INK); x.globalAlpha = 1;
+  x.globalAlpha = f; disc(0, ARC.top + ARC.r, ARC.r, PAPER); arrow(0, .87, 'Addresses', INK, BELOW); x.globalAlpha = 1;
 }
 function draw() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);

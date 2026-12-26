@@ -115,7 +115,12 @@ function coin(b) {
   const c = mix(b.fill, b.inverse_fill, b.lit), i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
   x.save(); x.translate(b.x * S, b.y * S); if (b.turns) x.rotate(b.a); disc(0, 0, b.r, c); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
-function arrow(cx, cy, t, c, px = .08) { x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .062, l = cx - (w + .1) / 2; x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo((l + h * .7) * S, (cy - h * .7) * S); x.lineTo(l * S, cy * S); x.lineTo((l + h * .7) * S, (cy + h * .7) * S); x.stroke(); word(t, l + .1 + w / 2, cy, px, c); }
+// The arrow beside a circle's name points to where that circle is: at is its middle seen from the middle of the one you are in. TOWARD 1: to the circle itself; -1: the way your finger swipes to bring it in. This is the only place a direction comes from
+const TOWARD = 1, BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r];
+function arrow(cx, cy, t, c, at, px = .08) {
+  x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .043 * px / .08, dir = Math.atan2(at[1] * TOWARD, at[0] * TOWARD), l = cx - (w + .14) / 2;
+  x.save(); x.translate((l + h) * S, cy * S); x.rotate(dir); x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(-h / 2 * S, -h * S); x.lineTo(h / 2 * S, 0); x.lineTo(-h / 2 * S, h * S); x.stroke(); x.restore(); word(t, l + .14 + w / 2, cy, px, c);
+}
 function topArc() {
   const y = lip(), h = y + 1, q = holeness(), n = ins().length;
   [[0, .2], [.13, .4], [.27, .62], [.42, 1]].forEach(([in_, tone]) => disc(0, y - in_ * h * q - ARC.r, ARC.r, mix(PAPER, INK, 1 + (tone - 1) * q)));   // flat steps, darker further in: a hole
@@ -138,7 +143,7 @@ function addresses() {
   for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); x.translate(0, d * 1.15 * S); const z = 1 - .5 * near1 ** 1.6; x.scale(z, z * Math.cos(near1)); address(b, p, light, dark); x.restore(); }
   x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
   for (let p = Math.max(0, Math.floor(view.p) - 2); p <= Math.min(9, view.p + 2.4); p++) { const d = p - view.p, q = Math.abs(d), z = 1 - .45 * Math.min(1, q / 2); x.globalAlpha = f * clamp(1.05 - q * .42, 0, 1); word(p + 1, .74 - q * q * .035, -.18 + d * .17, .12 * z, dark); }
-  x.globalAlpha = f; disc(0, ARC.top + ARC.r, ARC.r, PAPER); arrow(0, .87, 'Addresses', INK); x.globalAlpha = 1;
+  x.globalAlpha = f; disc(0, ARC.top + ARC.r, ARC.r, PAPER); arrow(0, .87, 'Addresses', INK, BELOW); x.globalAlpha = 1;
 }
 function draw() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);
@@ -146,7 +151,7 @@ function draw() {
   disc(0, 0, 1, view && view.e > .98 ? view.b.address_fill : PAPER);
   x.save(); x.beginPath(); x.arc(0, 0, (1 - EDGE) * S, 0, 7); x.clip();
   if (view && view.e >= 1) { addresses(); x.restore(); return; }
-  disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1]);
+  disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1], BELOW);
   const top = drag && drag.moved ? drag.b : demo ? demo.b : null, l = outs(), over = drawer > .02;
   if (!over) topArc(); for (const b of l) if (b !== top && !(view && view.b === b)) coin(b); if (over) { topArc(); for (const b of l) if (b.fall > 0 && b !== top) coin(b); }
   if (!l.length && !top && drawer < .3) { x.globalAlpha = 1 - drawer * 3; word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }

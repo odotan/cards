@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 76dee6c83b892ffd3cf3709fbb96cfe8694a3f58b9dbda896332a234b23455e7 */
+/* SHA-256 of shared/styles.js: 10cbd3b24a74e8401ccccf38aa0191d07dd80d7a06288dfe7f82c52faec775a5 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -21,7 +21,7 @@
 #define STY_MARBLE_MAX_R 76
 #define STY_OPEN_RING_MS 900.000f
 #define STY_OPEN_DROP_MS 700.000f
-#define STY_OPEN_GROW_MS 2000.000f
+#define STY_OPEN_GROW_MS 2650.000f
 #define STY_OPEN_GRAVITY 1100.000f
 #define STY_OPEN_SWELL_PX 34.000f
 #define STY_OPEN_SWELL_MS 2400.000f

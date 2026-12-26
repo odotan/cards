@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.419 (2026-12-26)
+
+In the opening the first ball comes to a full stop on the ring again.
+
+- It lands, bounces, and then lies still on the ring for about 0.7 seconds; only then does it drop in, as a movement of its own (Ofir 03:07: 'Before it kind of hit the ring, stuck there, and then started something new'). In 1.1.418 the slower fall had left it only a moment there. The rest of the opening is as it was.
+- tests/host/render11/rest.c measures the stop: its place on the glass may not change by a pixel.
+
 ## v1.1.418 (2026-12-26)
 
 He can wear headphones, earphones or earbuds, as in web app 1.1.418, and the opening can be followed ball by ball.

@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.419",
+"file": "puck-v1.1.419.bin",
+"sha256": "f83e7fe8a95ef1b338634183020a070ac030ebb85deac14ae1dc79765e67ac97",
+"date": "2026-12-26",
+"what": "In the opening the first ball comes to a full stop on the ring again."
+},
+{
 "version": "1.1.418",
 "file": "puck-v1.1.418.bin",
 "sha256": "c99641baa1b06e8ca5f6ee84daf1f37d96e7fcb6d79694091167c62e91c7f2f3",

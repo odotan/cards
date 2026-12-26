@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domed screen preview</title>
+<meta name="claude:search" content="Playable preview of a round screen shaded round its rim so that it looks curved, like a domed pin badge. Pick a strength, switch between three screens and between the puck and the web app, turn Flat look on or off, and drag the marbles under the shading.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Montserrat:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0B101C);--ink:light-dark(#1C2840,#C8D3EA);--body:light-dark(#0F1626,#33415F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:45vh 0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+main{margin:0 auto;padding:0 20px;display:grid;gap:14px;justify-items:center;text-align:center}
+h1{margin:0;font-size:20px;font-weight:600}
+p{margin:0;font-size:15px;text-wrap:balance}
+#s{position:relative;width:min(100%,360px,56svh);aspect-ratio:1;margin:12px 0;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+#s.puck{box-shadow:0 0 0 9px var(--body)}#s.web{box-shadow:0 8px 22px -4px #1C284080}#s.web.flat{box-shadow:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button{font:inherit;font-size:15px;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;cursor:pointer}
+.row button[aria-pressed=true]{background:#5A5F6ACC;color:#F0F2F6}
+#strength{gap:10px}#strength button{width:48px;height:48px;padding:0;border-radius:50%}
+.off{opacity:.45}
+#flat{width:82px;height:82px;padding:0;border-radius:50%;color:#E3E4E5;background:radial-gradient(circle at 35% 32%,#77767A,#2E2C2E 72%);line-height:1.25}
+#flat span{display:block;font-size:13px;opacity:.8}#flat[aria-pressed=true]{background:#2E2C2E}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#say{min-height:21px}#ver{font-size:13px;max-width:340px}
+#step{flex-wrap:nowrap}#step button{font-size:26px;line-height:1;padding:0 0 4px}#cname{width:200px}
+#dots{display:grid;grid-template-columns:repeat(9,34px);gap:4px;justify-content:center}#dots button{min-width:0;min-height:0;width:34px;height:34px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}#dots button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;transform:scale(.8)}
+</style></head><body><main>
+<p id="ver">Version 3, updated Dec 26, @@. New: each screen is shaded in its own color, lighter at the upper left, deeper at the lower right.</p>
+<h1>Domed screen</h1>
+<p>Drag the marbles. The shading stays still, like a clear cover.</p>
+<div id="s" class="puck"><canvas id="c" role="img"></canvas></div>
+<div class="row" id="strength" role="group" aria-label="How domed"></div>
+<p id="say" aria-live="polite"></p>
+<div class="row" id="screen" role="group" aria-label="Screen"></div>
+<div class="row" id="step"><button type="button" id="prev" aria-label="Color before">‹</button><span id="cname" aria-live="polite"></span><button type="button" id="next" aria-label="Next color">›</button></div>
+<div id="dots" role="group" aria-label="Colors"></div>
+<div class="row" id="view" role="group" aria-label="View"></div>
+<button type="button" id="flat" aria-pressed="false">Flat look<span>Off</span></button>
+</main><script>
+{
+// ---------- the dome: the glass bulges toward you, lit from the upper left. x and y are in radii of the glass from its middle, down
+// being more. curve() gives one number for a point: above 0 it turns toward the light, below 0 away from it, 1 at the most.
+// from: where the curve starts, in parts of the radius; shine, width: the ring of light. The glass starts outside the corners of an
+// address's QR code (0.81), so the code is never touched and one picture serves every screen. Marbles and coins curve from half way.
+const DOME={
+ glass:{from:.82,shine:.92,width:.035},
+ marble:{from:.5,shine:.8,width:.1},
+ steep:.97,                     // how far round the curve goes at the rim: 1 would be a whole half ball
+ light:[-.6,-.8],               // where the light comes from, as on the marbles
+ tight:5,                       // how short the shine is along the rim
+ up:.17,down:[.06,.24],         // how much lighter and deeper than itself a color can get, in OKLab lightness; down grows with the color's own lightness
+ top:.985,deeper:.5,            // no color gets lighter than top, so none turns plain white; what is missing there makes its deep tone deeper, by this much
+ rich:.35,                      // a deep tone keeps this much more of its color, so that it looks like the same color in shade and not like black over it
+ least:.07,                    // and on a light color at least this much color, or five times its own, so that a very pale one doesn't turn gray
+ warm:.7,                       // and leans this much toward its own strongest part: orange goes to burnt orange, not to olive
+ strengths:[0,1/3,2/3,1]};
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function curve(x,y,G=DOME.glass){const L=Math.hypot(x,y),r=Math.min(1,L),D=DOME;if(r<=G.from)return 0;
+ const u=(r-G.from)/(1-G.from)*D.steep,round=(1-Math.sqrt(1-u*u))/(1-Math.sqrt(1-D.steep**2)),face=(x*D.light[0]+y*D.light[1])/L; // face: 1 toward the light, -1 away from it
+ return Math.exp(-(((r-G.shine)/G.width)**2))*Math.max(0,face)**D.tight*cl(u*4)-round*(1-face)/2}
+// the two tones of a color, both its own: tone(rgb, 1) where the glass turns toward the light, tone(rgb, -1) where it turns away
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,unlin=v=>255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+function lab(c){const [r,g,b]=c.map(lin),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037573*b*k)**3,m=(L-.1055613458*a*k-.0638541728*b*k)**3,s=(L-.0894841775*a*k-1.291485548*b*k)**3,q=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(k<=0||q.every(v=>v>-1e-4&&v<1.0001))return q.map(v=>unlin(cl(v)))}}
+function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
+ if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
+ const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
+
+// ---------- the puck: 360 by 360, 5 bits of red, 6 of green, 5 of blue. The curve is one still picture of one byte a pixel, worked
+// out once: which way (the top bit) and how many 32nds. A fixed pattern of dots mixes the nearest two, so that no bands show.
+// Each pixel looks up its own color's tone and goes that far toward it, so marbles, arc and writing are each shaded in their own color.
+const N=360,BAYER=(()=>{let m=[[0]];for(let k=0;k<3;k++){const n=m.length;m=Array.from({length:2*n},(_,y)=>Array.from({length:2*n},(_,x)=>4*m[y%n][x%n]+[[0,2],[3,1]][y<n?0:1][x<n?0:1]))}return m})(); // 8 by 8, 0 to 63
+const covers=new Map();
+function cover(k){if(covers.has(k))return covers.get(k);const T=new Uint8Array(N*N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=curve((x+.5)/180-1,(y+.5)/180-1)*DOME.strengths[k],n=Math.floor(32*Math.abs(v)+(BAYER[y&7][x&7]+.5)/64);T[y*N+x]=n?(v>0?128:0)|n:0}
+ covers.set(k,T);return T}
+const SPREAD=0x07E0F81F,to565=(r,g,b)=>(r>>3)<<11|(g>>2)<<5|b>>3,near565=c=>to565(...c.map((v,i)=>i===1?cl(Math.round(v/255*63),0,63)*4:cl(Math.round(v/255*31),0,31)*8));
+const of565=v=>[(v>>11)*255/31,(v>>5&63)*255/63,(v&31)*255/31],TONES=[new Int32Array(65536).fill(-1),new Int32Array(65536).fill(-1)]; // on the puck: made for all 65,536 colors once
+const tone565=(c,up)=>{let t=TONES[up][c];if(t<0)t=TONES[up][c]=near565(tone(of565(c),up?1:-1));return t};
+function under(c,byte,x,y){if(!byte)return c;                                          // c: one pixel as the puck keeps it
+ const n=byte&127,t=tone565(c,byte>>7),b=BAYER[(x+3)&7][(y+5)&7]>>1;                   // b: the dots for the last step, turned so that they don't fall on the first ones
+ let v=Math.imul((c|c<<16)&SPREAD,32-n)+Math.imul((t|t<<16)&SPREAD,n)+(b|b<<11|b<<21);v=(v>>>5)&SPREAD;return(v|v>>>16)&0xFFFF}
+
+// ---------- the web app: after each circle is filled, the same curve is laid over it in that circle's two tones; writing goes on top, untouched
+const sheets=new Map(),W2=720;
+function sheet(k,col){const key=k+col;if(sheets.has(key))return sheets.get(key);const v=document.createElement('canvas');v.width=v.height=W2;const g=v.getContext('2d'),I=g.createImageData(W2,W2),c=hex(col),T=[tone(c,-1),tone(c,1)];
+ for(let y=0,i=0;y<W2;y++)for(let x=0;x<W2;x++,i+=4){const q=curve((x+.5)/W2*2-1,(y+.5)/W2*2-1)*DOME.strengths[k];if(!q)continue;const t=T[q>0?1:0];I.data[i]=t[0];I.data[i+1]=t[1];I.data[i+2]=t[2];I.data[i+3]=Math.floor(255*Math.abs(q)+(BAYER[y&7][x&7]+.5)/64)}
+ g.putImageData(I,0,0);if(sheets.size>11)sheets.delete(sheets.keys().next().value);sheets.set(key,v);return v}
+// ---------- a marble or a coin: one ready picture for its size and color, the same on the puck and the web. Its logo or words go on top, in
+// their own ink; when it rolls, only they turn, so the light stays at the upper left.
+const balls=new Map();
+function ball(rad,col,k,z){const W=Math.ceil(2*rad*z),key=[W,col,k,puck].join();if(balls.has(key))return balls.get(key);const v=document.createElement('canvas');v.width=v.height=W;const g=v.getContext('2d'),I=g.createImageData(W,W),c=hex(col),T=[tone(c,-1),tone(c,1)];
+ for(let y=0,i=0;y<W;y++)for(let x=0;x<W;x++,i+=4){const q=curve((x+.5)/W*2-1,(y+.5)/W*2-1,DOME.marble)*DOME.strengths[k],a=Math.abs(q),d=(BAYER[y&7][x&7]+.5)/64,o=c.map((v,j)=>{v=lerp(v,T[q>0?1:0][j],a);if(!puck)return Math.floor(v+d);const n=j===1?63:31;return Math.round(Math.min(n,Math.floor(v/255*n+d))*255/n)}); // on the puck the dots mix the nearest two of its colors
+  I.data[i]=o[0];I.data[i+1]=o[1];I.data[i+2]=o[2];I.data[i+3]=255}
+ g.putImageData(I,0,0);if(balls.size>90)balls.delete(balls.keys().next().value);balls.set(key,v);return v}
+function marble(g,m){if(flat||!k)return disc(g,m.x,m.y,m.r,shade(g,m.x,m.y,m.r,m.c));const z=puck?1:g.getTransform().a,b=ball(m.r,m.c,k,z),x=Math.round((m.x-m.r)*z)/z,y=Math.round((m.y-m.r)*z)/z;g.save();g.beginPath();g.arc(x+m.r,y+m.r,m.r,0,TAU);g.clip();g.drawImage(b,x,y,b.width/z,b.height/z);g.restore()}
+function lay(g,x,y,r,col){if(puck||flat||!k||Math.hypot(x-180,y-180)+r<180*DOME.from)return;g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.drawImage(sheet(k,col),0,0,N,N);g.restore()}
+
+// ---------- the screens, as on the puck: places in pixels of its 360, colors from shared/menu.js and shared/styles.js
+const P={Glacier:['#C8DDEA','#1C3340'],Burgundy:['#EAC8CF','#411A23'],Blue:['#C8D3EA','#1C2840'],Lavender:['#D7C8EA','#2C1C40'],Sage:['#DBEAC8','#31401C'],Citrus:['#F0EDC2','#494612'],Indigo:['#C8CCEA','#1C2040'],Silver:['#E3E4E5','#2E2C2E'],Starlight:['#F0E4D3','#2E3642']};
+const M=(t,look,dark,x,y,r,px,go)=>({t:t.split('|'),c:P[look][dark],i:P[look][1-dark],x,y,r,px,go});
+const SCREENS={
+ Home:{c:P.Blue[1],i:P.Blue[0],eyes:true,arc:{c:P.Blue[0],i:P.Blue[1],t:'Welcome'},m:[M('Create a|wallet','Glacier',0,102,242,75,20),M('I have a|wallet','Burgundy',0,265,264,56,16),M('Settings','Lavender',0,206,174,47,14,'Settings')]},
+ Settings:{c:P.Lavender[0],i:P.Lavender[1],title:'SETTINGS',arc:{c:P.Blue[1],i:P.Blue[0],eyes:true,go:'Home'},m:[M('Update|software','Silver',0,86,153,37,12.5),M('Display','Sage',0,48,221,37,12.5),M('Extras','Starlight',1,129,218,37,12.5),M('Security','Indigo',1,227,206,37,12.5),M('Interaction','Glacier',0,313,204,40,12.5),M('Colors','Citrus',0,91,285,37,12.5),M('Sound','Burgundy',0,185,271,37,12.5),M('Screensaver','Glacier',1,268,278,43,12.5)]},
+ Address:{c:'#F7931A',i:'#2C1A05',code:true,arc:{c:P.Citrus[0],i:P.Citrus[1],t:'Addresses',go:'Home'},m:[M('','Burgundy',0,87,303,21,0)]}};
+// every color a screen can have: [palette, name, its color, its writing]. The ready palettes are the puck's own; the coins' are their address screens
+const pages=new Map(),LIST=[...['Blue','Glacier','Burgundy','Lavender','Sage','Citrus','Indigo','Silver','Starlight'].flatMap(n=>[0,1].map(d=>['Pastels',(n==='Blue'?'Deep Blue':n)+(d?', dark':', light'),P[n][d],P[n][1-d]])),
+ ...Object.entries({'Nord':[['#D8DEE9','#2E3440'],['#88C0D0','#2E3440'],['#A3BE8C','#2E3440'],['#EBCB8B','#2E3440'],['#D08770','#2E3440'],['#B48EAD','#2E3440'],['#81A1C1','#2E3440']],'Catppuccin':[['#B4BEFE','#1E1E2E'],['#89DCEB','#1E1E2E'],['#F5C2E7','#1E1E2E'],['#A6E3A1','#1E1E2E'],['#F9E2AF','#1E1E2E'],['#FAB387','#1E1E2E'],['#CBA6F7','#1E1E2E']],'Solarized':[['#EEE8D5','#002B36'],['#2AA198','#FDF6E3'],['#268BD2','#FDF6E3'],['#859900','#FDF6E3'],['#B58900','#FDF6E3'],['#CB4B16','#FDF6E3'],['#6C71C4','#FDF6E3']],'Dracula':[['#BD93F9','#282A36'],['#8BE9FD','#282A36'],['#FF79C6','#282A36'],['#50FA7B','#282A36'],['#F1FA8C','#282A36'],['#FFB86C','#282A36'],['#FF5555','#282A36']]}).flatMap(([n,q])=>[...q.map(([a,b],i)=>[n,n+' '+(i+1),a,b]),[n,n+' 8',q[0][1],q[0][0]]])];
+const COINS=[['Bitcoin','#F7931A','#2C1A05'],['Ethereum','#ECF0FC','#5067C0'],['XRP','#E5E5E6','#23292F'],['Solana','#F3E9FF','#8A3EE6'],['TRON','#FBE1E6','#CF0628'],['Dogecoin','#C2A633','#231E09'],['Stellar','#FDDA24','#2E2706'],['Zcash','#F4B728','#2C2107'],['Litecoin','#E7ECF3','#345D9D'],['NEAR','#00EC97','#002A1B'],['Cosmos','#E6E6E9','#2E3148'],['Algorand','#E6E6FD','#2D2DF1'],['Kaspa','#70C7BA','#142421'],['VeChain','#15BDFF','#04222E'],['Dash','#008DE4','#001929'],['THORChain','#33FF99','#1C2731']].map(([n,a,b])=>['Coins',n,a,b]);
+const listOf=n=>SCREENS[n].code?COINS:LIST,at0={Home:1,Settings:6,Address:0};
+function recolor(n,i){const S=SCREENS[n],[,name,c,w]=listOf(n)[i];at0[n]=i;S.c=c;S.i=w;S.name=name;for(const q of[...S.m,S.arc]){if(q.id)continue;q.o??=[q.c,q.i];[q.c,q.i]=q.o[0]===c?[q.o[1],q.o[0]]:q.o}pages.delete(S)}
+const CODE='1fcd437f 1046ad41 1751455d 175b9a5d 17515b5d 10502c41 1fd5557f 1a2500 17cd997c cbe4751 deaf508 d1c21d8 1b6bdda6 179c1371 1763e5ae 179e0789 1845c98e 1f9ddf73 135c2dd4 12a76433 177dfdfe 1c4117 1fc26350 105f671b 175519ff 17530b2b 175564d2 1040153a 1fd43a74'.split(' ').map(h=>parseInt(h,16));
+const TEXT=['bc1qcr8te4kr60','9gcawutmrza0j4','xv80jy8z306fyu'];
+const ICONS={"eth":{"vb":[-24,-14,304,445],"ops":[["M128 0L0 212.3 128 288 256 212.3Z",0],["M0 236.6L128 416.9 256 236.6 128 312.2Z",0]]},"xrp":{"vb":[0,0,24,24],"ops":[["M4 4.5l4.6 4.4a4.9 4.9 0 0 0 6.8 0L20 4.5M4 19.5l4.6-4.4a4.9 4.9 0 0 1 6.8 0l4.6 4.4",1.8]]},"sol":{"vb":[0,0,24,24],"ops":[["M7.2 4.5H21l-3.2 3.4H4z M4 10.3h13.8l3.2 3.4H7.2z M7.2 16.1H21l-3.2 3.4H4z",0]]},"trx":{"vb":[0,0,24,24],"ops":[["M3.5 4.5l16.5 3-8 12.5z",1.1],["M3.5 4.5l8.5 15.5M20 7.5l-8 5.5",1.1]]},"doge":{"vb":[0,0,24,24],"ops":[["M4 3H12C17.5 3 20.5 7 20.5 12C20.5 17 17.5 21 12 21H4V18.4H6.2V5.6H4Z M9.4 6.6H11.8C14.9 6.6 16.6 8.7 16.6 12C16.6 15.3 14.9 17.4 11.8 17.4H9.4Z",0]]},"xlm":{"vb":[0,0,24,24],"ops":[["M5.6 15.8A7 7 0 0 1 18.4 7.4M18.4 8.2A7 7 0 0 1 5.6 16.6M3 15.5l18-8.2M3 18.6l18-8.2",1.1]]},"zec":{"vb":[0,0,24,24],"ops":[["M7.5 8h9l-9 8h9M12 4.5V8M12 16v3.5",1.8]]},"ltc":"Ł","near":{"vb":[0,0,24,24],"ops":[["M6 19.5v-15l12 15v-15",1.8]]},"atom":{"vb":[0,0,24,24],"ops":[["M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",0],["M2.50 12.00A9.5 3.8 0 1 0 21.50 12.00A9.5 3.8 0 1 0 2.50 12.00Z",1.1],["M7.25 3.77A9.5 3.8 60 1 0 16.75 20.23A9.5 3.8 60 1 0 7.25 3.77Z",1.1],["M16.75 3.77A9.5 3.8 120 1 0 7.25 20.23A9.5 3.8 120 1 0 16.75 3.77Z",1.1]]},"algo":{"vb":[0,0,24,24],"ops":[["M4 20.5L12 3.5l8 17M7.5 15.5l11-5",1.8]]},"kas":{"vb":[0,0,24,24],"ops":[["M8 4v16M17 4.5l-9 7.5 9 7.5",1.8]]},"vet":{"vb":[0,0,24,24],"ops":[["M3.5 5L12 19.5 20.5 5M9 5l4.5 7.5",1.8]]},"dash":{"vb":[0,0,24,24],"ops":[["M7 6h9a3 3 0 0 1 3 3l-1.5 6a3 3 0 0 1-3 3H5",1.8],["M3 12h8",1.8]]},"rune":{"vb":[0,0,24,24],"ops":[["M14 2.5L4.5 14h6.5l-1.5 7.5L19.5 10H13z",0]]}},COINC=[["btc","#F7931A","#FFFFFF","#FFFFFF","#D78017"],["eth","#627EEA","#FFFFFF","#FFFFFF","#627EEA"],["xrp","#23292F","#FFFFFF","#FFFFFF","#23292F"],["sol","#9945FF","#FFFFFF","#FFFFFF","#9945FF"],["trx","#DC062B","#FFFFFF","#FFFFFF","#DC062B"],["doge","#C2A633","#FFFFFF","#FFFFFF","#AB922D"],["xlm","#FDDA24","#000000","#000000","#FDDA24"],["zec","#F4B728","#231F20","#231F20","#F4B728"],["ltc","#345D9D","#FFFFFF","#FFFFFF","#345D9D"],["near","#00EC97","#000000","#000000","#00EC97"],["atom","#2E3148","#FFFFFF","#FFFFFF","#2E3148"],["algo","#2D2DF1","#FFFFFF","#FFFFFF","#2D2DF1"],["kas","#70C7BA","#FFFFFF","#FFFFFF","#5BA197"],["vet","#15BDFF","#FFFFFF","#FFFFFF","#129FD6"],["dash","#008DE4","#FFFFFF","#FFFFFF","#008DE4"],["rune","#1C2731","#33FF99","#33FF99","#1C2731"]];
+const BTC='M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z';
+ICONS.btc={vb:[13,9,38,46],ops:[[BTC,0]]};
+const spots=[[272,302],[88,297],[142,294],[218,287],[309,258],[51,257],[106,245],[33,205],[255,244],[181,245],[327,206],[86,193],[143,217],[217,204],[49,152],[125,152]];
+SCREENS.Coins={c:P.Citrus[0],i:P.Citrus[1],title:'ADDRESSES',arc:{c:P.Blue[1],i:P.Blue[0],eyes:true,go:'Home'},m:COINC.map(([id,c,i,c2,i2],n)=>({id,c,i,t:[],x:spots[n][0],y:spots[n][1],r:26,turn:[c2,i2],a:0}))};
+at0.Coins=10;
+function logo(g,m){const A=ICONS[m.id];g.save();g.translate(m.x,m.y);g.rotate(m.a);g.fillStyle=g.strokeStyle=m.i;g.textAlign='center';g.textBaseline='middle';
+ if(A.ops){const v=A.vb,s=m.r*.8/Math.max(v[2],v[3]);g.save();g.translate(-(v[0]+v[2]/2)*s,-m.r*.24-(v[1]+v[3]/2)*s);g.scale(s,s);g.lineCap=g.lineJoin='round';for(const[d,w]of A.ops){const p=new Path2D(d);if(w){g.lineWidth=w;g.stroke(p)}else g.fill(p,'evenodd')}g.restore()}else{g.font=font(m.r*.9);g.fillText(A,0,-m.r*.2)}
+ g.font=font(m.r*.4);g.fillText(m.id.toUpperCase(),0,m.r*.44);g.restore()}
+
+// ---------- drawing, in the puck's pixels whatever the size of the canvas
+const box=document.getElementById('s'),c=document.getElementById('c'),TAU=Math.PI*2,ARC={x:180,y:562,r:250};
+const small=document.createElement('canvas');small.width=small.height=N;const sx=small.getContext('2d',{willReadFrequently:true});
+let now='Home',puck=true,flat=false,k=2,look=[.3,.45];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)),rgb=a=>`rgb(${a.map(Math.round)})`,W3=[255,255,255],B3=[0,0,0];
+const lum=a=>.2126*a[0]+.7152*a[1]+.0722*a[2];
+function disc(g,x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);g.fill()}
+// how the app shades a circle today: down the marble on the puck, from the upper left on the web, not at all in Flat look
+function shade(g,x,y,r,col){const p=hex(col);if(flat)return col;
+ if(puck){const f=g.createLinearGradient(0,y-r,0,y+r);f.addColorStop(0,col);f.addColorStop(1,rgb(mix(p,B3,40/255)));return f}
+ const f=g.createRadialGradient(x-r*.3,y-r*.35,r*.05,x,y,r);f.addColorStop(0,rgb(mix(p,W3,.35)));f.addColorStop(1,rgb(mix(p,B3,.1)));return f}
+const font=(px,w)=>w?`${w} ${px}px "DejaVu Sans Mono",ui-monospace,Menlo,monospace`:puck?`500 ${px}px Montserrat,Inter,sans-serif`:`600 ${px}px Inter,system-ui,sans-serif`;
+function words(g,lines,x,y,px,col,step=1.1){g.fillStyle=col;g.font=font(px);g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,x,y+(i-(lines.length-1)/2)*px*step))}
+function eyes(g,x,y,r,col,hole){for(const u of[-1,1]){disc(g,x+u*r*1.2,y,r,col);disc(g,x+u*r*1.2+look[0]*r*.5,y+look[1]*r*.5,r*.45,hole)}}
+function chevron(g,x,y,s,col,down){g.strokeStyle=col;g.lineWidth=2.2;g.lineCap=g.lineJoin='round';g.beginPath();if(down){g.moveTo(x-s,y-s/2);g.lineTo(x,y+s/2);g.lineTo(x+s,y-s/2)}else{g.moveTo(x+s/2,y-s);g.lineTo(x-s/2,y);g.lineTo(x+s/2,y+s)}g.stroke()}
+function page(g,S){ // the screen's own color. On the puck its fade is made of dots, so it is worked out pixel by pixel, once
+ if(!puck||flat||S.code){if(puck||flat){g.fillStyle=S.c;return g.fillRect(0,0,N,N)}const p=hex(S.c),f=g.createRadialGradient(135,117,5,180,180,180);f.addColorStop(0,rgb(mix(p,W3,.35)));f.addColorStop(1,rgb(mix(p,B3,.1)));g.fillStyle=f;g.fillRect(0,0,N,N);return lay(g,180,180,180,S.c)}
+ if(!pages.has(S)){const I=g.createImageData(N,N),p=hex(S.c),t=mix(p,W3,18/255),b=mix(p,B3,(lum(p)>128?26:70)/255);for(let y=0,i=0;y<N;y++){const q=mix(t,b,y/359);for(let x=0;x<N;x++,i+=4){const d=(BAYER[y&3][x&3]+.5)/64;const r=Math.floor(q[0]/255*31+d),G=Math.floor(q[1]/255*63+d),B=Math.floor(q[2]/255*31+d);I.data[i]=r<<3|r>>2;I.data[i+1]=G<<2|G>>4;I.data[i+2]=B<<3|B>>2;I.data[i+3]=255}}pages.set(S,I)}
+ g.putImageData(pages.get(S),0,0)}
+function scene(g){const S=SCREENS[now];page(g,S);
+ if(S.eyes)eyes(g,180,38,15,S.i,S.c);if(S.title){g.letterSpacing='2px';words(g,[S.title],181,39,19,S.i);g.letterSpacing='0px'}
+ if(S.code){g.fillStyle=S.i;g.textBaseline='middle';if(S.name==='Bitcoin'){const s=22/46;g.save();g.translate(168-32*s,38-32*s);g.scale(s,s);g.fill(new Path2D(BTC),'evenodd');g.restore();g.textAlign='left';g.font=font(16);g.fillText('#1',185,38)}else words(g,[S.name+' #1'],180,38,15,S.i);
+  g.fillStyle=S.i;CODE.forEach((row,j)=>{for(let i=0;i<29;i++)if(row>>(28-i)&1)g.fillRect(107+i*5,55+j*5,5,5)});
+  g.font=font(16.6,500);g.textAlign='center';TEXT.forEach((l,i)=>g.fillText(l,180,219.5+i*19));chevron(g,180,281,6,S.i,true)}
+ for(const m of S.m){if(!puck&&!flat){g.save();g.shadowColor='#1C284066';g.shadowBlur=7*g.getTransform().a;g.shadowOffsetY=2.5*g.getTransform().a;disc(g,m.x,m.y,m.r,m.c);g.restore()}
+  marble(g,m);lay(g,m.x,m.y,m.r,m.c);
+  if(m.id)logo(g,m);else if(m.px)words(g,m.t,m.x,m.y,m.px,m.i);else{g.fillStyle=m.i;g.beginPath();g.moveTo(m.x-12,m.y);g.quadraticCurveTo(m.x,m.y-14,m.x+12,m.y);g.quadraticCurveTo(m.x,m.y+14,m.x-12,m.y);g.fill();disc(g,m.x,m.y,5,m.c);disc(g,m.x,m.y,2.6,m.i)}}
+ const A=S.arc;disc(g,ARC.x,ARC.y,ARC.r,A.c);lay(g,ARC.x,ARC.y,ARC.r,A.c);g.strokeStyle=S.c;g.lineWidth=3;g.beginPath();g.arc(180,180,178.5,.157*TAU,.343*TAU);g.stroke();
+ if(A.eyes){chevron(g,150,335,8,A.i);eyes(g,189,336,12,A.i,A.c)}else if(A.go){words(g,[A.t],189,335,16,A.i);chevron(g,134,335,8,A.i)}else words(g,[A.t],180,336,14,A.i)}
+const OUT=new Uint32Array(65536);for(let v=0;v<65536;v++){const r=v>>11,g=v>>5&63,b=v&31;OUT[v]=(255<<24|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2))>>>0}
+function paint(){const S=SCREENS[now],K=flat?0:k,x=c.getContext('2d');
+ if(puck){if(c.width!==N)c.width=c.height=N;sx.setTransform(1,0,0,1,0,0);scene(sx);const I=sx.getImageData(0,0,N,N),d=I.data,o=new Uint32Array(d.buffer),T=cover(K);
+  for(let y=0,i=0;y<N;y++)for(let X=0;X<N;X++,i++)o[i]=OUT[under(to565(d[4*i],d[4*i+1],d[4*i+2]),T[i],X,y)];x.setTransform(1,0,0,1,0,0);x.putImageData(I,0,0)}
+ else{const W=Math.max(1,Math.round((box.clientWidth||360)*Math.min(3,window.devicePixelRatio||1)));if(c.width!==W)c.width=c.height=W;x.setTransform(W/N,0,0,W/N,0,0);x.clearRect(0,0,N,N);scene(x)}
+ c.setAttribute('aria-label',`${now} on the round screen. ${flat?'Flat look, no dome':k?'Dome '+k+'×':'No dome'}`)}
+
+// ---------- marbles: they fall, push each other and rest on the bottom arc
+const still=matchMedia('(prefers-reduced-motion: reduce)');let held=null,ptr=null,raf=0,last=0,calm=0;
+function step(ms,dt){const g=2880;for(const m of ms){m.ox=m.x;m.oy=m.y;if(m===held){m.x=ptr.x-ptr.dx;m.y=ptr.y-ptr.dy;continue}m.vy=(m.vy||0)+g*dt;m.x+=(m.vx||0)*dt;m.y+=m.vy*dt}
+ for(let n=0;n<10;n++){for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){const a=ms[i],b=ms[j],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-3,o=a.r+b.r+1-L;if(o<=0)continue;const wa=a===held?0:1/a.r**2,wb=b===held?0:1/b.r**2,W=wa+wb;a.x-=dx/L*o*wa/W;a.y-=dy/L*o*wa/W;b.x+=dx/L*o*wb/W;b.y+=dy/L*o*wb/W}
+  for(const m of ms){let dx=m.x-ARC.x,dy=m.y-ARC.y,L=Math.hypot(dx,dy),e=m.r+ARC.r+1-L;if(e>0){m.x+=dx/L*e;m.y+=dy/L*e}dx=m.x-180;dy=m.y-180;L=Math.hypot(dx,dy);e=L-(177-m.r);if(e>0){m.x-=dx/L*e;m.y-=dy/L*e}}}
+ let v=0;const f=Math.exp(-2.2*dt);for(const m of ms){m.vx=cl((m.x-m.ox)/dt,-1600,1600)*f;m.vy=cl((m.y-m.oy)/dt,-1600,1600)*f;if(m.id&&m!==held)m.a+=cl(m.x-m.ox,-9,9)/m.r;v=Math.max(v,Math.hypot(m.vx,m.vy))}return v}
+function run(){if(!raf){last=performance.now();calm=0;raf=requestAnimationFrame(frame)}}
+function frame(t){raf=0;const dt=Math.min(.034,Math.max(.001,(t-last)/1000));last=t;let v=0;const ms=SCREENS[now].m;for(let i=0;i<4;i++)v=step(ms,dt/4);calm=v<14&&!held?calm+dt:0;paint();if(calm<.35)raf=requestAnimationFrame(frame)}
+for(const n in SCREENS)recolor(n,at0[n]);
+for(const S of Object.values(SCREENS)){for(let i=0;i<900;i++)step(S.m,1/240);for(const m of S.m)m.vx=m.vy=m.a=0}
+const at=e=>{const r=box.getBoundingClientRect();return[(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N]};
+const see=(x,y)=>{const dx=x-180,dy=y-38,L=Math.max(1,Math.hypot(dx,dy));look=[dx/L*Math.min(1,L/60),dy/L*Math.min(1,L/60)]};
+box.addEventListener('pointerdown',e=>{if(ptr||e.button>0)return;const [x,y]=at(e);const m=SCREENS[now].m.slice().reverse().find(m=>Math.hypot(x-m.x,y-m.y)<m.r+4);ptr={id:e.pointerId,x,y,X:x,Y:y,t:performance.now(),m,arc:Math.hypot(x-ARC.x,y-ARC.y)<ARC.r+6};if(m){ptr.dx=x-m.x;ptr.dy=y-m.y;held=m}try{box.setPointerCapture(e.pointerId)}catch{}see(x,y);m?run():paint()});
+box.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;[ptr.x,ptr.y]=at(e);see(ptr.x,ptr.y);if(!raf)paint()});
+function up(e,lost){if(!ptr||e.pointerId!==ptr.id)return;const q=ptr;ptr=held=null;if(!lost&&Math.hypot(q.x-q.X,q.y-q.Y)<9&&performance.now()-q.t<450){const go=q.m?q.m.go:q.arc&&SCREENS[now].arc.go;if(go)return show('screen',go);if(q.m?.turn){const m=q.m;[m.c,m.i,m.turn]=[...m.turn,[m.c,m.i]]}if(q.m&&!still.matches)q.m.vy=-520}if(q.m)run()}
+box.addEventListener('pointerup',e=>up(e));box.addEventListener('pointercancel',e=>up(e,true));box.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- the choices
+const picks={},el=id=>document.getElementById(id);
+function pick(id,list,get,set){const bs=list.map(([v,t,on])=>{const b=document.createElement('button');b.type='button';b.onclick=()=>show(id,v);el(id).append(b);return[v,b,t,on||t]});picks[id]={set,draw:()=>bs.forEach(([v,b,t,on])=>{const y=v===get();b.setAttribute('aria-pressed',y);b.textContent=y?on:t})}}
+function show(id,v){picks[id].set(v);refresh()}
+function refresh(){Object.values(picks).forEach(p=>p.draw());box.className=(puck?'puck':'web')+(flat?' flat':'');el('strength').className='row'+(flat?' off':'');el('flat').setAttribute('aria-pressed',flat);el('flat').lastChild.textContent=flat?'On':'Off';
+ el('say').textContent=flat?'Flat look is on: no dome, no shading':k?k===2?'2× is what it starts on':'':'No dome';dots();paint()}
+let shown='';
+function go2(d){const L=listOf(now);recolor(now,(at0[now]+d+L.length)%L.length);refresh()}
+function dots(){const L=listOf(now),i=at0[now],pal=L[i][0],box=el('dots');el('cname').textContent=L[i][1];if(shown!==pal+now){shown=pal+now;box.textContent='';L.forEach((q,j)=>{if(q[0]!==pal)return;const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',q[1]);b.style.cssText='--c:'+q[2];b.at=j;b.onclick=()=>{recolor(now,j);refresh()};box.append(b)})}[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.at===i))}
+pick('strength',DOME.strengths.map((s,i)=>[i,i?String(i):'Off',i?i+'×':'Off']),()=>k,v=>{k=v;flat=false});
+pick('screen',Object.keys(SCREENS).map(n=>[n,n]),()=>now,v=>{now=v;held=null});
+pick('view',[[true,'On the puck'],[false,'Web app']],()=>puck,v=>{puck=v});
+el('prev').onclick=()=>go2(-1);el('next').onclick=()=>go2(1);
+el('flat').onclick=()=>{flat=!flat;refresh()};
+new ResizeObserver(()=>paint()).observe(box);
+if(document.fonts)Promise.all(['500 14px Montserrat','600 14px Inter'].map(f=>document.fonts.load(f))).then(()=>paint()).catch(()=>{});
+refresh();requestAnimationFrame(()=>document.querySelector('main').scrollIntoView({block:'center'}));
+}
+</script></body></html>

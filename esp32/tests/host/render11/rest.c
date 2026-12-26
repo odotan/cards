@@ -1,0 +1,3 @@
+/* rest.c: in the opening the ball lands on the ring, comes to a full stop and stays there; its place on the glass must not change by a pixel. */
+#include "pvh.c"
+int main(void){ start(); screen_splash(); uint32_t t0=lv_tick_get(), from=0, best=0, at=0; int lx=-999,ly=-999; for(int i=0;i<330;i++){ run(10); if(!mk.timer||mk.y<0) continue; int x=lv_obj_get_x(mk.ball), y=lv_obj_get_y(mk.ball); uint32_t n=lv_tick_get()-t0; if(x!=lx||y!=ly) from=n; lx=x; ly=y; if(!mk.inside && n-from>best) { best=n-from; at=from; } } printf("still on the ring for %u ms, from %u ms, at %d\n",(unsigned)best,(unsigned)at,MARK_Y-MARK_R); printf("%d bad\n", best<600); return best<600; }
