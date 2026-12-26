@@ -877,6 +877,11 @@ window.addEventListener('DOMContentLoaded', function () {
       word: i => edit.segments[i].text,
       article: (words, was) => { const a = indef(words).trim(); return was[0] === 'A' ? a[0].toUpperCase() + a.slice(1) : a; },   // a or an, as the poem will have it
       options(i) { const now = edit.segments[i].text; return [now, ...slotOptions(i).filter(t => t.toLowerCase() !== now.toLowerCase())].sort((a, b) => a.localeCompare(b)); },
+      another(i) {   // another word there at random, with the randomness the phrase is made with, as Randomize does, so the strength stays; null when no other fits
+        const now = edit.segments[i].text.toLowerCase(), o = slotOptions(i).filter(t => t.toLowerCase() !== now); if (!o.length) return null;
+        const w = o[randInt(o.length)]; setSlot(i, w, Math.log2(o.length), false); editIndex = -1; showWords(); window.APP_POEM_SHOW(); return w;
+      },
+      pick: n => randInt(n),   // one of n, with the same randomness
       put(i, words) { setSlot(i, words, 0, true); editIndex = -1; showWords(); window.APP_POEM_SHOW(); },
       replace(text, n, words) {   // any other word: the poem keeps its changeable parts; a typed text is just text
         const swap = (t, m) => { const s = /^[^\p{L}\p{N}]*/u.exec(m[0])[0], e = s.length < m[0].length ? /[^\p{L}\p{N}]*$/u.exec(m[0])[0] : ''; return t.slice(0, m.index) + s + words + e + t.slice(m.index + m[0].length); };

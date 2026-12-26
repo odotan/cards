@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.445 (2026-12-26)
+
+A word of the poem changes where it stands, the bulb is on Dark mode, and a shared link shows his face. Web app only.
+
+- **Tap a word of the poem** and another one rolls in at its place, picked at random with the same randomness that makes the phrase, so the poem stays as strong. Move a finger up or down on a word and it rolls through all that fit. Hold it, and the big wheel opens as before.
+- The poem never moves to other rows meanwhile: only the word's room grows or shrinks. A long poem still scrolls from every other word, from the margins and with the round arrow. From the keyboard, Enter takes another word, the arrows roll it, and Shift and Enter open the wheel.
+- **The big wheel** has a circle, Random word.
+- **Dark mode in Settings** has the same bulb as his show (Ofir 2026-12-26 11:35), in place of the circle of 1.1.443: lit in light mode, its outline alone in dark mode. One part draws both (js/circle-bulb.js).
+- **The picture of a shared link** is new (11:36: "let's put like more of the funny face element"): he dances on the round screen, with hat, headphones and a grin, as the app draws him.
+
 ## v1.1.444 (2026-12-26)
 
 Stop bounces, and circles stay off the texts. Web app only.

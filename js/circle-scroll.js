@@ -25,9 +25,10 @@ window.CIRCLE_SCROLL = api => {
         if (q.up < .02) return; const [X, Y, r] = arrow(), h = r * .3; x.save(); x.globalAlpha *= Math.min(1, q.up); x.fillStyle = P.on.background; x.beginPath(); x.arc(X, Y, r * (.7 + .3 * q.up), 0, Math.PI * 2); x.fill();
         x.strokeStyle = api.lightInk(); x.lineWidth = S.arrow_line * k(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(X - h, Y - h * .45); x.lineTo(X, Y + h * .55); x.lineTo(X + h, Y - h * .45); x.stroke(); x.restore();
       },
+      onArrow(a, c) { const [X, Y, r] = arrow(); return this.more() && Math.hypot(a - X, c - Y) < r * 1.4; },
       // a finger on it; tap(a, c): what a tap that is not on the arrow does
       grab(a, c, tap) {
-        if (c < q.top - S.catch * k() || c > q.bottom + S.catch * k()) return null; const [X, Y, r] = arrow(), on = this.more() && Math.hypot(a - X, c - Y) < r * 1.4; if (!on && !q.max) return null;
+        if (c < q.top - S.catch * k() || c > q.bottom + S.catch * k()) return null; const on = this.onArrow(a, c); if (!on && !q.max) return null;
         const from = q.y, h = [[performance.now(), c]]; let moved = false, c0 = c; q.held = true; q.v = 0; q.to = null;
         return {
           move(b, d) { const n = performance.now(); h.push([n, d]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); if (!moved) { if (Math.abs(d - c0) < 8) return; moved = true; c0 = d; } const y = from - (d - c0); q.y = y < 0 ? y * .3 : y > q.max ? q.max + (y - q.max) * .3 : y; },

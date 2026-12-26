@@ -3,7 +3,7 @@
    circle takes to fall, o.times when it starts, dims and goes off. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
 window.CIRCLE_SHOW = o => {
   const app = globalThis.window, s = app.SHARED_STYLES, pairs = app.SHARED_MENU.palette.pairs, names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'];
-  const window = { SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
+  const window = { BULB: app.BULB, SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
 /* ---- the show ---- */
 /* His screensaver show (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"): he comes up as only
    his eyes, one part after another joins him, each with its own entrance, and between them he plays short bits with all he has by then, a little faster every
@@ -381,20 +381,14 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
    Dark mode is in Settings alone (10:48: "the dark mode button shouldn't even be on this"). The icon alone says what is on, with no
    circle behind it (10:16: "there's a double circle there"). Sizes: shared/styles.js picker.show, for where they stand on a screen 360 across, from its middle. */
 window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a light page
-  const TAU = Math.PI * 2, W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
+  const W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
   const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
-  const glass = x => { x.moveTo(-3.6, 5.2); x.bezierCurveTo(-3.6, 2.6, -7, 1.4, -7, -3); x.arc(0, -3, 7, Math.PI, TAU); x.bezierCurveTo(7, 1.4, 3.6, 2.6, 3.6, 5.2); x.closePath(); }, foot = x => { x.moveTo(-3, 9); x.lineTo(3, 9); };
-  // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
-  const bulb = (x, lit, pen) => {
-    x.translate(0, 1.9); x.scale(.8, .8); x.beginPath(); glass(x); foot(x); if (lit) for (let i = 0; i < 5; i++) { const a = Math.PI * (1 + i / 4), c = Math.cos(a), s = Math.sin(a); x.moveTo(10.3 * c, -3 + 10.3 * s); x.lineTo(13 * c, -3 + 13 * s); } pen(1.7);
-    if (lit) { x.beginPath(); x.moveTo(-2.7, -3.4); x.lineTo(0, .2); x.lineTo(2.7, -3.4); x.moveTo(0, .2); x.lineTo(0, 4.6); pen(1.44); }
-  };
   function button(x) {   // pressed, it draws in, changes and comes back
-    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = up.k * W.icon * (is.t < .09 ? 1 - .2 * is.t / .09 : 1 - .2 * Math.pow(1 - Math.min(1, (is.t - .09) / .17), 2));
-    for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = c; bulb(x, is.lit, w => { x.lineWidth = (w * W.line / W.icon / 1.7 + more) / .8; x.stroke(); }); x.restore(); }
+    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = up.k * W.icon * window.BULB.size(is.t * 1000);   // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
+    for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.strokeStyle = c; window.BULB.draw(x, is.lit, W.line / W.icon, more); x.restore(); }
   }
   return {   // L.dims: with no time to dim or go dark, the lights have nothing to be kept from, and there is no switch
-    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t >= .09) is.lit = is.to; },
+    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t * 1000 >= window.BULB.turn) is.lit = is.to; },
     hit: (x, y) => L.offer && L.dims && Math.abs(y - W.y) <= W.tap && Math.abs(x) <= W.tap ? 'lights' : '',
     draw(x) { if (up.k < .02 || !L.dims) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
   };
