@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.462 (2026-12-26)
+
+jonemo.com/install doesn't get stuck any more, shows how far it is, and wears the base blue and light blue only.
+
+- **Never a silent wait.** Each step has its own time limit. When one runs out the page starts over once by itself, and then says what to do. Before, reading what runs on him could stand still for minutes: the page asked its next question while his last answer was still on its way.
+- **How far it is.** One bar from the first second to the end, with the step it is at in words.
+- **He starts again by himself.** The page really presses reset at the end now. When he stays in install mode after a start with BOOT held, his own watchdog restarts him, and if that can't be seen to work, the page says to unplug him and plug him in again.
+- **It keeps itself new.** It looks for a newer version every 5 seconds and refreshes by itself, never during an install or over a message.
+- **What happened** has a Copy button.
+
 ## v1.1.461 (2026-12-26)
 
 jonemo.com/install leaves Jonemo alone until you press Install. Before, opening or refreshing the page looked at what runs on him, and that stopped him.
