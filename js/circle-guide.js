@@ -19,9 +19,10 @@ window.CIRCLE_GUIDE = api => {
   }
   const opening = (b, t) => { for (const s of b.syl) if (t >= s.at && t < s.at + s.len) return s.open * Math.sin(Math.PI * Math.min(1, (t - s.at) / s.len * 1.06)); return 0; };
   // ---------- what goes on
-  const st = { phase: 'off', t: 0, line: null, b: null, shown: 0, ink: 0, queue: [], held: false, screen: null, build: null, home: false, still: false, idle: 0, mine: null, soft: false, toldBack: false };
+  const st = { phase: 'off', t: 0, line: null, b: null, shown: 0, ink: 0, queue: [], held: false, screen: null, build: null, home: false, still: false, idle: 0, mine: null, soft: false, toldBack: false, toldPad: false };
+  const padDue = () => !st.toldPad && !(st.line in S.events) && !!api.pad && api.pad();   // the first screen with a pad: how it is used, last
   const list = () => { const q = [], line = S.screens[st.build]?.[st.screen]; if (!line) return q; q.push(line); if (!st.home && st.fromHome && !st.toldBack && !st.low) q.push('back'); const T = S.screens.tips_of[st.build][st.screen]; if (T) for (const c in S.tips[T]) if (api.has(c)) q.push(T + '.' + c); return q; };
-  const say = id => { st.line = id; st.b = beats(id); st.t = 0; st.shown = 0; st.ink = 0; const was = up.to; up.to = room.to = 1; st.phase = 'up'; st.wait = was ? .05 : H.up; if (id === 'back') st.toldBack = true; };
+  const say = id => { st.line = id; st.b = beats(id); st.t = 0; st.shown = 0; st.ink = 0; const was = up.to; up.to = room.to = 1; st.phase = 'up'; st.wait = was ? .05 : H.up; if (id === 'back') st.toldBack = true; if (id === 'pad') st.toldPad = true; };
   const down = () => { up.to = room.to = mouth.to = open.to = 0; st.phase = 'down'; st.t = 0; st.queue = []; };
   const next = () => { const id = st.queue.shift(); if (id) say(id); else down(); };
   function step(dt) {
@@ -30,7 +31,7 @@ window.CIRCLE_GUIDE = api => {
     else if (st.phase === 'up' && st.t >= st.wait) { st.phase = 'in'; st.t = 0; mouth.to = 1; }
     else if (st.phase === 'in' && st.t >= H.mouth_in) { st.phase = 'talk'; st.t = 0; st.ink = 1; if (api.speaks) api.speaks(st.line); }
     if (st.phase === 'talk') { const n = st.b.words.filter(w => w.at <= st.t).length; if (n !== st.shown) { st.shown = n; nod.v += P.nod_px_s; } open.to = opening(st.b, st.t); if (st.t >= st.b.end) { st.phase = 'after'; st.t = 0; open.to = 0; } }
-    else if (st.phase === 'after' && st.t >= (L.mood === 'glad' ? H.glad : H.after)) { st.phase = 'stand'; st.t = 0; mouth.to = 0; }
+    else if (st.phase === 'after' && st.t >= (L.mood === 'glad' ? H.glad : H.after)) { st.phase = 'stand'; st.t = 0; mouth.to = 0; if (!st.queue.length && padDue()) st.queue.push('pad'); }
     else if (st.phase === 'stand' && st.t >= (st.queue.length ? Math.min(H.tip_stay, L.stay ?? H.tip_stay) : L.stay ?? H.stay)) { if (st.queue.length) { st.phase = 'between'; st.t = 0; } else down(); }
     else if (st.phase === 'between' && st.t >= H.between) next();
     else if (st.phase === 'down' && st.t >= H.away) { st.phase = 'off'; st.held = false; st.line = null; st.shown = 0; st.idle = 0; }
@@ -46,7 +47,7 @@ window.CIRCLE_GUIDE = api => {
   const places = new Map();
   // the size and height of his two lines on this screen: circles: [{ x, y, r }], px of the 360 from the middle; wide(text): its width at 1 px
   function place(wide, circles) {
-    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
+    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', api.pad && api.pad() ? 'pad' : null, st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
     const all = ids.map(id => LINES[id].say.map(l => wide(l) / 2));
     for (const f of H.font_px) for (const gap of [H.lines_y[1] - H.lines_y[0], Math.round(f * H.close)]) for (const dy of H.higher) for (const dx of H.aside) {   // his usual place first, then closer lines, higher, aside
       let m = 9; for (const say of all) say.forEach((v, i) => { const w = v * f, y = H.lines_y[0] + dy + i * gap, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w + Math.abs(dx), Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x - dx) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, dx, gap, m };

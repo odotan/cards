@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.452 (2026-12-26)
+
+A pad with four arrows in the bottom arc, which grows under a finger, as in the web app, and the poem's two circles in the arc's corners.
+
+- **The pad** (Ofir 14:40 to 16:49: "we use those arcs to create our arrows", "B is right... let's try the tabs"): main/roll.c, numbers from shared/styles.js arc_pad. An arrow for every way that something moves, the page's name between them. An open coin: left and right its addresses, up and down the coins. The word list: left and right the letters, up and down the words. Poems, words to write down, a word to change, the letters to type with and the list under Face: up and down.
+- **Swipe or tap**: a swipe moves things with weight; a tap on an arrow goes one step, on a text most of a screen; a tap on the name goes back. An arrow at its end is faint. The arrows come once the arc has risen.
+- **It gets bigger under a finger** (16:49), and what stands over it makes room: ui.c pad_lift(). With no pad the arc is as low as it was.
+- **A tip** after a page's own line, the first time there is a pad: "Swipe down here to move around."
+- **The poem's two circles** rest in the two corners of the bottom arc, as they fall in the web app (17:07: "they're not falling to the edges"), as big as there. The line that a word can be changed stands between them, always whole. A long poem goes by under his eyes, not behind them.
+- **The letters round the edge** move more smoothly: those that are not in view are no longer drawn along.
+
 ## v1.1.450 (2026-12-26)
 
 Jonemo has a new look, a code is in the center of its circle, and every coin opens in white on its own color. Everything the web app got since 1.1.447.

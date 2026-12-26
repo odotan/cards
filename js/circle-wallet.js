@@ -110,9 +110,9 @@ window.CIRCLE_WALLET = function (api) {
     } else {
       const d = side || -car.dy, other = d < 0 ? -1 : 1, go = v => side ? [v, 0] : [0, v]; put(x, sheet(now.coin, now.i, R, flash.t > performance.now() ? flash.text : money(still), own), cx, cy, R, ...go(-d)); if (Math.abs(d) > .002 && there(other)) put(x, sheet(now.coin, now.i + other, R), cx, cy, R, ...go(other - d));
     }
-    tops.draw(x, cx, cy + C.coins_y * R); nums.draw(x, cx, cy + C.numbers_y * R); x.restore();
+    tops.draw(x, cx, cy + C.coins_y * R); const g = api.arcBig(), z = 1 - (1 - C.held.numbers_size) * g; x.translate(cx, cy + (C.numbers_y + (C.held.numbers_y - C.numbers_y) * g) * R); x.scale(z, z); nums.draw(x, 0, 0); x.restore();   // under a finger the arc is taller, and the numbers make room for it
   }
-  const turnsNumbers = R => { const q = nums.wheel(R); return q && { ...q, to: (a, done) => { if (car.go) land(); q.to(a, done); } }; };   // the wheel in the bottom arc goes from address to address
+  const turnsBoth = R => { const by = o => { const q = o.wheel(R); return q && { ...q, to: (a, done) => { if (car.go) land(); q.to(a, done); } }; }; return { x: by(nums), y: by(tops) }; };   // the pad in the bottom arc: sideways the addresses, up and down the coins
   function grabAddress(wx, wy) {                           // a finger on a carousel turns that one; anywhere else over the arc it moves the addresses up and down with it
     const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null; if (car.go) land();
     for (const [q, y] of [[tops, C.coins_y], [nums, C.numbers_y]]) if (q.near(wx - cx, wy - cy - y * R)) { const g = q.grab(wx - cx, wy - cy - y * R); return { move: (a, b) => g.move(a - cx, b - cy - y * R), up: (a, b, lost) => g.up(lost) }; }
@@ -274,7 +274,7 @@ window.CIRCLE_WALLET = function (api) {
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, ['Tap a coin to add it'], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, ['You\u2019ve added', 'all the coins'], 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },
       balls: others().map(c => coinBall(c, { here: true, act: b => { b.pair = coinPair(c.id, true); api.coinOut(b); } })) }),
-    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], wheelBox: [C.coins_y, ST.carousel.pic / 2], paint: paintAddress, turns: turnsNumbers, grab: grabAddress,
+    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], wheelBox: [C.coins_y, ST.carousel.pic / 2], paint: paintAddress, turns: turnsBoth, grab: grabAddress,
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
         .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marbles.r, fix: C.marbles[b.id] })) }; },
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [

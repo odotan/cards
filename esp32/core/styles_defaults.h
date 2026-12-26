@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 23812c2842629f79aa71c01fff8e7b7d9cd60e6b2e421bb8c8b106fed9d0fab6 */
+/* SHA-256 of shared/styles.js: d6503b05fe858680c132a369b59b671941cc700db32684ed76bef431466d9dae */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -31,28 +31,38 @@
 #define STY_OPEN_HOME_PX 130.000f
 #define STY_OPEN_GROW { 12.000f, 12.700f }
 #define STY_OPEN_SPLIT_MS { 650.000f, 1250.000f }
-#define STY_WHEEL_ON 0.0000f
-#define STY_WHEEL_HARD 8.0000f
-#define STY_WHEEL_DRY 3.0000f
-#define STY_WHEEL_SECONDS 6.0000f
-#define STY_WHEEL_FASTEST 40.0000f
-#define STY_WHEEL_ADDS 0.7000f
-#define STY_WHEEL_CATCH_S 0.2500f
-#define STY_WHEEL_BRAKE 34.0000f
-#define STY_WHEEL_START 0.0410f
-#define STY_WHEEL_UP 1.2000f
-#define STY_WHEEL_SPRING 13.0000f
-#define STY_WHEEL_LAND 0.6000f
-#define STY_WHEEL_EASE 9.0000f
-#define STY_WHEEL_DRUM 0.8000f
-#define STY_WHEEL_TEETH 0.0780f
-#define STY_WHEEL_GROOVE 0.3600f
-#define STY_WHEEL_SLOT 0.0140f
-#define STY_WHEEL_INSET 0.0620f
-#define STY_WHEEL_LOW 0.8000f
-#define STY_WHEEL_NAME_Y 0.8925f
-#define STY_WHEEL_NAME_PX 14.0000f
-#define STY_WHEEL_FADE_MS 220.0000f
+#define STY_PAD_ON 1.0000f
+#define STY_PAD_TOP 0.6000f
+#define STY_PAD_HELD_TOP 0.5000f
+#define STY_PAD_GROW 14.0000f
+#define STY_PAD_HARD 8.0000f
+#define STY_PAD_DRY 3.0000f
+#define STY_PAD_SECONDS 6.0000f
+#define STY_PAD_FASTEST 40.0000f
+#define STY_PAD_ADDS 0.7000f
+#define STY_PAD_CATCH_S 0.2500f
+#define STY_PAD_BRAKE 34.0000f
+#define STY_PAD_START 0.0410f
+#define STY_PAD_UP_BY 1.2000f
+#define STY_PAD_SPRING 13.0000f
+#define STY_PAD_LAND 0.6000f
+#define STY_PAD_EASE 9.0000f
+#define STY_PAD_PAGE 0.8500f
+#define STY_PAD_NUDGE 0.0500f
+#define STY_PAD_ROOM 0.0300f
+#define STY_PAD_INSET 0.0850f
+#define STY_PAD_CORNER 0.0880f
+#define STY_PAD_HALF 0.1450f
+#define STY_PAD_DEG 17.0000f
+#define STY_PAD_LINE 0.0170f
+#define STY_PAD_FAINT 0.2800f
+#define STY_PAD_NAME_PX 13.0000f
+#define STY_PAD_SIDE 0.3300f
+#define STY_PAD_UP 0.3400f
+#define STY_PAD_DOWN 0.6400f
+#define STY_PAD_FADE_MS 220.0000f
+#define STY_PAD_TOP_PX 288
+#define STY_PAD_HELD_NUMBERS 11   /* how far the address numbers go up while a finger moves on the pad */
 #define STY_EDGE 0.0750f   /* every rounded edge, of its own circle's width */
 #define STY_EDGE_LOOKS { { 0.8200f, 0.9200f, 0.0350f, 0.0000f, 5 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 } }
 #define STY_CURVE_DARK_BELOW 0.5000f
@@ -253,6 +263,8 @@
 #define STY_POEM_OWN 1
 #define STY_POEM_PAIR { 0x3FD6C8, 0x06332F }   /* the poem's own two colors: the page, its writing */
 #define STY_POEM_OTHER { 0xF0EDC2, 0x494612 }
+#define STY_POEM_USE_R 43
+#define STY_POEM_OTHER_R 40
 #define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f

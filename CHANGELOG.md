@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.452 (2026-12-26)
+
+A pad with four arrows in the bottom arc, which grows under a finger, on the web app and the puck alike.
+
+- **The pad** (Ofir 2026-12-26 14:40 to 16:49: "we use those arcs to create our arrows", "B is right... let's try the tabs"): where a screen has something to move, the arc has an arrow for every way there is, drawn from the arc's own shape, with the page's name in the middle. It takes the place of the metal wheel. On an open coin left and right go through its addresses, up and down through the coins. On a poem or a long text up and down move the words.
+- **Swipe or tap**: a swipe moves things with weight, as before. A tap on an arrow goes one step, on a long text most of a screen. A tap on the name goes back. The arrow of a way that is at its end is faint.
+- **It gets bigger under a finger** (16:49: "when we need to swipe on that area, then we actually make it bigger"): low where the arc is only for a tap, taller with a pad, taller still while a finger swipes on it, and back when it lets go. What stands over it makes room.
+- **A tip**: the first pad says "Swipe here to move" for five seconds in place of the page's name, once, when the guide is on.
+- **A poem** has nothing over it any more: the round arrow that covered the line under it is gone.
+- One place for all of it: arc_pad and bottom_arc in shared/styles.js, js/circle-roll.js here and main/roll.c on the puck.
+
 ## v1.1.451 (2026-12-26)
 
 A newer picture for a shared link.

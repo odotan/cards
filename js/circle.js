@@ -236,7 +236,7 @@
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; what stands in it is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
-  const ARC = Object.assign({ r: 1.39, top: .7333, word_px: 15 }, ST.bottom_arc || {});
+  const ARC = ST.bottom_arc;   // its top is where the arc of the screen up now stands: low for a tap, taller with a pad, taller still under a finger (js/circle-roll.js)
   // v1.1.426 (Ofir 2026-12-26 06:45: "let's keep it back at the bottom"): always there, on every screen. b.rise: how far it has pushed in from outside, 0 to 1
   const MAP = window.CIRCLE_MAP;
   function arcPlace(b, cx, cy, R) { const q = MAP.arc(1 - (b.rise === undefined ? 1 : b.rise)); b.x = cx + q.x * R; b.y = cy + (q.y - (b.near || 0) * ARC.nearer) * R; b.r = q.r * R; b.vx = b.vy = 0; }
@@ -288,8 +288,8 @@
     same = true; x.save(); toRim(cx, cy, R);
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(b.x, b.y, b.r, fill);
-    const o = AW.shows(ofArc()), low = arcName(o), my = b.y - ARC.r * R + (low.y - ARC.top) * R; if (o > 0) AW.draw(x, cx, cy, R, fill, o, 0, (b.y - cy) / R - ARC.top - ARC.r, !GLOSS); x.strokeStyle = x.fillStyle = on;
-    const h = b.near || 0; if (h < .5) { const a0 = x.globalAlpha; x.globalAlpha = a0 * (1 - 2 * h); if (leads().name) backTo(cx, my, arcRoom(R), on, low); else homeSign(cx, b.y - ARC.r * R + (SIGN.place(o).y - ARC.top) * R, R, o, on); x.globalAlpha = a0; } else inArc(cur.hole.word, cx, my, on, 2 * h - 1);   // a coin is held over it
+    const o = AW.shows(ofArc()), low = arcName(o), my = b.y - ARC.r * R + (low.y - ARC.top) * R; x.strokeStyle = x.fillStyle = on;
+    const h = b.near || 0; if (h < .5) { const a0 = x.globalAlpha; x.globalAlpha = a0 * (1 - 2 * h); if (padTip.much > 0) inArc(TIP.arc, cx, my, on, padTip.much); x.globalAlpha *= 1 - padTip.much; if (leads().name) backTo(cx, my, arcRoom(R), on, low); else homeSign(cx, b.y - ARC.r * R + (signY(o) - ARC.top) * R, R, o, on); x.globalAlpha = a0; if (o > 0) AW.draw(x, cx, cy, R, on, o * (1 - 2 * h), (b.y - cy) / R - ARC.r); } else inArc(cur.hole.word, cx, my, on, 2 * h - 1);   // a coin is held over it
     x.restore(); x.globalAlpha = 1; same = false;
   }
   function factoryReset() {
@@ -510,7 +510,7 @@
   };
 
   // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
-  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ arcBig: () => AW.big,
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],
@@ -543,12 +543,21 @@
   const SR = window.CIRCLE_SCROLL(PART), RO = SR.make();   // v1.1.439: what a screen's own text scrolls in, when it is longer than there is room for
   /* The wheel in the bottom arc (Ofir 2026-12-26 10:30; js/circle-roll.js), on every screen that has something to turn: a text longer than its place, a list of checks, or what the screen
      itself says it turns (turns) */
-  const AW = window.CIRCLE_ROLL({ calm: () => calm, awake: () => { idle = 0; } }), AWS = ST.arc_wheel, ofArc = () => stack[stack.length - 1];
+  const AW = window.CIRCLE_ROLL({ calm: () => calm, awake: () => { idle = 0; } }), AWS = ST.arc_pad, ofArc = () => stack[stack.length - 1];
   function turnsNow() {
-    const R = D / 2; if (cur.turns) return cur.turns(R); if (cur.lines) return { at: RO.y / R, lo: 0, hi: RO.max / R, to: a => RO.at(a * R) };
-    if (cur.checks) return { at: roll.y / R, lo: 0, hi: rollMax() / R, to: (a, done) => { roll.held = !done; roll.v = 0; roll.y = a * R; } }; return null;
+    const R = D / 2; if (cur.turns) return cur.turns(R); if (cur.lines) return { y: { at: RO.y / R, lo: 0, hi: RO.max / R, page: RO.page / R, to: a => RO.at(a * R) } };
+    if (cur.checks) return { y: { at: roll.y / R, lo: 0, hi: rollMax() / R, page: .4, to: (a, done) => { roll.held = !done; roll.v = 0; roll.y = a * R; } } }; return null;
   }
-  const arcName = o => ({ y: MAP.lerp((1 + ARC.top) / 2, AWS.name_y, MAP.soft(o)), px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // under a wheel the name of the page before is lower and a little smaller
+  const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
+  const signY = o => MAP.lerp(SIGN.place(0).y, (1 + ARC.top) / 2, MAP.soft(o));   // and the sign for Home is in the middle of them
+  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixY = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big);   // what has a place of its own over the arc makes room for it
+  const arcAt = () => { ARC.top = AW.rest(ofArc(), !!cur.turns); };   // a screen's arc has its height from the start
+  const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
+  function padTell(raw) {
+    if (!padTip.told && AW.shows(ofArc()) === 1) { padTip.told = true; let n = 1; try { n = +localStorage.getItem('phraseToSeed.guide.pad') || 0; localStorage.setItem('phraseToSeed.guide.pad', n + 1); } catch (e) {} if (!n && getSet('guide') === 1) { padTip.t = TIP.arc_s; say(TIP.arc); } }
+    if (padTip.t > 0) { padTip.t -= raw; if (AW.shows(ofArc()) < 1 || AW.big > 0) padTip.t = Math.min(padTip.t, .3); } const to = padTip.t > .3 ? 1 : 0; if (padTip.much !== to) { padTip.much = calm ? to : Math.abs(to - padTip.much) < .02 ? to : padTip.much + (to - padTip.much) * Math.min(1, raw * 9); idle = 0; }
+  }
+  let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : AW.rest(ofArc(), !!cur.turns); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // changing a word, the pages to read, and the Sound test
   Object.assign(S, CP.screens, PG.screens, SO.screens);
@@ -650,7 +659,7 @@
     document.addEventListener('mouseleave', () => { look.ptr = null; });
     for (const t of ['touchstart', 'mousedown']) cv.addEventListener(t, e => { if (typing()) e.preventDefault(); }, { passive: false });   // a tap on a circle leaves the keyboard up until the circle has been pressed, so nothing moves under the finger
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); if (pull) pullEnd(0, 0, true); pinch = null; drag = down = null; if (custom) { const q = custom; custom = null; q.up(0, 0, true); } });
-    cv.addEventListener('wheel', e => { if (!e.ctrlKey && cur && !film && cur.lines && RO.max) { e.preventDefault(); RO.wheel(e.deltaY); return; } if (!e.ctrlKey && cur && !film && AW.shows(ofArc()) && AW.notch(e.deltaY / (D / 2))) { e.preventDefault(); return; } if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
+    cv.addEventListener('wheel', e => { if (!e.ctrlKey && cur && !film && cur.lines && RO.max) { e.preventDefault(); RO.wheel(e.deltaY); return; } if (!e.ctrlKey && cur && !film && AW.shows(ofArc()) && AW.notch(e.deltaX / (D / 2), e.deltaY / (D / 2))) { e.preventDefault(); return; } if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
     addEventListener('resize', size); addEventListener('keydown', e => { if (opening) openEnd(); if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
   }
   const visible = () => root && !root.classList.contains('cz_off');
@@ -742,7 +751,7 @@
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
     if (on) list.push({ ...on, back: true, pair: lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair
     balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
-    for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
+    for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + fixY(b) * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     if (looks && looks.id === id) for (const b of balls) if (b.inv === undefined) b.inv = looks.inv[b.label];
     settled = 0; if (cur.map) { layPut(); for (const b of balls) if (!b.back) { b.x = b.sx; b.y = b.sy; b.r = b.sr; b.vx = b.vy = 0; } }
@@ -755,7 +764,7 @@
     moved = false;
     if (cur && cur.leave) cur.leave();
     if (!restore && stack[stack.length - 1] === 'wallet' && stack.length > 2) { const n = stack.length - 2; stack.splice(1, n); tints.splice(1, n); saved.splice(1, n); }   // v1.1.440 (Ofir 2026-12-26 10:04: "it didn't end the flow"): an open wallet is the end of making or bringing one: from there Back goes Home, never into the making
-    cur = S[stack[stack.length - 1]](); age = 0; custom = null; if (!restore) RO.reset(); seenLive = cur.live ? cur.live() : null; layFields(true);
+    cur = S[stack[stack.length - 1]](); arcAt(); age = 0; custom = null; if (!restore) RO.reset(); seenLive = cur.live ? cur.live() : null; layFields(true);
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dto = sizeOf(cur); Dfrom = film || !D ? Dto : D; if (film) D = Dto; zt = film ? 1 : 0; lastEntry = restore ? 'keep' : how !== 'intro' && !calm ? 'pop' : 'drop'; arr = null; saver = 0; putBalls(restore);
     // v1.1.426: with no way there, as when the app opens, the circles at the edge push in, each from its own side, and the ones inside drop in and settle
@@ -811,7 +820,7 @@
     const v = window.visualViewport, on = !!v && !film && zt >= 1 && typing() && H - v.height > KB.least;
     if (!on) { if (kb) { kb = false; zoomTo(); } return; }
     if (touches.size) return; kb = true; zAnim = null; springBack = false; const R = D / 2, L = balls.filter(b => !b.back && !b.rim && !b.demo);
-    const top = Math.min(...fields.map(o => H / 2 + o.f.y * R), cur.editor ? editTop(R) : Infinity) - KB.edge, low = Math.max(...L.map(b => (b.fix ? H / 2 + b.fix[1] * R : b.y) + b.r), ...fields.map(o => H / 2 + (o.f.y + o.f.h) * R)) + KB.edge;
+    const top = Math.min(...fields.map(o => H / 2 + o.f.y * R), cur.editor ? editTop(R) : Infinity) - KB.edge, low = Math.max(...L.map(b => (b.fix ? H / 2 + fixY(b) * R : b.y) + b.r), ...fields.map(o => H / 2 + (o.f.y + o.f.h) * R)) + KB.edge;
     const z = Math.min(rest(), v.height / (low - top)), t = v.offsetTop, y = Math.min(t + v.height - H / 2 - (low - H / 2) * z, Math.max(t - H / 2 - (top - H / 2) * z, 0)), n = calm ? 1 : Math.min(1, raw * KB.speed);
     if (Math.abs(uz - z) < .002 && Math.abs(panX) < .3 && Math.abs(panY - y) < .3) return; uz += (z - uz) * n; panX -= panX * n; panY += (y - panY) * n; layoutEditor();
   }
@@ -927,7 +936,7 @@
   function step(dt) {
     const cx = W / 2, cy = H / 2, R = D / 2, tun = balls.find(q => q.above);
     for (const b of balls) {
-      if (b.fix && !still(b)) { b.x = cx + b.fix[0] * R; b.y = cy + b.fix[1] * R; b.vx = b.vy = 0; }
+      if (b.fix && !still(b)) { b.x = cx + b.fix[0] * R; b.y = cy + fixY(b) * R; b.vx = b.vy = 0; }
       if (b.back) arcPlace(b, cx, cy, R);
     }
     if (film || (arr && arr.falling) || balls.some(b => b.g)) return;   // on their way to their places: js/circle-map.js
@@ -1100,8 +1109,8 @@
      gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, so nothing ever shows between them: it starts as the
      edge of B's circle, straightens as that grows past the glass, and ends as the edge of A's arc. All the rest goes at the same time: A's other circles leave, B's
      come in, and all of it comes to rest in the same frame. The puck does the same in main/film.c; the numbers are shared/styles.js map.way */
-  const WAY = MAP.M.way, STATE = () => ({ stack: stack.slice(), tints: tints.slice(), cur, balls, lay, D, Dto });
-  const be = q => { ({ stack, tints, cur, balls, lay, D, Dto } = q); };
+  const WAY = MAP.M.way, STATE = () => ({ stack: stack.slice(), tints: tints.slice(), cur, balls, lay, D, Dto, top: ARC.top });
+  const be = q => { ({ stack, tints, cur, balls, lay, D, Dto, top: ARC.top } = q); };
   function on(q, f) { if (!q) return f(); const was = STATE(); be(q); try { return f(); } finally { be(was); } }   // f, with the screen q for the one up now; nothing: the one up now
   // film: z; A, B: the two screens, the one that is up now left out; ids: B, and any screens passed by between them; door: the circle on A that leads to B, at where it
   // is in radii; uz, pan: how the view was zoomed and moved, which comes straight on the way; pull: the finger has it; run: it goes by itself
@@ -1113,13 +1122,13 @@
     try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); circGrad = pageFill(W / 2, H / 2, D / 2, pairOf(tints[stack.length - 1])[0]); GLASS = false; drawInside(W / 2, H / 2, D / 2, 1, balls.filter(b => !b.back)); drawLast(W / 2, H / 2, D / 2, 1); } finally { x = was; } return c;
   }
   function peek(st, tn, restore) {   // a screen as it would open, without opening it: the finger only pulls at it
-    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); D = Dto = sizeOf(cur); putBalls(restore); const q = STATE(); film = null; q.pic = cur.map || !restore ? null : picture(); return q; } finally { film = f; be(was); }
+    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); arcAt(); D = Dto = sizeOf(cur); putBalls(restore); const q = STATE(); film = null; q.pic = cur.map || !restore ? null : picture(); return q; } finally { film = f; be(was); }
   }
   const restBalls = () => { for (const b of balls) if (b.fx !== undefined) { b.x = b.fx; b.y = b.fy; b.fx = undefined; if (b.back) { b.rise = 1; arcPlace(b, W / 2, H / 2, D / 2); } } };
   function aim(f) {   // what goes from where to where, once both screens are known
     f.ends = null; const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
     on(f.A, () => {
-      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
+      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.topA = ARC.top; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
       f.pairA = pairOf(tints[stack.length - 1]); f.pairB0 = f.up ? arcPair() : b ? b.pair || b.shown || pairOf(b.ci || 0) : null; f.home = !!(cur.map && cur.eyes); f.title = cur.map ? cur.eyes ? lay.head : lay.head.title || null : null; f.says = b && cur.map && !b.icon && !b.pick && !b.back && !b.above ? saysOf(b) : null; f.arcA = balls.find(q => q.back);
     });
     on(f.B, () => {
@@ -1164,7 +1173,7 @@
   const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
   function pageFill(X, Y, r, c, d, u) { const g = x.createRadialGradient(X - r * .25, Y - r * .35, Math.min(10, r * .05), X, Y, r), p = tones(c), q = tones(d || c); p.forEach((v, i) => g.addColorStop(i, u ? blend(v, q[i], u) : v)); return g; }
   function drawFilm(cx, cy) {
-    if (film.cover) { drawCover(cx, cy); return; } const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = lerp(f.RA, f.RB, z), V = domeOf(), DM = window.CIRCLE_DOME, B = f.at, { a, d, r: k1, q } = MAP.line(B, z), ux = Math.cos(a), uy = Math.sin(a), r = 1 / Math.abs(k1), t = 1 - (1 - z) * (1 - z);
+    if (film.cover) { drawCover(cx, cy); return; } on(film.B, () => { film.topB = ARC.top; }); const now = ARC.top; ARC.top = film.topB; const line = MAP.line(film.at, Math.max(0, Math.min(1, film.z))); ARC.top = now; const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = lerp(f.RA, f.RB, z), V = domeOf(), DM = window.CIRCLE_DOME, B = f.at, { a, d, r: k1, q } = line, ux = Math.cos(a), uy = Math.sin(a), r = 1 / Math.abs(k1), t = 1 - (1 - z) * (1 - z);
     f.disc = { x: cx + ux * (k1 > 0 ? d - r : d + r) * G, y: cy + uy * (k1 > 0 ? d - r : d + r) * G, r: r * G, fresh: k1 > 0 };
     const disc = o => { x.beginPath(); x.arc(cx + o.x * G, cy + o.y * G, o.r * G, 0, Math.PI * 2); }, glass = { x: 0, y: 0, r: 1 }, edge = k1 > 0 ? { x: ux * (d - r), y: uy * (d - r), r } : { x: ux * (d + r), y: uy * (d + r), r };
     const shade = (o, c, much) => { if (V && much > 0 && o.r < 6) { x.save(); x.globalAlpha *= much; DM.edge(x, cx + o.x * G, cy + o.y * G, o.r * G, c, V, 0, o === glass, G); x.restore(); } }, paint = (o, fill, much) => { if (much > 0) { x.save(); x.globalAlpha *= much; disc(o); x.fillStyle = fill; x.fill(); x.restore(); } };
@@ -1173,8 +1182,8 @@
     const under = (R, X, Y, a) => { if (a > 0) { x.save(); x.translate(X * G, Y * G); at(R, () => drawInside(cx, cy, R, a, [], true)); x.restore(); } };   // the line under a screen's name, and its dots, go with the name
     const old = () => on(f.A, () => {   // A: its color and shade, from the screen's to the arc's, its name on the way to its place in the arc, and its other circles on their way out
       const c = blend(f.pairA[0], f.arc.pair[0], z), ink = blend(f.pairA[1], f.arc.pair[1], z); circGrad = pageFill(cx, cy, G, f.pairA[0], f.arc.pair[0], z); GLASS = !!V; const o = k1 > 0 ? full : edge;
-      paint(o, circGrad, 1); if (k1 < 0) paint(edge, arcFill(cx + edge.x * G, cy + edge.y * G, edge.r * G, c), soft((z - WAY.round) / (1 - WAY.round))); shade(glass, f.pairA[0], 1 - soft(z * 1.5)); if (k1 < 0) shade(edge, f.arc.pair[0], soft(-k1 * q.r)); const rides = wh => { if (wh > 0) AW.draw(x, cx, cy, G, f.arc.pair[0], wh, edge.x - q.x, edge.y - edge.r - (q.y - q.r), !GLOSS); };
-      const wh = AW.shows(f.ids[f.ids.length - 1]) * soft((z - .84) / .16), low = arcName(wh), mid = (1 + ARC.top) / 2, X = ux * mid * t, Y = uy * mid * t - mid * t, T = f.title, _ = rides(wh), N = wh ? f.arc.sign ? { ...f.arc, y: SIGN.place(wh).y } : { ...f.arc, y: low.y, px: low.px(f.arc.px) } : f.arc, go = WAY.go * z * Math.sqrt(z), out = z / WAY.leave;   // the line's direction carries the name round
+      paint(o, circGrad, 1); if (k1 < 0) paint(edge, arcFill(cx + edge.x * G, cy + edge.y * G, edge.r * G, c), soft((z - WAY.round) / (1 - WAY.round))); shade(glass, f.pairA[0], 1 - soft(z * 1.5)); if (k1 < 0) shade(edge, f.arc.pair[0], soft(-k1 * q.r));
+      const wh = AW.shows(f.ids[f.ids.length - 1]) * soft((z - .84) / .16), low = arcName(wh), mid = (1 + f.topB) / 2, X = ux * mid * t, Y = uy * mid * t - mid * t, T = f.title, N = f.arc.sign ? f.arc : { ...f.arc, y: mid, px: low.px(f.arc.px) }, go = WAY.go * z * Math.sqrt(z), out = z / WAY.leave;   // the line's direction carries the name round
       if (f.arcA && z < WAY.leave) { f.arcA.rise = 1 - soft(out); arcPlace(f.arcA, cx, cy, f.RA); at(f.RA, () => drawArc(f.arcA, cx, cy, f.RA)); }
       if (N.rows && T && T.rows && sameName(N.rows, T.rows)) words(eachWord(T, f.RA), eachWord(N, f.RB), X + lerp(T.x, N.x, t), Y + lerp(T.y, N.y, t), t, ink);
       else { x.save(); x.globalAlpha *= soft((z - .5) / .4); if (N.sign) homeSign(cx + (X + N.x) * G, cy + (Y + N.y) * G, G, wh, ink); else words(eachWord(N, f.RB), null, X + N.x, Y + N.y, 0, ink); x.restore(); }
@@ -1203,7 +1212,7 @@
   // Out of Home's arc its circle comes up over Home, which stays as it is, and the arc back to Home comes in at the end (Ofir 2026-12-26 06:43: the second of the two moves).
   // The way back is the same one, up: the arc's circle rises over the screen, which stays as it is (15:19: "the circles always slide inwards to cover the main screen"). The puck does the same in main/ui.c film_pose, cover
   function drawCover(cx, cy) {
-    const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = f.RA, g = soft(z / WAY.cover), V = domeOf(), DM = window.CIRCLE_DOME, X = cx, Y = cy + (ARC.top + ARC.r) * (1 - g) * G, r = lerp(ARC.r, 1.02, g) * G; f.disc = { x: X, y: Y, r, fresh: true };
+    const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = f.RA, g = soft(z / WAY.cover), V = domeOf(), DM = window.CIRCLE_DOME, X = cx, Y = cy + (f.topA + ARC.r) * (1 - g) * G, r = lerp(ARC.r, 1.02, g) * G; f.disc = { x: X, y: Y, r, fresh: true };
     const disc = (y, q) => { x.beginPath(); x.arc(cx, y, q, 0, Math.PI * 2); };
     x.save(); disc(cy, G + 1 / Math.abs(x.getTransform().a)); x.clip();
     on(f.A, () => { circGrad = pageFill(cx, cy, G, f.pairA[0]); disc(cy, G * 1.02); x.fillStyle = circGrad; x.fill(); ground(cx, cy, G, f.pairA[0], cur.codeBox); if (g < 1) { drawInside(cx, cy, G, 1, balls.filter(b => !b.back), !!cur.eyes); drawLast(cx, cy, G, 1); } });
@@ -1211,11 +1220,11 @@
       const [c, ink] = f.up ? f.pairB0.map((q, i) => blend(q, f.pairB[i], g)) : f.pairB, T = f.titleB, rows = f.up ? f.fromName ? [f.fromName] : null : [f.door ? f.door.label : T ? T.rows.join(' ') : '']; circGrad = pageFill(cx, cy, G, c); GLASS = !!V; disc(Y, r); x.clip(); x.fillStyle = arcFill(X, Y, r, c); x.fill(); x.save(); x.globalAlpha = soft(2 * g - .6); x.fillStyle = circGrad; x.fill(); x.restore();
       if (V) for (const [a, y, q, own] of [[1 - soft(2 * g - 1), Y, r, 0], [soft(2 * g - 1), cy, G, 1]]) if (a > 0) { x.save(); x.globalAlpha = a; DM.edge(x, cx, y, q, c, V, 0, !!own, G); x.restore(); }
       if (f.up && z < .3) {   // the way back: what stood in the arc goes as its circle rises
-        const a = 1 - soft(z / .3), top = Y - r, a0 = x.globalAlpha; if (f.wheel) AW.draw(x, cx, cy, G, c, f.wheel * a, 0, (top - cy) / G - ARC.top, !GLOSS);
-        if (!rows) { x.globalAlpha = a0 * a; homeSign(cx, top + (SIGN.place(f.wheel).y - ARC.top) * G, G, f.wheel, ink); x.globalAlpha = a0; } else if (!T) inArc(rows[0], cx, top + (arcName(f.wheel).y - ARC.top) * G, ink, a);
+        const a = 1 - soft(z / .3), top = Y - r, a0 = x.globalAlpha; mid = (1 + f.topA) / 2 - f.topA, signs = MAP.lerp(SIGN.place(0).y - f.topA, mid, soft(f.wheel));
+        if (!rows) { x.globalAlpha = a0 * a; homeSign(cx, top + signs * G, G, f.wheel, ink); x.globalAlpha = a0; } else if (!T) inArc(rows[0], cx, top + mid * G, ink, a);
       }
       if (T && !rows) { const a0 = x.globalAlpha; x.globalAlpha = a0 * soft((z - .5) / .5); setWords(eachWord(T, G), null, cx, cy, G, T.x, T.y, 0, ink); x.globalAlpha = a0; }
-      else if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp((1 + ARC.top) / 2, T.y, g), g, ink);
+      else if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp((1 + f.topA) / 2, T.y, g), g, ink);
       const e1 = (z - WAY.edge) / (1 - WAY.edge), e2 = (z - WAY.drop) / (1 - WAY.drop), L = balls.filter(b => !b.back);
       L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2); b.x = cx + p[0] * G; b.y = cy + p[1] * G; } });
       const show = soft((z - .7) / .3); if (show > 0) drawInside(cx, cy, G, show, [], true);
@@ -1404,11 +1413,11 @@
   }
   /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js; Ofir 2026-12-26 07:43): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
      what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
-  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, has: id => !!gdBall(id), speaks: id => say(GD.line(id).say.join(' ')),
+  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), speaks: id => say(GD.line(id).say.join(' ')),
     seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0, e: 20 };
   const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
   const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
-  const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (ARC.top + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
+  const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (AW.rest(ofArc(), !!cur.turns) + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
   function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
     const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
     if (gd.id === null && cur.map && !film && !arr && !opening && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
@@ -1514,15 +1523,15 @@
      how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines (08:24). */
   function drawLines(cx, cy, R, top, ink, soft) {
     x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
-    const T = top + PM.top * k() + headOf().push, B = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
+    const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
       h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', 14); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * 19 * k()]); h += Math.max(0, foot.length - 1) * 19 * k() + 12 * k(); return mark; };
-    let mark; for (let p = SW && SW.px() || PM.px[0]; ; p -= .5) { mark = laid(p); if (h <= B - T) break; if (p <= PM.px[1]) { mark = laid(PM.px[0]); break; } }
+    let mark, B = low; for (let p = SW && SW.px() || PM.px[0]; ; p -= .5) { mark = laid(p); if (h <= B - T) break; if (p <= PM.px[1]) { mark = laid(PM.px[0]); B += (AWS.top - AW.LOW) * R; break; } }   // too long for its room: the pad comes, and the arc is taller
     const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
     x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
     if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }
-    x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', 14); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0; RO.float(x);
+    x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', 14); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0;
   }
   // v1.1.432 (Ofir 2026-12-26 09:20: "there should be a copy button next to it"): the words alone, one space between them, wherever they are listed
   // v1.1.440 (10:06: "it has a white back circle around it. We don't need that"): the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
@@ -1590,7 +1599,7 @@
       modeStep(raw); ringStep(raw); if (zt < 1 && !film) { zt = calm ? 1 : Math.min(1, zt + raw / (D === Dto ? FADE_S : .3)); if (D !== Dto) D = zt < 1 ? Dfrom + (Dto - Dfrom) * ease(zt) : Dto; }
       if (springBack) { uz += (rest() - uz) * Math.min(1, raw * 14); if (Math.abs(rest() - uz) < .004) { uz = rest(); springBack = false; } layoutEditor(); }
       filmStep(raw); arriveStep(raw); glideStep(raw); if (!film) coinsStep(raw);
-      if (!film && !arr) AW.step(ofArc(), turnsNow(), raw, !!(drag && drag.wheel));
+      if (!film && !arr) { AW.step(ofArc(), turnsNow(), raw, !!(drag && drag.wheel)); arcTall(); padTell(raw); }
       if (cur.live && !film && !custom && cur.live() !== seenLive) sync();
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
@@ -1621,7 +1630,7 @@
     if (pull) { pullEnd(0, 0, true); return; }
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (!b && (cur.grab || cur.lines) && zt >= 1) { custom = cur.lines ? cur.tapWord && !RO.onArrow(a, c) && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (!b && (cur.grab || cur.lines) && zt >= 1) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; if (b.back && AW.shows(ofArc()) && AW.touch((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), n)) drag.wheel = true; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }

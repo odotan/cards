@@ -133,7 +133,7 @@ window.SHARED_STYLES = {
   "amount_y": -0.665,
   "amount_px": 0.075,
   "coins_y": -0.82,
-  "numbers_y": 0.51,
+  "numbers_y": 0.51, "held": { "numbers_y": 0.45, "numbers_size": 0.8 },
   "code_top": -0.405,
     "code_bottom": 0.405,
   "text_y": 0.17,
@@ -349,8 +349,8 @@ window.SHARED_STYLES = {
   "note": "one QR, two at most"
  },
  "scroll": {
-  "arrow_r": 19, "arrow_up": 12, "arrow_line": 2.2, "fade": 26, "end_w": 28, "end_h": 2, "drag": 4.5, "page": 0.75, "catch": 44,
-  "note": "A text longer than its area (js/circle-scroll.js; Ofir 2026-12-26 10:00: 'one of those small arrows pointing down near the bottom of the scroll area... with a circle around it to indicate that it's above the text'). arrow_r: the round arrow over the text, in the gray circle of picker.on; arrow_up: how far its middle is over the area's lower edge; fade: over how much a row fades where there is more past an edge; end_w, end_h: the short line under the last row, which says that this is all (09:59: 'how do I know this is the end?'); page: how much of the area a tap on the arrow goes on by; lengths in the 390 unit"
+  "arrow_r": 19, "arrow_up": 12, "fade": 26, "end_w": 28, "end_h": 2, "drag": 4.5, "page": 0.75, "catch": 44,
+  "note": "A text longer than its area (js/circle-scroll.js; Ofir 2026-12-26 10:00: 'one of those small arrows pointing down near the bottom of the scroll area... with a circle around it to indicate that it's above the text'). arrow_r: that round arrow, only on the puck now and only where the bottom arc has no pad to show that there is more (Hold to sign); arrow_up: how far its middle is over the area's lower edge; fade: over how much a row fades where there is more past an edge; end_w, end_h: the short line under the last row, which says that this is all (09:59: 'how do I know this is the end?'); page: how much of the area a tap on the arrow goes on by; lengths in the 390 unit"
  },
  "plain_icon": {
   "px": 25, "r": 38, "at": [0, 0.55],
@@ -409,11 +409,11 @@ window.SHARED_STYLES = {
   "edge_note": "Ofir 2026-12-26 03:46: 'an arc area button should always reach all the way to the end, because it extends beyond the end of the screen': no line of the screen's own colour between an arc and the rim (there was one, from 1.1.402 to 1.1.421), on the puck and the web.",
   "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; where it leads fades in over word_fade of the rise: a round sign for Home (home_icon) or the page's name, in the middle of the part that shows, and nothing else (Ofir 2026-12-26 03:30: no arrows, and no Welcome on Home, which has no arc: 'the eyes are what we need'). It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
- "arc_wheel": {
-  "on": 0,
-  "hard": 8, "dry": 3, "seconds": 6, "fastest": 40, "adds": 0.7, "catch_s": 0.25, "brake": 34, "start": 0.041, "up": 1.2, "spring": 13, "land": 0.6, "ease": 9,
-  "drum": 0.8, "teeth": 0.078, "groove": 0.36, "slot": 0.014, "inset": 0.062, "low": 0.8, "name_y": 0.8925, "name_px": 14, "fade_ms": 220,
-  "note": "The wheel in the bottom arc (Ofir 2026-12-26 10:30: 'like a scroll wheel on a mouse... they spin fast, and they're made from this heavy metallic thing, so they have inertia... if I flick it, it spins fast, long and fast, or I can just touch it and move it manually'), on every screen that has something to turn: a long text, a list, a carousel. To the left is on. on: 0 leaves the arc plain everywhere. Lengths are parts of the circle's radius, times are seconds. hard: a good, quick flick, in radii a second, which spins it seconds long; dry: how much of the slowing comes with its speed; fastest: however often it is flicked; adds: a flick the same way within catch_s keeps this much of the speed it had; brake: how fast a finger stops it; start: a finger moved less is a tap; up: a swipe goes up when it goes up this many times as far as sideways, and is then Back; spring: how it gives at an end; land, ease: over things that stand one by one it stops on one. It stands from inset under the arc's edge to low, teeth from tooth to tooth, groove of it between two, on a drum of radius drum, slot of dark around it; the page's name stands under it at name_y, or his eyes; it comes and goes in fade_ms. The puck has the same in main/roll.c, the web app in js/circle-roll.js"
+ "arc_pad": {
+  "on": 1, "top": 0.6, "held_top": 0.5, "grow": 14,
+  "hard": 8, "dry": 3, "seconds": 6, "fastest": 40, "adds": 0.7, "catch_s": 0.25, "brake": 34, "start": 0.041, "up_by": 1.2, "spring": 13, "land": 0.6, "ease": 9, "page": 0.85, "nudge": 0.05,
+  "room": 0.03, "inset": 0.085, "corner": 0.088, "half": 0.145, "deg": 17, "line": 0.017, "faint": 0.28, "name_px": 13, "side": 0.33, "up": 0.34, "down": 0.64, "fade_ms": 220,
+  "note": "The pad in the bottom arc (Ofir 2026-12-26 16:23 to 16:51), on every screen that has something to move: a long text, a list, a carousel. A finger on it moves that, any way it goes there, and it runs on with the weight he asked for (10:30: 'if I flick it, it spins fast, long and fast, or I can just touch it and move it manually'). on: 0 leaves the arc plain everywhere. Lengths are parts of the circle's radius, times are seconds. The arc has three heights: bottom_arc top where it is only tapped, top here with a pad, held_top while a finger moves on it (16:49: 'when we need to swipe on that area, then we actually make it bigger'; 16:51: 'I like it very much'), and it goes from one to the next at the rate grow. The arrows (previews/pad-shallow.png, B; 16:40: 'two arcs parallel to these two arcs. So we use those arcs to create our arrows'): the arc's own shape, inset inside its edges; left and right are its corners, corner long; up and down have their points on it, half to each side, deg shallow; line thick. One that is at its end is faint, one for a way nothing moves is not there. A tap (16:49: 'let's try the taps'): beyond side to the left or right, or in the upper or lower part of the arc (up, down: parts of its height), one step that way, for a text page of what shows; on the name, and wherever no arrow is, Back. name_px: the page's name at most; room: how far circles with a place of their own move up while the arc is taller. How it moves: hard: a good, quick flick, in radii a second, which keeps it going seconds long; dry: how much of the slowing comes with its speed; fastest: however often it is flicked; adds: a flick the same way within catch_s keeps this much of the speed it had; brake: how fast a finger stops it; start: a finger moved less is a tap; up_by: where nothing goes up and down, a swipe goes up when it goes up this many times as far as sideways, and is then Back; spring: how it gives at an end, nudge: a tap there; land, ease: over things that stand one by one it stops on one"
  },
  "face": {
   "eye_px": 15,
