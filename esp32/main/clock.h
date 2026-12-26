@@ -8,4 +8,5 @@ void clock_start(void);                                     /* after settings_lo
 void clock_now(struct tm *t);                               /* local time */
 void clock_set(const struct tm *t);                         /* by hand; the year follows by itself */
 bool clock_known(void);
+void clock_set_http(const char *date);                      /* from a web server's answer: "Sat, 26 Dec 2026 15:20:11 GMT" */
 void clock_keep(bool now);                                  /* saves it now and then, or now: the flash is written seldom */

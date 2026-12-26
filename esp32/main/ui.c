@@ -68,6 +68,9 @@
 #include "sdkconfig.h"
 #if CONFIG_PUCK_DEV_UPDATE
 #include "update.h"
+#include "net.h"
+#include "newer.h"
+#include "release.h"
 #endif
 #include "esp_system.h"
 #include <math.h>
@@ -1215,7 +1218,7 @@ static void test_add(char *t, int id) {
 /* the listening did not start: why, in its own words (1.1.343-11), so a second try isn't told to set up a microphone
    that works */
 static void mic_failed(void) {
-    if (sound_start_fail() == 2) screen_note(MOOD_CARE, "Not enough memory", "The puck could not start listening. Restart it and try again.", cancel_listen);
+    if (sound_start_fail() == 2) screen_note(MOOD_CARE, "Not enough memory", "Jonemo could not start listening. Restart it and try again.", cancel_listen);
     else screen_note(MOOD_CARE, "No microphone", "The microphone did not start. Hold BOOT for 3 seconds to set it up again.", cancel_listen);
 }
 static void screen_listen(bool seed_mode) {
@@ -1325,10 +1328,10 @@ static void screen_check(const pay_summary *p) {
         if (p->change) { format_units(p->change, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "Back to you\n%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_16, 240); }
         if (p->warn_big_fee) note(c, "The network fee is more than a tenth of the amount sent.");
         if (p->warn_all_change) note(c, "Everything goes back to your own change address.");
-        if (p->warn_unknown_output) note(c, "One output goes to a kind of address the puck cannot read.");
+        if (p->warn_unknown_output) note(c, "One output goes to a kind of address Jonemo cannot read.");
     }
     if (!heard_locked) note(c, "This payment came by sound unlocked, so anyone nearby could have heard it.");
-    text(c, "Worked out from the payment itself, on this puck.", &lv_font_montserrat_14, 220);
+    text(c, "Worked out from the payment itself, on Jonemo itself.", &lv_font_montserrat_14, 220);
     lv_obj_t *h = arc_action(s, "Hold to sign", LIGHT, NAVY, dont_sign_cb); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(h, hold_cb, when[i], NULL);   /* a short tap signs nothing: only holding counts */
     lv_obj_add_flag(h, LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(h, LV_OBJ_FLAG_PRESS_LOCK);
     side_out(s, "Don't sign", dont_sign_cb);                 /* there is always a way to refuse */
@@ -1348,7 +1351,7 @@ static void take_seed(bool keep) {
     bool ok = load_seed(pending_text, pass) && (!keep || puck_seed_save(pending_text, pass));
     memzero(pending_text, strlen(pending_text) + (nl ? strlen(pass) + 1 : 0));
     free(pending_text); pending_text = NULL;
-    if (!ok) { screen_error(keep ? "Not saved" : "Not a seed", keep ? "The seed could not be kept inside the puck. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
+    if (!ok) { screen_error(keep ? "Not saved" : "Not a seed", keep ? "The seed could not be kept inside Jonemo. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
     seed_once = !keep; him_tell("Wallet ready", MOOD_GOOD);
     flow_watch_ask();
 }
@@ -1741,79 +1744,86 @@ static void screen_error(const char *title, const char *msg) { screen_note(MOOD_
 
 
 #if CONFIG_PUCK_DEV_UPDATE
-/* ---------------- Update software over Wi-Fi (development build only) ---------------- */
-/* Step 1: a QR code joins the phone to the puck's own Wi-Fi. Step 2: a QR code opens the puck's page,
-   where the new version is uploaded. A ring fills as it arrives; then the puck restarts into it.
-   Wi-Fi is on only while this screen is open. */
-
-#define UPD_QR_PX 200                              /* the Wi-Fi codes are short: room for text above and below */
+/* ---------------- Update software (shared/menu.js update; main/net.c, newer.c, update.c) ----------------
+   New versions come over the Wi-Fi at home while the puck rests on Home, and it changes over then too: never while anyone uses it, in the middle of something, or with a wallet in it
+   that a restart would clear. Two screens need a phone beside it, on the puck's own small network: the one that asks which Wi-Fi to join, and the one that takes a file. */
+enum { UPD_AUTO, UPD_ASK, UPD_NEVER };
+static void screen_upd(lv_event_t *e); static void screen_net(lv_event_t *e); static void screen_look(lv_event_t *e); static bool on_home(void);
 static lv_obj_t *upd_title, *upd_foot;
-static int upd_shown = -1;
+static int upd_shown = -1; static bool upd_wifi;   /* upd_wifi: this phone picks the Wi-Fi */
 static int64_t upd_done_at;
-static void upd_cancel(lv_event_t *e) { update_stop(); settings_back(NULL); }
-
+static void screen_settings(lv_event_t *e);
+static void upd_cancel(lv_event_t *e) { update_stop(); if (NEWER_ON) screen_upd(NULL); else screen_settings(NULL); }
+static bool upd_codes;                              /* this page has the look of one with codes */
+static uint32_t upd_arc[2];                          /* the light's arc among the page's things: it belongs to the light disc a code stands on */
+static void upd_on_code(bool on) { lv_obj_t *s = lv_obj_get_parent(upd_title); lv_obj_update_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN, !on); if (on) lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(s, CODE_FILLS); lv_obj_set_style_text_color(upd_title, on ? CODE_DARK : lv_obj_get_style_text_color(s, 0), 0); lv_obj_set_style_text_color(upd_foot, on ? CODE_DARK : lv_obj_get_style_text_color(s, 0), 0); for (uint32_t i = upd_arc[0]; i < upd_arc[1]; i++) lv_obj_update_flag(lv_obj_get_child(s, (int32_t)i), LV_OBJ_FLAG_HIDDEN, !on); }
+static void hv_again(lv_obj_t *s); static bool film_runs(void);
+static void upd_face(void) { if (upd_codes) code_page(); hv_again(lv_obj_get_parent(upd_title)); if (upd_codes) code_page_end(); }
+static void upd_code(const char *code, const char *say, const char *foot) {   /* a line, a code under it, a line under that */
+    upd_on_code(true); draw_qr(code); lv_label_set_text(upd_title, say); fit_top(upd_title); lv_label_set_text(upd_foot, foot); lv_obj_align(upd_foot, LV_ALIGN_TOP_MID, 0, LCD_R + qr_side / 2 + 6); upd_face();
+}
+static void upd_says(const char *say, const char *foot, float part) {   /* the line alone in the middle, and how far it is; part below 0: no bar */
+    upd_on_code(false); lv_obj_update_flag(ring, LV_OBJ_FLAG_HIDDEN, part < 0); if (part >= 0) meter_at(ring, part); if (strcmp(lv_label_get_text(upd_title), say)) { lv_label_set_text(upd_title, say); lv_obj_set_width(upd_title, 220); lv_obj_set_style_text_font(upd_title, &lv_font_montserrat_16, 0); lv_obj_align(upd_title, LV_ALIGN_CENTER, 0, -14); } lv_label_set_text(upd_foot, foot); lv_obj_align(upd_foot, LV_ALIGN_CENTER, 0, 64); upd_face();
+}
 static void upd_tick(lv_timer_t *t) {
-    const update_status_t *u = update_status();
-    char b[160];
-    if ((int)u->state == upd_shown && u->state != UPD_RECEIVING && u->state != UPD_DONE) return;
-    bool redraw = (int)u->state != upd_shown;
-    upd_shown = u->state;
+    if (film_runs()) return; const update_status_t *u = update_status(); char b[160], b0[80]; const bool fresh = (int)u->state != upd_shown; if (!fresh && u->state != UPD_RECEIVING && u->state != UPD_DONE) return; upd_shown = u->state;
+    snprintf(b0, sizeof b0, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);   /* the puck's own network, as a phone's camera joins it */
     switch (u->state) {
-    case UPD_WAIT_JOIN:
-        if (!redraw) break;
-        lv_obj_remove_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
-        snprintf(b, sizeof b, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);
-        draw_qr_on(qr_canvas, qr_buf, UPD_QR_PX, b);
-        lv_label_set_text(upd_title, "1. Scan to join the puck's Wi-Fi");
-        lv_label_set_text_fmt(upd_foot, "%s   password %.4s %.4s", u->ssid, u->pass, u->pass + 4);   /* 4827 1593: type it without the space */
-        break;
-    case UPD_JOINED: case UPD_FAILED:
-        lv_obj_remove_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
-        draw_qr_on(qr_canvas, qr_buf, UPD_QR_PX, UPDATE_URL);
-        lv_label_set_text(upd_title, u->state == UPD_FAILED ? u->msg : "2. Scan to open the puck's page");
-        lv_label_set_text(upd_foot, "192.168.4.1");
-        lv_obj_align(upd_title, LV_ALIGN_TOP_MID, 0, 28);
-        break;
-    case UPD_RECEIVING:
-        lv_obj_add_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(ring, LV_OBJ_FLAG_HIDDEN);
-        meter_at(ring, u->total ? (float)u->got / u->total : 0);
-        lv_label_set_text_fmt(upd_title, "Receiving puck v%s\n%d%%", u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0);
-        lv_obj_align(upd_title, LV_ALIGN_CENTER, 0, -10);
-        lv_label_set_text(upd_foot, "Keep the phone close");
-        break;
+    case UPD_WAIT_JOIN: { char f[64]; snprintf(f, sizeof f, "%s   password %.4s %.4s", u->ssid, u->pass, u->pass + 4);   /* 4827 1593: type it without the space */
+        upd_code(b0, upd_wifi ? "Scan with your phone" : "Scan to join Jonemo", f); break; }
+    case UPD_JOINED: upd_code(UPDATE_URL, upd_wifi ? "Pick your Wi-Fi on the phone" : "Now scan for Jonemo's page", upd_wifi ? "No page there? Scan this" : "or type 192.168.4.1"); break;
+    case UPD_FAILED: upd_code(UPDATE_URL, u->msg, "Scan to try again"); break;
+    case UPD_NET_BAD: upd_code(b0, u->msg, "Scan to try again"); break;
+    case UPD_RECEIVING: snprintf(b, sizeof b, "Receiving Jonemo %s\n%d%%", u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0); upd_says(b, "Keep the phone close", u->total ? (float)u->got / u->total : 0); break;
+    case UPD_TRYING: snprintf(b, sizeof b, "Joining %s", u->net); upd_says(b, "", -1); break;
+    case UPD_NET_OK: update_stop(); him_tell("Wi-Fi is set", MOOD_GOOD); screen_note(MOOD_GOOD, "It's on your Wi-Fi", "Jonemo looks for new versions by itself while it rests. It joins your Wi-Fi only for that.", screen_upd); break;
     case UPD_DONE:
-        if (redraw) {
-            meter_at(ring, 1);
-            lv_label_set_text_fmt(upd_title, "Updated to puck v%s\nRestarting", u->new_version);
-            upd_done_at = esp_timer_get_time();
-        } else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
+        if (fresh) { snprintf(b, sizeof b, "Updated to Jonemo %s\nRestarting", u->new_version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); }
+        else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
         break;
     default: break;
     }
 }
-
-static void screen_update(lv_event_t *e) {
-    lv_obj_t *s = new_screen();
-    keep_awake = true;
-    if (!qr_buf) qr_buf = heap_caps_malloc(SCR * SCR * 2, MALLOC_CAP_SPIRAM);
-    ring = meter(s); lv_obj_align(ring, LV_ALIGN_CENTER, 0, 34);
-    lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN);
-    upd_title = text(s, "Starting Wi-Fi", &lv_font_montserrat_14, 180);
-    lv_obj_align(upd_title, LV_ALIGN_TOP_MID, 0, 28);
-    /* two lines at most at this width, above the code */
-    qr_canvas = lv_canvas_create(s);
-    lv_canvas_set_buffer(qr_canvas, qr_buf, UPD_QR_PX, UPD_QR_PX, LV_COLOR_FORMAT_RGB565);
-    lv_obj_align(qr_canvas, LV_ALIGN_CENTER, 0, -4);     /* 76..276: text above, name and password below */
-    lv_obj_add_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN);
-    upd_foot = text(s, "", &lv_font_montserrat_12, 220);
-    lv_obj_align(upd_foot, LV_ALIGN_TOP_MID, 0, 284);
-    bright_dark = true; bright_arc(s); bright_dark = false;
-    add_back(s, upd_cancel);
-    show(s);
-    upd_shown = -1;
-    if (!update_start()) { update_stop(); screen_note(MOOD_CARE, "Wi-Fi", "Wi-Fi did not start. Restart the puck and try again.", settings_back); return; }
+static lv_obj_t *upd_page(const char *say, lv_event_cb_t back, bool codes) {   /* codes: it will show some, so it has the look of every screen with a code */
+    upd_codes = codes; if (codes) code_page(); lv_obj_t *s = new_screen(); keep_awake = true; if (!qr_buf) qr_buf = heap_caps_malloc(SCR * SCR * 2, MALLOC_CAP_SPIRAM);
+    qr_canvas = lv_canvas_create(s); lv_canvas_set_buffer(qr_canvas, qr_buf, SCR, SCR, LV_COLOR_FORMAT_RGB565); lv_obj_set_pos(qr_canvas, 0, 0); lv_obj_add_flag(qr_canvas, LV_OBJ_FLAG_HIDDEN);
+    ring = meter(s); lv_obj_align(ring, LV_ALIGN_CENTER, 0, 34); lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN); upd_title = top_line(s, ""); upd_foot = text(s, "", &lv_font_montserrat_12, 220); upd_arc[0] = upd_arc[1] = lv_obj_get_child_count(s);
+    if (codes) { bright_arc(s); upd_arc[1] = lv_obj_get_child_count(s); } upd_says(say, "", -1); add_back(s, back); show(s); if (codes) code_page_end(); return s;
+}
+static void upd_open(bool wifi) {
+    if (newer_busy()) { newer_stop(); screen_note(MOOD_CARE, "One moment", "Jonemo is looking for a new version right now. Try again in a few seconds.", screen_upd); return; }
+    upd_wifi = wifi; upd_page("Starting Wi-Fi", upd_cancel, true); upd_shown = -1;
+    if (!update_start(wifi)) { update_stop(); screen_note(MOOD_CARE, "Wi-Fi", "Wi-Fi did not start. Restart Jonemo and try again.", screen_upd); return; }
     upd_timer = lv_timer_create(upd_tick, 200, NULL);
 }
+static void screen_update(lv_event_t *e) { upd_open(false); }
+static void screen_net_new(lv_event_t *e) { upd_open(true); }
+static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, "Forgotten", "Jonemo joins no Wi-Fi any more.", screen_upd); }
+static void screen_net(lv_event_t *e) {
+    char n[33]; if (!net_known(n, sizeof n)) { screen_net_new(NULL); return; }
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); text(c, "Your Wi-Fi", &lv_font_montserrat_28, 240); lv_label_set_long_mode(text(c, n, &lv_font_montserrat_16, 230), LV_LABEL_LONG_DOT); text(c, "Jonemo joins it only to look for a new version.", &lv_font_montserrat_14, 230);
+    round_choice(button(s, "Forget", net_drop, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, "Change", screen_net_new, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_upd); show(s);
+}
+/* A restart would clear a wallet that isn't kept, so nothing changes over then */
+static bool upd_would_lose(void) { return have_seed && seed_once; }
+static void look_go(lv_event_t *e);
+static void upd_offer(lv_event_cb_t back) {                 /* a new version is there, and it is up to them */
+    char b[40]; snprintf(b, sizeof b, "%s is here", newer()->version); lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); text(c, b, &lv_font_montserrat_28, 240);
+    text(c, upd_would_lose() ? "Finish with your wallet first: it isn't kept on Jonemo, and a restart clears it." : release_key_there() ? "Jonemo loads it, checks it and restarts. Your settings and a kept wallet stay." : "This Jonemo takes it from a file: Settings, Update software, From a file.", &lv_font_montserrat_14, 236);
+    if (!upd_would_lose() && release_key_there()) round_main(s, "Install", look_go, LV_EVENT_CLICKED); add_back(s, back); show(s);
+}
+static void look_tick(lv_timer_t *t) {
+    const newer_t *n = newer(); char b[100]; const bool fresh = (int)n->state != upd_shown; upd_shown = n->state;
+    if (n->state == NEWER_LOADING) { snprintf(b, sizeof b, "Loading Jonemo %s\n%d%%", n->version, n->total ? (int)((int64_t)n->got * 100 / n->total) : 0); upd_says(b, "", n->total ? (float)n->got / n->total : 0); }
+    else if (n->state == NEWER_READY) { if (fresh) { snprintf(b, sizeof b, "Jonemo %s is ready\nRestarting", n->version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); } else if (esp_timer_get_time() - upd_done_at > 1500000) newer_switch(); }
+    else if (newer_busy()) return; else if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "This Jonemo runs %s, and there is nothing newer.", PUCK_VERSION); screen_note(MOOD_GOOD, "All up to date", b, screen_upd); }
+    else if (n->state == NEWER_FOUND) upd_offer(screen_upd); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, "Not this time", n->msg, screen_upd);
+}
+static void look_stop(lv_event_t *e) { newer_stop(); screen_upd(NULL); }
+static void look_page(newer_how how) { upd_page("Looking for a new version", look_stop, false); upd_shown = -1; newer_start(how); upd_timer = lv_timer_create(look_tick, 200, NULL); }
+static void look_go(lv_event_t *e) { look_page(NEWER_TAKE); }
+static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } look_page(NEWER_LOOK); }
+static int upd_mode_at(void) { return LV_CLAMP(0, setting_int("upd_mode", UPD_AUTO), 2); }
 #endif
 
 
@@ -4486,11 +4496,11 @@ static void screen_wipe(lv_event_t *e);
    becomes a second copy to keep as safe as the paper. */
 static void export_now(lv_event_t *e) {
     bool ok = sd_ok() && have_seed && seed_file_write(seed_words, seed_pass);
-    screen_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? "Exported" : "Not exported", ok ? "The words are on the SD card in PUCK/SEED.TXT. Take the card out and keep it as safe as your paper." :
+    screen_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? "Exported" : "Not exported", ok ? "The words are on the SD card in JONEMO/SEED.TXT. Take the card out and keep it as safe as your paper." :
                 "The SD card could not be written. Check it is in properly and try again.", screen_set_seed);
 }
 static void screen_export(lv_event_t *e) {
-    if (!have_seed) { screen_note(MOOD_HUH, "No seed", "Bring your seed to the puck first.", screen_set_seed); return; }
+    if (!have_seed) { screen_note(MOOD_HUH, "No seed", "Bring your seed to Jonemo first.", screen_set_seed); return; }
     if (!sd_ok()) { screen_note(MOOD_HUH, "No SD card", "Put an SD card in, then try again.", screen_set_seed); return; }
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);
     text(c, "Export to the SD card?", &lv_font_montserrat_20, 240);
@@ -5067,7 +5077,7 @@ static bool forget_asks(void) { return !forget_on() && puck_seed_exists(); }
 static void forget_set(bool on) {
     bool ok = true;
     if (on) ok = !puck_seed_exists() || puck_seed_wipe(); else if (have_seed) ok = puck_seed_save(seed_words, seed_pass);
-    if (!ok) { screen_note(MOOD_CARE, "Not changed", on ? "The kept seed could not be deleted from the puck." : "The seed could not be kept inside the puck.", screen_set_seed); return; }
+    if (!ok) { screen_note(MOOD_CARE, "Not changed", on ? "The kept seed could not be deleted from Jonemo." : "The seed could not be kept inside Jonemo.", screen_set_seed); return; }
     setting_save_int("forget", on); if (have_seed) seed_once = on;
 }
 static void forget_yes(lv_event_t *e) { forget_set(true); if (forget_on()) screen_set_seed(NULL); }
@@ -5075,7 +5085,7 @@ static void forget_flip(lv_event_t *e) {
     if (!forget_asks()) { forget_set(!forget_on()); return; }
     lv_obj_t *s = new_screen(), *c = body(s, BODY_MAIN);
     text(c, "Forget on restart?", &lv_font_montserrat_20, 240);
-    text(c, "This deletes the seed kept on the puck. It works until the puck restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236);
+    text(c, "This deletes the seed kept on Jonemo. It works until Jonemo restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236);
     round_main(s, "Turn on", forget_yes, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
@@ -5091,7 +5101,7 @@ static void home_logo(lv_obj_t *s, int cx, int cy);
 static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the version, under Extras > About */
     lv_obj_t *s = new_screen();
     home_logo(s, LCD_R, 60);
-    lv_obj_t *t = text(s, "puck", &lv_font_montserrat_28, 240); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 92);
+    lv_obj_t *t = text(s, "Jonemo", &lv_font_montserrat_28, 240); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 92);
     lv_obj_t *v = text(s, "Version " PUCK_VERSION, &lv_font_montserrat_20, 260); lv_obj_align(v, LV_ALIGN_TOP_MID, 0, 132);
     lv_obj_t *d = text(s, PUCK_BUILD[0] ? "Development build, with software updates over Wi-Fi" : "Final build, no Wi-Fi", &lv_font_montserrat_16, 250);
     lv_obj_set_style_text_color(d, SOFT, 0); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 166);
@@ -5115,13 +5125,21 @@ static void screen_set_extras(lv_event_t *e) {
 static void screen_set_saver(lv_event_t *e);
 static void screen_interaction(lv_event_t *e);
 static int size_at(void) { return circle_size; }
+#if CONFIG_PUCK_DEV_UPDATE
+static void upd_mode_pick(lv_event_t *e) { setting_save_int("upd_mode", menu_arg); }
+static void screen_upd(lv_event_t *e) {
+    static const menu_do does[] = { { "update_mode", upd_mode_pick, 0, NULL, NULL, upd_mode_at }, { "wifi", screen_net, 0 }, { "look_now", screen_look, 0 }, { "from_file", screen_update, 0 } };
+    static menu_item it[MM_MAX]; int n = menu_from("update", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
+    lv_obj_t *s = new_screen(); marble_menu(s, menu_title("update"), it, n, NULL); show(s);
+}
+#endif
 static void size_pick(lv_event_t *e) { circle_size = menu_arg; setting_save_int("circle_size", circle_size); }   /* the circles at the edge of the other screens; none are on this one */
 static bool light_on(void); static void light_flip(lv_event_t *e);
 static const menu_do set_does[] = { { "circle_size", size_pick, 0, NULL, NULL, size_at },                         /* Settings: what each marble in shared/menu.js does on the puck */
     { "guide", guide_flip, 0, guide_on }, { "light", light_flip, 0, light_on }, { "display", screen_display, 0 }, { "interaction", screen_interaction, 0 }, { "screensaver", screen_set_saver, 0 }, { "colors", screen_colours, 0 },
     { "sound", screen_set_sound, 0 }, { "security", screen_set_seed, 0 },   /* Ofir 22:44 */
 #if CONFIG_PUCK_DEV_UPDATE
-    { "update", screen_update, 0 },
+    { "update", NEWER_ON ? screen_upd : screen_update, 0 },
 #endif
     { "extras", screen_set_extras, 0 },
 };
@@ -5374,9 +5392,9 @@ static void wipe_now(void) {
         vTaskDelay(pdMS_TO_TICKS(1200));
         esp_restart();
     }
-    if (!ok) { screen_note(MOOD_CARE, "Not done", wipe_what == 1 ? "The SD card could not be erased. Check it is in properly and try again." : "The seed could not be deleted from the puck. Try again.", screen_set_seed); return; }
+    if (!ok) { screen_note(MOOD_CARE, "Not done", wipe_what == 1 ? "The SD card could not be erased. Check it is in properly and try again." : "The seed could not be deleted from Jonemo. Try again.", screen_set_seed); return; }
     screen_note(MOOD_GOOD, wipe_what == 1 ? "SD card erased" : "Seed deleted", wipe_what == 1 ? "The SD card is empty now. Your words on paper still bring your keys back." :
-                "The keys are gone from this puck. Your words on paper still bring them back.", screen_set_seed);
+                "The keys are gone from Jonemo. Your words on paper still bring them back.", screen_set_seed);
 }
 static void wipe_tick(lv_timer_t *t) {
     bool down = wipe_btn && lv_obj_has_state(wipe_btn, LV_STATE_PRESSED);
@@ -5388,10 +5406,10 @@ static void wipe_leave(lv_event_t *e) { if (wipe_timer) { lv_timer_delete(wipe_t
 static void wipe_confirm(void) {
     static const char *title[3] = { "Delete the seed?", "Erase the SD card?", "Factory reset?" };
     char b[400];
-    if (wipe_what == 0) snprintf(b, sizeof b, "This deletes the seed from the puck. A copy you exported to an SD card stays there. Your coins stay yours only if you have the words on paper.");
+    if (wipe_what == 0) snprintf(b, sizeof b, "This deletes the seed from Jonemo. A copy you exported to an SD card stays there. Your coins stay yours only if you have the words on paper.");
     else if (wipe_what == 1) snprintf(b, sizeof b, "This erases everything on the SD card, the seed included, and makes it empty. Your coins stay yours only if you have the words on paper.");
-    else snprintf(b, sizeof b, "All settings go back as they came and the puck restarts. %s",
-                  reset_card == 0 ? "The seed and the SD card stay." : reset_card == 1 ? "The seed is deleted from the puck too; the SD card stays. Keep your words on paper." :
+    else snprintf(b, sizeof b, "All settings go back as they came and Jonemo restarts. %s",
+                  reset_card == 0 ? "The seed and the SD card stay." : reset_card == 1 ? "The seed is deleted from Jonemo too; the SD card stays. Keep your words on paper." :
                   "The seed is deleted and the SD card is erased too. Keep your words on paper.");
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);   /* ends above the hold button, so nothing covers it */
     held_title(c, title[wipe_what], &lv_font_montserrat_20);
@@ -5416,7 +5434,7 @@ static void screen_wipe(lv_event_t *e) {
         return;
     }
     if (wipe_what == 1 && !sd_ok()) { screen_note(MOOD_HUH, "No SD card", "Put the SD card in first.", screen_set_seed); return; }
-    if (wipe_what == 0 && !puck_seed_exists() && !have_seed) { screen_note(MOOD_HUH, "No seed", "The puck holds no seed.", screen_set_seed); return; }
+    if (wipe_what == 0 && !puck_seed_exists() && !have_seed) { screen_note(MOOD_HUH, "No seed", "Jonemo holds no seed.", screen_set_seed); return; }
     wipe_confirm();
 }
 
@@ -5686,22 +5704,22 @@ static void flow_watch_ask(void) {
     show(s);
 }
 static void flow_ready(lv_event_t *e) {
-    lv_obj_t *s = step_screen("ON THE PHONE", "Sign a payment", "In the app, make the payment and tap Play to the puck. Then tap Listen.");
-    if (seed_once) pill(s, "Wipe the puck", flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
+    lv_obj_t *s = step_screen("ON THE PHONE", "Sign a payment", "In the app, make the payment and tap Play to Jonemo. Then tap Listen.");
+    if (seed_once) pill(s, "Wipe Jonemo", flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
     round_main(s, "Listen", listen_pay, LV_EVENT_CLICKED);
     add_back(s, done_cb);                                   /* Ofir 22:44: a way back, to Home */
     guide_here(GD_S_FLOW_READY); show(s);
 }
 static void flow_empty(void) {
-    lv_obj_t *s = step_screen("ON THE PUCK", "The puck is empty", "The seed is wiped from the puck. You can turn it off, or bring your seed again for another payment.");
+    lv_obj_t *s = step_screen("ON JONEMO", "Jonemo is empty", "The seed is wiped from Jonemo. You can turn it off, or bring your seed again for another payment.");
     add_back(s, done_cb);                                   /* the wipe is done: Back is Home, to start again */
     show(s);
 }
 static void flow_wipe(lv_event_t *e) { forget_keys(); seed_once = false; flow_empty(); }
 static void (*wipe_ask_back)(lv_event_t *) = NULL;      /* one screen back: Sign a payment, or Home when it was asked from there */
 static void wipe_ask(void) {
-    lv_obj_t *s = step_screen("ON THE PUCK", "Wipe the puck?", "This wipes the seed from the puck's memory. Your words on paper bring it back next time.");
-    round_main(s, "Wipe the puck", flow_wipe, LV_EVENT_CLICKED);
+    lv_obj_t *s = step_screen("ON JONEMO", "Wipe Jonemo?", "This wipes the seed from Jonemo's memory. Your words on paper bring it back next time.");
+    round_main(s, "Wipe Jonemo", flow_wipe, LV_EVENT_CLICKED);
     add_back(s, wipe_ask_back);
     show(s);
 }
@@ -5709,9 +5727,9 @@ static void flow_wipe_ask(lv_event_t *e) { wipe_ask_back = flow_ready; wipe_ask(
 static void home_wipe_ask(lv_event_t *e) { wipe_ask_back = done_cb; wipe_ask(); }
 static void flow_after_sign(lv_event_t *e) {
     if (seed_once) {
-        lv_obj_t *s = step_screen("ON THE PHONE", "Sent?", "Once the app has sent the payment, wipe the puck, or sign another payment first.");
+        lv_obj_t *s = step_screen("ON THE PHONE", "Sent?", "Once the app has sent the payment, wipe Jonemo, or sign another payment first.");
         pill(s, "Another payment", flow_ready, LV_EVENT_CLICKED);
-        round_main(s, "Wipe the puck", flow_wipe, LV_EVENT_CLICKED);
+        round_main(s, "Wipe Jonemo", flow_wipe, LV_EVENT_CLICKED);
         add_back(s, flow_ready);
         guide_here(GD_S_SENT_); show(s);
     } else flow_ready(NULL);
@@ -5725,7 +5743,7 @@ static void go_home(lv_event_t *e) { screen_home(); }
 static void screen_create_puck(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
 static void screen_create(lv_event_t *e) {                /* Create a wallet: where the seed is made */
-    static const menu_item it[] = { { "On this puck", screen_create_puck, 0, .id = "on_puck" }, { "On my phone", screen_create_phone, 0, .id = "on_phone" }, { "Back", go_home, 0 } };
+    static const menu_item it[] = { { "On Jonemo", screen_create_puck, 0, .id = "on_puck" }, { "On my phone", screen_create_phone, 0, .id = "on_phone" }, { "Back", go_home, 0 } };
     lv_obj_t *s = new_screen();
     marble_menu(s, "Create a wallet", it, 3, "Where should the seed be made?");
     guide_here(GD_S_SCREEN_CREATE); show(s);
@@ -5733,7 +5751,7 @@ static void screen_create(lv_event_t *e) {                /* Create a wallet: wh
 static void screen_create_puck(lv_event_t *e) {
     static const menu_item it[] = { { "Any text", screen_any_text, 0, .id = "any" }, { "Spin a seed", screen_spin, 0, .id = "spin" }, { "Mnemonic phrase", screen_new, 0, .id = "mnem" }, { "Back", screen_create, 0 } };   /* Ofir 16:54 names; any text first */
     lv_obj_t *s = new_screen();
-    marble_menu(s, "On this puck", it, 4, "How should it be made? You write it on paper");
+    marble_menu(s, "On Jonemo", it, 4, "How should it be made? You write it on paper");
     guide_here(GD_S_SCREEN_CREATE_PUCK); show(s);
 }
 #define PHONE_QR 150                                        /* six points to a square: no room is lost round it, the page is one plain color */
@@ -6087,6 +6105,7 @@ static void hv_put(lv_obj_t *s) {                            /* a screen is made
 }
 
 /* On the way: from where they were to where they are on the other screen */
+static void hv_again(lv_obj_t *s) { if (s == lv_screen_active() && !fm.on) hv_put(s); }   /* the words on a page changed: his eyes find their place anew */
 static float hv_known;                                      /* how far the way was when the other screen got known */
 static void hv_step(void) {
     static struct { float x, y, r; lv_color_t ink, own; } a; if (fm.s <= 0 && !fm.known) { if (him_on(fm.from)) hv_keep(); const bool was = hv_at.scr == fm.from; a.x = hv_at.x; a.y = hv_at.y; a.r = was ? hv_at.r : 0; a.ink = hv_at.ink; a.own = hv_at.own; hv_known = 0; }   /* where they were on the screen that goes; the next one may be made already, and have them */
@@ -6258,7 +6277,7 @@ static const char *const settings_items[] = { "Clicker", "Brightness", "About" }
 static const w_menu m_settings = { "Settings", 3, settings_items, NULL };
 static const char *const top_items[] = { "Music", "Photos", "Extras", "Settings", "Shuffle", "Now playing" };
 static const w_menu *const top_sub[] = { &m_music, NULL, &m_extras, &m_settings, NULL, NULL };
-static const w_menu m_top = { "Puck", 6, top_items, top_sub };
+static const w_menu m_top = { "Jonemo", 6, top_items, top_sub };
 
 #define W_ROWS 5                                       /* the hint has the room of the sixth */
 #define W_HINT "Tap to choose"
@@ -6524,6 +6543,28 @@ void ui_setup(void) {
 
 /* ---------------- start and loop ---------------- */
 
+#if CONFIG_PUCK_DEV_UPDATE
+/* While the puck rests: asked by sleep_check(), which knows how long nobody touched it. stage: 0 awake, 1 dim, 2 dark */
+static bool upd_dark;                                      /* it changed over by itself in the dark, and stays dark until somebody comes */
+static uint32_t upd_next = 60000; static bool upd_self, upd_told;   /* upd_self: what goes on now was begun here */
+static void upd_rest(int stage) {
+    const newer_t *n = newer(); const bool still = stage >= (set_off_on ? 2 : 1) && on_home() && !keep_awake;
+    if (upd_self && !newer_busy()) {                        /* it has ended: when to look again, or change over now */
+        if (n->state == NEWER_READY) { if (still && !upd_would_lose()) { setting_save_int("upd_dark", stage); newer_switch(); } return; }
+        upd_self = false; upd_told = false; upd_next = lv_tick_get() + (n->state == NEWER_IDLE ? 2 : n->state == NEWER_FAILED ? 60 : 360) * 60000u;   /* stopped by a touch: soon; it didn't work: in an hour; else in six */
+    }
+    if (upd_self && stage == 0 && newer_busy()) newer_stop();   /* somebody is here: writing would make the picture stutter */
+    if (stage == 0 && on_home() && !newer_busy() && n->state == NEWER_FOUND && !upd_told && upd_mode_at() == UPD_ASK && !fm.on && setting_int("upd_no", 0) != (int)release_number(n->version)) { upd_told = true; setting_save_int("upd_no", (int)release_number(n->version)); upd_offer(done_cb); return; }   /* said once for each version */
+    if (!still || newer_busy() || (int32_t)(lv_tick_get() - upd_next) < 0 || upd_would_lose() || upd_mode_at() == UPD_NEVER || !net_known(NULL, 0)) { if (still && (int32_t)(lv_tick_get() - upd_next) >= 0) upd_next = lv_tick_get() + 60000; return; }
+    upd_self = newer_start(upd_mode_at() == UPD_AUTO ? NEWER_SELF : NEWER_LOOK); if (!upd_self) upd_next = lv_tick_get() + 600000;
+}
+/* The first start of another version: he says so, and after a change in the dark only once somebody is there */
+static char upd_news[32];
+static void upd_begin(void) {
+    const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); upd_dark = was && was != now && setting_int("upd_dark", 0) >= 2; if (setting_int("upd_dark", 0)) setting_save_int("upd_dark", 0); if (was == now) return;
+    setting_save_int("ver_seen", now); if (was) { snprintf(upd_news, sizeof upd_news, "I'm %s now", PUCK_VERSION); if (!upd_dark) him_tell(upd_news, MOOD_GOOD); }
+}
+#endif
 void ui_start(void) {
     settings_read(); guide_begin(); lv_timer_create(settings_soon, 60, NULL);
     heb_font = lv_font_dejavu_16_persian_hebrew;
@@ -6534,10 +6575,13 @@ void ui_start(void) {
     {   /* only a seed the user chose to keep inside the puck; an SD card is read only on Load from the SD card */
         char words[300], pass[260];
         if (puck_seed_read(words, sizeof words, pass, sizeof pass) && !load_seed(words, pass))
-            { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Kept seed", "The seed kept inside the puck is not a valid BIP-39 seed. Delete it in Settings."); return; }
+            { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Kept seed", "The seed kept inside Jonemo is not a valid BIP-39 seed. Delete it in Settings."); return; }
         memzero(words, sizeof words); memzero(pass, sizeof pass);
     }
     screen_splash();
+#if CONFIG_PUCK_DEV_UPDATE
+    upd_begin(); if (upd_dark) { sleep_stage = 2; wake_first = wake_due = false; display_sleep(2); }
+#endif
 }
 
 /* Dim the screen after a while without a touch, then turn its light off; a tap wakes it (display.c, touch.c). */
@@ -6673,6 +6717,9 @@ static void sleep_check(void) {
     /* Ofir 01:56: a finger held still on the screen counts as using it, so the screensaver never starts under it */
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
+#if CONFIG_PUCK_DEV_UPDATE
+    if (NEWER_ON) upd_rest(sleep_stage); if (upd_dark) { if (display_sleeping()) return; upd_dark = false; him_tell(upd_news, MOOD_GOOD); }
+#endif
     if (sw.on) { eyes_asleep = false; if (sleep_stage < 2) dark_t = lv_tick_get(); return; }
     const uint32_t idle = lv_display_get_inactive_time(NULL); const bool nap = sleep_due(set_dim_on, set_sleep_s, idle);
     const int target = sleep_due(set_off_on, set_off_s, idle) ? 2 : sleep_due(true, set_dim_s, idle) ? 1 : 0;
@@ -6713,7 +6760,7 @@ void ui_poll(void) {
             if (listen_status) { lv_label_set_text(listen_status, "Locked with another key: scan again"); fit_top(listen_status); }
         } else if (e.kind == SOUND_OTHER_KEY) {
             sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL;
-            screen_note(MOOD_HUH, "Can't open it", "That sound was locked with another key. Scan the lock on the puck again, then play it.", cancel_listen);
+            screen_note(MOOD_HUH, "Can't open it", "That sound was locked with another key. Scan the lock on Jonemo again, then play it.", cancel_listen);
         } else if (e.kind == SOUND_DONE && listen_mode == LISTEN_TEST) {   /* keep listening: add it and wait for the next */
             int64_t now = esp_timer_get_time();
             if (e.id != test_cur_id) { test_cur_id = e.id; test_t0 = now; }
@@ -6741,7 +6788,11 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         { poem_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_POEM }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
         { screen_create, PAGE_CREATE }, { screen_create_puck, PAGE_ON_PUCK }, { screen_create_phone, PAGE_ON_PHONE }, { screen_have, PAGE_HAVE }, { screen_any_text, PAGE_ANY },
         { screen_addresses, PAGE_ADDRESSES }, { pick_leave, PAGE_ADDRESSES }, { key_hide, PAGE_ADDRESS },
-        { settings_back, PAGE_SETTINGS }, { upd_cancel, PAGE_SETTINGS }, { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
+        { settings_back, PAGE_SETTINGS }, 
+#if CONFIG_PUCK_DEV_UPDATE
+        { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
+#endif
+        { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
         { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { practice_done, PAGE_EXTRAS },
         { screen_set_seed, PAGE_SECURITY }, { wipe_leave, NULL, back_wipe }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY }, { flow_watch_back, PAGE_WATCH_KEY },
     };

@@ -253,7 +253,7 @@ static uint8_t *split_text(const char *text, const char *kind, const coin_info *
     if (!c || c - p >= (long)sizeof(tag)) { if (err) snprintf(err, errlen, "This payment has no coin."); return NULL; }
     memcpy(tag, p, (size_t)(c - p));
     *coin = coin_by_tag(tag);
-    if (!*coin) { if (err) snprintf(err, errlen, "The puck cannot sign %s yet.", tag); return NULL; }
+    if (!*coin) { if (err) snprintf(err, errlen, "Jonemo cannot sign %s yet.", tag); return NULL; }
     const char *d = c + 1;
     size_t dl = strlen(d);
     while (dl && isspace((unsigned char)d[dl - 1])) dl--;
@@ -388,7 +388,7 @@ static void eth_fields(wr *w, const eth_pay *e) {        /* [chainId, nonce, tip
 static bool read_eth(const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, eth_pay *e, hd_node *key, char *err, size_t errlen) {
     if (!parse_eth(d, n, e, err, errlen)) return false;
     if (e->chain != COINS[COIN_ETH].chain_id) ERR("This payment is for another Ethereum network (chain %llu).", (unsigned long long)e->chain);
-    if (e->i > 0x7fffffff) ERR("This payment uses an address number the puck doesn't know.");
+    if (e->i > 0x7fffffff) ERR("This payment uses an address number Jonemo doesn't know.");
     uint32_t path[5] = { COINS[COIN_ETH].account[0], COINS[COIN_ETH].account[1], COINS[COIN_ETH].account[2], 0, (uint32_t)e->i };
     hd_node k;
     if (!hd_path(master, path, 5, &k)) ERR("Could not make the key for this payment.");
@@ -412,7 +412,7 @@ fail:
 }
 
 static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, psbt_t *p, char *err, size_t errlen) {
-    if (!psbt_parse(d, n, p)) ERR("This payment is damaged or of a kind the puck doesn't read (it needs a PSBT version 0, up to %d coins and outputs).", MAX_IO);
+    if (!psbt_parse(d, n, p)) ERR("This payment is damaged or of a kind Jonemo doesn't read (it needs a PSBT version 0, up to %d coins and outputs).", MAX_IO);
     s->coin = c;
     s->n_inputs = p->tx.nin;
     uint64_t total_in = 0;
@@ -601,7 +601,7 @@ static bool sign_utxo(const coin_info *c, psbt_t *p, const hd_node *master, char
         sha256_Final(&cx, h); sha256_Raw(h, 32, id);
     } else dsha(raw, w.n, id);
     hex_rev(id, txid, false, true);
-    if (!finish_text(c->tag, raw, w.n, out, cap)) { snprintf(err, errlen, "The signed payment is too long for the puck's screen buffer."); goto done; }
+    if (!finish_text(c->tag, raw, w.n, out, cap)) { snprintf(err, errlen, "The signed payment is too long for Jonemo's screen buffer."); goto done; }
     ok = true;
 done:
     if (pre) { memzero(pre, cap_raw); free(pre); }

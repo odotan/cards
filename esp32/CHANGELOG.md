@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.458 (2026-12-26)
+
+It's Jonemo everywhere now, and it knows your key.
+
+- **The name.** "Jonemo" in place of "puck" on every screen, on the pages it shows a phone and in the names of its files: this one is jonemo-big-v1.1.458.bin. An SD card gets the folder JONEMO; one with the older folder is still read.
+- **Your key.** The public half of your signing key is in, for the updates over Wi-Fi that come next.
+- **Update software.** Its codes look like every other code, with no square around them, and his eyes stand clear of the words.
+- **Safer first start.** A new version counts as good only after it has run for eight seconds; one that doesn't get that far gives way to the one before.
+
 ## v1.1.452 (2026-12-26)
 
 A pad with four arrows in the bottom arc, which grows under a finger, as in the web app, and the poem's two circles in the arc's corners.

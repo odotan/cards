@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 2389449c467c7c6931c0d6f90a75dcb53699bb43f2ade5281dcbd1bfcbbf83d5 */
+/* SHA-256 of shared/menu.js: 1c58377f3380826782d72119e4beab0a9d239cf6cf662e536583b69fcbcf3a2c */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -14,7 +14,7 @@ typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; 
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 0, .edge = 1.14f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe the puck", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .arc = true } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe Jonemo", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "guide", "Guide", 6, 0, { "Off", "On" } }, { "light", "Dark mode", 5, 1, { "On", "Off" }, .bulb = true }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "clock", "Clock", 4, 1 }, { "brightness", "Brightness", 6, 0, .edge = 1.00f }, { "rotation", "Rotation", 8, 1, .edge = 0.84f }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look" }, { "face", "Face", 3, 0, .edge = 0.76f }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
 #define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "hair", "Hair", NULL }, { "tie", "Bow tie", NULL }, { "hat", "Cap", NULL }, { "buds", "Ear buds", "ears" }, { "headphones", "Headphones", "ears" } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
@@ -23,10 +23,11 @@ static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, 
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
+static const menu_look MENU_I_update[] = { { "update_mode", "By itself?", 0, 0, .pick = { "Yes", "Ask", "No" }, .pick_n = 3, .r = 65 }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Look now", 4, 1 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
-#define MENU_SCREENS_N 13
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+#define MENU_SCREENS_N 14
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
@@ -64,6 +65,7 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_SOUND "Sound"
 #define PAGE_SECURITY "Security"
 #define PAGE_EXTRAS "Extras"
+#define PAGE_UPDATE "Update software"
 #define PAGE_FACTORY_RESET "Factory reset"
 #define PAGE_OFFLINE "Offline copy"
 #define PAGE_SOUND_TEST "Sound test"
@@ -85,17 +87,17 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_HIDTYPE "The poem"
 #define PAGE_HIDOPEN "The order"
 #define PAGE_SENDCHECK "Check it"
-#define PAGE_PUCKPAY "Sign on the puck"
-#define PAGE_PUCKSEED "Play to my puck"
+#define PAGE_PUCKPAY "Sign on Jonemo"
+#define PAGE_PUCKSEED "Play to my Jonemo"
 #define PAGE_REPLACE "Start another"
-#define PAGE_ON_PUCK "On this puck"
+#define PAGE_ON_PUCK "On Jonemo"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
 #define PAGE_READY "Sign a payment"
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 29
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On this puck", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on the puck", "Play to my puck", "Sign a payment", "Start another", "Remove", "Private key", "Factory reset" };
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a payment", "Start another", "Remove", "Private key", "Factory reset" };
 #define MENU_SETTINGS_INSIDE 1.00f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"

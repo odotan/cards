@@ -1,0 +1,12 @@
+// node release-check.mjs RELEASE_TEST: core/release.c against Node's Ed25519, and what it has to refuse
+import { generateKeyPairSync, sign } from 'crypto'; import { execFileSync } from 'child_process';
+const pair = () => { const { publicKey, privateKey } = generateKeyPairSync('ed25519'); return { pub: publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('hex'), privateKey }; };
+const A = pair(), B = pair(), sha = 'ab'.repeat(32), text = (v, h) => 'Jonemo software\nbig\n' + v + '\n' + h + '\n', sig = (k, v, h) => sign(null, Buffer.from(text(v, h)), k.privateKey).toString('hex');
+const J = (v, o = {}) => JSON.stringify({ version: v, file: 'jonemo-big-v' + v + '.bin', sha256: sha, sig: sig(A, v, sha), ...o }), run = j => execFileSync(process.argv[2], [A.pub], { input: j }).toString().trim(); let bad = 0;
+const is = (what, j, want) => { const got = run(j); if (got !== want) { bad++; console.log('BAD', what, got); } else console.log('ok ', what); };
+is('ours', J('1.1.453'), '1.1.453 sig ours nobuiltin'); is('with spaces, as our file has them', J('1.1.453').replace(/":/g, '": ').replace(/,"/g, ', "'), '1.1.453 sig ours nobuiltin');
+is('another key', J('1.1.453', { sig: sig(B, '1.1.453', sha) }), '1.1.453 sig notours nobuiltin'); is('another version than signed', J('1.1.454', { sig: sig(A, '1.1.453', sha) }), '1.1.454 sig notours nobuiltin');
+is('another file than signed', J('1.1.453', { sha256: 'ac'.repeat(32) }), '1.1.453 sig notours nobuiltin'); is('no signature', J('1.1.453', { sig: undefined }), '1.1.453 nosig notours nobuiltin'); is('half a signature', J('1.1.453', { sig: 'ab' }), '1.1.453 nosig notours nobuiltin');
+for (const [w, o] of [['a path in the name', { file: '../jonemo-big-v1.1.453.bin' }], ['another site in the name', { file: 'https://x.y/jonemo-big-v1.1.453.bin' }], ['another version in the name', { file: 'puck-v1.1.400.bin' }], ['a short hash', { sha256: 'ab' }], ['a hash that is none', { sha256: 'zz'.repeat(32) }], ['no hash', { sha256: undefined }], ['a number for a name', { file: 5 }]]) is(w, J('1.1.453', o), 'refused');
+for (const v of ['1.1', '1.1.453-2', 'v1.1.453', '1..453', '1.1.4530000', '', '1.1.453.1']) is('version ' + v, J(v), 'refused'); is('not JSON', '<html>404</html>', 'refused'); is('nothing', '', 'refused'); is('cut off', J('1.1.453').slice(0, 60), 'refused');
+console.log(bad + ' BAD'); process.exit(bad ? 1 : 0);

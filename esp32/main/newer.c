@@ -1,0 +1,92 @@
+#include "newer.h"
+#include "net.h"
+#include "release.h"
+#include "clock.h"
+#include "version.h"
+#include "boardver.h"
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_http_client.h"
+#include "esp_crt_bundle.h"
+#include "esp_ota_ops.h"
+#include "esp_app_desc.h"
+#include "esp_system.h"
+#include "esp_log.h"
+#include "sha2.h"
+#define TAG "newer"
+#ifndef NEWER_AT
+#define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
+#endif
+#define APP_AT 0x10000                                      /* where the program starts in our one file (partitions.csv); before it is what only a cable writes */
+
+static newer_t st;
+static volatile bool stop, busy;
+static const esp_partition_t *slot;
+const newer_t *newer(void) { return &st; }
+bool newer_busy(void) { return busy; }
+void newer_stop(void) { stop = true; }
+
+static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
+static esp_http_client_handle_t get(const char *file, int from) {
+    char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
+    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 2048, .user_agent = "puck", .disable_auto_redirect = true, .event_handler = on_http };
+    esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from) { char r[32]; snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
+    if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
+}
+static void end(esp_http_client_handle_t h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
+
+static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
+    esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) return "GitHub did not answer."; char b[1024]; int n = 0, k; esp_http_client_fetch_headers(h);
+    if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h); b[n] = 0;
+    return !n ? "GitHub did not answer." : release_read(b, r) ? NULL : "GitHub gave an answer Jonemo does not know.";
+}
+static const char *load(const release_t *r) {
+    enum { CAP = 4096 }; uint8_t *b = malloc(CAP); const char *bad = NULL; esp_ota_handle_t ota = 0; esp_http_client_handle_t h = NULL; SHA256_CTX sha; sha256_Init(&sha); int at = 0, total = 0, tries = 0; bool open = false;
+    slot = esp_ota_get_next_update_partition(NULL); if (!b || !slot) { free(b); return "There is no room for a new version."; }
+    while (!bad && (!total || at < total)) {
+        if (stop) { bad = "Stopped."; break; }
+        if (!h) {                                           /* from the start, or on from where the line broke */
+            if (tries++ >= 6) { bad = "The connection dropped too often."; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (!(h = get(r->file, at))) continue;
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = "The new version is not there yet."; continue; }
+            if (!total) { total = (int)len; if (len <= APP_AT + 0x1000 || len > APP_AT + (int64_t)slot->size) { bad = "The new version has the wrong size."; break; } st.total = total; } else if (at + len != total) { bad = "The new version changed on the way."; break; }
+        }
+        const int page = CAP - at % CAP; int n = 0, k = 1; while (n < page && at + n < total && (k = esp_http_client_read(h, (char *)b + n, page - n)) > 0) n += k;   /* whole pages: the flash is written in those, and the program starts on one */
+        if (k <= 0) { end(h); h = NULL; } if (!n) continue; if (n > 0 && k > 0) tries = tries > 1 ? 1 : tries;
+        sha256_Update(&sha, b, n); const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0;
+        if (n > skip) {
+            if (!open) {                                    /* the first piece of the program itself: is it a puck's, and the version that was signed? */
+                const esp_app_desc_t *d = (const esp_app_desc_t *)(b + skip + 32); if (n - skip < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, r->version, sizeof d->version)) { bad = "That is not the version it says."; break; }
+                if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &ota) != ESP_OK) { bad = "Jonemo could not write it."; break; } open = true;
+            }
+            if (esp_ota_write(ota, b + skip, n - skip) != ESP_OK) { bad = "Jonemo could not write it."; break; }
+        }
+        at += n; st.got = at; vTaskDelay(1);                /* the screen gets its turn */
+    }
+    if (h) end(h); free(b); uint8_t sum[32]; sha256_Final(&sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = "The new version did not arrive whole.";
+    if (bad) { if (open) esp_ota_abort(ota); return bad; } return esp_ota_end(ota) == ESP_OK ? NULL : "The new version failed its check.";
+}
+/* Taken twice and still not the one that runs: it doesn't start on this puck, so it isn't taken by itself again. The next version is */
+static bool left(const char *v) { return setting_int("upd_tried", 0) == (int)release_number(v) && setting_int("upd_times", 0) >= 2; }
+static void task(void *arg) {
+    const newer_how how = (newer_how)(intptr_t)arg; const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
+    if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? "Your Wi-Fi's password has changed." : j == NET_NO_SUCH ? "Your Wi-Fi is not in reach." : "Your Wi-Fi did not answer.";
+    else if (!(bad = look(&r))) {
+        strlcpy(st.version, r.version, sizeof st.version);
+        if (!release_newer(r.version, PUCK_VERSION)) to = NEWER_LATEST;
+        else if (!release_ours(&r)) { if (release_key_there()) bad = "The new version is not signed by us, so Jonemo left it."; else to = NEWER_FOUND; }
+        else if (how == NEWER_LOOK || (how == NEWER_SELF && left(r.version))) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
+    }
+    net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
+}
+bool newer_start(newer_how how) {
+    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } memset(&st, 0, sizeof st); stop = false; busy = true; st.state = NEWER_LOOKING;
+    if (xTaskCreatePinnedToCore(task, "newer", 9216, (void *)(intptr_t)how, 1, NULL, 1) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
+}
+void newer_switch(void) {
+    if (st.state != NEWER_READY || !slot) return; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
+    if (esp_ota_set_boot_partition(slot) == ESP_OK) esp_restart(); st.state = NEWER_FAILED; strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg);
+}
+void newer_started(void) { esp_ota_mark_app_valid_cancel_rollback(); if (setting_int("upd_tried", 0) == (int)release_number(PUCK_VERSION)) { setting_save_int("upd_times", 0); setting_save_int("upd_tried", 0); } }

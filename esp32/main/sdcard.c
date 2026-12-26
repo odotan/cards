@@ -17,9 +17,10 @@
 #include "crash.h"
 
 #define MOUNT "/sdcard"
-#define DIR   MOUNT "/PUCK"
+#define DIR   MOUNT "/JONEMO"
 static sdmmc_card_t *card;
 #define FILE_ DIR "/SEED.TXT"
+#define OLD_  MOUNT "/PUCK/SEED.TXT"                       /* where it was before 1.1.458: still read, and wiped with the other */
 static const char *TAG = "sd";
 static bool mounted;
 
@@ -47,7 +48,7 @@ static void trim(char *s) {
 
 bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) {
     if (!mounted) return false;
-    FILE *f = fopen(FILE_, "r");
+    FILE *f = fopen(FILE_, "r"); if (!f) f = fopen(OLD_, "r");
     if (!f) return false;
     char line[400]; int got = 0;
     words[0] = 0; pass[0] = 0;
@@ -67,28 +68,28 @@ bool seed_file_write(const char *words, const char *pass) {
     mkdir(DIR, 0775);
     FILE *f = fopen(FILE_, "w");
     if (!f) return false;
-    fprintf(f, "# Puck seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
+    fprintf(f, "# Jonemo seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
     bool ok = fflush(f) == 0;
     fclose(f);
     return ok;
 }
 
-bool seed_file_exists(void) { struct stat st; return mounted && stat(FILE_, &st) == 0; }
+bool seed_file_exists(void) { struct stat st; return mounted && (stat(FILE_, &st) == 0 || stat(OLD_, &st) == 0); }
 
-bool seed_file_wipe(void) {
-    if (!mounted) return false;
+static bool wipe_one(const char *path) {
     struct stat st;
-    if (stat(FILE_, &st) != 0) return true;                 /* nothing there */
-    FILE *f = fopen(FILE_, "r+");
+    if (stat(path, &st) != 0) return true;                 /* nothing there */
+    FILE *f = fopen(path, "r+");
     if (f) {
         static const uint8_t z[256] = { 0 };
         for (long left = st.st_size; left > 0; left -= (long)sizeof z) fwrite(z, 1, left < (long)sizeof z ? (size_t)left : sizeof z, f);
         fflush(f); fsync(fileno(f));
         fclose(f);
     }
-    remove(FILE_);
-    return stat(FILE_, &st) != 0;
+    remove(path);
+    return stat(path, &st) != 0;
 }
+bool seed_file_wipe(void) { if (!mounted) return false; const bool a = wipe_one(FILE_), b = wipe_one(OLD_); return a && b; }
 
 /* A fresh FAT file system on the whole card (after the seed file has been overwritten). */
 bool sd_format(void) {

@@ -44,3 +44,9 @@ heard: sound_heard.cpp $(SSRC)
 	mkdir -p $(OUT2)-obj
 	for f in $(filter-out seal_test.c,$(SSRC)); do $(CC) $(CFLAGS) -I$(MB)/include -I$(MB)/library -c $$f -o $(OUT2)-obj/$$(basename $$f .c).o; done
 	$(CXX) -O2 -I$(G) -I$(G)/include -I$(G)/src -I../../core -o $(OUT2) sound_heard.cpp $(G)/puck.cpp $(OUT2)-obj/*.o
+
+# A new version's description and signature, against Node's own Ed25519: make release OUT4=/tmp/release_test ; node release-check.mjs /tmp/release_test
+OUT4 ?= release_test
+RSRC = release_test.c ../../core/release.c $(addprefix $(TC)/, sha2.c sha3.c memzero.c consteq.c rand.c $(addprefix ed25519-donna/, ed25519.c curve25519-donna-32bit.c curve25519-donna-helpers.c curve25519-donna-scalarmult-base.c ed25519-donna-32bit-tables.c ed25519-donna-basepoint-table.c ed25519-donna-impl-base.c modm-donna-32bit.c))
+release: $(RSRC) ../../core/release.h ../../core/release_key.h
+	$(CC) $(CFLAGS) -o $(OUT4) $(RSRC)

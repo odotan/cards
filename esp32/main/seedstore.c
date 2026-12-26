@@ -67,6 +67,12 @@ static void put_settings(const kept_t *k, int n) {
     }
     nvs_commit(h); nvs_close(h);
 }
+/* The Wi-Fi network main/net.c joins: its name and password */
+static void keep_net(char net[2][65], bool back) {
+    static const char *const key[2] = { "ssid", "pass" }; nvs_handle_t h; if ((back && !net[0][0]) || nvs_open("net", back ? NVS_READWRITE : NVS_READONLY, &h) != ESP_OK) return;
+    for (int i = 0; i < 2; i++) { size_t n = 65; if (back) nvs_set_str(h, key[i], net[i]); else if (nvs_get_str(h, key[i], net[i], &n) != ESP_OK) net[i][0] = 0; }
+    if (back) nvs_commit(h); nvs_close(h);
+}
 static bool erase_all(void) {
     nvs_flash_deinit();
     bool ok = nvs_flash_erase() == ESP_OK;
@@ -75,10 +81,10 @@ static bool erase_all(void) {
 }
 
 bool puck_seed_wipe(void) {
-    kept_t k[32];
-    int n = keep_settings(k, 32);
+    kept_t k[64]; char net[2][65] = { "", "" };            /* the settings and the Wi-Fi network stay */
+    int n = keep_settings(k, 64); keep_net(net, false);
     bool ok = erase_all();
-    put_settings(k, n);
+    put_settings(k, n); keep_net(net, true); wipe(net, sizeof net);
     return ok && !puck_seed_exists();
 }
 

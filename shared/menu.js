@@ -166,6 +166,7 @@ window.SHARED_MENU = {
    "sound": "Sound",
    "security": "Security",
    "extras": "Extras",
+   "update": "Update software",
    "factory_reset": "Factory reset",
    "offline": "Offline copy",
    "sound_test": "Sound test",
@@ -187,10 +188,10 @@ window.SHARED_MENU = {
    "hidtype": "The poem",
    "hidopen": "The order",
    "sendcheck": "Check it",
-   "puckpay": "Sign on the puck",
-   "puckseed": "Play to my puck",
+   "puckpay": "Sign on Jonemo",
+   "puckseed": "Play to my Jonemo",
    "replace": "Start another",
-   "on_puck": "On this puck",
+   "on_puck": "On Jonemo",
    "on_phone": "On my phone",
    "letters": "Letters",
    "ready": "Sign a payment",
@@ -400,7 +401,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "play",
-     "label": "Play to my puck",
+     "label": "Play to my Jonemo",
      "look": [
       "Glacier",
       true
@@ -540,7 +541,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "wipe",
-     "label": "Wipe the puck",
+     "label": "Wipe Jonemo",
      "look": [
       "Burgundy",
       false
@@ -1349,6 +1350,71 @@ window.SHARED_MENU = {
      "on": [
       "puck"
      ]
+    }
+   ]
+  },
+  "update": {
+   "title": "Update software",
+   "about": "Puck only (Ofir 2026-12-26 09:20: the puck joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible)",
+   "items": [
+    {
+     "id": "update_mode",
+     "label": "By itself?",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 70,
+     "on": [
+      "puck"
+     ],
+     "pick": {
+      "key": "upd_mode",
+      "names": [
+       "Yes",
+       "Ask",
+       "No"
+      ]
+     },
+     "about": "Yes: a new version is taken while the puck rests. Ask: it says so and waits. No: only when Look now is tapped"
+    },
+    {
+     "id": "wifi",
+     "label": "Wi-Fi",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 52,
+     "on": [
+      "puck"
+     ],
+     "about": "The network it joins to look, picked on a phone once"
+    },
+    {
+     "id": "look_now",
+     "label": "Look now",
+     "look": [
+      "Sage",
+      true
+     ],
+     "r": 52,
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "from_file",
+     "label": "From a file",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "puck"
+     ],
+     "about": "A phone hands it one over the puck's own network"
     }
    ]
   },

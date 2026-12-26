@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.458 (2026-12-26)
+
+It's Jonemo everywhere now, and jonemo.com/install puts the software on it.
+
+- **The name.** No more "puck" on the screens, in the app, on the pages and in the names of the files. Where it matters which one: the big Jonemo and the small Jonemo.
+- **jonemo.com/install.** Plug it in, press Install and pick it: the page sees which Jonemo it is, takes the newest file for it, checks that the file is whole and signed with your key, and puts it on. After that first time, opening the page and plugging it in is enough. A wallet and the settings kept on it stay. It works in Chrome and Edge on a computer.
+- **Signed for one board.** Each file's signature says which Jonemo it is for, so neither can take the other's.
+
 ## v1.1.457 (2026-12-26)
 
 Your signing key is in, and the signing page looks like Jonemo.

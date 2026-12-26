@@ -50,7 +50,7 @@
   }
   // v1.0.282: the guided puck flow. Every step's sheet opens with where the next thing happens, the same words as the puck.
   function where(card, side, text) {
-    const NAME = { puck: 'On the puck', old: 'On the old phone' }, w = el('div', 'w_where', NAME[side] || 'On the phone');
+    const NAME = { puck: 'On Jonemo', old: 'On the old phone' }, w = el('div', 'w_where', NAME[side] || 'On the phone');
     card.append(w); if (text) card.append(el('p', 'w_text w_whereText', text));
     return { set(s2, t2) { w.textContent = NAME[s2] || 'On the phone'; const n = w.nextSibling; if (n && n.classList && n.classList.contains('w_whereText')) n.textContent = t2; } };
   }
@@ -485,7 +485,7 @@
       for (const s of speeds) { const b = el('button', s === speed ? 'on' : '', { slow: 'Slow, cheap', normal: 'Normal', fast: 'Fast' }[s]); b.type = 'button'; b.onclick = () => { speed = s; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); }; seg.append(b); }
       card.append(seg);
       const err = el('div', 'w_err'); card.append(err);
-      const goText = mode === 'here' ? 'Check the payment' : 'Next: play it to the puck';
+      const goText = mode === 'here' ? 'Check the payment' : 'Next: play it to Jonemo';
       const go = btn(goText, null, 'Goes online for this address\u2019s coins and the fee'); card.append(go);
       closeBtn(card, 'Cancel');
       scanTo.onclick = () => {
@@ -545,7 +545,7 @@
   }
   function sent(info, res, puck) {
     sheet(info.colors, card => {
-      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe the puck. It is then empty and you can turn it off. With Keep on the puck, it is ready for the next payment.');
+      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe Jonemo. It is then empty and you can turn it off. With Keep on Jonemo, it is ready for the next payment.');
       card.append(el('h2', null, 'Sent'), el('p', 'w_text', 'The payment is on its way. It takes a few minutes to confirm.'));
       const a = el('a', 'w_btn' + (puck ? ' w_soft' : ''), 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
       card.append(el('p', 'w_small w_mono', res.txid));
@@ -610,15 +610,15 @@
   function showUnsigned(info, built, target) {
     const coin = W().COINS[info.coin.id];
     sheet(info.colors, card => {
-      const w = where(card, 'puck', 'On Sign a payment, tap Listen so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
-      card.append(el('h2', null, 'Play the payment to the puck'));
+      const w = where(card, 'puck', 'On Sign a payment, tap Listen so Jonemo listens and shows its lock QR. Then tap Play to Jonemo here and point this camera at the lock.');
+      card.append(el('h2', null, 'Play the payment to Jonemo'));
       card.append(lines(unsignedRows(coin, built, target)));
-      const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound, 5 times, then stops', {
+      const sound = soundButton(card, built.text, 'Play to Jonemo', 'Plays the payment as sound, 5 times, then stops', {
         main: true,
-        onDone: () => { w.set('puck', 'Check the payment on the puck and hold to sign. It then shows the signed payment as a QR. Tap Scan the signed payment here.'); next.className = 'w_btn'; },
+        onDone: () => { w.set('puck', 'Check the payment on Jonemo and hold to sign. It then shows the signed payment as a QR. Tap Scan the signed payment here.'); next.className = 'w_btn'; },
       });
       const next = btn('Scan the signed payment', 'w_soft'); card.append(next);
-      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment QR on the puck.', text => {
+      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment QR on Jonemo.', text => {
         try {
           const s = readBack(built, coin.id, text);
           confirmBroadcast(info, s, built, target);
@@ -814,7 +814,7 @@
       card.append(el('h2', null, kind === 'create' ? 'Create a wallet' : 'I have a wallet'));
       card.append(el('p', 'w_text', kind === 'create' ? 'Which devices will you use it with?' : 'Which devices will you use it with? Your phrase or your 12 or 24 words work in all three.'));
       const one = btn('This phone only', 'w_soft', 'Quick. Best for small amounts, since this phone goes online.');
-      const puck = btn('This phone and a puck', 'w_soft', 'Safest. The puck keeps the keys and never goes online.');
+      const puck = btn('This phone and a Jonemo', 'w_soft', 'Safest. Jonemo keeps the keys and never goes online.');
       const old = btn('This phone and an old offline phone', 'w_soft', 'Safe. Any old phone can hold the keys with its internet turned off.');
       one.onclick = () => openUseCase(kind, 'phone'); puck.onclick = () => openUseCase(kind, 'puck'); old.onclick = () => openUseCase(kind, 'old');
       card.append(one, puck, old);
@@ -837,14 +837,14 @@
   window.addEventListener('DOMContentLoaded', () => { try { const v = localStorage.getItem(BIPKEY); if (v === 'none' || v === 'allow') setBip(v); } catch (e) {} });
   function openUseCase(kind, mode) {
     const make = kind === 'create';
-    const PHONE = 'On this phone', PUCK = 'On the puck', OLD = 'On the old phone';
+    const PHONE = 'On this phone', PUCK = 'On Jonemo', OLD = 'On the old phone';
     const own = make ? 'tap New phrase for a poem, or write a phrase of your own. You can change the poem as you like; it only needs to be long enough, and the bar under the box shows when it is.'
       : 'type your phrase into the box, or your 12 or 24 words.';
     const paper = 'write the phrase on paper, and its 12 words too, in case this page is ever gone.';
     const steps = {
       phone: [[PHONE, own]].concat(make ? [[PHONE, paper]] : []).concat([[PHONE, 'your addresses and balances show on the cards. To pay, tap Send on a card.']]),
       puck: [[PUCK, make ? 'tap New seed: make a poem or spin a seed, and write it on paper.' : 'tap Type your words, or Seed by sound, and bring your seed.'],
-        [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on the puck.'],
+        [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on Jonemo.'],
         [PUCK, 'show the watch key. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it (the phone\u2019s own camera app can\u2019t read it). This phone keeps it, so next time you can skip this.'],
         [PHONE, 'tap Send on a card: the address, the amount and the fee.'],
         [PUCK, 'on Sign a payment, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
@@ -858,10 +858,10 @@
         [PHONE, 'scan the signed payment and send it.'],
         [OLD, 'reset it, so it holds no keys until the next time.']]),
     }[mode];
-    const title = { phone: 'This phone only', puck: 'This phone and a puck', old: 'This phone and an old phone' }[mode];
+    const title = { phone: 'This phone only', puck: 'This phone and a Jonemo', old: 'This phone and an old phone' }[mode];
     sheet(colorsOf($('a_phraseCard')), card => {
       const first = steps[0][0];
-      where(card, first === PUCK ? 'puck' : first === OLD ? 'old' : 'phone', first === OLD ? 'Start on the old phone, with this page open there too.' : first === PUCK ? 'Start on the puck.' : 'Start here.');
+      where(card, first === PUCK ? 'puck' : first === OLD ? 'old' : 'phone', first === OLD ? 'Start on the old phone, with this page open there too.' : first === PUCK ? 'Start on Jonemo.' : 'Start here.');
       card.append(el('h2', null, (make ? 'Create a wallet: ' : 'I have a wallet: ') + title));
       const ol = el('ol', 'w_steps');
       steps.forEach(([w, t]) => { const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li); });
@@ -874,7 +874,7 @@
         if (make) card.append(bipToggle());
         if (make) { const hw = btn('Make a hidden wallet', 'w_soft', 'One poem, two wallets: the words as written, and the same words in your own order.'); hw.onclick = () => openHidden(); card.append(hw); }
         if (mode === 'old') { const sc = btn('Scan the watch key', 'w_soft', 'On this phone, once the old phone shows it'); sc.onclick = () => scanIntoBox(); card.append(sc); }
-      } else { const sc = btn('Scan the puck\u2019s watch key'); sc.onclick = () => scanIntoBox(); card.append(sc); }
+      } else { const sc = btn('Scan Jonemo\u2019s watch key'); sc.onclick = () => scanIntoBox(); card.append(sc); }
       closeBtn(card, 'Back').onclick = () => openStart(kind);
     });
   }
@@ -898,20 +898,20 @@
   // v1.0.282: the whole routine with a puck, step by step, and where each step happens. It starts on the puck.
   function openPuckGuide() {
     sheet(colorsOf($('a_phraseCard')), card => {
-      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on the puck.');
-      card.append(el('h2', null, 'Using a puck'));
+      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on Jonemo.');
+      card.append(el('h2', null, 'Using a Jonemo'));
       const ol = el('ol', 'w_steps');
-      [['On the puck', 'bring your seed and pick Use once or Keep on the puck. Keep on the puck holds it in the puck\u2019s own memory, with no SD card.'],
-        ['On the puck', 'show the watch key. On the phone, tap Scan watch key in this app and scan it; the camera app can\u2019t read it. The phone keeps it, so next time tap The phone has it.'],
+      [['On Jonemo', 'bring your seed and pick Use once or Keep on Jonemo. Keep on Jonemo holds it in Jonemo\u2019s own memory, with no SD card.'],
+        ['On Jonemo', 'show the watch key. On the phone, tap Scan watch key in this app and scan it; the camera app can\u2019t read it. The phone keeps it, so next time tap The phone has it.'],
         ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
-        ['On the puck', 'on Sign a payment, tap Listen. On the phone, scan its lock and play the payment.'],
-        ['On the puck', 'check the payment and hold to sign.'],
+        ['On Jonemo', 'on Sign a payment, tap Listen. On the phone, scan its lock and play the payment.'],
+        ['On Jonemo', 'check the payment and hold to sign.'],
         ['On the phone', 'scan the signed payment and send it.'],
-        ['On the puck', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {
+        ['On Jonemo', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {
         const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li);
       });
       card.append(ol);
-      const go = btn('Scan the puck\u2019s watch key'); go.onclick = () => scanIntoBox(); card.append(go);
+      const go = btn('Scan Jonemo\u2019s watch key'); go.onclick = () => scanIntoBox(); card.append(go);
       closeBtn(card, 'Not now');
     });
   }
@@ -1276,17 +1276,17 @@
         const R = window.PUCK_SOUND.ROUNDS;
         player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
           status.hidden = false;
-          status.textContent = (useKey ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ') + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.';
+          status.textContent = (useKey ? 'Encrypted with Jonemo\u2019s key. ' : 'Not encrypted. ') + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.';
         }, useKey, ctx, () => {
           player = null; b.firstChild.textContent = 'Play again';
-          status.hidden = false; status.textContent = 'Played ' + R + ' times. The puck shows the payment once it has heard all of it and its check matches. If it didn\u2019t, play again.';
+          status.hidden = false; status.textContent = 'Played ' + R + ' times. Jonemo shows the payment once it has heard all of it and its check matches. If it didn\u2019t, play again.';
           if (opts.onDone) opts.onDone();
         });
         b.firstChild.textContent = 'Stop the sound';
       } catch (e) {
         status.hidden = false; b.firstChild.textContent = label;
         // The phone only lets sound start inside a tap. The key is kept, so one more tap plays it.
-        status.textContent = e.needsTap ? (useKey ? 'Got the puck\u2019s key. Tap ' + label + ' to start the sound.' : 'Tap ' + label + ' again to start the sound.')
+        status.textContent = e.needsTap ? (useKey ? 'Got Jonemo\u2019s key. Tap ' + label + ' to start the sound.' : 'Tap ' + label + ' again to start the sound.')
           : 'Can\u2019t play sound here: ' + e.message;
       }
       starting = false;
@@ -1297,11 +1297,11 @@
       out = window.PUCK_SOUND.unlock();            // inside this tap, so the phone lets the sound out later
       if (key) return start(key);
       b.firstChild.textContent = 'Cancel';
-      status.hidden = false; status.textContent = 'Point this camera at the key QR on the puck\u2019s screen.';
+      status.hidden = false; status.textContent = 'Point this camera at the key QR on Jonemo\u2019s screen.';
       plain.hidden = false;
       camStop = keyCamera(camBox, (t, msg) => {
         const k = window.PUCK_SOUND.readKey(t);
-        if (!k) { msg.textContent = 'That QR isn\u2019t a puck key.'; return; }
+        if (!k) { msg.textContent = 'That QR isn\u2019t a Jonemo key.'; return; }
         if (key) return;
         key = k;
         setTimeout(() => { closeCam(); start(key); }, 700);   // a moment to see the square; the camera is off before the sound
@@ -1322,7 +1322,7 @@
       try {
         const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
         const secs = await window.PUCK_SOUND.playFrame(fr, ctx);
-        tell('Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with the puck\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.'));
+        tell('Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with Jonemo\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.'));
       } catch (e) { tell(e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message); }
       playing = false; pump();
     };
@@ -1340,7 +1340,7 @@
         if (live) { stop(); return false; }
         live = true; close(); ctx = window.PUCK_SOUND.unlock();   // inside this tap, so the phone lets the sound out
         base = value(); sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
-        tell('On the puck, open its Sound test. Then type here; each pause sends the new letters.'); return true;
+        tell('On Jonemo, open its Sound test. Then type here; each pause sends the new letters.'); return true;
       },
     };
   }
@@ -1352,10 +1352,10 @@
   function openSoundTest() {
     sheet(['#C8D3EA', '#1C2840'], card => {
       card.append(el('h2', null, 'Sound test'));
-      card.append(el('p', 'w_text', 'Type anything and play it to the puck, the way a payment goes. On the puck, open its sound test to see what it heard and how long it took.'));
-      const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello puck'; f.spellcheck = false; card.append(f);
+      card.append(el('p', 'w_text', 'Type anything and play it to Jonemo, the way a payment goes. On Jonemo, open its sound test to see what it heard and how long it took.'));
+      const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello Jonemo'; f.spellcheck = false; card.append(f);
       const stats = el('div', 'w_strength'); card.append(stats);
-      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to the puck', 'Plays it 5 times, then stops');
+      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to Jonemo', 'Plays it 5 times, then stops');
       /* Type live (v1.0.277): with it on, what you type goes to the puck as you type. After a short pause the new
          letters play once as a short chirp, and the puck (v0.0.11 or later, in its Sound test) adds them to its screen.
          It uses the puck's key if one was scanned above, otherwise it plays plain. Deleting letters sends nothing. */
@@ -1388,7 +1388,7 @@
     if ($('w_soundTest')) return;
     const b = el('button', 'w_link'); b.id = 'w_soundTest'; b.type = 'button';
     b.innerHTML = SV('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>');
-    b.append(el('span', null, 'Sound test for the puck'));
+    b.append(el('span', null, 'Sound test for Jonemo'));
     b.onclick = e => { e.stopPropagation(); openSoundTest(); };
     const v = $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
   }

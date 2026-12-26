@@ -1,0 +1,18 @@
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+/* release.c: what the puck reads about a new version, before it loads any of it (release/latest-big.json, or the one of its own board), and whether that is really ours.
+   {"board": "big", "version": "1.1.458", "file": "jonemo-big-v1.1.458.bin", "sha256": "64 hex digits", "sig": "128 hex digits"}
+   sig: Ed25519 over release_text(), made with the key whose public half is in core/release_key.h. The file itself is checked against sha256 once it is here. */
+#ifndef RELEASE_BOARD
+#define RELEASE_BOARD "big"                                 /* which Jonemo this is: in the name of its files and in what is signed, so that neither board takes the other's */
+#endif
+typedef struct { char version[24], file[64]; uint8_t sha[32], sig[64]; bool has_sig; } release_t;
+bool release_read(const char *json, release_t *r);          /* false: it isn't one, or a name in it is not what we give our files */
+long release_number(const char *version);                   /* "1.1.453" as one number that grows; 0 if it can't be read */
+bool release_newer(const char *version, const char *than);
+int  release_text(const release_t *r, char *out, size_t cap);   /* the words that are signed */
+bool release_key_there(void);                               /* a key is built in; without one no version is ever taken by itself */
+bool release_ours(const release_t *r);                      /* signed with our key */
+bool release_signed_by(const release_t *r, const uint8_t key[32]);

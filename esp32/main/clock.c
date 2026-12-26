@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/time.h>
 #define ZONE "IST-2IDT,M3.4.4/26,M10.5.0"                   /* Asia/Jerusalem */
 #define KEEP_S 1800                                         /* between two saves */
@@ -32,4 +33,10 @@ void clock_set(const struct tm *want) {
     const int64_t b = built(); struct tm n; clock_now(&n); struct tm t = *want; t.tm_year = n.tm_year; t.tm_sec = 0; t.tm_isdst = -1;
     struct tm q = t; int64_t s = (int64_t)mktime(&q); if (s < b - 86400) { t.tm_year++; q = t; s = (int64_t)mktime(&q); } else if (s > b + 360 * 86400LL && t.tm_year > 126) { q = t; q.tm_year--; const int64_t p = (int64_t)mktime(&q); if (p >= b) s = p; }
     is_now(s); known = true; kept = 0; clock_keep(true);
+}
+void clock_set_http(const char *d) {
+    static const char mon[] = "JanFebMarAprMayJunJulAugSepOctNovDec"; int day, y, h, m, s; char mo[4]; if (sscanf(d, "%*3s, %d %3s %d %d:%d:%d GMT", &day, mo, &y, &h, &m, &s) != 6 || strlen(mo) != 3) return;
+    const char *p = strstr(mon, mo); if (!p || (p - mon) % 3 || y < 2026 || y > 2100 || day < 1 || day > 31) return; const int k = (int)(p - mon) / 3 + 1, yy = k <= 2 ? y - 1 : y;
+    const int64_t days = 365LL * yy + yy / 4 - yy / 100 + yy / 400 + (153 * (k + (k > 2 ? -3 : 9)) + 2) / 5 + day - 1 - 719468, t = days * 86400 + h * 3600 + m * 60 + s;   /* days since 1970 */
+    if (t < built()) return; is_now(t); known = true; kept = 0; clock_keep(true);
 }

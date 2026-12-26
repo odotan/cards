@@ -1,10 +1,10 @@
-# Signs the puck's newest version (esp32/release/latest.json) with the key in this repository's secret PUCK_SIGN_KEY, so that a puck takes it over Wi-Fi.
+# Signs the newest versions (esp32/release/latest-big.json and latest-small.json) with the key in this repository's secret PUCK_SIGN_KEY, so that a Jonemo takes it over Wi-Fi.
 # Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and only the step that signs can see the key.
 name: Sign the Jonemo software
 on:
   push:
     branches: [main]
-    paths: ['esp32/release/latest.json', 'esp32/core/release_key.h', '.github/workflows/sign-puck.yml']
+    paths: ['esp32/release/latest-*.json', 'esp32/core/release_key.h', '.github/workflows/sign-puck.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,8 +31,8 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- esp32/release/latest.json && { echo "nothing new to sign"; exit 0; }
-          V=$(node -p "JSON.parse(require('fs').readFileSync('esp32/release/latest.json')).version")
+          git diff --quiet -- 'esp32/release/latest-*.json' && { echo "nothing new to sign"; exit 0; }
+          V=$(git diff -U0 -- 'esp32/release/latest-*.json' | sed -n 's/^+.*"board":"\([a-z]*\)","version":"\([0-9.]*\)".*/\2 for the \1 one/p' | paste -sd, -)
           git config user.name Ofir && git config user.email 3214133+ODOTAN@users.noreply.github.com
-          git add esp32/release/latest.json && git commit -q -m "Jonemo software $V: signed" -m "The signature that a puck asks for before it takes this version over Wi-Fi."
+          git add esp32/release/latest-*.json && git commit -q -m "Jonemo software $V: signed" -m "The signature that a puck asks for before it takes this version over Wi-Fi."
           git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q origin HEAD:main

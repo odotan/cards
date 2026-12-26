@@ -1,0 +1,17 @@
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+/* net.c: the puck's Wi-Fi, all of it in one place (not in the offline build: sdkconfig.offline). It is off, and its memory given back, whenever nobody asked for it.
+   Two uses: the puck's own small network, for a phone beside it (main/update.c), and the network at home, only to look for a new version of the software (main/newer.c). */
+typedef struct { char name[33]; int strength; bool open; } net_seen_t;   /* strength in dBm, nearer to 0 is stronger */
+typedef enum { NET_JOINED, NET_NO_SUCH, NET_WRONG_PASSWORD, NET_NO_ANSWER } net_result;
+
+bool net_known(char *name, size_t cap);                     /* a network was saved; its name, if name isn't NULL */
+bool net_save(const char *name, const char *pass);
+void net_forget(void);
+
+bool net_own(const char *name, const char *pass);           /* starts the puck's own network, for one phone; it can look round and join another meanwhile */
+extern volatile bool net_phone_here;                        /* a phone is on it */
+int net_look(net_seen_t *out, int max);                     /* the networks round here, the strongest first; waits about 2 s. After net_own() */
+net_result net_join(const char *name, const char *pass, int ms);   /* waits until it has an address, or for ms; name NULL: the saved one */
+void net_off(void);                                         /* everything off, and the memory given back */

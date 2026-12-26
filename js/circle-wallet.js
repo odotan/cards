@@ -165,29 +165,29 @@ window.CIRCLE_WALLET = function (api) {
      payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
   const puck = { step: 'lock', key: null, status: '', bar: null, signed: null, pl: null,
     open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
-    says: () => puck.status || form.note || ({ lock: 'On the puck, open Sign a payment and tap Listen. It shows a lock code: scan it, and the payment goes to it encrypted.',
-      play: 'Got the lock. Hold the puck near and play the payment.', signed: 'Check the payment on the puck and hold to sign. Then scan the code it shows.', send: 'The puck signed it, and it is the same payment. Once it is sent it can\u2019t be taken back.' })[puck.step],
+    says: () => puck.status || form.note || ({ lock: 'On Jonemo, open Sign a payment and tap Listen. It shows a lock code: scan it, and the payment goes to it encrypted.',
+      play: 'Got the lock. Hold Jonemo near and play the payment.', signed: 'Check the payment on Jonemo and hold to sign. Then scan the code it shows.', send: 'Jonemo signed it, and it is the same payment. Once it is sent it can\u2019t be taken back.' })[puck.step],
     to(step) { puck.step = step; puck.status = ''; puck.bar = null; },
     player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, 'Play without it', 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') puck.to('signed'); } })) };
-  const PLAY = 'Play to the puck';
+  const PLAY = 'Play to Jonemo';
   /* v1.1.440 (Ofir 2026-12-26 10:07: "I want to seed by sound from the web app"): the open wallet to the puck's Seed by sound, with the same player as a payment. The puck shows a lock, and only
      what is sealed with it is ever played, so nobody else can read it from the sound. What goes is the wallet that shows: with a hidden one its words in their order, and a passphrase goes along. */
   const seedOut = { step: 'lock', key: null, status: '', bar: null, pl: null,
     open() { if (this.pl) this.pl.stop(); Object.assign(this, { step: 'lock', key: null, status: '', bar: null }); },
     text() {
       const p = (UI().passphrase() || '').normalize('NFKD'), b = new TextEncoder().encode(A().words().trim().split(/\s+/).join(' ') + (p ? '\n' + p : ''));
-      if (b.length > 399) throw new Error('This passphrase is too long for the puck. It takes up to about 180 letters.'); return 'CARDS:SEED1:BIP39:' + HIU.base32nopad.encode(b);
+      if (b.length > 399) throw new Error('This passphrase is too long for Jonemo. It takes up to about 180 letters.'); return 'CARDS:SEED1:BIP39:' + HIU.base32nopad.encode(b);
     },
-    lock(t) { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t a puck\u2019s lock.'); this.key = q; this.to('play'); },
+    lock(t) { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t Jonemo\u2019s lock.'); this.key = q; this.to('play'); },
     to(step) { this.step = step; this.status = ''; this.bar = null; },
     player() { return this.pl || (this.pl = api.player({ text: () => this.text(), key: () => this.key, tell: (t, bar) => { this.status = t; this.bar = bar; }, here: () => api.screen() === 'puckseed',
       state: q => { for (const l of [PLAY, 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') this.to('check'); } })); },
     play() { if (this.key) this.player().play(); },   // never without the lock
     mark: () => { const m = window.APP_STATE && window.APP_STATE().master; return m ? (m.fingerprint >>> 0).toString(16).toUpperCase().padStart(8, '0') : ''; },
     what: () => [api.hid().which() || 'This wallet', A().words().trim().split(/\s+/).length + ' words' + (UI().passphrase() ? ' and your passphrase' : '')].join(': '),
-    says() { return this.status || ({ lock: 'On the puck, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your puck can read the sound.',
-      play: 'Got the lock. Hold the puck near the phone and play it.', check: 'The puck now shows eight letters and digits. They have to be the same as these:' })[this.step]; },
+    says() { return this.status || ({ lock: 'On Jonemo, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your Jonemo can read the sound.',
+      play: 'Got the lock. Hold Jonemo near the phone and play it.', check: 'Jonemo now shows eight letters and digits. They have to be the same as these:' })[this.step]; },
   };
   function paintSeedOut(x, cx, cy, R) {
     let y = lines(x, seedOut.what(), cx, cy - .6 * R, Math.min(2 * cx - 48, R * 1.3), 14, api.soft(), '500'); const now = seedOut.pl && seedOut.pl.on() && seedOut.bar;
@@ -295,15 +295,15 @@ window.CIRCLE_WALLET = function (api) {
     sendcheck: () => ({ zoom: 1.5, title: 'CHECK BEFORE YOU SEND', mood: 'care', paint: paintCheck, balls: [{ label: 'Send it', r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = (label, r, c) => ({ label, note: '5 times', r, c, now: true, act: () => puck.player().play() }), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = e.message; } }) }),
         asQr = { label: 'As a QR code', note: 'for a phone', r: 42, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
-        lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t a puck\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
-      return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON THE PUCK', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
+        lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t Jonemo\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
+      return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON JONEMO', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
         balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it', 44, 3), asQr] : st === 'play' ? [play(PLAY, 60, 0), asQr]
           : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again', 42, 3), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
     puckseed: () => { const st = seedOut.step, play = (label, r) => ({ label, note: '5 times', r, c: 0, now: true, act: () => seedOut.play() });
-      return { zoom: 1.6, title: 'PLAY TO MY PUCK', paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
+      return { zoom: 1.6, title: 'PLAY TO MY JONEMO', paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
         balls: st === 'lock' ? [{ label: 'Scan its lock', r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = e.message; } }) }] : st === 'play' ? [play(PLAY, 60)] : [play('Play it again', 50)] }; },
     payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', code: true, fills: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
-    sent: () => ({ zoom: 1.2, title: 'SENT', mood: 'good', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on the puck, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
+    sent: () => ({ zoom: 1.2, title: 'SENT', mood: 'good', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on Jonemo, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
       { label: 'See it online', r: 58, c: 3, act: () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); } }] }),
   };
   async function copy() { await UI().copyText(addr(now)); say('Copied'); api.tick('Copy', ICON('check')); }

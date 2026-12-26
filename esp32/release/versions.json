@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.1.458",
+  "board": "big",
+  "file": "jonemo-big-v1.1.458.bin",
+  "sha256": "92d151370178563b786ff2f3df762d84e64ccd5ee7c4ef89a857072353ad9771",
+  "date": "2026-12-26",
+  "what": "Jonemo in place of puck everywhere, your signing key, and tidier codes under Update software."
+ },
+ {
   "version": "1.1.452",
   "file": "puck-v1.1.452.bin",
   "sha256": "9ace24b67db6b5c7a15cd6dd17e844f4c6a8d689efcd77e0d22f71bc9b1c85a4",

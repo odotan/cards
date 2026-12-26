@@ -1,11 +1,10 @@
 /*
  * Puck firmware - the offline signer for the Phrase to seed wallet.
  *
- * The offline build (sdkconfig.offline) never goes online: no Wi-Fi or Bluetooth code is built in.
- * The development build adds Update software (update.c): the puck's own Wi-Fi network, on only while
- * that screen is open, for loading new versions without USB. It reads the seed from its
- * SD card, hears the payment from the online phone as sound, shows what the payment does, and on
- * a long press signs it and shows the signed payment as QR codes for the phone to scan and send.
+ * It hears the payment from the online phone as sound, shows what the payment does, and on a long press signs it and
+ * shows the signed payment as QR codes for the phone to scan and send. The offline build (sdkconfig.offline) has no
+ * Wi-Fi or Bluetooth code at all. The other one joins a Wi-Fi only to look for a new version and take it (newer.c),
+ * and has a small network of its own while one of two screens is open (update.c); the rest of the time Wi-Fi is off.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +23,9 @@
 #include "version.h"
 #include "clock.h"
 #include "esp_ota_ops.h"
+#if CONFIG_PUCK_DEV_UPDATE
+#include "newer.h"
+#endif
 
 /* trezor-crypto asks the platform for random bytes (signing itself is deterministic, RFC 6979). */
 void random_buffer(uint8_t *buf, size_t len) { esp_fill_random(buf, len); }
@@ -48,8 +50,15 @@ void app_main(void) {
     sd_mount();
     if (setting_screen() && setting_mic()) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
-    esp_ota_mark_app_valid_cancel_rollback();             /* it started: keep this version (else the bootloader goes back) */
+    bool kept = false; const uint32_t began = ms();
     for (;;) {
+        if (!kept && ms() - began > 8000) { kept = true;    /* it has run for a while: keep this version (a restart before this goes back to the one before) */
+#if CONFIG_PUCK_DEV_UPDATE
+            newer_started();
+#else
+            esp_ota_mark_app_valid_cancel_rollback();
+#endif
+        }
         crash_watch(); ui_poll();
         uint32_t wait = lv_timer_handler();
         vTaskDelay(pdMS_TO_TICKS(wait < 1 ? 1 : wait > 30 ? 30 : wait));
