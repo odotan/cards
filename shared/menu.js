@@ -202,7 +202,7 @@ window.SHARED_MENU = {
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own (Ofir 2026-12-26 03:03: 'give me a setting for the domed screen', 'with the one time and three thing'). key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
  "screens": {
   "home": {
-   "title": "Phrase to seed",
+   "title": "Jonemo",
    "items": [
     {
      "id": "create",
@@ -261,7 +261,7 @@ window.SHARED_MENU = {
    ]
   },
   "home_open": {
-   "title": "Phrase to seed",
+   "title": "Jonemo",
    "about": "Web: Home while a wallet is open on the page",
    "items": [
     {
@@ -499,7 +499,7 @@ window.SHARED_MENU = {
    ]
   },
   "home_kept": {
-   "title": "Phrase to seed",
+   "title": "Jonemo",
    "about": "Puck: Home while a seed is kept on the puck",
    "items": [
     {

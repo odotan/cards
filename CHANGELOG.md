@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.453 (2026-12-26)
+
+The app is called Jonemo now, and he is its icon.
+
+- **The icon** (Ofir 2026-12-26 17:45: "Let's use number one"): Jonemo with his windblown hair, the same him as in the picture of a shared link, in place of the one with the bowler hat. It is drawn with the app's own face. A phone that has the app on its home screen shows the new icon once it is added again.
+- **The name** under the icon, in the browser's tab and in About is Jonemo, in place of "Phrase to seed".
+- The puck's file stays 1.1.452.
+
 ## v1.1.452 (2026-12-26)
 
 A pad with four arrows in the bottom arc, which grows under a finger, on the web app and the puck alike.

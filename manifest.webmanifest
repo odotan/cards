@@ -1,7 +1,7 @@
 {
-  "name": "Phrase to seed",
-  "short_name": "Phrase to seed",
-  "description": "Turn any text into a crypto seed phrase. Open source. Works offline.",
+  "name": "Jonemo",
+  "short_name": "Jonemo",
+  "description": "Turn any text into a crypto seed phrase. Sign offline. Open source.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
