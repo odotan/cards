@@ -358,8 +358,9 @@ window.SHARED_STYLES = {
   "note": "An action that is only an icon on the page, with no circle behind it: Copy where words or a poem are listed, web only (Ofir 2026-12-26 10:06: 'let's just make it like a white copy button directly on the blue background'). px: its size in the 390 unit; r: the finger's room round it, as a circle's radius on a page; at: where it stands, in radii of the screen from its middle"
  },
  "order": {
-  "cols": 23, "px": 16, "line": 1.35, "y": -0.36, "h": 0.38, "w": 1.5, "note": 0.12, "shown": -0.12,
-  "about": "The order of a hidden wallet, typed or shown: rows of eight numbers, each two wide and one apart, so 23 letters of one width, and 3 and 23 line up (Ofir 2026-12-26 09:54: 'have them tabbed to the same number of columns'). px: at least 16, or a phone zooms into the field; y, h, w: the field, in radii of the screen; note: where what is wrong with it is said; shown: the first row on the page that says to write it down"
+  "bounce": { "roof": 0.23, "period_s": 1.5, "side": [0.16, 0.5], "tap": 1.35 },
+  "cols": 23, "px": 16, "line": 1.35, "y": -0.46, "h": 0.38, "w": 1.5, "note": 0.03, "tried": 0.05, "shown": -0.12,
+  "about": "bounce: while poems are tried, Stop never stops bouncing, as on the screensaver (Ofir 2026-12-26 10:00), but calmly: never higher than roof, in radii under the middle, so that the count and its bar stay in sight, period_s from one bounce to the next, side the least and the most of its speed that goes sideways, and a tap counts up to tap times its radius. The order of a hidden wallet, typed or shown: rows of eight numbers, each two wide and one apart, so 23 letters of one width, and 3 and 23 line up (Ofir 2026-12-26 09:54: 'have them tabbed to the same number of columns'). px: at least 16, or a phone zooms into the field; y, h, w: the field, in radii of the screen; note: where what is wrong with it is said; tried: his eyes over the bar with the count; shown: the first row on the page that says to write it down"
  },
  "keyboard": {
   "least": 120, "edge": 8, "speed": 12,
@@ -367,7 +368,7 @@ window.SHARED_STYLES = {
  },
  "clear": {
   "gap": 3, "step": 0.94, "least": 34, "tries": 14,
-  "note": "Circles never come to rest on a text (Ofir 2026-12-26 09:58: 'some of the text is hidden by the buttons'). Where they would, they get smaller by step until they rest clear of it, gap away, but never below a radius of least; one thrown there glides back. Lengths in the 390 unit"
+  "note": "Circles never come to rest on a text (Ofir 2026-12-26 09:58: 'some of the text is hidden by the buttons'). Where they would, they get smaller by step until they rest clear of it, gap away, but never below a radius of least; one that a finger left there glides back to where it was. Lengths in the 390 unit"
  },
  "poem": {
   "wrap": "balance",

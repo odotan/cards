@@ -24,7 +24,7 @@ window.CIRCLE_HIDDEN = api => {
   // the order in its rows of eight, as large as the field it is typed in shows it
   function grid(x, text, cx, y, c) { const px = Math.max(T.px, window.SHARED_STYLES.text_input.px * .85 * k()); x.font = '600 ' + px + 'px ui-monospace, Menlo, monospace'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = c; const w = x.measureText('0'.repeat(T.cols)).width; text.split('\n').forEach((l, i) => { x.fillText(l, cx - w / 2, y); y += px * T.line; }); return y; }
   function under(x, cx, cy, R) {   // the order screens: how the search is getting on, or what is wrong with the order
-    if (at.busy && at.bar && api.says(.16 * R, at.bar.text, 'work', at.bar.part)) return;
+    if (at.busy && at.bar && api.says(T.tried * R, at.bar.text, 'work', at.bar.part)) return;
     if (at.note) say(x, at.note, cx, cy + T.note * R, R, api.theme().ink);
   }
   const field = off => ({ id: 'order', y: T.y, h: T.h, w: T.w, rows: 3, cols: T.cols, mode: 'text', hint: 'Each number once', off, tidy: (t, i) => H().tidy(t, i), get: () => at.text, set: v => { at.text = v; at.note = ''; } });
@@ -34,7 +34,7 @@ window.CIRCLE_HIDDEN = api => {
         .concat(H().on() ? [{ label: 'Remove it', note: 'the order only', r: 46, c: 1, act: () => { H().drop(); at.text = H().tabbed(H().start()); api.said('Removed'); api.redraw(); } }] : []) }),
     hidorder: () => ({ zoom: 1.6, title: 'YOUR ORDER', sub: at.busy ? 'Tries poems until one fits your order, about ' + H().average + ' on average' : 'Which word comes first, second and so on. A random order is much harder to guess than a pattern.', paint: under, live: () => at.busy, leave: () => { at.stop = true; },
       fields: [field(at.busy)],
-      balls: at.busy ? [{ label: 'Stop', r: 50, c: 1, act: () => { at.stop = true; } }]
+      balls: at.busy ? [{ label: 'Stop', r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
         : [{ label: 'Another random order', r: 47, c: 3, from: -.6, act: () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); } }, { label: 'Type my own', r: 43, c: 4, from: .6, types: true, act: () => api.focus(true) }, { label: 'Generate a hidden wallet', r: 60, c: 0, from: 0, act: generate }] }),
     // the steps after a poem was found, on their way to the open wallet, which is the end (Ofir 2026-12-26 10:04)
     hidpoem: () => ({ ...api.poem(), title: 'WRITE DOWN THE POEM', foot: 'Your order fits this poem as it is, so don\u2019t change a word. Next comes the order, for a paper of its own.', backAct: () => api.go('hidleave'), balls: [

@@ -705,12 +705,29 @@
   }
   let lastEntry = '';
   let looks = null;   // the looks of a screen that the finger has pulled in, so that it keeps them when it opens
-  function putBalls(restore) {   // the circles of the screen up now, all at rest
+  /* Circles never come to rest on a text (v1.1.444, shared/styles.js clear). textBoxes: where every row on the page up now stands, from the page itself: it is drawn once without its circles,
+     on a canvas nobody sees that only notes where each row lands. The boxes to type in count too */
+  const CL = ST.clear;
+  function textBoxes() {
+    const c = canvas(), was = x, wasG = circGrad, L = [], R = Dto / 2; c.width = c.height = 1; const g = c.getContext('2d');
+    g.fillText = (t, X, Y) => { if (!String(t).trim() || g.globalAlpha < .05) return; const m = g.measureText(t), T = g.getTransform(); L.push([T.a * (X - m.actualBoundingBoxLeft) + T.e, T.d * (Y - m.actualBoundingBoxAscent) + T.f, T.a * (X + m.actualBoundingBoxRight) + T.e, T.d * (Y + m.actualBoundingBoxDescent) + T.f]); };
+    x = g; try { drawInside(W / 2, H / 2, R, 1, []); } finally { x = was; circGrad = wasG; }
+    for (const f of cur.fields || []) { const w = Math.min(W - 32, f.w * R) / 2, t = H / 2 + f.y * R; L.push([W / 2 - w, t, W / 2 + w, t + f.h * R]); }
+    if (cur.editor) { const t = H / 2 - R + 126 * k(), w = Math.min(W - 32, R * 1.45) / 2; L.push([W / 2 - w, t, W / 2 + w, t + .78 * R]); }
+    return L;
+  }
+  const onText = L => balls.some(b => !b.back && !b.fix && !b.bounce && !b.demo && L.some(([l, t, r, d]) => Math.hypot(Math.max(l - b.x, 0, b.x - r), Math.max(t - b.y, 0, b.y - d)) < b.r + CL.gap * k() - 1));
+  function putBalls(restore) {   // the circles of the screen up now, all at rest, and clear of its texts: where they would lie on one they are a little smaller
+    putDown(restore); if (cur.map || cur.drops || calm && !cur.balls.length) return;
+    for (let i = 1, L = null; i <= CL.tries; i++) { L = L || textBoxes(); if (!onText(L)) break; const f = CL.step ** i; if (!balls.some(b => !b.back && !b.fix && b.r * CL.step > CL.least * k())) break; putDown(false, f); }
+    for (const b of balls) if (!b.back) b.rest = [b.x, b.y, b.r];
+  }
+  function putDown(restore, less = 1) {
     const id = stack[stack.length - 1], keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls, list = cur.balls.filter(b => !b.arc), on = cur.balls.find(b => b.arc), cx = W / 2, R = Dto / 2;
     // v1.1.397 (Ofir 2026-12-25 07:28, 08:04): every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
     if (on) list.push({ ...on, back: true, pair: lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair
-    balls = list.map((b, i) => ({ ...b, r: b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k(), x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
+    balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
     for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + b.fix[1] * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     if (looks && looks.id === id) for (const b of balls) if (b.inv === undefined) b.inv = looks.inv[b.label];
@@ -850,7 +867,7 @@
   const MO = Object.assign({ throw_real: 6.3, throw_hard: 30, throw_max: 17, rest_hop: .06, rest_drag: 2.5, still: .009, settle_falls: [2, 3], settle_drag: [2.5, 7], break_out: .6, out_below: .35, glide_s: .45, glide_per_speed: .085, glide_max_s: 1.1, glide_by_inertia: [.5, .75, 1, 1.4, 2] }, ST.motion || {});
   const SA = Object.assign({ kick_gap_ms: 180, lift: 2, side: 1.2, pull: 4, hits_every_s: 2.6, pace_start: .16, pace: [.012, .4], slow_ms: 600, slow_rate: 5, sink_ramp_ms: 500 }, ST.saver || {});
   let hurry = false, settled = 0, layN = 0, layT = 0, E0 = NaN;   // seconds since something last landed or was let go; the energy to keep at Elasticity 1
-  const loose = b => !b.back && !b.fix && (!b.rim || !!b.free);
+  const loose = b => !b.back && !b.fix && !b.bounce && (!b.rim || !!b.free);
   const eased = v => v <= MO.throw_real ? v : Math.min(MO.throw_max, MO.throw_real * Math.pow(v / MO.throw_real, Math.log(MO.throw_max / MO.throw_real) / Math.log(MO.throw_hard / MO.throw_real)));   // a finger's speed to a marble's, shared/styles.js motion
   // The marble on Gravity, Fall time and Elasticity: it drops from the top after every change, and on a tap, so the change is seen at once (Ofir 10:46). It can be thrown too
   /* Settings > Interaction (Ofir 2026-12-26 09:05, 09:06): balls that fall behind the numbers as the four numbers say: one at each side when it opens, one for every
@@ -873,6 +890,24 @@
     const R = D / 2, sp = Math.hypot(vx, vy), f = eased(sp / R) * R / (sp || 1) * Math.min(1, Math.sqrt(SH().fall_time.default / 100 / fall())); b.vx = vx * f; b.vy = vy * f; b.sleep = false; settled = 0;
     const t = b.coin && balls.find(q => q.above), tx = t ? t.x - b.x : 0, ty = t ? t.y - b.y : 0, away = Math.hypot(tx, ty), over = !!t && overHole(t, b); b.aimed = !!t && (over || vx * tx + vy * ty > .8 * sp * away);   // a coin let go over More coins, or thrown at it, not just past it
     if (sp > .45 * R || over) {      b.thrown = b.mayOut = true; b.glide = Math.min(MO.glide_max_s, MO.glide_s + sp * f / R * MO.glide_per_speed) * MO.glide_by_inertia[inertia()]; }
+  }
+  /* A circle that keeps bouncing while the page works (shared/styles.js order.bounce): off the bottom arc and the edge with all its speed, so it never comes to rest, and never over its roof */
+  function bounceStep(raw) {
+    const b = balls.find(q => q.bounce), arc = b && balls.find(q => q.back); if (!arc || film) return;
+    const o = b.bounce, R = D / 2, cx = W / 2, cy = H / 2, gap = 4 * k(), near = arc.r + b.r + gap, rim = R - b.r - gap, top = cy + o.roof * R + b.r, wide = Math.min(W / 2 - b.r - 6, rim * .9);
+    const arcY = X => { const q = near * near - (X - arc.x) ** 2; return q > 0 ? arc.y - Math.sqrt(q) : Infinity; }, rimY = X => cy + Math.sqrt(Math.max(0, rim * rim - (X - cx) ** 2)), low = X => Math.min(arcY(X), rimY(X));
+    b.sleep = true; b.in = true; if (!b.on) { b.on = true; b.x = cx; b.y = low(cx); b.vx = b.vy = 0; if (!calm) b.pop = -.04; }
+    const rise = low(cx) - top, g = 8 * Math.max(0, rise) / (o.period_s * o.period_s); if (calm || dragged(b)) return; if (rise < .04 * R) { b.y = low(b.x); return; }
+    const off = (nx, ny) => {   // off a wall that looks along nx, ny: as fast as a fall from the roof makes it, and never only sideways
+      const n = b.vx * nx + b.vy * ny; if (n < 0) { b.vx -= 2 * n * nx; b.vy -= 2 * n * ny; } const v = Math.sqrt(2 * g * Math.max(.02 * R, b.y - top)), a = Math.max(o.side[0], Math.min(o.side[1], Math.abs(b.vx) / (Math.hypot(b.vx, b.vy) || 1))); b.vx = (b.vx < 0 || (!b.vx && b.x > cx) ? -1 : 1) * a * v; b.vy = -Math.sqrt(1 - a * a) * v;
+    };
+    if (!b.vx && !b.vy) { b.vx = .01; off(0, -1); }
+    for (let left = Math.min(.05, raw); left > 0; left -= .004) {
+      const h = Math.min(.004, left); b.vy += g * h; b.x += b.vx * h; b.y += b.vy * h;
+      if (Math.abs(b.x - cx) > wide) { b.x = cx + Math.sign(b.x - cx) * wide; b.vx = -Math.sign(b.x - cx) * Math.abs(b.vx); }
+      if (b.y < top) { b.y = top; b.vy = Math.abs(b.vy) * .3; }
+      const A = arcY(b.x), E = rimY(b.x), y = Math.min(A, E); if (b.y >= y) { b.y = y; const q = A < E ? [arc.x, arc.y, 1] : [cx, cy, -1], X = (b.x - q[0]) * q[2], Y = (b.y - q[1]) * q[2], d = Math.hypot(X, Y) || 1; off(X / d, Y / d); }
+    }
   }
   const dragged = b => !!(drag && b === drag.b), still = b => dragged(b);
   function step(dt) {
@@ -1005,6 +1040,7 @@
   }
   let moved = false;   // a circle was thrown: should one of them come to rest on the screen's name, they all go back to their places
   function tidy() {
+    if (moved && cur && !cur.map && !cur.drops && !drag && !film && !arr && !saver && !balls.some(b => b.g || !b.back && !b.bounce && !b.sleep)) { moved = false; if (onText(textBoxes())) for (const b of balls) if (b.rest) b.g = { x: b.x, y: b.y, r: b.r, to: b.rest, t: 0, ms: calm ? 1 : MAP.M.home_ms }; return; }   // on a page too: back to where they came to rest at first
     if (!moved || drag || film || arr || saver || balls.some(b => b.eaten || !b.back && !b.rim && !b.sleep)) return; moved = false; const T = cur.map && lay && lay.head.title; if (!T) return; const R = D / 2, q = eachWord(T, R);
     const on = b => q.at.some(([w, X, Y]) => { const l = bold(w, T.px) * R / 2, wx = W / 2 + (q.x + X * q.px) * R, wy = H / 2 + (q.y + Y * q.px) * R; return Math.hypot(Math.max(0, Math.abs(b.x - wx) - l), b.y - wy) < b.r; }); if (balls.some(b => !b.back && !b.rim && on(b))) glideHome(MAP.M.home_ms);
   }
@@ -1504,7 +1540,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      dropStep(raw); step(dt); tidy();
+      dropStep(raw); step(dt); bounceStep(raw); tidy();
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
@@ -1528,7 +1564,7 @@
     if (pull) { pullEnd(0, 0, true); return; }
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (!b && (cur.grab || cur.lines) && zt >= 1) { custom = cur.lines ? RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (!b && (cur.grab || cur.lines) && zt >= 1) { custom = cur.lines ? RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }
@@ -1548,7 +1584,7 @@
     if (drag && cur.map && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
       const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; if (!(drag.b.coin && cur.hole) && pullFrom(null, drag.sx, drag.sy, a, c)) return; drag.free = moved = true;
     }
-    if (!drag) return; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
+    if (!drag) return; if (!cur.map) moved = true; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }

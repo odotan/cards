@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.444 (2026-12-26)
+
+Stop bounces, and circles stay off the texts. Web app only.
+
+- **Stop keeps bouncing** while poems are tried for a hidden wallet's order (Ofir 2026-12-26 10:00), calmly and without end, under the count and its bar and never over them. A tap a little beside it counts too. The order and the count stand a little higher, to give it room.
+- **No circle comes to rest on a text** (09:58: "some of the text is hidden by the buttons"). Where circles would lie on one, they are a little smaller. One that a finger leaves there glides back to its place.
+- Two new checks go through 60 screens, in four window sizes, and fail when a letter is under a circle. None is.
+
 ## v1.1.443 (2026-12-26)
 
 The web app opens as the puck does, and Dark mode has its flipping circle. Web app only.
