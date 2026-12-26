@@ -1,14 +1,15 @@
 /* v1.1.406 (Ofir 2026-12-25 09:39): the pages to read, inside the circle: Phrase or seed, Why it is safe, Verify it and Offline
-   copy. They used to open the old square page. Each part is a page on the carousel: swipe sideways, tap a side or use the
+   copy. They used to open the old square page. Each part is a page: swipe sideways, tap a side or use the
    arrow keys to turn it; a dot for each page is under the title. The words are js/wallet-ui.js pages(), the same as under
    the cards. js/circle.js calls window.CIRCLE_PAGES(api) once and takes these screens in with its own. Sizes: shared/styles.js reading. */
 window.CIRCLE_PAGES = function (api) {
   'use strict';
-  const T = window.SHARED_STYLES.reading, SETTLE = window.SHARED_STYLES.carousel.settle_ms, { font, k } = api, UI = () => window.WALLET_UI || {};
+  const T = window.SHARED_STYLES.reading, SETTLE = T.settle_ms, { font, k } = api, UI = () => window.WALLET_UI || {};
   const at = { id: '', i: 0, dx: 0, go: null, list: [] };
   const MONO = px => '500 ' + (px * k()).toFixed(1) + 'px ui-monospace, Menlo, monospace';
   const has = i => i >= 0 && i < at.list.length, page = () => at.list[at.i] || {};
 
+  function turned(deg, R) { const W = api.wheel, a = deg * Math.PI / 180, z = W.size(a); return { off: T.turn * R * Math.sin(a), across: z * Math.max(0, Math.cos(a)), along: z, a, z }; }   // a page turned deg from the front: the number wheels' own rule
   function say() { const p = page(); api.said((at.i + 1) + ' of ' + at.list.length + '. ' + [p.h, p.p, p.code, ...(p.lines || []), p.vector && p.vector.res].filter(Boolean).join('. ')); }
   function step() {
     const g = at.go; if (!g) return; const t = Math.min(1, (performance.now() - g.t) / SETTLE), e = 1 - Math.pow(1 - t, 3); at.dx = g.from + (g.to - g.from) * e;
@@ -45,7 +46,7 @@ window.CIRCLE_PAGES = function (api) {
   function paint(x, cx, cy, R) {
     step(); const ink = api.theme().ink, soft = api.soft(), n = at.list.length, a0 = x.globalAlpha;
     for (const d of at.dx ? [at.dx > 0 ? -1 : 1, 0] : [0]) {
-      if (!has(at.i + d)) continue; const v = api.turned((d + at.dx) * T.step_deg, R); if (v.across < .02) continue;
+      if (!has(at.i + d)) continue; const v = turned((d + at.dx) * T.step_deg, R); if (v.across < .02) continue;
       x.save(); x.translate(cx + v.off, cy); x.scale(v.across, 1); x.globalAlpha = a0 * Math.max(0, 1 - Math.abs(d + at.dx) * 1.6); draw(x, at.i + d, R, ink, soft); x.restore();
     }
     const y = cy - R + T.dots_y * k(), g = T.dot_gap * k(), x0 = cx - (n - 1) / 2 * g, now = at.i - at.dx;

@@ -393,7 +393,7 @@ window.SHARED_MENU = {
   },
   "address": {
    "title": "",
-   "about": "One address on the carousel (Ofir 2026-12-25 09:30 to 09:35), with its marbles; the puck, offline, has only the eye",
+   "about": "One address straight on its coin's colour (Ofir 2026-12-26 02:21), up and down for more, with its marbles; the puck, offline, has only the eye",
    "items": [
     {
      "id": "send",

@@ -22,14 +22,15 @@ for (const n of ['throw_real', 'throw_hard', 'throw_max', 'rest_hop', 'rest_drag
 for (const n of ['settle_falls', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
 o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
-const C = S.carousel;    /* the address cards (Ofir 2026-12-25 11:58); they turn as wheel says */
-for (const k of ['card_r', 'card_y', 'turn', 'head_y', 'logo', 'code_y', 'code', 'text_y', 'line3', 'line4', 'arrow_in', 'marble_r', 'swipe_x', 'swipe_y']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(C[k], 'carousel.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
-o.push(`#define STY_CAR_ROWS4 { ${C.rows4.map(v => num(v, 'carousel.rows4').toFixed(3) + 'f').join(', ')} }`);
-o.push(`#define STY_CAR_SETTLE_MS ${num(C.settle_ms, 'carousel.settle_ms')}`);
-const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); };
-o.push(`#define STY_COIN_COLOURS { ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').map(q => HX(CC[q])).join(', ')} }   /* ${Object.keys(CC).filter(q => typeof CC[q] === 'string' && q !== 'note').join(' ')} */`);
-o.push(`#define STY_COIN_LIGHT ${Math.round(num(CC.light, 'coin_colours.light') * 255)}`);
-o.push(`#define STY_COIN_CONTRAST ${num(CC.contrast, 'coin_colours.contrast').toFixed(1)}f`);
+const C = S.addresses;    /* an address straight on its coin's colour (Ofir 2026-12-26 02:21) */
+for (const k of ['up_y', 'head_y', 'logo', 'code_top', 'code_bottom', 'text_y', 'line3', 'line4', 'down_y', 'marble_r', 'page']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
+o.push(`#define STY_ADR_SETTLE_MS ${num(C.settle_ms, 'addresses.settle_ms')}`);
+const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); }, ids = Object.keys(CC).filter(q => q !== 'note');
+o.push(`#define STY_COIN_FILLS { ${ids.map(q => HX(CC[q].fill)).join(', ')} }   /* ${ids.join(' ')} */`);
+o.push(`#define STY_COIN_INKS { ${ids.map(q => HX(CC[q].ink)).join(', ')} }`);
+o.push(`#define STY_COIN_INVERSE { ${ids.map(q => '{ ' + CC[q].inverse.map(HX).join(', ') + ' }').join(', ')} }   /* as a tap turns it: fill, ink */`);
+o.push(`#define STY_COIN_ADDRESS { ${ids.map(q => '{ ' + CC[q].address.map(HX).join(', ') + ' }').join(', ')} }   /* its address screen: fill, ink */`);
 const WE = S.wheel;    /* the wheels of numbers (Ofir 2026-12-25 10:56, 11:02) */
 for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg', 'ink_none_deg', 'unit_ink']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${num(WE[k], 'wheel.' + k).toFixed(3)}f`);
 for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'wheel.rows.' + k) * 180)}`);

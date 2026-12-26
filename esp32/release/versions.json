@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.417",
+"file": "puck-v1.1.417.bin",
+"sha256": "69b35a0234cb2edf631cb4ea034155fb5f438e76f703dfdcb98c063643b4bade",
+"date": "2026-12-26",
+"what": "An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors, as in web app 1.1.417."
+},
+{
 "version": "1.1.416",
 "file": "puck-v1.1.416.bin",
 "sha256": "6fbf86cd9c634c07f2d1e4b4c2f76ac2b7bad0ddec564f9bb0835cf425e9bcb1",

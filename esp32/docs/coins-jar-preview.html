@@ -15,29 +15,29 @@ button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparen
 canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one into the hole at the top to remove it, or tap one to see its example addresses."></canvas>
-<div class="row"><button id="hole" type="button" aria-pressed="true">Always a hole</button><button id="shut" type="button" aria-pressed="false">Opens when you pick one up</button></div>
+<div class="row"><button id="shut" type="button" aria-pressed="true">Opens when you pick one up</button><button id="hole" type="button" aria-pressed="false">Always a hole</button></div>
 <div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
 /* Lengths are parts of the circle's radius, times are seconds. The marble numbers are the app's own (shared/styles.js motion and bottom_arc). */
 const COINS = [
-  {"id":"btc","name":"Bitcoin","fill":"#F7931A","source":"bitcoin.org, as recorded in simple-icons; the Bitcoin logo file in trustwallet/assets has the same orange family"},
-  {"id":"eth","name":"Ethereum","fill":"#627EEA","source":"the blue of the usual Ethereum coin icon, spothq/cryptocurrency-icons"},
-  {"id":"xrp","name":"XRP","fill":"#23292F","source":"XRP logo in trustwallet/assets; the same color is in XRPLF/xrpl-dev-portal"},
-  {"id":"sol","name":"Solana","fill":"#9945FF","source":"solana.com/branding"},
-  {"id":"trx","name":"TRON","fill":"#DC062B","source":"tron.network brand guidelines PDF"},
-  {"id":"doge","name":"Dogecoin","fill":"#C2A633","source":"simple-icons and spothq/cryptocurrency-icons"},
-  {"id":"xlm","name":"Stellar","fill":"#FDDA24","source":"stellar/stellar-design-system on GitHub; simple-icons, from stellar.org/brand-resources"},
-  {"id":"zec","name":"Zcash","fill":"#F3B724","source":"simple-icons, from z.cash"},
-  {"id":"ltc","name":"Litecoin","fill":"#345D9D","source":"litecoin-foundation wallet apps on GitHub"},
-  {"id":"near","name":"NEAR","fill":"#00EC97","source":"near/near-wallet and near/near-discovery-components on GitHub"},
-  {"id":"atom","name":"Cosmos","fill":"#2E3148","source":"ATOM logo file, cosmos/chain-registry on GitHub"},
-  {"id":"algo","name":"Algorand","fill":"#2D2DF1","source":"algo-blue in algorandfoundation/reti on GitHub; algorand.co/brand-hub offers the logo in blue"},
-  {"id":"kas","name":"Kaspa","fill":"#70C7BA","source":"kaspanet/rusty-kaspa on GitHub"},
-  {"id":"vet","name":"VeChain","fill":"#15BDFF","source":"VET logo in trustwallet/assets and spothq/cryptocurrency-icons"},
-  {"id":"dash","name":"Dash","fill":"#008DE4","source":"dash.org/brand-guidelines"},
-  {"id":"rune","name":"THORChain","fill":"#1C2731","ink":"#33FF99","source":"RUNE icon file, thorchain/Resources on GitHub"}
+  {"id":"btc","name":"Bitcoin","fill":"#F7931A","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#D78017","address_fill":"#F7931A","address_ink":"#2C1A05","source":"bitcoin.org, as recorded in simple-icons; the Bitcoin logo file in trustwallet/assets has the same orange family"},
+  {"id":"eth","name":"Ethereum","fill":"#627EEA","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#627EEA","address_fill":"#ECF0FC","address_ink":"#5067C0","source":"the blue of the usual Ethereum coin icon, spothq/cryptocurrency-icons"},
+  {"id":"xrp","name":"XRP","fill":"#23292F","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#23292F","address_fill":"#E5E5E6","address_ink":"#23292F","source":"XRP logo in trustwallet/assets; the same color is in XRPLF/xrpl-dev-portal"},
+  {"id":"sol","name":"Solana","fill":"#9945FF","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#9945FF","address_fill":"#F3E9FF","address_ink":"#8A3EE6","source":"solana.com/branding"},
+  {"id":"trx","name":"TRON","fill":"#DC062B","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#DC062B","address_fill":"#FBE1E6","address_ink":"#CF0628","source":"tron.network brand guidelines PDF"},
+  {"id":"doge","name":"Dogecoin","fill":"#C2A633","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#AB922D","address_fill":"#C2A633","address_ink":"#231E09","source":"simple-icons and spothq/cryptocurrency-icons"},
+  {"id":"xlm","name":"Stellar","fill":"#FDDA24","ink":"#000000","inverse_fill":"#000000","inverse_ink":"#FDDA24","address_fill":"#FDDA24","address_ink":"#2E2706","source":"stellar/stellar-design-system on GitHub"},
+  {"id":"zec","name":"Zcash","fill":"#F4B728","ink":"#231F20","inverse_fill":"#231F20","inverse_ink":"#F4B728","address_fill":"#F4B728","address_ink":"#2C2107","source":"zcash-icon-fullcolor.svg in zcash/logos on GitHub"},
+  {"id":"ltc","name":"Litecoin","fill":"#345D9D","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#345D9D","address_fill":"#E7ECF3","address_ink":"#345D9D","source":"litecoin-foundation wallet apps on GitHub"},
+  {"id":"near","name":"NEAR","fill":"#00EC97","ink":"#000000","inverse_fill":"#000000","inverse_ink":"#00EC97","address_fill":"#00EC97","address_ink":"#002A1B","source":"near/near-wallet and near/near-discovery-components on GitHub"},
+  {"id":"atom","name":"Cosmos","fill":"#2E3148","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#2E3148","address_fill":"#E6E6E9","address_ink":"#2E3148","source":"ATOM logo file, cosmos/chain-registry on GitHub"},
+  {"id":"algo","name":"Algorand","fill":"#2D2DF1","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#2D2DF1","address_fill":"#E6E6FD","address_ink":"#2D2DF1","source":"algo-blue in algorandfoundation/reti on GitHub; algorand.co/brand-hub offers the logo in blue"},
+  {"id":"kas","name":"Kaspa","fill":"#70C7BA","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#5BA197","address_fill":"#70C7BA","address_ink":"#142421","source":"kaspanet/rusty-kaspa on GitHub; the logo file in aspectron/kaspa-ng is white and #6FC7BA"},
+  {"id":"vet","name":"VeChain","fill":"#15BDFF","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#129FD6","address_fill":"#15BDFF","address_ink":"#04222E","source":"VET logo in trustwallet/assets and spothq/cryptocurrency-icons"},
+  {"id":"dash","name":"Dash","fill":"#008DE4","ink":"#FFFFFF","inverse_fill":"#FFFFFF","inverse_ink":"#008DE4","address_fill":"#008DE4","address_ink":"#001929","source":"dash.org/brand-guidelines"},
+  {"id":"rune","name":"THORChain","fill":"#1C2731","ink":"#33FF99","inverse_fill":"#33FF99","inverse_ink":"#1C2731","address_fill":"#33FF99","address_ink":"#1C2731","source":"RUNE icon file, thorchain/Resources on GitHub"}
 ];
 const ART = {
   btc: {"vb":[13,9,38,46],"ops":[["M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z",0]]},
@@ -62,33 +62,34 @@ const ARC = { r: 1.39, top: .7333 }, EDGE = 3 / 195, GAP = .02;
 const G = 16, BOUNCE = Math.sqrt(.5), FALL = .5, REST_HOP = .06, DRAG = 2.5, SETTLE = [2.5, 7], H = 1 / 480;
 const $ = i => document.getElementById(i), cv = $('c'), x = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => { a = rgb(a); b = rgb(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-const ratio = (a, b) => { const p = lum(a), q = lum(b); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
-const inkOf = c => { const pale = mix(c, '#ffffff', .88); return ratio(pale, c) >= 3.2 ? pale : mix(c, '#000000', .82); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), near = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
 
-let S = 100, W = 0, mode = 'hole', hold = 0, drawer = 0, open = false, peek = 0, drag = null, view = null, settled = 0, calm = 0, asleep = false, demo = null, touched = false, now = 0;
+let S = 100, W = 0, mode = 'shut', hold = 0, drawer = 0, open = false, peek = 0, drag = null, view = null, demo = null, touched = false, now = 0;
 // turns: a marble that spins and rolls, with what is on it. An option of any marble, off unless asked for; every coin asks for it
-const all = COINS.map((c, i) => ({ ...c, ink: c.ink || inkOf(c.fill), size: 1 + Math.random() * .5, turns: true, out: true, i, r: .02, a: 0, w: 0, vx: 0, vy: 0, x: 0, y: 0, lit: 0 }));
+const all = COINS.map((c, i) => ({ ...c, size: 1 + Math.random() * .5, turns: true, out: true, i, r: .02, a: 0, w: 0, vx: 0, vy: 0, x: 0, y: 0, lit: 0 }));
 const outs = () => all.filter(b => b.out), ins = () => all.filter(b => !b.out).sort((a, b) => a.at - b.at);
-const wake = () => { settled = 0; calm = 0; asleep = false; };
+const MAIN = {}, DRAWER = { inside: true }, wake = (w = MAIN) => { w.settled = 0; w.calm = 0; w.asleep = false; }; wake(DRAWER);   // the two places marbles lie in: the screen, and the drawer
+const baseIn = () => Math.min(.15, Math.sqrt(.375 / Math.max(1, ins().length)) / 1.25);
 const base = () => Math.min(.21, Math.sqrt(.375 / Math.max(1, outs().length)) / 1.25);   // the fewer there are, the bigger, always 1 to 1.5 of each other
 function scatter() { outs().forEach((b, i) => { const q = i * 2.4, d = .13 * Math.sqrt(i) ; b.x = Math.cos(q) * d; b.y = Math.sin(q) * d * .8 + .02; b.a = 0; b.w = 0; b.vx = b.vy = 0; b.r = .03; }); wake(); }
 
 /* ---------- the arc at the top ---------- */
-const rowsOf = n => n <= 5 ? [n] : n <= 11 ? [Math.min(5, Math.floor(n / 2)), n - Math.min(5, Math.floor(n / 2))] : [Math.min(5, n - 11), 6, 5].map((v, i, l) => n > 11 ? [Math.floor((n) / 3.2), Math.ceil((n - Math.floor(n / 3.2)) / 2), n - Math.floor(n / 3.2) - Math.ceil((n - Math.floor(n / 3.2)) / 2)][i] : v);
-const deep = () => -.335 + .27 * (rowsOf(Math.max(1, ins().length)).length - 1);
-const lip = () => -ARC.top + ease(hold) * .26 + ease(drawer) * (deep() + ARC.top) + ease(peek) * .2;
+const deep = () => clamp(-.3 + .12 * ins().length - .0042 * ins().length ** 2, -.2, .55); let depth = -.2;   // how far down the open drawer's rim is: enough for what is in it
+// While a coin is held the drawer opens HELD more, and of what is inside only the edges of the first few circles stand over its rim: where across, their radius, how much of their height shows
+const HELD = .14, EDGES = [[-.24, .15, .28], [.07, .12, .2], [.31, .14, .25], [-.46, .12, .17]];
+const lip = () => -ARC.top + ease(hold) * HELD + ease(drawer) * (depth + ARC.top) + ease(peek) * .2;
 const holeness = () => mode === 'hole' ? 1 : Math.max(ease(hold), ease(drawer), ease(peek));
-const overHole = b => Math.hypot(b.x, b.y - (lip() - ARC.r)) < ARC.r + b.r * .35;
-function place(dt) {   // where the removed coins lie: along the rim, or in rows while it is open
-  const l = ins(), n = l.length, o = ease(drawer), rows = rowsOf(n), R = ARC.r, pitch = Math.min(.15, .72 / Math.max(1, n - 1)); let k = 0;
-  rows.forEach((m, j) => { for (let i = 0; i < m; i++, k++) { const b = l[k]; if (!b || drag && drag.b === b && drag.moved) continue;
-    const q = (k - (n - 1) / 2) * pitch, cx = Math.sin(q) * R, cy = lip() - ARC.r + Math.cos(q) * R, gx = (i - (m - 1) / 2) * .27, gy = -.6 + j * .27;
-    const tx = cx + (gx - cx) * o, ty = cy + (gy - cy) * o; b.x = near(b.x, tx, 14, dt); b.y = near(b.y, ty, 14, dt); b.r = near(b.r, .075 + .04 * o, 12, dt); b.a = near(b.a, Math.round(b.a / Math.PI / 2) * Math.PI * 2, 10, dt); b.w = b.vx = b.vy = 0; } });
+const overHole = b => Math.hypot(b.x, b.y - (lip() - ARC.r)) < ARC.r + b.r * .6;
+const rim = u => lip() - ARC.r + Math.sqrt(ARC.r ** 2 - u * u);   // the rim's height at u across
+function place(dt) {   // where the removed coins lie while the drawer isn't open: down behind its rim
+  const up = mode === 'hole' ? 1 : ease(hold);
+  ins().forEach((b, k) => { if (drag && drag.b === b && drag.moved) return;
+    if (b.sink > 0) { b.sink -= dt; b.x = near(b.x, clamp(b.x, -.4, .4), 14, dt); b.y = near(b.y, rim(b.x) - .1, 18, dt); b.r = near(b.r, .09, 14, dt); return; }   // just let go over it: it goes in first, then down behind the rim
+    if (open) return; const [ex, er, part] = EDGES[k] || [0, .1, 0]; b.x = near(b.x, ex, 14, dt); b.y = near(b.y, rim(ex) + er - part * 2 * er * up + (1 - up) * .02, 14, dt); b.r = near(b.r, er, 12, dt); b.w = b.vx = b.vy = 0; });
 }
-function remove(b) { b.out = false; b.at = ++now; b.vx = b.vy = b.w = 0; wake(); }
-function putBack(b) { b.out = true; b.lit = 0; b.vx = (Math.random() - .5) * .8; b.vy = .6; b.w = (Math.random() - .5) * 6; b.y = Math.max(b.y, lip() + .03); b.fall = .25; wake(); if (!ins().length) open = false; }
+function openUp() { open = true; depth = deep(); ins().forEach((b, i) => { const q = i * 2.4 + Math.random(), d = .06 * Math.sqrt(i); b.sink = 0; b.x = Math.cos(q) * d * 2; b.y = -.84 + Math.sin(q) * d * .5; b.r = .02; b.a = Math.random() * 6.28; b.w = (Math.random() - .5) * 12; b.vx = (Math.random() - .5) * 2; b.vy = 0; }); wake(DRAWER); }
+function remove(b) { b.out = false; b.sink = .2; b.at = ++now; b.vx = b.vy = b.w = 0; wake(); }
+function putBack(b) { b.out = true; b.lit = 0; b.vy = 1; b.w = (Math.random() - .5) * 6; b.fall = .4; wake(); wake(DRAWER); if (!ins().length) open = false; }
 
 /* ---------- the marbles ---------- */
 // A hit or a rest against something: the bounce, and the rub that makes a marble with turns roll. n points from a to c; c is null for an edge
@@ -102,8 +103,8 @@ function meet(a, c, nx, ny, fixedA, fixedC, slow) {
   a.vx -= f * tx * ia; a.vy -= f * ty * ia; if (a.turns) a.w -= 2 * f * ia / a.r;
   if (c) { c.vx += f * tx * ic; c.vy += f * ty * ic; if (c.turns) c.w -= 2 * f * ic / c.r; }
 }
-function step(M, held) {
-  const late = settled / FALL, slow = 2.5 * G * H + Math.sqrt(2 * G * REST_HOP), rub = Math.exp(-(DRAG / FALL * .5 + (held || late < 2 ? 0 : SETTLE[late < 3 ? 0 : 1] + clamp((late - 2) * 14, 0, 60))) * H), rest = Math.exp(-(held ? 6 : clamp((late - .8) * 25, 0, 70)) * H);   // rest: a turning marble rolls to a stop, and stays there
+function step(M, held, w) {
+  const late = w.settled / FALL, slow = 2.5 * G * H + Math.sqrt(2 * G * REST_HOP), rub = Math.exp(-(DRAG / FALL * .5 + (held || late < 2 ? 0 : SETTLE[late < 3 ? 0 : 1] + clamp((late - 2) * 14, 0, 60))) * H), rest = Math.exp(-(held ? 6 : clamp((late - .8) * 25, 0, 70)) * H);   // rest: a turning marble rolls to a stop, and stays there
   for (const b of M) { if (b === held) continue;
     if (b.touch) { b.vx *= rub; b.vy *= rub; b.w *= rub * rest; } b.touch = false;
     b.vy += G * H; b.x += b.vx * H; b.y += b.vy * H; if (b.turns) b.a += b.w * H; if (b.fall > 0) b.fall -= H; }
@@ -115,24 +116,25 @@ function step(M, held) {
       meet(a, c, nx, ny, fa, fc, slow); }
     for (const b of M) { if (b === held) continue;
       const d = Math.hypot(b.x, b.y) || 1e-4, lim = 1 - b.r - EDGE; if (d > lim) { const nx = b.x / d, ny = b.y / d; b.x = nx * lim; b.y = ny * lim; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
+      if (w.inside) { const cy = lip() - ARC.r, uy = b.y - cy, u = Math.hypot(b.x, uy), most = ARC.r - b.r - GAP; if (u > most) { const nx = b.x / u, ny = uy / u; b.x = nx * most; b.y = cy + ny * most; b.touch = true; meet(b, null, nx, ny, false, true, slow); } continue; }   // in the drawer: they lie on its rim
       const ay = b.y - (ARC.top + ARC.r), ad = Math.hypot(b.x, ay), m = ARC.r + b.r + GAP; if (ad < m) { const nx = -b.x / ad, ny = -ay / ad; b.x = -nx * m; b.y = ARC.top + ARC.r - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
       const ty = b.y + ARC.top + ARC.r, td = Math.hypot(b.x, ty); if (td < m) { if (b.aimed) continue; if (b.fall > 0) continue; const nx = -b.x / td, ny = -ty / td; b.x = -nx * m; b.y = -ARC.top - ARC.r - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); } }
   }
 }
-function world(dt) {
-  const M = outs(), held = drag && drag.moved && drag.b.out ? drag.b : demo ? demo.b : null, want = base();
-  for (const b of M) { const t = want * b.size, r = near(b.r, t, 7, dt); if (Math.abs(r - b.r) > 2e-4) asleep = false; b.r = r; }
-  if (held || M.some(b => b.fall > 0)) wake(); if (asleep) return;
-  settled += dt; const was = M.map(b => [b.x, b.y, b.a]);
-  for (let n = Math.max(1, Math.round(dt / H)); n--;) step(M, held);
-  for (const b of M) if (b.aimed) { if (Math.hypot(b.x, b.y + ARC.top + ARC.r) < ARC.r + b.r * .5) { b.aimed = false; remove(b); } else if (b.vy > 0) b.aimed = false; }
+function world(dt, w) {
+  const M = w.inside ? ins().filter(b => !(b.sink > 0)) : outs(), held = w.inside ? null : drag && drag.moved && drag.b.out ? drag.b : demo ? demo.b : null, want = w.inside ? baseIn() : base(); if (!M.length) return;
+  for (const b of M) { const t = want * b.size, r = near(b.r, t, w.inside ? 9 : 7, dt); if (Math.abs(r - b.r) > 2e-4) w.asleep = false; b.r = r; }
+  if (held || M.some(b => b.fall > 0)) wake(w); if (w.asleep) return;
+  w.settled += dt; const was = M.map(b => [b.x, b.y, b.a]);
+  for (let n = Math.max(1, Math.round(dt / H)); n--;) step(M, held, w);
+  if (!w.inside) for (const b of M) if (b.aimed) { if (Math.hypot(b.x, b.y + ARC.top + ARC.r) < ARC.r + b.r * .5) { b.aimed = false; remove(b); } else if (b.vy > 0) b.aimed = false; }
   const moved = Math.max(0, ...M.map((b, i) => Math.hypot(b.x - was[i][0], b.y - was[i][1]) + Math.abs(b.a - was[i][2]) * b.r)) / dt;
-  calm = moved < (settled > 1.6 ? .14 : .04) ? calm + dt : 0; if (!held && (calm > .25 || settled > 3.5)) { asleep = true; for (const b of M) b.vx = b.vy = b.w = 0; }
+  w.calm = moved < (w.settled > 1.6 ? .14 : .04) ? w.calm + dt : 0; if (!held && (w.calm > .25 || w.settled > 3.5)) { w.asleep = true; for (const b of M) b.vx = b.vy = b.w = 0; }
 }
 // Once, if nobody has touched it yet, a coin goes up to the hole and drops back: that is how it says what the hole is for
 function show(dt) {
-  if (!demo) { if (!touched && !still && asleep && !show.done) { show.done = true; const b = outs().sort((a, c) => a.y - c.y)[0]; demo = { b, t: 0, x: b.x, y: b.y }; } return; }
-  demo.t += dt; const { b, t } = demo, k = ease(clamp(t / .9, 0, 1)); b.x = demo.x * (1 - k); b.y = demo.y + (-.56 - demo.y) * k; b.vx = b.vy = 0; b.w = 0; b.a = near(b.a, .5, 3, dt); if (t > 1.6) { demo = null; wake(); }
+  if (!demo) { if (!touched && !still && MAIN.asleep && !show.done) { show.done = true; const b = outs().sort((a, c) => a.y - c.y)[0]; demo = { b, t: 0, x: b.x, y: b.y }; } return; }
+  demo.t += dt; const { b, t } = demo, k = ease(clamp(t / .9, 0, 1)); b.x = demo.x * (1 - k); b.y = demo.y + (-.62 - demo.y) * k; b.vx = b.vy = 0; b.w = 0; b.a = near(b.a, .5, 3, dt); if (t > 1.6) { demo = null; wake(); }
 }
 
 /* ---------- drawing ---------- */
@@ -145,7 +147,7 @@ function logo(id, cx, cy, size, c) {
   for (const [p, w] of paths[id]) if (w) { x.lineWidth = w; x.stroke(p); } else x.fill(p, 'evenodd'); x.restore();
 }
 function coin(b) {
-  const c = mix(b.fill, b.ink, b.lit), i = mix(b.ink, b.fill, b.lit), named = b.r > .108;
+  const c = mix(b.fill, b.inverse_fill, b.lit), i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
   x.save(); x.translate(b.x * S, b.y * S); if (b.turns) x.rotate(b.a); disc(0, 0, b.r, c); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
 function arrow(cx, cy, t, c, px = .08) { x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .062, l = cx - (w + .1) / 2; x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo((l + h * .7) * S, (cy - h * .7) * S); x.lineTo(l * S, cy * S); x.lineTo((l + h * .7) * S, (cy + h * .7) * S); x.stroke(); word(t, l + .1 + w / 2, cy, px, c); }
@@ -155,7 +157,7 @@ function topArc() {
   const o = Math.max(hold, drawer, peek), rest = 1 - clamp(o * 2, 0, 1), up = clamp(o * 2 - 1, 0, 1), ty = mode === 'hole' ? -.885 : n ? -.885 : -.86;
   x.globalAlpha = rest; word('Removed coins', 0, ty, .072, PAPER); if (mode !== 'hole' && n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
   x.globalAlpha = up; word(hold > .3 ? 'Drop to remove' : drawer > .3 ? 'Tap to put back' : 'Drop a coin here', 0, -.86, .078, PAPER); x.globalAlpha = 1;
-  if (q > .02) { x.globalAlpha = q; for (const b of ins()) if (!(drag && drag.b === b && drag.moved)) coin(b); x.globalAlpha = 1; }
+  if (q > .02) { x.save(); x.beginPath(); x.arc(0, (y - ARC.r) * S, ARC.r * S, 0, 7); x.clip(); const l = ins().filter(b => !(drag && drag.b === b && drag.moved)); for (const b of l) if (!(b.sink > 0)) coin(b); x.restore(); for (const b of l) if (b.sink > 0) coin(b); }
 }
 const codes = {}, codeOf = t => codes[t] ??= (() => { if (!window.qrcode) return { n: 1, p: new Path2D() }; const q = qrcode(0, 'M'); q.addData(t); q.make(); const n = q.getModuleCount(), p = new Path2D(); for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p.rect(c, r, 1.03, 1.03); return { n, p }; })();
 const HEAD = { btc: 'bc1q', eth: '0x', xrp: 'r', ltc: 'ltc1q', atom: 'cosmos1', kas: 'kaspa:', rune: 'thor1', vet: '0x', trx: 'T', doge: 'D', xlm: 'G', zec: 't1', dash: 'X' };
@@ -165,8 +167,8 @@ function address(b, p, light, dark) {   // one address: its code and its letters
   const m = Math.ceil(t.length / 3); for (let i = 0; i < 3; i++) word(t.slice(i * m, i * m + m), 0, .37 + i * .1, .082, dark, 500, 'ui-monospace, Menlo, monospace');
 }
 function addresses() {
-  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = lum(b.fill) > lum(b.ink) ? b.fill : b.ink, dark = light === b.fill ? b.ink : b.fill, r = b.r + (1.01 - b.r) * k;
-  disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.fill, light, clamp(e * 2, 0, 1))); if (e < .6) return;
+  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = b.address_fill, dark = b.address_ink, r = b.r + (1.01 - b.r) * k;
+  disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .6) return;
   const f = (e - .6) / .4;
   for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); x.translate(0, d * 1.15 * S); const z = 1 - .5 * near1 ** 1.6; x.scale(z, z * Math.cos(near1)); address(b, p, light, dark); x.restore(); }
   x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
@@ -176,21 +178,21 @@ function addresses() {
 function draw() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); x.translate(w / 2, w / 2); x.textAlign = 'center'; x.textBaseline = 'middle';
-  disc(0, 0, 1, view && view.e > .98 ? (lum(view.b.fill) > lum(view.b.ink) ? view.b.fill : view.b.ink) : PAPER);
+  disc(0, 0, 1, view && view.e > .98 ? view.b.address_fill : PAPER);
   x.save(); x.beginPath(); x.arc(0, 0, (1 - EDGE) * S, 0, 7); x.clip();
   if (view && view.e >= 1) { addresses(); x.restore(); return; }
   disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1]);
   const top = drag && drag.moved ? drag.b : demo ? demo.b : null, l = outs(), over = drawer > .02;
-  if (!over) topArc(); for (const b of l) if (b !== top && !(view && view.b === b)) coin(b); if (over) topArc();
+  if (!over) topArc(); for (const b of l) if (b !== top && !(view && view.b === b)) coin(b); if (over) { topArc(); for (const b of l) if (b.fall > 0 && b !== top) coin(b); }
   if (!l.length && !top && drawer < .3) { x.globalAlpha = 1 - drawer * 3; word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }
   if (top) coin(top); if (view) addresses(); x.restore();
 }
 function tick(dt) {
-  const up = drag && drag.moved || demo; hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); drawer = clamp(drawer + (open && !up ? dt / .3 : -dt / .3), 0, 1); if (peek > 0 || peeking > 0) { peeking -= dt; peek = clamp(peek + (peeking > 0 && !up ? dt / .25 : -dt / .3), 0, 1); }
+  const up = drag && drag.moved || demo || all.some(b => !b.out && b.sink > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); drawer = clamp(drawer + (open && !up ? dt / .3 : -dt / .3), 0, 1); if (peek > 0 || peeking > 0) { peeking -= dt; peek = clamp(peek + (peeking > 0 && !up ? dt / .25 : -dt / .3), 0, 1); }
   for (const b of all) b.lit = clamp(b.lit + ((drag && drag.b === b) || b.leave || (view && view.b === b && !view.back) ? dt / .1 : -dt / .15), 0, 1);
   for (const b of all) if (b.leave && (b.leave -= dt) <= 0) { b.leave = 0; putBack(b); }
   if (view) { view.e += view.back ? -dt / .56 : dt / .33; if (view.e > 1) view.e = 1; if (view.e <= 0) { view = null; } else if (!view.pull) view.p = near(view.p, view.to, 11, dt); }
-  else { show(dt); world(dt); } place(dt); draw();
+  else { show(dt); world(dt, MAIN); if (open) { const d = near(depth, deep(), 7, dt); if (Math.abs(d - depth) > 2e-4 || drawer < 1) wake(DRAWER); depth = d; world(dt, DRAWER); } } place(dt); draw();
 }
 let peeking = 0, last = 0;
 const loop = t => { tick(clamp((t - last) / 1000, .001, .033)); last = t; requestAnimationFrame(loop); };
@@ -201,7 +203,7 @@ cv.addEventListener('pointerdown', v => {
   if (drag || view && view.pull) return; const [px, py] = at(v); touched = true; if (demo) { demo = null; wake(); }
   if (view) { if (view.e < 1 || view.back) return; view.pull = { id: v.pointerId, y: py, y0: py, p: view.p, h: [[v.timeStamp, py]] }; cv.setPointerCapture(v.pointerId); return; }
   const inTop = py < lip() - ARC.r + Math.sqrt(Math.max(0, ARC.r ** 2 - px * px)) + .06, near2 = l => l.map(b => [Math.hypot(b.x - px, b.y - py) - b.r, b]).filter(q => q[0] < .05).sort((a, b) => a[0] - b[0]).map(q => q[1])[0];
-  let b = null; if (inTop && holeness() > .5) b = near2(ins().filter(q => !q.leave)); if (!b && !(inTop && drawer > .5)) b = near2(outs());
+  let b = null; if (inTop && drawer > .5) b = near2(ins().filter(q => !q.leave)); if (!b && !(inTop && drawer > .5)) b = near2(outs());
   drag = { id: v.pointerId, b: b || {}, none: !b, top: inTop, x0: px, y0: py, moved: false, h: [[v.timeStamp, px, py, 0]] }; cv.setPointerCapture(v.pointerId);
   if (b) { drag.ox = px - b.x; drag.oy = py - b.y; }
 });
@@ -222,8 +224,8 @@ function up(v) {
     view.to = clamp(Math.abs(s) > .8 ? Math.round(q.p) + Math.sign(s) * Math.max(1, Math.round(Math.abs(view.p - q.p))) : Math.round(view.p), 0, 9); return; }
   if (!drag || drag.id !== v.pointerId) return; const { b, moved, none, top } = drag, h = drag.h.filter(e => v.timeStamp - e[0] < 90); drag = null;
   if (!moved) { if (v.type === 'pointercancel') return;
-    if (none) { if (top && ins().length) open = !open; else if (top) peeking = 1.8; else open = false; }
-    else if (!b.out) { if (drawer > .5) b.leave = .22; else open = true; }   // a tap turns its colors round, and it goes back
+    if (none) { if (top && ins().length) open ? open = false : openUp(); else if (top) peeking = 1.8; else open = false; }
+    else if (!b.out) { b.leave = .22; }   // a tap turns its colors round, and it goes back
     else if (open) open = false; else { view = { b, e: 0, p: 0, to: 0 }; }
     return; }
   b.vx = b.vy = b.w = 0; if (h.length > 1) { const o = h[0], z = h[h.length - 1], s = Math.max(.016, (z[0] - o[0]) / 1000), c = Math.min(1, 6.3 / (Math.hypot(z[1] - o[1], z[2] - o[2]) / s || 1)); b.vx = (z[1] - o[1]) / s * c; b.vy = (z[2] - o[2]) / s * c; b.w = clamp((z[3] - o[3]) / s, -12, 12); }

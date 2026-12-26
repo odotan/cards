@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 26e2980ab78911538b0ca91a77c755a701a425a4e3fe37ee3b62914d09933d93 */
+/* SHA-256 of shared/styles.js: 548281d5a038edfcb4fe14eeeb2b48c1f8f7f5d11fef1385cff41f0d49e960b1 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -19,25 +19,23 @@
 #define STY_MO_GLIDE_BY_INERTIA { 0.5000f, 0.7500f, 1.0000f, 1.4000f, 2.0000f }
 #define STY_MARBLE_STATE_OPA 191   /* a toggle's state under its name */
 #define STY_MARBLE_MAX_R 76
-#define STY_CAR_CARD_R 126   /* 0.7 of the circle's radius */
-#define STY_CAR_CARD_Y -24   /* -0.1333 of the circle's radius */
-#define STY_CAR_TURN 220   /* 1.2222 of the circle's radius */
-#define STY_CAR_HEAD_Y -96   /* -0.5333 of the circle's radius */
-#define STY_CAR_LOGO 22   /* 0.1222 of the circle's radius */
-#define STY_CAR_CODE_Y -22   /* -0.1222 of the circle's radius */
-#define STY_CAR_CODE 112   /* 0.6222 of the circle's radius */
-#define STY_CAR_TEXT_Y 44   /* 0.2444 of the circle's radius */
-#define STY_CAR_LINE3 19   /* 0.1056 of the circle's radius */
-#define STY_CAR_LINE4 16   /* 0.0889 of the circle's radius */
-#define STY_CAR_ARROW_IN 9   /* 0.05 of the circle's radius */
-#define STY_CAR_MARBLE_R 21   /* 0.1167 of the circle's radius */
-#define STY_CAR_SWIPE_X 112   /* 0.62 of the circle's radius */
-#define STY_CAR_SWIPE_Y 130   /* 0.72 of the circle's radius */
-#define STY_CAR_ROWS4 { 0.285f, 0.265f, 0.240f, 0.210f }
-#define STY_CAR_SETTLE_MS 220
-#define STY_COIN_COLOURS { 0xF7931A, 0x627EEA, 0xA9B4C2, 0x9945FF, 0xEB0029, 0xC2A633, 0xB8C0CC, 0xF4B728, 0x345D9D, 0x00EC97, 0x8F93B8, 0xC4C4C4, 0x70C7BA, 0x15BDFF, 0x008CE7, 0x33FF99 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
-#define STY_COIN_LIGHT 200
-#define STY_COIN_CONTRAST 7.0f
+#define STY_ADR_UP_Y -165   /* -0.915 of the circle's radius */
+#define STY_ADR_HEAD_Y -142   /* -0.79 of the circle's radius */
+#define STY_ADR_LOGO 22   /* 0.1222 of the circle's radius */
+#define STY_ADR_CODE_TOP -126   /* -0.7 of the circle's radius */
+#define STY_ADR_CODE_BOTTOM 22   /* 0.12 of the circle's radius */
+#define STY_ADR_TEXT_Y 31   /* 0.17 of the circle's radius */
+#define STY_ADR_LINE3 19   /* 0.1056 of the circle's radius */
+#define STY_ADR_LINE4 16   /* 0.0889 of the circle's radius */
+#define STY_ADR_DOWN_Y 101   /* 0.56 of the circle's radius */
+#define STY_ADR_MARBLE_R 21   /* 0.1167 of the circle's radius */
+#define STY_ADR_PAGE 270   /* 1.5 of the circle's radius */
+#define STY_ADR_TURN_AT 0.20f
+#define STY_ADR_SETTLE_MS 220
+#define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
+#define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
+#define STY_COIN_INVERSE { { 0xFFFFFF, 0xD78017 }, { 0xFFFFFF, 0x627EEA }, { 0xFFFFFF, 0x23292F }, { 0xFFFFFF, 0x9945FF }, { 0xFFFFFF, 0xDC062B }, { 0xFFFFFF, 0xAB922D }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xFFFFFF, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xFFFFFF, 0x2E3148 }, { 0xFFFFFF, 0x2D2DF1 }, { 0xFFFFFF, 0x5BA197 }, { 0xFFFFFF, 0x129FD6 }, { 0xFFFFFF, 0x008DE4 }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
+#define STY_COIN_ADDRESS { { 0xF7931A, 0x2C1A05 }, { 0xECF0FC, 0x5067C0 }, { 0xE5E5E6, 0x23292F }, { 0xF3E9FF, 0x8A3EE6 }, { 0xFBE1E6, 0xCF0628 }, { 0xC2A633, 0x231E09 }, { 0xFDDA24, 0x2E2706 }, { 0xF4B728, 0x2C2107 }, { 0xE7ECF3, 0x345D9D }, { 0x00EC97, 0x002A1B }, { 0xE6E6E9, 0x2E3148 }, { 0xE6E6FD, 0x2D2DF1 }, { 0x70C7BA, 0x142421 }, { 0x15BDFF, 0x04222E }, { 0x008DE4, 0x001929 }, { 0x33FF99, 0x1C2731 } }   /* its address screen: fill, ink */
 #define STY_WHEEL_STEP_DEG 55.000f
 #define STY_WHEEL_SEEN_DEG 80.000f
 #define STY_WHEEL_END_SIZE 0.500f

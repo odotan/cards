@@ -122,7 +122,7 @@
   const FALL_ROW = oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), PULL_ROW = oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), ELASTIC_ROW = tenths('elastic', '');
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   // One wheel part for every number wheel: where its rows sit, how it is drawn, and how a finger turns it
-  const CAR = ST.carousel || { step_deg: 42 }, WH = { step: 50, label_px: 15, label_lh: 18, top: 100, row: 72, hit: 80, half: 30 };
+  const WH = { step: 50, label_px: 15, label_lh: 18, top: 100, row: 72, hit: 80, half: 30 };
   const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.label.length ? WE.rows.wheel_x * 195 * k() : 0);   // beside its words, or in the middle
@@ -454,7 +454,7 @@
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405 (Ofir 09:38): changing a word of the poem, in js/circle-poem.js
   const PART = {
-    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, drum: (...a) => drum(...a), turned: CW.turned, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, drum: (...a) => drum(...a), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
     open: n => { const t = theme(); go(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
     wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2,
@@ -711,13 +711,14 @@
   // the zoom goes into that marble. A screen never picks a colour of its own; one opened by the app itself (after a
   // question, say) takes the colour of the last marble pressed. Back restores the colour the earlier screen had.
   let lastPress = null;
+  const opens = b => b.into || shownColour(b);              // the colours of the screen it opens: its own, or a coin's address screen's
   const shownColour = b => b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c);
   function press(b) {
     if (b.eaten) return; if (b.back && cur.arcGo && b.at > W / 2 + ARC.split * D / 2) { cur.arcGo.act(); return; }
-    if (!b.back) lastPress = shownColour(b);
+    if (!b.back) lastPress = opens(b);
     if (b.go && b.pre && !grow && !shrink) b.pre();
     if (b.go && !calm && !b.back) { if (grow || shrink) return; b.vx = b.vy = 0; grow = { b, t: 0, rT: Dmax(S[b.go]().zoom) / 2 }; return; }
-    if (b.go) go(b.go, shownColour(b)); else if (b.act) b.act();
+    if (b.go) go(b.go, opens(b)); else if (b.act) b.act();
   }
 
   // v1.1.403 (Ofir 09:19): Add coins is a tunnel, as on the puck: a coin you drag onto it or throw at it goes in, and is
@@ -802,7 +803,7 @@
       if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
-      if (cur && cur.block && !b.out) {   // a round card stands in the middle: the marbles rest under it, never on it
+      if (cur && cur.block && !b.out) {   // an address stands in the middle: the marbles rest under it, never on it
         const q = cur.block, ux = b.x - cx, uy = b.y - cy - q.y * R, u = Math.hypot(ux, uy) || 1, in2 = q.r * R + b.r + 4 - u;
         if (in2 > 0 && uy > 0) { const nx = ux / u, ny = uy / u, m = Math.min(k(), in2), v = b.vx * nx + b.vy * ny; b.x += nx * m; b.y += ny * m; if (v < 0) { b.vx -= 1.3 * v * nx; b.vy -= 1.3 * v * ny; } b.touch = b.lay = true; } }
     }
@@ -1030,8 +1031,8 @@
       if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       let ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { x.save(); x.translate(b.x, b.y); x.scale(b.eaten, b.eaten); x.translate(-b.x, -b.y); }
-      const [paper, ink0] = b.pair || b.shown || P[ci], pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
-      const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0; const zf = za ? (alike(pairOf(tints[stack.length - 1])[0], paper) ? pairOf(tints[stack.length - 1])[1] : pairOf(tints[stack.length - 1])[0]) : null; if (za) zoomArc(b, r, zf, za, true);   // the next screen's arc leads back here, so it has this screen's colour
+      const za = cam && b === cam.m && b.go ? Math.min(1, cam.e) : 0, [paper0, ink0] = b.pair || b.shown || P[ci], paper = za && b.into ? '#' + hx(paper0).map((v, i) => hex2(v + (hx(b.into[0])[i] - v) * za)).join('') : paper0, pc = hx(paper), ink = b.quiet ? mix(pc, hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
+      const zf = za ? (alike(pairOf(tints[stack.length - 1])[0], paper) ? pairOf(tints[stack.length - 1])[1] : pairOf(tints[stack.length - 1])[0]) : null; if (za) zoomArc(b, r, zf, za, true);   // the next screen's arc leads back here, so it has this screen's colour
       x.save(); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); x.restore(); if (za) zoomArc(b, r, zf, za);
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
@@ -1059,7 +1060,7 @@
       if (grow && grow.back) { grow.t -= raw / .2; if (grow.t <= 0) grow = null; }
       else if (grow && !grow.manual) {
         grow.t = Math.min(1, grow.t + raw * 1000 / ZM.open_ms); const g = grow.b;
-        if (grow.t >= 1) { const name = g.go, c = shownColour(g); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
+        if (grow.t >= 1) { const name = g.go, c = opens(g); grow = null; cameIn = true; go(name, c); }   // v1.1.374: the screen takes the colour the marble showed
       }
       if (shrink) { shrink.t = Math.min(1, shrink.t + raw * 1000 / ZM.back_ms); if (shrink.p0) { const q = Math.min(1, backLeft(shrink) / Math.min(1, shrink.e0)); panX = shrink.p0[0] * q; panY = shrink.p0[1] * q; } if (shrink.t >= 1) { shrink = null; panX = panY = 0; } }
       if (cur.live && !grow && !shrink && !custom && cur.live() !== seenLive) sync();
@@ -1119,7 +1120,7 @@
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
   // A quick tap on empty space, or on a marble, followed by another within 0.3 s is a double tap: it zooms in and presses nothing
-  let custom = null;   // v1.1.403: a finger on something a screen turns itself, as the address carousel
+  let custom = null;   // v1.1.403: a finger on something a screen moves itself, as the addresses
   let blank = null, lastTap = 0, pendingPress = null;
   function zoomOut() { if (stack.length > 1) goBack(); else setZoom(uz / (1 + tapStep() / 100)); }
   // v1.1.390 (Ofir 04:23): a double tap zooms smoothly, centred on where you tapped, with the same easing and time as the

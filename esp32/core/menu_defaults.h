@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 1765fc97ee09f51c7fd053927fca65736b455fd1483d910dedefdcaec4d9e05f */
+/* SHA-256 of shared/menu.js: 938f84890ca65a6f6c369f17325edcb83e74c7ec157ee50037147fb5f800e24b */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>

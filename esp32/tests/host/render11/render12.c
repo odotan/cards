@@ -325,8 +325,8 @@ int main(void) {
     watch_key(NULL); shot("16-watch-key");
     menu_arg = 0; screen_address((lv_event_t *)1); shot("17-card-btc");
     menu_arg = 12; screen_address((lv_event_t *)1); shot("17b-card-kaspa");
-    addr_index = 2; addr_pick = (1u << 0) | (1u << 1) | (1u << 3); addr_coin = 0; card_show(); shot("17d-card-arrows");  shot("17g-card-big-qr"); screen_addresses(NULL); shot("17e-addr-picked"); screen_pick_coins(NULL); shot("17f-choose-coins"); addr_pick = 0; addr_index = 0;
-    menu_arg = 3; screen_address((lv_event_t *)1); addr_index = 4; card_show(); shot("17c-card-sol-5");
+    addr_index = 2; addr_pick = (1u << 0) | (1u << 1) | (1u << 3); addr_coin = 0; address_show(); shot("17d-card-arrows");  shot("17g-card-big-qr"); screen_addresses(NULL); shot("17e-addr-picked"); screen_pick_coins(NULL); shot("17f-choose-coins"); addr_pick = 0; addr_index = 0;
+    menu_arg = 3; screen_address((lv_event_t *)1); addr_index = 4; address_show(); shot("17c-card-sol-5");
     key_warning(NULL); shot("18-key-warning");
     key_show(NULL); shot("18b-key-back");
     menu_arg = 3; screen_address((lv_event_t *)1); key_show(NULL); shot("18c-key-back-sol");

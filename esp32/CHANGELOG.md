@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.417 (2026-12-26)
+
+An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors, as in web app 1.1.417.
+
+- Tap a coin and the whole screen is that coin's: the QR code, a quarter bigger than before, and all the letters of the address, with no circle round them. Swipe up for the next address, down for the one before; a small arrow shows where there are more.
+- The coins have the colors of their official logos (docs/coin-colors.json), and Add coins turns a tapped one to its inverse. An address screen is always dark on light, so that every phone reads the code.
+- The round cards that turned are gone, with their code. Sizes and colors: shared/styles.js addresses and coin_colours.
+
 ## v1.1.416 (2026-12-26)
 
 He can wear a jacket, a shirt and a tie, and Face is one page of check boxes, as in web app 1.1.416, from the same shared files (boxes in shared/menu.js face, shapes in shared/styles.js clothes and checks).

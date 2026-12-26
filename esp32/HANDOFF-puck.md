@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.416)
+# Puck firmware: handoff (2026-12-26, after v1.1.417)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.416, one commit, web + esp32/,
-  release/puck-v1.1.416.bin, sha256 6fbf86cd9c634c07f2d1e4b4c2f76ac2b7bad0ddec564f9bb0835cf425e9bcb1.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.417, one commit, web + esp32/,
+  release/puck-v1.1.417.bin, sha256 69b35a0234cb2edf631cb4ea034155fb5f438e76f703dfdcb98c063643b4bade.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,10 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.417 changed
+- Addresses: ap_* in ui.c and paintAddress/grabAddress/sheet in js/circle-wallet.js, sizes in shared/styles.js addresses. Three pages drawn once and moved by whole pixels. The round cards (cr_*) are gone.
+- Coin colors: shared/styles.js coin_colours has fill, ink, inverse, address and source for each coin. A marble's into is the color of the screen it opens, and the zoom goes from one to the other.
 
 ## What 1.1.416 changed
 - Face page: check_make/check_draw in ui.c and drawChecks/grabCheck in js/circle.js draw any page of check boxes (shared/menu.js checks, shared/styles.js checks). face_on(k) and HE.has() count Smile as a mouth.

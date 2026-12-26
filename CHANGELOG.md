@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.417 (2026-12-26)
+An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors.
+
+- Tap a coin and the whole screen is that coin's: the QR code, bigger than before, and all the letters of the address, with no circle round them (Ofir 02:21). Swipe up for the next address, down for the one before (02:23). A small arrow shows where there are more. Another coin is one Back away.
+- The code moves with the finger and always rests on whole pixels.
+- The coins have the colors of their official logos, all 16, and Add coins turns a tapped one to its inverse (Ofir 02:19 and 02:38). Where each color is from is in shared/styles.js.
+- An address screen is always dark on light, so that every phone reads the code.
+- The round cards that turned sideways and up and down are gone, with their code and settings.
+- Puck 1.1.417 has the same screens and colors: esp32/release/puck-v1.1.417.bin (sha256 69b35a0234cb2edf631cb4ea034155fb5f438e76f703dfdcb98c063643b4bade).
+
 ## v1.1.416 (2026-12-26)
 He can wear a jacket, a shirt and a tie, and Face is one page of check boxes.
 

@@ -6,7 +6,7 @@
   Phone-first screen. It loads the same files as index.html and drives the
   same generator, hidden, so the same phrase gives the same seed. Addresses
   use the coin list from index.html (Bitcoin native segwit by default), with
-  the last number of each coin's path counting up: address 1, 2, 3 and on. Swipe sideways for the next address; more load as you go.
+  the last number of each coin's path counting up: address 1, 2, 3 and on. Swipe up for the next address.
 
   index.html notes follow.
 
@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.416';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.417';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
