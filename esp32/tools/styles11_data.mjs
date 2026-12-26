@@ -22,6 +22,8 @@ for (const n of ['throw_real', 'throw_hard', 'throw_max', 'rest_hop', 'rest_drag
 for (const n of ['settle_falls', 'settle_drag', 'glide_by_inertia']) o.push(`#define STY_MO_${n.toUpperCase()} ${FA(MO[n], n)}`);
 o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marble.state_ink') * 255)}   /* a toggle's state under its name */`);
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
+{ const Q = S.opening; for (const k of ['ring_ms', 'drop_ms', 'grow_ms', 'gravity', 'swell_px', 'swell_ms', 'slide_ms', 'from', 'speed', 'home_px']) o.push(`#define STY_OPEN_${k.toUpperCase()} ${num(Q[k], 'opening.' + k).toFixed(3)}f`);   /* the opening */
+  for (const k of ['grow', 'split_ms']) o.push(`#define STY_OPEN_${k.toUpperCase()} { ${Q[k].map(v => num(v, 'opening.' + k).toFixed(3) + 'f').join(', ')} }`); }
 const C = S.addresses;    /* an address straight on its coin's colour (Ofir 2026-12-26 02:21) */
 for (const k of ['up_y', 'head_y', 'logo', 'code_top', 'code_bottom', 'text_y', 'line3', 'line4', 'down_y', 'marble_r', 'page']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
@@ -87,12 +89,14 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
 }
 { const C = S.clothes, K = S.checks; if (!C || !K) throw new Error('no clothes or checks in styles.js');   // what he can wear, and a page of check boxes (Ofir 2026-12-26 02:09)
-  const f = v => num(v, 'clothes').toFixed(3) + 'f', part = ['shirt', 'tie', 'jacket'], tone = ['light', 'dark', 'tie', 'tie_line'], at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, P = [], L = [];
-  const add = (l, pts) => { L.push(`{ ${at(part, l.part)}, ${l.without ? at(part, l.without) : -1}, ${at(['fill', 'line', 'dots'], l.kind)}, ${at(tone, l.tone)}, ${l.edge ? at(tone, l.edge) : -1}, ${pts.length}, ${P.length}, ${f(l.w || C.edge)} }`); P.push(...pts); };
-  for (const l of C.layers) { const m = l.pts.map(([u, v]) => [-u, v]); if (l.form === 'whole') add(l, l.pts.concat(m.slice(1, -1).reverse())); else { add(l, l.pts); if (l.form === 'pair') add(l, m); } }
-  o.push('/* his clothes: shared/styles.js clothes says what each number is; a layer is part, without, kind (fill, line, dots), tone, edge, points, first point, width */');
-  for (const k of ['px', 'gap', 'w', 'top', 'h', 'edge']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(C[k])}`);
-  o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
+  const f = v => num(v, 'clothes').toFixed(3) + 'f', part = C.parts, tone = ['light', 'dark', 'tie', 'tie_line', 'ink', 'page'], at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, P = [], L = [];
+  const add = (l, pts) => { L.push(`{ ${at(part, l.part)}, ${l.without ? at(part, l.without) : -1}, ${at(['fill', 'line', 'dots', 'curve'], l.kind)}, ${at(tone, l.tone)}, ${l.edge ? at(tone, l.edge) : -1}, ${pts.length}, ${+(l.unit === 'eye')}, ${P.length}, ${f(l.w || C.edge)} }`); P.push(...pts); };
+  for (const l of C.layers) { const m = l.pts.map(([u, v, w]) => [-u, v, w]); if (l.form === 'whole') add(l, l.pts.concat(m.slice(1, -1).reverse())); else { add(l, l.pts); if (l.form === 'pair') add(l, m); } }
+  o.push('/* what he wears: shared/styles.js clothes says what each number is; a layer is part, without, kind (fill, line, dots, curve), tone, edge, points, unit, first point, width; a point is across, down, and from where */');
+  o.push(`#define STY_CLOTHES_PARTS { ${part.map(p => JSON.stringify(p)).join(', ')} }`); o.push(`#define STY_CLOTHES_PARTS_N ${part.length}`);
+  for (const k of ['px', 'gap', 'edge', 'crown']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(C[k])}`);
+  o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])}, ${p[2] === undefined ? 1 : p[2]} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
+  o.push(`#define STY_CHECK_SHOW ${K.show}`);
   o.push(`#define STY_CHECK_COLS ${K.cols}`); o.push(`#define STY_CHECK_X { ${K.x.map(v => Math.round(v * R)).join(', ')} }`); o.push(`#define STY_CHECK_Y ${Math.round(K.y * R)}`); o.push(`#define STY_CHECK_ROW ${f(K.row * R)}`);
   for (const k of ['box', 'radius', 'line', 'gap']) o.push(`#define STY_CHECK_${k.toUpperCase()} ${px(K[k], k)}`); o.push(`#define STY_CHECK_MARK { ${K.mark.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`);
 }

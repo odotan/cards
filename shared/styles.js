@@ -51,6 +51,21 @@ window.SHARED_STYLES = {
   "gap": 8,
   "look": "outline ring and a left chevron in the screen's writing colour"
  },
+ "opening": {
+  "ring_ms": 900,
+  "drop_ms": 700,
+  "grow_ms": 2000,
+  "grow": [12, 12.7],
+  "gravity": 1100,
+  "swell_px": 34,
+  "swell_ms": 2400,
+  "split_ms": [650, 1250],
+  "slide_ms": 550,
+  "from": 0.35,
+  "speed": 80,
+  "home_px": 130,
+  "note": "The puck's opening (the web app has none). Ofir 2026-12-26 02:34: 'slow that animation down slightly so that it doesn't look like things coming out of nowhere, but like I can sort of follow what's happening', 02:50: 'slow enough to actually really emphasize that this is just a bunch of physical circles that are sliding in and out'. The ring draws itself in ring_ms, the ball falls from drop_ms on, under gravity (px a second squared), and rests on the ring. From grow_ms the ring grows by grow[0] * t + grow[1] * t * t px, t in seconds, until it is the screen's edge, and the ball inside it swells by swell_px and back once in swell_ms. split_ms after grow_ms each coloured ball slides out from behind the ball, for slide_ms, from that part of its size to all of it, and moves on by itself at speed px a second. At the edge the balls become Home's marbles where they are, each in its own colour (the coloured ones Create a wallet and I have a wallet, the first Settings), growing home_px a second, and the eyes open"
+ },
  "outer_circle": {
   "scale": 10,
   "edge": "base_dark",
@@ -319,7 +334,8 @@ window.SHARED_STYLES = {
   "note": "His face (Ofir 2026-12-25 11:49: 'can we give him some eyebrows... a mouth or a sort of a nose... optionally like in the settings', 11:50 'eyelashes', 12:19 'yes do all'). Everything but the first four is in radii of an eye from its middle, down being more; the drawing is docs/faces-preview.html's face(). eye_px is an eye's radius and eye_y its middle from the circle's top, both in the 390 (web) and 360 (puck) unit; with brows or lashes he sits lower, top_gap under the edge, and with a nose or a mouth the eyes get smaller so that all of him fits room. brow, lash, nose and mouth are drawn when their setting is on. bl and br: how high the left and right brow go; mw, mc, mo: how wide the mouth is, how much it smiles, how open. Lashes fan round the open eye and hang from the lid when it is shut. moods: the faces he makes, each the numbers that differ from rest: hear while the puck listens, work while something takes time, good when it went well, care before something that can't be undone and when something failed, huh when a sound was not understood. px, py: where he looks, in parts of look; pr: his pupils; low: cheeks up under the eyes; tilt: brows down (or up) toward the middle; mx: the mouth to the side; wave: the mouth moves. He goes from one face to another at follow a second. On a screen of words he sits over the title, which keeps title_gap from him. bar: what he stretches out into to tell something short, his face and the words in one pill: y is its middle from the circle's top on Home, h how high (low_h where there is less room), eye_px and room his size in it (room in a bar of the full h, less in a lower one), face_w his width in radii of an eye, pad and gap round the words, line its edge, ring the line that fills round it with ring_rest for the part to come, speed how fast it opens, hold_ms how long news on Home stays, edge_gap the least room to the circle's edge. It never covers a title, a marble or anything to read. small: the two eyes in the bottom arc of a screen whose Back leads Home, r in parts of the arrow's height"
  },
  "clothes": {
-  "px": 11, "gap": 3, "w": 4.15, "top": -0.25, "h": 4.85, "edge": 0.13,
+  "parts": ["shirt", "tie", "jacket", "headphones", "earphones", "earbuds"],
+  "px": 11, "gap": 3, "edge": 0.13, "crown": 0.75,
   "layers": [
    { "part": "shirt", "kind": "fill", "form": "whole", "tone": "light", "edge": "dark", "pts": [[0, 0.3], [0.9, 0.3], [2.9, 0.95], [3.4, 1.3], [3.65, 2], [3.7, 4.2], [0, 4.35]] },
    { "part": "shirt", "kind": "dots", "form": "one", "tone": "dark", "w": 0.26, "without": "tie", "pts": [[0, 1.5], [0, 2.45], [0, 3.4]] },
@@ -328,13 +344,24 @@ window.SHARED_STYLES = {
    { "part": "shirt", "kind": "fill", "form": "pair", "tone": "light", "edge": "dark", "pts": [[0.72, -0.1], [0.98, 0.42], [0.62, 1.4], [0, 0.55]] },
    { "part": "jacket", "kind": "fill", "form": "pair", "tone": "dark", "edge": "light", "pts": [[1.2, 0.28], [3.05, 0.95], [3.6, 1.3], [3.92, 2], [4, 4.25], [0, 4.45], [0, 3.3]] },
    { "part": "jacket", "kind": "line", "form": "pair", "tone": "light", "w": 0.13, "pts": [[1.2, 0.28], [2.05, 1.5], [1.58, 1.75], [1.78, 2.05], [0, 3.3]] },
-   { "part": "jacket", "kind": "dots", "form": "one", "tone": "light", "w": 0.26, "pts": [[0.36, 3.7]] }
+   { "part": "jacket", "kind": "dots", "form": "one", "tone": "light", "w": 0.26, "pts": [[0.36, 3.7]] },
+   {"part": "headphones", "kind": "curve", "form": "one", "tone": "ink", "edge": "page", "unit": "eye", "w": 0.27, "pts": [[2.95, -0.5, 0], [2.95, -0.1, 2], [1.75, -0.5, 2], [0, -0.5, 2], [-1.75, -0.5, 2], [-2.95, -0.1, 2], [-2.95, -0.5, 0]]},
+   {"part": "headphones", "kind": "fill", "form": "pair", "tone": "ink", "edge": "page", "pts": [[3.03, -0.83, 0], [3.25, -0.77, 0], [3.41, -0.61, 0], [3.47, -0.39, 0], [3.47, 0.63, 0], [3.41, 0.85, 0], [3.25, 1.01, 0], [3.03, 1.07, 0], [2.87, 1.07, 0], [2.65, 1.01, 0], [2.49, 0.85, 0], [2.43, 0.63, 0], [2.43, -0.39, 0], [2.49, -0.61, 0], [2.65, -0.77, 0], [2.87, -0.83, 0]]},
+   {"part": "headphones", "kind": "line", "form": "pair", "tone": "page", "unit": "eye", "w": 0.1, "pts": [[2.72, -0.62, 0], [2.72, 0.86, 0]]},
+   {"part": "earphones", "kind": "curve", "form": "pair", "tone": "light", "edge": "dark", "unit": "eye", "w": 0.15, "pts": [[2.78, 0.7, 0], [2.78, 1.7, 0], [1.9, 1.7, 1], [0.3, 2.6, 1], [0, 3.4, 1]]},
+   {"part": "earphones", "kind": "curve", "form": "one", "tone": "light", "edge": "dark", "unit": "eye", "w": 0.15, "pts": [[0, 3.4, 1], [0, 4.1, 1], [0.7, 4.1, 1], [0.55, 4.8, 1]]},
+   {"part": "earphones", "kind": "line", "form": "pair", "tone": "light", "edge": "dark", "unit": "eye", "w": 0.3, "pts": [[2.78, 0.1, 0], [2.78, 0.78, 0]]},
+   {"part": "earphones", "kind": "fill", "form": "pair", "tone": "light", "edge": "dark", "pts": [[3.12, 0.02, 0], [3.08, 0.21, 0], [2.97, 0.36, 0], [2.81, 0.45, 0], [2.63, 0.45, 0], [2.47, 0.36, 0], [2.36, 0.21, 0], [2.32, 0.02, 0], [2.36, -0.17, 0], [2.47, -0.32, 0], [2.63, -0.41, 0], [2.81, -0.41, 0], [2.97, -0.32, 0], [3.08, -0.17, 0]]},
+   {"part": "earphones", "kind": "dots", "form": "pair", "tone": "dark", "unit": "eye", "w": 0.26, "pts": [[2.72, 0.0, 0]]},
+   {"part": "earbuds", "kind": "line", "form": "pair", "tone": "light", "edge": "dark", "unit": "eye", "w": 0.38, "pts": [[2.95, 0, 0], [2.82, 1.0, 0]]},
+   {"part": "earbuds", "kind": "fill", "form": "pair", "tone": "light", "edge": "dark", "pts": [[3.2, -0.05, 0], [3.15, 0.13, 0], [3.03, 0.28, 0], [2.84, 0.36, 0], [2.64, 0.36, 0], [2.45, 0.28, 0], [2.33, 0.13, 0], [2.28, -0.05, 0], [2.33, -0.23, 0], [2.45, -0.38, 0], [2.64, -0.46, 0], [2.84, -0.46, 0], [3.03, -0.38, 0], [3.15, -0.23, 0]]},
+   {"part": "earbuds", "kind": "dots", "form": "pair", "tone": "dark", "unit": "eye", "w": 0.2, "pts": [[2.86, -0.1, 0]]}
   ],
-  "note": "What he can wear (Ofir 2026-12-26 02:08: 'maybe we can give him like a tie and a suit and maybe a shirt', 02:09: 'add options to add a suit like to add a jacket, a shirt, and tie'): our own flat drawing, each part on its own or with any other. px: one unit of the points on the 360 (puck) and 390 (web) circle; the origin is his neck, gap under his face, down being more; w, top and h: the box they fill. layers are drawn in order: form whole is half a shape, mirrored and closed; pair is a shape and its mirror; one is as it is. tone light and dark are the screen's own two colours, whichever is which, so a shirt is always the light one and a jacket the dark one and no other colour comes in; tie is dark over a shirt and otherwise the colour that shows on the page. edge: a thin line of that tone round the shape. He wears them on Home, behind the marbles, and on Display > Face; not while the bar is open and not over a title, where there is no room"
+  "note": "What he can wear (Ofir 2026-12-26 02:08: 'maybe we can give him like a tie and a suit and maybe a shirt', 02:09: 'add options to add a suit like to add a jacket, a shirt, and tie'): our own flat drawing, each part on its own or with any other. px: one unit of the points on the 360 (puck) and 390 (web) circle; the origin is his neck, gap under his face, down being more. For his ears (Ofir 02:34: big headphones, wired earphones and wireless earbuds, 'a very simplistic drawing'; one pair at a time) a point's third number says where it is measured from: 0 in radii of an eye from between the eyes, 1 from his neck, 2 in radii of an eye from the top of his face, with brows and lashes; unit eye gives w in radii of an eye; crown is the room the headphones' band takes over his face; A curve bends toward its points, from the first to the last; ink and page are the colour that shows on the page, and the page's own. layers are drawn in order: form whole is half a shape, mirrored and closed; pair is a shape and its mirror; one is as it is. tone light and dark are the screen's own two colours, whichever is which, so a shirt is always the light one and a jacket the dark one and no other colour comes in; tie is dark over a shirt and otherwise the colour that shows on the page. edge: a thin line of that tone round the shape. He wears them on Home, behind the marbles, and on Display > Face; not while the bar is open and not over a title, where there is no room"
  },
  "checks": {
-  "cols": 2, "x": [-0.62, 0.15], "y": -0.12, "row": 0.225, "box": 22, "radius": 6, "line": 2, "gap": 10, "label_px": 16, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
-  "note": "A page of check boxes (Ofir 2026-12-26 02:09: 'one page with check boxes for the different elements'). x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle"
+  "cols": 2, "x": [-0.74, 0.1], "y": -0.13, "row": 0.21, "show": 4, "box": 22, "radius": 6, "line": 2, "gap": 10, "label_px": 16, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
+  "note": "A page of check boxes (Ofir 2026-12-26 02:09: 'one page with check boxes for the different elements'). x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. The boxes go row by row; more rows than show scroll up under him and fade out there, and the next row peeks out over the bottom arc. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle"
  },
  "eyelids": {
   "open_y": -1.25,

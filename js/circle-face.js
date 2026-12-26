@@ -9,10 +9,11 @@ window.CIRCLE_FACE = api => {
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
   const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.on('smile') ? F.smile : {}), ...(MOODS[n] || {}) });
   const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') || api.on('smile') });
-  const wears = () => ['shirt', 'tie', 'jacket'].filter(q => api.on(q));
+  const wears = () => CL.parts.filter(q => api.on(q));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits
-  function place(h, k) { const e = Math.min(F.eye_px, F.room / (top(h) + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + top(h) * e) * k }; }
+  // worn: he wears his things here, so the headphones' band needs its room over his face
+  function place(h, k, worn) { const up = top(h) + (worn && api.on('headphones') ? CL.crown : 0), e = Math.min(F.eye_px, F.room / (up + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + up * e) * k }; }
   /* cx, cy: between the eyes; e: an eye's radius; ink: the eyes' colour, dark: the pupils'; back: the page's own fill there, for the lids and for the thin
      line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
@@ -64,17 +65,20 @@ window.CIRCLE_FACE = api => {
     draw(x, L + fw / 2 + mx(3, 4, open) * k, my - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back);
     if (!from) x.restore(); return true;
   }
-  /* What he wears (shared/styles.js clothes): cx, y: his neck; c: one unit; ink: the eyes' colour, dark: the page's, back: the page's own fill there */
+  /* What he wears (shared/styles.js clothes): cx, y: his neck; c: one unit; ink: the eyes' colour, dark: the page's, back: the page's own fill there;
+     ey, e: the middle of his eyes and an eye's radius; h: what he has on his face */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
-  function dress(x, cx, y, c, on, ink, dark, back) {
-    const L = light(ink) > light(dark), tone = { light: L ? ink : back || dark, dark: L ? back || dark : ink }; tone.tie = on.includes('shirt') ? tone.dark : ink; tone.tie_line = on.includes('shirt') ? tone.light : back || dark;
+  function dress(x, cx, y, c, on, ink, dark, back, ey, e, h) {
+    const L = light(ink) > light(dark), page = back || dark, tone = { ink, page, light: L ? ink : page, dark: L ? page : ink }; tone.tie = on.includes('shirt') ? tone.dark : ink; tone.tie_line = on.includes('shirt') ? tone.light : page;
+    const at = ([u, v, w]) => w === 0 ? [cx + u * e, ey + v * e] : w === 2 ? [cx + u * e, ey + (v - top(h)) * e] : [cx + u * c, y + v * c];
     x.save(); x.lineCap = x.lineJoin = 'round';
-    for (const l of CL.layers) { if (!on.includes(l.part) || on.includes(l.without)) continue; const flip = l.pts.map(([u, v]) => [-u, v]);
+    for (const l of CL.layers) { if (!on.includes(l.part) || on.includes(l.without)) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]), wide = l.w * (l.unit === 'eye' ? e : c), rim = CL.edge * c;
       for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
-        x.fillStyle = x.strokeStyle = tone[l.tone];
-        if (l.kind === 'dots') { for (const [u, v] of pts) { x.beginPath(); x.arc(cx + u * c, y + v * c, l.w / 2 * c, 0, TAU); x.fill(); } continue; }
-        x.beginPath(); pts.forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](cx + u * c, y + v * c)); if (l.kind === 'line') { x.lineWidth = l.w * c; x.stroke(); continue; }
-        x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = CL.edge * c; x.stroke(); }
+        const q = pts.map(at); x.fillStyle = x.strokeStyle = tone[l.tone];
+        if (l.kind === 'dots') { for (const r of l.edge ? [rim, 0] : [0]) { x.fillStyle = tone[r ? l.edge : l.tone]; for (const [u, v] of q) { x.beginPath(); x.arc(u, v, wide / 2 + r, 0, TAU); x.fill(); } } continue; }
+        x.beginPath(); if (l.kind === 'curve') { x.moveTo(...q[0]); for (let i = 1; i < q.length - 1; i++) { const z = i === q.length - 2; x.quadraticCurveTo(...q[i], ...(z ? q[i + 1] : [(q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2])); } } else q.forEach((r, i) => x[i ? 'lineTo' : 'moveTo'](...r));
+        if (l.kind !== 'fill') { if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = wide + 2 * rim; x.stroke(); x.strokeStyle = tone[l.tone]; } x.lineWidth = wide; x.stroke(); continue; }
+        x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = rim; x.stroke(); }
       } }
     x.restore();
   }

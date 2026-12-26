@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.418 (2026-12-26)
+
+He can wear headphones, earphones or earbuds, as in web app 1.1.418, and the opening can be followed ball by ball.
+
+- The opening (Ofir 02:34 and 02:50): the ball falls slower, settles on the ring and drops into it; then each colored ball slides out from behind it, one after the other, growing as it comes. It takes about 4.4 seconds, a little over a second more than before.
+- The balls become Home's marbles where they are, in the same colors: the colored ones are Create a wallet and I have a wallet, the first one is Settings. They grow in half the speed, and his eyes open as Home arrives.
+- Face has three more check boxes: Headphones, Earphones and Earbuds, one pair at a time, all off to start with. The list scrolls under him.
+
 ## v1.1.417 (2026-12-26)
 
 An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors, as in web app 1.1.417.

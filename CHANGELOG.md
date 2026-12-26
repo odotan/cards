@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.418 (2026-12-26)
+He can wear headphones, earphones or earbuds, and the puck's opening can be followed ball by ball.
+
+- Settings > Display > Face has three more check boxes: Headphones, Earphones (with a cable) and Earbuds (Ofir 02:34). One pair at a time: checking one takes the other off. All off to start with. They go with every other part, the jacket and tie too.
+- The list of check boxes scrolls under him, and he stays where he is.
+- Puck 1.1.418 has the same: esp32/release/puck-v1.1.418.bin (sha256 c99641baa1b06e8ca5f6ee84daf1f37d96e7fcb6d79694091167c62e91c7f2f3). Its opening is slower too: see esp32/CHANGELOG.md.
+
 ## v1.1.417 (2026-12-26)
 An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors.
 

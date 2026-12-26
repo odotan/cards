@@ -12,8 +12,8 @@ main{margin:0 auto;padding:0 20px;display:grid;gap:18px;justify-items:center;tex
 h1{margin:0;font-size:20px;font-weight:600}
 p{margin:0;font-size:15px;text-wrap:balance}
 #s{position:relative;width:min(100%,400px,62svh);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#s.puck{border-radius:50%;box-shadow:0 0 0 9px var(--body)}
-#s.puck canvas{border-radius:50%}
+#s{border-radius:50%}#s.puck{box-shadow:0 0 0 9px var(--body)}
+#s canvas{border-radius:50%}
 canvas{touch-action:none;position:absolute;inset:0;width:100%;height:100%;display:block}
 #s button{position:absolute;min-width:0;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:15px}
@@ -25,46 +25,65 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 <h1>Map of circles</h1>
 <p>Tap a circle or drag it in. Swipe up to go back.</p>
 <div id="s" class="puck" role="group"><canvas id="c" aria-hidden="true"></canvas></div>
+<div class="row" id="speed" role="group" aria-label="How long a change takes"></div>
 <div class="row" id="size" role="group" aria-label="How far the circles peek in"></div>
 <div class="row" id="view" role="group" aria-label="View"></div>
 </main><script>
 {
 // ---------- the map: real puck screens, looks from shared/menu.js [pale, dark]; dark:1 turns the pair round
 const PAIR={Glacier:['#C8DDEA','#1C3340'],Burgundy:['#EAC8CF','#411A23'],Blue:['#C8D3EA','#1C2840'],Lavender:['#D7C8EA','#2C1C40'],Sage:['#DBEAC8','#31401C'],Citrus:['#F0EDC2','#494612'],Indigo:['#C8CCEA','#1C2040'],Silver:['#E3E4E5','#2E2C2E'],Starlight:['#F0E4D3','#2E3642']};
-const SPACE=PAIR.Blue[0];
+const SPACE='#727E95'; // half way between the two base blues, so that every circle, pale or dark, keeps its edge against it
 const N=(t,look,dark,kids=[])=>({t,c:PAIR[look][dark],i:PAIR[look][1-dark],kids});
-// at(angle, node, size): peeks in from the edge, degrees clockwise from the top. inn(x, y, r, node): fully inside, in radii.
-const at=(deg,n,mul=1)=>Object.assign(n,{deg,mul}),inn=(x,y,r,n)=>Object.assign(n,{x,y,r});
-const LOW=34,SIDE=68; // two options near the bottom: LOW degrees off the middle where nothing is below, SIDE where Back is
+// A circle needs only a size, the more important the bigger: rim(size, node) peeks in from the edge, inn(radius, node) is fully inside.
+// Nothing has a place of its own: gravity finds it, the same one every time.
+const rim=(mul,n)=>Object.assign(n,{mul}),inn=(size,n)=>Object.assign(n,{size});
 const root=N('Home','Blue',1,[
- at(0,N('Settings','Lavender',0,[
-  inn(-.42,-.24,.33,N('Colors','Citrus',0,[at(180+SIDE,N('My colors','Burgundy',1)),at(0,N('Palettes','Lavender',1)),at(180-SIDE,N('Make one','Glacier',0))])),
-  inn(.33,-.3,.34,N('Interaction','Glacier',1,[inn(-.4,-.12,.33,N('Fall time','Citrus',0)),inn(.36,-.22,.34,N('Elasticity','Burgundy',0)),inn(.03,.4,.28,N('Inertia','Sage',0))])),
-  inn(-.6,.35,.24,N('Sound','Burgundy',0,[inn(-.36,.02,.37,N('Microphone','Glacier',0)),inn(.42,.06,.31,N('Sound test','Sage',1))])),
-  inn(-.02,.38,.29,N('Display','Sage',0,[at(-28,N('Brightness','Indigo',1),1.3),at(62,N('Face','Lavender',0),.85),at(-104,N('Flat look','Silver',1),.9)])),
-  inn(.57,.36,.26,N('Extras','Starlight',1,[inn(0,-.27,.28,N('Game','Burgundy',0)),inn(0,.3,.25,N('About','Citrus',0)),at(-90,N('Sing','Sage',0)),at(90,N('iPod','Lavender',0))]))])),
- at(180+LOW,N('Create a wallet','Glacier',0,[at(180+SIDE,N('Your poem','Citrus',1)),at(180-SIDE,N('Spin a seed','Lavender',1))])),
- at(180-LOW,N('I have a wallet','Burgundy',0,[at(-90,N('Type it','Sage',1)),at(0,N('Scan it','Glacier',1)),at(90,N('Load it','Citrus',1))]))]);
-(function link(n){n.w=n.t.split(' ');n.kids.forEach(k=>{k.p=n;link(k)})})(root);
+ rim(1.08,N('Create a wallet','Glacier',0,[rim(1.12,N('Your poem','Citrus',1)),rim(.86,N('Spin a seed','Lavender',1))])),
+ rim(.96,N('I have a wallet','Burgundy',0,[rim(1.05,N('Type it','Sage',1)),rim(.88,N('Scan it','Glacier',1)),rim(.76,N('Load it','Citrus',1))])),
+ rim(.8,N('Settings','Lavender',0,[
+  inn(.35,N('Colors','Citrus',0,[rim(1.05,N('Palettes','Lavender',1)),rim(.88,N('My colors','Burgundy',1)),rim(.76,N('Make one','Glacier',0))])),
+  inn(.3,N('Interaction','Glacier',1,[inn(.36,N('Fall time','Citrus',0)),inn(.31,N('Elasticity','Burgundy',0)),inn(.25,N('Inertia','Sage',0))])),
+  inn(.28,N('Display','Sage',0,[rim(1.08,N('Brightness','Indigo',1)),rim(.88,N('Flat look','Silver',1)),rim(.78,N('Face','Lavender',0))])),
+  inn(.24,N('Extras','Starlight',1,[inn(.32,N('Game','Burgundy',0)),rim(.9,N('Sing','Sage',0)),rim(.74,N('iPod','Lavender',0)),inn(.23,N('About','Citrus',0))])),
+  inn(.21,N('Sound','Burgundy',0,[inn(.4,N('Microphone','Glacier',0)),inn(.29,N('Sound test','Sage',1))]))]))]);
+(function link(n){n.w=n.t.split(' ');n.kids.forEach(k=>{k.p=k.up=n;link(k)})})(root);
 
 // ---------- where things are, in radii of the glass, from its middle, down being more
 const ARC={r:1.39,y:.7333+1.39};                         // bottom_arc in shared/styles.js: the same on every screen
 const SIZES={Small:[.4,.267],Medium:[.48,.36],Large:[.58,.46]}; // [radius, how far it peeks in]; never under the bottom arc's own 48 px
 let size='Large',puck=true,here=root;
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),soft=t=>(t=cl(t),t*t*(3-2*t));
-function place(k){if(k.deg===undefined)return{x:k.x,y:k.y,r:k.r};
- const [R,D]=SIZES[size],r=R*k.mul,d=Math.max(.267,D*k.mul),a=k.deg*Math.PI/180,m=1+r-d;return{x:Math.sin(a)*m,y:-Math.cos(a)*m,r,d}}
-// a smooth curve through three points a (at 0), b (at s), c (at 1); m0 is the pace at the start
-function through(a,b,c,s,t,m0){const s1=(b-a)/s,s2=(c-b)/(1-s),m=(s1+s2)/2,h=(p,q,u,v,w)=>{const w2=w*w,w3=w2*w;return p*(2*w3-3*w2+1)+u*(w3-2*w2+w)+q*(3*w2-2*w3)+v*(w3-w2)};
- return t<s?h(a,b,(m0??s1)*s,m*s,t/s):h(b,c,m*(1-s),s2*(1-s),(t-s)/(1-s))}
-// Gliding in, B comes straight to the middle; the circle it leaves passes behind it, down, and comes up over its lower edge.
-// They change places in depth at SW, when they don't touch, so nothing jumps and nothing fades.
-const SW_IN=.72,SW_OUT=.25;
-function pathIn(B,p){const b=place(B),r=t=>Math.pow(b.r,1-t),ra=t=>lerp(1,ARC.r,t),low=b.y*(1-SW_IN)+r(SW_IN);
- return{b:{x:b.x*(1-p),y:b.y*(1-p),r:r(p)},a:{x:0,y:through(0,low+ra(SW_IN),ARC.y,SW_IN,p,1),r:ra(p)},over:p>=SW_IN}}
-// Going back, the bottom circle rises with the finger and pushes B up and away; then B drops into its place.
-function pathOut(B,q){const b=place(B),ra=t=>lerp(ARC.r,1,t),y=t=>ARC.y*(1-t),top=y(SW_OUT)-ra(SW_OUT),kr=.7;
- return{a:{x:0,y:y(q),r:ra(q)},b:{x:through(0,0,b.x,SW_OUT,q),y:through(0,top-kr,b.y,SW_OUT,q),r:through(1,kr,b.r,SW_OUT,q)},over:q<SW_OUT}}
+const shape=k=>{if(k.size)return{r:k.size};const [R,D]=SIZES[size],r=R*k.mul,d=Math.max(.267,D*k.mul);return{r,d,m:1+r-d}};
+// ---------- gravity: a screen's circles come in at the top, one after another, and fall until they touch each other, Back's arc or the rim.
+// One that peeks in stays that far out and rolls down along the rim. Worked out once for a screen, so they always end in the same places.
+const FALL={time:.5,bounce:.25,gap:.014,apart:.08,enter:.62,calm:[1,4.5],calm_at:.6,most:3}; // enter: how far left or right of the top they come in, in radians; time: motion's fall across the glass, s; gap: left between two; apart: s between two; calm: drag, before and after calm_at seconds of its own fall
+const falls=new Map();
+function fall(n){const key=size+n.t;if(falls.has(key))return falls.get(key);const G=4/FALL.time**2,H=1/240,g=FALL.gap;let left=0,right=0;
+ const all=n.kids.map((k,i)=>{const s=shape(k),w=s.r;let side;if(left<=right){side=-1;left+=w}else{side=1;right+=w}const a=side*FALL.enter,far=1+s.r+.04;return{k,...s,x:Math.sin(a)*far,y:-Math.cos(a)*far,ex:Math.sin(a)*(s.m||1-s.r),ey:-Math.cos(a)*(s.m||1-s.r),vx:0,vy:0,at:i?9:0}});
+ const path=[],snap=()=>path.push(all.map(o=>[o.x,o.y]));snap();
+ const hold=(o,t)=>{const into=(t-o.at)/.16;if(!o.d&&into>1){o.inside=true;return}const L=Math.hypot(o.x,o.y),m=lerp(1+o.r+.04,o.m||1-o.r-g*1.5,soft(into)),ux=o.x/L,uy=o.y/L;o.x=ux*m;o.y=uy*m;const v=o.vx*ux+o.vy*uy;o.vx-=v*ux;o.vy-=v*uy};
+ const bounce=(o,ux,uy,v)=>-v*(1+(v<-.8?FALL.bounce:0));
+ for(let t=0,quiet=0;t<FALL.most&&quiet<.1;t+=H){let top=0;const next=all.find(o=>o.at===9),on=all.filter(o=>t>=o.at);
+  if(next&&t-on[on.length-1].at>=FALL.apart&&on.every(o=>Math.hypot(o.x-next.ex,o.y-next.ey)>o.r+next.r+g)){next.at=t;on.push(next)}
+  for(const o of on){o.vy+=G*H;const f=Math.exp(-(t-o.at>FALL.calm_at?FALL.calm[1]:FALL.calm[0])*H);o.vx*=f;o.vy*=f;o.x+=o.vx*H;o.y+=o.vy*H;}
+  for(let it=0;it<12;it++){
+   for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++){const a=on[i],b=on[j],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-6,o=a.r+b.r+g-L;if(o<=0)continue;const ux=dx/L,uy=dy/L,wa=1/a.r**2,wb=1/b.r**2,W=wa+wb;
+     a.x-=ux*o*wa/W;a.y-=uy*o*wa/W;b.x+=ux*o*wb/W;b.y+=uy*o*wb/W;const v=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(v<0){const q=bounce(0,ux,uy,v)/W;a.vx-=ux*q*wa;a.vy-=uy*q*wa;b.vx+=ux*q*wb;b.vy+=uy*q*wb}}
+   for(const o of on){{const dx=o.x,dy=o.y-ARC.y,L=Math.hypot(dx,dy),e=o.r+ARC.r+g-L;if(e>0){const ux=dx/L,uy=dy/L;o.x+=ux*e;o.y+=uy*e;const v=o.vx*ux+o.vy*uy;if(v<0){const q=bounce(0,ux,uy,v);o.vx+=ux*q;o.vy+=uy*q}}}
+    if(o.inside){const L=Math.hypot(o.x,o.y),e=L-(1-o.r-g*1.5);if(e>0){const ux=o.x/L,uy=o.y/L;o.x-=ux*e;o.y-=uy*e;const v=o.vx*ux+o.vy*uy;if(v>0){const q=bounce(0,ux,uy,-v);o.vx-=ux*q;o.vy-=uy*q}}}
+    hold(o,t)}}
+  const now=all.map(o=>[o.x,o.y]),was=path[path.length-1];now.forEach((q,i)=>top=Math.max(top,Math.hypot(q[0]-was[i][0],q[1]-was[i][1])/H));path.push(now);quiet=on.length===all.length&&top<.05?quiet+H:0}
+ const f={path,s:path.length*H,at:(k,a)=>{const i=n.kids.indexOf(k),u=cl(a)*(path.length-1),q=Math.floor(u),A=path[q][i],B=path[Math.min(q+1,path.length-1)][i];return[lerp(A[0],B[0],u-q),lerp(A[1],B[1],u-q)]}};
+ falls.set(key,f);return f}
+const place=k=>{const [px,py]=fall(k.up).at(k,1),s=shape(k);return{x:px,y:py,r:s.r,d:s.d}};
+// ---------- the film between a circle A and one of its own, B. s goes from 0 (at A) to 2 (at B); Back runs it the other way.
+// 0 to 1, the zoom: the view moves and zooms until B covers the glass. B is on top all the way, its middle going straight and
+//   its radius growing evenly. A and everything on it keep their places round B, so they slide out past the edge.
+// 1 to 2, the arrivals: only then A comes up from below as Back's arc and B's own circles fall in at the top and settle. Going back they leave the way they came, a little faster.
+const FILM={zoom:.45,back:.75,arc:[.2,.45]}; // zoom: its share of the time; back: how long the arrivals take in reverse; arc: when it comes up, in parts of the arrivals
+const SPEEDS=[1.2,1.6,2.2];let speed=1.6;
+const zoomB=(B,z)=>{const b=place(B);return{x:b.x*(1-z),y:b.y*(1-z),r:lerp(b.r,1,z)}};
+const zoomA=(B,z)=>{const b=place(B),o=zoomB(B,z),k=o.r/b.r;return{x:o.x-b.x*k,y:o.y-b.y*k,r:k}};
 
 // ---------- drawing
 const c=document.getElementById('c'),x=c.getContext('2d'),box=document.getElementById('s'),TAU=Math.PI*2;
@@ -74,78 +93,91 @@ const write=(w,X,Y,f)=>{x.save();x.translate(X,Y);x.scale(f/100,f/100);x.fillTex
 // where a button's name goes: the break, place and size that keep it clear of its circle's edge and the glass's
 const fits=new Map();
 function fit(n,two){const key=size+n.t,b=place(n);if(fits.has(key))return fits.get(key);let best={m:-9};
- for(let f=.089;f>.069&&best.m<0;f-=.004)for(const lines of n.w.length>2?[two,[n.w.slice(0,1),n.w.slice(1)],[n.w.slice(0,2),n.w.slice(2)]]:[two]){
+ for(let f=.089;f>.054&&best.m<0;f-=.004)for(const lines of n.w.length>2?[two,[n.w.slice(0,1),n.w.slice(1)],[n.w.slice(0,2),n.w.slice(2)]]:[two]){
   const W=Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=lines.length*f*.54,try1=(X,Y)=>{const g=.95-Math.hypot(Math.abs(X)+W,Math.abs(Y)+H),i=b.r-.03-Math.hypot(Math.abs(X-b.x)+W,Math.abs(Y-b.y)+H),m=Math.min(g,i);if(m>best.m)best={m,f,lines,mx:X-b.x,my:Y-b.y}};
   if(!b.d)try1(b.x,b.y);else for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++)try1(b.x+i/20*b.r,b.y+j/20*b.r)}
  fits.set(key,best);return best}
+// where a screen's own name (or his eyes) goes: as near the middle and as big as its circles leave room for
+const heads=new Map();
+function head(n,two){const key=size+n.t;if(heads.has(key))return heads.get(key);const ks=n.kids.map(place);let best;
+ for(const f of[.15,.13,.115,.1])for(const lines of n===root?[two]:two.length>1?[two,[n.w]]:[two]){const W=n===root?.35:Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=n===root?.16:lines.length*f*.5;
+  for(let y=-.02;y>-.86;y-=.02){const far=Math.min(...ks.map(k=>Math.hypot(Math.max(0,Math.abs(k.x)-W),Math.max(0,Math.abs(k.y-y)-H))-k.r),.93-Math.hypot(W,Math.abs(y)+H));if(far>.05){best={f,lines,my:y};heads.set(key,best);return best}}}
+ best={f:.1,lines:[n.w],my:-.8};heads.set(key,best);return best}
 // a name's words, each at its own place from the circle's middle, in one of three roles
 function words(n,role){let f,lines,mx=0,my=0;const two=n.w.length>1?[n.w.slice(0,-1),n.w.slice(-1)]:[n.w];
- if(role==='title'){const top=n.kids.some(k=>k.deg===undefined);f=top?.105:.15;lines=top?[n.w]:n!==root?fit(n,two).lines:two;my=top?-.74:-.02}
- else if(role==='arc'){f=.083;lines=[n.w];my=.862-ARC.y;mx=.075}
+ if(role==='title')({f,lines,my}=head(n,fit(n,two).lines));
+ else if(role==='arc'){f=.083;lines=[n.w];my=.862-ARC.y;mx=n.still?0:.075}
  else ({f,lines,mx,my}=fit(n,two));
  const pos=[];lines.forEach((l,i)=>{const sp=wide('a a')-2*wide('a'),ws=l.map(wide),tot=ws.reduce((a,b)=>a+b,0)+sp*(l.length-1);let X=-tot/2;ws.forEach(w=>{pos.push([mx+(X+w/2)*f,my+(i-(lines.length-1)/2)*f*1.16]);X+=w+sp});pos.arrow=[mx-tot/2*f-.1,my]});
  return{f,pos,arrow:pos.arrow}}
 function disc(o,col){x.fillStyle=col;x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r),0,TAU);x.fill()}
 function arrow(X,Y,s,col){if(s<.05)return;const h=.052*s;x.strokeStyle=col;x.lineWidth=.0145*s;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(X,Y-h);x.lineTo(X,Y+h);x.moveTo(X-h*.72,Y+h*.3);x.lineTo(X,Y+h);x.lineTo(X+h*.72,Y+h*.3);x.stroke()}
 function name(n,o,r0,r1,t){ // its name, on the way from role r0 to role r1
- if(n===root){const e0=[0,0,.15,0],e1=[.07,.862-ARC.y,.05,1],A=r0==='arc'?e1:e0,B=r1==='arc'?e1:e0,v=A.map((q,i)=>lerp(q,B[i],t)),R=v[2];
+ if(n===root){const e0=[0,head(n,[n.w]).my,.15,0],e1=[.07,.862-ARC.y,.05,1],A=r0==='arc'?e1:e0,B=r1==='arc'?e1:e0,v=A.map((q,i)=>lerp(q,B[i],t)),R=v[2];
   for(const u of[-1,1]){disc({x:o.x+v[0]+u*R*1.2,y:o.y+v[1],r:R},n.i);disc({x:o.x+v[0]+u*R*1.2,y:o.y+v[1]-R*.36,r:R*.46},n.c)}
   return arrow(o.x+v[0]-.2,o.y+v[1],v[3],n.i)}
  const A=words(n,r0),B=words(n,r1),f=lerp(A.f,B.f,t);x.font=FONT;x.fillStyle=n.i;x.textAlign='center';x.textBaseline='middle';
  n.w.forEach((w,i)=>write(w,o.x+lerp(A.pos[i][0],B.pos[i][0],t),o.y+lerp(A.pos[i][1],B.pos[i][1],t),f));
- const g=(r0==='arc'?1-t:0)+(r1==='arc'?t:0);if(g>0)arrow(o.x+lerp(A.arrow[0],B.arrow[0],t),o.y+lerp(A.arrow[1],B.arrow[1],t),g,n.i)}
-// a circle with its name, the circle it came from over its lower edge, and its own buttons, grown to g
-function screen(n,o,r0,r1,t,g,skip){disc(o,n.c);name(n,o,r0,r1,t);
- if(n.p&&n!==skip&&o.r>.6){x.save();x.translate(o.x,o.y);x.scale(o.r,o.r);const q={x:0,...ARC};disc(q,n.p.c);name(n.p,q,'arc','arc',0);x.restore()}
- if(g>0)for(const k of n.kids)if(k!==skip){const b=place(k),d={x:o.x+b.x*o.r,y:o.y+b.y*o.r,r:b.r*o.r*g};disc(d,k.c);
-  if(g>.02){x.save();x.translate(d.x,d.y);x.scale(o.r*g,o.r*g);name(k,{x:0,y:0},'button','button',0);x.restore()}}}
-let go=null; // {B, out, p}: B is the smaller circle of the two
+ const g=(r0==='arc'?1-t:0)+(r1==='arc'?t:0);if(g>0&&!n.still)arrow(o.x+lerp(A.arrow[0],B.arrow[0],t),o.y+lerp(A.arrow[1],B.arrow[1],t),g,n.i)}
+// a button at rest is at its place; at a below 1 it is that far into its fall
+function kid(k,a=1){const b=place(k),[X,Y]=fall(k.up).at(k,a),o={x:X,y:puck?Y:Y-1.8*(1-soft(a/.3)),r:b.r};disc(o,k.c);name(k,o,'button','button',0)}
+// Home has no Back: its arc says Welcome, as in the app, so the one place that means Back is never another button
+const WELCOME={t:'Welcome',w:['Welcome'],kids:[],c:PAIR.Blue[0],i:PAIR.Blue[1],still:1};
+const back=(n,dy=0)=>{const q={x:0,y:ARC.y+dy,r:ARC.r};disc(q,n.c);name(n,q,'arc','arc',0)};
+// a whole screen as it is at rest, seen from o
+function screen(n,o,skip){x.save();x.translate(o.x,o.y);x.scale(o.r,o.r);const u={x:0,y:0,r:1};disc(u,n.c);name(n,u,'title','title',0);back(n.p||WELCOME);for(const k of n.kids)if(k!==skip)kid(k);x.restore()}
+function film(B,s){const A=B.p,z=cl(s),a=cl(s-1);
+ if(z<1){screen(A,zoomA(B,z),B);const o=zoomB(B,z);disc(o,B.c);return name(B,o,'button','title',z)}
+ const low=1+ARC.r+.08,from=puck?0:FILM.arc[0],under=soft(a/FILM.arc[0]),up=soft((a-from)/(FILM.arc[1]-from));
+ if(!puck&&a<from){const f=zoomA(B,1),k=lerp(f.r,1,under),o={x:lerp(f.x,0,under),y:lerp(f.y,low,under),r:lerp(f.r,ARC.r,under)};disc(o,A.c); // outside the glass only
+  x.save();x.translate(o.x,o.y);x.scale(k,k);name(A,{x:0,y:0},'title','arc',under);back(A.p||WELCOME,under*3);for(const q of A.kids)if(q!==B){const b=place(q);disc({x:b.x,y:b.y,r:b.r*(1-under)},q.c)}x.restore()}
+ const u={x:0,y:0,r:1};disc(u,B.c);name(B,u,'title','title',0);
+ if(a>=from)back(A,(low-ARC.y)*(1-up));for(const k of B.kids)kid(k,a)}
+let go=null; // {B, s}: B is the smaller circle of the two
 function paint(){const dpr=Math.min(3,window.devicePixelRatio||1),W=Math.max(1,Math.round(box.clientWidth*dpr));if(c.width!==W||c.height!==W)c.width=c.height=W;
- const R=W*(puck?.5:.27);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,W);if(puck){x.fillStyle=SPACE;x.fillRect(0,0,W,W)}
- x.setTransform(R,0,0,R,W/2,W*(puck?.5:.42));
- if(!go)screen(here,{x:0,y:0,r:1},'title','title',0,1);
- else{const B=go.B,A=B.p,p=go.p,P=go.out?pathOut(B,p):pathIn(B,p);
-  const gA=go.out?soft((p-.45)/.55):1-soft(p/.45),gB=go.out?1-soft(p/.3):soft((p-.6)/.4);
-  const a=()=>go.out?screen(A,P.a,'arc','title',p,gA,B):screen(A,P.a,'title','arc',p,gA,B);
-  // B without the circle under it: that one is A, drawn on its own
-  const b=()=>{const q=B.p;B.p=null;go.out?screen(B,P.b,'title','button',p,gB):screen(B,P.b,'button','title',p,gB);B.p=q};
-  if(P.over){b();a()}else{a();b()}}
- if(!puck){x.strokeStyle=getComputedStyle(box).color;x.lineWidth=.045;x.beginPath();x.arc(0,0,1.022,0,TAU);x.stroke()}}
+ const R=W*(puck?.5:.27);x.setTransform(1,0,0,1,0,0);x.fillStyle=SPACE;x.fillRect(0,0,W,W);x.setTransform(R,0,0,R,W/2,W*(puck?.5:.42));
+ if(go)film(go.B,go.s);else screen(here,{x:0,y:0,r:1});
+ if(!puck){x.strokeStyle='#0F1626';x.lineWidth=.045;x.beginPath();x.arc(0,0,1.022,0,TAU);x.stroke()}}
 
 // ---------- moving
 const still=matchMedia('(prefers-reduced-motion: reduce)');let anim=null,queue=[],raf=0,last=0;
-function frame(now){raf=0;if(!anim)return;const dt=Math.min(.04,Math.max(0,(now-last)/1000))*(queue.length||ptr&&!ptr.drag?3:1);last=now;
- if(anim.dur){anim.t+=dt/anim.dur;go.p=still.matches?1:lerp(anim.from,1,soft(anim.t));if(anim.t>=1||still.matches)return done(1)}
- else{const w=13;for(let i=0;i<4;i++){const h=dt/4;anim.v+=(-w*w*(go.p-anim.to)-2*w*anim.v)*h;go.p+=anim.v*h}
-  if(still.matches||Math.abs(go.p-anim.to)<.003&&Math.abs(anim.v)<.06||(go.p-anim.to)*(anim.to?1:-1)>0)return done(anim.to)}
- paint();raf=requestAnimationFrame(frame)}
-function run(a){anim=a;last=performance.now();targets();if(!raf)raf=requestAnimationFrame(frame)}
-function done(to){if(to)here=go.out?go.B.p:go.B;go=anim=null;paint();while(queue.length)if(queue.shift()())return;targets()}
-const travel=(k,out)=>{go={B:out?here:k,out,p:0};run({dur:out?.56:.48,t:0,from:0});return true};
-const spring=(to,v)=>run({to,v});
+// each part of the film starts and ends gently; v is the finger's pace when it lets go, so the circle carries on from it
+function runTo(to,v=0){const parts=[];for(let c=go.s;c!==to;){const n=to>c?(c<1?1:2):(c>1?1:0),d=n-c,late=Math.max(c,n)>1,D=speed*(late?(1-FILM.zoom)*(d<0?FILM.back:1):FILM.zoom)*Math.max(.35,Math.sqrt(Math.abs(d)));
+  parts.push({c,d,D,late,v:v*d>0&&!parts.length?Math.sign(d)*Math.min(3*Math.abs(d),Math.abs(v*D)):0});c=n}
+ anim={parts,t:0,to,rate:1};last=performance.now();targets();if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;if(!anim)return;const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
+ if(queue.length)anim.rate+=(1.8-anim.rate)*Math.min(1,dt*8); // another tap waits: it hurries softly, never jumps
+ let q=anim.parts[0];anim.t+=dt*anim.rate/(q?.D||1);
+ if(q&&anim.t>=1){anim.t=(anim.t-1)*q.D/(anim.parts[1]?.D||1);anim.parts.shift();q=anim.parts[0]}
+ if(!q||still.matches)return done();
+ const t=anim.t;go.s=q.late?q.c+q.d*t:q.c+q.d*t*t*(3-2*t)+q.v*t*(1-t)*(1-t);paint();raf=requestAnimationFrame(frame)}
+function done(){here=anim.to===2?go.B:go.B.p;go=anim=null;paint();while(queue.length)if(queue.shift()())return;targets()}
+const travel=(k,out)=>{go={B:out?here:k,s:out?2:0};runTo(out?0:2);return true};
+// a tap during a move counts only once the screen it leads to can be seen, so a double tap doesn't go two screens
+const landed=()=>!anim||(anim.to===2?go.s>1.7:go.s<.4);
 
 // ---------- finger
-let ptr=null;
+let ptr=null;const OUT=.2; // the first part of a swipe Back slides the arc and the buttons out, the rest zooms
 const pos=e=>{const r=box.getBoundingClientRect(),R=r.width*(puck?.5:.27);return[(e.clientX-r.left-r.width/2)/R,(e.clientY-r.top-r.height*(puck?.5:.42))/R]};
 function hit(X,Y){let best=null,bd=.09;const t=(o,v)=>{const d=Math.hypot(X-o.x,Y-o.y)-o.r;if(d<bd){bd=d;best=v}};
  if(here.p)t({x:0,...ARC},{out:true});for(const k of here.kids){const b=place(k);t(b,{k})}return best}
 // which circle a drag pulls: the one under the finger, or the one the drag brings in
 function pulled(X,Y,dx,dy){const L=Math.hypot(dx,dy),u=[dx/L,dy/L],way=k=>{const b=place(k),m=Math.hypot(b.x,b.y);return m<.2?u:[-b.x/m,-b.y/m]},dot=w=>u[0]*w[0]+u[1]*w[1];
- const make=(k,w)=>({k,out:!k,w,len:k?Math.max(.7,Math.hypot(place(k).x,place(k).y)):ARC.y*.8}),h=hit(X,Y);
+ const make=(k,w)=>({k,out:!k,w,len:k?Math.max(.7,Math.hypot(place(k).x,place(k).y)):1.2}),h=hit(X,Y);
  if(h){const w=h.out?[0,-1]:way(h.k);if(dot(w)>.35)return make(h.k,w)}
  let best=null,bd=.88;if(here.p&&dot([0,-1])>bd){bd=dot([0,-1]);best=make(null,[0,-1])}
- for(const k of here.kids)if(k.deg!==undefined){const w=way(k),d=dot(w);if(d>bd){bd=d;best=make(k,w)}}return best}
+ for(const k of here.kids)if(!k.size){const w=way(k),d=dot(w);if(d>bd){bd=d;best=make(k,w)}}return best}
 const tap=(X,Y)=>{const h=hit(X,Y);return h?travel(h.k,!!h.out):false};
-box.addEventListener('pointerdown',e=>{if(ptr||e.button>0)return;const [X,Y]=pos(e);ptr={id:e.pointerId,X,Y,x:X,y:Y,t:performance.now(),v:0};try{box.setPointerCapture(e.pointerId)}catch{}});
+box.addEventListener('pointerdown',e=>{if(ptr||e.button>0)return;const [X,Y]=pos(e);ptr={id:e.pointerId,X,Y,x:X,y:Y,t:performance.now(),v:0,ok:landed()};try{box.setPointerCapture(e.pointerId)}catch{}});
 box.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;const [X,Y]=pos(e),now=performance.now();ptr.x=X;ptr.y=Y;let d=ptr.drag;
  if(anim)return;
- if(!d){const dx=X-ptr.X,dy=Y-ptr.Y;if(ptr.no||Math.hypot(dx,dy)<.06)return;d=pulled(ptr.X,ptr.Y,dx,dy);if(!d){ptr.no=true;return}ptr.drag=d;d.X=X;d.Y=Y;go={B:d.out?here:d.k,out:d.out,p:0};ptr.t=now;targets()}
- const p=cl(((X-d.X)*d.w[0]+(Y-d.Y)*d.w[1])/d.len),dt=Math.max(.004,(now-ptr.t)/1000);ptr.v=lerp(ptr.v,(p-go.p)/dt,.6);ptr.t=now;go.p=p;paint()});
+ if(!d){const dx=X-ptr.X,dy=Y-ptr.Y;if(ptr.no||Math.hypot(dx,dy)<.06)return;d=pulled(ptr.X,ptr.Y,dx,dy);if(!d){ptr.no=true;return}ptr.drag=d;d.X=X;d.Y=Y;go={B:d.out?here:d.k,s:d.out?2:0};ptr.t=now;targets()}
+ const p=cl(((X-d.X)*d.w[0]+(Y-d.Y)*d.w[1])/d.len),s=!d.out?Math.min(p,.999):p<OUT?2-p/OUT:1-(p-OUT)/(1-OUT),dt=Math.max(.004,(now-ptr.t)/1000);ptr.v=lerp(ptr.v,(s-go.s)/dt,.6);d.v=lerp(d.v||0,(p-(d.p||0))/dt,.6);ptr.t=now;go.s=s;d.p=p;paint()});
 function up(e,lost){if(!ptr||e.pointerId!==ptr.id)return;const q=ptr;ptr=null;
- if(q.drag){const v=performance.now()-q.t>90?0:cl(q.v,-6,6),yes=!lost&&(v>1.1||go.p>.33&&v>-.8);return spring(yes?1:0,v)}
+ if(q.drag){const d=q.drag,held=performance.now()-q.t>90,flick=held?0:d.v||0,yes=!lost&&(flick>1.1||(d.p||0)>.33&&flick>-.8);return runTo(yes===!d.out?2:0,held?0:cl(q.v,-6,6))}
  if(lost)return;const dx=q.x-q.X,dy=q.y-q.Y,L=Math.hypot(dx,dy);
  const act=()=>L<.1?tap(q.X,q.Y):!q.no&&(d=>d?travel(d.k,d.out):false)(pulled(q.X,q.Y,dx,dy));
- if(anim){if(queue.length<4)queue.push(act)}else act()}
+ if(anim){if(q.ok&&queue.length<4)queue.push(act)}else act()}
 box.addEventListener('pointerup',e=>up(e));box.addEventListener('pointercancel',e=>up(e,true));
 box.addEventListener('lostpointercapture',e=>up(e,true));box.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -155,10 +187,11 @@ function targets(){const old=box.contains(document.activeElement);box.querySelec
  for(const k of here.kids){const b=place(k),m=b.d?(1-b.d/2)/Math.hypot(b.x,b.y):1;first=add(k.t,b.x*m,b.y*m,b.d?b.d/2:b.r,()=>travel(k,false))&&first}
  if(here.p)add('Back to '+here.p.t,0,.866,.133,()=>travel(null,true));if(old)box.querySelector('button')?.focus({preventScroll:true})}
 function pick(id,list,get,set){const el=document.getElementById(id),bs=list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(go)return;set(v);show();paint();targets()};el.append(b);return[v,b]}),show=()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',v===get()));show()}
+pick('speed',SPEEDS.map(v=>[v,v+' s']),()=>speed,v=>speed=v);
 pick('size',Object.keys(SIZES).map(k=>[k,k]),()=>size,v=>size=v);
 pick('view',[[true,'On the puck'],[false,'See around it']],()=>puck,v=>{puck=v;box.classList.toggle('puck',v)});
 new ResizeObserver(()=>paint()).observe(box);
-if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{fits.clear();paint()}).catch(()=>{});
+if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{fits.clear();heads.clear();paint()}).catch(()=>{});
 paint();targets();requestAnimationFrame(()=>document.querySelector('main').scrollIntoView({block:'center'}));
 }
 </script></body></html>

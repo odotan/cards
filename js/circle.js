@@ -394,7 +394,7 @@
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
-    face: () => ({ zoom: 1.45, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416 (Ofir 02:09): one page of check boxes, with him at the top to see each change
+    face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416 (Ofir 02:09): one page of check boxes, with him at the top to see each change
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
       inertia: { note: String(inertia() + 1), act: nextInertia },
@@ -587,7 +587,7 @@
   // Each level keeps where its marbles were, so Back can shrink the circle back into the marble it came from.
   let tints = [null], saved = [], shrink = null, age = 0;
   function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
-  function go(name, c) { panX = panY = 0; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { panX = panY = 0; roll.y = roll.v = 0; roll.held = false; if (c === undefined || c === null) c = lastPress; saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   const isDoor = (b, name) => b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the marble a screen came out of; the coins' marbles all open the address screen
   function goBack(fromZoom) {
     if (stack.length < 2) return;
@@ -700,7 +700,7 @@
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
     if (cur && cur.arcGo) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = cur.arcGo.word; h.onclick = () => cur.arcGo.act(); hits.append(h); }
-    atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelectorAll('[role=checkbox]')[i]; if (q) q.focus(); }; h.onfocus = () => { atCheck = i + 1; }; h.onblur = () => { atCheck = 0; }; hits.append(h); });
+    atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelectorAll('[role=checkbox]')[i]; if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
@@ -911,28 +911,43 @@
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
   const him_k = () => cur.checks ? D / 360 : k();   // on the Face page he is as big as on the puck, for the circle's size
+  const him_at = h => HE.place(h, him_k(), !!cur.checks || stack.length === 1);   // he wears his things on the first screen and on the Face page
   function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
-    const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), kk = him_k(), at = HE.place(h, kk), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
-    x.globalAlpha = a0 * (1 - him.open * 2); HE.dress(x, cx, top + at.y + HE.bottom(h) * at.e + HE.CL.gap * kk, HE.CL.px * kk, on, ink, dark, circGrad); x.globalAlpha = a0;
+    const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), kk = him_k(), at = him_at(h), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
+    x.globalAlpha = a0 * (1 - him.open * 2); HE.dress(x, cx, top + at.y + HE.bottom(h) * at.e + HE.CL.gap * kk, HE.CL.px * kk, on, ink, dark, circGrad, top + at.y, at.e, h); x.globalAlpha = a0;
   }
-  // a page of check boxes: shared/styles.js checks, its rows from shared/menu.js
-  const CK = window.SHARED_STYLES.checks;
-  function checkAt(i, n) { const R = D / 2, per = Math.ceil(n / CK.cols), col = Math.floor(i / per); return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + (i % per) * CK.row) * R, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
-  function checkFlip(c) { putSet(c.key, getSet(c.key) === 1 ? 0 : 1); paintHits(); say(c.label + (getSet(c.key) === 1 ? ' on' : ' off')); }
+  // a page of check boxes: shared/styles.js checks, its rows from shared/menu.js. More rows than fit scroll up under him
+  const CK = window.SHARED_STYLES.checks, roll = { y: 0, v: 0, held: false };
+  const rollMax = () => Math.max(0, Math.ceil(cur.checks.length / CK.cols) - CK.show) * CK.row * D / 2;
+  function checkAt(i) { const R = D / 2, col = i % CK.cols; return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + Math.floor(i / CK.cols) * CK.row) * R - roll.y, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
+  const checkSeen = q => q.y > H / 2 + (ARC.top + .03) * D / 2 ? 0 : Math.max(0, Math.min(1, 1.6 + (q.y - H / 2 - CK.y * D / 2) / (q.h * .6)));   // a row fades out before it reaches him
+  function checkFlip(c) {   // of a group, only one is checked at a time
+    const on = getSet(c.key) !== 1; if (on && c.group) for (const o of cur.checks) if (o !== c && o.group === c.group && getSet(o.key) === 1) putSet(o.key, 0);
+    putSet(c.key, on ? 1 : 0); paintHits(); say(c.label + (on ? ' on' : ' off'));
+  }
+  function rollStep() {   // glides on after a finger, and comes back from past either end
+    if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
+  }
   function drawChecks(INK) {
-    const [page] = pairOf(tints[stack.length - 1]), b = CK.box * k(); x.save(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
-    cur.checks.forEach((c, i) => { const q = checkAt(i, cur.checks.length), on = getSet(c.key) === 1; x.beginPath(); x.roundRect(q.x, q.y - b / 2, b, b, CK.radius * k()); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * k(); x.stroke();
+    rollStep(); const [page] = pairOf(tints[stack.length - 1]), b = CK.box * k(), a0 = x.globalAlpha; x.save(); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.clip(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
+    cur.checks.forEach((c, i) => { const q = checkAt(i), on = getSet(c.key) === 1, seen = checkSeen(q); if (!seen || q.y - b > H / 2 + D / 2) return; x.globalAlpha = a0 * seen; x.beginPath(); x.roundRect(q.x, q.y - b / 2, b, b, CK.radius * k()); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * k(); x.stroke();
       if (on) { x.fill(); x.beginPath(); CK.mark.forEach(([u, v], j) => x[j ? 'lineTo' : 'moveTo'](q.x + b / 2 + u * b, q.y + v * b)); x.strokeStyle = page; x.lineWidth = CK.line * 1.25 * k(); x.stroke(); }
       if (atCheck === i + 1) { x.beginPath(); x.roundRect(q.x - 6 * k(), q.y - b / 2 - 6 * k(), q.w - 6 * k(), b + 12 * k(), 10 * k()); x.strokeStyle = INK; x.lineWidth = 2 * k(); x.stroke(); }
       x.fillStyle = INK; x.font = font('500', CK.label_px); x.fillText(c.label, q.x + b + CK.gap * k(), q.y); }); x.restore();
   }
   let atCheck = 0;
-  const grabCheck = (a, c) => { const n = cur.checks.length, i = cur.checks.findIndex((_, j) => { const q = checkAt(j, n); return a > q.x - 10 * k() && a < q.x + q.w - 6 * k() && Math.abs(c - q.y) < q.h / 2; }); return i < 0 ? null : { move() {}, up(d, e, lost) { if (!lost) checkFlip(cur.checks[i]); } }; };
+  const checkShow = i => { atCheck = i + 1; const q = checkAt(i), R = D / 2, y = q.y + roll.y - H / 2 - CK.y * R; roll.v = 0; roll.y = Math.max(0, Math.min(rollMax(), Math.min(Math.max(roll.y, y - (CK.show - 1) * CK.row * R), y))); };   // with a keyboard: the box in turn comes into sight
+  const grabCheck = (a, c) => {
+    if (Math.hypot(a - W / 2, c - H / 2) > D / 2 || c > H / 2 + ARC.top * D / 2) return null; const i = cur.checks.findIndex((_, j) => { const q = checkAt(j); return checkSeen(q) > .5 && a > q.x - 10 * k() && a < q.x + q.w - 6 * k() && Math.abs(c - q.y) < q.h / 2; });
+    const h = [[performance.now(), c]], from = roll.y, moving = Math.abs(roll.v) > 40; let y0 = c; roll.held = true; roll.v = 0; let on = false;
+    return { move(d, e) { const n = performance.now(); h.push([n, e]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); if (!on) { if (Math.abs(e - y0) < 9) return; on = true; y0 = e; } const m = rollMax(), y = from - (e - y0); roll.y = y < 0 ? y * .3 : y > m ? m + (y - m) * .3 : y; },
+      up(d, e, lost) { roll.held = false; if (!on) { if (!lost && !moving && i >= 0) checkFlip(cur.checks[i]); return; } roll.v = rollMax() ? -(e - h[0][1]) / Math.max(16, performance.now() - h[0][0]) * 1000 : 0; } };
+  };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
     const t = Math.max(eyeSleep, blinkNow());
-    const h = HE.has(), at = HE.place(h, him_k()), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
+    const h = HE.has(), at = him_at(h), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
     if (him.open > .004 && him.news) { const y = HE.BAR.y * k(), hh = HE.BAR.h * k(); if (HE.bar(x, cx, top + y, hh, k(), him.open, { e: at.e, y: top + at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, -1, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
     HE.draw(x, cx, top + at.y, at.e, p, h, ink, dark, circGrad);
   }

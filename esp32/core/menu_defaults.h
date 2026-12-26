@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 938f84890ca65a6f6c369f17325edcb83e74c7ec157ee50037147fb5f800e24b */
+/* SHA-256 of shared/menu.js: 451ea893d562b80dafe924cdfd6f14532f3f979474897863425a15b1c3d3da5f */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -16,8 +16,8 @@ static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_settings[] = { { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "face", "Face", 3, 0 }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
-#define MENU_CHECKS_FACE { { "brow", "Eyebrows" }, { "lash", "Eyelashes" }, { "nose", "Nose" }, { "mouth", "Mouth" }, { "smile", "Smile" }, { "shirt", "Shirt" }, { "tie", "Tie" }, { "jacket", "Jacket" } }   /* a page of check boxes: each box's setting and its words */
-#define MENU_CHECKS_FACE_N 8
+#define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "smile", "Smile", NULL }, { "shirt", "Shirt", NULL }, { "tie", "Tie", NULL }, { "jacket", "Jacket", NULL }, { "headphones", "Headphones", "ears" }, { "earphones", "Earphones", "ears" }, { "earbuds", "Earbuds", "ears" } }   /* a page of check boxes: each box's setting, its words, and the group of which only one is checked */
+#define MENU_CHECKS_FACE_N 11
 static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "gravity", "Gravity", 4, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };

@@ -822,7 +822,7 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Two columns, the first half on the left",
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group (his ears, Ofir 02:34) only one is checked at a time",
    "checks": [
     {
      "key": "brow",
@@ -855,6 +855,21 @@ window.SHARED_MENU = {
     {
      "key": "jacket",
      "label": "Jacket"
+    },
+    {
+     "key": "headphones",
+     "label": "Headphones",
+     "group": "ears"
+    },
+    {
+     "key": "earphones",
+     "label": "Earphones",
+     "group": "ears"
+    },
+    {
+     "key": "earbuds",
+     "label": "Earbuds",
+     "group": "ears"
     }
    ]
   },
