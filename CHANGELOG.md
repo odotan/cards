@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.449 (2026-12-26)
+
+A new picture for a shared link.
+
+- **Whoever is sent jonemo.com** now sees Jonemo himself, with his new windblown hair, waving, and around him coins, a poem and the app's first screen (Ofir 2026-12-26 16:23: "put seven, poem and home, no code").
+- The words beside it are new too: "Meet Jonemo", "Turn any text into a crypto seed phrase." and "Sign offline. Open source."
+- The app itself is as it was in 1.1.448.
+
 ## v1.1.448 (2026-12-26)
 
 The app lives at jonemo.com.
