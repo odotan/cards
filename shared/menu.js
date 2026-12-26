@@ -618,6 +618,7 @@ window.SHARED_MENU = {
       "puck"
      ],
      "toggle": {
+      "icon": "mode",
       "key": "light",
       "names": [
        "On",

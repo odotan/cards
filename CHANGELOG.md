@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.443 (2026-12-26)
+
+The web app opens as the puck does, and Dark mode has its flipping circle. Web app only.
+
+- **The opening** (Ofir 2026-12-26 11:13: "there's no splash screen in the web app"): the ring draws itself, the ball lands on it and stands still, the ring grows and lets it in, two colored balls slide out from behind it, and all three grow into Home's circles. Same sizes, order and times as on the puck, from one place (shared/styles.js opening); js/circle-opening.js moves the balls.
+- It plays once in a new tab or window, in the colors of dark or light mode. A tap or a key skips it from any point. A reload in the same tab goes straight to Home, and so does a phone set to less motion.
+- **Dark mode in Settings** shows the circle he chose in place of On and Off (10:38: "I love it"). A tap flips it once, and the mode changes while it is seen from its edge.
+- **A link with #create** opens the app at Create a wallet, with Home under it. The puck's On my phone code leads there.
+
 ## v1.1.442 (2026-12-26)
 
 The puck has his show now, and the show has one switch. Web app and puck.

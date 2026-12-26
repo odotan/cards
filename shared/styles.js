@@ -52,6 +52,13 @@ window.SHARED_STYLES = {
   "gap": 8
  },
  "opening": {
+  "ring_px": 70,
+  "line_px": 10,
+  "ball_px": 26,
+  "balls": [17, 12],
+  "ways": [[0.8, -0.6], [-0.8, -0.6]],
+  "from_y": -220,
+  "nudge": 35,
   "ring_ms": 900,
   "drop_ms": 700,
   "grow_ms": 2300,
@@ -64,10 +71,11 @@ window.SHARED_STYLES = {
   "from": 0.35,
   "speed": 80,
   "home_px": 130,
-  "note": "The puck's opening (the web app has none). Ofir 2026-12-26 02:34: 'slow that animation down slightly so that it doesn't look like things coming out of nowhere, but like I can sort of follow what's happening', 02:50: 'slow enough to actually really emphasize that this is just a bunch of physical circles that are sliding in and out'. The ring draws itself in ring_ms, the ball falls from drop_ms on, under gravity (px a second squared), and comes to a full stop on the ring, where it stays (Ofir 03:07: 'Before it kind of hit the ring, stuck there, and then started something new'), 1.1 s from landing to leaving, as up to 1.1.417, half a second of it quite still (05:18: 'the pause on the line is slightly too long. Just put it back to what it was'). From grow_ms the ring grows by grow[0] * t + grow[1] * t * t px, t in seconds, until it is the screen's edge, and the ball inside it swells by swell_px and back once in swell_ms. split_ms after grow_ms each coloured ball slides out from behind the ball, for slide_ms, from that part of its size to all of it, and moves on by itself at speed px a second. At the edge the balls become Home's marbles where they are, each in its own colour (the coloured ones Create a wallet and I have a wallet, the first Settings), growing home_px a second, and the eyes open"
+  "note": "The opening, on the puck and since 1.1.443 in the web app (Ofir 2026-12-26 11:13: 'there's no splash screen in the web app'), in the puck's pixels. The ring is ring_px from the middle and line_px thick, the ball ball_px wide, the two colored ones balls in radius; from_y is where the ball waits, nudge its push sideways off the ring. On the web it plays once in a new tab and a tap skips it. Ofir 2026-12-26 02:34: 'slow that animation down slightly so that it doesn't look like things coming out of nowhere, but like I can sort of follow what's happening', 02:50: 'slow enough to actually really emphasize that this is just a bunch of physical circles that are sliding in and out'. The ring draws itself in ring_ms, the ball falls from drop_ms on, under gravity (px a second squared), and comes to a full stop on the ring, where it stays (Ofir 03:07: 'Before it kind of hit the ring, stuck there, and then started something new'), 1.1 s from landing to leaving, as up to 1.1.417, half a second of it quite still (05:18: 'the pause on the line is slightly too long. Just put it back to what it was'). From grow_ms the ring grows by grow[0] * t + grow[1] * t * t px, t in seconds, until it is the screen's edge, and the ball inside it swells by swell_px and back once in swell_ms. split_ms after grow_ms each coloured ball slides out from behind the ball, for slide_ms, from that part of its size to all of it, and moves on by itself at speed px a second. At the edge the balls become Home's marbles where they are, each in its own colour (the coloured ones Create a wallet and I have a wallet, the first Settings), growing home_px a second, and the eyes open"
  },
  "hover": { "tries": [[14, 7, 0, 0, -90], [13, 7, 1, 0, -20], [12, 9, 0, 1, -30], [13, 8, 1, 1, 20], [12, 7, 1, 0, 130]], "off": 5, "air": 9, "rim": 177, "every_ms": 400, "note": "his eyes on a screen that has no face of its own (Ofir 2026-12-26 08:22: 'if they put them back near the top'; 08:26: 'the eyes should always be there, like hovering over the screen'). Each try: an eye's radius from, down to; whether they may go to the side; whether they may stand on a circle; how low, on a screen 360 across. off: how far they keep from any word; air: how much more they like" },
  "sizer": { "knob_px": 52, "length_px": 340, "edge_px": 22, "catch": 0.018, "note": "the web app's slider for Size on screen: catch: how near the usual size, in parts of the slider, it holds on to it" },
+ "mode_icon": { "r": 8.6, "cut": 4.4, "line": 1.7, "down_px": 3, "flip_ms": [200, 250], "note": "The dark mode circle under the words Dark mode in Settings (Ofir 2026-12-26 10:36: 'number five'; 10:22: 'it splits slightly to off to one side, where the big part of it is the mode side'; 10:37: 'light mode is with the big white on the left side, and once it flips, the big black should be on the right side'; 10:38: 'I love it'). A circle of radius r, its line line thick, cut in two by a straight line cut to the right of its middle; light: the small part right of it is filled, dark: the same turned round. A tap flips it once: the old one turns to its edge in flip_ms[0], the mode changes there, and the new one opens in flip_ms[1] (10:36: 'can it not just flip one time')" },
  "turn": { "ms": 400, "note": "how long the two colors of every circle take to change places when Dark mode is turned on or off" },
  "case": {
   "width": 0.02, "color": "base_dark",
