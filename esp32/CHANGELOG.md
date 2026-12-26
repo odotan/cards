@@ -3,6 +3,18 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.471 (2026-12-26)
+
+He stretches the way people do (Ofir 21:11: "you stretch them out kind of sideways at... maybe 20 or 30 degree angle upwards").
+
+- When he wakes up after a long time in the dark and yawns, his arms come up from below, go straight out to his sides, 25 degrees up, tremble there for a second and drop. Before, two fists went straight up.
+- He has arms for this, drawn with the same line as his hands, and only while he stretches.
+- The same in the web app and on both Jonemos. A touch still wakes him at once.
+- **The screensaver's times** (21:19): it starts 20 seconds after the last touch, the screen dims at 30 and goes dark at 40, also in the middle of his show (until now only after a whole one; the bulb keeps the lights on to the end); with a QR code on it none of that before 50. A time you set yourself stays. Before: 5, 10, 20 and 30.
+- **Game and iPod in their right colors** (21:23): each page is now in the same two colors as its circle on Extras. The iPod had grays and a blue of its own; its wheel is dark violet now, its little screen the same pair turned round. In the Game the balls come in all the palette's colors, light and dark in turn, and never in the page's own.
+- **Sing**: its gates stand clear of the page. One in the page's own color could hardly be seen.
+- **Shading**: its wheels turn as smoothly as those on Screensaver, and the shading follows them (21:17: "feels terrible"). The big Jonemo only.
+
 ## v1.1.469 (2026-12-26)
 
 The big Jonemo updates itself over Wi-Fi.

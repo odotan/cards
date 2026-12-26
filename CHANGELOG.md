@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.471 (2026-12-26)
+
+He stretches the way people do (Ofir 21:11: "you stretch them out kind of sideways at... maybe 20 or 30 degree angle upwards").
+
+- When he wakes up after a long time in the dark and yawns, his arms come up from below, go straight out to his sides, 25 degrees up, tremble there for a second and drop. Before, two fists went straight up.
+- He has arms for this, drawn with the same line as his hands, and only while he stretches.
+- The same in the web app and on both Jonemos. A touch still wakes him at once.
+- **The screensaver's times** (21:19): it starts 20 seconds after the last touch, the screen dims at 30 and goes dark at 40, also in the middle of his show (until now only after a whole one; the bulb keeps the lights on to the end); with a QR code on it none of that before 50. A time you set yourself stays. The same in the web app and on both Jonemos, from one list (21:28: "let's try and replicate everything as closely as possible"); until now the web app didn't dim or go dark by itself.
+
 ## v1.1.470 (2026-12-26)
 
 He wakes up in the web app too, as on Jonemo.

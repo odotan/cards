@@ -32,12 +32,12 @@
   // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 5 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
   const menuTitle = id => ((MENU.screens[id] || {}).title || '').toUpperCase();
-  const setDef = k => { const q = SH()[k]; return q.web_default === undefined ? q.default : q.web_default; };   // web_default: what the web app starts with, where the puck starts with another value
+  const setDef = k => SH()[k].default;
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? setDef(k) : +v; } catch (e) { return setDef(k); } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
   // v1.1.399 (Ofir 08:45: "give the flat option under settings"): Display > Flat look. On, every screen, marble and card is
@@ -187,7 +187,8 @@
   // time the sum it stood for (shared/settings.js sleep_v)
   function saverCarry() {
     const K = 'phraseToSeed.set.', V = SH().sleep_v; let had; try { had = k => localStorage.getItem(K + k); if (+had('sleep_v') >= V.default) return; } catch (e) { return; }
-    if (['sleep_s', 'dim_s', 'off_s', 'qr_s', 'dim_on', 'off_on', 'qr_on'].some(k => had(k) !== null)) {
+    if (+had('sleep_v') === 5) SV.rows.forEach((r, i) => { if (had(r.key) === String(V.was_5[i])) localStorage.removeItem(K + r.key); });
+    else if (['sleep_s', 'dim_s', 'off_s', 'qr_s', 'dim_on', 'off_on', 'qr_on'].some(k => had(k) !== null)) {
       const old = (k, i, on) => on && getSet(on) !== 1 ? 0 : Math.max(0, had(k) === null ? V.was[i] : +had(k) || 0), [nap, dim, off, qr] = [old('sleep_s', 0, 'dim_on'), old('dim_s', 1), old('off_s', 2, 'off_on'), old('qr_s', 3, 'qr_on')];
       const near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
       [[nap, nap], [dim, nap + dim], [off, nap + dim + off], [qr, nap + qr]].forEach(([was, sum], i) => SAVER_ROWS[i].set(!was ? 0 : was === V.was[i] ? setDef(SV.rows[i].key) : near(sum)));
@@ -195,8 +196,6 @@
     putSet('sleep_v', V.default);
   }
   saverCarry();
-  // v1.1.440 (Ofir 2026-12-26 10:04: "I think the dimming is unnecessary"): Dim and Screen off start as Off here, since a phone dims by itself, and the show starts later than on the puck (10:10). A time that is only the old default goes, once; any other is one that was picked, and stays
-  try { const L = localStorage, K = 'phraseToSeed.set.', D = 'phraseToSeed.dimOff'; if (!L.getItem(D)) { const o = L.getItem(K + 'off_s'), on = L.getItem(K + 'off_on'); for (const q of ['dim_s', 'sleep_s']) if (L.getItem(K + q) === String(SH()[q].default)) L.removeItem(K + q); if (o !== null && o !== String(SH().off_s.default)) { if (on !== '0') putSet('off_on', 1); } else { L.removeItem(K + 'off_s'); L.removeItem(K + 'off_on'); } L.setItem(D, '1'); } } catch (e) {}
   const tenths = (key, unit) => ({ unit, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
   // v1.1.409 (Ofir 10:46): Fall time and Gravity are one saved number seen two ways, so they can't disagree
   const oneFall = (list, show, unit) => ({ unit, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };

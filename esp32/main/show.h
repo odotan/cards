@@ -14,7 +14,7 @@ void show_eye(float *x, float *y, float *e); void show_pose(him_pose *p);   /* w
 void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept, him_has face); bool show_waking(void);
 void show_day(bool on, bool now); int show_rounds(void);    /* rounds: shows played to the end */
 /* The light while it plays: LIGHT in js/circle-show.js, the same rules, but for dark mode, which only the puck has over the show */
-typedef struct { float sleep_s, dim_s, off_s, idle, dark; int level, shows; bool kept, once, offer, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off */
+typedef struct { float sleep_s, dim_s, off_s, idle, dark; int level, shows; bool kept, offer, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off, each at its own seconds, also in the middle of his show (Ofir 2026-12-26 21:19: "goes dark uh, 40"); the switch keeps the light on for all of it */
 enum { SHOW_TOUCH_NONE, SHOW_TOUCH_WAKE, SHOW_TOUCH_OFFER, SHOW_TOUCH_HOME };
 void light_init(show_light *l, float sleep_s, float dim_s, float off_s); bool light_playing(const show_light *l); bool light_dims(const show_light *l); int light_touch(show_light *l);
 void light_keep(show_light *l, bool on); void light_stays(show_light *l); void light_ended(show_light *l); void light_play(show_light *l); void light_tick(show_light *l, float dt);

@@ -17,6 +17,11 @@ uint32_t dome_light(uint32_t rgb, float k);                  /* that colour, k o
 uint32_t dome_deep(uint32_t rgb);                             /* that colour's deep tone */
 uint32_t dome_ink(uint32_t rgb);                              /* the writing on that colour: a deep or a pale one of the same hue, whichever reads better, 7 to 1 where there is one */
 void dome_much(int light, int dark);                         /* Settings > Colors > Shading: how strong the light side and the dark side are, in per cent of the shading as it was */
+/* For the page that turns those amounts: what every shaded dot of the glass is at 100 and 100 is worked out once, a few rows at a time, and from then on any rows of the map are made again in a moment, in
+   whole numbers. dome_keep: these rows, for that strength; true once it has them all. dome_rows: these rows of the map, for the amounts now; false if there is nothing kept. dome_drop: it is over */
+bool dome_keep(int strength, int y1, int y2);
+bool dome_rows(uint8_t *map, int strength, int y1, int y2);
+void dome_drop(void);
 int dome_much_n(void);                                       /* another number whenever they changed: a picture made before is out of date */
 int dome_look(uint32_t rgb);                                 /* DOME_PALE or DOME_DARK */
 typedef struct { float cx, cy, in2, out2, rim2, per, one, wide, bow, k, deep, part; int look; bool plain; } dome_rim;   /* the rounded edge of one circle on the glass */

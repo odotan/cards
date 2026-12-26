@@ -12,6 +12,7 @@
 #include "dome.h"
 #include "styles_defaults.h"
 #include "boards.h"
+#include "esp_heap_caps.h"
 
 static const uint8_t *the_map; static uint16_t *tones; static bool quiet;   /* quiet: the glass is drawn without its shade */
 static int16_t first[DOME_W], last[DOME_W];                 /* the row's pixels from first to last are not touched */
@@ -111,15 +112,39 @@ static inline uint32_t tone_of(uint16_t c, int which) { const uint16_t t = tones
 /* ---------- the glass ---------- */
 void dome_quiet(bool on) { quiet = on; }
 void dome_use(const uint8_t *map) { the_map = map; }
+static float glass_at(int x, int y) {                         /* how far that dot of the glass is on its way to its lighter tone, or below 0 to its darker one, at 100 and 100; 0 where it is flat */
+    const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1, L = sqrtf(X * X + Y * Y), at = fminf(1, (L - 1 + 2 * STY_EDGE) / (2 * STY_EDGE)) * RAMP; const int i = at < RAMP ? (int)at : RAMP - 1, f = FACE((X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L);
+    const float w = at - i, a = gleam[DOME_SCREEN][i] + (gleam[DOME_SCREEN][i + 1] - gleam[DOME_SCREEN][i]) * w, b = turn_[i] + (turn_[i + 1] - turn_[i]) * w; return a * to_light[DOME_SCREEN][f] - b * off_light[DOME_SCREEN][f];   /* between two steps of the table: worked out anew for every dot the map took 125 ms */
+}
+static int16_t *kept; static int kept_k, kept_rows;          /* those of the dots beside the flat middle, row after row, times 8192; for which strength; how many rows it has */
+static int beside(int y) { return last[y] < 0 ? DOME_W : first[y] + DOME_W - 1 - last[y]; }   /* how many a row has of them */
+static int before(int y) { int n = 0; while (y > 0) n += beside(--y); return n; }
+void dome_drop(void) { heap_caps_free(kept); kept = NULL; kept_rows = 0; }
+bool dome_keep(int strength, int y1, int y2) {
+    if (!the_map || strength < 1 || strength > 3) return false;
+    if (kept && kept_k != strength) dome_drop();
+    if (!kept) { kept = heap_caps_malloc(before(DOME_W) * sizeof *kept, OUTSIDE_MEM); if (!kept) return false; kept_k = strength; kept_rows = 0; }
+    if (y1 > kept_rows) y1 = kept_rows; if (y2 > DOME_W - 1) y2 = DOME_W - 1;
+    int16_t *o = kept + before(y1); for (int y = y1; y <= y2; y++) for (int x = 0; x < DOME_W; x++) { if (x == first[y]) { x = last[y]; continue; } *o++ = (int16_t)lrintf(fmaxf(-3.9f, fminf(3.9f, glass_at(x, y) * strengths[strength])) * 8192); }
+    if (y2 + 1 > kept_rows) kept_rows = y2 + 1; return kept_rows == DOME_W;
+}
+bool dome_rows(uint8_t *map, int strength, int y1, int y2) {
+    if (!map || !kept || kept_k != strength || kept_rows != DOME_W) return false;
+    const int up = (int)lrintf(much[1] * 256), down = (int)lrintf(much[0] * 256); const int16_t *v = kept + before(y1);   /* a dot's way in 32nds, 8 bits after the point, is v * amount / 256 / 256 * 32 */
+    for (int y = y1; y <= y2; y++) { uint8_t *const row = map + y * DOME_W; const uint8_t *const dot = dots[y & 7];
+        for (int x = 0; x < DOME_W; x++) { if (x == first[y]) { x = last[y]; continue; } const int q = *v++, far = (q > 0 ? q * up : -q * down) >> 8; int n = (far + dot[x & 7] * 4 + 2) >> 8; if (n > 32) n = 32; row[x] = n ? (uint8_t)((q > 0 ? 128 : 0) | n) : 0; }
+    }
+    return true;
+}
 void dome_make(uint8_t *map, int strength) {
+    if (dome_rows(map, strength, 0, DOME_W - 1)) { the_map = map; return; }
     the_map = NULL; if (!map || !tones || strength < 1 || strength > 3) return;
-    ramp_all(); memset(map, 0, DOME_W * DOME_W); const float R = DOME_W / 2;
+    ramp_all(); memset(map, 0, DOME_W * DOME_W);
     for (int y = 0; y < DOME_W; y++) {
         first[y] = DOME_W; last[y] = -1;
         for (int x = 0; x < DOME_W; x++) {
             const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= (1 - 2 * STY_EDGE) * (1 - 2 * STY_EDGE)) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
-            const float L = sqrtf(X * X + Y * Y); const float at = fminf(1, (L - 1 + 2 * STY_EDGE) / (2 * STY_EDGE)) * RAMP; const int i = at < RAMP ? (int)at : RAMP - 1; const float w = at - i, a = gleam[DOME_SCREEN][i] + (gleam[DOME_SCREEN][i + 1] - gleam[DOME_SCREEN][i]) * w, b = turn_[i] + (turn_[i + 1] - turn_[i]) * w; const int f = FACE((X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L);   /* between two steps of the table: worked out anew for every dot it took 125 ms, too long to follow a finger on Shading */
-            float v = (a * to_light[DOME_SCREEN][f] - b * off_light[DOME_SCREEN][f]) * strengths[strength]; v *= much[v > 0];
+            float v = glass_at(x, y) * strengths[strength]; v *= much[v > 0];
             int n = (int)(32 * fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (n > 32) n = 32;
             map[y * DOME_W + x] = n ? (uint8_t)((v > 0 ? 128 : 0) | n) : 0;
         }

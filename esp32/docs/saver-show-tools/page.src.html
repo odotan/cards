@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screensaver show preview</title>
-<meta name="claude:search" content="Playable preview of a screensaver for a round screen. A character starts as only two eyes, gains eyebrows, a smile, eyelashes, a nose, hands, a bow tie, a hat and headphones one after another, plays crazier and crazier bits, bursts into marbles and starts again. Buttons jump to any part of the show and speed it up.">
+<meta name="claude:search" content="Playable preview of a screensaver for a round screen. A character starts as only two eyes, gains eyebrows, a smile, a nose, hair, hands, a bow tie, a cap and headphones one after another, plays crazier and crazier bits, bursts into marbles and starts again. Buttons jump to any part of the show and speed it up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Montserrat:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
@@ -29,7 +29,7 @@ canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 @media(max-width:329px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1;padding:8px 0}canvas{width:min(100%,46vh)}#set{padding:12px 12px 45vh}}
 </style></head><body>
 <main id="app"><div id="set">
-<p id="news">Version 14, Dec 26 at /*TIME*/. New: he wakes up tired. Press Wake him up. That is only on Home: on any other screen, like your words or a payment, a tap brings back that screen just as it was. And when the show has dimmed, a tap brings back the light, with a switch that keeps it on for the rest of the show.</p>
+<p id="news">Version 15, Dec 26 at /*TIME*/. New: when he wakes up and yawns, his arms stretch out to the sides, a little upwards. Press Wake him up.</p>
 <button id="again" type="button">Play from the start</button>
 <p id="light" aria-live="off"></p>
 <fieldset id="lights"><legend>The light</legend></fieldset>
@@ -38,24 +38,16 @@ canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 <button id="pause" type="button">Pause</button>
 <div id="speed" role="group" aria-label="Speed"></div>
 <fieldset id="stages"><legend>Jump to</legend></fieldset>
-<fieldset id="parts"><legend>What can join him</legend></fieldset>
 </div><div id="stage"><canvas id="c" role="img" aria-label="A round screen. He starts as only two eyes, and one part after another joins him. Touch him and he looks at your finger. When the screen has dimmed, a tap brings the light back with a switch that keeps it on for the rest of the show."></canvas></div></main>
 <script>
-/*STYLES*/
-/*FACE*/
-/*SHOW*/
-/*LIGHT*/
+/*APP*/
 </script>
 <script>
 {
-const PARTS=[['brow','Eyebrows'],['mouth','Smile'],['lash','Eyelashes'],['nose','Nose'],['hand','Hands'],['tie','Bow tie'],['hat','Hat'],['headphones','Headphones']],
- NAMES=['Only his eyes',...PARTS.map(p=>p[1]),'The big end'],V=14;
-const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),state={},box={},got={};
-const set=(k,v)=>{state[k]=v;box[k].checked=v};
-// may he use this part; what he has on at this moment is the show's own business (got)
-const face=window.CIRCLE_FACE({on:k=>!!got[k],mouth:()=>got.mouth?1:0}),show=window.SHOW(face,k=>!!state[k],got);
-for(const[k,t]of PARTS){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id=k;i.onchange=()=>{set(k,i.checked);show.changed(k)};l.append(i,t);$('parts').append(l);box[k]=i;set(k,true)}
-const S=window.SHARED_STYLES,T=S.times,light=window.LIGHT(T),lamp=window.SWITCH(S,light,()=>mode==='Light');
+const WORDS={eyes:'Only his eyes',brow:'Eyebrows',mouth:'Smile',lash:'Eyelashes',nose:'Nose',hair:'Hair',hand:'Hands',tie:'Bow tie',buds:'Ear buds',hat:'Cap',headphones:'Headphones',end:'The big end'},V=15;
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+// he, the rules of the light and the switch are the app's own files, as they are
+const set=window.SHARED_SETTINGS,by=k=>set[k].default,P=window.CIRCLE_SHOW({pair:[window.SHARED_STYLES.base?.dark||'#1C2840',window.SHARED_STYLES.base?.light||'#C8D3EA'],day:false,fall_s:by('fall_time')/100,times:{sleep_s:by('sleep_s'),dim_s:by('dim_s'),off_s:by('off_s')}}),{show,light,lamp}=P,T={sleep_s:by('sleep_s'),dim_s:by('dim_s')},NAMES=show.STAGES.map(q=>WORDS[q[0]]||q[0]);
 let mode='Dark';
 // the light: the same switch as on the circle, and whether the first show plays to its end
 const lit=[['kept','Keep the lights on for the rest of the show',v=>{if(v){pause(false);if(show.home)show.begin()}light.keep(v)}],['once','Turn the screen off only after a whole show',v=>{light.once=v}]].map(([k,t,f])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id=k;i.checked=light[k];i.onchange=()=>f(i.checked);l.append(i,t);$('lights').append(l);return[k,i]});
@@ -66,11 +58,11 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let paused=fal
 const pause=p=>{paused=p;show.pause(p);$('pause').textContent=p?'Play':'Pause'};$('pause').onclick=()=>pause(!paused);
 const button=(t,where,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;$(where).append(b);return b};
 const rates=[1,2,4].map(n=>[n,button(n+'\u00d7','speed',()=>pace(n))]),pace=n=>{speed=n;for(const[m,b]of rates)b.setAttribute('aria-pressed',m===n)};pace(1);
-const modes=['Dark','Light'].map(n=>[n,button(n,'mode',()=>dress(n))]),dress=(n,now)=>{mode=n;document.body.classList.toggle('light',n==='Light');show.light(n==='Light',now);for(const[m,b]of modes)b.setAttribute('aria-pressed',m===n)};dress('Dark',true);
+const modes=['Dark','Light'].map(n=>[n,button(n,'mode',()=>dress(n))]),dress=(n,now)=>{mode=n;document.body.classList.toggle('light',n==='Light');P.turn(n==='Light');for(const[m,b]of modes)b.setAttribute('aria-pressed',m===n)};dress('Dark',true);
 const NAP=60;let nap=0;button('Wake him up','again2',()=>bed(NAP));button('After a short nap','again2',()=>bed(1));   // asleep in the dark for a moment, then as if you had tapped
 const bed=s=>{pause(false);show.rest();show.sleep(true);light.sleep(s);nap=1};
 const jump=i=>{pause(false);nap=0;light.play();show.goTo(i)},steps=NAMES.map((t,i)=>button(t,'stages',()=>jump(i)));$('again').onclick=()=>jump(0);
-button('See him juggle','again2',()=>{pause(false);nap=0;light.play();show.showBit('juggle',5)});
+button('See him juggle','again2',()=>{pause(false);nap=0;light.play();show.showBit('juggle',show.STAGES.findIndex(q=>q[0]==='hand'))});
 const spot=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)/r.width-.5)*360,((e.clientY-r.top)/r.height-.5)*360]};
 // on a dimmed or dark show the first tap only brings the light back, with the switch; the next one ends the show, unless it is on the switch (Ofir 2026-12-25 11:33)
 cv.addEventListener('pointerdown',e=>{const q=spot(e);if(paused)return pause(false);
@@ -83,8 +75,8 @@ function frame(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const 
 if(!(light.level===2&&dim>.995))show.step(dt*speed);if(show.rounds!==rounds){rounds=show.rounds;light.ended()}lamp.step(dt);
 show.draw(x,W);dim+=((light.level===2?1:light.level?.55:0)-dim)*Math.min(1,dt*(light.level?2.2:14));if(light.level===2&&dim>.99)dim=1;if(dim>.004){x.fillStyle='rgba(6,10,22,'+dim.toFixed(3)+')';x.beginPath();x.arc(0,0,180,0,7);x.fill()}lamp.draw(x);
 for(const[k,i]of lit)i.checked=light[k];const say=paused?'Paused.':says();if(say!==said)$('light').textContent=said=say;if(shown!==show.stage){shown=show.stage;steps.forEach((b,i)=>b.setAttribute('aria-current',i===shown))}requestAnimationFrame(frame)}
-const hot=window.claude?.hot,boot=d=>{if(d&&d.state&&d.v>=9){for(const k in d.state)if(box[k])set(k,d.state[k]);}if(d&&d.mode)dress(d.mode,true);if(d&&d.once!==undefined)light.once=d.once;if(still||d&&d.paused){light.play();show.settle();pause(true)}else show.rest();requestAnimationFrame(frame)};
-hot?.snapshot?.(()=>({state,paused,mode,once:light.once,v:V}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const hot=window.claude?.hot,boot=d=>{if(d&&d.mode)dress(d.mode,true);if(d&&d.once!==undefined)light.once=d.once;if(still||d&&d.paused){light.play();show.settle();pause(true)}else show.rest();requestAnimationFrame(frame)};
+hot?.snapshot?.(()=>({paused,mode,once:light.once,v:V}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 requestAnimationFrame(()=>{$('set').scrollTop=$('news').offsetTop-12});
 }
 </script></body></html>

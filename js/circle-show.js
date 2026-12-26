@@ -27,10 +27,10 @@ window.SHOW = (FACE, may, got) => {
   const B = { e: spring(30, 9, .8), eye: spring(-8, 9, .8), neck: spring(70, 9, .8), tie: spring(90, 9, .8), oy: spring(330, 8, .62), nod: spring(0, 15, .42), lean: spring(0, 9, .5), low: spring(0, 14, .6),
     ox: spring(0, 7, .8), shake: spring(0, 42, .16), tx: spring(0, 4.6, .8), ty: spring(0, 4.6, .8), flap: spring(0, 9, 1), turn: spring(0, 9, .4), hair: spring(1, 13, .3) };   // ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round; hair: how much of it is there
   F.lk = spring(1, 16, .45); F.nk = spring(1, 18, .32);   // how much of his lashes and his nose is there
-  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0 });
+  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0, sx: 0, sy: 0 });
   const R = hand(1), L = hand(-1), hat = { is: 'gone', x: 0, y: 0, r: 0, v: { x: 0, y: 0, r: 0 }, by: null, off: null };
   // phones: 'gone' until he puts them on, 'hand' while he does.
-  let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
+  let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, arms = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
 
   /* ---- where things are ---- */
   const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone';
@@ -96,7 +96,8 @@ window.SHOW = (FACE, may, got) => {
 
   const blink = function* (n = 1, t = .11) { for (let i = 0; i < n; i++) { face({ lid: 1, lidR: 1 }); yield t; face({ lid: 0, lidR: 0 }); yield t; } };
   const lids = function* (a, b, t, only) { for (let i = 1; i <= 8; i++) { const v = a + (b - a) * i / 8; face(only ? { [only]: v } : { lid: v, lidR: v }); yield t / 8; } };   // slowly
-  let waking = false, lent = {}; const awake = () => { if (!waking) return; waking = false; got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
+  let waking = false, lent = {}; const armsAway = () => { if (!arms) return; arms = null; got.hand = lent.hand; for (const H of [R, L]) { away(H); H.y.x = H.y.to = 290; H.y.v = 0; } };
+  const awake = () => { if (!waking) return; waking = false; armsAway(); got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
   const roll = (n = 1, r = 200) => { const t0 = tm; see(() => { const a = -Math.PI / 2 + (tm - t0) * 7.5 * n; return [B.ox.x + r * Math.cos(a), eyeY() + r * Math.sin(a)]; }); };
   const jump = (k, v) => { const d = v - B[k].x; B[k].x = v; if (hat.is === 'head') hat[k === 'ox' ? 'x' : 'y'] += d; };   // to another edge while he is out of sight
   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
@@ -117,9 +118,8 @@ window.SHOW = (FACE, may, got) => {
     *wakeShort() { yield* lids(1, .5, .3); yield* lids(.5, 1, .22); yield .1; yield* lids(1, 0, .2); },
     *wakeLong() {
       B.nod.to = 9; see(() => [70, eyeY() + 40]); yield .06; yield* lids(1, .35, .28, 'lidR'); yield .16; see(() => [-90, eyeY() + 10]); yield .2; yield* lids(.35, .8, .14, 'lidR');   // one eye first, for a look round
-      if (may('mouth')) got.mouth = 1; if (may('hand')) got.hand = 1; F.mw.x = F.mw.to = .12; F.mo.x = F.mo.to = 0; F.mc.x = F.mc.to = 0; face({ lid: 1, lidR: 1, mw: .36, mo: .4, mc: 0 }); B.nod.to = -11; const t0 = tm;
-      for (const H of [R, L]) { H.x.x = H.side * 118; H.y.x = 215; to(H, () => { const k = cl((tm - t0) / .55), q = k * k * (3 - 2 * k), w = Math.sin(tm * 46 + H.side) * 1.6 * k; return [H.side * (108 - 20 * q) + w, 120 - 216 * q + w]; }, .22, 1); }   // both fists far up, and they tremble at the top
-      yield .3; face({ mw: .72, mo: 1.02 }); yield .68; face({ mo: 0, mw: .16 }); for (const H of [R, L]) away(H); B.nod.to = 0; B.nod.v += 210; yield .24; got.mouth = lent.mouth;
+      if (may('mouth')) got.mouth = 1; if (may('hand')) got.hand = 1; F.mw.x = F.mw.to = .12; F.mo.x = F.mo.to = 0; F.mc.x = F.mc.to = 0; face({ lid: 1, lidR: 1, mw: .36, mo: .4, mc: 0 }); B.nod.to = -11; if (got.hand) arms = { t: tm, up: true };
+      yield .3; face({ mw: .72, mo: 1.02 }); yield .78; face({ mo: 0, mw: .16 }); if (arms) arms = { t: tm, up: false }; B.nod.to = 0; B.nod.v += 210; yield .4; got.mouth = lent.mouth; armsAway();
       face({ lid: .55, lidR: .55 }); for (const v of [3.1, -3.4, 3.2, -2.6]) { B.lean.v += v; yield .085; } face({ lid: 0, lidR: 0, pr: .34 }); see(YOU); yield .22; yield* blink(1, .07); face({ pr: S.face.pupil }); yield .12;   // he shakes it off
     },
     /* how each part comes in */
@@ -252,6 +252,12 @@ window.SHOW = (FACE, may, got) => {
     do stage++; while (stage < LAST && (!may(STAGES[stage][0]) || on(STAGES[stage][0]) || STAGES[stage][0] === 'buds' && budless(stage))); beats = STAGES[stage][2]; start(STAGES[stage][1]);
   }
   const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
+  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there (Ofir 2026-12-26 21:11: "you stretch them out kind of sideways at...
+  // maybe 20 or 30 degree angle upwards"), and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder. x, y: the shoulder, in radii of an eye from the middle of
+  // his eyes; long: from there to the middle of the hand; w: half as thick; up, down: how far over straight out it ends and starts, in radians; rise: how far below it comes from, px; secs: how long it takes
+  const ARM = { x: 1.05, y: 2.75, long: 2.95, w: .3, up: .436, down: -1.3, rise: 170, secs: .45 }, soft = k => { k = cl(k); return k * k * (3 - 2 * k); };
+  function reach(H) { const q = soft((tm - arms.t) / ARM.secs), k = arms.up ? q : 1 - q, a = ARM.down + (ARM.up - ARM.down) * k, w = arms.up ? 1.4 * q * Math.sin(tm * 46 + H.side) : 0, e = B.e.x; H.sx = H.side * ARM.x * e; H.sy = ARM.y * e + ARM.rise * (1 - soft(k * 1.6));
+    H.x.x = H.sx + H.side * Math.cos(a) * ARM.long * e + w; H.y.x = H.sy - Math.sin(a) * ARM.long * e + w; H.x.v = H.y.v = 0; H.r.x = H.side * (Math.PI / 2 - a); H.r.v = 0; H.curl.x = H.curl.to = 1; H.point.x = 0; }
   function clean() { for (const k in got) got[k] = 0; hat.is = 'gone'; hat.by = null; phones = 'gone'; for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = 290; H.y.v = 0; } }
   function burst() {   // a marble for everything he has, thrown out from where it was
     const e = B.e.x, y = eyeY(), spots = [['brow', -1.2, -1.6], ['brow', 1.2, -1.6], ['nose', 0, 1.06], ['mouth', 0, 1.9], ['headphones', -2.95, 0], ['headphones', 2.95, 0], ['buds', -3, 0], ['buds', 3, 0], ['tie', 0, 3.4], ['hat', 0, -3], ['hair', 0, -3.6]].filter(([k]) => on(k)).map(([, u, v]) => turn(u * e, y + v * e)); if (on('hand')) spots.push([R.x.x, R.y.x], [L.x.x, L.y.x]); while (spots.length < 5) spots.push(turn(rnd(-2, 2) * e, y - 2 * e));
@@ -297,6 +303,7 @@ window.SHOW = (FACE, may, got) => {
     if (bubble) { bubble.v += ((bubble.to - bubble.r) * 160 - bubble.v * 14) * dt; bubble.r = Math.max(0, bubble.r + bubble.v * dt); }
     roam(dt);
     for (const s of all) go(s, dt);
+    if (arms) { reach(R); reach(L); }
     if (juggle) { juggle.t += dt / (1 + PACE * stage); for (const H of [R, L]) if (H.tight) { H.tight = Math.min(60, H.tight + 45 * dt); const k = Math.min(1, H.tight * dt), [x, y] = jug(H); H.x.x += (x - H.x.x) * k; H.y.x += (y - H.y.x) * k; } jugBalls(); }   // real time, however fast the show has become
     if (hat.is === 'hand') { const H = hat.by; hat.r = H.r.x + hat.off[2]; hat.x = H.x.x + hat.off[0] * Math.cos(H.r.x) - hat.off[1] * Math.sin(H.r.x); hat.y = H.y.x + hat.off[0] * Math.sin(H.r.x) + hat.off[1] * Math.cos(H.r.x); }
     else if (hat.is === 'head') { const q = seat(); for (const [k, i, w, z] of [['x', 0, 30, .7], ['y', 1, 30, .5], ['r', 2, 20, .45]]) { hat.v[k] += ((q[i] - hat[k]) * w * w - 2 * z * w * hat.v[k]) * dt; hat[k] += hat.v[k] * dt; } }
@@ -332,8 +339,9 @@ window.SHOW = (FACE, may, got) => {
     const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
   }
   function drawHand(x, H) {
-    if (!on('hand') || H.y.x > 262 && !loose) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
+    if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
     const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
+    if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e * s, u = Math.sin(a) * d, v = Math.cos(a) * d; p.unshift([H.sx + u, H.sy - v]); p.push([H.sx - u, H.sy + v]); }
     x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.fillStyle = page(x); x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e * (1 + (H.k.x - 1) * .4); x.stroke(); x.restore();
   }
   // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out
@@ -378,7 +386,7 @@ window.SHOW = (FACE, may, got) => {
 /* The screen's light while the screensaver plays (Ofir 2026-12-26 08:21, 08:22: "keep the lights on for the rest of the show"). One set of rules for the
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
-  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, once: true, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; once: the screen goes off only after a whole show; offer: the arc with the switch is up; dark: how long the screen has been off
+  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show (Ofir 2026-12-26 21:19: "goes dark uh, 40"); offer: the arc with the switch is up; dark: how long the screen has been off
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
     // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
@@ -393,7 +401,7 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     play() { L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
       if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.offer && L.idle > 6) L.offer = false;
-      const off = T.off_s > 0 && L.idle >= T.off_s && (!L.once || L.shows > 0 || !L.playing), dim = T.dim_s > 0 && L.idle >= T.dim_s;
+      const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
     } };
   return L;

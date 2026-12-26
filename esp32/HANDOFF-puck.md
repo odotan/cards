@@ -1,4 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.425)
+# Jonemo's software: handoff (2026-12-26, 20:55, after v1.1.470)
+
+NOW (everything further down is history, older numbers and paths in it no longer hold)
+- Live: web 1.1.470, big and small Jonemo 1.1.469. One counter for all three; the next number is 1.1.471.
+- One source: this folder for both boards (main/, boards.c tells them apart; sdkconfig.defaults.esp32c3 and partitions for the small one), shared/ of the web app for menus, styles, settings and the guide.
+- Build: big `A=/mnt/project-files/phrase-to-seed IDF_PYTHON_CHECK_CONSTRAINTS=no bash /home/user/lb11.sh`, small `bash /home/user/small.sh`, after `bash /home/user/gen.sh` when shared files changed. A changed sdkconfig default must also go into the build folder's sdkconfig.
+- Release: relj.py V "big" "small", pushboth.sh V, commitpush.sh V; GitHub signs both files by itself (key only in GitHub's secrets, never here). Web only: pushweb.sh V.
+- Updates over Wi-Fi: main/newer.c, net.c, update.c. It reads release/latest-big.json from GitHub's main branch, takes only a signed, whole, newer file, and marks a version good after 8 s; a crashing one gives way to the old one, and after two tries it is left alone. The small one has one slot and uses jonemo.com/install.
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.

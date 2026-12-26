@@ -1,0 +1,2 @@
+const fs=require('fs'),R=require('./real.cjs'),{createCanvas}=require('@napi-rs/canvas'),h=R({patch:process.argv[4]?s=>s:require('./patch.cjs')});h.show.wake(true);h.step(+process.argv[3]||900);const o=[];for(let i=0;i<24;i++){o.push(h.snap());h.step(83)}
+const z=220,c=createCanvas(z*8,z*3),x=c.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,c.width,c.height);o.forEach((p,i)=>x.drawImage(p,i%8*z+2,(i/8|0)*z+2,z-4,z-4));fs.writeFileSync(process.argv[2],c.toBuffer('image/png'));

@@ -265,8 +265,8 @@ void display_set_angle(int deg) {
 int display_angle(void) { return angle_deg; }
 static int dome;                                           /* the dome on now, 0 to 3 */
 /* A map of the curve is made once, and again only for another strength. A code on an address page ends 12 px before the edge begins, so it needs none of its own. */
+static uint8_t *map; static int made;                      /* the map, and the strength and the amounts it was made for */
 void display_dome(int k) {
-    static uint8_t *map; static int made;
     if (k && !map) {
         uint16_t *tones = heap_caps_calloc(1, DOME_TONES, MALLOC_CAP_SPIRAM); map = heap_caps_malloc(DOME_W * DOME_W, MALLOC_CAP_SPIRAM);
         if (!tones || !map) { heap_caps_free(tones); heap_caps_free(map); map = NULL; return; }
@@ -275,6 +275,11 @@ void display_dome(int k) {
     const int now = k + 4 * dome_much_n(); if (k == dome && (made == now || !k)) return;   /* for another strength, or after Settings > Colors > Shading */
     if (k && made != now) { dome_make(map, k); made = now; }
     dome_use(k ? map : NULL); dome = k; lv_obj_invalidate(lv_screen_active());
+}
+bool display_dome_keep(int y1, int y2) { return !dome || dome_keep(dome, y1, y2); }
+void display_dome_rows(int y1, int y2, bool last) {
+    if (!dome || !last) { dome_rows(map, dome, y1, y2); return; }
+    if (dome_rows(map, dome, y1, y2)) made = dome + 4 * dome_much_n(); else display_dome(dome);   /* nothing ready for it: all of the map at once */
 }
 
 /* This panel wants areas that start on an even pixel and end on an odd one. */

@@ -235,3 +235,6 @@ Ofir 08:32: "when he wakes up, he kind of like looks tired and maybe kind of lik
 - His mouth and hands are only lent for it (`lent`, `awake()`); a part he may not have (check boxes) stays away. A touch ends it at once (`drop()` calls `awake()`), so nobody ever waits. That is the second tap: it presses the circle it lands on as usual; only the first, on the dark screen, presses nothing.
 - Waking counts as use, so the screensaver's 5 seconds start after it.
 - Tests: wake.cjs (strip), skip.cjs (a tap at any moment of it), wakegif.cjs.
+
+## Version 15: his arms when he yawns (Dec 26, 21:17)
+See docs/yawn-arms/README.md. From here on the show's one source is the app's js/circle-show.js (and main/show.c); the preview page is built from it, and the old show.js, light.js, suit.js and lash.js are in saver-show-tools/older-v14.

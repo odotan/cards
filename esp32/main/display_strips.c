@@ -85,6 +85,8 @@ void display_paint(display_painter f) {                     /* a picture past LV
 }
 void display_picture(uint16_t *to) { }                      /* nothing is kept here: who asks for it needs the outside memory */
 void display_dome(int strength) { }
+bool display_dome_keep(int y1, int y2) { return true; }
+void display_dome_rows(int y1, int y2, bool last) { }
 static void round_area(lv_event_t *e) {
     lv_area_t *a = lv_event_get_param(e); a->x1 -= a->x1 % FROM; a->y1 -= a->y1 % FROM; a->x2 += FROM - 1 - a->x2 % FROM; a->y2 += FROM - 1 - a->y2 % FROM;
 }

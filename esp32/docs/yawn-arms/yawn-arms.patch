@@ -1,0 +1,192 @@
+diff -ruN a/phrase-to-seed/js/circle-show.js b/phrase-to-seed/js/circle-show.js
+--- a/phrase-to-seed/js/circle-show.js	2026-12-26 19:15:52.053901146 +0000
++++ b/phrase-to-seed/js/circle-show.js	2026-12-26 19:15:52.058785863 +0000
+@@ -27,10 +27,10 @@
+   const B = { e: spring(30, 9, .8), eye: spring(-8, 9, .8), neck: spring(70, 9, .8), tie: spring(90, 9, .8), oy: spring(330, 8, .62), nod: spring(0, 15, .42), lean: spring(0, 9, .5), low: spring(0, 14, .6),
+     ox: spring(0, 7, .8), shake: spring(0, 42, .16), tx: spring(0, 4.6, .8), ty: spring(0, 4.6, .8), flap: spring(0, 9, 1), turn: spring(0, 9, .4), hair: spring(1, 13, .3) };   // ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round; hair: how much of it is there
+   F.lk = spring(1, 16, .45); F.nk = spring(1, 18, .32);   // how much of his lashes and his nose is there
+-  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0 });
++  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0, sx: 0, sy: 0 });
+   const R = hand(1), L = hand(-1), hat = { is: 'gone', x: 0, y: 0, r: 0, v: { x: 0, y: 0, r: 0 }, by: null, off: null };
+   // phones: 'gone' until he puts them on, 'hand' while he does.
+-  let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
++  let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, arms = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
+ 
+   /* ---- where things are ---- */
+   const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone';
+@@ -96,7 +96,8 @@
+ 
+   const blink = function* (n = 1, t = .11) { for (let i = 0; i < n; i++) { face({ lid: 1, lidR: 1 }); yield t; face({ lid: 0, lidR: 0 }); yield t; } };
+   const lids = function* (a, b, t, only) { for (let i = 1; i <= 8; i++) { const v = a + (b - a) * i / 8; face(only ? { [only]: v } : { lid: v, lidR: v }); yield t / 8; } };   // slowly
+-  let waking = false, lent = {}; const awake = () => { if (!waking) return; waking = false; got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
++  let waking = false, lent = {}; const armsAway = () => { if (!arms) return; arms = null; got.hand = lent.hand; for (const H of [R, L]) { away(H); H.y.x = H.y.to = 290; H.y.v = 0; } };
++  const awake = () => { if (!waking) return; waking = false; armsAway(); got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
+   const roll = (n = 1, r = 200) => { const t0 = tm; see(() => { const a = -Math.PI / 2 + (tm - t0) * 7.5 * n; return [B.ox.x + r * Math.cos(a), eyeY() + r * Math.sin(a)]; }); };
+   const jump = (k, v) => { const d = v - B[k].x; B[k].x = v; if (hat.is === 'head') hat[k === 'ox' ? 'x' : 'y'] += d; };   // to another edge while he is out of sight
+   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
+@@ -117,9 +118,8 @@
+     *wakeShort() { yield* lids(1, .5, .3); yield* lids(.5, 1, .22); yield .1; yield* lids(1, 0, .2); },
+     *wakeLong() {
+       B.nod.to = 9; see(() => [70, eyeY() + 40]); yield .06; yield* lids(1, .35, .28, 'lidR'); yield .16; see(() => [-90, eyeY() + 10]); yield .2; yield* lids(.35, .8, .14, 'lidR');   // one eye first, for a look round
+-      if (may('mouth')) got.mouth = 1; if (may('hand')) got.hand = 1; F.mw.x = F.mw.to = .12; F.mo.x = F.mo.to = 0; F.mc.x = F.mc.to = 0; face({ lid: 1, lidR: 1, mw: .36, mo: .4, mc: 0 }); B.nod.to = -11; const t0 = tm;
+-      for (const H of [R, L]) { H.x.x = H.side * 118; H.y.x = 215; to(H, () => { const k = cl((tm - t0) / .55), q = k * k * (3 - 2 * k), w = Math.sin(tm * 46 + H.side) * 1.6 * k; return [H.side * (108 - 20 * q) + w, 120 - 216 * q + w]; }, .22, 1); }   // both fists far up, and they tremble at the top
+-      yield .3; face({ mw: .72, mo: 1.02 }); yield .68; face({ mo: 0, mw: .16 }); for (const H of [R, L]) away(H); B.nod.to = 0; B.nod.v += 210; yield .24; got.mouth = lent.mouth;
++      if (may('mouth')) got.mouth = 1; if (may('hand')) got.hand = 1; F.mw.x = F.mw.to = .12; F.mo.x = F.mo.to = 0; F.mc.x = F.mc.to = 0; face({ lid: 1, lidR: 1, mw: .36, mo: .4, mc: 0 }); B.nod.to = -11; if (got.hand) arms = { t: tm, up: true };
++      yield .3; face({ mw: .72, mo: 1.02 }); yield .78; face({ mo: 0, mw: .16 }); if (arms) arms = { t: tm, up: false }; B.nod.to = 0; B.nod.v += 210; yield .4; got.mouth = lent.mouth; armsAway();
+       face({ lid: .55, lidR: .55 }); for (const v of [3.1, -3.4, 3.2, -2.6]) { B.lean.v += v; yield .085; } face({ lid: 0, lidR: 0, pr: .34 }); see(YOU); yield .22; yield* blink(1, .07); face({ pr: S.face.pupil }); yield .12;   // he shakes it off
+     },
+     /* how each part comes in */
+@@ -252,6 +252,12 @@
+     do stage++; while (stage < LAST && (!may(STAGES[stage][0]) || on(STAGES[stage][0]) || STAGES[stage][0] === 'buds' && budless(stage))); beats = STAGES[stage][2]; start(STAGES[stage][1]);
+   }
+   const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
++  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there (Ofir 2026-12-26 21:11: "you stretch them out kind of sideways at...
++  // maybe 20 or 30 degree angle upwards"), and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder. x, y: the shoulder, in radii of an eye from the middle of
++  // his eyes; long: from there to the middle of the hand; w: half as thick; up, down: how far over straight out it ends and starts, in radians; rise: how far below it comes from, px; secs: how long it takes
++  const ARM = { x: 1.05, y: 2.75, long: 2.95, w: .3, up: .436, down: -1.3, rise: 170, secs: .45 }, soft = k => { k = cl(k); return k * k * (3 - 2 * k); };
++  function reach(H) { const q = soft((tm - arms.t) / ARM.secs), k = arms.up ? q : 1 - q, a = ARM.down + (ARM.up - ARM.down) * k, w = arms.up ? 1.4 * q * Math.sin(tm * 46 + H.side) : 0, e = B.e.x; H.sx = H.side * ARM.x * e; H.sy = ARM.y * e + ARM.rise * (1 - soft(k * 1.6));
++    H.x.x = H.sx + H.side * Math.cos(a) * ARM.long * e + w; H.y.x = H.sy - Math.sin(a) * ARM.long * e + w; H.x.v = H.y.v = 0; H.r.x = H.side * (Math.PI / 2 - a); H.r.v = 0; H.curl.x = H.curl.to = 1; H.point.x = 0; }
+   function clean() { for (const k in got) got[k] = 0; hat.is = 'gone'; hat.by = null; phones = 'gone'; for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = 290; H.y.v = 0; } }
+   function burst() {   // a marble for everything he has, thrown out from where it was
+     const e = B.e.x, y = eyeY(), spots = [['brow', -1.2, -1.6], ['brow', 1.2, -1.6], ['nose', 0, 1.06], ['mouth', 0, 1.9], ['headphones', -2.95, 0], ['headphones', 2.95, 0], ['buds', -3, 0], ['buds', 3, 0], ['tie', 0, 3.4], ['hat', 0, -3], ['hair', 0, -3.6]].filter(([k]) => on(k)).map(([, u, v]) => turn(u * e, y + v * e)); if (on('hand')) spots.push([R.x.x, R.y.x], [L.x.x, L.y.x]); while (spots.length < 5) spots.push(turn(rnd(-2, 2) * e, y - 2 * e));
+@@ -297,6 +303,7 @@
+     if (bubble) { bubble.v += ((bubble.to - bubble.r) * 160 - bubble.v * 14) * dt; bubble.r = Math.max(0, bubble.r + bubble.v * dt); }
+     roam(dt);
+     for (const s of all) go(s, dt);
++    if (arms) { reach(R); reach(L); }
+     if (juggle) { juggle.t += dt / (1 + PACE * stage); for (const H of [R, L]) if (H.tight) { H.tight = Math.min(60, H.tight + 45 * dt); const k = Math.min(1, H.tight * dt), [x, y] = jug(H); H.x.x += (x - H.x.x) * k; H.y.x += (y - H.y.x) * k; } jugBalls(); }   // real time, however fast the show has become
+     if (hat.is === 'hand') { const H = hat.by; hat.r = H.r.x + hat.off[2]; hat.x = H.x.x + hat.off[0] * Math.cos(H.r.x) - hat.off[1] * Math.sin(H.r.x); hat.y = H.y.x + hat.off[0] * Math.sin(H.r.x) + hat.off[1] * Math.cos(H.r.x); }
+     else if (hat.is === 'head') { const q = seat(); for (const [k, i, w, z] of [['x', 0, 30, .7], ['y', 1, 30, .5], ['r', 2, 20, .45]]) { hat.v[k] += ((q[i] - hat[k]) * w * w - 2 * z * w * hat.v[k]) * dt; hat[k] += hat.v[k] * dt; } }
+@@ -332,8 +339,9 @@
+     const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
+   }
+   function drawHand(x, H) {
+-    if (!on('hand') || H.y.x > 262 && !loose) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
++    if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
+     const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
++    if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e * s, u = Math.sin(a) * d, v = Math.cos(a) * d; p.unshift([H.sx + u, H.sy - v]); p.push([H.sx - u, H.sy + v]); }
+     x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.fillStyle = page(x); x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e * (1 + (H.k.x - 1) * .4); x.stroke(); x.restore();
+   }
+   // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out
+diff -ruN a/puck-firmware/main/show.c b/puck-firmware/main/show.c
+--- a/puck-firmware/main/show.c	2026-12-26 19:15:52.052531316 +0000
++++ b/puck-firmware/main/show.c	2026-12-26 19:15:52.057975535 +0000
+@@ -64,8 +64,9 @@
+ 
+ /* A place that is asked for anew at every step: where he looks, where a hand goes */
+ typedef struct aim aim; struct aim { void (*f)(const aim *q, float o[2]); float a, b; const marble *m; };
+-typedef struct { int side; spring x, y, r, curl, point, k; aim at; float tight; } hand;   /* at.f: NULL when it is away */
++typedef struct { int side; spring x, y, r, curl, point, k; aim at; float tight, sx, sy; } hand;   /* at.f: NULL when it is away */
+ static hand R, L;
++static struct { bool on, up; float t; } arms;                 /* his arms, only while he stretches: up or going down again, since t */
+ #define EACH_HAND(H) for (hand *H = &R, *H##_ = &L; H; H = H##_, H##_ = NULL)
+ typedef enum { H_GONE, H_HAND, H_HEAD, H_AIR } hat_is;
+ static struct { hat_is is; float x, y, r, vx, vy, vr, off[3], tilt; hand *by; bool over; } hat;
+@@ -153,7 +154,6 @@
+ PLACE(t_clap) { o[0] = B.ox.x + q->a * q->b * B.e.x; o[1] = 116; }
+ PLACE(t_grip) { o[0] = q->a * 4.5f * B.e.x; o[1] = eyeY() + (HOLD + q->b) * B.e.x; }
+ PLACE(t_phones) { o[0] = 0; o[1] = eyeY() + (phonesAt() - 1.5f) * B.e.x; }
+-PLACE(t_stretch) { const float k = one((tm - q->b) / .55f), e = k * k * (3 - 2 * k), w = sinf(tm * 46 + q->a) * 1.6f * k; o[0] = q->a * (108 - 20 * e) + w; o[1] = 120 - 216 * e + w; }   /* both fists far up, and they tremble at the top */
+ PLACE(t_flutter) { turn(q->a * 3.9f * B.e.x, eyeY() + (.4f + .9f * sinf(tm * 17 + q->a)) * B.e.x, o); }
+ PLACE(t_dance) { const bool up = tap % 2 == (q->a > 0 ? 0 : 1); turn(q->a * 5.1f * B.e.x, eyeY() + (q->b > 0 ? up ? -1.0f : 1.2f : up ? -.9f : 1.3f) * B.e.x, o); }   /* b: at the very end a little less */
+ PLACE(t_startled) { o[0] = q->a * (ears() ? 4.4f : 3.8f) * B.e.x; o[1] = small(48, eyeY() + 1.5f * B.e.x); }
+@@ -212,8 +212,26 @@
+ static void sweep(ball_is what) { int n = 0; for (int i = 0; i < balls; i++) if (slot[order[i]].is != what) order[n++] = order[i]; balls = n; }
+ static bool there(const marble *b) { for (int i = 0; i < balls; i++) if (&slot[order[i]] == b) return true; return false; }
+ static void nose_back(void) { if (!can(P_NOSE)) return; have(P_NOSE, true); F.nk.x = 2.3f; F.nk.v = 0; F.nk.to = 1; B.nod.v += 120; }
++static void arms_away(void) { if (!arms.on) return; arms.on = false; have(P_HAND, lent_hand); EACH_HAND(H) { away(H); below(H); } }
+ static void awake(void) {
+-    if (!waking) return; waking = false; have(P_MOUTH, lent_mouth); have(P_HAND, lent_hand); EACH_HAND(H) { away(H); if (!on(P_HAND)) below(H); } B.nod.to = 0;
++    if (!waking) return; waking = false; arms_away(); have(P_MOUTH, lent_mouth); have(P_HAND, lent_hand); EACH_HAND(H) { away(H); if (!on(P_HAND)) below(H); } B.nod.to = 0;
++}
++/* his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there (Ofir 2026-12-26 21:11: "you stretch them out kind of sideways at...
++   maybe 20 or 30 degree angle upwards"), and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder (draw_hand). ARM_X, ARM_Y: the shoulder, in radii of an eye from the
++   middle of his eyes; ARM_LONG: from there to the middle of the hand; ARM_W: half as thick; ARM_UP, ARM_DOWN: how far over straight out it ends and starts, in radians; ARM_RISE: how far below it comes from, px;
++   ARM_S: how long it takes */
++#define ARM_X 1.05f
++#define ARM_Y 2.75f
++#define ARM_LONG 2.95f
++#define ARM_W .3f
++#define ARM_UP .436f
++#define ARM_DOWN -1.3f
++#define ARM_RISE 170.0f
++#define ARM_S .45f
++static float soft(float k) { k = one(k); return k * k * (3 - 2 * k); }
++static void reach(hand *H) {
++    const float q = soft((tm - arms.t) / ARM_S), k = arms.up ? q : 1 - q, a = ARM_DOWN + (ARM_UP - (ARM_DOWN)) * k, w = arms.up ? 1.4f * q * sinf(tm * 46 + H->side) : 0, e = B.e.x; H->sx = H->side * ARM_X * e; H->sy = ARM_Y * e + ARM_RISE * (1 - soft(k * 1.6f));
++    H->x.x = H->sx + H->side * cosf(a) * ARM_LONG * e + w; H->y.x = H->sy - sinf(a) * ARM_LONG * e + w; H->x.v = H->y.v = 0; H->r.x = H->side * (PI / 2 - a); H->r.v = 0; H->curl.x = H->curl.to = 1; H->point.x = 0;
+ }
+ static void clean(void) { got = 0; hat.is = H_GONE; hat.by = NULL; phones = PH_GONE; EACH_HAND(H) { H->at = (aim){ 0 }; below(H); } }
+ static void startled(void) { F.bl.to = F.br.to = .95f; F.tilt.to = .1f; F.pr.to = .32f; F.mw.to = .34f; F.mc.to = 0; F.mo.to = .46f; }
+@@ -264,8 +282,8 @@
+     BEGIN
+     B.nod.to = 9; see_level(70, 40); Y(.06f); LID_RIGHT(1.0f, .35f, .28f) Y(.16f); see_level(-90, 10); Y(.2f); LID_RIGHT(.35f, .8f, .14f)   /* one eye first, for a look round */
+     if (can(P_MOUTH)) have(P_MOUTH, true); if (can(P_HAND)) have(P_HAND, true); put(&F.mw, .12f); put(&F.mo, 0); put(&F.mc, 0); lids(1); F.mw.to = .36f; F.mo.to = .4f; F.mc.to = 0; B.nod.to = -11;
+-    EACH_HAND(H) { H->x.x = H->side * 118; H->y.x = 215; send(H, A(t_stretch, H->side, tm), .22f, 1, 0); }
+-    Y(.3f); F.mw.to = .72f; F.mo.to = 1.02f; Y(.68f); F.mo.to = 0; F.mw.to = .16f; EACH_HAND(H) away(H); B.nod.to = 0; B.nod.v += 210; Y(.24f); have(P_MOUTH, lent_mouth);
++    arms.on = arms.up = on(P_HAND); arms.t = tm;
++    Y(.3f); F.mw.to = .72f; F.mo.to = 1.02f; Y(.78f); F.mo.to = 0; F.mw.to = .16f; arms.up = false; arms.t = tm; B.nod.to = 0; B.nod.v += 210; Y(.4f); have(P_MOUTH, lent_mouth); arms_away();
+     lids(.55f); TIMES(4) { B.lean.v += EACH(3.1f, -3.4f, 3.2f, -2.6f); Y(.085f); } lids(0); F.pr.to = .34f; see_you(); Y(.22f); BLINK(1, .07f) F.pr.to = STY_FACE_PUPIL; Y(.12f);   /* he shakes it off */
+     END;
+ }
+@@ -606,6 +624,7 @@
+     for (int i = 0; i < F_N; i++) go(&F.all[i], dt);
+     for (int i = 0; i < B_N; i++) go(&B.all[i], dt);
+     EACH_HAND(H) { go(&H->x, dt); go(&H->y, dt); go(&H->r, dt); go(&H->curl, dt); go(&H->point, dt); go(&H->k, dt); }
++    if (arms.on) EACH_HAND(H) reach(H);
+     if (juggle.J) { juggle.t += dt / (1 + PACE * stage); EACH_HAND(H) if (H->tight > 0) { float o[2]; H->tight = small(60, H->tight + 45 * dt); const float k = small(1, H->tight * dt); jug(H, o); H->x.x += (o[0] - H->x.x) * k; H->y.x += (o[1] - H->y.x) * k; } jugBalls(); }   /* real time, however fast the show has become */
+     float q[3]; seat(q);
+     if (hat.is == H_HAND) { const hand *H = hat.by; const float c = cosf(H->r.x), s = sinf(H->r.x); hat.r = H->r.x + hat.off[2]; hat.x = H->x.x + hat.off[0] * c - hat.off[1] * s; hat.y = H->y.x + hat.off[0] * s + hat.off[1] * c; }
+@@ -659,8 +678,9 @@
+     #undef SPOT
+ }
+ static void draw_hand(him_pic *p, const hand *H) {
+-    if (!on(P_HAND) || (H->y.x > 262 && !loose)) return; const float e = B.e.x, k = HAND_K * e * H->k.x, c0 = one((one(H->curl.x) - .25f) / .4f), co = cosf(H->r.x), si = sinf(H->r.x); float o[HAND_N][2];
+-    const int n = trace(o, c0 * c0 * (3 - 2 * c0), one(H->point.x)); for (int i = 0; i < n; i++) { const float u = o[i][0] * H->side, v = o[i][1]; o[i][0] = H->x.x + (u * co - v * si) * k; o[i][1] = H->y.x + (u * si + v * co) * k; }
++    if (!on(P_HAND) || (H->y.x > 262 && !loose && !arms.on)) return; const float e = B.e.x, k = HAND_K * e * H->k.x, c0 = one((one(H->curl.x) - .25f) / .4f), co = cosf(H->r.x), si = sinf(H->r.x); float with[HAND_N + 2][2], (*o)[2] = with + 1;   /* with: an arm has a point more at each end */
++    int n = trace(o, c0 * c0 * (3 - 2 * c0), one(H->point.x)); for (int i = 0; i < n; i++) { const float u = o[i][0] * H->side, v = o[i][1]; o[i][0] = H->x.x + (u * co - v * si) * k; o[i][1] = H->y.x + (u * si + v * co) * k; }
++    if (arms.on) { const float a = atan2f(H->y.x - H->sy, H->x.x - H->sx), d = ARM_W * e * H->side, u = sinf(a) * d, v = cosf(a) * d; o[n][0] = H->sx - u; o[n][1] = H->sy + v; o = with; o[0][0] = H->sx + u; o[0][1] = H->sy - v; n += 2; }
+     him_fill(p, o, n, HIM_PAGE); him_line(p, o, n, HAND_W * e * (1 + (H->k.x - 1) * .4f), HIM_INK);
+ }
+ static void draw_tie(him_pic *p) {
+diff -ruN a/puck-firmware/tests/host/show/wake_host.c b/puck-firmware/tests/host/show/wake_host.c
+--- a/puck-firmware/tests/host/show/wake_host.c	1970-01-01 00:00:00.000000000 +0000
++++ b/puck-firmware/tests/host/show/wake_host.c	2026-12-26 19:15:52.056377628 +0000
+@@ -0,0 +1,23 @@
++/* he wakes up, from main/show.c, on a computer: wake_host [stop at step]: for every step (60 a second) the lines he is drawn with, as "line n x y ...", and "face lid lidR mouth"; stop: a touch then */
++#include <stdio.h>
++#include <stdlib.h>
++#include SHOW_C
++typedef struct { float a, b, c, d, x, y; } mat; struct him_pic { mat m, was[8]; int n; }; static him_pic P = { .m = { 1, 0, 0, 1, 0, 0 } };
++static void mul(him_pic *p, float a, float b, float c, float d, float x, float y) { const mat m = p->m; p->m = (mat){ m.a * a + m.c * b, m.b * a + m.d * b, m.a * c + m.c * d, m.b * c + m.d * d, m.a * x + m.c * y + m.x, m.b * x + m.d * y + m.y }; }
++void him_push(him_pic *p) { p->was[p->n++] = p->m; } void him_pop(him_pic *p) { p->m = p->was[--p->n]; }
++void him_shift(him_pic *p, float x, float y) { mul(p, 1, 0, 0, 1, x, y); } void him_turn(him_pic *p, float a) { mul(p, cosf(a), sinf(a), -sinf(a), cosf(a), 0, 0); } void him_scale(him_pic *p, float x, float y) { mul(p, x, 0, 0, y, 0, 0); }
++void him_alpha(him_pic *p, float a) { (void)p; (void)a; }
++void him_line(him_pic *p, const float (*at)[2], int n, float w, int c) { const mat m = p->m; (void)c; printf("line %.4f", w); for (int i = 0; i < n; i++) printf(" %.4f %.4f", m.a * at[i][0] + m.c * at[i][1] + m.x, m.b * at[i][0] + m.d * at[i][1] + m.y); putchar('\n'); }
++void him_brush(him_pic *p, const float (*at)[2], int n, float a, float b, int c) { (void)p; (void)at; (void)n; (void)a; (void)b; (void)c; }
++void him_fill(him_pic *p, const float (*at)[2], int n, int c) { float s = 0; for (int i = 0; i < n; i++) s += at[i][0] + at[i][1]; if (s != s) exit(3); (void)p; (void)c; }
++void him_disc(him_pic *p, float x, float y, float r, int c) { (void)p; (void)x; (void)y; (void)r; (void)c; }
++int him_curve(float (*out)[2], int most, const float a[2], const float b[2], const float c[2], const float d[2]) { (void)most; (void)b; (void)c; (void)d; out[0][0] = a[0]; out[0][1] = a[1]; return 1; }
++void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_has h, bool edge) { (void)p; (void)cx; (void)edge; printf("face %.4f %.4f %.4f %.4f %.4f %.4f %d\n", cy, e, q->lid, q->lidR, q->mw, q->mo, h.mouth); }
++void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, float e, him_has h, float raise, float grow) { (void)p; (void)cx; (void)y; (void)c; (void)on; (void)ey; (void)e; (void)h; (void)raise; (void)grow; }
++float him_seat(him_has h, unsigned on) { (void)h; (void)on; return 2; }
++static float chance(void) { static uint32_t s = 7; s = s * 1103515245u + 12345u; return (s >> 8 & 0xFFFF) / 65536.0f; }
++int main(int n, char **v) {
++    const int stop = n > 1 ? atoi(v[1]) : -1; show_parts may = { .face = { true, true, true, true }, .hand = true, .wear = 31 }; show_look look = { .fall_s = .5f, .random = chance };
++    show_open(may, &look); show_wake(true, (him_has){ 0 }); for (int i = 0; i < 230; i++) { show_step(1 / 60.0f); if (i == stop) show_glance(40, 40); printf("step %d waking %d hand %d y %.3f\n", i, show_waking(), on(P_HAND), R.y.x); show_draw(&P, false, 0, 0, 1); }
++    return 0;
++}
+diff -ruN a/puck-firmware/tests/host/show/wake_test.mjs b/puck-firmware/tests/host/show/wake_test.mjs
+--- a/puck-firmware/tests/host/show/wake_test.mjs	1970-01-01 00:00:00.000000000 +0000
++++ b/puck-firmware/tests/host/show/wake_test.mjs	2026-12-26 19:15:52.056389522 +0000
+@@ -0,0 +1,10 @@
++/* node wake_test.mjs [folder with puck-firmware and phrase-to-seed]: his waking up in main/show.c against js/circle-show.js, every point of his hands and arms, every step; and a touch at every fifth step of it */
++import fs from 'fs'; import { execFileSync as run } from 'child_process'; import { fileURLToPath } from 'url';
++const here = fileURLToPath(new URL('.', import.meta.url)), root = (process.argv[2] || here + '../../../..') + '/', fw = root + 'puck-firmware/', app = root + 'phrase-to-seed/', out = '/tmp/wake_host';
++run('gcc', ['-std=gnu11', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-Wall', '-Wextra', '-Wno-misleading-indentation', '-I' + fw + 'tests/host/show', '-I' + fw + 'main', '-I' + fw + 'core', `-DSHOW_C="${fw}main/show.c"`, here + 'wake_host.c', '-lm', '-o', out], { stdio: 'inherit' });
++const C = stop => { const S = []; for (const l of run(out, [String(stop)], { maxBuffer: 1e9 }).toString().split('\n')) { const w = l.split(' '); if (w[0] === 'step') S.push({ waking: +w[3], hand: +w[5], lines: [], face: null }); else if (w[0] === 'line') S.at(-1).lines.push(w.slice(2).map(Number)); else if (w[0] === 'face') S.at(-1).face = w.slice(1).map(Number); } return S; };
++const w = {}; w.window = w; for (const f of ['shared/styles.js', 'shared/settings.js', 'shared/menu.js', 'js/circle-bulb.js', 'js/circle-face.js', 'js/circle-show.js']) { let s = fs.readFileSync(app + f, 'utf8'); if (f.endsWith('show.js')) s = s.replace("    if (!on('hand') ||", "    if (globalThis.SEE) x = globalThis.SEE; if (!on('hand') ||"); new Function('window', 'globalThis', 'document', 'matchMedia', s)(w, w, { createElement: () => ({ getContext: () => ({}) }) }, () => ({ matches: false })); }
++const nothing = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === 'measureText' ? () => ({ width: 0 }) : () => nothing, set: (t, k, v) => (t[k] = v, true) });
++const JS = stop => { const P = w.CIRCLE_SHOW({ pair: ['#1C2840', '#C8D3EA'], day: false, fall_s: .5, times: { sleep_s: 5, dim_s: 10, off_s: 20 } }), S = []; P.show.rest(); P.show.wake(true); for (let i = 0; i < 230; i++) { P.show.step(1 / 60); if (i === stop) P.show.glance(40, 40); const lines = []; let p; w.SEE = { save() {}, restore() {}, fill() {}, stroke() { lines.push(p); }, beginPath() { p = []; }, moveTo(a, b) { p.push(a, b); }, lineTo(a, b) { p.push(a, b); } }; P.show.draw(nothing, 360); S.push({ waking: +P.show.waking, lines }); } return S; };
++let worst = 0, bad = 0, seen = 0; for (let stop = -1; stop < 215; stop += 5) { const a = C(stop), b = JS(stop); b.forEach((s, i) => { const c = a[i], L = c.lines.filter(l => l.length > 100); if (c.waking !== s.waking || L.length !== s.lines.length) { bad++; if (bad < 4) console.log('differs', stop, i, c.waking, s.waking, L.length, s.lines.length); return; } s.lines.forEach((l, k) => { if (l.length !== L[k].length) { bad++; return; } seen++; l.forEach((v, n) => { worst = Math.max(worst, Math.abs(v + 180 - L[k][n])); }); }); if (stop >= 0 && i > stop && (s.waking || s.lines.length)) bad++; }); }
++console.log(`hands compared ${seen}, furthest apart ${worst.toFixed(3)} px, wrong ${bad}`); process.exit(bad || worst > .5 ? 1 : 0);

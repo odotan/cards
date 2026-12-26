@@ -4417,9 +4417,15 @@ static void screen_pick_coins(lv_event_t *e) {
 static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_off_on, set_off_s, set_qr_on, set_qr_s;
 static int secs_near(int v) { return v <= 10 ? v : v < 23 ? (v + 2) / 5 * 5 : LV_MIN(600, (v + 5) / 10 * 10); }   /* the nearest step on the wheel */
 /* Times saved while each counted from the one before are carried over, once (shared/settings.js sleep_v): one still at its old default
-   takes the new one, a changed one becomes the sum it stood for, and a row that was Off stays Off and adds nothing. Older ones than that take the defaults, as they would have. */
+   takes the new one, a changed one becomes the sum it stood for, and a row that was Off stays Off and adds nothing. Older ones than that take the defaults, as they would have.
+   From 1.1.469 or before (5): a time still at its default of then takes the new one, and one he chose stays */
 static void saver_carry(void) {
     const int v = setting_int("sleep_v", 0); if (v >= SET_DEF_SLEEP_V) return;
+    if (v == 5) {
+        static const char *const key[4] = { "sleep_s", "dim_s", "off_s", "qr_s" }; static const float was[4] = SET_SLEEP_V_WAS_5; static const int now[4] = { SET_DEF_SLEEP_S, SET_DEF_DIM_S, SET_DEF_OFF_S, SET_DEF_QR_S };
+        for (int i = 0; i < 4; i++) if (setting_int(key[i], (int)was[i]) == (int)was[i]) setting_save_int(key[i], now[i]);
+        setting_save_int("sleep_v", SET_DEF_SLEEP_V); return;
+    }
     int on[3] = { SET_DEF_DIM_ON, SET_DEF_OFF_ON, SET_DEF_QR_ON }, t[4] = { SET_DEF_SLEEP_S, SET_DEF_DIM_S, SET_DEF_OFF_S, SET_DEF_QR_S };
     if (v == 4) {
         static const float was[4] = SET_SLEEP_V_WAS;
@@ -4894,7 +4900,7 @@ static void gm_add(float x, float y) {
     lv_obj_remove_style_all(b->o);
     lv_obj_set_size(b->o, (int)(2 * b->r), (int)(2 * b->r));
     lv_obj_set_style_radius(b->o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(b->o, LV_OPA_COVER, 0);
-    uint32_t c = PAL(gm_n % pal_n, 0);
+    static uint8_t next; uint32_t c; do { c = PAL(next / 2 % pal_n, next % 2); next = (next + 1) % (2 * pal_n); } while (colour_dist(c, scr_bg ? scr_bg : PAL(0, 1)) < STY_COLOUR_SAME);   /* the palette's looks and their inverses in turn, as on every screen (Ofir 2026-12-26 21:23), but the page's own */
     lv_obj_set_style_bg_color(b->o, lv_color_hex(c), 0);
     lv_obj_set_style_bg_grad_color(b->o, lv_color_darken(lv_color_hex(c), 50), 0);   /* a little roundness */
     lv_obj_set_style_bg_grad_dir(b->o, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0); ball_make(b->o, 0);
@@ -4987,7 +4993,6 @@ static void gm_touch(lv_event_t *e) {
 }
 static void screen_game(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(s, NAVY, 0);
     gm_stop(); gm_n = 0; gm_scr = s; gm_down = false; gm_last = lv_tick_get(); gm_wake();
     no_back(s, "game");
     lv_obj_add_event_cb(s, gm_gone, LV_EVENT_DELETE, NULL);
@@ -5026,7 +5031,9 @@ static void sg_place_gate(int g) {
 }
 static void sg_new_gate(int g, float x) {
     sg_gx[g] = x; sg_gy[g] = 120 + (float)lv_rand(0, 120); sg_hit[g] = sg_passed[g] = false;
-    for (int k = 0; k < 2; k++) lv_obj_set_style_bg_color(sg_bar[g][k], lv_color_hex(PAL((g + 2) % pal_n, 0)), 0);   /* never the marble's own light blue */
+    static uint8_t next; const uint32_t page = scr_bg ? scr_bg : PAL(0, 1); uint32_t c[2]; next = (next + 1) % pal_n; for (int k = 0; k < 2; k++) c[k] = PAL(next, k);
+    const uint32_t bar = colour_dist(c[0], page) > colour_dist(c[1], page) ? c[0] : c[1];   /* each in the palette's next look, in that of its two colours that stands clear of the page */
+    for (int k = 0; k < 2; k++) lv_obj_set_style_bg_color(sg_bar[g][k], lv_color_hex(bar), 0);
     sg_place_gate(g);
 }
 static void sg_tick(lv_timer_t *t) {
@@ -5099,7 +5106,6 @@ static void sg_play(lv_timer_t *t) { sg_tick(t); lv_refr_now(NULL); }
 static void sing_close(lv_event_t *e) { sg_stop(); game_exit(); }
 static void screen_sing(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(s, NAVY, 0);
     sg_stop(); sg_scr = s; no_back(s, "sing");
     lv_obj_add_event_cb(s, sg_gone, LV_EVENT_DELETE, NULL);
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
@@ -5193,13 +5199,33 @@ static void screen_set_sound(lv_event_t *e) {
 }
 /* Settings > Colors > Shading (Ofir 2026-12-26 09:23): Screensaver's page with three rows. The page it stands on shows each change at once */
 static void sh_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d", i * SHADE_STEP); }
+/* The wheel goes first (Ofir 2026-12-26 21:17: Screensaver's "feels great", this one's "feels terrible"): it used to stand still at every number while the whole glass was shaded and drawn again. Now a number
+   only says that the page is out of date; between two pictures of the wheel one band of the page follows, so all of it a quarter of a second after the last number. */
+#define SH_ROWS 24
+#define SH_BANDS (2 * LCD_R / SH_ROWS)
+static struct { lv_obj_t *s; lv_timer_t *t; int left, at, ready, ground; } sh;   /* left: how many bands are out of date; ground: in how many of them the ground is too, and not only what is shaded, at the rim and on the arc; at: the next one; ready: how many rows dome.c has got ready for this */
+static void sh_tick(lv_timer_t *t) {
+    if (!sh.s || lv_screen_active() != sh.s || fm.on) return;   /* a move between screens needs the whole chip */
+    if (sh.ready < 2 * LCD_R) { display_dome_keep(sh.ready, sh.ready + SH_ROWS / 2 - 1); sh.ready += SH_ROWS / 2; return; }
+    if (!sh.left) return;
+    lv_area_t a = { 0, sh.at * SH_ROWS, 2 * LCD_R - 1, (sh.at + 1) * SH_ROWS - 1 }; display_dome_rows(a.y1, a.y2, sh.left == 1);
+    const float in = LCD_R * (1 - 2 * STY_EDGE), y = LV_MAX(LV_ABS(a.y1 - LCD_R), LV_ABS(a.y2 + 1 - LCD_R)); const int flat_w = sh.ground || a.y2 >= dome_top || y >= in ? 0 : (int)sqrtf(in * in - y * y);   /* half as wide as the flat middle of that band */
+    if (flat_w) { a.x2 = LCD_R - flat_w; lv_obj_invalidate_area(sh.s, &a); a.x1 = LCD_R + flat_w - 1; a.x2 = 2 * LCD_R - 1; } lv_obj_invalidate_area(sh.s, &a);
+    sh.at = (sh.at + 1) % SH_BANDS; sh.left--; if (sh.ground) sh.ground--;
+}
+static void sh_gone(lv_event_t *e) { if (lv_event_get_target(e) != sh.s) return; lv_timer_delete(sh.t); dome_drop(); memset(&sh, 0, sizeof sh); }
 static void sh_turned(void *ctx, int i, bool done) {
-    const int k = (int)(intptr_t)ctx, v = i * SHADE_STEP; lv_obj_t *const s = lv_screen_active(); if (set_shade[k] != v) { set_shade[k] = v; shade_on(); page_face(s); dome_now(s); lv_obj_invalidate(s); }
+    const int k = (int)(intptr_t)ctx, v = i * SHADE_STEP;
+    if (set_shade[k] != v) {
+        set_shade[k] = v; shade_on(); sh.left = SH_BANDS;
+        if (k == 2 && sh.s) { sh.ground = SH_BANDS; lv_display_t *const d = lv_obj_get_display(sh.s); lv_display_enable_invalidation(d, false); page_face(sh.s); lv_display_enable_invalidation(d, true); }   /* the ground's new colours, which its bands take on one after another */
+    }
     if (done) setting_save_int(SHADE_KEY[k], v);
 }
 static void screen_shading(lv_event_t *e) {
     lv_obj_t *s = new_screen(); menu_heading(s, menu_title("shading"), MENU_TITLE_Y);
     for (int i = 0; i < 3; i++) wheel_at(s, LCD_R + STY_ROWS_FIRST_Y + STY_ROWS_STEP_Y * i + STY_ROWS_STEP_Y / 2, MENU_SHADE_WORDS[i], MENU_SHADE_UNIT, &(carousel){ .n = SHADE_MOST / SHADE_STEP + 1, .item = sh_item, .turned = sh_turned, .ctx = (void *)(intptr_t)i, .ink = LIGHT }, set_shade[i] / SHADE_STEP);
+    if (sh.t) lv_timer_delete(sh.t); dome_drop(); memset(&sh, 0, sizeof sh); sh.s = s; sh.t = lv_timer_create(sh_tick, 16, NULL); lv_obj_add_event_cb(s, sh_gone, LV_EVENT_DELETE, NULL);
     add_back(s, screen_colours); show_here(s, screen_shading); show(s);
 }
 static void screen_set_seed(lv_event_t *e);
@@ -6471,7 +6497,7 @@ static lv_obj_t *w_mark(lv_obj_t *parent, const char *sym, lv_align_t al, int x,
     lv_obj_t *l = lv_label_create(parent);
     lv_label_set_text(l, sym);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_text_color(l, lv_color_hex(0x8E96A3), 0);
+    lv_obj_set_style_text_color(l, LIGHT, 0);
     lv_obj_align(l, al, x, y);
     return l;
 }
@@ -6479,7 +6505,6 @@ static lv_obj_t *w_mark(lv_obj_t *parent, const char *sym, lv_align_t al, int x,
 static void screen_wheel(lv_event_t *e) {
     keep_awake = false;
     lv_obj_t *s = new_screen();
-    lv_obj_set_style_bg_color(s, lv_color_hex(0xE3E6EC), 0); lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
     w_depth = 0; w_path[0] = &m_top; w_sel[0] = 0;
 
     lv_obj_t *menu_l = w_mark(s, "MENU", LV_ALIGN_TOP_MID, 0, 18);
@@ -6489,13 +6514,12 @@ static void screen_wheel(lv_event_t *e) {
     w_mark(s, LV_SYMBOL_NEXT, LV_ALIGN_RIGHT_MID, -24, 0);
     w_mark(s, LV_SYMBOL_PLAY " " LV_SYMBOL_PAUSE, LV_ALIGN_BOTTOM_MID, 0, -20);
 
-    lv_obj_t *scr = lv_obj_create(s);                  /* the small round screen in the middle */
+    lv_obj_t *scr = lv_obj_create(s);                  /* the small round screen in the middle: the page's pair the other way round (Ofir 2026-12-26 21:23) */
     lv_obj_set_size(scr, 216, 216); lv_obj_center(scr);
     lv_obj_set_style_radius(scr, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_clip_corner(scr, true, 0);
-    lv_obj_set_style_bg_color(scr, lv_color_hex(0xF4F6F9), 0);
-    lv_obj_set_style_border_color(scr, lv_color_hex(0xC9CED7), 0);
-    lv_obj_set_style_border_width(scr, 3, 0);
+    lv_obj_set_style_bg_color(scr, LIGHT, 0);
+    lv_obj_set_style_border_width(scr, 0, 0);
     lv_obj_set_style_pad_all(scr, 0, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_text_color(scr, NAVY, 0);
@@ -6505,13 +6529,13 @@ static void screen_wheel(lv_event_t *e) {
     lv_obj_align(w_title, LV_ALIGN_TOP_MID, 0, 22);
     lv_obj_t *rule = lv_obj_create(scr);
     lv_obj_set_size(rule, 216, 1); lv_obj_align(rule, LV_ALIGN_TOP_MID, 0, 45);
-    lv_obj_set_style_bg_color(rule, lv_color_hex(0xD3D8E0), 0); lv_obj_set_style_border_width(rule, 0, 0);
+    lv_obj_set_style_bg_color(rule, lv_color_mix(NAVY, LIGHT, 60), 0); lv_obj_set_style_border_width(rule, 0, 0);
     lv_obj_remove_flag(rule, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < W_ROWS; k++) {
         lv_obj_t *r = lv_obj_create(scr);
         lv_obj_set_size(r, 172, 26); lv_obj_align(r, LV_ALIGN_TOP_MID, 0, 50 + k * 26);
         lv_obj_set_style_radius(r, 6, 0);
-        lv_obj_set_style_bg_color(r, lv_color_hex(0x2F63C8), 0);
+        lv_obj_set_style_bg_color(r, NAVY, 0);
         lv_obj_set_style_border_width(r, 0, 0);
         lv_obj_set_style_pad_hor(r, 12, 0); lv_obj_set_style_pad_ver(r, 0, 0);
         lv_obj_remove_flag(r, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
@@ -6522,7 +6546,7 @@ static void screen_wheel(lv_event_t *e) {
     }
     w_hint = lv_label_create(scr);
     lv_obj_set_style_text_font(w_hint, &lv_font_montserrat_12, 0);
-    lv_obj_set_style_text_color(w_hint, lv_color_hex(0x8E96A3), 0);
+    lv_obj_set_style_text_color(w_hint, lv_color_mix(NAVY, LIGHT, 190), 0);
     lv_label_set_text(w_hint, W_HINT); lv_obj_set_width(w_hint, 150); lv_label_set_long_mode(w_hint, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(w_hint, LV_TEXT_ALIGN_CENTER, 0); lv_obj_align(w_hint, LV_ALIGN_TOP_MID, 0, 184);
 

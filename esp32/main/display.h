@@ -4,6 +4,8 @@
 lv_display_t *display_start(int version);   /* board version 1 or 2: which start-up settings */
 void display_panel_init(int version);         /* send the other version's settings (setup) */   /* screen on, LVGL display made */
 void display_backlight(int percent);
+bool display_dome_keep(int y1, int y2);   /* for the page that turns the shading: gets those rows ready (dome.h dome_keep); true once all are */
+void display_dome_rows(int y1, int y2, bool last);   /* those rows of the glass's shading as the amounts are now; last: that was all of it */
 void display_dome(int strength);   /* the glass looks curved round its rim: 0 not, 1 to 3 how much (dome.h) */
 typedef void (*display_painter)(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* draws this part of the glass; px: its first pixel */
 void display_picture(uint16_t *to);                         /* what is on the glass now, 360 by 360, as LVGL drew it */
