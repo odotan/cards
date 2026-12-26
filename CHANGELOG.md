@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.464 (2026-12-26)
+
+The small Jonemo's file has its sum beside it, which GitHub asks for before it signs.
+
 ## v1.1.463 (2026-12-26)
 
 The small Jonemo has its first file: jonemo.com/install puts it on, the same way as on the big one.
