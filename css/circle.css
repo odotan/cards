@@ -1,4 +1,6 @@
 /* v1.0.318 (Ofir): the app in the puck's circle style, drawn by js/circle.js over the cards page */
+/* behind the circle, and past its ends when the page is pulled: the plain base light color of the palette that is on, with no sheen (Ofir 2026-12-26 09:17) */
+html.cz_on, html.cz_on body { background: var(--cz_back, #C8D3EA) !important; }
 #cz_app { position: fixed; inset: 0; z-index: 800; background: #C8D3EA; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; font-family: Inter, -apple-system, system-ui, sans-serif; }
 #cz_app.cz_off { display: none; }
 #cz_app canvas { position: absolute; inset: 0; display: block; }

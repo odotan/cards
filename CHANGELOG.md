@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.431 (2026-12-26)
+
+Every circle has the same shading, and Interaction is one page. Web app; the puck gets both in its next build.
+
+- Dark circles, like Game, iPod and Elasticity on the puck, had only a thin ring around them (Ofir 08:59: "They don't look have the right shading"). All circles and arcs now have one curve: lighter where they face the light, deeper where they face away. A check goes through every circle of every screen and fails when one is not shaded.
+- Settings > Interaction is the same page as Screensaver, with four rows: Fall time, Gravity, Elasticity and Inertia (09:06: "We should have the exact same interface, for those four other parameters"). The pages behind each are gone.
+- Every change there drops a ball that falls as you have just set it, on the left and on the right in turn. A tap anywhere drops one from that spot, also on a number, which only a swipe turns there. The balls fall behind the numbers, bounce off each other, and the oldest leaves when there are more than seven.
+- The big circle is back, ten times the round screen, seen when you zoom out: the plain base light color with a dark line around it (09:17: "we don't have the 10 times bigger circle"). What is behind the round screen is that same plain color, with no sheen. Nothing from the round screen shows on it.
+
 ## v1.1.430 (2026-12-26)
 
 The eyes you see are the eyes of the show. And his new look is the only one there is, on Home, on Face and in the show. Web app; the puck gets both in its next build.

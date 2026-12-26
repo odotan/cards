@@ -150,9 +150,6 @@ window.SHARED_MENU = {
    "remove": "Remove",
    "watch_key": "Watch key",
    "face": "Face",
-   "fall": "Fall time",
-   "gravity": "Gravity",
-   "elasticity": "Elasticity",
    "palettes": "Palettes",
    "make": "Make one",
    "mycol": "My colors",
@@ -978,63 +975,32 @@ window.SHARED_MENU = {
   },
   "interaction": {
    "title": "Interaction",
-   "sub": "Tap one to change it",
-   "about": "Ofir 2026-12-25 09:10-09:11: out of Display, 'under settings, we have interaction. And under interaction, we have inertia and gravity'. Gravity was called Attraction; its value keeps the key attract",
-   "items": [
+   "about": "How the circles move: the same page as Screensaver, with four rows (Ofir 2026-12-26 09:06: 'If we go to the screensaver settings... We have four like carousels, right? We should have the exact same interface, for those four other parameters'). Every change drops a ball, on the left and on the right in turn, and every tap drops one from that spot, also on a carousel, which only a swipe turns here (09:06). Fall time and Gravity are one number seen two ways. Up to 1.1.430 each was a page of its own behind a circle",
+   "rows": [
     {
-     "id": "inertia",
-     "label": "Inertia",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 60,
-     "on": [
-      "web",
-      "puck"
+     "id": "fall",
+     "label": [
+      "Fall",
+      "time"
      ]
     },
     {
      "id": "gravity",
-     "label": "Gravity",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "How strong the pull is; 1 is the default (Ofir 10:46: 'Gravity should be in this screen as well'). The same number as Fall time, seen the other way round"
-    },
-    {
-     "id": "fall",
-     "label": "Fall time",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "How long a marble takes from the top to the bottom (Ofir 10:13)"
+     "label": [
+      "Gravity"
+     ]
     },
     {
      "id": "elasticity",
-     "label": "Elasticity",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "How much of its height a bounce gives back, 0 to 1 (Ofir 09:56)"
+     "label": [
+      "Elasticity"
+     ]
+    },
+    {
+     "id": "inertia",
+     "label": [
+      "Inertia"
+     ]
     }
    ]
   },

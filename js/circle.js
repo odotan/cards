@@ -20,7 +20,7 @@
   let BACK_C, NAVY;
   function useBase(q) {
     BACK_C = q[0]; NAVY = q[1];
-    try { if (root) root.style.background = BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
+    try { document.documentElement.style.setProperty('--cz_back', BACK_C); const bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = BACK_C; if (root) root.style.background = BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
   try { useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
@@ -79,7 +79,6 @@
   // v1.1.403 (Ofir 09:56): Elasticity, 0 to 1 in tenths: the share of its height a bounce gives back, on the puck too
   const elastic = () => Math.max(0, Math.min(10, getSet('elastic'))) / 10;
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
-  function nextInertia() { const v = getSet('inertia') % 5 + 1; putSet('inertia', v); const b = balls.find(q => q.label === 'Inertia'); if (b) b.note = String(v); }
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
   // Any touch wakes them, and that touch only wakes.
   // v1.1.404 (Ofir 09:44): the screensaver, as on the puck, from shared/styles.js saver: the eyes shut, then the screen's marbles
@@ -191,20 +190,21 @@
     putSet('sleep_v', V.default);
   }
   saverCarry();
-  const tenths = (key, unit) => ({ label: [], unit, row: 1, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
+  const tenths = (key, unit) => ({ unit, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
   // v1.1.409 (Ofir 10:46): Fall time and Gravity are one saved number seen two ways, so they can't disagree
-  const oneFall = (list, show, unit) => ({ label: [], unit, row: 1, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
-  const FALL_ROW = oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), PULL_ROW = oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), ELASTIC_ROW = tenths('elastic', '');
+  const oneFall = (list, show, unit) => ({ unit, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
+  const MOVES = { fall: oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), gravity: oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), elasticity: tenths('elastic', ''), inertia: { unit: '', list: SH().inertia.values, get: () => getSet('inertia'), set: v => putSet('inertia', v), show: String } };
+  const INTER_ROWS = MENU.screens.interaction.rows.map(q => ({ ...MOVES[q.id], id: q.id, label: q.label, swipe: true }));
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
   const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.label.length ? WE.rows.wheel_x * 195 * k() : 0);   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, item: i => { const v = wList(w)[i]; return { text: w.show ? w.show(v) : v ? String(v) : SV.off }; } });
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; if (cur.drops) dropSide(w.id === 'inertia'); } }, swipe: w.swipe, item: i => { const v = wList(w)[i]; return { text: w.show ? w.show(v) : v ? String(v) : SV.off }; } });
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
     if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
-    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); if (cur.balls.includes(TRY)) dropTry(); } }; } }
+    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); if (cur.drops && !lost && Math.hypot(a - wx, c - wy) < WE.tap * k()) dropAt(wx, wy); } }; } }
     return null;
   }
   function drawWheels(cx, top, INK, SOFT) {
@@ -436,14 +436,7 @@
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
     face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416 (Ofir 02:09): one page of check boxes, with him at the top to see each change
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
-    interaction: () => ({ map: true, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
-      inertia: { note: String(inertia() + 1), act: nextInertia },
-      gravity: { note: pullText(getSet('fall_time')), go: 'gravity' },
-      fall: { note: fall().toFixed(2) + ' s', go: 'fall' },
-      elasticity: { note: elastic().toFixed(1), go: 'elasticity' } }) }),
-    fall: () => ({ zoom: 1.3, title: 'FALL TIME', sub: 'From the top of the circle to the bottom', wheels: [FALL_ROW], balls: [TRY] }),
-    gravity: () => ({ zoom: 1.3, title: 'GRAVITY', sub: 'More pull makes a shorter fall', wheels: [PULL_ROW], balls: [TRY] }),
-    elasticity: () => ({ zoom: 1.3, title: 'ELASTICITY', sub: 'How much of its height a bounce gives back', wheels: [ELASTIC_ROW], balls: [TRY] }),
+    interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), wheels: INTER_ROWS, balls: [], drops: { n: 0, t: 0, last: -1e9 } }),   // v1.1.431: the same page as Screensaver's
     // v1.1.394 (Ofir 07:20): Screensaver is the puck's wheel screen, and the sleep sounds are gone (Ofir 07:32)
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, balls: [] }),
     // v1.1.394 (Ofir 07:37): a factory reset, for the cleanest start: it removes everything this page keeps on this phone
@@ -734,7 +727,7 @@
   function paintHits() {
     atWord = 0;
     hits.innerHTML = '';
-    for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); b.el = h; hits.append(h); }
+    for (const b of balls) { if (b.demo) continue; const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); b.el = h; hits.append(h); }
     atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.dataset.check = i; h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
@@ -783,9 +776,22 @@
   const loose = b => !b.back && !b.fix && (!b.rim || !!b.free);
   const eased = v => v <= MO.throw_real ? v : Math.min(MO.throw_max, MO.throw_real * Math.pow(v / MO.throw_real, Math.log(MO.throw_max / MO.throw_real) / Math.log(MO.throw_hard / MO.throw_real)));   // a finger's speed to a marble's, shared/styles.js motion
   // The marble on Gravity, Fall time and Elasticity: it drops from the top after every change, and on a tap, so the change is seen at once (Ofir 10:46). It can be thrown too
-  const TRY = { label: 'Try it', r: 34, c: 1, act: () => dropTry() };
-  function dropTry() { const b = balls.find(q => q.label === TRY.label); if (!b || b.pop < 1) return; const R = D / 2; const dx = WE.radius * 195 * k() + b.r + 26 * k(); b.x = W / 2 - dx; b.y = H / 2 - Math.sqrt((R - b.r - 4) ** 2 - dx * dx);   // beside the wheel, as high as the circle goes there
-    b.vx = b.vy = b.glide = 0; b.thrown = b.mayOut = b.out = b.sleep = false; b.in = true; settled = 0; E0 = NaN; }
+  /* Settings > Interaction (Ofir 2026-12-26 09:05, 09:06): balls that fall behind the numbers as the four numbers say: one at each side when it opens, one for every
+     change, left and right in turn, and one from wherever you tap. They are marbles like any other and can be dragged and thrown. shared/styles.js drops */
+  const DP = ST.drops;
+  function dropAt(X, Y) {
+    const R = D / 2, r0 = DP.r * R, o = cur.drops, all = balls.filter(b => b.demo && !b.leave); if (all.length >= DP.most) all[0].leave = 1e-6;
+    const d = Math.hypot(X - W / 2, Y - H / 2) || 1, m = Math.min(1, (R - r0 - 6 * k()) / d), pairs = pal(), page = pairOf(tints[stack.length - 1]); let pair; do pair = pairs[o.n++ % pairs.length]; while (pair[0] === page[0]);
+    const b = { label: '', demo: true, dot: true, r: r0, x: W / 2 + (X - W / 2) * m, y: H / 2 + (Y - H / 2) * m, vx: 0, vy: 0, in: true, pair }; balls.push(b); settled = 0; for (const q of balls) if (!q.back) q.sleep = false; return b;
+  }
+  function dropSide(push) {
+    const o = cur.drops, now = performance.now(); if (now - o.last < DP.gap_ms) return; o.last = now; o.side = -(o.side || 1); const R = D / 2, dx = DP.x * R * o.side, b = dropAt(W / 2 + dx, H / 2 - Math.sqrt(Math.max(0, (R * (1 - DP.r) - 6 * k()) ** 2 - dx * dx)));
+    if (push) throwBall(b, -o.side * DP.push * R, 0);
+  }
+  function dropStep(raw) {
+    if (!cur || !cur.drops || film || zt < 1) return; const o = cur.drops; o.t += raw * 1000; if (o.first === undefined || (o.first === 1 && o.t > DP.first_ms)) { o.first = (o.first || 0) + 1; o.t = 0; dropSide(); }
+    for (const b of balls) if (b.leave) { b.leave += raw * 1000 / DP.leave_ms; b.r = DP.r * D / 2 * Math.max(.01, 1 - b.leave); } if (balls.some(b => b.leave >= 1)) balls = balls.filter(b => !(b.leave >= 1));
+  }
   function throwBall(b, vx, vy) {
     const R = D / 2, sp = Math.hypot(vx, vy), f = eased(sp / R) * R / (sp || 1) * Math.min(1, Math.sqrt(SH().fall_time.default / 100 / fall())); b.vx = vx * f; b.vy = vy * f; b.sleep = false; settled = 0;
     const t = b.coin && balls.find(q => q.above), tx = t ? t.x - b.x : 0, ty = t ? t.y - b.y : 0, away = Math.hypot(tx, ty), over = !!t && overHole(t, b); b.aimed = !!t && (over || vx * tx + vy * ty > .8 * sp * away);   // a coin let go over More coins, or thrown at it, not just past it
@@ -1144,7 +1150,13 @@
   const midPt = () => { const v = [...touches.values()]; return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2]; };
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // How far a view can be zoomed out, in circles
-  const OUTER_X = (ST.outer_circle || {}).scale || 10;
+  const OUTER_X = (ST.outer_circle || {}).scale || 10, OUTER_LINE = (ST.outer_circle || {}).line_px || 3;
+  /* The big circle, ten times the round screen, which stands still behind it (Ofir 2026-12-26 09:17: "we don't have the 10 times bigger circle... our background needs to be the base light
+     blue"): the page's own light color, plain, with a line round it in the dark one, or it could not be seen (Ofir 2026-12-25 10:16). Nothing from the round screen is ever drawn on it */
+  function drawOuter(R, scale) {
+    const r = R * OUTER_X, w = OUTER_LINE * k() / scale; if (r * scale < 2) return;
+    x.beginPath(); x.arc(W / 2, H / 2, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.beginPath(); x.arc(W / 2, H / 2, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
+  }
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt;
     // v1.0.331 (Ofir 01:35): they look at the pointer: the mouse wherever it is, a finger while it touches
@@ -1248,6 +1260,7 @@
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     const gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === 1 && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Math.pow(film.uz, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     x.setTransform(DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py));
+    drawOuter(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
     if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
     drawScreen(cx, cy, R);
   }
@@ -1292,16 +1305,17 @@
       y += rows * lh * k();
     }
     if (cur.foot && !cur.map) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.drops) { x.globalAlpha = a; drawBalls(cx, cy, R, list.filter(b => b.demo), DP.ink); x.globalAlpha = a; list = list.filter(b => !b.demo); }   // behind the numbers
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; drawBalls(cx, cy, R, list);
   }
-  function drawBalls(cx, cy, R, list) {
+  function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;
     if (dropping) { x.save(); toRim(cx, cy, R); }   // they come in at the top: outside the circle they don't show yet
     for (const b of list) {
-      x.globalAlpha = 1;
+      x.globalAlpha = seen;
       const pp = b.pop === undefined ? 1 : b.pop <= 0 ? 0 : 1 + 2.7 * Math.pow(b.pop - 1, 3) + 1.7 * Math.pow(b.pop - 1, 2);   // ease out with a small overshoot
       if (pp <= 0) continue;
       const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }
@@ -1352,7 +1366,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      step(dt); tidy();
+      dropStep(raw); step(dt); tidy();
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
@@ -1447,14 +1461,14 @@
     }
     if (custom) { const [a, c] = pt(e), q = custom; custom = null; q.up(a, c, false); return; }
     if (pull) { pullEnd(...pt(e), false); return; }
-    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (cur.drops && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { const [a, c] = pt(e); if (Math.hypot(a - W / 2, c - H / 2) < D / 2) dropAt(a, c); return; } if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || (b.rim && !b.free), quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
     if (!quick && !fixed) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = when(e), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.03, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
     }
     if (b.big && mycSwipe(a - drag.sx, c - drag.sy)) { drag = null; down = null; b.vx = b.vy = 0; return; }   // on the big color of My colors
-    drag = null; down = null; if (b.pick) b.at = a; if (quick) { b.vx = b.vy = 0; if (b.now) press(b);   // sound may only start inside the tap itself, so it doesn't wait to see if a second tap comes
+    drag = null; down = null; if (b.pick) b.at = a; if (quick && b.demo) { dropAt(a, c); return; } if (quick) { b.vx = b.vy = 0; if (b.now) press(b);   // sound may only start inside the tap itself, so it doesn't wait to see if a second tap comes
       else if (!tapped(b, e.clientX, e.clientY)) pendingPress = setTimeout(() => { pendingPress = null; press(b); }, 250); }
   }
 

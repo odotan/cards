@@ -11,9 +11,9 @@
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
     const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
-    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
-    // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
-    return G.look === 'dark' ? ring * (all + (1 - all) * toward) : G.look === 'pale' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** D.away : ring * toward - round * (1 - face) / 2;
+    // one curve for every circle, pale or dark (Ofir 2026-12-26 08:59, 09:03, on Game, iPod and Elasticity: "It doesn't have the right shading"): up to 1.1.430 a dark one had only
+    // a thin ring all round. A dark color's light tone goes further up from it (dome.dark.up), so that its highlight is as easy to see as a pale one's
+    return G.look !== 'screen' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** D.away : ring * toward - round * (1 - face) / 2;
   }
   // ---------- the two tones of a color, worked out in OKLab, where equal steps look equal ----------
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, unlin = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
@@ -28,14 +28,14 @@
       if (k <= 0 || q.every(v => v > -1e-4 && v < 1.0001)) return q.map(v => unlin(cl(v)));
     }
   }
-  function tone(c, light) {
+  function tone(c, light, up = D.up) {
     const [L, a, b] = lab(c), over = Math.max(0, L + D.up - D.top);
-    if (light) { const to = Math.max(L, Math.min(D.top, L + D.up)), k = .4 + .6 * (L < 1 ? (1 - to) / (1 - L) : 0); return unlab(to, a * k, b * k); }
+    if (light) { const to = Math.max(L, Math.min(D.top, L + up)), k = .4 + .6 * (L < 1 ? (1 - to) / (1 - L) : 0); return unlab(to, a * k, b * k); }
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
   // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
-  // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
+  // The screen's own rim is lit from the top left; every other circle has one curve, and a dark one a lighter highlight. The highlight keeps its place in the edge
   const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
   // A big one's edge is no wider than edge_most of the screen, in steps, so that a circle that grows doesn't need a new picture in every frame
   const RIMS = [.127, .105, .087, .064, .045, .03, .02], rimOf = r => { const e = 2 * D.edge / 100, w = r > 0 ? D.edge_most / r : e; return w >= e ? e : RIMS.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a, e); };
@@ -52,7 +52,7 @@
   // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the circle's width
   function picture(W, color, k, G) {
     const key = [W, color, k, G.key].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
-    c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true)], s = D.strengths[k];
+    c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true, G.up)], s = D.strengths[k];
     for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const q = f[y * W + x] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
     g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }

@@ -21,7 +21,7 @@ window.CAROUSEL = function (api) {
   }
 
   /* spec: n() how many items; item(i) one of them, { text } or { pic, ratio }; at() the one in front; turned(i, done) another came to the front, done when a
-     finger let go of it there; up: one above another; loop: after the last comes the first; runs: a flick runs on (long lists); wide(): the room for a
+     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; loop: after the last comes the first; runs: a flick runs on (long lists); wide(): the room for a
      word, up; five: five in view, for a long list of words to look through, three otherwise; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
@@ -61,7 +61,7 @@ window.CAROUSEL = function (api) {
         move(qx, qy) { const p = up ? qy : qx, n = performance.now(); h.push([n, p]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); moved = Math.max(moved, Math.abs(p - p0)); pull((p - last) / finger()); last = p; },
         up(lost) {
           held = false; if (lost) return; const n = performance.now();
-          if (moved < C.tap * k() && !ran) { if (Math.abs(p0) > finger() * .5) turn(p0 > 0 ? 1 : -1); return; }   // a tap on one at the side brings it in front
+          if (moved < C.tap * k() && !ran) { if (!spec.swipe && Math.abs(p0) > finger() * .5) turn(p0 > 0 ? 1 : -1); return; }   // a tap on one at the side brings it in front
           if (spec.runs && n - h[h.length - 1][0] <= 80) v = Math.max(-C.runs.fastest, Math.min(C.runs.fastest, (last - h[0][1]) / finger() / Math.max(.016, (n - h[0][0]) / 1000)));
           spec.turned(spec.at(), true);
         },
