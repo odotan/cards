@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.423)
+# Puck firmware: handoff (2026-12-26, after v1.1.424)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.423, one commit, web + esp32/,
-  release/puck-v1.1.423.bin, sha256 5a1dcbe8d611cd605a787b01c3967729499fac6a54fcc6f1b36c425f6b4f6738.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.424, one commit, web + esp32/,
+  release/puck-v1.1.424.bin, sha256 f9cf002f9c5236b8e43a71777d9892595c1df7cfd7b29fd2676d5abfd36f0156.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,12 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.424 changed
+- The map (docs/circles-map-build.md), on the puck only; the web app's comes in the next version. main/circles.c settles the circles, main/film.c draws the way between two screens straight into the drawing memory (LV_USE_SNAPSHOT is on for the picture of the old screen), and in ui.c: arc_* and came_* (where Back stands and what was pressed), map_lay and head_fits (where the circles, the name and his eyes go), show and film_* (the way in and back), arrive_* and mm_arrive (what pushes and drops in after it), page_fit (a page beside its arc), pull_* (a finger pulling). Which circles peek in: EDGE in make-shared-menu.py, item.edge in shared/menu.js. Numbers: shared/styles.js map and look.
+- Arcs: dome_edge in main/dome.c, arc() in js/circle-dome.js, setting arc_edge.
+- The face: mouth is 0, 1 or 2 and smile is gone; brow and mouth start on. face_load carries old choices over and face_keep saves all of them with any change; the web app the same (FACE_KEYS in circle.js).
+- Tests: pull.c (a finger pulls screens in), walk12.c follows the arc wherever it is, mp.c takes pictures along a path of names, tm.c times the slow parts.
 
 ## What 1.1.423 changed
 - Dome on: shared/settings.js dome 3, screen_edge 625 and coin_edge 1250 (hundredths of a per cent of the width, no marble for the two yet). main/dome.c, js/circle-dome.js. Pictures: tests/host/render11/ed.c, puck12/dome-screens.mjs.

@@ -8,7 +8,7 @@ int main(int c,char**v){ start();
   b->x=180;b->y=250;b->vx=0;b->vy=-900;b->thrown=b->may_out=true;b->glide=.6f;b->in=true; mm_frame=1000; mm_still=0;mm_clock(); if(!mm_timer) mm_timer=lv_timer_create(mm_play,16,NULL);
   printf("throw G%d:",G); for(int i=0;i<40;i++){ step16(); printf(" %.0f",b->y);} printf("\n"); }
  /* bounce heights: a drop on the middle of the arc */
- for(int E=0;E<=10;E+=E==9?1:E==5?4:5){ set_fall=100; set_elastic=E; screen_settings(NULL); run(4000); only(0); mm_ball*b=&mm[0]; b->r=40; float fl=DOME_TOP-4-b->r;
+ for(int E=0;E<=10;E+=E==9?1:E==5?4:5){ set_fall=100; set_elastic=E; screen_settings(NULL); run(4000); only(0); mm_ball*b=&mm[0]; b->r=40; float fl=360-b->r;
   b->x=180;b->y=fl-150;b->vx=b->vy=0;b->thrown=b->may_out=false;b->in=true; mm_frame=1000; mm_still=0; mm_clock(); mm_e0=NAN; if(!mm_timer) mm_timer=lv_timer_create(mm_play,16,NULL);
   printf("E%.1f bounce/drop:",E/10.f); float top=1e9,pv=0; int nb=0; int t=0; float py=b->y; bool up=false;
   for(;t<(E==10?12000:1500)&&alive();t++){ step16(); if(b->vy<0){up=true; if(b->y<top)top=b->y;} else if(up){ if(nb<5||nb%60==0) printf(" %.2f",(fl-top)/150); nb++; up=false; top=1e9; } }

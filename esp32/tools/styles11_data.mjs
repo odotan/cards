@@ -52,13 +52,16 @@ o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}
   o.push(`#define STY_MAP_SIZES { ${['small', 'medium', 'large'].map(k => '{ ' + M.sizes[k].map(v => f4(v, 'sizes')).join(', ') + ' }').join(', ')} }`, `#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(M.arc.r, 'arc.r')}`, `#define STY_ARC_PEEK ${f4(M.arc.peek, 'arc.peek')}`);
   for (const k of ['bounce', 'gap', 'apart', 'enter', 'calm_at', 'most']) o.push(`#define STY_MAP_${k.toUpperCase()} ${f4(F[k], 'fall.' + k)}`);
   o.push(`#define STY_MAP_FALL_S ${f4(F.time, 'fall.time')}`, `#define STY_MAP_CALM_1 ${f4(F.calm[0], 'calm')}`, `#define STY_MAP_CALM_2 ${f4(F.calm[1], 'calm')}`, `#define STY_MAP_STEPS ${num(F.steps, 'steps')}`, `#define STY_MAP_ITER ${num(F.rounds, 'rounds')}`);
-  for (const k of ['move_ms', 'edge_ms', 'drop_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k))}`);
+  for (const k of ['move_ms', 'edge_ms', 'drop_ms', 'fade_ms', 'hand_ms', 'home_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k))}`);
+  o.push(`#define STY_MAP_INSIDE ${f4(M.inside, 'inside')}`, `#define STY_MAP_SAVER_R ${(num(M.saver_r, 'saver_r') * 180).toFixed(1)}f`, `#define STY_MAP_EYES ${f4(M.eyes, 'eyes')}`);
   o.push(`#define STY_MAP_COVER ${f4(M.cover, 'cover')}`, `#define STY_MAP_COVER_BACK ${f4(M.cover_back, 'cover_back')}`, `#define STY_MAP_PUSH ${f4(M.push, 'push')}`, `#define STY_MAP_OUT_ARC ${f4(M.out[0], 'out')}`, `#define STY_MAP_OUT_EDGE ${f4(M.out[1], 'out')}`);
   for (const k of Object.keys(M.finger)) o.push(`#define STY_MAP_F_${k.toUpperCase()} ${f4(M.finger[k], 'finger.' + k)}`); }
 const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
 for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
 for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);
 for (const k of ['lift', 'side', 'slow_rate', 'pull', 'hits_every_s', 'pace_start']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
+{ const K = S.look; o.push(`#define STY_LOOK_HOLD_MS ${num(K.hold_ms, 'look')}`, `#define STY_LOOK_NEAR ${num(K.near, 'look').toFixed(4)}f`, `#define STY_LOOK_PACE ${num(K.pace, 'look').toFixed(1)}f`, `#define STY_LOOK_EASE ${num(K.ease, 'look').toFixed(1)}f`);
+  for (const [k, v] of [['GLANCE', K.glance_ms], ['BLINK', K.blink_ms]]) o.push(`#define STY_LOOK_${k}_MIN ${num(v[0], 'look')}`, `#define STY_LOOK_${k}_MAX ${num(v[1], 'look')}`); }   /* where he looks */
 const L = S.eyelids;   /* the lid over each eye (Ofir 2026-12-25 11:50) */
 for (const k of ['open_y', 'side_y', 'middle_y', 'reach', 'line_end', 'clear_from']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
 o.push(`#define STY_LID_LINE_OPEN ${num(L.line[0], 'eyelids.line').toFixed(3)}f`, `#define STY_LID_LINE_SHUT ${num(L.line[1], 'eyelids.line').toFixed(3)}f`);
@@ -113,6 +116,7 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])}, ${p[2] === undefined ? 1 : p[2]} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
   o.push(`#define STY_CHECK_SHOW ${K.show}`);
   o.push(`#define STY_CHECK_COLS ${K.cols}`); o.push(`#define STY_CHECK_X { ${K.x.map(v => Math.round(v * R)).join(', ')} }`); o.push(`#define STY_CHECK_Y ${Math.round(K.y * R)}`); o.push(`#define STY_CHECK_ROW ${f(K.row * R)}`);
+  for (const k of ['h', 'pad', 'gap']) o.push(`#define STY_CHOICE_${k.toUpperCase()} ${px(K.choice[k], k)}`);
   for (const k of ['box', 'radius', 'line', 'gap']) o.push(`#define STY_CHECK_${k.toUpperCase()} ${px(K[k], k)}`); o.push(`#define STY_CHECK_MARK { ${K.mark.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`);
 }
 console.log(o.join('\n'));

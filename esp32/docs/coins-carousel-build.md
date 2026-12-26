@@ -18,3 +18,16 @@ Lower edge at y .179. Each square is a whole number of pixels. Up to 42 letters 
 - Two even lines for every coin (Ofir 2026-12-26 04:16: "lets put the address on two lines"). Three only past 84 letters; no coin here needs that.
 - Middle at y .367, lines .105 apart, .055 free to each side at the lowest line, letters at most .085 high. The first line takes the odd letter.
 - On the puck: 15.3 px for every coin, Kaspa (67 letters) 14.7 px.
+
+## Words (Ofir 2026-12-26 04:33 to 04:36)
+- The circle above and its arc are called "More coins" (04:36: "where it says add coins, it should change to more coins"; it replaces Add coins everywhere).
+- More coins screen: one line, "Tap a coin to add it", at y -.7, .085 high, semibold. No title, no second line (04:35: "remove all that and just say tap a coin to add it").
+- More coins screen with no coins left: "You’ve added / all the coins" on two lines in the middle, y -.065 and .065, .1 high. Nothing else.
+- Arc while a coin is held: "Drop to remove" on the main screen, "Drop to add" on the More coins screen.
+- Main screen with no coins: "Tap More coins / to add some". Never "put back".
+
+## Back by itself (Ofir 2026-12-26 04:37: "when you added the last coin, it shows you a message... and then swipe you back")
+- As soon as the last coin starts to leave More coins, "You’ve added / all the coins" takes the place of "Tap a coin to add it". 1.4 seconds later, once that coin has landed, the screen goes back the way it came, with the same slide as a tap on the bottom arc.
+- It goes to the screen you came from, the coins screen. The same when you open More coins with nothing in it (our own pick, so that the rule is one).
+- It waits while a finger holds a coin. A tap on the arc before that goes back at once.
+- Code: `READ` and the first line of `tick()` in docs/coins-circle-above-preview.html. Motion: docs/more-coins-back-v25.gif.

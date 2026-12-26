@@ -122,7 +122,7 @@ function topArc() {
   const y = lip(), h = y + 1, q = holeness(), n = ins().length;
   [[0, .2], [.13, .4], [.27, .62], [.42, 1]].forEach(([in_, tone]) => disc(0, y - in_ * h * q - ARC.r, ARC.r, mix(PAPER, INK, 1 + (tone - 1) * q)));   // flat steps, darker further in: a hole
   const o = Math.max(hold, drawer, peek), rest = 1 - clamp(o * 2, 0, 1), up = clamp(o * 2 - 1, 0, 1), ty = mode === 'hole' ? -.885 : n ? -.885 : -.86;
-  x.globalAlpha = rest; word('Add coins', 0, ty, .072, PAPER); if (mode !== 'hole' && n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
+  x.globalAlpha = rest; word('More coins', 0, ty, .072, PAPER); if (mode !== 'hole' && n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
   x.globalAlpha = up; word(hold > .3 ? 'Drop to remove' : drawer > .3 ? 'Tap to put back' : 'Drop a coin here', 0, -.86, .078, PAPER); x.globalAlpha = 1;
   if (q > .02) { x.save(); x.beginPath(); x.arc(0, (y - ARC.r) * S, ARC.r * S, 0, 7); x.clip(); const l = ins().filter(b => !(drag && drag.b === b && drag.moved)); for (const b of l) if (!(b.sink > 0)) coin(b); x.restore(); for (const b of l) if (b.sink > 0) coin(b); }
 }
@@ -153,7 +153,7 @@ function draw() {
   disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); nameOn('Your wallet', NEXT[1], BELOW);
   const top = drag && drag.moved ? drag.b : demo ? demo.b : null, l = outs(), over = drawer > .02;
   if (!over) topArc(); for (const b of l) if (b !== top && !(view && view.b === b)) coin(b); if (over) { topArc(); for (const b of l) if (b.fall > 0 && b !== top) coin(b); }
-  if (!l.length && !top && drawer < .3) { x.globalAlpha = 1 - drawer * 3; word('Tap Add coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }
+  if (!l.length && !top && drawer < .3) { x.globalAlpha = 1 - drawer * 3; word('Tap More coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }
   if (top) coin(top); if (view) addresses(); });
 }
 function tick(dt) {

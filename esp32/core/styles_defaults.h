@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b3a0ed48b2dd4e72e57c18c5beca5e2d2eff65825074a88d2f94fdccb68a1827 */
+/* SHA-256 of shared/styles.js: f513fe9191090df29431600db3007718a60b0062023f27acde688482280b1d0f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -113,6 +113,12 @@
 #define STY_MAP_MOVE_MS 1600
 #define STY_MAP_EDGE_MS 400
 #define STY_MAP_DROP_MS 950
+#define STY_MAP_FADE_MS 250
+#define STY_MAP_HAND_MS 1100
+#define STY_MAP_HOME_MS 900
+#define STY_MAP_INSIDE 0.3400f
+#define STY_MAP_SAVER_R 57.6f
+#define STY_MAP_EYES 0.1500f
 #define STY_MAP_COVER 1.1000f
 #define STY_MAP_COVER_BACK 1.6000f
 #define STY_MAP_PUSH 2.0400f
@@ -133,6 +139,14 @@
 #define STY_SV_PULL 4.000f
 #define STY_SV_HITS_EVERY_S 2.600f
 #define STY_SV_PACE_START 0.160f
+#define STY_LOOK_HOLD_MS 6000
+#define STY_LOOK_NEAR 0.3333f
+#define STY_LOOK_PACE 9.0f
+#define STY_LOOK_EASE 24.0f
+#define STY_LOOK_GLANCE_MIN 1200
+#define STY_LOOK_GLANCE_MAX 3600
+#define STY_LOOK_BLINK_MIN 2500
+#define STY_LOOK_BLINK_MAX 6500
 #define STY_LID_OPEN_Y -1.250f
 #define STY_LID_SIDE_Y 0.120f
 #define STY_LID_MIDDLE_Y 0.800f
@@ -261,6 +275,9 @@
 #define STY_CHECK_X { -133, 18 }
 #define STY_CHECK_Y -23
 #define STY_CHECK_ROW 37.800f
+#define STY_CHOICE_H 28
+#define STY_CHOICE_PAD 12
+#define STY_CHOICE_GAP 6
 #define STY_CHECK_BOX 20
 #define STY_CHECK_RADIUS 6
 #define STY_CHECK_LINE 2

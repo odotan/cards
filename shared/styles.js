@@ -201,12 +201,18 @@ window.SHARED_STYLES = {
   "move_ms": 1600,
   "edge_ms": 400,
   "drop_ms": 950,
+  "fade_ms": 250,
+  "hand_ms": 1100,
+  "home_ms": 900,
+  "saver_r": 0.32,
+  "inside": 0.34,
+  "eyes": 0.15,
   "cover": 1.1,
   "cover_back": 1.6,
   "push": 2.04,
   "out": [0.08, 0.04],
   "finger": { "start": 0.06, "go": 0.33, "back": 0.25, "flick": 1.1, "flick_back": 0.6 },
-  "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Circle size, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is cover, a little past the glass, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02); going back, the arc's circle grows to cover_back and pushes the screen out by push. Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
+  "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Circle size, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is cover, a little past the glass, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02); going back, the arc's circle grows to cover_back and pushes the screen out by push. Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms; a page's own contents fade in within fade_ms. hand_ms: the opening's balls gliding on into Home's circles. For the screensaver the circles at the edge let go of it and shrink to at most saver_r, and glide back in home_ms at a touch. inside: the share of the glass that the circles inside take together, their radii squared; they get smaller where the screen's name needs the room. eyes: his eyes in the middle of Home. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
  },
  "picker": {
   "frame": "none",
@@ -383,8 +389,8 @@ window.SHARED_STYLES = {
   "note": "What he can wear (Ofir 2026-12-26 02:08: 'maybe we can give him like a tie and a suit and maybe a shirt', 02:09: 'add options to add a suit like to add a jacket, a shirt, and tie'): our own flat drawing, each part on its own or with any other. px: one unit of the points on the 360 (puck) and 390 (web) circle; the origin is his neck, gap under his face, down being more. For his ears (Ofir 02:34: big headphones, wired earphones and wireless earbuds, 'a very simplistic drawing'; one pair at a time) a point's third number says where it is measured from: 0 in radii of an eye from between the eyes, 1 from his neck, 2 in radii of an eye from the top of his face, with brows and lashes; unit eye gives w in radii of an eye; crown is the room the headphones' band takes over his face; A curve bends toward its points, from the first to the last; ink and page are the colour that shows on the page, and the page's own. layers are drawn in order: form whole is half a shape, mirrored and closed; pair is a shape and its mirror; one is as it is. tone light and dark are the screen's own two colours, whichever is which, so a shirt is always the light one and a jacket the dark one and no other colour comes in; tie is dark over a shirt and otherwise the colour that shows on the page. edge: a thin line of that tone round the shape. He wears them on Home, behind the marbles, and on Display > Face; not while the bar is open and not over a title, where there is no room"
  },
  "checks": {
-  "cols": 2, "x": [-0.74, 0.1], "y": -0.13, "row": 0.21, "show": 4, "box": 22, "radius": 6, "line": 2, "gap": 10, "label_px": 16, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
-  "note": "A page of check boxes (Ofir 2026-12-26 02:09: 'one page with check boxes for the different elements'). x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. The boxes go row by row; more rows than show scroll up under him and fade out there, and the next row peeks out over the bottom arc. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle"
+  "cols": 2, "x": [-0.74, 0.1], "y": -0.13, "row": 0.21, "show": 4, "box": 22, "radius": 6, "line": 2, "gap": 10, "label_px": 16, "choice": {"h": 30, "pad": 13, "gap": 6}, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
+  "note": "A page of check boxes (Ofir 2026-12-26 02:09: 'one page with check boxes for the different elements'). x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. The boxes go row by row; more rows than show scroll up under him and fade out there, and the next row peeks out over the bottom arc. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle. A row with choices in place of boxes (No mouth, Mouth, Smile) takes the whole width, its words side by side round the middle, the one on in the picker's grey in a pill choice.h px high, pad px each side of its word and gap px between two"
  },
  "eyelids": {
   "open_y": -1.25,
@@ -399,6 +405,15 @@ window.SHARED_STYLES = {
   "sleep_ms": 1500,
   "wake_ms": 280,
   "note": "Ofir 2026-12-25 11:50: 'they close towards the front... People sleep with their eyelids down', in place of the two visors that met in the middle. One lid from above, in radii of the eye from its middle, down being more. Its lower edge is a curve that hangs down: at u across it is at middle + (side - middle) * (u / reach) squared, where side and middle go from open_y (out of sight above) to side_y and middle_y as the lid shuts, along t * t * (3 - 2 * t) of its time. Above the edge the eye is the background's own colour, exactly as it is behind it (Ofir 11:00); from clear_from on, the last of the eye under the edge fades to it too, so a shut eye is only the edge. The edge is a line in the eye's colour, its width going between the two of line, with round ends at line_end across. For a blink and for sleep"
+ },
+ "look": {
+  "hold_ms": 6000,
+  "near": 0.3333,
+  "pace": 9,
+  "ease": 24,
+  "glance_ms": [1200, 3600],
+  "blink_ms": [2500, 6500],
+  "note": "Where his eyes look, on Home and in the arc back to Home (Ofir 2026-12-26 04:03: 'they should always point to the last touch thing you touched... they should follow your touch, basically. But if you haven't touched anything, they should start wandering around'). They follow a finger and stay on the last spot it touched for hold_ms, the time standing still during a move from screen to screen; nearer than near of the circle's radius they don't look all the way. Then they glance about, each glance for glance_ms, with a blink every blink_ms. pace and ease: how fast they follow, a second, in two steps"
  },
  "arcs": {
   "note": "Ofir 2026-12-25 08:04: the four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."

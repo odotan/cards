@@ -1,0 +1,2 @@
+const H=require('./h.cjs');const o=[];const g=(act,t,on)=>{const h=H(700,5);if(on)for(const c of on)h.check(c);h.step(24000);h.press(act);h.step(t);const s=h.snap();o.push(s)};
+g('Say hello',1600,[]);g('Chat',4000,['hat']);g('Fix the bow tie',1000);g('Look angry',1700);g('Hear music',2500,['headphones']);g('Say hello',1600,['earphones']);g('Drop a marble',900);g('Lift the hat',700,['tie']);H.sheet(o,4,'h2.png',480);

@@ -196,7 +196,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 1.08
     },
     {
      "id": "have",
@@ -209,7 +210,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 0.96
     },
     {
      "id": "scan_watch",
@@ -221,7 +223,8 @@ window.SHARED_MENU = {
      "r": 62,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.86
     },
     {
      "id": "settings",
@@ -234,7 +237,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 0.8
     }
    ]
   },
@@ -252,7 +256,8 @@ window.SHARED_MENU = {
      "r": 88,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 1.1
     },
     {
      "id": "create_again",
@@ -264,7 +269,8 @@ window.SHARED_MENU = {
      "r": 64,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.86
     },
     {
      "id": "have_again",
@@ -276,7 +282,8 @@ window.SHARED_MENU = {
      "r": 56,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.8
     },
     {
      "id": "scan_watch",
@@ -288,7 +295,8 @@ window.SHARED_MENU = {
      "r": 52,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.76
     },
     {
      "id": "settings",
@@ -300,7 +308,8 @@ window.SHARED_MENU = {
      "r": 46,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.76
     }
    ]
   },
@@ -318,7 +327,8 @@ window.SHARED_MENU = {
      "r": 82,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 1.12
     },
     {
      "id": "words",
@@ -330,7 +340,8 @@ window.SHARED_MENU = {
      "r": 62,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.86
     },
     {
      "id": "watch_key",
@@ -342,7 +353,8 @@ window.SHARED_MENU = {
      "r": 54,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.8
     },
     {
      "id": "hidden",
@@ -392,7 +404,8 @@ window.SHARED_MENU = {
      "r": 44,
      "on": [
       "web"
-     ]
+     ],
+     "edge": 0.74
     }
    ]
   },
@@ -468,7 +481,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 1.08
     },
     {
      "id": "watch_key",
@@ -479,7 +493,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.84
     },
     {
      "id": "addresses",
@@ -490,7 +505,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.94
     },
     {
      "id": "wipe",
@@ -501,7 +517,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.76
     },
     {
      "id": "settings",
@@ -512,13 +529,35 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.76
     }
    ]
   },
   "settings": {
    "title": "Settings",
    "items": [
+    {
+     "id": "circle_size",
+     "label": "Circle size",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 58,
+     "on": [
+      "puck"
+     ],
+     "pick": {
+      "key": "circle_size",
+      "names": [
+       "S",
+       "M",
+       "L"
+      ]
+     },
+     "about": "How big the circles are that peek in from the edge (Ofir 2026-12-26 03:32: 'regarding small, medium, and large, let's make that an option in the settings screen')"
+    },
     {
      "id": "display",
      "label": "Display",
@@ -692,8 +731,8 @@ window.SHARED_MENU = {
      "id": "about",
      "label": "About",
      "look": [
-      "Glacier",
-      false
+      "Citrus",
+      true
      ],
      "r": 42,
      "on": [
@@ -728,7 +767,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 1.0
     },
     {
      "id": "rotation",
@@ -739,7 +779,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.84
     },
     {
      "id": "letters",
@@ -816,7 +857,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 0.76
     },
     {
      "id": "tapzoom",
@@ -851,8 +893,17 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group (his ears, Ofir 02:34) only one is checked at a time",
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group (his ears, Ofir 02:34) only one is checked at a time. One with names is a row of choices, only one of which is on (Ofir 04:48: mouth and smile are one choice)",
    "checks": [
+    {
+     "key": "mouth",
+     "label": "Mouth",
+     "names": [
+      "No mouth",
+      "Mouth",
+      "Smile"
+     ]
+    },
     {
      "key": "brow",
      "label": "Eyebrows"
@@ -864,14 +915,6 @@ window.SHARED_MENU = {
     {
      "key": "nose",
      "label": "Nose"
-    },
-    {
-     "key": "mouth",
-     "label": "Mouth"
-    },
-    {
-     "key": "smile",
-     "label": "Smile"
     },
     {
      "key": "shirt",
@@ -1276,7 +1319,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.9
     },
     {
      "id": "ipod",
@@ -1287,7 +1331,8 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ]
+     ],
+     "edge": 0.74
     },
     {
      "id": "about",
@@ -1316,7 +1361,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 1.05
     },
     {
      "id": "make",
@@ -1329,7 +1375,8 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 0.76
     },
     {
      "id": "mine",
@@ -1342,10 +1389,12 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
+     ],
+     "edge": 0.88
     }
    ]
   }
- }
+ },
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Settings > Circle size. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

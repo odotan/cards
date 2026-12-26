@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Add coins preview</title>
+<title>More coins preview</title>
 <meta name="claude:search" content="Playable preview of a coins screen on a round wallet. Every coin is a loose circle in its own project's color that rolls and turns. Drop one on the arc at the top and it goes up into the circle above, tap the arc to travel up there and put coins back, and tap a coin to swipe through example addresses.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -30,12 +30,14 @@ button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 canvas:focus-visible,button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
 <main id="app"><div id="set">
-<p id="news">Version 19, Dec 26 at 04:18. New: every address stands on two lines. Coin edge 12.5%, screen edge 6.25%, dome 3× and the circle are your picks.</p>
+<p id="news">Version 25, Dec 26 at 04:40. New: add the last coin in More coins, and it slides back by itself.</p>
 <div><div class="name"><span>Coin edge</span><output id="rim-now"></output></div><div class="track" id="rim" role="slider" tabindex="0" aria-label="Coin edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<div class="pick words" role="group" aria-label="Arc shading"><span>Arc shading</span><div id="arcs"></div></div>
+<div><div class="name"><span>Arc edge</span><output id="bow-now"></output></div><div class="track" id="bow" role="slider" tabindex="0" aria-label="Arc edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div class="pick" role="group" aria-label="Dome"><span>Dome</span><div id="dome"></div></div>
-<div class="pick words" role="group" aria-label="Add coins as"><span>Add coins as</span><div id="top"></div></div>
-<div><button id="five" type="button">Remove five</button><br><button id="back" type="button">Put all back</button></div>
+<div class="pick words" role="group" aria-label="More coins as"><span>More coins as</span><div id="top"></div></div>
+<div><button id="five" type="button">Remove five</button><br><button id="back" type="button">Add all</button></div>
 </div><div id="stage"><canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas><iframe id="older" src="drawer.html" title="The version before: a drawer at the top" loading="lazy" hidden></iframe></div></main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
@@ -165,7 +167,7 @@ function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
  const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
 // How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's (Ofir 2026-12-26 03:51). The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
 const rounded = (percent, G) => { const w = percent / 50, k = w / (1 - G.from); return { from: 1 - w, shine: 1 - (1 - G.shine) * k, width: G.width * k }; };
-let dome = 3, rim = 12.5, ring = 6.25; const pics = new Map();   // Ofir's picks (04:15): coins 12.5 percent (1/8), the screen 6.25 (1/16), dome 3x
+let dome = 3, rim = 10, ring = 7.5, bow = 5, arcs = 2; const pics = new Map();   // Ofir's picks: coins 10 percent, the screen 7.5, the arcs 5 of their own circle (04:31), dome 3x (04:15), arcs shaded at both edges (04:31)
 // curve() is a shine and a shade that depend only on how far out a spot is, times how much it faces the light. Both are worked out here once for every distance, each over the width of a dot, so that an edge only a dot wide stays smooth
 const FINE = 4096; function ramps(D, n) {
   const lit = new Float32Array(FINE + 1), dim = new Float32Array(FINE + 1), hood = 1 - Math.sqrt(1 - DOME.steep ** 2);
@@ -174,11 +176,12 @@ const FINE = 4096; function ramps(D, n) {
 }
 // one ready picture for a color: whole is a marble, color and all; otherwise only the two tones, see-through, to lay over a screen's color. Only the edge is worked out dot by dot
 const same = new Map(), CODE = .45, CLEAR = .2;   // round an address code (half as wide as CODE, softly over CLEAR) the screen stays its plain color, at any width of the edge
-function shape(whole, n, hole) {   // which dots have light on them, and how much: above 0 toward the light, below 0 away from it
+function shape(whole, n, hole) {   // whole: true, a coin; false, the screen; 'arc', a neighbor circle's own edge, of which only the part inside the screen shows
+    // which dots have light on them, and how much: above 0 toward the light, below 0 away from it
   const key = '' + whole + n + hole; if (same.has(key)) return same.get(key);
-  const D = rounded(whole ? rim : ring, whole ? DOME.marble : DOME.glass), [lit, dim] = ramps(D, n), inner = Math.max(0, D.from - 3 / n), [lx, ly] = DOME.light, much = DOME.strengths[dome], at = [], k = [], end = [];
+  const D = rounded(whole === true ? rim : whole ? bow : ring, whole === true ? DOME.marble : DOME.glass), [lit, dim] = ramps(D, n), inner = Math.max(0, D.from - 3 / n), [lx, ly] = DOME.light, much = DOME.strengths[dome], at = [], k = [], end = [];
   for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, skip = inner > Math.abs(w) ? Math.sqrt(inner * inner - w * w) : 0, from = Math.ceil((1 - skip) * n / 2), to = Math.floor((1 + skip) * n / 2);
-    for (let q = 0; q < n; q++) { if (skip && q === from && to > q) q = to; if (q >= n) break; const u = (q + .5) / n * 2 - 1, r = Math.sqrt(u * u + w * w); if (whole && r > 1 + 2 / n) continue;
+    for (let q = 0; q < n; q++) { if (skip && q === from && to > q) q = to; if (q >= n) break; const u = (q + .5) / n * 2 - 1, r = Math.sqrt(u * u + w * w); if (whole === true && r > 1 + 2 / n) continue;
       const i = r >= 1 ? FINE : Math.round(r * FINE), face = (u * lx + w * ly) / (r || 1), up = face > 0 ? face * face * face * face * face : 0, far = hole ? clamp(Math.hypot(Math.max(0, Math.abs(u) - CODE), Math.max(0, Math.abs(w - hole) - CODE)) / CLEAR, 0, 1) : 1;
       at.push(y * n + q); k.push((lit[i] * up - dim[i] * (1 - face)) * much * far * far * (3 - 2 * far)); end.push(cl((1 - r) * n / 2 + .5)); } }
   const v = { at: Uint32Array.from(at), k: Float32Array.from(k), end: Float32Array.from(end) }; same.set(key, v); return v;
@@ -186,9 +189,9 @@ function shape(whole, n, hole) {   // which dots have light on them, and how muc
 function pic(col, whole, n = 540, hole = 0) {   // n: how many dots across it is made
   const key = col + whole + n + hole; if (pics.has(key)) return pics.get(key);
   const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), A = I.data, c = rgb(col), deep = tone(c, -1), light = tone(c, 1), { at, k, end } = shape(whole, n, hole);
-  if (whole) { const u = .98; for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, h = u * u - w * w; if (h <= 0) continue; const o = Math.sqrt(h); for (let q = Math.max(0, Math.floor((1 - o) * n / 2)), e = Math.min(n, Math.ceil((1 + o) * n / 2)); q < e; q++) { const i = (y * n + q) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; } } }
+  if (whole === true) { const u = .98; for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, h = u * u - w * w; if (h <= 0) continue; const o = Math.sqrt(h); for (let q = Math.max(0, Math.floor((1 - o) * n / 2)), e = Math.min(n, Math.ceil((1 + o) * n / 2)); q < e; q++) { const i = (y * n + q) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; } } }
   for (let j = 0; j < at.length; j++) { const p = at[j], i = p * 4, m = k[j], t = m > 0 ? light : deep, a = m > 0 ? m : -m, rnd = (p % n * 7 + (p / n | 0) * 13) % 16 / 16;
-    if (whole) { A[i] = c[0] + (t[0] - c[0]) * a + rnd | 0; A[i + 1] = c[1] + (t[1] - c[1]) * a + rnd | 0; A[i + 2] = c[2] + (t[2] - c[2]) * a + rnd | 0; A[i + 3] = 255 * end[j] | 0; }   // a marble ends at its edge; the screen is cut to its circle later
+    if (whole === true) { A[i] = c[0] + (t[0] - c[0]) * a + rnd | 0; A[i + 1] = c[1] + (t[1] - c[1]) * a + rnd | 0; A[i + 2] = c[2] + (t[2] - c[2]) * a + rnd | 0; A[i + 3] = 255 * end[j] | 0; }   // a marble ends at its edge; the screen is cut to its circle later
     else if (a > 0) { A[i] = t[0]; A[i + 1] = t[1]; A[i + 2] = t[2]; A[i + 3] = 255 * a + rnd | 0; } }
   g.putImageData(I, 0, 0); if (pics.size > 160) pics.delete(pics.keys().next().value); pics.set(key, v); return v;
 }
@@ -197,6 +200,14 @@ function marble(r, col) {   // made at one to two times the size it is drawn, so
   if (!dome) return disc(0, 0, r, col); const n = Math.min(256, 2 ** Math.ceil(Math.log2(Math.max(16, 2 * r * S * dots)))); x.drawImage(pic(col, true, n), -r * S, -r * S, 2 * r * S, 2 * r * S);
 }
 function glass(col, a = 1, hole = 0, n = 540) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false, n, hole), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
+
+// A neighbor's own rounded edge (Ofir 2026-12-26 04:19: an arc "is also a thick domed coin, except the edges are... actually inside"). arcs: 0 shades it at the screen's rim only, 1 at its own edge only, 2 at both.
+// As the neighbor slides in and becomes the screen, its own edge goes over into the screen's, so that none is ever shaded twice
+const apart = c => clamp((c.r - 1) / (ARC.r - 1), 0, 1);
+function lid(c, col, a = 1) {   // c: a circle that is, was or becomes an arc, already cut to its shape
+  glass(col, a * (arcs === 1 ? 1 - apart(c) : 1)); const k = apart(c) * a; if (!dome || !arcs || k <= 0) return;
+  x.save(); clip(c); x.globalAlpha *= k; x.drawImage(pic(col, 'arc', 760), -c.r * S, (c.y - c.r) * S, 2 * c.r * S, 2 * c.r * S); x.restore();
+}
 
 /* ---------- drawing ---------- */
 const paths = {}; for (const id in ART) if (ART[id].ops) paths[id] = ART[id].ops.map(([d, w]) => [new Path2D(d), w]);
@@ -218,19 +229,19 @@ function nameOn(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = 
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
 const clip = (c, more = 0) => { x.beginPath(); x.arc(0, c.y * S, c.r * S + more, 0, 7); x.clip(); };
 function space() {   // the circle you are in and its neighbors; on the way, the one you leave and over it the one sliding in
-  const n = ins().length, go2 = moving(), back = !!view && view.back, p = trip(), gone = go2 ? clamp(1 - p * 5, 0, 1) : 1, come = go2 ? clamp(p * 4 - 3, 0, 1) : 1, h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
+  const n = ins().filter(b => !b.exit).length, go2 = moving(), back = !!view && view.back, p = trip(), gone = go2 ? clamp(1 - p * 5, 0, 1) : 1, come = go2 ? clamp(p * 4 - 3, 0, 1) : 1, h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
   const lay = (c, f, arc) => { x.save(); clip(c, arc || !go2 ? 1.5 / dots : 0); f(); x.restore(); }, ink = a => { x.globalAlpha = a; };
-  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); glass(NEXT[0]); }, true); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); nameOn('Your wallet', NEXT[1], BELOW); }); };
+  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); lid(wall, NEXT[0]); }, true); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); nameOn('Your wallet', NEXT[1], BELOW); }); };
   const main = () => {
-    disc(0, M.y, M.r, PAPER); lay(M, () => glass(PAPER)); below();
-    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); nameOn('Addresses', INK, BELOW); ink(a * h); nameOn('Drop to put back', INK, BELOW, HELD); ink(1); x.restore(); }
-    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap Add coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); } }); }
+    disc(0, M.y, M.r, PAPER); lay(M, () => lid(M, PAPER)); below();
+    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); nameOn('Addresses', INK, BELOW); ink(a * h); nameOn('Drop to add', INK, BELOW, HELD); ink(1); x.restore(); }
+    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap More coins', 0, .02, .1, INK); word('to add some', 0, .15, .1, INK); } }); }
   };
   const above = () => {
-    disc(0, U.y, U.r, INK); lay(U, () => glass(INK));
-    if (open || go2) inside(U, () => { ink(open ? come : 1); word('ADD COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } ink(1); });
+    disc(0, U.y, U.r, INK); lay(U, () => lid(U, INK));
+    if (open || go2) inside(U, () => { ink(open ? come : 1); if (n) word('Tap a coin to add it', 0, -.7, .085, PAPER); else { word('You\u2019ve added', 0, -.065, .1, PAPER); word('all the coins', 0, .065, .1, PAPER); } ink(1); });
     inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
-    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); nameOn('Add coins', PAPER, ABOVE_AT); ink(a * h); nameOn('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
+    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); nameOn('More coins', PAPER, ABOVE_AT); ink(a * h); nameOn('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
   };
   if (go2 ? open : !open) { main(); above(); } else { back ? leaving() : above(); main(); }   // at rest the neighbor's arc lies over the screen; on the way the next circle does
   if (!go2 && !open) inside(M, () => { for (const b of outs()) if (b !== top && b.y < -.5 && !(view && view.b === b)) coin(b); });   // one coming in from the top is over the arc
@@ -314,7 +325,7 @@ function addresses() {
   const { b, e } = view, k = ease(clamp(e, 0, 1)), { light, size } = between(), r = b.r + (1.01 - b.r) * k;
   disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .75) return;
   const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light, 1, SPOT.code - .42, size); x.globalAlpha = 1; page(f);
-  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); glass(PAPER); x.restore(); x.translate(0, late * S); nameOn('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
+  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); lid(c, PAPER); x.restore(); x.translate(0, late * S); nameOn('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
 }
 // Everything is drawn a little past the rim and then cut to the screen's circle in one go, so that an arc reaches the very edge, with nothing of the screen under it left around it (Ofir 2026-12-26 03:46: "an arc area button should always reach all the way to the end")
 const PAST = 1.02;
@@ -325,7 +336,10 @@ function draw() {
   const line = moving() ? NEXT0 : view && view.e > .98 ? between().light : go ? INK : PAPER;
   toRim(line, () => { if (!(view && view.e >= 1 && !view.back)) space(); if (view && !view.back) addresses(); });
 }
+// All coins added: More coins says so for a moment and then slides back by itself (Ofir 2026-12-26 04:37)
+const READ = 1.4; let said = 0;
 function tick(dt) {
+  said = open && go === 1 && !drag && !ins().some(b => !b.exit) ? said + dt : 0; if (said > READ && !ins().length) { said = 0; open = false; }
   const up = drag && drag.moved || demo || all.some(b => !b.out && b.rise > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); const was = go; go = clamp(go + (open ? dt : -dt) / TRIP, 0, 1);
   if (go !== was && go === 1) MAIN.in = 0; if (go !== was && go === 0) { ABOVE.in = 0; place(9); }   // out of sight: its arcs wait, and removed coins go high up
   const here = open ? ABOVE : MAIN; if (!moving() && !view && here.in < 1) { here.in = Math.min(1, here.in + dt / ARCS); wake(here); } travel();
@@ -401,7 +415,8 @@ function slider(id, now, set) {
   for (const k of ['pointerup', 'pointercancel']) bar.addEventListener(k, () => { held = null; });
   bar.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { show(now + d); e.preventDefault(); } }); show(now);
 }
-slider('rim', rim, v => { rim = v; forget(true); }); slider('ring', ring, v => { ring = v; forget(false); });
+slider('rim', rim, v => { rim = v; forget(true); }); slider('ring', ring, v => { ring = v; forget(false); }); slider('bow', bow, v => { bow = v; forget('arc'); });
+picker('arcs', ['Outside', 'Inside', 'Both'], arcs, k => { arcs = k; });
 picker('dome', ['Off', '1', '2', '3'], dome, k => { dome = k; forget(); });
 picker('top', ['Circle', 'Drawer'], 0, k => { cv.hidden = k === 1; $('older').hidden = k !== 1; });
 $('five').onclick = () => { touched = true; demo = null; if (open) return; outs().filter(b => !view || b !== view.b).sort((a, b) => a.y - b.y).slice(0, 5).forEach(remove); };

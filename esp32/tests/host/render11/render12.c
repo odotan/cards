@@ -418,15 +418,15 @@ int main(void) {
       f = 0; shot("31a-home-roomier"); saver_show(); for (int k = 0; k < 240; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); if (k % 2 == 0) { snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); } }
       saver_hide(); for (int k = 0; k < 50; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); }
       memset(mm_seen, 0, sizeof mm_seen); f = 0; screen_settings(NULL); for (int k = 0; k < 40; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }
-      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Display")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_grow_open(di, &ev); }
+      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Display")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_open(di, &ev); }
       for (int k = 0; k < 40; k++) { lv_tick_inc(25); fake_us += 25000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }
       for (int k = 0; k < 14; k++) { lv_tick_inc(40); fake_us += 40000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }
       settle(); shot("34a-display-coloured");
-      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Attraction")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_grow_open(di, &ev); }
+      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Attraction")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_open(di, &ev); }
       settle(); shot("34b-attraction-coloured");
       screen_display(NULL); settle(); shot("34c-display-back");
       screen_settings(NULL); for (int k = 0; k < 40; k++) { lv_tick_inc(25); fake_us += 25000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }   /* Back: it zooms out */
-      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Screensaver")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_grow_open(di, &ev); }
+      { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Screensaver")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_open(di, &ev); }
       settle(); shot("34d-screensaver-coloured");
 
       screen_settings(NULL); settle(); shot("34f-settings-back");

@@ -1,6 +1,6 @@
 const {JSDOM,VirtualConsole}=require('jsdom'),{createCanvas,GlobalFonts}=require('@napi-rs/canvas'),fs=require('fs');GlobalFonts.loadFontsFromDir('/usr/share/fonts/opentype/inter');
 module.exports=(W=360,seed=1)=>{let now=1000,raf=[],real=createCanvas(W,W);const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(e.detail||e));
- const html=fs.readFileSync('/mnt/project-files/puck-firmware/docs/saver-show-preview.html','utf8').replace(/<link[^>]*>/,'');let a=seed;
+ const html=fs.readFileSync((process.env.PG||'/mnt/project-files/puck-firmware/docs/saver-show-preview.html'),'utf8').replace(/<link[^>]*>/,'');let a=seed;
  const d=new JSDOM(html,{runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.Math.random=()=>{a=(a*16807+7)%2147483647;return a/2147483647};
   w.requestAnimationFrame=f=>raf.push(f);w.performance.now=()=>now;w.matchMedia=()=>({matches:false});w.devicePixelRatio=1;Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return W}});
   w.HTMLElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:W,height:W});w.HTMLCanvasElement.prototype.getContext=()=>real.getContext('2d')}});

@@ -42,7 +42,7 @@ static bool used(st_t *s, const char *w) { for (int i = 0; i < s->n_used; i++) i
 static void use(st_t *s, const char *w) { if (s->n_used < 96) s->used[s->n_used++] = w; }
 /* pickNoun: among the entries that fit the BIP-39 budget, those not used yet if any. */
 static const char *pick_noun(st_t *s, const poem_list *l) {
-    const char *from[4096]; int nf = 0, nopt = 0;
+    static SLOW_MEM const char *from[4096]; int nf = 0, nopt = 0;   /* not on the stack: that is 16 KB in all on the puck */
     static SLOW_MEM const char *opt[4096];
     static SLOW_MEM int opt_i[4096];
     for (int i = 0; i < l->n && nopt < 4096; i++) if (l->bip[i] <= s->bip_left) { opt_i[nopt] = i; opt[nopt++] = l->w[i]; }

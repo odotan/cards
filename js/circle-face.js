@@ -7,8 +7,8 @@ window.CIRCLE_FACE = api => {
   const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
-  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.on('smile') ? F.smile : {}), ...(MOODS[n] || {}) });
-  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') || api.on('smile') });
+  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.mouth() === 2 ? F.smile : {}), ...(MOODS[n] || {}) });
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.mouth() > 0 });
   const wears = () => CL.parts.filter(q => api.on(q));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits

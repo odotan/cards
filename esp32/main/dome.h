@@ -12,4 +12,5 @@ void dome_make(uint8_t *map, int strength, int edge, const int *code);   /* map:
 void dome_lay(uint16_t *px, int x1, int y1, int x2, int y2);  /* the glass over a part of the picture. px: that part, packed, as LVGL draws it */
 void dome_keep(int x1, int y1, int x2, int y2, uint16_t ink, uint16_t ink2);   /* writing near the rim: pixels of these two colours in there stay as they are, or its contrast would go down */
 uint16_t dome_one(uint16_t v, int x, int y);                 /* over one pixel of it */
+void dome_edge(uint16_t *px, int stride, int x1, int y1, int x2, int y2, float cx, float cy, float R, int strength, int edge, float k);   /* the rounded edge of a big circle, an arc's, over a part of a picture; px: the pixel x1, y1; k: how much of it, 0 to 1 */
 bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, int edge);   /* a marble, edge 0, or a coin with an edge of so many hundredths of a per cent, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8; false if there is no room yet */

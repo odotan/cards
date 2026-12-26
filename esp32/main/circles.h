@@ -6,7 +6,7 @@
    the same way, so a screen's circles always end in the same places. */
 #define CIRCLES_MAX 18
 typedef struct { float r, d; float x, y; } circle_at;        /* r: its radius; d: how far it peeks in from the edge, 0 for one that lies inside; x, y: its place, worked out here */
-typedef struct { float ux, uy; bool on; } circle_way;        /* where the circle that this screen was opened from stands: the side of its arc; on: there is one */
+typedef struct { float ux, uy, peek; bool on; } circle_way;  /* where the circle that this screen was opened from stands: the side of its arc; peek: how far that comes in; on: there is one */
 typedef struct { int n, steps, every; float *xy; } circle_fall;   /* the way they fell: steps pictures of n places */
 void circles_edge(float mul, int size, float *r, float *d);  /* an edge circle of the weight mul, with Settings > Circle size at size 0 to 2 */
 void circles_arc(const circle_way *w, float *x, float *y);   /* the middle of the arc back */

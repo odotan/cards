@@ -12,7 +12,7 @@ static float lerp(float a, float b, float t) { return a + (b - a) * t; }
 static float soft(float t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 static const float SIZES[3][2] = STY_MAP_SIZES;
 void circles_edge(float mul, int size, float *r, float *d) { *r = SIZES[size][0] * mul; *d = fmaxf(STY_MAP_LEAST, SIZES[size][1] * mul); }
-void circles_arc(const circle_way *w, float *x, float *y) { const float d = 1 + STY_ARC_R - STY_ARC_PEEK; *x = w->ux * d; *y = w->uy * d; }
+void circles_arc(const circle_way *w, float *x, float *y) { const float d = 1 + STY_ARC_R - w->peek; *x = w->ux * d; *y = w->uy * d; }
 
 static bool stands(const fixed *s, int ns, float x, float y, float r) { for (int i = 0; i < ns; i++) if (hypotf(x - s[i].x, y - s[i].y) < r + s[i].r + GAP * 2) return true; return false; }
 static float enter(const fixed *s, int ns, float sd, float m, float r) {   /* left or right of the top, further round if the arc or an edge circle stands there */
@@ -81,5 +81,6 @@ void circles_settle(circle_at *c, int n, const circle_way *w, circle_fall *f) {
     for (int i = 0; i < n; i++) if (c[i].d > 0) { t[k] = c[i]; at[k++] = i; }
     settle(t, k, s, ns, NULL); for (int i = 0; i < k; i++) { c[at[i]] = t[i]; s[ns++] = (fixed){ t[i].x, t[i].y, t[i].r }; }
     k = 0; for (int i = 0; i < n; i++) if (!(c[i].d > 0)) { t[k] = c[i]; at[k++] = i; }
-    if (f) memset(f, 0, sizeof *f); settle(t, k, s, ns, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
+    if (f) memset(f, 0, sizeof *f);
+    settle(t, k, s, ns, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
 }

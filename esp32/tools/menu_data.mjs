@@ -28,11 +28,11 @@ o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; } menu_look;      /* pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; } menu_look;      /* pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
 for (const [key, s] of Object.entries(M.screens)) {
-  if (s.checks) { o.push(`#define MENU_CHECKS_${key.toUpperCase()} { ${s.checks.map(c => `{ ${q(c.key)}, ${q(c.label)}, ${c.group ? q(c.group) : 'NULL'} }`).join(', ')} }   /* a page of check boxes: each box's setting, its words, and the group of which only one is checked */`); o.push(`#define MENU_CHECKS_${key.toUpperCase()}_N ${s.checks.length}`); }
+  if (s.checks) { o.push(`#define MENU_CHECKS_${key.toUpperCase()} { ${s.checks.map(c => `{ ${q(c.key)}, ${q(c.label)}, ${c.group ? q(c.group) : 'NULL'}, { ${(c.names || ['']).map(q).join(', ')} }, ${(c.names || []).length} }`).join(', ')} }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */`); o.push(`#define MENU_CHECKS_${key.toUpperCase()}_N ${s.checks.length}`); }
   if (!Array.isArray(s.items)) {                          // a screen with no marbles (Screensaver): its title only
     if (s.title) scr.push(`{ ${q(key)}, ${q(s.title)}, 0, NULL }`);
     continue;
@@ -43,8 +43,8 @@ for (const [key, s] of Object.entries(M.screens)) {
     if (!/^[a-z_]+$/.test(i.id)) throw new Error('bad id ' + i.id);
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
-    if (i.pick && !(i.pick.names.length <= 4 && i.r && i.pick.why)) throw new Error('a picker needs up to 4 names, r and why: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}, .why = ${q(i.pick.why)}` : ''} }`; }).join(', ') + ' };');
+    if (i.pick && !(i.pick.names.length <= 4 && i.r)) throw new Error('a picker needs up to 4 names and r: ' + i.id);
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);

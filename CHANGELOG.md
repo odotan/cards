@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.424 (2026-12-26)
+He starts with eyebrows and a mouth, and arcs are rounded on both sides, like a thick coin.
+
+- On a phone that never opened the Face page he now starts with eyebrows and a mouth, everything else off (Ofir 04:51: 'Yes, the defaults are the same'). What someone chose there stays.
+- Mouth and Smile are one choice on the Face page: No mouth, Mouth, Smile (04:48: 'mouth and smile should be one choice'). A saved Smile is kept.
+- The bottom arc has a rounded edge along its inner side too, not only at the rim (04:31: 'Both').
+- The rounded edges are now 10% of a coin's width, 7.5% of the screen's and 5% of the arc's (04:31).
+- His eyes keep looking at the last spot you touched for 6 seconds, then wander (04:03: 'they should always point to the last touch thing you touched').
+- Add coins is called More coins again (04:36). When none are left it says "You've added all the coins".
+- The puck has the map of connected circles in this version; the web app gets it next.
+- Puck 1.1.424: esp32/release/puck-v1.1.424.bin (sha256 f9cf002f9c5236b8e43a71777d9892595c1df7cfd7b29fd2676d5abfd36f0156).
+
 ## v1.1.423 (2026-12-26)
 The dome: the round screen, the marbles and the coins look curved, like a pin badge.
 

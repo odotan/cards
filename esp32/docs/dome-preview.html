@@ -31,9 +31,10 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body><main id="app"><div id="set">
-<p id="news">Version 5, Dec 26 at 04:16. New: it starts on your values, screen edge 6.25%, coin edge 12.5% and dome 3×.</p>
-<div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<p id="news">Version 6, Dec 26 at 04:32. New: it starts on your values, coin edge 10%, screen edge 7.5% and arc edge 5%, and the arcs are rounded on their inner side too.</p>
 <div><div class="name"><span>Coin edge</span><output id="rim-now"></output></div><div class="track" id="rim" role="slider" tabindex="0" aria-label="Coin edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<div><div class="name"><span>Arc edge</span><output id="bow-now"></output></div><div class="track" id="bow" role="slider" tabindex="0" aria-label="Arc edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div class="pick" role="group" aria-label="Dome"><span>Dome</span><div id="strength"></div></div>
 <div class="pick words" role="group" aria-label="Flat look"><span>Flat look</span><div id="flat"></div></div>
 <div class="pick words" role="group" aria-label="Screen"><span>Screen</span><div id="screen"></div></div>
@@ -59,7 +60,7 @@ const DOME={
  strengths:[0,1/3,2/3,1]};
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const edge=(percent,G)=>{const w=percent/50,k=w/(1-G.from);return{from:1-w,shine:1-(1-G.shine)*k,width:G.width*k}};
-let ring=6.25,rim=12.5; // the screen's edge and the coins', in percent: Ofir's own values (2026-12-26 04:15), with the dome at 3×
+let ring=7.5,rim=10,bow=5; // the screen's edge, the coins' and the arc's own, in percent: Ofir's own values (2026-12-26 04:31), with the dome at 3×
 // The shine and the shade depend only on how far out a point is. Both are worked out once for every distance, over the width of a pixel of a
 // picture n across, so that an edge only a pixel wide stays smooth
 const FINE=4096,ramps=new Map();
@@ -108,6 +109,14 @@ function ball(rad,col,k,z,G,id){const W=Math.ceil(2*rad*z),key=[W,col,k,puck,id]
   I.data[i]=o[0];I.data[i+1]=o[1];I.data[i+2]=o[2];I.data[i+3]=255}
  g.putImageData(I,0,0);if(balls.size>90)balls.delete(balls.keys().next().value);balls.set(key,v);return v}
 function marble(g,m){if(flat||!k)return disc(g,m.x,m.y,m.r,shade(g,m.x,m.y,m.r,m.c));const z=puck?1:g.getTransform().a,b=ball(m.r,m.c,k,z,m.id?edge(rim,DOME.marble):DOME.marble,m.id?rim:0),x=Math.round((m.x-m.r)*z)/z,y=Math.round((m.y-m.r)*z)/z;g.save();g.beginPath();g.arc(x+m.r,y+m.r,m.r,0,TAU);g.clip();g.drawImage(b,x,y,b.width/z,b.height/z);g.restore()}
+// An arc is the edge of another circle, so it is rounded twice: at the rim with the glass, and on its inner side along its own edge, as on the
+// Add coins page (Ofir 2026-12-26 04:31: "Both"). One picture of the part that shows, in the arc's own tones, made for its color
+function bank(g,col){if(flat||!k)return;const TOP=ARC.y-ARC.r,z=puck?1:g.getTransform().a,W=Math.ceil(N*z),H=Math.ceil((N-TOP)*z),key=['arc',W,col,k,puck,bow].join();let v=balls.get(key);
+ if(!v){v=document.createElement('canvas');v.width=W;v.height=H;const q=v.getContext('2d'),I=q.createImageData(W,H),D=I.data,c=hex(col),T=[tone(c,-1),tone(c,1)],R=ramp(edge(bow,DOME.glass),Math.round(2*ARC.r*z));
+  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){const m=curve(((x+.5)/z-ARC.x)/ARC.r,(TOP+(y+.5)/z-ARC.y)/ARC.r,R)*DOME.strengths[k],a=Math.abs(m),t=T[m>0?1:0],d=(BAYER[y&7][x&7]+.5)/64;if(!m&&!puck)continue;
+   for(let j=0;j<3;j++){const n=j===1?63:31;D[i+j]=puck?Math.round(Math.min(n,Math.floor(lerp(c[j],t[j],a)/255*n+d))*255/n):t[j]}D[i+3]=puck?255:255*a+d|0}
+  q.putImageData(I,0,0);balls.set(key,v)}
+ g.save();g.beginPath();g.arc(ARC.x,ARC.y,ARC.r,0,TAU);g.clip();g.drawImage(v,0,TOP,W/z,H/z);g.restore()}
 function lay(g,x,y,r,col){if(puck||flat||!k||Math.hypot(x-180,y-180)+r<180*(1-ring/50))return;g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.drawImage(sheet(k,col,SCREENS[now].code),0,0,N,N);g.restore()}
 
 // ---------- the screens, as on the puck: places in pixels of its 360, colors from shared/menu.js and shared/styles.js
@@ -161,7 +170,7 @@ function scene(g){const S=SCREENS[now];page(g,S);
  for(const m of S.m){if(!puck&&!flat){g.save();g.shadowColor='#1C284066';g.shadowBlur=7*g.getTransform().a;g.shadowOffsetY=2.5*g.getTransform().a;disc(g,m.x,m.y,m.r,m.c);g.restore()}
   marble(g,m);lay(g,m.x,m.y,m.r,m.c);
   if(m.id)logo(g,m);else if(m.px)words(g,m.t,m.x,m.y,m.px,m.i);else{g.fillStyle=m.i;g.beginPath();g.moveTo(m.x-12,m.y);g.quadraticCurveTo(m.x,m.y-14,m.x+12,m.y);g.quadraticCurveTo(m.x,m.y+14,m.x-12,m.y);g.fill();disc(g,m.x,m.y,5,m.c);disc(g,m.x,m.y,2.6,m.i)}}
- const A=S.arc;if(!A)return;disc(g,ARC.x,ARC.y,ARC.r,A.c);lay(g,ARC.x,ARC.y,ARC.r,A.c); // it reaches the very rim
+ const A=S.arc;if(!A)return;disc(g,ARC.x,ARC.y,ARC.r,A.c);lay(g,ARC.x,ARC.y,ARC.r,A.c);bank(g,A.c); // it reaches the very rim
  A.eyes?eyes(g,180,336,12,A.i,A.c):words(g,[A.t],180,336,16,A.i)}
 const OUT=new Uint32Array(65536);for(let v=0;v<65536;v++){const r=v>>11,g=v>>5&63,b=v&31;OUT[v]=(255<<24|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2))>>>0}
 function paint(){const S=SCREENS[now],K=flat?0:k,x=c.getContext('2d');
@@ -208,7 +217,7 @@ function slider(id, now, set) {
   bar.addEventListener('keydown', e => { const d = { ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25 }[e.key]; if (d) { show(now + d); e.preventDefault(); } }); show(now);
 }
 let soon=0,fine=0;const later=()=>{soon||=requestAnimationFrame(()=>{soon=0;if(!raf)paint()})}; // however fast a slider moves, one picture a frame
-slider('ring',ring,v=>{ring=v;W2=270;clearTimeout(fine);fine=setTimeout(()=>{W2=540;paint()},180);later()});slider('rim',rim,v=>{rim=v;balls.clear();later()});
+slider('ring',ring,v=>{ring=v;W2=270;clearTimeout(fine);fine=setTimeout(()=>{W2=540;paint()},180);later()});slider('rim',rim,v=>{rim=v;balls.clear();later()});slider('bow',bow,v=>{bow=v;balls.clear();later()});
 el('prev').onclick=()=>go2(-1);el('next').onclick=()=>go2(1);
 new ResizeObserver(()=>paint()).observe(box);
 if(document.fonts)Promise.all(['500 14px Montserrat','600 14px Inter'].map(f=>document.fonts.load(f))).then(()=>paint()).catch(()=>{});

@@ -114,6 +114,31 @@ void IRAM_ATTR dome_lay(uint16_t *px, int x1, int y1, int x2, int y2) {
     }
 }
 
+/* ---------- an arc's own rounded edge ----------
+   Ofir 2026-12-26 04:31, of outside, inside and both: "Both". The arc is a part of a neighbour's big circle: its rim is shaded with the glass, and its
+   edge inside the screen here, as the rim of that circle, in its own two tones. The curve is worked out once for each distance from its middle. */
+#define RAMP 128
+void dome_edge(uint16_t *px, int stride, int x1, int y1, int x2, int y2, float cx, float cy, float R, int strength, int edge, float k) {
+    if (!tones || strength < 1 || strength > 3 || k <= 0 || edge <= 0) return;
+    static float lit[RAMP + 1], dim[RAMP + 1]; static int had; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge);
+    if (had != edge) { had = edge; for (int i = 0; i <= RAMP; i++) { const float r = g.from + (1 - g.from) * i / RAMP; dim[i] = -curve(r * STY_CURVE_LIGHT_X, r * STY_CURVE_LIGHT_Y, &g); lit[i] = -dim[i]; dim[i] = -curve(-r * STY_CURVE_LIGHT_X, -r * STY_CURVE_LIGHT_Y, &g); } }   /* straight toward the light, and straight away from it */
+    const float in = R * g.from, per = RAMP / (R - in); k *= strengths[strength] * 32;
+    for (int y = y1; y <= y2; y++, px += stride) {
+        const float Y = y + 0.5f - cy, o2 = (R + 0.5f) * (R + 0.5f) - Y * Y, i2 = in * in - Y * Y; if (o2 <= 0) continue;
+        const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0; int a = (int)floorf(cx - o), b = (int)ceilf(cx + o); const int c = (int)ceilf(cx - i), d = (int)floorf(cx + i) - 1; if (a < x1) a = x1; if (b > x2) b = x2;
+        uint32_t was = ~0u, t = 0;
+        for (int x = a; x <= b; x++) {
+            if (x >= c && x < d) { x = d; if (x > b) break; }
+            const float X = x + 0.5f - cx, L = sqrtf(X * X + Y * Y); float at = (L - in) * per; if (at <= 0 || L >= R + 0.5f) continue;
+            float cover = R + 0.5f - L; if (cover > 1) cover = 1; if (at > RAMP) at = RAMP;
+            const float face = (X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L; float p = face > 0 ? lit[(int)at] : 0; if (p > 0) for (int q = 0; q < STY_CURVE_TIGHT; q++) p *= face;
+            const float v = (p - dim[(int)at] * (1 - face) / 2) * k * cover; int n = (int)(fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (!n) continue; if (n > 32) n = 32;
+            const uint32_t own = px[x - x1], now = own << 1 | (v > 0); if (now != was) { was = now; t = tone_of((uint16_t)own, v > 0); }
+            px[x - x1] = under(own, t, n, step_dots(x, y));
+        }
+    }
+}
+
 /* ---------- a marble or a coin ---------- */
 /* The curve once for all marbles, at one size; the coins', whose edge can be a pixel or two wide, at the very size they are drawn,
    each pixel's from nine spots in it, or the highlight would break into dots. All the coins of a screen are of one size. */

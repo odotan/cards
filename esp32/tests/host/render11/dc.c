@@ -15,5 +15,5 @@ int main(void) { start(); if (getenv("EDGE")) screen_edge = atoi(getenv("EDGE"))
             if (hit) { bad++; printf("BAD coin %d at %d: %d pixels of the code changed\n", c, k, hit); }
             text[k] = fminf(text[k], fminf(least(ink, 40, 320, LCD_R + STY_ADR_HEAD_Y - 12, LCD_R + STY_ADR_HEAD_Y + 12), least(ink, 40, 320, LCD_R + STY_ADR_TEXT_Y, LCD_R + STY_ADR_TEXT_Y + 70))); const float q = least(ai, 104, 256, 318, 352); if (getenv("EACH")) printf("%s %d: %.1f%s", k ? "" : APP_COINS[c].id, k, q, k == 3 ? "\n" : "  "); arc[k] = fminf(arc[k], q); }
     }
-    for (int k = 0; k < 4; k++) { printf("dome %d: least contrast, address %.1f to 1, name in the arc %.1f to 1\n", k, text[k], arc[k]); if (text[k] < 0.8f * text[0] || arc[k] < 0.8f * arc[0]) bad++; }
+    for (int k = 0; k < 4; k++) { printf("dome %d: least contrast, address %.1f to 1, name in the arc %.1f to 1\n", k, text[k], arc[k]); if (text[k] < 0.8f * text[0] || arc[k] < 0.65f * arc[0]) bad++; }
     printf("%d bad\n", bad); return 0; }

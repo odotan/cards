@@ -21,14 +21,15 @@ static void sig_of(lv_obj_t *o, char *b, size_t n) {
 }
 static const char *sig(void) { static char b[4][160]; static int k; char *p = b[k = (k + 1) & 3]; p[0] = 0; sig_of(lv_screen_active(), p, 100); for (char *q = p; *q; q++) if (*q == '\n') *q = ' '; char *t; while ((t = strstr(p, ": on|"))) memcpy(t, ":  *|", 5); if ((t = strstr(p, ": off|"))) memmove(t + 4, t + 5, strlen(t + 5) + 1), memcpy(t, ":  *", 4); return p; }
 static lv_opa_t deepest_opa(lv_obj_t *o) { lv_opa_t m = 0; for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) { lv_obj_t *c = lv_obj_get_child(o, (int32_t)i); lv_opa_t a = lv_obj_get_child_count(c) ? deepest_opa(c) : lv_obj_get_style_opa(c, 0); if (a > m) m = a; } return m; }
-/* the bottom arc on the screen up now: 2 up with its word showing, 1 there but not up, 0 none */
+/* the arc on the screen up now: 2 in its place with its words showing, 1 there but not in its place, 0 none */
 static int arc_state(void) {
-    lv_obj_t *s = lv_screen_active(); int st = 0;
-    for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) { lv_obj_t *o = lv_obj_get_child(s, (int32_t)i);
-        if (lv_obj_get_width(o) != 2 * DOME_R || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) continue;
-        lv_area_t a; lv_obj_get_coords(o, &a); if (abs((a.x1 + a.x2) / 2 - LCD_R) > 3) continue;
-        int up = a.y1 == DOME_TOP && deepest_opa(o) > 240; if (up + 1 > st) st = up + 1; }
-    return st;
+    if (!arc.o || arc.scr != lv_screen_active() || lv_obj_has_flag(arc.o, LV_OBJ_FLAG_HIDDEN)) return 0;
+    lv_area_t a; lv_obj_get_coords(arc.o, &a); float x, y; arc_mid(0, &x, &y);
+    return 1 + (fabsf((a.x1 + a.x2 + 1) / 2.0f - x) < 1.5f && fabsf((a.y1 + a.y2 + 1) / 2.0f - y) < 1.5f && deepest_opa(arc.o) > 240 && !fm.on);
+}
+static void arc_tap(void) { if (arc.two) tap(150, 340); else tap((int)arc.at.x, (int)arc.at.y); }
+static void ball_tap(int i) {                               /* where a finger would press it: on the glass, and not where its choices are */
+    float x = mm[i].x, y = mm[i].rim ? mm[i].y : mm[i].y - mm[i].r * .4f; const float d = hypotf(x - LCD_R, y - LCD_R); if (d > 150) { x = LCD_R + (x - LCD_R) * 150 / d; y = LCD_R + (y - LCD_R) * 150 / d; } tap((int)x, (int)y);
 }
 static bool must_ok(const char *name) {
 #ifdef MENU_NO_BACK_N
@@ -45,14 +46,14 @@ static void check(const char *path, const char *want_back) {
         if (getenv("SHOTS")) shot(!strcmp(leaf, "Game") ? "anim-w-game" : !strcmp(leaf, "iPod") ? "anim-w-ipod" : "anim-w-sing");
         char h[160]; snprintf(h, sizeof h, "%s", sig()); lv_obj_t *here = lv_screen_active();
         ft_x = 60; ft_y = 180; ft_down = true; for (int i = 0; i < 70; i++) { ft_x += 3; run(10); } bool stayed = !strcmp(leaf, "Sing") || lv_screen_active() == here; ft_down = false; run(300);
-        if (lv_screen_active() == here) { ft_x = 180; ft_y = 110; ft_down = true; run(700); ft_down = false; run(1500); }
+        if (lv_screen_active() == here) { ft_x = 180; ft_y = 110; ft_down = true; run(700); ft_down = false; run(3600); }
         bool ok = stayed && want_back && !strcmp(sig(), want_back); if (!ok) bad++;
         printf("%s %-46s no arc, on the list; %s, long press -> %.40s\n", ok ? "ok  " : "BAD ", path, stayed ? "a drag stays" : "A DRAG LEFT IT", sig()); return;
     } char here[160]; snprintf(here, sizeof here, "%s", sig());
     if (getenv("SHOTS")) { char n[80]; snprintf(n, sizeof n, "w-%s", path); for (char *q = n; *q; q++) if (*q == ' ' || *q == '>' || *q == '/') *q = '_'; char p[128]; snprintf(p, sizeof p, "%s", n); strncpy(n, p, 79); /* no extra settling */ char f[160]; snprintf(f, sizeof f, "anim%s", n); shot(f); }
     him_clear(path);
     const arc_to said = arc_said; if (said.name && !said.name[0]) { bad++; printf("BAD  %s: the arc doesn't say where it leads\n", path); }
-    ft_x = 150; if (st) tap(150, 340); run(1500);          /* left of the middle: Back on a split arc too */
+    if (st) arc_tap(); run(3600);
     {   /* Ofir 2026-12-25 11:47: the arc says which page Back goes to, and has its colours */
         const bool home = mm_scr == lv_screen_active() && mm_items == home_items; char all[600] = { 0 }; if (mm_scr == lv_screen_active()) snprintf(all, sizeof all, "%s|", mm_name); sig_of(lv_screen_active(), all, 500);
         for (char *q = all; *q; q++) *q = (char)tolower((unsigned char)*q); char nm[40]; snprintf(nm, sizeof nm, "%s", said.name ? said.name : ""); for (char *q = nm; *q; q++) *q = (char)tolower((unsigned char)*q);
@@ -69,7 +70,7 @@ static bool go_path(char path[8][48], int d) {
     for (int k = 0; k < d; k++) { int hit = -1;
         for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (!strcmp(mm_items[i].label, path[k])) hit = i;
         if (hit < 0) return false;
-        tap((int)mm[hit].x, (int)mm[hit].y - (int)(mm[hit].r * 0.4f)); run(2600); }
+        ball_tap(hit); run(3600); }
     return true;
 }
 static void walk(char path[8][48], int d) {
@@ -89,7 +90,7 @@ static void walk(char path[8][48], int d) {
     if (n > 8) n = 2;                                       /* the coins are all alike */
     for (int i = 0; i < n; i++) { snprintf(path[d], 48, "%s", items[i]); walk(path, d + 1); }
 }
-static void direct(const char *name) { run(2600); if (must_ok(name)) { printf("ok   %s: must finish, on the list (arc %d)\n", name, arc_state()); return; } check(name, NULL); }
+static void direct(const char *name) { run(3600); if (must_ok(name)) { printf("ok   %s: must finish, on the list (arc %d)\n", name, arc_state()); return; } check(name, NULL); }
 int main(void) {
     lv_init(); lv_tick_set_cb(NULL);
     static lv_color_t buf[360 * 360]; lv_display_t *d = lv_display_create(360, 360); lv_display_set_flush_cb(d, flush);

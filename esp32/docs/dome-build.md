@@ -3,12 +3,13 @@
 Replaces version 2, whose black-and-white shading looked hollow on light screens (Ofir 03:05). Preview: docs/dome-preview.html.
 Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `ball()` (marbles and coins, both), `sheet()` and `lay()` (web glass). All numbers are in its `DOME`.
 
-- **Start values, Ofir's final ones (2026-12-26 04:15): Dome 3x, Coin edge 12.5%, Screen edge 6.25%.** They replace every start value further down (2x, Thin, Medium, 5%, 10%). Both edges are in percent of the width, 1 to 25, see 1e.
+- **Start values, Ofir's latest (2026-12-26 04:31): Dome 3x, Coin edge 10%, Screen edge 7.5%, Arc edge 5% (section 1f).** They replace every other start value in this file (2x, Thin, Medium, 5%, 6.25%, 12.5%). All edges are in percent of the width of their own circle, 1 to 25, in steps of 0.25, see 1e.
 
 | Start value | from | shine | width |
 |---|---|---|---|
-| Screen edge 6.25% | 0.875 | 0.9445 | 0.0243 |
-| Coin edge 12.5% | 0.750 | 0.900 | 0.050 |
+| Screen edge 7.5% | 0.850 | 0.9333 | 0.0292 |
+| Coin edge 10% | 0.800 | 0.920 | 0.040 |
+| Arc edge 5% (of the arc's own circle) | 0.900 | 0.9556 | 0.0194 |
 
 - Setting: Off, 1x, 2x, 3x, starts on 3x. It goes for the glass, all marbles and the coins together. Flat look on = no dome anywhere. Off = today's look, today's soft shade on marbles included; 1x to 3x replace that shade.
 
@@ -58,6 +59,14 @@ Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `
 - Thin, Medium, Thick were 5, 10, 25 for coins and 5, 9, 17 for the screen.
 - Fast way: the shine and the shade depend only on the distance from the middle. Work both out once for each distance (4,096 of them), averaged over the width of one pixel, then a pixel is lit[r] x max(0, face)^5 - dim[r] x (1 - face). Which pixels are lit, and how much, is the same for every color: keep that list and only mix the color. `ramps()`, `shape()` and `pic()` in the preview.
 - On an address screen the shading is softly kept off the code: none up to 0.45 of the radius from the code's middle, full 0.2 further out. Checked at 1, 5 and 25%, 2x and 3x: not one pixel of the code changes. This replaces the soft band in 1c.
+
+## 1f. Arcs are rounded on both sides (Ofir 2026-12-26 04:19: an arc button "is also a thick domed coin, except the edges are... actually inside"; 04:31, of Outside, Inside and Both: "Both")
+- An arc is the part of a neighbor circle that shows: radius 1.39, its middle 2.1233 from the screen's middle. It keeps the screen's shading at the rim as it is, and gets its own rounded edge as well, on the side inside the screen.
+- Own edge: the same `curve()` with the glass's places, but measured from the neighbor's own middle and in parts of its own radius: distance / 1.39. Arc edge starts at 5% of its own width (Ofir 04:31), so from = .9, shine = .9556, width = .0194 (section 1e with p = 5). Same light from the upper left, same strength as the Dome setting, same two tones of the arc's own color. Off with Dome off or Flat look.
+- Order: the arc's color, the screen's shading, then the own edge over it, cut exactly to the arc's circle. Then the name.
+- It goes for every arc on every screen: top, bottom, left and right.
+- When a neighbor slides in and becomes the screen, its own edge fades with its radius, k = (r - 1) / .39 from 1 down to 0, so that nothing is shaded twice.
+- Code: `lid()` and `apart()` in docs/coins-circle-above-preview.html (version 21). Picture: docs/arcs-rounded-inside-v20.png, the right column.
 
 ## 2. The color rule: two tones for any color, both its own
 - In OKLab. Light tone: lightness + 0.17, never above 0.985. Deep tone: lightness - (0.06 + 0.24 x its lightness), and half of what the light tone could not reach comes off as well.

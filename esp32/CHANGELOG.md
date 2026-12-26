@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.424 (2026-12-26)
+
+The map of connected circles: every screen is a circle, and the ones it leads to stand round it.
+
+- On Home, and for the main choices of Display, Colors and Extras, the circles peek in from the edge of the glass. Tap one, or pull it in with a finger: it slides over and becomes the screen, in 1.6 seconds.
+- Back is an arc on the side you came from, not always at the bottom: tap it, or pull the page away from it. Where a page needs its room, as with a QR code, the arc stays at the bottom.
+- Nothing hides first: the new circle covers the glass, and only then do the arc and the edge circles push in and the others drop in and settle.
+- Settings > Circle size: S, M, L for the circles at the edge. It starts on L.
+- His eyes look where you touch and stay there for 6 seconds, then wander. The small eyes in an arc do the same. On Home he is in the middle.
+- He starts with eyebrows and a mouth, everything else off; what was chosen on the Face page stays. Mouth and Smile are one choice there: No mouth, Mouth, Smile.
+- Arcs are rounded on both sides, like a thick coin. The rounded edges are 10% of a coin's width, 7.5% of the screen's and 5% of an arc's.
+- Add coins is called More coins again.
+- Make a poem no longer uses more working memory than the puck sets aside for it.
+
 ## v1.1.423 (2026-12-26)
 
 The dome: the round screen looks curved round its rim, in each screen's own color, and so do the marbles, the coins and the bottom arc.
