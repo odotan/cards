@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.466",
+   "board": "small",
+   "file": "jonemo-small-v1.1.466.bin",
+   "sha256": "d3eaa3b3f2e7733d7769fe8aeec246404f5f5ef6583affed353964370c162de7",
+   "date": "2026-12-26",
+   "what": "Rotation: what was 270 is now 0, so it stands the right way up from the start, and the circles fall down on the glass."
+ },
+ {
    "version": "1.1.460",
    "board": "small",
    "file": "jonemo-small-v1.1.460.bin",

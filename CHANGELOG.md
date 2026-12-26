@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.466 (2026-12-26)
+
+A new file for the small Jonemo, on jonemo.com/install. Rotation: what was 270 is now 0, so it stands the right way up from the start, and the circles fall down on the glass.
+
 ## v1.1.465 (2026-12-26)
 
 jonemo.com/install now really looks for a newer version every 5 seconds, and shows the newest one for the big and the small Jonemo: its own safety rule had kept it from reading that. It takes the files from jonemo.com itself, so a new one is there at once.
