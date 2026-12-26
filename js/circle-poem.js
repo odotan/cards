@@ -26,7 +26,7 @@ window.CIRCLE_POEM = function (api) {
   }
 
   /* ---------- the words that fit, on the one carousel (js/carousel.js), up and down ---------- */
-  const words = api.carousel.make({ up: true, runs: true, wt: '600', wide: () => C.wide * .92 * api.circle().R, n: () => at.list.length, at: () => at.k, item: i => ({ text: at.list[i] }), turned: (i, done) => { at.k = i; if (done) api.said(at.list[i]); } });
+  const words = api.carousel.make({ up: true, tall: true, runs: true, get loop() { return at.list.length > 7; }, wt: '600', wide: () => C.wide * .92 * api.circle().R, n: () => at.list.length, at: () => at.k, item: i => ({ text: at.list[i] }), turned: (i, done) => { at.k = i; if (done) api.said(at.list[i]); } });
   const midY = (cy, R) => cy + C.y * R;
   function paint(x, cx, cy, R) {
     // the line it stands in, with the word in front in its place
@@ -43,8 +43,8 @@ window.CIRCLE_POEM = function (api) {
 
   const S = {
     word: () => ({ zoom: 1.5, title: 'CHANGE THIS WORD', paint, grab, balls: [
-      { label: 'Use this word', r: 74, c: 0, act: () => use(front()) },
-      { label: 'Type my own', r: 58, c: 3, go: 'ownword', pre: () => { at.own = front(); } }] }),
+      { label: 'Use this word', r: C.use_r, c: 0, act: () => use(front()) },
+      { label: 'Type my own', r: C.own_r, c: 3, go: 'ownword', pre: () => { at.own = front(); } }] }),
     ownword: () => ({ zoom: 1.5, title: 'YOUR OWN WORD', sub: at.line.join(' '), focus: true,
       fields: [{ id: 'own', y: -.36, h: .2, w: 1.2, hint: 'Your word', get: () => at.own, set: v => { at.own = v; }, enter: () => use(at.own) }],
       balls: [{ label: 'Use this word', r: 74, c: 0, act: () => use(at.own) }] }),

@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.437 (2026-12-26)
+
+The wheel for changing a word of the poem is over twice as tall (Ofir 09:48: "the diameter should be bigger... it should show probably five or six words. At the same time, so I can swipe on any of them"). Web app; the puck gets the same in its next build.
+
+- Five words at once, and the edges of two more. A swipe can start on any of them, and a tap on any of them brings it in front.
+- A long list goes round: after its last word comes the first, so the wheel is always full.
+- The two circles under it are smaller and stay in the corners. The feel of the swipe is as it was, and the wheel is still the one carousel, with a height of its own in shared/styles.js.
+
 ## v1.1.436 (2026-12-26)
 
 The two switches in his show are round buttons, as the one that turns the camera round (Ofir 09:42: "they should just be like the camera switching icons, that same interface"). Web app; the puck gets the same in its next build.
