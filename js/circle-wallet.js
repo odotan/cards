@@ -219,7 +219,7 @@ window.CIRCLE_WALLET = function (api) {
       x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 15 : 14); x.fillText(SPEED[q.s], q.x, q.y); }
     if (form.note) lines(x, form.note, cx, cy + .34 * R, R * 1.4, 14, ink);
   }
-  function lines(x, text, cx, y, w, px, colour, wt) { x.font = font(wt || '500', px); x.fillStyle = colour; x.textAlign = 'center'; const L = api.wrap(text, w); L.forEach((l, i) => x.fillText(l, cx, y + i * px * 1.3 * k())); return y + L.length * px * 1.3 * k(); }
+  function lines(x, text, cx, y, w, px, colour, wt) { x.font = font(wt || '500', px); x.fillStyle = colour; x.textAlign = 'center'; const L = api.rows(text, y, px * 1.3 * k(), px, w); L.forEach((l, i) => x.fillText(l, cx, y + i * px * 1.3 * k())); return y + L.length * px * 1.3 * k(); }
   const TO_PX = 20;                                        // an address's letters where a payment is checked: bigger than all else there, since it is what to compare
   function payRows(x, list, cx, y, R) {                     // what a payment does, a name over each part; the next free height
     const ink = api.theme().ink, soft = api.soft(); x.textBaseline = 'middle';
@@ -279,7 +279,7 @@ window.CIRCLE_WALLET = function (api) {
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
       { label: 'Show key', r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
     key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),
-    watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It sees your addresses and can never spend.', code: true, paint: paintWatch, balls: [
+    watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It can never spend.', code: true, paint: paintWatch, balls: [
       { label: 'Copy watch key', icon: ICON('copy'), r: 26, c: 5, act: async () => { if (watch) { await UI().copyText(watch); api.tick('Copy watch key', ICON('check')); } } }] }),
     mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: 'YOUR WORDS', lines: t.split('\n'), count: (n => n + (n === 1 ? ' line' : ' lines'))(t.split('\n').filter(l => l.trim()).length), foot: 'Written on paper, exactly like this, ' + (api.hid().also() ? 'it opens this wallet again together with ' + api.hid().also() + '.' : 'it opens this wallet again.'), balls: [{ label: 'BIP39 words', r: 52, c: 2, go: 'bipwords' }] }; },
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: w.length + ' WORDS', grid: w, foot: UI().passphrase() ? 'These words and your passphrase open this wallet in other apps too.' : 'These words open this wallet in other apps too.', balls: [api.copyWords(w.join(' '))] }; },

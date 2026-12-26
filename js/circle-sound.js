@@ -35,7 +35,7 @@ window.CIRCLE_SOUND = function (api) {
   function play() { if (live().on()) { live().stop(); api.note(LIVE, 'Off'); } pl.play(); }
   function paint(x, cx, cy, R) {
     const t = at.status || at.size, b = pl.on() && at.bar && api.says(-.02 * R, at.bar.text, 'work', at.bar.part); if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
-    api.wrap(t, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - (b ? .21 : .13) * R + i * 20 * k()));
+    api.rows(t, cy - (b ? .21 : .13) * R, 20 * k(), 14, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - (b ? .21 : .13) * R + i * 20 * k()));
   }
   const S = {
     sound_test: () => {

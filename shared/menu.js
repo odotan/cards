@@ -594,6 +594,7 @@ window.SHARED_MENU = {
      ],
      "r": 50,
      "on": [
+      "web",
       "puck"
      ],
      "toggle": {

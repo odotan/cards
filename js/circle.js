@@ -433,7 +433,7 @@
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web')).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => i.toggle.icon ? modeFlip(i.toggle, i.label) : flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
-      return { label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...d };
+      return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...d };
     });
   }
   // the 26 colors of My colors' ring: hues every 15 degrees, then a warm grey and a grey, spread 10 degrees apart from
@@ -510,7 +510,7 @@
 
   // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
   const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
-    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
@@ -535,7 +535,7 @@
     wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, poemView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
     lines: () => { if (!cur || !cur.tapWord) return; const q = thePoem(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
-    wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
+    wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), PM, scanFor: f => { scanPre(); scanTo = f; },
   };
   Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), says: (...a) => says(...a), lightInk: () => turned([BACK_C, NAVY])[0] });
@@ -715,8 +715,8 @@
     const c = canvas(), was = x, wasG = circGrad, L = [], R = Dto / 2; c.width = c.height = 1; const g = c.getContext('2d');
     g.fillText = (t, X, Y) => { if (!String(t).trim() || g.globalAlpha < .05) return; const m = g.measureText(t), T = g.getTransform(); L.push([T.a * (X - m.actualBoundingBoxLeft) + T.e, T.d * (Y - m.actualBoundingBoxAscent) + T.f, T.a * (X + m.actualBoundingBoxRight) + T.e, T.d * (Y + m.actualBoundingBoxDescent) + T.f]); };
     x = g; try { drawInside(W / 2, H / 2, R, 1, []); } finally { x = was; circGrad = wasG; }
-    for (const f of cur.fields || []) { const w = Math.min(W - 32, f.w * R) / 2, t = H / 2 + f.y * R; L.push([W / 2 - w, t, W / 2 + w, t + f.h * R]); }
-    if (cur.editor) { const t = H / 2 - R + 126 * k(), w = Math.min(W - 32, R * 1.45) / 2; L.push([W / 2 - w, t, W / 2 + w, t + .78 * R]); }
+    for (const f of cur.fields || []) { const w = Math.min(W - 32, f.w * R) / 2, t = fieldTop(f); L.push([W / 2 - w, t, W / 2 + w, t + f.h * R]); }
+    if (cur.editor) { const t = H / 2 - R + 126 * k(), w = Math.min(W - 32, R * 1.34) / 2; L.push([W / 2 - w, t, W / 2 + w, t + .78 * R]); }
     return L;
   }
   const onText = L => balls.some(b => !b.back && !b.fix && !b.bounce && !b.demo && L.some(([l, t, r, d]) => Math.hypot(Math.max(l - b.x, 0, b.x - r), Math.max(t - b.y, 0, b.y - d)) < b.r + CL.gap * k() - 1));
@@ -788,7 +788,7 @@
       if (f.tidy) e.addEventListener('beforeinput', v => { const i = e.selectionStart; if (v.inputType !== 'deleteContentBackward' || i !== e.selectionEnd || i >= e.value.length || !/\s/.test(e.value[i - 1] || '')) return; let j = i; while (j > 0 && /\s/.test(e.value[j - 1])) j--; v.preventDefault(); e.setSelectionRange(j, j); });   // what keeps the numbers in line is not something to delete
       e.onkeydown = v => { const q = fields.find(o => o.el === e); if (v.key === 'Enter' && q && q.f.enter) { v.preventDefault(); q.f.enter(); } }; root.append(e); return { el: e, f }; }); }
     const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
-    fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = cy + f.y * R, px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
+    fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = fieldTop(f), px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
       e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows && !f.plain ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + (f.cols ? ';padding-left:calc(' + w / 2 + 'px - ' + f.cols / 2 + 'ch)' : '') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
       e.hidden = !!film || zt < 1; });
   }
@@ -807,7 +807,7 @@
   function layoutEditor() {
     if (fields.length) layFields();
     if (!ed || !cur || !cur.editor) return;
-    const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.45);
+    const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.34);
     ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = (cy - R + 126 * k()) + 'px'; ed.style.height = (R * .78) + 'px';
     ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
     ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
@@ -1247,6 +1247,16 @@
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
   function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
   // v1.0.327 (Ofir 23:24): a line that fits stays one line; one that doesn't is split into lines of about equal length
+  /* The rows of a text, all about as long and clear of the rounded edge (js/circle-rows.js): y, the middle of the first one on the canvas; lh, from one to the next; px, the size of its letters */
+  const ROWS = window.CIRCLE_ROWS, highOf = px => .38 * px * k(), rowsAt = (t, y, lh, px, most) => ROWS.of(x, t, { y: y - H / 2, lh, R: Dto / 2, high: highOf(px), most }), even = (t, most) => ROWS.of(x, t, { y: 0, lh: 0, R: 1e6, high: 0, most });
+  /* The head of a page: its title, and the text under it. They are as high as they can be: a long title is a little smaller, then lower. push: how much lower than usual, for what stands under them */
+  const heads = new Map();
+  function headOf(drop = 0) {
+    const RS = ST.rows, R = Dto / 2, id = stack[stack.length - 1], key = [id, cur.title, cur.sub, drop.toFixed(1), Dto, W, k(), capsOn()].join('|'), had = heads.get(key); if (had) return had; if (heads.size > 40) heads.clear(); const a0 = x.font, cy = H / 2, usual = cy - R + 44 * k() + drop; let ty = usual, px = RS.title_px[0];
+    caps(true); if (cur.title) for (px of RS.title_px) { x.font = font('600', px); const w = x.measureText(cur.title).width / 2, r = RS.edge * R; ty = Math.max(usual, cy - Math.sqrt(Math.max(0, r * r - w * w)) + highOf(px)); if (ty <= usual + 6 * k()) break; } caps(false);
+    const q = { ty, px, push: ty - usual, rows: [], y: ty + 26 * k(), lh: 0, sub: RS.sub_px[0] }; if (cur.sub) for (const p of RS.sub_px) { q.sub = p; q.lh = p * 1.4 * k(); x.font = font('400', p); q.rows = rowsAt(cur.sub, q.y, q.lh, p, Math.min(W - 40, R * 1.4)); if (q.rows.length <= RS.sub_rows) break; } q.end = q.rows.length ? q.y + (q.rows.length - .4) * q.lh : ty + 12 * k(); x.font = a0; heads.set(key, q); return q;
+  }
+  const fieldTop = f => { const y = H / 2 + f.y * Dto / 2; return f.y < 0 ? Math.max(y, headOf().end + 9 * k()) : y; };   // a box to type in stands under the text over it
   function balance(t, max) {
     if (x.measureText(t).width <= max) return [t];
     const w = t.split(/\s+/), n = wrap(t, max).length, target = x.measureText(t).width / n, out = []; let c = '';
@@ -1299,10 +1309,10 @@
   }
   const him_k = () => cur.checks ? D / 360 : k();   // on the Face page he is as big as on the puck, for the circle's size
   const him_at = h => HE.place(h, him_k(), !!cur.checks || stack.length === 1);   // he wears his things on the first screen and on the Face page
-  function him_spot(cx, top, h) { if (cur.map && lay && lay.head) return { x: cx + lay.head.x * D / 2, y: top + (1 + lay.head.y) * D / 2, e: lay.head.e * D / 2 }; const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
+  function him_spot(cx, top, h) { if (cur.map && lay && lay.head) { const [X, Y, r] = lifted(lay.head.x * 180, lay.head.y * 180, lay.head.e * 180), q = D / 360; return { x: cx + X * q, y: top + D / 2 + Y * q, e: r * q }; } const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
   function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
     const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
-    x.globalAlpha = a0 * (1 - him.open * 2); HE.dressed(x, at.x, at.y, at.e, on, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
+    x.globalAlpha = a0 * (1 - him.open * 2) * Math.max(0, 1 - 3 * upNow()); HE.dressed(x, at.x, at.y, at.e, on, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
   }
   // a page of check boxes: shared/styles.js checks, its rows from shared/menu.js. More rows than fit scroll up under him
   const CK = window.SHARED_STYLES.checks, roll = { y: 0, v: 0, held: false };
@@ -1341,7 +1351,7 @@
     napStep(); const t = Math.max(eyeSleep, blinkNow());
     const h = HE.has(), at = him_spot(cx, top, h), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
     if (him.open > .004 && him.news) { const hh = HE.BAR.h * k(), q = him.spot || [0, HE.BAR.y * k() / (D / 2) - 1], y = (1 + q[1]) * D / 2; if (HE.bar(x, at.x + (cx + q[0] * D / 2 - at.x) * him.open, top + y, hh, k(), him.open, { e: at.e, y: at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
-    HE.draw(x, at.x, at.y, at.e, p, h, ink, dark, circGrad);
+    HE.draw(x, at.x, at.y, at.e, p, upNow() ? {} : h, ink, dark, circGrad); if (upNow()) GD.drawMouth(x, at.x, at.y, at.e, ink, dark);
   }
   /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
      over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
@@ -1355,22 +1365,40 @@
     const seen = HOVER.look((g, n) => { x = g; lastDt = 0; try {
       g.setTransform(n / D, 0, 0, n / D, (R - cx) * n / D, (R - cy) * n / D); if (cur.codeBox) { const [mid, , half] = cur.codeBox; g.fillRect(cx - half * R, cy + (mid - half) * R, 2 * half * R, 2 * half * R); } drawInside(cx, cy, R, 1, []);
       for (const b of L) { const q = [b.x, b.y, b.r]; [b.x, b.y, b.r] = at(b); if (b.icon) face(b, b.r, '#000000'); else label(b, b.r, '#000000'); [b.x, b.y, b.r] = q; }
-      g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, cy + f.y * R, w, f.h * R); } if (cur.lines && RO.max) g.fillRect(cx - .8 * R, cy - R + PM.top * k(), 1.6 * R, (1 + PM.low) * R - PM.top * k()); if (cur.editor) g.fillRect(cx - .72 * R, cy - R + 126 * k(), 1.45 * R, .78 * R); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, H * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, fieldTop(f), w, f.h * R); } if (cur.lines && RO.max) g.fillRect(cx - .8 * R, cy - R + PM.top * k(), 1.6 * R, (1 + PM.low) * R - PM.top * k()); if (cur.editor) g.fillRect(cx - .72 * R, cy - R + 126 * k(), 1.45 * R, .78 * R); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, H * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
     } finally { x = was; lastDt = dt; circGrad = g0; GLASS = glass; } });
     const C = [...L, { arc: true }].map(b => { const [X, Y, r] = b.arc ? [cx, cy + (ARC.top + ARC.r) * R, ARC.r * R] : at(b); return { x: (X - cx) * u, y: (Y - cy) * u, r: r * u, b }; }), q = HOVER.find(seen, C, now); if (q && q !== now) q.pair = q.on < 0 ? null : (b => b.arc ? arcPair() : b.pair || b.shown)(C[q.on].b); return q;
   }
   function hvStep() {   // each frame, off the way: looks again when the screen is another one, and now and then, as what is on it may change
-    const id = stack[stack.length - 1]; hv.t += lastDt * 1000; if (hv.id !== id || hv.t > HOVER_MS) { const same = hv.id === id, was = same ? hv.at : null; hv.id = id; hv.t = 0; hv.at = hvOwn() || drag || arr && arr.falling ? hvOwn() ? null : hv.at : hvPlace(was); if (hv.at && (!same || !was || !hv.a)) hvJump(); }
+    const id = stack[stack.length - 1]; hv.t += upNow() ? 0 : lastDt * 1000; if (hv.id !== id || hv.t > HOVER_MS) { const same = hv.id === id, was = same ? hv.at : null; hv.id = id; hv.t = 0; hv.at = hvOwn() || drag || arr && arr.falling ? hvOwn() ? null : hv.at : hvPlace(was); if (hv.at && (!same || !was || !hv.a)) hvJump(); }
     const own = hvOwn(), on = !own && hv.at && !play; if (hv.at) { const n = near(9); hv.x += (hv.at.x - hv.x) * n; hv.y += (hv.at.y - hv.y) * n; hv.r += (hv.at.r - hv.r) * n; } hv.a = calm ? on ? 1 : 0 : Math.max(0, Math.min(1, hv.a + (on ? 1 : -1) * lastDt / .25));
   }
   const HOVER_MS = ST.hover.every_ms, hvJump = () => { if (!hv.a) { hv.x = hv.at.x; hv.y = hv.at.y; hv.r = hv.at.r; } };
   function hvDraw(cx, cy, R, px, py, r, a, pair) {
-    if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, ink] = pair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
-    HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); x.globalAlpha = a0;
+    [px, py, r] = lifted(px, py, r); if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, ink] = pair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
+    HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); if (upNow()) GD.drawMouth(x, X, Y, r * q, ink, page); x.globalAlpha = a0;
   }
   function hvFilm(f, cx, cy, G, z) {   // on the way to another screen they go from their place on the one to their place on the other; where he has a face of his own they come or go
     const A = f.hvA, B = f.hvB, s = MAP.soft(z), l = (p, q) => MAP.lerp(p, q, s); if (A && B) hvDraw(cx, cy, G, l(A.x, B.x), l(A.y, B.y), l(A.r, B.r), 1, z < .5 ? A.pair || f.pairA : B.pair || f.pairB); else if (A) hvDraw(cx, cy, G, A.x, A.y, A.r, 1 - MAP.soft(z / .4), A.pair || f.pairA); else if (B) hvDraw(cx, cy, G, B.x, B.y, B.r, MAP.soft((z - .6) / .4), B.pair || f.pairB);
   }
+  /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js; Ofir 2026-12-26 07:43): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
+     what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
+  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, has: id => !!gdBall(id), speaks: id => say(GD.line(id).say.join(' ')),
+    seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0 };
+  const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
+  const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (H0.eye_px - r) * u]; };
+  const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (ARC.top + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
+  function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
+    const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
+    if (gd.id === null && cur.map && !film && !arr && !opening && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
+      const e = window.SHARED_GUIDE.how; gd.id = id; if (gdCircles().every(c => Math.hypot(Math.max(0, Math.abs(c.x) - (ST.face.apart + 1) * e.eye_px), Math.max(0, Math.abs(c.y - e.eyes_y) - e.eye_px)) >= c.r + 2)) GD.open('web', id, { home: stack.length < 2, fromHome: stack.length === 2, low: !balls.some(b => b.back && isBack(b)), still: calm });
+    }
+    if (gd.id === null) return; if (play || asleep) { if (GD.busy) GD.press(); } GD.step(Math.min(.05, raw)); if (GD.busy && GD.phase !== 'down') idle = 0;
+    const l = GD.look(); if (!l || !gdHere()) return; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()), all = balls.filter(b => !b.back && !b.eaten), arc = balls.find(b => b.back), [ex, ey] = cur.eyes ? [q.x, q.y] : [W / 2, H / 2 + window.SHARED_GUIDE.how.eyes_y * D / 360];
+    const to = l.at === 'you' ? null : l.at === 'circle' ? gdBall(l.id) : l.at === 'circles' && all.length ? all[Math.floor(performance.now() / 700) % all.length] : (l.at === 'back' || l.at === 'act') && arc ? { x: W / 2, y: H / 2 + (1 + ARC.top) / 2 * D / 2 } : { x: W / 2, y: H / 2 + D / 6 }; let dx = 0, dy = 0; if (to) { dx = to.x - ex; dy = to.y - ey; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; }
+    if (!(look.ptr && look.ptr.down)) { look.tx = dx; look.ty = dy; look.next = .4; look.ptr = null; }
+  }
+  function gdAsked(a, c) { const u = 360 / D, X = (a - W / 2) * u, Y = (c - H / 2) * u, T = lay && lay.head && lay.head.title; return hv.at && Math.hypot((X - hv.x) / 2.4, Y - hv.y) < hv.r + 6 || !!T && Math.abs(X - T.x * 180) < 90 && Math.abs(Y - T.y * 180) < 14 * T.rows.length + 6; }   // a tap on his eyes, or on the screen's name
   const near = rate => calm ? 1 : 1 - Math.exp(-lastDt * rate);
   function pose(name, lid) {
     const free = name === 'rest' || name === 'hear'; HE.self(lastDt, name === 'rest' && !asleep && !calm); const g = HE.mood(name), f = near(name === 'rest' ? HE.ease : HE.follow); if (free) { g.px = look.x; g.py = look.y; }
@@ -1428,32 +1456,33 @@
     if (intro < 1) return; if (opening) { openDraw(cx, cy, R); return; } if (ringOut) ringDraw(cx, cy, R, ringOut.ring, ringOut.turn);
     x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (play) showDraw(cx, cy, R); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
   }
+  const above0 = () => !!cur.eyes || cur.map;
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
     const top = cy - R; x.textAlign = 'center'; x.textBaseline = 'middle';
     const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 || day ? INK + 'B3' : '#a3afc9';
     x.globalAlpha = a;
     const hp = cur.mood && HE.place(HE.has(), k()), drop = hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0;   // with his face over the title, the title and what follows move down
-    const ty = top + (cur.eyes ? 76 : 44) * k() + drop;
+    const HD = above0() ? null : headOf(drop), ty = HD ? HD.ty : top + 76 * k() + drop;
     if ((cur.eyes || cur.mood) && !calm && !bare) { const q = him_spot(cx, top, HE.has()); lookStep(lastDt, q.x, q.y); }   // the eyes themselves are drawn after the marbles, below
     // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes || cur.map, L = cur.map && lay ? lay.head : null;
     if (L && !cur.eyes && him.wide < .98) {   // among circles: the name, the line under it and the dots, where they leave room for them
-      const X = q => cx + q * R, Y = q => cy + q * R; x.globalAlpha = a * (1 - him.wide); if (L.title && !bare) setRows(L.title, cx, cy, R, INK);
+      const X = q => cx + q * R, Y = q => cy + q * R; x.globalAlpha = a * (1 - him.wide) * Math.max(0, 1 - 3 * upNow()); if (L.title && !bare) setRows(L.title, cx, cy, R, INK);
       if (L.foot) { x.fillStyle = SOFT; x.font = font('400', 13); L.foot.forEach((t, i) => x.fillText(t, X(L.x), Y(L.footY) + i * 17 * k())); }
       if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); x.beginPath(); x.arc(X(L.x) + (i % per - (n - 1) / 2) * step, Y(L.dotsY) + row * step, d / 2 - 1.5 * k(), 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); }); }
       x.globalAlpha = a;
     }
-    if (!above) { caps(true); x.fillStyle = INK; x.font = font('600', 16); x.fillText(cur.title, cx, ty); caps(false); }
+    if (!above) { caps(true); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(cur.title, cx, ty); caps(false); }
     let y = ty + 26 * k();
-    if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', 15); for (const l of wrap(cur.sub, Math.min(W - 40, R * 1.3))) { x.fillText(l, cx, y); y += 21 * k(); } }
+    if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', HD.sub); for (const l of HD.rows) { x.fillText(l, cx, y); y += HD.lh; } }
     if (cur.dots && !cur.map) {   // v1.0.370: the palette as a row of small round swatches, as on the puck
       const L2 = cur.dots(), d = (L2.length > 8 ? 22 : 26) * k(), gap = 6 * k(), w2 = L2.length * d + (L2.length - 1) * gap, yy = cy + (cur.dotsY || -.5) * R;
       L2.forEach((q, i) => { const xx = cx - w2 / 2 + d / 2 + i * (d + gap); x.beginPath(); x.arc(xx, yy, d / 2, 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); });
     }
     if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT);
-    if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + 96 * k(), INK) + 24 * k(); SR.mark(x, cx, y - 5 * k(), SOFT); y += 10 * k(); }
-    if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); SR.mark(x, cx, y - 5 * k(), SOFT); y += 10 * k(); }
+    if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, 19 * k(), 14, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     if (cur.drops) { x.globalAlpha = a; drawBalls(cx, cy, R, list.filter(b => b.demo), DP.ink); x.globalAlpha = a; list = list.filter(b => !b.demo); }   // behind the numbers
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare) clothes(cx, top);
@@ -1463,11 +1492,11 @@
   /* The poem, in an area of its own between its name and the circles (Ofir 2026-12-26 09:58 to 10:00): as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
      how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines (08:24). */
   function drawLines(cx, cy, R, top, ink, soft) {
-    x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k());
-    const T = top + PM.top * k(), B = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * Math.sqrt(Math.max(0, R * R - (cy - T - PM.px[0] * .7 * k()) ** 2)) - 20 * k()); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
+    x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
+    const T = top + PM.top * k() + headOf().push, B = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
-      h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', 14); foot = (cur.foot ? wrap(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * 19 * k()]); h += Math.max(0, foot.length - 1) * 19 * k() + 12 * k(); return mark; };
+      h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', 14); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * 19 * k()]); h += Math.max(0, foot.length - 1) * 19 * k() + 12 * k(); return mark; };
     let mark; for (let p = SW && SW.px() || PM.px[0]; ; p -= .5) { mark = laid(p); if (h <= B - T) break; if (p <= PM.px[1]) { mark = laid(PM.px[0]); break; } }
     const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
     x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
@@ -1481,7 +1510,7 @@
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
       x.font = font('600', px); const em = px * k(); col = [...Array(C)].map((_, c) => { const own = list.map((w, i) => i).filter(i => i % C === c); return { num: Math.max(...own.map(i => x.measureText(num(i)).width)), word: Math.max(...own.map(i => x.measureText(list[i]).width)) }; });
-      wide = col.reduce((a, q) => a + q.num + WD.num_gap * em + q.word, 0) + (C - 1) * WD.col_gap * em; const rowAt = i => Math.abs(y + i * WD.row[big] * k() - cy), room = 2 * Math.sqrt(Math.max(0, (R * .95) ** 2 - Math.max(rowAt(0), rowAt(rows - 1)) ** 2)); if (wide <= room || px <= 9) break;
+      wide = col.reduce((a, q) => a + q.num + WD.num_gap * em + q.word, 0) + (C - 1) * WD.col_gap * em; const rowAt = i => Math.abs(y + i * WD.row[big] * k() - cy), room = 2 * ROWS.half(Math.max(rowAt(0), rowAt(rows - 1)), highOf(px), R); if (wide <= room || px <= 9) break;
     }
     const em = px * k(); at = cx - wide / 2; const nf = font('500', px * WD.num_size), wf = font('600', px), [page, pen] = pairOf(tints[stack.length - 1]), quiet = mix(hx(page), hx(pen), WD.num_ink);   // the numbers in a quieter color of the page, so that the words read alone (09:20)
     for (let c = 0; c < C; c++) { const word = at + col[c].num + WD.num_gap * em; list.forEach((w, i) => { if (i % C !== c) return; const Y = y + Math.floor(i / C) * WD.row[big] * k(); x.textAlign = 'right'; x.font = nf; x.fillStyle = quiet; x.fillText(num(i), at + col[c].num, Y); x.textAlign = 'left'; x.font = wf; x.fillStyle = ink; x.fillText(w, word, Y); }); at = word + col[c].word + WD.col_gap * em; }
@@ -1514,7 +1543,7 @@
     if (dropping) x.restore();
   }
   function drawLast(cx, cy, R, a) {
-    const top = cy - R;
+    const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
     if ((cur.eyes || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
@@ -1544,7 +1573,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      dropStep(raw); step(dt); bounceStep(raw); tidy();
+      dropStep(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
@@ -1563,6 +1592,7 @@
   function pdown(e) {
     if (cur && cur.tapWord && CP.swap.on()) CP.swap.settle();   // a word that still rolls is what is in front
     if (opening) { openEnd(); return; }   // a tap skips the opening
+    const spoke = gd.id !== null && !['off', 'idle', 'down'].includes(GD.phase); GD.press(); gd.quiet = spoke;
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (film && !pull) { if (landed()) early = [e.clientX, e.clientY]; return; }   // on the way: a tap in the first part doesn't count, so that a double tap doesn't go two screens
@@ -1638,7 +1668,7 @@
     }
     if (custom) { const [a, c] = pt(e), q = custom; custom = null; q.up(a, c, false); return; }
     if (pull) { pullEnd(...pt(e), false); return; }
-    if (blank) { const q = blank; blank = null; if (q.pan) return; if (typing()) { stopTyping(); return; } if (cur.drops && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { const [a, c] = pt(e); if (Math.hypot(a - W / 2, c - H / 2) < D / 2) dropAt(a, c); return; } if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !(cur.tapWord && (n => n >= 0 && (cur.tapWord(n), true))(wordAt(...pt(e))))) tapped(e.clientX, e.clientY); return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (!gd.quiet && gdHere() && !cur.eyes && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && gdAsked(...pt(e)) && GD.again()) return; if (typing()) { stopTyping(); return; } if (cur.drops && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { const [a, c] = pt(e); if (Math.hypot(a - W / 2, c - H / 2) < D / 2) dropAt(a, c); return; } if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !(cur.tapWord && (n => n >= 0 && (cur.tapWord(n), true))(wordAt(...pt(e))))) tapped(e.clientX, e.clientY); return; }
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || (b.rim && !b.free), quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (b.back && !quick && drag.sy - c > .35 * Math.hypot(a - drag.sx, c - drag.sy)) { drag = down = null; press(b); return; }   // up from the arc, over before it had come far
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
@@ -1699,6 +1729,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { wallet: CW, scroll: RO, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { wallet: CW, scroll: RO, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

@@ -8,7 +8,7 @@ window.CIRCLE_HIDDEN = api => {
   const open = () => { at.note = ''; at.text = H().tabbed(H().start()); }, openOld = () => { at.note = at.text = at.phrase = ''; };
   const KEEP = 'Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.';
 
-  function say(x, t, cx, y, R, c) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('500', 14); x.fillStyle = c; for (const l of api.wrap(t, Math.min(2 * cx - 48, R * 1.45))) { x.fillText(l, cx, y); y += 19 * k(); } return y; }
+  function say(x, t, cx, y, R, c) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('500', 14); x.fillStyle = c; for (const l of api.rows(t, y, 19 * k(), 14, Math.min(2 * cx - 48, R * 1.45))) { x.fillText(l, cx, y); y += 19 * k(); } return y; }
   async function generate() {
     if (at.busy) return; at.busy = true; at.stop = false; at.bar = null; at.note = ''; api.redraw();
     try {
@@ -48,7 +48,7 @@ window.CIRCLE_HIDDEN = api => {
       { label: 'Next, the order', r: 58, c: 0, act: () => { const v = api.typed().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', 'Next, the order'); } } }] }),
     hidopen: () => ({ zoom: 1.6, title: 'THE ORDER', sub: 'The numbers from the other paper, 12 to 24 of them', focus: true, paint: under, fields: [field(false)], balls: [
       { label: 'Open the wallet', r: 58, c: 0, act: openIt }] }),
-    passphrase: () => { const had = P().get(); return { zoom: 1.6, title: 'PASSPHRASE', sub: 'An optional extra word or sentence added to your words, sometimes called the 25th word. Every passphrase opens a different wallet, and no passphrase gives the usual wallet of these words.', focus: true,
+    passphrase: () => { const had = P().get(); return { zoom: 1.6, title: 'PASSPHRASE', sub: 'An extra word or sentence, also called the 25th word. Each one opens a different wallet, and none opens the usual one.', focus: true,
       paint: (x, cx, cy, R) => say(x, 'Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can\u2019t be opened, and this page doesn\u2019t keep it.', cx, cy + .02 * R, R, api.soft()),
       fields: [{ id: 'pass', y: -.24, h: .18, w: 1.3, hint: 'Passphrase', get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
       balls: [{ label: had ? 'Use this passphrase' : 'Add passphrase', r: 64, c: 0, act: usePass }].concat(had ? [{ label: 'Remove passphrase', r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },

@@ -28,7 +28,7 @@ window.CIRCLE_PAGES = function (api) {
     const w = Math.min(2 * api.edge() - 44, T.width * R), top = T.top * R + T.dots_y * k() * .6, room = (p.code || at.id === 'offline' ? T.bottom_marbles : T.bottom) * R - top; let rows, h, f = 1;
     for (; ; f = Math.max(T.smallest, f - .04)) {
       rows = []; h = 0; const put = (list, fnt, px, soft, left) => list.forEach(t => { rows.push({ t, fnt, y: h + px * T.line * k() / 2, soft, left }); h += px * T.line * k(); }), gap = q => { h += T.gap * f * k() * (q || 1); };
-      const text = (t, px, weight, soft) => { x.font = font(weight, px * f); put(weight === '600' ? api.balance(t, w) : api.wrap(t, w), x.font, px * f, soft); };
+      const text = (t, px, weight, soft) => { x.font = font(weight, px * f); put(weight === '600' ? api.balance(t, w) : api.even(t, w), x.font, px * f, soft); };
       const mono = (t, left) => { x.font = MONO(T.mono_px * f); put(t.split('\n').flatMap(l => long(x, l, w)), x.font, T.mono_px * f, false, left); };
       if (p.h) { text(p.h, T.head_px, '600'); gap(); }
       if (p.p) text(p.p, T.text_px, '500');

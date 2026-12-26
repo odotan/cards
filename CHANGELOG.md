@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.446 (2026-12-26)
+
+He is the guide in the web app too, texts keep clear of the edge, and the app's icon is his face. Web app only.
+
+- **On a screen of circles** his eyes come up, a small mouth speaks and two short lines appear with it, like "Hey there, pick any circle to start." Then he goes through the circles one by one and looks at the one he names. What he says is written in one place for both (shared/guide.js), and he does it step for step as on the puck.
+- He comes by himself the first three times a screen is opened, and after that only when nothing is touched for six seconds. A touch sends him away at once. A tap on his eyes or on the screen's name, and he says it again. On Home a tap on his eyes still starts his dance.
+- Where there is no room for him, and on pages to read or fill in, he stays away.
+- **Settings has Guide**, on and off, as on the puck. It is on to start with.
+- **Rows of text** (Ofir 2026-12-26 11:53) are about equally long everywhere, and none comes near the shaded edge of the round screen. One rule breaks them all (js/circle-rows.js): a row is no wider than the screen is at its height. 21 screens had one too near, Your words among them; a check that goes through 60 screens in four window sizes finds none now. A long title is a little smaller or stands a little lower.
+- **The app's icon** is his face with hat and headphones (11:56), in place of the two old cards. Added to a phone's home screen, the app opens by itself, named Phrase to seed, always at the newest version.
+
 ## v1.1.445 (2026-12-26)
 
 A word of the poem changes where it stands, the bulb is on Dark mode, and a shared link shows his face. Web app only.

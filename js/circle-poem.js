@@ -33,7 +33,7 @@ window.CIRCLE_POEM = function (api) {
     // the line it stands in, with the word in front in its place
     const w = front().split(' '), line = at.line.slice(), n = P().tokens(at.was); const edge = /^([^\p{L}\p{N}]*).*?([^\p{L}\p{N}]*)$/u.exec(line.slice(at.i, at.i + n).join(' ')) || ['', '', ''];
     line.splice(at.i, n, edge[1] + w.join(' ') + edge[2]); if (/^an?$/i.test(line[at.i - 1] || '')) line[at.i - 1] = P().article(w.join(' '), line[at.i - 1]); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', C.line_px);
-    api.balance(line.join(' '), Math.min(2 * cx - 40, R * C.line_w)).forEach((l, i) => x.fillText(l, cx, cy + C.line_y * R + i * C.line_px * 1.35 * k()));
+    api.rows(line.join(' '), cy + C.line_y * R, C.line_px * 1.35 * k(), C.line_px, Math.min(2 * cx - 40, R * C.line_w)).forEach((l, i) => x.fillText(l, cx, cy + C.line_y * R + i * C.line_px * 1.35 * k()));
     words.draw(x, cx, midY(cy, R));
   }
   function grab(a, b) {

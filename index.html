@@ -57,15 +57,17 @@
   <meta name="twitter:title" content="Phrase to BIP39 mnemonic">
   <meta name="twitter:description" content="Turn any text into a crypto seed phrase. Open source. Works offline.">
   <meta name="twitter:image" content="https://odotan.github.io/cards/images/preview.png?v=25">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="manifest.webmanifest">  <!-- v1.1.446: added to a phone's home screen it opens by itself, like an app, under this name -->
+  <meta name="apple-mobile-web-app-title" content="Phrase to seed">
   <title>Phrase to BIP39 mnemonic</title>
   <script>
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.445';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.446';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -953,8 +955,8 @@
        the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
-      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'js/page.js', 'module:js/libraries.js',
-      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-opening.js', 'js/circle-dome.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle.js']);
+      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'js/page.js', 'module:js/libraries.js',
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle.js']);
   </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
