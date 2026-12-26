@@ -3,6 +3,24 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.442 (2026-12-26)
+
+He dances on the puck. His whole show from the web app plays here now, and he looks the same everywhere.
+
+- **His show is the screensaver** (Ofir 09:44: "But I want to see the dancing on the puck as well"). After 5 seconds without a touch the circles fade away round his eyes, the eyes move to the middle, and then the rest of him comes, one thing after another: eyebrows, mouth, lashes, nose, hands, bow tie, hat, headphones. He juggles, lifts his hat, does tricks and dances, a little wilder each time. A tap on his eyes on Home starts it with the dancing. The circles that floated about are gone.
+- **How long it takes.** A whole picture of him takes 20 thousandths of a second in an emulator of the chip, so about 50 a second. Both halves of the chip draw him, from the same list of shapes as the web app: 93 poses were compared with it, and 18 runs of the whole show, step by step.
+- **Touching him**: the first touch brings back the light and shows one switch, a bulb: lit, with a Y in it and five rays, the lights stay on until the show ends (10:52). The next touch goes back to where you were. Dark mode isn't in the show, only in Settings (10:48: "It should be in settings").
+- **He wakes up tired** when the puck is switched on, and after a long time in the dark.
+- **How he looks** (04:56 to 09:11): a bow tie, a plain hat with its own check mark in Face, squarish headphones, no jacket and no earphones. The band of the headphones is taller now, so that it stands clear of his face (10:48: "the arc should be slightly taller"), here and in the web app.
+- **His eyes are at the top of every screen**, shut while the screensaver waits (08:26: "maybe the eyes should always be there"). On Seed deleted they had no bottom (08:24): a smile pushed the lower lids up. Mended in every mood.
+- **He is your guide**: on a screen that needs it he says in a few words what to do. Settings > Guide turns it off.
+- **Dark mode** in Settings: off, the two colors of every circle change places, and dark circles have the same shading as pale ones. Before, a dark circle had just a thin ring: Game and iPod (08:59).
+- **Swiping up on the arc at the bottom always goes back** (08:28: "sort of does"). A quick swipe was lost when the finger was gone before the screen had asked twice.
+- **Settings has bigger circles** (08:23), from 37% of the screen to 55%, the most that fits with its name. Where they stand is worked out during the opening, so that Settings opens at once.
+- **The circles stay still while you make a wallet** (08:26: "So it's kind of stressful"), and come straight back at a touch everywhere else.
+- **On my phone** shows a code that opens the web app.
+- Not in yet: the clock, the Interaction page with the falling balls, the big wheel for a poem's word, and a long poem that scrolls.
+
 ## v1.1.427 (2026-12-26)
 
 All screens are one map of circles now, Back is always at the bottom, and his eyes are never flipped.

@@ -32,7 +32,7 @@ window.SHOW = (FACE, may, got) => {
   let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
 
   /* ---- where things are ---- */
-  const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone', arch = () => Math.max(FACE.top(h()), CL.arch);
+  const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone', arch = () => Math.max(FACE.top(h()), CL.arch) + CL.rise;
   const GAP = CL.hat.over_band;   // from the top of his head to the hat's brim over the headphones: it covers the top of their band a little (Ofir 09:11)
   const crown = () => ears() ? arch() + GAP : on('brow') ? 2.4 : on('lash') ? 1.78 : 1.4, neckY = () => B.neck.x + B.oy.x * 1, eyeY = () => B.eye.x + B.oy.x + B.nod.x;
   const pivot = () => eyeY() + .25 * (neckY() - eyeY());   // his head leans round a point just under his eyes, so that they stay in the middle
@@ -54,7 +54,7 @@ window.SHOW = (FACE, may, got) => {
   function fit() {   // his eyes are in the exact middle all through the show (Ofir 07:41), so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
     const f = h(), hatted = on('hat'), top = (ears() ? arch() : FACE.top(f)) + (hatted ? ears() ? 2.07 + GAP : 1.95 : ears() ? CL.crown : 0) + (hatted ? UP : 0);
     const chin = (f.mouth ? TIE.chin.mouth + (f.nose ? .22 : 0) : f.nose ? TIE.chin.nose : TIE.chin.eye) + (f.mouth ? TIE.near : TIE.gap);
-    const e = Math.min(33, 167 / top, worn() ? (160 - TIE.h * TIE.unit) / chin : 166 / FACE.bottom(f)); B.e.to = e * zoom; B.eye.to = 0; B.neck.to = FACE.bottom(f) * e + CL.gap * e / 15; B.tie.to = chin * e;
+    const e = Math.min(33, (ears() ? 173 : 167) / top, worn() ? (160 - TIE.h * TIE.unit) / chin : 166 / FACE.bottom(f)); B.e.to = e * zoom; B.eye.to = 0; B.neck.to = FACE.bottom(f) * e + CL.gap * e / 15; B.tie.to = chin * e;
   }
 
   /* ---- juggling: the marbles fall as in the rest of the app (Interaction > Fall time: from the top of the circle to its bottom), and the height of a throw then
@@ -363,9 +363,8 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; return 'wake'; }
       const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
-      if (!up) { L.woken = L.offer = true; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
+      if (!up && L.dims) { L.woken = L.offer = true; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
-    stay() { L.idle = 0; L.level = 0; L.woken = L.offer = true; },   // the other switch was pressed: the show goes on and the switches stay up a while
     keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; },
     ended() { L.shows++; if (L.kept) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
     sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
@@ -377,31 +376,31 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     } };
   return L;
 };
-/* The two switches over the show: icons side by side, low in the middle (Ofir 2026-12-26 09:42). A bulb: the lights stay on for the rest of the show, and then it is lit, filled and with short rays
-   (10:13: "when it's selected, the light should be on. And it's the same bulb icon"); a half circle: dark mode, which flips when it changes (10:15). The icon alone says what is on, with no
+/* The switch over the show: an icon low in the middle (Ofir 2026-12-26 09:42). A bulb: the lights stay on for the rest of the show, and then it is lit:
+   the same bulb with a wire like a Y in it and five short rays (10:13: "when it's selected, the light should be on. And it's the same bulb icon"; 10:47: "I actually like the filament one"; 10:52).
+   Dark mode is in Settings alone (10:48: "the dark mode button shouldn't even be on this"). The icon alone says what is on, with no
    circle behind it (10:16: "there's a double circle there"). Sizes: shared/styles.js picker.show, for where they stand on a screen 360 across, from its middle. */
-window.SWITCH = (S, L, isLight = () => false, isDark = () => true) => {   // isLight: he is on a light page; isDark: dark mode is on
-  const TAU = Math.PI * 2, W = S.picker.show, up = { k: 0, v: 0 }, one = on => ({ k: on ? 1 : 0, v: 0 }), kept = one(false), night = one(isDark());   // up: they are there; kept, night: each is on
+window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a light page
+  const TAU = Math.PI * 2, W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
   const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
   const glass = x => { x.moveTo(-3.6, 5.2); x.bezierCurveTo(-3.6, 2.6, -7, 1.4, -7, -3); x.arc(0, -3, 7, Math.PI, TAU); x.bezierCurveTo(7, 1.4, 3.6, 2.6, 3.6, 5.2); x.closePath(); }, foot = x => { x.moveTo(-3, 9); x.lineTo(3, 9); };
-  // each icon: its lines, and what is filled; twice, first a little wider in the page's color, so that it stands clear of what goes on behind it. k: how far it is on
-  const bulb = (x, k, pen) => {
-    const q = Math.max(0, Math.min(1, k)), z = 1 - .2 * k; x.translate(0, 2 * k); x.scale(z, z); x.beginPath(); glass(x); if (q > 0) { const a = x.globalAlpha; x.globalAlpha = a * q; x.fill(); x.globalAlpha = a; } foot(x); pen(); if (q < .02) return;
-    x.beginPath(); for (let i = -3; i <= 3; i++) { const a = -Math.PI / 2 + i * 34.29 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = 10.2 + 3.2 * k; x.moveTo(10.2 * c, -3 + 10.2 * s); x.lineTo(far * c, -3 + far * s); } pen();
+  // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
+  const bulb = (x, lit, pen) => {
+    x.translate(0, 1.9); x.scale(.8, .8); x.beginPath(); glass(x); foot(x); if (lit) for (let i = 0; i < 5; i++) { const a = Math.PI * (1 + i / 4), c = Math.cos(a), s = Math.sin(a); x.moveTo(10.3 * c, -3 + 10.3 * s); x.lineTo(13 * c, -3 + 13 * s); } pen(1.7);
+    if (lit) { x.beginPath(); x.moveTo(-2.7, -3.4); x.lineTo(0, .2); x.lineTo(2.7, -3.4); x.moveTo(0, .2); x.lineTo(0, 4.6); pen(1.44); }
   };
-  const half = (x, k, pen) => { x.rotate(Math.PI * (1 - k)); x.beginPath(); x.arc(0, 0, 8.6, -Math.PI / 2, Math.PI / 2); x.closePath(); x.fill(); x.beginPath(); x.arc(0, 0, 8.6, 0, TAU); pen(); };   // its right half is the filled one in dark mode, its left one in light
-  function button(x, at, icon, k) {
-    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light;
-    for (const [c, w] of [[page, W.line + 2 * W.clear], [ink, W.line]]) { x.save(); x.translate(at, W.y); x.scale(up.k * W.icon, up.k * W.icon); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = c; icon(x, k, () => { x.lineWidth = w / W.icon; x.stroke(); }); x.restore(); }
+  function button(x) {   // pressed, it draws in, changes and comes back
+    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = up.k * W.icon * (is.t < .09 ? 1 - .2 * is.t / .09 : 1 - .2 * Math.pow(1 - Math.min(1, (is.t - .09) / .17), 2));
+    for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = c; bulb(x, is.lit, w => { x.lineWidth = (w * W.line / W.icon / 1.7 + more) / .8; x.stroke(); }); x.restore(); }
   }
-  return {   // L.dims: with no time to dim or go dark, the lights have nothing to be kept from: dark mode stands alone, in the middle (Ofir 2026-12-26 10:04)
-    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); go(kept, L.kept ? 1 : 0, 26, .8, dt); go(night, isDark() ? 1 : 0, 16, .85, dt); },
-    hit: (x, y) => !L.offer || Math.abs(y - W.y) > W.tap || Math.abs(x) > W.x + W.tap ? '' : !L.dims ? Math.abs(x) > W.tap ? '' : 'dark' : x < 0 ? 'lights' : 'dark',
-    draw(x) { if (up.k < .02) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); if (L.dims) button(x, -W.x, bulb, kept.k); button(x, L.dims ? W.x : 0, half, night.k); x.globalAlpha = a; },
+  return {   // L.dims: with no time to dim or go dark, the lights have nothing to be kept from, and there is no switch
+    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t >= .09) is.lit = is.to; },
+    hit: (x, y) => L.offer && L.dims && Math.abs(y - W.y) <= W.tap && Math.abs(x) <= W.tap ? 'lights' : '',
+    draw(x) { if (up.k < .02 || !L.dims) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
   };
 };
 
   const got = {}, face = app.CIRCLE_FACE({ on: k => k !== 'hat' && !!got[k], edge: false });   // the hat goes from hand to hand here, so the show draws it itself
   const show = window.SHOW(face, () => true, got), light = window.LIGHT(o.times);
-  return { show, light, lamp: window.SWITCH(window.SHARED_STYLES, light, () => !!o.day, o.dark), turn(on) { o.day = on; show.light(on, true); } };   // turn: the page under him changes to light or dark
+  return { show, light, lamp: window.SWITCH(window.SHARED_STYLES, light, () => !!o.day), turn(on) { o.day = on; show.light(on, true); } };   // turn: the page under him changes to light or dark
 };

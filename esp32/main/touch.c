@@ -12,6 +12,7 @@
 #include "board.h"
 #include "touch.h"
 #include "display.h"
+#include "touch_path.h"
 #include <math.h>
 
 static i2c_master_dev_handle_t dev;
@@ -20,18 +21,18 @@ static bool swallow;
 
 /* A task of its own asks the chip, on the other core. A sleeping chip doesn't answer, and each try then waits for the
    wires and writes error lines to the USB log; that used to stand in the way of the picture, 60 times a second. */
-static volatile uint32_t newest;                           /* 0: no finger; else 1 << 31 | x << 12 | y, in one word */
+static touch_path path;
 static void touch_task(void *arg) {
     for (;;) {
         uint8_t reg = 0x02, b[5]; uint32_t v = 0;
         if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK && (b[0] & 0x0f))
             v = 1u << 31 | (uint32_t)((b[1] & 0x0f) << 8 | b[2]) << 12 | (uint32_t)((b[3] & 0x0f) << 8 | b[4]);
-        newest = v;
+        touch_path_put(&path, v);
         vTaskDelay(pdMS_TO_TICKS(8));
     }
 }
 static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
-    uint32_t v = newest;
+    uint32_t v = touch_path_get(&path);
     if (v) {
         int x = (v >> 12) & 0xfff, y = v & 0xfff;
         int a = display_angle();

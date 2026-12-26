@@ -9,4 +9,4 @@ typedef struct { float r, d; float x, y; bool above; } circle_at;        /* r: i
 typedef struct { int n, steps, every; float *xy; } circle_fall;   /* the way they fell: steps pictures of n places */
 void circles_edge(float mul, int size, float *r, float *d);  /* an edge circle of the weight mul, with Settings > Edge circles at size 0 to 2 */
 void circles_settle(circle_at *c, int n, circle_fall *f);   /* f: may be NULL; f->xy stays its own: read it, don't free it */
-void circles_soon(const circle_at *c, int n);               /* the same, ahead of time and beside everything else: circles_settle then has it at once */
+bool circles_soon(const circle_at *c, int n);               /* false: not now, it is still at the one before. The same, ahead of time and beside everything else: circles_settle then has it at once */

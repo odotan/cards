@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.442 (2026-12-26)
+
+The puck has his show now, and the show has one switch. Web app and puck.
+
+- **The puck** dances: 1.1.442 is its first file since 1.1.427. What is in it stands in esp32/CHANGELOG.md.
+- **The switch in his show** is a bulb, the same bulb on and off (Ofir 10:18). On, it has a Y in it and five short rays (10:52). It draws in and comes back when you tap it.
+- **Dark mode is out of the show** and only in Settings (10:48: "It should be in settings"). Where the web app never dims by itself, as it comes, the show has no switch, and the first tap ends it.
+- **His headphones** have a taller band, so that it stands clear of his face (10:48: "it kind of makes his face kind of like squished down"). His face is as large as it was, and the hat sits on the band as before.
+
 ## v1.1.440 (2026-12-26)
 
 A seed goes to the puck by sound, and a hidden wallet has a beginning and an end. Web app.

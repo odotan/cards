@@ -17,7 +17,7 @@ bool sound_start(void *q) { return true; } void sound_stop(void) {} void sound_p
 
 void click_play(void) {} bool click_start(void) { return true; } void sleep_sound(bool on) {} void sleep_sound_kind(int k) {} void sleep_sound_preview(int k) {}
 #include "dome.c"
-static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[131072]; void display_dome(int k) { dome_k = k; if (!tones) dome_room(dome_tones); dome_make(dome_px, k); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
+static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[3 * 65536]; void display_dome(int k) { dome_k = k; if (!tones) dome_room(dome_tones); dome_make(dome_px, k); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
 static uint16_t fb[360 * 360]; static int painted;
 void display_paint(display_painter f) { painted++; for (int k = 0; k < 18; k++) f(fb + k * 20 * 360, 360, 0, k * 20, 359, k * 20 + 19); }   /* as the board does it: some whole rows at a time */
 void display_picture(uint16_t *to) { memcpy(to, fb, sizeof fb); }
@@ -211,7 +211,9 @@ static void roll_demo(void) {
     }
 }
 static int ft_x = 180, ft_y = 180; static bool ft_down;
-static void fake_read(lv_indev_t *i, lv_indev_data_t *d) { static bool swallow; d->point.x = ft_x; d->point.y = ft_y; d->state = LV_INDEV_STATE_RELEASED; if (!ft_down) { swallow = false; return; } if (display_wake()) swallow = true; if (!swallow) d->state = LV_INDEV_STATE_PRESSED; }   /* as touch.c */
+#include "touch_path.h"
+static touch_path ft_path; static void ft_chip(void) { touch_path_put(&ft_path, ft_down ? 1u << 31 | (uint32_t)LV_CLAMP(0, (int)ft_x, 359) << 12 | (uint32_t)LV_CLAMP(0, (int)ft_y, 359) : 0); }
+static void fake_read(lv_indev_t *i, lv_indev_data_t *d) { static bool swallow; ft_chip(); const uint32_t v = touch_path_get(&ft_path); d->state = LV_INDEV_STATE_RELEASED; if (!v) { swallow = false; return; } d->point.x = v >> 12 & 0xfff; d->point.y = v & 0xfff; if (display_wake()) swallow = true; if (!swallow) d->state = LV_INDEV_STATE_PRESSED; }   /* as touch.c */
 int main(void) {
     if (getenv("NVS12")) nvs_like_12();
     if (getenv("EYE")) {                                   /* Create a wallet slid up under the eyes (Ofir 07:16) */
@@ -418,8 +420,8 @@ int main(void) {
     { char n[40]; screen_set_extras(NULL); settle(); shot("33a-extras-sing"); screen_sing(NULL); for (int k = 0; k < 420; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); if (k % 2 == 0) { snprintf(n, sizeof n, "anim-sing-%03d", k / 2); shot(n); } } sg_stop(); } { sleep_stage = 0; screen_display(NULL); settle(); shot("32a-display-normal-case"); screen_display(NULL); settle(); shot("32b-letters"); screen_inertia(NULL); settle(); shot("32d-inertia"); screen_fall(NULL); settle(); shot("32e-attraction"); screen_set_saver(NULL); settle(); shot("32f-screensaver-menu");  screen_about(NULL); settle(); shot("32h-about"); set_caps = 1; screen_display(NULL); settle(); shot("32c-display-caps"); set_caps = 0; } { screen_about(NULL); settle(); shot("30a-about"); screen_game(NULL); for (int k = 0; k < 60; k++) { lv_tick_inc(16); fake_us += 16000; lv_timer_handler(); } shot("30b-game"); gm_stop(); screen_colours(NULL); settle(); shot("30c-colors"); }
     { char n[40]; int f = 0; have_seed = false; mk_style = 1; screen_splash();
       for (int k = 0; k < 150; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-intro-%03d", f++); shot(n); }
-      f = 0; shot("31a-home-roomier"); saver_show(); for (int k = 0; k < 240; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); if (k % 2 == 0) { snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); } }
-      saver_hide(); for (int k = 0; k < 50; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); }
+      f = 0; shot("31a-home-roomier"); show_start(SHOW_BEGIN, false); for (int k = 0; k < 240; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); if (k % 2 == 0) { snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); } }
+      show_shut(); for (int k = 0; k < 50; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-msav-%03d", f++); shot(n); }
       memset(mm_seen, 0, sizeof mm_seen); f = 0; screen_settings(NULL); for (int k = 0; k < 40; k++) { lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }
       { lv_event_t ev; memset(&ev, 0, sizeof ev); int di = 0; for (int i = 0; i < mm_n; i++) if (!strcmp(((const menu_item *)mm_items)[i].label, "Display")) di = i; ev.user_data = (void *)&((const menu_item *)mm_items)[di]; mm_open(di, &ev); }
       for (int k = 0; k < 40; k++) { lv_tick_inc(25); fake_us += 25000; lv_timer_handler(); snprintf(n, sizeof n, "anim-grow-%03d", f++); shot(n); }
@@ -471,12 +473,12 @@ int main(void) {
       } }
     { char *w = malloc(400); strcpy(w, "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"); confirm_seed(w, "Seed typed"); shot("23g-use-once"); }
     load_seed("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", ""); screen_export(NULL); shot("25a-export"); export_now(NULL); shot("25b-exported"); menu_arg = 2; screen_wipe(NULL); shot("25c-reset-list"); reset_card = 1; wipe_confirm(); shot("25d-reset-delete"); { static const char *three[3] = { "Keep the seed", "Delete the seed", "Delete seed and card" }; int rs[5] = { 30, 40, 50, 70, 100 }; char nm[40]; for (int k = 0; k < 5; k++) { wipe_confirm(); lv_timer_handler(); snprintf(nm, sizeof nm, "rim3-r%03d", rs[k]); rim_demo(rs[k], 3, three, nm); } } menu_arg = 0; screen_wipe(NULL); shot("25e-delete-seed"); forget_keys(); screen_home(); shot("25f-home-load-card");
-    screen_home(); saver_show(); for (int k = 0; k < 10; k++) { lv_tick_inc(100); fake_us += 100000; lv_timer_handler(); } shot("24-screensaver");
-    saver_hide();
+    screen_home(); show_start(SHOW_BEGIN, false); for (int k = 0; k < 10; k++) { lv_tick_inc(100); fake_us += 100000; lv_timer_handler(); } shot("24-screensaver");
+    show_shut();
     { char n[40];                                   /* animation frames for the preview GIFs */
-      for (int st = 1; st <= 2; st++) { mk_style = st; screen_splash(); for (int k = 0; k < 110; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-ball%d-%03d", st, k); shot(n); } screen_home(); saver_show(); for (int k = 0; k < 160; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-bsav%d-%03d", st, k); shot(n); } saver_hide(); } mk_style = 0;
+      for (int st = 1; st <= 2; st++) { mk_style = st; screen_splash(); for (int k = 0; k < 110; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-ball%d-%03d", st, k); shot(n); } screen_home(); show_start(SHOW_BEGIN, false); for (int k = 0; k < 160; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-bsav%d-%03d", st, k); shot(n); } show_shut(); } mk_style = 0;
       screen_splash(); for (int k = 0; k < 110; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-splash-%02d", k); shot(n); }
-      mk_style = 1; screen_home(); saver_show(); for (int k = 0; k < 300; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-saver-%03d", k); shot(n); }
-      saver_hide(); }
+      mk_style = 1; screen_home(); show_start(SHOW_BEGIN, false); for (int k = 0; k < 300; k++) { lv_tick_inc(50); fake_us += 50000; lv_timer_handler(); snprintf(n, sizeof n, "anim-saver-%03d", k); shot(n); }
+      show_shut(); }
     return 0;
 }

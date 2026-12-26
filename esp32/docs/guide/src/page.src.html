@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>He guides you</title>
+<meta name="claude:search" content="Playable preview of a round-screen device whose small character is your guide: his two eyes come up, he gets a mouth while he speaks, and one short instruction appears word by word. Four moments: the first screen, making a wallet on paper, signing a payment, and a sound that can't be heard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
+<style>
+/* The layout every preview has: what you press is on the left and scrolls by itself, the circle on the right always stays in view (Ofir 2026-12-26 04:05) */
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+#app{display:grid;grid-template:minmax(0,1fr)/clamp(146px,39vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
+#set{overflow-y:auto;overscroll-behavior:contain;padding:40vh 6px 40vh 12px}
+#news{margin:0 0 16px;font-size:14px}
+#stage{display:grid;place-items:center;min-width:0;min-height:0;padding-right:4px}
+#s{position:relative;width:min(100%,640px,98vh);width:min(100%,640px,98dvh);aspect-ratio:1;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#s canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%;touch-action:none}
+#s button{position:absolute;min-width:0;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;border-radius:22px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.row{margin:0 0 18px -12px}.row p{margin:0 0 0 12px;font-size:14px}
+.row button{display:block;padding:4px 12px;font-size:15px;line-height:1.25}.row button[aria-pressed=true]{background:#5A5F6A;color:#fff}
+.side button{display:inline-block;min-width:44px;text-align:center}
+button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#s button:focus-visible{outline:3px solid #7A8FC0;outline-offset:0}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:760px){#set{padding-left:28px}}
+@media(max-width:329px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1;padding:8px 0}#s{width:min(100%,46vh)}#set{padding:12px 12px 40vh}}
+</style></head><body><main id="app"><div id="set">
+<p id="news">#11, version 10, Dec 26 at /*TIME*/. New: the whole address on 3 rows of the same length, as you picked.</p>
+<div class="row" id="moment" role="group" aria-label="Moment"></div>
+<div class="row"><button id="again" type="button">Say it again</button></div>
+<div class="row side" id="dark" role="group" aria-label="Dark or light"><p>Dark or light</p></div>
+<div class="row" id="long" role="group" aria-label="Example address"><p>Example address, always whole</p></div>
+<div class="row side" id="guide" role="group" aria-label="Guide"><p>Guide</p></div>
+<div class="row" id="voice" role="group" aria-label="Voice"><p>Voice</p></div>
+</div><div id="stage"><div id="s" role="group"><canvas id="c" aria-hidden="true"></canvas></div></div>
+<div id="live" aria-live="polite"></div></main>
+<script>
+/*FACE*/
+/*DOME*/
+/*CODES*/
+/*LINES*/
+/*SPEAK*/
+</script>
+<script>
+{
+/*SCREENS*/
+/*HIM*/
+/*MAP*/
+/*INTRO*/
+// ---------- the page
+let moment=0;const shows=[],show=()=>shows.forEach(f=>f());
+function pick(id,list,get,set){const el=document.getElementById(id),bs=list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{set(v);show()};el.append(b);return[v,b]});shows.push(()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',v===get())));show()}
+pick('moment',[[0,'The first screen'],[1,'Make a wallet'],[2,'Sign a payment'],[3,'It can\u2019t hear your phone'],[4,'Check before you sign']],()=>moment,v=>{moment=v;jump(v)});
+pick('dark',[[false,'Dark'],[true,'Light']],()=>light,v=>{setLight(v);paint()});
+const see=()=>here===check?paint():(moment=4,jump(4));
+pick('long',[[42,'Bitcoin, today\u2019s kind'],[34,'Bitcoin, older kind'],[62,'Bitcoin, longest kind']],()=>long,v=>{long=v;see()});
+pick('guide',[[false,'Off'],[true,'On']],()=>guideOn,v=>{flip(v);if(!intro)arrive()});
+pick('voice',[[false,'Words only'],[true,'Mumble too']],()=>voice,v=>{voice=v;if(v&&!go&&!intro&&guideOn)arrive();else hush()});
+document.getElementById('again').onclick=()=>{if(go)return;if(intro)return closeIntro();if(!guideOn)flip(true);arrive()};
+st.still=still.matches;
+new ResizeObserver(()=>paint()).observe(box);
+if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{for(const m of[fits,heads,arcs,spots,cuts])m.clear();paint()}).catch(()=>{});
+(function warm(l){const k=l.shift();if(k){shade({x:9,y:9,r:.1},k.c);x.save();x.globalAlpha=0;shade(GLASS,k.c);x.restore();setTimeout(warm,20,l)}})([HOME,HOME2,check,number,signed].flatMap(function all(n){return[n,...n.kids.flatMap(all)]}));
+const hot=window.claude?.hot,boot=d=>{if(d&&d.v>=2){moment=d.moment;guideOn=d.guide;voice=d.voice;setLight(!!d.light);show()}jump(moment);requestAnimationFrame(alive)};
+hot?.snapshot?.(()=>({v:5,moment,guide:guideOn,voice,light}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+requestAnimationFrame(()=>{const s=document.getElementById('set');s.scrollTop=document.getElementById('news').offsetTop-12});
+}
+</script></body></html>

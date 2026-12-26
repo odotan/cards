@@ -1,0 +1,5 @@
+// node home.cjs out.png: Settings from the bottom arc and back, the pause after Back, his eyes in Light (speaking, half shut, shut) and the wallet's Home
+const H=require('./h.cjs'),h=H(360,5),T=h.t,o=[],s=()=>o.push(h.snap());h.step(50);h.press('Off');T.jump(0);T.closeIntro();h.step(1500);s();h.tap(0,160);for(let i=0;i<4;i++){h.step(230);s()}h.step(900);s();console.log('bottom arc opens',T.here.name);
+h.tap(0,160);for(let i=0;i<4;i++){h.step(260);s()}while(T.go)h.step(16);h.step(100);h.tap(0,160);h.step(400);console.log('a press too many right after Back: on',T.here.name,!!T.go);h.step(900);h.tap(0,160);h.step(1800);console.log('a press later:',T.here.name);
+h.press('Light');h.press('On');T.jump(0);T.closeIntro();h.step(2600);s();h.step(5200);s();for(let n=0,got=0;n<900&&got<3;n++){h.step(16);const b=h.blink?.();if(b===undefined)break}
+T.travel(T.HOME.kids[0]);h.step(2700);s();T.jump(2);h.step(100);T.travel(T.listen);h.step(2300);s();T.jump(1);h.step(50);T.travel(T.HOME2);h.step(3200);s();if(h.errs.length)console.log(h.errs[0].stack||h.errs[0]);H.sheet(o,5,process.argv[2],300);

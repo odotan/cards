@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>He guides you</title>
+<meta name="claude:search" content="Playable preview of a round-screen device whose small character is your guide: his two eyes come up, he gets a mouth while he speaks, and one short instruction appears word by word. Four moments: the first screen, making a wallet on paper, signing a payment, and a sound that can't be heard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
+<style>
+/* The layout every preview has: what you press is on the left and scrolls by itself, the circle on the right always stays in view (Ofir 2026-12-26 04:05) */
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+#app{display:grid;grid-template:minmax(0,1fr)/clamp(146px,39vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
+#set{overflow-y:auto;overscroll-behavior:contain;padding:40vh 6px 40vh 12px}
+#news{margin:0 0 16px;font-size:14px}
+#stage{display:grid;place-items:center;min-width:0;min-height:0;padding-right:4px}
+#s{position:relative;width:min(100%,640px,98vh);width:min(100%,640px,98dvh);aspect-ratio:1;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#s canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%;touch-action:none}
+#s button{position:absolute;min-width:0;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;border-radius:22px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.row{margin:0 0 18px -12px}.row p{margin:0 0 0 12px;font-size:14px}
+.row button{display:block;padding:4px 12px;font-size:15px;line-height:1.25}.row button[aria-pressed=true]{background:#5A5F6A;color:#fff}
+.side button{display:inline-block;min-width:44px;text-align:center}
+button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#s button:focus-visible{outline:3px solid #7A8FC0;outline-offset:0}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:760px){#set{padding-left:28px}}
+@media(max-width:329px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1;padding:8px 0}#s{width:min(100%,46vh)}#set{padding:12px 12px 40vh}}
+</style></head><body><main id="app"><div id="set">
+<p id="news">#11, version 10, Dec 26 at 8:41 AM. New: the whole address on 3 rows of the same length, as you picked.</p>
+<div class="row" id="moment" role="group" aria-label="Moment"></div>
+<div class="row"><button id="again" type="button">Say it again</button></div>
+<div class="row side" id="dark" role="group" aria-label="Dark or light"><p>Dark or light</p></div>
+<div class="row" id="long" role="group" aria-label="Example address"><p>Example address, always whole</p></div>
+<div class="row side" id="guide" role="group" aria-label="Guide"><p>Guide</p></div>
+<div class="row" id="voice" role="group" aria-label="Voice"><p>Voice</p></div>
+</div><div id="stage"><div id="s" role="group"><canvas id="c" aria-hidden="true"></canvas></div></div>
+<div id="live" aria-live="polite"></div></main>
+<script>
+// Copied Dec 26 from ../saver-show-preview.html, version 11 (shared/styles.js face numbers and js/circle-face.js with number 10's mends). One thing added here: p.rim, the line round his eyes on a light ground.
+window.SHARED_STYLES={"fall_s":0.5,"pair":["#1C2840","#C8D3EA"],"marbles":["#C8DDEA","#EAC8CF","#D7C8EA","#DBEAC8","#F0EDC2"],"face":{"eye_px":15,"eye_y":38,"top_gap":13,"room":54,"apart":1.2,"edge":0.0667,"pupil":0.45,"look":0.42,"tops":{"brow":2.3,"lash":1.45,"eye":1},"bottoms":{"mouth":2.6,"nose":1.45,"eye":1},"brow":{"y":-1.5,"y_lash":-1.6,"in_x":0.72,"out_x":0.82,"arch":0.26,"out_y":0.1,"w":0.27,"lift":0.75,"tilt_in":0.55,"tilt_out":0.35,"shut_y":0.15},"lash":{"at":[-0.8,-0.4,0,0.4,0.8],"fan":0.95,"len":0.36,"len_out":0.1,"lean":0.12,"w":0.13},"nose":{"x":0.27,"y":1.12,"tip":1.55,"w":0.17},"mouth":{"y":1.8,"y_nose":2.02,"bend":0.62,"w":0.18,"open_up":0.35},"rest":{"bl":0,"br":0,"mw":0.75,"mc":0.35,"mo":0},"asleep":{"bl":-0.2,"br":-0.2,"mw":0.3,"mc":0.1,"mo":0.12},"small":{"r":0.62,"look":[-0.35,0.35]},"moods":{"hear":{"bl":0.35,"br":0.35,"pr":0.52,"mw":1,"mc":0.35,"wave":0.13},"work":{"px":0.75,"py":-0.86,"bl":0.1,"br":0.5,"mw":0.5,"mc":-0.1,"mx":0.45},"good":{"low":1,"py":-0.54,"pr":0.38,"bl":0.3,"br":0.3,"mw":1.15,"mc":1,"mo":0.5},"care":{"bl":0.2,"br":0.2,"tilt":0.5,"pr":0.36,"py":0.21,"mw":0.8,"mc":-0.55},"huh":{"bl":-0.25,"br":0.55,"px":-0.32,"pr":0.4,"mw":0.22,"mc":0,"mo":0.32,"mx":0.1}},"self":{"faces":[[0.6,{"mw":0.95,"mc":1}],[0.4,{"mw":0.8,"mc":-0.6}]],"every_ms":[5000,12000],"for_ms":[1800,3500],"ease":5},"follow":11,"title_gap":20,"bar":{"y":56,"h":58,"low_h":44,"eye_px":11,"room":46,"face_w":5.3,"pad":26,"gap":7,"word_px":14,"line":1.5,"ring":3,"ring_rest":0.35,"speed":8,"hold_ms":2600,"edge_gap":6}},"eyelids":{"open_y":-1.25,"side_y":0.12,"middle_y":0.8,"reach":1.02,"line":[0.08,0.19],"line_end":0.87,"clear_from":0.8,"blink_down_ms":160,"blink_up_ms":200,"sleep_ms":1500,"wake_ms":280},"clothes":{"parts":["shirt","tie","jacket","headphones","earphones","earbuds"],"px":17.5,"gap":3,"edge":0.15,"crown":0.75,"layers":[{"part":"tie","kind":"fill","form":"pair","tone":"page","edge":"ink","pts":[[0.06,0.42],[0.1058,0.4018],[0.1531,0.378],[0.2019,0.3495],[0.2519,0.3174],[0.3029,0.2826],[0.355,0.2462],[0.4079,0.2092],[0.4615,0.1726],[0.5156,0.1373],[0.5702,0.1045],[0.625,0.075],[0.68,0.05],[0.7235,0.036],[0.7639,0.0287],[0.8011,0.0277],[0.8348,0.0326],[0.8649,0.0431],[0.8912,0.0587],[0.9136,0.0792],[0.9319,0.1041],[0.9458,0.133],[0.9552,0.1655],[0.96,0.2013],[0.96,0.24],[0.9554,0.2796],[0.9517,0.3185],[0.9489,0.3569],[0.947,0.3948],[0.9461,0.4325],[0.9462,0.47],[0.9474,0.5075],[0.9496,0.5452],[0.953,0.5831],[0.9575,0.6215],[0.9631,0.6604],[0.97,0.7],[0.9721,0.7406],[0.9687,0.7772],[0.96,0.8097],[0.9463,0.8378],[0.9279,0.8613],[0.905,0.88],[0.878,0.8937],[0.847,0.9022],[0.8125,0.9053],[0.7746,0.9028],[0.7337,0.8944],[0.69,0.88],[0.6327,0.8534],[0.576,0.8243],[0.5198,0.7931],[0.4644,0.7607],[0.4099,0.7278],[0.3563,0.695],[0.3037,0.663],[0.2522,0.6326],[0.202,0.6044],[0.1532,0.5791],[0.1058,0.5574],[0.06,0.54]]},{"part":"tie","kind":"fill","form":"whole","tone":"page","edge":"ink","pts":[[0,0.25],[0.0404,0.2515],[0.0768,0.2559],[0.1092,0.2634],[0.1378,0.2741],[0.1626,0.2879],[0.1837,0.305],[0.2014,0.3254],[0.2156,0.3493],[0.2264,0.3766],[0.234,0.4074],[0.2385,0.4419],[0.24,0.48],[0.2385,0.5181],[0.234,0.5526],[0.2264,0.5834],[0.2156,0.6107],[0.2014,0.6346],[0.1837,0.655],[0.1626,0.6721],[0.1378,0.6859],[0.1092,0.6966],[0.0768,0.7041],[0.0404,0.7085],[0,0.71]]},{"part":"headphones","kind":"line","form":"one","tone":"ink","unit":"eye","w":0.27,"pts":[[2.95,-0.5,0],[2.9468,-0.5,-0.0645],[2.9371,-0.5,-0.1211],[2.921,-0.5,-0.1747],[2.8984,-0.5,-0.2263],[2.8695,-0.5,-0.2763],[2.8343,-0.5,-0.3248],[2.7928,-0.5,-0.3719],[2.7451,-0.5,-0.4176],[2.6914,-0.5,-0.4619],[2.6316,-0.5,-0.5048],[2.5658,-0.5,-0.5462],[2.4943,-0.5,-0.5861],[2.4171,-0.5,-0.6244],[2.3344,-0.5,-0.6612],[2.2462,-0.5,-0.6963],[2.1527,-0.5,-0.7297],[2.0541,-0.5,-0.7614],[1.9505,-0.5,-0.7913],[1.842,-0.5,-0.8194],[1.7289,-0.5,-0.8455],[1.6112,-0.5,-0.8698],[1.489,-0.5,-0.8921],[1.3626,-0.5,-0.9123],[1.2319,-0.5,-0.9306],[1.0971,-0.5,-0.9467],[0.9583,-0.5,-0.9608],[0.8152,-0.5,-0.9727],[0.6677,-0.5,-0.9825],[0.5154,-0.5,-0.9902],[0.3571,-0.5,-0.9956],[0.1904,-0.5,-0.9989],[0,-0.5,-1],[-0.1904,-0.5,-0.9989],[-0.3571,-0.5,-0.9956],[-0.5154,-0.5,-0.9902],[-0.6677,-0.5,-0.9825],[-0.8152,-0.5,-0.9727],[-0.9583,-0.5,-0.9608],[-1.0971,-0.5,-0.9467],[-1.2319,-0.5,-0.9306],[-1.3626,-0.5,-0.9123],[-1.489,-0.5,-0.8921],[-1.6112,-0.5,-0.8698],[-1.7289,-0.5,-0.8455],[-1.842,-0.5,-0.8194],[-1.9505,-0.5,-0.7913],[-2.0541,-0.5,-0.7614],[-2.1527,-0.5,-0.7297],[-2.2462,-0.5,-0.6963],[-2.3344,-0.5,-0.6612],[-2.4171,-0.5,-0.6244],[-2.4943,-0.5,-0.5861],[-2.5658,-0.5,-0.5462],[-2.6316,-0.5,-0.5048],[-2.6914,-0.5,-0.4619],[-2.7451,-0.5,-0.4176],[-2.7928,-0.5,-0.3719],[-2.8343,-0.5,-0.3248],[-2.8695,-0.5,-0.2763],[-2.8984,-0.5,-0.2263],[-2.921,-0.5,-0.1747],[-2.9371,-0.5,-0.1211],[-2.9468,-0.5,-0.0645],[-2.95,-0.5,0]]},{"part":"headphones","kind":"fill","form":"pair","tone":"ink","unit":"eye","pts":[[3.05,-0.83,0],[3.123,-0.824,0],[3.194,-0.805,0],[3.26,-0.774,0],[3.32,-0.732,0],[3.372,-0.68,0],[3.414,-0.62,0],[3.445,-0.554,0],[3.464,-0.483,0],[3.47,-0.41,0],[3.47,0.65,0],[3.464,0.723,0],[3.445,0.794,0],[3.414,0.86,0],[3.372,0.92,0],[3.32,0.972,0],[3.26,1.014,0],[3.194,1.045,0],[3.123,1.064,0],[3.05,1.07,0],[2.85,1.07,0],[2.777,1.064,0],[2.706,1.045,0],[2.64,1.014,0],[2.58,0.972,0],[2.528,0.92,0],[2.486,0.86,0],[2.455,0.794,0],[2.436,0.723,0],[2.43,0.65,0],[2.43,-0.41,0],[2.436,-0.483,0],[2.455,-0.554,0],[2.486,-0.62,0],[2.528,-0.68,0],[2.58,-0.732,0],[2.64,-0.774,0],[2.706,-0.805,0],[2.777,-0.824,0],[2.85,-0.83,0]]}],"arch":1.75}};
+/* circle-face.js: his face (Ofir 2026-12-25 11:49, 11:50, 12:19): two eyes, and the eyebrows, eyelashes, nose and mouth that
+   Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
+   bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
+   Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
+window.CIRCLE_FACE = api => {
+  'use strict';
+  const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
+  const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
+  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, SELF = F.self, by = { at: -1, t: 0, ms: 0 }, mood = n => ({ ...REST, ...(!MOODS[n] && by.at >= 0 ? SELF.faces[by.at][1] : {}), ...(MOODS[n] || {}) });
+  // With a mouth he now and then smiles, and now and then frowns, by himself (Ofir 2026-12-26 05:15); can: he has one, is awake and has no other mood; dt: s
+  const some = q => q[0] + Math.random() * (q[1] - q[0]);
+  function self(dt, can) {
+    if (!can || !has().mouth) { by.at = -1; by.ms = 0; return; } by.t += dt * 1000; if (by.ms && by.t < by.ms) return;
+    if (by.ms && by.at < 0) { let r = Math.random(); by.at = 0; while (by.at < SELF.faces.length - 1 && r >= SELF.faces[by.at][0]) r -= SELF.faces[by.at++][0]; } else by.at = -1;
+    by.t = 0; by.ms = some(by.at < 0 ? SELF.every_ms : SELF.for_ms);
+  }
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
+  const wears = () => CL.parts.filter(q => api.on(q));
+  const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
+  // an eye's radius and its middle under the circle's top, so that what he has on fits
+  // worn: he wears his things here, so the headphones' band needs its room over his face
+  function place(h, k, worn) { const up = top(h) + (worn && api.on('headphones') ? CL.crown : 0), e = Math.min(F.eye_px, F.room / (up + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + up * e) * k }; }
+  /* cx, cy: between the eyes; e: an eye's radius; ink: the eyes' colour, dark: the pupils'; back: the page's own fill there, for the lids and for the thin
+     line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
+  /* His lashes and his nose, as Ofir picked them (2026-12-26 06:49: "eyelashes B", "make them shorter", less "prominent"; 06:50: "I like the A nose"; 06:52: perfectly round, "the circular").
+     07:08: "short, open, and short, closed": the open ones stand out as little as the shut ones. A lash is a round brush along a curve, in radii of an eye. It grows from the lid's edge, so it goes down with it */
+  const LASH = { at: [.1, .5, .92], len: [.2, .26, .31], open: [.16, .19, .21], r: [.06, .032], turn: [.72, 1], line: .1 };
+  const NOSE = { y: 1.06, r: .225 };
+  const curve = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, v = 1 - t; return [0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t); });
+  function lashes(x, at, e, u, shut, lidY, grow) {   // grow: how much of them is out; at(u, v): a point from the eye's middle; u: which side is outward; shut: 0 to 1; lidY(q): the lid's edge
+    // they stand up on the lid for as long as his eye is open at all; when it falls shut they draw in and come out again downwards, never lying across the edge
+    const s = Math.max(0, Math.min(1, (shut - LASH.turn[0]) / (LASH.turn[1] - LASH.turn[0]))), down = s > .5, k = Math.abs(2 * s - 1) * Math.max(0, grow); if (k < .08) return;
+    LASH.at.forEach((q, i) => { const X = mx(Math.sin(q), q * .95, shut), m = [X, Math.max(-Math.sqrt(Math.max(0, 1 - X * X)), lidY(X))], l = (down ? LASH.len[i] + LASH.line : LASH.open[i]) * k;
+      const d = down ? [(.05 + .35 * q) * l, .95 * l] : [Math.sin(q) * l, -Math.cos(q) * l], a = [m[0] + d[0] * .75, m[1] + d[1] * .75];
+      const line = curve([m, a, [a[0] + d[0] * .05 + (down ? .15 : .3) * l, a[1] + d[1] * .05 - (down ? 0 : .25) * l]], 36);
+      x.beginPath(); line.forEach((p, j) => { const [X, Y] = at(u * p[0], p[1]), r = mx(LASH.r[0], LASH.r[1], j / 36) * e; x.moveTo(X + r, Y); x.arc(X, Y, r, 0, TAU); }); x.fill(); });
+  }
+  function nose(x, to, e, grow) { const [X, Y] = to(0, NOSE.y); x.beginPath(); x.arc(X, Y, Math.max(0, NOSE.r * e * grow), 0, TAU); x.fill(); }
+  function draw(x, cx, cy, e, p, h, ink, dark, back) {
+    x.save(); x.lineCap = x.lineJoin = 'round';
+    const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path, edge) => { if (edge && !back) return; x.beginPath(); path(); x.lineWidth = (w + (edge ? 2 * F.edge : 0)) * e; x.strokeStyle = edge ? back : ink; x.stroke(); };
+    for (const edge of [false]) {   // his thin edge first, all of it, so that no line's edge cuts into another part of him
+    for (const u of [-1, 1]) {
+      const t = u < 0 ? p.lid : p.lidR, shut = t * t * (3 - 2 * t), side = mx(LID.open_y, LID.side_y, shut), mid = mx(LID.open_y, LID.middle_y, shut), lidY = q => mid + (side - mid) * (q / LID.reach) ** 2, ex = cx + u * F.apart * e;
+      if (!edge) { x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = ink; if (shut < .97) x.fill(); x.clip();
+      x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = dark; x.fill();
+      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low (Ofir 11:00, 11:50)
+        const edge = w => { for (let i = -20; i <= 20; i++) { const q = i / 20 * w, a = at(ex, q, lidY(q)); if (i === -20) x.moveTo(...a); else x.lineTo(...a); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
+        x.fillStyle = back || dark; if (all > 0) { x.save(); x.globalAlpha *= all; x.fillRect(ex - e, cy - e, 2 * e, 2 * e); x.restore(); }
+        x.beginPath(); edge(LID.reach); x.lineTo(...at(ex, 1.1, -1.1)); x.lineTo(...at(ex, -1.1, -1.1)); x.closePath(); x.fill();
+        x.save(); x.globalAlpha *= Math.min(1, shut * 4); x.beginPath(); edge(LID.line_end); x.lineWidth = mx(LID.line[0], LID.line[1], shut) * e; x.strokeStyle = p.rim || ink; x.stroke(); x.restore();
+      }
+      x.restore(); x.save(); x.strokeStyle = back || dark; x.lineWidth = 1.4; x.lineCap = 'butt'; const a = Math.asin(cl(side, -1, 1)); if (t > .02 && side > -1) { x.beginPath(); x.arc(ex, cy, e + .4, Math.PI - a, a + TAU); x.stroke(); }
+        // his eyeballs are always the light color and his pupils the dark one (Ofir 2026-12-26 08:29); on a light ground a line in the ink holds them, down to where the lid is
+        if (p.rim && shut < .97) { x.beginPath(); x.arc(ex, cy, e, a, Math.PI - a); x.lineWidth = Math.max(1.3, .1 * e); x.strokeStyle = p.rim; x.stroke(); } x.restore(); }
+      else if (back) { x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.lineWidth = 2 * F.edge * e; x.strokeStyle = back; x.stroke(); }
+      if (h.lash && !edge) { x.fillStyle = ink; lashes(x, (a, b) => at(ex, a, b), e, u, shut, lidY, p.lk ?? 1); }
+      if (h.brow) { const B = F.brow, y = (h.lash ? B.y_lash : B.y) - (u < 0 ? p.bl : p.br) * B.lift + (t > .5 ? B.shut_y * Math.min(1, (t - .5) * 4) : 0), i = -p.tilt * B.tilt_in, o = p.tilt * B.tilt_out;
+        line(B.w, () => { x.moveTo(...at(ex, -u * B.in_x, y + i)); x.quadraticCurveTo(...at(ex, 0, y - B.arch + (i + o) / 3), ...at(ex, u * B.out_x, y + B.out_y + o)); }, edge); }
+    }
+    if (h.nose && !edge) { x.fillStyle = ink; nose(x, (a, b) => at(cx, a, b), e, p.nk ?? 1); }
+    if (h.mouth) {
+      const M = F.mouth, Y = h.nose ? M.y_nose : M.y, T = [], B = [];
+      for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * M.bend * (.5 - t * t) + p.wave * Math.sin(t * 8 + p.tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(p.tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t); T.push([t * p.mw + p.mx, Y + b - o * M.open_up]); B.unshift([t * p.mw + p.mx, Y + b + o]); }
+      const path = () => { T.forEach((q, i) => i ? x.lineTo(...at(cx, ...q)) : x.moveTo(...at(cx, ...q))); if (p.mo > .02) { B.forEach(q => x.lineTo(...at(cx, ...q))); x.closePath(); } };
+      if (!edge && p.mo > .02) { x.beginPath(); path(); x.fillStyle = back || dark; x.fill(); } line(M.w, path, edge);
+    }
+    }
+    x.restore();
+  }
+  /* The bar he stretches out into to tell something short (Ofir 2026-12-25 11:49: "could we make him like a dynamic island?... He can convey a lot
+     of information"). cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
+     ring: how much is done, 0 to 1, or -1; font: px to a font. Answers false, and draws nothing, when the words are too long for the room they have */
+  const span = q => top(q) + bottom(q);
+  function barFits(x, text, room, font, k, q, h) { const e = Math.min(BAR.eye_px, BAR.room * h / (BAR.h * k) / span(q)) * k; for (const px of [BAR.word_px, BAR.word_px - 1, BAR.word_px - 2]) { x.font = font(px); const w = x.measureText(text).width; if (BAR.face_w * e + w + BAR.pad * k <= room) return { px, w, e, wide: BAR.face_w * e + w + BAR.pad * k }; } return null; }
+  function bar(x, cx, y, h, k, open, from, p, q, text, ring, room, font, ink, dark, back) {
+    const f = barFits(x, text, room, font, k, q, h); if (!f) return false;
+    const e = from ? mx(from.e, f.e, open) : f.e, fw = BAR.face_w * e, w = from ? mx(fw + 6 * k, f.wide, open) : f.wide * mx(.5, 1, open), hh = from ? mx(Math.min(h, span(q) * e + 6 * k), h, open) : h * mx(.5, 1, open), my = from ? mx(from.y, y, open) : y, L = cx - w / 2, a0 = x.globalAlpha;
+    const pill = () => { x.beginPath(); x.roundRect(L, my - hh / 2, w, hh, hh / 2); }, a = a0 * cl(open * 1.5);
+    x.save(); x.globalAlpha = a; pill(); x.fillStyle = back; x.fill(); x.strokeStyle = ink; x.lineWidth = BAR.line * k; x.globalAlpha = a * (ring >= 0 ? BAR.ring_rest : 1); pill(); x.stroke();
+    if (ring > 0) { const P = 2 * (w - hh) + Math.PI * hh; x.globalAlpha = a; x.lineWidth = BAR.ring * k; x.lineCap = 'round'; x.setLineDash([P * cl(ring), P * 2]); pill(); x.stroke(); x.setLineDash([]); }
+    pill(); x.clip(); x.globalAlpha = a0 * cl(open * 2 - 1); x.fillStyle = ink; x.font = font(f.px); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(text, L + fw + BAR.gap * k, my + .5); x.restore();
+    if (!from) { x.save(); x.globalAlpha = a; }
+    draw(x, L + fw / 2 + mx(3, 4, open) * k, my - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back);
+    if (!from) x.restore(); return true;
+  }
+  /* What he wears (shared/styles.js clothes): cx, y: his neck; c: one unit; ink: the eyes' colour, dark: the page's, back: the page's own fill there;
+     ey, e: the middle of his eyes and an eye's radius; h: what he has on his face */
+  const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
+  function dress(x, cx, y, c, on, ink, dark, back, ey, e, h) {
+    const L = light(ink) > light(dark), page = back || dark, tone = { ink, page, light: L ? ink : page, dark: L ? page : ink }; tone.tie = on.includes('shirt') ? tone.dark : ink; tone.tie_line = on.includes('shirt') ? tone.light : page;
+    const at = ([u, v, w]) => w === 0 ? [cx + u * e, ey + v * e] : w < 0 ? [cx + u * e, ey + (v + w * Math.max(top(h), CL.arch)) * e] : w === 2 ? [cx + u * e, ey + (v - top(h)) * e] : [cx + u * c, y + v * c];
+    x.save(); x.lineCap = x.lineJoin = 'round';
+    for (const l of CL.layers) { if (!on.includes(l.part) || on.includes(l.without)) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]), wide = l.w * (l.unit === 'eye' ? e : c), rim = l.edge === 'ink' ? .17 * e : .1 * e;
+      for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
+        const q = pts.map(at); x.fillStyle = x.strokeStyle = tone[l.tone];
+        if (l.kind === 'dots') { for (const r of l.edge ? [rim, 0] : [0]) { x.fillStyle = tone[r ? l.edge : l.tone]; for (const [u, v] of q) { x.beginPath(); x.arc(u, v, wide / 2 + r, 0, TAU); x.fill(); } } continue; }
+        x.beginPath(); if (l.kind === 'curve') { x.moveTo(...q[0]); for (let i = 1; i < q.length - 1; i++) { const z = i === q.length - 2; x.quadraticCurveTo(...q[i], ...(z ? q[i + 1] : [(q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2])); } } else q.forEach((r, i) => x[i ? 'lineTo' : 'moveTo'](...r));
+        if (l.kind !== 'fill') { if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = wide + 2 * rim; x.stroke(); x.strokeStyle = tone[l.tone]; } x.lineWidth = wide; x.stroke(); continue; }
+        x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = rim; x.stroke(); }
+      } }
+    x.restore();
+  }
+  // the two small eyes that stand for Home, in the bottom arc
+  const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
+  const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
+  return { draw, place, wears, dress, CL, bar, barFits, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+};
+
+
+// Copied Dec 26 from ../connected-circles-map-preview.html, version 18. Two things mended here (Ofir 08:29, an arc "looks flipped"): the edge that faces the light is light and only the one that faces away is dark; and an arc's edge is no wider than an edge circle's.
+// the rounded look: the web app's own js/circle-dome.js, unchanged, with its numbers from shared/styles.js (1.1.425)
+window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width":0.035,"tight":5,"all":0},"pale":{"from":0.82,"shine":0.9,"width":0.035,"tight":3,"all":0.6},"dark":{"from":0.82,"shine":0.93,"width":0.035,"tight":2,"all":0.6},"dark_below":0.5,"code_clear":0.01,"code_soft":0.05,"steep":0.97,"light":[-0.6,-0.8],"tight":5,"strengths":[0,0.3333,0.6667,1],"up":0.17,"down":[0.06,0.24],"top":0.985,"deeper":0.5,"rich":0.35,"least":0.07,"warm":0.7};
+// circle-dome.js - Display > Dome: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the round screen round its rim, and
+// each marble and coin (03:09). A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
+// tone, never toward black or white, which looked hollow on light screens (03:05). Numbers: shared/styles.js dome; the puck has the same
+// in main/dome.c. Pictures are worked out once for each color and strength and kept.
+(() => {
+  const D = window.SHARED_STYLES.dome, SHEET = 540, KEEP = 14e6, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const dots = (x, y) => { let v = 0; for (let b = 0; b < 3; b++) { const p = x >> b & 1, q = y >> b & 1; v = v << 2 | (q ? (p ? 1 : 3) : (p ? 2 : 0)); } return (v + .5) / 64; };   // mixes the two nearest shades, so that no bands show
+  // the highlight on a pale circle: all of it straight toward the light, a part of it on the rest of the lit half, none on the half that is turned away
+  const lit = (face, all, toward) => { const t = cl((face + .15) / .5), on = t * t * (3 - 2 * t); return on * (all + (1 - all) * toward); };
+  function curve(x, y, G) {   // x, y in radii from the middle, down being more: 1 where it faces the light, -1 away from it
+    const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
+    const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
+    const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
+    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
+    // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
+    return G.look === 'dark' ? ring * (all + (1 - all) * toward) : G.look === 'pale' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** 1.4 : ring * toward - round * (all + (1 - all) * (1 - face) / 2);
+  }
+  // ---------- the two tones of a color, worked out in OKLab, where equal steps look equal ----------
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, unlin = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+  function lab(c) {
+    const [r, g, b] = c.map(lin), l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+  }
+  function unlab(L, a, b) {   // a color the screen can't show loses color until it can
+    for (let k = 1; ; k -= .05) {
+      const l = (L + (.3963377774 * a + .2158037573 * b) * k) ** 3, m = (L - (.1055613458 * a + .0638541728 * b) * k) ** 3, s = (L - (.0894841775 * a + 1.291485548 * b) * k) ** 3;
+      const q = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (k <= 0 || q.every(v => v > -1e-4 && v < 1.0001)) return q.map(v => unlin(cl(v)));
+    }
+  }
+  function tone(c, light) {
+    const [L, a, b] = lab(c), over = Math.max(0, L + D.up - D.top);
+    if (light) { const to = Math.max(L, Math.min(D.top, L + D.up)), k = .4 + .6 * (L < 1 ? (1 - to) / (1 - L) : 0); return unlab(to, a * k, b * k); }
+    const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
+    const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
+  }
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
+  const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
+  function shape(G, small, rim) {   // rim: how wide its edge is, in its own radii, when not D.edge per cent of its width
+    const key = G + (small ? ' small' : '') + (rim ? ' ' + rim : ''); let s = shapes.get(key); if (s) return s; const o = D[G], e = rim || 2 * D.edge / 100, q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
+  }
+  // ---------- the pictures ----------
+  const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
+  function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up
+    const key = W + ' ' + G.key; let f = curves.get(key); if (f) return f; f = new Float32Array(W * W); const m = G.spots;
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i++) { const X = (x + .5) / W * 2 - 1, Y = (y + .5) / W * 2 - 1; if (Math.hypot(X, Y) < G.from - 1.5 / W) continue; let v = 0; for (let j = 0; j < m * m; j++) v += curve(X + ((j % m + .5) / m - .5) * 2 / W, Y + ((Math.floor(j / m) + .5) / m - .5) * 2 / W, G); f[i] = v / m / m; }
+    if (curves.size > 24) curves.delete(curves.keys().next().value); curves.set(key, f); return f;
+  }
+  // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the circle's width
+  function picture(W, color, k, G) {
+    const key = [W, color, k, G.key].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
+    c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true)], s = D.strengths[k];
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const q = f[y * W + x] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
+    g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
+  }
+  window.CIRCLE_DOME = {
+    curve, tone, shape, lab, hex, kind,
+    // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows
+    edge(g, x, y, r, c, k, screen, px, rim) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, rim)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
+  };
+})();
+
+// two sample codes, worked out once; they say that they hold no key and no payment
+window.SAMPLE_CODES={"lock":[33,"7v5xev3 5y9q14x 6trwt3x 6ttn0wt 6trak4d 5yovps1 7vdtawv 3ycf5ds 6vr65bw 76esnyd 46u7hf2 507vdkc 6pety9d 6fmk5e1 7m7fmsq 5ba98fj 6yb6egg 7py85ex 7qngjbi 7gmoong 7htjlmg 6zg6hka 6oz5as6 62gawoc 6iik9o3 3ygi785 7v3kw9g 5ympfz0 6tqoc8i 6tma3en 6trsmdg 5yg5fzg 7vcgeu2"],"signed":[49,"b1tfha8j9b 8d3oym25oh 9kp1htutst 9krxsw6onx 9kvakkp00t 8dkznzbxa9 b224bj3mv3 5jsmtg7c3k 8t42cl6eu8 82zhxz8pij 5m4oatphcx 8v6jcn6cv4 700yefjfn7 aevjy93n9r 9671ql6etp 9zov8ydze9 6e46xo14np 8uotq5ngyh 9eu38c49hr 9pj8glc506 5ypfkvcfj7 7qi446fmzv 6kpp6sqwoh 6fer0evf9v 64bv8tlnix 7taaod81zz 6ky2e3xb7h 8p0hz2np3k 6q8iiog3jb 6v0x60fvyu ag1dzhl04j 82z849h8x2 6dllgv55g8 7wzj2iz4br 64fnule0ah 6xng8hmw5s 9lnwohj5yj 85pni660x9 72u3rf6kbp 7ztzgfct7l agpudf0a2d 5jz89jl5at b1rbdldphv 8dmdjr25g7 9kuj4tzmk0 9l04g2ivst 9kr4xq4717 8d92xmnr5c b24137yr6j"]};
+
+/* All his lines in one place, for the puck and the web app (task 11, Ofir 2026-12-26 07:43: "he could actually be a mentor and somebody that helps you move around the
+   interface and gives you instructions"). To go beside shared/menu.js as shared/guide.js when it is built; the puck's build reads the JSON between the marks.
+   Rules: two lines at most, 25 letters a line at most, one thing to do, said only where there is something to do. What the wallet is made from is always written on paper;
+   he never shows it and never asks for it.
+   tips: what he goes on to say on that screen while nothing is pressed, one circle after another: its id in shared/menu.js and the two lines, with its name as it stands on it. He looks at
+   that circle for as long as he speaks of it (Ofir 08:15: "context aware, like the whatever he says, his eyes follow").
+   say: the two lines, broken here by hand so that both builds break them alike. look: what his eyes go to while he says each line (buttons: each one in turn, page: what is
+   on the screen, act: the button in the bottom arc, back: Back's arc, you). then: where he looks while the words stay. stay: seconds that the words stay after he has said them, 4 if not given; less where a code waits for them to go. mood: shared/styles.js face.moods, his mouth and eyes only. */
+/* SHARED-GUIDE-JSON */
+window.SHARED_GUIDE = {
+ "setting": { "key": "guide", "label": "Guide", "names": ["Off", "On"], "default": 1 },
+ "lines": {
+  "home":    { "say": ["Hey there, pick any", "circle to start."], "look": ["buttons", "buttons"], "then": "buttons" },
+  "go_on":   { "say": ["Pick any circle", "to go on."], "look": ["buttons", "you"], "then": "buttons" },
+  "back":    { "say": ["You can always go back", "with the button below."], "look": ["you", "back"], "then": "back", "stay": 3, "once": "the first screen after Home, after its own line" },
+  "create":  { "say": ["Pick where to", "make your words."], "look": ["buttons", "you"], "then": "buttons" },
+  "on_puck": { "say": ["Pick a way, then", "write it on paper."], "look": ["buttons", "you"], "then": "buttons" },
+  "on_phone":{ "say": ["Make it in the app,", "write it on paper."], "look": ["you", "you"], "then": "buttons" },
+  "have":    { "say": ["Take your paper", "and pick a way."], "look": ["you", "buttons"], "then": "buttons" },
+  "words":   { "say": ["Write these words", "on paper, in order."], "look": ["page", "you"], "then": "page" },
+  "poem":    { "say": ["Write this poem", "on paper."], "look": ["page", "you"], "then": "page" },
+  "number":  { "say": ["Write this number", "by your words."], "look": ["page", "you"], "then": "page" },
+  "ready":   { "say": ["Make the payment on your", "phone, then press Listen."], "look": ["you", "buttons"], "then": "buttons" },
+  "listen":  { "say": ["Scan the next code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6 },
+  "check":   { "say": ["Check every letter,", "then hold to sign."], "look": ["page", "act"], "then": "act" },
+  "signed":  { "say": ["Signed. Scan the code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "mood": "glad" },
+  "quiet":   { "say": ["I can't hear your phone.", "Turn up its sound."], "look": ["you", "you"], "then": "you", "mood": "care" },
+  "missed":  { "say": ["I missed a part.", "Play it once more."], "look": ["you", "you"], "then": "you", "mood": "care" }
+ },
+ "tips": {
+  "home":     { "create": ["Tap Create a wallet", "if you don't have one."], "have": ["Tap I have a wallet", "if you have one."], "settings": ["Tap Settings if you", "want to change things."] },
+  "go_on":    { "sign": ["Tap Sign a payment", "to send coins."], "addresses": ["Tap Addresses", "to receive coins."], "watch_key": ["Tap Watch key", "to link your phone."], "settings": ["Tap Settings if you", "want to change things."] },
+  "create":   { "on_puck": ["Tap On this puck", "to make them here."], "on_phone": ["Tap On my phone", "to use the app."] },
+  "on_puck":  { "any": ["Tap Any text if you", "want a poem."], "spin": ["Tap Spin a seed", "to make it by swiping."], "mnem": ["Tap Mnemonic phrase", "for a list of words."] },
+  "on_phone": { "sound": ["Tap Seed by sound", "and play it from there."], "type": ["Tap Type the words", "to type them here."] },
+  "have":     { "type_text": ["Tap Type my text", "for a poem on paper."], "type_words": ["Tap Type my words", "for words on paper."], "sound": ["Tap Seed by sound", "to play it from a phone."] }
+ }
+};
+/* SHARED-GUIDE-JSON-END */
+
+// The rhythm of a line: when each word comes and how his mouth goes with it. The same numbers drive the words, the mouth and the mumble, so they can't drift apart.
+window.SPEAK = (() => {
+  const V = { a: [.52, 760, 1150], e: [.36, 530, 1800], i: [.22, 380, 1950], o: [.5, 560, 880], u: [.3, 330, 900], y: [.22, 380, 1900] };   // how far his mouth opens (in radii of his eye), and the two tones that make the vowel
+  // a word's vowels, one for each syllable: groups of vowels, without a silent e at the end
+  const parts = w => { let s = w.toLowerCase().replace(/[^a-z]/g, ''); const all = s.match(/[aeiouy]+/g) || ['a']; if (all.length > 1 && /[^aeiouyl]e$|[^aeiou]es$|[^aeioutd]ed$/.test(s)) all.pop(); return all.map(g => g[0]); };
+  function beats(say) {   // { words: [{ text, line, at }], syl: [{ at, len, v, hard }], lines: [when each starts], end }, in seconds
+    let t = 0; const words = [], syl = [], lines = [];
+    say.forEach((l, line) => { lines.push(t); for (const text of l.split(' ')) { words.push({ text, line, at: t }); parts(text).forEach((v, i) => { const len = v === 'i' || v === 'u' ? .15 : .18; syl.push({ at: t, len, v, hard: !i && /^[^aeiouylmnrw']/i.test(text) }); t += len; }); t += /[,.]$/.test(text) ? .2 : .05; } });
+    return { words, syl, lines, end: t };
+  }
+  const open = (b, t) => { for (const s of b.syl) if (t >= s.at && t < s.at + s.len) return V[s.v][0] * Math.sin(Math.PI * Math.min(1, (t - s.at) / s.len * 1.06)); return 0; };
+  // the mumble: a buzz at the pitch of a voice through the two tones of each vowel, with the high part cut off, as through a closed door. rate: samples a second
+  function mumble(say, rate = 22050, low = false) {
+    const b = beats(say), N = Math.ceil((b.end + .1) * rate), out = new Float32Array(N), pole = [[0, 0], [0, 0]]; let ph = 0, lp = 0, seed = 7;
+    b.syl.forEach((s, n) => {
+      const [, f1, f2] = V[s.v], from = Math.floor(s.at * rate), M = Math.floor(s.len * rate), last = b.syl[n + 1] ? b.syl[n + 1].at - s.at > s.len + .1 : true, p0 = (low ? 150 : 172) * (1 - .1 * s.at / b.end) * [1, 1.12, .97, 1.07][n % 4];
+      for (let i = 0; i < M; i++) {
+        const q = i / M, hz = p0 * (last ? 1.05 - .22 * q : 1 + .05 * Math.sin(Math.PI * q)), env = Math.min(1, q * 9) * Math.min(1, (1 - q) * 4.5); ph += hz / rate; ph %= 1;
+        seed = (seed * 16807) % 2147483647; const hiss = s.hard && q < .14 ? (seed / 1073741824 - 1) * .5 * (1 - q / .14) : 0, src = (1 - 2 * ph) * .5 * env + hiss; let y = 0;
+        [[f1, 90, 1], [f2, 130, .55]].forEach(([f, bw, g], k) => { const r = Math.exp(-Math.PI * bw / rate), c = 2 * r * Math.cos(2 * Math.PI * f / rate), [a, d] = pole[k], v = src * (1 - r) + c * a - r * r * d; pole[k] = [v, a]; y += v * g; });
+        lp += (y - lp) * .38; out[from + i] = lp;
+      } });
+    let m = 0; for (const v of out) m = Math.max(m, Math.abs(v)); for (let i = 0; i < N; i++) out[i] *= .5 / (m || 1); return { rate, data: out };
+  }
+  return { beats, open, mumble, parts };
+})();
+
+</script>
+<script>
+{
+// The few screens of the puck that this page shows, with their real names and colors (shared/menu.js and main/ui.c, Dec 26). Lengths are parts of the circle's radius; px: the puck's own pixels
+const PAIR={Glacier:['#C8DDEA','#1C3340'],Burgundy:['#EAC8CF','#411A23'],Blue:['#C8D3EA','#1C2840'],Lavender:['#D7C8EA','#2C1C40'],Sage:['#DBEAC8','#31401C'],Citrus:['#F0EDC2','#494612'],Indigo:['#C8CCEA','#1C2040'],Silver:['#E3E4E5','#2E2C2E'],Starlight:['#F0E4D3','#2E3642']};
+const SPACE='#727E95';
+const px=v=>v/180;
+// t: the words on its button; title: its own name, where that is another; bare: it shows no name; say: his line in guide-lines.js; body: what is on it; low: the bottom arc's own button, where that is not Back; side: a circle at the edge that goes on, or out
+const N=(t,look,dark,o={},kids=[])=>({t,c:PAIR[look][dark],i:PAIR[look][1-dark],kids,...o});
+const rim=(mul,n)=>Object.assign(n,{mul}),inn=(size,n)=>Object.assign(n,{size});
+// Settings has the bottom arc of the first screen (Ofir 08:29: "if we're gonna always put a button on the bottom arc area, then we need a button on the bottom arc area, and maybe the settings should be there")
+const arc=n=>Object.assign(n,{arc:true});
+const PAPER={title:'Write on paper',headAt:[px(-136),.083],body:'list'};
+const number=N('Next','Citrus',1,{id:'number',title:'New seed',headAt:[px(-60),.13],say:'number',body:'number',from:'act'});
+// No arc is ever split in two (Ofir 2026-12-26 08:18: "we are splitting that button into two things, and I've never seen that anywhere in our app, so we actually should avoid it"):
+// Back keeps the whole bottom arc and Next is a circle at the right edge; where the bottom arc is Hold to sign, the way out is a circle at the left edge
+const SIDE={r:.42,peek:.3,y:-.02},pin=(t,c,i,left)=>({id:'pin '+t+c,t,c,i,kids:[],w:t.split(' '),tw:t.split(' '),name:t,...left==null?{}:{fixed:{x:(left?-1:1)*(1+SIDE.r-SIDE.peek),y:SIDE.y,r:SIDE.r,d:SIDE.peek}}});
+const withNext=n=>Object.assign(n,{act:{t:'Next',to:number},side:pin('Next',number.c,number.i,false)});
+const make=()=>[rim(1.05,withNext(N('Any text','Sage',0,{id:'poem',menu:'any',say:'poem',list:'poem',...PAPER,title:'Your poem'}))),rim(.88,withNext(N('Spin a seed','Burgundy',0,{id:'spin',say:'words',list:'words',...PAPER}))),rim(.76,withNext(N('Mnemonic phrase','Lavender',0,{id:'mnem',say:'words',list:'words',...PAPER})))];
+const settings=id=>N('Settings','Lavender',0,{id,menu:'settings'},[inn(.33,N('Guide','Glacier',0,{id:id+'g',toggle:true})),inn(.3,N('Colors','Citrus',0,{id:id+'c'})),inn(.27,N('Screensaver','Glacier',1,{id:id+'s'})),inn(.25,N('Display','Sage',0,{id:id+'d'})),inn(.23,N('Extras','Starlight',1,{id:id+'e'})),inn(.2,N('Sound','Burgundy',0,{id:id+'o'}))]);
+const HOME=N('Home','Blue',1,{id:'home',home:true,say:'home'},[
+ rim(1.14,N('Create a wallet','Glacier',0,{id:'create',say:'create'},[rim(1.05,N('On this puck','Citrus',1,{id:'on_puck',say:'on_puck'},make())),rim(.88,N('On my phone','Lavender',1,{id:'on_phone',say:'on_phone'},[rim(1.05,N('Seed by sound','Sage',0,{id:'sound1',menu:'sound'})),rim(.88,N('Type the words','Burgundy',0,{id:'type1',menu:'type'}))]))])),
+ rim(1.14,N('I have a wallet','Burgundy',0,{id:'have',say:'have'},[rim(1.05,N('Type my text','Sage',1,{id:'type2',menu:'type_text'})),rim(.88,N('Type my words','Glacier',1,{id:'type3',menu:'type_words'})),rim(.76,N('Seed by sound','Citrus',1,{id:'sound2',menu:'sound'}))])),
+ arc(settings('set1'))]);
+const signed=N('Hold to sign','Blue',0,{id:'signed',bare:true,say:'signed',body:'code',code:'signed',from:'act'});
+const check=N('Check','Citrus',1,{id:'check',title:'Check before you sign',headAt:[px(-104),.111],say:'check',body:'pay',from:'auto',act:{t:'Hold to sign',hold:true,to:signed},low:pin('Hold to sign',PAIR.Citrus[0],PAIR.Citrus[1]),side:pin('Don\u2019t sign',PAIR.Glacier[0],PAIR.Glacier[1],true)});
+const listen=N('Listen','Blue',0,{id:'listen',bare:true,say:'listen',body:'code',code:'lock',next:check});
+const READY=N('Sign a payment','Glacier',0,{id:'ready',menu:'sign',title:'Ready to sign',say:'ready'},[inn(.33,listen)]);
+const HOME2=N('Home','Blue',1,{id:'home2',home:true,say:'go_on',from:'act'},[rim(1.08,READY),rim(.94,N('Addresses','Citrus',0,{id:'addr',menu:'addresses'})),rim(.84,N('Watch key','Sage',0,{id:'watch',menu:'watch_key'})),arc(settings('set2'))]);
+number.act={t:'Next',to:HOME2};number.side=pin('Next',HOME2.i,HOME2.c,false);
+(function link(n){n.w=n.t.split(' ');n.name=n.title||n.t;n.tw=n.name.split(' ');n.kids.forEach(k=>{k.p=k.up=n;link(k)})})(HOME);
+(function link(n){n.w=n.t.split(' ');n.name=n.title||n.t;n.tw=n.name.split(' ');n.kids.forEach(k=>{k.p=k.up=n;link(k)})})(HOME2);
+for(const [n,p] of [[number,HOME.kids[0].kids[0]],[check,READY],[signed,READY]]){n.p=n.up=p;n.w=n.t.split(' ');n.name=n.title||n.t;n.tw=n.name.split(' ')}
+// Dark is as it is; Light swaps the two colors of every circle and of the screen it opens into, so that a circle still grows into its own color (Ofir 08:23: "we should have a dark mode and
+// a light mode, and they should just be the inverses of each other"). The two screens with a code to scan stay dark on light in both, because many cameras can't read a light code on dark
+let light=false;const EVERY=new Set();(function all(n){if(!n||EVERY.has(n))return;EVERY.add(n);[...n.kids,n.low,n.side,n.act?.to,n.next].forEach(all)})(HOME);[HOME2].forEach(function all(n){if(!n||EVERY.has(n))return;EVERY.add(n);[...n.kids,n.low,n.side,n.act?.to,n.next].forEach(all)});
+const setLight=v=>{if(v!==light){light=v;for(const n of EVERY)if(n.body!=='code')[n.c,n.i]=[n.i,n.c]}};
+// ---------- what is on them. The words and the address are the usual public samples, no one's own
+const LISTS={words:{row:40,f:27,num:true,rows:'legal winner thank year wave sausage worth useful legal winner thank yellow'.split(' ')},
+ poem:{row:25,f:17.5,rows:['At home Jacob harnesses','cracked yellow rats','','And next he labels','cool studded hats','','He points at bushy','dark bins','','And later he hugs','obedient smiling twins']}};
+const st={room:0,scroll:0,flick:0,code:1,codeTo:1,wave:0,waveTo:0,tm:0,hold:0,held:false,bar:null,open:0,still:false};
+const reach=L=>L.rows.length*L.row,TOP=()=>lerp(-112,2,cl(G.room.x)),BOTTOM=124;
+function scroll(dy,dt){const L=LISTS[here.list],lim=Math.max(0,reach(L)-(BOTTOM-TOP())+16),was=st.scroll;st.scroll=cl(st.scroll-dy*180,0,lim);st.flick=dt>0?(st.scroll-was)/dt:0}
+const txt=(w,X,Y,f,al='center')=>{x.textAlign=al;write(w,px(X),px(Y),px(f))};
+const CODE=k=>{const [n,s]=SAMPLE_CODES[k];return CODE[k]||(CODE[k]={n,rows:s.split(' ').map(r=>{let v=0n;for(const c of r)v=v*36n+BigInt(parseInt(c,36));return v.toString(2).slice(1)})})};
+// the address on 3 rows (Ofir 08:36: "Definitely 3 rows"), in the normal letters (08:38: "I do like the proportionally like spaced letter types"). The rows are cut where their lengths come out most
+// alike, not where the letters are equally many. Then they are centered as they are, or stretched: the shorter ones get a little more room between the letters until all are equally long.
+// The three are the usual public samples: 42 letters, 34 and 62. Of the numbers: quiet, and while he speaks; the letters are as big as the longest row lets them be, up to f
+const ADDRESSES={42:'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',34:'3P14159f73E4gFr7JterCCQh9QjiTjiZrG',62:'bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3'},PAY={pay:-73,sum:[-49,13],to:-23,rows:[[3,27],[41,22]],f:[23,19],room:[222,222],fee:[87,108]};
+let long=42;const same=true; /* Ofir 08:40: "Same length" */const cuts=new Map(),widthOf=l=>wide(l);
+function inRows(s){if(cuts.has(s))return cuts.get(s);const n=s.length,m=Math.round(n/3);let best=null;for(let i=m-3;i<=m+3;i++)for(let j=2*m-4;j<=2*m+4;j++){if(j<=i||j>=n)continue;const r=[s.slice(0,i),s.slice(i,j),s.slice(j)],w=r.map(widthOf),off=Math.max(...w)-Math.min(...w);if(!best||off<best.off-1e-6)best={off,r,w,max:Math.max(...w)}}cuts.set(s,best);return best}
+function address(X0,Y0,dy,f){const {r,w,max}=inRows(ADDRESSES[long]);x.save();x.font=FONT;x.textAlign='left';r.forEach((l,k)=>{const Y=px(Y0+k*dy),F=px(f);if(!same){x.textAlign='center';write(l,px(X0),Y,F);return}const gap=(max-w[k])/(l.length-1);let X=px(X0)-max*F/2;for(let i=0;i<l.length;i++){write(l[i],X+(wide(l.slice(0,i+1))-wide(l[i]))*F+gap*i*F,Y,F)}});x.restore()}
+const BODY={
+ list(n){const L=LISTS[n.list],top=TOP();x.save();x.font=FONT;x.textBaseline='middle';x.fillStyle=n.i;const a0=x.globalAlpha;
+  L.rows.forEach((w,i)=>{const y=top+L.row/2+4+i*L.row-st.scroll;if(!w||y<top-8||y>BOTTOM+6)return;const a=cl(Math.min((y-top+2)/(L.row*.45),(BOTTOM+8-y)/(L.row*.5)));if(a<=0)return;x.globalAlpha=a0*a;
+   if(L.num){x.save();x.globalAlpha*=.65;txt(String(i+1),-52,y+2,16,'right');x.restore();txt(w,-38,y,L.f,'left')}else txt(w,0,y,L.f)});x.restore()},
+ number(n){x.font=FONT;x.textBaseline='middle';x.fillStyle=n.i;txt('73C5DA0A',0,lerp(2,40,G.room.x),40)},
+ pay(n){const q=cl(G.room.x),a0=x.globalAlpha;x.font=FONT;x.textBaseline='middle';x.fillStyle=n.i;const row=(w,y0,y1,f,a=1)=>{x.globalAlpha=a0*a;txt(w,0,lerp(y0,y1,q),f)};
+  // the whole address on two lines, as everywhere else, with no gaps in it (Ofir 08:19: "Bitcoin address is split into... batches of 4. I don't like that")
+  const P=PAY,[A,B]=P.rows,m=inRows(ADDRESSES[long]).max,big=i=>Math.min(P.f[i],P.room[i]/m);row('Pay',P.pay,-20,14,.75*cl(1-q*2));row('0.01234567 BTC',...P.sum,24);row('To',P.to,18,14,.75*cl(1-q*2));x.globalAlpha=a0;address(0,lerp(A[0],B[0],q),lerp(A[1],B[1],q),lerp(big(0),big(1),q));row('Network fee 0.000014 BTC',...P.fee,12.5,.75);x.globalAlpha=a0},
+ code(n){if(st.code>.01){const {n:m,rows}=CODE(n.code),t=x.getTransform(),cell=Math.max(1,Math.floor(px(200)*t.a/m)),X=Math.round(t.e-cell*m/2),Y=Math.round(t.f+px(30)*t.a-cell*m/2);x.save();x.globalAlpha*=st.code;x.setTransform(1,0,0,1,0,0);x.fillStyle=n.i;rows.forEach((r,y)=>{for(let a=0;a<m;a++)if(r[a]==='1'){let b=a;while(b<m&&r[b]==='1')b++;x.fillRect(X+a*cell,Y+y*cell,(b-a)*cell,cell);a=b}});x.restore()}
+  // what the microphone hears, in place of the code while he speaks of it
+  const w=1-st.code;if(n.code==='lock'&&w>.05&&st.showWave){x.save();x.globalAlpha*=w*.8;x.strokeStyle=n.i;x.lineWidth=px(3);x.lineCap=x.lineJoin='round';x.beginPath();for(let i=0;i<=48;i++){const q=i/24-1,e=1-q*q,y=e*st.wave*(18*Math.sin(st.tm*17+i*.9)+13*Math.sin(st.tm*29+i*1.7));x[i?'lineTo':'moveTo'](px(q*92),px(52+y))}x.stroke();x.restore()}},
+};
+// How far it is: the app's own bar, the one under a phrase while it is still too short (index.html #a_meterBar, #a_meterFill, #a_meterText): 8 high, round ends, the empty part 18% of the
+// ink, the words 13 px under it. The same one in the same place while it listens and while Hold to sign is held, his eyes over it (Ofir 08:18: "Let's have the same progress bar as we have
+// for the rest of the app, such as we did in the entropy progress bar"). bar: {t, at: 0 to 1, or -1 for words with no bar, mood}
+const METER={y:-112,w:150,h:8,track:.18,gap:5,f:13,eyes:-139,e:11};
+function meter(n){const b=st.bar,o=soft(st.open)*cl(1-G.u.x*3);if(!b||o<.02)return;const M=METER,q=b.at<0?0:G.full.x,line=(w,a)=>{x.save();x.globalAlpha*=a;x.beginPath();x.roundRect(px(-M.w/2),px(M.y-M.h/2),px(w),px(M.h),px(M.h/2));x.fillStyle=n.i;x.fill();x.restore()};
+ x.save();x.globalAlpha*=o;if(b.at>=0){line(M.w,M.track);if(q>.004){x.save();x.beginPath();x.roundRect(px(-M.w/2),px(M.y-M.h/2),px(M.w),px(M.h),px(M.h/2));x.clip();line(Math.max(M.h,M.w*q),1);x.restore()}}
+ x.font=FONT;x.textBaseline='middle';x.fillStyle=n.i;txt(b.t,0,b.at<0?M.y+4:M.y+M.h/2+M.gap+M.f*.55,b.at<0?15:M.f);x.restore();eyes(0,px(M.eyes),px(M.e)*o,n.i,n.c,false,b.mood)}
+
+// ---------- he, the guide. His eyes are the ones of Home and of the bottom arc: they come up, he gets a mouth for as long as he speaks, and his words come one by one with it
+// (Ofir 2026-12-26 07:46: "once he speaks something like the instructions, such as click a button to start, then his mouth appears and I guess immediately disappears").
+// He stands where the screen's name stands, so nothing he does covers a button. px of the puck's 360 circle, from its middle
+const HIM={y:-112,e:20,lines:[-43,-18],f:20,word_ms:70,stay:4,nod:26};
+const LINES={...SHARED_GUIDE.lines};for(const[n,t]of Object.entries(SHARED_GUIDE.tips))for(const[c,say]of Object.entries(t))LINES[n+'.'+c]={say,look:['circle','circle'],then:'circle',circle:c,stay:1.5};
+const circle=(n,c)=>n.kids.find(k=>(k.menu||k.id)===c);let guideOn=!!SHARED_GUIDE.setting.default,voice=false;
+const all=[],spring=(v,w,z)=>{const s={x:v,v:0,to:v,w,z};all.push(s);return s};
+const G={n:null,u:spring(0,8.5,.74),room:spring(0,11,1),mw:spring(0,20,.85),mo:spring(0,42,1),mc:spring(.35,12,1),pr:spring(.45,14,.8),nod:spring(0,17,.42),rise:spring(0,6.5,.8),full:spring(0,11,1),b:null,t:0,line:null,ink:0,inkTo:0,speaking:false,hides:false,
+ up:()=>G.u.to>0||G.rise.x>.02,place:()=>{const k=spot(G.n,G.line);return[0,px(HIM.y+(k?.dy||0)),px(HIM.e)]},
+ // what he looks at, from the middle of the circle
+ target(){const l=G.line,s=l&&LINES[l],w=!s?'you':G.speaking?s.look[G.b&&G.t>=(G.b.lines[1]??9)?1:0]:s.then,n=G.n;if(w==='circle'){const k=circle(n,s.circle);if(k){const b=place(k);return[b.x,b.y]}}if(w==='buttons'&&n?.kids.length){const ks=n.kids,i=Math.floor((G.speaking?G.t/.55:st.tm/.8))%ks.length,b=place(ks[i]);return[b.x,b.y]}if(w==='act'){const s=n?.low?null:n?.side?.fixed;return s?[s.x*.8,s.y]:[0,.95]}if(w==='back')return[0,.95];
+  if(w==='page'){const q=(st.tm*.35)%1;return[lerp(-.35,.35,(q*3)%1),lerp(.15,.6,q)]}return[0,G.place()[1]+.02]},
+ step(dt){if(intro){introStep(dt);return true}const sp=G.speaking;st.tm+=dt;if(sp){G.t+=dt;const w=G.b.words.filter(q=>q.at<=G.t).length;if(w!==G.seen){G.seen=w;G.nod.v+=HIM.nod}G.mo.to=SPEAK.open(G.b,G.t)}else G.mo.to=0;
+  const h=1/120;for(let t=dt;t>1e-6;t-=h){const d=Math.min(h,t);for(const s of all){s.v+=((s.to-s.x)*s.w*s.w-2*s.z*s.w*s.v)*d;s.x+=s.v*d}}
+  let busy=sp||st.showWave&&st.code<.99||st.held||st.open>.01;for(const s of all)if(Math.abs(s.v)<.004&&Math.abs(s.to-s.x)<.0008){s.x=s.to;s.v=0}else busy=true;
+  const glide=(k,to,ms)=>{const d=dt*1000/ms;if(st[k]!==to){st[k]=st[k]<to?Math.min(to,st[k]+d):Math.max(to,st[k]-d);busy=true}};glide('code',st.codeTo,260);glide('open',st.bar&&!st.barOff?1:0,280);glide('wave',st.waveTo,500);glide('hold',(st.held||st.done)&&!go?1:0,st.held||st.done?1500:250);holding(dt);
+  if(G.ink!==G.inkTo){const d=dt*1000/160;G.ink=G.ink<G.inkTo?Math.min(G.inkTo,G.ink+d):Math.max(G.inkTo,G.ink-d);busy=true}
+  if(Math.abs(st.flick)>4&&!ptr){scroll(-st.flick*dt/180,0);st.flick*=Math.exp(-4*dt);busy=true}if(here.list&&G.room.x>.001)scroll(0,0);
+  if(G.u.to===0&&G.u.x<.02)G.hides=false;runScene(dt);return busy}};
+// Hold to sign: the bar fills for as long as it is held, and empties when it is let go. It stands at the top, because the finger is on the button
+function holding(dt){if(!here.act?.hold||go)return;if(st.held&&!st.hot){st.hot=true;scene=null;if(G.up())down()}if(!st.hot)return;if(st.hold>=1){st.done=(st.done||0)+dt;st.bar={t:'Signed',at:1,mood:'good'};if(st.done>.6){st.hot=st.held=false;travel(here.act.to);return}}else st.bar={t:'Keep holding',at:st.hold,mood:'hear'};
+ G.full.x=G.full.to=st.hold;G.full.v=0;st.barOff=!st.held&&!st.done&&st.hold<=0;if(st.barOff)st.hot=false}
+// where the two lines fit clear of the buttons and of the rim: at 20 px if they do, else a little higher or smaller. Worked out once for a screen
+const spots=new Map();
+// one place for all he says on a screen, so that he doesn't move between two lines
+function spot(n,id){if(!n||!id)return null;const own=n.say&&(id===n.say||id==='back'||id.startsWith(n.say+'.')),key=n.id+(own?'':id);if(spots.has(key))return spots.get(key);const says=(own?[n.say,...Object.keys(LINES).filter(k=>k.startsWith(n.say+'.')),...n.p?.home&&!n.act&&n.kids.length?['back']:[]]:[id]).map(k=>LINES[k].say),ks=[...n.kids,...n.side?[n.side]:[]].map(place);let best=null;
+ for(const f of[20,19,18,17])for(const dy of[0,-4,-8,-12]){let m=9;for(const say of says)say.forEach((l,i)=>{const w=wide(l)*f/2,y=HIM.lines[i]+dy,H=f*.42;m=Math.min(m,.965*180-Math.hypot(w,Math.abs(y)+H));for(const k of ks){const X=k.x*180,Y=k.y*180;m=Math.min(m,Math.hypot(Math.max(0,Math.abs(X)-w),Math.max(0,Math.abs(Y-y)-H))-k.r*180)}});if(!best||m>best.m+.5&&best.m<6)best={f,dy,m}}
+ spots.set(key,best);return best}
+// his eyes, and his mouth while he has one
+// the eyeballs are light and the pupils dark on every color, in Dark and in Light (Ofir 08:29: "the white eyes have white... that doesn't make sense for the eyes"). On a light ground the ball is a
+// lighter tint of it, never white, with a line round it
+const tints=new Map(),paleOf=c=>CIRCLE_DOME.kind(c)==='pale',EYE=c=>{if(!tints.has(c))tints.set(c,mixed(c,'#'+CIRCLE_DOME.tone(CIRCLE_DOME.hex(c),true).map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),.6));return tints.get(c)};
+function eyes(X,Y,e,ink,page,mouth,mood){const l=blinkNow(),pale=paleOf(page);x.save();x.scale(1/180,1/180);HE.draw(x,X*180,Y*180,e*180,{...HE.REST,...(mood&&HE.MOODS[mood]||{}),px:gaze.x,py:gaze.y,pr:mouth?G.pr.x:HE.REST.pr,lid:l,lidR:l,rim:pale?ink:null,mw:Math.max(.02,G.mw.x),mc:G.mc.x*cl(G.mw.x/.6),mo:Math.max(0,G.mo.x)*cl(G.mw.x/.5)},{},pale?EYE(page):ink,pale?ink:page,page);x.restore();if(mouth&&G.mw.x>.05)lips(X,Y,e,ink,page)}
+// his mouth, only while he speaks: a small ring that opens with every syllable (Ofir 08:16: "small o"). The app's own line under a smile was "too clear" (08:11), so it is small, thin and quiet:
+// one mixed color, 60% his and 40% the screen's. Lengths in radii of his eye: at y; w and h: how wide and high, shut and what the opening adds; line: how thick
+const MOUTH={y:1.72,w:[.16,.14],h:[.012,.66],line:.11,soft:.4};
+function lips(X,Y,e,ink,page){const M=MOUTH,a=cl(G.mw.x/.72,0,1.1),m=Math.max(0,G.mo.x);x.save();x.translate(X,Y+M.y*e);x.scale(e,e);x.strokeStyle=mixed(ink,page,M.soft);x.lineWidth=M.line;x.beginPath();x.ellipse(0,0,(M.w[0]+M.w[1]*m)*a+.01,Math.max(M.h[0],M.h[1]*m)*a,0,0,TAU);x.stroke();x.restore()}
+// base: where his eyes are on this screen when he is quiet, on Home its middle; elsewhere they are in the arc, or behind it
+function him(n,o,base){const u=G.u.x,[gx,gy,ge]=G.place(),b=[base[0],base[1]+G.rise.x*1.5,base[2]],X=o.x+lerp(b[0],gx,u),Y=o.y+lerp(b[1],gy,u)+px(G.nod.x),e=lerp(b[2],ge,cl(u,0,1.1));speech(n,o);
+ if(n.home)return eyes(X,Y,e,n.i,n.c,true);
+ const q=arcOf(),inArc=n.p?.home;x.save();x.beginPath();x.rect(-2,-2,4,4);x.arc(q.x,q.y,q.r,0,TAU,true);x.clip();eyes(X,Y,e,n.i,n.c,true);x.restore();
+ if(inArc&&Y+e>q.y-q.r){x.save();x.beginPath();x.arc(q.x,q.y,q.r,0,TAU);x.clip();eyes(X,Y,e,n.p.i,n.p.c,true);x.restore()}}
+function speech(n,o){if(!G.b||G.ink<=0)return;const k=spot(n,G.line);x.save();x.globalAlpha*=G.ink;x.font=FONT;x.fillStyle=n.i;x.textAlign='left';x.textBaseline='middle';const sp=wide('a a')-2*wide('a');
+ LINES[G.line].say.forEach((l,line)=>{const f=px(k.f);let X=-wide(l)*f/2;for(const w of G.b.words)if(w.line===line){if(!G.speaking||w.at<=G.t)write(w.text,o.x+X,o.y+px(HIM.lines[line]+k.dy),f);X+=(wide(w.text)+sp)*f}});x.restore()}
+function over(n,o={x:0,y:0}){if(!n)return;
+ if((n.body==='code'||n.low)&&G.n===n)meter(n);if(G.n!==n||n.home||G.u.x<.004&&!G.up())return;const a=n.p?.home?arcFit(n.p):null,q=arcOf();him(n,o,a?[q.x+a.mx,q.y+a.my,a.e]:[0,1.16,px(12)])}
+// ---------- what happens on a screen: a list of "do this, wait", as in his show; on the puck a table
+let scene=null,waitFor=0,toldBack=true; // toldBack: he has said how to go back; he says it once, on the first screen that is opened from Home
+function runScene(dt){if(!scene||go)return;waitFor-=dt;for(let i=0;i<9&&scene&&waitFor<=0;i++){const r=scene.next();if(r.done){scene=null;return}waitFor=r.value}}
+function* talk(id,hears,more){if(!guideOn)return;const s=LINES[id],care=s.mood==='care';G.line=id;G.b=SPEAK.beats(s.say);G.t=0;G.seen=0;const was=G.u.to;G.u.to=1;G.room.to=1;G.hides=true;G.pr.to=care?.37:.45;G.mc.to=care?-.5:.35;
+ yield st.still?0:was?.05:.5;G.mw.to=.72;yield st.still?0:.16;G.ink=0;G.inkTo=1;G.speaking=true;say(id);yield G.b.end;
+ G.speaking=false;if(s.mood==='glad'){G.mc.to=1;yield .7}else yield .12;G.mw.to=0; // the mouth goes at once; the words stay for a moment
+ if(hears)yield* hears();else yield more?Math.min(1.5,s.stay??1.5):s.stay??HIM.stay;if(more){G.inkTo=0;yield .22;return}down();yield .3}
+// all he has to say on a screen, one after another, until something is pressed: its own line, once how to go back, then each circle
+function* tour(n){if(!guideOn)return;const ids=[n.say];if(n.p&&!toldBack&&!n.act&&n.kids.length){toldBack=true;ids.push('back')}for(const c in SHARED_GUIDE.tips[n.say]||{})if(circle(n,c))ids.push(n.say+'.'+c);for(let i=0;i<ids.length;i++)yield* talk(ids[i],null,i<ids.length-1)}
+function down(slow=true){G.u.to=0;G.room.to=0;G.inkTo=0;G.mw.to=0;G.speaking=false;G.pr.to=.45;hush();if(!slow)G.ink=0}
+function leave(to){if(to?.body==='code'&&guideOn&&!(to===listen&&st.trouble))st.code=st.codeTo=0;scene=null;if(!st.done)st.bar&&(st.barOff=true);if(G.up()||G.speaking)down();G.rise.x=G.rise.to=G.rise.v=0}
+const part=(i,n)=>({t:'Part '+i+' of '+n,at:i/n,mood:'hear'}),tell=b=>{if(b){st.bar=b;if(b.at>=0)G.full.to=b.at}st.barOff=!b};
+const SCENES={
+ *listen(n){if(st.trouble)return yield* SCENES.trouble(n);if(guideOn){st.code=st.codeTo=0;yield .25;yield* talk('listen');st.codeTo=1}yield 4;for(const i of[1,2,3,4]){tell(part(i,4));yield .75}yield* SCENES.got(n)},
+ // the phone is too quiet; then one part is missing
+ *trouble(n){st.showWave=false;st.wave=st.waveTo=0;st.code=st.codeTo=1;yield 1.4;
+  if(guideOn){st.showWave=true;st.codeTo=0;yield .25;yield* talk('quiet',function*(){yield 2.6;st.waveTo=1;G.pr.to=.52;yield 1.6});st.codeTo=1;yield .5}else{tell({t:'Nothing heard yet',at:-1,mood:'huh'});yield 3;tell(null);yield .4}
+  tell(part(1,4));yield .8;tell(part(2,4));yield .8;tell(part(3,4));yield .9;
+  if(guideOn){tell(null);st.waveTo=0;yield .5;st.codeTo=0;yield .2;yield* talk('missed');st.codeTo=1;yield .4}else{tell({t:'Play it again',at:.75,mood:'huh'});yield 2.4}
+  st.showWave=false;tell(part(4,4));yield .9;yield* SCENES.got(n)},
+ *got(n){tell({t:'Got it',at:1,mood:'good'});yield .9;tell(null);yield .35;travel(n.next)},
+ *signed(){if(guideOn){st.code=st.codeTo=0;yield .2;yield* talk('signed')}st.codeTo=1},
+};
+function arrive(){const n=here;G.n=n;G.u.x=G.u.v=G.u.to=0;G.room.x=G.room.to=0;G.mw.x=G.mw.to=0;G.ink=G.inkTo=0;G.speaking=G.hides=false;G.b=G.line=null;st.scroll=st.flick=0;st.bar=null;st.open=0;G.full.x=G.full.v=G.full.to=0;st.hot=st.held=false;st.done=0;st.code=st.codeTo=guideOn&&(n===signed||n===listen&&!st.trouble)?0:1;st.showWave=false;st.hold=0;
+ scene=SCENES[n.id]?SCENES[n.id](n):n.say?(function*(){yield .3;yield* tour(n)})():n.p?.home&&!toldBack?(function*(){toldBack=true;yield .3;yield* talk('back')})():null;waitFor=0;announce()}
+// a tap on nothing: while he speaks he stops and goes; else, on his eyes or the screen's name, he says it again
+function poke(){if(G.up()){const s=scene;down();if(here.id==='listen'||here.id==='signed'){scene=(function*(){yield .3;st.codeTo=1;if(here===listen){yield 2.5;tell(part(4,4));yield .8;yield* SCENES.got(here)}})();waitFor=0}else scene=null;return true}if(guideOn&&here.say&&!scene){arrive();return true}return false}
+function flip(v=!guideOn){guideOn=v;if(!v&&G.up())down();show();paint();return true}
+function jump(m){leave();go=anim=null;queue.length=0;st.trouble=m===3;here=[HOME,HOME.kids[0].kids[0],READY,listen,check][m];look.x=look.y=look.tx=look.ty=0;touch.idle=9;intro=null;toldBack=m!==0;arrive();if(m===0&&!st.still){scene=null;openIntro()}targets();paint()}
+// ---------- the mumble. It is worked out here from the same rhythm; the puck can keep the short sounds ready
+let ctx=null,sound=null;
+function say(id){if(!voice)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume?.();const m=SPEAK.mumble(LINES[id].say,22050,LINES[id].mood==='care'),b=ctx.createBuffer(1,m.data.length,m.rate);b.getChannelData(0).set(m.data);sound=ctx.createBufferSource();sound.buffer=b;sound.connect(ctx.destination);sound.start()}catch{}}
+function hush(){try{sound?.stop()}catch{}sound=null}
+const announce=()=>{const s=here.say&&guideOn&&!intro?LINES[here.say].say.join(' '):'';document.getElementById('live').textContent=s};
+
+// Copied Dec 26 from ../connected-circles-map-preview.html, version 18 (task 2), and fitted: screens with something on them, a button beside Back, and room for him
+// ---------- where things are, in radii of the glass, from its middle, down being more
+const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there (Ofir 2026-12-26 06:45: "let's keep it back at the bottom")
+const SIZES={Small:[.4,.267],Medium:[.48,.36],Large:[.58,.46]}; // [radius, how far it peeks in]; never under the bottom arc's own 48 px
+let size='Large',puck=true,here=HOME; // size: Settings > Edge circles
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),soft=t=>(t=cl(t),t*t*(3-2*t));
+const shape=k=>{if(k.size)return{r:k.size};const [R,D]=SIZES[size],r=R*k.mul,d=Math.max(.267,D*k.mul);return{r,d,m:1+r-d}};
+// ---------- gravity: a screen's circles come in at the top, one after another, and fall until they touch each other, Back's arc or the rim.
+// One that peeks in stays that far out and rolls down along the rim. Worked out once for a screen, so they always end in the same places.
+const FALL={time:.5,bounce:.25,gap:.014,apart:.08,enter:.62,calm:[1,3],calm_at:.8,most:3}; // enter: how far left or right of the top they come in, in radians; time: motion's fall across the glass, s; gap: left between two; apart: s between two; calm: drag, before and after calm_at seconds of its own fall; from 1.3 s on, three times the pull and enough drag to come to rest without swinging
+// where the circle that n came from stands, seen from n: a direction, and its arc there.
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn (Ofir 03:30: "Let's remove the arrow")
+const arcOf=(out=0)=>({x:0,y:1+ARC.r-ARC.peek+out,r:ARC.r}),SWIPE=[0,-1];
+const falls=new Map();
+function fall(n){const key=size+' '+n.id;if(falls.has(key))return falls.get(key);
+ // the ones at the rim find their places first; the ones inside fall between them
+ const rims=n.kids.filter(k=>!k.size&&!k.arc),ins=n.kids.filter(k=>k.size),A=settle(n,rims,[]),end=A[A.length-1],B=settle(n,ins,rims.map((k,i)=>({x:end[i][0],y:end[i][1],r:shape(k).r})));
+ const f={s:B.length/240,path:B,at:(k,a)=>{if(!k.size)return end[rims.indexOf(k)];const i=ins.indexOf(k),u=cl(a)*(B.length-1),q=Math.floor(u),P=B[q][i],Q=B[Math.min(q+1,B.length-1)][i];return[lerp(P[0],Q[0],u-q),lerp(P[1],Q[1],u-q)]}};
+ falls.set(key,f);return f}
+function settle(n,kids,fixed){if(!kids.length)return[[]];const G=4/FALL.time**2,H=1/240,g=FALL.gap;let left=0,right=0;
+ // each comes in left or right of the top, further round if the arc stands there. Nothing else ever lies there, on Home neither
+ const stand=[arcOf(),...fixed],enter=(sd,m,rr)=>{let a=FALL.enter;while(a<2.2&&[m,(m+1+rr)/2,1.04+rr].some(q=>stand.some(c=>Math.hypot(Math.sin(sd*a)*q-c.x,-Math.cos(a)*q-c.y)<rr+c.r+g*2)))a+=.04;return a};
+ const all=kids.map((k,i)=>{const s=shape(k),w=s.r,m=s.m||1-s.r,al=enter(-1,m,w),ar=enter(1,m,w);let sd=left<=right?-1:1;if((sd<0?al:ar)>1.7&&(sd<0?ar:al)<1.7)sd=-sd;if(sd<0)left+=w;else right+=w;const a=sd*(sd<0?al:ar),far=1+s.r+.04;const from=a=>({x:Math.sin(a)*far,y:-Math.cos(a)*far,ex:Math.sin(a)*m,ey:-Math.cos(a)*m});return{k,...s,...from(a),other:[from(sd<0?ar:-al),...[.45,-.45,.3,-.3,.15,-.15,0].filter(a=>!stand.some(c=>Math.hypot(Math.sin(a)*m-c.x,-Math.cos(a)*m-c.y)<w+c.r+g*2)).map(from)],vx:0,vy:0,at:i?9:0}});
+ const path=[],snap=()=>path.push(all.map(o=>[o.x,o.y]));snap();
+ const hold=(o,t)=>{const into=(t-o.at)/.16;if(!o.d&&into>1){o.inside=true;return}const L=Math.hypot(o.x,o.y),m=lerp(1+o.r+.04,o.m||1-o.r-g*1.5,soft(into)),ux=o.x/L,uy=o.y/L;o.x=ux*m;o.y=uy*m;const v=o.vx*ux+o.vy*uy;o.vx-=v*ux;o.vy-=v*uy};
+ const bounce=(o,ux,uy,v)=>-v*(1+(v<-.8?FALL.bounce:0));
+ for(let t=0,quiet=0;t<FALL.most&&quiet<.1;t+=H){let top=0;const next=all.find(o=>o.at===9),on=all.filter(o=>t>=o.at);
+  const clear=e=>on.every(o=>Math.hypot(o.x-e.ex,o.y-e.ey)>o.r+next.r+g),gone=t-on[on.length-1].at;
+  const free=next&&gone>.55&&!clear(next)&&next.other.find(clear);if(free){Object.assign(next,free);const i=all.indexOf(next);path.forEach(q=>q[i]=[next.x,next.y])} // its side is taken: it comes in on the other, or nearer the top
+  if(next&&gone>=FALL.apart&&clear(next)){next.at=t;on.push(next)}
+  for(const o of on){o.vy+=G*H*(t>1.3?3:1);const f=Math.exp(-(t>1.3?12:t-o.at>FALL.calm_at?FALL.calm[1]:FALL.calm[0])*H);o.vx*=f;o.vy*=f;o.x+=o.vx*H;o.y+=o.vy*H;}
+  for(let it=0;it<12;it++){
+   for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++){const a=on[i],b=on[j],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-6,o=a.r+b.r+g-L;if(o<=0)continue;const ux=dx/L,uy=dy/L,wa=1/a.r**2,wb=1/b.r**2,W=wa+wb;
+     a.x-=ux*o*wa/W;a.y-=uy*o*wa/W;b.x+=ux*o*wb/W;b.y+=uy*o*wb/W;const v=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(v<0){const q=bounce(0,ux,uy,v)/W;a.vx-=ux*q*wa;a.vy-=uy*q*wa;b.vx+=ux*q*wb;b.vy+=uy*q*wb}}
+   for(const o of on){for(const c of stand){const dx=o.x-c.x,dy=o.y-c.y,L=Math.hypot(dx,dy),e=o.r+c.r+g-L;if(e>0){const ux=dx/L,uy=dy/L;o.x+=ux*e;o.y+=uy*e;const v=o.vx*ux+o.vy*uy;if(v<0){const q=bounce(0,ux,uy,v);o.vx+=ux*q;o.vy+=uy*q}}}
+    if(o.inside){const L=Math.hypot(o.x,o.y),e=L-(1-o.r-g*1.5);if(e>0){const ux=o.x/L,uy=o.y/L;o.x-=ux*e;o.y-=uy*e;const v=o.vx*ux+o.vy*uy;if(v>0){const q=bounce(0,ux,uy,-v);o.vx-=ux*q;o.vy-=uy*q}}}
+    hold(o,t)}}
+  const now=all.map(o=>[o.x,o.y]),was=path[path.length-1];now.forEach((q,i)=>top=Math.max(top,Math.hypot(q[0]-was[i][0],q[1]-was[i][1])/H));path.push(now);quiet=on.length===all.length&&top<.05?quiet+H:0}
+ return path}
+const place=k=>{if(k.fixed)return k.fixed;if(k.arc)return{...arcOf(),d:ARC.peek};if(k.from)return go?.out&&k.p?.kids[0]&&!k.p.kids[0].from?place(k.p.kids[0]):k.from==='act'?(go?.from?.low?arcOf():go?.from?.side?.fixed||{x:.3,y:.9,r:.16}):{x:0,y:-.55,r:.2};const [px,py]=fall(k.up).at(k,1),s=shape(k);return{x:px,y:py,r:s.r,d:s.d}};
+// ---------- the film from one screen to the next: one move, z from 0, the screen A, to 1, the screen B that one of A's circles leads to. Going back is the same film the other way round.
+// (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in")
+// B comes from exactly where its circle shows and grows, on top; A gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, B's edge, so
+// that nothing ever shows between them: it starts as the edge of B's circle, straightens as that circle grows past the glass, and ends as the edge of A's arc.
+// Everything else goes at the same time: A's other circles leave, B's come in, and all of it comes to rest in the same frame.
+const TIME={move:1.28,edge:.32},PART={turn:.12,round:.46,flat:.82,leave:.5,edge:.5,drop:.38}; // s: a move; a changed setting. Parts of a move: when the line starts to turn; until when it is B's round edge, and from when A's; by when A's edge circles are out; when B's edge circles, and the ones inside it, start to come in
+// the line: direction a from the middle, how far out it stands there, d, and how round it is, k: B is a disc of 1/k behind it, or, below 0, A one of -1/k in front of it
+function line(B,z){const b=place(B),q=arcOf(),m=Math.hypot(b.x,b.y),a1=Math.atan2(q.y,q.x),a0=m<.001?a1:Math.atan2(-b.y,-b.x),L=Math.hypot(q.x,q.y),k=z<PART.round?lerp(1/b.r,.9,z/PART.round):lerp(.9,-1/q.r,soft((z-PART.round)/(PART.flat-PART.round)));
+ return{a:a0+wrap(a1-a0)*soft((z-PART.turn)/(1-PART.turn)),d:lerp(b.r-m,L-q.r,z),k:Math.abs(k)<.003?(k<0?-.003:.003):k,a1,q}}
+
+// ---------- drawing
+const c=document.getElementById('c'),x=c.getContext('2d'),box=document.getElementById('s'),TAU=Math.PI*2;
+// writing is always set at 100 px and scaled, because browsers round fonts of a fraction of a pixel
+const FONT='600 100px Inter,system-ui,sans-serif',wide=s=>{x.font=FONT;return x.measureText(s).width/100};
+const write=(w,X,Y,f)=>{x.save();x.translate(X,Y);x.scale(f/100,f/100);x.fillText(w,0,0);x.restore()};
+// where a button's name goes: the break, place and size that keep it clear of its circle's edge and the glass's
+const fits=new Map();
+function fit(n,two){const key=size+' '+n.id,b=place(n);if(fits.has(key))return fits.get(key);let best={m:-9};
+ for(let f=.089;f>.054&&best.m<0;f-=.004)for(const lines of n.w.length>2?[two,[n.w.slice(0,1),n.w.slice(1)],[n.w.slice(0,2),n.w.slice(2)]]:[two]){
+  const W=Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=lines.length*f*.54,try1=(X,Y)=>{const g=.95-Math.hypot(Math.abs(X)+W,Math.abs(Y)+H),i=b.r-.03-Math.hypot(Math.abs(X-b.x)+W,Math.abs(Y-b.y)+H),m=Math.min(g,i);if(m>best.m)best={m,f,lines,mx:X-b.x,my:Y-b.y}};
+  if(!b.d)try1(b.x,b.y);else for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++)try1(b.x+i/20*b.r,b.y+j/20*b.r)}
+ fits.set(key,best);return best}
+// where a screen's own name (or his eyes) goes: as near the middle and as big as its circles leave room for
+const heads=new Map();
+function head(n,two){if(n.headAt)return{f:n.headAt[1],lines:[n.tw],mx:0,my:n.headAt[0]};const key=size+' '+n.id;if(heads.has(key))return heads.get(key);const ks=[...n.kids.map(place),...n.up?[arcOf()]:[]];let best;
+ for(const f of[.15,.13,.115,.1])for(const lines of n.home?[two]:two.length>1?[two,[n.tw]]:[two]){const W=n.home?.35:Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=n.home?.16:lines.length*f*.5;
+  for(const[X,Y]of SPOTS){const far=Math.min(...ks.map(k=>Math.hypot(Math.max(0,Math.abs(k.x-X)-W),Math.max(0,Math.abs(k.y-Y)-H))-k.r),.93-Math.hypot(Math.abs(X)+W,Math.abs(Y)+H));if(far>.05){best={f,lines,mx:X,my:Y};heads.set(key,best);return best}}}
+ best={f:.1,lines:[n.tw],mx:0,my:-.8};heads.set(key,best);return best}
+const SPOTS=[];for(let i=-14;i<=14;i++)for(let j=-20;j<=20;j++)SPOTS.push([i*.04,j*.04-.02]);SPOTS.sort((a,b)=>Math.hypot(a[0]*1.6,a[1])-Math.hypot(b[0]*1.6,b[1]));
+// where the name (or his eyes) goes in the arc back from n: upright, in the middle of the part that shows, and nearer the room it needs only when it
+// would come too close to an edge there
+const arcs=new Map();
+function middle(q){let X=0,Y=0,k=0;for(let i=-60;i<=60;i++)for(let j=-60;j<=60;j++){const a=i/60,b=j/60;if(a*a+b*b<1&&Math.hypot(a-q.x,b-q.y)<q.r){X+=a;Y+=b;k++}}return[X/k,Y/k]}
+function arcFit(m){const key=m.id;if(arcs.has(key))return arcs.get(key);const q=arcOf(),[cx,cy]=middle(q),mw=m.tw,two=mw.length>1?[mw.slice(0,-1),mw.slice(-1)]:[mw];let best={m:-9,v:-9};
+ for(let f=.083;f>.05&&best.m<0;f-=.003)for(const lines of m.home?[two]:mw.length>1?[[mw],two,[mw.slice(0,1),mw.slice(1)]]:[two]){
+  const e=m.home,w=e?.11*f/.083:Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,h=e?.05*f/.083:lines.length*f*.48;
+  const room=(X,Y)=>Math.min(.968-Math.hypot(Math.abs(X)+w,Math.abs(Y)+h),q.r-.012-Math.hypot(Math.abs(X-q.x)+w,Math.abs(Y-q.y)+h));
+  for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++){const X=cx+i*.01,Y=cy+j*.01,k=room(X,Y),v=Math.min(k,.03)-Math.hypot(i,j)*.001;
+   if(v>best.v)best={m:k,v,f,lines,e:.05*f/.083,mx:X-q.x,my:Y-q.y}}}
+ arcs.set(key,best);return best}
+const now=()=>({size}),at=(z,f)=>{if(!z)return f();const s=size;size=z.size;const v=f();size=s;return v}; // f as it is with the setting z
+// a name's words, each at its own place from the circle's middle, in one of three roles: 'title', 'button' or 'arc'
+function words(n,role,z){if(n.arc&&role==='button')role='arc';const nw=role==='button'?n.w:n.tw,two=nw.length>1?[nw.slice(0,-1),nw.slice(-1)]:[nw],{f,lines,mx,my}=at(z,()=>role==='title'?head(n,n.title||n.from?two:fit(n,two).lines):role==='arc'?arcFit(n):fit(n,two));
+ const pos=[];lines.forEach((l,i)=>{const sp=wide('a a')-2*wide('a'),ws=l.map(wide),tot=ws.reduce((a,b)=>a+b,0)+sp*(l.length-1);let X=-tot/2;ws.forEach(w=>{pos.push([(X+w/2)*f,(i-(lines.length-1)/2)*f*1.16]);X+=w+sp})});
+ return{f,pos,mid:[mx,my],rows:lines.length}}
+// ---------- his eyes. They follow the finger (or the mouse), then keep looking at what was touched last; back on Home that is the circle you come out of. With no touch for
+// LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js (Ofir 04:03: "they should follow your
+// touch, basically. But if you haven't touched anything, they should start wandering around")
+const HE=CIRCLE_FACE({on:()=>false}),LID=SHARED_STYLES.eyelids,LOOK={hold:6,near:1/3}; // hold: s, the app's own, which it had for a mouse only; near: closer than this they don't look all the way
+const look={x:-.7,y:-.7,tx:-.7,ty:-.7,next:0,blink:0,nextBlink:2.5},gaze={x:-.7,y:-.7},touch={x:0,y:0,down:false,idle:Infinity};
+const lookAt=(X,Y,down=false)=>Object.assign(touch,{x:X,y:Y,down,idle:0});
+const blinkNow=()=>{const all=LID.blink_down_ms+LID.blink_up_ms,gone=(1-look.blink)*all;return look.blink<=0?0:gone<LID.blink_down_ms?gone/LID.blink_down_ms:look.blink*all/LID.blink_up_ms};
+// where his eyes are on the screen n: in its middle or in its arc, or nowhere
+const eyesOn=n=>{if(n.home){const h=head(n,[n.w]);return[h.mx,h.my]}if(!n.p?.home)return null;const q=arcOf(),h=arcFit(n.p);return[q.x+h.mx,q.y+h.my]};
+function lookStep(dt,n,[cx,cy]){look.next-=dt;look.nextBlink-=dt;if(!touch.down&&!go)touch.idle+=dt;
+ if(G.up()&&!touch.down){const q=G.target();const dx=q[0]-cx,dy=q[1]-cy,d=Math.hypot(dx,dy)||1,f=Math.min(1,d/(1/3))/d;look.tx=dx*f;look.ty=dy*f;look.next=.4}
+ const to=(X,Y,near)=>{const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy)||1,f=Math.min(1,d/near)/d;look.tx=dx*f;look.ty=dy*f};
+ if(G.up()&&!touch.down);else if(touch.idle<LOOK.hold){to(touch.x,touch.y,LOOK.near);look.next=1.2}
+ else if(look.next<=0){const spots=[[-.7,-.7],[.7,-.7],[0,.9],[-.9,.2],[.9,.25],[0,0]],b=n.kids.length&&Math.random()<.45?place(n.kids[Math.floor(Math.random()*n.kids.length)]):null;
+  if(b)to(b.x,b.y,.001);else[look.tx,look.ty]=spots[Math.floor(Math.random()*spots.length)];look.next=1.2+Math.random()*2.4}
+ const q=Math.min(1,dt*9),g=1-Math.exp(-dt*24);look.x+=(look.tx-look.x)*q;look.y+=(look.ty-look.y)*q;gaze.x+=(look.x-gaze.x)*g;gaze.y+=(look.y-gaze.y)*g;
+ if(look.nextBlink<=0){look.blink=1;look.nextBlink=2.5+Math.random()*4}if(look.blink>0)look.blink=Math.max(0,look.blink-dt*1000/(LID.blink_down_ms+LID.blink_up_ms))}
+function disc(o,col){x.fillStyle=col;x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r),0,TAU);x.fill()}
+// Every circle is a thick coin with its own rounded edge, and nothing else's: what lies on top hides the shading of what is under it, the screen's own rim included
+// (Ofir 05:51: "once there is a circle above a circle, it should hide the shading from the lower circle"). So a circle's shade is laid right after its color, before anything on it
+const DOME=3; // Display > Dome, as the app starts. How wide the edge is: SHARED_STYLES.dome.edge, one number for every circle
+// an arc is a very big circle, so 7.5% of its own width would be nearly all of it that shows, with the highlight right through its name: its edge is as wide as that of the circles at the sides, 16 px
+const rimOf=r=>r<=.75?0:r<=1.05?.1:r<=1.9?.0626:.035;
+const shade=(o,col,much=1)=>{if(!DOME||much<=0)return;x.save();x.globalAlpha*=much;CIRCLE_DOME.edge(x,o.x,o.y,o.r,col,DOME,o===GLASS,0,o===GLASS?0:rimOf(o.r));x.restore()};
+const coin=(o,col)=>{disc(o,col);shade(o,col)},GLASS={x:0,y:0,r:1};
+function name(n,o,r0,r1,t,was){ // its name in the circle o, on the way from role r0 to role r1, or from the setting was
+ if(n.toggle)return toggle(n,o);
+ if(n.home){const e=q=>{const h=q==='arc'?arcFit(n):head(n,[n.w]);return[h.mx,h.my,q==='arc'?h.e:.15]},A=at(was,()=>e(r0)),B=e(r1),b=[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];
+  if(G.n===n&&(r0==='title'||r1==='title'))return him(n,o,b);if(r0==='arc'&&r1==='arc'&&G.n?.p===n&&G.hides)return; // he is out of the arc
+  eyes(o.x+b[0],o.y+b[1],b[2],n.i,n.c);return}
+ const seen=(r0==='title'||r1==='title')&&G.n===n?Math.min(cl(1-G.room.x*1.6),cl(1-G.u.x*4),n.low?cl(1-st.open*2):1):1; // while he speaks he stands in the name's place
+ if(n.bare&&r0==='title'&&r1==='title')return;
+ if(r0===r1||!n.title&&!n.bare)return put(n,o,r0,r1,t,was,seen);
+ // from the words on the button to the name of the screen, which are not the same: the one goes, the other comes
+ const k=r0==='button'?t:1,late=r0==='button'?cl(k*2-1):1;if(r0==='button'&&k<.5)put(n,o,'button','button',0,was,cl(1-k*2));if(late>0&&!(n.bare&&r1==='title'))put(n,r0==='button'?{x:o.x*(1-k),y:o.y*(1-k)}:o,r0==='button'?'title':r0,r1,r0==='button'?0:t,was,late*seen)}
+function put(n,o,r0,r1,t,was,a){if(a<=0)return;const A=words(n,r0,was),B=words(n,r1),f=lerp(A.f,B.f,t),X=lerp(A.mid[0],B.mid[0],t),Y=lerp(A.mid[1],B.mid[1],t);x.save();x.globalAlpha*=a;x.font=FONT;x.fillStyle=n.i;x.textAlign='center';x.textBaseline='middle';
+ const first=soft(t*2),then=soft(t*1.6-.6),[down,along]=B.rows<A.rows?[then,first]:[first,then];
+ (r0==='button'?n.w:n.tw).forEach((w,i)=>write(w,o.x+X+lerp(A.pos[i][0]/A.f,B.pos[i][0]/B.f,along)*f,o.y+Y+lerp(A.pos[i][1]/A.f,B.pos[i][1]/B.f,down)*f,f));x.restore()}
+function toggle(n,o){x.font=FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=n.i;write(n.t,o.x,o.y-.05,.092);x.save();x.globalAlpha*=.75;write(guideOn?'On':'Off',o.x,o.y+.07,.075);x.restore()}
+// a button: at rest at its place; one that lies inside is a below 1 into its fall, one at the edge has pushed in by e
+function kid(k,a=1,e=1){const b=place(k);let X=b.x,Y=b.y;if(k.size){[X,Y]=fall(k.up).at(k,a);if(!puck)Y-=1.8*(1-soft(a/.3))}else if(e<1){const m=Math.hypot(b.x,b.y),d=lerp((puck?1.04:2.7)+b.r,m,soft(e))/m;X*=d;Y*=d}
+ const o={x:X,y:Y,r:b.r};coin(o,k.c);name(k,o,'button','button',0)}
+// the arc back on the screen n, hid of the way outside. Home has none (Ofir 03:30: "The eyes are what we need")
+const GAP=.08,wait=()=>puck?GAP:3.2; // how far outside the glass an arc waits; seen from around, out of sight
+const back=(n,hid=0)=>{const m=n.low||n.p;if(n.side&&hid<1)kid(n.side,1,1-hid);if(!m)return;const q=arcOf(hid*(ARC.peek+wait()));coin(q,m.c);name(m,q,'arc','arc',0)};
+// a whole screen at rest, seen from o
+const inside=(n,much=1)=>{disc({x:0,y:0,r:puck?1.01:1},n.c);shade(GLASS,n.c,much)}; // a hair past the glass, so that its soft edge pixels never let what is behind it through as a line
+function screen(n,o,skip){x.save();x.translate(o.x,o.y);x.scale(o.r,o.r);inside(n);name(n,{x:0,y:0,r:1},'title','title',0);edge(n,1,skip);for(const k of n.kids)if(k!==skip&&k.size)kid(k);BODY[n.body]?.(n,1);over(n);x.restore()}
+function edge(n,e,skip){back(n,1-soft(e));for(const k of n.kids)if(k!==skip&&!k.size)kid(k,1,e)}
+// the move from A to B at z. Seen from around, the circles are drawn once more under the glass, whole, as they lie out there
+function film(A,B,z){if(B.arc||B.from&&!go.out)return cover(A,B,z);if(!puck)half(A,B,z,true);x.save();x.beginPath();x.arc(0,0,puck?1.02:1,0,TAU);x.clip();half(A,B,z,false);x.restore()}
+function half(A,B,z,out){const b=place(B),{a,d,k,a1,q}=line(B,z),ux=Math.cos(a),uy=Math.sin(a),R=1/Math.abs(k),mid=(1+Math.hypot(q.x,q.y)-q.r)/2,t=1-(1-z)*(1-z),far=Math.hypot(q.x,q.y);
+ const edgeOf=k>0?{x:ux*(d-R),y:uy*(d-R),r:R}:{x:ux*(d+R),y:uy*(d+R),r:R},newer=out?{x:b.x*(1-z),y:b.y*(1-z),r:lerp(b.r,1,z)}:edgeOf,older=out?{x:ux*far*z,y:uy*far*z,r:lerp(1,q.r,z)}:edgeOf;
+ // A: its color, its own shade, from the screen's to the arc's, its name on the way to its place in the arc, and its other circles on their way out
+ const old=()=>{const o={x:ux*mid*t+(q.x-Math.cos(a1)*mid)*t,y:uy*mid*t+(q.y-Math.sin(a1)*mid)*t};if(k>0&&!out){inside(A,1-soft(z*1.5))}else{disc(older,A.c);if(!out&&z<.67)shade(GLASS,A.c,1-soft(z*1.5));shade(older,A.c,out?1:soft(-k*q.r))}
+  if(out&&z>.5)return;name(A,o,'title','arc',t);if(A.body&&z<.4){x.save();x.translate(o.x,o.y);BODY[A.body]?.(A,1-z/.4);x.restore()}back(A,soft(z/PART.leave));const go=2.6*z*Math.sqrt(z);for(const j of A.kids)if(j!==B){if(j.size){x.save();x.translate(ux*go,uy*go);kid(j);x.restore()}else if(z<PART.leave)kid(j,1,1-z/PART.leave)}over(A,o)};
+ // B: the same: its own edge, one look all the way, gets as big as the glass
+ const fresh=()=>{if(k>0||out)disc(newer,B.c);else inside(B,0);if(newer.r<4&&(k>0||out))shade(newer,B.c,out?1:soft((k-.25)/.6));if(!out)shade(GLASS,B.c,soft((z-.3)/.5));
+  name(B,{x:b.x*(1-z),y:b.y*(1-z),r:b.r},'button','title',z);for(const j of B.kids){const e=(z-(j.size?PART.drop:PART.edge))/(1-(j.size?PART.drop:PART.edge));if(e>0)kid(j,e,e)}if(B.body&&z>.6)BODY[B.body]?.(B,(z-.6)/.4);over(B)};
+ const within=(o,f)=>{x.save();if(!out){x.beginPath();x.arc(o.x,o.y,o.r,0,TAU);x.clip()}f();x.restore()};
+ if(k>0){old();within(newer,fresh)}else{fresh();within(older,old)}}
+// a screen that a button in the arc opens, or that comes by itself: it grows from there over the old one, and what is on it comes in
+function cover(A,B,z){screen(A,GLASS);if(z<=0)return;const b=place(B),g=soft(z/.62),o={x:b.x*(1-g),y:b.y*(1-g),r:lerp(b.r*(B.from==='act'||B.arc?1:.2),1.02,g)};x.save();x.beginPath();x.arc(o.x,o.y,o.r,0,TAU);x.clip();inside(B,0);const was=B.arc?B:B.from==='act'?A.low||A.side:null;if(was&&z<.3){x.save();x.globalAlpha*=1-soft(z/.3);x.fillStyle=was.c;x.fillRect(-2,-2,4,4);put(was,o,was.fixed?'button':'arc',was.fixed?'button':'arc',0,null,1);x.restore()}shade(o,B.c,1-g);shade(GLASS,B.c,g);
+ const e=soft((z-.5)/.5);if(e>0){x.save();x.globalAlpha*=e;if(!B.home&&!B.bare)put(B,GLASS,'title','title',0,null,1);if(B.home)name(B,GLASS,'title','title',0);BODY[B.body]?.(B,1);x.restore();back(B,1-e);for(const k of B.kids)kid(k,e,e)}x.restore()}
+// a setting changed: everything on the screen n glides from where it stood with the settings was to where it stands now
+function resize(n,was,t){const mix=f=>{const a=at(was,f),b=f();return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),r:lerp(a.r,b.r,t)}};inside(n);name(n,GLASS,'title','title',t,was);
+ const put=(k,f,role)=>{const o=mix(f);if(k.mul&&role==='button'){const p=at(was,f),q=f(),u=Math.atan2(p.y,p.x),w=u+wrap(Math.atan2(q.y,q.x)-u)*t,d=lerp(Math.hypot(p.x,p.y),Math.hypot(q.x,q.y),t);o.x=Math.cos(w)*d;o.y=Math.sin(w)*d} /* one at the edge goes along the rim */coin(o,k.c);name(k,o,role,role,t,was)};for(const k of n.kids)put(k,()=>place(k),'button');
+ back(n)}
+let go=null; // {from, to, s, out, was}; out: on the way back; was: the settings before, when only those change
+function paint(){const dpr=Math.min(3,window.devicePixelRatio||1),W=Math.max(1,Math.round(box.clientWidth*dpr));if(c.width!==W||c.height!==W)c.width=c.height=W;
+ const R=W*(puck?.5:.27);x.setTransform(1,0,0,1,0,0);x.fillStyle=SPACE;x.fillRect(0,0,W,W);x.setTransform(R,0,0,R,W/2,W*(puck?.5:.42));
+ if(intro)introDraw();else if(go?.was)resize(here,go.was,soft(go.s-1));else if(go)(go.out?film(go.to,go.from,1-go.s):film(go.from,go.to,go.s));else screen(here,GLASS);over(null);
+ if(!puck){x.strokeStyle='#0F1626';x.lineWidth=.045;x.beginPath();x.arc(0,0,1.022,0,TAU);x.stroke()}}
+
+// ---------- moving
+const still=matchMedia('(prefers-reduced-motion: reduce)');let anim=null,queue=[],raf=0,last=0;
+// each part of the film starts and ends gently; v is the finger's pace when it lets go, so the circle carries on from it
+function runTo(to,v=0){const parts=[];for(let c=go.s;c!==to;){const n=to>c?Math.min(to,Math.floor(c+1)):Math.max(to,Math.ceil(c-1)),d=n-c,late=!!go.was,D=(late?TIME.edge:TIME.move)*Math.max(.35,Math.sqrt(Math.abs(d)));
+  parts.push({c,d,D,late,v:v*d>0&&!parts.length?Math.sign(d)*Math.min(3*Math.abs(d),Math.abs(v*D)):0});c=n}
+ anim={parts,t:0,to,rate:1};last=performance.now();targets();if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;if(!anim)return;const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
+ if(queue.length)anim.rate+=(1.8-anim.rate)*Math.min(1,dt*8); // another tap waits: it hurries softly, never jumps
+ let q=anim.parts[0];anim.t+=dt*anim.rate/(q?.D||1);
+ if(q&&anim.t>=1){anim.t=(anim.t-1)*q.D/(anim.parts[1]?.D||1);anim.parts.shift();q=anim.parts[0]}
+ if(!q||still.matches)return done();
+ const t=anim.t;go.s=q.late?q.c+q.d*t:q.c+q.d*t*t*(3-2*t)+q.v*t*(1-t)*(1-t);paint();raf=requestAnimationFrame(frame)}
+function done(){const was=here,go0=go;here=anim.to?go.to:go.from;go=anim=null;if(here!==was){if(here.home&&go0?.out)homeAt=performance.now();arrive()}paint();while(queue.length)if(queue.shift()())return;targets()}
+// coming home, he looks at the circle you come out of
+const homeward=()=>{if(go.out&&go.to.home){const b=place(go.from);lookAt(b.x,b.y)}};
+const travel=(k,out)=>{if(k?.toggle)return flip();if(go||!k&&!here.p)return false;leave(out?here.p:k);go={from:here,to:out?here.p:k,s:0,out};homeward();runTo(1);return true};
+// a tap during a move counts only once the screen it leads to can be seen, so a double tap doesn't go two screens
+const landed=()=>!anim||go.was||(anim.to?go.s>.6:go.s<.2);
+
+// ---------- finger
+let ptr=null;
+const pos=e=>{const r=box.getBoundingClientRect(),R=r.width*(puck?.5:.27);return[(e.clientX-r.left-r.width/2)/R,(e.clientY-r.top-r.height*(puck?.5:.42))/R]};
+// on every other screen the bottom arc is Back: for a moment after Back has led Home, Settings takes no press there, so that one press of Back too many doesn't open it
+let homeAt=-1e9;const PAUSE=800;
+function hit(X,Y){let best=null,bd=.09;const t=(o,v)=>{const d=Math.hypot(X-o.x,Y-o.y)-o.r;if(d<bd){bd=d;best=v}};
+ const q=arcOf();if(here.side)t(place(here.side),here.low?{out:true}:{act:true});if(here.low)t(q,{act:true});else if(here.p)t(q,{out:true});for(const k of here.kids){const b=place(k);t(b,{k})}return best?.k?.arc&&performance.now()-homeAt<PAUSE?{wait:true}:best}
+// which circle a drag pulls: the one under the finger, or the one the drag brings in
+function pulled(X,Y,dx,dy){const L=Math.hypot(dx,dy),u=[dx/L,dy/L],way=k=>{const b=place(k),m=Math.hypot(b.x,b.y);return m<.2?u:[-b.x/m,-b.y/m]},dot=w=>u[0]*w[0]+u[1]*w[1];
+ const home=SWIPE,make=(k,w)=>({k,out:!k,w,len:k?Math.max(.7,Math.hypot(place(k).x,place(k).y)):Math.hypot(arcOf().x,arcOf().y)}),h=hit(X,Y);
+ if(h?.act||h?.wait)return null;if(here.list&&!h?.out)return null;if(h&&!h.k?.toggle){const w=h.out?home:way(h.k),q=h.out?1:Math.hypot(place(h.k).x,place(h.k).y)<.2?.5:dot(w); // away from the arc it is Back, also when it starts on a button
+  if(!h.out&&here.p&&dot(home)>.88&&dot(home)>q)return make(null,home);if(dot(w)>.35)return make(h.k,w)}
+ let best=null,bd=.88;if(here.p&&dot(home)>bd){bd=dot(home);best=make(null,home)}
+ for(const k of here.kids)if(!k.size){const w=way(k),d=dot(w);if(d>bd){bd=d;best=make(k,w)}}return best}
+const tap=(X,Y)=>{if(intro){closeIntro();return true}const h=hit(X,Y);if(h?.wait)return true;if(h?.act)return here.act.hold?false:travel(here.act.to);if(h)return travel(h.k,!!h.out);return poke()};
+box.addEventListener('pointerdown',e=>{if(ptr||e.button>0)return;const [X,Y]=pos(e);if(intro){closeIntro();return}ptr={id:e.pointerId,X,Y,x:X,y:Y,t:performance.now(),v:0,ok:landed()};if(!go&&here.act?.hold&&hit(X,Y)?.act){ptr.hold=true;st.held=true}try{box.setPointerCapture(e.pointerId)}catch{}});
+box.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;const [X,Y]=pos(e),now=performance.now();ptr.x=X;ptr.y=Y;let d=ptr.drag;
+ if(anim||ptr.hold)return;if(here.list&&!d&&(ptr.scroll||hit(ptr.X,ptr.Y)==null&&Math.abs(Y-ptr.Y)>.05)){if(ptr.scroll!=null)scroll(Y-ptr.scroll,(now-ptr.t)/1000);ptr.scroll=Y;ptr.t=now;return}
+ if(!d){const dx=X-ptr.X,dy=Y-ptr.Y;if(ptr.no||Math.hypot(dx,dy)<.06)return;d=pulled(ptr.X,ptr.Y,dx,dy);if(!d){ptr.no=true;return}ptr.drag=d;d.X=X;d.Y=Y;go={from:here,to:d.out?here.p:d.k,s:0,out:d.out};leave();ptr.t=now;targets()}
+ const p=cl(((X-d.X)*d.w[0]+(Y-d.Y)*d.w[1])/d.len),s=Math.min(p,.999),dt=Math.max(.004,(now-ptr.t)/1000);ptr.v=lerp(ptr.v,(s-go.s)/dt,.6);d.v=lerp(d.v||0,(p-(d.p||0))/dt,.6);ptr.t=now;go.s=s;d.p=p;paint()});
+function up(e,lost){if(!ptr||e.pointerId!==ptr.id)return;const q=ptr;ptr=null;st.held=false;if(q.hold||q.scroll!=null)return;
+ if(q.drag){const d=q.drag,held=performance.now()-q.t>90,flick=held?0:d.v||0,yes=!lost&&(flick>(d.out?.6:1.1)||(d.p||0)>(d.out?.25:.33)&&flick>-.5);if(yes)homeward();return runTo(yes?1:0,held?0:cl(q.v,-6,6))}
+ if(lost)return;const dx=q.x-q.X,dy=q.y-q.Y,L=Math.hypot(dx,dy);
+ const act=()=>L<.1?tap(q.X,q.Y):!q.no&&(d=>d?travel(d.k,d.out):false)(pulled(q.X,q.Y,dx,dy));
+ if(anim){if(q.ok&&queue.length<4)queue.push(act)}else act()}
+box.addEventListener('pointerup',e=>up(e));box.addEventListener('pointercancel',e=>up(e,true));
+box.addEventListener('lostpointercapture',e=>up(e,true));box.addEventListener('contextmenu',e=>e.preventDefault());
+
+// his eyes see every touch on the page, and the mouse as it moves
+for(const t of['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(t,e=>{if(t==='pointermove'&&e.pointerType!=='mouse'&&!touch.down)return;const down=t==='pointerdown'||t==='pointermove'&&touch.down;
+ if(t==='pointerup'||t==='pointercancel'){touch.down=false;touch.idle=0}else lookAt(...pos(e),down)},true);
+let eyesAt=0,seenAt=[0,0,0];
+function alive(now){requestAnimationFrame(alive);const dt=Math.min(.04,Math.max(0,(now-eyesAt)/1000)),n=go?go.to:here,at0=eyesOn(n);let at=G.up()?[0,G.place()[1]]:at0;eyesAt=now;if(!at)at=[0,-.6];if(st.still)return;
+ lookStep(dt,n,at);const busy=G.step(dt);if(!anim&&(busy||Math.hypot(gaze.x-seenAt[0],gaze.y-seenAt[1])>.002||look.blink!==seenAt[2])){seenAt=[gaze.x,gaze.y,look.blink];paint()}}
+
+// real buttons under the drawing, for the keyboard and screen readers; a finger is handled above
+function targets(){if(intro)return;const old=box.contains(document.activeElement);box.querySelectorAll('button').forEach(b=>b.remove());if(go)return;
+ box.setAttribute('aria-label',here.name);const R=puck?50:27,cy=puck?50:42,add=(t,X,Y,r,f)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t);b.style.cssText=`left:${50+X*R}%;top:${cy+Y*R}%;width:${r*2*R}%;height:${r*2*R}%`;b.onclick=e=>{if(!e.detail&&!anim)f()};box.append(b);return b};let first=null;
+ for(const k of here.kids){const b=place(k);if(k.toggle){add(k.t,b.x,b.y,b.r,()=>flip()).setAttribute('aria-pressed',guideOn);continue}const m=b.d?(1-b.d/2)/Math.hypot(b.x,b.y):1;first=add(k.t,b.x*m,b.y*m,b.d?b.d/2:b.r,()=>travel(k,false))&&first}
+ const s=here.side&&{X:Math.sign(here.side.fixed.x)*.85,Y:SIDE.y};if(here.p)here.low?add(here.side.t,s.X,s.Y,.15,()=>travel(null,true)):add('Back to '+here.p.name,0,.86,.133,()=>travel(null,true));if(here.act)here.low?add(here.act.t,0,.86,.133,()=>travel(here.act.to)):add(here.act.t,s.X,s.Y,.15,()=>travel(here.act.to));if(old)box.querySelector('button')?.focus({preventScroll:true})}
+
+// ---------- the opening on the first screen. Up to the moment that the ring is the screen's edge it is the puck's own (shared/styles.js opening, 1.1.425), drawn here in short.
+// New (Ofir 2026-12-26 08:11: "the circles should... do their animation, and then like be like clearly on the screen, and then go and slide grow and slide into their position...
+// if you've seen them come into view as a circle, which are then pushed out to the side and kind of snap onto the sides, then you know these are circles"): the three balls grow into
+// whole circles with their names, stand there for a moment, and then each one grows, slides to its side and snaps in. Then his eyes come up. Lengths are px, times seconds
+const OPEN={ring:.9,drop:.7,grow:2.3,rate:[12,12.7],pull:1100,r0:74,ball:14,swell:34,split:[.65,1.25],slide:.55,from:.35,
+ whole:[[-84,-38,76],[84,-38,76],[0,79,60]],come:.95,stand:1.1,go:.6,apart:.2,over:.1,snap:.42}; // whole: where each circle stands whole, x y r; come: to there; stand: how long; go: out to its side, one after another, apart; over: this much too far before it snaps back, in snap
+let intro=null;
+const mixed=(a,b,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')};
+const openIntro=()=>{intro={t:0,ring:OPEN.r0,on:false,end:0,b:[{x:0,y:-215,vx:0,vy:0,r:OPEN.ball,s:1}],from:null}};
+function introStep(dt){const O=OPEN,I=intro;for(let q=dt;q>1e-6;q-=1/240){const h=Math.min(1/240,q);I.t+=h;const t=I.t,m=I.b[0],g=t-O.grow;if(I.end)continue;
+  if(g<0){if(t>O.drop&&!I.on){m.vy+=O.pull*h;m.y+=m.vy*h;if(m.y>-O.r0&&m.vy>0){m.y=-O.r0;if(m.vy<70){m.vy=0;I.on=true}else m.vy*=-.28}}continue}
+  if(!m.in){m.in=true;m.vx=70;m.vy=60}I.ring=O.r0+O.rate[0]*g+O.rate[1]*g*g;m.r=O.ball+O.swell*(.5-.5*Math.cos(Math.min(1,g/2.4)*TAU));
+  O.split.forEach((s,i)=>{if(g>=s&&!I.b[i+1])I.b[i+1]={x:m.x,y:m.y,vx:i?-80:80,vy:-60,r:13,s:O.from,at:t}});
+  for(const b of I.b){if(b.at)b.s=lerp(O.from,1,soft((t-b.at)/O.slide));b.vy+=O.pull*.45*h;b.x+=b.vx*h;b.y+=b.vy*h;const L=Math.hypot(b.x,b.y),lim=I.ring-4.5-b.r;if(L>lim&&g>.18){const ux=b.x/L,uy=b.y/L,v=b.vx*ux+b.vy*uy;b.x=ux*lim;b.y=uy*lim;if(v>0){b.vx-=1.72*v*ux;b.vy-=1.72*v*uy}}}
+  for(let i=0;i<I.b.length;i++)for(let j=i+1;j<I.b.length;j++){const a=I.b[i],b=I.b[j];if(t-(b.at||0)<O.slide)continue;const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,o=a.r+b.r-L;if(o>0){const ux=dx/L,uy=dy/L,v=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;a.x-=ux*o/2;a.y-=uy*o/2;b.x+=ux*o/2;b.y+=uy*o/2;if(v<0){a.vx+=v*ux*.8;a.vy+=v*uy*.8;b.vx-=v*ux*.8;b.vy-=v*uy*.8}}}
+  if(I.ring>=180){I.end=t;I.from=[I.b[1],I.b[2],m].map(b=>[b.x,b.y,b.r*b.s])}}
+ const all=OPEN.come+OPEN.stand+OPEN.apart*2+OPEN.go+OPEN.snap;if(I.end&&I.t-I.end>=all)closeIntro()}
+function closeIntro(){intro=null;arrive();if(!st.still){G.rise.x=1;G.rise.to=0;const s=scene;scene=(function*(){yield .75;yield* s||[]})()}targets()}
+function introDraw(){const O=OPEN,I=intro,n=HOME;inside(n);const line=(r,a)=>{x.strokeStyle=n.i;x.lineWidth=px(9);x.lineCap='round';x.beginPath();x.arc(0,0,px(r),-TAU/4,-TAU/4+TAU*a);x.stroke()};
+ if(!I.end){line(I.ring,soft(I.t/O.ring));I.b.slice().reverse().forEach(b=>{const i=I.b.indexOf(b);coin({x:px(b.x),y:px(b.y),r:px(b.r*b.s)},i?n.kids[i-1].c:n.i)});return}
+ const t=I.t-I.end;if(t<.3)line(180+t*40,1);
+ n.kids.map((k,i)=>i).reverse().forEach(i=>{const k=n.kids[i],F=I.from[i],W=O.whole[i],e=place(k),u=soft(t/O.come),v=(t-O.come-O.stand-i*O.apart)/O.go;let X=lerp(F[0],W[0],u),Y=lerp(F[1],W[1],u),r=lerp(F[2],W[2],u),out=0;
+  if(v>0){const w=(v-1)*O.go/O.snap;out=v<1?v*v*(1.35-.35*v):w<1?1+O.over*Math.sin(Math.PI*w)*(1-w)*1.6:1;X=lerp(X,e.x*180,out);Y=lerp(Y,e.y*180,out);r=lerp(r,e.r*180,soft(v))}
+  const o={x:px(X),y:px(Y),r:px(r)};coin(o,i===2?mixed(n.i,k.c,u):k.c);const f=k.arc?arcFit(k):fit(k,k.w.length>1?[k.w.slice(0,-1),k.w.slice(-1)]:[k.w]),q=cl(out),a=cl((t-.45)/.35);if(a<=0)return;
+  x.save();x.globalAlpha*=a;x.font=FONT;x.fillStyle=k.i;x.textAlign='center';x.textBaseline='middle';const s=lerp(px(W[2]*.27),f.f,q);f.lines.forEach((l,j)=>write(l.join(' '),o.x+f.mx*q,o.y+f.my*q+(j-(f.lines.length-1)/2)*s*1.16,s));x.restore()})}
+
+// ---------- the page
+let moment=0;const shows=[],show=()=>shows.forEach(f=>f());
+function pick(id,list,get,set){const el=document.getElementById(id),bs=list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{set(v);show()};el.append(b);return[v,b]});shows.push(()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',v===get())));show()}
+pick('moment',[[0,'The first screen'],[1,'Make a wallet'],[2,'Sign a payment'],[3,'It can\u2019t hear your phone'],[4,'Check before you sign']],()=>moment,v=>{moment=v;jump(v)});
+pick('dark',[[false,'Dark'],[true,'Light']],()=>light,v=>{setLight(v);paint()});
+const see=()=>here===check?paint():(moment=4,jump(4));
+pick('long',[[42,'Bitcoin, today\u2019s kind'],[34,'Bitcoin, older kind'],[62,'Bitcoin, longest kind']],()=>long,v=>{long=v;see()});
+pick('guide',[[false,'Off'],[true,'On']],()=>guideOn,v=>{flip(v);if(!intro)arrive()});
+pick('voice',[[false,'Words only'],[true,'Mumble too']],()=>voice,v=>{voice=v;if(v&&!go&&!intro&&guideOn)arrive();else hush()});
+document.getElementById('again').onclick=()=>{if(go)return;if(intro)return closeIntro();if(!guideOn)flip(true);arrive()};
+st.still=still.matches;
+new ResizeObserver(()=>paint()).observe(box);
+if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{for(const m of[fits,heads,arcs,spots,cuts])m.clear();paint()}).catch(()=>{});
+(function warm(l){const k=l.shift();if(k){shade({x:9,y:9,r:.1},k.c);x.save();x.globalAlpha=0;shade(GLASS,k.c);x.restore();setTimeout(warm,20,l)}})([HOME,HOME2,check,number,signed].flatMap(function all(n){return[n,...n.kids.flatMap(all)]}));
+const hot=window.claude?.hot,boot=d=>{if(d&&d.v>=2){moment=d.moment;guideOn=d.guide;voice=d.voice;setLight(!!d.light);show()}jump(moment);requestAnimationFrame(alive)};
+hot?.snapshot?.(()=>({v:5,moment,guide:guideOn,voice,light}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+requestAnimationFrame(()=>{const s=document.getElementById('set');s.scrollTop=document.getElementById('news').offsetTop-12});
+}
+</script></body></html>

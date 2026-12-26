@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: e18bb44c69b7dd4caf12691506622c031a749393d720e9047186f1f5372625cb */
+/* SHA-256 of shared/menu.js: 36105a6a7f94a02b7dc2c9bc49eb6b332b36567fc388d3f58a3503eeb99090c7 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -15,17 +15,17 @@ typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } m
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 0, .edge = 1.14f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe the puck", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .arc = true } };
-static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
+static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "guide", "Guide", 6, 0, { "Off", "On" } }, { "light", "Dark mode", 5, 1, { "On", "Off" } }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0, .edge = 1.00f }, { "rotation", "Rotation", 8, 1, .edge = 0.84f }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look" }, { "face", "Face", 3, 0, .edge = 0.76f }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
-#define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "shirt", "Shirt", NULL }, { "tie", "Tie", NULL }, { "jacket", "Jacket", NULL }, { "headphones", "Headphones", "ears" }, { "earphones", "Earphones", "ears" }, { "earbuds", "Earbuds", "ears" } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
-#define MENU_CHECKS_FACE_N 10
+#define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "tie", "Bow tie", NULL }, { "hat", "Hat", NULL }, { "headphones", "Headphones", NULL } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
+#define MENU_CHECKS_FACE_N 7
 static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "gravity", "Gravity", 4, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 9, MENU_I_settings }, { "display", "Display", 7, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 7, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
 #define MENU_SCREENS_N 12
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
@@ -53,9 +53,6 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_REMOVE "Remove"
 #define PAGE_WATCH_KEY "Watch key"
 #define PAGE_FACE "Face"
-#define PAGE_FALL "Fall time"
-#define PAGE_GRAVITY "Gravity"
-#define PAGE_ELASTICITY "Elasticity"
 #define PAGE_PALETTES "Palettes"
 #define PAGE_MAKE "Make one"
 #define PAGE_MYCOL "My colors"
@@ -81,13 +78,28 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_MNEM "Mnemonic phrase"
 #define PAGE_ADDRESS "Address"
 #define PAGE_HIDORDER "Your order"
+#define PAGE_HIDPOEM "The poem"
+#define PAGE_HIDKEEP "The order"
+#define PAGE_HIDTYPE "The poem"
+#define PAGE_HIDOPEN "The order"
 #define PAGE_SENDCHECK "Check it"
 #define PAGE_PUCKPAY "Sign on the puck"
+#define PAGE_PUCKSEED "Play to my puck"
 #define PAGE_REPLACE "Start another"
 #define PAGE_ON_PUCK "On this puck"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
 #define PAGE_READY "Sign a payment"
 #define PAGE_PAPER "Write on paper"
+/* in the middle of something: the screensaver never moves their circles */
+#define MENU_MIDDLE_N 29
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On this puck", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on the puck", "Play to my puck", "Sign a payment", "Start another", "Remove", "Private key", "Factory reset" };
+#define MENU_SETTINGS_INSIDE 1.00f
+#define MENU_APP_ADDRESS "puck.any.network"
+#define MENU_APP_CREATE "https://odotan.github.io/cards/#create"
+#define MENU_PHONE_SCAN "Scan this to make it on your phone"
+#define MENU_PHONE_BRING "Write it down, then bring it here"
+#define MENU_PHONE_SOUND "Seed by sound"
+#define MENU_PHONE_TYPE "Type the words"
 static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

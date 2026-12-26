@@ -1,27 +1,27 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: d11278886fc5eb72ebfae8265c645bbba5ad026adc9bff77ecaf1b933c923aa7 */
+/* SHA-256 of shared/settings.js: 4fc84ab05a7bd98cd396bc0ff6a267e3fa90e14fdefe6c119a1f60516ad8a49d */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
+#define SET_DEF_GUIDE 1
+#define SET_DEF_VIEW_SIZE 95
+#define SET_DEF_LIGHT 0
 #define SET_DEF_DOME 3
 #define SET_DEF_CIRCLE_SIZE 2
 #define SET_DEF_BROW 0
 #define SET_DEF_LASH 0
 #define SET_DEF_NOSE 0
 #define SET_DEF_MOUTH 0
-#define SET_DEF_SHIRT 0
 #define SET_DEF_TIE 0
-#define SET_DEF_JACKET 0
+#define SET_DEF_HAT 0
 #define SET_DEF_HEADPHONES 0
-#define SET_DEF_EARPHONES 0
-#define SET_DEF_EARBUDS 0
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50
 #define SET_DEF_ELASTIC 5
 #define SET_DEF_COINS 65535
-#define SET_DEF_TAPZOOM 30
+#define SET_DEF_TAPZOOM 100
 #define SET_DEF_DIM_ON 1
 #define SET_DEF_SLEEP_S 5
 #define SET_DEF_DIM_S 10

@@ -26,7 +26,7 @@ window.SHOW = (FACE, may, got) => {
 
   /* ---- where things are ---- */
   const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone', arch = () => Math.max(FACE.top(h()), CL.arch);
-  const GAP = 1.12;   // from the top of his head to the hat's brim over the headphones: the band, and a small clear gap (Ofir 06:50)
+  const GAP = CL.hat.over_band;   // from the top of his head to the hat's brim over the headphones: it covers the top of their band a little (Ofir 09:11)
   const crown = () => ears() ? arch() + GAP : on('brow') ? 2.4 : on('lash') ? 1.78 : 1.4, neckY = () => B.neck.x + B.oy.x * 1, eyeY = () => B.eye.x + B.oy.x + B.nod.x;
   const pivot = () => eyeY() + .25 * (neckY() - eyeY());   // his head leans round a point just under his eyes, so that they stay in the middle
   const turn = (x, y) => { const c = Math.cos(B.lean.x), s = Math.sin(B.lean.x), n = pivot(); return [B.ox.x + x * c - (y - n) * s, n + x * s + (y - n) * c]; };   
@@ -35,7 +35,7 @@ window.SHOW = (FACE, may, got) => {
   const HOLD = .35, phonesAt = () => ((R.y.x + L.y.x) / 2 - eyeY()) / B.e.x - HOLD;   // how far under his ears he holds the headphones
   const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') && !ears() ? 1 : 0);   // with the headphones on, the hat rests on their band (Ofir 06:13), whatever his brows do
   const seat = () => { const [x, y] = turn(0, eyeY() - (crown() + lift() - (ears() ? 0 : B.low.x) * (crown() + .1)) * B.e.x); return [x, y, B.lean.x + (hat.tilt || 0)]; };
-  const clear = () => seat()[1] - (ears() ? 2 * B.e.x * Math.abs(Math.sin(hat.r - B.lean.x - (hat.tilt || 0))) : 0);   // the lowest his hat goes over the headphones, higher when it is aslant
+  const clear = () => seat()[1];   // the lowest his hat goes over the headphones
   const RIM = 2.55, brim = side => () => { const e = B.e.x, c = Math.cos(hat.r), s = Math.sin(hat.r); return [hat.x + side * RIM * e * c + .1 * e * s, hat.y + side * RIM * e * s - .02 * e]; };
   // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face (Ofir 06:39), with a little more air when that is
   // Closer still since 07:40 (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
@@ -285,7 +285,7 @@ window.SHOW = (FACE, may, got) => {
     const e = B.e.x; x.save(); x.translate(hat.x, hat.y); x.rotate(hat.r); x.scale(e, e); x.lineJoin = x.lineCap = 'round';
     const dome = () => { x.beginPath(); x.moveTo(-1.72, -.06); x.bezierCurveTo(-1.62, -.7, -1.7, -1.85, 0, -1.85); x.bezierCurveTo(1.7, -1.85, 1.62, -.7, 1.72, -.06); }, rim = () => { x.beginPath(); x.moveTo(-2.52, -.2); x.quadraticCurveTo(0, .32, 2.52, -.2); };
     // the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him (Ofir 06:39)
-    x.fillStyle = DARK; dome(); x.fill(); rim(); x.fill();
+    x.fillStyle = page(x); dome(); x.fill(); rim(); x.fill();
     x.strokeStyle = INK; x.lineWidth = LINE; dome(); x.stroke(); rim(); x.stroke(); x.restore();
   }
   // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
@@ -306,22 +306,28 @@ window.SHOW = (FACE, may, got) => {
   function drawHand(x, H) {
     if (!on('hand') || H.y.x > 262 && !loose) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
     const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
-    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.fillStyle = DARK; x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e * (1 + (H.k.x - 1) * .4); x.stroke(); x.restore();
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.fillStyle = page(x); x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e * (1 + (H.k.x - 1) * .4); x.stroke(); x.restore();
   }
-  function draw(x, W) {
-    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); x.translate(B.shake.x, B.shake.x * .6);
+  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out
+  let page = () => DARK, seen = {};
+  function draw(x, W, o = {}) {
+    page = o.page || (() => DARK);
+    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); } x.translate(B.shake.x, B.shake.x * .6);
     const e = B.e.x, c = CL.px * e / 15, q = {}; for (const n in F) q[n] = F[n].x; q.tm = tm; if (ears()) for (const b of ['bl', 'br']) { q[b] = Math.min(q[b], on('lash') ? .3 : .5); q.tilt = Math.max(q.tilt, -.6); }   // his brows stay clear of the band
     for (const b of ['bl', 'br']) q[b] = Math.max(-.4, q[b]); q.mo = Math.max(0, q.mo); q.pr = Math.max(.2, q.pr); { const m = Math.hypot(q.px, q.py) * LOOK, room = .88 - q.pr; if (m > room) { q.px *= room / m; q.py *= room / m; } }   // his pupils stay inside, so the disc round them is never broken
     const b = tm > blinkAt ? Math.sin(cl((tm - blinkAt) / .22) * Math.PI) : 0; const hit = i => Math.sin(cl((tm - pulse[i]) / .2) * Math.PI); q.lid = cl(Math.max(q.lid, b, hit(0))); q.lidR = cl(Math.max(q.lidR, b, hit(1)));
+    seen = q;
     const n = neckY(), y = eyeY(), wear = FACE.wears(), body = wear.filter(p => p === 'tie'), head = wear.filter(p => !body.includes(p) && (p !== 'headphones' || phones === 'on')); const ox = B.ox.x;
-    const drawTie = () => { const m = tieY() + .48 * TIE.unit, f = B.flap.x; x.save(); x.translate(ox + B.tx.x, m + B.ty.x + 7 * f * Math.sin(tm * 13)); x.rotate(B.turn.x + f * .25 * Math.sin(tm * 5)); x.scale((1 - f * .75 * Math.abs(Math.sin(tm * 11))) * Math.max(.1, Math.abs(Math.cos(twirl))), 1); x.translate(0, -m); FACE.dress(x, 0, tieY(), TIE.unit, body, INK, DARK, DARK, y, TIE.line_e, h()); x.restore(); };
+    const drawTie = () => { const m = tieY() + .48 * TIE.unit, f = B.flap.x; x.save(); x.translate(ox + B.tx.x, m + B.ty.x + 7 * f * Math.sin(tm * 13)); x.rotate(B.turn.x + f * .25 * Math.sin(tm * 5)); x.scale((1 - f * .75 * Math.abs(Math.sin(tm * 11))) * Math.max(.1, Math.abs(Math.cos(twirl))), 1); x.translate(0, -m); FACE.dress(x, 0, tieY(), TIE.unit, body, INK, DARK, page(x), y, TIE.line_e, h()); x.restore(); };
     if (body.length && B.flap.x < .05) drawTie();
-    x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); if (head.length) FACE.dress(x, 0, n, c, head, INK, DARK, DARK, y, e, h()); FACE.draw(x, 0, y, e, q, h(), INK, DARK, DARK); if (phones === 'hand' && on('headphones')) FACE.dress(x, 0, n, c, ['headphones'], INK, DARK, DARK, y + phonesAt() * e, e, h()); x.restore();
+    x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); if (head.length) FACE.dress(x, 0, n, c, head, INK, DARK, page(x), y, e, h()); FACE.draw(x, 0, y, e, q, h(), INK, DARK, page(x)); if (phones === 'hand' && on('headphones')) FACE.dress(x, 0, n, c, ['headphones'], INK, DARK, page(x), y + phonesAt() * e, e, h()); x.restore();
     if (body.length && B.flap.x >= .05) drawTie(); if (bubble) { x.fillStyle = tone(bubble.c); x.beginPath(); x.arc(ox, mouthY() + bubble.r * .6, bubble.r, 0, TAU); x.fill(); }
     if (hat.is !== 'gone') drawHat(x); const dot = b => { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); }; for (const b of balls) if (b.is !== 'juggle') { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); } if (ball) { x.fillStyle = tone(ball.c); x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
     drawHand(x, L); drawHand(x, R); if (juggle) juggle.balls.forEach(dot); x.restore();   // what he juggles lies on his palms
   }
   return {
+    // out of the app's screen and back into it, with the same eyes: the pose they have now, taken over from the app's; and settled: he is where he belongs, with nothing still on its way
+    take(p) { for (const k in F) if (p[k] !== undefined) { F[k].x = p[k]; F[k].v = 0; } }, settled() { still(); }, get pose() { return seen; },
     step(dt) { if (!paused) for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n); }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); return [x, y, B.e.x]; }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
     // out of the show: only his eyes, as on Home; and into it from there, with his eyes already up

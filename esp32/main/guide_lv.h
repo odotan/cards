@@ -1,0 +1,8 @@
+#pragma once
+#include "lvgl.h"
+#include "guide.h"
+/* guide_lv.c: his words and his mouth on the glass. Every word is a label of its own that is shown once, and his mouth is one small object, so a word costs only its own few pixels.
+   His eyes stay ui.c's (him_put, him_look); this says where they go. */
+typedef struct { float x, y, r; } guide_circle;              /* px from the middle of the glass, y down: a circle his words keep clear of, where it stands while he speaks */
+void guide_lv_open(lv_obj_t *scr, lv_color_t ink, lv_color_t page, const guide_circle *c, int n);   /* right after guide_open: the screen, its two colours and its circles */
+bool guide_lv_draw(void);                                   /* after a guide_step that said true; true: his words need room that isn't there, and are left out */

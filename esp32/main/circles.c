@@ -123,10 +123,11 @@ void circles_settle(circle_at *c, int n, circle_fall *f) { TAKE(); find(c, n, f)
 #ifdef ESP_PLATFORM
 static struct { circle_at c[CIRCLES_MAX]; int n; volatile bool on; } soon;
 static void soon_task(void *x) { circle_fall f; circles_settle(soon.c, soon.n, &f); soon.on = false; vTaskDelete(NULL); }
-void circles_soon(const circle_at *c, int n) {
-    if (soon.on || !one || n > CIRCLES_MAX) return;
+bool circles_soon(const circle_at *c, int n) {
+    if (!one) one = xSemaphoreCreateMutex(); if (soon.on || !one || n > CIRCLES_MAX) return false;
     memcpy(soon.c, c, n * sizeof *c); soon.n = n; soon.on = true; if (xTaskCreatePinnedToCore(soon_task, "circles", 5120, NULL, 1, NULL, 1) != pdPASS) soon.on = false;
+    return soon.on;
 }
 #else
-void circles_soon(const circle_at *c, int n) { circle_at t[CIRCLES_MAX]; circle_fall f; memcpy(t, c, n * sizeof *c); circles_settle(t, n, &f); }
+bool circles_soon(const circle_at *c, int n) { circle_at t[CIRCLES_MAX]; circle_fall f; memcpy(t, c, n * sizeof *c); circles_settle(t, n, &f); return true; }
 #endif

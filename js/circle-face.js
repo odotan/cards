@@ -18,13 +18,13 @@ window.CIRCLE_FACE = api => {
   const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
   const wears = () => CL.parts.filter(q => api.on(q));
   // How far his head goes up from his eyes with what he has on it, where a hat's brim rests, where his neck is, how far down and how far out he goes: all in radii of an eye
-  const headTop = h => Math.max(top(h), CL.arch), seat = (h, on) => on.includes('headphones') ? headTop(h) + CL.hat.over_band : CL.hat[h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
+  const headTop = h => Math.max(top(h), CL.arch) + CL.rise, seat = (h, on) => on.includes('headphones') ? headTop(h) + CL.hat.over_band : CL.hat[h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
   const up = (h, on) => on.includes('hat') ? seat(h, on) + CL.hat.high : on.includes('headphones') ? headTop(h) + CL.crown : top(h);
   const neck = h => h.mouth ? CL.neck.mouth + (h.nose ? CL.neck.both : 0) : h.nose ? CL.neck.nose : CL.neck.eye;
   const down = (h, on) => on.includes('tie') ? neck(h) + CL.tie_high * CL.px / 15 : bottom(h), out = on => Math.max(F.apart + 1, ...on.map(q => CL.out[q] || 0));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that all of him fits. worn: he wears his things here, on the Face page, where he has more room
-  function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b)); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
+  function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b - (on.includes('headphones') ? CL.rise : 0))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
   /* His eyes are never flipped (Ofir 2026-12-26 09:22: "the pupils are white and the white is black"): the light one of the page's two colours is the ball, the dark one
      the pupil. On a light page the ball is a lighter tint of the page, never white, with a line round it in the ink that stops where the lid is */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };

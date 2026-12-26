@@ -32,6 +32,8 @@ o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeO
 o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
+// The app's Interaction is one page of rows since 1.1.431; until the puck has that page too, it keeps its four circles, each with a page of its own, as they were
+if (!Array.isArray(M.screens.interaction.items)) M.screens.interaction = { ...M.screens.interaction, items: [['inertia', 'Inertia', 'Citrus'], ['gravity', 'Gravity', 'Sage'], ['fall', 'Fall time', 'Glacier'], ['elasticity', 'Elasticity', 'Burgundy']].map(([id, label, look]) => ({ id, label, look: [look, false], on: ['web', 'puck'] })) };
 for (const [key, s] of Object.entries(M.screens)) {
   if (s.checks) { o.push(`#define MENU_CHECKS_${key.toUpperCase()} { ${s.checks.map(c => `{ ${q(c.key)}, ${q(c.label)}, ${c.group ? q(c.group) : 'NULL'} }`).join(', ')} }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */`); o.push(`#define MENU_CHECKS_${key.toUpperCase()}_N ${s.checks.length}`); }
   if (!Array.isArray(s.items)) {                          // a screen with no marbles (Screensaver): its title only
@@ -61,6 +63,13 @@ o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Ofir 2026-12-25 11:47: Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to; Home is the two eyes */');
 for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); if (k !== 'home') o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }
+const MID = ((M.middle || {}).pages || []).filter(k => B.pages[k]); if (!MID.length) throw new Error('middle.pages in menu.js');   /* a web page that no Back leads to has no name */   // Ofir 2026-12-26 10:26
+o.push(`/* in the middle of something: the screensaver never moves their circles */`, `#define MENU_MIDDLE_N ${MID.length}`, `static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { ${MID.map(k => q(B.pages[k])).join(', ')} };`);
+if (!(M.screens.settings.inside > 0 && M.screens.settings.inside <= 1)) throw new Error('settings.inside');
+o.push(`#define MENU_SETTINGS_INSIDE ${M.screens.settings.inside.toFixed(2)}f`);   // Ofir 2026-12-26 10:23
+const AP = M.app; if (!/^[a-z0-9.-]+$/.test(AP.address) || !/^#[a-z]+$/.test(AP.create)) throw new Error('app.address in menu.js');   // Ofir 2026-12-26 10:31
+// code: where the code leads while the address isn't set up yet; the page there sends people on once it is
+o.push(`#define MENU_APP_ADDRESS ${q(AP.address)}`, `#define MENU_APP_CREATE ${q((AP.code || 'https://' + AP.address + '/') + AP.create)}`, ...Object.entries(AP.phone).map(([k, v]) => `#define MENU_PHONE_${k.toUpperCase()} ${q(v)}`));
 const SV = M.screens.screensaver;
 if (SV && Array.isArray(SV.rows)) {
   const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves

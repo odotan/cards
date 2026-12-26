@@ -30,7 +30,8 @@ void dome_room(uint16_t *t) {
    One edge for everything, STY_EDGE of each circle's own width (Ofir 2026-12-26 06:44: "Let's make everything 7.5%. Everything"), but never wider than
    STY_EDGE_MOST of the glass, or it would be nearly all of an arc that shows (08:29: "it kind of looks flipped"). Three looks: the screen's own rim, and pale
    and dark for every other circle, where a part of the highlight goes on round the edge, so that it shows at every angle (06:35: "I actually don't see the
-   shading on the additional circles"): all the way on a dark one, whose deep tone is hardly darker than itself, and on a pale one where it faces the light.
+   shading on the additional circles"). Pale and dark have one curve; only the light tone of a dark one goes further up from its colour (up to 1.1.427 it had just a thin
+   ring all round: "It doesn't have the right shading", Ofir 2026-12-26 08:59, on Game, iPod and Elasticity).
    How bright the highlight is (gleam) and how far the edge has turned away (turn) depend only on how far into the edge a pixel is; to_light and off_light only
    on which way it faces. All four are worked out once. js/circle-dome.js is the same. */
 static const struct { float from, shine, width, all; int tight; } looks[3] = STY_EDGE_LOOKS;
@@ -50,7 +51,7 @@ static void ramp_all(void) {
         for (int k = 0; k <= RAMP; k++) at_depth(g, k / (float)RAMP, &gleam[g][k], &turn_[k]);
         for (int k = 0; k <= FACES; k++) {
             const float face = k * 2.0f / FACES - 1, to = powf(face > 0 ? face : 0, looks[g].tight), all = looks[g].all, half = (1 - face) / 2; float t = (face - STY_EDGE_LIT_FROM) / (STY_EDGE_LIT_TO - STY_EDGE_LIT_FROM); t = t < 0 ? 0 : t > 1 ? 1 : t;
-            to_light[g][k] = g == DOME_SCREEN ? to : (g == DOME_PALE ? t * t * (3 - 2 * t) : 1) * (all + (1 - all) * to); off_light[g][k] = g == DOME_DARK ? 0 : g == DOME_PALE ? powf(half, STY_EDGE_AWAY) : half;
+            to_light[g][k] = g == DOME_SCREEN ? to : t * t * (3 - 2 * t) * (all + (1 - all) * to); off_light[g][k] = g == DOME_SCREEN ? half : powf(half, STY_EDGE_AWAY);
         }
     }
     ramped = true;
@@ -73,26 +74,27 @@ static void unlab(float L, float a, float b, float o[3]) {  /* a colour the scre
     }
 }
 static float clamp1(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-static void tone(const float c[3], bool light, float o[3]) {   /* c, o: 0 to 1 */
+enum { DEEP, LIT, LIT_DARK };                                /* a colour's tones: away from the light, toward it, and toward it on a dark circle, where it goes further up */
+static void tone(const float c[3], int which, float o[3]) {   /* c, o: 0 to 1 */
     float v[3]; lab(c, v); const float L = v[0], a = v[1], b = v[2], over = fmaxf(0, L + STY_CURVE_UP - STY_CURVE_TOP);
-    if (light) { const float to = fmaxf(L, fminf(STY_CURVE_TOP, L + STY_CURVE_UP)), k = 0.4f + 0.6f * (L < 1 ? (1 - to) / (1 - L) : 0); unlab(to, a * k, b * k, o); return; }
+    if (which) { const float to = fmaxf(L, fminf(STY_CURVE_TOP, L + (which == LIT_DARK ? STY_CURVE_UP_DARK : STY_CURVE_UP))), k = 0.4f + 0.6f * (L < 1 ? (1 - to) / (1 - L) : 0); unlab(to, a * k, b * k, o); return; }
     const float to = fmaxf(0.02f, L - STY_CURVE_DOWN - STY_CURVE_DOWN_L * L - over * STY_CURVE_DEEPER), k = (to / (L > 0 ? L : 1) + 1) / 2 * (1 + STY_CURVE_RICH * L);
     float top = fmaxf(c[0], fmaxf(c[1], c[2])), w[3], q[3]; if (top <= 0) top = 1;
     for (int i = 0; i < 3; i++) w[i] = c[i] * powf(c[i] / top, STY_CURVE_WARM);
     lab(w, q); const float C = sqrtf(a * a + b * b), Q = sqrtf(q[1] * q[1] + q[2] * q[2]), z = Q > 0 ? fmaxf(C * k, fminf(STY_CURVE_LEAST, 5 * C) * clamp1((L - 0.5f) / 0.3f)) / Q : 0;
     unlab(to, q[1] * z, q[2] * z, o);
 }
-static __attribute__((noinline)) uint16_t new_tone(uint16_t c, int light) {
-    const float in[3] = { (c >> 11) / 31.0f, (c >> 5 & 63) / 63.0f, (c & 31) / 31.0f }; float o[3]; tone(in, light, o);
+static __attribute__((noinline)) uint16_t new_tone(uint16_t c, int which) {
+    const float in[3] = { (c >> 11) / 31.0f, (c >> 5 & 63) / 63.0f, (c & 31) / 31.0f }; float o[3]; tone(in, which, o);
     uint16_t t = (uint16_t)((int)(o[0] * 31 + 0.5f) << 11 | (int)(o[1] * 63 + 0.5f) << 5 | (int)(o[2] * 31 + 0.5f)); if (!t) t = 1;   /* 0 says not worked out yet: the darkest blue instead */
-    return tones[(light ? 65536 : 0) + c] = t;
+    return tones[which * 65536 + c] = t;
 }
 uint32_t dome_light(uint32_t rgb, float k) {               /* a colour k of the way to its own light tone */
-    const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, true, o); uint32_t c = 0;
+    const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, LIT, o); uint32_t c = 0;
     for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)((in[i] + (o[i] - in[i]) * k) * 255 + 0.5f);
     return c;
 }
-static inline uint32_t tone_of(uint16_t c, int light) { const uint16_t t = tones[(light ? 65536 : 0) + c]; return t ? t : new_tone(c, light); }
+static inline uint32_t tone_of(uint16_t c, int which) { const uint16_t t = tones[which * 65536 + c]; return t ? t : new_tone(c, which); }
 
 /* ---------- the glass ---------- */
 void dome_quiet(bool on) { quiet = on; }
@@ -156,7 +158,7 @@ void IRAM_ATTR dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
     const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, wide = q->wide, bow = q->bow; if (o2 <= 0 || K <= 0) return;
     const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
     const int a = left < x1 ? x1 : (int)left, b = right > x2 ? x2 : (int)right, c = i2 > 0 ? (int)(cx - i + 4096) - 4096 + 1 : x2 + 1, d = i2 > 0 ? (int)(cx + i + 4096) - 4096 - 1 : x2 + 1;   /* from c to d nothing is curved */
-    const float *const hi = gleam[q->look], *const to = to_light[q->look], *const off = off_light[q->look]; const uint8_t *const dot = dots[y & 7]; uint32_t was = ~0u, t = 0;
+    const float *const hi = gleam[q->look], *const to = to_light[q->look], *const off = off_light[q->look]; const uint8_t *const dot = dots[y & 7]; const int lit = q->look == DOME_DARK ? LIT_DARK : LIT; uint32_t was = ~0u, t = 0;
     for (int x = a; x <= b; x++) {
         if (x >= c && x < d) { x = d; if (x > b) break; }
         const float X = x + 0.5f - cx, L2 = X * X + YY; if (L2 <= in2 || L2 >= out2) continue;
@@ -165,7 +167,7 @@ void IRAM_ATTR dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
         const float far = (1 - s) * wide, face = (X * STY_CURVE_LIGHT_X + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
         const int at = (int)(s * RAMP + 0.5f); float v = (hi[at] * to[f] - turn_[at] * off[f]) * K; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
         const bool up = v > 0; int n = (int)((up ? v : -v) + (dot[x & 7] + 0.5f) * (1 / 64.0f)); if (!n) continue; if (n > 32) n = 32;
-        const uint32_t own = px[x], now = own << 1 | up; if (now != was) { was = now; t = tone_of((uint16_t)own, up); }
+        const uint32_t own = px[x], now = own << 1 | up; if (now != was) { was = now; t = tone_of((uint16_t)own, up ? lit : DEEP); }
         px[x] = under(own, t, n, step_dots(x, y));
     }
 }
@@ -210,7 +212,7 @@ static int bend_of(int w, int look) {
 bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
     if (!tones || strength < 1 || strength > 3) return false;
     const int look = dome_look(rgb), at = bend_of(w, look); const float *const hi = bends[at].hi, *const low = bends[at].low, *const per_r = bends[at].per_r, *const to = to_light[look], *const off = off_light[look]; const float R = w / 2.0f, one = 1 / R, from = bends[at].from * R, from2 = from * from, per = bends[at].per * one * one, lx = STY_CURVE_LIGHT_X * one, ly = STY_CURVE_LIGHT_Y * one;
-    const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, false, t[0]); tone(c, true, t[1]);
+    const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, DEEP, t[0]); tone(c, look == DOME_DARK ? LIT_DARK : LIT, t[1]);
     static const int most[3] = { 31, 63, 31 }; int32_t own[3], way[2][3];   /* in 2048ths of a step of the screen's colour */
     for (int i = 0; i < 3; i++) { own[i] = (int32_t)(c[i] * most[i] * 2048); for (int k = 0; k < 2; k++) way[k][i] = (int32_t)lrintf((t[k][i] - c[i]) * most[i] * 2048 / 127 * strengths[strength]); }
     #define BALL_PX(k, far, d) ({ int r = (own[0] + (k)[0] * (far) + (d)) >> 11, g = (own[1] + (k)[1] * (far) + (d)) >> 11, b = (own[2] + (k)[2] * (far) + (d)) >> 11; if (r > 31) r = 31; if (g > 63) g = 63; if (b > 31) b = 31; if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0; (uint16_t)(r << 11 | g << 5 | b); })

@@ -1,0 +1,4 @@
+// node rows.cjs out.png: Check with three addresses on 3 rows, centered as they are, and at the same length
+const H=require('./h.cjs'),{createCanvas}=require('/home/user/t/node_modules/@napi-rs/canvas'),fs=require('fs'),h=H(480,5),z=420,L=50,c=createCanvas(3*z,2*(z+L)),x=c.getContext('2d');x.fillStyle='#8E9AB3';x.fillRect(0,0,c.width,c.height);h.step(50);h.press('Off');
+['Centered','Same length'].forEach((n,r)=>['34','42','62'].forEach((k,i)=>{h.press(n);h.press(k);h.step(900);x.save();x.beginPath();x.arc((i+.5)*z,r*(z+L)+L+z/2,z/2-8,0,7);x.clip();x.drawImage(h.snap(),i*z+8,r*(z+L)+L+8,z-16,z-16);x.restore();x.fillStyle='#1C2840';x.font='600 26px Inter';x.textAlign='center';x.fillText(n+', '+k+' letters',(i+.5)*z,r*(z+L)+36)}));
+if(h.errs.length)console.log(h.errs[0].stack||h.errs[0]);fs.writeFileSync(process.argv[2],c.toBuffer('image/png'));

@@ -1,0 +1,2 @@
+// node at.cjs out.png size moment ms,ms,...: single pictures at these times
+const H=require('./h.cjs'),[,,out,W,m,ts]=process.argv,h=H(+W),o=[],names=['The first screen','Make a wallet','Sign a payment','It can\u2019t hear your phone'];h.step(50);if(m==='check'){h.t.jump(2);h.step(100);h.t.travel(h.t.check)}else h.press(names[m]);if(process.env.OFF)h.press('Off');let q=0;for(const t of ts.split(',')){h.step(+t-q);q=+t;o.push(h.snap())}if(h.errs.length)console.log(h.errs[0].stack||h.errs[0]);H.sheet(o,3,out,+W+6);

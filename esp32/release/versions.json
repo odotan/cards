@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.442",
+"file": "puck-v1.1.442.bin",
+"sha256": "656078248a667411bfb8c795ffa1fc304155ad67fc71da71b9639e51d3729fe6",
+"date": "2026-12-26",
+"what": "He dances on the puck."
+},
+{
 "version": "1.1.427",
 "file": "puck-v1.1.427.bin",
 "sha256": "170212366d04ec046e2fb2ec707a447e65eac45a5e9e58315a91278a43065907",
@@ -595,16 +602,16 @@
 "what": "The big code you get by tapping an address card, made clear."
 },
 {
-"version": "1.2.23",
-"file": "puck-v1.2.23.bin",
-"sha256": "e0a8a62e2507f013ff203c4bd9f974648aa9f1c659f1e0c8dd1f30f957564dd2",
+"version": "0.0.23",
+"file": "puck-v0.0.23.bin",
+"sha256": "ca61befcb17e5fa8916d729ac8bc35a750193b480284328b54512ea748d6e6fa",
 "date": "2026-12-24",
 "what": "Ofir's notes on the address cards."
 },
 {
-"version": "0.0.23",
-"file": "puck-v0.0.23.bin",
-"sha256": "ca61befcb17e5fa8916d729ac8bc35a750193b480284328b54512ea748d6e6fa",
+"version": "1.2.23",
+"file": "puck-v1.2.23.bin",
+"sha256": "e0a8a62e2507f013ff203c4bd9f974648aa9f1c659f1e0c8dd1f30f957564dd2",
 "date": "2026-12-24",
 "what": "Ofir's notes on the address cards."
 },
@@ -616,16 +623,16 @@
 "what": "Smoother screens, a spin wheel that spins, and room for the poem."
 },
 {
-"version": "1.2.21",
-"file": "puck-v1.2.21.bin",
-"sha256": "b435dad78010c93cc1df7b7f9f5423753500d32169bc1fcc4fe2dfadc5be9499",
+"version": "0.0.21",
+"file": "puck-v0.0.21.bin",
+"sha256": "6e3379a5ed8b202d2b40560faaba5e84693c8822d5bb642d375faf9e4fb0060b",
 "date": "2026-12-24",
 "what": "The app's poem on the puck."
 },
 {
-"version": "0.0.21",
-"file": "puck-v0.0.21.bin",
-"sha256": "6e3379a5ed8b202d2b40560faaba5e84693c8822d5bb642d375faf9e4fb0060b",
+"version": "1.2.21",
+"file": "puck-v1.2.21.bin",
+"sha256": "b435dad78010c93cc1df7b7f9f5423753500d32169bc1fcc4fe2dfadc5be9499",
 "date": "2026-12-24",
 "what": "The app's poem on the puck."
 },
@@ -644,13 +651,6 @@
 "what": "Ofir's notes on the letter dial, a new way to make a seed, and every seed length."
 },
 {
-"version": "1.2.19",
-"file": "puck-v1.2.19.bin",
-"sha256": "6e9086bb2a9fd0b5400504f76430a5564aa9403bbaae08e397a3ec6d48df7a11",
-"date": "2026-12-24",
-"what": "Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
-},
-{
 "version": "0.0.19",
 "file": "puck-v0.0.19.bin",
 "sha256": "55f897e20a6b4411be3b67373a1ed9bdb9126cd7e9562395cd82c791bf035aa1",
@@ -658,16 +658,23 @@
 "what": "Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
 },
 {
-"version": "1.2.18",
-"file": "puck-v1.2.18.bin",
-"sha256": "c4892e15a3658b993d1f7b979b86d5f1c4799921d3107c130f81addb4930a82f",
+"version": "1.2.19",
+"file": "puck-v1.2.19.bin",
+"sha256": "6e9086bb2a9fd0b5400504f76430a5564aa9403bbaae08e397a3ec6d48df7a11",
 "date": "2026-12-24",
-"what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
+"what": "Ofir's notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
 },
 {
 "version": "0.0.18",
 "file": "puck-v0.0.18.bin",
 "sha256": "87c7f8c1394227dab60bc85be4a1221b60142dc9603f28fffa94e5499de9737f",
+"date": "2026-12-24",
+"what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
+},
+{
+"version": "1.2.18",
+"file": "puck-v1.2.18.bin",
+"sha256": "c4892e15a3658b993d1f7b979b86d5f1c4799921d3107c130f81addb4930a82f",
 "date": "2026-12-24",
 "what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
 },
@@ -700,13 +707,6 @@
 "what": "From Ofir's notes on v0.0.14 and v0.0.15."
 },
 {
-"version": "1.2.15",
-"file": "puck-v1.2.15.bin",
-"sha256": "5e452e479175f3f7b5fb4b95a7dda2dc493d93faad367b99e1d7fd93ca0b04a0",
-"date": "2026-12-24",
-"what": "Fixes and changes from trying v0.0.14 on the board."
-},
-{
 "version": "0.0.15",
 "file": "puck-v0.0.15.bin",
 "sha256": "9655b969f5ed521612718a60ed8bbffe486aa5efe25bfd5f2f14b28c050d50fc",
@@ -714,16 +714,23 @@
 "what": "Fixes and changes from trying v0.0.14 on the board."
 },
 {
-"version": "1.2.14",
-"file": "puck-v1.2.14.bin",
-"sha256": "97ee9ac4c5cb535380e10a6a6418d9384642d0e79b932e54844fdcc36b9175a7",
+"version": "1.2.15",
+"file": "puck-v1.2.15.bin",
+"sha256": "5e452e479175f3f7b5fb4b95a7dda2dc493d93faad367b99e1d7fd93ca0b04a0",
 "date": "2026-12-24",
-"what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
+"what": "Fixes and changes from trying v0.0.14 on the board."
 },
 {
 "version": "0.0.14",
 "file": "puck-v0.0.14.bin",
 "sha256": "4be1554e365188b0985698a8f0996e1e55c098fe75195163182dab1e0a544469",
+"date": "2026-12-24",
+"what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
+},
+{
+"version": "1.2.14",
+"file": "puck-v1.2.14.bin",
+"sha256": "97ee9ac4c5cb535380e10a6a6418d9384642d0e79b932e54844fdcc36b9175a7",
 "date": "2026-12-24",
 "what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
 },

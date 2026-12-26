@@ -1,0 +1,44 @@
+[
+    {
+     "id": "guide",
+     "label": "Guide",
+     "look": [
+      "Indigo",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "guide",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "His eyes come up and say what to do on each screen (Ofir 2026-12-26 07:43: 'a mentor and somebody that helps you move around the interface and gives you instructions'; 08:43: 'let's build both')"
+    },
+    {
+     "id": "light",
+     "label": "Light",
+     "look": [
+      "Citrus",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "light",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "Dark is as it was. Light: the two colors of every circle change places (Ofir 2026-12-26 06:21: 'maybe like a dark mode switch'; 'they should just be the inverses of each other'; 08:43: 'let's build both')"
+    }
+]

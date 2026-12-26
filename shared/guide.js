@@ -1,0 +1,100 @@
+/* All that he says as the guide, in one place for the puck and the web app (task 11, Ofir 2026-12-26 07:43: "he could actually be a mentor and somebody that helps you move
+   around the interface and gives you instructions"; 08:43: "let's build both"). It goes beside shared/menu.js as shared/guide.js. The web app reads window.SHARED_GUIDE; the puck's
+   build reads the JSON between the marks (docs/guide/build/guide_data.mjs makes core/guide_data.h from it).
+   Rules: two lines at most, 25 letters a line at most, broken here by hand so that both builds break them alike; one thing to do; said only where there is something to do.
+   What the wallet is made from is always written on paper. He never shows it, says it or asks for it. */
+/* SHARED-GUIDE-JSON */
+window.SHARED_GUIDE = {
+ "about": "lines: id, what he says. say: the lines. look: what his eyes go to while he says each line; then: where they stay while the words stand (circles: each one in turn; circle: the one he names; page: what is on the screen; act: the screen's own button; back: the bottom arc; you: the person). stay: s that the words stand after he has said them, else how.stay. mood: shared/styles.js face.moods, his mouth and eyes only. before: what is on the screen, a code, a poem, a wheel, waits until he is done, so that it never stands under his words. tips: what he goes on to say on that screen while nothing is pressed, one circle after another, by its id in shared/menu.js, with its name as it stands on it; he looks at that circle all the while (Ofir 08:15: 'whatever he says, his eyes follow'). quiet_tips: circles that he leaves out on purpose, each with the reason. screens: which line belongs to which screen of each build; a screen that is in neither list has none, and he stays away. events: a line for something that happens on a screen, in place of the notice there.",
+ "setting": { "key": "guide", "label": "Guide", "names": ["Off", "On"], "default": 1, "screen": "Settings", "look": ["Indigo", false], "note": "One tap turns it on or off, with no screen of its own. Off: every screen as it was without him" },
+ "how": {
+  "note": "px of the puck's 360 circle from its middle, down being more; times in s unless a name says ms",
+  "eyes_y": -112, "eye_px": 20, "lines_y": [-43, -18], "font_px": [20, 19, 18, 17], "font_note": "the largest that keeps 6 px clear of every circle and of the rim, the lines up to 12 px higher if they must; one size and place for all he says on a screen",
+  "up": 0.5, "mouth_in": 0.16, "word_fade": 0.16, "stay": 4, "tip_stay": 1.5, "between": 0.22, "away": 0.3, "tap": 0.5, "syllable": [0.15, 0.18], "comma": 0.2, "word_gap": 0.05, "syllable_note": "0.15 for one that starts with i or u, 0.18 for the others; the count of syllables: circle-guide.js parts()", "after": 0.12, "glad": 0.7, "wait": 0.3,
+  "open": { "a": 0.52, "e": 0.36, "i": 0.22, "o": 0.5, "u": 0.3, "y": 0.22 },
+  "springs": { "note": "how fast, and how much it rings (1: not at all); steps of 1/120 s", "up": [8.5, 0.74], "room": [11, 1], "mouth": [20, 0.85], "open": [42, 1], "nod": [17, 0.42], "nod_px_s": 26 },
+  "mouth": { "y": 1.72, "w": [0.16, 0.14], "h": [0.012, 0.66], "line": 0.11, "soft": 0.4, "note": "a small o, only while he speaks (Ofir 08:16), in radii of his eye: y under the eyes' middle; half its width and height shut, and what the opening adds; its line; how much of the screen's color is mixed into his" },
+  "often": { "first": 3, "idle": 6, "note": "our pick: a line comes by itself the first 3 times that a screen is opened; after that only when nothing has been touched for 6 s. A line of events always comes. A tap on his eyes says it again" }
+ },
+ "lines": {
+  "home":     { "say": ["Hey there, pick any", "circle to start."], "look": ["circles", "circles"], "then": "circles" },
+  "go_on":    { "say": ["Pick any circle", "to go on."], "look": ["circles", "you"], "then": "circles" },
+  "back":     { "say": ["You can always go back", "with the button below."], "look": ["you", "back"], "then": "back", "stay": 3, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
+  "create":   { "say": ["Pick where to", "make your words."], "look": ["circles", "you"], "then": "circles" },
+  "on_puck":  { "say": ["Pick a way, then", "write it on paper."], "look": ["circles", "you"], "then": "circles" },
+  "on_phone": { "say": ["Scan the code to make it", "there, then bring it here."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "ways":     { "say": ["Pick a way, then", "write it on paper."], "look": ["circles", "you"], "then": "circles" },
+  "have":     { "say": ["Take your paper", "and pick a way."], "look": ["you", "circles"], "then": "circles" },
+  "any":      { "say": ["Make a poem, or type", "your own text."], "look": ["circles", "circles"], "then": "circles" },
+  "type":     { "say": ["Type your text, then", "write it on paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "poem":     { "say": ["Write this poem", "on paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "word":     { "say": ["Pick another word", "for this one."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
+  "count":    { "say": ["Pick how many words", "you want."], "look": ["circles", "you"], "then": "circles" },
+  "count_paper": { "say": ["Count the words", "on your paper."], "look": ["you", "circles"], "then": "circles" },
+  "spin":     { "say": ["Swipe round to spin it.", "Every stop counts."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "words":    { "say": ["Write these words", "on paper, in order."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "number":   { "say": ["Write this number", "by your words."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "letters":  { "say": ["Type the first letters,", "then tap your word."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
+  "play_seed":{ "say": ["Scan the code, then", "press Play over there."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "wallet":   { "say": ["This is your wallet.", "Pick any circle."], "look": ["you", "circles"], "then": "circles" },
+  "addresses":{ "say": ["Pick a coin to see", "its address."], "look": ["circles", "you"], "then": "circles" },
+  "address":  { "say": ["Show this code", "to get paid."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "watch_key":{ "say": ["Scan this code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "mywords":  { "say": ["Check these with", "your paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "hidden":   { "say": ["Pick how many words,", "then their order."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "hidorder": { "say": ["Write your order", "on paper too."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "passphrase": { "say": ["Write this on paper,", "with your words."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "keyask":   { "say": ["Look around first.", "No one should see it."], "look": ["you", "you"], "then": "act", "mood": "care" },
+  "remove":   { "say": ["Have your paper ready", "before you do this."], "look": ["you", "act"], "then": "you", "mood": "care" },
+  "send":     { "say": ["Say who gets it", "and how much."], "look": ["page", "page"], "then": "page" },
+  "sendcheck":{ "say": ["Check every letter", "before you send."], "look": ["page", "act"], "then": "page" },
+  "puckpay":  { "say": ["Scan the puck's code,", "then play it the sound."], "look": ["you", "you"], "then": "act" },
+  "sent":     { "say": ["It's on its way.", "You're done."], "look": ["you", "you"], "then": "you", "mood": "glad" },
+  "scan":     { "say": ["Hold the code", "inside the circle."], "look": ["page", "page"], "then": "page", "stay": 2 },
+  "ready":    { "say": ["Make the payment on your", "phone, then press Listen."], "look": ["you", "circles"], "then": "circles", "stay": 1.6, "before": true },
+  "listen":   { "say": ["Scan the next code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "check":    { "say": ["Check every letter,", "then hold to sign."], "look": ["page", "act"], "then": "act" },
+  "signed":   { "say": ["Signed. Scan the code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "mood": "glad", "before": true },
+  "sent_ask": { "say": ["Has the app sent it?", "Then pick what's next."], "look": ["you", "circles"], "then": "circles" },
+  "wipe":     { "say": ["Have your paper ready", "before you wipe it."], "look": ["you", "circles"], "then": "you", "mood": "care" },
+  "settings": { "say": ["Tap any circle", "to change it."], "look": ["circles", "you"], "then": "circles" },
+  "saver":    { "say": ["Slide the numbers", "to set the times."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
+  "sound_test": { "say": ["Open the Sound test", "on your phone too."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "mic_setup":{ "say": ["Talk, and keep the one", "that shows your voice."], "look": ["you", "page"], "then": "page", "stay": 1.6, "before": true },
+  "reset":    { "say": ["This deletes things.", "Have your paper ready."], "look": ["you", "circles"], "then": "you", "mood": "care" }
+ },
+ "events": {
+  "quiet":    { "say": ["I can't hear your phone.", "Turn up its sound."], "when": "listening, and nothing heard for 8 s", "mood": "care" },
+  "missed":   { "say": ["I missed a part.", "Play it once more."], "when": "listening, the sound ended with parts missing", "mood": "care" },
+  "other_key":{ "say": ["That was for another", "code. Scan it again."], "when": "listening, a sound locked with another key", "mood": "care" },
+  "not_payment": { "say": ["That's not a payment.", "Try it once more."], "when": "Not a payment", "mood": "huh" },
+  "not_seed": { "say": ["Those aren't seed words.", "Try it once more."], "when": "Not a seed, by sound", "mood": "huh" },
+  "no_mic":   { "say": ["My microphone is off.", "Set it up again."], "when": "No microphone", "mood": "care" },
+  "wrong_words": { "say": ["Something doesn't match.", "Look at your paper."], "when": "Check the words: the last word doesn't fit the others", "mood": "care" },
+  "words_ok": { "say": ["All the words fit.", "Well done."], "when": "Check the words: they fit", "mood": "glad" },
+  "no_card":  { "say": ["Put an SD card in,", "then try again."], "when": "No SD card", "mood": "huh" },
+  "let_go":   { "say": ["Hold it a bit longer", "to sign."], "when": "Hold to sign let go before the bar was full, twice", "mood": "huh" }
+ },
+ "tips": {
+  "home":     { "create": ["Tap Create a wallet", "if you don't have one."], "have": ["Tap I have a wallet", "if you have one."], "scan_watch": ["Tap Scan watch key to", "see a puck's coins."], "settings": ["Tap Settings if you", "want to change things."] },
+  "home_open":{ "wallet": ["Tap Your wallet", "to see your coins."], "create_again": ["Tap Create a wallet", "to start another."], "have_again": ["Tap I have a wallet", "to open another."], "scan_watch": ["Tap Scan watch key to", "see a puck's coins."], "settings": ["Tap Settings if you", "want to change things."] },
+  "home_kept":{ "sign": ["Tap Sign a payment", "to send coins."], "addresses": ["Tap Addresses", "to receive coins."], "watch_key": ["Tap Watch key", "to link your phone."], "wipe": ["Tap Wipe the puck", "to clear your words."], "settings": ["Tap Settings if you", "want to change things."] },
+  "wallet":   { "addresses": ["Tap Addresses", "to receive coins."], "words": ["Tap Your words", "to check your paper."], "watch_key": ["Tap Watch key to see", "it on another screen."], "hidden": ["Tap Hidden wallet", "for a second, secret one."], "passphrase": ["Tap Passphrase to add", "a secret of your own."], "remove": ["Tap Remove to take it", "off this page."] },
+  "create":   { "on_puck": ["Tap On this puck", "to make them here."], "on_phone": ["Tap On my phone", "to use the app."] },
+  "on_puck":  { "any": ["Tap Any text if you", "want a poem."], "spin": ["Tap Spin a seed", "to make it by swiping."], "mnem": ["Tap Mnemonic phrase", "for a list of words."] },
+  "ways":     { "any": ["Tap Any text if you", "want a poem."], "mnem": ["Tap Mnemonic phrase", "for a list of words."] },
+  "on_phone": { "sound": ["Tap Seed by sound", "and play it from there."], "type": ["Tap Type the words", "to type them here."] },
+  "have":     { "type_text": ["Tap Type my text", "for a poem on paper."], "type_words": ["Tap Type my words", "for words on paper."], "sound": ["Tap Seed by sound", "to play it from a phone."] }
+ },
+ "quiet_tips": {
+  "wallet": { "which": "it is there only while a hidden wallet is open, and he doesn't speak of a hidden wallet unasked" },
+  "address": { "send": "an icon beside a code, with no name on it", "copy": "the same", "share": "the same", "key": "he never leads anyone to a private key" }
+ },
+ "screens": {
+  "about": "the build's own page id, or the function that makes the screen, and the line. tips_of: whose tips go with it. A screen of settings has its line only; naming each circle there would take too long",
+  "web": { "home": "home", "home_open": "go_on", "create": "ways", "any": "any", "poem": "poem", "type": "type", "word": "word", "count": "count", "words": "words", "mnem": "count", "have": "have", "wallet": "wallet", "addresses": "addresses", "address": "address", "watch_key": "watch_key", "mywords": "mywords", "hidden": "hidden", "hidorder": "hidorder", "passphrase": "passphrase", "keyask": "keyask", "remove": "remove", "send": "send", "sendcheck": "sendcheck", "puckpay": "puckpay", "sent": "sent", "scan": "scan", "settings": "settings", "screensaver": "saver", "sound_test": "sound_test", "factory_reset": "reset" },
+  "puck": { "screen_home": "home", "screen_home, a seed is kept": "go_on", "screen_create": "create", "screen_create_puck": "on_puck", "screen_create_phone": "on_phone", "screen_have": "have", "screen_any_text": "any", "screen_free_text": "type", "screen_poem": "poem", "screen_new": "count", "screen_spin": "spin", "screen_words": "words", "screen_words, its number": "number", "screen_type_count": "count_paper", "screen_type": "letters", "screen_listen, a seed": "play_seed", "flow_ready": "ready", "screen_listen, a payment": "listen", "screen_check": "check", "screen_qr, signed": "signed", "Sent?": "sent_ask", "watch_key": "watch_key", "screen_addresses": "addresses", "screen_address": "address", "screen_wipe": "wipe", "screen_settings": "settings", "screen_set_saver": "saver", "screen_sound_test": "sound_test", "screen_mic_setup": "mic_setup", "Factory reset": "reset" },
+  "tips_of": { "web": { "home": "home", "home_open": "home_open", "create": "ways", "wallet": "wallet" }, "puck": { "screen_home": "home", "screen_home, a seed is kept": "home_kept", "screen_create": "create", "screen_create_puck": "on_puck", "screen_create_phone": "on_phone", "screen_have": "have" } }
+ }
+};
+/* SHARED-GUIDE-JSON-END */

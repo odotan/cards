@@ -404,7 +404,7 @@ lv_display_t *display_start(int version) {
     frame = heap_caps_calloc(LCD_W * LCD_H, 2, MALLOC_CAP_SPIRAM); spare = heap_caps_calloc(LCD_W * LCD_H, 2, MALLOC_CAP_SPIRAM); idle = xSemaphoreCreateBinary(); xSemaphoreGive(idle); helped = xSemaphoreCreateBinary();
     assert(strip[0] && strip[1] && frame && spare && draw_px);
     xTaskCreatePinnedToCore(send_task, "screen", 4096, NULL, 8, &sender, 1);   /* over all else on that core: it mostly waits for the wire */
-    xTaskCreatePinnedToCore(help_task, "paint", 4096, NULL, 7, &helper, 1);   /* and then this: a picture waits for it, so nothing may come between */
+    xTaskCreatePinnedToCore(help_task, "paint", 6144, NULL, 7, &helper, 1);   /* and then this: a picture waits for it, so nothing may come between */
     display_panel_init(version);
     the_disp = disp; way = STRAIGHT;
     lv_display_set_buffers(disp, draw_px, NULL, sz, LV_DISPLAY_RENDER_MODE_PARTIAL);

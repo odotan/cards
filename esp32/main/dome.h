@@ -5,7 +5,7 @@
    A point turned toward the light goes toward its own colour's light tone, one turned away toward its deep tone, never toward
    black or white (03:05). Numbers: shared/styles.js dome, the same as the web app's js/circle-dome.js. */
 #define DOME_W 360
-#define DOME_TONES (2 * 65536 * sizeof(uint16_t))            /* room for the two tones of every colour the screen has */
+#define DOME_TONES (3 * 65536 * sizeof(uint16_t))            /* room for the three tones of every colour the screen has */
 enum { DOME_SCREEN, DOME_PALE, DOME_DARK };                 /* the looks of an edge: the glass's own rim, and any other circle's by its colour */
 void dome_room(uint16_t *tones);                             /* DOME_TONES bytes, all zero, once at the start */
 void dome_use(const uint8_t *map);                         /* the one on the glass now; NULL: none */

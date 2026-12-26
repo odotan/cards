@@ -1,0 +1,4 @@
+// node gif4.cjs outdir: listening with the bar, Check, and a full Hold to sign
+const H=require('./h.cjs'),{createCanvas}=require('/home/user/t/node_modules/@napi-rs/canvas'),fs=require('fs'),dir=process.argv[2];fs.mkdirSync(dir,{recursive:true});const Z=330,h=H(Z*2,3),T=h.t;h.step(50);h.press('Off');T.jump(2);h.step(200);T.travel(T.listen);while(T.st.bar?.t!=='Part 1 of 4')h.step(33);
+let f=0;const go=n=>{while(n--){h.step(1000/15);const c=createCanvas(Z,Z),x=c.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,Z,Z);x.beginPath();x.arc(Z/2,Z/2,Z/2-4,0,7);x.clip();x.drawImage(h.real,4,4,Z-8,Z-8);if(T.st.held){x.globalAlpha=.35;x.fillStyle='#1C2840';x.beginPath();x.arc(Z/2,Z/2+146,17,0,7);x.fill()}fs.writeFileSync(dir+'/'+String(f++).padStart(3,'0')+'.png',c.toBuffer('image/png'))}};
+go(110);h.ev('pointerdown',0,155);go(58);h.ev('pointerup',0,155);go(20);

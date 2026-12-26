@@ -60,6 +60,7 @@ window.SHARED_MENU = {
  "app": {
   "about": "Where the web app is (Ofir 2026-12-26 10:31: 'let's put it on puck dot any dot network'; 10:32: 'either one is the official domain'). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
   "address": "puck.any.network",
+  "code": "https://odotan.github.io/cards/",
   "create": "#create",
   "phone": { "scan": "Scan this to make it on your phone", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
  },

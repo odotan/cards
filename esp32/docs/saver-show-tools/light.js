@@ -3,13 +3,14 @@
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
   const L = { idle: 0, level: 0, kept: false, once: true, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; once: the screen goes off only after a whole show; offer: the arc with the switch is up; dark: how long the screen has been off
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
-    // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'home' ends the show, 'offer' only brings the light back and shows the switch, '' is a touch outside the show
+    // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
+    // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; return 'wake'; }
-      const was = L.playing, quiet = L.level > 0 || L.kept && !L.offer; L.idle = 0; L.level = 0; L.shows = 0;
-      if (!was) return ''; if (quiet) { L.woken = true; L.offer = true; return 'offer'; }
-      L.woken = L.offer = L.kept = false; return 'home';
+      const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
+      if (!up) { L.woken = L.offer = true; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
+    stay() { L.idle = 0; L.level = 0; L.woken = L.offer = true; },   // the other switch was pressed: the show goes on and the switches stay up a while
     keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; },
     ended() { L.shows++; if (L.kept) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
     sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
@@ -21,22 +22,23 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     } };
   return L;
 };
-/* The switch: the app's own bottom arc, in Citrus, over the show for a few seconds. */
-window.SWITCH = (S, L, isLight = () => false) => {   // isLight: light mode, where the arc wears its inverse
-  const TAU = Math.PI * 2, R = 250, TOP = 78, FONT = 'Montserrat, Inter, system-ui, sans-serif', up = { k: 0, v: 0 }, flip = { k: 0, v: 0 };   // up: the arc is there; flip: the switch is on
-  let FILL, INK;
-  const mix = (c, w, k) => 'rgb(' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + w * k)).join() + ')', go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
-  const line = (x, f) => { x.beginPath(); f(); x.stroke(); };
-  const bulb = (x, on) => { line(x, () => { x.moveTo(-3.6, 5.2); x.bezierCurveTo(-3.6, 2.6, -7, 1.4, -7, -3); x.arc(0, -3, 7, Math.PI, TAU); x.bezierCurveTo(7, 1.4, 3.6, 2.6, 3.6, 5.2); x.closePath(); if (on) x.fill(); }); line(x, () => { x.moveTo(-3, 9); x.lineTo(3, 9); });
-    if (on) for (let i = 0; i < 5; i++) { const a = Math.PI + i * Math.PI / 4; line(x, () => { x.moveTo(Math.cos(a) * 11, -3 + Math.sin(a) * 11); x.lineTo(Math.cos(a) * 14, -3 + Math.sin(a) * 14); }); } };
-  const sw = (x, k) => { const w = 42, h = 24, q = Math.max(0, Math.min(1, k)); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.save(); x.globalAlpha = q; x.fill(); x.restore(); x.stroke(); x.save(); x.fillStyle = q > .5 ? FILL : INK; x.beginPath(); x.arc((q - .5) * (w - h), 0, 7.5, 0, TAU); x.fill(); x.restore(); };
+/* The two switches over the show: round buttons side by side, low in the middle, as the one that turns the camera round on the scan screen (Ofir 2026-12-26 09:42: "they should just pop up,
+   they should just be like the camera switching icons, that same interface"). A bulb: the lights stay on for the rest of the show; a moon: dark mode. Each is on or off by itself: on, it stands in
+   the picker's gray circle; off, it is the bare icon. Sizes and colors: shared/styles.js picker, and picker.show for where they stand, on a screen 360 across, from its middle. */
+window.SWITCH = (S, L, isLight = () => false, isDark = () => true) => {   // isLight: he is on a light page; isDark: dark mode is on
+  const TAU = Math.PI * 2, P = S.picker, W = P.show, up = { k: 0, v: 0 }, one = on => ({ k: on ? 1 : 0, v: 0 }), kept = one(false), night = one(isDark());   // up: they are there; kept, night: each is on
+  const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
+  const bulb = x => { x.beginPath(); x.scale(W.icon, W.icon); x.moveTo(-3.6, 5.2); x.bezierCurveTo(-3.6, 2.6, -7, 1.4, -7, -3); x.arc(0, -3, 7, Math.PI, TAU); x.bezierCurveTo(7, 1.4, 3.6, 2.6, 3.6, 5.2); x.closePath(); x.moveTo(-3, 9); x.lineTo(3, 9); x.scale(1 / W.icon, 1 / W.icon); };
+  const moon = x => { x.beginPath(); x.scale(W.icon, W.icon); x.arc(0, 0, 9, -1.25, 2.82, false); x.bezierCurveTo(-3.5, 6.5, 6.8, -.5, 2.84, -8.54); x.closePath(); x.scale(1 / W.icon, 1 / W.icon); };
+  function button(x, at, icon, k) {
+    const [dark, light] = S.pair, q = Math.max(0, Math.min(1, k)), page = isLight() ? light : dark, ink = isLight() ? dark : light; x.save(); x.translate(at, W.y); x.scale(up.k, up.k); x.lineCap = x.lineJoin = 'round';
+    if (q < 1) { x.save(); icon(x); x.strokeStyle = page; x.lineWidth = W.line + W.clear; x.globalAlpha *= 1 - q; x.stroke(); x.restore(); }   // off, it keeps clear of what goes on behind it
+    if (q > .01) { x.beginPath(); x.arc(0, 0, (P.off.size + (P.on.size - P.off.size) * k) / 2, 0, TAU); x.save(); x.globalAlpha *= q; x.fillStyle = P.on.background; x.fill(); x.restore(); }
+    icon(x); x.strokeStyle = q > .5 ? light : ink; x.lineWidth = W.line; x.stroke(); x.restore();
+  }
   return {
-    step(dt) { go(up, L.offer ? 1 : 0, 14, .82, dt); go(flip, L.kept ? 1 : 0, 26, .85, dt); },
-    hit: (x, y) => L.offer && Math.hypot(x, y - TOP - R) < R,
-    draw(x) {
-      if (up.k < .01) return; [FILL, INK] = isLight() ? [...S.pairs.Citrus].reverse() : S.pairs.Citrus; x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); x.translate(0, TOP + 100 * (1 - up.k)); x.beginPath(); x.arc(0, R, R, 0, TAU);
-      const g = x.createLinearGradient(0, 0, 0, 94); g.addColorStop(0, mix(FILL, 255, isLight() ? .1 : .3)); g.addColorStop(1, mix(FILL, 0, .08)); x.fillStyle = g; x.fill();
-      x.strokeStyle = x.fillStyle = INK; x.lineWidth = 2; x.lineCap = x.lineJoin = 'round'; x.save(); x.translate(-31, 24); bulb(x, L.kept); x.restore(); x.save(); x.translate(15, 22); sw(x, flip.k); x.restore();
-      x.textAlign = 'center'; x.font = '500 15px ' + FONT; x.fillText(L.kept ? 'The lights stay on' : 'Keep the lights on', 0, 51); x.font = '500 13px ' + FONT; x.fillText(L.kept ? 'until the show ends' : 'for the rest of the show', 0, 68); x.restore();
-    } };
+    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); go(kept, L.kept ? 1 : 0, 26, .8, dt); go(night, isDark() ? 1 : 0, 26, .8, dt); },
+    hit: (x, y) => !L.offer || Math.abs(y - W.y) > W.tap || Math.abs(x) > W.x + W.tap ? '' : x < 0 ? 'lights' : 'dark',
+    draw(x) { if (up.k < .02) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x, -W.x, bulb, kept.k); button(x, W.x, moon, night.k); x.globalAlpha = a; },
+  };
 };

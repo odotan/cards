@@ -7,14 +7,14 @@
 #include "render12.c"
 #undef main
 static int bad, seen_n; static char seen[200][160];
-static void run(int ms) { for (int t = 0; t < ms; t += 10) { lv_tick_inc(10); fake_us += 10000; lv_timer_handler(); } }
+static void run(int ms) { wake_first = false; for (int t = 0; t < ms; t += 10) { lv_tick_inc(10); fake_us += 10000; lv_timer_handler(); } }
 static void tap(int x, int y) { ft_x = x; ft_y = y; ft_down = true; run(60); ft_down = false; run(60); }
 /* v1.1.415: his face over a title never touches anything to read */
 static void him_hits(lv_obj_t *o, const lv_area_t *f, const char *path) {
     if (lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return; if (lv_obj_check_type(o, &lv_label_class) && o != bar_l && lv_label_get_text(o)[0]) { lv_area_t a; lv_obj_get_coords(o, &a); if (a.x1 <= f->x2 && a.x2 >= f->x1 && a.y1 + 3 <= f->y2 && a.y2 >= f->y1) { bad++; printf("BAD  %s: his face is over \"%.30s\"\n", path, lv_label_get_text(o)); } }
     for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) { bool marble = false; for (int k = 0; k < mm_n; k++) if (mm_scr == lv_screen_active() && mm[k].b == lv_obj_get_child(o, i)) marble = true; if (!marble) him_hits(lv_obj_get_child(o, i), f, path); }
 }
-static void him_clear(const char *path) { if (!eye_w[0] || lv_obj_get_screen(eye_w[0]) != lv_screen_active()) return; const lv_area_t f = { him_x - 3 * eye_r, eye_at - (int)(face_top() * eye_r), him_x + 3 * eye_r, eye_at + (int)(face_low() * eye_r) }; him_hits(lv_screen_active(), &f, path); }
+static void him_clear(const char *path) { if (!him_on(lv_screen_active())) return; const lv_area_t f = { him_x - 3 * eye_r, eye_at - (int)(face_top() * eye_r), him_x + 3 * eye_r, eye_at + (int)(face_low() * eye_r) }; him_hits(lv_screen_active(), &f, path); }
 static void sig_of(lv_obj_t *o, char *b, size_t n) {
     if (lv_obj_check_type(o, &lv_label_class)) { const char *t = lv_label_get_text(o); if (t && t[0] && strlen(b) + 4 < n) { strncat(b, t, n - strlen(b) - 3); strcat(b, "|"); } }
     for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) sig_of(lv_obj_get_child(o, (int32_t)i), b, n);

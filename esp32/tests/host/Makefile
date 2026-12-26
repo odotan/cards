@@ -38,3 +38,9 @@ OUT3 ?= poem_host
 PSRC = poem_host.c ../../core/poem.c ../../core/poem_data.c $(addprefix $(TC)/, sha2.c memzero.c pbkdf2.c hmac.c bip39.c bip39_english.c consteq.c rand.c)
 poem: $(PSRC) ../../core/poem.h
 	$(CC) $(CFLAGS) -o $(OUT3) $(PSRC) -lm
+
+# The web app's own frames, as sound, heard and opened by the puck: phrase-to-seed-tools/puck12/seed-by-sound.mjs
+heard: sound_heard.cpp $(SSRC)
+	mkdir -p $(OUT2)-obj
+	for f in $(filter-out seal_test.c,$(SSRC)); do $(CC) $(CFLAGS) -I$(MB)/include -I$(MB)/library -c $$f -o $(OUT2)-obj/$$(basename $$f .c).o; done
+	$(CXX) -O2 -I$(G) -I$(G)/include -I$(G)/src -I../../core -o $(OUT2) sound_heard.cpp $(G)/puck.cpp $(OUT2)-obj/*.o

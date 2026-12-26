@@ -1,0 +1,4 @@
+// node gif.cjs outdir: the four moments side by side, for a moving picture (ffmpeg makes the gif)
+const H=require('./h.cjs'),{createCanvas}=require('/home/user/t/node_modules/@napi-rs/canvas'),fs=require('fs'),dir=process.argv[2];fs.mkdirSync(dir,{recursive:true});const Z=280,names=['The first screen','Make a wallet','Sign a payment','It can\u2019t hear your phone'];
+const hs=names.map((n,i)=>{const h=H(Z*2,3+i);h.step(50);h.press(n);return h});hs[1].step(60);hs[1].t.jump(1);hs[1].t.travel(hs[1].t.here.kids[2]);hs[1].step(1330);hs[2].t.travel(hs[2].t.check);hs[2].step(1330);hs[3].step(900);
+for(let f=0;f<110;f++){const c=createCanvas(Z*2,Z*2),x=c.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,Z*2,Z*2);hs.forEach((h,i)=>{h.step(1000/15);x.save();x.beginPath();x.arc((i%2+.5)*Z,((i>>1)+.5)*Z,Z/2-5,0,7);x.clip();x.drawImage(h.real,(i%2)*Z+5,(i>>1)*Z+5,Z-10,Z-10);x.restore()});fs.writeFileSync(dir+'/'+String(f).padStart(3,'0')+'.png',c.toBuffer('image/png'))}

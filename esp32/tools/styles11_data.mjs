@@ -27,6 +27,7 @@ o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 { const Q = S.dome, n4 = (v, n) => num(v, 'dome.' + n).toFixed(4) + 'f', up = n => n.toUpperCase();   /* Display > Dome: main/dome.c */
   o.push(`#define STY_EDGE ${n4(Q.edge / 100, 'edge')}   /* every rounded edge, of its own circle's width */`, `#define STY_EDGE_LOOKS { ${['screen', 'pale', 'dark'].map(w => { if (!Number.isInteger(num(Q[w].tight, w + '.tight'))) throw new Error('dome tight: a whole number'); return '{ ' + ['from', 'shine', 'width', 'all'].map(k => n4(Q[w][k], w + '.' + k)).join(', ') + ', ' + Q[w].tight + ' }'; }).join(', ')} }`, `#define STY_CURVE_DARK_BELOW ${n4(Q.dark_below, 'dark_below')}`, `#define STY_EDGE_MOST ${n4(Q.edge_most, 'edge_most')}`, `#define STY_EDGE_LIT_FROM ${n4(Q.lit[0], 'lit')}`, `#define STY_EDGE_LIT_TO ${n4(Q.lit[1], 'lit')}`, `#define STY_EDGE_AWAY ${n4(Q.away, 'away')}`);
   for (const k of ['steep', 'up', 'top', 'deeper', 'rich', 'least', 'warm', 'code_clear', 'code_soft']) o.push(`#define STY_CURVE_${up(k)} ${n4(Q[k], k)}`);
+  o.push(`#define STY_CURVE_UP_DARK ${n4(Q.dark.up, 'dark.up')}`);
   o.push(`#define STY_CURVE_LIGHT_X ${n4(Q.light[0], 'light')}`, `#define STY_CURVE_LIGHT_Y ${n4(Q.light[1], 'light')}`, `#define STY_CURVE_DOWN ${n4(Q.down[0], 'down')}`, `#define STY_CURVE_DOWN_L ${n4(Q.down[1], 'down')}`);
   if (Q.strengths.length !== 4) throw new Error('dome.strengths needs four'); o.push(`#define STY_CURVE_STRENGTHS { ${Q.strengths.map(v => n4(v, 'strengths')).join(', ')} }`); }
 { const Q = S.palette_dots; o.push(`#define STY_PDOT_Y ${Math.round(R * num(Q.y, 'palette_dots.y'))}   /* My colors: the palette's dots */`); for (const k of ['r', 'on', 'gap', 'room']) o.push(`#define STY_PDOT_${k.toUpperCase()} ${(R * num(Q[k], 'palette_dots.' + k)).toFixed(2)}f`); }
@@ -57,7 +58,7 @@ o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}
   o.push(`#define STY_MAP_OUT ${f4(M.out, 'out')}`);
   for (const k of Object.keys(M.finger)) o.push(`#define STY_MAP_F_${k.toUpperCase()} ${f4(M.finger[k], 'finger.' + k)}`); }
 const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
-for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
+for (const k of ['kick_gap_ms', 'back_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
 for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);
 for (const k of ['lift', 'side', 'slow_rate', 'pull', 'hits_every_s', 'pace_start']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
 { const K = S.look; o.push(`#define STY_LOOK_HOLD_MS ${num(K.hold_ms, 'look')}`, `#define STY_LOOK_NEAR ${num(K.near, 'look').toFixed(4)}f`, `#define STY_LOOK_PACE ${num(K.pace, 'look').toFixed(1)}f`, `#define STY_LOOK_EASE ${num(K.ease, 'look').toFixed(1)}f`);
@@ -109,22 +110,31 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['ON_LIGHT_TINT', F.on_light.tint], ['ON_LIGHT_LINE', F.on_light.line], ['ON_LIGHT_MIN', F.on_light.line_min], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
   for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
   // his moods, each the resting face with its own numbers over it, in the order of face_pose in main/ui.c
-  const K = ['low', 'px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };
+  const K = ['px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };
   o.push(`#define STY_FACE_MOODS { ${[{}, ...['hear', 'work', 'good', 'care', 'huh'].map(m => F.moods[m]), F.asleep].map(m => { for (const k of Object.keys(m)) if (!K.includes(k)) throw new Error('a face number the puck does not know: ' + k); return '{ ' + K.map(k => f({ ...rest, ...m }[k], 'moods.' + k)).join(', ') + ' }'; }).join(', ')} }   /* rest, hear, work, good, care, huh, asleep */`);
   { const Q = F.self; o.push(`#define STY_FACE_SELF { ${Q.faces.map(([p, m]) => { if (Object.keys(m).join() !== 'mw,mc') throw new Error('face.self: only mw and mc'); return `{ ${f(p, 'self')}, ${f(m.mw, 'self')}, ${f(m.mc, 'self')} }`; }).join(', ')} }   /* with a mouth on he does these by himself: how often each, mw, mc */`, `#define STY_FACE_SELF_N ${Q.faces.length}`, `#define STY_FACE_SELF_EVERY_MIN ${Q.every_ms[0]}`, `#define STY_FACE_SELF_EVERY_MAX ${Q.every_ms[1]}`, `#define STY_FACE_SELF_FOR_MIN ${Q.for_ms[0]}`, `#define STY_FACE_SELF_FOR_MAX ${Q.for_ms[1]}`); d('SELF_EASE', Q.ease); }
   d('FOLLOW', F.follow); for (const k of ['y', 'h', 'low_h', 'eye_px', 'room', 'face_w', 'pad', 'gap', 'word_px', 'ring_rest', 'speed', 'hold_ms', 'edge_gap', 'line', 'ring']) d('BAR_' + k.toUpperCase(), F.bar[k]);
-  for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
+  for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); if (k === 'at') o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
 }
 { const C = S.clothes, K = S.checks; if (!C || !K) throw new Error('no clothes or checks in styles.js');   // what he can wear, and a page of check boxes (Ofir 2026-12-26 02:09)
-  const f = v => num(v, 'clothes').toFixed(3) + 'f', part = C.parts, tone = ['light', 'dark', 'tie', 'tie_line', 'ink', 'page'], at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, P = [], L = [];
-  const add = (l, pts) => { L.push(`{ ${at(part, l.part)}, ${l.without ? at(part, l.without) : -1}, ${at(['fill', 'line', 'dots', 'curve'], l.kind)}, ${at(tone, l.tone)}, ${l.edge ? at(tone, l.edge) : -1}, ${pts.length}, ${+(l.unit === 'eye')}, ${P.length}, ${f(l.w || C.edge)} }`); P.push(...pts); };
-  for (const l of C.layers) { const m = l.pts.map(([u, v, w]) => [-u, v, w]); if (l.form === 'whole') add(l, l.pts.concat(m.slice(1, -1).reverse())); else { add(l, l.pts); if (l.form === 'pair') add(l, m); } }
-  o.push('/* what he wears: shared/styles.js clothes says what each number is; a layer is part, without, kind (fill, line, dots, curve), tone, edge, points, unit, first point, width; a point is across, down, and from where */');
+  // the layers come out as finished outlines, the way dress() in js/circle-face.js puts them together: both halves of a pair, a whole one closed round
+  const f = v => num(v, 'clothes').toFixed(3) + 'f', part = C.parts, at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, tone = n => at(['ink', 'page'], n), P = [], L = [];
+  const add = (l, pts) => { if (pts.length > 160) throw new Error('clothes: too many points'); L.push(`{ ${at(part, l.part)}, ${at(['fill', 'line'], l.kind)}, ${tone(l.tone)}, ${l.edge ? tone(l.edge) : -1}, ${P.length}, ${pts.length}, ${f(l.kind === 'line' ? l.w : C.edge)} }`); P.push(...pts); };
+  for (const l of C.layers) { const m = l.pts.map(([u, v, w]) => [-u, v, w]); if (l.form === 'whole') add(l, l.pts.concat(m.slice().reverse())); else if (l.form === 'pair') { add(l, l.pts); add(l, m); } else if (l.form === 'one') add(l, l.pts); else throw new Error('clothes form: ' + l.form); }
+  if (part.join() !== 'tie,headphones,hat') throw new Error('clothes.parts: him.h counts on tie, headphones, hat');
+  o.push('/* what he wears: shared/styles.js clothes says what each number is. A layer is part, kind (0 fill, 1 line), tone (0 ink, 1 page), edge (-1 none), first point, points, and its line\'s or edge\'s width in radii of an eye; a point is across, down, and from where: 0 the middle of his eyes and 2 the rest of his hat, in radii of an eye, 1 his neck, in units of his bow tie, below 0 that share of the top of his head */');
   o.push(`#define STY_CLOTHES_PARTS { ${part.map(p => JSON.stringify(p)).join(', ')} }`); o.push(`#define STY_CLOTHES_PARTS_N ${part.length}`);
-  for (const k of ['px', 'gap', 'edge', 'crown']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(C[k])}`);
-  o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])}, ${p[2] === undefined ? 1 : p[2]} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
+  for (const k of ['px', 'gap', 'edge', 'room', 'arch', 'rise', 'crown', 'tie_high', 'tie_free']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(k === 'gap' ? C[k] || 0 : C[k])}`);
+  for (const g of ['hat', 'neck', 'out']) for (const [k, v] of Object.entries(C[g])) o.push(`#define STY_CLOTHES_${(g + '_' + k).toUpperCase()} ${f(v)}`);
+  o.push(`#define STY_CLOTHES_LAYERS_N ${L.length}`, `#define STY_CLOTHES_POINTS_N ${P.length}`, `#define STY_CLOTHES_POINTS_MOST ${Math.max(...L.map(q => +q.split(', ')[5]))}`);
+  o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])}, ${f(p[2] === undefined ? 1 : p[2])} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
   o.push(`#define STY_CHECK_SHOW ${K.show}`);
   o.push(`#define STY_CHECK_COLS ${K.cols}`); o.push(`#define STY_CHECK_X { ${K.x.map(v => Math.round(v * R)).join(', ')} }`); o.push(`#define STY_CHECK_Y ${Math.round(K.y * R)}`); o.push(`#define STY_CHECK_ROW ${f(K.row * R)}`);
   for (const k of ['box', 'radius', 'line', 'gap']) o.push(`#define STY_CHECK_${k.toUpperCase()} ${px(K[k], k)}`); o.push(`#define STY_CHECK_MARK { ${K.mark.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`);
+}
+{ const Q = S.show, W = S.picker.show; if (!Q || !W) throw new Error('no show or picker.show in styles.js');   // his screensaver show, main/show.c
+  o.push('/* his show: how long the screen takes to fade round his eyes, they to come to the middle, and all to come back; and where its two switches stand, on the 360 glass from its middle */');
+  for (const k of ['fade_ms', 'move_ms', 'back_ms']) o.push(`#define STY_SHOW_${k.toUpperCase()} ${num(Q[k], 'show.' + k)}`);
+  for (const k of ['x', 'y', 'tap', 'line', 'clear', 'icon']) o.push(`#define STY_SWITCH_${k.toUpperCase()} ${num(W[k], 'picker.show.' + k).toFixed(2)}f`);
 }
 console.log(o.join('\n'));

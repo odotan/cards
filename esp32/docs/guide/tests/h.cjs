@@ -1,0 +1,13 @@
+// draws the page without a browser: jsdom and @napi-rs/canvas from NM (a folder with both installed)
+const NM=process.env.NM||'/home/user/t/node_modules/',{JSDOM,VirtualConsole}=require(NM+'jsdom'),{createCanvas,GlobalFonts}=require(NM+'@napi-rs/canvas'),fs=require('fs');GlobalFonts.loadFontsFromDir('/usr/share/fonts/opentype/inter');GlobalFonts.loadFontsFromDir('/usr/share/fonts/truetype/dejavu');
+module.exports=(W=360,seed=1)=>{let now=1000,raf=[],real=createCanvas(W,W),a=seed;const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(e.detail||e));
+ const html=fs.readFileSync(__dirname+'/../he-guides-you.html','utf8').replace(/<link[^>]*>/,'').replace('// ---------- the page','window.__t={G,st,LINES,spot,get here(){return here},get go(){return go},HOME,READY,listen,check,signed,number,HOME2,travel,place,jump,wide,get intro(){return intro},closeIntro};');
+ const g=real.getContext('2d'),di=g.drawImage;g.drawImage=(i,...r)=>di.call(g,i._c||i,...r);
+ const d=new JSDOM(html,{runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.Math.random=()=>{a=(a*16807+7)%2147483647;return a/2147483647};w.requestAnimationFrame=f=>raf.push(f);w.performance.now=()=>now;w.matchMedia=()=>({matches:!!process.env.STILL});w.devicePixelRatio=1;w.ResizeObserver=class{observe(){}};
+  Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return W}});w.HTMLElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:W,height:W});
+  w.HTMLCanvasElement.prototype.getContext=function(){if(this.id==='c')return g;this._c=this._c||createCanvas(this.width,this.height);return this._c.getContext('2d')}}});
+ const w=d.window;
+ const step=ms=>{const e=now+ms;while(now<e-.5){now+=1000/60;const q=raf;raf=[];q.forEach(f=>f(now))}};
+ const ev=(t,X,Y)=>{const e=new w.MouseEvent(t,{bubbles:true,clientX:W/2+X*W/360,clientY:W/2+Y*W/360});e.pointerId=1;w.document.getElementById('s').dispatchEvent(e)};
+ return{errs,w,step,real,t:w.__t,ev,tap(X,Y){ev('pointerdown',X,Y);step(40);ev('pointerup',X,Y)},press(t){[...w.document.querySelectorAll('#set button')].find(b=>b.textContent===t).click()},snap(){const o=createCanvas(W,W);o.getContext('2d').drawImage(real,0,0);return o}}};
+module.exports.sheet=(cs,cols,file,z=240)=>{const r=Math.ceil(cs.length/cols),o=createCanvas(cols*z,r*z),x=o.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,cols*z,r*z);cs.forEach((c,i)=>{x.save();x.beginPath();x.arc((i%cols+.5)*z,(Math.floor(i/cols)+.5)*z,z/2-3,0,7);x.clip();x.drawImage(c,(i%cols)*z+3,Math.floor(i/cols)*z+3,z-6,z-6);x.restore()});fs.writeFileSync(file,o.toBuffer('image/png'))};
