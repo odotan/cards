@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.432 (2026-12-26)
+
+The words of a phrase line up, and can be copied, and the round screen has a rim like the puck's. Web app; the puck gets the lined-up words in its next build.
+
+- Wherever the words are listed, in Create a wallet and in Your wallet, each column starts at one left edge (Ofir 09:19: "So that they all line up on the left"), as in the old cards. The numbers stand in a narrow column of their own, smaller and in a quieter color, so the words read alone (09:20).
+- Beside the words is a Copy circle. It copies the words alone, with one space between them, and shows a check mark, as it does on an address.
+- On the new words the circles stand under the list and no longer touch it.
+- Around the round screen is a fixed dark rim, as the real puck has (09:21: "in reality on the puck there is a stroke around it because it's a physical thing"). It never moves or changes with a screen. When the screen dims, only the screen gets dark, not what is around it.
+
 ## v1.1.431 (2026-12-26)
 
 Every circle has the same shading, and Interaction is one page. Web app; the puck gets both in its next build.

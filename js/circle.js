@@ -459,8 +459,9 @@
       { label: '12 words', r: 86, c: 5, go: 'words', pre: () => newWords(128) },
       { label: '24 words', r: 64, c: 1, go: 'words', pre: () => newWords(256) }] }),
     words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
-      { label: 'Use these words', r: 74, c: 0, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
-      { label: 'New words', r: 56, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } }] }),
+      { label: 'New words', r: 52, c: 5, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } },
+      { label: 'Use these words', r: 63, c: 0, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
+      copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', mood: 'care', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
@@ -481,7 +482,7 @@
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
-    tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
+    copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
     said: t => say(t),
   }) : null;
   function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
@@ -1254,12 +1255,19 @@
   const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
+  // What lies over the round screen: the dark when it dims, only on the screen itself, the switch of the show, and the case round it all (shared/styles.js case; Ofir 2026-12-26 09:21)
+  let viewT = null;   // how the view is zoomed and moved now
+  function glassOver() {
+    const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
+    if (dimNow > .005) { x.beginPath(); x.arc(W / 2, H / 2, R + .5, 0, Math.PI * 2); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fill(); }
+    lampDraw(W / 2, H / 2, R); x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = C.color; x.stroke();
+  }
   function draw() {
     fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     const gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === 1 && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Math.pow(film.uz, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
-    x.setTransform(DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py));
+    viewT = [DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py)]; x.setTransform(...viewT);
     drawOuter(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
     if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
     drawScreen(cx, cy, R);
@@ -1298,18 +1306,25 @@
       x.fillStyle = INK; x.font = font('600', 19); y = Math.max(y + 14 * k(), top + 104 * k());
       cur.rows = []; for (const line of cur.lines) { for (const l of balance(line, Math.min(W - 40, R * 1.6))) { x.fillText(l, cx, y); cur.rows.push([l, y]); if (atWord) underline(l, cx, y, INK); y += 19 * PM.line_height * k(); } y += 19 * PM.gap * k(); }   // v1.1.398 (Ofir 08:24): rows of a wrapped line tight, a gap between real lines (shared/styles.js poem)
     }
-    if (cur.grid) {    // BIP39 words in three columns, numbered
-      const n = cur.grid.length, rows = Math.ceil(n / 3), cw = Math.min(W - 40, R * 1.5) / 3, lh = n > 12 ? 24 : 30;
-      x.font = font('600', n > 12 ? 15 : 18); x.fillStyle = INK; y = top + 96 * k();
-      cur.grid.forEach((w, i) => { const col = i % 3, row = Math.floor(i / 3); x.fillText((i + 1) + ' ' + w, cx + (col - 1) * cw, y + row * lh * k()); });
-      y += rows * lh * k();
-    }
+    if (cur.grid) y = drawWords(cur.grid, cx, cy, R, top + 96 * k(), INK) + 24 * k();
     if (cur.foot && !cur.map) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     if (cur.drops) { x.globalAlpha = a; drawBalls(cx, cy, R, list.filter(b => b.demo), DP.ink); x.globalAlpha = a; list = list.filter(b => !b.demo); }   // behind the numbers
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; drawBalls(cx, cy, R, list);
+  }
+  // v1.1.432 (Ofir 2026-12-26 09:20: "there should be a copy button next to it"): the words alone, one space between them, wherever they are listed
+  const copyWords = list => ({ label: 'Copy', icon: window.WALLET_UI.icons.copy, r: 34, c: 2, act: async () => { await window.WALLET_UI.copyText(list); say('Copied'); tick('Copy', window.WALLET_UI.icons.check); } });
+  function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
+    const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
+    for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
+      x.font = font('600', px); const em = px * k(); col = [...Array(C)].map((_, c) => { const own = list.map((w, i) => i).filter(i => i % C === c); return { num: Math.max(...own.map(i => x.measureText(num(i)).width)), word: Math.max(...own.map(i => x.measureText(list[i]).width)) }; });
+      wide = col.reduce((a, q) => a + q.num + WD.num_gap * em + q.word, 0) + (C - 1) * WD.col_gap * em; const rowAt = i => Math.abs(y + i * WD.row[big] * k() - cy), room = 2 * Math.sqrt(Math.max(0, (R * .95) ** 2 - Math.max(rowAt(0), rowAt(rows - 1)) ** 2)); if (wide <= room || px <= 9) break;
+    }
+    const em = px * k(); at = cx - wide / 2; const nf = font('500', px * WD.num_size), wf = font('600', px), [page, pen] = pairOf(tints[stack.length - 1]), quiet = mix(hx(page), hx(pen), WD.num_ink);   // the numbers in a quieter color of the page, so that the words read alone (09:20)
+    for (let c = 0; c < C; c++) { const word = at + col[c].num + WD.num_gap * em; list.forEach((w, i) => { if (i % C !== c) return; const Y = y + Math.floor(i / C) * WD.row[big] * k(); x.textAlign = 'right'; x.font = nf; x.fillStyle = quiet; x.fillText(num(i), at + col[c].num, Y); x.textAlign = 'left'; x.font = wf; x.fillStyle = ink; x.fillText(w, word, Y); }); at = word + col[c].word + WD.col_gap * em; }
+    x.textAlign = 'center'; return y + (rows - 1) * WD.row[big] * k();
   }
   function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;
@@ -1373,8 +1388,7 @@
     draw();
     dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
     if (verEl) verEl.style.opacity = String(Math.max(.15, 1 - dimNow * 1.1));
-    if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
-    if (play) { x.setTransform(DPR * uz, 0, 0, DPR * uz, DPR * (W / 2 * (1 - uz) + panX), DPR * (H / 2 * (1 - uz) + panY)); lampDraw(W / 2, H / 2, D / 2); }
+    glassOver();
     requestAnimationFrame(loop);
   }
 
