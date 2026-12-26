@@ -57,6 +57,16 @@ window.SHARED_MENU = {
   },
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
+ "app": {
+  "about": "Where the web app is (Ofir 2026-12-26 10:31: 'let's put it on puck dot any dot network'; 10:32: 'either one is the official domain'). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
+  "address": "puck.any.network",
+  "create": "#create",
+  "phone": { "scan": "Scan this to make it on your phone", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
+ },
+ "middle": {
+  "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app (Ofir 2026-12-26 10:26: 'I'm generating a phrase, and then the screensaver started, which meant that all the bubbles started moving around, and if I ... wanted to press it, I would have to kind of chase it around'). The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "passphrase", "send", "sendcheck", "puckpay", "ready", "replace", "remove", "keyask", "factory_reset"]
+ },
  "bottom_arc": {
   "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: the two eyes for Home, a page's name for any other, with no arrow (Ofir 2026-12-26 03:30). Home has none: his eyes say it is Home. Coming back to a screen, it is already up.",
   "default": {
@@ -534,6 +544,8 @@ window.SHARED_MENU = {
   },
   "settings": {
    "title": "Settings",
+   "inside": 1.0,
+   "inside_note": "How much of the glass its circles take together (Ofir 2026-12-26 10:23: 'let's make the marbles bigger because right now they're occupying about half ... let's make them occupy like 70%'); shared/styles.js map.inside on every other screen",
    "items": [
     {
      "id": "circle_size",
@@ -556,6 +568,46 @@ window.SHARED_MENU = {
       ]
      },
      "about": "How big the circles are that peek in from the edge (Ofir 2026-12-26 03:32: 'regarding small, medium, and large, let's make that an option in the settings screen')"
+    },
+    {
+     "id": "guide",
+     "label": "Guide",
+     "look": [
+      "Indigo",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "puck"
+     ],
+     "toggle": {
+      "key": "guide",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "His eyes come up and say what to do on each screen (Ofir 2026-12-26 07:43: 'a mentor and somebody that helps you move around the interface and gives you instructions'; 08:43: 'let's build both')"
+    },
+    {
+     "id": "light",
+     "label": "Light",
+     "look": [
+      "Citrus",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "puck"
+     ],
+     "toggle": {
+      "key": "light",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "Dark is as it was. Light: the two colors of every circle change places (Ofir 2026-12-26 06:21: 'maybe like a dark mode switch'; 'they should just be the inverses of each other'; 08:43: 'let's build both')"
     },
     {
      "id": "display",

@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.428 (2026-12-26)
+
+Nothing shows outside the round screen any more, and every screen is in the same circle, as on the puck. Web app only; the puck stays at 1.1.427 until its next build.
+
+- A mask (Ofir 10:50: "on the puck, I don't see anything around outside of the circular area, but here on the phone, I'm seeing everything"): whatever is drawn is cut off at the edge of the round screen, at rest, in every move between screens, and when a circle is thrown.
+- Every screen is in one circle of the same size. Pages with much on them, as a poem, your words or a payment, used to open in a bigger one that went past the sides of the phone. Now they write smaller instead.
+- The circle takes 95% of the screen's shorter side (10:44: "so that I see the entire circle and a little bit of border"), so on a wide window the height decides. It was the whole width of a phone before.
+- The big thin circle that stood far outside, seen when you zoomed out, is gone.
+
 ## v1.1.427 (2026-12-26)
 
 The whole app is one map of circles now, puck and web app alike: Back at the bottom, one move in and back.

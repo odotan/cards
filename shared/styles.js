@@ -34,6 +34,7 @@ window.SHARED_STYLES = {
  },
  "saver": {
   "kick_gap_ms": 180,
+  "back_ms": 450,
   "lift": 2,
   "side": 1.2,
   "pull": 4,
@@ -213,6 +214,7 @@ window.SHARED_STYLES = {
   "word": { "y": -0.2, "wide": 1.3, "line_y": -0.63, "line_w": 1.3, "line_px": 15 },
   "note": "The one carousel, the one of Settings > Screensaver (Ofir 2026-12-26 03:57: 'let's make the screensaver carousel that we have a component. And you always use that same component', 'same shading and everything'). js/carousel.js draws and turns it on the web and puck-firmware/main/carousel.c on the puck; nothing else draws one. Its items are numbers, words or pictures, side by side or, for words, one above another (up). How it looks: a drum of radius, as part of the radius of the circle that fits the screen (Ofir 2026-12-25 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), that is not drawn itself: only what is written on it is (11:02: 'the left one, definitely', Shaded numbers). Items are step_deg apart, seen seen_deg to each side. Every column of a number (row of a word) lies on the drum at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as big (10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'let's say it's 50% at the end of the carousel'), and has all of the writing's color up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:53: 'expand the shading so that we see some of the number... if there's two digits like 40 in the front and then 50, so we should see the 5 and maybe even half of the 0'). px: the writing in front, on a circle of 390 (28 on the puck's 360); pic: a picture's height in front, a part of the circle's radius. One too long for its place is a little smaller. How it turns: it follows the finger, finger px (of 390; 50 on the puck too) from one item to the next, and lets go onto the nearest; a tap (moved less than tap px) on one at the side brings it in front. A long list of words runs on after a flick: runs, slowing by drag until under snap_speed items a second, then easing onto one. five: for a long list of words to look through, as the puck's when typing your words: five in view on a wider drum, half as far apart, and everything else the same. rows: the Screensaver's: the middle of the carousels wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x, on the puck the first row first_y from the middle and the rest step_y apart. words_right, unit_ink: 'seconds' beside it. word: changing a word of the poem: y, its place from the middle; wide, the room for a word; the line it stands in above it at line_y"
  },
+ "view": { "pages": 0.45, "note": "The web app's round screen (Ofir 2026-12-26 10:44 to 10:50). Its size is shared/settings.js view_size; nothing shows outside it, and every screen is in the same one, as on the puck. pages: how much smaller a page with much on it writes" },
  "map": {
   "sizes": { "small": [0.4, 0.267], "medium": [0.48, 0.36], "large": [0.58, 0.46] },
   "least": 0.267,
@@ -228,7 +230,7 @@ window.SHARED_STYLES = {
   "eyes": 0.15,
   "wide": 1.1,
   "out": 0.04,
-  "finger": { "start": 0.06, "go": 0.33, "back": 0.25, "flick": 1.1, "flick_back": 0.6 },
+  "finger": { "start": 0.06, "near": 0.08, "sure": 0.12, "quick_ms": 350, "go": 0.33, "back": 0.25, "flick": 1.1, "flick_back": 0.6 },
   "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Edge circles, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is the glass, cover times its size, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02; a fifth less since 05:46, see moves); going back, the arc's circle comes to the middle, cover_back times the glass, and pushes the screen out by push. On the way its own rounded edge hides what is under it, and becomes the screen's (05:51). Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms; a page's own contents fade in within fade_ms. hand_ms: the opening's balls gliding on into Home's circles. For the screensaver the circles at the edge let go of it and shrink to at most saver_r, and glide back in home_ms at a touch. cover and cover_back are a little more than the glass, so that no thin ring of the old screen stays round it while it comes to rest. wide: on the web every screen of circles has this share of the smaller of the width, 480 px and 0.62 of the height, and never more than the window. back_low: 1 puts the arc back at the bottom of every screen and nothing else there, 0 on the side where that circle really is. inside: the share of the glass that the circles inside take together, their radii squared; they get smaller where the screen's name needs the room. eyes: his eyes in the middle of Home. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
  },
  "picker": {
@@ -379,7 +381,7 @@ window.SHARED_STYLES = {
   "moods": {
    "hear": { "bl": 0.35, "br": 0.35, "pr": 0.52, "mw": 1, "mc": 0.35, "wave": 0.13 },
    "work": { "px": 0.75, "py": -0.86, "bl": 0.1, "br": 0.5, "mw": 0.5, "mc": -0.1, "mx": 0.45 },
-   "good": { "low": 1, "py": -0.54, "pr": 0.38, "bl": 0.3, "br": 0.3, "mw": 1.15, "mc": 1, "mo": 0.5 },
+   "good": { "py": -0.54, "pr": 0.38, "bl": 0.3, "br": 0.3, "mw": 1.15, "mc": 1, "mo": 0.5 },
    "care": { "bl": 0.2, "br": 0.2, "tilt": 0.5, "pr": 0.36, "py": 0.21, "mw": 0.8, "mc": -0.55 },
    "huh": { "bl": -0.25, "br": 0.55, "px": -0.32, "pr": 0.4, "mw": 0.22, "mc": 0, "mo": 0.32, "mx": 0.1 }
   },

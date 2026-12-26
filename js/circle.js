@@ -219,12 +219,12 @@
   function drawArc(b, cx, cy, R) {
     const [fill, on] = arcPair();
     if (b.rise <= 0) return;
-    x.save(); toRim(cx, cy, R);
+    same = true; x.save(); toRim(cx, cy, R);
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(b.x, b.y, b.r, fill);
     const top = b.y - b.r, my = top + (cy + R - top) / 2; x.strokeStyle = x.fillStyle = on;
     const h = b.near || 0; if (h < .5) { const a0 = x.globalAlpha; x.globalAlpha = a0 * (1 - 2 * h); backTo(cx, my, arcRoom(R), on); x.globalAlpha = a0; } else inArc(cur.hole.word, cx, my, on, 2 * h - 1);   // a coin is held over it
-    x.restore(); x.globalAlpha = 1;
+    x.restore(); x.globalAlpha = 1; same = false;
   }
   function factoryReset() {
     for (const st of [localStorage, sessionStorage]) { try { for (const key of Object.keys(st)) if (key.startsWith('phraseToSeed.')) st.removeItem(key); } catch (e) {} }
@@ -403,7 +403,7 @@
       { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { clearBox(); gen(); } },
       { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox },
       { label: 'Hidden wallet', r: 52, c: 7, go: 'hidden', pre: () => HW.open() }] }),
-    poem: () => ({ zoom: 1.65, title: 'YOUR POEM', lines: txt().split('\n'), tapWord: n => CP.open(n), foot: 'Tap a word to change it. A changed poem is a different seed, so write it down as it ends up.', balls: [
+    poem: () => ({ zoom: 2.2, title: 'YOUR POEM', lines: txt().split('\n'), tapWord: n => CP.open(n), foot: 'Tap a word to change it. A changed poem is a different seed, so write it down as it ends up.', balls: [
       { label: 'Use this poem', r: 76, c: 0, go: 'wallet' },
       { label: 'Another poem', r: 58, c: 6, act: () => { gen(); redraw(); } }] }),
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
@@ -505,7 +505,8 @@
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const k = () => unit / 390;                     // marbles and text grow with the circle's base size
+  // Marbles and text grow with the circle. Every screen is in the same circle, as on the puck (Ofir 2026-12-26 10:50); a page with much on it writes smaller: zoom, by how much
+  const small = s => !s || s.map ? 1 : Math.pow(s.zoom || 1, ST.view.pages), k = () => unit / 390 / (same ? 1 : small(cur)); let same = false;   // same: in the arc, alike on every screen
 
   function build() {
     root = document.createElement('div'); root.id = 'cz_app'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Phrase to seed');
@@ -568,11 +569,11 @@
   function size() {
     if (!root) return;
     W = innerWidth; H = innerHeight; fit(true);
-    unit = Math.min(W, 480, H * .62);
+    unit = Math.min(W, H) * getSet('view_size') / 100;   // Ofir 2026-12-26 10:47: a part of the screen's shorter side
     if (film) { film = pull = early = null; restBalls(); } if (arr) arriveEnd();
-    Dto = cur ? sizeOf(cur) : Dmax(1.2); D = Dto; Dfrom = Dto; zt = 1; if (cur && cur.map) { layPut(); glideHome(0); } layoutEditor();
+    Dto = sizeOf(); D = Dto; Dfrom = Dto; zt = 1; if (cur && cur.map) { layPut(); glideHome(0); } layoutEditor();
   }
-  const Dmax = z => Math.min(unit * z, H - 36), sizeOf = s => s.map ? Math.min(Dmax(MAP.M.wide), W) : Dmax(s.zoom);   // the circle a screen fills: every screen of circles the same one, never wider than the window; a page to read or fill in its own zoom
+  const sizeOf = () => unit;   // the circle a screen fills: every screen of circles the same one, never wider than the window; a page to read or fill in its own zoom
 
   // v1.0.337 (Ofir 01:52): a screen opened from a circle is that circle, grown: it takes its color and ink
   let tints = [null], saved = [], age = 0;
@@ -1088,16 +1089,8 @@
   function clampPan() { const lim = (D / 2) * uz + Math.max(W, H) * .5; panX = Math.max(-lim, Math.min(lim, panX)); panY = Math.max(-lim, Math.min(lim, panY)); }
   const midPt = () => { const v = [...touches.values()]; return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2]; };
   function setZoom(z) { const out = OUTER_X * 1.6; uz = Math.max(1 / out, Math.min(3, z)); layoutEditor(); }   // out to where the last fixed circle fits the screen
-  // v1.0.362 (Ofir 03:25): outside the first screen's blue circle there is just one more circle, ten times its size,
-  // around it, and past that the page. No other circles.
-  const OUTER_X = (ST.outer_circle || {}).scale || 10, OUTER_LINE = (ST.outer_circle || {}).line_px || 3;
-  function drawNests(R, scale) {
-    const r = R * OUTER_X, ox = W / 2, oy = H / 2; if (r * scale < 2) return;
-    const pc = hx(BACK_C); x.beginPath(); x.arc(ox, oy, r, 0, Math.PI * 2);
-    const g = x.createRadialGradient(ox - r * .25, oy - r * .35, 1, ox, oy, r); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); x.fillStyle = g; x.fill();
-    // v1.1.404 (Ofir 10:16: "there's no 10 times circle now"): it is the page's own light colour, so it has a line round it in the dark one
-    const w = OUTER_LINE * k() / scale; x.beginPath(); x.arc(ox, oy, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
-  }
+  // How far a view can be zoomed out, in circles
+  const OUTER_X = (ST.outer_circle || {}).scale || 10;
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt;
     // v1.0.331 (Ofir 01:35): they look at the pointer: the mouse wherever it is, a finger while it touches
@@ -1202,8 +1195,7 @@
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     const gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === 1 && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Math.pow(film.uz, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     x.setTransform(DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py));
-    drawNests(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
-    if (film) { drawFilm(cx, cy); return; }
+    if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
     drawScreen(cx, cy, R);
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
@@ -1211,7 +1203,7 @@
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (busy()) shadow = 0; else if (GLOSS) { shadow += (1 - shadow) * near(8); x.shadowColor = '#1c2840' + hex2(102 * shadow); x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
-    if (intro < 1) return; const a = Math.min(1, zt * 1.5); drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a);
+    if (intro < 1) return; x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
   }
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
     const top = cy - R; x.textAlign = 'center'; x.textBaseline = 'middle';
