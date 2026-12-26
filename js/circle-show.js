@@ -358,12 +358,12 @@ window.SHOW = (FACE, may, got) => {
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
   const L = { idle: 0, level: 0, kept: false, once: true, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; once: the screen goes off only after a whole show; offer: the arc with the switch is up; dark: how long the screen has been off
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
-    // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'home' ends the show, 'offer' only brings the light back and shows the switch, '' is a touch outside the show
+    // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
+    // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; return 'wake'; }
-      const was = L.playing, quiet = L.level > 0 || L.kept && !L.offer; L.idle = 0; L.level = 0; L.shows = 0;
-      if (!was) return ''; if (quiet) { L.woken = true; L.offer = true; return 'offer'; }
-      L.woken = L.offer = L.kept = false; return 'home';
+      const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
+      if (!up) { L.woken = L.offer = true; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
     stay() { L.idle = 0; L.level = 0; L.woken = L.offer = true; },   // the other switch was pressed: the show goes on and the switches stay up a while
     keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; },

@@ -109,17 +109,17 @@
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = pairOf(tints[stack.length - 1]), sun = lightPage(p);   // sun: this page is light, in either mode
     const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, dark: () => !day, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } }), S = P.show;
-    const R = D / 2, own = !!(cur.eyes || cur.mood), at = own ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
+    const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else S.begin();
-    S.settled(); S.step(1 / 60); const v = own ? him.p : HE.REST; S.take({ px: own ? him.p.px : gaze.x, py: own ? him.p.py : gaze.y, pr: v.pr });
+    S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : over ? look.x : gaze.x, py: mine ? him.p.py : over ? look.y : gaze.y, pr: v.pr });
   }
   const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
-  function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; dimmed, the light and the switch; lit, it ends the show
+  function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; else the first one brings up the switches, with the light, and the next one, off them, ends the show
     const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
     const on = at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u);
     if (on === 'dark') { light.stay(); setLight(!day); show.nod(); return; }
-    if (on) { light.keep(!light.kept); light.offer = true; light.idle = light.kept ? 3.5 : 0; show.nod(); show.glance(0, 120); return; }
+    if (on) { light.keep(!light.kept); light.offer = true; show.nod(); show.glance(0, 120); return; }
     if (light.touch() === 'offer') show.glance(0, 120); else showEnd();
   }
   function showStep(raw) {
@@ -269,7 +269,7 @@
   }
   const gaze = { x: -.7, y: -.7 };   // where the eyes in an arc look: the same as his own (lookStep), and as easily
   function arcEyes(ex, ey, e, ink, dark) {   // v1.1.426: alive like his own, wherever they show
-    if (!film && !(cur.eyes || cur.mood) && !calm) { lookStep(lastDt, ex, ey); napStep(); } if (!calm) { gaze.x += (look.x - gaze.x) * near(24); gaze.y += (look.y - gaze.y) * near(24); }
+    if (!film && !(cur.eyes || cur.mood) && !calm && !(hv.at && hv.a)) { lookStep(lastDt, ex, ey); napStep(); } if (!calm) { gaze.x += (look.x - gaze.x) * near(24); gaze.y += (look.y - gaze.y) * near(24); }
     const lid = Math.max(eyeSleep, blinkNow()); HE.draw(x, ex, ey, e, { ...HE.REST, px: gaze.x, py: gaze.y, lid, lidR: lid }, {}, ink, dark, null);
   }
   const arcEye = () => ARC.eyes_px * k() * ST.face.small.r, arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
@@ -572,7 +572,7 @@
   function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', 'Use these words'); }
 
   /* ---------- the stage ---------- */
-  let root, cv, x, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
+  let root, cv, x, pen, ed, hits, below, back, W = 0, H = 0, DPR = 1, unit = 390;
   let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0, verEl = null;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
@@ -584,7 +584,7 @@
 
   function build() {
     root = document.createElement('div'); root.id = 'cz_app'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Phrase to seed');
-    cv = document.createElement('canvas'); x = cv.getContext('2d');
+    cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
     ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
@@ -955,7 +955,7 @@
       }
       return null;
     };
-    const out = MAP.lay(items, getSet('circle_size'), s.eyes ? him : words); if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : words([]); out.key = key;
+    const out = MAP.lay(items, getSet('circle_size'), s.eyes ? him : words, (MENU.screens[id] || {}).inside); if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : words([]); out.key = key;
     out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [q.label], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); return { px: w.px, rows: w.rows, x: w.x - c.x, y: w.y - c.y }; });
     if (lays.size > 60) lays.delete(lays.keys().next().value); lays.set(key, out); return out;
   }
@@ -1046,6 +1046,7 @@
       mark(); f.RB = Dto / 2; f.pairB = pairOf(tints[stack.length - 1]); f.pairB0 = f.pairB0 || f.pairB; f.titleB = cur.map ? lay.head.title || null : null; const name = leads().name, R = f.RB, y = (1 + ARC.top) / 2;
       let px = 0; if (name) for (px of ARC.word_steps) if (bold(name, px) * mapR() <= arcRoom(R)) break; f.arc = name ? { pair: arcPair(), rows: [name], px, x: 0, y } : { pair: arcPair(), e: arcEye() / R, x: 0, y };
     });
+    const place = () => hvOwn() ? null : hvPlace(null); if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
     f.glide = !!(f.says && f.titleB && sameName(f.says.rows, f.titleB.rows)); doors[f.ids[f.ids.length - 1]] = f.at;
   }
   function goIn(b) { const f = startFilm(0, { A: leaving(), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); opened(f); filmRun(1); }
@@ -1064,7 +1065,7 @@
   let early = null;   // a tap on the way counts once the screen it leads to is there
   const landed = () => film.run && !(film.run.to ? film.A === null : film.B === null) && (film.run.to ? film.z > .6 : film.z < .4);
   function filmEnd() {
-    const tap = early; film = early = looks = null; restBalls(); him.p.px = gaze.x; him.p.py = gaze.y; if (!tap) return;
+    const tap = early, last = film.run && film.run.to ? film.hvB : film.hvA; Object.assign(hv, { id: stack[stack.length - 1], t: 0, at: last || null, a: last ? 1 : 0 }); if (last) Object.assign(hv, { x: last.x, y: last.y, r: last.r }); film = early = looks = null; restBalls(); him.p.px = gaze.x; him.p.py = gaze.y; if (!tap) return;
     const [a, c] = toWorld(...tap), b = Math.hypot(a - W / 2, c - H / 2) < D / 2 && balls.find(q => Math.hypot(a - q.x, c - q.y) < q.r); if (b) { b.at = a; press(b); }
   }
   const sameName = (a, b) => a.join(' ').toLowerCase() === b.join(' ').toLowerCase();
@@ -1273,6 +1274,31 @@
   /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
      over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
   const him = { p: { ...HE.REST }, open: 0, news: null, ask: null, last: null, wide: 0 };
+  /* His eyes on every screen (Ofir 2026-12-26 08:26): js/circle-hover.js finds them a place, this looks at what is on the screen, now and then again, and draws them. at: their place, in the 360 of
+     shared/styles.js hover; x, y, r: where they are now, on their way there; a: how much of them shows */
+  const HOVER = window.CIRCLE_HOVER, hv = { at: null, x: 0, y: 0, r: 0, a: 0, id: null, t: 0, c: null };
+  const hvOwn = () => !!(cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
+  function hvPlace(now) {   // of the screen up now; its circles count where they come to rest
+    const R = D / 2, cx = W / 2, cy = H / 2, u = 180 / R, L = balls.filter(b => !b.back && !b.demo && !b.eaten), at = b => cur.map && b.sx !== undefined && !b.free ? [b.sx, b.sy, b.sr] : [b.x, b.y, b.r], was = x, dt = lastDt, g0 = circGrad, glass = GLASS;
+    const seen = HOVER.look((g, n) => { x = g; lastDt = 0; try {
+      g.setTransform(n / D, 0, 0, n / D, (R - cx) * n / D, (R - cy) * n / D); if (cur.codeBox) { const [mid, , half] = cur.codeBox; g.fillRect(cx - half * R, cy + (mid - half) * R, 2 * half * R, 2 * half * R); } drawInside(cx, cy, R, 1, []);
+      for (const b of L) { const q = [b.x, b.y, b.r]; [b.x, b.y, b.r] = at(b); if (b.icon) face(b, b.r, '#000000'); else label(b, b.r, '#000000'); [b.x, b.y, b.r] = q; }
+      g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, cy + f.y * R, w, f.h * R); } if (cur.editor) g.fillRect(cx - .72 * R, cy - R + 126 * k(), 1.45 * R, .78 * R); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, H * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
+    } finally { x = was; lastDt = dt; circGrad = g0; GLASS = glass; } });
+    const C = [...L, { arc: true }].map(b => { const [X, Y, r] = b.arc ? [cx, cy + (ARC.top + ARC.r) * R, ARC.r * R] : at(b); return { x: (X - cx) * u, y: (Y - cy) * u, r: r * u, b }; }), q = HOVER.find(seen, C, now); if (q && q !== now) q.pair = q.on < 0 ? null : (b => b.arc ? arcPair() : b.pair || b.shown)(C[q.on].b); return q;
+  }
+  function hvStep() {   // each frame, off the way: looks again when the screen is another one, and now and then, as what is on it may change
+    const id = stack[stack.length - 1]; hv.t += lastDt * 1000; if (hv.id !== id || hv.t > HOVER_MS) { const same = hv.id === id, was = same ? hv.at : null; hv.id = id; hv.t = 0; hv.at = hvOwn() || drag || arr && arr.falling ? hvOwn() ? null : hv.at : hvPlace(was); if (hv.at && (!same || !was || !hv.a)) hvJump(); }
+    const own = hvOwn(), on = !own && hv.at && !play; if (hv.at) { const n = near(9); hv.x += (hv.at.x - hv.x) * n; hv.y += (hv.at.y - hv.y) * n; hv.r += (hv.at.r - hv.r) * n; } hv.a = calm ? on ? 1 : 0 : Math.max(0, Math.min(1, hv.a + (on ? 1 : -1) * lastDt / .25));
+  }
+  const HOVER_MS = ST.hover.every_ms, hvJump = () => { if (!hv.a) { hv.x = hv.at.x; hv.y = hv.at.y; hv.r = hv.at.r; } };
+  function hvDraw(cx, cy, R, px, py, r, a, pair) {
+    if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, ink] = pair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
+    HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); x.globalAlpha = a0;
+  }
+  function hvFilm(f, cx, cy, G, z) {   // on the way to another screen they go from their place on the one to their place on the other; where he has a face of his own they come or go
+    const A = f.hvA, B = f.hvB, s = MAP.soft(z), l = (p, q) => MAP.lerp(p, q, s); if (A && B) hvDraw(cx, cy, G, l(A.x, B.x), l(A.y, B.y), l(A.r, B.r), 1, z < .5 ? A.pair || f.pairA : B.pair || f.pairB); else if (A) hvDraw(cx, cy, G, A.x, A.y, A.r, 1 - MAP.soft(z / .4), A.pair || f.pairA); else if (B) hvDraw(cx, cy, G, B.x, B.y, B.r, MAP.soft((z - .6) / .4), B.pair || f.pairB);
+  }
   const near = rate => calm ? 1 : 1 - Math.exp(-lastDt * rate);
   function pose(name, lid) {
     const free = name === 'rest' || name === 'hear'; HE.self(lastDt, name === 'rest' && !asleep && !calm); const g = HE.mood(name), f = near(name === 'rest' ? HE.ease : HE.follow); if (free) { g.px = look.x; g.py = look.y; }
@@ -1310,7 +1336,7 @@
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
     if (dimNow > .005) { x.beginPath(); x.arc(W / 2, H / 2, R + .5, 0, Math.PI * 2); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fill(); }
-    lampDraw(W / 2, H / 2, R); x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = C.color; x.stroke(); drawTurn();
+    lampDraw(W / 2, H / 2, R); x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn();   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
     fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, H);
@@ -1319,7 +1345,7 @@
     const Z = rest(), gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === Z && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Z * Math.pow(film.uz / Z, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     viewT = [DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py)]; x.setTransform(...viewT);
     drawOuter(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
-    if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
+    if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); { const z = Math.max(0, Math.min(1, film.z)); circGrad = null; hvFilm(film, cx, cy, film.cover ? film.RA : MAP.lerp(film.RA, film.RB, z), z); } x.restore(); return; }
     drawScreen(cx, cy, R);
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
@@ -1407,7 +1433,7 @@
     // keeps their edge in sight over a marble of a similar colour
     if ((cur.eyes || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
       x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1;
-    }
+    } else if (!film && x === pen) { hvStep(); if (hv.at && !play) hvDraw(cx, cy, R, hv.x, hv.y, hv.r, hv.a * a, hv.at.pair); }
   }
   function label(b, r, ink) {   // a circle's name, and under it what it is set to
     if (b.pick) { drawPick(b, r, (b.pair || b.shown || pairOf(b.ci || 0))[0], ink); return; }
@@ -1560,6 +1586,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { way: () => film && film.z, still: () => !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { way: () => film && film.z, still: () => !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

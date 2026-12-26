@@ -88,12 +88,13 @@
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
-  function lay(list, size, head) {
+  function lay(list, size, head, full) {   // full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+   
     const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, stand = top ? [arc(), top] : [arc()], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
     const rims = E.map(q => edge(q.edge, size)), A = settle(rims, stand), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
     let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
-    const grow = share ? Math.sqrt(M.inside * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
-    for (let n = 0, small = 1; n < 14; n++, small *= .95) {
+    const grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
+    for (let n = 0, small = 1; n < (full ? 24 : 14); n++, small *= .95) {
       const ins = I.map(q => ({ r: q.own ? q.r : Math.max(q.least || 0, Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * small) })), path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
       const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, arc()]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
       if (h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;

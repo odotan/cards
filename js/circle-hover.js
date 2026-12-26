@@ -1,0 +1,29 @@
+/* circle-hover.js: where his two eyes stand on a screen that has no face of its own (Ofir 2026-12-26 08:26: "maybe the eyes should always be there, like hovering over the
+   screen"). Near the top, as big as the room lets them be, and never over a word: they get smaller first, then go to the side, and only then stand on a circle, beside its name.
+   The puck does the same in main/ui.c, his eyes on every screen; the numbers are shared/styles.js hover, for a round screen 360 across, from its middle. Plain script, no library.
+   CIRCLE_HOVER.look(draw): draw(canvas context, n) puts what may not be covered on an empty picture n across; what comes back knows where it is free.
+   CIRCLE_HOVER.find(seen, circles, now): the best place { x, y, r, on }, on being the circle they stand on or -1, or null; now: where they are, which is kept while it is free. */
+window.CIRCLE_HOVER = (() => {
+  'use strict';
+  const H = window.SHARED_STYLES.hover, APART = window.SHARED_STYLES.face.apart || 1.1, N = 180, U = N / 360, half = r => (APART + 1) * r; let g = null; const cv = document.createElement('canvas');
+  function look(draw) {
+    if (!g) { cv.width = cv.height = N; g = cv.getContext('2d', { willReadFrequently: true }); } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, N, N); draw(g, N);
+    const d = g.getImageData(0, 0, N, N).data, s = new Int32Array((N + 1) * (N + 1)); for (let y = 0; y < N; y++) for (let x = 0, row = 0; x < N; x++) { if (d[(y * N + x) * 4 + 3] > 40) row++; s[(y + 1) * (N + 1) + x + 1] = s[y * (N + 1) + x + 1] + row; } return s;
+  }
+  const lim = v => Math.max(0, Math.min(N, v));
+  function clear(s, x, y, w, h) { const a = lim(Math.floor((x - w + 180) * U)), b = lim(Math.ceil((x + w + 180) * U)), t = lim(Math.floor((y - h + 180) * U)), l = lim(Math.ceil((y + h + 180) * U)), q = N + 1; return s[l * q + b] - s[t * q + b] - s[l * q + a] + s[t * q + a] === 0; }
+  function free(s, circles, x, y, r, over) {   // how much air there is round them, at the most H.air, or less than 0; and the circle under them
+    const w = half(r); let m = Math.min(H.air, H.rim - Math.hypot(Math.abs(x) + w - r * .3, Math.abs(y) + r * .8)), on = -1; if (m < 0 || !clear(s, x, y, w + H.off, r + H.off)) return [-1, -1];
+    for (let i = 0; i < circles.length && m >= 0; i++) { const c = circles[i], dx = Math.abs(c.x - x), dy = Math.abs(c.y - y), out = Math.hypot(Math.max(0, dx - w), Math.max(0, dy - r)) - c.r - 2, into = c.r - 9 - Math.hypot(dx + w - r * .3, dy + r * .8); if (over && into > 0) { on = i; m = Math.min(m, into); } else m = Math.min(m, out); }
+    if (m > 0) for (let a = H.air; a > 0; a--) if (clear(s, x, y, w + H.off + a, r + H.off + a)) { m = Math.min(m, a); return [m, on]; } return [Math.min(m, 0), on];
+  }
+  function find(s, circles, now) {
+    for (const [from, to, aside, over, low] of H.tries) for (let r = from; r >= to; r--) {
+      if (now && now.r >= r - 1 && now.r <= from && (now.on < 0 || over)) { const [m, on] = free(s, circles, now.x, now.y, now.r, over); if (m >= 0 && on === now.on) return now; }
+      let best = -1, at = null; for (let y = -180 + r + 4; y <= low; y += 2) for (let k = 0; k <= (aside ? 48 : 0); k++) { const x = ((k + 1) >> 1) * (k & 1 ? 5 : -5), [m, on] = free(s, circles, x, y, r, over); if (m < 0) continue; const v = m - (y + 180) * .1 - Math.abs(x) * .03 + 30; if (v > best) { best = v; at = { x, y, r, on }; } }
+      if (at) return at;
+    }
+    return null;
+  }
+  return { look, find };
+})();

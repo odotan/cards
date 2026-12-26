@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.435 (2026-12-26)
+
+The switches come up with the first tap, the rim is the base blue, and his eyes are on every screen. Web app; the puck gets the same in its next build.
+
+- During his show the first tap brings up both switches, for the lights and for dark mode, however bright it is, and he carries on (Ofir 09:39: "it doesn't appear"). A tap beside them, while they are up, ends the show.
+- The rim round the screen is the same blue as the face of the app, the base blue (09:40). With dark mode off it changes with it to the light blue, so it always stands out from what is round it.
+- His eyes are near the top of every screen, over whatever is there (08:26: "maybe the eyes should always be there, like hovering over the screen"), and shut when he falls asleep. They never cover a word: where there is little room they are smaller, or stand at the side. From one screen to the next they stay in sight, and his show starts from them.
+- The circles on Settings are bigger: they fill as much of the screen as its name leaves (08:23: "let's make the marbles bigger").
+
 ## v1.1.434 (2026-12-26)
 
 How big the round screen shows is yours to set, and a double tap zooms (Ofir 08:47: "I just allow you to have a slider like that", "come back to that zoom", "bring back the double taps for zoom"). Web app only: the puck's glass is its screen.
