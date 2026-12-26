@@ -183,14 +183,14 @@ static const char NET_PAGE[] =
 "</style></head><body><main><div id=a><h1>Your Wi-Fi</h1><p id=t>Looking round&hellip;</p><div id=l></div><button class=q id=o>Another network</button><button class=q id=n>Look again</button></div>"
 "<form id=b hidden><h1 id=h></h1><p id=w>Its password, once. It stays on Jonemo.</p><input id=m placeholder='Name of the network' autocapitalize=off autocorrect=off maxlength=32 hidden>"
 "<input id=p type=password placeholder=Password autocapitalize=off autocorrect=off autocomplete=off maxlength=63><button class=go id=g>Join</button><button class=q type=button id=s>Show the password</button><button class=q type=button id=k>Another network</button></form>"
-"<div id=c hidden><h1>Look at Jonemo</h1><p>It joins the network now and shows whether it worked. This network goes away then.</p></div></main><script>"
+"<div id=c hidden><h1>One moment</h1><p>Jonemo joins your Wi-Fi now, and shows when it's done. If something isn't right, you can type it again here.</p></div></main><script>"
 "var hex=s=>Array.from(new TextEncoder().encode(s),x=>x.toString(16).padStart(2,'0')).join(''),un=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)))),name='',own=false;"
 "function see(x){a.hidden=x!=a;b.hidden=x!=b;c.hidden=x!=c}"
-"function pick(q,open){own=q==null;name=q||'';h.textContent=own?'Another network':q;m.hidden=!own;p.hidden=s.hidden=!!open;w.hidden=!!open;see(b);(own?m:p).focus()}"
-"function look(again){t.textContent='Looking round\\u2026';l.textContent='';fetch('/nets'+(again?'?again':'')).then(r=>r.json()).then(j=>{t.textContent=j.length?'Which one should Jonemo join to look for new versions?':'No network found. Look again, or type its name.';"
+"function pick(q,open){own=q==null;name=q||'';h.textContent=own?'Another network':q;m.hidden=!own;p.hidden=s.hidden=!!open;w.hidden=!!open;w.textContent='Its password, once. It stays on Jonemo.';see(b);(own?m:p).focus()}"
+"function wait(){setTimeout(()=>fetch('/how').then(r=>r.text()).then(x=>{if(x=='...')return wait();if(x!='ok'){see(b);w.hidden=false;w.textContent=x+' Try again.';if(!p.hidden)p.focus()}else c.firstChild.textContent='Done'}).catch(wait),1000)}function look(again){t.textContent='Looking round\\u2026';l.textContent='';fetch('/nets'+(again?'?again':'')).then(r=>r.json()).then(j=>{t.textContent=j.length?'Which one should Jonemo join to look for new versions?':'No network found. Look again, or type its name.';"
 "j.forEach(x=>{var e=document.createElement('button');e.textContent=un(x[0]);e.onclick=()=>pick(un(x[0]),x[1]);l.appendChild(e)})}).catch(()=>{t.textContent='Jonemo did not answer. Look again.'})}"
 "o.onclick=()=>pick(null);n.onclick=()=>look(1);k.onclick=()=>see(a);s.onclick=()=>{p.type=p.type=='password'?'text':'password';s.textContent=p.type=='password'?'Show the password':'Hide the password'};"
-"b.onsubmit=e=>{e.preventDefault();var q=own?m.value:name;if(!q)return;g.disabled=true;fetch('/net',{method:'POST',body:hex(q)+'\\n'+hex(p.hidden?'':p.value)}).then(r=>{if(!r.ok)throw 0;p.value='';see(c)}).catch(()=>{w.hidden=false;w.textContent='Jonemo did not answer. Try again.'}).then(()=>{g.disabled=false})};"
+"b.onsubmit=e=>{e.preventDefault();var q=own?m.value:name;if(!q)return;g.disabled=true;fetch('/net',{method:'POST',body:hex(q)+'\\n'+hex(p.hidden?'':p.value)}).then(r=>{if(!r.ok)throw 0;p.value='';see(c);wait()}).catch(()=>{w.hidden=false;w.textContent='Jonemo did not answer. Try again.'}).then(()=>{g.disabled=false})};"
 "look()</script></body></html>";
 
 static EXT_RAM_BSS_ATTR net_seen_t seen[20]; static volatile int seen_n = -1;   /* -1: not looked yet */
@@ -204,6 +204,8 @@ static esp_err_t nets_get(httpd_req_t *r) {                 /* [["name in hex", 
     for (int i = 0; i < seen_n; i++) { char b[96]; int n = snprintf(b, sizeof b, "%s[\"", i ? "," : ""); for (const char *p = seen[i].name; *p; p++) n += snprintf(b + n, sizeof b - n, "%02x", (uint8_t)*p); n += snprintf(b + n, sizeof b - n, "\",%d]", seen[i].open); httpd_resp_send_chunk(r, b, n); }
     httpd_resp_send_chunk(r, "]", 1); return httpd_resp_send_chunk(r, NULL, 0);
 }
+/* How the joining goes, for the page: "..." while it tries, "ok", or why not. The phone can fall off for a moment meanwhile, as Jonemo's own network moves to the channel of the other one; the page asks on */
+static esp_err_t how_get(httpd_req_t *r) { httpd_resp_set_type(r, "text/plain"); httpd_resp_set_hdr(r, "Cache-Control", "no-store"); return httpd_resp_sendstr(r, st.state == UPD_TRYING ? "..." : st.state == UPD_NET_BAD ? st.msg : "ok"); }
 static bool unhex(const char *h, size_t n, char *out, size_t cap) {
     if (n % 2 || n / 2 >= cap) return false;
     for (size_t i = 0; i < n; i++) { const char c = h[i]; const int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; if (v < 0) return false; if (i & 1) out[i / 2] |= (char)v; else out[i / 2] = (char)(v << 4); }
@@ -251,8 +253,8 @@ bool update_start(bool wifi) {
     hc.recv_wait_timeout = 15; hc.stack_size = 8192; hc.lru_purge_enable = true;
     if (!net_step("Page", httpd_start(&server, &hc))) { net_off(); return false; }
     if (wifi) {
-        const httpd_uri_t u[] = { { .uri = "/", .method = HTTP_GET, .handler = net_get }, { .uri = "/nets", .method = HTTP_GET, .handler = nets_get }, { .uri = "/net", .method = HTTP_POST, .handler = net_post } };
-        for (int i = 0; i < 3; i++) httpd_register_uri_handler(server, &u[i]); httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, lead_here);
+        const httpd_uri_t u[] = { { .uri = "/", .method = HTTP_GET, .handler = net_get }, { .uri = "/nets", .method = HTTP_GET, .handler = nets_get }, { .uri = "/net", .method = HTTP_POST, .handler = net_post }, { .uri = "/how", .method = HTTP_GET, .handler = how_get } };
+        for (int i = 0; i < 4; i++) httpd_register_uri_handler(server, &u[i]); httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, lead_here);
         naming = true; xTaskCreate(names_task, "names", 3072, NULL, 3, NULL); xTaskCreate(look_task, "net_look", 4096, NULL, 3, NULL);
     } else {
         const httpd_uri_t u[] = { { .uri = "/", .method = HTTP_GET, .handler = home_get }, { .uri = "/update", .method = HTTP_GET, .handler = page_get }, { .uri = "/info", .method = HTTP_GET, .handler = info_get }, { .uri = "/update", .method = HTTP_POST, .handler = update_post } };

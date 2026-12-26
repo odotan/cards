@@ -21,9 +21,6 @@ void mic_pitch_stop(void) { }
 int  mic_pitch(int *hz) { *hz = 0; return 0; }
 bool click_start(void) { return false; }
 void click_play(void) { }
-void sleep_sound(bool on) { }
-void sleep_sound_kind(int kind) { }
-void sleep_sound_preview(int kind) { }
 bool sd_mount(void) { return false; }
 bool sd_ok(void) { return false; }
 bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) { return false; }

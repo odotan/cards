@@ -1791,7 +1791,7 @@ static void upd_tick(lv_timer_t *t) {
         upd_code(b0, upd_wifi ? "Scan with your phone" : "Scan to join Jonemo", f); break; }
     case UPD_JOINED: upd_code(UPDATE_URL, upd_wifi ? "Pick your Wi-Fi on the phone" : "Now scan for Jonemo's page", upd_wifi ? "No page there? Scan this" : "or type 192.168.4.1"); break;
     case UPD_FAILED: upd_code(UPDATE_URL, u->msg, "Scan to try again"); break;
-    case UPD_NET_BAD: upd_code(b0, u->msg, "Scan to try again"); break;
+    case UPD_NET_BAD: upd_code(b0, u->msg, "Try again on the phone, or scan this"); break;
     case UPD_RECEIVING: snprintf(b, sizeof b, "Receiving Jonemo %s\n%d%%", u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0); upd_says(b, "Keep the phone close", u->total ? (float)u->got / u->total : 0); break;
     case UPD_TRYING: snprintf(b, sizeof b, "Joining %s", u->net); upd_says(b, "", -1); break;
     case UPD_NET_OK: update_stop(); him_tell("Wi-Fi is set", MOOD_GOOD); screen_note(MOOD_GOOD, "It's on your Wi-Fi", "Jonemo looks for new versions by itself while it rests. It joins your Wi-Fi only for that.", upd_home); break;
@@ -3116,7 +3116,7 @@ static void mm_touch(lv_event_t *e) {
     }
 }
 /* Ofir 02:04: marble words in normal case by default; Display > Letters can switch them to capitals (key "caps") */
-static int set_caps = SET_DEF_CAPS, set_sleepsnd = SET_DEF_SLEEP_SOUNDS;   /* sleepsnd: sleeping sounds while the eyes sleep (Ofir 03:06), on by default */
+static int set_caps = SET_DEF_CAPS;
 static void mm_screen_press(lv_event_t *e) {
     if (lv_event_get_target(e) != mm_scr) return;
     if (lv_event_get_code(e) == LV_EVENT_SHORT_CLICKED) { lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); him_tapped(p); return; }
@@ -4452,7 +4452,7 @@ static void settings_read(void) {
     }
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
-    face_load(); circle_size = LV_CLAMP(0, setting_int("circle_size", SET_DEF_CIRCLE_SIZE), 2); flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_can("dome") ? LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3) : 0; for (int i = 0; i < 3; i++) set_shade[i] = LV_CLAMP(0, setting_int(SHADE_KEY[i], set_shade[i]), SHADE_MOST); shade_on(); for (int i = 0; i < 3; i++) { static const char *const gone[3] = { "screen_edge", "coin_edge", "arc_edge" }; if (setting_int(gone[i], 0)) setting_erase(gone[i]); } set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
+    face_load(); circle_size = LV_CLAMP(0, setting_int("circle_size", SET_DEF_CIRCLE_SIZE), 2); flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_can("dome") ? LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3) : 0; for (int i = 0; i < 3; i++) set_shade[i] = LV_CLAMP(0, setting_int(SHADE_KEY[i], set_shade[i]), SHADE_MOST); shade_on(); for (int i = 0; i < 3; i++) { static const char *const gone[3] = { "screen_edge", "coin_edge", "arc_edge" }; if (setting_int(gone[i], 0)) setting_erase(gone[i]); } set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
@@ -6051,7 +6051,6 @@ static void eye_tick(lv_timer_t *t) {
     }
     eyes_lid = LV_MAX(eye_sleep, bl);
     if (him && !fm.on) him_step(gone);                      /* on the way film.c draws his eyes */
-    sleep_sound(him && sleepy && set_sleepsnd && eye_sleep > 0.6f);       /* soft breathing once the eyes are shut */
     if (!sleepy) look_step(gone);
     if (him && !fm.on) him_look_again();
 }
@@ -6060,7 +6059,7 @@ static lv_obj_t *him_on(lv_obj_t *s) { return him_o && lv_obj_get_screen(him_o) 
 static void eyes_on(void) { if (!eye_timer) { eye_last = lv_tick_get(); eye_timer = lv_timer_create(eye_tick, 33, NULL); } }
 static void him_gone(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); if (o == him_c) him_c = NULL; if (o != him_o) return;
-    sleep_sound(false); him_o = NULL; bar_o = bar_l = NULL; bar_open = 0; bar_want = false;
+    him_o = NULL; bar_o = bar_l = NULL; bar_open = 0; bar_want = false;
 }
 static void him_box(lv_obj_t *o, float cx, float cy, float r, unsigned on) {   /* the part of the screen he can take there */
     const him_has h = him_face_has(); const int w = (int)ceilf((LV_MAX(him_out(on), 2 * STY_FACE_APART + .6f) + .5f) * r) + 3, up = (int)ceilf((him_up(h, on) + .5f) * r) + 3, low = (int)ceilf((him_down(h, on) + (on ? 1.2f : .5f)) * r) + 3;

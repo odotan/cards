@@ -3,6 +3,13 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.472 (2026-12-26)
+
+Joining your Wi-Fi is easier when the password was wrong.
+
+- **The page on the phone stays with it.** It says how the joining goes, and when the password wasn't right you type it again right there, with no new code to scan. The code is on Jonemo as well, for a phone that has fallen off.
+- The sleeping sounds, which were switched off on Dec 25, are out of the software too.
+
 ## v1.1.471 (2026-12-26)
 
 He stretches the way people do (Ofir 21:11: "you stretch them out kind of sideways at... maybe 20 or 30 degree angle upwards").

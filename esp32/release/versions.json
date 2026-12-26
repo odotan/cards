@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.472",
+   "board": "big",
+   "file": "jonemo-big-v1.1.472.bin",
+   "sha256": "ae0ecbf168da6bfb627ea87c387b12e8c407e53a1353a71ea0ec061e84ceb556",
+   "date": "2026-12-26",
+   "what": "Joining your Wi-Fi: a wrong password is typed again right on the phone"
+ },
+ {
+   "version": "1.1.472",
+   "board": "small",
+   "file": "jonemo-small-v1.1.472.bin",
+   "sha256": "1fd95ed2e6f7616d14b72bf98e616edb3604c07dd1c2a0c642441d41b9c08e05",
+   "date": "2026-12-26",
+   "what": "The same as 1.1.471 to use; the number goes with the big Jonemo's"
+ },
+ {
    "version": "1.1.471",
    "board": "big",
    "file": "jonemo-big-v1.1.471.bin",

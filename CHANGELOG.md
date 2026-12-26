@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.472 (2026-12-26)
+
+For the big Jonemo: joining your Wi-Fi is easier when the password was wrong. More in esp32/CHANGELOG.md. In the web app only two settings that nothing used any more are gone.
+
 ## v1.1.471 (2026-12-26)
 
 He stretches the way people do (Ofir 21:11: "you stretch them out kind of sideways at... maybe 20 or 30 degree angle upwards").
