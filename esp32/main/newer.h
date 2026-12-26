@@ -7,7 +7,7 @@ typedef struct { volatile newer_state state; volatile int got, total; char versi
 const newer_t *newer(void);
 bool newer_busy(void);                                      /* it is on the network or writing now */
 #ifndef NEWER_ON
-#define NEWER_ON 0                                          /* 0: written, but not in use yet: Update software takes a file only, as before */
+#define NEWER_ON 1                                          /* 0: Update software takes a file only, and nothing looks for a new version */
 #endif
 typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SELF } newer_how;   /* only look; take it if there is one; the same, but by itself, so not one that was left again twice */
 bool newer_start(newer_how how);                            /* on a task of its own */

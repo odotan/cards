@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.469 (2026-12-26)
+
+The big Jonemo updates itself over Wi-Fi: join your Wi-Fi once under Settings > Update software, and new versions come while it rests. More in esp32/CHANGELOG.md. The web app itself is as in 1.1.468.
+
 ## v1.1.468 (2026-12-26)
 
 Pick any color from a globe, in the web app and on both Jonemos.

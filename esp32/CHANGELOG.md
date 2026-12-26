@@ -3,6 +3,18 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.469 (2026-12-26)
+
+The big Jonemo updates itself over Wi-Fi.
+
+- **Once.** Settings > Update software > Wi-Fi: scan the code, pick your Wi-Fi on the phone and type its password. It stays on Jonemo.
+- **By itself.** While it rests in the dark on Home, it looks for a new version every six hours, loads it, checks it, and restarts into it. A touch stops it; it goes on later. "Update by itself?" can also ask first, or leave it to Look now.
+- **Only ours.** It takes a version only when it is signed with your key and arrived whole, and only a newer one.
+- **Safe.** The old version stays beside the new one. If the new one doesn't start well, the old one is back by itself, and after two tries it leaves that one alone.
+- **Your wallet.** Settings and a kept wallet stay. With a wallet that isn't kept, it waits, since a restart would clear it.
+- Wi-Fi is on only for this, and off the rest of the time.
+- The small Jonemo has room for one version only, so it keeps to jonemo.com/install.
+
 ## v1.1.468 (2026-12-26)
 
 Pick any color from a globe.

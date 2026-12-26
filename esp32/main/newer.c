@@ -32,7 +32,7 @@ void newer_stop(void) { stop = true; }
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
 static esp_http_client_handle_t get(const char *file, int from) {
     char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
-    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 2048, .user_agent = "puck", .disable_auto_redirect = true, .event_handler = on_http };
+    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 2048, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
     esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from) { char r[32]; snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
     if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
 }
@@ -83,7 +83,7 @@ static void task(void *arg) {
 }
 bool newer_start(newer_how how) {
     if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } memset(&st, 0, sizeof st); stop = false; busy = true; st.state = NEWER_LOOKING;
-    if (xTaskCreatePinnedToCore(task, "newer", 9216, (void *)(intptr_t)how, 1, NULL, 1) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
+    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, 1) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
 }
 void newer_switch(void) {
     if (st.state != NEWER_READY || !slot) return; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
