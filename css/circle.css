@@ -73,3 +73,7 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 #cz_cam .w_cams { bottom: 24%; }
 /* v1.1.382-383 (Ofir 04:08-04:09): only the front/back camera button, at the bottom middle; the scanner picks the lens */
 #cz_cam .w_flip { right: auto; left: 50%; transform: translateX(-50%); bottom: 10%; width: 40px; height: 40px; }
+/* Size on screen: the slider for how big the round screen shows, in the window's own place (js/circle.js makeSizer; shared/styles.js sizer) */
+#cz_size { position: absolute; z-index: 6; touch-action: none; cursor: pointer; }
+#cz_size[hidden] { display: none; }
+#cz_size div { position: absolute; border-radius: 50%; text-align: center; font: 600 13px Inter, -apple-system, system-ui, sans-serif; outline-offset: 2px; }

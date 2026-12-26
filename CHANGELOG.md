@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.434 (2026-12-26)
+
+How big the round screen shows is yours to set, and a double tap zooms (Ofir 08:47: "I just allow you to have a slider like that", "come back to that zoom", "bring back the double taps for zoom"). Web app only: the puck's glass is its screen.
+
+- Settings > Display > Size on screen: a slider from 10% to 400% of the window's shorter side, 95% to start with. The app opens at that size, and every screen comes back to it. The slider stands in the window and not on the round screen, so it stays under the finger.
+- Two quick taps on an empty spot zoom in there, and two more zoom back out. Two quick taps outside the round screen always bring the usual size back. Double-tap zoom in Display says how much; it starts at twice as big.
+- While it is bigger than the window, one finger on an empty spot moves the picture, and the bottom arc and the circles at the edge work as always.
+- A tap on a circle or an arc acts at once. It used to wait a quarter of a second for a second tap.
+- Swiping up from the bottom arc always goes back, however short the swipe (08:28: it "sort of does").
+
 ## v1.1.433 (2026-12-26)
 
 Dark mode has a switch (Ofir 09:16: "let's add to that also a night mode, a dark mode"). Web app; the puck gets the same switch in its next build.

@@ -910,6 +910,18 @@ window.SHARED_MENU = {
      "edge": 0.76
     },
     {
+     "id": "view_size",
+     "label": "Size on screen",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
      "id": "tapzoom",
      "label": "Double-tap zoom",
      "look": [
