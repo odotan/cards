@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.461 (2026-12-26)
+
+jonemo.com/install leaves Jonemo alone until you press Install. Before, opening or refreshing the page looked at what runs on him, and that stopped him.
+
 ## v1.1.460 (2026-12-26)
 
 Settings has a circle that puts Jonemo on your home screen, with his face as the icon.

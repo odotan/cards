@@ -73,7 +73,7 @@ const STATES = {
   confirm: f => ['work', 'Is this yours?', BOARD[f.board].is, [press('Yes', () => f.yes(true)), press('No', () => f.yes(false), true)], BOARD[f.board].art],
   loading: f => ['work', 'Getting ' + v(f), 'Leave it plugged in.', [], '', 0],
   writing: f => ['work', 'Don\u2019t unplug it', 'Installing ' + v(f), [], `<div class="big">${Math.floor(f.part * 100)}%</div>`, f.part],
-  done: f => ['good', 'It\u2019s on', v(f) + ' is starting now. Next time just open this page and plug it in: the rest happens by itself.', [], '', 1],
+  done: f => ['good', 'It\u2019s on', v(f) + ' is on it. Unplug it and plug it in again, and it starts.', [], '', 1],
   latest: f => ['good', 'All up to date', 'It runs ' + v(f) + ', the newest.', [press('Install again', () => again(), true)]],
   boot: () => ['care', 'It didn\u2019t answer', '', [install()], STEPS],
   inuse: () => ['care', 'It\u2019s busy', 'Another page or program is talking to it. Close that one, then press Install.', [install()]],
@@ -107,12 +107,11 @@ async function pick() {
   try { port = known.length === 1 && state === 'boot' ? known[0] : await navigator.serial.requestPort({ filters: [{ usbVendorId: MADE_BY }] }); } catch (e) { return show('nopick'); } last = port; it.run(port, 'install');
 }
 function again() { if (last && last.connected !== false) it.run(last, 'again'); else pick(); }
-async function self(port) { if (it.calm() || state === 'confirm') return; last = port; await wait(1500); if (!it.calm()) it.run(port, 'self'); }
 addEventListener('beforeunload', e => { if (state === 'writing') e.preventDefault(); });
 const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
 if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, how: '', yes() {} });
 else if (!navigator.serial) show('browser');
-else { show('ready'); navigator.serial.addEventListener('connect', e => { if (ours(e.target)) self(e.target); }); navigator.serial.getPorts().then(p => { p = p.filter(ours); if (p.length === 1) self(p[0]); }); }
+else show('ready');                                       /* only Install starts anything: looking at what runs on it stops it (Ofir 2026-12-26 18:52: "every time you refresh the page... it freezes") */
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;
   try {
