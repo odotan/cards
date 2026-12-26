@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: c44184193985be192e9b834398e2ace53d9af0ab6e2fc70723f06ff032278733 */
+/* SHA-256 of shared/menu.js: f7620974ba5959b68b3bc46125975a3bebf2db0f3b199bc4e1e2e79a6a4ab721 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -25,9 +25,9 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_update[] = { { "update_mode", "Update by itself?", 0, 0, .pick = { "Yes", "Ask", "No" }, .pick_n = 3, .r = 65, .says = { "While it rests", "It asks you first", "Only with Look now" } }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Look now", 4, 1 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "about", "About", 5, 0 } };
-static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
-#define MENU_SCREENS_N 14
+static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f }, { "shading", "Shading", 4, 0, .edge = 0.70f } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 4, MENU_I_colors }, { "shading", "Shading", 0, NULL } };
+#define MENU_SCREENS_N 15
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
@@ -59,6 +59,8 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_PALETTES "Palettes"
 #define PAGE_MAKE "Make one"
 #define PAGE_MYCOL "My colors"
+#define PAGE_GLOBE "Color globe"
+#define PAGE_SHADING "Shading"
 #define PAGE_DISPLAY "Display"
 #define PAGE_COLORS "Colors"
 #define PAGE_INTERACTION "Interaction"
@@ -110,5 +112,7 @@ enum { MENU_INTER_FALL = 0, MENU_INTER_GRAVITY = 1, MENU_INTER_ELASTICITY = 2, M
 static const char *const MENU_INTER_WORDS[4] = { "Fall\ntime", "Gravity", "Elasticity", "Inertia" };
 static const char *const MENU_CLOCK_WORDS[4] = { "Month", "Day", "Hour", "Minute" };
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+static const char *const MENU_SHADE_WORDS[3] = { "Light", "Dark", "Fade" };
+#define MENU_SHADE_UNIT "%"
 static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

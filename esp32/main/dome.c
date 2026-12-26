@@ -17,6 +17,9 @@ static const uint8_t *the_map; static uint16_t *tones; static bool quiet;   /* q
 static int16_t first[DOME_W], last[DOME_W];                 /* the row's pixels from first to last are not touched */
 static uint8_t dots[8][8];                                  /* 0 to 63 */
 static const float strengths[4] = STY_CURVE_STRENGTHS;
+static float much[2] = { 1, 1 }; static int much_n;         /* Settings > Colors > Shading: the dark side and the light side, 1 as they were */
+void dome_much(int light, int dark) { const float l = light / 100.0f, d = dark / 100.0f; if (much[1] != l || much[0] != d) { much[1] = l; much[0] = d; much_n++; } }
+int dome_much_n(void) { return much_n; }
 
 void dome_room(uint16_t *t) {
     tones = t;
@@ -95,6 +98,14 @@ uint32_t dome_deep(uint32_t rgb) {
     for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f);
     return c;
 }
+static float lum(const float c[3]) { return 0.2126f * lin(c[0]) + 0.7152f * lin(c[1]) + 0.0722f * lin(c[2]); }
+static float contrast(float a, float b) { return a > b ? (a + 0.05f) / (b + 0.05f) : (b + 0.05f) / (a + 0.05f); }
+uint32_t dome_ink(uint32_t rgb) {
+    static const float deep[4] = { 0.3f, 0.24f, 0.18f, 0.1f }, pale[4] = { 0.9f, 0.94f, 0.97f, 0.985f }; const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float v[3], o[3], end[3]; lab(in, v);
+    const float C = sqrtf(v[1] * v[1] + v[2] * v[2]), l = lum(in), kd = C > 0.05f ? 0.05f / C : 1, kp = C > 0.035f ? 0.035f / C : 1; unlab(deep[3], v[1] * kd, v[2] * kd, o); unlab(pale[3], v[1] * kp, v[2] * kp, end);
+    const bool dark = contrast(l, lum(o)) >= contrast(l, lum(end)); const float k = dark ? kd : kp; for (int i = 0; i < 4; i++) { unlab((dark ? deep : pale)[i], v[1] * k, v[2] * k, o); if (contrast(l, lum(o)) >= 7) break; }
+    uint32_t c = 0; for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f); return c;
+}
 static inline uint32_t tone_of(uint16_t c, int which) { const uint16_t t = tones[which * 65536 + c]; return t ? t : new_tone(c, which); }
 
 /* ---------- the glass ---------- */
@@ -107,8 +118,8 @@ void dome_make(uint8_t *map, int strength) {
         first[y] = DOME_W; last[y] = -1;
         for (int x = 0; x < DOME_W; x++) {
             const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= (1 - 2 * STY_EDGE) * (1 - 2 * STY_EDGE)) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
-            const float L = sqrtf(X * X + Y * Y); float a, b; at_depth(DOME_SCREEN, (L - 1 + 2 * STY_EDGE) / (2 * STY_EDGE), &a, &b); const int f = FACE((X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L);
-            float v = (a * to_light[DOME_SCREEN][f] - b * off_light[DOME_SCREEN][f]) * strengths[strength];
+            const float L = sqrtf(X * X + Y * Y); const float at = fminf(1, (L - 1 + 2 * STY_EDGE) / (2 * STY_EDGE)) * RAMP; const int i = at < RAMP ? (int)at : RAMP - 1; const float w = at - i, a = gleam[DOME_SCREEN][i] + (gleam[DOME_SCREEN][i + 1] - gleam[DOME_SCREEN][i]) * w, b = turn_[i] + (turn_[i + 1] - turn_[i]) * w; const int f = FACE((X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L);   /* between two steps of the table: worked out anew for every dot it took 125 ms, too long to follow a finger on Shading */
+            float v = (a * to_light[DOME_SCREEN][f] - b * off_light[DOME_SCREEN][f]) * strengths[strength]; v *= much[v > 0];
             int n = (int)(32 * fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (n > 32) n = 32;
             map[y * DOME_W + x] = n ? (uint8_t)((v > 0 ? 128 : 0) | n) : 0;
         }
@@ -154,8 +165,10 @@ int dome_look(uint32_t rgb) { const float c[3] = { (rgb >> 16 & 255) / 255.0f, (
 void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k) {
     ramp_all(); const float most = STY_EDGE_MOST * DOME_W / 2, own = 2 * STY_EDGE * R, wide = look != DOME_SCREEN && own > most ? most : own, in = R - wide;
     q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
-    q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k);
+    q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k); q->plain = false;
+    q->deep = q->k * much[0]; q->k *= much[1];
 }
+void dome_rim_plain(dome_rim *q, float lit, float deep) { q->k *= lit; q->deep *= deep; q->plain = true; }
 static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
     if (x1 < 0) x1 = 0;
     if (x2 >= DOME_W) x2 = DOME_W - 1;
@@ -168,8 +181,8 @@ static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   
     }
 }
 void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
-    if (q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->k > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
-    const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, wide = q->wide, bow = q->bow; if (o2 <= 0 || K <= 0) return;
+    if (!q->plain && q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->part > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
+    const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, D = q->deep, wide = q->wide, bow = q->bow; if (o2 <= 0 || K + D <= 0) return;
     const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
     const int a = left < x1 ? x1 : (int)left, b = right > x2 ? x2 : (int)right, c = i2 > 0 ? (int)(cx - i + 4096) - 4096 + 1 : x2 + 1, d = i2 > 0 ? (int)(cx + i + 4096) - 4096 - 1 : x2 + 1;   /* from c to d nothing is curved */
     const float *const hi = gleam[q->look], *const to = to_light[q->look], *const off = off_light[q->look]; const uint8_t *const dot = dots[y & 7]; const int lit = q->look == DOME_DARK ? LIT_DARK : LIT; uint32_t was = ~0u, t = 0;
@@ -179,9 +192,9 @@ void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
         float s = (L2 - in2) * per; if (s > 1) s = 1;
         s += bow * s * (1 - s);                             /* how far into the edge it is, without a root: s goes with the square of the distance, bow puts that right */
         const float far = (1 - s) * wide, face = (X * STY_CURVE_LIGHT_X + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
-        const int at = (int)(s * RAMP + 0.5f); float v = (hi[at] * to[f] - turn_[at] * off[f]) * K; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
+        const int at = (int)(s * RAMP + 0.5f); float v = hi[at] * to[f] - turn_[at] * off[f]; v *= v > 0 ? K : D; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
         const bool up = v > 0; int n = (int)((up ? v : -v) + (dot[x & 7] + 0.5f) * (1 / 64.0f)); if (!n) continue; if (n > 32) n = 32;
-        const uint32_t own = px[x], now = own << 1 | up; if (now != was) { was = now; t = tone_of((uint16_t)own, up ? lit : DEEP); }
+        const uint32_t own = px[x], now = own << 1 | up; if (q->plain) t = up ? 0xFFFF : 0; else if (now != was) { was = now; t = tone_of((uint16_t)own, up ? lit : DEEP); }
         px[x] = under(own, t, n, step_dots(x, y));
     }
 }
@@ -239,7 +252,7 @@ bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
             const float X = x + 0.5f - R, L2 = X * X + YY; cover[x] = x >= in && x < w - in ? 255 : (uint8_t)(255 * clamp1(R + 0.5f - sqrtf(L2)));   /* a colour outside the circle too: dome_put takes the nearest one for its own rim */
             int i = (int)((L2 - from2) * per + 0.5f); if (i > RAMP) i = RAMP; if (i <= 0) { px[x] = flat[x & 7]; continue; }
             int f = FACE((X * lx + lit_y) * per_r[i]); if (f < 0) f = 0; else if (f > FACES) f = FACES;
-            const float v = 127 * (hi[i] * to[f] - low[i] * off[f]); const bool up = v > 0; const int far = (int)((up ? v : -v) + 0.5f); px[x] = BALL_PX(way[up], far, dot[x & 7] * 32 + 16);
+            const float v = 127 * (hi[i] * to[f] - low[i] * off[f]); const bool up = v > 0; int far = (int)((up ? v * much[1] : -v * much[0]) + 0.5f); if (far > 127) far = 127; px[x] = BALL_PX(way[up], far, dot[x & 7] * 32 + 16);
         }
     }
     return true;

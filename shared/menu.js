@@ -160,6 +160,8 @@ window.SHARED_MENU = {
    "palettes": "Palettes",
    "make": "Make one",
    "mycol": "My colors",
+   "globe": "Color globe",
+   "shading": "Shading",
    "display": "Display",
    "colors": "Colors",
    "interaction": "Interaction",
@@ -1545,8 +1547,52 @@ window.SHARED_MENU = {
       "puck"
      ],
      "edge": 0.88
+    },
+    {
+     "id": "shading",
+     "label": "Shading",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "edge": 0.7,
+     "when": "shaded",
+     "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
     }
    ]
+  },
+  "shading": {
+   "title": "Shading",
+   "about": "How strong the shading is (Ofir 2026-12-26 09:23: 'the shading is too prominent... maybe we can make an interface to adjust all that on the screen. While I'm watching'): the same page as Screensaver, with three rows, and the page itself shows each change. Light is the light edge at the top left, Dark the dark one at the bottom right, Fade how a page goes from light at its top to dark at its foot. In per cent of the shading as it was; the steps are in shared/settings.js",
+   "rows": [
+    {
+     "id": "light",
+     "label": [
+      "Light"
+     ],
+     "key": "shade_light"
+    },
+    {
+     "id": "dark",
+     "label": [
+      "Dark"
+     ],
+     "key": "shade_dark"
+    },
+    {
+     "id": "fade",
+     "label": [
+      "Fade"
+     ],
+     "key": "shade_fade"
+    }
+   ],
+   "unit": "%"
   }
  },
  "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Settings > Edge circles. An item without lies inside the screen."

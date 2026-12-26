@@ -384,12 +384,24 @@ window.SHARED_STYLES = {
   "note": "Ofir 2026-12-25 08:24: a line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
  "palette_dots": {
-  "y": -0.47,
+  "y": -0.5889,
   "r": 0.03,
   "on": 0.046,
   "gap": 0.105,
   "room": 1.2,
-  "note": "My colors: every color of the palette as a dot in its own color over the big one, the one shown bigger; in parts of the circle's radius, y from its middle, gap from one to the next, smaller when all of them need more than room. Swipe sideways or tap a dot for another. They took the place of two arrow buttons (Ofir 2026-12-26 03:31: 'let's remove all the arrows')"
+  "big_r": 0.4111,
+  "big_y": -0.0889,
+  "words_y": -0.7278,
+  "buttons": [0.18, 0.42],
+  "note": "My colors: every color of the palette as a dot in its own color over the big one, the one shown bigger; in parts of the circle's radius, y from its middle, gap from one to the next, smaller when all of them need more than room. Swipe sideways or tap a dot for another. big_r, big_y: the big color, which opens the globe (task 17); words_y: Color 1 of 10 over the dots; buttons: + and - under it, how far to each side and how low. They took the place of two arrow buttons (Ofir 2026-12-26 03:31: 'let's remove all the arrows')"
+ },
+ "globe": {
+  "x": 0, "y": -0.1111, "r": 0.6889, "core": 0.5,
+  "ring": { "r": 0.0611, "w": 0.0167 },
+  "slide": { "r": 0.8444, "w": 0.0667, "line": 0.0111, "line_ink": 0.28, "from": -48, "to": 48, "knob": 0.0778, "near": 0.7444, "reach": 62 },
+  "lit": 0.42, "deep": 0.5,
+  "drag": 1.5, "tap": 0.0333, "still": 0.022, "fastest": 10, "turn_ms": 550,
+  "note": "The color globe behind My colors' big color (task 17; Ofir 2026-12-26 09:24: 'could I create like a sphere object that I can move around it like a globe, like I move around Google Earth... But for the colors', 'Would you need the volume of the sphere or the surface?', 19:20: 'Yeah, build it'). The page has the color that is yours, the one in the ring in the globe's middle. Lengths are parts of the circle's radius, from its middle. r: the globe at its most vivid; at gray it has shrunk to core of that, since the way inward is a smaller globe. slide: the arc at the right edge, vivid at the top (from) and gray at the foot (to), in degrees; line, line_ink: the line round it, and how much of the writing's color it has; near, reach: where a finger takes it, past near from the middle and within reach degrees. lit, deep: how far the globe's own rim goes toward white and black, times the shading's amounts. drag: how fast a spin slows, a second; tap: a finger that moved less brings the color under it to the middle, in turn_ms; still, fastest: radii a second below which a spin stops, and the fastest"
  },
  "bottom_arc": {
   "r": 1.39,

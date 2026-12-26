@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.468 (2026-12-26)
+
+Pick any color from a globe.
+
+- **Color globe.** Settings > Colors > My colors: tap the big color and it opens into a globe of all colors. Turn it with a finger, flick it, or tap a color to bring it to the middle. The bar at the right goes from vivid to gray. The page has your color all the while, and Back keeps it. It takes the place of the ring of 26 colors.
+- **Shading.** Settings > Colors > Shading: how strong the light side, the dark side and the fade of the page are, 0 to 150 %. 100 is as it was, and stays the start.
+- **Palettes.** With one color of a palette changed, every other page and circle keeps its own.
+- **Small Jonemo.** It has the globe too. Shading is left out there, since its circles are flat.
+- A page that opens out of a round button no longer leaves a second copy of that button behind on the way.
+
 ## v1.1.467 (2026-12-26)
 
 The big and the small Jonemo now come from one code, with one number.

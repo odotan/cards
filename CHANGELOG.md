@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.468 (2026-12-26)
+
+Pick any color from a globe, in the web app and on both Jonemos.
+
+- **Color globe.** Settings > Colors > My colors: tap the big color and it opens into a globe of all colors. Turn it with a finger, flick it, or tap a color to bring it to the middle. The bar at the right goes from vivid to gray. The page has your color all the while, and Back keeps it. It takes the place of the ring of 26 colors.
+- **Shading.** Settings > Colors > Shading: how strong the light side, the dark side and the fade of the page are, 0 to 150 %. 100 is as it was, and stays the start.
+- **Palettes.** With one color of a palette changed, every other page and circle keeps its own.
+
 ## v1.1.467 (2026-12-26)
 
 The web app and both Jonemos, the big and the small one, at one number and from one code.

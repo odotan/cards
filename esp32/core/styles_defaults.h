@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c75502695f1c1c7f2e400819cd2fce34c3ed98861350a3d9caa0bf3c0cc2a176 */
+/* SHA-256 of shared/styles.js: d4fd5795bf92900fe9e1ef77f11ec4911926b3be31c7e0a628a06c3c21632b9e */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -85,11 +85,38 @@
 #define STY_CURVE_DOWN 0.0600f
 #define STY_CURVE_DOWN_L 0.2400f
 #define STY_CURVE_STRENGTHS { 0.0000f, 0.3333f, 0.6667f, 1.0000f }
-#define STY_PDOT_Y -85   /* My colors: the palette's dots */
+#define STY_PDOT_Y -106   /* My colors: the palette's dots */
 #define STY_PDOT_R 5.40f
 #define STY_PDOT_ON 8.28f
 #define STY_PDOT_GAP 18.90f
 #define STY_PDOT_ROOM 216.00f
+#define STY_PDOT_BIG_R 74
+#define STY_PDOT_BIG_Y -16
+#define STY_PDOT_WORDS_Y -131
+#define STY_PDOT_BUTTONS_X 32
+#define STY_PDOT_BUTTONS_Y 76
+#define STY_GLOBE_X 0.0000f
+#define STY_GLOBE_Y -0.1111f
+#define STY_GLOBE_R 0.6889f
+#define STY_GLOBE_CORE 0.5000f
+#define STY_GLOBE_RING_R 0.0611f
+#define STY_GLOBE_RING_W 0.0167f
+#define STY_GLOBE_SLIDE_R 0.8444f
+#define STY_GLOBE_SLIDE_W 0.0667f
+#define STY_GLOBE_SLIDE_LINE 0.0111f
+#define STY_GLOBE_SLIDE_LINE_INK 0.2800f
+#define STY_GLOBE_SLIDE_FROM -48.0000f
+#define STY_GLOBE_SLIDE_TO 48.0000f
+#define STY_GLOBE_SLIDE_KNOB 0.0778f
+#define STY_GLOBE_SLIDE_NEAR 0.7444f
+#define STY_GLOBE_SLIDE_REACH 62.0000f
+#define STY_GLOBE_LIT 0.4200f
+#define STY_GLOBE_DEEP 0.5000f
+#define STY_GLOBE_DRAG 1.5000f
+#define STY_GLOBE_TAP 0.0333f
+#define STY_GLOBE_STILL 0.0220f
+#define STY_GLOBE_FASTEST 10.0000f
+#define STY_GLOBE_TURN_MS 550.0000f
 #define STY_ADR_COINS_Y -148   /* -0.82 of the circle's radius */
 #define STY_ADR_NUMBERS_Y 92   /* 0.51 of the circle's radius */
 #define STY_ADR_CODE_TOP -73   /* -0.405 of the circle's radius */

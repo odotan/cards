@@ -45,6 +45,8 @@
   let GLOSS = 1;
   function setFlat(on) { GLOSS = on ? 0 : 1; document.documentElement.classList.toggle('flat', !!on); }
   setFlat(getSet('flat') === 1);
+  /* Settings > Colors > Shading (task 17; Ofir 2026-12-26 09:23): how strong the light side, the dark side and a page's own fade are, 1 being as they were. js/circle-dome.js draws the first two */
+  const MUCH = window.CIRCLE_DOME.much, setShade = () => { for (const q of MENU.screens.shading.rows) MUCH[q.id] = getSet(q.key) / 100; }; setShade();
   const capsOn = () => getSet('caps') === 1;
   // v1.1.403 (Ofir 09:52: "Let's toggle them from outside without needing to press to get inside"): a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
@@ -213,6 +215,7 @@
   const MOVES = { fall: oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), gravity: oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), elasticity: tenths('elastic', ''), inertia: { unit: '', list: SH().inertia.values, get: () => getSet('inertia'), set: v => putSet('inertia', v), show: String } };
   const INTER_ROWS = MENU.screens.interaction.rows.map(q => ({ ...MOVES[q.id], id: q.id, label: q.label, swipe: true }));
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
+  const SHADE_ROWS = MENU.screens.shading.rows.map((q, i) => ({ row: i + .5, label: q.label, unit: MENU.screens.shading.unit, list: SH()[q.key].values, get: () => getSet(q.key), set: v => { putSet(q.key, v); setShade(); circGrad = null; } }));
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
   const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
@@ -251,19 +254,19 @@
     CW.drawIcon(x, b.icon, b.x, b.y - r * .2, r * .86, ink); caps(false); x.font = font('600', b.r >= 50 * k() ? 15 : 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(b.label, b.x, b.y + r * .48);
   }
   // how every marble and round card is painted: its own colour, lighter toward the top left (Flat look: plain)
-  function ballFill(g, bx, by, r, c) { const pc = hx(c), f = g.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); f.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); f.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); return f; }
+  function ballFill(g, bx, by, r, c) { const pc = hx(c), f = g.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); f.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS * MUCH.light)); f.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS * MUCH.dark)); return f; }
   // v1.1.421 (Ofir 2026-12-26 02:54, 03:09): Display > Dome (js/circle-dome.js): marbles and coins look curved in their own color, in place of the soft shade
   // above, which stays with the dome Off; and the round screen's own ground is shaded round its rim before anything stands on it, so that a circle or an arc on top
   // hides that shade and has only its own (05:51: "once there is a circle above a circle, it should hide the shading from the lower circle")
   const domeOf = () => GLOSS ? getSet('dome') : 0; let GLASS = false;   // GLASS: the screen being drawn is shaded
-  const ground = (gx, gy, r, c, code) => { GLASS = !!domeOf(); if (GLASS) window.CIRCLE_DOME.lay(x, gx, gy, r, c, domeOf(), code); };
+  const ground = (gx, gy, r, c, code) => { GLASS = !!domeOf(); if (GLASS) window.CIRCLE_DOME.lay(x, gx, gy, r, c, domeOf(), code, !!cur.live_color); };
   const overArc = (ax, ay, r, c) => { if (GLASS) window.CIRCLE_DOME.edge(x, ax, ay, r, c, domeOf(), 0, false, D / 2); };
   function fillBall(bx, by, r, c) {   // on the path of its circle
     const v = domeOf(); x.fillStyle = v ? c : ballFill(x, bx, by, r, c); x.fill(); x.shadowColor = 'transparent'; if (v) window.CIRCLE_DOME.edge(x, bx, by, r, c, v, 2 * r * DPR, false, D / 2);
   }
   function arcFill(ax, ay, r, fill) {   // the arc's circle, shaded as a marble
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
-    g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS)); return g;
+    g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS * MUCH.light)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS * MUCH.dark)); return g;
   }
   // v1.1.414 (Ofir 11:47: "the back arrow should tell you which page you're going back to"): the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since Ofir 2026-12-26 18:46 ("that ugly thing at the bottom that looks like a smile")
@@ -305,7 +308,7 @@
     const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
   }
   // v1.0.346 (Ofir 02:21): Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
-  let cw = null, cwi = 0, made = null, madeFrom = 'Open Color', madeNames = '';
+  let cw = null, made = null, madeFrom = 'Open Color', madeNames = '';
   // v1.0.370 (Ofir 03:26): Colors works as on the puck: Palettes, Make one, My colors. The presets are the puck's own.
   const PRESETS = [
     { name: 'Pastels', base: null },
@@ -394,30 +397,26 @@
   let makeHue = 0;
   function makePal() { made = []; for (let i = 0; i < 7; i++) made.push(pairFromHue((makeHue + i * 137) % 360)); }   // the golden angle: neighbours never alike
   let myc = 0;
-  function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = turned(cw[myc]); big.note = myc === 0 ? 'Color 1 of ' + cw.length + ', the base' : 'Color ' + (myc + 1) + ' of ' + cw.length; } }
-  function mycHue(h) { if (!cw) return; const q = h === -1 ? ['#D9D4CC', '#2B2620'] : h === -2 ? ['#E6E6E6', '#222222'] : pairFromHue(h); cw[myc][0] = q[0]; cw[myc][1] = q[1]; mycSync(); }
+  function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = turned(cw[myc]); } }
+  const mycWords = () => cw ? (myc ? 'Color ' : 'Base color, ') + (myc + 1) + ' of ' + cw.length : '';
   function mycStep(d) { if (!cw) return; myc = (myc + d + cw.length) % cw.length; mycSync(); }
   function mycAdd() { if (!cw || cw.length >= 13) return; cw.push(pairFromHue((cw.length * 137) % 360)); myc = cw.length - 1; mycSync(); }
   function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
   // v1.1.421 (Ofir 2026-12-26 03:31: no arrows): the whole palette as dots over the big color, the one shown bigger (shared/styles.js palette_dots). Swipe sideways, or tap a dot
   const PD = ST.palette_dots, mycGap = () => Math.min(PD.gap, PD.room / cw.length), SWIPE = 24;
-  function mycDots(g, cx, cy, R) { if (!cw) return; cw.map(turned).forEach((q, i) => { g.beginPath(); g.arc(cx + (i - (cw.length - 1) / 2) * mycGap() * R, cy + PD.y * R, (i === myc ? PD.on : PD.r) * R, 0, Math.PI * 2); g.fillStyle = q[0]; g.fill(); g.lineWidth = k(); g.strokeStyle = q[1]; g.stroke(); }); }
+  function mycDots(g, cx, cy, R) { if (!cw) return; const p = pairOf(tints[stack.length - 1]); g.fillStyle = mix(hx(p[0]), hx(p[1]), .78); g.font = font('500', 14); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mycWords(), cx, cy + PD.words_y * R); cw.map(turned).forEach((q, i) => { g.beginPath(); g.arc(cx + (i - (cw.length - 1) / 2) * mycGap() * R, cy + PD.y * R, (i === myc ? PD.on : PD.r) * R, 0, Math.PI * 2); g.fillStyle = q[0]; g.fill(); g.lineWidth = k(); g.strokeStyle = q[1]; g.stroke(); }); }
   function mycSwipe(dx, dy) { if (Math.abs(dx) <= SWIPE * k() || Math.abs(dx) < Math.abs(dy)) return false; mycStep(dx < 0 ? 1 : -1); return true; }
   function mycGrab(a, b) {
     const R = D / 2; if (!cw || Math.hypot(a - W / 2, b - H / 2) > .78 * R) return null;
     return { move() {}, up(q, c, lost) { if (lost || mycSwipe(q - a, c - b) || Math.hypot(q - a, c - b) > 9 || Math.abs(c - H / 2 - PD.y * R) > .1 * R) return; const i = Math.round((q - W / 2) / (mycGap() * R) + (cw.length - 1) / 2); if (i >= 0 && i < cw.length) mycStep(i - myc); } };
   }
-  function mycPick() { if (!cw) return; cwi = myc; pickColor(0); }
+  /* The big one opens the color globe (task 17, js/circle-globe.js). Its page has the color that is yours, so the page and all that is written on it change with every turn;
+     in light mode the color you see is the second of the pair, as everywhere */
+  const GB = window.CIRCLE_GLOBE({ own: () => turned(cw[myc])[0], give: (c, pen) => { const q = turned([c, pen]); cw[myc][0] = q[0]; cw[myc][1] = q[1]; tints[stack.length - 1] = turned(cw[myc]); circGrad = null; }, pen: () => pairOf(tints[stack.length - 1])[1],
+    calm: () => calm, awake: () => { idle = 0; }, px: () => DPR * uz, much: () => GLOSS ? ST.dome.strengths[domeOf()] : 0, screen: () => stack[stack.length - 1], up: () => visible() && !film && zt >= 1 });
   const CT = () => (window.WALLET_UI && window.WALLET_UI.colorTools) || null;
   function startColors() { cw = null; }
   function contrastLine(q) { const t = CT(); if (!t) return ''; const c = t.contrast(q[0], q[1]); return c < 7 ? 'Contrast ' + c.toFixed(1) + ' to 1: QR codes need about 7 to 1' : 'Contrast ' + c.toFixed(1) + ' to 1: QR codes scan well'; }
-  let picker = null;
-  function pickColor(k) {
-    const q = cw && cw[cwi]; if (!q) return;
-    if (!picker) { picker = document.createElement('input'); picker.type = 'color'; picker.style.cssText = 'position:fixed;left:50%;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0'; root.append(picker); }
-    picker.value = q[k]; picker.oninput = () => { q[k] = picker.value.toLowerCase(); if (stack[stack.length - 1] === 'mycol') mycSync(); else redraw(); };
-    picker.click();
-  }
   async function rollPalette() {
     const t = CT(); if (!t) return; made = null; madeNames = 'Loading…'; redraw();
     try {
@@ -430,7 +429,7 @@
   }
   // v1.1.395 (Ofir 07:38): the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
-  const WHEN = { can_add: () => AD.can() };                 // a circle that is only there when it can do something
+  const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS };                 // a circle that is only there when it can do something
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(i.when && !WHEN[i.when]())).map(i => {
@@ -438,10 +437,6 @@
       return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...d };
     });
   }
-  // the 26 colors of My colors' ring: hues every 15 degrees, then a warm grey and a grey, spread 10 degrees apart from
-  // 125 degrees left of the top round to 125 degrees right of it
-  const MYCOL_RING = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345, -1, -2]
-    .map((h, i) => { const a = (-125 + i * 10) * Math.PI / 180; return [.86 * Math.sin(a), -.86 * Math.cos(a), h]; });
   const S = {
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, create_again: { go: 'replace', leads: 'create', pre: () => { after = 'create'; } }, have_again: { go: 'replace', leads: 'have', pre: () => { after = 'have'; } },
@@ -451,18 +446,18 @@
     colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
       palettes: { go: 'palettes' },
       make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
-      mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } }) }),
+      mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } }, shading: { go: 'shading' } }) }),
+    shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
     palettes: () => ({ map: true, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: turned(presetBase(p)), preset: i, quiet: presetOn() !== i, act: () => pickPreset(i) })) }),
     make: () => ({ map: true, title: 'MAKE A PALETTE', sub: 'Seven colors spread round the wheel from one', dots: () => (made || []).map(turned), dotsY: -.38, balls: [
       { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[0].slice(), made.map(q => q.slice())); goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
-    // My colors: each colour in turn, big in the middle; tap a colour on the rim to change it, or the big one for any colour
-    // v1.1.397 (Ofir 08:04): no Done: the bottom arc is Back, and it keeps the colors as they are. The ring of colors runs
-    // round the top and sides only, so the bottom arc has the bottom of the circle to itself.
-    mycol: () => ({ zoom: .98, title: '', paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: MYCOL_RING.map(([fx, fy, h]) => ({ label: h >= 0 ? 'Hue ' + h : h === -1 ? 'Warm grey' : 'Grey', dot: true, rf: .07, fix: [fx, fy], pair: h >= 0 ? [hsv(h, .4, .9), hsv(h, .5, .24)] : h === -1 ? ['#D9D4CC', '#2B2620'] : ['#E6E6E6', '#222222'], act: () => mycHue(h) }))
-      .concat([
-        { label: 'Aa', big: true, rf: .29, fix: [0, -.05], pair: turned((cw && cw[myc]) || DEFAULT_BASE), note: (cw && myc > 0) ? 'Color ' + (myc + 1) + ' of ' + cw.length : 'Color 1 of ' + (cw ? cw.length : 1) + ', the base', act: mycPick },
-        { label: '+', rf: .1, fix: [-.18, .42], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: [.18, .42], c: 3, act: mycRemove }]) }),
+    // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
+    // v1.1.397 (Ofir 08:04): no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
+    mycol: () => ({ zoom: .98, title: '', gone: true, paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: [
+        { label: 'Aa', big: true, rf: PD.big_r, fix: [0, PD.big_y], pair: turned((cw && cw[myc]) || DEFAULT_BASE), go: 'globe', pre: () => GB.open() },
+        { label: '+', rf: .1, fix: [-PD.buttons[0], PD.buttons[1]], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: PD.buttons, c: 3, act: mycRemove }] }),
+    globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
@@ -1114,13 +1109,14 @@
   // is in radii; uz, pan: how the view was zoomed and moved, which comes straight on the way; pull: the finger has it; run: it goes by itself
   const doors = {};   // where the circle was that a screen came out of, for the ones that have none on the screen they go back to
   const startFilm = (z, q) => ({ z, start: z, uz, pan: [panX, panY], from: z, ...q });
-  function leaving() { const q = STATE(), f = film; film = null; q.pic = cur.map ? null : picture(); film = f; return q; }
-  function picture() {   // what is on a page, without its ground and its arc
+  function leaving(door) { const q = STATE(), f = film; film = null; q.pic = cur.map ? null : picture(door); film = f; return q; }
+  function picture(door) {   // what is on a page, without its ground, its arc and the circle that is on its way
     const c = document.createElement('canvas'), q = Math.min(DPR, 2000 / D), was = x; c.width = c.height = Math.ceil(D * q); x = c.getContext('2d');
-    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); circGrad = pageFill(W / 2, H / 2, D / 2, pairOf(tints[stack.length - 1])[0]); GLASS = false; drawInside(W / 2, H / 2, D / 2, 1, balls.filter(b => !b.back)); drawLast(W / 2, H / 2, D / 2, 1); } finally { x = was; } return c;
+    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); circGrad = pageFill(W / 2, H / 2, D / 2, pairOf(tints[stack.length - 1])[0]); GLASS = false; drawInside(W / 2, H / 2, D / 2, 1, balls.filter(b => !b.back && b !== door)); drawLast(W / 2, H / 2, D / 2, 1); } finally { x = was; } return c;
   }
-  function peek(st, tn, restore) {   // a screen as it would open, without opening it: the finger only pulls at it
-    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); arcAt(); D = Dto = sizeOf(cur); putBalls(restore); const q = STATE(); film = null; q.pic = cur.map || !restore ? null : picture(); return q; } finally { film = f; be(was); }
+  function peek(st, tn, restore, out) {   // out: the screen that came out of it
+     // a screen as it would open, without opening it: the finger only pulls at it
+    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); arcAt(); D = Dto = sizeOf(cur); putBalls(restore); const q = STATE(); film = null; q.pic = cur.map || !restore ? null : picture(out && balls.find(b => isDoor(b, out))); return q; } finally { film = f; be(was); }
   }
   const restBalls = () => { for (const b of balls) if (b.fx !== undefined) { b.x = b.fx; b.y = b.fy; b.fx = undefined; if (b.back) { b.rise = 1; arcPlace(b, W / 2, H / 2, D / 2); } } };
   function aim(f) {   // what goes from where to where, once both screens are known
@@ -1136,8 +1132,8 @@
     const place = () => { if (cur.map && cur.eyes) { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()), u = 360 / D; return { x: (q.x - W / 2) * u, y: (q.y - H / 2) * u, r: q.e * u, home: true }; } return hvOwn() ? null : hvPlace(null); }; if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
     f.glide = !!(f.says && f.titleB && sameName(f.says.rows, f.titleB.rows)); if (!f.up) doors[f.ids[f.ids.length - 1]] = { ...f.at, cover: f.cover };
   }
-  function goIn(b) { const f = startFilm(0, { A: leaving(), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); opened(f); filmRun(1); }
-  const opened = f => { aim(f); f.pic = cur.map ? null : leaving().pic; };
+  function goIn(b) { const f = startFilm(0, { A: leaving(b), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); opened(f); filmRun(1); }
+  const opened = f => { aim(f); f.pic = cur.map ? null : leaving(f.door).pic; };
   function goFrom(name, c) {   // a screen that opens by a tap on something that is no circle, as a word of the poem: it grows from the finger
     if (calm || film) { go(name, c); return; } const p = look.ptr ? toWorld(look.ptr.x, look.ptr.y) : [W / 2, H / 2], X = (p[0] - W / 2) / (D / 2), Y = (p[1] - H / 2) / (D / 2), m = Math.min(1, .8 / (Math.hypot(X, Y) || 1)); doors[name] = { x: X * m, y: Y * m, r: .1 };
     const f = startFilm(0, { A: leaving(), ids: [name] }); film = f; go(name, c); opened(f); filmRun(1);
@@ -1168,7 +1164,7 @@
   }
   const blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : '#' + hx(a).map((v, i) => hex2(v + (hx(b)[i] - v) * t)).join('');
   // a screen's own ground, of radius r; d, u: on its way to that of the color d, so far
-  const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
+  const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS * MUCH.fade)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
   function pageFill(X, Y, r, c, d, u) { const g = x.createRadialGradient(X - r * .25, Y - r * .35, Math.min(10, r * .05), X, Y, r), p = tones(c), q = tones(d || c); p.forEach((v, i) => g.addColorStop(i, u ? blend(v, q[i], u) : v)); return g; }
   function drawFilm(cx, cy) {
     if (film.cover) { drawCover(cx, cy); return; } on(film.B, () => { film.topB = ARC.top; }); const now = ARC.top; ARC.top = film.topB; const line = MAP.line(film.at, Math.max(0, Math.min(1, film.z))); ARC.top = now; const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = lerp(f.RA, f.RB, z), V = domeOf(), DM = window.CIRCLE_DOME, B = f.at, { a, d, r: k1, q } = line, ux = Math.cos(a), uy = Math.sin(a), r = 1 / Math.abs(k1), t = 1 - (1 - z) * (1 - z);
@@ -1187,7 +1183,7 @@
       else { x.save(); x.globalAlpha *= soft((z - .5) / .4); words(eachWord(N, f.RB), null, X + N.x, Y + N.y, 0, ink); x.restore(); }
       for (const b of balls) if (b.rim && b !== f.door) { const p = b.fx - cx, w = b.fy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * f.RA + b.r - m) * soft(out)) / m; b.x = cx + p * u; b.y = cy + w * u; }
       if (out < 1) at(f.RA, () => drawBalls(cx, cy, f.RA, balls.filter(b => b.rim && b !== f.door)));
-      x.save(); x.translate(ux * go * G, uy * go * G); at(f.RA, () => { if (f.A ? f.A.pic : f.pic) x.drawImage(f.A ? f.A.pic : f.pic, cx - f.RA, cy - f.RA, 2 * f.RA, 2 * f.RA); else drawBalls(cx, cy, f.RA, balls.filter(b => !b.back && !b.rim && b !== f.door)); }); x.restore();
+      x.save(); x.translate(ux * go * G, uy * go * G); at(f.RA, () => { if (cur.gone) x.globalAlpha *= 1 - soft((z - .25) / .3); if (f.A ? f.A.pic : f.pic) x.drawImage(f.A ? f.A.pic : f.pic, cx - f.RA, cy - f.RA, 2 * f.RA, 2 * f.RA); else drawBalls(cx, cy, f.RA, balls.filter(b => !b.back && !b.rim && b !== f.door)); }); x.restore();
       if (T && T.rows && z < .3) under(f.RA, X + lerp(T.x, N.x, t) - T.x, Y + lerp(T.y, N.y, t) - T.y, 1 - soft(z / .3));
     });
     const fresh = () => on(f.B, () => {   // B: its own edge, one look all the way, gets as big as the glass
@@ -1243,8 +1239,8 @@
     }
     if (!got) return false; if (calm) { drag = down = blank = null; press(got); return true; }
     const X = got.back ? 0 : W / 2 - got.x, Y = got.back ? -1 : H / 2 - got.y, l = Math.hypot(X, Y); if (arr) arriveEnd();
-    let f; if (isBack(got)) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = outOfArc() ? startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }) : startFilm(1, { A: peek(st, tints.slice(0, n), true), B: null, ids: stack.slice(n) }); f.pic = cur.map ? null : leaving().pic; }
-    else { const c2 = opens(got); f = startFilm(0, { A: null, B: peek(stack.concat(got.go), tints.concat([c2 === undefined ? null : c2]), false), ids: [got.go], door: got }); looks = { id: got.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; f.pic = cur.map ? null : leaving().pic; }
+    let f; if (isBack(got)) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = outOfArc() ? startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }) : startFilm(1, { A: peek(st, tints.slice(0, n), true, stack[n]), B: null, ids: stack.slice(n) }); f.pic = cur.map ? null : leaving().pic; }
+    else { const c2 = opens(got); f = startFilm(0, { A: null, B: peek(stack.concat(got.go), tints.concat([c2 === undefined ? null : c2]), false), ids: [got.go], door: got }); looks = { id: got.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; f.pic = cur.map ? null : leaving(got).pic; }
     film = f; aim(f); pull = { b: got, w: [X / l, Y / l], len: got.back ? MAP.arc().y * R : Math.max(.7 * R, l), x0: a, y0: c, sx: x0, sy: y0, arc: !!(b && b.back), p: 0, v: 0, pv: 0, t: performance.now(), t0: (drag || blank || {}).t || performance.now() }; drag = down = blank = null; return true;
   }
   const toEnd = b => isBack(b) && !film.up, pulled = () => toEnd(pull.b) ? 1 - film.z : film.z;   // toEnd: the way is played backwards
@@ -1257,7 +1253,7 @@
     const yes = !lost && (flick > (back ? FG.flick_back : FG.flick) || (q.p > (back ? FG.back : FG.go) && flick > -.5) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.5));   // from the bottom arc a short way up is enough, as on the puck (Ofir 2026-12-26 08:28)
     f.v = (held ? 0 : Math.max(-6, Math.min(6, Math.max(q.v, yes ? flick : -6)))) * (over ? -1 : 1);
     if (yes && back) (cur.backAct || goBack)();
-    else if (yes) { const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = leaving(); f.B = null; go(b.go, c2); f.door = b; opened(f); if (!cur.map) f.late = Math.min(.9, Math.max(WAY.edge, f.z)); filmRun(1); }
+    else if (yes) { const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = leaving(b); f.B = null; go(b.go, c2); f.door = b; opened(f); if (!cur.map) f.late = Math.min(.9, Math.max(WAY.edge, f.z)); filmRun(1); }
     if (film && !film.run) filmRun(over ? 1 : 0);
   }
 
@@ -1380,7 +1376,7 @@
   /* His eyes on every screen (Ofir 2026-12-26 08:26): js/circle-hover.js finds them a place, this looks at what is on the screen, now and then again, and draws them. at: their place, in the 360 of
      shared/styles.js hover; x, y, r: where they are now, on their way there; a: how much of them shows */
   const HOVER = window.CIRCLE_HOVER, hv = { at: null, x: 0, y: 0, r: 0, a: 0, id: null, t: 0, c: null };
-  const hvOwn = () => !!(cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
+  const hvOwn = () => !!(cur.live_color || cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
   function hvPlace(now) {   // of the screen up now; its circles count where they come to rest
     const R = D / 2, cx = W / 2, cy = H / 2, u = 180 / R, L = balls.filter(b => !b.back && !b.demo && !b.eaten), at = b => cur.map && b.sx !== undefined && !b.free ? [b.sx, b.sy, b.sr] : [b.x, b.y, b.r], was = x, dt = lastDt, g0 = circGrad, glass = GLASS;
     const seen = HOVER.look((g, n) => { x = g; lastDt = 0; try {
@@ -1601,7 +1597,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      dropStep(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw);
+      dropStep(raw); if (cur.tick && !film) cur.tick(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw);
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
@@ -1758,6 +1754,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { globe: GB, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

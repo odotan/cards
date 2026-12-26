@@ -43,6 +43,7 @@
     const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
+  const much = { light: 1, dark: 1 };   // Settings > Colors > Shading: the light side and the dark side, 1 as drawn here
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
   function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up
     const key = W + ' ' + G.key; let f = curves.get(key); if (f) return f; f = new Float32Array(W * W); const m = G.spots;
@@ -50,18 +51,27 @@
     if (curves.size > 24) curves.delete(curves.keys().next().value); curves.set(key, f); return f;
   }
   // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the circle's width
-  function picture(W, color, k, G) {
-    const key = [W, color, k, G.key].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
+  // live: a color that is another one in every frame (the color globe's page) has one picture, drawn over again, and keeps nothing
+  let one = null; const spots = f => f.at = f.at || Uint32Array.from(f.keys()).filter(i => f[i]);
+  function picture(W, color, k, G, live) {
+    const key = [W, color, k, G.key, much.light, much.dark].join(); if (live && !made.has(key)) return liveOne(W, color, k, G, key); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
     c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true, G.up)], s = D.strengths[k];
-    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const q = f[y * W + x] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const v = f[y * W + x], q = v * s * (v > 0 ? much.light : much.dark); if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
     g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }
+  function liveOne(W, color, k, G, key) {
+    if (!one || one.W !== W) { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); one = { W, c, g, I: g.createImageData(W, W), key: '' }; } if (one.key === key) return one.c;
+    const f = field(W, G), at = spots(f), d = one.I.data, own = hex(color), low = tone(own, false), high = tone(own, true, G.up), up = 255 * D.strengths[k] * much.light, down = 255 * D.strengths[k] * much.dark; if (one.f !== f) { d.fill(0); one.f = f; }
+    for (let j = 0; j < at.length; j++) { const p = at[j], v = f[p], t = v > 0 ? high : low, i = p * 4; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor((v > 0 ? v * up : -v * down) + DOTS[(p / W & 7) << 3 | p % W & 7]); }
+    one.key = key; one.g.putImageData(one.I, 0, 0); return one.c;
+  }
+  const DOTS = Float32Array.from({ length: 64 }, (q, i) => dots(i & 7, i >> 3));
   window.CIRCLE_DOME = {
-    curve, tone, shape, kind,
+    curve, tone, shape, kind, much, lab, unlab,
     // a round screen's own ground, its middle at X, Y, of radius R and color c, once it is filled and before anything is drawn on it. q: a code that is on it, or
     // nothing: its left, top, right and bottom in radii from the middle
-    lay(g, X, Y, R, c, k, q) {
-      if (R < 2) return; const G = shape('screen'), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => g.drawImage(picture(SHEET, c, k, G), X - R, Y - R, 2 * R, 2 * R);
+    lay(g, X, Y, R, c, k, q, live) {
+      if (R < 2) return; const G = shape('screen'), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => g.drawImage(picture(SHEET, c, k, G, live), X - R, Y - R, 2 * R, 2 * R);
       g.save(); g.beginPath(); g.arc(X, Y, R, 0, Math.PI * 2); g.clip(); if (!bands) put();
       // a wide edge stays off the code, and gets less and less in a band round it
       const box = m => { const a = X + (q[0] - m) * R, b = Y + (q[1] - m) * R, w = (q[2] - q[0] + 2 * m) * R, h = (q[3] - q[1] + 2 * m) * R; g.rect(a, b, w, h); }, a0 = g.globalAlpha;

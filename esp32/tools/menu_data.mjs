@@ -77,6 +77,7 @@ if (SV && Array.isArray(SV.rows)) {
   if (got.join() !== want.join()) throw new Error('the Screensaver rows are not the puck\'s: ' + got.join(', '));
   const IR = M.screens.interaction.rows; if (IR.length !== 4) throw new Error('interaction: the puck has room for four rows'); o.push('enum { ' + IR.map((r, i) => 'MENU_INTER_' + r.id.toUpperCase() + ' = ' + i).join(', ') + ' };'); o.push('static const char *const MENU_INTER_WORDS[4] = { ' + IR.map(r => q(r.label.join('\n'))).join(', ') + ' };');
   { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'month,day,hour,minute' || C[0].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[4] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[0].names.map(q).join(', ') + ' };'); }
+  { const Q = M.screens.shading; if (Q.rows.map(r => r.key).join() !== 'shade_light,shade_dark,shade_fade') throw new Error('shading: rows the puck does not know'); o.push('static const char *const MENU_SHADE_WORDS[3] = { ' + Q.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };', '#define MENU_SHADE_UNIT ' + q(Q.unit)); }
   o.push('static const char *const MENU_SAVER_WORDS[4] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
   o.push('static const char *const MENU_SAVER_KEYS[4] = { ' + SV.rows.map(r => q(r.key)).join(', ') + ' };   /* checked against the puck\'s rows */');
 }
