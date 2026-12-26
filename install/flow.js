@@ -4,7 +4,6 @@
 
 /* The public half of the key that signs our versions; the same bytes as puck-firmware/core/release_key.h */
 export const KEY = '6c1fe44956b93f4b620fd08ef8a1cffe68342a7cf481d53c2329a6be04952da1';
-export const AT = 'https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/';
 export const BOARDS = {
   big: { chip: 'ESP32-S3', id: 9, flash: 16, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h) */
   small: { chip: 'ESP32-C3', id: 5, flash: 4, dog: [0x60008090, 0x60008094, 0x600080A8] }
@@ -74,7 +73,7 @@ export function md5(u) {                                     /* the board counts
   const r = new DataView(new ArrayBuffer(16)); [a, b, c, d].forEach((x, i) => r.setUint32(i * 4, x, true)); return hex(r.buffer);
 }
 
-/* on: { ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line) }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
+/* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line) }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
 const WAY = { connect: [0, .1], read: [.1, .16], look: [.16, .18], fetch: [.18, .4], write: [.4, .95], check: [.95, .98], start: [.98, 1] };
 export const STEPS = { connect: 'Connecting', read: 'Reading what runs on it', look: 'Looking for the newest version', fetch: 'Fetching it', write: 'Putting it on', check: 'Checking it', start: 'Starting it' };
 export function installer(on) {
@@ -83,7 +82,7 @@ export function installer(on) {
   async function get(f, each) {                             /* the bytes of one file; a silence is asked again once */
     for (let go = 1; ; go++) {
       const stop = new AbortController(); try {
-        const r = await within(limits.answer, 'GitHub', on.fetch(AT + f + '?t=' + Date.now(), { cache: 'no-store', signal: stop.signal })); if (r.status === 404) return null; if (!r.ok) throw new Stop('net', 'GitHub: ' + r.status);
+        const r = await within(limits.answer, 'GitHub', on.fetch(on.at + f + '?t=' + Date.now(), { cache: 'no-store', signal: stop.signal })); if (r.status === 404) return null; if (!r.ok) throw new Stop('net', 'GitHub: ' + r.status);
         const all = +(r.headers && r.headers.get('content-length')) || 0, parts = []; let got = 0; if (!r.body) return new Uint8Array(await within(limits.still * 5, 'GitHub', r.arrayBuffer()));
         for (const reader = r.body.getReader(); ;) { const { value, done } = await within(limits.still, 'GitHub, after ' + got + ' bytes', reader.read()); if (done) break; parts.push(value); got += value.length; if (each) each(got, all); }
         const u = new Uint8Array(got); let at = 0; for (const p of parts) { u.set(p, at); at += p.length; } return u;

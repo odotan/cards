@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.465 (2026-12-26)
+
+jonemo.com/install now really looks for a newer version every 5 seconds, and shows the newest one for the big and the small Jonemo: its own safety rule had kept it from reading that. It takes the files from jonemo.com itself, so a new one is there at once.
+
 ## v1.1.464 (2026-12-26)
 
 The small Jonemo's file has its sum beside it, which GitHub asks for before it signs.

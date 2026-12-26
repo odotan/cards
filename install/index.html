@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1C2840">
 <title>Install Jonemo</title>
 <meta name="description" content="Plug Jonemo in, and this page puts the newest software on it.">
@@ -58,10 +58,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </div>
 </main>
 <div id="ver"></div>
-<script>const PAGE_VERSION = 'v1.1.464'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.465'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../js/update.js"></script>
 <script type="module">
-import { ESPLoader, Transport } from '../esp32/flash/esptool-js-0.7.1/bundle.js'; const { installer, AT, STEPS, newer } = await import('./flow.js?' + PAGE_VERSION);
+import { ESPLoader, Transport } from '../esp32/flash/esptool-js-0.7.1/bundle.js'; const { installer, STEPS, newer } = await import('./flow.js?' + PAGE_VERSION), AT = new URL('../esp32/release/', location.href).href;   /* the files as they went online with this page; elsewhere they can be minutes behind */
 const $ = id => document.getElementById(id), MADE_BY = 0x303a, log = t => { $('log').textContent += t + '\n'; }, wait = ms => new Promise(r => setTimeout(r, ms));
 const store = { all() { try { return JSON.parse(localStorage.getItem('jonemo.installed')) || {}; } catch (e) { return {}; } }, get(k) { return this.all()[k]; }, last() { return this.all().last; }, set(k, v, version) { try { localStorage.setItem('jonemo.installed', JSON.stringify({ ...this.all(), [k]: v, last: { board: v, version } })); } catch (e) {} } };   /* which boards this browser has put it on, so that it doesn't ask again, and what is on the last one */
 /* What each board looks like, and how to get one to listen by hand */
@@ -106,7 +106,7 @@ function show(name, f = {}) { shown = Date.now();
   if (!same || buttons.length) $('round').replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.textContent = b.label; e.onclick = b.go; if (b.second) e.className = 'second'; return e; }));
   if (name === 'writing' && !awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); if (name !== 'writing' && awake) { awake.then(l => l && l.release()); awake = null; }
 }
-const it = installer({ ESPLoader, Transport, fetch: (...a) => fetch(...a), store, show, log, ask: board => new Promise(yes => show('confirm', { board, yes })) });
+const it = installer({ at: AT, ESPLoader, Transport, fetch: (...a) => fetch(...a), store, show, log, ask: board => new Promise(yes => show('confirm', { board, yes })) });
 const ours = p => p.getInfo().usbVendorId === MADE_BY && p.connected !== false;
 async function pick() {
   if (it.busy()) return; let port = null; const known = (await navigator.serial.getPorts()).filter(ours);
