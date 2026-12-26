@@ -68,7 +68,7 @@ window.SHARED_MENU = {
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "bottom_arc": {
-  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: the two eyes for Home, a page's name for any other, with no arrow (Ofir 2026-12-26 03:30). Home has none: his eyes say it is Home. Coming back to a screen, it is already up.",
+  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home has no name but a round sign (shared/styles.js bottom_arc.home_icon) since 1.1.450: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
   "default": {
    "kind": "back",
    "label": "Back"
@@ -992,7 +992,7 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him.",
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
    "checks": [
     {
      "key": "brow",
@@ -1011,16 +1011,26 @@ window.SHARED_MENU = {
      "label": "Mouth"
     },
     {
+     "key": "hair",
+     "label": "Hair"
+    },
+    {
      "key": "tie",
      "label": "Bow tie"
     },
     {
      "key": "hat",
-     "label": "Hat"
+     "label": "Cap"
+    },
+    {
+     "key": "buds",
+     "label": "Ear buds",
+     "group": "ears"
     },
     {
      "key": "headphones",
-     "label": "Headphones"
+     "label": "Headphones",
+     "group": "ears"
     }
    ]
   },

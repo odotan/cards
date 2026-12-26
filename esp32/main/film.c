@@ -61,7 +61,6 @@ static void IRAM_ATTR half(const film_screen *s, uint16_t *px, int l, int r, int
     for (int k = 0; k < 2; k++) if (s->rim[k].k > 0) dome_rim_row(&s->rim[k], px, l, r, y);
     for (int k = 0; k < 2; k++) piece_row(&s->piece[k], px, l, r, y);
     for (uint32_t on = s->words_on[y]; on; on &= on - 1) word_row(&s->word[__builtin_ctz(on)], px, l, r, y);
-    if (s->has_eyes && fabsf(y + .5f - s->eyes.y) < s->eyes.r + 1) eyes_rows(&s->eyes, px + l, 0, l, y, r, y);
     for (uint32_t on = s->balls_on[y]; on; on &= on - 1) ball_row(&s->ball[__builtin_ctz(on)], px, l, r, y, 32);
     const int sy = y - s->dy; if (!s->page || s->page_opa <= .01f || sy < 0 || sy >= FILM_W) return;
     const uint16_t *p = s->page + sy * FILM_W - s->dx; const uint32_t opa = (uint32_t)(s->page_opa * 32 + .5f);

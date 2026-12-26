@@ -87,7 +87,7 @@ window.CIRCLE_POEM = function (api) {
   }, true);
 
   const S = {
-    word: () => ({ zoom: 1.5, title: 'CHANGE THIS WORD', paint, grab, balls: [
+    word: () => ({ zoom: 1.5, title: 'CHANGE THIS WORD', paint, grab, turns: R => words.wheel(R), balls: [
       { label: 'Use this word', r: C.use_r, c: 0, act: () => use(front()) },
       { label: 'Random word', r: C.any_r, c: 5, fix: C.any_at, act: () => { if (at.list.length < 2) return; const q = P().pick(at.list.length - 1); words.turn((q >= at.k ? q + 1 : q) - at.k); } },
       { label: 'Type my own', r: C.own_r, c: 3, go: 'ownword', pre: () => { at.own = front(); } }] }),

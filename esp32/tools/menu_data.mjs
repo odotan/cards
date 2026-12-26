@@ -61,8 +61,8 @@ o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Ofir 2026-12-25 11:47: Back says which page it leads to
-o.push('/* what the bottom arc calls the page Back leads to; Home is the two eyes */');
-for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); if (k !== 'home') o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }
+o.push('/* what the bottom arc calls the page Back leads to */');
+for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(k === 'home' && !v ? '#define PAGE_HOME "\\177"   /* its sign, home_font in main/ui.c */' : `#define PAGE_${k.toUpperCase()} ${q(v)}`); }
 const MID = ((M.middle || {}).pages || []).filter(k => B.pages[k]); if (!MID.length) throw new Error('middle.pages in menu.js');   /* a web page that no Back leads to has no name */   // Ofir 2026-12-26 10:26
 o.push(`/* in the middle of something: the screensaver never moves their circles */`, `#define MENU_MIDDLE_N ${MID.length}`, `static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { ${MID.map(k => q(B.pages[k])).join(', ')} };`);
 if (!(M.screens.settings.inside > 0 && M.screens.settings.inside <= 1)) throw new Error('settings.inside');

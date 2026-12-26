@@ -11,14 +11,14 @@ void show_take(const him_pose *p); void show_settled(void); /* with the eyes the
 void show_step(float dt);                                   /* up to a twentieth of a second */
 void show_draw(him_pic *p, bool placed, float x, float y, float k);   /* him, his things and the marbles, without a page; placed: his middle there and so big, on his way in and out. Between him_begin and him_finish */
 void show_eye(float *x, float *y, float *e); void show_pose(him_pose *p);   /* where his eyes are now, and how */
-void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept); bool show_waking(void);
+void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept, him_has face); bool show_waking(void);
 void show_day(bool on, bool now); int show_rounds(void);    /* rounds: shows played to the end */
-/* The light while it plays: LIGHT in js/circle-show.js, the same rules word for word */
+/* The light while it plays: LIGHT in js/circle-show.js, the same rules, but for dark mode, which only the puck has over the show */
 typedef struct { float sleep_s, dim_s, off_s, idle, dark; int level, shows; bool kept, once, offer, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off */
 enum { SHOW_TOUCH_NONE, SHOW_TOUCH_WAKE, SHOW_TOUCH_OFFER, SHOW_TOUCH_HOME };
 void light_init(show_light *l, float sleep_s, float dim_s, float off_s); bool light_playing(const show_light *l); bool light_dims(const show_light *l); int light_touch(show_light *l);
-void light_keep(show_light *l, bool on); void light_ended(show_light *l); void light_play(show_light *l); void light_tick(show_light *l, float dt);
+void light_keep(show_light *l, bool on); void light_stays(show_light *l); void light_ended(show_light *l); void light_play(show_light *l); void light_tick(show_light *l, float dt);
 /* The two switches over it: SWITCH there */
-enum { SWITCH_NONE, SWITCH_LIGHTS };
-void switch_open(void); void switch_step(const show_light *l, float dt); int switch_hit(const show_light *l, float x, float y);
+enum { SWITCH_NONE, SWITCH_LIGHTS, SWITCH_DARK };
+void switch_open(bool day); void switch_turn(void); bool switch_step(const show_light *l, float dt); int switch_hit(const show_light *l, float x, float y);
 void switch_draw(him_pic *p, const show_light *l);          /* with him's own ink on his own page */

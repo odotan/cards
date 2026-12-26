@@ -8,20 +8,28 @@
 #define GLASS 180
 #define EDGE 173.7f                                          /* the words stay inside this, from the middle */
 static const lv_font_t *const FONT[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14 };
-static struct { lv_obj_t *scr, *word[WORDS_MAX], *mouth; int line, shown; float ink; lv_color_t on, page; guide_circle c[CIRCLES]; int n; const lv_font_t *font; int dy; float a, m; bool other; } w = { .line = -1 };
+static struct { lv_obj_t *scr, *word[WORDS_MAX], *mouth; int line, shown; float ink; lv_color_t on, page; guide_circle c[CIRCLES]; int n; const lv_font_t *font; int dy, dx, gap; float a, m; bool other; } w = { .line = -1 };
 
 static int wide(const char *s, const lv_font_t *f) { lv_point_t p; lv_text_get_size(&p, s, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return p.x; }
-static float room_for(int id, const lv_font_t *f, int dy) {   /* how clear both rows of a line are of the rim and of every circle, px */
-    float m = 99; static const int at[2] = { GD_LINE_Y0, GD_LINE_Y1 }; const float h = f->line_height * 0.38f;
+static float room_for(const int half2[2], float h, int dy, int gap, int dx) {   /* how clear both rows of a line are of the rim and of every circle, px. half2: how wide each is */
+    float m = 99;
     for (int i = 0; i < 2; i++) {
-        const float half = wide(GD_LINE[id].say[i], f) / 2.0f, y = at[i] + dy; m = fminf(m, EDGE - hypotf(half, fabsf(y) + h));
-        for (int k = 0; k < w.n; k++) m = fminf(m, hypotf(fmaxf(0, fabsf(w.c[k].x) - half), fmaxf(0, fabsf(w.c[k].y - y) - h)) - w.c[k].r);
+        const float half = half2[i] / 2.0f, y = GD_LINE_Y0 + dy + i * gap; m = fminf(m, EDGE - hypotf(half + abs(dx), fabsf(y) + h));
+        for (int k = 0; k < w.n; k++) m = fminf(m, hypotf(fmaxf(0, fabsf(w.c[k].x - dx) - half), fmaxf(0, fabsf(w.c[k].y - y) - h)) - w.c[k].r);
     }
     return m;
 }
-static void place(void) {                                   /* one size and height for all he says on this screen, so that his words don't move from line to line: the biggest that stands 6 px clear, or the one that stands clearest */
-    uint8_t id[24]; const int n = guide_lines(id, sizeof id); float best = -999;
-    for (unsigned f = 0; f < sizeof FONT / sizeof *FONT; f++) for (int dy = 0; dy >= -12; dy -= 4) { float m = 99; for (int i = 0; i < n; i++) m = fminf(m, room_for(id[i], FONT[f], dy)); if (m > best + 0.5f && best < 6) { best = m; w.font = FONT[f]; w.dy = dy; } }
+/* One size and place for all he says on this screen, so that his words don't move from line to line: the biggest that stands 6 px clear in his usual place, with closer lines, higher or aside, or
+   the one that stands clearest */
+static void place(void) {
+    static const int8_t HIGHER[] = GD_HIGHER, ASIDE[] = GD_ASIDE; uint8_t id[24]; const int n = guide_lines(id, sizeof id); float best = -999; int size[24][2];
+    for (unsigned f = 0; f < sizeof FONT / sizeof *FONT && best < 6; f++) {
+        const float h = FONT[f]->line_height * 0.38f; const int gaps[2] = { GD_LINE_Y1 - GD_LINE_Y0, (int)lrintf(FONT[f]->line_height * 0.88f * GD_CLOSE) }; for (int i = 0; i < n; i++) for (int k = 0; k < 2; k++) size[i][k] = wide(GD_LINE[id[i]].say[k], FONT[f]);
+        for (int g = 0; g < 2; g++) for (unsigned y = 0; y < sizeof HIGHER; y++) for (unsigned x = 0; x < sizeof ASIDE && best < 6; x++) {
+            float m = 99; for (int i = 0; i < n && m > best; i++) m = fminf(m, room_for(size[i], h, HIGHER[y], gaps[g], ASIDE[x]));
+            if (m > best + 0.5f) { best = m; w.font = FONT[f]; w.dy = HIGHER[y]; w.dx = ASIDE[x]; w.gap = gaps[g]; }
+        }
+    }
     w.m = best;
 }
 static void ring(lv_event_t *e) {                           /* his mouth: a small o, closed a short line. A round border: its edge is smooth, which short lines this small aren't */
@@ -45,9 +53,9 @@ static void words(void) {                                   /* the labels of a n
     w.shown = 0; w.ink = 1; if (w.line < 0) return; if (!w.font || GD_IS_EVENT(w.line) || w.other) place(); w.other = GD_IS_EVENT(w.line); if (w.m < 0) return;
     const int first = GD_LINE[w.line].word, n = LV_MIN(GD_LINE[w.line].words, WORDS_MAX), gap = wide("a a", w.font) - 2 * wide("a", w.font); int x = 0;
     for (int i = 0; i < n; i++) {
-        const int row = GD_WORD[first + i].line; if (!i || row != GD_WORD[first + i - 1].line) { x = 0; for (int k = i; k < n && GD_WORD[first + k].line == row; k++) x += wide(GD_WORD[first + k].text, w.font) + (k > i ? gap : 0); x = GLASS - x / 2; }
+        const int row = GD_WORD[first + i].line; if (!i || row != GD_WORD[first + i - 1].line) { x = 0; for (int k = i; k < n && GD_WORD[first + k].line == row; k++) x += wide(GD_WORD[first + k].text, w.font) + (k > i ? gap : 0); x = GLASS + w.dx - x / 2; }
         lv_obj_t *l = w.word[i] = lv_label_create(w.scr); lv_obj_add_event_cb(l, gone, LV_EVENT_DELETE, NULL); lv_label_set_text_static(l, GD_WORD[first + i].text); lv_obj_set_style_text_font(l, w.font, 0); lv_obj_set_style_text_color(l, w.on, 0);
-        lv_obj_set_pos(l, x, GLASS + (row ? GD_LINE_Y1 : GD_LINE_Y0) + w.dy - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(GD_WORD[first + i].text, w.font) + gap;
+        lv_obj_set_pos(l, x, GLASS + GD_LINE_Y0 + w.dy + row * w.gap - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(GD_WORD[first + i].text, w.font) + gap;
     }
 }
 bool guide_lv_draw(void) {

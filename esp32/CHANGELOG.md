@@ -3,6 +3,24 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.450 (2026-12-26)
+
+Jonemo has a new look, a code is in the center of its circle, and every coin opens in white on its own color. Everything the web app got since 1.1.447.
+
+- **His look** (Ofir 15:35 to 16:12): windblown hair, and with it a baseball cap or none, each with big round headphones, ear buds or neither. tools/looks.py makes all of it from the drawing he picked, for the puck and the web app at once. Settings > Display > Face has nine check marks now, and slides under a finger.
+- **The screensaver** goes through all six looks, over three shows: main/show.c, dress_up(). It has the act with the ear buds, the cap that flies up while the headphones go on, and the eyelashes that he bats a few times and loses (15:34).
+- **Open coins** (16:36 to 16:39: "I like the white on deeper orange"): each coin's screen has its marble's own two colors, the code and the private key's code too. The colors are one list for both, in shared/styles.js coin_colours.
+- **His eyes are a little lower** at the top of a screen, below the shine at the edge (16:36). ON THE PHONE and ON THE PUCK stand under them.
+- **The poem's screen is turquoise** with dark writing, the other way round when Dark mode is switched, and its bottom arc and the circle that takes the poem are its inverse (16:26: "make the background of the poem something more colorful"). One setting, poem.pair in shared/styles.js, to change at any time.
+- **What he says about the bottom arc** (16:50): "You can always tap the bottom to go back."
+- main/roll.c, what will move a page from the bottom arc, is in but switched off (arc_wheel.on in shared/styles.js): its new look comes next.
+- **One pair of eyes** (15:11). The sign for Home is a small bar bent along the rim. His eyes stay on the middle line of every screen or away, never beside a code (16:18). Where they may be is one list for both, in shared/styles.js hover.
+- **The code of an address is in the exact center** (16:22), its squares as large as before, and the address over it.
+- **The opening** (15:09): his eyes come once and stay the same ones all the way to Home.
+- **The bulb** has no filament (15:13), and Dark mode is in his show too.
+- **On my phone** shows a code that opens jonemo.com.
+- **Sent?**: a line of its text could peek out from behind the circles. Mended.
+
 ## v1.1.447 (2026-12-26)
 
 His eyes in the middle of the first screen, a clock, and everything the web app got since 1.1.442.

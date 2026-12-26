@@ -1,5 +1,5 @@
 /* circle-hover.js: where his two eyes stand on a screen that has no face of its own (Ofir 2026-12-26 08:26: "maybe the eyes should always be there, like hovering over the
-   screen"). Near the top, as big as the room lets them be, and never over a word: they get smaller first, then go to the side, and only then stand on a circle, beside its name.
+   screen"). Near the top, as big as the room lets them be, and never over a word: they get smaller first, then stand on a circle, always on the middle line, and where that has no room they stay away.
    The puck does the same in main/ui.c, his eyes on every screen; the numbers are shared/styles.js hover, for a round screen 360 across, from its middle. Plain script, no library.
    CIRCLE_HOVER.look(draw): draw(canvas context, n) puts what may not be covered on an empty picture n across; what comes back knows where it is free.
    CIRCLE_HOVER.find(seen, circles, now): the best place { x, y, r, on }, on being the circle they stand on or -1, or null; now: where they are, which is kept while it is free. */
@@ -18,9 +18,9 @@ window.CIRCLE_HOVER = (() => {
     if (m > 0) for (let a = H.air; a > 0; a--) if (clear(s, x, y, w + H.off + a, r + H.off + a)) { m = Math.min(m, a); return [m, on]; } return [Math.min(m, 0), on];
   }
   function find(s, circles, now) {
-    for (const [from, to, aside, over, low] of H.tries) for (let r = from; r >= to; r--) {
+    for (const [from, to, over, low] of H.tries) for (let r = from; r >= to; r--) {
       if (now && now.r >= r - 1 && now.r <= from && (now.on < 0 || over)) { const [m, on] = free(s, circles, now.x, now.y, now.r, over); if (m >= 0 && on === now.on) return now; }
-      let best = -1, at = null; for (let y = -180 + r + 4; y <= low; y += 2) for (let k = 0; k <= (aside ? 48 : 0); k++) { const x = ((k + 1) >> 1) * (k & 1 ? 5 : -5), [m, on] = free(s, circles, x, y, r, over); if (m < 0) continue; const v = m - (y + 180) * .1 - Math.abs(x) * .03 + 30; if (v > best) { best = v; at = { x, y, r, on }; } }
+      let best = -1, at = null; for (let y = -180 + r + 4; y <= low; y += 2) { const [m, on] = free(s, circles, 0, y, r, over); if (m < 0) continue; const v = m - (y + 180) * .1 + 30; if (v > best) { best = v; at = { x: 0, y, r, on }; } }
       if (at) return at;
     }
     return null;

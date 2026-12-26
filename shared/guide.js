@@ -9,7 +9,7 @@ window.SHARED_GUIDE = {
  "setting": { "key": "guide", "label": "Guide", "names": ["Off", "On"], "default": 1, "screen": "Settings", "look": ["Indigo", false], "note": "One tap turns it on or off, with no screen of its own. Off: every screen as it was without him" },
  "how": {
   "note": "px of the puck's 360 circle from its middle, down being more; times in s unless a name says ms",
-  "eyes_y": -112, "eye_px": 20, "lines_y": [-43, -18], "font_px": [20, 19, 18, 17], "font_note": "the largest that keeps 6 px clear of every circle and of the rim, the lines up to 12 px higher if they must; one size and place for all he says on a screen",
+  "eyes_y": -112, "eye_px": 20, "eye_least": 16, "lines_y": [-43, -18], "font_px": [20, 19, 18, 17, 16, 15], "close": 1.25, "higher": [0, -4, -8, -12, -16], "aside": [0, -6, 6, -12, 12, -18, 18, -24, 24], "font_note": "the largest that keeps 6 px clear of every circle and of the rim, the lines closer together (close: parts of the letters' size), up to 16 px higher and up to 24 px aside if they must; one size and place for all he says on a screen. eye_least: how small his eyes may be where a circle is near; with less room he stays away",
   "up": 0.5, "mouth_in": 0.16, "word_fade": 0.16, "stay": 4, "tip_stay": 1.5, "between": 0.22, "away": 0.3, "tap": 0.5, "syllable": [0.15, 0.18], "comma": 0.2, "word_gap": 0.05, "syllable_note": "0.15 for one that starts with i or u, 0.18 for the others; the count of syllables: circle-guide.js parts()", "after": 0.12, "glad": 0.7, "wait": 0.3,
   "open": { "a": 0.52, "e": 0.36, "i": 0.22, "o": 0.5, "u": 0.3, "y": 0.22 },
   "springs": { "note": "how fast, and how much it rings (1: not at all); steps of 1/120 s", "up": [8.5, 0.74], "room": [11, 1], "mouth": [20, 0.85], "open": [42, 1], "nod": [17, 0.42], "nod_px_s": 26 },
@@ -19,7 +19,7 @@ window.SHARED_GUIDE = {
  "lines": {
   "home":     { "say": ["Hey there, pick any", "circle to start."], "look": ["circles", "circles"], "then": "circles" },
   "go_on":    { "say": ["Pick any circle", "to go on."], "look": ["circles", "you"], "then": "circles" },
-  "back":     { "say": ["You can always go back", "with the button below."], "look": ["you", "back"], "then": "back", "stay": 3, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
+  "back":     { "say": ["You can always tap", "the bottom to go back."], "look": ["you", "back"], "then": "back", "stay": 3, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
   "create":   { "say": ["Pick where to", "make your words."], "look": ["circles", "you"], "then": "circles" },
   "on_puck":  { "say": ["Pick a way, then", "write it on paper."], "look": ["circles", "you"], "then": "circles" },
   "on_phone": { "say": ["Scan the code to make it", "there, then bring it here."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },

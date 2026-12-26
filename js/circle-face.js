@@ -18,13 +18,13 @@ window.CIRCLE_FACE = api => {
   const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
   const wears = () => CL.parts.filter(q => api.on(q));
   // How far his head goes up from his eyes with what he has on it, where a hat's brim rests, where his neck is, how far down and how far out he goes: all in radii of an eye
-  const headTop = h => Math.max(top(h), CL.arch) + CL.rise, seat = (h, on) => on.includes('headphones') ? headTop(h) + CL.hat.over_band : CL.hat[h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
-  const up = (h, on) => on.includes('hat') ? seat(h, on) + CL.hat.high : on.includes('headphones') ? headTop(h) + CL.crown : top(h);
+  const seat = (h, on) => CL.hat[on.includes('hair') ? 'hair' : h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
+  const up = (h, on) => on.includes('hat') ? seat(h, on) + CL.hat.high : Math.max(top(h), on.includes('headphones') ? CL.band : 0, on.includes('hair') ? CL.hair : 0);
   const neck = h => h.mouth ? CL.neck.mouth + (h.nose ? CL.neck.both : 0) : h.nose ? CL.neck.nose : CL.neck.eye;
   const down = (h, on) => on.includes('tie') ? neck(h) + CL.tie_high * CL.px / 15 : bottom(h), out = on => Math.max(F.apart + 1, ...on.map(q => CL.out[q] || 0));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that all of him fits. worn: he wears his things here, on the Face page, where he has more room
-  function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b - (on.includes('headphones') ? CL.rise : 0))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
+  function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b)); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
   /* His eyes are never flipped (Ofir 2026-12-26 09:22: "the pupils are white and the white is black"): the light one of the page's two colours is the ball, the dark one
      the pupil. On a light page the ball is a lighter tint of the page, never white, with a line round it in the ink that stops where the lid is */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
@@ -98,24 +98,25 @@ window.CIRCLE_FACE = api => {
   }
   const meterHigh = k => (MT.h / 2 + MT.gap + MT.word_px + MT.y - MT.eyes_y + MT.eyes_px) * k * 390 / 360;
   /* What he wears (shared/styles.js clothes): cx, y: his neck; c: one unit of his bow tie; ink: the eyes' colour, dark: the page's, back: the page's own fill there;
-     ey, e: the middle of his eyes and an eye's radius; h: what he has on his face. Every shape is a line of the ink round the page's own colour, which hides what is
-     behind it; the headphones are solid */
-  function dress(x, cx, y, c, on, ink, dark, back, ey, e, h) {
-    const tone = { ink, page: back || dark }, rest = on.includes('hat') ? seat(h, on) : 0;
-    const at = ([u, v, w]) => w < 0 ? [cx + u * e, ey + (v + w * headTop(h)) * e] : w === 0 ? [cx + u * e, ey + v * e] : w === 2 ? [cx + u * e, ey + (v - rest) * e] : [cx + u * c, y + v * c];
+     ey, e: the middle of his eyes and an eye's radius; h: what he has on his face; raise: how far his brows push his hair and his hat up, grow: how much of his hair is
+     there, 1 all. Tone page hides what is behind it; the headphones and his hair are solid. Under the cap only his fringe shows */
+  const ROOT = -2.2;   // where his hair grows from
+  function dress(x, cx, y, c, on, ink, dark, back, ey, e, h, raise = 0, grow = 1) {
+    const shown = x.globalAlpha, tone = { ink, half: ink, page: back || dark }, rest = on.includes('hat') ? seat(h, on) + raise : 0, all = on.includes('hat') && (on.includes('hair') || on.includes('headphones')) ? [...on, 'under_hat', ...on.includes('hair') ? ['beside_hat'] : []] : on;
+    const at = ([u, v, w], hair) => hair ? [cx + u * (.5 + .5 * grow) * e, ey + (ROOT - raise + (v - ROOT) * grow) * e] : w === 0 ? [cx + u * e, ey + v * e] : w === 2 ? [cx + u * e, ey + (v - rest) * e] : [cx + u * c, y + v * c];
     x.save(); x.lineCap = x.lineJoin = 'round';
-    for (const l of CL.layers) { if (!on.includes(l.part)) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]);
+    for (const l of CL.layers) { if (!all.includes(l.part) || l.part === 'hair' && grow < .03) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]);
       for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
-        x.fillStyle = x.strokeStyle = tone[l.tone]; x.beginPath(); pts.map(at).forEach((r, i) => x[i ? 'lineTo' : 'moveTo'](...r));
+        x.globalAlpha = l.tone === 'half' ? shown * CL.half : shown; x.fillStyle = x.strokeStyle = tone[l.tone]; x.beginPath(); pts.map(q => at(q, l.part === 'hair')).forEach((r, i) => x[i ? 'lineTo' : 'moveTo'](...r));
         if (l.kind === 'line') { x.lineWidth = l.w * e; x.stroke(); continue; }
         x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = CL.edge * e; x.stroke(); }
       } }
     x.restore();
   }
   const lips = (h, p) => h.mouth && p ? (h.nose ? F.mouth.y_nose : F.mouth.y) + Math.abs(p.mc) * F.mouth.bend / 2 + Math.max(0, p.mo) + F.mouth.w / 2 : 0;   // the lowest his mouth reaches now
-  const dressed = (x, cx, ey, e, on, ink, dark, back, h, p) => dress(x, cx, ey + Math.max(neck(h), lips(h, p) + CL.tie_free) * e, CL.px * e / 15, on, ink, dark, back, ey, e, h);   // all he wears, where it belongs on him
+  const dressed = (x, cx, ey, e, on, ink, dark, back, h, p) => dress(x, cx, ey + Math.max(neck(h), lips(h, p) + CL.tie_free) * e, CL.px * e / 15, on, ink, dark, back, ey, e, h, h.brow && p ? (p.bl + p.br) / 2 * F.brow.lift : 0);   // all he wears, where it belongs on him
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

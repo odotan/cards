@@ -67,7 +67,10 @@ window.CAROUSEL = function (api) {
         },
       };
     }
-    return { draw, near, grab, turn, at: () => spec.at() - off, lean: d => { v = 0; off = d; held = d !== 0; }, turns: () => held || !!v || Math.abs(off) > .002, still: () => { off = v = 0; held = false; } };
+    const this_ = { draw, near, grab, turn, at: () => spec.at() - off, roll: (p, done) => {   // turned by the wheel in the bottom arc to p, in items; done: it stands still there
+      const n = spec.n(), i = spec.loop ? Math.round(p) : Math.max(0, Math.min(n - 1, Math.round(p))), to = spec.loop ? (i % n + n) % n : i; v = 0; held = !done; off = done ? 0 : Math.max(-.6, Math.min(.6, i - p)); if (to !== spec.at() || done) spec.turned(to, !!done); },
+      wheel: R => { const n = spec.n(), each = finger() / R; return n > 1 ? { at: (spec.at() - off) * each, lo: spec.loop ? -Infinity : 0, hi: spec.loop ? Infinity : (n - 1) * each, each, round: spec.loop ? n * each : 0, to: (a, done) => this_.roll(a / each, done) } : null; },   // what the wheel in the arc turns (js/circle-roll.js)
+      lean: d => { v = 0; off = d; held = d !== 0; }, turns: () => held || !!v || Math.abs(off) > .002, still: () => { off = v = 0; held = false; } }; return this_;
   }
   return { make, size, ink, radius };
 };

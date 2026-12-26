@@ -1,5 +1,19 @@
 [
 {
+"version": "1.1.450",
+"file": "puck-v1.1.450.bin",
+"sha256": "939bb6b004a3f3844bf72e4b19aa54f868d5aece994c2ebe1c38b7eb8bed39c7",
+"date": "2026-12-26",
+"what": "Jonemo's new look, coins in white on their own color with the code in the center, and a turquoise poem."
+},
+{
+"version": "1.1.447",
+"file": "puck-v1.1.447.bin",
+"sha256": "dee70e0a61c7621d0c883025a73615b2528457a264ea53c5b0edf47e0a1ae396",
+"date": "2026-12-26",
+"what": "His eyes in the middle of the first screen, a clock, and words of a poem that change in place."
+},
+{
 "version": "1.1.442",
 "file": "puck-v1.1.442.bin",
 "sha256": "656078248a667411bfb8c795ffa1fc304155ad67fc71da71b9639e51d3729fe6",

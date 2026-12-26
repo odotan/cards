@@ -19,7 +19,7 @@ typedef struct {
     lv_color_t top, low, to; float become;                  /* its ground, from its top to its foot, and the one colour it comes from or goes to: how far */
     film_ball ball[FILM_BALLS]; int balls;                  /* the later ones on top */
     film_word word[FILM_WORDS]; int words;
-    film_piece piece[2]; film_eyes eyes; bool has_eyes;     /* what stands with its name, and the logo of the circle it comes out of */
+    film_piece piece[2];                                    /* what stands with its name, and the logo of the circle it comes out of */
     const uint16_t *page; int dx, dy; float page_opa;       /* a page's contents, moved so far */
     dome_rim rim[2];                                        /* its rounded edges, k 0 for none */
     uint16_t tone[FILM_W][4]; uint32_t balls_on[FILM_W], words_on[FILM_W];   /* worked out by film_ready */

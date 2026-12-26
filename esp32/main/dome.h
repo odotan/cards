@@ -13,6 +13,7 @@ void dome_make(uint8_t *map, int strength); /* map: DOME_W x DOME_W bytes; stren
 void dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* the glass over a part of a screen's own ground, before anything is drawn on it: a circle on top hides it (Ofir 2026-12-26 05:51). px: the pixel x1, y1 */
 void dome_quiet(bool on);                                    /* nothing from dome_lay while on: for a picture of what is on a screen */
 uint32_t dome_light(uint32_t rgb, float k);                  /* that colour, k of the way to its own light tone: his eyeballs on a light screen */
+uint32_t dome_deep(uint32_t rgb);                             /* that colour's deep tone */
 int dome_look(uint32_t rgb);                                 /* DOME_PALE or DOME_DARK */
 typedef struct { float cx, cy, in2, out2, rim2, per, one, wide, bow, k, part; int look; } dome_rim;   /* the rounded edge of one circle on the glass */
 void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k);   /* k: how much of it, 0 to 1 */

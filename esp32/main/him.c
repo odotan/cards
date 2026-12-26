@@ -11,9 +11,9 @@
 #define IRAM_ATTR
 #endif
 #define W 360
-#define OPS 96                                              /* shapes in one picture, and all their points; what doesn't fit is left out */
-#define PTS 2400
-#define MOST 180                                            /* points in one line that is given */
+#define OPS 128                                             /* shapes in one picture, and all their points; what doesn't fit is left out */
+#define PTS 3600
+#define MOST 230                                            /* points in one line that is given */
 #define STRIP 8                                             /* rows that share one list of shapes */
 #define STRIPS (W / STRIP)
 #define WORDS (OPS / 32)
@@ -252,13 +252,12 @@ void IRAM_ATTR him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int
 /* ---------- how far he goes, in radii of an eye ---------- */
 float him_top(him_has h) { return h.brow ? STY_FACE_TOPS_BROW : h.lash ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
 float him_bottom(him_has h) { return h.mouth ? STY_FACE_BOTTOMS_MOUTH : h.nose ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
-static float head_top(him_has h) { return LV_MAX(him_top(h), STY_CLOTHES_ARCH) + STY_CLOTHES_RISE; }
-static float seat(him_has h, unsigned on) { return on & HIM_PHONES ? head_top(h) + STY_CLOTHES_HAT_OVER_BAND : h.brow ? STY_CLOTHES_HAT_BROW : h.lash ? STY_CLOTHES_HAT_LASH : STY_CLOTHES_HAT_EYE; }   /* where a hat's brim rests */
-float him_up(him_has h, unsigned on) { return on & HIM_HAT ? seat(h, on) + STY_CLOTHES_HAT_HIGH : on & HIM_PHONES ? head_top(h) + STY_CLOTHES_CROWN : him_top(h); }
+float him_seat(him_has h, unsigned on) { return on & HIM_HAIR ? STY_CLOTHES_HAT_HAIR : h.brow ? STY_CLOTHES_HAT_BROW : h.lash ? STY_CLOTHES_HAT_LASH : STY_CLOTHES_HAT_EYE; }
+float him_up(him_has h, unsigned on) { return on & HIM_HAT ? him_seat(h, on) + STY_CLOTHES_HAT_HIGH : LV_MAX(him_top(h), LV_MAX(on & HIM_PHONES ? STY_CLOTHES_BAND : 0, on & HIM_HAIR ? STY_CLOTHES_HAIR : 0)); }
 float him_neck(him_has h) { return h.mouth ? STY_CLOTHES_NECK_MOUTH + (h.nose ? STY_CLOTHES_NECK_BOTH : 0) : h.nose ? STY_CLOTHES_NECK_NOSE : STY_CLOTHES_NECK_EYE; }
 float him_down(him_has h, unsigned on) { return on & HIM_TIE ? him_neck(h) + STY_CLOTHES_TIE_HIGH * STY_CLOTHES_PX / 15 : him_bottom(h); }
-float him_out(unsigned on) { float o = STY_FACE_APART + 1; if (on & HIM_PHONES) o = LV_MAX(o, STY_CLOTHES_OUT_HEADPHONES); if (on & HIM_HAT) o = LV_MAX(o, STY_CLOTHES_OUT_HAT); return o; }
-void him_place(him_has h, unsigned on, float *e, float *y) { const float a = him_up(h, on), b = him_down(h, on); *e = LV_MIN(STY_FACE_EYE_PX, (on ? STY_CLOTHES_ROOM : STY_FACE_ROOM) / (a + b - (on & HIM_PHONES ? STY_CLOTHES_RISE : 0))); *y = LV_MAX(STY_FACE_EYE_Y, STY_FACE_TOP_GAP + a * *e); }
+float him_out(unsigned on) { float o = STY_FACE_APART + 1; if (on & HIM_PHONES) o = LV_MAX(o, STY_CLOTHES_OUT_HEADPHONES); if (on & HIM_HAT) o = LV_MAX(o, STY_CLOTHES_OUT_HAT); if (on & HIM_HAIR) o = LV_MAX(o, STY_CLOTHES_OUT_HAIR); if (on & HIM_BUDS) o = LV_MAX(o, STY_CLOTHES_OUT_BUDS); return o; }
+void him_place(him_has h, unsigned on, float *e, float *y) { const float a = him_up(h, on), b = him_down(h, on); *e = LV_MIN(STY_FACE_EYE_PX, (on ? STY_CLOTHES_ROOM : STY_FACE_ROOM) / (a + b)); *y = LV_MAX(STY_FACE_EYE_Y, STY_FACE_TOP_GAP + a * *e); }
 
 /* ---------- his face ---------- */
 static const float lash_at[] = STY_FACE_LASH_AT, lash_len[] = STY_FACE_LASH_LEN, lash_open[] = STY_FACE_LASH_OPEN, lash_r[] = STY_FACE_LASH_R, lash_turn[] = STY_FACE_LASH_TURN;
@@ -307,17 +306,22 @@ void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_ha
 /* ---------- what he wears ---------- */
 typedef struct { int8_t part, kind, tone, edge; int16_t first, n; float w; } layer;   /* shared/styles.js clothes, by the generator: every shape written out */
 static const layer layers[] = STY_CLOTHES_LAYERS;
-static const float spots[][3] = STY_CLOTHES_POINTS;         /* across, down, and from where: 0 his eyes, 1 his neck in units of the tie, 2 where the hat rests, less than 0 that share of the way up to the top of his head */
-void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, float e, him_has h) {
-    const float rest = on & HIM_HAT ? seat(h, on) : 0, up = head_top(h); float at[130][2];
+static const float spots[][3] = STY_CLOTHES_POINTS;         /* across, down, and from where: 0 his eyes, 1 his neck in units of the tie, 2 where the hat rests */
+#define ROOT -2.2f                                          /* where his hair grows from */
+void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, float e, him_has h, float raise, float grow) {
+    const float rest = on & HIM_HAT ? him_seat(h, on) + raise : 0; float at[STY_CLOTHES_POINTS_MOST][2]; if (on & HIM_HAT && on & (HIM_HAIR | HIM_PHONES)) on |= HIM_UNDER_HAT | (on & HIM_HAIR ? HIM_BESIDE_HAT : 0);
     for (int i = 0; i < (int)(sizeof layers / sizeof *layers); i++) {
-        const layer *l = &layers[i]; if (!(on & 1u << l->part) || l->n > 130) continue;
-        for (int k = 0; k < l->n; k++) { const float *q = spots[l->first + k], w = q[2]; const bool tie = w == 1; at[k][0] = cx + q[0] * (tie ? c : e); at[k][1] = tie ? y + q[1] * c : ey + (q[1] + (w < 0 ? w * up : w == 2 ? -rest : 0)) * e; }
-        const int tone = l->tone ? HIM_PAGE : HIM_INK; if (l->kind) { him_line(p, at, l->n, l->w * e, tone); continue; }
-        him_fill(p, at, l->n, tone); if (l->edge >= 0) stroke(p, at, l->n, STY_CLOTHES_EDGE * e, STY_CLOTHES_EDGE * e, l->edge ? HIM_PAGE : HIM_INK, true);
+        const layer *l = &layers[i]; if (!(on & 1u << l->part)) continue; const bool hair = 1u << l->part == HIM_HAIR; if (hair && grow < .03f) continue;
+        for (int k = 0; k < l->n; k++) {
+            const float *q = spots[l->first + k], u = q[0], v = q[1], w = q[2]; const bool tie = w == 1;
+            at[k][0] = cx + u * (tie ? c : hair ? (.5f + .5f * grow) * e : e); at[k][1] = tie ? y + v * c : ey + (hair ? ROOT - raise + (v - ROOT) * grow : v - (w == 2 ? rest : 0)) * e;
+        }
+        const int tone = l->tone == 1 ? HIM_PAGE : HIM_INK; const float shown = p->alpha; if (l->kind) { him_line(p, at, l->n, l->w * e, tone); continue; }
+        if (l->tone == 2) p->alpha *= STY_CLOTHES_HALF;
+        him_fill(p, at, l->n, tone); p->alpha = shown; if (l->edge >= 0) stroke(p, at, l->n, STY_CLOTHES_EDGE * e, STY_CLOTHES_EDGE * e, l->edge ? HIM_PAGE : HIM_INK, true);
     }
 }
 void him_dressed(him_pic *p, float cx, float ey, float e, unsigned on, him_has h, const him_pose *q) {   /* all he wears, where it belongs on him; the bow tie goes down for his mouth */
     const float lips = h.mouth && q ? (h.nose ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y) + fabsf(q->mc) * STY_FACE_MOUTH_BEND / 2 + LV_MAX(0, q->mo) + STY_FACE_MOUTH_W / 2 : 0;
-    him_dress(p, cx, ey + LV_MAX(him_neck(h), lips + STY_CLOTHES_TIE_FREE) * e, STY_CLOTHES_PX * e / 15, on, ey, e, h);
+    him_dress(p, cx, ey + LV_MAX(him_neck(h), lips + STY_CLOTHES_TIE_FREE) * e, STY_CLOTHES_PX * e / 15, on, ey, e, h, h.brow && q ? (q->bl + q->br) / 2 * STY_FACE_BROW_LIFT : 0, 1);
 }

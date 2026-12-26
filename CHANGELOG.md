@@ -2,6 +2,23 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.450 (2026-12-26)
+
+Jonemo has a new look, a code is in the center of its circle, and every coin opens in white on its own color.
+
+- **His look** (Ofir 2026-12-26 15:35 to 16:12): windblown hair, and with it a baseball cap or none, each with big round headphones, ear buds or neither. The cap has a solid dome with our circle as its badge, and a softer visor, half way between the two colors of the screen. Settings > Display > Face has a check mark for each; headphones and ear buds take turns. To start with there are only his eyes, as before.
+- **The screensaver** goes through all six looks, over three shows. His ear buds have an entrance of their own, and the headphones go on under the cap: it flies up, and comes down on top. He bats his eyelashes a few times, and then they are gone (15:34).
+- **Open coins** (16:36 to 16:39: "the Bitcoin text should be white... the QR code and everything", "I like the white on deeper orange"): each coin's screen has its marble's own two colors, the code too. Bitcoin is white on a deeper orange, so that the code reads well.
+- **His eyes are a little lower** at the top of a screen, below the shine at the edge (16:36), and the headings made room for them.
+- **The poem's screen is turquoise** with dark writing, the other way round when Dark mode is switched, and its bottom arc and the circle that takes the poem are its inverse (16:26: "make the background of the poem something more colorful"). One setting, poem.pair in shared/styles.js, to change at any time.
+- **What he says about the bottom arc** (16:50): "You can always tap the bottom to go back."
+- **One pair of eyes** (15:11: "I have two sets of eyes"). The way Home is a small bar bent along the rim. On a screen with a code his eyes are on the middle line or not there, never beside the code (16:18).
+- **The code of an address is in the exact center** (16:22: "It's supposed to be in the center"), the address stands over it, and its round buttons are two on each side (16:31).
+- **The opening** (15:09): his eyes come once and stay the same ones all the way to Home.
+- **The bulb** of Dark mode has no filament (15:13), and it is in his show too, beside the switch for the light.
+- **Settings** has a way back on every page (15:19).
+- http://jonemo.com goes on to https by itself.
+
 ## v1.1.449 (2026-12-26)
 
 A new picture for a shared link.

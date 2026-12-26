@@ -36,7 +36,7 @@ window.CIRCLE_SCROLL = api => {
         };
       },
       show(a, b) { q.v = 0; q.to = cl(Math.max(Math.min(q.y, a), b - (q.bottom - q.top)), 0, q.max); },   // from a to b of what is in it comes into sight
-      by(d) { q.to = cl((q.to === null ? q.y : q.to) + d * (q.bottom - q.top) * S.page, 0, q.max); }, wheel(d) { q.to = null; q.v = 0; q.y = cl(q.y + d, 0, q.max); },
+      by(d) { q.to = cl((q.to === null ? q.y : q.to) + d * (q.bottom - q.top) * S.page, 0, q.max); }, at(y) { q.to = null; q.v = 0; q.y = y; }, wheel(d) { q.to = null; q.v = 0; q.y = cl(q.y + d, 0, q.max); },
     };
   }
   return { make, mark };

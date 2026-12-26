@@ -75,7 +75,7 @@ window.CIRCLE_WALLET = function (api) {
   const tops = api.carousel.make({ runs: true, ink: inkNow, n: () => line().length, at: () => Math.max(0, line().findIndex(c => c.id === now.coin)), item: i => ({ pic: logoOf(line()[i].id) }),
     turned: i => { const c = line()[i].id; if (c === now.coin) return; now.coin = c; api.setTint(pairNow()); } });
   const nums = api.carousel.make({ runs: true, ink: inkNow, n: many, at: () => now.i, item: i => ({ text: String(i + 1) }), turned: i => { now.i = i; } });
-  const TOP = -.88, LOW = .56, RIGHT = 1 - C.marble_r * 4.2;   // a sheet's top and bottom, in radii; the marbles stand at the sides of the lower row
+  const TOP = -.88, LOW = .56;   // a sheet's top and bottom, in radii
   // One address, drawn once at the size it is shown: what is on it, its code and all of its letters; for a picture to share, the coin and the address's number too
   function sheet(id, i, R, words, own, head) {
     words = words || ''; const u = own || api.dpr(), ink = pairFor(id)[1], key = [A().id(), id, i, Math.round(R * u), ink, words, head].join(), had = car.sheets.get(key) || (car.fine && car.fine.key === key && car.fine); if (had) return had;
@@ -84,8 +84,8 @@ window.CIRCLE_WALLET = function (api) {
     const text = (t, y, px, logo) => { g.font = '600 ' + px + 'px Inter, system-ui, sans-serif'; const gap = logo * .3, w = g.measureText(t).width + (logo ? logo + gap : 0), f = Math.min(1, 2 * (Math.sqrt(1 - (Math.abs(y / q) + .05) ** 2) - .06) * q / w); g.font = '600 ' + px * f + 'px Inter, system-ui, sans-serif';
       if (logo) drawIcon(g, A().icon(id), (-w / 2 + logo / 2) * f, y, logo * f, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, (-w / 2 + (logo ? logo + gap : 0)) * f, y); };
     if (head) text('#' + (i + 1), C.head_y * q, C.head_px * q, C.logo * q); else if (words) text(words, C.amount_y * q, C.amount_px * q, 0);
-    const top = (UI().balances && UI().balances.can(id) ? C.code_top_amount : C.code_top) * q, box = C.code_bottom * q - top, code = window.CODES.make(a, 'M'), c = Math.max(1, Math.floor(box / code.n + 1e-6)); window.CODES.squares(g, code, Math.round(-code.n * c / 2), Math.round(top + (box - code.n * c) / 2), c);
-    const room = [0, 1].map(l => 2 * q * Math.min(half - .02, l ? RIGHT : 1, Math.sqrt(1 - (C_Y(l) + .05) ** 2) - AD.code_edge)); AA.draw(g, AA.fit(a, AD.rows_code, AD.code_px * q, room), 0, C_Y(0) * q, AD.code_gap * q, ink);
+    const top = C.code_top * q, box = C.code_bottom * q - top, code = window.CODES.make(a, 'M'), c = Math.max(1, Math.floor(box / code.n + 1e-6)); window.CODES.squares(g, code, Math.round(-code.n * c / 2), Math.round(top + (box - code.n * c) / 2), c);
+    const room = [0, 1].map(l => 2 * q * Math.min(half - .02, Math.sqrt(1 - (C_Y(l) + .05) ** 2) - AD.code_edge)); AA.draw(g, AA.fit(a, AD.rows_code, AD.code_px * q, room), 0, C_Y(0) * q, AD.code_gap * q, ink);
     const made = { cv, key, px: u, m, y0 }; if (own && own !== api.dpr()) car.fine = made; else car.sheets.set(key, made); return made;   // one drawn for a zoomed view is enough
   }
   const C_Y = l => AD.code_y + l * AD.code_gap;
@@ -112,6 +112,7 @@ window.CIRCLE_WALLET = function (api) {
     }
     tops.draw(x, cx, cy + C.coins_y * R); nums.draw(x, cx, cy + C.numbers_y * R); x.restore();
   }
+  const turnsNumbers = R => { const q = nums.wheel(R); return q && { ...q, to: (a, done) => { if (car.go) land(); q.to(a, done); } }; };   // the wheel in the bottom arc goes from address to address
   function grabAddress(wx, wy) {                           // a finger on a carousel turns that one; anywhere else over the arc it moves the addresses up and down with it
     const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null; if (car.go) land();
     for (const [q, y] of [[tops, C.coins_y], [nums, C.numbers_y]]) if (q.near(wx - cx, wy - cy - y * R)) { const g = q.grab(wx - cx, wy - cy - y * R); return { move: (a, b) => g.move(a - cx, b - cy - y * R), up: (a, b, lost) => g.up(lost) }; }
@@ -273,9 +274,9 @@ window.CIRCLE_WALLET = function (api) {
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, ['Tap a coin to add it'], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, ['You\u2019ve added', 'all the coins'], 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },
       balls: others().map(c => coinBall(c, { here: true, act: b => { b.pair = coinPair(c.id, true); api.coinOut(b); } })) }),
-    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], paint: paintAddress, grab: grabAddress, block: [C.keep, { y: C.numbers_y, r: ST.carousel.radius }],
+    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], wheelBox: [C.coins_y, ST.carousel.pic / 2], paint: paintAddress, turns: turnsNumbers, grab: grabAddress,
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
-        .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marble_r })) }; },
+        .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marbles.r, fix: C.marbles[b.id] })) }; },
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
       { label: 'Show key', r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
     key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),

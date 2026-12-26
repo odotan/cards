@@ -94,6 +94,11 @@ uint32_t dome_light(uint32_t rgb, float k) {               /* a colour k of the 
     for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)((in[i] + (o[i] - in[i]) * k) * 255 + 0.5f);
     return c;
 }
+uint32_t dome_deep(uint32_t rgb) {
+    const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, DEEP, o); uint32_t c = 0;
+    for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f);
+    return c;
+}
 static inline uint32_t tone_of(uint16_t c, int which) { const uint16_t t = tones[which * 65536 + c]; return t ? t : new_tone(c, which); }
 
 /* ---------- the glass ---------- */

@@ -240,7 +240,6 @@ Web first item (Ofir 10:50): a mask: nothing outside the round screen, at rest a
 - main/him.c (vector painter of him, 2400 points, row lists), main/show.c (hand port of js/circle-show.js, compared step by step: node tests/host/show/show_test.mjs), ui.c "his show, the screensaver" (struct sw). Whole pictures by display_paint on both cores, LVGL's invalidation off meanwhile. sw.pic lives in internal memory only while he plays (him_new(true), him_free at the end); all other pictures of him in PSRAM.
 - The show has ONE switch, the bulb with a Y (10:52); dark mode is only in Settings (10:48). His band: styles clothes.rise .4 (10:48). Dark mode's icon in Settings (web and puck, next version): docs/switch-icons cut4 light, cut4L dark, one 180 degree flip.
 - Settings is worked out at the start by settings_soon (five sizes tried, 0.9 s before). Look for "SLOW" over 200 ms in the emulator's log before a release.
-- On my phone: the code leads to shared/menu.js app.code (github.io) until puck.any.network resolves; then remove "code" there.
 - Release: /home/user/pushboth.sh, then /home/user/commitpush.sh V. Emulator: /home/user/q442b.sh (his show, wild taps), qb.sh + qr.sh. An evening's rule: web list first, then the next puck file (clock, Interaction page, tall wheel, poem scroll and words in place, guide on the web).
 
 ## 1.1.447, what is new in the code

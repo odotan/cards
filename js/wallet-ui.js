@@ -232,6 +232,7 @@
                 text = q.text;
               }
             } else try {
+              if (turn >> 2 & 1) for (let i = 0; i < img.data.length; i++) if (i % 4 < 3) img.data[i] = 255 - img.data[i];   // a light code on a color, as an open coin's: this reader wants it the other way round
               text = HIU.decodeQR({ width: img.width, height: img.height, data: img.data }, {
                 pointsOnDetect: p => { found = p.length >= 3 && squareLike(p) ? cornersFrom(p).map(q => ({ x: r.x + q.x / s, y: r.y + q.y / s })) : null; }
               });

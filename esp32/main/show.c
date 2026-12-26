@@ -11,10 +11,8 @@
 #define CLOTHES_GAP 3.0f
 #define PACE .035f                                          /* so much faster with every part */
 #define PULL 1010.0f
-#define GAP STY_CLOTHES_HAT_OVER_BAND                       /* from the top of his head to the hat's brim over the headphones */
 #define HOLD .35f                                           /* how far under his ears he holds the headphones */
-#define RIM 2.55f
-#define UP 1.45f                                            /* how far up his hat goes when he lifts it */
+#define RIM STY_CLOTHES_HAT_GRIP
 #define PALM 9.0f                                           /* a marble lies this much over the middle of his hand */
 #define TIE_UNIT 42.0f                                      /* his bow tie: one unit in px, its height in units, the eye its lines are drawn for, its air under his eyes, his mouth and an open mouth */
 #define TIE_H .95f
@@ -34,20 +32,20 @@ static void go(spring *s, float dt) {
     if (fabsf(s->v) < .004f && fabsf(s->to - s->x) < .0004f) { s->x = s->to; s->v = 0; }
 }
 #define F_N 15
-#define B_N 14
+#define B_N 15
 static union { struct { spring lid, lidR, px, py, pr, tilt, mx, wave, bl, br, mw, mc, mo, lk, nk; }; spring all[F_N]; } F;   /* his face, as him_pose */
-static union { struct { spring e, eye, neck, tie, oy, nod, lean, low, ox, shake, tx, ty, flap, turn; }; spring all[B_N]; } B;   /* ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round */
+static union { struct { spring e, eye, neck, tie, oy, nod, lean, low, ox, shake, tx, ty, flap, turn, hair; }; spring all[B_N]; } B;   /* ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round; hair: how much of it is there */
 
 /* ---------------- what there is ---------------- */
-enum { P_EYES, P_BROW, P_MOUTH, P_LASH, P_NOSE, P_HAND, P_TIE, P_HAT, P_PHONES, P_END, P_NONE };
-enum { RISE, BROWS_IN, MOUTH_IN, LASH_IN, NOSE_IN, HANDS_IN, TIE_IN, HAT_ON, PHONES_ON, FINISH, REST, WAKE_SHORT, WAKE_LONG,
-    ROLL, PEEK, CLOSE, DROWSE, MARBLE, WIGGLE, ANGRY, SURPRISE, CHAT, GUM, YAWN, FLIRT, SNEEZE, HELLO, PEEKABOO, JUGGLE, KNOCK, TIE, PROPEL, LIFT, TOSS, MAGIC, MUSIC, DANCE, ACTS_N };
-static const struct { uint8_t part, act, beats; } STAGES[] = { { P_EYES, RISE, 2 }, { P_BROW, BROWS_IN, 2 }, { P_MOUTH, MOUTH_IN, 2 }, { P_LASH, LASH_IN, 2 }, { P_NOSE, NOSE_IN, 2 }, { P_HAND, HANDS_IN, 3 },
-    { P_TIE, TIE_IN, 3 }, { P_HAT, HAT_ON, 3 }, { P_PHONES, PHONES_ON, 4 }, { P_END, FINISH, 0 } };   /* the part, its entrance, how many bits he then plays */
-#define LAST 9
+enum { P_EYES, P_BROW, P_MOUTH, P_LASH, P_NOSE, P_HAIR, P_HAND, P_TIE, P_BUDS, P_HAT, P_PHONES, P_END, P_NONE };
+enum { RISE, BROWS_IN, MOUTH_IN, LASH_IN, NOSE_IN, HAIR_IN, HANDS_IN, TIE_IN, BUDS_IN, HAT_ON, PHONES_ON, FINISH, REST, WAKE_SHORT, WAKE_LONG,
+    ROLL, PEEK, CLOSE, DROWSE, MARBLE, WIGGLE, ANGRY, SURPRISE, CHAT, GUM, YAWN, SNEEZE, HELLO, PEEKABOO, JUGGLE, KNOCK, TIE, PROPEL, LIFT, TOSS, MAGIC, MUSIC, DANCE, ACTS_N };
+static struct { uint8_t part, act, beats; } STAGES[] = { { P_EYES, RISE, 2 }, { P_BROW, BROWS_IN, 2 }, { P_MOUTH, MOUTH_IN, 2 }, { P_LASH, LASH_IN, 1 }, { P_NOSE, NOSE_IN, 2 }, { P_HAIR, HAIR_IN, 2 }, { P_HAND, HANDS_IN, 3 },
+    { P_TIE, TIE_IN, 3 }, { P_BUDS, BUDS_IN, 2 }, { P_HAT, HAT_ON, 3 }, { P_PHONES, PHONES_ON, 4 }, { P_END, FINISH, 0 } };   /* the part, its entrance, how many bits he then plays */
+#define LAST ((int)(sizeof STAGES / sizeof STAGES[0]) - 1)
 /* the bits, and what he needs on for each; until: not any more once he has that, since a sleepy bit would slow the end down */
 static const struct { uint8_t act, needs, until; } BITS[] = { { ROLL, P_EYES, P_HAT }, { PEEK, P_EYES, P_NONE }, { CLOSE, P_EYES, P_TIE }, { DROWSE, P_EYES, P_MOUTH }, { MARBLE, P_EYES, P_NONE },
-    { WIGGLE, P_BROW, P_NONE }, { ANGRY, P_BROW, P_NONE }, { SURPRISE, P_BROW, P_NONE }, { CHAT, P_MOUTH, P_PHONES }, { GUM, P_MOUTH, P_NONE }, { YAWN, P_MOUTH, P_TIE }, { FLIRT, P_LASH, P_NONE },
+    { WIGGLE, P_BROW, P_NONE }, { ANGRY, P_BROW, P_NONE }, { SURPRISE, P_BROW, P_NONE }, { CHAT, P_MOUTH, P_PHONES }, { GUM, P_MOUTH, P_NONE }, { YAWN, P_MOUTH, P_TIE },
     { SNEEZE, P_NOSE, P_NONE }, { HELLO, P_HAND, P_NONE }, { PEEKABOO, P_HAND, P_NONE }, { JUGGLE, P_HAND, P_NONE }, { KNOCK, P_HAND, P_NONE }, { TIE, P_TIE, P_NONE }, { PROPEL, P_TIE, P_NONE },
     { LIFT, P_HAT, P_NONE }, { TOSS, P_HAT, P_NONE }, { MAGIC, P_HAT, P_NONE }, { MUSIC, P_PHONES, P_NONE }, { DANCE, P_PHONES, P_NONE } };
 #define BITS_N (int)(sizeof BITS / sizeof BITS[0])
@@ -76,6 +74,7 @@ static enum { PH_GONE, PH_HAND, PH_ON } phones;             /* gone until he put
 static show_look style; static unsigned may, got;           /* bits by part */
 static float day, dayTo, tm, wait, beatLen, zoom, spin, twirl, talk, sylAt, lipsAt, wanderAt, blinkAt, touched, wander[2], pulse[2];
 static bool home, asleep, waking, loose, talking, beat, wave, lent_mouth, lent_hand;
+static int outfit = -1;                                     /* which of his looks this show has: it goes on from one show to the next */
 static int rounds, stage, beats, now, tap, lipsNow, recent[4], recents;
 static aim look; static him_pose seen;                      /* look.f: NULL when he looks around by himself */
 static bool playing;                                        /* an act is on */
@@ -97,21 +96,21 @@ static him_has h(void) { return (him_has){ on(P_BROW), on(P_LASH), on(P_NOSE), o
 static float top(void) { return on(P_BROW) ? STY_FACE_TOPS_BROW : on(P_LASH) ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
 static float bottom(void) { return on(P_MOUTH) ? STY_FACE_BOTTOMS_MOUTH : on(P_NOSE) ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
 static bool ears(void) { return on(P_PHONES) && phones != PH_GONE; }
-static float arch(void) { return big(top(), STY_CLOTHES_ARCH) + STY_CLOTHES_RISE; }
-static float crown(void) { return ears() ? arch() + GAP : on(P_BROW) ? 2.4f : on(P_LASH) ? 1.78f : 1.4f; }
+static float crown(void) { return him_seat(h(), on(P_HAIR) ? HIM_HAIR : 0); }   /* where his hat's brim rests */
+static float crest(void) { return ears() ? STY_CLOTHES_BAND : on(P_HAIR) ? STY_CLOTHES_HAIR - 1.2f : crown() - .1f; }   /* where a marble lands on him */
 static float neckY(void) { return B.neck.x + B.oy.x; }
 static float eyeY(void) { return B.eye.x + B.oy.x + B.nod.x; }
 static float pivot(void) { return eyeY() + .25f * (neckY() - eyeY()); }   /* his head leans round a point just under his eyes, so that they stay in the middle */
 static void turn(float x, float y, float o[2]) { const float c = cosf(B.lean.x), s = sinf(B.lean.x), n = pivot(); o[0] = B.ox.x + x * c - (y - n) * s; o[1] = n + x * s + (y - n) * c; }
 static float phonesAt(void) { return ((R.y.x + L.y.x) / 2 - eyeY()) / B.e.x - HOLD; }
-static float lift(void) { return on(P_BROW) && !ears() ? (F.bl.x + F.br.x) / 2 * STY_FACE_BROW_LIFT : 0; }   /* with the headphones on, the hat rests on their band, whatever his brows do */
-static void seat(float o[3]) { turn(0, eyeY() - (crown() + lift() - (ears() ? 0 : B.low.x) * (crown() + .1f)) * B.e.x, o); o[2] = B.lean.x + hat.tilt; }
+static float lift(void) { return on(P_BROW) ? (F.bl.x + F.br.x) / 2 * STY_FACE_BROW_LIFT : 0; }   /* his brows push his hat and his hair up */
+static void seat(float o[3]) { turn(0, eyeY() - (crown() + lift() - B.low.x * (crown() + .1f)) * B.e.x, o); o[2] = B.lean.x + hat.tilt; }
 static float mouthY(void) { return eyeY() + (on(P_NOSE) ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y) * B.e.x; }
 static float mouthLow(void) { return mouthY() + (fabsf(F.mc.x) * STY_FACE_MOUTH_BEND / 2 + big(0, F.mo.x) + STY_FACE_MOUTH_W / 2 + fabsf(sinf(B.lean.x)) * F.mw.x) * B.e.x; }   /* the lowest his mouth reaches now */
 static float tieY(void) { const float at = B.tie.x + B.oy.x; return on(P_MOUTH) ? big(at, mouthLow() + TIE_FREE * B.e.x) : at; }
 static void noseAt(float o[2]) { turn(0, eyeY() + 1.06f * B.e.x, o); }
 static void fit(void) {   /* his eyes are in the exact middle all through the show, so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest */
-    const float head = (ears() ? arch() : top()) + (on(P_HAT) ? ears() ? 2.07f + GAP : 1.95f : ears() ? STY_CLOTHES_CROWN : 0) + (on(P_HAT) ? UP : 0);
+    const float head = on(P_HAT) ? crown() + STY_CLOTHES_HAT_HIGH + STY_CLOTHES_HAT_LIFT : big(big(top(), ears() ? STY_CLOTHES_BAND : 0), on(P_HAIR) ? STY_CLOTHES_HAIR : 0);
     const float chin = (on(P_MOUTH) ? 2.6f + (on(P_NOSE) ? .22f : 0) : on(P_NOSE) ? 2.25f : 2.1f) + (on(P_MOUTH) ? TIE_NEAR : TIE_AIR);
     const float e = small(small(33, (ears() ? 173 : 167) / head), on(P_TIE) ? (160 - TIE_H * TIE_UNIT) / chin : 166 / bottom());
     B.e.to = e * zoom; B.eye.to = 0; B.neck.to = bottom() * e + CLOTHES_GAP * e / 15; B.tie.to = chin * e;
@@ -125,10 +124,10 @@ PLACE(t_you) { o[0] = B.ox.x; o[1] = eyeY() + 2; }
 PLACE(t_level) { o[0] = q->a; o[1] = eyeY() + q->b; }       /* b under his eyes */
 PLACE(t_at) { turn(q->a * B.e.x, eyeY() + q->b * B.e.x, o); }
 PLACE(t_chest) { o[0] = B.ox.x + q->a * B.e.x; o[1] = neckY() + q->b * B.e.x; }
-PLACE(t_cup) { o[0] = B.ox.x + 4.05f * B.e.x; o[1] = small(50, eyeY() + q->a * B.e.x); }   /* by the foot of the right cup, clear of his eye */
+PLACE(t_cup) { o[0] = B.ox.x + 4.3f * B.e.x; o[1] = small(50, eyeY() + q->a * B.e.x); }   /* by the foot of the right cup, clear of his eye */
 PLACE(t_brim) { const float e = B.e.x, c = cosf(hat.r), s = sinf(hat.r); o[0] = hat.x + q->a * RIM * e * c + .1f * e * s; o[1] = hat.y + q->a * RIM * e * s - .02f * e; }
 PLACE(t_seat) { float p[3]; seat(p); o[0] = p[0] + q->a * RIM * B.e.x; o[1] = p[1] - q->b * B.e.x; }   /* a hand that holds the hat b over its place */
-PLACE(t_lifted) { turn(0, eyeY() - B.nod.x - crown() * B.e.x, o); o[0] += q->a * (RIM + .5f) * B.e.x; o[1] -= (ears() ? .28f : .42f) * B.e.x; }
+PLACE(t_lifted) { turn(0, eyeY() - B.nod.x - crown() * B.e.x, o); o[0] += q->a * (RIM + .5f) * B.e.x; o[1] -= .42f * B.e.x; }
 PLACE(t_roll) { const float a = -PI / 2 + (tm - q->a) * 7.5f * q->b; o[0] = B.ox.x + 200 * cosf(a); o[1] = eyeY() + 200 * sinf(a); }
 PLACE(t_marble) { o[0] = q->m->x; o[1] = q->m->y; }
 PLACE(t_sprung) { if (fr.b) { o[0] = fr.b->x; o[1] = fr.b->y; } else t_you(q, o); }
@@ -142,11 +141,11 @@ PLACE(t_tie_fly) { o[0] = B.tx.x; o[1] = tieY() + B.ty.x + 20; }
 PLACE(t_tip) { o[0] = (F.mx.x + F.mw.x) * 3.4f * B.e.x; o[1] = mouthY() + 40; }
 PLACE(t_gum) { o[0] = B.ox.x; o[1] = mouthY() + 30; }
 PLACE(t_clap) { o[0] = B.ox.x + q->a * q->b * B.e.x; o[1] = 116; }
-PLACE(t_grip) { o[0] = q->a * 3.95f * B.e.x; o[1] = eyeY() + (HOLD + q->b) * B.e.x; }
+PLACE(t_grip) { o[0] = q->a * 4.5f * B.e.x; o[1] = eyeY() + (HOLD + q->b) * B.e.x; }
 PLACE(t_phones) { o[0] = 0; o[1] = eyeY() + (phonesAt() - 1.5f) * B.e.x; }
 PLACE(t_stretch) { const float k = one((tm - q->b) / .55f), e = k * k * (3 - 2 * k), w = sinf(tm * 46 + q->a) * 1.6f * k; o[0] = q->a * (108 - 20 * e) + w; o[1] = 120 - 216 * e + w; }   /* both fists far up, and they tremble at the top */
 PLACE(t_flutter) { turn(q->a * 3.9f * B.e.x, eyeY() + (.4f + .9f * sinf(tm * 17 + q->a)) * B.e.x, o); }
-PLACE(t_dance) { const bool up = tap % 2 == (q->a > 0 ? 0 : 1); turn(q->a * 4.7f * B.e.x, eyeY() + (q->b > 0 ? up ? -1.0f : 1.2f : up ? -.9f : 1.3f) * B.e.x, o); }   /* b: at the very end a little less */
+PLACE(t_dance) { const bool up = tap % 2 == (q->a > 0 ? 0 : 1); turn(q->a * 5.1f * B.e.x, eyeY() + (q->b > 0 ? up ? -1.0f : 1.2f : up ? -.9f : 1.3f) * B.e.x, o); }   /* b: at the very end a little less */
 PLACE(t_startled) { o[0] = q->a * (ears() ? 4.4f : 3.8f) * B.e.x; o[1] = small(48, eyeY() + 1.5f * B.e.x); }
 
 /* ---------------- juggling: the marbles fall as in the rest of the app (Interaction > Fall time), and the height of a throw then says how long it flies and how fast his hands go ---------------- */
@@ -210,8 +209,8 @@ static void clean(void) { got = 0; hat.is = H_GONE; hat.by = NULL; phones = PH_G
 static void startled(void) { F.bl.to = F.br.to = .95f; F.tilt.to = .1f; F.pr.to = .32f; F.mw.to = .34f; F.mc.to = 0; F.mo.to = .46f; }
 static void marble_in(void) { const float x = rnd(-14, 14); const int c = pick(COLOURS); ball.on = true; ball.x = x; ball.y = -230; ball.vx = 0; ball.vy = 60; ball.r = 17; ball.c = c; ball.n = 0; }
 static void burst(void) {   /* a marble for everything he has, thrown out from where it was */
-    static const struct { uint8_t part; float u, v; } from[] = { { P_BROW, -1.2f, -1.6f }, { P_BROW, 1.2f, -1.6f }, { P_LASH, -1.9f, -.9f }, { P_LASH, 1.9f, -.9f }, { P_NOSE, 0, 1.06f }, { P_MOUTH, 0, 1.9f },
-        { P_PHONES, -2.95f, 0 }, { P_PHONES, 2.95f, 0 }, { P_TIE, 0, 3.4f }, { P_HAT, 0, -3 } };
+    static const struct { uint8_t part; float u, v; } from[] = { { P_BROW, -1.2f, -1.6f }, { P_BROW, 1.2f, -1.6f }, { P_NOSE, 0, 1.06f }, { P_MOUTH, 0, 1.9f },
+        { P_PHONES, -2.95f, 0 }, { P_PHONES, 2.95f, 0 }, { P_BUDS, -3, 0 }, { P_BUDS, 3, 0 }, { P_TIE, 0, 3.4f }, { P_HAT, 0, -3 }, { P_HAIR, 0, -3.6f } };
     const float e = B.e.x, y = eyeY(); float at[16][2]; int n = 0;
     for (size_t i = 0; i < sizeof from / sizeof from[0]; i++) if (on(from[i].part)) turn(from[i].u * e, y + from[i].v * e, at[n++]);
     if (on(P_HAND)) EACH_HAND(H) { at[n][0] = H->x.x; at[n++][1] = H->y.x; }
@@ -276,16 +275,28 @@ ACT(a_mouth_in) {                                           /* a line draws itse
     Y(.25f); F.mc.to = F.mw.to = 1.05f; B.nod.v -= 90; Y(.5f); see_you(); F.mo.to = .35f; Y(.6f); talk = 1; Y(1.1f); hush(); Y(.5f); calm();
     END;
 }
-ACT(a_lash_in) {                                            /* they flutter out, a little longer with every blink */
+/* they flutter out, a little longer with every blink; he bats them and winks with them to show them off, and with the last wink they shrink away and stay away until his
+   next show (Ofir 2026-12-26 15:34: "I'm not crazy about the eyelashes. They're too much... After he does that a few times, maybe we can get rid of the eyelashes") */
+static void lash_brows(float d) { const float q = d * (STY_FACE_BROW_Y - (STY_FACE_BROW_Y_LASH)) / STY_FACE_BROW_LIFT; F.bl.x += q; F.br.x += q; }   /* his brows sit a little higher over lashes: no jump */
+ACT(a_lash_in) {
     BEGIN
-    put(&F.lk, 0); have(P_LASH, true); see_you(); brows(.2f); Y(.3f); TIMES(3) { lids(1); Y(.13f); F.lk.to = EACH(.4f, .8f, 1.35f); lids(0); Y(.3f); } F.lk.to = 1; see_level(-260, 60); F.mc.to = 1; F.mw.to = .7f; F.mx.to = -.15f; Y(.7f);
-    BLINK(4, .075f) see_you(); F.lidR.to = 1; F.mx.to = .12f; F.br.to = -.2f; Y(.5f); F.lidR.to = 0; Y(.4f); calm();
+    put(&F.lk, 0); have(P_LASH, true); lash_brows(-1); see_you(); brows(.2f); Y(.3f); TIMES(3) { lids(1); Y(.13f); F.lk.to = EACH(.4f, .8f, 1.35f); lids(0); Y(.3f); } F.lk.to = 1; see_level(-260, 60); F.mc.to = 1; F.mw.to = .7f; F.mx.to = -.15f; Y(.7f);
+    BLINK(4, .075f) see_you(); Y(.2f);
+    TIMES(3) { fr.s = fr.i == 1 ? -1 : 1; B.lean.to = .07f * fr.s; B.nod.v += 50; F.lk.to = 1.35f; (fr.s > 0 ? &F.lidR : &F.lid)->to = 1; (fr.s > 0 ? &F.br : &F.bl)->to = -.2f; F.mx.to = .14f * fr.s; Y(.36f); F.lk.to = 1; lids(0); brows(.2f); Y(.3f); }
+    B.lean.to = -.09f; B.nod.v += 60; F.lk.to = 1.5f; F.lid.to = 1; F.mx.to = -.14f; F.bl.to = -.2f; Y(.26f); F.lk.to = 0; Y(.42f); lash_brows(1); have(P_LASH, false); put(&F.lk, 1); B.lean.to = 0; F.lid.to = 0; F.mx.to = 0; brows(.9f); F.mw.to = .4f; F.mc.to = 0; F.mo.to = .12f; Y(.25f);
+    see_to(-120, -320); Y(.5f); see_to(120, -320); Y(.5f); see_you(); brows(.3f); F.mc.to = 1; F.mw.to = 1; F.mo.to = 0; Y(.7f); calm();
     END;
 }
 ACT(a_nose_in) {                                            /* a little marble bounces round him, and lands in the middle of his face */
     BEGIN
     { const float x = rnd(-60, 60), vx = side() * 190; fr.b = drop1(x, -200, vx, 60, .225f * B.e.x, INKED, FREE); look = (aim){ t_marble, 0, 0, fr.b }; } brows(.5f); F.mo.to = .15f; F.mw.to = .4f; F.mc.to = 0; Y(2.6f); homing(fr.b); while (there(fr.b)) Y(.03f);
     see_level(0, 60); lids(.1f); brows(-.1f); F.mo.to = 0; Y(.7f); TIMES(3) { F.nk.v += 9; B.nod.v -= 70; Y(.2f); } see_you(); lids(0); brows(.4f); F.mc.to = F.mw.to = 1; Y(.8f); calm();
+    END;
+}
+ACT(a_hair_in) {                                            /* it shoots up in three goes, he looks up at it and shakes it into place (Ofir 2026-12-26 15:35: "definitely give him hair") */
+    BEGIN
+    put(&B.hair, 0); B.hair.v = 0; have(P_HAIR, true); see_to(0, -330); brows(.5f); F.mw.to = .5f; F.mc.to = 0; Y(.6f); TIMES(3) { B.hair.to = EACH(.3f, .62f, 1); B.nod.v -= 70; B.shake.v += 150; Y(.3f); } F.mo.to = .3f; F.mw.to = .6f; see_to(-150, -330); Y(.5f); see_to(150, -330); Y(.5f);
+    F.mo.to = 0; lids(1); TIMES(4) { { const float v = EACH(2.4f, -2.6f, 2.6f, -2.4f); B.lean.v += v; B.hair.v += v; } Y(.14f); } B.lean.to = 0; Y(.2f); see_you(); lids(0); F.mc.to = 1; F.mw.to = 1.1f; brows(.4f); B.nod.v -= 90; Y(.9f); calm();
     END;
 }
 ACT(a_hands_in) {                                           /* one looks in from below, he gets a fright, then there are two, and they clap */
@@ -322,7 +333,7 @@ ACT(a_drowse) {
     see_to(0, 160); TIMES(5) { { const float k = EACH(.45f, .3f, .62f, .5f, 1); lids(k); B.nod.to = k * 14; } Y(.6f); } Y(1.1f); B.nod.to = 0; B.nod.v = -260; lids(0); F.pr.to = .32f; brows(.8f); see_you(); Y(.5f); see_to(-250, 0); Y(.3f); see_to(250, 0); Y(.3f); see_you(); Y(.4f); calm();
     END;
 }
-/* with his brows, his mouth, his lashes and his nose */
+/* with his brows, his mouth and his nose */
 ACT(a_wiggle) {
     BEGIN
     see_you(); TIMES(10) { F.bl.to = fr.i % 2 ? -.15f : 1; F.br.to = fr.i % 2 ? 1 : -.15f; B.lean.to = fr.i % 2 ? .06f : -.06f; Y(big(.11f, .34f - fr.i * .03f)); } B.lean.to = 0; brows(1); F.pr.to = .54f; Y(.7f); calm();
@@ -333,12 +344,6 @@ ACT(a_gum) {                                                /* a bubble out of h
     see(A(t_gum, 0, 0)); F.mw.to = .28f; F.mc.to = 0; F.mo.to = .1f; bubble.on = true; bubble.r = bubble.to = bubble.v = 0; bubble.c = pick(COLOURS); TIMES(3) { { const float k = EACH(16, 30, 46); B.nod.v -= 60; bubble.to = k; brows(k / 60); F.pr.to = .45f + k / 500; } Y(.55f); }
     Y(.35f); bubble.to = 54; Y(.22f); bubble.on = false; spray(B.ox.x, mouthY() + 28, 7, bubble.c); B.shake.v += 260; B.nod.v -= 220; lids(1); F.mo.to = 0; Y(.3f); lids(0); F.pr.to = .33f; brows(.9f); F.mw.to = .3f; F.mo.to = .3f; see_you(); Y(.8f);
     F.mc.to = 1; F.mw.to = 1.1f; F.mo.to = 0; brows(.3f); F.pr.to = .45f; Y(.8f); calm();
-    END;
-}
-ACT(a_flirt) {
-    BEGIN
-    fr.s = side(); see_level(fr.s * 260, 50); B.lean.to = fr.s * .1f; lids(.4f); F.mc.to = .9f; F.mw.to = .7f; F.mx.to = fr.s * .15f; Y(.9f); see_you(); Y(.4f); lids(0); F.lk.to = 1.35f; BLINK(5, .07f) F.lk.to = 1; if (fr.s > 0) F.lid.to = 1; else F.lidR.to = 1;
-    B.nod.v += 60; Y(.55f); lids(0); B.lean.to = 0; Y(.5f); calm();
     END;
 }
 /* with his hands */
@@ -383,7 +388,7 @@ ACT(a_rise) {
 }
 ACT(a_hello) {
     BEGIN
-    see_you(); brows(.5f); F.pr.to = .52f; B.nod.v -= 110; Y(.5f); brows(.25f); F.mc.to = 1; F.mw.to = 1.05f; F.mo.to = .2f; send(&R, ears() ? A(t_cup, 2, 0) : A(t_at, 3.75f, .1f), .12f, 0, 0); Y(.5f); wave = true; Y(1.7f); wave = false; talk = 1; Y(.7f); hush();
+    see_you(); brows(.5f); F.pr.to = .52f; B.nod.v -= 110; Y(.5f); brows(.25f); F.mc.to = 1; F.mw.to = 1.05f; F.mo.to = .2f; send(&R, ears() ? A(t_cup, 2.2f, 0) : A(t_at, 3.75f, .1f), .12f, 0, 0); Y(.5f); wave = true; Y(1.7f); wave = false; talk = 1; Y(.7f); hush();
     F.mc.to = 1; F.mw.to = 1.05f; F.mo.to = 0; away(&R); Y(.9f); calm();
     END;
 }
@@ -401,10 +406,16 @@ ACT(a_chat) {
 }
 ACT(a_phones_on) {                                          /* both hands bring the headphones up from below, over his head, and down onto it */
     BEGIN
-    have(P_PHONES, true); if (hat.is == H_HEAD) { see_to(0, -400); B.nod.to = 12; Y(.3f); B.nod.to = 0; B.nod.v = -500; hat.is = H_AIR; hat_v(0, -1180, TAU / 2.4f); Y(.25f); }   /* his hat goes up high, he puts them on meanwhile, and it comes down on top */
+    have(P_PHONES, true); if (hat.is == H_HEAD) { see_to(0, -400); B.nod.to = 12; Y(.3f); B.nod.to = 0; B.nod.v = -500; hat.is = H_AIR; hat_v(0, -1180, TAU / 2.4f); Y(.25f); }   /* his cap goes up high, he puts them on meanwhile, and it comes down on top */
     see_to(0, 200); F.br.to = .35f; Y(.35f); EACH_HAND(H) { H->x.x = H->side * 122; H->y.x = 300; H->x.v = H->y.v = 0; } phones = PH_HAND; EACH_HAND(H) send(H, A(t_grip, H->side, -1.15f), .1f, 1, 0);
-    see(A(t_phones, 0, 0)); brows(.5f); F.mc.to = F.mw.to = 1; Y(.95f); EACH_HAND(H) send(H, A(t_grip, H->side, 0), .1f, 1, 0); Y(.42f); phones = PH_ON; B.nod.v += 150; lids(1); Y(.16f); EACH_HAND(H) H->curl.to = 0; Y(.1f); lids(0); brows(.2f); see_you(); Y(.35f); away(&R); away(&L);
+    see(A(t_phones, 0, 0)); brows(.5f); F.mc.to = F.mw.to = 1; Y(.95f); EACH_HAND(H) send(H, A(t_grip, H->side, 0), .1f, 1, 0); Y(.42f); phones = PH_ON; have(P_BUDS, false); B.nod.v += 150; lids(1); Y(.16f); EACH_HAND(H) H->curl.to = 0; Y(.1f); lids(0); brows(.2f); see_you(); Y(.35f); away(&R); away(&L);
     if (hat.is == H_AIR) { see(A(t_hat, 0, 0)); while (hat.is == H_AIR) Y(.02f); BLINK(1, .11f) see_you(); F.mc.to = 1; F.mw.to = 1.1f; brows(.4f); } Y(.8f); calm();
+    END;
+}
+ACT(a_buds_in) {                                            /* a hand over each side of his head, a push, and there are his ears with the ear buds in; he tries them out (Ofir 2026-12-26 15:44: "Let's try like ear pods") */
+    BEGIN
+    see(A(t_hand, 1, 0)); F.br.to = .4f; EACH_HAND(H) { H->x.x = H->side * 118; H->y.x = 285; H->x.v = H->y.v = 0; send(H, A(t_at, H->side * 3.35f, .35f), .05f, .1f, 0); } Y(.75f); have(P_BUDS, true); lids(1); F.mw.to = .5f; F.mc.to = .2f; EACH_HAND(H) H->k.v -= 6; B.nod.v += 130; Y(.3f); lids(0); brows(.5f); see_you(); away(&R); away(&L); Y(.5f);
+    F.mc.to = 1; F.mw.to = 1.05f; brows(.2f); beatLen = .46f; beat = true; Y(2.6f); beat = false; beatLen = .52f; B.lean.to = 0; B.nod.to = 0; Y(.5f); calm();
     END;
 }
 ACT(a_hat_on) {
@@ -429,7 +440,7 @@ ACT(a_sneeze) {
     TIMES(2) { { const float k = EACH(.3f, .6f); F.mo.to = k * .6f; F.mw.to = .5f; brows(k); F.tilt.to = .5f; B.nod.to = -9 * k - 3; } Y(.42f); F.mo.to = EACH(.3f, .6f) * .3f; Y(.2f); } B.nod.to = -14; lids(1); F.mo.to = .55f; brows(.9f); Y(.5f);
     B.nod.to = 0; B.nod.v = 520; F.nk.to = 1; fr.b = NULL; if (fr.off) { float o[2]; noseAt(o); have(P_NOSE, false); fr.b = drop1(o[0], o[1], side() * 260, 330, .225f * B.e.x, INKED, FREE); } lids(1); F.mo.to = .12f; F.mw.to = .55f; brows(-.3f); F.tilt.to = -.5f;
     if (hat.is == H_HEAD) {
-        hat.is = H_AIR; hat_v(0, -small(330, sqrtf(2 * PULL * big(10, hat.y + 174 - 1.95f * B.e.x))), .15f); put(&B.low, 1); while (hat.is == H_AIR) Y(.02f); B.nod.v += 80;
+        hat.is = H_AIR; hat_v(0, -small(330, sqrtf(2 * PULL * big(10, hat.y + 174 - STY_CLOTHES_HAT_HIGH * B.e.x))), .15f); put(&B.low, 1); while (hat.is == H_AIR) Y(.02f); B.nod.v += 80;
         lids(0); F.mo.to = .22f; F.mw.to = .25f; F.mc.to = 0; brows(-.5f); F.tilt.to = 0; see_you(); Y(1.1f); send(&L, A(t_hat_pull, 0, 0), -.12f, .9f, 1); Y(.7f); B.low.to = .42f; brows(.2f); L.y.v -= 160; see_to(0, -400); Y(.55f); B.low.to = 0; L.y.v -= 160; B.nod.v -= 60; Y(.5f); away(&L); see_you();
     } else { Y(.5f); lids(0); F.mo.to = .1f; F.mw.to = .3f; brows(.3f); F.tilt.to = 0; Y(.7f); }
     if (fr.b) { look = (aim){ t_marble, 0, 0, fr.b }; brows(.7f); F.mw.to = .35f; F.mo.to = .25f; F.mc.to = 0; Y(1.7f); homing(fr.b); while (there(fr.b)) Y(.03f); F.mo.to = 0; BLINK(1, .11f) see_you(); }   /* his nose flew off, and comes back */
@@ -450,7 +461,7 @@ ACT(a_tie) {
 }
 ACT(a_music) {
     BEGIN
-    beatLen = .52f; see_level(0, 90); F.mc.to = .9f; F.mw.to = .8f; brows(.15f); send(&R, A(t_cup, 1.55f, 0), -.12f, 0, 0); Y(.4f); beat = true; Y(3.4f); lids(1); F.mw.to = 1; Y(1.6f); beat = false; B.lean.to = 0; B.nod.to = 0; away(&R); lids(0); see_you(); Y(.5f); calm();
+    beatLen = .52f; see_level(0, 90); F.mc.to = .9f; F.mw.to = .8f; brows(.15f); send(&R, A(t_cup, 1.8f, 0), -.12f, 0, 0); Y(.4f); beat = true; Y(3.4f); lids(1); F.mw.to = 1; Y(1.6f); beat = false; B.lean.to = 0; B.nod.to = 0; away(&R); lids(0); see_you(); Y(.5f); calm();
     END;
 }
 ACT(a_dance) {                                              /* both hands up, faster and faster */
@@ -492,12 +503,12 @@ ACT(a_surprise) {
 ACT(a_rest) {                                               /* a breath between two bits, shorter every time */
     #define k fr.s
     BEGIN
-    k = 1 - .085f * LV_MIN(stage, 8); see_free(); calm(); if (on(P_PHONES)) { beatLen = .52f; beat = true; } Y(rnd(2, 3.4f) * k); if (style.random() < .5f * k) { F.mw.to = .35f; F.mx.to = side() * .3f; F.mc.to = .2f; Y(1.2f); calm(); } Y(rnd(.4f, 1) * k); if (beat) { beat = false; B.lean.to = 0; B.nod.to = 0; }
+    k = 1 - .068f * LV_MIN(stage, 10); see_free(); calm(); if (on(P_PHONES)) { beatLen = .52f; beat = true; } Y(rnd(2, 3.4f) * k); if (style.random() < .5f * k) { F.mw.to = .35f; F.mx.to = side() * .3f; F.mc.to = .2f; Y(1.2f); calm(); } Y(rnd(.4f, 1) * k); if (beat) { beat = false; B.lean.to = 0; B.nod.to = 0; }
     END;
     #undef k
 }
-static float (*const ACTS[ACTS_N])(void) = { [RISE] = a_rise, [BROWS_IN] = a_brows_in, [MOUTH_IN] = a_mouth_in, [LASH_IN] = a_lash_in, [NOSE_IN] = a_nose_in, [HANDS_IN] = a_hands_in, [TIE_IN] = a_tie_in, [HAT_ON] = a_hat_on, [PHONES_ON] = a_phones_on, [FINISH] = a_finish, [REST] = a_rest,
-    [WAKE_SHORT] = a_wake_short, [WAKE_LONG] = a_wake_long, [ROLL] = a_roll, [PEEK] = a_peek, [CLOSE] = a_close, [DROWSE] = a_drowse, [MARBLE] = a_marble, [WIGGLE] = a_wiggle, [ANGRY] = a_angry, [SURPRISE] = a_surprise, [CHAT] = a_chat, [GUM] = a_gum, [YAWN] = a_yawn, [FLIRT] = a_flirt,
+static float (*const ACTS[ACTS_N])(void) = { [RISE] = a_rise, [BROWS_IN] = a_brows_in, [MOUTH_IN] = a_mouth_in, [LASH_IN] = a_lash_in, [NOSE_IN] = a_nose_in, [HAIR_IN] = a_hair_in, [HANDS_IN] = a_hands_in, [TIE_IN] = a_tie_in, [BUDS_IN] = a_buds_in, [HAT_ON] = a_hat_on, [PHONES_ON] = a_phones_on, [FINISH] = a_finish, [REST] = a_rest,
+    [WAKE_SHORT] = a_wake_short, [WAKE_LONG] = a_wake_long, [ROLL] = a_roll, [PEEK] = a_peek, [CLOSE] = a_close, [DROWSE] = a_drowse, [MARBLE] = a_marble, [WIGGLE] = a_wiggle, [ANGRY] = a_angry, [SURPRISE] = a_surprise, [CHAT] = a_chat, [GUM] = a_gum, [YAWN] = a_yawn,
     [SNEEZE] = a_sneeze, [HELLO] = a_hello, [PEEKABOO] = a_peekaboo, [JUGGLE] = a_juggle, [KNOCK] = a_knock, [TIE] = a_tie, [PROPEL] = a_propel, [LIFT] = a_lift, [TOSS] = a_toss, [MAGIC] = a_magic, [MUSIC] = a_music, [DANCE] = a_dance };
 
 /* ---------------- which act comes next ---------------- */
@@ -515,17 +526,21 @@ static int choose(void) {                                   /* the first bit aft
     const uint8_t *from = f ? fresh : all; int n = f ? f : a; if (m && (beats == STAGES[stage].beats || style.random() < .4f)) { from = mine; n = m; }
     const int act = from[pick(n)]; if (recents == 4) memmove(recent, recent + 1, 3 * sizeof recent[0]); else recents++; recent[recents - 1] = act; return act;
 }
+/* all six looks over three shows (Ofir 2026-12-26 16:06: cap or no cap, each with headphones, ear buds or neither): first the ear buds, the cap and the headphones, then
+   the headphones before the cap, then the cap with nothing on his ears */
+static bool budless(int i) { int k = 0; while (STAGES[k].part != P_PHONES) k++; return can(P_PHONES) && (outfit > 0 || i > k); }   /* he has no ear buds in: they are out for the headphones by then */
+static void dress_up(void) { int a = 0; outfit = (outfit + 1) % 3; while (STAGES[a].part != P_HAT && STAGES[a].part != P_PHONES) a++; if ((STAGES[a].part == P_PHONES) != (outfit == 1)) { __typeof__(STAGES[0]) t = STAGES[a]; STAGES[a] = STAGES[a + 1]; STAGES[a + 1] = t; }; }
 static void next(void) {
-    if (stage == LAST) { rounds++; clean(); stage = 0; beats = STAGES[0].beats; start(REST); return; }
-    for (int i = 1; i <= stage; i++) if (can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
+    if (stage == LAST) { rounds++; dress_up(); clean(); stage = 0; beats = STAGES[0].beats; start(REST); return; }
+    for (int i = 1; i <= stage; i++) if (STAGES[i].part != P_LASH && !(STAGES[i].part == P_BUDS && budless(stage + 1)) && can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
     if (now != REST && beats) { start(REST); return; }
-    if (beats) { const int n = choose(); beats--; if (stage > 6 && n != MARBLE && n != JUGGLE && n != PROPEL && n != MAGIC && n != TOSS && style.random() < .45f) marble_in(); start(n); return; }   /* near the end a marble comes down on him in the middle of it all */
-    do stage++; while (stage < LAST && (!can(STAGES[stage].part) || on(STAGES[stage].part))); beats = STAGES[stage].beats; start(STAGES[stage].act);
+    if (beats) { const int n = choose(); beats--; if (stage > 8 && n != MARBLE && n != JUGGLE && n != PROPEL && n != MAGIC && n != TOSS && style.random() < .45f) marble_in(); start(n); return; }   /* near the end a marble comes down on him in the middle of it all */
+    do stage++; while (stage < LAST && (!can(STAGES[stage].part) || on(STAGES[stage].part) || (STAGES[stage].part == P_BUDS && budless(stage)))); beats = STAGES[stage].beats; start(STAGES[stage].act);
 }
 static void drop(void) {                                    /* whatever he does ends now */
     awake(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
     for (int i = 0; i < balls; i++) slot[order[i]].is = OUT;
-    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = 1; R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
+    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, false); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
     if (hat.is == H_HAND) { if (on(P_HAT)) wear(); else hat.is = H_GONE; hat.by = NULL; } calm();
 }
 static void still(void) { fit(); spring *const s[] = { &B.e, &B.eye, &B.neck, &B.tie, &B.oy, &B.ox, &B.tx, &B.ty, &B.flap, &B.turn }; for (int i = 0; i < 10; i++) { s[i]->x = s[i]->to; s[i]->v = 0; } if (on(P_HAT)) { float q[3]; hat.is = H_HEAD; hat.by = NULL; hat_v(0, 0, 0); seat(q); hat.x = q[0]; hat.y = q[1]; hat.r = q[2]; } }
@@ -586,11 +601,10 @@ static void step(float dt) {
     else if (hat.is == H_HEAD) { head_spring(&hat.x, &hat.vx, q[0], 30, .7f, dt); head_spring(&hat.y, &hat.vy, q[1], 30, .5f, dt); head_spring(&hat.r, &hat.vr, q[2], 20, .45f, dt); }
     else if (hat.is == H_AIR) {
         hat.vy += PULL * dt; hat.x += hat.vx * dt; hat.y += hat.vy * dt; hat.r += hat.vr * dt;
-        if (hat.vy > 0 && hat.y >= q[1] && (!ears() || cosf(hat.r) > .99f)) { hat.r = q[2] + (fabsf(hat.vr) < 1 ? .1f : 0); hat.x = q[0]; hat.is = H_HEAD; hat_v(0, 160, 0); B.nod.v += 190; }
+        if (hat.vy > 0 && hat.y >= q[1]) { hat.r = q[2] + (fabsf(hat.vr) < 1 ? .1f : 0); hat.x = q[0]; hat.is = H_HEAD; hat_v(0, 160, 0); B.nod.v += 190; }
     }
-    if (ears() && (hat.is == H_HEAD || (hat.is == H_AIR && hat.vy > 0) || (hat.is == H_HAND && hat.over)) && hat.y > q[1]) { hat.y = q[1]; hat.vy = small(0, hat.vy); }   /* it may bounce up from there, never down onto the band */
     if (ball.on) {
-        float o[2]; turn(0, eyeY() - (crown() - .1f) * B.e.x, o); const float t = on(P_HAT) && hat.is == H_HEAD ? hat.y - 1.95f * B.e.x : o[1]; ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        float o[2]; turn(0, eyeY() - crest() * B.e.x, o); const float t = on(P_HAT) && hat.is == H_HEAD ? hat.y - STY_CLOTHES_HAT_HIGH * B.e.x : o[1]; ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
         if (ball.vy > 0 && ball.n < 3 && ball.y + ball.r > t) { static const float up[] = { 330, 260, 210 }; ball.y = t - ball.r; ball.vy = -up[ball.n++]; ball.vx = ball.n > 2 ? side() * 185 : rnd(-6, 6); B.nod.v += 130; if (hat.is == H_HEAD) hat.vy += 110; }
         if (ball.y > 230 || fabsf(ball.x) > 230) ball.on = false;
     }
@@ -606,10 +620,11 @@ static int cubic(float (*o)[2], int n, float x0, float y0, float x1, float y1, f
     for (int i = 1; i <= n; i++) { const float t = (float)i / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; o[i - 1][0] = a * x0 + b * x1 + c * x2 + d * x3; o[i - 1][1] = a * y0 + b * y1 + c * y2 + d * y3; }
     return n;
 }
-static void draw_hat(him_pic *p) {   /* the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him */
-    float dome[25][2] = { { -1.72f, -.06f } }, rim[13][2]; cubic(dome + 1, 12, -1.72f, -.06f, -1.62f, -.7f, -1.7f, -1.85f, 0, -1.85f); cubic(dome + 13, 12, 0, -1.85f, 1.7f, -1.85f, 1.62f, -.7f, 1.72f, -.06f);
-    for (int i = 0; i <= 12; i++) { const float t = i / 12.0f, u = 1 - t; rim[i][0] = 2.52f * (t * t - u * u); rim[i][1] = -.2f * (u * u + t * t) + 2 * u * t * .32f; }
-    him_push(p); him_shift(p, hat.x, hat.y); him_turn(p, hat.r); him_scale(p, B.e.x, B.e.x); him_fill(p, dome, 25, HIM_PAGE); him_fill(p, rim, 13, HIM_PAGE); him_line(p, dome, 25, LINE, HIM_INK); him_line(p, rim, 13, LINE, HIM_INK); him_pop(p);
+static void hat_there(him_pic *p) { him_push(p); him_shift(p, hat.x, hat.y); him_turn(p, hat.r); }
+static void draw_hat(him_pic *p) { hat_there(p); him_dress(p, 0, 0, 0, HIM_HAT, him_seat(h(), 0) * B.e.x, B.e.x, h(), 0, 1); him_pop(p); }   /* the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him */
+static void under_hat(him_pic *p, unsigned part) {          /* his hair, and the headphones' band, are hidden above the peak, and his hair beside it while the cap sits on his head: only the fringe shows */
+    float o[2]; turn(0, eyeY(), o); if (hat.is == H_GONE || fabsf(hat.x - o[0]) > 1.3f * B.e.x || hat.y > eyeY() + .6f * B.e.x || (hat.is != H_HEAD && (part == HIM_BESIDE_HAT || fabsf(hat.r - B.lean.x) > .3f))) return;
+    hat_there(p); him_dress(p, 0, 0, 0, part, 0, B.e.x, h(), 0, 1); him_pop(p);
 }
 /* a hand is one pencil line traced round it on paper, open at the wrist: up the thumb's side, round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND_K
    radii of an eye from its middle, his own side being less; a finger is where it starts, its angle and its length, open and then folded */
@@ -639,12 +654,11 @@ static void draw_hand(him_pic *p, const hand *H) {
 }
 static void draw_tie(him_pic *p) {
     const float m = tieY() + .48f * TIE_UNIT, f = B.flap.x; him_push(p); him_shift(p, B.ox.x + B.tx.x, m + B.ty.x + 7 * f * sinf(tm * 13)); him_turn(p, B.turn.x + f * .25f * sinf(tm * 5)); him_scale(p, (1 - f * .75f * fabsf(sinf(tm * 11))) * big(.1f, fabsf(cosf(twirl))), 1);
-    him_shift(p, 0, -m); him_dress(p, 0, tieY(), TIE_UNIT, HIM_TIE, eyeY(), TIE_LINE_E, h()); him_pop(p);
+    him_shift(p, 0, -m); him_dress(p, 0, tieY(), TIE_UNIT, HIM_TIE, eyeY(), TIE_LINE_E, h(), 0, 1); him_pop(p);
 }
 static float hit(int i) { return sinf(one((tm - pulse[i]) / .2f) * PI); }
 static void pose(him_pose *q) {
     *q = (him_pose){ .lid = F.lid.x, .lidR = F.lidR.x, .px = F.px.x, .py = F.py.x, .pr = F.pr.x, .tilt = F.tilt.x, .mx = F.mx.x, .wave = F.wave.x, .tm = tm, .bl = F.bl.x, .br = F.br.x, .mw = F.mw.x, .mc = F.mc.x, .mo = F.mo.x, .lk = F.lk.x, .nk = F.nk.x };
-    if (ears()) { const float m = on(P_LASH) ? .3f : .5f; q->bl = small(q->bl, m); q->br = small(q->br, m); q->tilt = big(q->tilt, -.6f); }   /* his brows stay clear of the band */
     q->bl = big(-.4f, q->bl); q->br = big(-.4f, q->br); q->mo = big(0, q->mo); q->pr = big(.2f, q->pr); { const float m = hypotf(q->px, q->py) * STY_FACE_LOOK, room = .88f - q->pr; if (m > room) { q->px *= room / m; q->py *= room / m; } }   /* his pupils stay inside, so the disc round them is never broken */
     const float b = tm > blinkAt ? sinf(one((tm - blinkAt) / .22f) * PI) : 0; q->lid = one(big(big(q->lid, b), hit(0))); q->lidR = one(big(big(q->lidR, b), hit(1)));
 }
@@ -652,8 +666,14 @@ void show_draw(him_pic *p, bool placed, float x, float y, float k) {
     pose(&seen); const float e = B.e.x, c = CLOTHES_PX * e / 15, n = neckY(), ey = eyeY(), ox = B.ox.x; const bool flying = B.flap.x >= .05f;
     him_push(p); him_shift(p, 180, 180); if (placed) { him_shift(p, x, y); him_scale(p, k, k); } him_shift(p, B.shake.x, B.shake.x * .6f);
     if (on(P_TIE) && !flying) draw_tie(p);
-    him_push(p); him_shift(p, ox, pivot()); him_turn(p, B.lean.x); him_shift(p, 0, -pivot()); if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h());
-    him_face(p, 0, ey, e, &seen, h(), false); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h()); him_pop(p);
+    #define LEAN him_push(p); him_shift(p, ox, pivot()); him_turn(p, B.lean.x); him_shift(p, 0, -pivot())
+    LEAN; if (on(P_HAIR)) him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x);
+    if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_BESIDE_HAT); LEAN; }
+    if (on(P_BUDS)) him_dress(p, 0, n, c, HIM_BUDS, ey, e, h(), 0, 1);
+    if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1);
+    if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_UNDER_HAT); LEAN; }
+    #undef LEAN
+    him_face(p, 0, ey, e, &seen, h(), false); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h(), 0, 1); him_pop(p);
     if (on(P_TIE) && flying) draw_tie(p);
     if (bubble.on) him_disc(p, ox, mouthY() + bubble.r * .6f, bubble.r, tone(bubble.c));
     if (hat.is != H_GONE) draw_hat(p);
@@ -666,27 +686,27 @@ void show_draw(him_pic *p, bool placed, float x, float y, float k) {
 /* ---------------- told from outside ---------------- */
 static void new_hand(hand *H, int s) { memset(H, 0, sizeof *H); H->side = s; set(&H->x, s * 110, 10.5f, .74f); set(&H->y, 290, 10.5f, .74f); set(&H->r, 0, 12, .6f); set(&H->curl, .2f, 18, .9f); set(&H->point, 0, 18, .9f); set(&H->k, 1, 15, .55f); }
 static void to_rest(void) {                                 /* only his eyes, as on Home */
-    if (home) return; drop(); clean(); balls = 0; ball.on = false; stage = 0; recents = 0; F.lk.x = F.nk.x = 1; home = true; asleep = false; see_free(); calm();
+    if (home) return; drop(); clean(); balls = 0; ball.on = false; stage = 0; recents = 0; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; see_free(); calm();
 }
 void show_open(show_parts parts, const show_look *l) {
     style = *l; got = 0; may = 1u << P_EYES | (parts.face.brow ? 1u << P_BROW : 0) | (parts.face.mouth ? 1u << P_MOUTH : 0) | (parts.face.lash ? 1u << P_LASH : 0) | (parts.face.nose ? 1u << P_NOSE : 0) | (parts.hand ? 1u << P_HAND : 0)
-        | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
+        | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_HAIR ? 1u << P_HAIR : 0) | (parts.wear & HIM_BUDS ? 1u << P_BUDS : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
     set(&F.lid, 0, 26, 1); set(&F.lidR, 0, 26, 1); set(&F.px, 0, 17, .72f); set(&F.py, 0, 17, .72f); set(&F.pr, STY_FACE_PUPIL, 15, .72f); set(&F.tilt, 0, 15, .72f); set(&F.mx, 0, 15, .72f); set(&F.wave, 0, 15, .72f);
     set(&F.bl, STY_FACE_REST_BL, 15, .55f); set(&F.br, STY_FACE_REST_BR, 15, .55f); set(&F.mw, STY_FACE_REST_MW, 15, .72f); set(&F.mc, STY_FACE_REST_MC, 15, .72f); set(&F.mo, STY_FACE_REST_MO, 15, .72f); set(&F.lk, 1, 16, .45f); set(&F.nk, 1, 18, .32f);   /* lk, nk: how much of his lashes and his nose is there */
     set(&B.e, 30, 9, .8f); set(&B.eye, -8, 9, .8f); set(&B.neck, 70, 9, .8f); set(&B.tie, 90, 9, .8f); set(&B.oy, 330, 8, .62f); set(&B.nod, 0, 15, .42f); set(&B.lean, 0, 9, .5f); set(&B.low, 0, 14, .6f);
-    set(&B.ox, 0, 7, .8f); set(&B.shake, 0, 42, .16f); set(&B.tx, 0, 4.6f, .8f); set(&B.ty, 0, 4.6f, .8f); set(&B.flap, 0, 9, 1); set(&B.turn, 0, 9, .4f);
+    set(&B.ox, 0, 7, .8f); set(&B.shake, 0, 42, .16f); set(&B.tx, 0, 4.6f, .8f); set(&B.ty, 0, 4.6f, .8f); set(&B.flap, 0, 9, 1); set(&B.turn, 0, 9, .4f); set(&B.hair, 1, 13, .3f);
     new_hand(&R, 1); new_hand(&L, -1); memset(&hat, 0, sizeof hat); phones = PH_GONE; balls = slot_next = 0; ball.on = false; ball.n = 0; bubble.on = false; juggle.J = NULL;
     const float fall = 720 / (style.fall_s * style.fall_s); JUG[0] = (jug_t){ 3, 119, 137, 92, 246, .64f, 0, 0, 0 }; JUG[1] = (jug_t){ 4, 104, 134, 96, 196, .62f, 0, 0, 0 };   /* px a second squared */
     for (int i = 0; i < 2; i++) { jug_t *j = &JUG[i]; j->fly = 2 * sqrtf(2 * j->high / fall); j->full = j->fly * j->hold * 2 / (j->n - 2 * j->hold); j->beat = j->full / j->hold; }
     dayTo = day = style.day ? 1 : 0; tm = wait = spin = twirl = talk = sylAt = lipsAt = wanderAt = 0; beatLen = .52f; zoom = 1; blinkAt = 2; touched = -99; pulse[0] = pulse[1] = -9; wander[0] = wander[1] = 0;
     home = asleep = waking = loose = talking = beat = wave = playing = false; rounds = stage = beats = tap = recents = 0; now = -1; lipsNow = -1; memset(&fr, 0, sizeof fr); see_free(); to_rest(); pose(&seen);
 }
-void show_begin(void) { if (!home) return; home = asleep = false; stage = 0; beats = STAGES[0].beats; start(REST); }
+void show_begin(void) { if (!home) return; dress_up(); home = asleep = false; stage = 0; beats = STAGES[0].beats; start(REST); }
 void show_goto(int i) {                                     /* he has all that comes before it, and its part comes in now */
-    i = LV_CLAMP(0, i, LAST); home = asleep = false; drop(); clean(); balls = 0; ball.on = false; touched = -99; recents = 0; for (int k = 1; k < i; k++) if (can(STAGES[k].part)) have(STAGES[k].part, true); phones = on(P_PHONES) ? PH_ON : PH_GONE; F.lk.x = F.nk.x = 1; stage = i; still();
+    i = LV_CLAMP(0, i, LAST); home = asleep = false; drop(); clean(); balls = 0; ball.on = false; touched = -99; recents = 0; for (int k = 1; k < i; k++) if (STAGES[k].part != P_LASH && !(STAGES[k].part == P_BUDS && budless(i + 1)) && can(STAGES[k].part)) have(STAGES[k].part, true); phones = on(P_PHONES) ? PH_ON : PH_GONE; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still();
     beats = STAGES[i].beats; if (i && i < LAST && !can(STAGES[i].part)) { beats = 0; start(REST); } else start(STAGES[i].act);
 }
-int show_stage(const char *part) { static const char *const names[] = { "eyes", "brow", "mouth", "lash", "nose", "hand", "tie", "hat", "headphones", "end" }; for (int i = 0; i <= LAST; i++) if (!strcmp(part, names[STAGES[i].part])) return i; return 0; }
+int show_stage(const char *part) { static const char *const names[] = { "eyes", "brow", "mouth", "lash", "nose", "hair", "hand", "tie", "buds", "hat", "headphones", "end" }; for (int i = 0; i <= LAST; i++) if (!strcmp(part, names[STAGES[i].part])) return i; return 0; }
 void show_take(const him_pose *p) {
     const float v[F_N] = { p->lid, p->lidR, p->px, p->py, p->pr, p->tilt, p->mx, p->wave, p->bl, p->br, p->mw, p->mc, p->mo, p->lk, p->nk }; for (int i = 0; i < F_N; i++) { F.all[i].x = v[i]; F.all[i].v = 0; }
 }
@@ -697,7 +717,7 @@ void show_pose(him_pose *p) { *p = seen; }
 void show_glance(float x, float y) { if (stage == LAST) return; drop(); touched = tm - 1.5f; see_to(x, y); }
 void show_nod(void) { B.nod.v += 170; blinkAt = tm; }
 void show_sleep(bool yes) { if (yes == asleep) return; asleep = yes; if (yes) { drop(); calm(); } else { lids(0); if (!home) beats = LV_MAX(beats, 1); } }
-void show_wake(bool slept) { to_rest(); asleep = false; put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept */
+void show_wake(bool slept, him_has face) { to_rest(); asleep = false; have(P_BROW, face.brow); have(P_MOUTH, face.mouth); have(P_LASH, face.lash); have(P_NOSE, face.nose); put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept; face: what the screen he wakes up on has him with */
 bool show_waking(void) { return waking; }
 void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if (at_once) day = dayTo; }
 int show_rounds(void) { return rounds; }
@@ -709,9 +729,10 @@ bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l
 int light_touch(show_light *l) {                            /* a touch on a dark screen: he wakes up on Home; the next brings the light back and both switches up, and he carries on; one while they are up ends the show */
     if (l->level == 2) { l->idle = 0; l->level = l->shows = 0; l->kept = l->offer = l->woken = false; return SHOW_TOUCH_WAKE; }
     const bool was = light_playing(l), up = l->offer; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
-    if (!up && light_dims(l)) { l->woken = l->offer = true; return SHOW_TOUCH_OFFER; } l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME;
+    if (!up) { l->woken = l->offer = true; return SHOW_TOUCH_OFFER; } l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME;
 }
 void light_keep(show_light *l, bool yes) { l->kept = yes; l->idle = 0; l->level = 0; l->woken = true; }
+void light_stays(show_light *l) { l->idle = 0; l->level = 0; l->woken = l->offer = true; }   /* a tap on dark mode: he plays on, and the switches stay */
 void light_ended(show_light *l) { l->shows++; if (l->kept) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
 void light_play(show_light *l) { l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
@@ -719,26 +740,40 @@ void light_tick(show_light *l, float dt) {
     const bool gone = l->off_s > 0 && l->idle >= l->off_s && (!l->once || l->shows > 0 || !light_playing(l)), dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
 }
 
-/* ---------------- the lights' switch ---------------- */
-static struct { float k, v; } up; static struct { bool lit, to; float t; } is;   /* up: it is there; is: lit or not, and the seconds since it was pressed */
+/* ---------------- the two switches: the lights, and dark mode ---------------- */
+static struct { float k, v; } up; static struct { bool lit, to; float t; } is; static struct { bool day, to; float t; } mode;   /* up: they are there; is: the lights stay on or not, and the seconds since it was pressed; mode: light mode or dark */
 #define GO(s, to, w, z) for (int i = 0; i < 4; i++) { s.v += (((to) - s.k) * (w) * (w) - 2 * (z) * (w) * s.v) * dt / 4; s.k += s.v * dt / 4; }
-void switch_open(void) { up.k = up.v = 0; is.lit = is.to = false; is.t = 9; }
-void switch_step(const show_light *l, float dt) { GO(up, l->offer ? 1 : 0, 20, .72f) if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to; }
-int switch_hit(const show_light *l, float x, float y) {     /* with no time to dim or go dark, the lights have nothing to be kept from, and there is no switch */
-    return l->offer && light_dims(l) && fabsf(y - STY_SWITCH_Y) <= STY_SWITCH_TAP && fabsf(x) <= STY_SWITCH_TAP ? SWITCH_LIGHTS : SWITCH_NONE;
+void switch_open(bool day) { up.k = up.v = 0; is.lit = is.to = false; is.t = 9; mode.day = mode.to = day; mode.t = 9; }
+void switch_turn(void) { if (mode.day != mode.to) return; mode.to = !mode.day; mode.t = 0; }
+bool switch_step(const show_light *l, float dt) {          /* true: the page turns light or dark now, its icon stands on its edge */
+    GO(up, l->offer ? 1 : 0, 20, .72f) if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;
+    mode.t += dt; if (mode.day == mode.to || mode.t * 1000 < STY_MODE_IN_MS) return false; mode.day = mode.to; return true;
 }
-/* the bulb's lines, more wider in colour c; lit: with a wire like a Y in it and five short rays */
+/* The lights left, dark mode right; with no time to dim or go dark, the lights have nothing to be kept from, and dark mode stands alone in the middle */
+static float dark_x(const show_light *l) { return light_dims(l) ? STY_SWITCH_X : 0; }
+int switch_hit(const show_light *l, float x, float y) {
+    if (!l->offer || fabsf(y - STY_SWITCH_Y) > STY_SWITCH_TAP) return SWITCH_NONE;
+    if (light_dims(l) && x < 0) return x >= -STY_SWITCH_X - STY_SWITCH_TAP ? SWITCH_LIGHTS : SWITCH_NONE;
+    return fabsf(x - dark_x(l)) <= STY_SWITCH_TAP ? SWITCH_DARK : SWITCH_NONE;
+}
+/* the bulb's lines, more wider in colour c; lit: with five short rays round it, and nothing in it */
 static void bulb(him_pic *p, float more, int c) {
-    const float w = (1.7f * STY_SWITCH_LINE / STY_SWITCH_ICON / 1.7f + more) / .8f, thin = (1.44f * STY_SWITCH_LINE / STY_SWITCH_ICON / 1.7f + more) / .8f;
+    const float w = (STY_SWITCH_LINE / STY_SWITCH_ICON + more) / .8f;
     float o[31][2] = { { -3.6f, 5.2f } }; int n = 1; n += cubic(o + n, 8, -3.6f, 5.2f, -3.6f, 2.6f, -7, 1.4f, -7, -3); for (int i = 1; i <= 13; i++, n++) { const float a = PI + PI * i / 13; o[n][0] = 7 * cosf(a); o[n][1] = -3 + 7 * sinf(a); } n += cubic(o + n, 8, 7, -3, 7, 1.4f, 3.6f, 2.6f, 3.6f, 5.2f); o[n][0] = o[0][0]; o[n++][1] = o[0][1];
     him_line(p, o, n, w, c); him_line(p, (const float[2][2]){ { -3, 9 }, { 3, 9 } }, 2, w, c); if (!is.lit) return;
     for (int i = 0; i < 5; i++) { const float a = PI * (1 + i / 4.0f), x = cosf(a), y = sinf(a); him_line(p, (const float[2][2]){ { 10.3f * x, -3 + 10.3f * y }, { 13 * x, -3 + 13 * y } }, 2, w, c); }
-    him_line(p, (const float[3][2]){ { -2.7f, -3.4f }, { 0, .2f }, { 2.7f, -3.4f } }, 3, thin, c); him_line(p, (const float[2][2]){ { 0, .2f }, { 0, 4.6f } }, 2, thin, c);
 }
-static void button(him_pic *p) {                            /* twice, first a little wider in the page's colour, so that it stands clear of what goes on behind it; pressed, it draws in, changes and comes back */
+static void button(him_pic *p, float x) {                   /* twice, first a little wider in the page's colour, so that it stands clear of what goes on behind it; pressed, it draws in, changes and comes back */
     const float q = 1 - small(1, (is.t - .09f) / .17f), z = up.k * STY_SWITCH_ICON * (is.t < .09f ? 1 - .2f * is.t / .09f : 1 - .2f * q * q); if (z <= .01f) return;
-    him_push(p); him_shift(p, 0, STY_SWITCH_Y); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
+    him_push(p); him_shift(p, x, STY_SWITCH_Y); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
+}
+/* Dark mode (Ofir 2026-12-26 15:13): the circle he picked at 12:36, modeSign() in js/circle.js: cut in two right of its middle, the small part filled in light mode, the same turned round in dark mode; one turn, and the mode changes on its edge */
+static void moon(him_pic *p, float x) {
+    const float ms = mode.t * 1000, in = LV_CLAMP(0.0f, ms / STY_MODE_IN_MS, 1.0f), out = 1 - LV_CLAMP(0.0f, (ms - STY_MODE_IN_MS) / STY_MODE_OUT_MS, 1.0f), q = ms < STY_MODE_IN_MS ? in * in : out * out;
+    const float r = STY_MODE_R * STY_SWITCH_ICON * up.k, w = r * LV_MAX(.02f, cosf(q * PI / 2)), way = mode.day ? w : -w, cut = acosf(STY_MODE_CUT / STY_MODE_R); if (r <= .5f) return;
+    float o[41][2], s[18][2]; for (int i = 0; i <= 40; i++) { const float a = 2 * PI * i / 40; o[i][0] = w * cosf(a); o[i][1] = r * sinf(a); } for (int i = 0; i < 18; i++) { const float a = cut * (i / 8.5f - 1); s[i][0] = way * cosf(a); s[i][1] = r * sinf(a); }
+    him_push(p); him_shift(p, x, STY_SWITCH_Y); him_line(p, o, 41, STY_SWITCH_LINE + 2 * STY_SWITCH_CLEAR, HIM_PAGE); him_fill(p, s, 18, HIM_INK); him_line(p, o, 41, STY_SWITCH_LINE, HIM_INK); him_pop(p);
 }
 void switch_draw(him_pic *p, const show_light *l) {
-    if (up.k < .02f || !light_dims(l)) return; him_push(p); him_shift(p, 180, 180); him_alpha(p, small(1, up.k)); button(p); him_alpha(p, 1); him_pop(p);
+    if (up.k < .02f) return; him_push(p); him_shift(p, 180, 180); him_alpha(p, small(1, up.k)); if (light_dims(l)) button(p, -STY_SWITCH_X); moon(p, dark_x(l)); him_alpha(p, 1); him_pop(p);
 }

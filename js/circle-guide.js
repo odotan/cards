@@ -47,12 +47,15 @@ window.CIRCLE_GUIDE = api => {
   // the size and height of his two lines on this screen: circles: [{ x, y, r }], px of the 360 from the middle; wide(text): its width at 1 px
   function place(wide, circles) {
     const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
-    for (const f of H.font_px) for (const dy of [0, -4, -8, -12]) { let m = 9; for (const id of ids) LINES[id].say.forEach((l, i) => { const w = wide(l) * f / 2, y = H.lines_y[i] + dy, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w, Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, m }; }
+    const all = ids.map(id => LINES[id].say.map(l => wide(l) / 2));
+    for (const f of H.font_px) for (const gap of [H.lines_y[1] - H.lines_y[0], Math.round(f * H.close)]) for (const dy of H.higher) for (const dx of H.aside) {   // his usual place first, then closer lines, higher, aside
+      let m = 9; for (const say of all) say.forEach((v, i) => { const w = v * f, y = H.lines_y[0] + dy + i * gap, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w + Math.abs(dx), Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x - dx) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, dx, gap, m };
+    }
     if (places.size > 60) places.clear(); places.set(key, best); return best;
   }
   function drawWords(x, X, Y, k, ink, font, circles) {   // font: px to a font. The words are measured and set at 100 px and scaled, or a browser rounds the size
     if (!st.b || st.ink <= 0 || !st.shown) return; x.save(); x.font = font(100); const wide = s => x.measureText(s).width / 100, q = place(wide, circles), sp = wide('a a') - 2 * wide('a'); x.globalAlpha *= st.ink; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle';
-    LINES[st.line].say.forEach((l, line) => { let at = -wide(l) * q.f / 2; st.b.words.forEach((w, i) => { if (w.line !== line) return; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (H.lines_y[line] + q.dy) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + sp) * q.f; }); }); x.restore();
+    LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; st.b.words.forEach((w, i) => { if (w.line !== line) return; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (H.lines_y[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + sp) * q.f; }); }); x.restore();
   }
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }

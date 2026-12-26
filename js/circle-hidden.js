@@ -32,7 +32,7 @@ window.CIRCLE_HIDDEN = api => {
     hidden: () => ({ zoom: 1.6, title: 'HIDDEN WALLET', sub: H().ABOUT, paint: (x, cx, cy, R) => { if (H().note()) say(x, H().note(), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
       balls: [{ label: 'Your order', r: 60, c: 0, go: 'hidorder', pre: () => { at.note = ''; } }]
         .concat(H().on() ? [{ label: 'Remove it', note: 'the order only', r: 46, c: 1, act: () => { H().drop(); at.text = H().tabbed(H().start()); api.said('Removed'); api.redraw(); } }] : []) }),
-    hidorder: () => ({ zoom: 1.6, title: 'YOUR ORDER', sub: at.busy ? 'Tries poems until one fits your order, about ' + H().average + ' on average' : 'Which word comes first, second and so on. A random order is much harder to guess than a pattern.', paint: under, live: () => at.busy, leave: () => { at.stop = true; },
+    hidorder: () => ({ zoom: 1.6, full: true, title: 'YOUR ORDER', sub: at.busy ? 'Tries poems until one fits your order, about ' + H().average + ' on average' : 'Which word comes first, second and so on. A random order is much harder to guess than a pattern.', paint: under, live: () => at.busy, leave: () => { at.stop = true; },
       fields: [field(at.busy)],
       balls: at.busy ? [{ label: 'Stop', r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
         : [{ label: 'Another random order', r: 47, c: 3, from: -.6, act: () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); } }, { label: 'Type my own', r: 43, c: 4, from: .6, types: true, act: () => api.focus(true) }, { label: 'Generate a hidden wallet', r: 60, c: 0, from: 0, act: generate }] }),
