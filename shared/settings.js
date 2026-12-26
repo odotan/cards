@@ -6,6 +6,7 @@ window.SHARED_SETTINGS = {
   "brightness": { "default": 50, "note": "per cent, 5 to 100; Ofir 2026-12-25 08:26: the default brightness should be 50%. The puck only: a web page cannot set a screen's light", "screen": "Display > Brightness" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Display > Letters" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Display > Flat look", "note": "Ofir 2026-12-25 08:45: give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },
+  "dome": { "default": 0, "waits": "Off, and its marble is not in shared/menu.js, until Ofir has settled the look of the coins; then it starts on 2", "values": [0, 1, 2, 3], "screen": "Display > Dome", "note": "Ofir 2026-12-26 02:54: 'some kind of shading... on the circumference of the screen... like those flare buttons... They're curved', 03:03: 'give me a setting for the domed screen'. How domed the round screen looks: 0 off, 1x gentle, 2x medium, 3x strong (shared/styles.js dome). With Flat look on there is none" },
   "brow": { "default": 0, "values": [0, 1], "screen": "Display > Face > Eyebrows", "note": "Ofir 2026-12-25 11:49: 'can we give him some eyebrows... optionally like in the settings', 2026-12-26 02:08: 'by default, have every only the eyes on', so every part here starts off" },
   "lash": { "default": 0, "values": [0, 1], "screen": "Display > Face > Eyelashes" },
   "nose": { "default": 0, "values": [0, 1], "screen": "Display > Face > Nose" },

@@ -43,6 +43,7 @@
 #include "wheel.h"
 #include "boardver.h"
 #include "display.h"
+#include "dome.h"
 #include "click.h"
 #include "styles_defaults.h"     /* the looks shared with the app (shared/styles.js, tools/styles_data.mjs) */
 #include "settings_defaults.h"   /* the defaults shared with the app (shared/settings.js, tools/settings_data.mjs) */
@@ -158,12 +159,64 @@ static lv_obj_t *new_screen(void) {
 /* Buttons get a slight shade, their own colour at the top deepening a little at the bottom, so they stand up
    from the page. Done once a screen is built, from each button's own colour, so every button gets it. */
 static int flat = SET_DEF_FLAT;                              /* Display > Flat look (Ofir 08:45), key "flat": plain colours, no shading or sheen */
+/* Display > Dome (Ofir 2026-12-26 02:54): the glass shaded round its rim, laid on every picture as it goes to the screen
+   (dome.c). Not with Flat look, and not over a code that fills the glass, whose corners reach the rim. */
+static int set_dome = SET_DEF_DOME;
+#define CODE_FILLS LV_OBJ_FLAG_USER_1                       /* on a screen with such a code */
+static lv_obj_t *arc_scr;
+static void arc_write_clear(bool arc);
+static void dome_now(lv_obj_t *s) { arc_write_clear(s && s == arc_scr); display_dome(flat || (s && lv_obj_has_flag(s, CODE_FILLS)) ? 0 : set_dome); }
+/* A marble or a coin with the dome on it: a ready picture in its own colour (dome.c), kept by size, colour and strength, drawn in
+   place of its plain circle, so a moving one costs what it did. Its words and logo are drawn on top, in their own ink. While it
+   pops up or swells, the picture of its full size is drawn smaller. With the dome Off it has its soft shade, with Flat look none. */
+#define IS_BALL LV_OBJ_FLAG_USER_2
+#define PICS 72
+static struct { lv_image_dsc_t img; uint32_t rgb, used; int16_t w, k; bool coin; } pics[PICS]; static uint32_t pics_at;
+static int balls_dome(void) { return flat ? 0 : set_dome; }
+static const lv_image_dsc_t *ball_pic(int w, lv_color_t c, bool coin) {
+    const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(); int old = 0; size_t all = 0;
+    if (w < 8 || w > 2 * LCD_R || !k) return NULL;
+    for (int i = 0; i < PICS; i++) { if (pics[i].img.data && pics[i].w == w && pics[i].rgb == rgb && pics[i].k == k && pics[i].coin == coin) { pics[i].used = ++pics_at; return &pics[i].img; } if (pics[i].used < pics[old].used) old = i; all += pics[i].img.data ? pics[i].img.data_size : 0; }
+    const size_t size = 3 * (size_t)w * w;
+    while (all + size > 1500000) { int o = -1; for (int i = 0; i < PICS; i++) if (pics[i].img.data && (o < 0 || pics[i].used < pics[o].used)) o = i; if (o < 0) break; all -= pics[o].img.data_size; free((void *)pics[o].img.data); pics[o].img.data = NULL; pics[o].used = 0; old = o; }
+    free((void *)pics[old].img.data); pics[old].img.data = NULL; pics[old].used = 0;
+    uint8_t *px = heap_caps_malloc(size, MALLOC_CAP_SPIRAM); if (!px) return NULL;
+    if (!dome_ball(px, w, rgb, k, coin)) { free(px); return NULL; }
+    pics[old].img = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = (uint16_t)w, .h = (uint16_t)w, .stride = (uint16_t)(2 * w) }, .data_size = size, .data = px };
+    lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = (int16_t)k; pics[old].coin = coin; pics[old].used = ++pics_at;
+    return &pics[old].img;
+}
+static int ball_full(lv_obj_t *o, bool *coin);              /* how wide it is when it's done growing, and whether it's a coin */
+static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, bool coin, lv_color_t c, lv_opa_t opa) {   /* the picture of a ball that is full across, to fill a */
+    const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c, coin) : NULL; if (!p) return;
+    lv_draw_image_dsc_t d; lv_draw_image_dsc_init(&d); d.src = p; d.opa = opa; lv_area_t at = *a;
+    if (w != full) { d.scale_x = d.scale_y = 256 * w / full; d.pivot.x = d.pivot.y = 0; d.antialias = 1; at.x2 = at.x1 + full - 1; at.y2 = at.y1 + full - 1; }
+    lv_draw_image(layer, &d, &at);
+}
+static void ball_draw(lv_event_t *e) {
+    lv_obj_t *o = lv_event_get_target(e); if (!balls_dome()) return;
+    bool coin = false; lv_area_t a; lv_obj_get_coords(o, &a); int full = ball_full(o, &coin); if (!full) full = (int)(intptr_t)lv_event_get_user_data(e);
+    ball_paint(lv_event_get_layer(e), &a, full ? full : lv_area_get_width(&a), coin, lv_obj_get_style_bg_color(o, LV_PART_MAIN), lv_obj_get_style_opa(o, LV_PART_MAIN));
+}
+static void ball_shade(lv_obj_t *o) {                       /* as Display > Dome and Flat look are now */
+    const int k = balls_dome(); lv_obj_set_style_bg_opa(o, k ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+    if (k) lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_NONE, 0);
+}
+static void ball_make(lv_obj_t *o, int full) {              /* full: its full width where it opens smaller, 0 for as wide as it is */
+    if (!lv_obj_has_flag(o, IS_BALL)) { lv_obj_add_flag(o, IS_BALL); lv_obj_add_event_cb(o, ball_draw, LV_EVENT_DRAW_MAIN_BEGIN, (void *)(intptr_t)full); }
+    ball_shade(o);
+}
+static bool ball_like(lv_obj_t *o) {                        /* a filled round button that isn't the bottom arc */
+    const int32_t w = lv_obj_get_style_width(o, 0); return w > 0 && w == lv_obj_get_style_height(o, 0) && w <= LCD_R && lv_obj_get_style_radius(o, 0) == LV_RADIUS_CIRCLE && lv_obj_get_style_bg_opa(o, 0) == LV_OPA_COVER;
+}
 static void shade_tree(lv_obj_t *o) {
     if (lv_obj_check_type(o, &lv_button_class)) {
         lv_color_t c = lv_obj_get_style_bg_color(o, LV_PART_MAIN);
         lv_obj_set_style_bg_grad_color(o, lv_color_darken(c, 40), 0);
         lv_obj_set_style_bg_grad_dir(o, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
+        if (ball_like(o)) ball_make(o, 0);
     }
+    if (lv_obj_has_flag(o, IS_BALL)) ball_shade(o);
     uint32_t n = lv_obj_get_child_count(o);
     for (uint32_t i = 0; i < n; i++) shade_tree(lv_obj_get_child(o, i));
 }
@@ -211,7 +264,7 @@ static lv_color_t sheen_at(int y) {
 /* Every screen has Back in its bottom arc (Ofir 2026-12-25 08:21: "virtually everything should have a back"). The only
    exceptions are on shared/menu.js bottom_arc.no_back, each with its reason; a screen names its own with no_back(). A screen
    that has neither gets a Back to Home here, so none can ever be a dead end; tests/host/render11/walk12.c finds those. */
-static lv_obj_t *arc_scr, *free_scr;                      /* the last screen given its arc; the last one on the no-Back list */
+static lv_obj_t *free_scr;                      /* the last screen given its arc; the last one on the no-Back list */
 static void done_cb(lv_event_t *e);
 static lv_obj_t *add_back(lv_obj_t *s, lv_event_cb_t cb);
 static int no_back_made;                                    /* how often the safety net below had to help: the walk wants 0 */
@@ -228,18 +281,17 @@ static void show(lv_obj_t *s) {
     if (arc_scr != s && free_scr != s) { no_back_made++; add_back(s, done_cb); }
     if (page_usual(s)) page_face(s);
     if (flat) lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
-    shade_tree(s);
+    shade_tree(s); dome_now(s);
     lv_screen_load_anim(s, show_anim, show_anim == LV_SCR_LOAD_ANIM_NONE ? 0 : show_anim == LV_SCR_LOAD_ANIM_FADE_IN ? 150 : 220, 0, true);
     show_anim = LV_SCR_LOAD_ANIM_FADE_IN;
 }
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); } menu_item;   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why; } menu_item;   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
 /* The bottom dome (Ofir 2026-12-25 07:28): the wide marble that rises from below at the foot of a screen. It holds a
    button, mostly Back as a left arrow, or a message with no button, as Welcome on Home. */
-static bool row_is_dome(const menu_item *it) { return row_is_back(it) || (it && !it->go); }
 /* Round-screen scrolling, as on round watches: rows shrink and fade as they move away from the middle,
    so nothing sits cut off by the edge of the circle. */
 static void round_scroll_now(lv_obj_t *c) {
@@ -406,30 +458,18 @@ static lv_opa_t dome_fade(uint32_t ms) {                    /* its arrow or word
     float a = LV_CLAMP(0.0f, (t - STY_DOME_FADE_FROM) / (STY_DOME_FADE_TO - STY_DOME_FADE_FROM), 1.0f);
     return (lv_opa_t)lrintf(255 * a);
 }
-static lv_obj_t *dome_word(lv_obj_t *b, const char *word, lv_color_t ink) {   /* the dome's one child: Back's arrow, or a message */
-    if (!word) {                                            /* Back: a chevron drawn as a line, the app's own arrow */
-        static lv_point_precise_t pts[3];
-        const float s2 = STY_DOME_ARROW_PX, w = STY_DOME_ARROW_STROKE;
-        pts[0] = (lv_point_precise_t){ w / 2 + s2 * 0.7f, w / 2 };
-        pts[1] = (lv_point_precise_t){ w / 2, w / 2 + s2 * 0.7f };
-        pts[2] = (lv_point_precise_t){ w / 2 + s2 * 0.7f, w / 2 + s2 * 1.4f };
-        lv_obj_t *l = lv_line_create(b); lv_line_set_points(l, pts, 3);
-        lv_obj_set_style_line_width(l, STY_DOME_ARROW_STROKE, 0); lv_obj_set_style_line_rounded(l, true, 0);
-        lv_obj_set_style_line_color(l, ink, 0);
-        lv_obj_set_size(l, (int)lrintf(s2 * 0.7f + w), (int)lrintf(s2 * 1.4f + w));
-        lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
-        return l;
-    }
+static lv_obj_t *dome_word(lv_obj_t *b, const char *word, lv_color_t ink) {   /* the arc's message */
     lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, word);
     lv_obj_set_style_text_font(l, STY_DOME_WORD_PX >= 15 ? &lv_font_montserrat_16 : STY_DOME_WORD_PX >= 13 ? &lv_font_montserrat_14 : &lv_font_montserrat_12, 0);
     lv_obj_set_style_text_color(l, ink, 0);
     return l;
 }
-/* Where Back leads (Ofir 2026-12-25 11:47: "the back arrow should tell you which page you're going back to"): the arrow, and beside it the two
+/* Where Back leads (Ofir 2026-12-25 11:47: "the back arrow should tell you which page you're going back to"): the two
    small eyes for Home or the page's name for any other (shared/menu.js bottom_arc.pages), never the word Back. The arc is in that page's own
    colours, or in its pair turned round where it would not show on this screen. The web app does the same. */
 static uint32_t code_bg, code_ink; static bool code_on;     /* see code_page() */
 typedef struct { const char *name; lv_color_t bg, ink; } arc_to;   /* name NULL: Home */
+static lv_color_t arc_word_ink; static bool arc_two;        /* a split arc's second word */
 static arc_to arc_said;                                     /* the last one asked for: the walk test holds it against the screen Back opens */
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own);  /* at the end of this file, where every screen is known; own: the colour of the screen the arc is on */
 static bool alike(lv_color_t a, lv_color_t b) { const int r = a.red - b.red, g = a.green - b.green, u = a.blue - b.blue; return r * r + g * g + u * u < STY_DOME_ALIKE * STY_DOME_ALIKE; }
@@ -437,27 +477,27 @@ static void dot(lv_obj_t *p, float x, float y, float r, lv_color_t c) {
     lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); const int d = (int)lrintf(2 * r); lv_obj_set_size(o, d, d); lv_obj_set_pos(o, (int)lrintf(x - r), (int)lrintf(y - r));
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(o, c, 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
 }
-static lv_obj_t *dome_back(lv_obj_t *b, const arc_to *to, int room) {   /* the arc's one child, as wide as its arrow and name; a long name gets smaller letters, then a second line, never a wider arc */
+static lv_obj_t *dome_back(lv_obj_t *b, const arc_to *to, int room) {   /* the arc's one child, as wide as what it shows; a long name gets smaller letters, then a second line, never a wider arc */
     lv_obj_t *c = lv_obj_create(b); lv_obj_remove_style_all(c); lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_t *a = dome_word(c, NULL, to->ink); const int ah = (int)lrintf(STY_DOME_ARROW_PX * 1.4f + STY_DOME_ARROW_STROKE), aw = (int)lrintf(STY_DOME_ARROW_PX * 0.7f + STY_DOME_ARROW_STROKE) + STY_DOME_GAP_PX;
-    int w, h = ah;
+    int w, h;
     if (!to->name) {
-        const float r = ah * STY_FACE_SMALL_R; w = (int)ceilf(2 * (STY_FACE_APART + 1) * r); h = LV_MAX(h, (int)ceilf(2 * r));
-        for (int e = -1; e <= 1; e += 2) { const float x = aw + w / 2.0f + e * STY_FACE_APART * r; dot(c, x, h / 2.0f, r, to->ink); dot(c, x + STY_FACE_SMALL_X * r, h / 2.0f + STY_FACE_SMALL_Y * r, STY_FACE_PUPIL * r, to->bg); }
+        const float r = STY_DOME_EYES_PX * STY_FACE_SMALL_R; w = (int)ceilf(2 * (STY_FACE_APART + 1) * r); h = (int)ceilf(2 * r);
+        for (int e = -1; e <= 1; e += 2) { const float x = w / 2.0f + e * STY_FACE_APART * r; dot(c, x, h / 2.0f, r, to->ink); dot(c, x + STY_FACE_SMALL_X * r, h / 2.0f + STY_FACE_SMALL_Y * r, STY_FACE_PUPIL * r, to->bg); }
     } else {
         static const lv_font_t *const step[] = { &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
-        lv_obj_t *l = lv_label_create(c); lv_label_set_text(l, to->name); lv_obj_set_style_text_color(l, to->ink, 0); lv_point_t z = { 0, 0 };
-        for (int k = 0; k < 3; k++) { lv_text_get_size(&z, to->name, step[k], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); lv_obj_set_style_text_font(l, step[k], 0); if (aw + z.x <= room) break; }
-        if (aw + z.x > room) { lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP); lv_obj_set_width(l, room - aw); lv_obj_set_style_text_line_space(l, -1, 0); lv_text_get_size(&z, to->name, &lv_font_montserrat_12, 0, -1, room - aw, LV_TEXT_FLAG_NONE); }
-        w = z.x; h = LV_MAX(h, z.y); lv_obj_set_pos(l, aw, (h - z.y) / 2);
+        lv_obj_t *l = lv_label_create(c); lv_label_set_text(l, to->name); lv_obj_set_style_text_color(l, to->ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_point_t z = { 0, 0 };
+        for (int k = 0; k < 3; k++) { lv_text_get_size(&z, to->name, step[k], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); lv_obj_set_style_text_font(l, step[k], 0); if (z.x <= room) break; }
+        if (z.x > room) { lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP); lv_obj_set_width(l, room); lv_obj_set_style_text_line_space(l, -1, 0); lv_text_get_size(&z, to->name, &lv_font_montserrat_12, 0, -1, room, LV_TEXT_FLAG_NONE); lv_obj_set_width(l, z.x + 1); }
+        w = z.x + 1; h = z.y;
     }
-    lv_obj_set_pos(a, 0, (h - ah) / 2); lv_obj_set_size(c, aw + w, h);
+    lv_obj_set_size(c, w, h);
     return c;
 }
 #define ARC_ROOM 158                                        /* how wide the arc shows at its words' height, less a little air */
 #define ARC_HALF (STY_DOME_SPLIT + 68)                                        /* the same for the left half of a split one */
 #define ARC_SIDE 86                                         /* and how far right of the middle the arc shows there */
 static void dome_colours(lv_obj_t *b, const arc_to *to) { lv_obj_set_style_bg_color(b, to->bg, 0); lv_obj_set_style_bg_color(b, lv_color_mix(to->bg, to->ink, 200), LV_STATE_PRESSED); }
+static void arc_write_clear(bool arc) { if (arc) dome_keep(LCD_R - ARC_ROOM / 2, DOME_TOP + 4, LCD_R + ARC_ROOM / 2, 2 * LCD_R - 6, lv_color_to_u16(arc_said.ink), lv_color_to_u16(arc_two ? arc_word_ink : arc_said.ink)); else dome_keep(0, 0, -1, -1, 0, 0); }   /* what stands in the arc keeps its full contrast under the dome */
 static void dome_word_place(lv_obj_t *l, int top) {          /* in the middle of the part of the dome that shows, as the app's my */
     lv_obj_update_layout(l);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top - lv_obj_get_height(l)) / 2);
@@ -769,7 +809,7 @@ static void qr_cell(uint16_t *buf, int px, int x0, int y0, int cell, uint16_t c)
 }
 static void draw_qr_on(lv_obj_t *cv, uint16_t *buf, int px, const char *t) {
     uint16_t light = lv_color_to_u16(BASE_LIGHT), dark = lv_color_to_u16(BASE_DARK);   /* QR codes in the base pair, on every screen (styles.js qr_display) */
-    bool round = px == SCR;
+    bool round = px == SCR; if (round) lv_obj_add_flag(lv_obj_get_screen(cv), CODE_FILLS);
     for (int i = 0; i < px * px; i++) buf[i] = light;
     if (qr_fits(t)) {
         int n = qrcodegen_getSize(qr_mod), room = round ? QR_PX : px;
@@ -2165,6 +2205,7 @@ static void mm_arc_rise(lv_obj_t *o) {
    to drop them into... we can drag them onto [it] and throw them in there"). Only a marble with a logo that a finger holds
    or has just thrown goes in; one that rolls or settles against it is a neighbour like any other. */
 static const menu_item *mm_items;                          /* the list this screen's marbles were made from, one for one */
+static int ball_full(lv_obj_t *o, bool *coin) { for (int i = 0; i < mm_n; i++) if (mm[i].b == o) { *coin = mm_items && mm_items[i].icon; return (int)(2 * LV_MAX(mm[i].r, mm[i].r_to)); } return 0; }
 static lv_obj_t *mm_tunnel; static bool (*mm_tunnel_takes)(int arg); static bool mm_tunnel_open;
 static int mm_tunnel_at(void) { if (mm_tunnel) for (int i = 0; i < mm_n; i++) if (mm[i].b == mm_tunnel) return i; return -1; }
 static bool mm_flies(int k) { return (mm[k].held || (mm[k].thrown && mm[k].aimed)) && !mm[k].home && mm_items[k].icon; }
@@ -2408,6 +2449,11 @@ static void zoom_arc_place(float cx, float cy, float r, float t) {   /* t: how f
     mm_zoom_place(mm_arc_o, cx, cy + (DOME_TOP + DOME_R - LCD_R) * k, DOME_R * k);
     lv_obj_set_style_bg_opa(mm_arc_o, (lv_opa_t)(255 * LV_MIN(1.0f, t / STY_DOME_ZOOM_IN)), 0);
 }
+static float zoom_ball_t; static uint32_t zoom_ball_c; static bool zoom_ball_coin;       /* how far the zooming marble is from its own size, and its colour: its dome fades as it becomes a screen */
+static void zoom_ball(lv_event_t *e) {
+    if (!balls_dome() || zoom_ball_t > 0.3f) return;
+    lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); ball_paint(lv_event_get_layer(e), &a, (int)(2 * mm_g_r), zoom_ball_coin, lv_color_hex(zoom_ball_c), (lv_opa_t)(255 * (1 - zoom_ball_t / 0.3f)));
+}
 static void zoom_arc_gone(lv_event_t *e) {
     if (mm_arc_of != lv_event_get_target(e)) return;
     if (mm_arc_o) lv_obj_delete(mm_arc_o);
@@ -2421,7 +2467,7 @@ static void zoom_arc_make(lv_obj_t *o, uint32_t face) {     /* the arc of the sc
 }
 static void screen_game(lv_event_t *e); static void screen_sing(lv_event_t *e); static void screen_wheel(lv_event_t *e);
 static void mm_grow_step(void *o, int32_t v) {
-    float t = v / 1000.0f;
+    float t = v / 1000.0f; zoom_ball_t = t;
     zoom_arc_place(mm_g_x + (LCD_R - mm_g_x) * t, mm_g_y + (LCD_R - mm_g_y) * t, mm_g_r + (LCD_R - mm_g_r) * t, t);
     mm_zoom_place(o, mm_g_x + (LCD_R - mm_g_x) * t, mm_g_y + (LCD_R - mm_g_y) * t, mm_g_r + (LCD_R + 2 - mm_g_r) * t);
     if (mm_g_into) lv_obj_set_style_bg_color(o, lv_color_mix(lv_color_hex(mm_g_into), lv_color_hex(mm_g_bg), (lv_opa_t)(255 * LV_MIN(1.0f, t / 0.6f))), 0);
@@ -2446,7 +2492,7 @@ static void mm_grow_done(lv_anim_t *a) {
     if (mm_grow_o) { lv_obj_delete(mm_grow_o); mm_grow_o = NULL; mm_grow_l = NULL; }
 }
 static void mm_zoom_out_step(void *o, int32_t v) {
-    float t = v / 1000.0f;
+    float t = v / 1000.0f; zoom_ball_t = 1 - t;
     float tx = mm_back_x, ty = mm_back_y, tr = mm_g_r;
     if (mm_back_k >= 0 && mm_back_k < mm_n) { tx = mm[mm_back_k].x; ty = mm[mm_back_k].y; tr = mm[mm_back_k].r; }   /* follows the marble */
     mm_zoom_place(o, LCD_R + (tx - LCD_R) * t, LCD_R + (ty - LCD_R) * t, LCD_R + 2 + (tr - LCD_R - 2) * t);
@@ -2464,7 +2510,7 @@ static void mm_zoom_out(int k) {                            /* back on the scree
     lv_obj_t *o = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(o);
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(o, lv_color_hex(b->bg), 0);
     lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
-    mm_back_k = k; mm_back_x = b->x; mm_back_y = b->y; mm_g_r = b->r;
+    mm_back_k = k; mm_back_x = b->x; mm_back_y = b->y; mm_g_r = b->r; zoom_ball_c = b->bg; zoom_ball_coin = mm_items[k].icon != NULL; lv_obj_add_event_cb(o, zoom_ball, LV_EVENT_DRAW_MAIN_END, NULL);
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     if (arc_scr && arc_scr == lv_screen_active()) zoom_arc_make(o, b->into ? b->into : b->bg);   /* the screen left had one */
     mm_zoom_out_step(o, 0);
@@ -2495,7 +2541,7 @@ static void mm_grow_open(int k, lv_event_t *e) {
         lv_obj_set_style_text_font(mm_grow_l, lv_obj_get_style_text_font(src, 0), 0);
         lv_obj_set_style_text_color(mm_grow_l, lv_color_hex(b->ink), 0);
     }
-    mm_g_x = b->x; mm_g_y = b->y; mm_g_r = b->r; mm_g_bg = b->bg; mm_g_ink = b->ink; mm_g_into = b->into;
+    mm_g_x = b->x; mm_g_y = b->y; mm_g_r = b->r; mm_g_bg = b->bg; mm_g_ink = b->ink; mm_g_into = b->into; zoom_ball_c = b->bg; zoom_ball_coin = mm_items[k].icon != NULL; lv_obj_add_event_cb(o, zoom_ball, LV_EVENT_DRAW_MAIN_END, NULL);
     lv_obj_add_flag(b->b, LV_OBJ_FLAG_HIDDEN);
     mm_grow_item = it; mm_grow_src = b->b;
     if (it && it->go != screen_game && it->go != screen_sing && it->go != screen_wheel) zoom_arc_make(o, b->into ? b->into : b->bg);   /* the screens with no arc: shared/menu.js no_back */
@@ -2525,9 +2571,10 @@ static void mm_touch(lv_event_t *e) {
     int k = -1; for (int i = 0; i < mm_n; i++) if (mm[i].b == o) k = i;
     if (k < 0) return;
     mm_ball *b = &mm[k]; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    if (b->home) {                                          /* the bottom arc is a button, never dragged (Ofir 08:21: dragging Welcome moved the whole display) */
+    if (b->home) {                                          /* the bottom arc is a button, never dragged (Ofir 08:21) */
         float ax = p.x - LCD_R, ay = p.y - (DOME_TOP + b->r);
-        if (code == LV_EVENT_RELEASED && ax * ax + ay * ay < (b->r + 14) * (b->r + 14)) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* let go on it */
+        if (code == LV_EVENT_PRESSED) mm_p0 = p;
+        if (code == LV_EVENT_RELEASED && (ax * ax + ay * ay < (b->r + 14) * (b->r + 14) || mm_p0.y - p.y > 24)) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* let go on it, or swiped up from it, which brings that page in */
         return;
     }
     if (code == LV_EVENT_PRESSED && mm_timer && !mm_saver) { mm_brake = true; mm_clock(); }
@@ -2571,7 +2618,10 @@ static void mm_touch(lv_event_t *e) {
         }
         const menu_item *it = &mm_items[k];
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400 && it->here && !(it->asks && it->asks())) {
-            menu_go(it, e);
+            if (it->pick) {                                 /* the choice under the finger, or the nearest to it */
+                if (it->at() >= 0) { menu_item one = *it; one.arg = LV_CLAMP(0, (int)lrintf((p.x - b->x) / STY_PICK_STEP + (it->pick_n - 1) / 2.0f), it->pick_n - 1); menu_go(&one, e); }
+            } else menu_go(it, e);
+            if (mm_items && lv_screen_active() == mm_scr) for (int i = 0; i < mm_n; i++) if (mm_items[i].pick) mm_word(&mm_items[i], i);   /* and a toggle can take a picker away */
             if (it->on && it == &mm_items[k] && lv_screen_active() == mm_scr) mm_word(it, k);   /* the toggle's new state */
             mm_let_fall();
         }
@@ -2609,7 +2659,7 @@ static const uint32_t *mm_pick_colour(void) {             /* the next palette pa
 /* The menus come from the app's shared/menu.js (Ofir 07:38): each screen's marbles in order, their words and looks, and
    which build shows each. Here is only what a marble does, by its id. An id the file has for the puck but nothing here
    does is left out (Update software in a build without Wi-Fi). */
-typedef struct { const char *id; void (*go)(lv_event_t *); int arg; bool (*on)(void), (*asks)(void); } menu_do;   /* on, asks: a toggle's, see menu_item */
+typedef struct { const char *id; void (*go)(lv_event_t *); int arg; bool (*on)(void), (*asks)(void); int (*at)(void); } menu_do;   /* on, asks: a toggle's, see menu_item */
 static const menu_screen *menu_find(const char *key) {
     for (int i = 0; i < MENU_SCREENS_N; i++) if (!strcmp(MENU_SCREENS[i].key, key)) return &MENU_SCREENS[i];
     return NULL;
@@ -2622,6 +2672,7 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
                 if (does[j].go) {
                     out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
                     if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].state = sc->items[i].state; out[n].on = does[j].on; out[n].asks = does[j].asks; }
+                    if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].r = sc->items[i].r; }
                     n++;
                 }
                 break;
@@ -2694,12 +2745,12 @@ static void mm_radii(const menu_item *items, int n, int *out) {
     static const uint8_t sizes[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
 #define MM_SIZE(n, i) ((n) <= 7 ? sizes[(n) - 1][i] : 26)
     float area = 0;
-    for (int i = 0; i < n; i++) { if (row_is_dome(&items[i])) continue; float r0 = MM_SIZE(n, i); area += r0 * r0; }   /* the dome takes the bottom band, not a marble's room */
+    for (int i = 0; i < n; i++) { if (row_is_back(&items[i])) continue; float r0 = MM_SIZE(n, i); area += r0 * r0; }   /* the dome takes the bottom band, not a marble's room */
     float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Ofir 01:58: never this full; room to move without jostling. 13:56: together about the bottom half once settled, clear of the words */
     if (grow < 1) grow = 1;
     int prev = 999;
     for (int i = 0; i < n; i++) {
-        if (row_is_dome(&items[i])) { out[i] = DOME_R; continue; }   /* wide, its top edge at DOME_TOP; its own radius (Ofir 08:15: the curve was wrong) */
+        if (row_is_back(&items[i])) { out[i] = DOME_R; continue; }   /* wide, its top edge at DOME_TOP; its own radius (Ofir 08:15: the curve was wrong) */
         int r = (int)lrintf(MM_SIZE(n, i) * grow);
         if (r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;     /* Ofir 03:53: none bigger than halfway between I have a wallet and the old Create a wallet */
         if (i > 0 && r > prev) r = prev;                    /* the order of sizes stays */
@@ -2712,6 +2763,24 @@ static void mm_radii(const menu_item *items, int n, int *out) {
             q += k; while (*q == ' ') q++; }
         if (2 * r - 12 < longest) r = (longest + 13) / 2;
         out[i] = items[i].r ? items[i].r : r;               /* or a size of its own */
+    }
+}
+/* A picker in a marble (shared/menu.js pick): its name, and under it the choices side by side, the one on in the picker's
+   grey circle with its mark, as the camera's. While it can't be chosen, a line under the name says why. */
+static void mm_pick(const menu_item *it, int i, lv_obj_t *l) {
+    lv_obj_t *b = mm[i].b; const float r = mm[i].r; const int at = it->at(); const lv_font_t *f = &lv_font_montserrat_14, *f2 = &lv_font_montserrat_12;
+    lv_obj_set_style_text_font(l, f, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, (int)lrintf(r * STY_PICK_NAME_Y));
+    const uint32_t two[2] = { mm[i].bg, mm[i].ink }; const lv_color_t c0 = lv_color_hex(two[0]), c1 = lv_color_hex(two[1]), pale = lv_color_brightness(c0) > lv_color_brightness(c1) ? c0 : c1;   /* on the grey circle: the lighter of its two colours */
+    for (int k = 0; k <= it->pick_n; k++) {                 /* the choices, then the line */
+        lv_obj_t *q = lv_obj_get_child(b, 1 + k); const bool line = k == it->pick_n, on = !line && k == at;
+        if (!q) { q = lv_label_create(b); lv_obj_set_style_radius(q, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_text_align(q, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_bg_color(q, lv_color_hex(STY_PICKER_ON_BG), 0); }
+        lv_obj_update_flag(q, LV_OBJ_FLAG_HIDDEN, line ? at >= 0 : at < 0);
+        if (line) { lv_obj_set_style_text_font(q, f2, 0); lv_label_set_text(q, it->why); lv_obj_set_width(q, (int)(1.2f * r)); lv_obj_set_style_text_color(q, c1, 0); lv_obj_set_style_text_opa(q, STY_MARBLE_STATE_OPA, 0); lv_obj_align(q, LV_ALIGN_CENTER, 0, (int)lrintf(r * STY_PICK_WHY_Y)); continue; }
+        const bool number = it->pick[k][0] >= '0' && it->pick[k][0] <= '9'; const lv_font_t *g = number ? f : f2;
+        lv_label_set_text_fmt(q, "%s%s", it->pick[k], on && number ? STY_PICKER_MARK : "");
+        lv_obj_set_style_text_font(q, g, 0); lv_obj_set_size(q, STY_PICK_SIZE, STY_PICK_SIZE); lv_obj_set_style_pad_top(q, (STY_PICK_SIZE - lv_font_get_line_height(g)) / 2, 0);
+        lv_obj_set_style_text_color(q, on ? pale : c1, 0); lv_obj_set_style_text_opa(q, on ? LV_OPA_COVER : 217, 0); lv_obj_set_style_bg_opa(q, on ? STY_PICKER_ON_OPA : LV_OPA_TRANSP, 0);
+        lv_obj_align(q, LV_ALIGN_CENTER, (int)lrintf((k - (it->pick_n - 1) / 2.0f) * STY_PICK_STEP), (int)lrintf(r * STY_PICK_Y));
     }
 }
 /* A marble's words: its name, and for a toggle its state under it, small, as the web app's. Again when either changes. */
@@ -2730,6 +2799,7 @@ static void mm_word(const menu_item *it, int i) {
             lv_point_t sz; lv_text_get_size(&sz, w, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (sz.x > longest) longest = sz.x; q += n; while (*q == ' ') q++; }
         if (longest <= 2 * r - 12) break;
     }
+    if (it->pick) { mm_pick(it, i, l); return; }
     if (longest > 2 * r - 12) lv_label_set_text(l, it->label);   /* a word too long in capitals: as written */
     lv_obj_set_style_text_font(l, f, 0);
     if (!it->on) { lv_obj_center(l); return; }
@@ -2779,7 +2849,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     }
     int radius[MM_MAX]; mm_radii(items, n, radius);
     for (int i = 0; i < n; i++) {
-        bool back = row_is_dome(&items[i]);   /* back: the bottom dome, Back or a message */
+        bool back = row_is_back(&items[i]);   /* the bottom arc */
         int r = radius[i];
         lv_obj_t *b = lv_button_create(s);
         lv_obj_set_size(b, 2 * r, 2 * r);
@@ -2795,7 +2865,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_set_style_bg_color(b, lv_color_hex(pc[0]), 0);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
         lv_obj_set_style_bg_color(b, lv_color_mix(lv_color_hex(pc[1]), lv_color_hex(pc[0]), 40), LV_STATE_PRESSED);   /* pressed: a touch towards its words' colour, never white */
-        arc_to to = { NULL, LIGHT, NAVY }; if (back && items[i].go) to = arc_leads(items[i].go, NAVY);   /* Home's message: the screen's pair inverted; Back: the page it leads to */
+        arc_to to = { NULL, LIGHT, NAVY }; if (back) to = arc_leads(items[i].go, NAVY);
         if (back) dome_colours(b, &to);
         lv_obj_add_flag(b, LV_OBJ_FLAG_ADV_HITTEST | LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(b, LV_OBJ_FLAG_GESTURE_BUBBLE);    /* a drag on a marble is not a swipe of the screen */
@@ -2803,20 +2873,19 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESSING, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
-        lv_obj_t *l = !back ? lv_label_create(b) : row_is_back(&items[i]) ? dome_back(b, &to, ARC_ROOM) : dome_word(b, items[i].label, NAVY);
+        lv_obj_t *l = back ? dome_back(b, &to, ARC_ROOM) : lv_label_create(b);
         if (back) { dome_word_place(l, DOME_TOP); lv_obj_set_style_opa(l, 0, 0); dome_edge(b, sheen_at(345)); }
         else lv_obj_set_style_text_color(l, lv_color_hex(pc[1]), 0);
         mm[i] = (mm_ball){ b, (float)(LCD_R + MM_SX(i)), -r - 4.0f, (float)(MM_SVX(i) * 6), 0, (float)r, n > 7 ? i * 2 : i * 5, false, false, false };
         mm[i].bg = back ? lv_color_to_u32(to.bg) & 0xFFFFFF : pc[0]; mm[i].ink = back ? lv_color_to_u32(to.ink) & 0xFFFFFF : pc[1];
         if (!back) mm_word(&items[i], i);
-        if (back && !items[i].go) lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);   /* a message, as Welcome: touches pass through to the screen, a swipe too */
         if (back) { mm[i].home = true; mm[i].x = LCD_R; mm[i].y = 2 * LCD_R + r; mm[i].t0 = 0; mm[i].in = true; }   /* the dome starts below the glass and rises */
     }
     mm_items = items;
     const bool handed = mm_hand.n > 0;
     if (handed) {                                           /* straight from the splash: its balls become these marbles */
         for (int i = 0; i < n && i < mm_hand.n; i++) {
-            mm_ball *b = &mm[i]; if (row_is_dome(&items[i])) continue;
+            mm_ball *b = &mm[i]; if (row_is_back(&items[i])) continue;
             b->r_to = b->r; b->r = mm_hand.r[i]; b->x = mm_hand.x[i]; b->y = mm_hand.y[i]; b->vx = mm_hand.vx[i]; b->vy = mm_hand.vy[i];
             b->t0 = 0; b->in = true;
             lv_obj_set_size(b->b, (int)(2 * b->r), (int)(2 * b->r)); lv_obj_set_pos(b->b, (int)lrintf(b->x - b->r), (int)lrintf(b->y - b->r));
@@ -3389,7 +3458,7 @@ static void key_warning(lv_event_t *e);
 #define AP_H (STY_ADR_TEXT_Y + 4 * STY_ADR_LINE4 - STY_ADR_HEAD_Y + 18)
 enum { AP_NOW, AP_PREV, AP_NEXT, AP_N };
 typedef struct { lv_obj_t *cv; uint16_t *px; int index; } ap_page;   /* index: whose address is drawn on it, or -1 */
-static ap_page ap[AP_N]; static lv_obj_t *ap_scr, *ap_arrow[2]; static lv_timer_t *ap_timer;
+static ap_page ap[AP_N]; static lv_obj_t *ap_scr; static lv_timer_t *ap_timer;
 static int ap_y, ap_from, ap_to; static uint32_t ap_t0, ap_tp; static float ap_v; static bool ap_going, ap_held;   /* ap_y: how far they are moved, in pixels */
 static bool ap_there(int d) { return addr_index + d >= 0 && addr_index + d <= 9999; }
 /* Draws one address, once: the coin's logo and the address's number, the code in whole pixels, as big as fits, and all of the address. */
@@ -3412,15 +3481,13 @@ static void ap_draw(ap_page *p, int index) {
     }
     lv_canvas_finish_layer(p->cv, &la);
 }
-static void ap_place(void) {                                /* every page where it is now, and the arrows where there are more */
+static void ap_place(void) {                                /* every page where it is now */
     static const int8_t at[AP_N] = { 0, -1, 1 };
     for (int k = 0; k < AP_N; k++) { const bool on = !at[k] || (at[k] * ap_y < 0 && ap_there(at[k])); lv_obj_update_flag(ap[k].cv, LV_OBJ_FLAG_HIDDEN, !on); if (on) lv_obj_set_y(ap[k].cv, AP_TOP + ap_y + at[k] * STY_ADR_PAGE); }
-    for (int k = 0; k < 2; k++) lv_obj_update_flag(ap_arrow[k], LV_OBJ_FLAG_HIDDEN, ap_y || ap_held || ap_going || !ap_there(k ? 1 : -1));
 }
 static void ap_dress(void) {                                /* the screen in the coin's colours */
     const uint32_t bg = COIN_ADDRESS[addr_coin][0], ink = COIN_ADDRESS[addr_coin][1]; scr_bg = mm_cur_bg = bg; scr_ink = mm_cur_ink = ink;
     lv_obj_set_style_bg_color(ap_scr, lv_color_hex(bg), 0); if (mm_n > 1) lv_obj_set_style_outline_color(mm[1].b, lv_color_hex(bg), 0);   /* the arc keeps the colours of Addresses, where it leads */
-    for (int k = 0; k < 2; k++) lv_obj_set_style_text_color(ap_arrow[k], lv_color_hex(ink), 0);
     for (int k = 0; k < AP_N; k++) ap[k].index = -1;
     ap_draw(&ap[AP_NOW], addr_index);
 }
@@ -3454,13 +3521,7 @@ static void ap_touch(lv_event_t *e) {
         return;
     }
     if (ap_going) return;                                   /* let go */
-    if (!ap_held) {                                         /* a tap on an arrow */
-        if (c != LV_EVENT_RELEASED || LV_ABS(p.x - p0.x) > 9) return;
-        const int w = LV_ABS(p.x - LCD_R), y = p.y - LCD_R;
-        if (w < 40 && LV_ABS(y - STY_ADR_UP_Y) < 18) { if (ap_there(-1)) ap_go(STY_ADR_PAGE); }
-        else if (w < 40 && LV_ABS(y - STY_ADR_DOWN_Y) < 18) ap_go(-STY_ADR_PAGE);
-        return;
-    }
+    if (!ap_held) return;
     ap_held = false; const float v = lv_tick_elaps(ap_tp) > 80 ? 0 : ap_v; const int s = ap_y < 0 ? -1 : 1;
     ap_go(c == LV_EVENT_RELEASED && ap_there(-s) && (LV_ABS(ap_y) > STY_ADR_TURN_AT * STY_ADR_PAGE || (v * s > 0.3f && LV_ABS(ap_y) > 5)) ? s * STY_ADR_PAGE : 0);
 }
@@ -3484,7 +3545,6 @@ static void address_show(void) {
     }
     mm_called = PAGE_ADDRESS; marble_menu(s, NULL, items, 2, NULL);
     lv_obj_t *eye = lv_obj_get_child(mm[0].b, 0); lv_label_set_text(eye, LV_SYMBOL_EYE_OPEN); lv_obj_set_style_text_font(eye, &lv_font_montserrat_20, 0); lv_obj_center(eye);
-    for (int i = 0; i < 2; i++) { ap_arrow[i] = lv_label_create(s); lv_label_set_text(ap_arrow[i], i ? LV_SYMBOL_DOWN : LV_SYMBOL_UP); lv_obj_set_style_text_font(ap_arrow[i], &lv_font_montserrat_16, 0); lv_obj_align(ap_arrow[i], LV_ALIGN_TOP_MID, 0, LCD_R + (i ? STY_ADR_DOWN_Y : STY_ADR_UP_Y) - 9); }
     if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, addr_text, sizeof addr_text)) snprintf(addr_text, sizeof addr_text, "?");
     ap_dress(); ap_place();                                 /* drawn anew: another seed may be open since */
     ap_timer = lv_timer_create(ap_tick, 16, NULL);
@@ -3637,7 +3697,7 @@ static void settings_read(void) {
     }
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
-    face_load(); flat = setting_int("flat", SET_DEF_FLAT); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
+    face_load(); flat = setting_int("flat", SET_DEF_FLAT); set_dome = LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
@@ -4028,16 +4088,31 @@ static void screen_make_pal(lv_event_t *e) {
     show(s);
 }
 /* My colours: each colour in turn, big in the middle; tap a colour on the rim to change it. */
-static int myc_i; static lv_obj_t *myc_big, *myc_big_l, *myc_lab;
+static int myc_i; static lv_obj_t *myc_big, *myc_big_l, *myc_lab, *myc_dots;
+static float myc_gap(void) { return LV_MIN(STY_PDOT_GAP, STY_PDOT_ROOM / pal_n); }
+static void myc_dots_draw(lv_event_t *e) {                  /* every colour of the palette, the one shown bigger (shared/styles.js palette_dots) */
+    lv_area_t a; lv_obj_get_coords(myc_dots, &a); const float y = (a.y1 + a.y2) / 2.0f, x0 = (a.x1 + a.x2) / 2.0f - (pal_n - 1) / 2.0f * myc_gap();
+    for (int i = 0; i < pal_n; i++) {
+        const float r = i == myc_i ? STY_PDOT_ON : STY_PDOT_R, x = x0 + i * myc_gap(); lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = lv_color_hex(pal_c[i][0]); d.border_color = lv_color_hex(pal_c[i][1]); d.border_width = 1;
+        lv_area_t o = { (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r), (int)lrintf(y + r) }; lv_draw_rect(lv_event_get_layer(e), &d, &o);
+    }
+}
 static void myc_paint(void) {                              /* two texts: one format took the wrong number ("Color 1 of 1") */
     lv_obj_set_style_bg_color(myc_big, lv_color_hex(pal_c[myc_i][0]), 0);
     lv_obj_set_style_text_color(myc_big_l, lv_color_hex(pal_c[myc_i][1]), 0);
     if (myc_i == 0) lv_label_set_text_fmt(myc_lab, "Color 1 of %d: the base", pal_n);
     else lv_label_set_text_fmt(myc_lab, "Color %d of %d", myc_i + 1, pal_n);
+    lv_obj_invalidate(myc_dots);
 }
 static void screen_my_colours(lv_event_t *e);
 static void myc_hue(lv_event_t *e) { int h = (int)(intptr_t)lv_event_get_user_data(e); pal_begin(); if (h < 0) { int g = -h - 1; pal_c[myc_i][0] = g ? 0xE6E6E6 : 0xD9D4CC; pal_c[myc_i][1] = g ? 0x222222 : 0x2B2620; } else pal_pair_from_hue(myc_i, h); pal_end(); click_play(); myc_paint(); }
-static void myc_step(lv_event_t *e) { int d = (int)(intptr_t)lv_event_get_user_data(e); myc_i = (myc_i + d + pal_n) % pal_n; click_play(); myc_paint(); }
+static void myc_step(int d) { myc_i = (myc_i + d + pal_n) % pal_n; click_play(); myc_paint(); }
+static void myc_touch(lv_event_t *e) {                      /* a swipe sideways: the next colour; a tap on a dot: that one */
+    static lv_point_t p0; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); if (lv_event_get_code(e) == LV_EVENT_PRESSED) { p0 = p; return; }
+    const int dx = p.x - p0.x, dy = p.y - p0.y; if (LV_ABS(dx) > 24 && LV_ABS(dx) > LV_ABS(dy)) { myc_step(dx < 0 ? 1 : -1); return; }
+    if (LV_ABS(dx) > 9 || LV_ABS(dy) > 9 || LV_ABS(p.y - LCD_R - STY_PDOT_Y) > 16) return;
+    const int i = (int)lrintf((p.x - LCD_R) / myc_gap() + (pal_n - 1) / 2.0f); if (i >= 0 && i < pal_n && i != myc_i) myc_step(i - myc_i);
+}
 static void myc_add(lv_event_t *e) { if (pal_n >= PAL_MAX) return; myc_i = pal_n++; pal_pair_from_hue(myc_i, (myc_i * 137) % 360); click_play(); screen_my_colours(NULL); }
 static void myc_remove(lv_event_t *e) { if (pal_n <= 2 || myc_i == 0) return; memmove(pal_c[myc_i], pal_c[myc_i + 1], (size_t)(pal_n - myc_i - 1) * sizeof pal_c[0]); pal_n--; if (myc_i >= pal_n) myc_i = pal_n - 1; click_play(); screen_my_colours(NULL); }
 static void myc_done(lv_event_t *e) { pal_save(); screen_colours(NULL); }
@@ -4056,10 +4131,11 @@ static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intpt
 #define ARC_REST_K 0.78f                                    /* round buttons resting on the bottom arc: this part of their usual size */
 /* The bottom arc split in two (Ofir 07:28: "mostly a back button, but maybe other buttons"): Back on the left,
    the screen's one way on, in words, on the right. */
-static void arc_split(lv_obj_t *b, lv_event_cb_t back, const char *word, lv_event_cb_t go, bool quiet) {   /* b: an arc with Back's arrow in it */
+static void arc_split(lv_obj_t *b, lv_event_cb_t back, const char *word, lv_event_cb_t go, bool quiet) {   /* b: an arc that says where Back leads */
     lv_color_t face = quiet ? QUIET : LIGHT, press = quiet ? lv_color_mix(LIGHT, NAVY, 68) : lv_color_mix(LIGHT, NAVY, 200);   /* the right half's; the left one is Back's, in the colours of the page it leads to */
     const arc_to to = arc_leads(back, quiet ? LIGHT : NAVY);
-    lv_obj_delete(lv_obj_get_child(b, 0)); lv_obj_t *arrow = dome_back(b, &to, ARC_HALF);
+    arc_word_ink = quiet ? LIGHT : NAVY; arc_two = true;
+    lv_obj_delete(lv_obj_get_child(b, 0)); lv_obj_t *where = dome_back(b, &to, ARC_HALF);
     lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0); lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, LV_STATE_PRESSED);
     lv_obj_set_style_clip_corner(b, true, 0); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
     int h = 2 * LCD_R - DOME_TOP;
@@ -4069,8 +4145,8 @@ static void arc_split(lv_obj_t *b, lv_event_cb_t back, const char *word, lv_even
         lv_obj_set_style_radius(p, 0, 0); lv_obj_set_style_shadow_width(p, 0, 0); lv_obj_set_style_pad_all(p, 0, 0);
         if (k) { lv_obj_set_style_bg_color(p, face, 0); lv_obj_set_style_bg_color(p, press, LV_STATE_PRESSED); } else dome_colours(p, &to);
         lv_obj_add_event_cb(p, k ? go : back, LV_EVENT_CLICKED, NULL);
-        lv_obj_t *w = k ? dome_word(p, word, quiet ? LIGHT : NAVY) : arrow;
-        if (!k) lv_obj_set_parent(arrow, p);
+        lv_obj_t *w = k ? dome_word(p, word, quiet ? LIGHT : NAVY) : where;
+        if (!k) lv_obj_set_parent(where, p);
         lv_obj_update_layout(w);
         lv_obj_align(w, LV_ALIGN_TOP_LEFT, k ? (ARC_SIDE - STY_DOME_SPLIT - lv_obj_get_width(w)) / 2 : DOME_R + STY_DOME_SPLIT - 8 - (ARC_HALF + lv_obj_get_width(w)) / 2, (h - lv_obj_get_height(w)) / 2);   /* near the middle, where it shows */
         lv_obj_set_style_opa(w, 0, 0);
@@ -4122,11 +4198,11 @@ static void screen_my_colours(lv_event_t *e) {
     myc_big = lv_obj_create(s);
     lv_obj_remove_style_all(myc_big);
     lv_obj_set_size(myc_big, 104, 104); lv_obj_align(myc_big, LV_ALIGN_CENTER, 0, -10);
-    lv_obj_set_style_radius(myc_big, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(myc_big, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(myc_big, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(myc_big, LV_OPA_COVER, 0); ball_make(myc_big, 0);
     myc_big_l = lv_label_create(myc_big); lv_label_set_text(myc_big_l, "Aa");
     lv_obj_set_style_text_font(myc_big_l, &lv_font_montserrat_28, 0); lv_obj_center(myc_big_l);
-    small_round(s, LV_SYMBOL_LEFT, myc_step, -1, LCD_R - 88, LCD_R - 10, 22);
-    small_round(s, LV_SYMBOL_RIGHT, myc_step, 1, LCD_R + 88, LCD_R - 10, 22);
+    myc_dots = lv_obj_create(s); lv_obj_remove_style_all(myc_dots); lv_obj_set_size(myc_dots, 240, 2 * (int)STY_PDOT_ON + 4); lv_obj_align(myc_dots, LV_ALIGN_CENTER, 0, STY_PDOT_Y); lv_obj_remove_flag(myc_dots, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(myc_dots, myc_dots_draw, LV_EVENT_DRAW_MAIN, NULL);
+    lv_obj_remove_flag(myc_big, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(s, myc_touch, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(s, myc_touch, LV_EVENT_RELEASED, NULL);
     small_round(s, LV_SYMBOL_PLUS, myc_add, 0, LCD_R - 34, LCD_R + 70, 20);
     small_round(s, LV_SYMBOL_MINUS, myc_remove, 0, LCD_R + 34, LCD_R + 70, 20);
     add_back(s, myc_done);                                  /* the colors stay as you left them */
@@ -4192,7 +4268,7 @@ static void gm_add(float x, float y) {
     uint32_t c = pal_c[gm_n % pal_n][0];
     lv_obj_set_style_bg_color(b->o, lv_color_hex(c), 0);
     lv_obj_set_style_bg_grad_color(b->o, lv_color_darken(lv_color_hex(c), 50), 0);   /* a little roundness */
-    lv_obj_set_style_bg_grad_dir(b->o, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0);
+    lv_obj_set_style_bg_grad_dir(b->o, flat ? LV_GRAD_DIR_NONE : LV_GRAD_DIR_VER, 0); ball_make(b->o, 0);
     lv_obj_remove_flag(b->o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     gm_n++;
 }
@@ -4413,7 +4489,7 @@ static void screen_sing(lv_event_t *e) {
     for (int g = 0; g < SG_GATES; g++) sg_new_gate(g, 2 * LCD_R + 40 + g * 180);
     sg_me = lv_obj_create(s); lv_obj_remove_style_all(sg_me);
     lv_obj_set_size(sg_me, 2 * SG_R, 2 * SG_R); lv_obj_set_style_radius(sg_me, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(sg_me, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(sg_me, LIGHT, 0); lv_obj_remove_flag(sg_me, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_opa(sg_me, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(sg_me, LIGHT, 0); lv_obj_remove_flag(sg_me, LV_OBJ_FLAG_CLICKABLE); ball_make(sg_me, 0);
     sg_y = sg_want = LCD_R; sg_vy = 0; sg_amp = 0; sg_mid = log2f(200); sg_points = 0; sg_flash = 0;
     sg_score = text(s, "0", &lv_font_montserrat_28, 100);
     lv_obj_set_style_text_color(sg_score, LIGHT, 0); lv_obj_align(sg_score, LV_ALIGN_TOP_MID, 0, 18); lv_obj_remove_flag(sg_score, LV_OBJ_FLAG_CLICKABLE);
@@ -4581,7 +4657,9 @@ static void fps_toggle(lv_event_t *e) {
 static bool letters_on(void) { return set_caps != 0; }
 static void letters_flip(lv_event_t *e) { set_caps = !set_caps; setting_save_int("caps", set_caps); mm_again(); }
 static bool flat_on(void) { return flat != 0; }
-static void flat_flip(lv_event_t *e) { flat = !flat; setting_save_int("flat", flat); page_face(mm_scr); shade_tree(mm_scr); }
+static void flat_flip(lv_event_t *e) { flat = !flat; setting_save_int("flat", flat); page_face(mm_scr); shade_tree(mm_scr); dome_now(mm_scr); }
+static int dome_at(void) { return flat ? -1 : set_dome; }
+static void dome_pick(lv_event_t *e) { set_dome = menu_arg; setting_save_int("dome", set_dome); shade_tree(mm_scr); dome_now(mm_scr); }
 static bool fps_on(void) { return fps_label != NULL; }
 static lv_obj_t *in_btn[5]; static int *in_val = &set_inertia; static const char *in_key = "inertia";
 static void in_paint(void) {
@@ -4641,7 +4719,7 @@ static void wheel_picker(const char *title, int *val, const char *key, int lo, i
     drum_make(s, 0, LCD_R, LCD_R - 10); if (secs) drum_secs(s, LCD_R, LCD_R - 10);
     drum_paint(0);
     if (try_t) lv_timer_delete(try_t);
-    try_o = lv_obj_create(s); lv_obj_remove_style_all(try_o); lv_obj_set_size(try_o, 2 * TRY_R, 2 * TRY_R); lv_obj_set_style_radius(try_o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(try_o, TITLE, 0); lv_obj_set_style_bg_opa(try_o, LV_OPA_COVER, 0);
+    try_o = lv_obj_create(s); lv_obj_remove_style_all(try_o); lv_obj_set_size(try_o, 2 * TRY_R, 2 * TRY_R); lv_obj_set_style_radius(try_o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(try_o, TITLE, 0); lv_obj_set_style_bg_opa(try_o, LV_OPA_COVER, 0); ball_make(try_o, 0);
     lv_obj_remove_flag(try_o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(try_o, try_gone, LV_EVENT_DELETE, NULL);
     try_t = lv_timer_create(try_tick, 16, NULL); try_drop(); lv_obj_set_pos(try_o, TRY_X - TRY_R, (int32_t)try_y - TRY_R);
     add_back(s, screen_interaction); show(s);
@@ -4702,7 +4780,7 @@ static void screen_face(lv_event_t *e) {
 }
 static const menu_do disp_does[] = {
     { "face", screen_face, 0 },
-    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "fps", fps_toggle, 0, fps_on },
+    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "fps", fps_toggle, 0, fps_on },
 };
 static menu_item disp_items[MM_MAX]; static int disp_n;
 static void screen_display(lv_event_t *e) {
@@ -5002,7 +5080,7 @@ static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
         lv_obj_remove_style_all(o);
         lv_obj_set_size(o, (int)(2 * sv_r[k]), (int)(2 * sv_r[k]));
         lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_color(o, lv_color_hex(pal_c[(k + 1) % pal_n][0]), 0);
+        lv_obj_set_style_bg_color(o, lv_color_hex(pal_c[(k + 1) % pal_n][0]), 0); ball_make(o, (int)(2 * sv_r[k]));
         lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); sv_free[k] = false; if (!loop) lv_obj_move_background(o);   /* the opening's come out from behind the first */
     }
     mk.loop = loop;
@@ -5449,9 +5527,8 @@ static void screen_home(void) {
         const menu_do does[] = { { "create", screen_create, 0 }, { "have", screen_have, 0 }, { "settings", screen_settings, 0 } };
         home_n = menu_from("home", does, MENU_N(does), home_items, 7);
     }
-    home_items[home_n++] = (menu_item){ MENU_DOME_HOME, NULL, 0 };   /* the bottom dome with a message, no button (Ofir 07:28) */
     (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
-    marble_menu(s, NULL, home_items, home_n, NULL); home_at = lv_tick_get();
+    no_back(s, "home"); marble_menu(s, NULL, home_items, home_n, NULL); home_at = lv_tick_get();
     face_logo(s);                                           /* the mark: two eyes (Ofir 00:45) */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
@@ -5480,7 +5557,7 @@ static const w_menu m_top = { "Puck", 6, top_items, top_sub };
 #define W_HINT "Tap to choose"
 static const w_menu *w_path[4];
 static int w_sel[4], w_depth;
-static lv_obj_t *w_title, *w_row[W_ROWS], *w_lab[W_ROWS], *w_arrow[W_ROWS], *w_hint;
+static lv_obj_t *w_title, *w_row[W_ROWS], *w_lab[W_ROWS], *w_hint;
 
 static const char *w_label(const w_menu *m, int i) {
     static char b[16];
@@ -5501,7 +5578,6 @@ static void w_paint(void) {
         lv_obj_set_style_bg_opa(w_row[k], on ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
         lv_obj_set_style_text_color(w_row[k], on ? LIGHT : NAVY, 0);
         lv_label_set_text(w_lab[k], w_label(m, i));
-        lv_label_set_text(w_arrow[k], m->sub && m->sub[i] ? LV_SYMBOL_RIGHT : "");
     }
 }
 static void w_step(int dir) {
@@ -5579,9 +5655,6 @@ static void screen_wheel(lv_event_t *e) {
         w_lab[k] = lv_label_create(r);
         lv_obj_set_style_text_font(w_lab[k], &lv_font_montserrat_14, 0);
         lv_obj_align(w_lab[k], LV_ALIGN_LEFT_MID, 0, 0);
-        w_arrow[k] = lv_label_create(r);
-        lv_obj_set_style_text_font(w_arrow[k], &lv_font_montserrat_12, 0);
-        lv_obj_align(w_arrow[k], LV_ALIGN_RIGHT_MID, 0, 0);
         w_row[k] = r;
     }
     w_hint = lv_label_create(scr);
@@ -5875,6 +5948,7 @@ static const char *back_letters(void) { return tw_practice ? PAGE_PRACTICE : PAG
 static const char *back_seed(void) { return seed_made ? PAGE_ON_PUCK : PAGE_HAVE; }
 static const char *back_wipe(void) { return wipe_what == 2 ? PAGE_FACTORY_RESET : PAGE_SECURITY; }
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
+    arc_two = false;
     static const struct { lv_event_cb_t back; const char *name; const char *(*says)(void); } to[] = {   /* a Back that isn't here says nothing, and tests/host/render11/walk12.c fails on it */
         { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { poem_stop_making, NULL, back_making },
         { poem_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_POEM }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },

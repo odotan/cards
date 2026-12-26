@@ -65,7 +65,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Natural language to BIP39 seed phrase';
-    const PAGE_VERSION = 'v1.1.420';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.421';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -363,11 +363,10 @@
       /* v1.0.59: the Generate poem button is as tall as the empty phrase box (200px -> 110px), the same before and after the first press so the label stays put */
     #a_gogrp, #a_app.has #a_gogrp { min-height: 0 !important; flex: none !important; }
     #a_go, #a_app.has #a_go { min-height: 110px !important; height: 110px; flex: none !important; }
-      /* v1.0.61: coin picker in the bottom bar, same colour as the card, with a clear arrow */
+      /* v1.0.61: coin picker in the bottom bar, same colour as the card */
     #a_addrBox .a_card .a_cardbar { align-items: center; }
     .a_coinWrap { position: relative; margin-right: auto; display: inline-flex; align-items: center; min-width: 0; color: var(--ink); }
     .a_cardbar .a_cardCoin { -webkit-appearance: none; appearance: none; width: auto; margin: 0; padding: 8px 28px 8px 4px; background: transparent !important; color: var(--ink); font-size: 16px; font-weight: 600; border: 0; }
-    .a_coinWrap .a_chev { position: absolute; right: 4px; pointer-events: none; }
     .printing .a_coinWrap { display: none; }
     /* v1.0.62: page dots under the address cards */
     .a_dots { display: flex; justify-content: center; align-items: center; gap: 2px; margin-top: 6px; min-height: 28px; }
@@ -451,10 +450,7 @@
     /* v1.0.98: the big blue Generate button gets a much softer shade, so its left side isn't washed out */
     #a_go { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }  /* v1.0.150: same subtle sheen as the inverted cards, since the button is dark like them */  /* v1.0.121: half as strong */
     /* v1.0.101: dark but not black page background (deep slate blue), light text on it, page dots back to light ink; deeper shadows so the cards lift off it */
-    /* v1.0.140: the dropdown arrows sit on the left, away from the copy and share icons */
-    #a_seedWrap .a_seedLabel .a_chev { right: auto !important; left: 4px; }
     #a_seedWrap .a_seedLabel .a_cardCoin { padding-left: 24px !important; padding-right: 6px !important; }
-    .a_card .a_coinWrap .a_chev { margin-left: 0 !important; margin-right: 2px; }
     /* v1.0.180: an inverted poem or seed box gets the same sheen, buttons in the card's light color with dark text, and darker wells */
     #a_phraseCard.a_inv, #a_seedCard.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }
     /* v1.0.184: the seed card is one solid color in both schemes, and its icons always use the card's ink (the light color on an inverted card), so they stand out */
@@ -491,11 +487,10 @@
     #a_seedCard #a_seed { display: grid !important; grid-template-columns: repeat(3, max-content); justify-content: space-between; column-gap: 12px; word-spacing: normal; }
     #a_seedCard #a_seed .a_seedRow { display: contents !important; }
     #a_addrBox .a_card .a_cardbar { margin-top: 0 !important; margin-bottom: 4px; }
-/* v1.0.121: the coin dropdown shows only the coin's logo with the arrow right next to it (the name is gone; the list still has names) */
+/* v1.0.121: the coin dropdown shows only the coin's logo (the name is gone; the list still has names) */
     .a_card .a_coinWrap { position: relative; gap: 0; padding: 0 4px; }
     .a_card .a_coinWrap .a_coinIcon { position: static !important; transform: none !important; }
     .a_card .a_coinWrap .a_cardCoin { position: absolute !important; inset: 0; width: 100% !important; height: 100%; padding: 0 !important; opacity: 0; cursor: pointer; }
-    .a_card .a_coinWrap .a_chev { position: static !important; margin-left: 2px; }
 /* v1.0.121: the logo-only dropdown rules apply to the address cards only, so "12-word mnemonic" shows again */
 /* v1.0.121: seed words keep the card's ink at full strength (an old rule for small number labels made them grey), and the columns sit closer together */
     #a_seedCard #a_seed .a_seedWord { color: var(--ink, #1b335f) !important; opacity: 1 !important; font-size: inherit !important; margin: 0 !important; }
@@ -658,7 +653,7 @@
       #a_confirmPop.a_kcPop .a_popBtns { display: flex; gap: 8px; margin-top: 4px; }
       #a_confirmPop.a_kcPop .a_no { flex: 1; min-height: 40px; background: transparent !important; color: inherit !important; border: 1.5px solid currentColor; border-radius: 12px; font-size: 15px !important; font-weight: 600; opacity: .85; }
       #a_confirmPop.a_kcPop .a_yes { flex: 1; background: #E5484D !important; color: #ffffff !important; }
-    #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy, #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap .a_chev { visibility: hidden; pointer-events: none; }
+    #a_addrBox .a_card.a_flipped .a_cardbar .pr, #a_addrBox .a_card.a_flipped .a_cardbar .a_cpy { visibility: hidden; pointer-events: none; }
       #a_addrBox .a_card.a_flipped .a_cardbar .a_coinWrap { pointer-events: none; }  /* no copying or sharing while the key shows */
     #a_addrBox .a_card .a_back { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 2px 22px 10px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 2px; color: var(--ink); text-align: left; overflow: hidden; user-select: text; -webkit-user-select: text; }
     #a_addrBox .a_card .a_backLabel { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin-top: 4px; }
@@ -684,15 +679,13 @@
     #a_keyNote a { color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
     /* v1.0.213: the card labels in capitals: PHRASE, MNEMONIC, 12 WORDS, YOUR PASTED ... */
     #a_app .a_boxLabel, #a_app #a_seedWrap .a_seedLabel .a_seedWord1, #a_app #a_countPick, #a_app #a_dice { text-transform: uppercase; letter-spacing: .04em; }
-    /* v1.0.215: the mnemonic card's label: arrow on the left, then "12 WORDS" over "MNEMONIC"; the real dropdown lies invisibly over the whole block */
+    /* v1.0.215: the mnemonic card's label: "12 WORDS" over "MNEMONIC"; the real dropdown lies invisibly over the whole block */
     #a_app #a_seedWrap .a_seedLabel .a_countWrap.a_twoLine { position: relative; display: inline-flex !important; flex-direction: row; align-items: center; gap: 4px; height: auto !important; padding: 2px 4px; }
-    #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_chev { position: static !important; flex: none; }
     #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedCol { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }  /* v1.0.221: the two lines centered on each other */
     #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedCount { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
     #a_app #a_seedWrap .a_seedLabel .a_twoLine .a_seedWord1 { font-size: 14px; font-weight: 600; opacity: .65; line-height: 1.2; }
     #a_app #a_seedWrap .a_seedLabel .a_twoLine select.a_cardCoin { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; padding: 0 !important; opacity: 0 !important; cursor: pointer; }
     #a_app #a_seedWrap .a_boxLabel.a_seedLabel { flex-direction: row !important; height: auto !important; }
-    #a_app #a_seedWrap .a_boxLabel.a_seedLabel { transform: translateX(calc(-50% - 10px)) !important; }  /* v1.0.232: the whole label with its arrow moves 10px left, so the group looks centered on the card */
     #a_app.goIcon #a_gogrp, #a_app.goIcon #a_top > #a_gogrp { display: none !important; }  /* v1.0.188: the second selector outranks the older rule that forced the group to show */
     /* v1.0.186: the empty box's hint is greyed out, so it reads as a hint and not as text */
     #a_app #a_phraseCard #a_txt::placeholder { color: var(--ink) !important; opacity: .42 !important; font-weight: 500 !important; }
@@ -961,7 +954,7 @@
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
       'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'js/page.js', 'module:js/libraries.js',
-      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle-face.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle.js']);
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/circle-face.js', 'js/circle-dome.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle.js']);
   </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
@@ -1360,7 +1353,7 @@
             else { row.coin = window.APP_COINS.find(function (c) { return c.id === v; }) || row.coin; fillRow(row); }
           };
           // v1.0.61: the picker sits in the bottom bar, left of the copy and save icons, on the card's own colour
-          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); w.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row, w); };  /* v1.0.226: opens next to the coin that was tapped */ }  // v1.0.121: our own list with logos
+          if (ADDR_COIN_IN_BAR) { const w = document.createElement('span'); w.className = 'a_coinWrap'; w.append(ic, sel); bar.prepend(w); w.onclick = function (e) { e.preventDefault(); openCoinMenu(row, w); };  /* v1.0.226: opens next to the coin that was tapped */ }  // v1.0.121: our own list with logos
           else c.append(sel);
           c.append(bar, cardImage(coin.short + ' address ' + (shown + 1), a, p[0], p[1])); row.el.append(c);  // v1.0.121: bar on top
         }
@@ -1626,10 +1619,10 @@
           const sel = document.createElement('select'); sel.id = 'a_countPick'; sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Number of seed words');
           [12, 15, 18, 21, 24].forEach(function (n) { const o = document.createElement('option'); o.value = n; o.textContent = n + '-WORD';  /* v1.0.218: reads as one name with the line under it, "12-WORD MNEMONIC" (was "12 WORDS") */ sel.append(o);  /* v1.0.194: "Mnemonic" sits on its own line above */ });
           { const o = document.createElement('option'); o.value = 'hidden'; o.textContent = 'Hidden wallet\u2026'; sel.append(o); }
-          { const o = document.createElement('option'); o.value = 'pass'; o.textContent = 'Passphrase\u2026'; sel.append(o); }  // v1.0.254: the optional 25th word  // v1.0.253: opens the hidden wallet pop-up (js/wallet-ui.js)  // v1.0.121: the whole label is the dropdown, arrow at the end
+          { const o = document.createElement('option'); o.value = 'pass'; o.textContent = 'Passphrase\u2026'; sel.append(o); }  // v1.0.254: the optional 25th word  // v1.0.253: opens the hidden wallet pop-up (js/wallet-ui.js)  // v1.0.121: the whole label is the dropdown
           sel.value = $('count').value;
-          wrap.append(sel); wrap.insertAdjacentHTML('afterbegin', '<svg class="a_chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
-          // v1.0.215: two lines, the word count on top and MNEMONIC under it, with the arrow beside both; the dropdown covers the whole block, so a tap anywhere on it opens the picker
+          wrap.append(sel);
+          // v1.0.215: two lines, the word count on top and MNEMONIC under it; the dropdown covers the whole block, so a tap anywhere on it opens the picker
           const col = document.createElement('span'); col.className = 'a_seedCol';
           const cnt = document.createElement('span'); cnt.className = 'a_seedCount';
           const w1 = document.createElement('span'); w1.className = 'a_seedWord1'; w1.textContent = 'Mnemonic';

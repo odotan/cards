@@ -54,7 +54,7 @@ static const char PAGE[] =
 "text-align:center;background:#C8D3EA;color:#1C2840;margin-top:12px;cursor:pointer}"
 "button:disabled{opacity:.5}input{display:none}progress{width:100%;height:14px;margin-top:12px}"
 "</style></head><body><main>"
-"<p><a href='/' style='color:#1C2840'>&larr; Puck</a></p><div class=card><h1>Update puck software</h1><p>This puck runs <b id=cur>v?</b>.</p>"
+"<p><a href='/' style='color:#1C2840'>Puck</a></p><div class=card><h1>Update puck software</h1><p>This puck runs <b id=cur>v?</b>.</p>"
 "<p>Choose the new <b>puck-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"

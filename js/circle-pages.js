@@ -51,8 +51,7 @@ window.CIRCLE_PAGES = function (api) {
     }
     const y = cy - R + T.dots_y * k(), g = T.dot_gap * k(), x0 = cx - (n - 1) / 2 * g, now = at.i - at.dx;
     x.fillStyle = ink; for (let i = 0; i < n; i++) { const near = Math.max(0, 1 - Math.abs(i - now)); x.globalAlpha = a0 * (.3 + .7 * near); x.beginPath(); x.arc(x0 + i * g, y, (T.dot_px + near) * k(), 0, Math.PI * 2); x.fill(); }
-    x.globalAlpha = a0; x.strokeStyle = ink; x.lineWidth = 2 * k(); x.lineCap = x.lineJoin = 'round'; const s = T.chevron_px * k();
-    for (const q of [-1, 1]) if (has(at.i + q)) { const ax = cx + q * ((n - 1) / 2 * g + 24 * k()); x.beginPath(); x.moveTo(ax - q * s / 2, y - s); x.lineTo(ax + q * s / 2, y); x.lineTo(ax - q * s / 2, y + s); x.stroke(); }
+    x.globalAlpha = a0;
   }
   function grab(a, b) {
     const { cx, R } = api.circle(); if (at.go) land(); const h = [[performance.now(), a]]; let on = false, x0 = a, y0 = b; const w = Math.min(api.edge(), R) * 1.1;

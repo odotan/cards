@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 451ea893d562b80dafe924cdfd6f14532f3f979474897863425a15b1c3d3da5f */
+/* SHA-256 of shared/menu.js: cccfc991e2e8d39db91a0658d287cd1e3a646f18a2f937a35c82940d4d29d7b7 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -9,7 +9,7 @@
 /* a look names a colour by its place in the shared order (Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo, Silver, Starlight), as the web app counts it;
    with the default palette on, that colour sits at this place on the puck */
 static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
-typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; } menu_look;      /* ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
+typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; } menu_look;      /* pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
@@ -26,8 +26,8 @@ static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1 }, { "make", "Make one", 0, 0 }, { "mine", "My colors", 1, 1 } };
 static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 8, MENU_I_settings }, { "display", "Display", 6, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
 #define MENU_SCREENS_N 12
-#define MENU_DOME_HOME "Welcome"   /* the bottom dome's message on Home */
-/* the screens without Back in the bottom arc (Home has its message), and why: */
+/* the screens without Back in the bottom arc and why: */
+/*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
 /*   mic_setup: First start: picking the microphone, with no screen before it. From Settings > Sound it has Back */
@@ -35,8 +35,8 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_
 /*   game: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
 /*   ipod: The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too */
-#define MENU_NO_BACK_N 7
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "splash", "screen_setup", "mic_setup", "restarting", "game", "sing", "ipod" };
+#define MENU_NO_BACK_N 8
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "restarting", "game", "sing", "ipod" };
 #define MENU_GAME_POPUP "Long press to exit"
 /* what the bottom arc calls the page Back leads to; Home is the two eyes */
 #define PAGE_CREATE "Create a wallet"

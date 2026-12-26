@@ -58,17 +58,21 @@ window.SHARED_MENU = {
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "bottom_arc": {
-  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows a message or a button. Home shows a message; every other screen shows Back as a left arrow. Coming back to a screen, it is already up.",
-  "home": {
-   "kind": "message",
-   "label": "Welcome"
-  },
+  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: the two eyes for Home, a page's name for any other, with no arrow (Ofir 2026-12-26 03:30). Home has none: his eyes say it is Home. Coming back to a screen, it is already up.",
   "default": {
    "kind": "back",
    "label": "Back"
   },
-  "rule": "Every screen has Back in its bottom arc, one screen back (Ofir 2026-12-25 08:21: 'virtually everything should have a back... the only reason it shouldn't have a back is if you started a process and you need to finish it'). Home shows its message instead. The only other screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
+  "rule": "Every screen has Back in its bottom arc, one screen back (Ofir 2026-12-25 08:21: 'virtually everything should have a back... the only reason it shouldn't have a back is if you started a process and you need to finish it'). The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
+   {
+    "id": "home",
+    "on": [
+     "puck",
+     "web"
+    ],
+    "why": "Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30)"
+   },
    {
     "id": "splash",
     "on": [
@@ -176,6 +180,7 @@ window.SHARED_MENU = {
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name (Ofir 2026-12-25 09:52: 'Let's toggle them from outside without needing to press to get inside'). key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
+ "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own (Ofir 2026-12-26 03:03: 'give me a setting for the domed screen', 'with the one time and three thing'). key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
  "screens": {
   "home": {
    "title": "Phrase to seed",

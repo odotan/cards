@@ -1,7 +1,7 @@
 /* walk12.c: walks every puck screen by real touches, and proves each has its way back (Ofir 2026-12-25 08:21:
    "virtually everything should have a back"). Every marble is tapped from Home down, as a finger does it, so what is
-   checked is what the board shows after the zoom, the pop and the rise. On each screen the bottom arc has to be up, its
-   arrow showing, and a tap on it has to lead away. Screens without one must be on shared/menu.js bottom_arc.no_back.
+   checked is what the board shows after the zoom, the pop and the rise. On each screen the bottom arc has to be up, with
+   where it leads showing, and a tap on it has to lead away. Screens without one must be on shared/menu.js bottom_arc.no_back.
    Build: as render12.c (mk12new.sh), with this file in its place. Exit code 1 if any screen fails. */
 #define main render_main
 #include "render12.c"
@@ -80,9 +80,9 @@ static void walk(char path[8][48], int d) {
     char up[8][160]; if (d >= 2) { char keep[160]; snprintf(keep, sizeof keep, "%s", sig()); for (int k = 0; k < d - 1; k++) { go_path(path, k + 1); snprintf(up[k], 160, "%s", sig()); } go_path(path, d); for (int k = 0; k < d - 1; k++) if (strcmp(parent, sig()) && !strcmp(up[k], sig())) { printf("--   %s goes back by itself\n", name); return; } }
     if (d && !strcmp(parent, sig())) { printf("--   %s stays on its screen\n", name); return; }
     char items[MM_MAX][48]; int n = 0; bool marbles = mm_scr == lv_screen_active();
-    if (marbles) for (int i = 0; i < mm_n; i++) if (!row_is_dome(&mm_items[i])) snprintf(items[n++], 48, "%s", mm_items[i].label);
+    if (marbles) for (int i = 0; i < mm_n; i++) if (!row_is_back(&mm_items[i])) snprintf(items[n++], 48, "%s", mm_items[i].label);
     char id[160]; snprintf(id, sizeof id, "%s", sig());
-    if (d) check(name, parent); else printf("%s Home: %s arc %s\n", arc_state() == 2 ? "ok  " : "BAD ", MENU_DOME_HOME, arc_state() == 2 ? "up" : "NOT UP");
+    if (d) check(name, parent); else { const bool ok = !arc_state() && must_ok("home"); if (!ok) bad++; printf("%s Home: %s\n", ok ? "ok  " : "BAD ", ok ? "no arc, on the list" : "AN ARC"); }
     for (int i = 0; i < seen_n; i++) if (!strcmp(seen[i], id)) return;
     if (seen_n < 200) snprintf(seen[seen_n++], 160, "%s", id);
     if (!marbles || d >= 6) return;

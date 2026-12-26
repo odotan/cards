@@ -28,7 +28,7 @@ o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; } menu_look;      /* ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; } menu_look;      /* pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
 for (const [key, s] of Object.entries(M.screens)) {
@@ -43,16 +43,16 @@ for (const [key, s] of Object.entries(M.screens)) {
     if (!/^[a-z_]+$/.test(i.id)) throw new Error('bad id ' + i.id);
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''} }`; }).join(', ') + ' };');
+    if (i.pick && !(i.pick.names.length <= 4 && i.r && i.pick.why)) throw new Error('a picker needs up to 4 names, r and why: ' + i.id);
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}, .why = ${q(i.pick.why)}` : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
 o.push(`#define MENU_SCREENS_N ${scr.length}`);
 const B = M.bottom_arc || M.bottom || {};   // Ofir 08:04: the dome is the bottom arc
-o.push(`#define MENU_DOME_HOME ${q((B.home && B.home.label) || 'Welcome')}   /* the bottom dome's message on Home */`);
 const NB = (B.no_back || []).filter(i => (i.on || []).includes('puck'));   // Ofir 2026-12-25 08:21: every other screen has Back
 if (!NB.length || !B.game_popup) throw new Error('no bottom_arc.no_back or game_popup in menu.js');
-o.push('/* the screens without Back in the bottom arc (Home has its message), and why: */');
+o.push('/* the screens without Back in the bottom arc and why: */');
 for (const i of NB) o.push(`/*   ${i.id}: ${i.why.replace(/\*\//g, '')} */`);
 o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);

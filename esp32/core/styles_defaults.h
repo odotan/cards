@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 10cbd3b24a74e8401ccccf38aa0191d07dd80d7a06288dfe7f82c52faec775a5 */
+/* SHA-256 of shared/styles.js: 5b2525c7509e08df25988cc00b15a20abb908470de1c29d56186c77a0a86aee7 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -31,7 +31,33 @@
 #define STY_OPEN_HOME_PX 130.000f
 #define STY_OPEN_GROW { 12.000f, 12.700f }
 #define STY_OPEN_SPLIT_MS { 650.000f, 1250.000f }
-#define STY_ADR_UP_Y -165   /* -0.915 of the circle's radius */
+#define STY_GLASS_FROM 0.8200f
+#define STY_GLASS_SHINE 0.9200f
+#define STY_GLASS_WIDTH 0.0350f
+#define STY_MARBLE_FROM 0.5000f
+#define STY_MARBLE_SHINE 0.8000f
+#define STY_MARBLE_WIDTH 0.1000f
+#define STY_COIN_FROM 0.5000f
+#define STY_COIN_SHINE 0.8000f
+#define STY_COIN_WIDTH 0.1000f
+#define STY_CURVE_STEEP 0.9700f
+#define STY_CURVE_UP 0.1700f
+#define STY_CURVE_TOP 0.9850f
+#define STY_CURVE_DEEPER 0.5000f
+#define STY_CURVE_RICH 0.3500f
+#define STY_CURVE_LEAST 0.0700f
+#define STY_CURVE_WARM 0.7000f
+#define STY_CURVE_TIGHT 5
+#define STY_CURVE_LIGHT_X -0.6000f
+#define STY_CURVE_LIGHT_Y -0.8000f
+#define STY_CURVE_DOWN 0.0600f
+#define STY_CURVE_DOWN_L 0.2400f
+#define STY_CURVE_STRENGTHS { 0.0000f, 0.3333f, 0.6667f, 1.0000f }
+#define STY_PDOT_Y -85   /* My colors: the palette's dots */
+#define STY_PDOT_R 5.40f
+#define STY_PDOT_ON 8.28f
+#define STY_PDOT_GAP 18.90f
+#define STY_PDOT_ROOM 216.00f
 #define STY_ADR_HEAD_Y -142   /* -0.79 of the circle's radius */
 #define STY_ADR_LOGO 22   /* 0.1222 of the circle's radius */
 #define STY_ADR_CODE_TOP -126   /* -0.7 of the circle's radius */
@@ -39,7 +65,6 @@
 #define STY_ADR_TEXT_Y 31   /* 0.17 of the circle's radius */
 #define STY_ADR_LINE3 19   /* 0.1056 of the circle's radius */
 #define STY_ADR_LINE4 16   /* 0.0889 of the circle's radius */
-#define STY_ADR_DOWN_Y 101   /* 0.56 of the circle's radius */
 #define STY_ADR_MARBLE_R 21   /* 0.1167 of the circle's radius */
 #define STY_ADR_PAGE 270   /* 1.5 of the circle's radius */
 #define STY_ADR_TURN_AT 0.20f
@@ -87,6 +112,11 @@
 #define STY_PICKER_GAP 9
 #define STY_PICKER_OFF 28
 #define STY_PICKER_ON 37
+#define STY_PICK_STEP 29
+#define STY_PICK_SIZE 28
+#define STY_PICK_NAME_Y -0.360f
+#define STY_PICK_Y 0.140f
+#define STY_PICK_WHY_Y 0.160f
 #define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck's Montserrat has no multiplication sign) */
 #define STY_PICKER_ON_BG 0x5A5F6A   /* the grey circle of the chosen number (Ofir 2026-12-24 22:16); its writing is the screen's own light, never white */
 #define STY_PICKER_ON_OPA 204
@@ -101,11 +131,9 @@
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */
 #define STY_DOME_FADE_TO 1.000f
 #define STY_DOME_WORD_PX 14   /* its message */
-#define STY_DOME_GAP_PX 8   /* between the arrow and the name of the page it leads to */
 #define STY_DOME_SPLIT 22   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */
 #define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
-#define STY_DOME_ARROW_PX 12   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */
-#define STY_DOME_ARROW_STROKE 2
+#define STY_DOME_EYES_PX 19   /* how high the two eyes are that stand for Home */
 #define STY_ZOOM_OPEN_MS 330   /* a tapped marble grows into its screen */
 #define STY_ZOOM_BACK_MS 560   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
 #define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */

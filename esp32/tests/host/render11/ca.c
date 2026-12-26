@@ -8,7 +8,7 @@ int main(void){ start(); uint8_t seed[64]; seed_from_words("abandon abandon aban
  drag(180,250,180,235,60,false); drag(180,235,180,190,60,true); run(1200); say("a quick flick up",3);
  drag(180,120,180,220,200,true); run(1200); say("swiped down",2); drag(180,120,180,220,200,true); run(1200); say("again",1); drag(180,120,180,220,200,true); run(1200); say("at #1, stays",1);
  drag(120,150,240,155,200,true); run(1200); say("sideways does nothing",1);
- tapat(180,180+STY_ADR_DOWN_Y,1200); say("tap on the arrow",2); tapat(180,180+STY_ADR_UP_Y,1200); say("tap on the arrow up",1);
+ tapat(180,281,1200); say("a tap turns nothing: no arrows",1);
  tapat(180,130,600); say("tap on the code: nothing",1); shot0("ca4"); drag(180,250,180,150,200,true); run(1200); say("up",2);
  tapat(mm[0].x,mm[0].y,1500); shot0("ca9"); tapat(180,336,1500); say("back from the question",2); shot0("ca10");
  tapat(180,336,2500); printf("screen gone: %s, %d bad\n",ap_scr?"no":"yes",bad); return bad; }

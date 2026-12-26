@@ -26,9 +26,9 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #step{flex-wrap:nowrap}#step button{font-size:26px;line-height:1;padding:0 0 4px}#cname{width:200px}
 #dots{display:grid;grid-template-columns:repeat(9,34px);gap:4px;justify-content:center}#dots button{min-width:0;min-height:0;width:34px;height:34px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}#dots button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;transform:scale(.8)}
 </style></head><body><main>
-<p id="ver">Version 3, updated Dec 26, @@. New: each screen is shaded in its own color, lighter at the upper left, deeper at the lower right.</p>
+<p id="ver">Version 3, updated Dec 26, 3:15 AM. New: every color is shaded in its own tones, so light screens bulge too, and marbles and coins get the dome.</p>
 <h1>Domed screen</h1>
-<p>Drag the marbles. The shading stays still, like a clear cover.</p>
+<p>Drag the marbles. Tap a coin to turn its colors round.</p>
 <div id="s" class="puck"><canvas id="c" role="img"></canvas></div>
 <div class="row" id="strength" role="group" aria-label="How domed"></div>
 <p id="say" aria-live="polite"></p>
@@ -85,10 +85,11 @@ function under(c,byte,x,y){if(!byte)return c;                                   
  let v=Math.imul((c|c<<16)&SPREAD,32-n)+Math.imul((t|t<<16)&SPREAD,n)+(b|b<<11|b<<21);v=(v>>>5)&SPREAD;return(v|v>>>16)&0xFFFF}
 
 // ---------- the web app: after each circle is filled, the same curve is laid over it in that circle's two tones; writing goes on top, untouched
-const sheets=new Map(),W2=720;
+const sheets=new Map(),W2=540;let bend=null; // bend: the curve, worked out once; a sheet for one more color then takes a few milliseconds
+function field(){if(!bend){bend=new Float32Array(W2*W2);for(let y=0,i=0;y<W2;y++)for(let x=0;x<W2;x++)bend[i++]=curve((x+.5)/W2*2-1,(y+.5)/W2*2-1)}return bend}
 function sheet(k,col){const key=k+col;if(sheets.has(key))return sheets.get(key);const v=document.createElement('canvas');v.width=v.height=W2;const g=v.getContext('2d'),I=g.createImageData(W2,W2),c=hex(col),T=[tone(c,-1),tone(c,1)];
- for(let y=0,i=0;y<W2;y++)for(let x=0;x<W2;x++,i+=4){const q=curve((x+.5)/W2*2-1,(y+.5)/W2*2-1)*DOME.strengths[k];if(!q)continue;const t=T[q>0?1:0];I.data[i]=t[0];I.data[i+1]=t[1];I.data[i+2]=t[2];I.data[i+3]=Math.floor(255*Math.abs(q)+(BAYER[y&7][x&7]+.5)/64)}
- g.putImageData(I,0,0);if(sheets.size>11)sheets.delete(sheets.keys().next().value);sheets.set(key,v);return v}
+ for(let y=0,i=0;y<W2;y++)for(let x=0;x<W2;x++,i+=4){const q=field()[i>>2]*DOME.strengths[k];if(!q)continue;const t=T[q>0?1:0];I.data[i]=t[0];I.data[i+1]=t[1];I.data[i+2]=t[2];I.data[i+3]=Math.floor(255*Math.abs(q)+(BAYER[y&7][x&7]+.5)/64)}
+ g.putImageData(I,0,0);if(sheets.size>40)sheets.delete(sheets.keys().next().value);sheets.set(key,v);return v}
 // ---------- a marble or a coin: one ready picture for its size and color, the same on the puck and the web. Its logo or words go on top, in
 // their own ink; when it rolls, only they turn, so the light stays at the upper left.
 const balls=new Map();
@@ -187,7 +188,7 @@ let shown='';
 function go2(d){const L=listOf(now);recolor(now,(at0[now]+d+L.length)%L.length);refresh()}
 function dots(){const L=listOf(now),i=at0[now],pal=L[i][0],box=el('dots');el('cname').textContent=L[i][1];if(shown!==pal+now){shown=pal+now;box.textContent='';L.forEach((q,j)=>{if(q[0]!==pal)return;const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',q[1]);b.style.cssText='--c:'+q[2];b.at=j;b.onclick=()=>{recolor(now,j);refresh()};box.append(b)})}[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.at===i))}
 pick('strength',DOME.strengths.map((s,i)=>[i,i?String(i):'Off',i?i+'×':'Off']),()=>k,v=>{k=v;flat=false});
-pick('screen',Object.keys(SCREENS).map(n=>[n,n]),()=>now,v=>{now=v;held=null});
+pick('screen',['Home','Settings','Coins','Address'].map(n=>[n,n]),()=>now,v=>{now=v;held=null});
 pick('view',[[true,'On the puck'],[false,'Web app']],()=>puck,v=>{puck=v});
 el('prev').onclick=()=>go2(-1);el('next').onclick=()=>go2(1);
 el('flat').onclick=()=>{flat=!flat;refresh()};

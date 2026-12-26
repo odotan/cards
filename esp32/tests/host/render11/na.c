@@ -1,0 +1,10 @@
+#include "pvh.c"
+static int bad; static void ok(const char *n, bool c){ if(!c) bad++; printf("%s %s\n", c?"ok ":"BAD", n); }
+static void swipe(int x0,int y0,int x1,int y1){ ft_x=x0; ft_y=y0; ft_down=true; run(60); for(int i=1;i<=6;i++){ ft_x=x0+(x1-x0)*i/6; ft_y=y0+(y1-y0)*i/6; run(17);} ft_down=false; run(60);} 
+static bool sign(lv_obj_t *o){ if(lv_obj_check_type(o,&lv_label_class)){ const char *t=lv_label_get_text(o); if(strstr(t,LV_SYMBOL_LEFT)||strstr(t,LV_SYMBOL_RIGHT)||strstr(t,LV_SYMBOL_UP)||strstr(t,LV_SYMBOL_DOWN)) return true; } for(uint32_t i=0;i<lv_obj_get_child_count(o);i++) if(sign(lv_obj_get_child(o,i))) return true; return false; }
+int main(void){ start(); screen_home(); run(3500); shot0("na-home"); bool arc=false, in=true, eyes=true; for(int i=0;i<mm_n;i++){ arc|=mm[i].home; float dx=mm[i].x-180, dy=mm[i].y-180; in&=sqrtf(dx*dx+dy*dy)+mm[i].r<181; eyes&=mm[i].y-mm[i].r>62; printf("%s %.0f %.0f %.0f\n",mm_items[i].label,mm[i].x,mm[i].y,mm[i].r);} ok("no arc on Home",!arc); ok("all inside",in); ok("eyes clear",eyes);
+ swipe(250,120,120,120); run(1500); ok("Home: a swipe opens Settings", mm_items!=home_items); 
+ menu_arg=0; screen_colours(NULL); run(2500); mine_open(NULL); run(900); shot0("na-myc"); ok("no signs",!sign(lv_screen_active())); swipe(180,170,90,170); run(200); ok("2",myc_i==1); swipe(280,150,210,150); run(200); ok("3",myc_i==2); swipe(140,170,230,170); run(200); ok("2 again",myc_i==1); int x=180+(int)lrintf((5-(pal_n-1)/2.0f)*myc_gap()); swipe(x,95,x,95); run(300); ok("dot 6",myc_i==5); shot0("na-myc2"); while(pal_n<PAL_MAX){ int n=pal_n; myc_add(NULL); run(200); if(pal_n==n) break; } run(500); shot0("na-myc3");
+ screen_wheel(NULL); run(900); shot0("na-ipod"); ok("no signs",!sign(lv_screen_active()));
+ addr_coin=0; menu_arg=0; screen_address(NULL); run(2500); shot0("na-addr"); ok("no signs",!sign(lv_screen_active())); int a=addr_index; swipe(180,250,180,120); run(800); ok("next address",addr_index==a+1); swipe(180,120,180,250); run(800); ok("the one before",addr_index==a);
+ screen_settings(NULL); run(3000); shot0("na-set"); printf("%d bad\n",bad); return 0; }

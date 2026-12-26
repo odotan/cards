@@ -1,26 +1,45 @@
-# Domed screen: numbers for the build (a setting: Ofir 2026-12-26 03:03)
+# The dome: numbers for the build (version 3, 2026-12-26 03:15)
 
-Preview: docs/dome-preview.html. All formulas are its `dome()`, `cover()`, `under()` (puck) and `sheet()` (web); copy them.
+Replaces version 2, whose black-and-white shading looked hollow on light screens (Ofir 03:05). Preview: docs/dome-preview.html.
+Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `ball()` (marbles and coins, both), `sheet()` and `lay()` (web glass). All numbers are in its `DOME`.
 
-- The setting: Off, 1×, 2×, 3× in the app's picker, starts on 2×, rim only. Below, Gentle is 1×, Medium 2×, Strong 3×. Lengths are parts of the circle's radius, so web and puck share them (a "dome" entry in shared/styles.js).
-- Rim only: the curve starts at 0.82 (an address code's corners reach 0.81), shine at 0.92, 0.035 wide. Further in: 0.50, 0.84, 0.095, dark x 0.82.
-- Dark / light: Gentle 0.32 / 0.08, Medium 0.64 / 0.15, Strong 0.95 / 0.21. Medium takes at most 42% of the color at the very rim (lower right) and adds at most 15% light (upper left).
-- Curve: t = (r - from) / (1 - from); dark x (1 - sqrt(1 - (0.97 t)^2)), 30% less on the side toward the light (-0.6, -0.8).
-- Setting: Flat look on = no dome, whatever the strength is set to.
-- Codes: rim only never touches an address code. Full-screen codes (Watch key, signed payment, sound key: QR_PX 254) have corners at the rim itself: no dome there. "Further in" must go back to rim only on any screen with a code.
+- Setting: Off, 1x, 2x, 3x, starts on 2x. It goes for the glass, all marbles and the coins together. Flat look on = no dome anywhere. Off = today's look, today's soft shade on marbles included; 1x to 3x replace that shade.
 
-## Puck
-- One still picture, one byte a pixel (5 bits dark, 3 bits light), 129,600 bytes in PSRAM, worked out once and again only when the strength changes. An 8x8 dot pattern is worked into it, so no bands in 16-bit color.
-- Don't make it an LVGL image on the top layer: LVGL would mix it again over everything that moves. Lay it on in display.c flush(), on the strip in internal memory, before it is swapped or turned: UPRIGHT and QUARTER on px at area a. ANY_ANGLE draws into a frame that is kept, so there lay it on in send_turned() on the pixel read from frame[sy, sx], never in the frame, or it would darken again each time.
-- Each pixel: one multiply and one add for all three colors (SPREAD 0x07E0F81F). Keep first and last touched x per row and skip the middle: rim only touches 26% of the glass (26,537 pixels), further in 61%.
-- Cost, estimated at 15 to 20 clock ticks a pixel and not timed on the board: rim only about 2 ms when the whole screen changes, well under 1 ms while a few marbles move, of a 16 ms frame; further in about 4 to 5 ms. Check with About's frame times.
-- Changing the strength or Flat look: redraw the whole screen once.
+## 1. The curve: which way the surface turns (one number, -1 to 1)
+- Lengths are parts of the radius. Light from (-0.6, -0.8). face = 1 toward the light, -1 away from it.
+- u = 0.97 (r - from) / (1 - from); round = (1 - sqrt(1 - u^2)) / (1 - sqrt(1 - 0.97^2)).
+- curve = shine ring exp(-((r - shine) / width)^2) x max(0, face)^5 x min(1, 4u), minus round x (1 - face) / 2.
+- So the side toward the light is never darkened. That dark band at the upper left is what made light screens look hollow.
+- Glass: from 0.82, shine 0.92, width 0.035. Marbles and coins, any size: from 0.50, shine 0.80, width 0.10.
+- Strength: x 1/3, 2/3, 1.
 
-## Web
-- The same dome as one see-through picture over the circle (drawImage), made once per size and strength.
-- The dome belongs to the glass: it stays still while marbles, screens and the zoom move under it. Zoomed out, it stays on the circle's edge.
+## 2. The color rule: two tones for any color, both its own
+- In OKLab. Light tone: lightness + 0.17, never above 0.985. Deep tone: lightness - (0.06 + 0.24 x its lightness), and half of what the light tone could not reach comes off as well.
+- The deep tone keeps its color: chroma x (1 + 0.35 L), at least 0.07 or five times its own on light colors, leaning toward its strongest part (power 0.7). Exact code in `tone()`.
+- A point's color = mix(own color, light tone if curve > 0 or deep tone if curve < 0, |curve| x strength).
+- No black over colors and no plain white. A coin that is officially white or black stays so in its middle.
+- Compared on light screens: light all round the rim looks like a glow, not a dome, and vanishes on near-white coin screens. Light toward the light and deep away from it looks round on all.
+
+## 3. Puck, the glass (display.c, on each strip as now)
+- Map: one byte a pixel, top bit = toward the light, low 7 bits = 0 to 32 of 32. 129,600 bytes, made again when the strength changes. Dots as before.
+- Two tables, light and deep tone of each of the 65,536 colors: 262,144 bytes. Make them in the build and keep them in flash, or copy to PSRAM at start. Every pixel is shaded in the color under it, so arc, marbles and a circle sliding in are each right with nothing else to do.
+- A pixel: v = c x (32 - n) + tone x n + dots, all three colors at once: one lookup, two multiplies. Colors repeat, so keep the last color and its tone at hand.
+- 25% of the glass is touched (24,998 pixels). Estimate at 25 to 30 ticks: about 3 ms when the whole screen changes, about 1 ms or less when a few marbles move. Not timed on the board.
+- ANY_ANGLE: in send_turned(), never in the kept frame. Full-screen codes: no dome.
+
+## 4. Puck, marbles and coins: one ready picture for each size, color and strength
+- RGB565A8, made from the curve and the two tones with the 8 by 8 dots, 3 x (2r)^2 bytes: radius 26: 8 KB, 37: 16 KB, 43: 22 KB, 56: 38 KB, 75: 68 KB. Settings about 140 KB, all 16 coins about 130 KB (twice that with inverses), in PSRAM.
+- Make them before the screen opens: about 4 ms for radius 75, 8 ms for all of Settings or all 16 coins (estimate, 40 ticks a pixel). Coins: make the inverse only when tapped.
+- Drawing one is a plain picture copy in place of today's fade with a round edge, so a moving marble costs about the same as today.
+- Work the curve out once at radius 128 and read it scaled, if making them takes too long.
+- The logo and words are drawn on top in their exact ink. A rolling coin turns only its logo layer; the picture under it stays, so the light stays at the upper left.
+
+## 5. Web
+- Marbles and coins: `ball()` in canvas pixels, kept by size, color and strength; the shadow under them stays.
+- Glass: after each circle is filled (screen, marble, arc), `lay()` puts the curve over it in that circle's tones, clipped to it; then its writing. A sheet per color, 540 px, kept.
 
 ## Checked on the preview's own code
-- Every pixel of the address code and 4 px round it is unchanged at every strength; the code reads at all of them, puck and web.
-- Writing against its ground: 5.1 to 1 or better at the rim, 4.5 to 1 at worst with Strong, further in.
-- 8x8 averages stay within 2 of 255 of the exact curve on four colors, so no bands.
+- 83 colors: all five ready palettes, light and dark, and the 16 coins' address screens; coins also normal and inverse. On each, the lit side is plainly lighter than the deep side.
+- Address codes: not one pixel changed at any strength or on any coin.
+- Writing near the rim keeps at least 86% of its contrast at 2x, 80% at 3x. On marbles and coins 75% and 65% at the worst corner of a logo.
+- No bands: 8 by 8 averages within 5 of 255 of the exact curve.

@@ -11,15 +11,19 @@ body{margin:0;padding:0 0 45vh;background:var(--bg);color:var(--ink);font:500 16
 #news{margin:0;height:45vh;padding:14px 16px 0;font-size:14px;text-align:center;text-wrap:balance}
 canvas{display:block;width:100vw;max-width:460px;height:100vw;max-height:460px;margin:0 auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:12px 16px 0}
+/* the app's picker: plain numbers, the one on is bigger, with a mark, in a gray circle */
+.pick{align-items:center;gap:6px}.pick button{padding:0;width:44px;font-size:14px;border-radius:50%}.pick.words button{width:auto;padding:0 14px;border-radius:22px}
 h2{margin:55vh 16px 12px;font-size:16px;font-weight:600;text-align:center}
 iframe{display:block;width:100%;max-width:460px;height:calc(min(100vw,460px) + 72px);margin:0 auto;border:0}
 button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer}
-button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
-<p id="news">Version 5, Dec 26 at 03:11. New: every arrow points to where its circle is.</p>
+<p id="news">Version 12, Dec 26 at 03:42. New: Edge, under Dome, makes the coins look thinner or thicker.</p>
 <canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas>
 <div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
+<div class="row pick" id="dome" role="group" aria-label="Dome"><span>Dome</span></div>
+<div class="row pick words" id="rim" role="group" aria-label="Edge"><span>Edge</span></div>
 <h2>The drawer from before</h2>
 <iframe src="drawer.html" title="The version before: a drawer at the top" loading="lazy"></iframe>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -69,28 +73,38 @@ const $ = i => document.getElementById(i), cv = $('c'), x = cv.getContext('2d'),
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => { a = rgb(a); b = rgb(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), near = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
 
-let S = 100, W = 0, hold = 0, go = 0, open = false, drag = null, view = null, demo = null, touched = false, now = 0;
+let dots = 1, S = 100, W = 0, hold = 0, go = 0, open = false, drag = null, view = null, demo = null, touched = false, now = 0;
 // turns: a marble that spins and rolls, with what is on it. An option of any marble, off unless asked for; every coin asks for it
 const all = COINS.map((c, i) => ({ ...c, size: 1 + Math.random() * .5, turns: true, out: true, i, r: .02, a: 0, w: 0, vx: 0, vy: 0, x: 0, y: 0, lit: 0 }));
 const outs = () => all.filter(b => b.out), ins = () => all.filter(b => !b.out).sort((a, b) => a.at - b.at);
-const MAIN = {}, ABOVE = { above: true }, wake = (w = MAIN) => { w.settled = 0; w.calm = 0; w.asleep = false; }; wake(ABOVE);   // the two circles marbles lie in, each with its own coins in its own lengths
+const MAIN = { in: 1 }, ABOVE = { above: true, in: 0 }, wake = (w = MAIN) => { w.settled = 0; w.calm = 0; w.asleep = false; }; wake(ABOVE);   // the two circles marbles lie in, each with its own coins in its own lengths
 const baseIn = () => Math.min(.17, Math.sqrt(.375 / Math.max(1, ins().length)) / 1.25);
 const base = () => Math.min(.21, Math.sqrt(.375 / Math.max(1, outs().length)) / 1.25);   // the fewer there are, the bigger, always 1 to 1.5 of each other
 function scatter() { outs().forEach((b, i) => { const q = i * 2.4, d = .13 * Math.sqrt(i) ; b.x = Math.cos(q) * d; b.y = Math.sin(q) * d * .8 + .02; b.a = 0; b.w = 0; b.vx = b.vy = 0; b.r = .03; }); wake(); }
 
 /* ---------- two circles in one space ----------
    Removed coins is a whole circle above this one. They overlap by the same arc as everywhere: whichever you are in has radius 1 and the
-   other ARC.r, their middles always APART, so each sees the other as the shared arc. go is the way up, 0 to 1: the two only trade sizes. */
+   other ARC.r, their middles always APART, so each sees the other as the shared arc. go is the way up, 0 to 1.
+   A move has two parts (Ofir 2026-12-26 03:14): in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
+   covers the screen do the arcs of its neighbors push themselves in, each from its own side, in ARCS seconds. */
 const APART = ARC.top + ARC.r, HELD = .14;   // while a coin is held, the other circle comes HELD nearer
-const U = { y: -APART, r: ARC.r }, M = { y: 0, r: 1 };
-function travel() { const t = ease(go), h = ease(hold) * HELD; U.y = -APART * (1 - t) + h * (1 - t); U.r = ARC.r + (1 - ARC.r) * t; M.y = APART * t - h * t; M.r = 1 + (ARC.r - 1) * t; }
+const LAPSE = ARC.r - 1, U = { y: -APART, r: ARC.r }, M = { y: 0, r: 1 };
+const TRIP = 1.6, ARCS = .4, LAP = 1 + ARC.r - APART;   // LAP: how far a neighbor reaches into the screen, which is its arc
+const away = w => (1 - ease(w.in)) * LAP;   // how far the arcs of a screen still are from their place
+const V = { y: 0, r: 1 };   // a coin's address screen, on its way out
+const moving = () => go > 0 && go < 1 || !!view && !!view.back, trip = () => view && view.back ? view.k : open ? go : 1 - go;   // trip: how far the move is, 0 to 1
+function travel() {
+  const h = ease(hold) * HELD, p = trip(), [on, off, side, w] = open ? [U, M, -1, ABOVE] : [M, view && view.back ? V : U, 1, MAIN]; if (off === V) { U.y = -APART - LAP; U.r = ARC.r; }   // on: the circle you are going to, or in; side: where it comes from
+  if (moving()) { const e = ease(p); on.y = side * APART * (1 - e); on.r = ARC.r - LAPSE * e; off.r = 1 + LAPSE * e; off.y = on.y - side * (on.r + off.r - LAP * (1 - ease(clamp(p / .4, 0, 1)))); }   // the lap closes first, then the one pushes the other
+  else { on.y = 0; on.r = 1; off.r = ARC.r; off.y = -side * (APART + away(w) - h); }
+}
 const over = (c, b) => Math.hypot(b.x, b.y - c.y) < c.r + b.r * .6;   // a coin you let go, over the arc of circle c
 function cross(b, out) { const a = b.out ? M : U, c = out ? M : U, k = a.r / c.r; b.x *= k; b.y = (b.y * a.r + a.y - c.y) / c.r; b.r *= k; b.vx *= k; b.vy *= k; b.out = out; }   // from one circle into the other, at the same spot of the space
 // Where the removed coins stay while you are not up there: high in their circle, out of sight. As it comes nearer, the lower edges of the first four show at the top of the arc
 const SLOTS = [[-.14, .055], [.17, .035], [-.33, .04], [.34, .05]];   // where across, and how much shows, in their circle's lengths
 const sight = u => (-Math.sqrt(1 - Math.min(1, (u * ARC.r) ** 2)) + APART - HELD) / ARC.r;   // how low in their circle this screen's top edge is, with a coin held
-function place(dt) {
-  ins().forEach((b, k) => { if (b.rise > 0) b.rise -= dt; if (open || go > 0 && b.r > 0 && go > .6) return;
+function place(dt) {   // dt big: at once, while their circle is out of sight
+  ins().forEach((b, k) => { if (b.rise > 0) b.rise -= dt; if (open || go > 0) return;
     const q = SLOTS[k], j = k - 4, tx = q ? q[0] : (j % 5 - 2) * .3 + (j % 3 - 1) * .04, ty = q ? sight(q[0]) + q[1] - b.r : .24 - Math.floor(j / 5) * .32 + (j % 2) * .05;
     b.x = near(b.x, tx, 7, dt); b.y = near(b.y, ty, 7, dt); b.r = near(b.r, baseIn() * b.size, 9, dt); b.vx = b.vy = b.w = 0; });
 }
@@ -111,6 +125,7 @@ function meet(a, c, nx, ny, fixedA, fixedC, slow) {
   if (c) { c.vx += f * tx * ic; c.vy += f * ty * ic; if (c.turns) c.w -= 2 * f * ic / c.r; }
 }
 function step(M, held, w) {
+  const off = away(w);   // the arcs, wherever they are on their way in: they nudge what lies there
   const late = w.settled / FALL, slow = 2.5 * G * H + Math.sqrt(2 * G * REST_HOP), rub = Math.exp(-(DRAG / FALL * .5 + (held || late < 2 ? 0 : SETTLE[late < 3 ? 0 : 1] + clamp((late - 2) * 14, 0, 60))) * H), rest = Math.exp(-(held ? 6 : clamp((late - .8) * 25, 0, 70)) * H);   // rest: a turning marble rolls to a stop, and stays there
   for (const b of M) { if (b === held) continue;
     if (b.touch) { b.vx *= rub; b.vy *= rub; b.w *= rub * rest; } b.touch = false;
@@ -123,9 +138,9 @@ function step(M, held, w) {
       meet(a, c, nx, ny, fa, fc, slow); }
     for (const b of M) { if (b === held) continue;
       const d = Math.hypot(b.x, b.y) || 1e-4, lim = 1 - b.r - EDGE; if (d > lim && !(b.fall > 0 && b.y < 0)) { const nx = b.x / d, ny = b.y / d; b.x = nx * lim; b.y = ny * lim; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
-            const ay = b.y - (ARC.top + ARC.r), ad = Math.hypot(b.x, ay), m = ARC.r + b.r + GAP; if (ad < m) { const nx = -b.x / ad, ny = -ay / ad; b.x = -nx * m; b.y = ARC.top + ARC.r - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
+            const ay = b.y - (ARC.top + ARC.r + off), ad = Math.hypot(b.x, ay), m = ARC.r + b.r + GAP; if (ad < m) { const nx = -b.x / ad, ny = -ay / ad; b.x = -nx * m; b.y = ARC.top + ARC.r + off - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
       if (w.above) continue;   // nothing above that circle
-      const ty = b.y + ARC.top + ARC.r, td = Math.hypot(b.x, ty); if (td < m) { if (b.aimed) continue; if (b.fall > 0) continue; const nx = -b.x / td, ny = -ty / td; b.x = -nx * m; b.y = -ARC.top - ARC.r - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); } }
+      const ty = b.y + ARC.top + ARC.r + off, td = Math.hypot(b.x, ty); if (td < m) { if (b.aimed) continue; if (b.fall > 0) continue; const nx = -b.x / td, ny = -ty / td; b.x = -nx * m; b.y = -ARC.top - ARC.r - off - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); } }
   }
 }
 function world(dt, w) {
@@ -144,6 +159,50 @@ function show(dt) {
   demo.t += dt; const { b, t } = demo, k = ease(clamp(t / .9, 0, 1)); b.x = demo.x * (1 - k); b.y = demo.y + (-.66 - demo.y) * k; b.vx = b.vy = 0; b.w = 0; b.a = near(b.a, .5, 3, dt); if (t > 1.6) { demo = null; wake(); }
 }
 
+/* ---------- the dome (docs/dome-build.md version 3; DOME to tone() are its own code) ----------
+   Coins curve from half way out, the screen from 0.82, each in two tones of its own color, lit from the upper left. */
+const DOME={
+ glass:{from:.82,shine:.92,width:.035},
+ marble:{from:.5,shine:.8,width:.1},
+ steep:.97,                     // how far round the curve goes at the rim: 1 would be a whole half ball
+ light:[-.6,-.8],               // where the light comes from, as on the marbles
+ tight:5,                       // how short the shine is along the rim
+ up:.17,down:[.06,.24],         // how much lighter and deeper than itself a color can get, in OKLab lightness; down grows with the color's own lightness
+ top:.985,deeper:.5,            // no color gets lighter than top, so none turns plain white; what is missing there makes its deep tone deeper, by this much
+ rich:.35,                      // a deep tone keeps this much more of its color, so that it looks like the same color in shade and not like black over it
+ least:.07,                    // and on a light color at least this much color, or five times its own, so that a very pale one doesn't turn gray
+ warm:.7,                       // and leans this much toward its own strongest part: orange goes to burnt orange, not to olive
+ strengths:[0,1/3,2/3,1]};
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function curve(x,y,G=DOME.glass){const L=Math.hypot(x,y),r=Math.min(1,L),D=DOME;if(r<=G.from)return 0;
+ const u=(r-G.from)/(1-G.from)*D.steep,round=(1-Math.sqrt(1-u*u))/(1-Math.sqrt(1-D.steep**2)),face=(x*D.light[0]+y*D.light[1])/L; // face: 1 toward the light, -1 away from it
+ return Math.exp(-(((r-G.shine)/G.width)**2))*Math.max(0,face)**D.tight*cl(u*4)-round*(1-face)/2}
+// the two tones of a color, both its own: tone(rgb, 1) where the glass turns toward the light, tone(rgb, -1) where it turns away
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,unlin=v=>255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+function lab(c){const [r,g,b]=c.map(lin),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037573*b*k)**3,m=(L-.1055613458*a*k-.0638541728*b*k)**3,s=(L-.0894841775*a*k-1.291485548*b*k)**3,q=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(k<=0||q.every(v=>v>-1e-4&&v<1.0001))return q.map(v=>unlin(cl(v)))}}
+function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
+ if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
+ const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
+// How wide a coin's rounded edge is, as a share of its width in from the rim (Ofir 2026-12-26 03:39). The flat middle keeps the coin's own color; the shine keeps its place in the edge, two fifths in from the rim, at every width
+const RIMS = [['Thin', 1 / 20], ['Medium', 1 / 10], ['Thick', 1 / 4]], rounded = share => { const w = 2 * share; return { from: 1 - w, shine: 1 - .4 * w, width: .2 * w }; };   // Thick is DOME.marble
+let dome = 2, rim = 1; const pics = new Map();
+function soft(u, w, D, n, m) { if (m < 2 || Math.hypot(u, w) < D.from - 3 / n) return curve(u, w, D); let k = 0; for (let i = 0; i < m * m; i++) k += curve(u + ((i % m + .5) / m - .5) * 2 / n, w + ((Math.floor(i / m) + .5) / m - .5) * 2 / n, D); return k / m / m; }   // the light over a whole dot, not at its middle: a thin edge is only a dot or two wide
+// one ready picture for a color: whole is a marble, color and all; otherwise only the two tones, see-through, to lay over a screen's color
+function pic(col, whole, n = 720) {   // n: how many dots across it is made
+  const key = col + dome + whole + n + (whole ? rim : ''); if (pics.has(key)) return pics.get(key);
+  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), c = rgb(col), T = [tone(c, -1), tone(c, 1)], D = whole ? rounded(RIMS[rim][1]) : DOME.glass;
+  for (let y = 0, i = 0; y < n; y++) for (let q = 0; q < n; q++, i += 4) { const u = (q + .5) / n * 2 - 1, w = (y + .5) / n * 2 - 1, k = soft(u, w, D, n, whole ? n > 128 ? 2 : 3 : 1) * DOME.strengths[dome], t = T[k > 0 ? 1 : 0], a = Math.abs(k), rnd = (q * 7 + y * 13) % 16 / 16;
+    for (let e = 0; e < 3; e++) I.data[i + e] = whole ? Math.floor(lerp(c[e], t[e], a) + rnd) : t[e]; I.data[i + 3] = Math.floor((whole ? 255 : 255 * a + rnd * (a > 0)) * cl((1 - Math.hypot(u, w)) * n / 2 + .5)); }   // nothing past the edge
+  g.putImageData(I, 0, 0); if (pics.size > 160) pics.delete(pics.keys().next().value); pics.set(key, v); return v;
+}
+function marble(r, col) {   // made at one to two times the size it is drawn, so that a thin edge stays smooth on a small coin too
+  if (!dome) return disc(0, 0, r, col); const n = Math.min(256, 2 ** Math.ceil(Math.log2(Math.max(16, 2 * r * S * dots)))); x.drawImage(pic(col, true, n), -r * S, -r * S, 2 * r * S, 2 * r * S);
+}
+function glass(col, a = 1) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
+
 /* ---------- drawing ---------- */
 const paths = {}; for (const id in ART) if (ART[id].ops) paths[id] = ART[id].ops.map(([d, w]) => [new Path2D(d), w]);
 const disc = (cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx * S, cy * S, r * S, 0, 7); x.fill(); };
@@ -154,29 +213,32 @@ function logo(id, cx, cy, size, c) {
   for (const [p, w] of paths[id]) if (w) { x.lineWidth = w; x.stroke(p); } else x.fill(p, 'evenodd'); x.restore();
 }
 function coin(b) {
-  const c = mix(b.fill, b.inverse_fill, b.lit), i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
-  x.save(); x.translate(b.x * S, b.y * S); if (b.turns) x.rotate(b.a); disc(0, 0, b.r, c); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
+  const i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
+  x.save(); x.translate(b.x * S, b.y * S); const g = x.globalAlpha; if (b.lit < 1) marble(b.r, b.fill); if (b.lit > 0) { x.globalAlpha = g * b.lit; marble(b.r, b.inverse_fill); x.globalAlpha = g; }
+  if (b.turns) x.rotate(b.a); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
-// The arrow beside a circle's name points to where that circle is: at is its middle seen from the middle of the one you are in. TOWARD 1: to the circle itself; -1: the way your finger swipes to bring it in. This is the only place a direction comes from
-const TOWARD = 1, BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r];
-function arrow(cx, cy, t, c, at, px = .08) {
-  x.font = '600 ' + px * S + 'px Inter, system-ui, sans-serif'; const w = x.measureText(t).width / S, h = .043 * px / .08, dir = Math.atan2(at[1] * TOWARD, at[0] * TOWARD), l = cx - (w + .14) / 2;
-  x.save(); x.translate((l + h) * S, cy * S); x.rotate(dir); x.strokeStyle = c; x.lineWidth = 2.6 / 195 * S; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(-h / 2 * S, -h * S); x.lineTo(h / 2 * S, 0); x.lineTo(-h / 2 * S, h * S); x.stroke(); x.restore(); word(t, l + .14 + w / 2, cy, px, c);
-}
+// A circle's name on its arc: words alone, no arrow (Ofir 2026-12-26 03:30), in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
+const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1 - EDGE) / 2, px: .08 };
+function name(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
 const clip = c => { x.beginPath(); x.arc(0, c.y * S, c.r * S, 0, 7); x.clip(); };
-function space() {   // both circles, and where they overlap: the arc, in the color of the circle you are not in
-  const t = ease(go), n = ins().length, a = clamp(1 - t * 3, 0, 1), u = clamp(t * 3 - 2, 0, 1), h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
-  disc(0, U.y, U.r, INK); disc(0, M.y, M.r, PAPER);
-  inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); disc(0, ARC.top + ARC.r, ARC.r, NEXT[0]); arrow(0, .87, 'Your wallet', NEXT[1], BELOW); });
-  x.save(); clip(M); disc(0, U.y, U.r, mix(INK, PAPER, t)); x.restore();
-  inside(U, () => { x.globalAlpha = u; word('REMOVED COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } x.globalAlpha = 1; });
-  inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
-  x.globalAlpha = a * l; arrow(0, n ? -.885 : -.86, 'Removed coins', PAPER, ABOVE_AT, .072); if (n) word(n + ' inside', 0, -.8, .06, PAPER, 500);
-  x.globalAlpha = a * h; word('Drop to remove', 0, -.73, .078, PAPER);
-  x.globalAlpha = u * l; arrow(0, .87, 'Addresses', INK, BELOW); x.globalAlpha = u * h; word('Drop to put back', 0, .73, .078, INK); x.globalAlpha = 1;
-  inside(M, () => { for (const b of outs()) if (b !== top && !(view && view.b === b)) coin(b); });
-  if (!outs().length && !top) { x.globalAlpha = a; word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); x.globalAlpha = 1; }
+function space() {   // the circle you are in and its neighbors; on the way, the one you leave and over it the one sliding in
+  const n = ins().length, go2 = moving(), back = !!view && view.back, p = trip(), gone = go2 ? clamp(1 - p * 5, 0, 1) : 1, come = go2 ? clamp(p * 4 - 3, 0, 1) : 1, h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
+  const lay = (c, f) => { x.save(); clip(c); f(); x.restore(); }, ink = a => { x.globalAlpha = a; };
+  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); glass(NEXT[0]); }); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); name('Your wallet', NEXT[1], BELOW); }); };
+  const main = () => {
+    disc(0, M.y, M.r, PAPER); lay(M, () => glass(PAPER)); below();
+    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); name('Addresses', INK, BELOW); ink(a * h); name('Drop to put back', INK, BELOW, HELD); ink(1); x.restore(); }
+    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); } }); }
+  };
+  const above = () => {
+    disc(0, U.y, U.r, INK); lay(U, () => glass(INK));
+    if (open || go2) inside(U, () => { ink(open ? come : 1); word('REMOVED COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } ink(1); });
+    inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
+    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); name(n ? n + ' removed coin' + (n > 1 ? 's' : '') : 'Removed coins', PAPER, ABOVE_AT); ink(a * h); name('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
+  };
+  if (go2 ? open : !open) { main(); above(); } else { back ? leaving() : above(); main(); }   // at rest the neighbor's arc lies over the screen; on the way the next circle does
+  if (!go2 && !open) inside(M, () => { for (const b of outs()) if (b !== top && b.y < -.5 && !(view && view.b === b)) coin(b); });   // one coming in from the top is over the arc
   inside(U, () => { for (const b of ins()) if ((b.exit || b.rise > 0) && b !== top) coin(b); });
   if (top) inside(top.out ? M : U, () => coin(top));
 }
@@ -187,30 +249,37 @@ function address(b, p, light, dark) {   // one address: its code and its letters
   x.save(); x.translate(-w / 2 * S, -.6 * S); x.scale(s, s); x.fillStyle = dark; x.fill(path); x.restore();
   const m = Math.ceil(t.length / 3); for (let i = 0; i < 3; i++) word(t.slice(i * m, i * m + m), 0, .37 + i * .1, .082, dark, 500, 'ui-monospace, Menlo, monospace');
 }
-function addresses() {
-  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = b.address_fill, dark = b.address_ink, r = b.r + (1.01 - b.r) * k;
-  disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .6) return;
-  const f = (e - .6) / .4;
+function page(f) {   // what stands on a coin's address screen
+  const { b } = view, light = b.address_fill, dark = b.address_ink;
   for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); x.translate(0, d * 1.15 * S); const z = 1 - .5 * near1 ** 1.6; x.scale(z, z * Math.cos(near1)); address(b, p, light, dark); x.restore(); }
   x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
   for (let p = Math.max(0, Math.floor(view.p) - 2); p <= Math.min(9, view.p + 2.4); p++) { const d = p - view.p, q = Math.abs(d), z = 1 - .45 * Math.min(1, q / 2); x.globalAlpha = f * clamp(1.05 - q * .42, 0, 1); word(p + 1, .74 - q * q * .035, -.18 + d * .17, .12 * z, dark); }
-  x.globalAlpha = f; disc(0, ARC.top + ARC.r, ARC.r, PAPER); arrow(0, .87, 'Addresses', INK, BELOW); x.globalAlpha = 1;
+  x.globalAlpha = 1;
+}
+function leaving() { const c = view.b.address_fill; disc(0, V.y, V.r, c); x.save(); clip(V); glass(c); x.restore(); inside(V, () => page(1)); }   // pushed out by the circle you go back to
+function addresses() {
+  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = b.address_fill, r = b.r + (1.01 - b.r) * k;
+  disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .75) return;
+  const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light); x.globalAlpha = 1; page(f);
+  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); glass(PAPER); x.restore(); x.translate(0, late * S); name('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
 }
 function draw() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);
-  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); x.translate(w / 2, w / 2); x.textAlign = 'center'; x.textBaseline = 'middle';
-  disc(0, 0, 1, view && view.e > .98 ? view.b.address_fill : go > 0 && go < 1 ? NEXT0 : go ? INK : PAPER);
-  x.save(); x.beginPath(); x.arc(0, 0, (1 - EDGE) * S, 0, 7); x.clip();
-  if (view && view.e >= 1) { addresses(); x.restore(); return; }
-  space(); if (view) addresses(); x.restore();
+  dots = dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); x.translate(w / 2, w / 2); x.textAlign = 'center'; x.textBaseline = 'middle';
+  const ring = moving() ? NEXT0 : view && view.e > .98 ? view.b.address_fill : go ? INK : PAPER; disc(0, 0, 1, ring); if (ring !== NEXT0) glass(ring);
+  x.save(); x.beginPath(); x.arc(0, 0, (moving() ? 1 : 1 - EDGE) * S, 0, 7); x.clip();
+  if (view && view.e >= 1 && !view.back) { addresses(); x.restore(); return; }
+  space(); if (view && !view.back) addresses(); x.restore();
 }
 function tick(dt) {
-  const up = drag && drag.moved || demo || all.some(b => !b.out && b.rise > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); go = clamp(go + (open ? dt : -dt) / .55, 0, 1); travel();
+  const up = drag && drag.moved || demo || all.some(b => !b.out && b.rise > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); const was = go; go = clamp(go + (open ? dt : -dt) / TRIP, 0, 1);
+  if (go !== was && go === 1) MAIN.in = 0; if (go !== was && go === 0) { ABOVE.in = 0; place(9); }   // out of sight: its arcs wait, and removed coins go high up
+  const here = open ? ABOVE : MAIN; if (!moving() && !view && here.in < 1) { here.in = Math.min(1, here.in + dt / ARCS); wake(here); } travel();
   for (const b of all) b.lit = clamp(b.lit + ((drag && drag.b === b) || b.leave || (view && view.b === b && !view.back) ? dt / .1 : -dt / .15), 0, 1);
   for (const b of all) if (b.leave && (b.leave -= dt) <= 0) { b.leave = 0; b.exit = 1; b.vy = .8; b.w = (Math.random() - .5) * 6; wake(ABOVE); }
   for (const b of ins()) if (b.exit) { b.vy += G * dt; b.y += b.vy * dt; b.x = near(b.x, clamp(b.x, -.45, .45), 8, dt); b.a += b.w * dt; if (!open || b.y > .84) putBack(b); }   // down through the arc
-  if (view) { view.e += view.back ? -dt / .56 : dt / .33; if (view.e > 1) view.e = 1; if (view.e <= 0) { view = null; } else if (!view.pull) view.p = near(view.p, view.to, 11, dt); }
-  else { show(dt); world(dt, MAIN); if (open) world(dt, ABOVE); } place(dt); draw();
+  if (view) { if (view.back) view.k = Math.min(1, view.k + dt / TRIP); else if (view.e < 1) view.e = Math.min(1, view.e + dt / TRIP); else { view.in = Math.min(1, view.in + dt / ARCS); if (MAIN.in) { MAIN.in = 0; wake(); } world(dt, MAIN); } if (view.k >= 1) { view = null; travel(); } else if (!view.pull) view.p = near(view.p, view.to, 11, dt); }
+  else { show(dt); world(dt, MAIN); if (open && go > .25) world(dt, ABOVE); } place(dt); draw();
 }
 let peeking = 0, last = 0;
 let seen = true; new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe(cv);
@@ -220,8 +289,8 @@ const loop = t => { if (seen) tick(clamp((t - last) / 1000, .001, .033)); last =
 const at = v => { const r = cv.getBoundingClientRect(); return [(v.clientX - r.left - r.width / 2) / S, (v.clientY - r.top - r.height / 2) / S]; };
 cv.addEventListener('pointerdown', v => {
   if (drag || view && view.pull) return; const [px, py] = at(v); touched = true; if (demo) { demo = null; wake(); }
-  if (go > 0 && go < 1) return;
-  if (view) { if (view.e < 1 || view.back) return; view.pull = { id: v.pointerId, y: py, y0: py, p: view.p, h: [[v.timeStamp, py]] }; cv.setPointerCapture(v.pointerId); return; }
+  if (moving()) return;
+  if (view) { if (view.in < 1 || view.back) return; view.pull = { id: v.pointerId, y: py, y0: py, p: view.p, h: [[v.timeStamp, py]] }; cv.setPointerCapture(v.pointerId); return; }
   const other = open ? M : U, inTop = Math.hypot(px, py - other.y) < other.r + .03, near2 = l => l.map(b => [Math.hypot(b.x - px, b.y - py) - b.r, b]).filter(q => q[0] < .05).sort((a, b) => a[0] - b[0]).map(q => q[1])[0];
   const b = near2(open ? ins().filter(q => !q.leave && !q.exit) : outs());
   drag = { id: v.pointerId, b: b || {}, none: !b, top: inTop, x0: px, y0: py, moved: false, h: [[v.timeStamp, px, py, 0]] }; cv.setPointerCapture(v.pointerId);
@@ -229,8 +298,10 @@ cv.addEventListener('pointerdown', v => {
 });
 cv.addEventListener('pointermove', v => {
   const [px, py] = at(v);
-  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull; q.y = py; q.h.push([v.timeStamp, py]); if (q.h.length > 12) q.h.shift(); const p = q.p + (q.y0 - py) / 1.1; view.p = p < 0 ? p * .3 : p > 9 ? 9 + (p - 9) * .3 : p; return; }
-  if (!drag || drag.id !== v.pointerId || drag.none) return; const b = drag.b;
+  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull; if (q.y0 > .7) { if (q.y0 - py > .15) { view.pull = null; view.to = clamp(Math.round(view.p), 0, 9); view.back = true; } return; } q.y = py; q.h.push([v.timeStamp, py]); if (q.h.length > 12) q.h.shift(); const p = q.p + (q.y0 - py) / 1.1; view.p = p < 0 ? p * .3 : p > 9 ? 9 + (p - 9) * .3 : p; return; }
+  if (!drag || drag.id !== v.pointerId) return;
+  if (drag.none) { const dy = py - drag.y0; if (Math.abs(dy) > .15 && Math.abs(dy) > Math.abs(px - drag.x0) && dy > 0 === !open) { drag = null; open ? open = false : goUp(); } return; }   // a swipe on an empty spot, away from a neighbor, brings that circle in
+  const b = drag.b;
   if (!drag.moved) { if (Math.hypot(px - drag.x0, py - drag.y0) * S < 8) return; drag.moved = true; drag.arm = Math.hypot(drag.ox, drag.oy) / b.r; b.leave = 0; wake(b.out ? MAIN : ABOVE); }
   // a marble with turns hangs from the finger by the spot it was taken at, and trails behind it
   const arm = drag.arm * b.r, qx = px - b.x, qy = py - b.y, d = Math.hypot(qx, qy); let ox = drag.ox, oy = drag.oy, turn = 0; const o = Math.hypot(ox, oy);
@@ -246,7 +317,7 @@ function up(v) {
   if (!moved) { if (v.type === 'pointercancel') return;
     if (none) { if (top) open ? open = false : goUp(); }
     else if (!b.out) b.leave = .22;   // a tap turns its colors round, and it goes down and back
-    else { view = { b, e: 0, p: 0, to: 0 }; }
+    else { view = { b, e: 0, in: 0, k: 0, p: 0, to: 0 }; }
     return; }
   b.vx = b.vy = b.w = 0; if (h.length > 1) { const o = h[0], z = h[h.length - 1], s = Math.max(.016, (z[0] - o[0]) / 1000), c = Math.min(1, 6.3 / (Math.hypot(z[1] - o[1], z[2] - o[2]) / s || 1)); b.vx = (z[1] - o[1]) / s * c; b.vy = (z[2] - o[2]) / s * c; b.w = clamp((z[3] - o[3]) / s, -12, 12); }
   wake(b.out ? MAIN : ABOVE);
@@ -255,7 +326,13 @@ function up(v) {
   if (b.vy < -2) { const t = (b.y + .7) / -b.vy; if (Math.abs(b.x + b.vx * t) < .55 && b.vy * b.vy > 2 * G * Math.max(0, b.y + .7 - b.r)) b.aimed = true; }   // thrown at the hole
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('keydown', v => { if (!view) { if (v.key === 'Escape') open = false; return; } const d = { ArrowDown: 1, ArrowUp: -1 }[v.key]; if (d) { view.to = clamp(view.to + d, 0, 9); v.preventDefault(); } if (v.key === 'Escape') view.back = true; });
+cv.addEventListener('keydown', v => { if (!view) { if (v.key === 'Escape') open = false; return; } const d = { ArrowDown: 1, ArrowUp: -1 }[v.key]; if (d) { view.to = clamp(view.to + d, 0, 9); v.preventDefault(); } if (v.key === 'Escape' && view.in >= 1) view.back = true; });
+// A picker: one button for each step, the one that is on with its mark
+function picker(id, steps, on, set) {
+  const box = $(id), show = k => { set(k); for (const b of box.querySelectorAll('button')) { const q = +b.dataset.k; b.setAttribute('aria-pressed', q === k); b.textContent = steps[q] + (q === k && /\d/.test(steps[q]) ? '\u00d7' : ''); } };
+  steps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => show(k); box.append(b); }); show(on);
+}
+picker('dome', ['Off', '1', '2', '3'], 2, k => { dome = k; }); picker('rim', RIMS.map(q => q[0]), 1, k => { rim = k; });
 $('five').onclick = () => { touched = true; demo = null; view = null; if (open) return; outs().sort((a, b) => a.y - b.y).slice(0, 5).forEach(remove); };
 $('back').onclick = () => { touched = true; view = null; ins().forEach((b, i) => { if (open) b.leave = .1 + i * .06; else { putBack(b); b.fall = 1.2; } }); };
 scatter(); requestAnimationFrame(t => { last = t; loop(t); });

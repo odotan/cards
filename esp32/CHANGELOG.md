@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.421 (2026-12-26)
+
+No arrows anywhere, and Home is just his eyes and the marbles.
+
+- The bottom arc shows only where it leads: the page's name, or the two eyes for Home, in the middle. Tap it, or swipe up from it.
+- The address screen's two arrows, the iPod list's and My colors' two arrow buttons are gone. Addresses still move up and down with a finger. In My colors the whole palette stands as dots over the big color: swipe sideways, or tap a dot.
+- Home has no Welcome and no arc; the marbles rest on the glass's rim.
+- A tone of its own for every circle that looks domed is built in, but switched off, with nothing about it on any screen: it waits for the look of the coins' edge.
+
 ## v1.1.420 (2026-12-26)
 
 The same as 1.1.419 apart from the version number: this release mends four pages of the web app.

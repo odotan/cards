@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.421 (2026-12-26)
+No arrows anywhere, and Home is just his eyes and the marbles.
+
+- The bottom arc shows only where it leads: the page's name, or the two eyes for Home, in the middle (Ofir 03:30: 'We don't need the arrow on these things'). Tap it, or swipe up from it.
+- The arrows beside the dots of Phrase or seed?, Why it is safe, Verify it and Offline copy, and the two on an address, are gone (03:31: 'let's remove all the arrows'). Swipe, drag with a mouse, or use the keyboard, as before; the dots stay.
+- My colors: the two arrow buttons are gone. The whole palette stands as dots over the big color: swipe sideways, or tap a dot.
+- Classic view: no arrows beside the coin and the number of words, and the way back to the circle shows the two eyes.
+- Home has no Welcome and no arc: 'The eyes are what we need' (03:30). The marbles rest on the rim.
+- Puck 1.1.421 has the same: esp32/release/puck-v1.1.421.bin (sha256 09e260838491537706dab5784bc62e0f1637481ffa1c1cd3865503ce4271d15d).
+
 ## v1.1.420 (2026-12-26)
 Four pages under Settings open again: Phrase or seed?, Why it is safe, Verify it and Offline copy.
 

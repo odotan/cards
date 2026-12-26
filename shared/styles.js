@@ -48,8 +48,7 @@ window.SHARED_STYLES = {
  "back": {
   "r": 36,
   "place": "bottom centre of the circle",
-  "gap": 8,
-  "look": "outline ring and a left chevron in the screen's writing colour"
+  "gap": 8
  },
  "opening": {
   "ring_ms": 900,
@@ -93,7 +92,6 @@ window.SHARED_STYLES = {
   "note": "Ofir 2026-12-25 09:23: marbles of which one is on, as the ready palettes: the one on has its writing in full, the others have theirs grayed, quiet_ink of the way from the marble's own colour to its writing colour. No ring, no line round any"
  },
  "addresses": {
-  "up_y": -0.915,
   "head_y": -0.79,
   "head_px": 0.0889,
   "logo": 0.1222,
@@ -105,14 +103,12 @@ window.SHARED_STYLES = {
   "text_y": 0.17,
   "line3": 0.1056,
   "line4": 0.0889,
-  "down_y": 0.56,
-  "arrow": 0.035,
   "page": 1.5,
   "turn_at": 0.2,
   "settle_ms": 220,
   "keep": { "y": -0.1333, "r": 0.7 },
   "marble_r": 0.1167,
-  "note": "An address straight on its coin's own colour, with nothing round it (Ofir 2026-12-26 02:21: 'get rid of the entire additional two color circle structure... just have a QR and an address'; 02:23: 'swipe up and down for more addresses from that coin'). Lengths are parts of the circle's radius, from its middle. head_y: the logo and the number; amount_y: what is on it, where that is known. The code fills code_top_amount, or code_top with no amount, to code_bottom, in squares of whole pixels. text_y: the address, line3 a row in three rows, line4 in four (four from 49 letters). up_y, down_y: small arrows where there are more. page: how far apart two addresses are while a finger moves them; turn_at of it, or a quick flick, goes on to the next. keep: the marbles stay out of this circle. marble_r: their size"
+  "note": "An address straight on its coin's own colour, with nothing round it (Ofir 2026-12-26 02:21: 'get rid of the entire additional two color circle structure... just have a QR and an address'; 02:23: 'swipe up and down for more addresses from that coin'). Lengths are parts of the circle's radius, from its middle. head_y: the logo and the number; amount_y: what is on it, where that is known. The code fills code_top_amount, or code_top with no amount, to code_bottom, in squares of whole pixels. text_y: the address, line3 a row in three rows, line4 in four (four from 49 letters). page: how far apart two addresses are while a finger moves them; turn_at of it, or a quick flick, goes on to the next. keep: the marbles stay out of this circle. marble_r: their size"
  },
  "coin_colours": {
   "btc": { "fill": "#F7931A", "ink": "#FFFFFF", "inverse": ["#FFFFFF", "#D78017"], "address": ["#F7931A", "#2C1A05"],
@@ -171,7 +167,6 @@ window.SHARED_STYLES = {
   "dots_y": 74,
   "dot_px": 3,
   "dot_gap": 13,
-  "chevron_px": 6,
   "turn": 1.2222,
   "settle_ms": 220,
   "step_deg": 90,
@@ -230,7 +225,25 @@ window.SHARED_STYLES = {
    "0.5",
    "1"
   ],
+  "in_marble": { "step": 31, "size": 30, "font_px": 13, "name_y": -0.36, "y": 0.14, "why_y": 0.16 },
   "note": "Ofir 04:00, the only toggle interface: like the iOS camera zoom picker; 0.5 on the left, 1 on the right, plain numbers, no frame or pill; the tapped one gets a grey circle and an x (0.5x, 1x): unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it"
+ },
+ "dome": {
+  "glass": { "from": 0.82, "shine": 0.92, "width": 0.035 },
+  "marble": { "from": 0.5, "shine": 0.8, "width": 0.1 },
+  "coin": { "from": 0.5, "shine": 0.8, "width": 0.1 },
+  "steep": 0.97,
+  "light": [-0.6, -0.8],
+  "tight": 5,
+  "strengths": [0, 0.3333, 0.6667, 1],
+  "up": 0.17,
+  "down": [0.06, 0.24],
+  "top": 0.985,
+  "deeper": 0.5,
+  "rich": 0.35,
+  "least": 0.07,
+  "warm": 0.7,
+  "note": "Every circle shaded so that it looks curved, like a pin badge: the round screen round its rim (glass), each marble (marble) and each coin (coin: he wants its edge narrower, 03:39, not settled yet) (Ofir 2026-12-26 02:54, 03:09; puck-firmware/docs/dome-build.md). The shade is always the circle's own color, lighter toward the light and deeper away from it, never black over it, which looked hollow on light screens (03:05). Lengths are parts of the radius. from: where the curve starts, for the glass outside the corners of an address's QR code (0.81); shine, width: the highlight's ring; steep: how far round the curve goes at the rim; light: where it comes from; tight: how short the highlight is; strengths: for Display > Dome 0 to 3. The two tones, in OKLab lightness: up, down (the second part grows with the color's own lightness); top: no color gets lighter, and deeper: how much of what is missing there goes to its deep tone; rich, least: how much color a deep tone keeps; warm: how far it leans toward its strongest part. Off is the soft shade marbles had before. Not over a code that fills the screen, and not with Flat look"
  },
  "icons": {
   "style": "plain line",
@@ -279,28 +292,35 @@ window.SHARED_STYLES = {
   "gap_puck": 0.5,
   "note": "Ofir 2026-12-25 08:24: a line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
+ "palette_dots": {
+  "y": -0.47,
+  "r": 0.03,
+  "on": 0.046,
+  "gap": 0.105,
+  "room": 1.2,
+  "note": "My colors: every color of the palette as a dot in its own color over the big one, the one shown bigger; in parts of the circle's radius, y from its middle, gap from one to the next, smaller when all of them need more than room. Swipe sideways or tap a dot for another. They took the place of two arrow buttons (Ofir 2026-12-26 03:31: 'let's remove all the arrows')"
+ },
  "bottom_arc": {
   "r": 1.39,
   "top": 0.7333,
   "rise_ms": 700,
   "delay_ms": 120,
-  "arrow_fade": [
+  "word_fade": [
    0.35,
    1
   ],
   "word_px": 15,
   "word_steps": [15, 13, 12],
-  "arrow_px": 13,
-  "arrow_gap": 9,
+  "eyes_px": 20,
   "split": 0.12,
   "alike": 26,
-  "arrow_stroke": 2.6,
+  "split_line": 2.6,
   "edge_px": 3,
   "zoom_in": 0.2,
   "zoom_out": [0.5, 0.95],
-  "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only the arrow fades in. Back runs it the other way",
+  "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only what stands in it fades in. Back runs it the other way",
   "edge_note": "Ofir 2026-12-25 09:26: a stroke round the whole circle, so that it reads as a full circle and the arc doesn't look bitten off its edge. The stroke is the circle's own colour, edge_px wide, just inside its edge, and the bottom arc stops at it. Web app only: on the puck the glass itself is the edge.",
-  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; the arrow or the word fades in over arrow_fade of the rise. It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
+  "note": "Ofir 2026-12-25 07:28 and 08:04: the bottom arc (Ofir 06:04 named it; it was called the dome). r is its radius and top where its top sits below the circle's centre, both as parts of the circle's radius (250 and 312 on the puck's 180 circle). It slides up over rise_ms after delay_ms, easing out; where it leads fades in over word_fade of the rise: the two eyes for Home, eyes_px high, or the page's name, in the middle of the part that shows, and nothing else (Ofir 2026-12-26 03:30: no arrows, and no Welcome on Home, which has no arc: 'the eyes are what we need'). It is the screen's writing colour, with the screen's colour on it, clipped to the circle, and marbles rest on it. Ofir 2026-12-25 09:08: one size on every screen, exactly the same everywhere, the size Sound test had, so no screen sets its own."
  },
  "face": {
   "eye_px": 15,

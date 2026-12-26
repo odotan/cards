@@ -92,9 +92,6 @@ window.CIRCLE_WALLET = function (api) {
     const id = [A().id(), now.coin, now.i].join(); if (!car.go && !car.held && id !== car.said) { car.said = id; api.said(sayNow()); }   // for a screen reader: the address in front, once
     x.save(); x.beginPath(); x.arc(cx, cy, R * (1 - ST.bottom_arc.edge_px / 195), 0, Math.PI * 2); x.clip();
     const own = api.still() && x.getTransform().a, other = car.dy < 0 ? 1 : -1; put(x, sheet(now.i, R, flash.t > performance.now() ? flash.text : money(), own), cx, cy, R, car.dy); if (car.dy && there(other)) put(x, sheet(now.i + other, R, '', own), cx, cy, R, car.dy + other); x.restore();
-    if (car.dy || car.held) return;                        // the arrows, where there are more
-    const s = C.arrow * R; x.strokeStyle = pairNow()[1]; x.lineWidth = .013 * R; x.lineCap = x.lineJoin = 'round';
-    for (const [d, y] of [[-1, C.up_y], [1, C.down_y]]) if (there(d)) { const ay = cy + y * R; x.beginPath(); x.moveTo(cx - s, ay - d * s / 2); x.lineTo(cx, ay + d * s / 2); x.lineTo(cx + s, ay - d * s / 2); x.stroke(); }
   }
   function grabAddress(wx, wy) {                           // a finger anywhere over the arc moves the addresses up and down with it; sideways does nothing
     const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null; if (car.go) land();
@@ -105,9 +102,7 @@ window.CIRCLE_WALLET = function (api) {
         const t = (b - y0) / (C.page * R); car.dy = Math.max(-1, Math.min(1, there(t < 0 ? 1 : -1) ? t : t * .2));
       },
       up(a, b, lost) {
-        if (!car.held) {                                   // a tap on an arrow
-          if (lost || Math.abs(a - wx) > 9) return; const y = (wy - cy) / R, w = Math.abs(wx - cx) / R; if (w < .22 && Math.abs(y - C.up_y) < .1) turnTo(1); else if (w < .22 && Math.abs(y - C.down_y) < .1) turnTo(-1); return;
-        }
+        if (!car.held) return;
         car.held = false; const s = car.dy < 0 ? -1 : 1, n = performance.now(), v = (b - h[0][1]) / Math.max(16, n - h[0][0]) * s / k(); letGo(!lost && there(-s) && (Math.abs(car.dy) > C.turn_at || (v > .3 && Math.abs(car.dy) > .02)) ? s : 0);
       },
     };
@@ -235,7 +230,7 @@ window.CIRCLE_WALLET = function (api) {
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [
       { label: 'Show key', r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
     key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),
-    watchkey: () => ({ zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It sees your addresses and can never spend.', code: true, paint: paintWatch, balls: [
+    watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It sees your addresses and can never spend.', code: true, paint: paintWatch, balls: [
       { label: 'Copy watch key', icon: ICON('copy'), r: 26, c: 5, act: async () => { if (watch) { await UI().copyText(watch); api.tick('Copy watch key', ICON('check')); } } }] }),
     mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: 'YOUR WORDS', lines: t.split('\n'), foot: 'Written on paper, exactly like this, ' + (api.hid().also() ? 'it opens this wallet again together with ' + api.hid().also() + '.' : 'it opens this wallet again.'), balls: [{ label: 'BIP39 words', r: 52, c: 2, go: 'bipwords' }] }; },
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: w.length + ' WORDS', grid: w, foot: UI().passphrase() ? 'These words and your passphrase open this wallet in other apps too.' : 'These words open this wallet in other apps too.', balls: [] }; },
@@ -254,7 +249,7 @@ window.CIRCLE_WALLET = function (api) {
       return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON THE PUCK', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
         balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it', 44, 3), asQr] : st === 'play' ? [play(PLAY, 60, 0), asQr]
           : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again', 42, 3), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
-    payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', code: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
+    payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', code: true, fills: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
     sent: () => ({ zoom: 1.2, title: 'SENT', mood: 'good', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on the puck, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
       { label: 'See it online', r: 58, c: 3, act: () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); } }] }),
   };

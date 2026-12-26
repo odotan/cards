@@ -18,6 +18,7 @@
 #include <math.h>
 #include "board.h"
 #include "display.h"
+#include "dome.h"
 
 static const char *TAG = "display";
 static esp_lcd_panel_io_handle_t io;
@@ -85,6 +86,7 @@ static void wait_all(void) {
     for (int k = 0; k < 2; k++) xSemaphoreGive(strip_free[k]);
 }
 
+static int dome;                                           /* the dome on now, 0 to 3 */
 static int in_box(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 #define TILE 16                                            /* small squares: neighbours in the turned frame are neighbours in the slow memory too */
 static void send_turned(const lv_area_t *f) {              /* the panel rectangle that the changed part of the frame lands on */
@@ -110,7 +112,7 @@ static void send_turned(const lv_area_t *f) {              /* the panel rectangl
                 uint16_t *o = out + (yy - y) * w + (tx - x1);
                 for (int x = tx; x <= xe; x++) {
                     int sx = in_box(fx >> 16, 0, LCD_W - 1), sy = in_box(fy >> 16, 0, LCD_H - 1);   /* past the frame's edge: repeat the edge */
-                    uint16_t v = frame[sy * LCD_W + sx];
+                    uint16_t v = dome ? dome_one(frame[sy * LCD_W + sx], sx, sy) : frame[sy * LCD_W + sx];   /* never into the frame, which is kept: it would darken again each time */
                     *o++ = (uint16_t)(v << 8 | v >> 8);
                     fx += rot_c; fy -= rot_s;
                 }
@@ -165,6 +167,7 @@ uint32_t display_frames(void) { return frames; }
 static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
     bool last = lv_display_flush_is_last(disp);
     if (last) frames++;
+    if (dome && way != ANY_ANGLE) dome_lay((uint16_t *)px, a->x1, a->y1, a->x2, a->y2);
     if (way == UPRIGHT) {
         lv_draw_sw_rgb565_swap(px, (uint32_t)lv_area_get_size(a));
         send_rect(a->x1, a->y1, a->x2, a->y2, (uint16_t *)px);
@@ -203,6 +206,15 @@ void display_set_angle(int deg) {
     lv_obj_invalidate(lv_screen_active());
 }
 int display_angle(void) { return angle_deg; }
+void display_dome(int k) {
+    static uint8_t *map; if (k == dome) return;
+    if (k && !map) {
+        uint16_t *tones = heap_caps_calloc(1, DOME_TONES, MALLOC_CAP_SPIRAM); int8_t *bend = heap_caps_malloc(2 * DOME_BEND * DOME_BEND, MALLOC_CAP_SPIRAM); map = heap_caps_malloc(DOME_W * DOME_W, MALLOC_CAP_SPIRAM);
+        if (!tones || !bend || !map) { heap_caps_free(tones); heap_caps_free(bend); heap_caps_free(map); map = NULL; return; }
+        dome_room(tones, bend);
+    }
+    dome = k; dome_make(map, k); lv_obj_invalidate(lv_screen_active());
+}
 
 /* This panel wants areas that start on an even pixel and end on an odd one. */
 static void round_area(lv_event_t *e) {

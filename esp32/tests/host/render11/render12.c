@@ -16,6 +16,8 @@ void esp_restart(void) {}
 bool sound_start(void *q) { return true; } void sound_stop(void) {} void sound_partial(bool on) {} int sound_wave(int16_t *o, int n) { static int ph; ph++; for (int i = 0; i < n; i++) o[i] = (int16_t)(70 * sinf(i * 0.9f + ph) * sinf(i * 0.2f)); return n; }
 
 void click_play(void) {} bool click_start(void) { return true; } void sleep_sound(bool on) {} void sleep_sound_kind(int k) {} void sleep_sound_preview(int k) {}
+#include "dome.c"
+static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[131072]; static int8_t dome_bends[2 * DOME_BEND * DOME_BEND]; void display_dome(int k) { dome_k = k; if (!tones) dome_room(dome_tones, dome_bends); dome_make(dome_px, k); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
 void display_backlight(int p) {} void display_panel_init(int v) {}
 static int fake_angle; void display_set_angle(int d) { fake_angle = d; } int display_angle(void) { return fake_angle; } uint32_t display_frames(void) { return 0; }
 int touch_bus_scan(uint8_t *f, int cap) { f[0] = 0x15; return 1; }
@@ -47,7 +49,7 @@ static update_status_t ust; bool update_start(void) { return true; } void update
 /* display: draw into a 360x360 RGB565 buffer */
 static uint16_t fb[360 * 360];
 static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *px) {
-    uint16_t *p = (uint16_t *)px;
+    uint16_t *p = (uint16_t *)px; if (dome_k && !no_dome) dome_lay(p, a->x1, a->y1, a->x2, a->y2);
     for (int y = a->y1; y <= a->y2; y++) for (int x = a->x1; x <= a->x2; x++) fb[y * 360 + x] = *p++;
     lv_display_flush_ready(d);
 }

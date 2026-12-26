@@ -24,8 +24,15 @@ o.push(`#define STY_MARBLE_STATE_OPA ${Math.round(num(S.marble.state_ink, 'marbl
 o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 { const Q = S.opening; for (const k of ['ring_ms', 'drop_ms', 'grow_ms', 'gravity', 'swell_px', 'swell_ms', 'slide_ms', 'from', 'speed', 'home_px']) o.push(`#define STY_OPEN_${k.toUpperCase()} ${num(Q[k], 'opening.' + k).toFixed(3)}f`);   /* the opening */
   for (const k of ['grow', 'split_ms']) o.push(`#define STY_OPEN_${k.toUpperCase()} { ${Q[k].map(v => num(v, 'opening.' + k).toFixed(3) + 'f').join(', ')} }`); }
+{ const Q = S.dome, n4 = (v, n) => num(v, 'dome.' + n).toFixed(4) + 'f', up = n => n.toUpperCase();   /* Display > Dome: main/dome.c */
+  for (const w of ['glass', 'marble', 'coin']) for (const k of ['from', 'shine', 'width']) o.push(`#define STY_${up(w)}_${up(k)} ${n4(Q[w][k], w + '.' + k)}`);
+  for (const k of ['steep', 'up', 'top', 'deeper', 'rich', 'least', 'warm']) o.push(`#define STY_CURVE_${up(k)} ${n4(Q[k], k)}`);
+  if (!Number.isInteger(num(Q.tight, 'dome.tight'))) throw new Error('dome.tight: a whole number'); o.push(`#define STY_CURVE_TIGHT ${Q.tight}`);
+  o.push(`#define STY_CURVE_LIGHT_X ${n4(Q.light[0], 'light')}`, `#define STY_CURVE_LIGHT_Y ${n4(Q.light[1], 'light')}`, `#define STY_CURVE_DOWN ${n4(Q.down[0], 'down')}`, `#define STY_CURVE_DOWN_L ${n4(Q.down[1], 'down')}`);
+  if (Q.strengths.length !== 4) throw new Error('dome.strengths needs four'); o.push(`#define STY_CURVE_STRENGTHS { ${Q.strengths.map(v => n4(v, 'strengths')).join(', ')} }`); }
+{ const Q = S.palette_dots; o.push(`#define STY_PDOT_Y ${Math.round(R * num(Q.y, 'palette_dots.y'))}   /* My colors: the palette's dots */`); for (const k of ['r', 'on', 'gap', 'room']) o.push(`#define STY_PDOT_${k.toUpperCase()} ${(R * num(Q[k], 'palette_dots.' + k)).toFixed(2)}f`); }
 const C = S.addresses;    /* an address straight on its coin's colour (Ofir 2026-12-26 02:21) */
-for (const k of ['up_y', 'head_y', 'logo', 'code_top', 'code_bottom', 'text_y', 'line3', 'line4', 'down_y', 'marble_r', 'page']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+for (const k of ['head_y', 'logo', 'code_top', 'code_bottom', 'text_y', 'line3', 'line4', 'marble_r', 'page']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
 o.push(`#define STY_ADR_SETTLE_MS ${num(C.settle_ms, 'addresses.settle_ms')}`);
 const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); }, ids = Object.keys(CC).filter(q => q !== 'note');
@@ -50,6 +57,7 @@ o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.qu
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
 o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);
 o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
+{ const Q = S.picker.in_marble; for (const k of ['step', 'size']) o.push(`#define STY_PICK_${k.toUpperCase()} ${px(Q[k], 'picker.in_marble.' + k)}`); for (const k of ['name_y', 'y', 'why_y']) o.push(`#define STY_PICK_${k.toUpperCase()} ${num(Q[k], 'picker.in_marble.' + k).toFixed(3)}f`); }
 if (!['x', '\u00d7'].includes(S.picker.on.mark)) throw new Error('bad picker.on.mark');
 o.push('#define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck\'s Montserrat has no multiplication sign) */');
 const [pb, pa] = rgba(S.picker.on.background, 'picker.on.background');
@@ -64,14 +72,12 @@ o.push(`#define STY_DOME_EDGE_PX ${px(D.edge_px, 'dome.edge_px')}   /* the circl
 o.push(`#define STY_DOME_ZOOM_IN ${num(D.zoom_in, 'dome.zoom_in').toFixed(3)}f   /* its whole circle fades in over this part of the zoom into a marble */`);
 o.push(`#define STY_DOME_RISE_MS ${num(D.rise_ms, 'dome.rise_ms')}`);
 o.push(`#define STY_DOME_DELAY_MS ${num(D.delay_ms, 'dome.delay_ms')}`);
-o.push(`#define STY_DOME_FADE_FROM ${num(D.arrow_fade[0], 'dome.arrow_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);
-o.push(`#define STY_DOME_FADE_TO ${num(D.arrow_fade[1], 'dome.arrow_fade').toFixed(3)}f`);
+o.push(`#define STY_DOME_FADE_FROM ${num(D.word_fade[0], 'dome.word_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);
+o.push(`#define STY_DOME_FADE_TO ${num(D.word_fade[1], 'dome.word_fade').toFixed(3)}f`);
 o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
-o.push(`#define STY_DOME_GAP_PX ${px(D.arrow_gap, 'dome.arrow_gap')}   /* between the arrow and the name of the page it leads to */`);
 o.push(`#define STY_DOME_SPLIT ${Math.round(num(D.split, 'dome.split') * R)}   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */`);
 o.push(`#define STY_DOME_ALIKE ${num(D.alike, 'dome.alike')}   /* two colours closer than this are the same to the eye: the arc turns its pair round */`);
-o.push(`#define STY_DOME_ARROW_PX ${px(D.arrow_px, 'dome.arrow_px')}   /* the Back arrow: a chevron this tall each way from its middle, drawn as a line */`);
-o.push(`#define STY_DOME_ARROW_STROKE ${Math.max(1, Math.round(num(D.arrow_stroke, 'dome.arrow_stroke') * SCALE))}`);
+o.push(`#define STY_DOME_EYES_PX ${px(D.eyes_px, 'dome.eyes_px')}   /* how high the two eyes are that stand for Home */`);
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
 o.push(`#define STY_ZOOM_OPEN_MS ${num(Z.open_ms, 'zoom.open_ms')}   /* a tapped marble grows into its screen */`);
 o.push(`#define STY_ZOOM_BACK_MS ${num(Z.back_ms, 'zoom.back_ms')}   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */`);

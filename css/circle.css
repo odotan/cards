@@ -21,7 +21,7 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 /* v1.1.397 (Ofir 08:04): the way back to the circle from the cards is the bottom arc too, never a small circle: the top of a
    big circle at the bottom of the window, in the base dark colour, with a left arrow in the middle of the part you see */
 #cz_return { position: fixed; left: 50%; width: calc(2 * var(--arc-r)); height: calc(2 * var(--arc-r)); bottom: calc(var(--arc-h) + env(safe-area-inset-bottom) - 2 * var(--arc-r)); transform: translateX(-50%); z-index: 700; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; box-shadow: 0 -2px 14px #0a101e66; cursor: pointer; padding: 0; }
-#cz_return svg { position: absolute; left: 50%; top: calc(var(--arc-h) / 2); width: var(--arc-ico); height: var(--arc-ico); transform: translate(-50%, -50%); }
+#cz_return canvas { position: absolute; left: 50%; top: calc(var(--arc-h) / 2); transform: translate(-50%, -50%); }
 html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(safe-area-inset-bottom)); }
 #cz_return[hidden] { display: none; }
 @media print { #cz_app, #cz_return { display: none !important; } }
