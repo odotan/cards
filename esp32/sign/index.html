@@ -31,7 +31,7 @@ section :focus-visible { outline-color: var(--ground) }
 <body>
 <main>
 <div class="eyes" aria-hidden="true"><i></i><i></i></div>
-<h1>The key that signs your puck's software</h1>
+<h1>The key that signs your Jonemo software</h1>
 <p>It is made here, in your browser. This page can't send anything anywhere: it isn't allowed a connection.</p>
 <button id="make">Make the key</button>
 <p id="bad" role="alert" hidden></p>
@@ -49,7 +49,7 @@ section :focus-visible { outline-color: var(--ground) }
 <h2>2. The private key</h2>
 <p>Come back here, copy it, and paste it into <strong>Secret</strong> on GitHub. Then press <strong>Add secret</strong>.</p>
 <button id="copyPrivate">Copy the private key</button>
-<p class="quiet">Paste it into your password manager too. If it is ever lost, the puck needs a new file over the cable once. It goes to no one else, and never into a chat.</p>
+<p class="quiet">Paste it into your password manager too. If it is ever lost, your Jonemo needs a new file over the cable once. It goes to no one else, and never into a chat.</p>
 </section>
 <section id="last">
 <h2>3. The public key</h2>
@@ -69,7 +69,12 @@ section :focus-visible { outline-color: var(--ground) }
   function bad(t) { $('bad').textContent = t; $('bad').hidden = false; }
   function copy(button, text) {
     var was = button.dataset.was || (button.dataset.was = button.textContent);
-    navigator.clipboard.writeText(text).then(function () { button.textContent = 'Copied'; setTimeout(function () { button.textContent = was; }, 2500); }, function () { button.textContent = 'Could not copy, tap again'; });
+    function done(ok) { button.textContent = ok ? 'Copied' : 'Could not copy, tap again'; if (ok) setTimeout(function () { button.textContent = was; }, 2500); }
+    function plain() {   /* a page opened from a file may not have the newer way */
+      var t = document.createElement('textarea'), ok = false; t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); button.focus(); done(ok);
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, plain); else plain();
   }
   $('make').onclick = async function () {
     $('bad').hidden = true;

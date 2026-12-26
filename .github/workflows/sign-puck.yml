@@ -1,6 +1,6 @@
 # Signs the puck's newest version (esp32/release/latest.json) with the key in this repository's secret PUCK_SIGN_KEY, so that a puck takes it over Wi-Fi.
 # Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and only the step that signs can see the key.
-name: Sign the puck's software
+name: Sign the Jonemo software
 on:
   push:
     branches: [main]
@@ -34,5 +34,5 @@ jobs:
           git diff --quiet -- esp32/release/latest.json && { echo "nothing new to sign"; exit 0; }
           V=$(node -p "JSON.parse(require('fs').readFileSync('esp32/release/latest.json')).version")
           git config user.name Ofir && git config user.email 3214133+ODOTAN@users.noreply.github.com
-          git add esp32/release/latest.json && git commit -q -m "Puck software $V: signed" -m "The signature that a puck asks for before it takes this version over Wi-Fi."
+          git add esp32/release/latest.json && git commit -q -m "Jonemo software $V: signed" -m "The signature that a puck asks for before it takes this version over Wi-Fi."
           git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q origin HEAD:main

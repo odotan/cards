@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.456 (2026-12-26)
+
+The signing page speaks of your Jonemo software, and works as a file too: saved, and opened with no internet.
+
+- **Its words.** "The key that signs your Jonemo software", there and in GitHub's own step. The secret keeps its name, so a key made before this works as it is.
+- **One file.** The page is all in one file and loads nothing. A copy opened from the disk makes the key and copies it just the same, also in a browser that gives such a page only the older way to copy.
+
 ## v1.1.455 (2026-12-26)
 
 The words on the buttons of the signing page are as large as the rest of it.
