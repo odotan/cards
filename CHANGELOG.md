@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.457 (2026-12-26)
+
+Your signing key is in, and the signing page looks like Jonemo.
+
+- **Signed.** The public half of your key is in the puck's software now (core/release_key.h), so GitHub signs each version by itself with the private half that only it and you have. A puck will take a version over Wi-Fi only with that signature.
+- **The signing page.** Him in place of the two plain eyes, and one circle for each step, in the app's colors.
+
 ## v1.1.456 (2026-12-26)
 
 The signing page speaks of your Jonemo software, and works as a file too: saved, and opened with no internet.

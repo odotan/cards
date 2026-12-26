@@ -1,4 +1,4 @@
 #pragma once
-/* The public half of the key that signs the puck's versions (tools/sign-key.html makes the pair on Ofir's side; the secret half is never in this project, in a chat or in a log).
-   All zeros: no key yet, and the puck takes no version by itself. */
-#define RELEASE_KEY { 0 }
+/* The public half of the key that signs the puck's versions. Ofir made the pair on 2026-12-26 on the page sign/index.html; the private half is only in his GitHub's secret PUCK_SIGN_KEY
+   and with him, never in this project, in a chat or in a log. With all zeros here the puck takes no version by itself. */
+#define RELEASE_KEY { 0x6c, 0x1f, 0xe4, 0x49, 0x56, 0xb9, 0x3f, 0x4b, 0x62, 0x0f, 0xd0, 0x8e, 0xf8, 0xa1, 0xcf, 0xfe, 0x68, 0x34, 0x2a, 0x7c, 0xf4, 0x81, 0xd5, 0x3c, 0x23, 0x29, 0xa6, 0xbe, 0x04, 0x95, 0x2d, 0xa1 }
