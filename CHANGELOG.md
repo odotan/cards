@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.420 (2026-12-26)
+Four pages under Settings open again: Phrase or seed?, Why it is safe, Verify it and Offline copy.
+
+- Since 1.1.417 the circle stopped with an error when one of them was opened. The part that turns their pages had been moved, and they no longer found it.
+- A coin tapped in the first second after a new wallet is made waits for its address instead of showing an error.
+- Every screen of the web app is now opened by a test before a release, with and without a wallet: phrase-to-seed-tools/puck12/every-screen.mjs, and api-names.mjs beside it.
+- Puck 1.1.420: the same as 1.1.419 apart from its number, so there is no need to flash it: esp32/release/puck-v1.1.420.bin (sha256 f68449779e3d551e14f8a4faa2e9682634d91f43b15f2e16b162f70c9a957263).
+
 ## v1.1.419 (2026-12-26)
 The puck's opening ball stops on the ring again. Nothing in the web app itself changed.
 

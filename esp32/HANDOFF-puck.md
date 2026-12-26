@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.419)
+# Puck firmware: handoff (2026-12-26, after v1.1.420)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.419, one commit, web + esp32/,
-  release/puck-v1.1.419.bin, sha256 f83e7fe8a95ef1b338634183020a070ac030ebb85deac14ae1dc79765e67ac97.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.420, one commit, web + esp32/,
+  release/puck-v1.1.420.bin, sha256 f68449779e3d551e14f8a4faa2e9682634d91f43b15f2e16b162f70c9a957263.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,9 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.420 changed
+- Only the number; the web app's four reading pages were mended (js/circle.js gives api.wheel to them).
 
 ## What 1.1.419 changed
 - Opening: only grow_ms in shared/styles.js opening (2650), so that the ball rests on the ring; test rest.c.

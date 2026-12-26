@@ -87,6 +87,7 @@ window.CIRCLE_WALLET = function (api) {
   const letGo = to => { car.go = { from: car.dy, to, t: performance.now() }; };
   function turnTo(to) { if (car.go) land(); if (there(-to)) letGo(to); }   // 1: the one before, -1: the next
   function paintAddress(x, cx, cy, R) {
+    if (!A().kind()) return;                               // the wallet is still being worked out: its address shows when it is there
     if (car.go) { const g = car.go, t = Math.min(1, (performance.now() - g.t) / C.settle_ms); car.dy = g.from + (g.to - g.from) * (1 - Math.pow(1 - t, 3)); if (t >= 1) land(); }
     const id = [A().id(), now.coin, now.i].join(); if (!car.go && !car.held && id !== car.said) { car.said = id; api.said(sayNow()); }   // for a screen reader: the address in front, once
     x.save(); x.beginPath(); x.arc(cx, cy, R * (1 - ST.bottom_arc.edge_px / 195), 0, Math.PI * 2); x.clip();
