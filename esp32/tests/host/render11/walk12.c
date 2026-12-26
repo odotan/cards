@@ -27,7 +27,7 @@ static int arc_state(void) {
     lv_area_t a; lv_obj_get_coords(arc.o, &a); float x, y; arc_mid(0, &x, &y);
     return 1 + (fabsf((a.x1 + a.x2 + 1) / 2.0f - x) < 1.5f && fabsf((a.y1 + a.y2 + 1) / 2.0f - y) < 1.5f && deepest_opa(arc.o) > 240 && !fm.on);
 }
-static void arc_tap(void) { if (arc.two) tap(150, 340); else tap((int)arc.at.x, (int)arc.at.y); }
+static void arc_tap(void) { if (arc.own) tap(20, 176); else tap((int)arc.at.x, (int)arc.at.y); }
 static void ball_tap(int i) {                               /* where a finger would press it: on the glass, and not where its choices are */
     float x = mm[i].x, y = mm[i].rim ? mm[i].y : mm[i].y - mm[i].r * .4f; const float d = hypotf(x - LCD_R, y - LCD_R); if (d > 150) { x = LCD_R + (x - LCD_R) * 150 / d; y = LCD_R + (y - LCD_R) * 150 / d; } tap((int)x, (int)y);
 }
@@ -83,7 +83,7 @@ static void walk(char path[8][48], int d) {
     char items[MM_MAX][48]; int n = 0; bool marbles = mm_scr == lv_screen_active();
     if (marbles) for (int i = 0; i < mm_n; i++) if (!row_is_back(&mm_items[i])) snprintf(items[n++], 48, "%s", mm_items[i].label);
     char id[160]; snprintf(id, sizeof id, "%s", sig());
-    if (d) check(name, parent); else { const bool ok = !arc_state() && must_ok("home"); if (!ok) bad++; printf("%s Home: %s\n", ok ? "ok  " : "BAD ", ok ? "no arc, on the list" : "AN ARC"); }
+    if (d) check(name, parent); else { const bool ok = arc_state() == 2 && arc.own && arc.item >= 0 && !strcmp(mm_items[arc.item].label, "Settings") && must_ok("home"); if (!ok) bad++; printf("%s Home: %s\n", ok ? "ok  " : "BAD ", ok ? "Settings in the arc" : "NOT SETTINGS IN THE ARC"); }
     for (int i = 0; i < seen_n; i++) if (!strcmp(seen[i], id)) return;
     if (seen_n < 200) snprintf(seen[seen_n++], 160, "%s", id);
     if (!marbles || d >= 6) return;

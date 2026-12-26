@@ -1,0 +1,2 @@
+// the bits with everything on (the act strips above lose his things): sheet
+const H=require('./h.cjs');const h=H(360,5),o=[];h.step(50);h.show.goTo(8);h.step(9000);for(const [a,n,m] of [['lift',10,300],['dance',10,280],['sneeze',10,380],['music',10,250],['hello',10,330],['magic',10,330]]){h.show.play(a);for(let k=0;k<n;k++){h.step(m);o.push(h.snap())}h.step(1500)}if(h.errs.length)console.log(h.errs[0].stack);H.sheet(o,10,process.argv[2],190);

@@ -1,0 +1,2 @@
+const H=require('./h.cjs'),h=H(360,9),o=[];for(const st of ['Hat','Headphones','The big end']){h.press(st);h.step(16000);o.push(h.snap());h.ev('pointerdown',0,0);h.step(60);h.ev('pointerup',0,0);h.step(700);o.push(h.snap());h.ev('pointerdown',14,105);h.step(60);h.ev('pointerup',14,105);h.step(900);o.push(h.snap());h.step(4000);o.push(h.snap())}
+if(h.errs.length)console.log(h.errs[0].stack||h.errs[0]);H.sheet(o,4,'li2.png',330);

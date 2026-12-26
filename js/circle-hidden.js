@@ -24,13 +24,13 @@ window.CIRCLE_HIDDEN = api => {
   async function generate() {
     if (at.busy) return; at.busy = true; at.stop = false; at.bar = null; at.note = 'Tries poems until one fits your order: about ' + H().average(at.n) + ' on average'; api.redraw();
     try {
-      const ok = await H().search(at.text, at.n, (tries, secs) => { at.bar = { text: 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems'), ring: 1 - Math.exp(-tries / H().average(at.n)) }; }, () => at.stop || api.screen() !== 'hidorder');
+      const ok = await H().search(at.text, at.n, (tries, secs) => { at.bar = { text: 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems'), part: 1 - Math.exp(-tries / H().average(at.n)) }; }, () => at.stop || api.screen() !== 'hidorder');
       at.busy = false; at.note = ''; if (ok) { api.into('poem', 'Stop'); return; }
     } catch (e) { at.busy = false; at.note = e.message; }
     if (api.screen() === 'hidorder') api.redraw();
   }
   function paintOrder(x, cx, cy, R) {
-    if (at.busy && at.bar && api.says(.1 * R, at.bar.text, 'work', at.bar.ring)) return;
+    if (at.busy && at.bar && api.says(.1 * R, at.bar.text, 'work', at.bar.part)) return;
     const y = say(x, at.note || (at.busy ? '' : 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.'), cx, cy + .02 * R, R, at.note ? api.theme().ink : api.soft());
     return y;
   }

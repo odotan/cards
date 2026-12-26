@@ -174,7 +174,7 @@ window.SHARED_MENU = {
    "on_puck": "On this puck",
    "on_phone": "On my phone",
    "letters": "Letters",
-   "ready": "Ready to sign",
+   "ready": "Sign a payment",
    "paper": "Write on paper"
   }
  },
@@ -197,7 +197,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "edge": 1.08
+     "edge": 1.14
     },
     {
      "id": "have",
@@ -211,7 +211,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "edge": 0.96
+     "edge": 1.14
     },
     {
      "id": "scan_watch",
@@ -233,12 +233,11 @@ window.SHARED_MENU = {
       "Lavender",
       false
      ],
-     "r": 50,
      "on": [
       "web",
       "puck"
      ],
-     "edge": 0.8
+     "arc": true
     }
    ]
   },
@@ -305,11 +304,10 @@ window.SHARED_MENU = {
       "Lavender",
       false
      ],
-     "r": 46,
      "on": [
       "web"
      ],
-     "edge": 0.76
+     "arc": true
     }
    ]
   },
@@ -530,7 +528,7 @@ window.SHARED_MENU = {
      "on": [
       "puck"
      ],
-     "edge": 0.76
+     "arc": true
     }
    ]
   },
@@ -546,6 +544,7 @@ window.SHARED_MENU = {
      ],
      "r": 58,
      "on": [
+      "web",
       "puck"
      ],
      "pick": {

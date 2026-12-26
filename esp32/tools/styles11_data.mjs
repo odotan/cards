@@ -25,14 +25,13 @@ o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 { const Q = S.opening; for (const k of ['ring_ms', 'drop_ms', 'grow_ms', 'gravity', 'swell_px', 'swell_ms', 'slide_ms', 'from', 'speed', 'home_px']) o.push(`#define STY_OPEN_${k.toUpperCase()} ${num(Q[k], 'opening.' + k).toFixed(3)}f`);   /* the opening */
   for (const k of ['grow', 'split_ms']) o.push(`#define STY_OPEN_${k.toUpperCase()} { ${Q[k].map(v => num(v, 'opening.' + k).toFixed(3) + 'f').join(', ')} }`); }
 { const Q = S.dome, n4 = (v, n) => num(v, 'dome.' + n).toFixed(4) + 'f', up = n => n.toUpperCase();   /* Display > Dome: main/dome.c */
-  for (const w of ['glass', 'marble']) for (const k of ['from', 'shine', 'width']) o.push(`#define STY_${up(w)}_${up(k)} ${n4(Q[w][k], w + '.' + k)}`);
+  o.push(`#define STY_EDGE ${n4(Q.edge / 100, 'edge')}   /* every rounded edge, of its own circle's width */`, `#define STY_EDGE_LOOKS { ${['screen', 'pale', 'dark'].map(w => { if (!Number.isInteger(num(Q[w].tight, w + '.tight'))) throw new Error('dome tight: a whole number'); return '{ ' + ['from', 'shine', 'width', 'all'].map(k => n4(Q[w][k], w + '.' + k)).join(', ') + ', ' + Q[w].tight + ' }'; }).join(', ')} }`, `#define STY_CURVE_DARK_BELOW ${n4(Q.dark_below, 'dark_below')}`, `#define STY_EDGE_MOST ${n4(Q.edge_most, 'edge_most')}`, `#define STY_EDGE_LIT_FROM ${n4(Q.lit[0], 'lit')}`, `#define STY_EDGE_LIT_TO ${n4(Q.lit[1], 'lit')}`, `#define STY_EDGE_AWAY ${n4(Q.away, 'away')}`);
   for (const k of ['steep', 'up', 'top', 'deeper', 'rich', 'least', 'warm', 'code_clear', 'code_soft']) o.push(`#define STY_CURVE_${up(k)} ${n4(Q[k], k)}`);
-  if (!Number.isInteger(num(Q.tight, 'dome.tight'))) throw new Error('dome.tight: a whole number'); o.push(`#define STY_CURVE_TIGHT ${Q.tight}`);
   o.push(`#define STY_CURVE_LIGHT_X ${n4(Q.light[0], 'light')}`, `#define STY_CURVE_LIGHT_Y ${n4(Q.light[1], 'light')}`, `#define STY_CURVE_DOWN ${n4(Q.down[0], 'down')}`, `#define STY_CURVE_DOWN_L ${n4(Q.down[1], 'down')}`);
   if (Q.strengths.length !== 4) throw new Error('dome.strengths needs four'); o.push(`#define STY_CURVE_STRENGTHS { ${Q.strengths.map(v => n4(v, 'strengths')).join(', ')} }`); }
 { const Q = S.palette_dots; o.push(`#define STY_PDOT_Y ${Math.round(R * num(Q.y, 'palette_dots.y'))}   /* My colors: the palette's dots */`); for (const k of ['r', 'on', 'gap', 'room']) o.push(`#define STY_PDOT_${k.toUpperCase()} ${(R * num(Q[k], 'palette_dots.' + k)).toFixed(2)}f`); }
 const C = S.addresses;    /* an address straight on its coin's colour (Ofir 2026-12-26 02:21) */
-for (const k of ['head_y', 'logo', 'code_top', 'code_bottom', 'text_y', 'line3', 'line4', 'marble_r', 'page']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+for (const k of ['coins_y', 'numbers_y', 'code_top', 'code_bottom', 'marble_r', 'page', 'page_down']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
 o.push(`#define STY_ADR_SETTLE_MS ${num(C.settle_ms, 'addresses.settle_ms')}`);
 const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); }, ids = Object.keys(CC).filter(q => q !== 'note');
@@ -49,12 +48,13 @@ for (const k of ['step_deg']) o.push(`#define STY_CAR_FIVE_STEP_DEG ${num(WE.fiv
 for (const k of ['drag', 'snap_speed', 'settle', 'fastest']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE.runs[k], 'carousel.runs.' + k).toFixed(2)}f`);
 o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
 { const M = S.map, F = M.fall, f4 = (v, w) => num(v, 'map.' + w).toFixed(4) + 'f';   /* the map of circles (Ofir 2026-12-26 03:32), main/circles.c */
-  o.push(`#define STY_MAP_SIZES { ${['small', 'medium', 'large'].map(k => '{ ' + M.sizes[k].map(v => f4(v, 'sizes')).join(', ') + ' }').join(', ')} }`, `#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(M.arc.r, 'arc.r')}`, `#define STY_ARC_PEEK ${f4(M.arc.peek, 'arc.peek')}`);
+  o.push(`#define STY_MAP_SIZES { ${['small', 'medium', 'large'].map(k => '{ ' + M.sizes[k].map(v => f4(v, 'sizes')).join(', ') + ' }').join(', ')} }`, `#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(S.bottom_arc.r, 'bottom_arc.r')}`, `#define STY_ARC_TOP ${f4(S.bottom_arc.top, 'bottom_arc.top')}`);
   for (const k of ['bounce', 'gap', 'apart', 'enter', 'calm_at', 'most']) o.push(`#define STY_MAP_${k.toUpperCase()} ${f4(F[k], 'fall.' + k)}`);
   o.push(`#define STY_MAP_FALL_S ${f4(F.time, 'fall.time')}`, `#define STY_MAP_CALM_1 ${f4(F.calm[0], 'calm')}`, `#define STY_MAP_CALM_2 ${f4(F.calm[1], 'calm')}`, `#define STY_MAP_STEPS ${num(F.steps, 'steps')}`, `#define STY_MAP_ITER ${num(F.rounds, 'rounds')}`);
-  for (const k of ['move_ms', 'edge_ms', 'drop_ms', 'fade_ms', 'hand_ms', 'home_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k) / (k === 'hand_ms' || k === 'home_ms' ? 1 : num(S.moves.faster, 'moves')))}`);   /* the opening's and the screensaver's stay */
+  for (const k of ['again_ms', 'drop_ms', 'fade_ms', 'hand_ms', 'home_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k))}`);
+  for (const k of Object.keys(M.way)) o.push(k === 'ms' ? `#define STY_WAY_MS ${Math.round(num(M.way.ms, 'way.ms'))}` : `#define STY_WAY_${k.toUpperCase()} ${f4(M.way[k], 'way.' + k)}`);   /* one move from screen to screen (Ofir 2026-12-26 06:32), main/film.c */
   o.push(`#define STY_MAP_INSIDE ${f4(M.inside, 'inside')}`, `#define STY_MAP_SAVER_R ${(num(M.saver_r, 'saver_r') * 180).toFixed(1)}f`, `#define STY_MAP_EYES ${f4(M.eyes, 'eyes')}`);
-  o.push(`#define STY_MAP_COVER ${f4(M.cover, 'cover')}`, `#define STY_MAP_COVER_BACK ${f4(M.cover_back, 'cover_back')}`, `#define STY_MAP_PUSH ${f4(M.push, 'push')}`, `#define STY_MAP_OUT_ARC ${f4(M.out[0], 'out')}`, `#define STY_MAP_OUT_EDGE ${f4(M.out[1], 'out')}`);
+  o.push(`#define STY_MAP_OUT ${f4(M.out, 'out')}`);
   for (const k of Object.keys(M.finger)) o.push(`#define STY_MAP_F_${k.toUpperCase()} ${f4(M.finger[k], 'finger.' + k)}`); }
 const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
 for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
@@ -87,7 +87,15 @@ o.push(`#define STY_DOME_DELAY_MS ${Math.round(num(D.delay_ms, 'dome.delay_ms') 
 o.push(`#define STY_DOME_FADE_FROM ${num(D.word_fade[0], 'dome.word_fade').toFixed(3)}f   /* its word fades in over this part of the rise */`);
 o.push(`#define STY_DOME_FADE_TO ${num(D.word_fade[1], 'dome.word_fade').toFixed(3)}f`);
 o.push(`#define STY_DOME_WORD_PX ${px(D.word_px, 'dome.word_px')}   /* its message */`);
-o.push(`#define STY_DOME_SPLIT ${Math.round(num(D.split, 'dome.split') * R)}   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */`);
+const part = (v, n) => num(v, n).toFixed(4) + 'f', MT = S.meter, SD = S.side, AD = S.address;
+for (const k of ['w', 'h', 'gap', 'ms', 'eyes_px', 'eyes_room']) o.push(`#define STY_METER_${k.toUpperCase()} ${num(MT[k], 'meter.' + k)}`);
+o.push(`#define STY_METER_TRACK ${part(MT.track, 'meter.track')}`, `#define STY_METER_Y ${180 + num(MT.y, 'meter.y')}   /* the bar's middle, from the top of the glass */`, `#define STY_METER_EYES_Y ${180 + num(MT.eyes_y, 'meter.eyes_y')}`);
+for (const k of ['r', 'peek', 'small', 'y', 'low']) o.push(`#define STY_SIDE_${k.toUpperCase()} ${part(SD[k], 'side.' + k)}   /* of the glass's radius */`);
+for (const k of ['base', 'share', 'biggest']) o.push(`#define STY_COINS_${k.toUpperCase()} ${part(S.coins[k], 'coins.' + k)}`);
+o.push(`#define STY_ADDRESS_PX ${(num(AD.px, 'address.px') * R).toFixed(1)}f`, `#define STY_ADDRESS_CODE_PX ${(num(AD.code_px, 'address.code_px') * R).toFixed(1)}f`);
+o.push(`#define STY_ADDRESS_ROWS ${num(AD.rows, 'address.rows')}`, `#define STY_ADDRESS_ROWS_CODE ${num(AD.rows_code, 'address.rows_code')}`); for (const k of ['room', 'line', 'code_y', 'code_gap', 'code_edge']) o.push(`#define STY_ADDRESS_${k.toUpperCase()} ${part(AD[k], 'address.' + k)}`);
+o.push(`#define STY_ARC_NEARER ${num(D.nearer, 'bottom_arc.nearer').toFixed(4)}f   /* a coin held: the circle it can go into comes this much nearer, of the glass's radius */`, `#define STY_COINS_READ_MS ${num(S.coins.read_ms, 'coins.read_ms')}`, `#define STY_COINS_TURN_MS ${num(S.coins.turn_ms, 'coins.turn_ms')}`, `#define STY_COINS_LINE_Y ${num(S.coins.line_y, 'coins.line_y').toFixed(4)}f`);
+o.push(`#define STY_DOME_WAIT_MS ${num(D.wait_ms, 'dome.wait_ms')}   /* after the way back has led Home, the arc there, now Settings, takes no press for this long */`);
 o.push(`#define STY_DOME_ALIKE ${num(D.alike, 'dome.alike')}   /* two colours closer than this are the same to the eye: the arc turns its pair round */`);
 o.push(`#define STY_DOME_EYES_PX ${px(D.eyes_px, 'dome.eyes_px')}   /* how high the two eyes are that stand for Home */`);
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
@@ -98,7 +106,7 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
 { const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye (Ofir 2026-12-25 11:49)
   const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
   o.push('/* his face: shared/styles.js face says what each is */');
-  for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
+  for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['ON_LIGHT_TINT', F.on_light.tint], ['ON_LIGHT_LINE', F.on_light.line], ['ON_LIGHT_MIN', F.on_light.line_min], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
   for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
   // his moods, each the resting face with its own numbers over it, in the order of face_pose in main/ui.c
   const K = ['low', 'px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };

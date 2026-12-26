@@ -93,7 +93,7 @@ static int pick_family(st_t *s, const int *idx, int n) {  /* weight n(n-1): ever
 /* v1.0.334 (Ofir 01:24): the big lists. pickFree: fair among every entry not used yet in the poem, leaving out
    those made from a BIP-39 word; it does not spend the BIP-39 budget. */
 static const char *pick_free(st_t *s, const poem_list *l) {
-    static const char *opt[1024]; int n = 0;
+    static SLOW_MEM const char *opt[1024]; int n = 0;
     for (int i = 0; i < l->n && n < 1024; i++) if (!(l->bip && l->bip[i]) && !used(s, l->w[i])) opt[n++] = l->w[i];
     const char *w = opt[choose_i(s, n)];
     use(s, w);

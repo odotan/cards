@@ -1,0 +1,2 @@
+// the clear room between the marbles he juggles and his head, px of 360, and between them and the rim
+const H=require('./h.cjs');for(const st of [5,6,7,8]){const h=H(360,3);h.step(50);h.show.goTo(st+1);h.show.play('juggle');h.step(1300);let head=99,rim=99,n=0;for(let i=0;i<400&&h.show.now==='juggle';i++){h.step(17);for(const b of h.show.flying){n++;head=Math.min(head,b.head);rim=Math.min(rim,180-Math.hypot(b.x,b.y)-b.r)}}console.log('stage',st,'nearest to his eyes',head.toFixed(1),'to the rim',rim.toFixed(1),n,h.errs.length)}

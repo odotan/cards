@@ -1,0 +1,2 @@
+// the whole show: when each stage starts, what he plays, the errors
+const H=require('./h.cjs');const h=H(120,+process.argv[2]||5);let s=-1,now='',t=0,log='';for(;t<(+process.argv[3]||400);t+=.1){h.step(100);const S=h.show;if(S.stage!==s){s=S.stage;log+='\n'+t.toFixed(0)+'s '+S.STAGES[s][0]+': '}if(S.now!==now){now=S.now;if(now!=='rest')log+=now+' '}if(h.errs.length){console.log(log,h.errs[0].stack||h.errs[0]);process.exit()}}console.log(log)

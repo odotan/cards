@@ -1,0 +1,2 @@
+// how he comes in, with the headphones and the hat switched on: a look every so often from the start
+const H=require('./h.cjs');const o=[],on=process.argv[3]||'headphones',h=H(400,5);for(const i of on.split('+'))if(i!=='none')h.check(i);const T=[1000,1900,3000,3700,4300,5000,7000,9000,...Array.from({length:28},(_,i)=>10500+i*300)];let t=0;for(const u of T){h.step(u-t);t=u;o.push(h.snap())}if(h.errs.length)console.log(h.errs[0].stack);H.sheet(o,9,process.argv[2],210);

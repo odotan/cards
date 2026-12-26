@@ -15,6 +15,7 @@
 #include "freertos/task.h"
 #include "freertos/idf_additions.h"
 #include "esp_heap_caps.h"
+#include "esp_attr.h"
 #include "freertos/queue.h"
 #include "driver/i2s_std.h"
 #include "driver/i2s_pdm.h"
@@ -222,11 +223,11 @@ extern "C" int sound_wave(int16_t *out, int n) {
 static volatile bool partial_on;
 extern "C" void sound_partial(bool on) { partial_on = on; }
 static char *partial(const sound_joiner *j) {
-    static uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+    static EXT_RAM_BSS_ATTR uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
     size_t t = 0;
     for (int i = 0; i < j->count && j->got[i]; i++) { memcpy(all + t, j->data[i], j->len[i]); t += j->len[i]; }
     if (t && all[0] == SEAL_MAGIC) {                      /* locked: open what has come so far (checked only at the end) */
-        static uint8_t m[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+        static EXT_RAM_BSS_ATTR uint8_t m[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
         size_t ml = seal_peek(all, t, m);
         if (!ml) return NULL;
         memcpy(all, m, ml); memzero(m, ml); t = ml;
@@ -251,6 +252,8 @@ static char *partial(const sound_joiner *j) {
     return out;
 }
 
+#define LISTEN_ROOM 2600000                                /* what ggwave takes, and a little more */
+extern "C" void ui_spare(void);
 static void listen(void *) {
     ggwave_setLogFile(NULL);                               /* no ggwave log lines on the console */
     GGWave::Parameters p = GGWave::getDefaultParameters();
@@ -261,22 +264,21 @@ static void listen(void *) {
     p.sampleFormatOut = GGWAVE_SAMPLE_FORMAT_I16;
     p.operatingMode = GGWAVE_OPERATING_MODE_RX;
     GGWave::Protocols::rx().disableAll();
-    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_NORMAL, true);
-    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);
+    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);   /* what the app plays; nothing slower than this, or components/ggwave/puck.cpp needs more room */
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FASTEST, true);
     i2s_chan_handle_t mine = rx;                            /* the microphone this listening opened */
     GGWave *gg = new GGWave(p);
     ESP_LOGI(TAG, "listening (%s microphone), ggwave uses %d bytes", pdm_mode ? "PDM" : "I2S", gg->heapSize());
 
-    static sound_joiner joiner;
+    static EXT_RAM_BSS_ATTR sound_joiner joiner;
     sound_reset(&joiner);
     static int32_t raw[FRAME];
     static int16_t pcm[FRAME];
-    static char text[8192];
+    static EXT_RAM_BSS_ATTR char text[8192];
     GGWave::TxRxData got;
     while (running) {
         size_t n = 0;
-        if (i2s_channel_read(rx, raw, pdm_mode ? FRAME * 2 : FRAME * 4, &n, pdMS_TO_TICKS(200)) != ESP_OK) continue;
+        if (i2s_channel_read(rx, raw, pdm_mode ? FRAME * 2 : FRAME * 4, &n, pdMS_TO_TICKS(200)) != ESP_OK) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }   /* a read that fails at once must not keep this core from the picture and the touch */
         int k = (int)(n / (pdm_mode ? 2 : 4));
         for (int i = 0; i < k; i++) {
             if (pdm_mode) pcm[i] = ((int16_t *)raw)[i];
@@ -339,6 +341,8 @@ extern "C" bool sound_start(void *queue) {
     bool open = mic_open_as(setting_mic() == 2);
     if (!open) { vTaskDelay(pdMS_TO_TICKS(60)); open = mic_open_as(setting_mic() == 2); }   /* once more, after a moment */
     if (!open) { ESP_LOGE(TAG, "microphone did not start"); start_fail = 1; return false; }
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < LISTEN_ROOM) ui_spare();   /* ggwave never asks whether it got its memory */
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < LISTEN_ROOM) { ESP_LOGE(TAG, "no room to listen"); mic_close(); start_fail = 2; return false; }
     running = true;
     live_reset();
     task_caps = false;

@@ -17,9 +17,11 @@ bool sound_start(void *q) { return true; } void sound_stop(void) {} void sound_p
 
 void click_play(void) {} bool click_start(void) { return true; } void sleep_sound(bool on) {} void sleep_sound_kind(int k) {} void sleep_sound_preview(int k) {}
 #include "dome.c"
-static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[131072]; static int8_t dome_bends[2 * DOME_BEND * DOME_BEND]; void display_dome(int k, int edge, const int *code) { dome_k = k; if (!tones) dome_room(dome_tones, dome_bends); dome_make(dome_px, k, edge, code); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
+static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[131072]; void display_dome(int k) { dome_k = k; if (!tones) dome_room(dome_tones); dome_make(dome_px, k); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
 static uint16_t fb[360 * 360]; static int painted;
-void display_paint(display_painter f) { painted++; for (int k = 17; k >= 0; k--) { static uint16_t b[20 * 360]; const int x1 = k * 20; f(b, 20, x1, 0, x1 + 19, 359); for (int y = 0; y < 360; y++) memcpy(fb + y * 360 + x1, b + y * 20, 40); } }   /* as the board does it: in columns */
+void display_paint(display_painter f) { painted++; for (int k = 0; k < 18; k++) f(fb + k * 20 * 360, 360, 0, k * 20, 359, k * 20 + 19); }   /* as the board does it: some whole rows at a time */
+void display_picture(uint16_t *to) { memcpy(to, fb, sizeof fb); }
+void crash_place(const void *c) {} static const char *fake_crash; const char *crash_last(void) { return fake_crash; } void crash_watch(void) {}
 void display_backlight(int p) {} void display_panel_init(int v) {}
 static int fake_angle; void display_set_angle(int d) { fake_angle = d; } int display_angle(void) { return fake_angle; } uint32_t display_frames(void) { return 0; }
 int touch_bus_scan(uint8_t *f, int cap) { f[0] = 0x15; return 1; }

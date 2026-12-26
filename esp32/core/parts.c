@@ -1,6 +1,12 @@
 /*
  * parts.c - long texts as several QR codes, and payments as sound frames.
  */
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define SLOW_MEM EXT_RAM_BSS_ATTR                      /* the outside memory: the chip's own is needed for the picture */
+#else
+#define SLOW_MEM
+#endif
 #include <string.h>
 #include <stdio.h>
 #include "puck_wallet.h"
@@ -49,12 +55,12 @@ int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t ca
     memcpy(j->data[f[2]], f + 4, n - 4);
     if (j->have < j->count) return 0;
     /* join, then check: prefix | 0 | payload | sha256(prefix|0|payload)[0..4] */
-    static uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+    static SLOW_MEM uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
     size_t t = 0;
     for (int i = 0; i < j->count; i++) { memcpy(all + t, j->data[i], j->len[i]); t += j->len[i]; }
     sound_was_sealed = false;
     if (t && all[0] == SEAL_MAGIC) {                       /* locked: open it first (seal.c), then check M as usual */
-        static uint8_t m[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+        static SLOW_MEM uint8_t m[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
         int ml = seal_open(all, t, m, sizeof m);
         if (ml < 0) { sound_reset(j); return ml == SEAL_OTHER_KEY ? -2 : -1; }
         memcpy(all, m, (size_t)ml); memzero(m, (size_t)ml);
@@ -79,7 +85,7 @@ static int frames_of(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUN
     /* text is CARDS:<KIND>:<COIN>:<b32>; the base32 part travels as plain bytes */
     const char *last = strrchr(text, ':');
     if (!last) return 0;
-    static uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+    static SLOW_MEM uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
     size_t pl = (size_t)(last - text);
     if (pl > 24) return 0;
     memcpy(all, text, pl); all[pl] = 0;

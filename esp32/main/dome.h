@@ -1,15 +1,21 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-/* dome.c: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the glass round its rim, and each marble and coin.
+/* dome.c: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the glass round its rim, each marble and coin, and the arcs.
    A point turned toward the light goes toward its own colour's light tone, one turned away toward its deep tone, never toward
    black or white (03:05). Numbers: shared/styles.js dome, the same as the web app's js/circle-dome.js. */
 #define DOME_W 360
 #define DOME_TONES (2 * 65536 * sizeof(uint16_t))            /* room for the two tones of every colour the screen has */
-#define DOME_BEND 256                                       /* the marbles' curve and the coins', worked out once at this size */
-void dome_room(uint16_t *tones, int8_t *bend);               /* tones: DOME_TONES bytes, bend: two times DOME_BEND squared, once at the start, all zero */
-void dome_make(uint8_t *map, int strength, int edge, const int *code);   /* map: DOME_W x DOME_W bytes; strength 0 to 3; edge: how wide the rounded edge is, in hundredths of a per cent of the width; code: a QR code's first and last pixel across and down, kept clear, or NULL */
+enum { DOME_SCREEN, DOME_PALE, DOME_DARK };                 /* the looks of an edge: the glass's own rim, and any other circle's by its colour */
+void dome_room(uint16_t *tones);                             /* DOME_TONES bytes, all zero, once at the start */
+void dome_use(const uint8_t *map);                         /* the one on the glass now; NULL: none */
+void dome_make(uint8_t *map, int strength); /* map: DOME_W x DOME_W bytes; strength 0 to 3 */
 void dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* the glass over a part of a screen's own ground, before anything is drawn on it: a circle on top hides it (Ofir 2026-12-26 05:51). px: the pixel x1, y1 */
-void dome_edge_ready(int edge);                              /* works out what dome_edge needs for that edge: before two cores draw with it */
-void dome_edge(uint16_t *px, int stride, int x1, int y1, int x2, int y2, float cx, float cy, float R, int strength, int edge, float k);   /* the rounded edge of a big circle, an arc's, over a part of a picture; px: the pixel x1, y1; k: how much of it, 0 to 1 */
-bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, int edge);   /* a marble, edge 0, or a coin with an edge of so many hundredths of a per cent, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8; false if there is no room yet */
+void dome_quiet(bool on);                                    /* nothing from dome_lay while on: for a picture of what is on a screen */
+uint32_t dome_light(uint32_t rgb, float k);                  /* that colour, k of the way to its own light tone: his eyeballs on a light screen */
+int dome_look(uint32_t rgb);                                 /* DOME_PALE or DOME_DARK */
+typedef struct { float cx, cy, in2, out2, rim2, per, one, wide, bow, k, part; int look; } dome_rim;   /* the rounded edge of one circle on the glass */
+void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k);   /* k: how much of it, 0 to 1 */
+void dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y);   /* over the pixels x1 to x2 of row y; px: where the row's pixel 0 is or would be */
+bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength);   /* a marble or a coin, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8 */
+void dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa);   /* that picture, w across at x0, y0, into x1 to x2, y1 to y2; px is x1, y1; opa 0 to 255 */

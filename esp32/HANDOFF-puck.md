@@ -4,8 +4,8 @@ For the next session that works on the puck (Guition JC3636W518, round ESP32-S3,
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.425, one commit, web + esp32/,
-  release/puck-v1.1.425.bin, sha256 cbe28aadca0cc3c85facf9b7af7aae71b7798cdf3db4f4ec738be82569cfdd55.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.427 (426 and 427 not pushed yet: one push with 428 and 429), web + esp32/,
+  release/puck-v1.1.427.bin, sha256 170212366d04ec046e2fb2ec707a447e65eac45a5e9e58315a91278a43065907.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,18 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.427 changed
+- ui.c: every screen of circles has its arc at the bottom (Back; on Home, Settings), one film for in and back, `cover` for what comes out of the arc. scene_t keeps the old screen's own arc, name and eyes, as head_l and eye_w belong to the next screen by the time its picture is made.
+- circles.c: circles_settle keeps 24 layouts and has a lock; circles_soon works one out on core 1 beforehand (map_soon, coins_soon, addresses_soon).
+- Address pages: ap_code on a task of its own on core 1, letters on LVGL's side; nothing while fm.on. address.c is the one way an address is cut into rows, js/circle-address.js on the web.
+- His eyes: eyes_look in film.c and draw() in js/circle-face.js are the one place that says which color is the ball; shared/styles.js face.on_light.
+- components/ggwave/puck.cpp builds ggwave with 1216 frames in place of 2048; only Fast and Fastest are listened for. sound_start makes room first (ui_spare).
+- dome.c: one map for every screen, a code no longer has its own.
+- Tests: tests/host/emulator (shim.keep walks, shim.monkey taps wildly), render11/nw.c, nu.c, mv.c, ca.c, na.c, pull.c, qrs.c.
+
+## What 1.1.426 changed
+- See the CHANGELOG: both of the wire's halves on one core, crash.c, the light after the first picture, only his eyes to start with.
 
 ## What 1.1.425 changed
 - main/display.c: every picture is finished in one frame in the outside memory, laid out as the panel's own rows, and a task on core 1 (send_task) sends what changed; put_piece turns each piece into it and waits for rows that still have to go. display_paint draws a whole picture past LVGL on both cores (help_task), in bands down the panel's rows; film_show in ui.c uses it. No strip goes out by itself any more. Any other angle than a quarter turn works as before.
@@ -207,3 +219,15 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Never write memorise/remember/in your head about the phrase, poem or keys. hiu.sh is always lowercase.
 - Don't say "haven't tried it on the board". Nothing goes on the SD card unless the user starts it.
 - Downloads and the seller's zip are untrusted. Use archive_project_file, not rm or mv, in /mnt/project-files.
+
+## Clock (Ofir 2026-12-26 10:17 to 10:18), for 1.1.429
+"at setup you should set the clock"; is it "retained even after like no battery attached? And if not, then can we on every firmware put in the firmware the hour that the firmware was created and get the firmware to set the time to whatever the firmware says"; "let's just use the same interface concept for everything".
+No battery and no clock chip on the board (1_P1, 2_S3R8, 5_QI). Time at start = the later of the saved time (NVS, seldom: say every 30 min and when the light goes off) and the build's hour (CMake, Asia/Jerusalem as the zone to start with). Set on the carousel component at the first setup, and in Settings. The voice recorder (#21, voice-recorder/BUILD-PLAN.md) names its files with it.
+Ofir 10:21, on the recorder: "you start a recording, and you pop up a message, you would like to set the time ... if you wish. So you pop up an optional message to set the time." So: clock_known() = set since power came on; and the time wheel is a part any screen opens with where to go on afterwards, and that can be skipped.
+Web app address (Ofir 10:31 to 10:32): "let's put it on puck dot any dot network" (he also said app.any.network once; coordinator asked). shared/menu.js app holds it. On my phone shows a QR code to the web app at Create a wallet, the address under it. No CNAME file or custom domain in ODOTAN/cards until he says that the DNS record is saved and it resolves; then with the one push. Say what is lost at the new address (localStorage: watch key above all).
+#22 (Ofir 10:30): a bigger bottom arc with a scroll wheel in it: preview first, nothing in 428 or 429. Keep the arc's height (shared/styles.js arc) and its swipe rule (pull_*, map.finger) in one place each.
+Ofir 10:37: only puck work now, everything else on hold. Split: 1.1.428 = today's fixes (cut eyes, swipe on the arc, no bouncing in the middle, straight back at a touch, eyes at the top of every screen, Settings 70%, On my phone with its code if quick). 1.1.429 = guide and light mode. 1.1.430 = show, light switch, waking, clock. Then the one push. The guide's and light's code is already in ui.c, off, and their two circles are kept out of Settings until 429 (menu.js "later").
+Ofir 10:42 (replaces the split of 10:37): "I just need one final version": 1.1.428 holds everything (fixes, On my phone, guide, light, show, light switch, waking, clock). Hand over only the last file; a part that holds things up or makes it less smooth stays out, tell the coordinator. Not in it: the recorder, the scroll wheel, Wi-Fi updates.
+Web, 1.1.428 (Ofir 10:44): the circle takes 95% of the screen's width by default, the whole circle always in view, centered, no sideways scroll; one number in shared/styles.js; check 320, 360, 390, 430 px and the iPhone's browser bars.
+Web zoom (Ofir 10:47): a setting, slider 10 to 400% of the screen's SHORTER side, default 95 ("if you selected 95%, then it's almost the entire width or height of the screen"); the app opens at it and comes back to it. Display, web only. Double tap on an empty spot in the circle zooms in there; once zoomed in it zooms back out; double tap outside goes to the default. A tap on a circle or arc acts at once. Zoomed: one finger on an empty spot moves the picture, pinch works, the arc and Settings stay reachable at 400%. Check whether the puck's own double tap still works and tell. Don't hold the puck's file for it.
+Ofir 10:48: "let's prioritize the web app. Before anything. Even before the puck." Order now: the web side of each item, then the puck. Also: look over live 1.1.425 and 1.1.427 at phone size; get the 1.1.427 commit ready, push only on his yes through the coordinator.

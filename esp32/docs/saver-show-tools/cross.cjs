@@ -1,0 +1,3 @@
+// close-ups, large: a hand on the hat's brim, on the brim open, across an eye (Yawn), at the headphones
+const H=require('./h.cjs'),{createCanvas}=require('@napi-rs/canvas'),fs=require('fs');const L=[['Lift the hat',1500,[]],['Lift the hat',500,[]],['Chat',+(process.argv[3]||4400),[]],['Hear music',2100,['headphones']]],o=createCanvas(480*L.length,480),x=o.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,o.width,480);
+L.forEach(([a,t,on],i)=>{const h=H(1440,5);for(const c of on)h.check(c);h.step(a==='Chat'?33000:30000);h.press(a);h.step(t);const[X,Y]=h.w.__h.sort((a,b)=>a[1]-b[1])[0],z=75,c=v=>720+v*4;x.drawImage(h.real,c(X)-z*4,c(Y)-z*4,z*8,z*8,i*480+3,3,474,474)});fs.writeFileSync(process.argv[2],o.toBuffer('image/png'));

@@ -3,6 +3,37 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.427 (2026-12-26)
+
+All screens are one map of circles now, Back is always at the bottom, and his eyes are never flipped.
+
+- His eyes have a light ball and a dark pupil on every screen (Ofir 09:22 on About: "the eyes are inversed, so the pupils are white and the white is black"). On a light screen the ball is a lighter tint of that screen, never white, with a thin line round it in the color of the words. Also the two small eyes in the arc at the bottom.
+- A map of circles: what you tap comes over the screen, the screen it came from sinks into the arc at the bottom, and going back is the same move the other way. Back is always there, at the bottom, with the name of the screen it goes to (06:45: "Yeah, so let's keep it back at the bottom"). No arrows, no small round Back.
+- Settings has moved from a circle on Home into the arc at the bottom (08:29). It comes up out of it and goes back down into it.
+- Every rounded edge is 7.5% of its own circle: the screen, the marbles, the circles at the edge, the arcs and the coins (06:44: "let's make everything 7.5%. Everything").
+- The arc at the bottom looks raised, not sunk (08:29): light circles had a dark band all the way round, also on the side that faces the light, and the edge of an arc was so wide that it ran through its name.
+- Listening for a payment shows the app's own progress bar, the one from mixing a new wallet, with his eyes over it. The ring round the button is gone (08:18: "Let's have the same progress bar as we have for the rest of the app"). Every other wait shows the same bar.
+- Hold to sign is one button, the arc at the bottom. The bar fills while you hold, and Don't sign is at the left edge. Nothing is called Ready to sign any more (08:18).
+- A payment's address stands on three rows, all the same length, in the letters of the rest of the puck, with no groups of four (08:36: "Definitely 3 rows", 08:40: "Same length"). Capitals are as each coin has them, letter for letter: 32 addresses of all 16 coins were compared with the web app.
+- Addresses has all the coins from the start, with More coins as a circle above it that opens when you pick a coin up (04:16). An open coin has two carousels, the coins at the top and its addresses at the bottom.
+- An address and its code are worked out by the chip's other half, so turning from one to the next doesn't wait for them, and nothing is worked out beside a move between screens.
+- Short stops are gone: opening Addresses took 0.43 seconds before anything moved and takes about 0.1 now, and the pauses after an address opened and on the way back are gone. At the start of a move the name of a screen showed double for a moment. That is gone too.
+- Listening for sound took 4.2 MB, more than half of the puck's memory, and with much of the rest in use it could crash as it started. It takes 2.5 MB now, for the same messages, and if there is ever too little room it says so in place of crashing. Found by a test that taps the puck wildly, before anyone met it.
+- The screensaver's 5 seconds start once Home is there. They ran from power on, so with nothing touched the circles floated away a second after the opening.
+
+## v1.1.426 (2026-12-26)
+
+No more freezing, and smooth again. Given to Ofir before it went to GitHub.
+
+- The freeze (Ofir 07:05 on Sign a payment, 07:13 in the opening): since 1.1.425 the chip's second core sends the pictures to the screen, while the signal that a piece has gone still came to the first. In the maker's own code for the wire (ESP-IDF 5.4.2, mended in later ones) the two can then end up waiting for each other for ever, on any screen, by pure chance. A model with that very code stuck within 101 and 300 pieces, and never in 332,000 with both on one core. Now they are on one core.
+- Nothing about the screen waits for ever any more, and LVGL no longer stops for good when one of its checks fails. A main loop that stands still for 12 seconds makes the puck start again. Settings > Extras > About then says what it was: "Last crash", how long after the start, and two numbers for the place in the code. Never what was on the screen.
+- Smooth: a marble or coin with the dome was drawn through LVGL's own way to make pictures smaller, which took half of all the time since 1.1.423. Now it goes straight into the picture. In an emulator of the chip, a picture of Home with everything moving took 73 thousandths of a second in 1.1.425 and takes 19 now; going from one screen to the next went from about 50 to about 27, and less on the board, where both cores draw at the same time.
+- The next picture is made beside the one that is still on its way, so nothing waits, and no half of one mixes with the other: that was left of the saw blade. What changed goes down the glass in one pass.
+- The short stops are gone or much shorter: a coin's shading took up to 200 thousandths of a second to work out, eight times what it takes now, and where circles come to rest is kept from the last time. Home's own places are worked out before the opening starts.
+- The chip's own fast memory was nearly full, less than 1 KB left at times. Tables that don't need it have moved out: about 80 KB more is free.
+- No snow at power on: the screen's memory is cleared first, and the light comes on, softly, once the first picture is there. The light used to come first, in every version so far.
+- He starts with only his eyes, no eyebrows and no mouth (07:05). A puck that still had the old start gets that too, once; a choice made on the Face page stays.
+
 ## v1.1.425 (2026-12-26)
 
 A growing circle has a smooth edge.

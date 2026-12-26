@@ -14,6 +14,7 @@
 #include "memzero.h"
 #include "board.h"
 #include "sdcard.h"
+#include "crash.h"
 
 #define MOUNT "/sdcard"
 #define DIR   MOUNT "/PUCK"
@@ -92,6 +93,6 @@ bool seed_file_wipe(void) {
 /* A fresh FAT file system on the whole card (after the seed file has been overwritten). */
 bool sd_format(void) {
     if (!mounted || !card) return false;
-    seed_file_wipe();
-    return esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK;
+    seed_file_wipe(); crash_long(true);                    /* a big card takes a while */
+    const bool ok = esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK; crash_long(false); return ok;
 }

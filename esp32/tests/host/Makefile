@@ -19,7 +19,7 @@ CSRC = ../../core/parts.c ../../core/keys.c $(addprefix $(TC)/, sha2.c memzero.c
 sound: sound_loop.cpp $(CSRC)
 	mkdir -p $(OUT2)-obj
 	for f in $(CSRC); do $(CC) $(CFLAGS) -c $$f -o $(OUT2)-obj/$$(basename $$f .c).o; done
-	$(CXX) -O2 -I$(G)/include -I$(G)/src -I../../core -o $(OUT2) sound_loop.cpp $(G)/src/ggwave.cpp $(OUT2)-obj/*.o
+	$(CXX) -O2 -I$(G) -I$(G)/include -I$(G)/src -I../../core -o $(OUT2) sound_loop.cpp $(G)/puck.cpp $(OUT2)-obj/*.o
 
 # Locked sound against the app's format (Web Crypto AES-256-GCM), using ESP-IDF's own mbedtls sources:
 #   make seal OUT3=/tmp/seal_test IDF_PATH=... ; node seal-against-app.mjs /tmp/seal_test

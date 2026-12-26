@@ -18,6 +18,7 @@
 #include "display.h"
 #include "touch.h"
 #include "sdcard.h"
+#include "crash.h"
 #include "ui.h"
 #include "boardver.h"
 #include "version.h"
@@ -34,6 +35,7 @@ static uint32_t ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 void app_main(void) {
     ESP_LOGI("puck", "Puck firmware v%s", PUCK_VERSION);
     settings_load();                                      /* which screen settings and microphone, if chosen */
+    crash_start();                                        /* why the last run ended, and from here on a watch on this one */
     lv_init();
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);
@@ -46,7 +48,7 @@ void app_main(void) {
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
     esp_ota_mark_app_valid_cancel_rollback();             /* it started: keep this version (else the bootloader goes back) */
     for (;;) {
-        ui_poll();
+        crash_watch(); ui_poll();
         uint32_t wait = lv_timer_handler();
         vTaskDelay(pdMS_TO_TICKS(wait < 1 ? 1 : wait > 30 ? 30 : wait));
     }

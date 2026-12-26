@@ -92,24 +92,44 @@ window.SHARED_STYLES = {
   "quiet_ink": 0.62,
   "note": "Ofir 2026-12-25 09:23: marbles of which one is on, as the ready palettes: the one on has its writing in full, the others have theirs grayed, quiet_ink of the way from the marble's own colour to its writing colour. No ring, no line round any"
  },
+ "coins": {
+  "base": 0.21, "share": 0.24, "biggest": 1.5,
+  "line_y": -0.7, "line_px": 0.085, "words_px": 0.1, "read_ms": 1400, "turn_ms": 220,
+  "note": "More coins, the circle above Addresses (Ofir 2026-12-26 04:15 to 04:37). Every coin starts under Addresses. A coin held there brings the circle above nearer (bottom_arc.nearer), and it says Drop to remove; let go over it, the coin goes up and out. In More coins only one line, at line_y, says 'Tap a coin to add it': a tap turns the coin's colours round and after turn_ms it falls through the arc, back to the others. With none left, 'You've added / all the coins', and read_ms later it goes back by itself. base: the radius of the smallest coin when there are few, share: with more of them, their squares together; biggest: the first one against the last. Lengths are parts of the circle's radius"
+ },
+ "meter": {
+  "w": 150, "h": 8, "track": 0.18, "gap": 5, "word_px": 13, "ms": 200, "y": -130, "eyes_y": -153, "eyes_px": 11, "eyes_room": 22,
+  "note": "The one progress bar, on every screen that shows how far something is: the app's own, from the step where a poem's strength is worked out (Ofir 2026-12-26 08:18: 'Let's have the same progress bar as we have for the rest of the app, such as we did in the entropy progress bar'). Round ends, the empty part track of the ink, the words word_px high gap under it. Lengths are parts of a circle 360 across. Over a code that fills the glass his eyes, the bar and its words take the place of the line there: eyes_y, y, from the middle; he is eyes_px a radius, or smaller, with a face on, so that all of him is eyes_room high. No ring anywhere"
+ },
+ "side": {
+  "r": 0.42, "peek": 0.3, "small": 0.24, "y": -0.02, "low": 0.46,
+  "note": "A circle that peeks in at the left or right edge beside a page's own things: Next, Use or Add on the right; on the left the way out, only where the bottom arc is something else (Don't sign). r its radius, peek how far in it shows, small beside a code that fills the glass, y its middle, or low beside a column of words, as parts of the circle's radius. The bottom arc is never split in two (Ofir 2026-12-26 08:18: 'I've never seen that anywhere in our app, so we actually should avoid it')"
+ },
+ "address": {
+  "rows": 3, "rows_code": 2, "room": 1.3333, "px": 0.1333, "line": 0.93, "code_y": 0.3145, "code_gap": 0.105, "code_edge": 0.055, "code_px": 0.0889,
+  "note": "An address, wherever one stands: every letter, in the letters that are right for its coin, cut into rows that come out most alike and then evened out to the same length, with no gaps in it (Ofir 2026-12-26 08:19: 'batches of 4. I don't like that'; 08:36: 'Definitely 3 rows'; 08:40: 'Same length'; 08:43: 'Just use what's right for each coin'). rows on a page of its own things, rows_code under its code (04:16: 'lets put the address on two lines'). room: the longest a row may be; px: the largest letters, code_px under a code; all parts of the circle's radius. line: from row to row, of the font's own line height. code_y, code_gap: the first row under a code, and from one to the next; code_edge: the least room to the rim there"
+ },
  "addresses": {
   "head_y": -0.79,
   "head_px": 0.0889,
   "logo": 0.1222,
   "amount_y": -0.68,
   "amount_px": 0.075,
-  "code_top": -0.7,
+  "coins_y": -0.82,
+  "numbers_y": 0.611,
+  "code_top": -0.661,
   "code_top_amount": -0.61,
-  "code_bottom": 0.12,
+  "code_bottom": 0.179,
   "text_y": 0.17,
   "line3": 0.1056,
   "line4": 0.0889,
   "page": 1.5,
+  "page_down": 1.15,
   "turn_at": 0.2,
   "settle_ms": 220,
   "keep": { "y": -0.1333, "r": 0.7 },
   "marble_r": 0.1167,
-  "note": "An address straight on its coin's own colour, with nothing round it (Ofir 2026-12-26 02:21: 'get rid of the entire additional two color circle structure... just have a QR and an address'; 02:23: 'swipe up and down for more addresses from that coin'). Lengths are parts of the circle's radius, from its middle. head_y: the logo and the number; amount_y: what is on it, where that is known. The code fills code_top_amount, or code_top with no amount, to code_bottom, in squares of whole pixels. text_y: the address, line3 a row in three rows, line4 in four (four from 49 letters). page: how far apart two addresses are while a finger moves them; turn_at of it, or a quick flick, goes on to the next. keep: the marbles stay out of this circle. marble_r: their size"
+  "note": "An open coin: its code and its whole address straight on the coin's own colour, with nothing round them (Ofir 2026-12-26 02:21: 'get rid of the entire additional two color circle structure... just have a QR and an address'), the coins on a carousel at the top and its addresses on one at the bottom (03:56: 'let's do it at the bottom', 'the exact same carousel that we used for the screensaver'; 04:17: 'and i like the carousel'). Lengths are parts of the circle's radius, from its middle. coins_y, numbers_y: the middles of the two. The code fills code_top to code_bottom, in squares of whole pixels; its address stands under it (address code_y). page: how far apart two coins, or two addresses turned sideways, are; page_down: two addresses moved up and down by a finger anywhere else; turn_at of the way, or a quick flick, goes on to the next. Between two coins the colours mix by how far it has turned. Each coin keeps the address it was left on. keep: the marbles stay out of this circle. marble_r: their size. head_y, logo, amount_y: what is on it, where that is known"
  },
  "coin_colours": {
   "btc": { "fill": "#F7931A", "ink": "#FFFFFF", "inverse": ["#FDE8DA", "#C17314"], "address": ["#F7931A", "#2C1A05"],
@@ -196,23 +216,20 @@ window.SHARED_STYLES = {
  "map": {
   "sizes": { "small": [0.4, 0.267], "medium": [0.48, 0.36], "large": [0.58, 0.46] },
   "least": 0.267,
-  "arc": { "r": 1.39, "peek": 0.42 },
   "fall": { "time": 0.5, "bounce": 0.25, "gap": 0.014, "apart": 0.08, "enter": 0.62, "calm": [1, 3], "calm_at": 0.8, "most": 3, "steps": 240, "rounds": 12 },
-  "move_ms": 1600,
-  "edge_ms": 400,
-  "drop_ms": 950,
-  "fade_ms": 250,
+  "way": { "ms": 1280, "turn": 0.12, "round": 0.46, "flat": 0.82, "leave": 0.5, "edge": 0.5, "drop": 0.38, "go": 2.6, "cover": 0.62 },
+  "again_ms": 320,
+  "drop_ms": 760,
+  "fade_ms": 200,
   "hand_ms": 1100,
   "home_ms": 900,
   "saver_r": 0.32,
   "inside": 0.34,
   "eyes": 0.15,
-  "cover": 1,
-  "cover_back": 1,
-  "push": 2.04,
-  "out": [0.08, 0.04],
+  "wide": 1.1,
+  "out": 0.04,
   "finger": { "start": 0.06, "go": 0.33, "back": 0.25, "flick": 1.1, "flick_back": 0.6 },
-  "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Edge circles, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is the glass, cover times its size, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02; a fifth less since 05:46, see moves); going back, the arc's circle comes to the middle, cover_back times the glass, and pushes the screen out by push. On the way its own rounded edge hides what is under it, and becomes the screen's (05:51). Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms; a page's own contents fade in within fade_ms. hand_ms: the opening's balls gliding on into Home's circles. For the screensaver the circles at the edge let go of it and shrink to at most saver_r, and glide back in home_ms at a touch. inside: the share of the glass that the circles inside take together, their radii squared; they get smaller where the screen's name needs the room. eyes: his eyes in the middle of Home. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
+  "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Edge circles, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is the glass, cover times its size, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02; a fifth less since 05:46, see moves); going back, the arc's circle comes to the middle, cover_back times the glass, and pushes the screen out by push. On the way its own rounded edge hides what is under it, and becomes the screen's (05:51). Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms; a page's own contents fade in within fade_ms. hand_ms: the opening's balls gliding on into Home's circles. For the screensaver the circles at the edge let go of it and shrink to at most saver_r, and glide back in home_ms at a touch. cover and cover_back are a little more than the glass, so that no thin ring of the old screen stays round it while it comes to rest. wide: on the web every screen of circles has this share of the smaller of the width, 480 px and 0.62 of the height, and never more than the window. back_low: 1 puts the arc back at the bottom of every screen and nothing else there, 0 on the side where that circle really is. inside: the share of the glass that the circles inside take together, their radii squared; they get smaller where the screen's name needs the room. eyes: his eyes in the middle of Home. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
  },
  "picker": {
   "frame": "none",
@@ -238,13 +255,18 @@ window.SHARED_STYLES = {
   "note": "Ofir 04:00, the only toggle interface: like the iOS camera zoom picker; 0.5 on the left, 1 on the right, plain numbers, no frame or pill; the tapped one gets a grey circle and an x (0.5x, 1x): unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it"
  },
  "dome": {
-  "glass": { "from": 0.82, "shine": 0.92, "width": 0.035 },
-  "marble": { "from": 0.5, "shine": 0.8, "width": 0.1 },
+  "edge": 7.5,
+  "edge_most": 0.089,
+  "lit": [-0.15, 0.35],
+  "away": 1.4,
+  "screen": { "from": 0.82, "shine": 0.92, "width": 0.035, "tight": 5, "all": 0 },
+  "pale": { "from": 0.82, "shine": 0.9, "width": 0.035, "tight": 3, "all": 0.6 },
+  "dark": { "from": 0.82, "shine": 0.93, "width": 0.035, "tight": 2, "all": 0.6 },
+  "dark_below": 0.5,
   "code_clear": 0.01,
   "code_soft": 0.05,
   "steep": 0.97,
   "light": [-0.6, -0.8],
-  "tight": 5,
   "strengths": [0, 0.3333, 0.6667, 1],
   "up": 0.17,
   "down": [0.06, 0.24],
@@ -253,7 +275,7 @@ window.SHARED_STYLES = {
   "rich": 0.35,
   "least": 0.07,
   "warm": 0.7,
-  "note": "Every circle shaded so that it looks curved, like a pin badge: the round screen round its rim (glass), each marble (marble) and each coin. The edges of the screen and of the coins are settings (shared/settings.js screen_edge, coin_edge), a share e of the width: from is 1 - 2e, and the highlight keeps its place in the edge, with q = 2e / (1 - from): shine 1 - (1 - shine) q, width times q, from glass for the screen and from marble for a coin. Where an edge is so wide that it would reach an address's code, it fades out in a band of code_soft round it, code_clear away (Ofir 2026-12-26 02:54, 03:09; puck-firmware/docs/dome-build.md). The shade is always the circle's own color, lighter toward the light and deeper away from it, never black over it, which looked hollow on light screens (03:05). Lengths are parts of the radius. from: where the curve starts, for the glass outside the corners of an address's QR code (0.81); shine, width: the highlight's ring; steep: how far round the curve goes at the rim; light: where it comes from; tight: how short the highlight is; strengths: for Display > Dome 0 to 3. The two tones, in OKLab lightness: up, down (the second part grows with the color's own lightness); top: no color gets lighter, and deeper: how much of what is missing there goes to its deep tone; rich, least: how much color a deep tone keeps; warm: how far it leans toward its strongest part. Off is the soft shade marbles had before. Not over a code that fills the screen, and not with Flat look"
+  "note": "Every circle shaded so that it looks curved, like a pin badge: the round screen round its rim (glass), each marble (marble) and each coin. Every edge is edge per cent of its own circle's width (Ofir 2026-12-26 06:44: 'let's make everything 7.5%. Everything'), but no wider than edge_most, in radii of the screen: an arc is part of a very big circle, and 7.5% of that was nearly all of the arc that shows, with the highlight right through its name (08:29: 'it kind of looks flipped... because of that rounded edge of the button'). With e the share that comes to, from is 1 - 2e, and the highlight keeps its place in the edge, with q = 2e / (1 - from): shine 1 - (1 - shine) q, width times q. screen is the round screen's own rim; pale and dark are all other circles, lightness below dark_below being dark. A part of the highlight, all, goes round the edge, so that it shows at every angle: on a dark one all the way, on a pale one only where it faces the light (lit: from where to where that begins, 1 straight toward it), or its light side would have a dark band outside the highlight, a groove and not a raised edge. away: how fast the deep tone comes on the side that faces away. Where an edge is so wide that it would reach an address's code, it fades out in a band of code_soft round it, code_clear away (Ofir 2026-12-26 02:54, 03:09; puck-firmware/docs/dome-build.md). The shade is always the circle's own color, lighter toward the light and deeper away from it, never black over it, which looked hollow on light screens (03:05). Lengths are parts of the radius. from: where the curve starts, for the glass outside the corners of an address's QR code (0.81); shine, width: the highlight's ring; steep: how far round the curve goes at the rim; light: where it comes from; tight: how short the highlight is; strengths: for Display > Dome 0 to 3. The two tones, in OKLab lightness: up, down (the second part grows with the color's own lightness); top: no color gets lighter, and deeper: how much of what is missing there goes to its deep tone; rich, least: how much color a deep tone keeps; warm: how far it leans toward its strongest part. Off is the soft shade marbles had before. Not over a code that fills the screen, and not with Flat look"
  },
  "icons": {
   "style": "plain line",
@@ -326,9 +348,9 @@ window.SHARED_STYLES = {
   "word_px": 15,
   "word_steps": [15, 13, 12],
   "eyes_px": 20,
-  "split": 0.12,
   "alike": 26,
-  "split_line": 2.6,
+  "nearer": 0.14,
+  "wait_ms": 800,
   "zoom_in": 0.2,
   "zoom_out": [0.5, 0.95],
   "zoom_note": "Ofir 2026-12-25 10:58: 'draw for a second the circle that it belongs to, and in our animation, include that circle as part of the zoom in animation'. The whole circle of the next screen's arc grows with the tapped marble, of the same proportions as on the screen, fading in over the first zoom_in of the way; what lies outside the marble goes over zoom_out where the marble doesn't fill the whole screen (the web), and past the glass on the puck. The arc is then already in its place and only what stands in it fades in. Back runs it the other way",
@@ -353,6 +375,7 @@ window.SHARED_STYLES = {
   "rest": { "bl": 0, "br": 0, "mw": 0.75, "mc": 0.35, "mo": 0 },
   "asleep": { "bl": -0.2, "br": -0.2, "mw": 0.3, "mc": 0.1, "mo": 0.12 },
   "small": { "r": 0.62, "look": [-0.35, 0.35] },
+  "on_light": { "tint": 0.6, "line": 0.1, "line_min": 1.3 },
   "moods": {
    "hear": { "bl": 0.35, "br": 0.35, "pr": 0.52, "mw": 1, "mc": 0.35, "wave": 0.13 },
    "work": { "px": 0.75, "py": -0.86, "bl": 0.1, "br": 0.5, "mw": 0.5, "mc": -0.1, "mx": 0.45 },

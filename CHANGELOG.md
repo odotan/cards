@@ -2,6 +2,25 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.427 (2026-12-26)
+
+The whole app is one map of circles now, puck and web app alike: Back at the bottom, one move in and back.
+
+- What you tap comes over the screen, and the screen it came from sinks into the arc at the bottom. Going back is the same move the other way. Back is always there, with the name of the screen it goes to (Ofir 06:45: "Yeah, so let's keep it back at the bottom"). No arrows.
+- Settings has moved from a circle on Home into the arc at the bottom (08:29).
+- His eyes have a light ball and a dark pupil on every screen (09:22: "the eyes are inversed, so the pupils are white and the white is black"). On a light screen the ball is a lighter tint of that screen, never white, with a thin line round it. Also the two small eyes in the arc.
+- Every rounded edge is 7.5% of its own circle (06:44: "let's make everything 7.5%. Everything"), and the arc at the bottom looks raised, not sunk (08:29).
+- Addresses has all the coins from the start, with More coins as a circle above it that opens when you pick a coin up; throw a coin at it and it goes in (04:16). An open coin has two carousels, the coins at the top and its addresses at the bottom, and its address on three rows of the same length (08:36, 08:40), with the capitals each coin has.
+- Everything that takes a while shows the one progress bar, with his eyes over it; the ring is gone (08:18). While he works out your addresses, the bar keeps clear of the circles.
+- The puck's page Ready to sign is called Sign a payment, here too.
+- Puck 1.1.427 has all of this as well, see esp32/CHANGELOG.md: esp32/release/puck-v1.1.427.bin (sha256 170212366d04ec046e2fb2ec707a447e65eac45a5e9e58315a91278a43065907).
+
+## v1.1.426 (2026-12-26)
+
+He starts with only his eyes, on the web app and the puck alike: no eyebrows, no mouth, nothing else (Ofir 07:05: "let's have only the eyes there by default"). Who still had exactly the old start, eyebrows and a mouth, gets that too, once. What you chose yourself on the Face page stays.
+
+The rest of this version is on the puck: it no longer freezes, everything moves smoothly again, and no snow shows at power on.
+
 ## v1.1.425 (2026-12-26)
 A circle on top of another one hides the shading of the one below, and screens change a fifth faster.
 

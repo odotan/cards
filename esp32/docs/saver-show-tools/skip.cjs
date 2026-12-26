@@ -1,0 +1,2 @@
+// a tap at any moment of waking: at once awake, only his eyes, and the show starts five seconds later
+const H=require('./h.cjs');let bad=0,o=[];for(let ms=100;ms<3000;ms+=240){const h=H(360,3);h.step(300);h.press('Wake him up');h.step(1000+ms);const w=h.show.waking;h.ev('pointerdown',60,30);h.step(40);h.ev('pointerup',60,30);h.step(120);const n=Object.values(h.show.got).filter(Boolean).length;if(h.show.waking||n||h.errs.length)bad++;o.push(h.snap());h.step(4300);const a=h.show.home;h.step(1200);if(!a||h.show.home)bad++}console.log('bad',bad);H.sheet(o,7,'sk.png',180);

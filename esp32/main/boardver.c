@@ -83,5 +83,5 @@ static void watch(void *arg) {
 void settings_button_start(void) {
     gpio_config_t g = { .pin_bit_mask = 1ULL << BTN_PIN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
     gpio_config(&g);
-    xTaskCreate(watch, "button", 2048, NULL, 3, NULL);
+    xTaskCreate(watch, "button", 4096, NULL, 3, NULL);
 }

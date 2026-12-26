@@ -6,8 +6,10 @@
 #include <cstdlib>
 #include <cmath>
 #include <vector>
+#include <algorithm>
 #include "ggwave/ggwave.h"
 #include "puck_wallet.h"
+extern "C" int    seal_open(const uint8_t *e, size_t n, uint8_t *m, size_t cap) { return -1; }   /* locked sound has its own test */
 extern "C" void tc_fault_handler(const char *m) { abort(); }
 extern "C" void random_buffer(uint8_t *b, size_t n) { for (size_t i = 0; i < n; i++) b[i] = rand(); }
 
@@ -39,10 +41,14 @@ int main(int argc, char **argv) {
     rp.payloadLength = -1; rp.sampleRateInp = 24000; rp.sampleRateOut = 24000; rp.sampleRate = 24000; rp.samplesPerFrame = 512;
     rp.sampleFormatInp = GGWAVE_SAMPLE_FORMAT_I16; rp.sampleFormatOut = GGWAVE_SAMPLE_FORMAT_I16; rp.operatingMode = GGWAVE_OPERATING_MODE_RX;
     GGWave::Protocols::rx().disableAll();
-    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_NORMAL, true);
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FASTEST, true);
     GGWave rx(rp);
+    printf("ggwave takes %d bytes\n", rx.heapSize());
+    {   // a message that breaks off after its start: it goes on recording for as long as the longest could take, and must stay inside its memory
+        std::vector<int16_t> cut(heard.begin(), heard.begin() + std::min(heard.size(), (size_t)24000 * 3 / 2)); while (cut.size() < 24000 * 60) cut.push_back(rand() % 600 - 300);
+        GGWave::TxRxData d; for (size_t i = 0; i + 512 <= cut.size(); i += 512) { rx.decode(cut.data() + i, 512 * 2); rx.rxTakeData(d); }
+    }
     static sound_joiner j; sound_reset(&j);
     static char out[16384]; int result = 0, got = 0;
     GGWave::TxRxData d;

@@ -22,7 +22,7 @@ window.CIRCLE_SOUND = function (api) {
       const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = key ? 'Encrypted with the puck\u2019s key. ' : 'Not encrypted. ';   // unlock inside this tap, so the phone lets the sound out
       starting = true; o.tell('Starting\u2026');
       try {
-        p = await PS().play(o.text(), (i, n, round) => o.tell(how.trim(), { text: 'Playing ' + round + ' of ' + R, ring: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
+        p = await PS().play(o.text(), (i, n, round) => o.tell(how.trim(), { text: 'Playing ' + round + ' of ' + R, part: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
         sounding = p;
         o.state('playing'); if (!o.here()) stop();
       } catch (e) { o.tell(e.needsTap ? 'Tap it once more to start the sound.' : 'Can\u2019t play sound here: ' + e.message); }
@@ -34,7 +34,7 @@ window.CIRCLE_SOUND = function (api) {
   const stop = () => { pl.stop(); at.status = ''; };
   function play() { if (live().on()) { live().stop(); api.note(LIVE, 'Off'); } pl.play(); }
   function paint(x, cx, cy, R) {
-    const t = at.status || at.size, b = pl.on() && at.bar && api.says(-.02 * R, at.bar.text, 'work', at.bar.ring); if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
+    const t = at.status || at.size, b = pl.on() && at.bar && api.says(-.02 * R, at.bar.text, 'work', at.bar.part); if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
     api.wrap(t, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - (b ? .21 : .13) * R + i * 20 * k()));
   }
   const S = {

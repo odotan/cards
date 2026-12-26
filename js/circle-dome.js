@@ -5,10 +5,15 @@
 (() => {
   const D = window.SHARED_STYLES.dome, SHEET = 540, KEEP = 14e6, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const dots = (x, y) => { let v = 0; for (let b = 0; b < 3; b++) { const p = x >> b & 1, q = y >> b & 1; v = v << 2 | (q ? (p ? 1 : 3) : (p ? 2 : 0)); } return (v + .5) / 64; };   // mixes the two nearest shades, so that no bands show
+  // the highlight on a pale circle: all of it straight toward the light, a part of it on the rest of the half that is lit, none on the half that is turned away
+  const lit = (face, all, toward) => { const t = cl((face - D.lit[0]) / (D.lit[1] - D.lit[0])); return t * t * (3 - 2 * t) * (all + (1 - all) * toward); };
   function curve(x, y, G) {   // x, y in radii from the middle, down being more: 1 where it faces the light, -1 away from it
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
-    return Math.exp(-(((r - G.shine) / G.width) ** 2)) * Math.max(0, face) ** D.tight * cl(u * 4) - round * (1 - face) / 2;
+    const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
+    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
+    // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
+    return G.look === 'dark' ? ring * (all + (1 - all) * toward) : G.look === 'pale' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** D.away : ring * toward - round * (1 - face) / 2;
   }
   // ---------- the two tones of a color, worked out in OKLab, where equal steps look equal ----------
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, unlin = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
@@ -29,10 +34,13 @@
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
-  // the edge of the screen or of a coin, edge per cent of its width; the highlight keeps its place in it. 0: a marble's own
-  const shapes = new Map();
-  function shape(G, edge) {
-    const key = edge ? G + edge : G; let s = shapes.get(key); if (s) return s; s = D[G]; if (edge) { const e = 2 * edge / 100, q = e / (1 - s.from); s = { from: 1 - e, shine: 1 - (1 - s.shine) * q, width: s.width * q }; } s = { ...s, key, spots: G === 'marble' && edge ? 3 : 1 }; shapes.set(key, s); return s;
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
+  const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
+  // A big one's edge is no wider than edge_most of the screen, in steps, so that a circle that grows doesn't need a new picture in every frame
+  const RIMS = [.127, .105, .087, .064, .045, .03, .02], rimOf = r => { const e = 2 * D.edge / 100, w = r > 0 ? D.edge_most / r : e; return w >= e ? e : RIMS.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a, e); };
+  function shape(G, small, e = 2 * D.edge / 100) {   // e: how wide the edge is, in its own radii
+    const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
@@ -49,20 +57,18 @@
     g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }
   window.CIRCLE_DOME = {
-    curve, tone, shape,
-    // a round screen's own ground, its middle at X, Y, of radius R and color c, with an edge of so many per cent of its width, once it is filled and before anything
-    // is drawn on it. q: a code that is on it, or nothing: its left, top, right and bottom in radii from the middle
-    lay(g, X, Y, R, c, k, edge, q) {
-      if (R < 2) return; const G = shape('glass', edge), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => g.drawImage(picture(SHEET, c, k, G), X - R, Y - R, 2 * R, 2 * R);
+    curve, tone, shape, kind,
+    // a round screen's own ground, its middle at X, Y, of radius R and color c, once it is filled and before anything is drawn on it. q: a code that is on it, or
+    // nothing: its left, top, right and bottom in radii from the middle
+    lay(g, X, Y, R, c, k, q) {
+      if (R < 2) return; const G = shape('screen'), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => g.drawImage(picture(SHEET, c, k, G), X - R, Y - R, 2 * R, 2 * R);
       g.save(); g.beginPath(); g.arc(X, Y, R, 0, Math.PI * 2); g.clip(); if (!bands) put();
       // a wide edge stays off the code, and gets less and less in a band round it
       const box = m => { const a = X + (q[0] - m) * R, b = Y + (q[1] - m) * R, w = (q[2] - q[0] + 2 * m) * R, h = (q[3] - q[1] + 2 * m) * R; g.rect(a, b, w, h); }, a0 = g.globalAlpha;
       for (let i = 0; i < bands; i++) { g.save(); g.beginPath(); const far = j => D.code_clear + D.code_soft * j / bands; if (i === bands - 1) g.rect(X - 2 * R, Y - 2 * R, 4 * R, 4 * R); else box(far(i + 1)); box(far(i)); g.clip('evenodd'); g.globalAlpha = a0 * (i + 1) / bands; put(); g.restore(); }
       g.restore();
     },
-    // the rounded edge of an arc, as the rim of its whole circle, or of a marble that grows into a screen, in its own tones
-    arc(g, x, y, r, c, k, edge) { g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(SHEET, c, k, shape('glass', edge)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
-    // over a filled marble, edge 0, or a coin with an edge of so many per cent; px: how many of the screen's own pixels it is across
-    ball(g, x, y, r, c, k, px, edge) { const W = Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)); g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape('marble', edge)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
+    // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows. R: the screen's radius
+    edge(g, x, y, r, c, k, px, screen, R) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, screen ? undefined : rimOf(r / R))), x - r, y - r, 2 * r, 2 * r); g.restore(); },
   };
 })();

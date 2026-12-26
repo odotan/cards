@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: a657a575fd7a0eecba07b0d87f137623c28e185dafedf4e06a94ff0455011705 */
+/* SHA-256 of shared/styles.js: eb8047ded6cad05fe3188af9aab306a3643fd535fc0a83f762c21c04031524c1 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -31,12 +31,13 @@
 #define STY_OPEN_HOME_PX 130.000f
 #define STY_OPEN_GROW { 12.000f, 12.700f }
 #define STY_OPEN_SPLIT_MS { 650.000f, 1250.000f }
-#define STY_GLASS_FROM 0.8200f
-#define STY_GLASS_SHINE 0.9200f
-#define STY_GLASS_WIDTH 0.0350f
-#define STY_MARBLE_FROM 0.5000f
-#define STY_MARBLE_SHINE 0.8000f
-#define STY_MARBLE_WIDTH 0.1000f
+#define STY_EDGE 0.0750f   /* every rounded edge, of its own circle's width */
+#define STY_EDGE_LOOKS { { 0.8200f, 0.9200f, 0.0350f, 0.0000f, 5 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 }, { 0.8200f, 0.9300f, 0.0350f, 0.6000f, 2 } }
+#define STY_CURVE_DARK_BELOW 0.5000f
+#define STY_EDGE_MOST 0.0890f
+#define STY_EDGE_LIT_FROM -0.1500f
+#define STY_EDGE_LIT_TO 0.3500f
+#define STY_EDGE_AWAY 1.4000f
 #define STY_CURVE_STEEP 0.9700f
 #define STY_CURVE_UP 0.1700f
 #define STY_CURVE_TOP 0.9850f
@@ -46,7 +47,6 @@
 #define STY_CURVE_WARM 0.7000f
 #define STY_CURVE_CODE_CLEAR 0.0100f
 #define STY_CURVE_CODE_SOFT 0.0500f
-#define STY_CURVE_TIGHT 5
 #define STY_CURVE_LIGHT_X -0.6000f
 #define STY_CURVE_LIGHT_Y -0.8000f
 #define STY_CURVE_DOWN 0.0600f
@@ -57,15 +57,13 @@
 #define STY_PDOT_ON 8.28f
 #define STY_PDOT_GAP 18.90f
 #define STY_PDOT_ROOM 216.00f
-#define STY_ADR_HEAD_Y -142   /* -0.79 of the circle's radius */
-#define STY_ADR_LOGO 22   /* 0.1222 of the circle's radius */
-#define STY_ADR_CODE_TOP -126   /* -0.7 of the circle's radius */
-#define STY_ADR_CODE_BOTTOM 22   /* 0.12 of the circle's radius */
-#define STY_ADR_TEXT_Y 31   /* 0.17 of the circle's radius */
-#define STY_ADR_LINE3 19   /* 0.1056 of the circle's radius */
-#define STY_ADR_LINE4 16   /* 0.0889 of the circle's radius */
+#define STY_ADR_COINS_Y -148   /* -0.82 of the circle's radius */
+#define STY_ADR_NUMBERS_Y 110   /* 0.611 of the circle's radius */
+#define STY_ADR_CODE_TOP -119   /* -0.661 of the circle's radius */
+#define STY_ADR_CODE_BOTTOM 32   /* 0.179 of the circle's radius */
 #define STY_ADR_MARBLE_R 21   /* 0.1167 of the circle's radius */
 #define STY_ADR_PAGE 270   /* 1.5 of the circle's radius */
+#define STY_ADR_PAGE_DOWN 207   /* 1.15 of the circle's radius */
 #define STY_ADR_TURN_AT 0.20f
 #define STY_ADR_SETTLE_MS 220
 #define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
@@ -98,7 +96,7 @@
 #define STY_MAP_SIZES { { 0.4000f, 0.2670f }, { 0.4800f, 0.3600f }, { 0.5800f, 0.4600f } }
 #define STY_MAP_LEAST 0.2670f
 #define STY_ARC_R 1.3900f
-#define STY_ARC_PEEK 0.4200f
+#define STY_ARC_TOP 0.7333f
 #define STY_MAP_BOUNCE 0.2500f
 #define STY_MAP_GAP 0.0140f
 #define STY_MAP_APART 0.0800f
@@ -110,20 +108,24 @@
 #define STY_MAP_CALM_2 3.0000f
 #define STY_MAP_STEPS 240
 #define STY_MAP_ITER 12
-#define STY_MAP_MOVE_MS 1280
-#define STY_MAP_EDGE_MS 320
+#define STY_MAP_AGAIN_MS 320
 #define STY_MAP_DROP_MS 760
 #define STY_MAP_FADE_MS 200
 #define STY_MAP_HAND_MS 1100
 #define STY_MAP_HOME_MS 900
+#define STY_WAY_MS 1280
+#define STY_WAY_TURN 0.1200f
+#define STY_WAY_ROUND 0.4600f
+#define STY_WAY_FLAT 0.8200f
+#define STY_WAY_LEAVE 0.5000f
+#define STY_WAY_EDGE 0.5000f
+#define STY_WAY_DROP 0.3800f
+#define STY_WAY_GO 2.6000f
+#define STY_WAY_COVER 0.6200f
 #define STY_MAP_INSIDE 0.3400f
 #define STY_MAP_SAVER_R 57.6f
 #define STY_MAP_EYES 0.1500f
-#define STY_MAP_COVER 1.0000f
-#define STY_MAP_COVER_BACK 1.0000f
-#define STY_MAP_PUSH 2.0400f
-#define STY_MAP_OUT_ARC 0.0800f
-#define STY_MAP_OUT_EDGE 0.0400f
+#define STY_MAP_OUT 0.0400f
 #define STY_MAP_F_START 0.0600f
 #define STY_MAP_F_GO 0.3300f
 #define STY_MAP_F_BACK 0.2500f
@@ -181,7 +183,37 @@
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */
 #define STY_DOME_FADE_TO 1.000f
 #define STY_DOME_WORD_PX 14   /* its message */
-#define STY_DOME_SPLIT 22   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */
+#define STY_METER_W 150
+#define STY_METER_H 8
+#define STY_METER_GAP 5
+#define STY_METER_MS 200
+#define STY_METER_EYES_PX 11
+#define STY_METER_EYES_ROOM 22
+#define STY_METER_TRACK 0.1800f
+#define STY_METER_Y 50   /* the bar's middle, from the top of the glass */
+#define STY_METER_EYES_Y 27
+#define STY_SIDE_R 0.4200f   /* of the glass's radius */
+#define STY_SIDE_PEEK 0.3000f   /* of the glass's radius */
+#define STY_SIDE_SMALL 0.2400f   /* of the glass's radius */
+#define STY_SIDE_Y -0.0200f   /* of the glass's radius */
+#define STY_SIDE_LOW 0.4600f   /* of the glass's radius */
+#define STY_COINS_BASE 0.2100f
+#define STY_COINS_SHARE 0.2400f
+#define STY_COINS_BIGGEST 1.5000f
+#define STY_ADDRESS_PX 24.0f
+#define STY_ADDRESS_CODE_PX 16.0f
+#define STY_ADDRESS_ROWS 3
+#define STY_ADDRESS_ROWS_CODE 2
+#define STY_ADDRESS_ROOM 1.3333f
+#define STY_ADDRESS_LINE 0.9300f
+#define STY_ADDRESS_CODE_Y 0.3145f
+#define STY_ADDRESS_CODE_GAP 0.1050f
+#define STY_ADDRESS_CODE_EDGE 0.0550f
+#define STY_ARC_NEARER 0.1400f   /* a coin held: the circle it can go into comes this much nearer, of the glass's radius */
+#define STY_COINS_READ_MS 1400
+#define STY_COINS_TURN_MS 220
+#define STY_COINS_LINE_Y -0.7000f
+#define STY_DOME_WAIT_MS 800   /* after the way back has led Home, the arc there, now Settings, takes no press for this long */
 #define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
 #define STY_DOME_EYES_PX 19   /* how high the two eyes are that stand for Home */
 #define STY_ZOOM_OPEN_MS 264   /* a tapped marble grows into its screen */
@@ -196,6 +228,9 @@
 #define STY_FACE_EDGE 0.0667f
 #define STY_FACE_PUPIL 0.4500f
 #define STY_FACE_LOOK 0.4200f
+#define STY_FACE_ON_LIGHT_TINT 0.6000f
+#define STY_FACE_ON_LIGHT_LINE 0.1000f
+#define STY_FACE_ON_LIGHT_MIN 1.3000f
 #define STY_FACE_SMALL_R 0.6200f
 #define STY_FACE_SMALL_X -0.3500f
 #define STY_FACE_SMALL_Y 0.3500f

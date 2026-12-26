@@ -1,6 +1,6 @@
 #include "pvh.c"
 static void drag(int x0,int y0,int x1,int y1,int ms,bool up){ ft_x=x0;ft_y=y0;ft_down=true;run(30); for(int i=1;i<=ms/20;i++){ft_x=x0+(x1-x0)*i*20/ms;ft_y=y0+(y1-y0)*i*20/ms;run(20);} if(up){ft_down=false;run(20);} }
-static int bad; static void say(const char*n,int want){ bool ok=addr_index+1==want&&ap_y==0; if(!ok)bad++; printf("%s %-26s coin %d #%d y %d timer %s\n",ok?"ok ":"BAD",n,addr_coin,addr_index+1,ap_y,ap_scr?"yes":"no"); }
+static int bad; static void say(const char*n,int want){ bool ok=addr_index+1==want&&fabsf(ap_at[1]-addr_index)<.01f; if(!ok)bad++; printf("%s %-26s coin %d #%d y %.2f timer %s\n",ok?"ok ":"BAD",n,addr_coin,addr_index+1,ap_at[1],ap_scr?"yes":"no"); }
 static void tapat(int x,int y,int after){ ft_x=x;ft_y=y;ft_down=true;run(60);ft_down=false;run(after); }
 int main(void){ start(); uint8_t seed[64]; seed_from_words("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about","",seed); hd_from_seed(&master,seed,64); have_seed=true;
  screen_home(); run(3000); tapm("Addresses"); run(1500); shot0("ca12"); tapm("BTC"); run(1200); say("open",1); shot0("ca0");

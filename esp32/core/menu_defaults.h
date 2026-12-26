@@ -1,19 +1,20 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 9a6aa9be5e4e597bc90beeaa62e4714906cede1bb08679337cf38d2f7885f521 */
+/* SHA-256 of shared/menu.js: e18bb44c69b7dd4caf12691506622c031a749393d720e9047186f1f5372625cb */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
 #define MENU_PAL_N 9
 /* the default palette as the puck keeps it, base first: Deep Blue, Glacier, Burgundy, Lavender, Sage, Citrus, Indigo, Silver, Starlight */
 #define MENU_PAL_INIT { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 }, { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 }, { 0xE3E4E5, 0x2E2C2E }, { 0xF0E4D3, 0x2E3642 } }
 /* a look names a colour by its place in the shared order (Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo, Silver, Starlight), as the web app counts it;
    with the default palette on, that colour sits at this place on the puck */
 static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
-typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; } menu_look;      /* pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
+typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;
-static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0, .edge = 1.08f }, { "have", "I have a wallet", 1, 0, .edge = 0.96f }, { "settings", "Settings", 3, 0, .edge = 0.80f } };
+static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 0, .edge = 1.14f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe the puck", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .edge = 0.76f } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe the puck", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0, .edge = 1.00f }, { "rotation", "Rotation", 8, 1, .edge = 0.84f }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look" }, { "face", "Face", 3, 0, .edge = 0.76f }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
 #define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "shirt", "Shirt", NULL }, { "tie", "Tie", NULL }, { "jacket", "Jacket", NULL }, { "headphones", "Headphones", "ears" }, { "earphones", "Earphones", "ears" }, { "earbuds", "Earbuds", "ears" } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
@@ -86,7 +87,7 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_ON_PUCK "On this puck"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
-#define PAGE_READY "Ready to sign"
+#define PAGE_READY "Sign a payment"
 #define PAGE_PAPER "Write on paper"
 static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

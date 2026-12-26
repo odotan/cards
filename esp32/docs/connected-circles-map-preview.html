@@ -30,8 +30,7 @@ html.web #s{width:min(100%,528px,68.2vh,100vh - 36px);width:min(100%,528px,68.2d
 html.web #ver{display:block;position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:600 12px/1 Inter,system-ui,sans-serif;color:#1C2840;background:#C8D3EA;border:1px solid #1C284033;border-radius:9px;padding:4px 7px;letter-spacing:.02em}
 @media(max-width:349px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1}#set{padding-right:12px}#s,html.web #s{width:min(100%,60vh)}}
 </style></head><body><main id="app"><div id="set">
-<p id="news">Version 15, Dec 26 at 06:16. New: Back is always at the bottom, and nothing else is. Moves are 20% faster. A circle on top hides the shading under it.</p>
-<div class="row" id="way" role="group" aria-label="Where Back is"></div>
+<p id="news">Version 18, Dec 26 at 06:49. New: everything has the same rounded edge, 7.5% of its own width, also the circles inside a screen. Back stays at the bottom.</p>
 <div class="row" id="view" role="group" aria-label="View"></div>
 </div><div id="stage"><div id="s" class="puck" role="group"><canvas id="c" aria-hidden="true"></canvas></div><span id="ver">1.1.425</span></div>
 </main>
@@ -129,7 +128,7 @@ window.CIRCLE_FACE = api => {
 };
 
 // the rounded look: the web app's own js/circle-dome.js, unchanged, with its numbers from shared/styles.js (1.1.425)
-window.SHARED_STYLES.dome={"glass":{"from":0.82,"shine":0.92,"width":0.035},"marble":{"from":0.5,"shine":0.8,"width":0.1},"code_clear":0.01,"code_soft":0.05,"steep":0.97,"light":[-0.6,-0.8],"tight":5,"strengths":[0,0.3333,0.6667,1],"up":0.17,"down":[0.06,0.24],"top":0.985,"deeper":0.5,"rich":0.35,"least":0.07,"warm":0.7};
+window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width":0.035,"tight":5,"all":0},"pale":{"from":0.82,"shine":0.9,"width":0.035,"tight":3,"all":0.6},"dark":{"from":0.82,"shine":0.93,"width":0.035,"tight":2,"all":0.6},"dark_below":0.5,"code_clear":0.01,"code_soft":0.05,"steep":0.97,"light":[-0.6,-0.8],"tight":5,"strengths":[0,0.3333,0.6667,1],"up":0.17,"down":[0.06,0.24],"top":0.985,"deeper":0.5,"rich":0.35,"least":0.07,"warm":0.7};
 // circle-dome.js - Display > Dome: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the round screen round its rim, and
 // each marble and coin (03:09). A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
 // tone, never toward black or white, which looked hollow on light screens (03:05). Numbers: shared/styles.js dome; the puck has the same
@@ -140,7 +139,10 @@ window.SHARED_STYLES.dome={"glass":{"from":0.82,"shine":0.92,"width":0.035},"mar
   function curve(x, y, G) {   // x, y in radii from the middle, down being more: 1 where it faces the light, -1 away from it
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
-    return Math.exp(-(((r - G.shine) / G.width) ** 2)) * Math.max(0, face) ** D.tight * cl(u * 4) - round * (1 - face) / 2;
+    const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
+    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
+    // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
+    return G.look === 'dark' ? ring * (all + (1 - all) * toward) : ring * toward - round * (all + (1 - all) * (1 - face) / 2);
   }
   // ---------- the two tones of a color, worked out in OKLab, where equal steps look equal ----------
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, unlin = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
@@ -161,10 +163,11 @@ window.SHARED_STYLES.dome={"glass":{"from":0.82,"shine":0.92,"width":0.035},"mar
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
-  // the edge of the screen or of a coin, edge per cent of its width; the highlight keeps its place in it. 0: a marble's own
-  const shapes = new Map();
-  function shape(G, edge) {
-    const key = edge ? G + edge : G; let s = shapes.get(key); if (s) return s; s = D[G]; if (edge) { const e = 2 * edge / 100, q = e / (1 - s.from); s = { from: 1 - e, shine: 1 - (1 - s.shine) * q, width: s.width * q }; } s = { ...s, key, spots: G === 'marble' && edge ? 3 : 1 }; shapes.set(key, s); return s;
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
+  const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
+  function shape(G, small) {
+    const key = G + (small ? ' small' : ''); let s = shapes.get(key); if (s) return s; const o = D[G], e = 2 * D.edge / 100, q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
@@ -173,31 +176,17 @@ window.SHARED_STYLES.dome={"glass":{"from":0.82,"shine":0.92,"width":0.035},"mar
     for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i++) { const X = (x + .5) / W * 2 - 1, Y = (y + .5) / W * 2 - 1; if (Math.hypot(X, Y) < G.from - 1.5 / W) continue; let v = 0; for (let j = 0; j < m * m; j++) v += curve(X + ((j % m + .5) / m - .5) * 2 / W, Y + ((Math.floor(j / m) + .5) / m - .5) * 2 / W, G); f[i] = v / m / m; }
     if (curves.size > 24) curves.delete(curves.keys().next().value); curves.set(key, f); return f;
   }
-  // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the whole circle's width; x0, y0, w: only that square of it
-  function picture(W, color, k, G, x0, y0, w) {
-    const key = [W, color, k, G.key, x0, y0, w].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
-    w = w || W; x0 = x0 || 0; y0 = y0 || 0; c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), I = g.createImageData(w, w), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true)], s = D.strengths[k];
-    for (let y = 0, i = 0; y < w; y++) for (let x = 0; x < w; x++, i += 4) { const X = x + x0, Y = y + y0, q = X < 0 || Y < 0 || X >= W || Y >= W ? 0 : f[Y * W + X] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(X & 7, Y & 7)); }
-    g.putImageData(I, 0, 0); made.set(key, c); kept += w * w; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
+  // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the circle's width
+  function picture(W, color, k, G) {
+    const key = [W, color, k, G.key].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
+    c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true)], s = D.strengths[k];
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const q = f[y * W + x] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
+    g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }
   window.CIRCLE_DOME = {
-    curve, tone, shape,
-    // the glass, with an edge of so many per cent of its width: O holds its middle x, y, its radius r, its edge and, where one is on it, the code: its left, top, right
-    // and bottom in radii from the middle; over a circle at x, y of radius r and color c, once that is filled and before its writing
-    // still: a small one that never moves, like My colors' ring of colors, has a small picture of its own part
-    lay(g, O, x, y, r, c, k, still) {
-      const { x: X, y: Y, r: R } = O, G = shape('glass', O.edge); if (R < 2 || Math.hypot(x - X, y - Y) + r < R * G.from) return; const z = SHEET / (2 * R), q = O.code, bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0;
-      const put = () => { if (still) { const x0 = Math.floor((x - r - X + R) * z), y0 = Math.floor((y - r - Y + R) * z), w = Math.ceil(2 * r * z) + 2; g.drawImage(picture(SHEET, c, k, G, x0, y0, w), X - R + x0 / z, Y - R + y0 / z, w / z, w / z); } else g.drawImage(picture(SHEET, c, k, G), X - R, Y - R, 2 * R, 2 * R); };
-      g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); if (!bands) put();
-      // a wide edge stays off the code, and gets less and less in a band round it
-      const box = m => { const a = X + (q[0] - m) * R, b = Y + (q[1] - m) * R, w = (q[2] - q[0] + 2 * m) * R, h = (q[3] - q[1] + 2 * m) * R; g.rect(a, b, w, h); }, a0 = g.globalAlpha;
-      for (let i = 0; i < bands; i++) { g.save(); g.beginPath(); const far = j => D.code_clear + D.code_soft * j / bands; if (i === bands - 1) g.rect(X - 2 * R, Y - 2 * R, 4 * R, 4 * R); else box(far(i + 1)); box(far(i)); g.clip('evenodd'); g.globalAlpha = a0 * (i + 1) / bands; put(); g.restore(); }
-      g.restore();
-    },
-    // an arc's own rounded edge inside the screen (Ofir 2026-12-26 04:31: "Both"), as the rim of its whole circle, in its own tones; the rim's comes with the glass
-    arc(g, x, y, r, c, k, edge) { g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(SHEET, c, k, shape('glass', edge)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
-    // over a filled marble, edge 0, or a coin with an edge of so many per cent; px: how many of the screen's own pixels it is across
-    ball(g, x, y, r, c, k, px, edge) { const W = Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)); g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape('marble', edge)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
+    curve, tone, shape, lab, hex, kind,
+    // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows
+    edge(g, x, y, r, c, k, screen, px) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
   };
 })();
 </script><script>
@@ -214,7 +203,7 @@ const root=N('Home','Blue',1,[
  rim(1.08,N('Create a wallet','Glacier',0,[rim(1.12,N('Your poem','Citrus',1)),rim(.86,N('Spin a seed','Lavender',1))])),
  rim(.96,N('I have a wallet','Burgundy',0,[rim(1.05,N('Type it','Sage',1)),rim(.88,N('Scan it','Glacier',1)),rim(.76,N('Load it','Citrus',1))])),
  rim(.8,N('Settings','Lavender',0,[
-  inn(.33,{...N('Circle size','Glacier',0),pick:['Small','Medium','Large']}),
+  inn(.33,{...N('Edge circles','Glacier',0),pick:['Small','Medium','Large']}),
   inn(.3,N('Colors','Citrus',0,[rim(1.05,N('Palettes','Lavender',1)),rim(.88,N('My colors','Burgundy',1)),rim(.76,N('Make one','Glacier',0))])),
   inn(.29,N('Interaction','Glacier',1,[inn(.36,N('Fall time','Citrus',0)),inn(.31,N('Elasticity','Burgundy',0)),inn(.25,N('Inertia','Sage',0))])),
   inn(.25,N('Display','Sage',0,[rim(1.08,N('Brightness','Indigo',1)),rim(.88,N('Flat look','Silver',1)),rim(.78,N('Face','Citrus',0))])),
@@ -223,34 +212,27 @@ const root=N('Home','Blue',1,[
 (function link(n){n.w=n.t.split(' ');n.kids.forEach(k=>{k.p=k.up=n;link(k)})})(root);
 
 // ---------- where things are, in radii of the glass, from its middle, down being more
-const ARC={r:1.39,peek:.42,low:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in: on the side where the circle really is, and at the bottom, as in the app
-let bottom=true; // Back at the bottom of every screen, with nothing else there (Ofir 2026-12-26 06:09: "let's give it a try"), or on the side where that circle really is
+const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there (Ofir 2026-12-26 06:45: "let's keep it back at the bottom")
 const SIZES={Small:[.4,.267],Medium:[.48,.36],Large:[.58,.46]}; // [radius, how far it peeks in]; never under the bottom arc's own 48 px
-let size='Large',puck=true,here=root; // size: Settings > Circle size
+let size='Large',puck=true,here=root; // size: Settings > Edge circles
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),soft=t=>(t=cl(t),t*t*(3-2*t));
 const shape=k=>{if(k.size)return{r:k.size};const [R,D]=SIZES[size],r=R*k.mul,d=Math.max(.267,D*k.mul);return{r,d,m:1+r-d}};
 // ---------- gravity: a screen's circles come in at the top, one after another, and fall until they touch each other, Back's arc or the rim.
 // One that peeks in stays that far out and rolls down along the rim. Worked out once for a screen, so they always end in the same places.
 const FALL={time:.5,bounce:.25,gap:.014,apart:.08,enter:.62,calm:[1,3],calm_at:.8,most:3}; // enter: how far left or right of the top they come in, in radians; time: motion's fall across the glass, s; gap: left between two; apart: s between two; calm: drag, before and after calm_at seconds of its own fall; from 1.3 s on, three times the pull and enough drag to come to rest without swinging
 // where the circle that n came from stands, seen from n: a direction, and its arc there.
-const mode=()=>size+(bottom?' low ':' true '),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),dirs=new Map();
-function trueSide(n){if(!n.up)return[0,1];const key=mode()+n.t;if(dirs.has(key))return dirs.get(key);const b=place(n),m=Math.hypot(b.x,b.y),u=m<.001?[0,1]:[-b.x/m,-b.y/m];dirs.set(key,u);return u}
-// the swipe that brings that circle in: away from where it stands. The one place for it: the finger goes by this, and no arrow is drawn (Ofir 03:30: "Let's remove the arrow")
-// (Ofir 2026-12-26 03:10: "it should point in the direction of your swipe")
-const swipeOf=n=>side(n).map(v=>-v);
-// roll: 0 on its true side, 1 at the bottom; on the way it goes along the rim, the short way round
-const side=n=>bottom?[0,1]:trueSide(n),peekAt=roll=>lerp(ARC.peek,ARC.low,roll),low=()=>bottom?1:0;
-const turnOf=n=>{const[u,v]=trueSide(n);return wrap(Math.PI/2-Math.atan2(v,u))}; // from its true side to the bottom
-const arcOf=(n,out=0,roll=low())=>{const a=Math.PI/2-turnOf(n)*(1-roll),d=1+ARC.r-peekAt(roll)+out;return{x:Math.cos(a)*d,y:Math.sin(a)*d,r:ARC.r}};
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn (Ofir 03:30: "Let's remove the arrow")
+const arcOf=(out=0)=>({x:0,y:1+ARC.r-ARC.peek+out,r:ARC.r}),SWIPE=[0,-1];
 const falls=new Map();
-function fall(n){const key=mode()+n.t;if(falls.has(key))return falls.get(key);
+function fall(n){const key=size+' '+n.t;if(falls.has(key))return falls.get(key);
  // the ones at the rim find their places first; the ones inside fall between them
  const rims=n.kids.filter(k=>!k.size),ins=n.kids.filter(k=>k.size),A=settle(n,rims,[]),end=A[A.length-1],B=settle(n,ins,rims.map((k,i)=>({x:end[i][0],y:end[i][1],r:shape(k).r})));
  const f={s:B.length/240,path:B,at:(k,a)=>{if(!k.size)return end[rims.indexOf(k)];const i=ins.indexOf(k),u=cl(a)*(B.length-1),q=Math.floor(u),P=B[q][i],Q=B[Math.min(q+1,B.length-1)][i];return[lerp(P[0],Q[0],u-q),lerp(P[1],Q[1],u-q)]}};
  falls.set(key,f);return f}
 function settle(n,kids,fixed){if(!kids.length)return[[]];const G=4/FALL.time**2,H=1/240,g=FALL.gap;let left=0,right=0;
- // each comes in left or right of the top, further round if the arc stands there. With Back at the bottom nothing else ever lies there, on Home neither
- const stand=[...n.up||bottom?[arcOf(n)]:[],...fixed],enter=(sd,m,rr)=>{let a=FALL.enter;while(a<2.2&&[m,(m+1+rr)/2,1.04+rr].some(q=>stand.some(c=>Math.hypot(Math.sin(sd*a)*q-c.x,-Math.cos(a)*q-c.y)<rr+c.r+g*2)))a+=.04;return a};
+ // each comes in left or right of the top, further round if the arc stands there. Nothing else ever lies there, on Home neither
+ const stand=[arcOf(),...fixed],enter=(sd,m,rr)=>{let a=FALL.enter;while(a<2.2&&[m,(m+1+rr)/2,1.04+rr].some(q=>stand.some(c=>Math.hypot(Math.sin(sd*a)*q-c.x,-Math.cos(a)*q-c.y)<rr+c.r+g*2)))a+=.04;return a};
  const all=kids.map((k,i)=>{const s=shape(k),w=s.r,m=s.m||1-s.r,al=enter(-1,m,w),ar=enter(1,m,w);let sd=left<=right?-1:1;if((sd<0?al:ar)>1.7&&(sd<0?ar:al)<1.7)sd=-sd;if(sd<0)left+=w;else right+=w;const a=sd*(sd<0?al:ar),far=1+s.r+.04;const from=a=>({x:Math.sin(a)*far,y:-Math.cos(a)*far,ex:Math.sin(a)*m,ey:-Math.cos(a)*m});return{k,...s,...from(a),other:[from(sd<0?ar:-al),...[.45,-.45,.3,-.3,.15,-.15,0].filter(a=>!stand.some(c=>Math.hypot(Math.sin(a)*m-c.x,-Math.cos(a)*m-c.y)<w+c.r+g*2)).map(from)],vx:0,vy:0,at:i?9:0}});
  const path=[],snap=()=>path.push(all.map(o=>[o.x,o.y]));snap();
  const hold=(o,t)=>{const into=(t-o.at)/.16;if(!o.d&&into>1){o.inside=true;return}const L=Math.hypot(o.x,o.y),m=lerp(1+o.r+.04,o.m||1-o.r-g*1.5,soft(into)),ux=o.x/L,uy=o.y/L;o.x=ux*m;o.y=uy*m;const v=o.vx*ux+o.vy*uy;o.vx-=v*ux;o.vy-=v*uy};
@@ -269,17 +251,15 @@ function settle(n,kids,fixed){if(!kids.length)return[[]];const G=4/FALL.time**2,
   const now=all.map(o=>[o.x,o.y]),was=path[path.length-1];now.forEach((q,i)=>top=Math.max(top,Math.hypot(q[0]-was[i][0],q[1]-was[i][1])/H));path.push(now);quiet=on.length===all.length&&top<.05?quiet+H:0}
  return path}
 const place=k=>{const [px,py]=fall(k.up).at(k,1),s=shape(k);return{x:px,y:py,r:s.r,d:s.d}};
-// ---------- the film from one screen to the next. s is where it stands, the same for every move, in and back:
-//  0 to 1, the main move: the circle you tap or drag comes from exactly where it shows, always on top, until it covers the glass. The screen you
-//    leave, with everything on it, is pushed out in front of it. Nothing hides first (Ofir 2026-12-26 03:23: "it shouldn't disappear and then grow").
-//  1 to 2: only now the new screen's own arc and edge circles push in, each from its own side, and what lies inside it drops in and settles
-//    (Ofir 03:14: "and then... a short animation putting back" the arcs).
-const TIME={main:1.28,edge:.32,drop:.76,glide:.75,lead:.6}; // s: the main move, the edges pushing in, what lies inside dropping in: all a fifth less than before (Ofir 05:46: "10, 20, 30% maybe").
-// glide: going in, the circle you came from comes in on its true side and rolls along the rim to the bottom; past lead of that the others come in
-const glideOf=(n,out)=>out||!bottom||!n.p?0:TIME.glide*Math.max(.5,Math.min(1,Math.abs(turnOf(n))/1.6));
-const lateOf=(n,out)=>Math.max(glideOf(n,out),glideOf(n,out)*TIME.lead+(n.kids.some(k=>k.size)?TIME.drop:TIME.edge));
-const zoomB=(B,z)=>{const b=place(B);return{x:b.x*(1-z),y:b.y*(1-z),r:lerp(b.r,puck?1.1:1,z)}}; // a little past the glass, so that no thin ring of the old screen stays round it while it comes to rest (Ofir 03:46: a circle at the edge "should always reach all the way to the end")
-const zoomA=(B,z)=>{const b=place(B),o=zoomB(B,z),k=o.r/b.r;return{x:o.x-b.x*k,y:o.y-b.y*k,r:k}};
+// ---------- the film from one screen to the next: one move, z from 0, the screen A, to 1, the screen B that one of A's circles leads to. Going back is the same film the other way round.
+// (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in")
+// B comes from exactly where its circle shows and grows, on top; A gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, B's edge, so
+// that nothing ever shows between them: it starts as the edge of B's circle, straightens as that circle grows past the glass, and ends as the edge of A's arc.
+// Everything else goes at the same time: A's other circles leave, B's come in, and all of it comes to rest in the same frame.
+const TIME={move:1.28,edge:.32},PART={turn:.12,round:.46,flat:.82,leave:.5,edge:.5,drop:.38}; // s: a move; a changed setting. Parts of a move: when the line starts to turn; until when it is B's round edge, and from when A's; by when A's edge circles are out; when B's edge circles, and the ones inside it, start to come in
+// the line: direction a from the middle, how far out it stands there, d, and how round it is, k: B is a disc of 1/k behind it, or, below 0, A one of -1/k in front of it
+function line(B,z){const b=place(B),q=arcOf(),m=Math.hypot(b.x,b.y),a1=Math.atan2(q.y,q.x),a0=m<.001?a1:Math.atan2(-b.y,-b.x),L=Math.hypot(q.x,q.y),k=z<PART.round?lerp(1/b.r,.9,z/PART.round):lerp(.9,-1/q.r,soft((z-PART.round)/(PART.flat-PART.round)));
+ return{a:a0+wrap(a1-a0)*soft((z-PART.turn)/(1-PART.turn)),d:lerp(b.r-m,L-q.r,z),k:Math.abs(k)<.003?(k<0?-.003:.003):k,a1,q}}
 
 // ---------- drawing
 const c=document.getElementById('c'),x=c.getContext('2d'),box=document.getElementById('s'),TAU=Math.PI*2;
@@ -288,14 +268,14 @@ const FONT='600 100px Inter,system-ui,sans-serif',wide=s=>{x.font=FONT;return x.
 const write=(w,X,Y,f)=>{x.save();x.translate(X,Y);x.scale(f/100,f/100);x.fillText(w,0,0);x.restore()};
 // where a button's name goes: the break, place and size that keep it clear of its circle's edge and the glass's
 const fits=new Map();
-function fit(n,two){const key=mode()+n.t,b=place(n);if(fits.has(key))return fits.get(key);let best={m:-9};
+function fit(n,two){const key=size+' '+n.t,b=place(n);if(fits.has(key))return fits.get(key);let best={m:-9};
  for(let f=.089;f>.054&&best.m<0;f-=.004)for(const lines of n.w.length>2?[two,[n.w.slice(0,1),n.w.slice(1)],[n.w.slice(0,2),n.w.slice(2)]]:[two]){
   const W=Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=lines.length*f*.54,try1=(X,Y)=>{const g=.95-Math.hypot(Math.abs(X)+W,Math.abs(Y)+H),i=b.r-.03-Math.hypot(Math.abs(X-b.x)+W,Math.abs(Y-b.y)+H),m=Math.min(g,i);if(m>best.m)best={m,f,lines,mx:X-b.x,my:Y-b.y}};
   if(!b.d)try1(b.x,b.y);else for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++)try1(b.x+i/20*b.r,b.y+j/20*b.r)}
  fits.set(key,best);return best}
 // where a screen's own name (or his eyes) goes: as near the middle and as big as its circles leave room for
 const heads=new Map();
-function head(n,two){const key=mode()+n.t;if(heads.has(key))return heads.get(key);const ks=[...n.kids.map(place),...n.up?[arcOf(n)]:[]];let best;
+function head(n,two){const key=size+' '+n.t;if(heads.has(key))return heads.get(key);const ks=[...n.kids.map(place),...n.up?[arcOf()]:[]];let best;
  for(const f of[.15,.13,.115,.1])for(const lines of n===root?[two]:two.length>1?[two,[n.w]]:[two]){const W=n===root?.35:Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,H=n===root?.16:lines.length*f*.5;
   for(const[X,Y]of SPOTS){const far=Math.min(...ks.map(k=>Math.hypot(Math.max(0,Math.abs(k.x-X)-W),Math.max(0,Math.abs(k.y-Y)-H))-k.r),.93-Math.hypot(Math.abs(X)+W,Math.abs(Y)+H));if(far>.05){best={f,lines,mx:X,my:Y};heads.set(key,best);return best}}}
  best={f:.1,lines:[n.w],mx:0,my:-.8};heads.set(key,best);return best}
@@ -304,20 +284,18 @@ const SPOTS=[];for(let i=-14;i<=14;i++)for(let j=-20;j<=20;j++)SPOTS.push([i*.04
 // would come too close to an edge there
 const arcs=new Map();
 function middle(q){let X=0,Y=0,k=0;for(let i=-60;i<=60;i++)for(let j=-60;j<=60;j++){const a=i/60,b=j/60;if(a*a+b*b<1&&Math.hypot(a-q.x,b-q.y)<q.r){X+=a;Y+=b;k++}}return[X/k,Y/k]}
-function arcFit(m,n,roll=low()){const key=mode()+m.t+n.t+roll;if(arcs.has(key))return arcs.get(key);const q=arcOf(n,0,roll),[cx,cy]=middle(q),two=m.w.length>1?[m.w.slice(0,-1),m.w.slice(-1)]:[m.w];let best={m:-9,v:-9};
+function arcFit(m){const key=m.t;if(arcs.has(key))return arcs.get(key);const q=arcOf(),[cx,cy]=middle(q),two=m.w.length>1?[m.w.slice(0,-1),m.w.slice(-1)]:[m.w];let best={m:-9,v:-9};
  for(let f=.083;f>.05&&best.m<0;f-=.003)for(const lines of m===root?[two]:m.w.length>1?[[m.w],two,[m.w.slice(0,1),m.w.slice(1)]]:[two]){
   const e=m===root,w=e?.11*f/.083:Math.max(...lines.map(l=>wide(l.join(' '))))*f/2,h=e?.05*f/.083:lines.length*f*.48;
   const room=(X,Y)=>Math.min(.968-Math.hypot(Math.abs(X)+w,Math.abs(Y)+h),q.r-.012-Math.hypot(Math.abs(X-q.x)+w,Math.abs(Y-q.y)+h));
   for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++){const X=cx+i*.01,Y=cy+j*.01,k=room(X,Y),v=Math.min(k,.03)-Math.hypot(i,j)*.001;
    if(v>best.v)best={m:k,v,f,lines,e:.05*f/.083,mx:X-q.x,my:Y-q.y}}}
  arcs.set(key,best);return best}
-const now=()=>({size,bottom}),at=(z,f)=>{if(!z)return f();const s=now();({size,bottom}=z);const v=f();({size,bottom}=s);return v}; // f as it is with the settings z
-// a name's words, each at its own place from the circle's middle, in one of three roles: 'title', 'button', or the screen whose arc it is
-function words(n,role,z,roll){const two=n.w.length>1?[n.w.slice(0,-1),n.w.slice(-1)]:[n.w],{f,lines,mx,my}=at(z,()=>role==='title'?head(n,fit(n,two).lines):role.t?arcFit(n,role,roll):fit(n,two));
+const now=()=>({size}),at=(z,f)=>{if(!z)return f();const s=size;size=z.size;const v=f();size=s;return v}; // f as it is with the setting z
+// a name's words, each at its own place from the circle's middle, in one of three roles: 'title', 'button' or 'arc'
+function words(n,role,z){const two=n.w.length>1?[n.w.slice(0,-1),n.w.slice(-1)]:[n.w],{f,lines,mx,my}=at(z,()=>role==='title'?head(n,fit(n,two).lines):role==='arc'?arcFit(n):fit(n,two));
  const pos=[];lines.forEach((l,i)=>{const sp=wide('a a')-2*wide('a'),ws=l.map(wide),tot=ws.reduce((a,b)=>a+b,0)+sp*(l.length-1);let X=-tot/2;ws.forEach(w=>{pos.push([(X+w/2)*f,(i-(lines.length-1)/2)*f*1.16]);X+=w+sp})});
- return{f,pos,mid:[mx,my]}}
-// the middle of a name on its way from a to b, from its circle's middle. While that circle o rolls along the rim of the screen n, it goes round with it
-function between(a,b,t,n,o,roll){if(roll===undefined)return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];const off=(m,l)=>{const q=arcOf(n,0,l);return wrap(Math.atan2(m[1],m[0])-Math.atan2(-q.y,-q.x))},w=Math.atan2(-o.y,-o.x)+lerp(off(a,0),off(b,1),roll),d=lerp(Math.hypot(a[0],a[1]),Math.hypot(b[0],b[1]),roll);return[Math.cos(w)*d,Math.sin(w)*d]}
+ return{f,pos,mid:[mx,my],rows:lines.length}}
 // ---------- his eyes. They follow the finger (or the mouse), then keep looking at what was touched last; back on Home that is the circle you come out of. With no touch for
 // LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js (Ofir 04:03: "they should follow your
 // touch, basically. But if you haven't touched anything, they should start wandering around")
@@ -326,7 +304,7 @@ const look={x:-.7,y:-.7,tx:-.7,ty:-.7,next:0,blink:0,nextBlink:2.5},gaze={x:-.7,
 const lookAt=(X,Y,down=false)=>Object.assign(touch,{x:X,y:Y,down,idle:0});
 const blinkNow=()=>{const all=LID.blink_down_ms+LID.blink_up_ms,gone=(1-look.blink)*all;return look.blink<=0?0:gone<LID.blink_down_ms?gone/LID.blink_down_ms:look.blink*all/LID.blink_up_ms};
 // where his eyes are on the screen n: in its middle or in its arc, or nowhere
-const eyesOn=n=>{if(n===root){const h=head(n,[n.w]);return[h.mx,h.my]}if(n.p!==root)return null;const q=arcOf(n),h=arcFit(root,n);return[q.x+h.mx,q.y+h.my]};
+const eyesOn=n=>{if(n===root){const h=head(n,[n.w]);return[h.mx,h.my]}if(n.p!==root)return null;const q=arcOf(),h=arcFit(root);return[q.x+h.mx,q.y+h.my]};
 function lookStep(dt,n,[cx,cy]){look.next-=dt;look.nextBlink-=dt;if(!touch.down&&!go)touch.idle+=dt;
  const to=(X,Y,near)=>{const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy)||1,f=Math.min(1,d/near)/d;look.tx=dx*f;look.ty=dy*f};
  if(touch.idle<LOOK.hold){to(touch.x,touch.y,LOOK.near);look.next=1.2}
@@ -337,17 +315,15 @@ function lookStep(dt,n,[cx,cy]){look.next-=dt;look.nextBlink-=dt;if(!touch.down&
 function disc(o,col){x.fillStyle=col;x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r),0,TAU);x.fill()}
 // Every circle is a thick coin with its own rounded edge, and nothing else's: what lies on top hides the shading of what is under it, the screen's own rim included
 // (Ofir 05:51: "once there is a circle above a circle, it should hide the shading from the lower circle"). So a circle's shade is laid right after its color, before anything on it
-const DOME=3,EDGE={screen:7.5,rim:5}; // Display > Dome, Screen edge and Arc edge, as the app starts; the circles at the edge have the arcs'
-const shade=(o,col,kind,much=1)=>{if(!DOME||much<=0)return;x.save();x.globalAlpha*=much;if(kind==='marble')CIRCLE_DOME.ball(x,o.x,o.y,o.r,col,DOME,540,0);else CIRCLE_DOME.arc(x,o.x,o.y,o.r,col,DOME,EDGE[kind]);x.restore()};
-const coin=(o,col,kind)=>{disc(o,col);shade(o,col,kind)},kindOf=k=>k.size?'marble':'rim',GLASS={x:0,y:0,r:1};
-// a circle that grows into the screen: its own edge goes over into the screen's as it comes to rest
-const grown=(o,col,kind,z,from)=>{const w=soft((z-from)/(1-from));disc(o,col);shade(o,col,kind,(1-soft(z*1.6))*(1-w));shade(o,col,'screen',soft(z*1.6)*(1-w));shade(GLASS,col,'screen',w)};
-function name(n,o,r0,r1,t,was,roll){ // its name, on the way from role r0 to role r1, or from the settings was, or with its circle to the bottom
- if(n.pick)return picker(n,o);const rolls=roll!==undefined;if(rolls)t=roll;
- if(n===root){const e=(q,l)=>{const h=q.t?arcFit(n,q,l):head(n,[n.w]);return[h.mx,h.my,q.t?h.e:.15]},A=at(was,()=>e(r0,rolls?0:undefined)),B=e(r1,rolls?1:undefined),[X,Y]=between(A,B,t,r0,o,roll);
+const DOME=3; // Display > Dome, as the app starts. How wide the edge is: SHARED_STYLES.dome.edge, one number for every circle
+const shade=(o,col,much=1)=>{if(!DOME||much<=0)return;x.save();x.globalAlpha*=much;CIRCLE_DOME.edge(x,o.x,o.y,o.r,col,DOME,o===GLASS);x.restore()};
+const coin=(o,col)=>{disc(o,col);shade(o,col)},GLASS={x:0,y:0,r:1};
+function name(n,o,r0,r1,t,was){ // its name in the circle o, on the way from role r0 to role r1, or from the setting was
+ if(n.pick)return picker(n,o);
+ if(n===root){const e=q=>{const h=q==='arc'?arcFit(n):head(n,[n.w]);return[h.mx,h.my,q==='arc'?h.e:.15]},A=at(was,()=>e(r0)),B=e(r1),X=lerp(A[0],B[0],t),Y=lerp(A[1],B[1],t);
   const lid=blinkNow();HE.draw(x,o.x+X,o.y+Y,lerp(A[2],B[2],t),{...HE.REST,px:gaze.x,py:gaze.y,lid,lidR:lid},{},n.i,n.c,n.c);return}
- const A=words(n,r0,was,rolls?0:undefined),B=words(n,r1,undefined,rolls?1:undefined),f=lerp(A.f,B.f,t),[X,Y]=between(A.mid,B.mid,t,r0,o,roll);x.font=FONT;x.fillStyle=n.i;x.textAlign='center';x.textBaseline='middle';
- const down=soft(t*2),along=soft(t*1.6-.6); // words that change their line go up or down first, so that they never cross
+ const A=words(n,r0,was),B=words(n,r1),f=lerp(A.f,B.f,t),X=lerp(A.mid[0],B.mid[0],t),Y=lerp(A.mid[1],B.mid[1],t);x.font=FONT;x.fillStyle=n.i;x.textAlign='center';x.textBaseline='middle';
+ const first=soft(t*2),then=soft(t*1.6-.6),[down,along]=B.rows<A.rows?[then,first]:[first,then]; // words that go to a line of their own go up or down first, words that come onto one line go along first, so that they never cross
  n.w.forEach((w,i)=>write(w,o.x+X+lerp(A.pos[i][0]/A.f,B.pos[i][0]/B.f,along)*f,o.y+Y+lerp(A.pos[i][1]/A.f,B.pos[i][1]/B.f,down)*f,f))}
 // the picker: its name, and under it the choices, the one on in a gray circle
 const PICK={step:31/180,r:15/180,f:13/180,name:-.36,y:.14};
@@ -355,43 +331,40 @@ function picker(n,o){const m=Math.floor(n.pick.length/2);x.font=FONT;x.textAlign
  n.pick.forEach((w,i)=>{const X=o.x+(i-m)*PICK.step,Y=o.y+PICK.y*o.r;if(w===size){x.globalAlpha=.22;disc({x:X,y:Y,r:PICK.r},n.i);x.globalAlpha=1}x.fillStyle=n.i;write(w[0],X,Y,PICK.f)})}
 // a button: at rest at its place; one that lies inside is a below 1 into its fall, one at the edge has pushed in by e
 function kid(k,a=1,e=1){const b=place(k);let X=b.x,Y=b.y;if(k.size){[X,Y]=fall(k.up).at(k,a);if(!puck)Y-=1.8*(1-soft(a/.3))}else if(e<1){const m=Math.hypot(b.x,b.y),d=lerp((puck?1.04:2.7)+b.r,m,soft(e))/m;X*=d;Y*=d}
- const o={x:X,y:Y,r:b.r};coin(o,k.c,kindOf(k));name(k,o,'button','button',0)}
-// the arc back on the screen n, hid of the way outside, at roll between its true side and the bottom. Home has none (Ofir 03:30: "The eyes are what we need")
-const GAP=.08; // how far outside the glass an arc waits
-const back=(n,hid=0,roll)=>{const m=n.p;if(!m)return;const q=arcOf(n,hid*(peekAt(roll??low())+GAP),roll);coin(q,m.c,'rim');name(m,q,n,n,0,undefined,roll)};
+ const o={x:X,y:Y,r:b.r};coin(o,k.c);name(k,o,'button','button',0)}
+// the arc back on the screen n, hid of the way outside. Home has none (Ofir 03:30: "The eyes are what we need")
+const GAP=.08,wait=()=>puck?GAP:3.2; // how far outside the glass an arc waits; seen from around, out of sight
+const back=(n,hid=0)=>{const m=n.p;if(!m)return;const q=arcOf(hid*(ARC.peek+wait()));coin(q,m.c);name(m,q,'arc','arc',0)};
 // a whole screen at rest, seen from o
-const inside=n=>{disc({x:0,y:0,r:puck?1.01:1},n.c);shade(GLASS,n.c,'screen')}; // a hair past the glass, so that its soft edge pixels never let what is behind it through as a line
+const inside=(n,much=1)=>{disc({x:0,y:0,r:puck?1.01:1},n.c);shade(GLASS,n.c,much)}; // a hair past the glass, so that its soft edge pixels never let what is behind it through as a line
 function screen(n,o,skip){x.save();x.translate(o.x,o.y);x.scale(o.r,o.r);inside(n);name(n,{x:0,y:0,r:1},'title','title',0);edge(n,1,skip);for(const k of n.kids)if(k!==skip&&k.size)kid(k);x.restore()}
 function edge(n,e,skip){back(n,1-soft(e));for(const k of n.kids)if(k!==skip&&!k.size)kid(k,1,e)}
-// the new screen n once it covers the glass, a of the way through its arrivals
-// Back at the bottom: the circle A you came from comes in on its true side, rolls down along the rim to the bottom, on top, and the others come in as it gets there
-function arrive(n,a,out,A){const G=glideOf(n,out),T=a*lateOf(n,out),t=T-G*TIME.lead,e=cl(t/TIME.edge),q=G?cl(T/TIME.edge):e;let hid=1-soft(q),roll=G?soft((T/G-.15)/.85):undefined;
- if(A&&!puck){const under=soft(q/.4);hid=1-soft((q-.4)/.6);if(q<.4){ // seen only outside the glass: A goes from its true place to where its arc comes in
-  const f=zoomA(n,1),w=arcOf(n,peekAt(0)+GAP,G?0:undefined),k=lerp(f.r,1,under),o={x:lerp(f.x,w.x,under),y:lerp(f.y,w.y,under),r:lerp(f.r,ARC.r,under)};coin(o,A.c,'rim');
-  x.save();x.translate(o.x,o.y);x.scale(k,k);for(const j of A.kids)if(j!==n){const b=place(j);coin({x:b.x,y:b.y,r:b.r*(1-under)},j.c,kindOf(j))}x.restore()}}
- inside(n);name(n,GLASS,'title','title',0);const mine=()=>{if(hid<1)back(n,hid,roll)};if(!G)mine();for(const k of n.kids)kid(k,cl(t/TIME.drop),e);if(G)mine()}
-// in: B, one of A's own circles, grows from its place; the view zooms with it
-function filmIn(A,B,s){if(s>=1)return arrive(B,cl(s-1),false,A);const o=zoomB(B,s);screen(A,zoomA(B,s),B);grown(o,B.c,kindOf(B),s,.8);name(B,o,'button','title',s)}
-// back: A, whose arc shows on B, slides over from that arc and pushes B out ahead of it, the way you swipe
-function pathBack(A,B,z){const q=arcOf(B),b=place(B),[ux,uy]=swipeOf(B),m=Math.hypot(b.x,b.y)||1,far=2.7+b.r,end=puck?{x:ux*2.04,y:uy*2.04,r:1}:bottom?{x:ux*3.4,y:uy*3.4,r:b.r}:{x:b.x/m*far,y:b.y/m*far,r:b.r};
- return{a:{x:q.x*(1-z),y:q.y*(1-z),r:lerp(q.r,puck?1.6:1,z)},b:{x:end.x*z,y:end.y*z,r:lerp(1,end.r,z)}}}
-function filmBack(A,B,s){if(s>=1)return arrive(A,cl(s-1),true);const {a,b}=pathBack(A,B,s);
- x.save();x.translate(b.x,b.y);x.scale(b.r,b.r);inside(B);name(B,{x:0,y:0,r:1},'title','title',0);for(const k of B.kids)kid(k);x.restore();
- grown(a,A.c,'rim',s,.6);name(A,a,B,'title',s)}
+// the move from A to B at z. Seen from around, the circles are drawn once more under the glass, whole, as they lie out there
+function film(A,B,z){if(!puck)half(A,B,z,true);x.save();x.beginPath();x.arc(0,0,puck?1.02:1,0,TAU);x.clip();half(A,B,z,false);x.restore()}
+function half(A,B,z,out){const b=place(B),{a,d,k,a1,q}=line(B,z),ux=Math.cos(a),uy=Math.sin(a),R=1/Math.abs(k),mid=(1+Math.hypot(q.x,q.y)-q.r)/2,t=1-(1-z)*(1-z),far=Math.hypot(q.x,q.y);
+ const edgeOf=k>0?{x:ux*(d-R),y:uy*(d-R),r:R}:{x:ux*(d+R),y:uy*(d+R),r:R},newer=out?{x:b.x*(1-z),y:b.y*(1-z),r:lerp(b.r,1,z)}:edgeOf,older=out?{x:ux*far*z,y:uy*far*z,r:lerp(1,q.r,z)}:edgeOf;
+ // A: its color, its own shade, from the screen's to the arc's, its name on the way to its place in the arc, and its other circles on their way out
+ const old=()=>{const o={x:ux*mid*t+(q.x-Math.cos(a1)*mid)*t,y:uy*mid*t+(q.y-Math.sin(a1)*mid)*t};if(k>0&&!out){inside(A,1-soft(z*1.5))}else{disc(older,A.c);if(!out&&z<.67)shade(GLASS,A.c,1-soft(z*1.5));shade(older,A.c,out?1:soft(-k*q.r))}
+  if(out&&z>.5)return;name(A,o,'title','arc',t);back(A,soft(z/PART.leave));const go=2.6*z*Math.sqrt(z);for(const j of A.kids)if(j!==B){if(j.size){x.save();x.translate(ux*go,uy*go);kid(j);x.restore()}else if(z<PART.leave)kid(j,1,1-z/PART.leave)}};
+ // B: the same: its own edge, one look all the way, gets as big as the glass
+ const fresh=()=>{if(k>0||out)disc(newer,B.c);else inside(B,0);if(newer.r<4&&(k>0||out))shade(newer,B.c,out?1:soft((k-.25)/.6));if(!out)shade(GLASS,B.c,soft((z-.3)/.5));
+  name(B,{x:b.x*(1-z),y:b.y*(1-z),r:b.r},'button','title',z);for(const j of B.kids){const e=(z-(j.size?PART.drop:PART.edge))/(1-(j.size?PART.drop:PART.edge));if(e>0)kid(j,e,e)}};
+ const within=(o,f)=>{x.save();if(!out){x.beginPath();x.arc(o.x,o.y,o.r,0,TAU);x.clip()}f();x.restore()};
+ if(k>0){old();within(newer,fresh)}else{fresh();within(older,old)}}
 // a setting changed: everything on the screen n glides from where it stood with the settings was to where it stands now
 function resize(n,was,t){const mix=f=>{const a=at(was,f),b=f();return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),r:lerp(a.r,b.r,t)}};inside(n);name(n,GLASS,'title','title',t,was);
- const put=(k,f,role,kind)=>{const o=mix(f);if(k.mul&&role==='button'){const p=at(was,f),q=f(),u=Math.atan2(p.y,p.x),w=u+wrap(Math.atan2(q.y,q.x)-u)*t,d=lerp(Math.hypot(p.x,p.y),Math.hypot(q.x,q.y),t);o.x=Math.cos(w)*d;o.y=Math.sin(w)*d} /* one at the edge goes along the rim */coin(o,k.c,kind);name(k,o,role,role,t,was)};for(const k of n.kids)put(k,()=>place(k),'button',kindOf(k));
- if(n.p){if(was.bottom===bottom)put(n.p,()=>arcOf(n),n,'rim');else at(bottom?was:null,()=>back(n,0,was.bottom?1-t:t))}} // Back goes along the rim to its other place
+ const put=(k,f,role)=>{const o=mix(f);if(k.mul&&role==='button'){const p=at(was,f),q=f(),u=Math.atan2(p.y,p.x),w=u+wrap(Math.atan2(q.y,q.x)-u)*t,d=lerp(Math.hypot(p.x,p.y),Math.hypot(q.x,q.y),t);o.x=Math.cos(w)*d;o.y=Math.sin(w)*d} /* one at the edge goes along the rim */coin(o,k.c);name(k,o,role,role,t,was)};for(const k of n.kids)put(k,()=>place(k),'button');
+ back(n)}
 let go=null; // {from, to, s, out, was}; out: on the way back; was: the settings before, when only those change
 function paint(){const dpr=Math.min(3,window.devicePixelRatio||1),W=Math.max(1,Math.round(box.clientWidth*dpr));if(c.width!==W||c.height!==W)c.width=c.height=W;
  const R=W*(puck?.5:.27);x.setTransform(1,0,0,1,0,0);x.fillStyle=SPACE;x.fillRect(0,0,W,W);x.setTransform(R,0,0,R,W/2,W*(puck?.5:.42));
- if(go?.was)resize(here,go.was,soft(go.s-1));else if(go)(go.out?filmBack(go.to,go.from,go.s):filmIn(go.from,go.to,go.s));else screen(here,{x:0,y:0,r:1});
+ if(go?.was)resize(here,go.was,soft(go.s-1));else if(go)(go.out?film(go.to,go.from,1-go.s):film(go.from,go.to,go.s));else screen(here,{x:0,y:0,r:1});
  if(!puck){x.strokeStyle='#0F1626';x.lineWidth=.045;x.beginPath();x.arc(0,0,1.022,0,TAU);x.stroke()}}
 
 // ---------- moving
 const still=matchMedia('(prefers-reduced-motion: reduce)');let anim=null,queue=[],raf=0,last=0;
 // each part of the film starts and ends gently; v is the finger's pace when it lets go, so the circle carries on from it
-function runTo(to,v=0){const parts=[];for(let c=go.s;c!==to;){const n=to>c?Math.min(to,Math.floor(c+1)):Math.max(to,Math.ceil(c-1)),d=n-c,late=Math.max(c,n)>1,D=(go.was?TIME.edge:late?lateOf(go.to,go.out):TIME.main)*Math.max(.35,Math.sqrt(Math.abs(d)));
+function runTo(to,v=0){const parts=[];for(let c=go.s;c!==to;){const n=to>c?Math.min(to,Math.floor(c+1)):Math.max(to,Math.ceil(c-1)),d=n-c,late=!!go.was,D=(late?TIME.edge:TIME.move)*Math.max(.35,Math.sqrt(Math.abs(d)));
   parts.push({c,d,D,late,v:v*d>0&&!parts.length?Math.sign(d)*Math.min(3*Math.abs(d),Math.abs(v*D)):0});c=n}
  anim={parts,t:0,to,rate:1};last=performance.now();targets();if(!raf)raf=requestAnimationFrame(frame)}
 function frame(now){raf=0;if(!anim)return;const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
@@ -400,22 +373,22 @@ function frame(now){raf=0;if(!anim)return;const dt=Math.min(.04,Math.max(0,(now-
  if(q&&anim.t>=1){anim.t=(anim.t-1)*q.D/(anim.parts[1]?.D||1);anim.parts.shift();q=anim.parts[0]}
  if(!q||still.matches)return done();
  const t=anim.t;go.s=q.late?q.c+q.d*t:q.c+q.d*t*t*(3-2*t)+q.v*t*(1-t)*(1-t);paint();raf=requestAnimationFrame(frame)}
-function done(){here=anim.to===2?go.to:go.from;go=anim=null;paint();while(queue.length)if(queue.shift()())return;targets()}
+function done(){here=anim.to?go.to:go.from;go=anim=null;paint();while(queue.length)if(queue.shift()())return;targets()}
 // coming home, he looks at the circle you come out of
 const homeward=()=>{if(go.out&&go.to===root){const b=place(go.from);lookAt(b.x,b.y)}};
-const travel=(k,out)=>{if(k?.pick)return false;go={from:here,to:out?here.p:k,s:0,out};homeward();runTo(2);return true};
+const travel=(k,out)=>{if(k?.pick)return false;go={from:here,to:out?here.p:k,s:0,out};homeward();runTo(1);return true};
 const change=f=>{go={from:here,to:here,s:1,was:now()};f();runTo(2);return true},choose=v=>v===size?false:change(()=>size=v);
 // a tap during a move counts only once the screen it leads to can be seen, so a double tap doesn't go two screens
-const landed=()=>!anim||go.was||(anim.to===2?go.s>1.3:go.s<.2);
+const landed=()=>!anim||go.was||(anim.to?go.s>.6:go.s<.2);
 
 // ---------- finger
 let ptr=null;
 const pos=e=>{const r=box.getBoundingClientRect(),R=r.width*(puck?.5:.27);return[(e.clientX-r.left-r.width/2)/R,(e.clientY-r.top-r.height*(puck?.5:.42))/R]};
 function hit(X,Y){let best=null,bd=.09;const t=(o,v)=>{const d=Math.hypot(X-o.x,Y-o.y)-o.r;if(d<bd){bd=d;best=v}};
- if(here.p)t(arcOf(here),{out:true});for(const k of here.kids){const b=place(k);t(b,{k})}return best}
+ if(here.p)t(arcOf(),{out:true});for(const k of here.kids){const b=place(k);t(b,{k})}return best}
 // which circle a drag pulls: the one under the finger, or the one the drag brings in
 function pulled(X,Y,dx,dy){const L=Math.hypot(dx,dy),u=[dx/L,dy/L],way=k=>{const b=place(k),m=Math.hypot(b.x,b.y);return m<.2?u:[-b.x/m,-b.y/m]},dot=w=>u[0]*w[0]+u[1]*w[1];
- const home=swipeOf(here),make=(k,w)=>({k,out:!k,w,len:k?Math.max(.7,Math.hypot(place(k).x,place(k).y)):Math.hypot(arcOf(here).x,arcOf(here).y)}),h=hit(X,Y);
+ const home=SWIPE,make=(k,w)=>({k,out:!k,w,len:k?Math.max(.7,Math.hypot(place(k).x,place(k).y)):Math.hypot(arcOf().x,arcOf().y)}),h=hit(X,Y);
  if(h&&!h.k?.pick){const w=h.out?home:way(h.k),q=h.out?1:Math.hypot(place(h.k).x,place(h.k).y)<.2?.5:dot(w); // away from the arc it is Back, also when it starts on a button
   if(!h.out&&here.p&&dot(home)>.88&&dot(home)>q)return make(null,home);if(dot(w)>.35)return make(h.k,w)}
  let best=null,bd=.88;if(here.p&&dot(home)>bd){bd=dot(home);best=make(null,home)}
@@ -427,7 +400,7 @@ box.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;cons
  if(!d){const dx=X-ptr.X,dy=Y-ptr.Y;if(ptr.no||Math.hypot(dx,dy)<.06)return;d=pulled(ptr.X,ptr.Y,dx,dy);if(!d){ptr.no=true;return}ptr.drag=d;d.X=X;d.Y=Y;go={from:here,to:d.out?here.p:d.k,s:0,out:d.out};ptr.t=now;targets()}
  const p=cl(((X-d.X)*d.w[0]+(Y-d.Y)*d.w[1])/d.len),s=Math.min(p,.999),dt=Math.max(.004,(now-ptr.t)/1000);ptr.v=lerp(ptr.v,(s-go.s)/dt,.6);d.v=lerp(d.v||0,(p-(d.p||0))/dt,.6);ptr.t=now;go.s=s;d.p=p;paint()});
 function up(e,lost){if(!ptr||e.pointerId!==ptr.id)return;const q=ptr;ptr=null;
- if(q.drag){const d=q.drag,held=performance.now()-q.t>90,flick=held?0:d.v||0,yes=!lost&&(flick>(d.out?.6:1.1)||(d.p||0)>(d.out?.25:.33)&&flick>-.5);if(yes)homeward();return runTo(yes?2:0,held?0:cl(q.v,-6,6))}
+ if(q.drag){const d=q.drag,held=performance.now()-q.t>90,flick=held?0:d.v||0,yes=!lost&&(flick>(d.out?.6:1.1)||(d.p||0)>(d.out?.25:.33)&&flick>-.5);if(yes)homeward();return runTo(yes?1:0,held?0:cl(q.v,-6,6))}
  if(lost)return;const dx=q.x-q.X,dy=q.y-q.Y,L=Math.hypot(dx,dy);
  const act=()=>L<.1?tap(q.X,q.Y):!q.no&&(d=>d?travel(d.k,d.out):false)(pulled(q.X,q.Y,dx,dy));
  if(anim){if(q.ok&&queue.length<4)queue.push(act)}else act()}
@@ -445,12 +418,11 @@ function alive(now){requestAnimationFrame(alive);const dt=Math.min(.04,Math.max(
 function targets(){const old=box.contains(document.activeElement);box.querySelectorAll('button').forEach(b=>b.remove());if(go)return;
  box.setAttribute('aria-label',here.t);const R=puck?50:27,cy=puck?50:42,add=(t,X,Y,r,f)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t);b.style.cssText=`left:${50+X*R}%;top:${cy+Y*R}%;width:${r*2*R}%;height:${r*2*R}%`;b.onclick=e=>{if(!e.detail&&!anim)f()};box.append(b);return b};let first=null;
  for(const k of here.kids){const b=place(k);if(k.pick){k.pick.forEach((w,i)=>add(k.t+': '+w,b.x+(i-Math.floor(k.pick.length/2))*PICK.step,b.y+PICK.y*b.r,PICK.r,()=>choose(w)).setAttribute('aria-pressed',w===size));continue}const m=b.d?(1-b.d/2)/Math.hypot(b.x,b.y):1;first=add(k.t,b.x*m,b.y*m,b.d?b.d/2:b.r,()=>travel(k,false))&&first}
- if(here.p)add('Back to '+here.p.t,side(here)[0]*.86,side(here)[1]*.86,.133,()=>travel(null,true));if(old)box.querySelector('button')?.focus({preventScroll:true})}
+ if(here.p)add('Back to '+here.p.t,0,.86,.133,()=>travel(null,true));if(old)box.querySelector('button')?.focus({preventScroll:true})}
 function pick(id,list,get,set){const el=document.getElementById(id),bs=list.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(go)return;set(v);show();paint();targets()};el.append(b);return[v,b]}),show=()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',v===get()));show()}
 // the pictures of the rounded edges, one color at a time, so that no move has to wait for them
-(function warm(list){const k=list.shift();if(k){for(const g of k.size?['marble','screen']:['rim','screen'])shade({x:9,y:9,r:.1},k.c,g);setTimeout(warm,20,list)}})([...(function all(n){return[n,...n.kids.flatMap(all)]})(root)]);
+(function warm(list){const k=list.shift();if(k){shade({x:9,y:9,r:.1},k.c);x.save();x.globalAlpha=0;shade(GLASS,k.c);x.restore();setTimeout(warm,20,list)}})([...(function all(n){return[n,...n.kids.flatMap(all)]})(root)]);
 let view='puck';
-pick('way',[[true,'Back at the bottom'],[false,'Back where it really is']],()=>bottom,v=>{if(v!==bottom)change(()=>bottom=v)});
 pick('view',[['puck','Puck'],['web','Web app'],['around','See around it']],()=>view,v=>{view=v;puck=v!=='around';box.classList.toggle('puck',puck);document.documentElement.classList.toggle('web',v==='web')});
 new ResizeObserver(()=>paint()).observe(box);
 if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{fits.clear();heads.clear();arcs.clear();paint()}).catch(()=>{});

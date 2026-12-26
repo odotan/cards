@@ -4,7 +4,8 @@
    pattern of dots worked in so that no bands show in 16-bit colour. Each pixel looks up the tone of the colour under it, so the
    arc, the marbles and whatever slides in are each shaded in their own. A tone is worked out the first time its colour is seen.
    Most of the glass is never touched: first and last say which pixels of a row are left alone.
-   Marbles and coins: a ready picture for each size and colour, drawn in place of the plain circle. */
+   Marbles and coins: a ready picture for each size and colour, drawn in place of the plain circle. The arcs, and the circles on the way from
+   one screen to the next (film.c), are shaded as they are drawn. */
 #include <math.h>
 #include <stdbool.h>
 #include <string.h>
@@ -16,25 +17,43 @@
 #define IRAM_ATTR
 #endif
 
-static const uint8_t *the_map; static uint16_t *tones; static int8_t *bend; static bool bent; static int coin_w, coin_edge;   /* coin_w, coin_edge: what the coins' curve was worked out for */
+static const uint8_t *the_map; static uint16_t *tones; static bool quiet;   /* quiet: the glass is drawn without its shade */
 static int16_t first[DOME_W], last[DOME_W];                 /* the row's pixels from first to last are not touched */
 static uint8_t dots[8][8];                                  /* 0 to 63 */
 static const float strengths[4] = STY_CURVE_STRENGTHS;
 
-void dome_room(uint16_t *t, int8_t *b) {
-    tones = t; bend = b; bent = false; coin_w = 0;
+void dome_room(uint16_t *t) {
+    tones = t;
     for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) { int v = 0; for (int k = 0; k < 3; k++) { int p = x >> k & 1, q = y >> k & 1; v = v << 2 | (q ? (p ? 1 : 3) : (p ? 2 : 0)); } dots[y][x] = (uint8_t)v; }
 }
-typedef struct { float from, shine, width; } edge_shape;
-static edge_shape rounded(float from, float shine, float width, int edge) {   /* with an edge of so many hundredths of a per cent of the width; the highlight keeps its place in it */
-    const float e = 2 * edge / 10000.0f, q = e / (1 - from); return (edge_shape){ 1 - e, 1 - (1 - shine) * q, width * q };
+/* ---------- the rounded edge ----------
+   One edge for everything, STY_EDGE of each circle's own width (Ofir 2026-12-26 06:44: "Let's make everything 7.5%. Everything"), but never wider than
+   STY_EDGE_MOST of the glass, or it would be nearly all of an arc that shows (08:29: "it kind of looks flipped"). Three looks: the screen's own rim, and pale
+   and dark for every other circle, where a part of the highlight goes on round the edge, so that it shows at every angle (06:35: "I actually don't see the
+   shading on the additional circles"): all the way on a dark one, whose deep tone is hardly darker than itself, and on a pale one where it faces the light.
+   How bright the highlight is (gleam) and how far the edge has turned away (turn) depend only on how far into the edge a pixel is; to_light and off_light only
+   on which way it faces. All four are worked out once. js/circle-dome.js is the same. */
+static const struct { float from, shine, width, all; int tight; } looks[3] = STY_EDGE_LOOKS;
+#define RAMP 128
+#define FACES 256
+static float gleam[3][RAMP + 1], turn_[RAMP + 1], to_light[3][FACES + 1], off_light[3][FACES + 1]; static bool ramped;
+#define FACE(f) ((int)((f) * (FACES / 2) + (FACES / 2 + 0.5f)))
+static void at_depth(int look, float t, float *a, float *b) {   /* t: how far into the edge, 1 at the rim */
+    if (t > 1) t = 1;
+    *a = *b = 0; if (t <= 0) return;
+    const float wide = 1 - looks[look].from, z = (t - 1 + (1 - looks[look].shine) / wide) / (looks[look].width / wide), u = t * STY_CURVE_STEEP;
+    *b = (1 - sqrtf(1 - u * u)) / (1 - sqrtf(1 - STY_CURVE_STEEP * STY_CURVE_STEEP)); if (z * z < 16) *a = expf(-z * z) * (u * 4 < 1 ? u * 4 : 1);
 }
-static float curve(float x, float y, const edge_shape *g) {   /* x, y: in radii from the middle, down being more */
-    const float L = sqrtf(x * x + y * y), r = L < 1 ? L : 1; if (r <= g->from) return 0;
-    const float u = (r - g->from) / (1 - g->from) * STY_CURVE_STEEP, round = (1 - sqrtf(1 - u * u)) / (1 - sqrtf(1 - STY_CURVE_STEEP * STY_CURVE_STEEP)), face = (x * STY_CURVE_LIGHT_X + y * STY_CURVE_LIGHT_Y) / L;   /* face: 1 toward the light, -1 away from it */
-    float lit = 0; const float z = (r - g->shine) / g->width;
-    if (face > 0 && z * z < 12) { lit = expf(-z * z) * (u * 4 < 1 ? u * 4 : 1); for (int i = 0; i < STY_CURVE_TIGHT; i++) lit *= face; }
-    return lit - round * (1 - face) / 2;
+static void ramp_all(void) {
+    if (ramped) return;
+    for (int g = 0; g < 3; g++) {
+        for (int k = 0; k <= RAMP; k++) at_depth(g, k / (float)RAMP, &gleam[g][k], &turn_[k]);
+        for (int k = 0; k <= FACES; k++) {
+            const float face = k * 2.0f / FACES - 1, to = powf(face > 0 ? face : 0, looks[g].tight), all = looks[g].all, half = (1 - face) / 2; float t = (face - STY_EDGE_LIT_FROM) / (STY_EDGE_LIT_TO - STY_EDGE_LIT_FROM); t = t < 0 ? 0 : t > 1 ? 1 : t;
+            to_light[g][k] = g == DOME_SCREEN ? to : (g == DOME_PALE ? t * t * (3 - 2 * t) : 1) * (all + (1 - all) * to); off_light[g][k] = g == DOME_DARK ? 0 : g == DOME_PALE ? powf(half, STY_EDGE_AWAY) : half;
+        }
+    }
+    ramped = true;
 }
 
 /* ---------- the two tones of a colour, worked out in OKLab, where equal steps look equal ---------- */
@@ -68,19 +87,25 @@ static __attribute__((noinline)) uint16_t new_tone(uint16_t c, int light) {
     uint16_t t = (uint16_t)((int)(o[0] * 31 + 0.5f) << 11 | (int)(o[1] * 63 + 0.5f) << 5 | (int)(o[2] * 31 + 0.5f)); if (!t) t = 1;   /* 0 says not worked out yet: the darkest blue instead */
     return tones[(light ? 65536 : 0) + c] = t;
 }
+uint32_t dome_light(uint32_t rgb, float k) {               /* a colour k of the way to its own light tone */
+    const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, true, o); uint32_t c = 0;
+    for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)((in[i] + (o[i] - in[i]) * k) * 255 + 0.5f);
+    return c;
+}
 static inline uint32_t tone_of(uint16_t c, int light) { const uint16_t t = tones[(light ? 65536 : 0) + c]; return t ? t : new_tone(c, light); }
 
 /* ---------- the glass ---------- */
-void dome_make(uint8_t *map, int strength, int edge, const int *code) {
+void dome_quiet(bool on) { quiet = on; }
+void dome_use(const uint8_t *map) { the_map = map; }
+void dome_make(uint8_t *map, int strength) {
     the_map = NULL; if (!map || !tones || strength < 1 || strength > 3) return;
-    memset(map, 0, DOME_W * DOME_W);
-    const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge); const float R = DOME_W / 2;
+    ramp_all(); memset(map, 0, DOME_W * DOME_W); const float R = DOME_W / 2;
     for (int y = 0; y < DOME_W; y++) {
         first[y] = DOME_W; last[y] = -1;
         for (int x = 0; x < DOME_W; x++) {
-            const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= g.from * g.from) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
-            float v = curve(X, Y, &g) * strengths[strength];
-            if (code) { const float dx = fmaxf(code[0] - x, x - code[2]), dy = fmaxf(code[1] - y, y - code[3]), far = (fmaxf(dx, dy) / R - STY_CURVE_CODE_CLEAR) / STY_CURVE_CODE_SOFT; if (far < 1) v *= far > 0 ? far : 0; }   /* not over a code, and softly less round it */
+            const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= (1 - 2 * STY_EDGE) * (1 - 2 * STY_EDGE)) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
+            const float L = sqrtf(X * X + Y * Y); float a, b; at_depth(DOME_SCREEN, (L - 1 + 2 * STY_EDGE) / (2 * STY_EDGE), &a, &b); const int f = FACE((X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L);
+            float v = (a * to_light[DOME_SCREEN][f] - b * off_light[DOME_SCREEN][f]) * strengths[strength];
             int n = (int)(32 * fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (n > 32) n = 32;
             map[y * DOME_W + x] = n ? (uint8_t)((v > 0 ? 128 : 0) | n) : 0;
         }
@@ -97,7 +122,7 @@ static void IRAM_ATTR row(uint16_t *px, const uint8_t *m, int x1, int x2, const 
     for (int x = x1; x <= x2; x++, px++, m++) if (*m) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
 }
 void IRAM_ATTR dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
-    if (!the_map) return;
+    if (!the_map || quiet) return;
     if (x1 < 0) { px -= x1; x1 = 0; } if (y1 < 0) { px -= y1 * stride; y1 = 0; } if (x2 >= DOME_W) x2 = DOME_W - 1; if (y2 >= DOME_W) y2 = DOME_W - 1;
     for (int y = y1; y <= y2; y++, px += stride) {
         const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *m = the_map + y * DOME_W; if (x1 >= f && x2 <= l) continue;
@@ -107,67 +132,98 @@ void IRAM_ATTR dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2
     }
 }
 
-/* ---------- the rounded edge of a big circle: an arc, or the one that grows into the next screen ----------
-   In its own two tones. The curve is worked out once for each distance from its middle, for the few widths of edge in use. */
-#define RAMP 128
-#define RAMPS 4
-static struct { float lit[RAMP + 1], dim[RAMP + 1]; int edge; } ramps[RAMPS]; static int ramp_at;
-static int ramp_of(int edge) {
-    for (int i = 0; i < RAMPS; i++) if (ramps[i].edge == edge) return i;
-    const int i = ramp_at++ % RAMPS; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge); ramps[i].edge = edge;
-    for (int k = 0; k <= RAMP; k++) { const float r = g.from + (1 - g.from) * k / RAMP; ramps[i].lit[k] = curve(r * STY_CURVE_LIGHT_X, r * STY_CURVE_LIGHT_Y, &g); ramps[i].dim[k] = -curve(-r * STY_CURVE_LIGHT_X, -r * STY_CURVE_LIGHT_Y, &g); }   /* straight toward the light, and straight away from it */
-    return i;
+/* ---------- the rounded edge of one circle ----------
+   In its own two tones: an arc, the circle that grows into the next screen, or the screen's own rim while it comes or goes. */
+int dome_look(uint32_t rgb) { const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; lab(c, o); return o[0] < STY_CURVE_DARK_BELOW ? DOME_DARK : DOME_PALE; }
+void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k) {
+    ramp_all(); const float most = STY_EDGE_MOST * DOME_W / 2, own = 2 * STY_EDGE * R, wide = look != DOME_SCREEN && own > most ? most : own, in = R - wide;
+    q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
+    q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k);
 }
-void dome_edge_ready(int edge) { ramp_of(edge); }
-void dome_edge(uint16_t *px, int stride, int x1, int y1, int x2, int y2, float cx, float cy, float R, int strength, int edge, float k) {
-    if (!tones || strength < 1 || strength > 3 || k <= 0 || edge <= 0) return;
-    const int ri = ramp_of(edge); const float *const lit = ramps[ri].lit, *const dim = ramps[ri].dim; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge);
-    const float in = R * g.from, per = RAMP / (R - in); k *= strengths[strength] * 32;
-    for (int y = y1; y <= y2; y++, px += stride) {
-        const float Y = y + 0.5f - cy, o2 = (R + 0.5f) * (R + 0.5f) - Y * Y, i2 = in * in - Y * Y; if (o2 <= 0) continue;
-        const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0; int a = (int)floorf(cx - o), b = (int)ceilf(cx + o); const int c = (int)ceilf(cx - i), d = (int)floorf(cx + i) - 1; if (a < x1) a = x1; if (b > x2) b = x2;
-        uint32_t was = ~0u, t = 0;
-        for (int x = a; x <= b; x++) {
-            if (x >= c && x < d) { x = d; if (x > b) break; }
-            const float X = x + 0.5f - cx, L = sqrtf(X * X + Y * Y); float at = (L - in) * per; if (at <= 0 || L >= R + 0.5f) continue;
-            float cover = R + 0.5f - L; if (cover > 1) cover = 1; if (at > RAMP) at = RAMP;
-            const float face = (X * STY_CURVE_LIGHT_X + Y * STY_CURVE_LIGHT_Y) / L; float p = face > 0 ? lit[(int)at] : 0; if (p > 0) for (int q = 0; q < STY_CURVE_TIGHT; q++) p *= face;
-            const float v = (p - dim[(int)at] * (1 - face) / 2) * k * cover; int n = (int)(fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (!n) continue; if (n > 32) n = 32;
-            const uint32_t own = px[x - x1], now = own << 1 | (v > 0); if (now != was) { was = now; t = tone_of((uint16_t)own, v > 0); }
-            px[x - x1] = under(own, t, n, step_dots(x, y));
-        }
+static void IRAM_ATTR glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
+    if (x1 < 0) x1 = 0;
+    if (x2 >= DOME_W) x2 = DOME_W - 1;
+    const uint8_t *const m = the_map + y * DOME_W, *const dot = dots[y & 7]; const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; uint32_t had = ~0u, t = 0, b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
+    for (int x = x1; x <= x2; x++) {
+        if (x >= f && x < l) { x = l; continue; }
+        if (!m[x]) continue;
+        const uint32_t n = ((m[x] & 127) * k + dot[x & 7] * 4) >> 8; if (!n) continue;
+        const uint32_t c = px[x], now = c << 1 | m[x] >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, m[x] >> 7); } px[x] = under(c, t, n, b[x & 7]);
+    }
+}
+void IRAM_ATTR dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
+    if (q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->k > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
+    const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, wide = q->wide, bow = q->bow; if (o2 <= 0 || K <= 0) return;
+    const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
+    const int a = left < x1 ? x1 : (int)left, b = right > x2 ? x2 : (int)right, c = i2 > 0 ? (int)(cx - i + 4096) - 4096 + 1 : x2 + 1, d = i2 > 0 ? (int)(cx + i + 4096) - 4096 - 1 : x2 + 1;   /* from c to d nothing is curved */
+    const float *const hi = gleam[q->look], *const to = to_light[q->look], *const off = off_light[q->look]; const uint8_t *const dot = dots[y & 7]; uint32_t was = ~0u, t = 0;
+    for (int x = a; x <= b; x++) {
+        if (x >= c && x < d) { x = d; if (x > b) break; }
+        const float X = x + 0.5f - cx, L2 = X * X + YY; if (L2 <= in2 || L2 >= out2) continue;
+        float s = (L2 - in2) * per; if (s > 1) s = 1;
+        s += bow * s * (1 - s);                             /* how far into the edge it is, without a root: s goes with the square of the distance, bow puts that right */
+        const float far = (1 - s) * wide, face = (X * STY_CURVE_LIGHT_X + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
+        const int at = (int)(s * RAMP + 0.5f); float v = (hi[at] * to[f] - turn_[at] * off[f]) * K; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
+        const bool up = v > 0; int n = (int)((up ? v : -v) + (dot[x & 7] + 0.5f) * (1 / 64.0f)); if (!n) continue; if (n > 32) n = 32;
+        const uint32_t own = px[x], now = own << 1 | up; if (now != was) { was = now; t = tone_of((uint16_t)own, up); }
+        px[x] = under(own, t, n, step_dots(x, y));
     }
 }
 
 /* ---------- a marble or a coin ---------- */
-/* The curve once for all marbles, at one size; the coins', whose edge can be a pixel or two wide, at the very size they are drawn,
-   each pixel's from nine spots in it, or the highlight would break into dots. All the coins of a screen are of one size. */
-bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, int edge) {
-    if (!bend || strength < 1 || strength > 3) return false;
-    int8_t *const curved = bend + (edge ? DOME_BEND * DOME_BEND : 0); const int n = edge ? (w < DOME_BEND ? w : DOME_BEND) : DOME_BEND, m = edge ? 3 : 1;
-    if (edge ? coin_w != w || coin_edge != edge : !bent) {
-        const edge_shape g = edge ? rounded(STY_MARBLE_FROM, STY_MARBLE_SHINE, STY_MARBLE_WIDTH, edge) : (edge_shape){ STY_MARBLE_FROM, STY_MARBLE_SHINE, STY_MARBLE_WIDTH };
-        const float flat = g.from - 1.5f / n;               /* nothing of such a pixel is curved */
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            const float X = (x + 0.5f) * 2 / n - 1, Y = (y + 0.5f) * 2 / n - 1; float v = 0;
-            if (flat <= 0 || X * X + Y * Y > flat * flat) for (int i = 0; i < m * m; i++) v += curve(X + ((i % m + 0.5f) / m - 0.5f) * 2 / n, Y + ((i / m + 0.5f) / m - 0.5f) * 2 / n, &g);
-            curved[y * n + x] = (int8_t)lrintf(127 * v / (m * m));
+/* Its picture (dome_ball, full across) as a circle w across with its corner at x0, y0: the nearest point of it for each pixel, and a rim of its own that stays
+   smooth at any size. Row by row: what is all inside is copied, only the rim's few pixels are worked out. */
+void IRAM_ATTR dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa) {
+    const float R = w / 2.0f; const uint32_t step = ((uint32_t)full << 16) / (uint32_t)w, o32 = (uint32_t)(opa * 32 + 127) / 255; if (!o32) return;
+    const int ya = y1 > y0 ? y1 : y0, yb = y2 < y0 + w - 1 ? y2 : y0 + w - 1; px += (ya - y1) * stride;
+    for (int y = ya; y <= yb; y++, px += stride) {
+        const float Y = y - y0 + 0.5f - R, h2 = (R + 0.5f) * (R + 0.5f) - Y * Y, i2 = (R - 0.5f) * (R - 0.5f) - Y * Y; if (h2 <= 0) continue;
+        const float h = sqrtf(h2), in = i2 > 0 ? sqrtf(i2) : 0; const uint16_t *const p = pic + (((uint32_t)(y - y0) * step + step / 2) >> 16) * full;
+        int a = (int)(R - h), b = (int)(R + h) + 1, c = i2 > 0 ? (int)(R - in) + 1 : b + 1, d = i2 > 0 ? (int)(R + in) - 1 : a - 1;   /* in the circle's own pixels: from a to b something of it, from c to d all of it */
+        uint16_t *const q = px + (x0 - x1);
+        if (a < x1 - x0) a = x1 - x0;
+        if (a < 0) a = 0;
+        if (b > x2 - x0) b = x2 - x0;
+        if (b > w - 1) b = w - 1;
+        for (int x = a; x <= b; x++) {
+            if (x >= c && x <= d) {
+                const int e = d < b ? d : b;
+                if (o32 == 32) { if (full == w) memcpy(q + x, p + x, 2 * (size_t)(e - x + 1)); else { uint32_t u = (uint32_t)x * step + step / 2; for (; x <= e; x++, u += step) q[x] = p[u >> 16]; } x = e; continue; }
+            }
+            uint32_t n = o32; if (x < c || x > d) { const float X = x + 0.5f - R, cover = R + 0.5f - sqrtf(X * X + Y * Y); if (cover <= 0) continue; if (cover < 1) n = (uint32_t)(cover * (float)o32 + 0.5f); }
+            q[x] = under(q[x], p[((uint32_t)x * step + step / 2) >> 16], n, 0x02008010u);
         }
-        if (edge) { coin_w = w; coin_edge = edge; } else bent = true;
     }
+}
+/* Its curve is worked out once for a size, each step the mean over a pixel's width, or a thin highlight would break into dots; so a picture of any size takes
+   a few thousandths of a second (up to 1.1.425 every pixel's curve was worked out from nine spots in it, 200 for a big coin). */
+static struct { int w, look; float from, per, hi[RAMP + 1], low[RAMP + 1], per_r[RAMP + 1]; } bends[4]; static int bends_at;   /* in steps of the distance squared; per_r: one over the distance */
+static int bend_of(int w, int look) {
+    for (int i = 0; i < 4; i++) if (bends[i].w == w && bends[i].look == look) return i;
+    ramp_all(); const int i = bends_at++ & 3; const float px = 2.0f / w, edge = 2 * STY_EDGE, from = fmaxf(0, 1 - edge - px), to = 1 + px, all = to * to - from * from; bends[i].w = w; bends[i].look = look; bends[i].from = from; bends[i].per = RAMP / all;
+    for (int k = 0; k <= RAMP; k++) {
+        const float mid = sqrtf(from * from + all * k / RAMP); float hi = 0, low = 0; for (int q = -2; q <= 2; q++) { float a, b; at_depth(look, (mid + q * px / 5 - 1 + edge) / edge, &a, &b); hi += a; low += b; }
+        bends[i].hi[k] = hi / 5; bends[i].low[k] = low / 5; bends[i].per_r[k] = 1 / mid;
+    }
+    return i;
+}
+bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
+    if (!tones || strength < 1 || strength > 3) return false;
+    const int look = dome_look(rgb), at = bend_of(w, look); const float *const hi = bends[at].hi, *const low = bends[at].low, *const per_r = bends[at].per_r, *const to = to_light[look], *const off = off_light[look]; const float R = w / 2.0f, one = 1 / R, from = bends[at].from * R, from2 = from * from, per = bends[at].per * one * one, lx = STY_CURVE_LIGHT_X * one, ly = STY_CURVE_LIGHT_Y * one;
     const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, false, t[0]); tone(c, true, t[1]);
     static const int most[3] = { 31, 63, 31 }; int32_t own[3], way[2][3];   /* in 2048ths of a step of the screen's colour */
     for (int i = 0; i < 3; i++) { own[i] = (int32_t)(c[i] * most[i] * 2048); for (int k = 0; k < 2; k++) way[k][i] = (int32_t)lrintf((t[k][i] - c[i]) * most[i] * 2048 / 127 * strengths[strength]); }
-    uint16_t *px = (uint16_t *)out; uint8_t *cover = out + 2 * w * w; const int step = (n << 8) / w; const float R = w / 2.0f;
-    for (int y = 0; y < w; y++) {
-        const int8_t *q = curved + ((y * step + step / 2) >> 8) * n; const float Y = y + 0.5f - R, half = R * R - Y * Y > 0 ? sqrtf(R * R - Y * Y) : 0, inner = (R - 1) * (R - 1) - Y * Y > 0 ? sqrtf((R - 1) * (R - 1) - Y * Y) : 0;
-        const int from = (int)(R - half) - 1, in1 = (int)ceilf(R - inner), in2 = (int)(R + inner) - 1;   /* from in1 to in2 the circle covers all of a pixel */
+    #define BALL_PX(k, far, d) ({ int r = (own[0] + (k)[0] * (far) + (d)) >> 11, g = (own[1] + (k)[1] * (far) + (d)) >> 11, b = (own[2] + (k)[2] * (far) + (d)) >> 11; if (r > 31) r = 31; if (g > 63) g = 63; if (b > 31) b = 31; if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0; (uint16_t)(r << 11 | g << 5 | b); })
+    uint16_t *px = (uint16_t *)out; uint8_t *cover = out + 2 * w * w;
+    for (int y = 0; y < w; y++, px += w, cover += w) {
+        const float Y = y + 0.5f - R, YY = Y * Y, f2 = from2 - YY, i2 = (R - 1) * (R - 1) - YY, lit_y = Y * ly; const uint8_t *const dot = dots[y & 7]; uint16_t flat[8]; for (int x = 0; x < 8; x++) flat[x] = BALL_PX(way[0], 0, dot[x] * 32 + 16);
+        const int a = f2 > 0 ? (int)(R - sqrtf(f2)) + 1 : w, b = f2 > 0 ? w - 1 - a : -1, in = i2 > 0 ? (int)(R - sqrtf(i2)) + 1 : w;   /* from a to b nothing is curved; from in to its other side the circle covers all of a pixel */
         for (int x = 0; x < w; x++) {
-            uint8_t a = 255; if (x < in1 || x > in2) { const float X = x + 0.5f - R; a = x < from || x > w - 1 - from ? 0 : (uint8_t)(255 * clamp1(R + 0.5f - sqrtf(X * X + Y * Y))); }
-            *cover++ = a; if (!a) { *px++ = 0; continue; }
-            const int v = q[(x * step + step / 2) >> 8], far = v < 0 ? -v : v, d = dots[y & 7][x & 7] * 32 + 16; const int32_t *k = way[v > 0];
-            int r = (own[0] + k[0] * far + d) >> 11, g = (own[1] + k[1] * far + d) >> 11, b = (own[2] + k[2] * far + d) >> 11; if (r > 31) r = 31; if (g > 63) g = 63; if (b > 31) b = 31; if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0;
-            *px++ = (uint16_t)(r << 11 | g << 5 | b);
+            if (x == a && b >= a) { memset(cover + a, 255, b - a + 1); for (; x <= b; x++) px[x] = flat[x & 7]; x = b; continue; }
+            const float X = x + 0.5f - R, L2 = X * X + YY; cover[x] = x >= in && x < w - in ? 255 : (uint8_t)(255 * clamp1(R + 0.5f - sqrtf(L2)));   /* a colour outside the circle too: dome_put takes the nearest one for its own rim */
+            int i = (int)((L2 - from2) * per + 0.5f); if (i > RAMP) i = RAMP; if (i <= 0) { px[x] = flat[x & 7]; continue; }
+            int f = FACE((X * lx + lit_y) * per_r[i]); if (f < 0) f = 0; else if (f > FACES) f = FACES;
+            const float v = 127 * (hi[i] * to[f] - low[i] * off[f]); const bool up = v > 0; const int far = (int)((up ? v : -v) + 0.5f); px[x] = BALL_PX(way[up], far, dot[x & 7] * 32 + 16);
         }
     }
     return true;

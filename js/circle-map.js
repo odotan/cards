@@ -1,0 +1,104 @@
+/* circle-map.js: where a screen's circles stand on the map of connected circles (Ofir 2026-12-26 02:43 to 06:09). The ones that open the next screens peek
+   in from the edge, the rest lie inside, and nothing has a place of its own: they come in at the top and fall until they touch each other, the arc back or the
+   rim, always the same way. The puck does the same in main/circles.c and ui.c; the numbers are shared/styles.js map and bottom_arc. Lengths are in radii of the
+   screen's circle, from its middle, down being more. Plain script, no library: js/circle.js uses window.CIRCLE_MAP. */
+(() => {
+  'use strict';
+  const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc;
+  const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
+  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Settings > Edge circles
+  const edge = (mul, size) => { const [R, D] = M.sizes[['small', 'medium', 'large'][size]]; return { r: R * mul, d: Math.max(M.least, D * mul) }; };
+  // Back's arc: always at the bottom (Ofir 2026-12-26 06:45), and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
+  const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });
+  // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
+  const above = out => { const q = arc(out); q.y = -q.y; return q; };
+  // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands
+  // there, d, and how round it is, r: B is a disc of 1/r behind it, or, below 0, A one of -1/r in front of it. It ends as the edge of A's arc
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function line(b, z) {
+    const w = M.way, m = Math.hypot(b.x, b.y), a1 = Math.PI / 2, a0 = m < .001 ? a1 : Math.atan2(-b.y, -b.x), k = z < w.round ? lerp(1 / b.r, .9, z / w.round) : lerp(.9, -1 / ARC.r, soft((z - w.round) / (w.flat - w.round)));
+    return { a: a0 + wrap(a1 - a0) * soft((z - w.turn) / (1 - w.turn)), d: lerp(b.r - m, ARC.top, z), r: Math.abs(k) < .003 ? k < 0 ? -.003 : .003 : k, q: arc() };
+  }
+
+  // ---------- they fall ----------
+  function settle(list, fixed) {   // list: { r, d }; answers the places of all of them, step after step
+    if (!list.length) return [[]]; const G = 4 / F.time ** 2, H = 1 / F.steps, g = F.gap; let left = 0, right = 0;
+    const stands = (x, y, r) => fixed.some(c => Math.hypot(x - c.x, y - c.y) < r + c.r + g * 2);
+    const enter = (sd, m, r) => { let a = F.enter; while (a < 2.2 && [m, (m + 1 + r) / 2, 1.04 + r].some(q => stands(Math.sin(sd * a) * q, -Math.cos(a) * q, r))) a += .04; return a; };   // left or right of the top, further round if something stands there
+    const all = list.map((s, i) => {
+      const r = s.r, m = s.d ? 1 + r - s.d : 1 - r, al = enter(-1, m, r), ar = enter(1, m, r), far = 1 + r + .04, from = a => ({ x: Math.sin(a) * far, y: -Math.cos(a) * far, ex: Math.sin(a) * m, ey: -Math.cos(a) * m });
+      let sd = left <= right ? -1 : 1; if ((sd < 0 ? al : ar) > 1.7 && (sd < 0 ? ar : al) < 1.7) sd = -sd; if (sd < 0) left += r; else right += r;
+      return { r, d: s.d, m: s.d ? m : 0, ...from(sd * (sd < 0 ? al : ar)), other: [from(sd < 0 ? ar : -al), ...[.45, -.45, .3, -.3, .15, -.15, 0].filter(a => !stands(Math.sin(a) * m, -Math.cos(a) * m, r)).map(from)], vx: 0, vy: 0, at: i ? 9 : 0 };
+    });
+    const path = [], keep = () => path.push(all.map(o => [o.x, o.y])), bounce = v => -v * (1 + (v < -.8 ? F.bounce : 0)); keep();
+    const hold = (o, t) => {   // on its way in it keeps to its line; one that peeks in stays that far out
+      const into = (t - o.at) / .16; if (!o.d && into > 1) { o.inside = true; return; }
+      const L = Math.hypot(o.x, o.y), m = lerp(1 + o.r + .04, o.m || 1 - o.r - g * 1.5, soft(into)), ux = o.x / L, uy = o.y / L, v = o.vx * ux + o.vy * uy; o.x = ux * m; o.y = uy * m; o.vx -= v * ux; o.vy -= v * uy;
+    };
+    for (let t = 0, quiet = 0, most = F.most + Math.max(0, list.length - 8) * .5; t < most && quiet < .1; t += H) {   // a full screen needs a little longer
+      const next = all.find(o => o.at === 9), on = all.filter(o => t >= o.at), gone = t - on[on.length - 1].at, clear = e => on.every(o => Math.hypot(o.x - e.ex, o.y - e.ey) > o.r + next.r + g);
+      if (next && gone > .55 && !clear(next)) { const free = next.other.find(clear); if (free) { Object.assign(next, free); const i = all.indexOf(next); path.forEach(q => { q[i] = [next.x, next.y]; }); } }   // its side is taken: it comes in on the other, or nearer the top
+      if (next && gone >= F.apart && clear(next)) { next.at = t; on.push(next); }
+      const late = t > 1.3;   // from here three times the pull and enough drag to come to rest without swinging
+      for (const o of on) { o.vy += G * H * (late ? 3 : 1); const f = Math.exp(-(late ? 12 : t - o.at > F.calm_at ? F.calm[1] : F.calm[0]) * H); o.vx *= f; o.vy *= f; o.x += o.vx * H; o.y += o.vy * H; }
+      for (let it = 0; it < F.rounds; it++) {
+        for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+          const a = on[i], b = on[j], dx = b.x - a.x, dy = b.y - a.y, m = a.r + b.r + g, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
+          const L = Math.sqrt(d2) || 1e-6, o = m - L, ux = dx / L, uy = dy / L, wa = 1 / a.r ** 2, wb = 1 / b.r ** 2, W = wa + wb; a.x -= ux * o * wa / W; a.y -= uy * o * wa / W; b.x += ux * o * wb / W; b.y += uy * o * wb / W;
+          const v = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy; if (v < 0) { const q = bounce(v) / W; a.vx -= ux * q * wa; a.vy -= uy * q * wa; b.vx += ux * q * wb; b.vy += uy * q * wb; }
+        }
+        for (const o of on) {
+          for (const c of fixed) { const dx = o.x - c.x, dy = o.y - c.y, m = o.r + c.r + g, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue; const L = Math.sqrt(d2), ux = dx / L, uy = dy / L; o.x += ux * (m - L); o.y += uy * (m - L); const v = o.vx * ux + o.vy * uy; if (v < 0) { const q = bounce(v); o.vx += ux * q; o.vy += uy * q; } }
+          if (o.inside) { const L = Math.hypot(o.x, o.y), e = L - (1 - o.r - g * 1.5); if (e > 0) { const ux = o.x / L, uy = o.y / L; o.x -= ux * e; o.y -= uy * e; const v = o.vx * ux + o.vy * uy; if (v > 0) { const q = bounce(-v); o.vx -= ux * q; o.vy -= uy * q; } } }
+          hold(o, t);
+        }
+      }
+      const was = path[path.length - 1]; let top = 0; all.forEach((o, i) => { top = Math.max(top, Math.hypot(o.x - was[i][0], o.y - was[i][1]) / H); }); keep(); quiet = on.length === all.length && top < .05 ? quiet + H : 0;
+    }
+    return path;
+  }
+
+  // ---------- words ----------
+  function breaks(name) {   // every way to set a name in one, two or three lines, the fewest lines first
+    const w = name.split(' '), n = w.length, out = [[name]]; const row = (a, b) => w.slice(a, b).join(' ');
+    for (let i = n - 1; i > 0; i--) out.push([row(0, i), row(i, n)]); for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) out.push([row(0, i), row(i, j), row(j, n)]); return out;
+  }
+  const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.16, HIGH = .86;   // a line's height, and how much of it its letters fill, in letters' sizes
+  // wide(text, px): how wide it is, in radii. steps: letter sizes in px, each em radii high. Clear of the circle's own edge (at bx, by, of radius br) and of the glass's
+  function within(name, steps, em, wide, bx, by, br) {
+    let best = { room: -9 };
+    for (const px of steps) { if (best.room >= 0) break; for (const rows of breaks(name)) {
+      const w = Math.max(...rows.map(t => wide(t, px))), h = (LINE * (rows.length - 1) + HIGH) * px * em;
+      for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) {
+        const x = bx + i * br / 16, y = by + j * br / 16, room = Math.min(.95 - corner(x, y, w, h), br - .03 - corner(x - bx, y - by, w, h));
+        if (room > best.room) best = { room, px, rows, x, y };
+      } } }
+    return best;
+  }
+  // a name inside a circle of this size: the biggest letters, with a second, smaller line under it for what it is set to. least: how big the circle has to be for it
+  function inside(name, note, steps, em, wide) {
+    const at = (px, npx, r) => { let best = null; for (const rows of breaks(name)) { const N = note ? note.rows(npx) : [], h = (LINE * (rows.length - 1) + HIGH) * px * em, H = h + (N.length ? N.length * npx * em * 1.25 : 0);
+      const all = [...rows.map((t, i) => [wide(t, px), -H / 2 + (i * LINE + HIGH / 2) * px * em, px * HIGH]), ...N.map((t, i) => [note.wide(t, npx), -H / 2 + h + (i + .6) * npx * em * 1.25, npx * HIGH])], far = Math.max(...all.map(([w, y, k]) => corner(0, y, w, k * em))) + .03;
+      if (!best || far < best.r) best = { r: far, px, rows, notes: N, y: all.map(q => q[1]) }; if (r && best.r <= r) break; } return best; };   // as few lines as fit
+    return { least: at(steps[steps.length - 1], 11).r, fit: r => { let q; for (const px of steps) { q = at(px, px > 14 ? 12 : 11, r); if (q.r <= r) break; } return q; } };
+  }
+  const SPOTS = []; for (let i = -14; i <= 14; i++) for (let j = -20; j <= 20; j++) SPOTS.push([i * .04, j * .04 - .02]); SPOTS.sort((a, b) => Math.hypot(a[0] * 1.6, a[1]) - Math.hypot(b[0] * 1.6, b[1]));
+  // room for a block w wide and h high: the spot nearest the middle that is clear of every circle, or nothing
+  const room = (circles, w, h, air) => SPOTS.find(([x, y]) => .93 - corner(x, y, w, h) >= air && circles.every(c => Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air));
+
+  /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
+     head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
+  function lay(list, size, head) {
+    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, stand = top ? [arc(), top] : [arc()], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
+    const rims = E.map(q => edge(q.edge, size)), A = settle(rims, stand), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
+    let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
+    const grow = share ? Math.sqrt(M.inside * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
+    for (let n = 0, small = 1; n < 14; n++, small *= .95) {
+      const ins = I.map(q => ({ r: q.own ? q.r : Math.max(q.least || 0, Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * small) })), path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
+      const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, arc()]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
+      if (h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
+    }
+    return out;
+  }
+  window.CIRCLE_MAP = { M, breaks, edge, arc, above, line, settle, within, inside, room, lay, LINE, HIGH, soft, lerp };
+})();

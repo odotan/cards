@@ -1,0 +1,10 @@
+#!/bin/bash
+# qb.sh <folder with main and core> <name>: that firmware with the emulator's wires in place of the board's, as /home/user/qb/<name>.bin
+S=/home/user/qb/${SLOT:-src}; [ -d $S ] || cp -r /home/user/qb/src $S
+rm -rf $S/main $S/core; cp -r $1/main $1/core $S/; cp /home/user/qb/${SHIM:-shim.keep} $S/main/shim.c
+W=""; for f in spi_bus_initialize esp_lcd_new_panel_io_spi esp_lcd_panel_io_tx_param esp_lcd_panel_io_tx_color i2c_new_master_bus i2c_master_bus_add_device i2c_master_probe i2c_master_transmit_receive i2s_new_channel i2s_channel_init_pdm_rx_mode i2s_channel_init_std_mode i2s_channel_enable i2s_channel_disable i2s_del_channel i2s_channel_write i2s_channel_read ledc_timer_config ledc_channel_config ledc_fade_func_install ledc_set_duty ledc_update_duty ledc_set_fade_with_time ledc_fade_start esp_vfs_fat_sdmmc_mount gpio_get_level puck_seed_read settings_load lv_timer_handler ui_start; do W="$W -Wl,--wrap=$f"; done
+sed -i "s/set(srcs main.c/set(srcs shim.c main.c/" $S/main/CMakeLists.txt; echo "target_compile_options(\${COMPONENT_LIB} PRIVATE -Wno-error $STEPDEF)
+target_link_libraries(\${COMPONENT_LIB} INTERFACE \"$(echo $W | sed 's/ /" "/g')\")" >> $S/main/CMakeLists.txt
+sed -i 's/CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y/CONFIG_ESP_CONSOLE_UART_DEFAULT=y/' $S/sdkconfig.defaults; grep -q TRACE_FAC $S/sdkconfig.defaults || printf "CONFIG_FREERTOS_USE_TRACE_FACILITY=y\nCONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y\nCONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y\nCONFIG_BOOTLOADER_LOG_LEVEL_WARN=y\n" >> $S/sdkconfig.defaults
+export IDF_PYTHON_CHECK_CONSTRAINTS=no IDF_TOOLS_PATH=/home/user/idf/tools IDF_PATH=/home/user/idf/esp-idf IDF_COMPONENT_MANAGER=0; . $IDF_PATH/export.sh >/dev/null 2>&1; cd $S; idf.py -B b -D SDKCONFIG=b/sdkconfig build > /home/user/qb/$2.log 2>&1 || { grep -n "error\|undefined" /home/user/qb/$2.log | head; exit 1; }
+cd b && python -m esptool --chip esp32s3 merge_bin --fill-flash-size 16MB -o /home/user/qb/$2.bin @flash_args >/dev/null 2>&1; cp puck.elf /home/user/qb/$2.elf; ls -la /home/user/qb/$2.bin

@@ -1,0 +1,2 @@
+// one bit as a strip, with the parts of a stage on: node act.cjs out.png stage act,act [step ms] [frames each]
+const H=require('./h.cjs');const [,,out,i,acts,ms=300,n=20,seed=5]=process.argv,h=H(360,+seed),o=[];h.step(50);h.show.goTo(+i+1);h.step(20);for(const a of acts.split(',')){h.show.goTo(+i+1);h.show.play(a);h.show.got;for(let k=0;k<+n;k++){h.step(+ms);o.push(h.snap())}}if(h.errs.length)console.log(h.errs[0].stack||h.errs[0]);H.sheet(o,10,out,190);

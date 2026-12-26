@@ -138,7 +138,7 @@ static long version_number(const char *v) {
 }
 
 static esp_err_t update_post(httpd_req_t *r) {
-    static char buf[4096];
+    static EXT_RAM_BSS_ATTR char buf[4096];
     esp_ota_handle_t h = 0;
     const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
     if (!slot) return fail(r, 0, "This puck has no second app slot. Flash it once by USB.");

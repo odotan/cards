@@ -1,0 +1,5 @@
+// his lashes and nose: open, looking, then the lid going down bit by bit; and at the puck's own size
+const {createCanvas}=require('@napi-rs/canvas'),fs=require('fs'),H=require('./h.cjs');const o=createCanvas(1440,880),x=o.getContext('2d');x.fillStyle='#C8D3EA';x.fillRect(0,0,1440,880);
+const h=H(200,5),f=h.w.CIRCLE_FACE({on:()=>true,mouth:()=>1}),I='#C8D3EA',D='#1C2840',box=(X,Y,w,g)=>{x.save();x.beginPath();x.rect(X+3,Y+3,w-6,g-6);x.clip();x.fillStyle=D;x.fillRect(X+3,Y+3,w-6,g-6)};
+[0,.2,.4,.5,.6,.7,.8,.9,1].forEach((l,i)=>{const X=i%3*480,Y=(i/3|0)*220;box(X,Y,480,220);f.draw(x,X+240,Y+125,72,{...f.REST,lid:l,lidR:l,px:l?0:.4},{lash:1,brow:i%3===0},I,D,D);x.restore()});
+[[{lash:1,brow:1,mouth:1},0],[{lash:1,nose:1,mouth:1},0],[{lash:1,nose:1,mouth:1},.5],[{lash:1,nose:1,mouth:1},1]].forEach(([g,l],i)=>{const X=180+i*360,Y=770;x.fillStyle=D;x.beginPath();x.arc(X,Y,95,0,7);x.fill();f.draw(x,X,Y-8,95/180*31,{...f.REST,lid:l,lidR:l},g,I,D,D)});fs.writeFileSync(process.argv[2],o.toBuffer('image/png'));

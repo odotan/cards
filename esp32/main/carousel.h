@@ -11,6 +11,7 @@ typedef struct {
     const char *lines;                                      /* the items, one a line, which must stay in place; or */
     void (*item)(void *ctx, int i, char *b, size_t size, const lv_image_dsc_t **pic);   /* each one's writing in b, or its picture (A8) */
     void (*turned)(void *ctx, int i, bool done);            /* item i came to the front under a finger; done: it was let go there */
+    void (*rolls)(void *ctx, float at);                     /* where it stands, between two items as well, each time it moves */
     float (*along)(void *ctx, bool down);                   /* where the finger is along it, for a screen that turns under it; NULL: x, or y for up; down: it just touched */
     void *ctx;
     lv_color_t ink;
@@ -18,5 +19,8 @@ typedef struct {
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
 void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */
 void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
+void carousel_go(lv_obj_t *o, float at);                     /* turned by its screen: there at once, between two items as well */
+void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
+bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
 int carousel_at(lv_obj_t *o);
 void carousel_line(lv_obj_t *o, char *b, size_t size);       /* the line in front */

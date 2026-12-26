@@ -609,7 +609,7 @@
   function showUnsigned(info, built, target) {
     const coin = W().COINS[info.coin.id];
     sheet(info.colors, card => {
-      const w = where(card, 'puck', 'On Ready to sign, tap Listen so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
+      const w = where(card, 'puck', 'On Sign a payment, tap Listen so the puck listens and shows its lock QR. Then tap Play to the puck here and point this camera at the lock.');
       card.append(el('h2', null, 'Play the payment to the puck'));
       card.append(lines(unsignedRows(coin, built, target)));
       const sound = soundButton(card, built.text, 'Play to the puck', 'Plays the payment as sound, 5 times, then stops', {
@@ -846,7 +846,7 @@
         [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on the puck.'],
         [PUCK, 'show the watch key. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it (the phone\u2019s own camera app can\u2019t read it). This phone keeps it, so next time you can skip this.'],
         [PHONE, 'tap Send on a card: the address, the amount and the fee.'],
-        [PUCK, 'on Ready to sign, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
+        [PUCK, 'on Sign a payment, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
         [PUCK, 'check the payment and hold to sign. ' + PHONE + ', scan the signed payment and send it.'],
         [PUCK, 'with Use once, wipe it. It is then empty and you can turn it off.']],
       old: [[OLD, 'reset it, open this page once while it is online, then turn on airplane mode and turn Wi-Fi off.'],
@@ -903,7 +903,7 @@
       [['On the puck', 'bring your seed and pick Use once or Keep on the puck. Keep on the puck holds it in the puck\u2019s own memory, with no SD card.'],
         ['On the puck', 'show the watch key. On the phone, tap Scan watch key in this app and scan it; the camera app can\u2019t read it. The phone keeps it, so next time tap The phone has it.'],
         ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
-        ['On the puck', 'on Ready to sign, tap Listen. On the phone, scan its lock and play the payment.'],
+        ['On the puck', 'on Sign a payment, tap Listen. On the phone, scan its lock and play the payment.'],
         ['On the puck', 'check the payment and hold to sign.'],
         ['On the phone', 'scan the signed payment and send it.'],
         ['On the puck', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {
