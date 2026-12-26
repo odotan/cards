@@ -879,14 +879,7 @@
     });
   }
   /* v1.0.285: the explainer (Ofir): any phrase you like, how it makes the seed, and what to keep. */
-  const EXPLAIN = [
-    ['BIP39 words or a phrase of your own', 'Almost every wallet uses BIP39: 12 or 24 words from one list of 2,048. This app lets you write a phrase that is anything you want, not just words from that list, and it turns that phrase into the 12 or 24 words for you.'],
-    ['The phrase makes the seed, never the other way', 'The same phrase always gives the same 12 or 24 words, on any device and at any time. You can\u2019t go back: the 12 or 24 words never tell anyone your phrase.'],
-    ['Why a phrase is better than the seed alone', 'You choose it, so it can be a sentence you like, a poem you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other.'],
-    ['Keep both on paper', 'Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If this page ever goes offline, the words still work in any BIP39 wallet. Keep an offline copy of the page too.'],
-    ['A simple function anyone can rebuild', 'The phrase becomes the seed in three steps: make it lower case with single spaces, run PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1 and 200,000 rounds, and turn the first 16 bytes (32 for 24 words) into BIP39 words. Verify it has the same steps in a few lines of Python.'],
-    ['Use a phrase of your own', 'The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the poems made here are a good measure of that.'],
-  ];
+  const EXPLAIN = window.SHARED_READING.phrase_or_seed.map(q => [q.h, q.p]);   // the words: shared/reading.js, for Jonemo too
   function openExplainer() {
     sheet(colorsOf($('a_phraseCard')), card => {
       card.append(el('h2', null, 'Phrase or seed?'));
@@ -1539,14 +1532,7 @@
   }
 
   /* ---------- why it is safe, under the cards ---------- */
-  const WHY = [
-    ['Cold wallets that go online', 'Most \u201ccold\u201d hardware wallets aren\u2019t really cold. To send, you plug them into a phone or computer that is online, and their own app and updates come from the internet. The keys sit on a device that keeps connecting to online ones, and you trust the company\u2019s software, and trust that it hasn\u2019t been updated or modified, with or without your knowledge.'],
-    ['You trust every update too', 'That trust has to cover every future version too. An update can change what the device does with your keys, as when a hardware wallet maker shipped an update that could take the keys back out of its devices, after saying that couldn\u2019t be done.'],
-    ['Any old phone is a cold wallet', 'Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.'],
-    ['Payments cross as QR codes', 'Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.'],
-    ['Paper is the backup', 'Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.'],
-    ['Open source, checked by anyone', 'Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.'],
-  ];
+  const WHY = window.SHARED_READING.why_safe.map(q => [q.h, q.p]);
   function addWhy() {
     const app = $('a_app'); if (!app || $('w_why')) return;
     const d = el('details', 'w_info'); d.id = 'w_why';

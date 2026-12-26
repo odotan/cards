@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.473",
+   "board": "big",
+   "file": "jonemo-big-v1.1.473.bin",
+   "sha256": "a5456cb562c7392b81f9e9ec4179d8fb8b7a753d6e7b34e332498235f5450bed",
+   "date": "2026-12-26",
+   "what": "Security has Why it is safe and Phrase or seed?, as the web app"
+ },
+ {
+   "version": "1.1.473",
+   "board": "small",
+   "file": "jonemo-small-v1.1.473.bin",
+   "sha256": "b643ad7dd78fd21f7045bcf0cd8d028584612e73ac45000a2be2fc3e63381ef5",
+   "date": "2026-12-26",
+   "what": "Security has Why it is safe and Phrase or seed?, as the web app"
+ },
+ {
    "version": "1.1.472",
    "board": "big",
    "file": "jonemo-big-v1.1.472.bin",

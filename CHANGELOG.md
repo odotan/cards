@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.473 (2026-12-26)
+
+The web app and both Jonemos have the same Settings now.
+
+- **Security:** Factory reset, Why it is safe, Phrase or seed?, Verify it and Offline copy are in it. Jonemo's Security has the two pages to read too.
+- **Extras:** Word list practice, About and Classic view.
+- **Word list practice is new here.** Type a word, or the start of one, and see what is on the list; with 12 words or more it says whether they'd make a seed. Nothing you type there is kept.
+- Sound opens the Sound test, in the place Sound has on Jonemo.
+- Fixed: on the pages to read, the name of the page stood on top of the dots.
+
 ## v1.1.472 (2026-12-26)
 
 For the big Jonemo: joining your Wi-Fi is easier when the password was wrong. More in esp32/CHANGELOG.md. In the web app only two settings that nothing used any more are gone.

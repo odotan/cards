@@ -209,7 +209,7 @@ window.SHARED_STYLES = {
   "turn": 1.2222,
   "settle_ms": 220,
   "step_deg": 90,
-  "note": "Ofir 2026-12-25 09:39: nothing opens the old square pages. Longer reading, like Why it is safe, is pages on the carousel: a swipe sideways turns to the next, on a drum of radius turn, with a dot for each. top, bottom (bottom_marbles where a page has a marble) and width are parts of the circle's radius; the writing shrinks to smallest of its size at most when a page is long. Web only"
+  "note": "Ofir 2026-12-25 09:39: nothing opens the old square pages. Longer reading, like Why it is safe, is pages on the carousel: a swipe sideways turns to the next, on a drum of radius turn, with a dot for each. top, bottom (bottom_marbles where a page has a marble) and width are parts of the circle's radius; the writing shrinks to smallest of its size at most when a page is long. Jonemo has the same pages since 1.1.473, with the next smaller letters when a page is long"
  },
  "carousel": {
   "radius": 0.2778,

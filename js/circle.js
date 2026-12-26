@@ -448,10 +448,10 @@
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
-      display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, factory_reset: { go: 'reset' },
-      offline: { go: 'offline' }, sound_test: { go: 'sound_test' }, home_screen: AD.item,
-      phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' },
-      about: { go: 'about' }, classic: { act: classic } }) }),
+      display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
+    // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
+    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { practice: { go: 'practice' }, about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: MENU.screens.display.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
@@ -519,7 +519,7 @@
     wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, poemView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
     lines: () => { if (!cur || !cur.tapWord) return; const q = thePoem(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
-    wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
+    wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => MENU.bottom_arc.pages[id], redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), PM, scanFor: f => { scanPre(); scanTo = f; },
   };
   Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), says: (...a) => says(...a), lightInk: () => turned([BACK_C, NAVY])[0] });
@@ -541,8 +541,8 @@
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : AW.rest(ofArc(), !!cur.turns); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
-  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), AD = window.CIRCLE_ADD(PART);   // changing a word, the pages to read, the Sound test, and the home screen
-  Object.assign(S, CP.screens, PG.screens, SO.screens, AD.screens);
+  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART);   // changing a word, the pages to read, the Sound test, Word list practice, and the home screen
+  Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens);
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';

@@ -697,7 +697,9 @@ window.SHARED_MENU = {
       "Burgundy",
       false
      ],
+     "r": 52,
      "on": [
+      "web",
       "puck"
      ]
     },
@@ -708,7 +710,9 @@ window.SHARED_MENU = {
       "Indigo",
       true
      ],
+     "r": 50,
      "on": [
+      "web",
       "puck"
      ]
     },
@@ -730,22 +734,11 @@ window.SHARED_MENU = {
       "Starlight",
       true
      ],
+     "r": 50,
      "on": [
+      "web",
       "puck"
      ]
-    },
-    {
-     "id": "factory_reset",
-     "label": "Factory reset",
-     "look": [
-      "Burgundy",
-      true
-     ],
-     "r": 44,
-     "on": [
-      "web"
-     ],
-     "about": "On the puck it is inside Security"
     },
     {
      "id": "home_screen",
@@ -760,91 +753,6 @@ window.SHARED_MENU = {
      ],
      "when": "can_add",
      "about": "Ofir 2026-12-26 18:13: 'like a home screen icon... somewhere where it makes sense and doesn't clutter'. Only where it can be done, and not once the app runs from there (js/circle-add.js)"
-    },
-    {
-     "id": "offline",
-     "label": "Offline copy",
-     "look": [
-      "Indigo",
-      true
-     ],
-     "r": 58,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "sound_test",
-     "label": "Sound test",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 52,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "phrase_or_seed",
-     "label": "Phrase or seed?",
-     "look": [
-      "Starlight",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "why_safe",
-     "label": "Why it is safe",
-     "look": [
-      "Silver",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "verify",
-     "label": "Verify it",
-     "look": [
-      "Deep Blue",
-      false
-     ],
-     "r": 46,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "about",
-     "label": "About",
-     "look": [
-      "Citrus",
-      true
-     ],
-     "r": 42,
-     "on": [
-      "web"
-     ],
-     "about": "On the puck it is inside Extras"
-    },
-    {
-     "id": "classic",
-     "label": "Classic view",
-     "look": [
-      "Sage",
-      true
-     ],
-     "r": 42,
-     "on": [
-      "web"
-     ]
     }
    ]
   },
@@ -1264,7 +1172,7 @@ window.SHARED_MENU = {
   },
   "sound": {
    "title": "Sound",
-   "about": "Puck only: the web app's Sound test is a Settings marble",
+   "about": "Puck only: in the web app Sound opens the Sound test itself, the only thing there",
    "items": [
     {
      "id": "microphone",
@@ -1303,7 +1211,7 @@ window.SHARED_MENU = {
   },
   "security": {
    "title": "Security",
-   "about": "Puck only",
+   "about": "What keeps the wallet safe, and the two pages about it",
    "items": [
     {
      "id": "export_sd",
@@ -1364,8 +1272,60 @@ window.SHARED_MENU = {
       "Lavender",
       true
      ],
+     "r": 46,
      "on": [
+      "web",
       "puck"
+     ]
+    },
+    {
+     "id": "why_safe",
+     "label": "Why it is safe",
+     "look": [
+      "Silver",
+      false
+     ],
+     "r": 66,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "phrase_or_seed",
+     "label": "Phrase or seed?",
+     "look": [
+      "Starlight",
+      false
+     ],
+     "r": 62,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "verify",
+     "label": "Verify it",
+     "look": [
+      "Deep Blue",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "offline",
+     "label": "Offline copy",
+     "look": [
+      "Indigo",
+      true
+     ],
+     "r": 58,
+     "on": [
+      "web"
      ]
     }
    ]
@@ -1442,7 +1402,6 @@ window.SHARED_MENU = {
   },
   "extras": {
    "title": "Extras",
-   "about": "Puck only",
    "items": [
     {
      "id": "practice",
@@ -1451,7 +1410,9 @@ window.SHARED_MENU = {
       "Glacier",
       false
      ],
+     "r": 72,
      "on": [
+      "web",
       "puck"
      ]
     },
@@ -1497,8 +1458,22 @@ window.SHARED_MENU = {
       "Citrus",
       false
      ],
+     "r": 54,
      "on": [
+      "web",
       "puck"
+     ]
+    },
+    {
+     "id": "classic",
+     "label": "Classic view",
+     "look": [
+      "Sage",
+      true
+     ],
+     "r": 50,
+     "on": [
+      "web"
      ]
     }
    ]

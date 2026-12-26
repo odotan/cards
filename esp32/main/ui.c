@@ -52,6 +52,7 @@
 #include "version.h"
 #include "wheel.h"
 #include "carousel.h"
+#include "reading_data.h"                           /* the pages to read, made from the app's shared/reading.js by tools/reading_data.mjs */
 #include "guide_data.h"
 #include "circles.h"
 #include "rows.h"
@@ -5249,8 +5250,69 @@ static void forget_flip(lv_event_t *e) {
     add_back(s, screen_set_seed);
     show(s);
 }
+/* The pages to read, Phrase or seed? and Why it is safe, as in the web app (js/circle-pages.js, words in shared/reading.js): each part is a page, a swipe sideways or a tap at a side turns it, a dot for each stands under the name. */
+static struct { const reading_page *all; int at[8], n, i; lv_obj_t *s, *pg, *side, *dots; float dx, from, to; int way; bool on; lv_point_t p0; uint32_t t0; } rd;
+#define RD_DOTS_Y 54
+static lv_obj_t *rd_page(int i) {
+    const reading_page *p = &rd.all[rd.at[i]]; const int top = RD_DOTS_Y + 14, room = DOME_TOP - 10 - top;
+    lv_obj_t *const aside = lv_obj_create(NULL), *o = lv_obj_create(aside); lv_obj_remove_style_all(o);   /* made off the glass: a text on it is cut into rows at once, where it doesn't stand yet */
+    lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    static const lv_font_t *const f[][2] = { { &lv_font_montserrat_16, &lv_font_montserrat_14 }, { &lv_font_montserrat_16, &lv_font_montserrat_12 } };
+    for (int k = 0; k < 2; k++) {
+        lv_obj_clean(o); lv_obj_t *h = text(o, p->h, f[k][0], 236), *t = text(o, p->p, f[k][1], 292); lv_obj_align(h, LV_ALIGN_TOP_MID, 0, top); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, top + 34); texts_even(o); lv_obj_update_layout(o);
+        const int a = lv_obj_get_height(h), all = a + 8 + lv_obj_get_height(t); if (all > room && !k) continue;
+        const int y = top + (int)(LV_MAX(0, room - all) * .42f); lv_obj_clean(o); h = text(o, p->h, f[k][0], 236); lv_obj_align(h, LV_ALIGN_TOP_MID, 0, y); texts_even(o); lv_obj_update_layout(o);   /* again where they come to stand: how wide a row may be is another there */
+        t = text(o, p->p, f[k][1], 292); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y + lv_obj_get_height(h) + 8); texts_even(o); lv_obj_update_layout(o);
+        if (k || y + lv_obj_get_height(h) + 8 + lv_obj_get_height(t) <= top + room) break;
+    }
+    lv_obj_set_parent(o, rd.s); lv_obj_move_to_index(o, 0); lv_obj_delete(aside); return o;
+}
+static void rd_put(lv_obj_t *o, float d) {                  /* a page d turns from the front, on the drum of the web app's pages */
+    if (!o) return; const float a = LV_CLAMP(-1.0f, d, 1.0f) * (float)M_PI / 2; lv_obj_set_style_translate_x(o, (int)lrintf(STY_READ_TURN * LCD_R * sinf(a)), 0); lv_obj_set_style_text_opa(o, (lv_opa_t)lrintf(255 * LV_MAX(0.0f, 1 - fabsf(d) * 1.6f)), 0);
+}
+static void rd_show(float dx) {
+    if (rd.on && dx * rd.way < 0 && rd.side) { lv_obj_delete(rd.side); rd.side = NULL; }
+    if (dx != 0) { const int way = dx < 0 ? 1 : -1, j = rd.i + way; if (!rd.side && j >= 0 && j < rd.n) { rd.side = rd_page(j); rd.way = -way; } }
+    rd.dx = dx; rd_put(rd.pg, dx); if (rd.side) rd_put(rd.side, dx - rd.way); lv_obj_invalidate(rd.dots);
+}
+static void rd_land(void) {
+    if (rd.to != 0 && rd.side) { lv_obj_delete(rd.pg); rd.pg = rd.side; rd.side = NULL; rd.i -= (int)rd.to; click_play(); } else if (rd.side) { lv_obj_delete(rd.side); rd.side = NULL; }
+    rd.to = 0; rd_show(0); hv_again(rd.s);
+}
+static void rd_step(void *s, int32_t v) { rd_show(rd.from + (rd.to - rd.from) * v / 1000.0f); }
+static void rd_landed(lv_anim_t *a) { rd_land(); }
+static void rd_go(float to) {
+    rd.from = rd.dx; rd.to = to; lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, rd.s); lv_anim_set_exec_cb(&a, rd_step); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_READ_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_set_completed_cb(&a, rd_landed); lv_anim_start(&a);
+}
+static bool rd_has(int i) { return i >= 0 && i < rd.n; }
+static void rd_touch(lv_event_t *e) {
+    const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const int dx = p.x - rd.p0.x, dy = p.y - rd.p0.y;
+    if (c == LV_EVENT_PRESSED) { if (lv_anim_delete(rd.s, rd_step)) rd_land(); rd.p0 = p; rd.on = false; rd.t0 = lv_tick_get(); return; }
+    if (c == LV_EVENT_PRESSING) {
+        if (!rd.on) { if (LV_ABS(dx) < 9 || LV_ABS(dx) < LV_ABS(dy)) return; rd.on = true; }
+        float t = dx / (LCD_R * 1.1f); if (!rd_has(rd.i - (t < 0 ? -1 : 1))) t *= .2f; rd_show(LV_CLAMP(-.98f, t, .98f)); return;
+    }
+    if (!rd.on) { if (c == LV_EVENT_RELEASED && LV_ABS(dy) < 9 && LV_ABS(p.x - LCD_R) > LCD_R * .44f && p.y < DOME_TOP) { const int to = p.x < LCD_R ? 1 : -1; if (rd_has(rd.i - to)) rd_go(to); } return; }
+    rd.on = false; const int to = rd.dx < 0 ? -1 : 1; const float v = LV_ABS(dx) / (float)LV_MAX(16u, lv_tick_elaps(rd.t0)); rd_go(c == LV_EVENT_RELEASED && rd_has(rd.i - to) && (fabsf(rd.dx) > .35f || (v > .3f && fabsf(rd.dx) > .04f)) ? to : 0);
+}
+static void rd_dots(lv_event_t *e) {
+    lv_area_t a; lv_obj_get_coords(rd.dots, &a); const float y = (a.y1 + a.y2) / 2.0f, x0 = (a.x1 + a.x2) / 2.0f - (rd.n - 1) / 2.0f * STY_READ_DOT_GAP; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE;
+    for (int i = 0; i < rd.n; i++) {
+        const float near_ = LV_MAX(0.0f, 1 - fabsf(i - (rd.i - rd.dx))), r = STY_READ_DOT_R + near_, x = x0 + i * STY_READ_DOT_GAP; d.bg_color = lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * (.3f + .7f * near_)));
+        const lv_area_t o = { (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r) - 1, (int)lrintf(y + r) - 1 }; lv_draw_rect(lv_event_get_layer(e), &d, &o);
+    }
+}
+static void screen_read(lv_event_t *e) {
+    static const struct { const reading_page *all; int n; const char *name; } what[] = { { READING_PHRASE_OR_SEED, MENU_N(READING_PHRASE_OR_SEED), PAGE_PHRASE_OR_SEED }, { READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), PAGE_WHY_SAFE } };
+    const int k = menu_arg == 1; lv_obj_t *s = new_screen(); memset(&rd, 0, sizeof rd); rd.s = s; rd.all = what[k].all; for (int i = 0; i < what[k].n; i++) if (!rd.all[i].needs || board_has(rd.all[i].needs)) rd.at[rd.n++] = i;
+    lv_obj_t *t = text(s, what[k].name, &lv_font_montserrat_14, 200); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 26);
+    rd.dots = lv_obj_create(s); lv_obj_remove_style_all(rd.dots); lv_obj_set_size(rd.dots, (int)(rd.n * STY_READ_DOT_GAP), 12); lv_obj_align(rd.dots, LV_ALIGN_TOP_MID, 0, RD_DOTS_Y - 6); lv_obj_remove_flag(rd.dots, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(rd.dots, rd_dots, LV_EVENT_DRAW_MAIN, NULL);
+    add_back(s, screen_set_seed); rd.pg = rd_page(0);
+    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(s, rd_touch, on[i], NULL);
+    show(s);
+}
 static void screen_set_seed(lv_event_t *e) {
-    static const menu_do does[] = { { "export_sd", screen_export, 0 }, { "delete_seed_now", screen_wipe, 0 }, { "erase_sd", screen_wipe, 1 },
+    static const menu_do does[] = { { "why_safe", screen_read, 1 }, { "phrase_or_seed", screen_read, 0 }, { "export_sd", screen_export, 0 }, { "delete_seed_now", screen_wipe, 0 }, { "erase_sd", screen_wipe, 1 },
                                     { "forget", forget_flip, 0, forget_on, forget_asks }, { "factory_reset", screen_wipe, 2 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("security"), it, n, NULL); show(s);

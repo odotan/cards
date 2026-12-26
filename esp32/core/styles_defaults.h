@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d4fd5795bf92900fe9e1ef77f11ec4911926b3be31c7e0a628a06c3c21632b9e */
+/* SHA-256 of shared/styles.js: b57edc7ccce466a2958546bab9de8a39009ef286eaaeb62b194261fe10f45630 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -440,6 +440,10 @@
 #define STY_SWITCH_LINE 2.00f
 #define STY_SWITCH_CLEAR 2.00f
 #define STY_SWITCH_ICON 1.18f
+#define STY_READ_TURN 1.2222f
+#define STY_READ_DOT_R 3.0f
+#define STY_READ_DOT_GAP 13.0f
+#define STY_READ_MS 220
 #define STY_TEXT_EDGE 0.840f   /* no letter further out than this, in radii: the rounded edge begins at .85 */
 #define STY_TEXT_EVEN 0.220f
 #define STY_TEXT_MORE 2

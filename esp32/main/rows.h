@@ -3,7 +3,7 @@
 /* rows.c: how every text of more than one row is broken (Ofir 2026-12-26 11:53: "whenever there are rows of text, they should be wrapped so that they approximately have the same
    length. And they should never wrap close to the edges where the shading and lighting for the rounded edges of the puck is"). The same rule as the web app's js/circle-rows.js; the
    numbers are shared/styles.js rows (STY_TEXT_*). */
-#define ROWS_WORDS 60                                       /* the longest text on the puck has fewer */
+#define ROWS_WORDS 90                                       /* the longest text on the puck has fewer */
 #define ROWS_MAX 24
 typedef struct { float y, lh, R, high, most; float low, down; } rows_at;   /* y: the middle of the first row from the middle of the glass, down being more; lh: from one row to the next; high: half the
    height of a letter; most: no row is wider than this; low, down: a page that scrolls shows only what is between these heights, so a row outside counts as at the nearer one (both 0: no page) */

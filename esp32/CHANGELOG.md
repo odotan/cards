@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.473 (2026-12-26)
+
+The web app and both Jonemos have the same Settings now.
+
+- **Two pages to read, under Settings > Security:** Why it is safe, and Phrase or seed?, as in the web app. Swipe sideways or tap a side to turn a page. What they say is written in one place, shared/reading.js, with Jonemo's own words where the web app speaks of the page or the phone. The page about payments is only there on a Jonemo with a microphone.
+
 ## v1.1.472 (2026-12-26)
 
 Joining your Wi-Fi is easier when the password was wrong.

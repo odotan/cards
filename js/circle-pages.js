@@ -71,7 +71,7 @@ window.CIRCLE_PAGES = function (api) {
     const p = page(), balls = [];
     if (p.code) balls.push({ label: 'Copy', r: 40, c: 0, icon: api.icons().copy, act: async () => { await UI().copyText(p.code); api.said('Copied'); api.tick('Copy', api.icons().check); } });
     if (id === 'offline') balls.push({ label: 'Download', note: 'from GitHub', r: 60, c: 5, act: () => UI().download() });
-    return { zoom: 1.7, title: api.menuLabel(id).toUpperCase(), paint, grab, balls, live: () => at.i, leave: () => { at.id = ''; } };
+    return { zoom: 1.7, full: true, title: api.menuLabel(id).toUpperCase(), paint, grab, balls, live: () => at.i, leave: () => { at.id = ''; } };
   };
   return { screens: S, at };
 };
