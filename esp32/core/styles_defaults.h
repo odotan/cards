@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c8d494e806a47e2ef308ffeae00c9397207c3fa0bcd49d8bfcf2ed13621b829c */
+/* SHA-256 of shared/styles.js: 26e2980ab78911538b0ca91a77c755a701a425a4e3fe37ee3b62914d09933d93 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -147,6 +147,8 @@
 #define STY_FACE_ASLEEP_MW 0.3000f
 #define STY_FACE_ASLEEP_MC 0.1000f
 #define STY_FACE_ASLEEP_MO 0.1200f
+#define STY_FACE_SMILE_MW 0.9500f
+#define STY_FACE_SMILE_MC 1.0000f
 #define STY_FACE_MOODS { { 0.0000f, 0.0000f, 0.0000f, 0.4500f, 0.0000f, 0.0000f, 0.0000f, 0.7500f, 0.3500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.5200f, 0.3500f, 0.3500f, 0.0000f, 1.0000f, 0.3500f, 0.0000f, 0.0000f, 0.1300f }, { 0.0000f, 0.7500f, -0.8600f, 0.4500f, 0.1000f, 0.5000f, 0.0000f, 0.5000f, -0.1000f, 0.0000f, 0.4500f, 0.0000f }, { 1.0000f, 0.0000f, -0.5400f, 0.3800f, 0.3000f, 0.3000f, 0.0000f, 1.1500f, 1.0000f, 0.5000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.2100f, 0.3600f, 0.2000f, 0.2000f, 0.5000f, 0.8000f, -0.5500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, -0.3200f, 0.0000f, 0.4000f, -0.2500f, 0.5500f, 0.0000f, 0.2200f, 0.0000f, 0.3200f, 0.1000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.4500f, -0.2000f, -0.2000f, 0.0000f, 0.3000f, 0.1000f, 0.1200f, 0.0000f, 0.0000f } }   /* rest, hear, work, good, care, huh, asleep */
 #define STY_FACE_FOLLOW 11.0000f
 #define STY_FACE_BAR_Y 56.0000f
@@ -171,3 +173,21 @@
 #define STY_FACE_LASH_LEN_OUT 0.1000f
 #define STY_FACE_LASH_LEAN 0.1200f
 #define STY_FACE_LASH_W 0.1300f
+/* his clothes: shared/styles.js clothes says what each number is; a layer is part, without, kind (fill, line, dots), tone, edge, points, first point, width */
+#define STY_CLOTHES_PX 11.000f
+#define STY_CLOTHES_GAP 3.000f
+#define STY_CLOTHES_W 4.150f
+#define STY_CLOTHES_TOP -0.250f
+#define STY_CLOTHES_H 4.850f
+#define STY_CLOTHES_EDGE 0.130f
+#define STY_CLOTHES_POINTS { { 0.000f, 0.300f }, { 0.900f, 0.300f }, { 2.900f, 0.950f }, { 3.400f, 1.300f }, { 3.650f, 2.000f }, { 3.700f, 4.200f }, { 0.000f, 4.350f }, { -3.700f, 4.200f }, { -3.650f, 2.000f }, { -3.400f, 1.300f }, { -2.900f, 0.950f }, { -0.900f, 0.300f }, { 0.000f, 1.500f }, { 0.000f, 2.450f }, { 0.000f, 3.400f }, { 0.000f, 0.500f }, { 0.360f, 0.550f }, { 0.200f, 1.200f }, { 0.360f, 3.300f }, { 0.000f, 3.800f }, { -0.360f, 3.300f }, { -0.200f, 1.200f }, { -0.360f, 0.550f }, { -0.240f, 1.200f }, { 0.240f, 1.200f }, { 0.720f, -0.100f }, { 0.980f, 0.420f }, { 0.620f, 1.400f }, { 0.000f, 0.550f }, { -0.720f, -0.100f }, { -0.980f, 0.420f }, { -0.620f, 1.400f }, { 0.000f, 0.550f }, { 1.200f, 0.280f }, { 3.050f, 0.950f }, { 3.600f, 1.300f }, { 3.920f, 2.000f }, { 4.000f, 4.250f }, { 0.000f, 4.450f }, { 0.000f, 3.300f }, { -1.200f, 0.280f }, { -3.050f, 0.950f }, { -3.600f, 1.300f }, { -3.920f, 2.000f }, { -4.000f, 4.250f }, { 0.000f, 4.450f }, { 0.000f, 3.300f }, { 1.200f, 0.280f }, { 2.050f, 1.500f }, { 1.580f, 1.750f }, { 1.780f, 2.050f }, { 0.000f, 3.300f }, { -1.200f, 0.280f }, { -2.050f, 1.500f }, { -1.580f, 1.750f }, { -1.780f, 2.050f }, { 0.000f, 3.300f }, { 0.360f, 3.700f } }
+#define STY_CLOTHES_LAYERS { { 0, -1, 0, 0, 1, 12, 0, 0.130f }, { 0, 1, 2, 1, -1, 3, 12, 0.260f }, { 1, -1, 0, 2, -1, 8, 15, 0.130f }, { 1, -1, 1, 3, -1, 2, 23, 0.130f }, { 0, -1, 0, 0, 1, 4, 25, 0.130f }, { 0, -1, 0, 0, 1, 4, 29, 0.130f }, { 2, -1, 0, 1, 0, 7, 33, 0.130f }, { 2, -1, 0, 1, 0, 7, 40, 0.130f }, { 2, -1, 1, 0, -1, 5, 47, 0.130f }, { 2, -1, 1, 0, -1, 5, 52, 0.130f }, { 2, -1, 2, 0, -1, 1, 57, 0.260f } }
+#define STY_CHECK_COLS 2
+#define STY_CHECK_X { -112, 27 }
+#define STY_CHECK_Y -22
+#define STY_CHECK_ROW 40.500f
+#define STY_CHECK_BOX 20
+#define STY_CHECK_RADIUS 6
+#define STY_CHECK_LINE 2
+#define STY_CHECK_GAP 9
+#define STY_CHECK_MARK { { -0.270f, 0.020f }, { -0.080f, 0.210f }, { 0.280f, -0.190f } }

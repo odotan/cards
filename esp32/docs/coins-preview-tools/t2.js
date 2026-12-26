@@ -1,0 +1,2 @@
+const {run,T,ev}=require('./sim.js');ev('pointerdown',0,-.6);ev('pointerup',0,-.6);
+let p;for(let k=0;k<12;k++){const a=T.all.map(b=>[b.x,b.y,b.a]);run(.4);console.log((k*.4+.4).toFixed(1),'move',Math.max(...T.all.map((b,i)=>Math.hypot(b.x-a[i][0],b.y-a[i][1]))).toFixed(4),'turn',Math.max(...T.all.map((b,i)=>Math.abs(b.a-a[i][2]))).toFixed(3),'asleep',T.asleep,'w',Math.max(...T.all.map(b=>Math.abs(b.w))).toFixed(2),'v',Math.max(...T.all.map(b=>Math.hypot(b.vx,b.vy))).toFixed(3))}

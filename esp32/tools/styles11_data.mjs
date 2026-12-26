@@ -78,11 +78,21 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
   o.push('/* his face: shared/styles.js face says what each is */');
   for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
-  for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
+  for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep', 'smile']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
   // his moods, each the resting face with its own numbers over it, in the order of face_pose in main/ui.c
   const K = ['low', 'px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };
   o.push(`#define STY_FACE_MOODS { ${[{}, ...['hear', 'work', 'good', 'care', 'huh'].map(m => F.moods[m]), F.asleep].map(m => { for (const k of Object.keys(m)) if (!K.includes(k)) throw new Error('a face number the puck does not know: ' + k); return '{ ' + K.map(k => f({ ...rest, ...m }[k], 'moods.' + k)).join(', ') + ' }'; }).join(', ')} }   /* rest, hear, work, good, care, huh, asleep */`);
   d('FOLLOW', F.follow); for (const k of ['y', 'h', 'low_h', 'eye_px', 'room', 'face_w', 'pad', 'gap', 'word_px', 'ring_rest', 'speed', 'hold_ms', 'edge_gap', 'line', 'ring']) d('BAR_' + k.toUpperCase(), F.bar[k]);
   for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
+}
+{ const C = S.clothes, K = S.checks; if (!C || !K) throw new Error('no clothes or checks in styles.js');   // what he can wear, and a page of check boxes (Ofir 2026-12-26 02:09)
+  const f = v => num(v, 'clothes').toFixed(3) + 'f', part = ['shirt', 'tie', 'jacket'], tone = ['light', 'dark', 'tie', 'tie_line'], at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, P = [], L = [];
+  const add = (l, pts) => { L.push(`{ ${at(part, l.part)}, ${l.without ? at(part, l.without) : -1}, ${at(['fill', 'line', 'dots'], l.kind)}, ${at(tone, l.tone)}, ${l.edge ? at(tone, l.edge) : -1}, ${pts.length}, ${P.length}, ${f(l.w || C.edge)} }`); P.push(...pts); };
+  for (const l of C.layers) { const m = l.pts.map(([u, v]) => [-u, v]); if (l.form === 'whole') add(l, l.pts.concat(m.slice(1, -1).reverse())); else { add(l, l.pts); if (l.form === 'pair') add(l, m); } }
+  o.push('/* his clothes: shared/styles.js clothes says what each number is; a layer is part, without, kind (fill, line, dots), tone, edge, points, first point, width */');
+  for (const k of ['px', 'gap', 'w', 'top', 'h', 'edge']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(C[k])}`);
+  o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
+  o.push(`#define STY_CHECK_COLS ${K.cols}`); o.push(`#define STY_CHECK_X { ${K.x.map(v => Math.round(v * R)).join(', ')} }`); o.push(`#define STY_CHECK_Y ${Math.round(K.y * R)}`); o.push(`#define STY_CHECK_ROW ${f(K.row * R)}`);
+  for (const k of ['box', 'radius', 'line', 'gap']) o.push(`#define STY_CHECK_${k.toUpperCase()} ${px(K[k], k)}`); o.push(`#define STY_CHECK_MARK { ${K.mark.map(p => `{ ${f(p[0])}, ${f(p[1])} }`).join(', ')} }`);
 }
 console.log(o.join('\n'));

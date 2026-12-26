@@ -1,13 +1,17 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 86a2828c88380ccbaeb818afb0cc208b15ac7835df9d093354e34d99b7bc5917 */
+/* SHA-256 of shared/settings.js: e2e14553081f99cdc825dc8ffd9f29b713b09baaf9668d0735e45724c9f9e734 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
-#define SET_DEF_BROW 1
-#define SET_DEF_LASH 1
+#define SET_DEF_BROW 0
+#define SET_DEF_LASH 0
 #define SET_DEF_NOSE 0
 #define SET_DEF_MOUTH 0
+#define SET_DEF_SMILE 0
+#define SET_DEF_SHIRT 0
+#define SET_DEF_TIE 0
+#define SET_DEF_JACKET 0
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50

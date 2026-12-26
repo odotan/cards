@@ -280,10 +280,29 @@ window.SHARED_STYLES = {
    "care": { "bl": 0.2, "br": 0.2, "tilt": 0.5, "pr": 0.36, "py": 0.21, "mw": 0.8, "mc": -0.55 },
    "huh": { "bl": -0.25, "br": 0.55, "px": -0.32, "pr": 0.4, "mw": 0.22, "mc": 0, "mo": 0.32, "mx": 0.1 }
   },
+  "smile": { "mw": 0.95, "mc": 1 },
   "follow": 11,
   "title_gap": 20,
   "bar": { "y": 56, "h": 58, "low_h": 44, "eye_px": 11, "room": 46, "face_w": 5.3, "pad": 26, "gap": 7, "word_px": 14, "line": 1.5, "ring": 3, "ring_rest": 0.35, "speed": 8, "hold_ms": 2600, "edge_gap": 6 },
   "note": "His face (Ofir 2026-12-25 11:49: 'can we give him some eyebrows... a mouth or a sort of a nose... optionally like in the settings', 11:50 'eyelashes', 12:19 'yes do all'). Everything but the first four is in radii of an eye from its middle, down being more; the drawing is docs/faces-preview.html's face(). eye_px is an eye's radius and eye_y its middle from the circle's top, both in the 390 (web) and 360 (puck) unit; with brows or lashes he sits lower, top_gap under the edge, and with a nose or a mouth the eyes get smaller so that all of him fits room. brow, lash, nose and mouth are drawn when their setting is on. bl and br: how high the left and right brow go; mw, mc, mo: how wide the mouth is, how much it smiles, how open. Lashes fan round the open eye and hang from the lid when it is shut. moods: the faces he makes, each the numbers that differ from rest: hear while the puck listens, work while something takes time, good when it went well, care before something that can't be undone and when something failed, huh when a sound was not understood. px, py: where he looks, in parts of look; pr: his pupils; low: cheeks up under the eyes; tilt: brows down (or up) toward the middle; mx: the mouth to the side; wave: the mouth moves. He goes from one face to another at follow a second. On a screen of words he sits over the title, which keeps title_gap from him. bar: what he stretches out into to tell something short, his face and the words in one pill: y is its middle from the circle's top on Home, h how high (low_h where there is less room), eye_px and room his size in it (room in a bar of the full h, less in a lower one), face_w his width in radii of an eye, pad and gap round the words, line its edge, ring the line that fills round it with ring_rest for the part to come, speed how fast it opens, hold_ms how long news on Home stays, edge_gap the least room to the circle's edge. It never covers a title, a marble or anything to read. small: the two eyes in the bottom arc of a screen whose Back leads Home, r in parts of the arrow's height"
+ },
+ "clothes": {
+  "px": 11, "gap": 3, "w": 4.15, "top": -0.25, "h": 4.85, "edge": 0.13,
+  "layers": [
+   { "part": "shirt", "kind": "fill", "form": "whole", "tone": "light", "edge": "dark", "pts": [[0, 0.3], [0.9, 0.3], [2.9, 0.95], [3.4, 1.3], [3.65, 2], [3.7, 4.2], [0, 4.35]] },
+   { "part": "shirt", "kind": "dots", "form": "one", "tone": "dark", "w": 0.26, "without": "tie", "pts": [[0, 1.5], [0, 2.45], [0, 3.4]] },
+   { "part": "tie", "kind": "fill", "form": "whole", "tone": "tie", "pts": [[0, 0.5], [0.36, 0.55], [0.2, 1.2], [0.36, 3.3], [0, 3.8]] },
+   { "part": "tie", "kind": "line", "form": "one", "tone": "tie_line", "w": 0.13, "pts": [[-0.24, 1.2], [0.24, 1.2]] },
+   { "part": "shirt", "kind": "fill", "form": "pair", "tone": "light", "edge": "dark", "pts": [[0.72, -0.1], [0.98, 0.42], [0.62, 1.4], [0, 0.55]] },
+   { "part": "jacket", "kind": "fill", "form": "pair", "tone": "dark", "edge": "light", "pts": [[1.2, 0.28], [3.05, 0.95], [3.6, 1.3], [3.92, 2], [4, 4.25], [0, 4.45], [0, 3.3]] },
+   { "part": "jacket", "kind": "line", "form": "pair", "tone": "light", "w": 0.13, "pts": [[1.2, 0.28], [2.05, 1.5], [1.58, 1.75], [1.78, 2.05], [0, 3.3]] },
+   { "part": "jacket", "kind": "dots", "form": "one", "tone": "light", "w": 0.26, "pts": [[0.36, 3.7]] }
+  ],
+  "note": "What he can wear (Ofir 2026-12-26 02:08: 'maybe we can give him like a tie and a suit and maybe a shirt', 02:09: 'add options to add a suit like to add a jacket, a shirt, and tie'): our own flat drawing, each part on its own or with any other. px: one unit of the points on the 360 (puck) and 390 (web) circle; the origin is his neck, gap under his face, down being more; w, top and h: the box they fill. layers are drawn in order: form whole is half a shape, mirrored and closed; pair is a shape and its mirror; one is as it is. tone light and dark are the screen's own two colours, whichever is which, so a shirt is always the light one and a jacket the dark one and no other colour comes in; tie is dark over a shirt and otherwise the colour that shows on the page. edge: a thin line of that tone round the shape. He wears them on Home, behind the marbles, and on Display > Face; not while the bar is open and not over a title, where there is no room"
+ },
+ "checks": {
+  "cols": 2, "x": [-0.62, 0.15], "y": -0.12, "row": 0.225, "box": 22, "radius": 6, "line": 2, "gap": 10, "label_px": 16, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
+  "note": "A page of check boxes (Ofir 2026-12-26 02:09: 'one page with check boxes for the different elements'). x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle"
  },
  "eyelids": {
   "open_y": -1.25,

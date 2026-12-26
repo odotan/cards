@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.416 (2026-12-26)
+He can wear a jacket, a shirt and a tie, and Face is one page of check boxes.
+
+- Settings > Display > Face is one page now, with a check box each for eyebrows, eyelashes, nose, mouth, smile, shirt, tie and jacket, in place of a marble for each. He is at the top and changes as you check.
+- Only his eyes are on to start with (Ofir 02:08). A part you switched yourself before stays as you left it.
+- Jacket, shirt and tie are new, each on its own or with any other, in the screen's own two colors. He wears them on the first screen, behind the marbles, and puts them away while he stretches out to tell something.
+- Smile is new too: his mouth, smiling.
+- QR codes are sharp on every phone (Ofir 02:14): each square is the same whole number of the screen's own pixels, the most that fit, and starts on a whole pixel, also after a zoom. Before, a phone with three pixels to a point drew the circle's codes at two and stretched them. One part draws them all, js/qr.js.
+- Puck 1.1.416 has the same page and clothes: esp32/release/puck-v1.1.416.bin (sha256 6fbf86cd9c634c07f2d1e4b4c2f76ac2b7bad0ddec564f9bb0835cf425e9bcb1).
+
 ## v1.1.415 (2026-12-25)
 He makes faces, and he stretches out into a bar to tell something short.
 

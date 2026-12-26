@@ -1,0 +1,7 @@
+const {run,ev,drag,tap,shot,T,els,W}=require('./sim.js');const ok=(n,c)=>console.log(c?'ok  ':'FAIL',n);
+let s=0;while(!T.demo()&&s<8){run(1/60);s+=1/60}console.log('at rest after',s.toFixed(2));run(1.1);shot('a-demo');const d=T.demo();ok('demo',!!d);run(2.5);ok('demo coin stays',T.outs().length===16&&!T.demo());shot('b-after');
+let n=0,tries=0;for(let k=0;k<4;k++){const b=T.outs().filter(b=>Math.abs(b.x)<.4).sort((a,b)=>a.y-b.y)[0];const f=[b.x,b.y],to=[b.x*.75,b.y-.3];ev('pointerdown',...f);for(let i=1;i<=4;i++){ev('pointermove',f[0]+(to[0]-f[0])*i/4,f[1]+(to[1]-f[1])*i/4);if(i<4)run(1/60)}ev('pointerup',...to);tries++;run(2.5);if(!b.out)n++}console.log('throws in',n,'of',tries);
+const b=T.outs().sort((a,b)=>a.y-b.y)[0];const f=[b.x-b.r*.8,b.y];ev('pointerdown',...f);for(let i=1;i<=30;i++){ev('pointermove',f[0]-i*.015,f[1]-i*.006);run(1/60)}console.log('grabbed at its left side and pulled left, turned',b.a.toFixed(2),'finger on it',Math.hypot(f[0]-.45-b.x,f[1]-.18-b.y).toFixed(3),'r',b.r.toFixed(3));ev('pointermove',f[0]-.45,f[1]-.5);run(.1);shot('c-held');ev('pointerup',f[0]-.45,f[1]-.5);run(3);
+T.outs().slice(0,1);tap(0,.87);run(.2);ok('wallet arc does nothing',!T.view);
+for(const id of ['btc','eth','kas']){const c=T.all.find(q=>q.id===id);if(!c.out){els.back.onclick();run(3)}tap(c.x,c.y);run(.8);shot('d-'+id);tap(0,.87);run(1)}
+els.five.onclick();run(2);shot('e-in');tap(0,-.88);run(.6);shot('f-open');tap(0,.5);run(.5);ok('tap outside closes',!T.open);

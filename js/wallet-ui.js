@@ -61,19 +61,13 @@
     if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
     if (ok && b) { const was = b.innerHTML; b.innerHTML = ICON.check; setTimeout(() => { b.innerHTML = was; }, 1200); }
   }
-  function qrSvg(text) {
-    const q = HIU.qrcode(0, 'M'); q.addData(text); q.make();
-    const n = q.getModuleCount(); let d = '';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
-    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><path d="' + d + '" fill="currentColor"/></svg>';
-  }
   // A QR code; a long text loops through several codes, and the scanner joins them.
   function qrBox(card, text, single) {
-    const parts = single ? [text] : W().toParts(text), svgs = parts.map(qrSvg);
+    const parts = single ? [text] : W().toParts(text);
     const box = el('div', 'w_qr'), label = el('div', 'w_small');
     card.append(box, label);
-    let i = 0;
-    const draw = () => { box.innerHTML = svgs[i]; label.textContent = parts.length > 1 ? 'Part ' + (i + 1) + ' of ' + parts.length + ': keep the camera on it until every part is read' : ''; i = (i + 1) % parts.length; };
+    const code = window.CODES.box(box, parts); let i = 0;
+    const draw = () => { code.show(i); label.textContent = parts.length > 1 ? 'Part ' + (i + 1) + ' of ' + parts.length + ': keep the camera on it until every part is read' : ''; i = (i + 1) % parts.length; };
     draw();
     const t = parts.length > 1 ? setInterval(draw, 280) : null;
     return () => clearInterval(t);

@@ -21,14 +21,14 @@ import decodeQR from '@paulmillr/qr/decode.js';
 /* QR codes are drawn by Paul Miller's qr library. The page code was written
    for the calls qrcode(0, 'M'), addData, make, getModuleCount, isDark and
    createSvgTag, so this small wrapper gives those same calls on top of it.
-   'M' is medium error correction, the same level as before. */
+   'M' is medium error correction, the same level as before. A typeNumber above 0 asks for that size of code. */
 function qrcode(typeNumber, level) {
   const ecc = { L: 'low', M: 'medium', Q: 'quartile', H: 'high' }[level] || 'medium';
   let text = '';
   let rows = null;   // rows[y][x] is true for a dark module, with no border
   const qr = {
     addData(data) { text += data; },
-    make() { rows = encodeQR(text, 'raw', { ecc, border: 0 }); },
+    make() { rows = encodeQR(text, 'raw', { ecc, border: 0, ...(typeNumber ? { version: typeNumber } : {}) }); },
     getModuleCount() { return rows.length; },
     isDark(r, c) { return rows[r][c] === true; },
     // Same SVG as the old library wrote: white square, then one path of dark cells.

@@ -1,0 +1,21 @@
+{
+ "note": "Each coin's own project color, for coin circles and the coin's address screen only. fill is the circle, ink the logo and letters; a pressed or tapped coin swaps the two. ink is the fill mixed 88% with white where that reads at 3.2 to 1 or better, otherwise the fill darkened 82%, so no plain white or black is used. Checked 2026-12-26. CoinMarketCap and CoinGecko were not used.",
+ "coins": [
+  {"id": "btc", "name": "Bitcoin", "fill": "#F7931A", "source": "bitcoin.org, as recorded in simple-icons; the Bitcoin logo file in trustwallet/assets has the same orange family"},
+  {"id": "eth", "name": "Ethereum", "fill": "#627EEA", "source": "the blue of the usual Ethereum coin icon, spothq/cryptocurrency-icons", "choice": "ethereum.org names no single color: its own purple diamond file is the grayer #8A92B2 and #62688F, and it also gives a gray and a white one"},
+  {"id": "xrp", "name": "XRP", "fill": "#23292F", "source": "XRP logo in trustwallet/assets; the same color is in XRPLF/xrpl-dev-portal", "choice": "the brand is black and white; this is its own near-black"},
+  {"id": "sol", "name": "Solana", "fill": "#9945FF", "source": "solana.com/branding", "choice": "the logo is a gradient from this purple to green #14F195; flat, so the purple"},
+  {"id": "trx", "name": "TRON", "fill": "#DC062B", "source": "tron.network brand guidelines PDF"},
+  {"id": "doge", "name": "Dogecoin", "fill": "#C2A633", "source": "simple-icons and spothq/cryptocurrency-icons", "choice": "no official brand page found"},
+  {"id": "xlm", "name": "Stellar", "fill": "#FDDA24", "source": "stellar/stellar-design-system on GitHub; simple-icons, from stellar.org/brand-resources", "choice": "the logo is black on white, so the brand's yellow is used"},
+  {"id": "zec", "name": "Zcash", "fill": "#F3B724", "source": "simple-icons, from z.cash", "choice": "close to Stellar's yellow and Bitcoin's orange"},
+  {"id": "ltc", "name": "Litecoin", "fill": "#345D9D", "source": "litecoin-foundation wallet apps on GitHub"},
+  {"id": "near", "name": "NEAR", "fill": "#00EC97", "source": "near/near-wallet and near/near-discovery-components on GitHub", "choice": "the logo is black on white or green, so the brand's green is used"},
+  {"id": "atom", "name": "Cosmos", "fill": "#2E3148", "source": "ATOM logo file, cosmos/chain-registry on GitHub", "choice": "near-black, like XRP and THORChain"},
+  {"id": "algo", "name": "Algorand", "fill": "#2D2DF1", "source": "algo-blue in algorandfoundation/reti on GitHub; algorand.co/brand-hub offers the logo in blue", "choice": "older logo files are black"},
+  {"id": "kas", "name": "Kaspa", "fill": "#70C7BA", "source": "kaspanet/rusty-kaspa on GitHub"},
+  {"id": "vet", "name": "VeChain", "fill": "#15BDFF", "source": "VET logo in trustwallet/assets and spothq/cryptocurrency-icons", "choice": "vechain.org/brand-assets now has purple #7266FF, which is close to Ethereum and Solana, so the coin logo's blue is kept"},
+  {"id": "dash", "name": "Dash", "fill": "#008DE4", "source": "dash.org/brand-guidelines"},
+  {"id": "rune", "name": "THORChain", "fill": "#1C2731", "ink": "#33FF99", "source": "RUNE icon file, thorchain/Resources on GitHub", "choice": "the logo is a green bolt on near-black, so both its colors are used"}
+ ]
+}

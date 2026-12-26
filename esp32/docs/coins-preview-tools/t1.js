@@ -1,0 +1,16 @@
+const {run,ev,drag,tap,shot,T,els,W}=require('./sim.js');const ok=(n,c)=>console.log(c?'ok  ':'FAIL',n);
+run(.05);let s=0;while(!T.asleep&&s<8){run(.05);s+=.05}console.log('settles after',s.toFixed(2));shot('1-start');
+let mv=T.all.map(b=>[b.x,b.y,b.a]);run(.03);let dm=0;for(let i=0;i<60;i++){run(1/60);if(T.demo())dm++}shot('2-demo');ok('demo runs',dm>0);run(3);console.log('radii',Math.min(...T.all.map(b=>b.r)).toFixed(3),Math.max(...T.all.map(b=>b.r)).toFixed(3),'angles',T.all.map(b=>b.a.toFixed(1)).join(' '));
+ok('ratio<=1.5',Math.max(...T.all.map(b=>b.r))/Math.min(...T.all.map(b=>b.r))<=1.51);
+const top=()=>T.outs().sort((a,b)=>a.y-b.y)[0];let b=top();
+drag([b.x+b.r*.6,b.y],[.1,-.7],.5,.3,()=>shot('3-held'));run(.1);ok('drop in',!b.out&&T.ins().length===1);run(2);shot('4-one-in');
+b=top();drag([b.x,b.y],[.3,-.2],.4,.2);run(1.5);ok('miss stays',b.out);
+b=T.outs()[3];tap(b.x,b.y);run(.12);shot('5-zoom');run(.6);ok('address opens',T.view&&T.view.b===b);shot('6-address');
+drag([0,.3],[0,-.5],.2,0);run(.08);shot('7-swipe');run(1);ok('next address',T.view.to===1);drag([0,-.3],[0,.5],.2,0);run(1);ok('back up',T.view.to===0);tap(0,.87);run(1);ok('arc closes',!T.view);
+els.five.onclick();run(2.5);shot('8-six-in');ok('six in',T.ins().length===6);
+tap(0,-.88);run(.6);ok('drawer open',T.open);shot('9-open');let c=T.ins()[2];tap(c.x,c.y);run(.15);shot('10-invert');run(1.5);ok('tap puts back',c.out);ok('back in main',c.y>T.lip());
+c=T.ins()[0];drag([c.x,c.y],[.1,.3],.4,.1);run(2);ok('pulled out',c.out&&T.ins().length===4);
+b=top();console.log("from",b.x,b.y);drag([b.x,b.y],[b.x*.6,b.y-.4],.1,0);console.log(b.vx,b.vy,b.aimed,b.out,b.x,b.y);run(1);ok("throw goes in",!b.out);
+els.shut.onclick();run(1);shot('11-shut');while(T.outs().length>0){els.five.onclick();run(.3)}run(1);shot('12-none');tap(0,-.88);run(.7);shot('13-all-open');els.back.onclick();run(3.5);shot('14-back');ok('all back',T.outs().length===16);shot('14');
+b=top();ev('pointerdown',b.x,b.y);ev('pointermove',b.x,b.y-.1);ev('pointermove',b.x,b.y-.2);run(.5);shot('15-shut-held');ev('pointerup',b.x,b.y-.2);
+run(4);ok('nobody overlaps',T.outs().every((p,i,l)=>l.every(q=>q===p||Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r-.02)));ok('all inside',T.outs().every(p=>Math.hypot(p.x,p.y)+p.r<1.01));

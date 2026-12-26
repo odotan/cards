@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.416 (2026-12-26)
+
+He can wear a jacket, a shirt and a tie, and Face is one page of check boxes, as in web app 1.1.416, from the same shared files (boxes in shared/menu.js face, shapes in shared/styles.js clothes and checks).
+
+- Settings > Display > Face: a check box each for eyebrows, eyelashes, nose, mouth, smile, shirt, tie and jacket, with him at the top, changing as you check.
+- Only his eyes are on to start with. A part you switched yourself before stays as you left it.
+- On Home his clothes are behind the marbles, and they are put away while he stretches out to tell something.
+
 ## v1.1.415 (2026-12-25)
 
 He makes faces, and he stretches out into a bar to tell something short, as in web app 1.1.415, from the same numbers (shared/styles.js face, moods and bar).

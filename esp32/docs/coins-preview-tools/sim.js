@@ -1,0 +1,14 @@
+const fs=require('fs'),{createCanvas,Path2D,GlobalFonts}=require('@napi-rs/canvas');
+const W=+process.argv[2]||375,html=fs.readFileSync('test.html','utf8');
+const qr=fs.readFileSync('qrcode.js','utf8');
+const cvs=createCanvas(W,W);cvs.clientWidth=W;const L={};cvs.addEventListener=(k,f)=>(L[k]??=[]).push(f);cvs.setPointerCapture=()=>{};cvs.getBoundingClientRect=()=>({left:0,top:0,width:W,height:W});
+const els={c:cvs};let raf;global.window=global;global.devicePixelRatio=1;global.matchMedia=()=>({matches:false});global.Path2D=Path2D;global.requestAnimationFrame=f=>{raf=f};
+global.document={getElementById:i=>els[i]??={setAttribute(k,v){this[k]=v}}};
+const js=html.match(/<script>\n([\s\S]*)<\/script>/)[1].replace('/*TEST*/','global.T={all,outs,ins,get hold(){return hold},get view(){return view},get open(){return open},get asleep(){return asleep},get settled(){return settled},lip,demo:()=>demo};');
+(0,eval)(qr+';global.qrcode=qrcode;');(0,eval)(js);
+let t=0;const S=W/2-6;const run=s=>{for(let i=0;i<s*60;i++){t+=1000/60;const f=raf;f(t)}};
+const ev=(k,a,b)=>L[k].forEach(f=>f({pointerId:1,type:k,timeStamp:t,clientX:W/2+a*S,clientY:W/2+b*S}));
+const drag=(from,to,s=.4,pause=.15,mid)=>{ev('pointerdown',...from);const n=Math.round(s*60);for(let i=1;i<=n;i++){const k=i/n;ev('pointermove',from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k);run(1/60)}run(pause);mid&&mid();ev('pointermove',...to);ev('pointerup',...to)};
+const tap=(a,b)=>{ev('pointerdown',a,b);run(.08);ev('pointerup',a,b)};
+const shot=n=>fs.writeFileSync('out/'+n+'.png',cvs.toBuffer('image/png'));
+module.exports={run,ev,drag,tap,shot,T:global.T,els,W};

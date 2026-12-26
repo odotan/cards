@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: ba75ba093c806452fb8c9fcf2514e0550692e80ef9e623fe1eed621c0e3e783d */
+/* SHA-256 of shared/menu.js: 1765fc97ee09f51c7fd053927fca65736b455fd1483d910dedefdcaec4d9e05f */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -16,15 +16,16 @@ static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 3, 0 } };
 static const menu_look MENU_I_settings[] = { { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
 static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "face", "Face", 3, 0 }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
-static const menu_look MENU_I_face[] = { { "brow", "Eyebrows", 0, 1, { "Off", "On" } }, { "lash", "Eyelashes", 5, 0, { "Off", "On" } }, { "mouth", "Mouth", 1, 0, { "Off", "On" } }, { "nose", "Nose", 4, 1, { "Off", "On" } } };
+#define MENU_CHECKS_FACE { { "brow", "Eyebrows" }, { "lash", "Eyelashes" }, { "nose", "Nose" }, { "mouth", "Mouth" }, { "smile", "Smile" }, { "shirt", "Shirt" }, { "tie", "Tie" }, { "jacket", "Jacket" } }   /* a page of check boxes: each box's setting and its words */
+#define MENU_CHECKS_FACE_N 8
 static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "gravity", "Gravity", 4, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
 static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed", 0, 0 }, { "delete_seed", "Delete the seed", 4, 1 }, { "delete_all", "Delete seed and card", 5, 0 } };
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0 }, { "ipod", "iPod", 3, 1 }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1 }, { "make", "Make one", 0, 0 }, { "mine", "My colors", 1, 1 } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 8, MENU_I_settings }, { "display", "Display", 6, MENU_I_display }, { "face", "", 4, MENU_I_face }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
-#define MENU_SCREENS_N 13
+static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 8, MENU_I_settings }, { "display", "Display", 6, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+#define MENU_SCREENS_N 12
 #define MENU_DOME_HOME "Welcome"   /* the bottom dome's message on Home */
 /* the screens without Back in the bottom arc (Home has its message), and why: */
 /*   splash: The opening: it goes on to Home by itself */

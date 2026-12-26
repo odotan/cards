@@ -54,11 +54,7 @@ window.CIRCLE_WALLET = function (api) {
   const ICON = id => ({ eye: EYE, share: SHARE })[id] || (UI().icons || {})[id] || EYE;
 
   /* ---------- a QR code and rows of text, on any canvas ---------- */
-  function qr(x, text, x0, y0, box, colour, level) {
-    const q = HIU.qrcode(0, level || 'M'); q.addData(text); q.make();
-    const n = q.getModuleCount(), c = Math.max(1, Math.floor(box / (n + 8))), at = Math.floor((box - c * n) / 2); x.fillStyle = colour;
-    for (let y = 0; y < n; y++) for (let i = 0; i < n; i++) if (q.isDark(y, i)) x.fillRect(Math.round(x0) + at + i * c, Math.round(y0) + at + y * c, c, c);
-  }
+  const qr = (x, text, left, top, box, colour, level) => window.CODES.paint(x, text, left, top, box, colour, level, api.still());   // js/qr.js draws every code
   const MONO = px => '600 ' + px + 'px ui-monospace, Menlo, monospace';
   function rows(x, text, n, cx, y0, h, maxW, px, colour) {   // n rows of the same length, in the middle of the height h
     const per = Math.ceil(text.length / n), L = text.match(new RegExp('.{1,' + per + '}', 'g')) || [text];
@@ -88,8 +84,8 @@ window.CIRCLE_WALLET = function (api) {
     const P = api.pal(), q = P[(p.i + coins().findIndex(c => c.id === p.coin) * 3) % Math.min(7, P.length)], a = hx(q[0]), b = hx(q[1]); return lum(a) > lum(b) ? [q[0], q[1]] : [q[1], q[0]];
   }
   const PAD = .08;                                         // room round a card's picture for its shadow, in card radii
-  function card(p, R, words) {                             // one address's card, drawn once at the size it has in front: a circle, painted as every marble is
-    words = words || ''; const u = api.dpr(), flat = !api.gloss(), key = [A().id(), p.coin, p.i, Math.round(R * u), cardPair(p)[0], flat, words].join(), had = car.cards.get(key); if (had) return had;
+  function card(p, R, words, own) {                             // one address's card, drawn once at the size it has in front: a circle, painted as every marble is
+    words = words || ''; const u = own || api.dpr(), flat = !api.gloss(), key = [A().id(), p.coin, p.i, Math.round(R * u), cardPair(p)[0], flat, words].join(), had = car.cards.get(key) || (car.fine && car.fine.key === key && car.fine); if (had) return had;
     if (car.cards.size > 24) car.cards.delete(car.cards.keys().next().value);
     const q = R * u, r = C.card_r * q, m = Math.ceil(r * (1 + PAD)), cv = document.createElement('canvas'), g = cv.getContext('2d'), [bg, ink] = cardPair(p), a = addr(p); cv.width = cv.height = 2 * m; g.translate(m, m);
     g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.save(); if (!flat) { g.shadowColor = '#0a101e88'; g.shadowBlur = r * .06; g.shadowOffsetY = r * .02; } g.fillStyle = api.ball(g, 0, 0, r, bg); g.fill(); g.restore();
@@ -97,24 +93,25 @@ window.CIRCLE_WALLET = function (api) {
     const line = (t, y, px, logo) => { g.font = '600 ' + px + 'px Inter, system-ui, sans-serif'; const gap = logo * .3, room = 2 * Math.sqrt(Math.max(0, r * r - (Math.abs(y) + px * .5) ** 2)) - .08 * r; let w = g.measureText(t).width + (logo ? logo + gap : 0); const f = Math.min(1, room / w); w *= f; g.font = '600 ' + px * f + 'px Inter, system-ui, sans-serif';
       if (logo) drawIcon(g, A().icon(p.coin), -w / 2 + logo * f / 2, y, logo * f, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, -w / 2 + (logo ? (logo + gap) * f : 0), y); };
     const num = '#' + (p.i + 1), y = C.head_y * q; if (words) { line(num, y - .032 * q, C.head_px * q * .85, C.logo * q * .72); line(words, y + .058 * q, C.head_px * q * .78, 0); } else line(num, y, C.head_px * q, C.logo * q);
-    const code = HIU.qrcode(0, 'M'); code.addData(a); code.make(); const n = code.getModuleCount(), c = Math.max(1, Math.floor(C.code * q / n)), x0 = Math.round(-n * c / 2), y0 = Math.round(C.code_y * q - n * c / 2); g.fillStyle = ink;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (code.isDark(j, i)) g.fillRect(x0 + i * c, y0 + j * c, c, c);
+    const code = window.CODES.make(a, 'M'), n = code.n, c = Math.max(1, Math.floor(C.code * q / n)), x0 = Math.round(-n * c / 2), y0 = Math.round(C.code_y * q - n * c / 2); g.fillStyle = ink;
+    window.CODES.squares(g, code, x0, y0, c);
     const four = a.length > 48, L = []; let from = 0, part = 0; for (const s of four ? C.rows4 : [1 / 3, 1 / 3, 1 / 3]) { part += s; const to = four ? Math.round(a.length * part) : Math.min(a.length, from + Math.ceil(a.length / 3)); L.push(a.slice(from, to)); from = to; }
     const lh = (four ? C.line4 : C.line3) * q; let px = lh * .84; g.font = MONO(px); g.textAlign = 'center';
     const fit = Math.min(1, ...L.map((l, i) => (2 * Math.sqrt(Math.max(0, r * r - (C.text_y * q + lh * (i + 1)) ** 2)) - .06 * r) / g.measureText(l).width)); g.font = MONO(px * fit); L.forEach((l, i) => g.fillText(l, 0, C.text_y * q + lh * (i + .5)));
-    const made = { cv, t: performance.now() }; car.cards.set(key, made); return made;
+    const made = { cv, key, px: u, t: performance.now() }; if (own && own !== api.dpr()) car.fine = made; else car.cards.set(key, made); return made;   // one card drawn for a zoomed view is enough
   }
   // Puts a card on the screen, turned deg sideways, or up and down. Each part of it is as strong as the wheels' shading says for its angle
   let mask = null;
-  function put(x, c, cx, cy, deg, up, R, ink) {
-    const v = turned(deg, R), full = 2 * C.card_r * R * (1 + PAD), w = full * (up ? v.along : v.across), h = full * (up ? v.across : v.along); if (ink <= 0 || w < 1 || h < 1) return; if (up) cy += v.off; else cx += v.off;
+  function put(x, c, cx, cy, deg, up, R, ink) {            // at rest it stands on whole pixels, one of its own for each of the screen's
+    const m = x.getTransform(), rest = !deg && c.px === m.a, v = turned(deg, R), full = 2 * C.card_r * R * (1 + PAD), w = rest ? c.cv.width / m.a : full * (up ? v.along : v.across), h = rest ? w : full * (up ? v.across : v.along); if (ink <= 0 || w < 1 || h < 1) return; if (up) cy += v.off; else cx += v.off;
+    let l0 = cx - w / 2, t0 = cy - h / 2; if (rest) { l0 = (Math.round(m.e + l0 * m.a) - m.e) / m.a; t0 = (Math.round(m.f + t0 * m.a) - m.f) / m.a; }
     const half = C.card_r * (1 + PAD) * v.z / C.turn, a = x.globalAlpha; x.globalAlpha = a * ink;
-    if (api.wheel.ink(Math.abs(v.a) + half) > .999) x.drawImage(c.cv, cx - w / 2, cy - h / 2, w, h);
+    if (api.wheel.ink(Math.abs(v.a) + half) > .999) x.drawImage(c.cv, l0, t0, w, h);
     else {
-      const u = api.dpr(), mw = Math.ceil(w * u), mh = Math.ceil(h * u); mask = mask || document.createElement('canvas'); if (mask.width < mw || mask.height < mh) { mask.width = Math.max(mask.width, mw); mask.height = Math.max(mask.height, mh); }
+      const u = rest ? m.a : api.dpr(), mw = Math.ceil(w * u - 1e-6), mh = Math.ceil(h * u - 1e-6); mask = mask || document.createElement('canvas'); if (mask.width < mw || mask.height < mh) { mask.width = Math.max(mask.width, mw); mask.height = Math.max(mask.height, mh); }
       const g = mask.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, mask.width, mask.height); g.drawImage(c.cv, 0, 0, mw, mh);
       const l = up ? g.createLinearGradient(0, 0, 0, mh) : g.createLinearGradient(0, 0, mw, 0); for (let i = 0; i <= 12; i++) l.addColorStop(i / 12, 'rgba(0,0,0,' + api.wheel.ink(v.a + (i / 6 - 1) * half).toFixed(3) + ')');
-      g.globalCompositeOperation = 'destination-in'; g.fillStyle = l; g.fillRect(0, 0, mw, mh); x.drawImage(mask, 0, 0, mw, mh, cx - w / 2, cy - h / 2, w, h);
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = l; g.fillRect(0, 0, mw, mh); x.drawImage(mask, 0, 0, mw, mh, l0, t0, w, h);
     }
     x.globalAlpha = a;
   }
@@ -142,7 +139,7 @@ window.CIRCLE_WALLET = function (api) {
       const p = side > 0 && place(d, 0), q = over > 0 && place(0, d); if (p) { const c = card(p, R); put(x, c, cx, my, (d + car.dx) * S, false, R, side * fresh(c)); }
       if (q) { const c = card(q, R); put(x, c, cx, my, (d + car.dy) * S, true, R, over * fresh(c)); }
     }
-    put(x, card(now, R, flash.t > n ? flash.text : money()), cx, my, (car.dy || car.dx) * S, !!car.dy, R, 1); x.restore();
+    put(x, card(now, R, flash.t > n ? flash.text : money(), api.still() && !car.dx && !car.dy && x.getTransform().a), cx, my, (car.dy || car.dx) * S, !!car.dy, R, 1); x.restore();
     if (!car.axis && !car.go) {                            // the arrows, inside the card's edge, where there is more that way
       const s = .035 * R, e = (C.card_r - C.arrow_in) * R, mid = my + C.code_y * R, ex = Math.sqrt((C.card_r * R) ** 2 - (C.code_y * R) ** 2) - C.arrow_in * R;
       x.strokeStyle = cardPair(now)[1]; x.lineWidth = .013 * R; x.lineCap = x.lineJoin = 'round';
@@ -227,8 +224,8 @@ window.CIRCLE_WALLET = function (api) {
     y = lines(x, puck.says(), cx, y + 8 * k(), Math.min(2 * cx - 48, R * 1.4), 14.5, api.theme().ink, '500'); if (now) api.says(y + 18 * k() - cy, now.text, 'work', now.ring);
   }
   function paintPayQr(x, cx, cy, R) {                      // a longer payment is several codes in turn, as many a second as before
-    if (!form.made) return; const l = form.parts || (form.parts = UI().pay.parts(form.made)), i = Math.floor(performance.now() / 280) % l.length, u = api.dpr(), box = 1.2 * R;
-    x.save(); x.scale(1 / u, 1 / u); qr(x, l[i], (cx - box / 2) * u, (cy - .6 * R) * u, box * u, api.theme().ink, 'L'); x.restore();
+    if (!form.made) return; const l = form.parts || (form.parts = UI().pay.parts(form.made)), i = Math.floor(performance.now() / 280) % l.length, box = 1.2 * R;
+    qr(x, l[i], cx - box / 2, cy - .6 * R, box, api.theme().ink, 'L');
     if (l.length > 1) lines(x, 'Part ' + (i + 1) + ' of ' + l.length, cx, cy + .66 * R, R, 14, api.soft());
   }
   // The picker, as the camera's lens picker (shared/styles.js picker): plain words, the one on in a grey round shape.
@@ -265,14 +262,14 @@ window.CIRCLE_WALLET = function (api) {
     const ink = api.theme().ink, soft = api.soft(); if (!secret) return; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = font('600', 15); x.fillStyle = ink; x.fillText(coinOf(now.coin).name + ' #' + (now.i + 1) + ' private key (' + secret.kind + ')', cx, cy - .72 * R);
     x.font = font('500', 13); x.fillStyle = soft; x.fillText(secret.path, cx, cy - .62 * R);
-    const u = api.dpr(), box = .92 * R; x.save(); x.scale(1 / u, 1 / u); qr(x, secret.text, (cx - box / 2) * u, (cy - .56 * R) * u, box * u, ink, 'L'); x.restore();
+    const box = .92 * R; qr(x, secret.text, cx - box / 2, cy - .56 * R, box, ink, 'L');
     rows(x, secret.text, secret.text.length > 66 ? 4 : 3, cx, cy + .38 * R, .28 * R, R * 1.35, .085 * R, ink);
     if (performance.now() > hideAt) { hideAt = Infinity; closeKey(); }
   }
   function closeKey() { secret = null; api.dropUnder(1); api.back(); }   // back to the address, not to the question
   function paintWatch(x, cx, cy, R) {
-    const st = window.APP_STATE ? window.APP_STATE() : {}; if (!st.master || !window.WALLET) return; const ink = api.theme().ink, u = api.dpr(), box = 1.2 * R;
-    watch = watch || window.WALLET.makeViewKey(st.master); x.save(); x.scale(1 / u, 1 / u); qr(x, watch, (cx - box / 2) * u, (cy - .57 * R) * u, box * u, ink); x.restore();
+    const st = window.APP_STATE ? window.APP_STATE() : {}; if (!st.master || !window.WALLET) return; const ink = api.theme().ink, box = 1.2 * R;
+    watch = watch || window.WALLET.makeViewKey(st.master); qr(x, watch, cx - box / 2, cy - .57 * R, box, ink);
   }
   let watch = null;
 

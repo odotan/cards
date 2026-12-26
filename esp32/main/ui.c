@@ -4775,20 +4775,38 @@ static void say_tenths(char *b, size_t n, int v) { snprintf(b, n, "%d.%d", v / 1
 static void screen_fall(lv_event_t *e) { wheel_picker("How long a fall takes, from the top to the bottom", &set_fall, "fall_time", 10, 160, 5, say_fall, true); }
 static void screen_pull(lv_event_t *e) { wheel_picker("More pull makes a shorter fall", &set_fall, "fall_time", 10, 160, -5, say_pull, false); }
 static void screen_elastic(lv_event_t *e) { wheel_picker("How much of its height a bounce gives back", &set_elastic, "elastic", 0, 10, 1, say_tenths, false); }
-static int face_has[4] = { SET_DEF_BROW, SET_DEF_LASH, SET_DEF_NOSE, SET_DEF_MOUTH }; enum { F_BROW, F_LASH, F_NOSE, F_MOUTH };
-static const char *const FACE_KEY[4] = { "brow", "lash", "nose", "mouth" };
-/* Display > Face: he is at the top of the screen, so each change shows on him at once */
-static bool face_on0(void) { return face_has[0]; } static bool face_on1(void) { return face_has[1]; } static bool face_on2(void) { return face_has[2]; } static bool face_on3(void) { return face_has[3]; }
-static menu_item look_items[MM_MAX]; static int look_n;
+/* Display > Face: one page with a check box for each part, and he is at the top wearing what is checked, so each change shows on him at once
+   (Ofir 2026-12-26 02:09). Only the eyes to start with (02:08). The boxes and their words are shared/menu.js face. */
+typedef struct { const char *key, *label; } check_box; static const check_box face_box[MENU_CHECKS_FACE_N] = MENU_CHECKS_FACE;
+enum { F_BROW, F_LASH, F_NOSE, F_MOUTH, F_SMILE, F_SHIRT, F_TIE, F_JACKET, F_N };
+static const char *const FACE_KEY[F_N] = { "brow", "lash", "nose", "mouth", "smile", "shirt", "tie", "jacket" };
+static int face_set[F_N] = { SET_DEF_BROW, SET_DEF_LASH, SET_DEF_NOSE, SET_DEF_MOUTH, SET_DEF_SMILE, SET_DEF_SHIRT, SET_DEF_TIE, SET_DEF_JACKET };
+static bool face_on(int k) { return face_set[k] || (k == F_MOUTH && face_set[F_SMILE]); }   /* a smile is a mouth too */
 static void face_logo(lv_obj_t *s);
+/* a page of check boxes: shared/styles.js checks */
+static void check_draw(lv_event_t *e) {                     /* the box, filled when it is checked, with its mark in the screen's own colour */
+    lv_obj_t *o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); lv_layer_t *l = lv_event_get_layer(e); const bool on = lv_obj_has_state(o, LV_STATE_CHECKED);
+    const int y = (a.y1 + a.y2 + 1) / 2 - STY_CHECK_BOX / 2; const lv_area_t b = { a.x1 + 8, y, a.x1 + 8 + STY_CHECK_BOX - 1, y + STY_CHECK_BOX - 1 };
+    lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = STY_CHECK_RADIUS; d.bg_color = LIGHT; d.bg_opa = on ? LV_OPA_COVER : LV_OPA_TRANSP; d.border_color = LIGHT; d.border_width = STY_CHECK_LINE; lv_draw_rect(l, &d, &b); if (!on) return;
+    static const float mark[3][2] = STY_CHECK_MARK; lv_draw_line_dsc_t n; lv_draw_line_dsc_init(&n); n.color = NAVY; n.width = STY_CHECK_LINE + 1; n.round_start = n.round_end = 1; const float cx = b.x1 + STY_CHECK_BOX / 2.0f, cy = b.y1 + STY_CHECK_BOX / 2.0f;
+    for (int i = 0; i < 2; i++) { n.p1.x = cx + mark[i][0] * STY_CHECK_BOX; n.p1.y = cy + mark[i][1] * STY_CHECK_BOX; n.p2.x = cx + mark[i + 1][0] * STY_CHECK_BOX; n.p2.y = cy + mark[i + 1][1] * STY_CHECK_BOX; lv_draw_line(l, &n); }
+}
+static lv_obj_t *check_make(lv_obj_t *s, int i, int n, const char *label, bool on, lv_event_cb_t cb) {
+    static const int cx[STY_CHECK_COLS] = STY_CHECK_X; const int per = (n + STY_CHECK_COLS - 1) / STY_CHECK_COLS, c = i / per, w = (c + 1 < STY_CHECK_COLS ? cx[c + 1] - cx[c] : 150 - cx[c]);   /* the last column has the room to the circle's side */
+    lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_size(o, w, (int)STY_CHECK_ROW); lv_obj_set_pos(o, LCD_R + cx[c] - 8, (int)lrintf(LCD_R + STY_CHECK_Y + (i % per - 0.5f) * STY_CHECK_ROW)); if (on) lv_obj_add_state(o, LV_STATE_CHECKED);
+    lv_obj_add_event_cb(o, check_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    lv_obj_t *l = lv_label_create(o); lv_label_set_text(l, label); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, 8 + STY_CHECK_BOX + STY_CHECK_GAP, 0);
+    return o;
+}
 static void face_flip(lv_event_t *e) {
-    const int k = menu_arg; face_has[k] = !face_has[k]; setting_save_int(FACE_KEY[k], face_has[k]); mm_again();
-    lv_obj_t *s = lv_screen_active(); if (s == mm_scr && mm_items == look_items) face_logo(s);
+    lv_obj_t *o = lv_event_get_target(e); const char *key = face_box[(intptr_t)lv_event_get_user_data(e)].key; int k = 0; while (k < F_N && strcmp(FACE_KEY[k], key)) k++; if (k == F_N) return;
+    click_play(); face_set[k] = !face_set[k]; setting_save_int(key, face_set[k]); lv_obj_set_state(o, LV_STATE_CHECKED, face_set[k]); lv_obj_invalidate(o); face_logo(lv_obj_get_screen(o));
 }
 static void screen_face(lv_event_t *e) {
-    static const menu_do does[] = { { "brow", face_flip, F_BROW, face_on0 }, { "lash", face_flip, F_LASH, face_on1 }, { "nose", face_flip, F_NOSE, face_on2 }, { "mouth", face_flip, F_MOUTH, face_on3 } };
-    lv_obj_t *s = new_screen(); look_n = menu_from("face", does, MENU_N(does), look_items, MM_MAX - 1); look_items[look_n++] = menu_back(screen_display);
-    marble_menu(s, menu_title("face"), look_items, look_n, NULL); face_logo(s); show(s);
+    lv_obj_t *s = new_screen();
+    for (int i = 0; i < MENU_CHECKS_FACE_N; i++) { int k = 0; while (k < F_N && strcmp(FACE_KEY[k], face_box[i].key)) k++; check_make(s, i, MENU_CHECKS_FACE_N, face_box[i].label, k < F_N && face_set[k], face_flip); }
+    add_back(s, screen_display); face_logo(s); show(s);
 }
 static const menu_do disp_does[] = {
     { "face", screen_face, 0 },
@@ -5224,9 +5242,10 @@ static float lid_cover(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
 static float eye_sleep;
 typedef struct { float low, px, py, pr, bl, br, tilt, mw, mc, mo, mx, wave; } face_pose;   /* shared/styles.js face says what each is */
 static const face_pose MOODS[] = STY_FACE_MOODS;
+static face_pose pose_of(int m) { face_pose p = MOODS[m]; if (m == MOOD_REST && face_on(F_SMILE)) { p.mw = STY_FACE_SMILE_MW; p.mc = STY_FACE_SMILE_MC; } return p; }   /* at rest he smiles when Smile is checked */
 static face_pose face_now = { .pr = STY_FACE_PUPIL }; static int face_mood; static int him_x; static bool him_light; static float lid_low = -1;   /* him_light: on a light page round a code, where he is dark */
-static float face_top(void) { return face_has[F_BROW] ? STY_FACE_TOPS_BROW : face_has[F_LASH] ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
-static float face_low(void) { return face_has[F_MOUTH] ? STY_FACE_BOTTOMS_MOUTH : face_has[F_NOSE] ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
+static float face_top(void) { return face_on(F_BROW) ? STY_FACE_TOPS_BROW : face_on(F_LASH) ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
+static float face_low(void) { return face_on(F_MOUTH) ? STY_FACE_BOTTOMS_MOUTH : face_on(F_NOSE) ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
 static void face_again(void) { for (int i = 0; i < 2; i++) if (face_o[i]) lv_obj_invalidate(face_o[i]); }
 typedef struct { lv_layer_t *l; lv_draw_line_dsc_t d; float cx, cy, x, y; } pen;
 static void pen_move(pen *p, float u, float v) { p->x = p->cx + u * eye_r; p->y = p->cy + v * eye_r; }
@@ -5247,7 +5266,7 @@ static void face_draw(lv_event_t *e) {
     p.cy = cy;
     for (int u = -1; u <= 1; u += 2) {
         p.cx = cx + u * lrintf(STY_FACE_APART * eye_r);
-        if (face_has[F_LASH]) {
+        if (face_on(F_LASH)) {
             static const float at[STY_FACE_LASH_N] = STY_FACE_LASH_AT; p.d.width = FACE_W(STY_FACE_LASH_W);
             for (int i = 0; i < STY_FACE_LASH_N; i++) {
                 const float q = at[i], an = -1.5708f + q * STY_FACE_LASH_FAN, ox = cosf(an), oy = sinf(an), len = STY_FACE_LASH_LEN + STY_FACE_LASH_LEN_OUT * q * u, bx = ox * 0.98f + (q * 1.15f - ox * 0.98f) * shut, rx = bx / STY_LID_REACH,
@@ -5255,15 +5274,15 @@ static void face_draw(lv_event_t *e) {
                 pen_curve(&p, bx, by, bx + vx * len * 0.5f, by + vy * len * 0.6f, bx + vx * len * 1.05f, by + vy * len * 0.95f, 2);
             }
         }
-        if (face_has[F_BROW]) {
-            const float y = (face_has[F_LASH] ? STY_FACE_BROW_Y_LASH : STY_FACE_BROW_Y) - (u < 0 ? FACE_MIX(bl) : FACE_MIX(br)) * STY_FACE_BROW_LIFT + STY_FACE_BROW_SHUT_Y * LV_CLAMP(0.0f, (t - 0.5f) * 4, 1.0f);
+        if (face_on(F_BROW)) {
+            const float y = (face_on(F_LASH) ? STY_FACE_BROW_Y_LASH : STY_FACE_BROW_Y) - (u < 0 ? FACE_MIX(bl) : FACE_MIX(br)) * STY_FACE_BROW_LIFT + STY_FACE_BROW_SHUT_Y * LV_CLAMP(0.0f, (t - 0.5f) * 4, 1.0f);
             p.d.width = FACE_W(STY_FACE_BROW_W); const float in = -face_now.tilt * (1 - z) * STY_FACE_BROW_TILT_IN, out = face_now.tilt * (1 - z) * STY_FACE_BROW_TILT_OUT; pen_curve(&p, -u * STY_FACE_BROW_IN_X, y + in, 0, y - STY_FACE_BROW_ARCH + (in + out) / 3, u * STY_FACE_BROW_OUT_X, y + STY_FACE_BROW_OUT_Y + out, 8);
         }
     }
     p.cx = cx;
-    if (face_has[F_NOSE]) { p.d.width = FACE_W(STY_FACE_NOSE_W); pen_curve(&p, -STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 0, STY_FACE_NOSE_TIP, STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 6); }
-    if (face_has[F_MOUTH]) {
-        const float my = face_has[F_NOSE] ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y, mw = FACE_MIX(mw), mc = FACE_MIX(mc), mo = FACE_MIX(mo), mx = FACE_MIX(mx), wave = FACE_MIX(wave), tm = (lv_tick_get() % 1000000) / 1000.0f; p.d.width = FACE_W(STY_FACE_MOUTH_W);
+    if (face_on(F_NOSE)) { p.d.width = FACE_W(STY_FACE_NOSE_W); pen_curve(&p, -STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 0, STY_FACE_NOSE_TIP, STY_FACE_NOSE_X, STY_FACE_NOSE_Y, 6); }
+    if (face_on(F_MOUTH)) {
+        const float my = face_on(F_NOSE) ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y, mw = FACE_MIX(mw), mc = FACE_MIX(mc), mo = FACE_MIX(mo), mx = FACE_MIX(mx), wave = FACE_MIX(wave), tm = (lv_tick_get() % 1000000) / 1000.0f; p.d.width = FACE_W(STY_FACE_MOUTH_W);
         for (int k = 0; k < (mo > 0.02f ? 2 : 1); k++) for (int i = 0; i <= 14; i++) {   /* its upper line, and its lower one while it is open */
             const float q = i / 7.0f - 1, o = mo * sqrtf(LV_MAX(0.0f, 1 - q * q)), v = my + mc * STY_FACE_MOUTH_BEND * (0.5f - q * q) + (k ? o : -o * STY_FACE_MOUTH_OPEN_UP) + (wave > 0.005f ? wave * sinf(q * 8 + tm * 9) * (1 - q * q) * (0.6f + 0.4f * sinf(tm * 5.3f)) : 0); if (i) pen_line(&p, q * mw + mx, v); else pen_move(&p, q * mw + mx, v);
         }
@@ -5380,8 +5399,44 @@ static void him_make(lv_obj_t *s, int cx, int cy, int r) {
 }
 static void him_off(void) { for (int i = 0; i < 2; i++) { if (face_o[i]) lv_obj_delete(face_o[i]); face_o[i] = NULL; if (eye_w[i]) lv_obj_delete(eye_w[i]); } }
 static int him_r0, him_y0;                                  /* his size and height where he sits on this screen, while the bar is shut */
+/* What he wears, under his face on Home and on the Face page (Ofir 2026-12-26 02:08, 02:09): shared/styles.js clothes, layer by layer, worked out once into a
+   small picture with soft edges. On Home it is behind the marbles; while the bar is open it is put away. */
+typedef struct { int8_t part, without, kind, tone, edge, n; int16_t at; float w; } cloth; static const cloth CLOTHES[] = STY_CLOTHES_LAYERS; static const float CLOTH_P[][2] = STY_CLOTHES_POINTS;
+#define CL_W (2 * (int)(STY_CLOTHES_W * STY_CLOTHES_PX + 2))
+#define CL_H ((int)(STY_CLOTHES_H * STY_CLOTHES_PX + 3))
+static lv_obj_t *him_cl; static uint8_t *cl_buf;
+static float cloth_far(const float (*p)[2], int n, bool closed, float x, float y, bool *in) {   /* how far x, y is from the line through the points; in: inside the shape they close */
+    float best = 1e9f; bool c = false;
+    for (int i = 0, j = closed ? n - 1 : 0; i < n; j = i++) {
+        const float ax = p[j][0], ay = p[j][1], bx = p[i][0] - ax, by = p[i][1] - ay, px = x - ax, py = y - ay, d = bx * bx + by * by, t = d > 0 ? LV_CLAMP(0.0f, (px * bx + py * by) / d, 1.0f) : 0, u = px - bx * t, v = py - by * t; best = LV_MIN(best, u * u + v * v);
+        if ((p[i][1] > y) != (ay > y) && x < bx * (y - ay) / by + ax) c = !c;
+    }
+    *in = closed && c; return sqrtf(best);
+}
+static void him_undress(void) { if (him_cl) { lv_obj_delete(him_cl); him_cl = NULL; } }
+static void cl_gone(lv_event_t *e) { if (lv_event_get_target(e) == him_cl) him_cl = NULL; }
+static void him_dress(lv_obj_t *s) {
+    const bool on[3] = { face_on(F_SHIRT), face_on(F_TIE), face_on(F_JACKET) }; him_undress(); if (!on[0] && !on[1] && !on[2]) return;
+    if (!cl_buf) cl_buf = heap_caps_malloc(CL_W * CL_H * 4, MALLOC_CAP_SPIRAM);
+    if (!cl_buf) return;
+    const bool up = lv_color_brightness(LIGHT) > lv_color_brightness(NAVY); const lv_color_t light = up ? LIGHT : NAVY, dark = up ? NAVY : LIGHT, tone[4] = { light, dark, on[0] ? dark : LIGHT, on[0] ? light : NAVY };
+    lv_color32_t *px = (lv_color32_t *)cl_buf; memset(cl_buf, 0, CL_W * CL_H * 4); const float c = STY_CLOTHES_PX;
+    for (int k = 0; k < (int)(sizeof CLOTHES / sizeof CLOTHES[0]); k++) {
+        const cloth *q = &CLOTHES[k]; if (!on[q->part] || (q->without >= 0 && on[q->without])) continue; const float (*p)[2] = &CLOTH_P[q->at]; const float half = q->w / 2; float x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+        for (int i = 0; i < q->n; i++) { x0 = LV_MIN(x0, p[i][0]); x1 = LV_MAX(x1, p[i][0]); y0 = LV_MIN(y0, p[i][1]); y1 = LV_MAX(y1, p[i][1]); }
+        for (int y = 0; y < CL_H; y++) { const float v = (y + 0.5f - 1) / c + STY_CLOTHES_TOP; if (v < y0 - 0.25f || v > y1 + 0.25f) continue;
+            for (int x = 0; x < CL_W; x++) { const float u = (x + 0.5f - CL_W / 2) / c; if (u < x0 - 0.25f || u > x1 + 0.25f) continue; bool in; float d;
+                if (q->kind == 2) { d = 1e9f; in = false; for (int i = 0; i < q->n; i++) d = LV_MIN(d, hypotf(u - p[i][0], v - p[i][1])); } else d = cloth_far(p, q->n, q->kind == 0, u, v, &in);
+                lv_color32_t *o = &px[y * CL_W + x]; const float fill = q->kind == 0 ? lid_cover((in ? d : -d) * c + 0.5f) : lid_cover((half - d) * c + 0.5f), edge = q->kind == 0 && q->edge >= 0 ? lid_cover((STY_CLOTHES_EDGE / 2 - d) * c + 0.5f) : 0;
+                for (int g = 0; g < 2; g++) { const float a = g ? edge : fill; if (a <= 0) continue; const lv_color_t col = tone[g ? q->edge : q->tone]; const float was = o->alpha / 255.0f, now = a + was * (1 - a), m = a / now;
+                    o->red = (uint8_t)(col.red * m + o->red * (1 - m)); o->green = (uint8_t)(col.green * m + o->green * (1 - m)); o->blue = (uint8_t)(col.blue * m + o->blue * (1 - m)); o->alpha = (uint8_t)lrintf(now * 255); }
+            } }
+    }
+    him_cl = lv_canvas_create(s); lv_canvas_set_buffer(him_cl, cl_buf, CL_W, CL_H, LV_COLOR_FORMAT_ARGB8888); lv_obj_remove_flag(him_cl, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(him_cl, cl_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_set_pos(him_cl, him_x - CL_W / 2, (int)lrintf(him_y0 + face_low() * him_r0 + STY_CLOTHES_GAP + STY_CLOTHES_TOP * c) - 1); lv_obj_move_to_index(him_cl, 0);   /* behind the marbles */
+}
 static void home_logo(lv_obj_t *s, int cx, int cy) {        /* cy: the eyes' middle with nothing over them; with brows or lashes he sits as low as they need */
-    him_off(); face_mood = MOOD_REST; face_now = MOODS[MOOD_REST];   /* one of him at a time */
+    him_undress(); him_off(); face_mood = MOOD_REST; face_now = pose_of(MOOD_REST);   /* one of him at a time */
     him_r0 = (int)LV_MIN(STY_FACE_EYE_PX, STY_FACE_ROOM / (face_top() + face_low())); him_y0 = LV_MAX(cy, (int)lrintf(STY_FACE_TOP_GAP + face_top() * him_r0));
     him_make(s, cx, him_y0, him_r0);
 }
@@ -5440,27 +5495,28 @@ static bool him_says(lv_obj_t *s, const char *t, int mood, float part) {
 }
 static void him_tell(const char *t, int mood) { snprintf(news, sizeof news, "%s", t ? t : ""); news_mood = mood; news_t = lv_tick_get(); }   /* news for Home, said when it opens next */
 static void him_step(uint32_t gone) {
-    const float f = 1 - expf(-(float)gone * STY_FACE_FOLLOW / 1000); float *now = (float *)&face_now; const float *to = (const float *)&MOODS[face_mood]; bool moved = false;
+    const float f = 1 - expf(-(float)gone * STY_FACE_FOLLOW / 1000); float *now = (float *)&face_now; const face_pose want = pose_of(face_mood); const float *to = (const float *)&want; bool moved = false;
     for (int i = 0; i < (int)(sizeof(face_pose) / sizeof(float)); i++) if (now[i] != to[i]) { moved = true; now[i] += (to[i] - now[i]) * f; if (fabsf(to[i] - now[i]) < 0.003f) now[i] = to[i]; }
     if (moved) {
         const float pr = face_now.pr * eye_r; if (lrintf(2 * pr) != lrintf(2 * eye_pr)) for (int e = 0; e < 2; e++) lv_obj_set_size(eye_p[e], (int)lrintf(2 * pr), (int)lrintf(2 * pr));
         eye_pr = pr; face_again();
-    } else if (face_has[F_MOUTH] && face_now.wave > 0.005f) face_again();
+    } else if (face_on(F_MOUTH) && face_now.wave > 0.005f) face_again();
     if (news[0] && mm_items == home_items && mm_scr == lv_obj_get_screen(eye_w[0]) && lv_screen_active() == mm_scr) {
         const float low = STY_FACE_BAR_Y + STY_FACE_BAR_H / 2 + 4; bool free_ = lv_tick_elaps(home_at) > 900 && !mm_saver && !eyes_asleep; for (int i = 0; i < mm_n; i++) if (!mm[i].home && mm[i].y - mm[i].r < low) free_ = false;
         if (!bar_o && lv_tick_elaps(news_t) > 600000) news[0] = 0;   /* no longer news */
         else if (!bar_o) { if (free_) { bar_alone = false; bar_part = -1; if (bar_set(mm_scr, news, STY_FACE_BAR_Y, STY_FACE_BAR_H)) { bar_want = true; bar_at = lv_tick_get(); face_mood = news_mood; } else news[0] = 0; } }
         else if (bar_want && (!free_ || lv_tick_elaps(bar_at) > STY_FACE_BAR_HOLD_MS)) { bar_want = false; face_mood = MOOD_REST; news[0] = 0; }
     }
+    if (him_cl) { const lv_opa_t o = (lv_opa_t)(255 * lid_cover(1 - bar_open * 2)); if (lv_obj_get_style_opa(him_cl, 0) != o) lv_obj_set_style_opa(him_cl, o, 0); }   /* no room for them under the bar */
     if (!bar_o || (bar_want && bar_open == 1)) return;
     bar_open += ((bar_want ? 1 : 0) - bar_open) * (1 - expf(-(float)gone * STY_FACE_BAR_SPEED / 1000)); if (bar_want && bar_open > 0.99f) bar_open = 1;
     if (!bar_want && bar_open < 0.02f) { bar_open = 0; lv_obj_delete(bar_o); lv_obj_delete(bar_l); bar_o = bar_l = NULL; him_put(LCD_R, him_y0, him_r0); return; }
     bar_lay();
 }
 static void face_logo(lv_obj_t *s) {                        /* the Face screen: him as he is set now, in place of the one before */
-    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y);
+    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y); him_dress(s);
 }
-static void face_load(void) { for (int i = 0; i < 4; i++) face_has[i] = setting_int(FACE_KEY[i], face_has[i]) != 0; }
+static void face_load(void) { for (int i = 0; i < F_N; i++) face_set[i] = setting_int(FACE_KEY[i], face_set[i]) != 0; }
 static void screen_home(void) {
     scr_bg = scr_ink = 0;                                  /* home is always in the base pair */
     lv_obj_t *s = new_screen();
@@ -5476,7 +5532,7 @@ static void screen_home(void) {
     home_items[home_n++] = (menu_item){ MENU_DOME_HOME, NULL, 0 };   /* the bottom dome with a message, no button (Ofir 07:28) */
     (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
     marble_menu(s, NULL, home_items, home_n, NULL); home_at = lv_tick_get();
-    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y);                         /* the mark: two eyes (Ofir 00:45) */
+    home_logo(s, LCD_R, (int)STY_FACE_EYE_Y); him_dress(s);           /* the mark: two eyes (Ofir 00:45) */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }

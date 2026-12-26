@@ -394,7 +394,7 @@
       about: { go: 'about' }, classic: { act: classic } }) }),
     display: () => ({ zoom: 1.3, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
-    face: () => ({ zoom: 1.3, title: '', eyes: true, balls: menuBalls('face', {}) }),   // v1.1.414 (Ofir 11:49): he is at the top, so each change shows on him
+    face: () => ({ zoom: 1.45, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416 (Ofir 02:09): one page of check boxes, with him at the top to see each change
     // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), sub: MENU.screens.interaction.sub, balls: menuBalls('interaction', {
       inertia: { note: String(inertia() + 1), act: nextInertia },
@@ -440,7 +440,7 @@
   const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     wheel: { step: WE.step_deg, size: a => wheelSize(a), ink: a => wheelInk(a, WE) }, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
-    dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
+    dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
     home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
@@ -568,11 +568,16 @@
     st.setProperty('--arc-r', ARC.r * R + 'px'); st.setProperty('--arc-h', (1 - ARC.top) * R + 'px');
     st.setProperty('--arc-ico', ARC.arrow_px * 2.8 * q + 'px'); back.querySelector('svg').setAttribute('stroke-width', ARC.arrow_stroke * 24 / (ARC.arrow_px * 2.8));
   }
+  // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3. v1.1.416: a screen with a QR code has all of
+  // the screen's own pixels, once it is there, or the squares of the code would be stretched. The canvas is always a whole number of them
+  function fit(anew) {
+    const own = window.devicePixelRatio || 1, want = cur && cur.code && !grow && !shrink ? own : Math.min(2, own); if (want === DPR && !anew) return;
+    DPR = want; cv.width = Math.ceil(W * DPR - .01); cv.height = Math.ceil(H * DPR - .01); cv.style.width = cv.width / DPR + 'px'; cv.style.height = cv.height / DPR + 'px';
+  }
+  const atRest = () => !grow && !shrink && !zAnim && !springBack && !pinch && intro >= 1;   // nothing is zooming
   function size() {
     if (!root) return;
-    // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3
-    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    W = innerWidth; H = innerHeight; fit(true);
     unit = Math.min(W, 480, H * .62);
     const z = cur ? cur.zoom : 1.2; Dto = Dmax(z); D = Dto; Dfrom = Dto; zt = 1; layoutEditor();
   }
@@ -695,6 +700,7 @@
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = b.label; h.onclick = () => press(b); b.el = h; hits.append(h); }
     if (cur && cur.arcGo) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = cur.arcGo.word; h.onclick = () => cur.arcGo.act(); hits.append(h); }
+    atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelectorAll('[role=checkbox]')[i]; if (q) q.focus(); }; h.onfocus = () => { atCheck = i + 1; }; h.onblur = () => { atCheck = 0; }; hits.append(h); });
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
@@ -903,11 +909,29 @@
     if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = 2.5 + Math.random() * 4; }
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
+  const him_k = () => cur.checks ? D / 360 : k();   // on the Face page he is as big as on the puck, for the circle's size
+  function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
+    const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), kk = him_k(), at = HE.place(h, kk), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
+    x.globalAlpha = a0 * (1 - him.open * 2); HE.dress(x, cx, top + at.y + HE.bottom(h) * at.e + HE.CL.gap * kk, HE.CL.px * kk, on, ink, dark, circGrad); x.globalAlpha = a0;
+  }
+  // a page of check boxes: shared/styles.js checks, its rows from shared/menu.js
+  const CK = window.SHARED_STYLES.checks;
+  function checkAt(i, n) { const R = D / 2, per = Math.ceil(n / CK.cols), col = Math.floor(i / per); return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + (i % per) * CK.row) * R, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
+  function checkFlip(c) { putSet(c.key, getSet(c.key) === 1 ? 0 : 1); paintHits(); say(c.label + (getSet(c.key) === 1 ? ' on' : ' off')); }
+  function drawChecks(INK) {
+    const [page] = pairOf(tints[stack.length - 1]), b = CK.box * k(); x.save(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
+    cur.checks.forEach((c, i) => { const q = checkAt(i, cur.checks.length), on = getSet(c.key) === 1; x.beginPath(); x.roundRect(q.x, q.y - b / 2, b, b, CK.radius * k()); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * k(); x.stroke();
+      if (on) { x.fill(); x.beginPath(); CK.mark.forEach(([u, v], j) => x[j ? 'lineTo' : 'moveTo'](q.x + b / 2 + u * b, q.y + v * b)); x.strokeStyle = page; x.lineWidth = CK.line * 1.25 * k(); x.stroke(); }
+      if (atCheck === i + 1) { x.beginPath(); x.roundRect(q.x - 6 * k(), q.y - b / 2 - 6 * k(), q.w - 6 * k(), b + 12 * k(), 10 * k()); x.strokeStyle = INK; x.lineWidth = 2 * k(); x.stroke(); }
+      x.fillStyle = INK; x.font = font('500', CK.label_px); x.fillText(c.label, q.x + b + CK.gap * k(), q.y); }); x.restore();
+  }
+  let atCheck = 0;
+  const grabCheck = (a, c) => { const n = cur.checks.length, i = cur.checks.findIndex((_, j) => { const q = checkAt(j, n); return a > q.x - 10 * k() && a < q.x + q.w - 6 * k() && Math.abs(c - q.y) < q.h / 2; }); return i < 0 ? null : { move() {}, up(d, e, lost) { if (!lost) checkFlip(cur.checks[i]); } }; };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms)));
     const t = Math.max(eyeSleep, blinkNow());
-    const h = HE.has(), at = HE.place(h, k()), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
+    const h = HE.has(), at = HE.place(h, him_k()), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
     if (him.open > .004 && him.news) { const y = HE.BAR.y * k(), hh = HE.BAR.h * k(); if (HE.bar(x, cx, top + y, hh, k(), him.open, { e: at.e, y: top + at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, -1, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
     HE.draw(x, cx, top + at.y, at.e, p, h, ink, dark, circGrad);
   }
@@ -943,7 +967,7 @@
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
   function draw() {
-    x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, H);
+    fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, s = intro < 1 ? .15 + .85 * ease(intro) : 1, R = D / 2 * s, top = cy - R;
     // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
     // v1.0.345 (Ofir 02:41): opening a screen is a camera zoom: everything grows together, centred on the tapped marble,
@@ -969,7 +993,7 @@
     const a = Math.min(1, zt * 1.5); x.globalAlpha = a;
     const hp = cur.mood && HE.place(HE.has(), k()), drop = hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0;   // with his face over the title, the title and what follows move down
     const ty = top + (cur.eyes ? 76 : 44) * k() + drop;
-    if ((cur.eyes || cur.mood) && !calm) lookStep(lastDt, cx, top + HE.place(HE.has(), k()).y);   // the eyes themselves are drawn after the marbles, below
+    if ((cur.eyes || cur.mood) && !calm) lookStep(lastDt, cx, top + HE.place(HE.has(), him_k()).y);   // the eyes themselves are drawn after the marbles, below
     // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes;
@@ -992,6 +1016,7 @@
     }
     if (cur.foot) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of wrap(cur.foot, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
+    if (cur.checks) drawChecks(INK); if (cur.eyes) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop); x.restore(); } if (cur.says) cur.says(cy); drawSays(cx, cy);
     x.globalAlpha = 1;
     const P = pal(), sc = th2 ? th2.c : -1;

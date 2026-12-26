@@ -7,8 +7,9 @@ window.CIRCLE_FACE = api => {
   const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
-  const MOODS = F.moods, BAR = F.bar, mood = n => ({ ...REST, ...(MOODS[n] || {}) });
-  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
+  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.on('smile') ? F.smile : {}), ...(MOODS[n] || {}) });
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') || api.on('smile') });
+  const wears = () => ['shirt', 'tie', 'jacket'].filter(q => api.on(q));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits
   function place(h, k) { const e = Math.min(F.eye_px, F.room / (top(h) + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + top(h) * e) * k }; }
@@ -63,8 +64,22 @@ window.CIRCLE_FACE = api => {
     draw(x, L + fw / 2 + mx(3, 4, open) * k, my - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back);
     if (!from) x.restore(); return true;
   }
+  /* What he wears (shared/styles.js clothes): cx, y: his neck; c: one unit; ink: the eyes' colour, dark: the page's, back: the page's own fill there */
+  const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
+  function dress(x, cx, y, c, on, ink, dark, back) {
+    const L = light(ink) > light(dark), tone = { light: L ? ink : back || dark, dark: L ? back || dark : ink }; tone.tie = on.includes('shirt') ? tone.dark : ink; tone.tie_line = on.includes('shirt') ? tone.light : back || dark;
+    x.save(); x.lineCap = x.lineJoin = 'round';
+    for (const l of CL.layers) { if (!on.includes(l.part) || on.includes(l.without)) continue; const flip = l.pts.map(([u, v]) => [-u, v]);
+      for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
+        x.fillStyle = x.strokeStyle = tone[l.tone];
+        if (l.kind === 'dots') { for (const [u, v] of pts) { x.beginPath(); x.arc(cx + u * c, y + v * c, l.w / 2 * c, 0, TAU); x.fill(); } continue; }
+        x.beginPath(); pts.forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](cx + u * c, y + v * c)); if (l.kind === 'line') { x.lineWidth = l.w * c; x.stroke(); continue; }
+        x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = CL.edge * c; x.stroke(); }
+      } }
+    x.restore();
+  }
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, place, bar, barFits, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, place, wears, dress, CL, bar, barFits, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

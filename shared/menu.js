@@ -822,87 +822,39 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: he is at the top of the screen, so each change shows on him (Ofir 2026-12-25 11:49: 'Can we kind of give him optionally like in the settings mouth and nose and eyes and eyebrows')",
-   "items": [
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Two columns, the first half on the left",
+   "checks": [
     {
-     "id": "brow",
-     "label": "Eyebrows",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "brow",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
+     "key": "brow",
+     "label": "Eyebrows"
     },
     {
-     "id": "lash",
-     "label": "Eyelashes",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "lash",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
+     "key": "lash",
+     "label": "Eyelashes"
     },
     {
-     "id": "mouth",
-     "label": "Mouth",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 52,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "mouth",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
+     "key": "nose",
+     "label": "Nose"
     },
     {
-     "id": "nose",
-     "label": "Nose",
-     "look": [
-      "Sage",
-      true
-     ],
-     "r": 48,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "nose",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
+     "key": "mouth",
+     "label": "Mouth"
+    },
+    {
+     "key": "smile",
+     "label": "Smile"
+    },
+    {
+     "key": "shirt",
+     "label": "Shirt"
+    },
+    {
+     "key": "tie",
+     "label": "Tie"
+    },
+    {
+     "key": "jacket",
+     "label": "Jacket"
     }
    ]
   },

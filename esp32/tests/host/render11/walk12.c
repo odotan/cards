@@ -95,7 +95,7 @@ int main(void) {
     static lv_color_t buf[360 * 360]; lv_display_t *d = lv_display_create(360, 360); lv_display_set_flush_cb(d, flush);
     lv_display_set_buffers(d, buf, NULL, sizeof buf, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_indev_t *in = lv_indev_create(); lv_indev_set_type(in, LV_INDEV_TYPE_POINTER); lv_indev_set_read_cb(in, fake_read);
-    ui_start(); if (getenv("ALLFACE")) for (int q = 0; q < 4; q++) face_has[q] = 1; if (getenv("FLAT")) flat = 1; run(6000);
+    ui_start(); if (getenv("ALLFACE")) for (int q = 0; q < F_N; q++) face_set[q] = 1; if (getenv("FLAT")) flat = 1; run(6000);
     char path[8][48];
     printf("-- no seed\n"); walk(path, 0);
     printf("-- a seed kept\n"); load_seed(TW, ""); seed_n_save = seen_n; walk(path, 0);

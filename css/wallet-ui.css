@@ -34,7 +34,6 @@
 #w_sheet .w_icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; }
 #w_sheet .w_icon:active { background: #00000014; }
 #w_sheet .w_qr { align-self: center; width: min(240px, 70vw); aspect-ratio: 1; padding: 10px; border-radius: 16px; background: var(--w-ink); color: var(--w-paper); box-sizing: border-box; }
-#w_sheet .w_qr svg { display: block; width: 100%; height: 100%; }
 #w_sheet .w_addrRow { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
 #w_sheet .w_balance { font-size: 17px; font-weight: 700; text-align: center; min-height: 0; }
 #w_sheet .w_balance:empty { display: none; }
