@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.470 (2026-12-26)
+
+He wakes up in the web app too, as on Jonemo.
+
+- When the screen has gone dark during his show, a touch on Home wakes him up: his eyes open one after the other. After a minute or more in the dark he is tired, and yawns and stretches first. Another touch and he is awake at once.
+- The code of the old screensaver, the bouncing circles, is gone. Nothing else looks or moves differently.
+- The big and the small Jonemo stay on 1.1.469.
+
 ## v1.1.469 (2026-12-26)
 
 The big Jonemo updates itself over Wi-Fi: join your Wi-Fi once under Settings > Update software, and new versions come while it rests. More in esp32/CHANGELOG.md. The web app itself is as in 1.1.468.

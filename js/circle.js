@@ -95,18 +95,7 @@
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
   // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
   // Any touch wakes them, and that touch only wakes.
-  // v1.1.404 (Ofir 09:44): the screensaver, as on the puck, from shared/styles.js saver: the eyes shut, then the screen's marbles
-  // bounce round; a touch only wakes, they slow down and sink to the bottom. saver: 0 none, 1 bouncing, 2 sinking
-  let saver = 0, saverT = 0, kicked = 0, pace = 1, knocks = 0, often = 0;   // pace: how fast the screensaver's world runs; knocks: marble against marble; often: knocks a marble gets in a second of that world
   const onCode = () => !!(cur && cur.code) || !!document.querySelector('.w_qr') || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
-  const saverCan = () => !calm && !film && !arr && !drag && !custom && zt >= 1 && cur && !onCode() && !document.querySelector('#w_sheet') && stack[stack.length - 1] !== 'scan' && balls.filter(b => loose(b) || b.rim).length > 1 && !balls.some(b => b.g);
-  function saverRun(M, R, dt, g) {   // before the frame's steps: tossed up in turn, or slowing down
-    const t = saverT * 1000;
-    if (saver === 1) {
-      if (!kicked) for (const b of M) b.vx = b.vy = 0;
-      for (; kicked < M.length && t > LID.sleep_ms + kicked * SA.kick_gap_ms; kicked++) { const b = M[kicked], a = (Math.random() * 2 - 1) * SA.side, v = Math.sqrt(2 * g * SA.lift * R); b.vx = v * Math.sin(a); b.vy = -v * Math.cos(a); }
-    } else if (t < SA.slow_ms) { const f = Math.exp(-SA.slow_rate * dt); for (const b of M) if (!still(b) && !b.thrown) { b.vx *= f; b.vy *= f; } }
-  }
   /* v1.1.429 (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"; 10:55: "as soon as I can see him dancing"):
      the screensaver is his show, js/circle-show.js, over the screen that is up, which stays as it is under it. A tap on his eyes on Home starts it where he puts his
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
@@ -132,14 +121,15 @@
     const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
     const on = at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u);
     if (on) { light.keep(!light.kept); say(light.kept ? 'The lights stay on until the show ends' : 'The lights go off as usual'); light.offer = true; show.nod(); show.glance(0, 120); return; }
-    if (light.touch() === 'offer') show.glance(0, 120); else showEnd();
+    if (play.waking) { showEnd(); return; } const dark = light.dark, does = light.touch();   // a touch while he wakes up: he is awake at once
+    if (does === 'offer') show.glance(0, 120); else if (does === 'wake' && stack.length === 1) { play.waking = true; show.wake(dark >= 60); } else showEnd();   // on Home he wakes up, tired after a long time in the dark, as on the device
   }
   function showStep(raw) {
     const { show, light, lamp } = play; if (film || !visible() || !cur) { play = null; awake(false); return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; awake(false); return; } }
     else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
     awake(!play.out && light.kept); light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } lamp.step(Math.min(.05, raw));
-    if (!play.out && !light.playing && light.level < 2) { showEnd(); return; } asleep = play.out ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
+    if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = play.out ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
   }
   function showGround(n) {   // the page alone, as this screen has it, with nothing on it
     if (play.ground && play.ground.width === n) return play.ground; const c = play.ground = canvas(), was = x, g0 = circGrad, glass = GLASS, own = pairOf(tints[stack.length - 1])[0]; c.width = c.height = n; x = c.getContext('2d');
@@ -158,8 +148,7 @@
   }
   function lampDraw(cx, cy, R) { if (!play) return; x.save(); x.globalAlpha = play.f; x.translate(cx, cy); x.scale(R / 180, R / 180); play.lamp.draw(x); x.restore(); }   // over the dimming
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
-  const saverG = () => saver !== 2 ? 1 : Math.max(0, Math.min(1, (saverT * 1000 - SA.slow_ms) / SA.sink_ramp_ms));   // how much of gravity there is
-  let idle = 0, asleep = 0, wokeAt = 0, held = false, waking = false;   // held: the light came back and the screensaver goes on; waking: the press going on now only wakes
+  let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
   // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
@@ -170,8 +159,7 @@
     idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
     if (press || dark) wokeAt = performance.now();
     if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
-    if (saver === 1 && (dark || (held && !press))) { held = true; asleep = 1; return; }
-    asleep = 0; held = false; if (saver === 1 && cur.map) { saver = 0; glideHome(MAP.M.home_ms); } else if (saver === 1) { saver = 2; saverT = 0; settled = 0; for (const b of balls) { b.vx *= pace; b.vy *= pace; } }
+    asleep = 0;
   }
   // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
   function sleepTick(dt) {
@@ -180,8 +168,8 @@
     // v1.1.411 (Ofir 11:28): each time counts from the last touch on its own, in any order, the lowest first; while a QR code
     // is on the screen none of them happens before Show QR's seconds (shared/settings.js sleep_s to qr_s). 0 is Off
     const hold = onCode() && getSet('qr_on') === 1 ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
-    const nap = due('sleep_s', 'dim_on'), lvl = due('off_s', 'off_on') ? 3 : due('dim_s') ? 2 : nap || (held = held && saver === 1) ? 1 : 0;
-    asleep = lvl; if (saver) saverT += dt;
+    const nap = due('sleep_s', 'dim_on'), lvl = due('off_s', 'off_on') ? 3 : due('dim_s') ? 2 : nap ? 1 : 0;
+    asleep = lvl;
     if (nap && lvl < 3 && !calm && showCan()) showStart();
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
@@ -759,7 +747,7 @@
     if (!restore && stack[stack.length - 1] === 'wallet' && stack.length > 2) { const n = stack.length - 2; stack.splice(1, n); tints.splice(1, n); saved.splice(1, n); }   // v1.1.440 (Ofir 2026-12-26 10:04: "it didn't end the flow"): an open wallet is the end of making or bringing one: from there Back goes Home, never into the making
     cur = S[stack[stack.length - 1]](); arcAt(); age = 0; custom = null; if (!restore) RO.reset(); seenLive = cur.live ? cur.live() : null; layFields(true);
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
-    Dto = sizeOf(cur); Dfrom = film || !D ? Dto : D; if (film) D = Dto; zt = film ? 1 : 0; lastEntry = restore ? 'keep' : how !== 'intro' && !calm ? 'pop' : 'drop'; arr = null; saver = 0; putBalls(restore);
+    Dto = sizeOf(cur); Dfrom = film || !D ? Dto : D; if (film) D = Dto; zt = film ? 1 : 0; lastEntry = restore ? 'keep' : how !== 'intro' && !calm ? 'pop' : 'drop'; arr = null; putBalls(restore);
     // v1.1.426: with no way there, as when the app opens, the circles at the edge push in, each from its own side, and the ones inside drop in and settle
     // (js/circle-map.js); on a page the marbles pop out where they rest (Ofir 2026-12-25 04:21)
     if (!film && !calm) { arr = { t: 0, falling: !!cur.map }; let n = 0; if (!cur.map) for (const b of balls) if (!b.back) { b.vx = b.vy = 0; b.in = b.sleep = true; b.pop = -.04 - n++ * .055; } arriveStep(0); }
@@ -881,9 +869,8 @@
      rule and the numbers, and the puck's mm_tick does the same: one gravity from the moment you let go, bounces that give back
      Elasticity of the height, and a throw that may fly out past any side and always comes back. */
   const MO = Object.assign({ throw_real: 6.3, throw_hard: 30, throw_max: 17, rest_hop: .06, rest_drag: 2.5, still: .009, settle_falls: [2, 3], settle_drag: [2.5, 7], break_out: .6, out_below: .35, glide_s: .45, glide_per_speed: .085, glide_max_s: 1.1, glide_by_inertia: [.5, .75, 1, 1.4, 2] }, ST.motion || {});
-  const SA = Object.assign({ kick_gap_ms: 180, lift: 2, side: 1.2, pull: 4, hits_every_s: 2.6, pace_start: .16, pace: [.012, .4], slow_ms: 600, slow_rate: 5, sink_ramp_ms: 500 }, ST.saver || {});
   let hurry = false, settled = 0, layN = 0, layT = 0, E0 = NaN;   // seconds since something last landed or was let go; the energy to keep at Elasticity 1
-  const loose = b => !b.back && !b.fix && !b.bounce && (!b.rim || !!b.free);
+  const loose = b => !b.back && !b.fix && !b.bounce && !b.rim;
   const eased = v => v <= MO.throw_real ? v : Math.min(MO.throw_max, MO.throw_real * Math.pow(v / MO.throw_real, Math.log(MO.throw_max / MO.throw_real) / Math.log(MO.throw_hard / MO.throw_real)));   // a finger's speed to a marble's, shared/styles.js motion
   // The marble on Gravity, Fall time and Elasticity: it drops from the top after every change, and on a tap, so the change is seen at once (Ofir 10:46). It can be thrown too
   /* Settings > Interaction (Ofir 2026-12-26 09:05, 09:06): balls that fall behind the numbers as the four numbers say: one at each side when it opens, one for every
@@ -936,26 +923,23 @@
     const M = balls.filter(b => loose(b) && !b.eaten);
     if (!M.some(b => !b.sleep || dragged(b)) && !balls.some(b => b.back && b.rise < 1)) return;   // all at rest: nothing to do until something moves one
     for (const b of M) { b.sleep = false; b.lay = false; }
-    if (saver === 1) dt *= pace;
-    const subs = Math.max(1, Math.ceil(dt * 1000)), h = dt / subs, ever = saver === 1 || (!hurry && elastic() >= 1), g = (hurry ? 278 : saver === 1 ? SA.pull : gravity() * saverG()) * R, e = saver === 1 ? 1 : hurry ? .72 : Math.sqrt(elastic());
-    if (saver) saverRun(M, R, dt, g);
+    const subs = Math.max(1, Math.ceil(dt * 1000)), h = dt / subs, ever = !hurry && elastic() >= 1, g = (hurry ? 278 : gravity()) * R, e = hurry ? .72 : Math.sqrt(elastic());
     const busy = M.some(b => dragged(b) || b.thrown); settled += dt;
-    const T = fall(), late = settled / T, slow = 2.5 * g * h + Math.sqrt(2 * g * MO.rest_hop * R), calmer = busy || hurry || (saver === 2 && saverT * 1000 < SA.slow_ms) || late < MO.settle_falls[0] ? 0 : MO.settle_drag[late < MO.settle_falls[1] ? 0 : 1];
+    const T = fall(), late = settled / T, slow = 2.5 * g * h + Math.sqrt(2 * g * MO.rest_hop * R), calmer = busy || hurry || late < MO.settle_falls[0] ? 0 : MO.settle_drag[late < MO.settle_falls[1] ? 0 : 1];
     // a slow world comes to rest slower too, or a marble would stop halfway down a slope
     const roll = ever ? 1 : Math.exp(-(MO.rest_drag + calmer) / (hurry ? .5 : T) * h), slide = ever ? 1 : Math.exp(-SH().inertia.drag[inertia()] * h);
     for (let n = 0; n < subs; n++) one(h, cx, cy, R, M, tun, g, e, ever, slow, roll, slide);
-    if (saver === 1 && kicked >= M.length && dt > 0) { often += (knocks / M.length / dt - often) * Math.min(1, dt / 4); pace = Math.max(SA.pace[0], Math.min(SA.pace[1], 1 / (SA.hits_every_s * Math.max(.01, often)))); } knocks = 0;
     if (ever) {   // nothing is lost at 1: the small steps and the pushing apart would add or lose a little, so the speeds are set right
-      const hold = drag || film || (saver === 1 && kicked < M.length) || M.some(b => b.out || !b.in) || balls.some(b => b.back && b.rise < 1); let ke = 0, pe = 0;
+      const hold = drag || film || M.some(b => b.out || !b.in) || balls.some(b => b.back && b.rise < 1); let ke = 0, pe = 0;
       for (const b of M) { const m = b.r * b.r / 2000; ke += m * (b.vx * b.vx + b.vy * b.vy) / 2; pe -= m * g * b.y; }
       if (hold) E0 = NaN; else if (isNaN(E0)) E0 = ke + pe; else if (ke > 0 && E0 > pe) { const f = Math.max(.9, Math.min(1.1, Math.sqrt((E0 - pe) / ke))); for (const b of M) { b.vx *= f; b.vy *= f; } }
     } else E0 = NaN;
-    if (saver === 1 || busy || drag || film || !M.every(b => b.lay)) { layT = 0; layN = 0; for (const b of M) { b.ax = b.x; b.ay = b.y; } return; }   // one in the air is never stopped
+    if (busy || drag || film || !M.every(b => b.lay)) { layT = 0; layN = 0; for (const b of M) { b.ax = b.x; b.ay = b.y; } return; }   // one in the air is never stopped
     layT += dt;   // nobody has moved a pixel in 0.4 seconds, or all are as good as still: at rest
     let en = 0; for (const b of M) en += b.vx * b.vx + b.vy * b.vy; layN = en < 16 * k() * k() * M.length ? layN + dt : 0;
     let rest = layN > .33 || (!ever && settled > 8 * Math.max(1, T));
     if (layT >= .4) { if (M.every(b => Math.abs(b.x - b.ax) + Math.abs(b.y - b.ay) <= (!ever && late > MO.settle_falls[0] ? MO.still * R : k()))) rest = true; layT = 0; for (const b of M) { b.ax = b.x; b.ay = b.y; } }
-    if (rest) { saver = 0; E0 = NaN; layT = layN = 0; for (const b of M) { b.vx = b.vy = 0; b.sleep = true; } }
+    if (rest) { E0 = NaN; layT = layN = 0; for (const b of M) { b.vx = b.vy = 0; b.sleep = true; } }
   }
   function one(h, cx, cy, R, M, tun, g, e, ever, slow, roll, slide) {
     for (const b of M) {
@@ -994,7 +978,6 @@
       const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny, rest = -rv <= slow; if (rest) a.touch = c.touch = a.lay = c.lay = true;
       let o = m - d; if (!fa && !fc) o = Math.max(0, o - .3 * k()) * .8;   // a hair of overlap is left, and the rest let out softly: no trembling
       a.x -= nx * o * mc / tot; a.y -= ny * o * mc / tot; c.x += nx * o * ma / tot; c.y += ny * o * ma / tot;
-      if (rv < 0 && loose(a) && loose(c)) knocks += 2;
       if (rv < 0) { const q = -(1 + (rest && !ever ? 0 : e)) * rv / (1 / ma + 1 / mc); if (!fa) { a.vx -= q * nx / ma; a.vy -= q * ny / ma; } if (!fc) { c.vx += q * nx / mc; c.vy += q * ny / mc; } }
     }
   }
@@ -1049,38 +1032,35 @@
     if (lay !== was && !arr && !film) glideHome(EDGE_S * 1000);
   }
   function glideHome(ms) {
-    for (const b of balls) if (!b.back && !b.eaten) { const swap = !!b.free; b.free = b.thrown = b.mayOut = b.out = false; b.glide = b.vx = b.vy = 0; if (ms && !calm) b.g = { x: b.x, y: b.y, r: b.r, to: [b.sx, b.sy, b.sr], t: 0, ms, swap }; else { b.x = b.sx; b.y = b.sy; b.r = b.sr; b.g = null; b.in = b.sleep = true; } }
+    for (const b of balls) if (!b.back && !b.eaten) { b.thrown = b.mayOut = b.out = false; b.glide = b.vx = b.vy = 0; if (ms && !calm) b.g = { x: b.x, y: b.y, r: b.r, to: [b.sx, b.sy, b.sr], t: 0, ms }; else { b.x = b.sx; b.y = b.sy; b.r = b.sr; b.g = null; b.in = b.sleep = true; } }
   }
   let moved = false;   // a circle was thrown: should one of them come to rest on the screen's name, they all go back to their places
   function tidy() {
-    if (moved && cur && !cur.map && !cur.drops && !drag && !film && !arr && !saver && !balls.some(b => b.g || !b.back && !b.bounce && !b.sleep)) { moved = false; if (onText(textBoxes())) for (const b of balls) if (b.rest) b.g = { x: b.x, y: b.y, r: b.r, to: b.rest, t: 0, ms: calm ? 1 : MAP.M.home_ms }; return; }   // on a page too: back to where they came to rest at first
-    if (!moved || drag || film || arr || saver || balls.some(b => b.eaten || !b.back && !b.rim && !b.sleep)) return; moved = false; const T = cur.map && lay && lay.head.title; if (!T) return; const R = D / 2, q = eachWord(T, R);
+    if (moved && cur && !cur.map && !cur.drops && !drag && !film && !arr && !balls.some(b => b.g || !b.back && !b.bounce && !b.sleep)) { moved = false; if (onText(textBoxes())) for (const b of balls) if (b.rest) b.g = { x: b.x, y: b.y, r: b.r, to: b.rest, t: 0, ms: calm ? 1 : MAP.M.home_ms }; return; }   // on a page too: back to where they came to rest at first
+    if (!moved || drag || film || arr || balls.some(b => b.eaten || !b.back && !b.rim && !b.sleep)) return; moved = false; const T = cur.map && lay && lay.head.title; if (!T) return; const R = D / 2, q = eachWord(T, R);
     const on = b => q.at.some(([w, X, Y]) => { const l = bold(w, T.px) * R / 2, wx = W / 2 + (q.x + X * q.px) * R, wy = H / 2 + (q.y + Y * q.px) * R; return Math.hypot(Math.max(0, Math.abs(b.x - wx) - l), b.y - wy) < b.r; }); if (balls.some(b => !b.back && !b.rim && on(b))) glideHome(MAP.M.home_ms);
-  }
-  function letGo() {   // for the screensaver the circles at the edge let go of it, and shrink to play with the others
-    const R = D / 2; for (const b of balls) if (b.rim && !b.free && !b.above) { const r = Math.min(b.sr, MAP.M.saver_r * R), X = b.x - W / 2, Y = b.y - H / 2, m = (R - r - 2 * MAP.M.fall.gap * R) / Math.hypot(X, Y); b.free = true; b.g = { x: b.x, y: b.y, r: b.r, to: [W / 2 + X * m, H / 2 + Y * m, r], t: 0, ms: MAP.M.home_ms, swap: true }; }
   }
   function glideStep(raw) {
     const cx = W / 2, cy = H / 2; for (const b of balls) if (b.g) {
       const g = b.g, [X, Y, r] = g.to; g.t = Math.min(1, g.t + raw * 1000 / g.ms); const e = MAP.soft(g.t), d0 = Math.hypot(g.x - cx, g.y - cy), d1 = Math.hypot(X - cx, Y - cy);
       if (b.rim && Math.min(d0, d1) > .4 * D / 2) { const a0 = Math.atan2(g.y - cy, g.x - cx), t = Math.atan2(Y - cy, X - cx) - a0, a = a0 + Math.atan2(Math.sin(t), Math.cos(t)) * e, d = d0 + (d1 - d0) * e; b.x = cx + Math.cos(a) * d; b.y = cy + Math.sin(a) * d; }   // one at the edge goes along the rim
       else { b.x = g.x + (X - g.x) * e; b.y = g.y + (Y - g.y) * e; }
-      b.r = g.r + (r - g.r) * e; if (g.t >= 1) { b.g = null; b.in = true; b.sleep = !saver; b.vx = b.vy = 0; settled = 0; }
+      b.r = g.r + (r - g.r) * e; if (g.t >= 1) { b.g = null; b.in = true; b.sleep = true; b.vx = b.vy = 0; settled = 0; }
     }
   }
   // ---------- words on circles ----------
   function setRows(q, X, Y, R, ink, up) {   // q: { px, rows, x, y }, its middle in radii from X, Y; up: in capitals, as a circle's name may be
     x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; caps(up && capsOn()); x.font = font('600', q.px); q.rows.forEach((t, i) => x.fillText(t, X + q.x * R, Y + q.y * R + (i - (q.rows.length - 1) / 2) * MAP.LINE * q.px * k())); caps(false);
   }
-  function saysOf(b, free = !!b.free) {   // the words of a circle on this screen; again when what it is set to changes. free: off the edge, for the screensaver
-    const key = [b.label, b.note, capsOn()].join(), at = b.rim && !free ? 'edge_says' : 'says'; if (b[at] && b[at].key === key) return b[at]; const R = Dto / 2, i = balls.filter(q => !q.back && !q.eaten).indexOf(b);
+  function saysOf(b) {   // the words of a circle on this screen; again when what it is set to changes.
+    const key = [b.label, b.note, capsOn()].join(), at = b.rim ? 'edge_says' : 'says'; if (b[at] && b[at].key === key) return b[at]; const R = Dto / 2, i = balls.filter(q => !q.back && !q.eaten).indexOf(b);
     if (at === 'edge_says') return b.edge_says = { key, of: b.sr, ...lay.words[i], sign: b.sign };
-    const r = b.rim ? Math.min(b.sr, MAP.M.saver_r * R) : b.sr, q = insideWords(b).fit(r / R), n = q.rows.length; return b.says = { key, of: r, px: q.px, rows: q.rows, x: 0, y: (q.y[0] + q.y[n - 1]) / 2, notes: q.notes, noteY: q.y.slice(n), sign: b.sign };
+    const r = b.sr, q = insideWords(b).fit(r / R), n = q.rows.length; return b.says = { key, of: r, px: q.px, rows: q.rows, x: 0, y: (q.y[0] + q.y[n - 1]) / 2, notes: q.notes, noteY: q.y.slice(n), sign: b.sign };
   }
   function sayOn(b, ink) {
     if (b.above) { const y = b.y + b.r - (b.y + b.r - (H / 2 - D / 2)) / 2, h = b.near || 0; if (h < .5) inArc(b.label, b.x, y, ink, 1 - 2 * h); else inArc(cur.hole.word, b.x, y, ink, 2 * h - 1); return; }
     if (b.g && b.g.born) { const a1 = x.globalAlpha; x.globalAlpha = a1 * MAP.soft((b.g.t - .15) / .5); const g = b.g; b.g = null; sayOn(b, ink); b.g = g; x.globalAlpha = a1; return; }   // out of the opening's balls their names come softly
-    const t = b.g && b.g.swap && b.rim ? b.g.t : -1, q = saysOf(b, t < 0 ? !!b.free : b.free ? t > .5 : t < .5), s = b.r / q.of, R = D / 2, bend = Math.abs(s - 1) > .004, a0 = x.globalAlpha; if (t >= 0) x.globalAlpha = a0 * Math.abs(1 - 2 * t); if (bend) { x.save(); x.translate(b.x, b.y); x.scale(s, s); x.translate(-b.x, -b.y); }   // letting go of the edge, or coming back to it, its words change their place while they can't be seen
+    const q = saysOf(b), s = b.r / q.of, R = D / 2, bend = Math.abs(s - 1) > .004, a0 = x.globalAlpha; if (bend) { x.save(); x.translate(b.x, b.y); x.scale(s, s); x.translate(-b.x, -b.y); }
     setRows(q, b.x, b.y, R, ink, true); if (q.notes && q.notes.length) noteOn(q, b.x, b.y, R, ink, 1); if (bend) x.restore(); x.globalAlpha = a0;
   }
   function noteOn(q, X, Y, R, ink, a) { if (q.sign) { modeSign(X + (q.x || 0) * R, Y + q.noteY[0] * R, ink, a); return; } const a0 = x.globalAlpha; x.globalAlpha = a0 * a * (STM.state_ink || .75); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', q.px > 14 ? 12 : 11); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
@@ -1235,7 +1215,7 @@
     if (b && b.back) { if (arc && home > .1) got = arc; }
     else {
       if (home > most) { most = home; got = arc; }
-      for (const q of balls) if (q.rim && !q.free && q.go) { const X = W / 2 - q.x, Y = H / 2 - q.y, d = (ux * X + uy * Y) / Math.hypot(X, Y); if (q === b && d > .35) { if (got !== arc || !arc || home <= d) { got = q; break; } } else if (d > most) { most = d; got = q; } }
+      for (const q of balls) if (q.rim && q.go) { const X = W / 2 - q.x, Y = H / 2 - q.y, d = (ux * X + uy * Y) / Math.hypot(X, Y); if (q === b && d > .35) { if (got !== arc || !arc || home <= d) { got = q; break; } } else if (d > most) { most = d; got = q; } }
     }
     if (!got) return false; if (calm) { drag = down = blank = null; press(got); return true; }
     const X = got.back ? 0 : W / 2 - got.x, Y = got.back ? -1 : H / 2 - got.y, l = Math.hypot(X, Y); if (arr) arriveEnd();
@@ -1378,7 +1358,7 @@
   const HOVER = window.CIRCLE_HOVER, hv = { at: null, x: 0, y: 0, r: 0, a: 0, id: null, t: 0, c: null };
   const hvOwn = () => !!(cur.live_color || cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
   function hvPlace(now) {   // of the screen up now; its circles count where they come to rest
-    const R = D / 2, cx = W / 2, cy = H / 2, u = 180 / R, L = balls.filter(b => !b.back && !b.demo && !b.eaten), at = b => cur.map && b.sx !== undefined && !b.free ? [b.sx, b.sy, b.sr] : [b.x, b.y, b.r], was = x, dt = lastDt, g0 = circGrad, glass = GLASS;
+    const R = D / 2, cx = W / 2, cy = H / 2, u = 180 / R, L = balls.filter(b => !b.back && !b.demo && !b.eaten), at = b => cur.map && b.sx !== undefined ? [b.sx, b.sy, b.sr] : [b.x, b.y, b.r], was = x, dt = lastDt, g0 = circGrad, glass = GLASS;
     const seen = HOVER.look((g, n) => { x = g; lastDt = 0; try {
       g.setTransform(n / D, 0, 0, n / D, (R - cx) * n / D, (R - cy) * n / D); if (cur.codeBox) { const [mid, , half] = cur.codeBox; g.fillRect(cx - half * R, cy + (mid - half) * R, 2 * half * R, 2 * half * R); } if (cur.wheelBox) { const [y, h] = cur.wheelBox; g.fillRect(cx - .3 * R, cy + (y - h) * R, .6 * R, 2 * h * R); } drawInside(cx, cy, R, 1, []);
       for (const b of L) { const q = [b.x, b.y, b.r]; [b.x, b.y, b.r] = at(b); if (b.icon) face(b, b.r, '#000000'); else label(b, b.r, '#000000'); [b.x, b.y, b.r] = q; }
@@ -1553,7 +1533,7 @@
       const ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
       const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
-      if (b.rim && !b.free && !b.g) {   // one that peeks in from the edge: it goes on past it, and has an arc's rounded edge
+      if (b.rim && !b.g) {   // one that peeks in from the edge: it goes on past it, and has an arc's rounded edge
         x.save(); toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; } x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = domeOf() ? paper : ballFill(x, b.x, b.y, b.r, paper); x.fill(); x.shadowColor = 'transparent';
         if (domeOf()) window.CIRCLE_DOME.edge(x, b.x, b.y, b.r, paper, domeOf(), 0, false, R); label(b, b.r, ink); x.restore(); if (popT) x.restore(); continue;
       }
@@ -1637,7 +1617,7 @@
     }
     if (custom) { const [a, c] = pt(e); custom.move(a, c); return; }
     if (pull) { pullMove(...pt(e)); return; } if (film) return;
-    if (drag && (drag.b.back || (drag.b.rim && !drag.b.free))) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); return; }
+    if (drag && (drag.b.back || drag.b.rim)) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); return; }
     if (blank && !blank.pan && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const q = cv.getBoundingClientRect(), [a, c] = toWorld(blank.x - q.left, blank.y - q.top); if (pullFrom(null, a, c, ...pt(e))) return; if (!big()) return; }   // all of it is in sight: there is nowhere to move it to
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > (big() ? 10 : 1.5 * FG.start * D / 2)) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (drag && cur.map && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
@@ -1694,7 +1674,7 @@
     if (pull) { pullEnd(...pt(e), false); return; }
     if (blank) { const q = blank; blank = null; if (q.pan) return; if (!gd.quiet && gdHere() && !cur.eyes && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && gdAsked(...pt(e)) && GD.again()) return; if (typing()) { stopTyping(); return; } if (cur.drops && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { const [a, c] = pt(e); if (Math.hypot(a - W / 2, c - H / 2) < D / 2) dropAt(a, c); return; } if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !(cur.tapWord && (n => n >= 0 && (cur.tapWord(n), true))(wordAt(...pt(e))))) tapped(e.clientX, e.clientY); return; }
     if (drag && drag.wheel) { const how = AW.leave(when(e)), b = drag.b; if (how !== 'up') { drag = down = null; if (how === 'tap') { lastTap = 0; press(b); } return; } }   // turned, or tapped, as an arc without one
-    if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || (b.rim && !b.free), quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
+    if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || b.rim, quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (b.back && !quick && drag.sy - c > .35 * Math.hypot(a - drag.sx, c - drag.sy)) { drag = down = null; press(b); return; }   // up from the arc, over before it had come far
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
     if (!quick && !fixed) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
@@ -1754,6 +1734,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { globe: GB, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { globe: GB, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();
