@@ -65,7 +65,7 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app (Ofir 2026-12-26 10:26: 'I'm generating a phrase, and then the screensaver started, which meant that all the bubbles started moving around, and if I ... wanted to press it, I would have to kind of chase it around'). The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "passphrase", "send", "sendcheck", "puckpay", "ready", "replace", "remove", "keyask", "factory_reset"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "bottom_arc": {
   "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: the two eyes for Home, a page's name for any other, with no arrow (Ofir 2026-12-26 03:30). Home has none: his eyes say it is Home. Coming back to a screen, it is already up.",
@@ -175,8 +175,13 @@ window.SHARED_MENU = {
    "mnem": "Mnemonic phrase",
    "address": "Address",
    "hidorder": "Your order",
+   "hidpoem": "The poem",
+   "hidkeep": "The order",
+   "hidtype": "The poem",
+   "hidopen": "The order",
    "sendcheck": "Check it",
    "puckpay": "Sign on the puck",
+   "puckseed": "Play to my puck",
    "replace": "Start another",
    "on_puck": "On this puck",
    "on_phone": "On my phone",
@@ -385,6 +390,19 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ]
+    },
+    {
+     "id": "play",
+     "label": "Play to my puck",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ],
+     "about": "Ofir 2026-12-26 10:07: 'I want to seed by sound from the web app'. The words of the wallet that shows, and its passphrase, as sound to the puck's Seed by sound, always sealed with the lock the puck shows"
     },
     {
      "id": "which",

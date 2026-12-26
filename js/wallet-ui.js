@@ -1053,9 +1053,24 @@
     return a.every((x, i) => x === i + 1) ? randomOrder(n) : a;
   }
   const hidden = { order: null, show: 'decoy', apparent: '', valid: false, cacheKey: '', last: '', expect: '', count: '' };
-  function parseOrder(text, n) {
-    const o = String(text).trim().split(/[\s,]+/).filter(Boolean).map(Number);
-    if (o.length !== n || o.some(x => !Number.isInteger(x) || x < 1 || x > n) || new Set(o).size !== n) throw new Error('Use each number from 1 to ' + n + ' once, with spaces between them.');
+  const numbersIn = text => String(text).trim().split(/[\s,]+/).filter(Boolean), listed = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  // an order as numbers in rows of eight, each in its own column, wherever one is shown or typed (Ofir 2026-12-26 09:54: "have them tabbed to the same number of columns")
+  const ACROSS = 8;
+  function tabbed(text) {
+    const o = numbersIn(text), rows = []; for (let i = 0; i < o.length; i += ACROSS) rows.push(o.slice(i, i + ACROSS).map(q => q.padStart(2)).join(' '));
+    return rows.join('\n') + (o.length && /[\s,]$/.test(text) ? o.length % ACROSS ? ' ' : '\n' : '');
+  }
+  // the same while it is typed: at is where the cursor stands in text; answers the text and where it stands then
+  function tidyOrder(text, at) {
+    const out = tabbed(text), n = text.slice(0, at).replace(/[\s,]/g, '').length, gap = /[\s,]/.test(text[at - 1] || ''); let i = 0, k = 0;
+    while (i < out.length && k < n) if (!/\s/.test(out[i++])) k++; if (gap && n) while (i < out.length && /\s/.test(out[i])) i++; return [out, i];
+  }
+  function parseOrder(text, n) {   // what is wrong with it is said by its numbers: which are there twice, which are missing (09:57)
+    const given = numbersIn(text), o = given.map(Number), bad = given.filter((q, i) => !Number.isInteger(o[i])), out = o.filter(q => Number.isInteger(q) && (q < 1 || q > n));
+    if (bad.length) throw new Error('Only numbers go here, and \u201C' + bad[0].slice(0, 12) + '\u201D isn\u2019t one.');
+    if (out.length) throw new Error('There is no ' + out[0] + ': the numbers go from 1 to ' + n + '.');
+    const twice = [...new Set(o.filter((q, i) => o.indexOf(q) !== i))], gone = Array.from({ length: n }, (q, i) => i + 1).filter(q => !o.includes(q)), some = a => a.length > 6 ? a.slice(0, 5).join(', ') + ' and ' + (a.length - 5) + ' more' : listed(a), are = a => a.length > 1 ? ' are' : ' is';
+    if (twice.length || gone.length) { const t = [twice.length ? some(twice) + are(twice) + ' there twice' : '', gone.length ? some(gone) + are(gone) + ' missing' : ''].filter(Boolean).join(', and '); throw new Error(t + '. Each number from 1 to ' + n + ' goes in once.'); }
     if (o.every((x, i) => x === i + 1)) throw new Error('This order is the words as written, so the actual wallet would be the apparent one. Pick another order.');
     return o;
   }
@@ -1091,14 +1106,23 @@
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
     ABOUT: 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet. To keep this secure, a hidden wallet always has ' + MADE + ' words.',
-    MADE, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
+    MADE, tabbed, tidy: tidyOrder, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
     start: () => hidden.order ? hidden.order.join(' ') : HIDDEN.random(),   // what Your order opens with: the order in use, or a new one
     // a phrase of fewer words is open, or is what the page is set to make: said before a new one is made
-    note: () => { const n = HIDDEN.has() ? hidden.apparent.split(' ').length : +$('count').value; return n && n < MADE ? 'Your phrase has ' + n + ' words, so this makes a new one with ' + MADE + '.' : ''; },
+    note: () => HIDDEN.has() ? 'This makes a new wallet in place of the open one, so make sure that one is written down.' : '',
     order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
     has: () => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && OPENS.includes(hidden.apparent.split(' ').length)),   // a phrase is open
     show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); },
     drop() { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; },
+    // one that somebody already has: its poem, or its words, and its order, as they stand on paper. As many words as the order has numbers, 12 to 24. Throws what is wrong
+    async open(phrase, text) {
+      const given = numbersIn(text).length, n = OPENS.includes(given) ? given : OPENS.find(q => q >= given) || MADE, o = parseOrder(text, n);
+      const own = String(phrase).normalize('NFKD').toLowerCase().trim().split(/\s+/), typed = OPENS.includes(own.length) && own.every(q => HIU.wordlist.includes(q));
+      if (typed && own.length !== n) throw new Error('There are ' + own.length + ' words and ' + n + ' numbers. Each word needs its number.');
+      const words = typed ? own.join(' ') : await window.APP_PHRASE_WORDS(phrase, n);
+      if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error('This poem and this order don\u2019t belong together. Check the spelling of the poem first, then each number.');
+      hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; hidden.last = ''; $('count').value = String(n); window.RECOLOR = true;
+    },
     // the phrase that is open, in this order, whatever its length: throws what is wrong with it
     use(text) {
       const n = hidden.apparent.split(' ').length, given = String(text).trim().split(/[\s,]+/).filter(Boolean).length;
@@ -1107,7 +1131,7 @@
       if (!fits(hidden.apparent, o)) throw new Error('The words of this phrase don\u2019t make a valid mnemonic in this order. ' + (n < MADE ? 'Check the order on your paper.' : 'About one phrase in ' + HIDDEN.average + ' fits; change a word, or tap Generate a hidden wallet.'));
       hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
     },
-    check(text) { if (String(text).trim().split(/[\s,]+/).filter(Boolean).length < MADE) throw new Error('A hidden wallet always has ' + MADE + ' words: use each number from 1 to ' + MADE + ' once.'); return parseOrder(text, MADE); },   // the order for a new one
+    check: text => parseOrder(text, MADE),   // the order for a new one
     // tries poems until one fits the order, and shows that one; tell(tries, seconds) after each. false when stopped() says so
     async search(text, tell, stopped) {
       const n = MADE, o = HIDDEN.check(text), avg = HIDDEN.average, t0 = Date.now();
@@ -1128,7 +1152,7 @@
       card.append(el('h2', null, 'Hidden wallet'));
       card.append(el('p', 'w_text', HIDDEN.ABOUT)); if (HIDDEN.note()) card.append(el('p', 'w_text', HIDDEN.note()));
       card.append(el('p', 'w_small', 'Your order: which word comes first, second and so on. The last number is the actual wallet\u2019s checksum word. It starts as a random order, which is much harder to guess than a pattern; you can type your own.'));
-      const field = el('textarea', 'w_field w_mono'); field.rows = 2; field.spellcheck = false; field.autocapitalize = 'off'; card.append(field);
+      const field = el('textarea', 'w_field w_mono w_order'); field.rows = 3; field.spellcheck = false; field.oninput = () => { const [t, i] = tidyOrder(field.value, field.selectionStart); if (t !== field.value) { field.value = t; field.setSelectionRange(i, i); } }; field.autocapitalize = 'off'; card.append(field);
       const shuffle = btn('Another random order', 'w_soft'); card.append(shuffle);
       const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.')); card.append(w);
       const err = el('div', 'w_err'); card.append(err);
@@ -1136,7 +1160,7 @@
       const gen = btn('Generate a hidden wallet', null, 'Tries poems until one fits your order: about ' + HIDDEN.average + ' on average'); card.append(gen);
       const useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
       const cancel = closeBtn(card, 'Cancel');
-      field.value = HIDDEN.start(); useBox.hidden = !HIDDEN.has(); shuffle.onclick = () => { field.value = HIDDEN.random(); };
+      field.value = tabbed(HIDDEN.start()); useBox.hidden = !HIDDEN.has(); shuffle.onclick = () => { field.value = tabbed(HIDDEN.random()); };
       let stop = false;
       useBox.onclick = () => { try { err.textContent = ''; HIDDEN.use(field.value); close(); } catch (e) { err.textContent = e.message; } };
       gen.onclick = async () => {
@@ -1202,8 +1226,7 @@
     const ok = (hidden.order || []).join(' ');
     if (oc.dataset.k !== ok) {
       oc.dataset.k = ok; const b = oc.querySelector('.w_body'); b.replaceChildren();
-      const grid = el('div', 'w_grid');
-      (hidden.order || []).forEach((n, i) => { const d = el('div'); d.append(el('small', null, (i + 1) + '.'), document.createTextNode(' ' + n)); grid.append(d); });
+      const grid = el('pre', 'w_orderGrid', tabbed(ok));
       b.append(grid, el('p', 'w_note2', 'The words of the poem in this order open the actual wallet. Keep this on its own paper, apart from the poem.'));
     }
     if (pc.dataset.k !== pass.text) {

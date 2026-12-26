@@ -39,6 +39,7 @@
 #w_sheet .w_balance:empty { display: none; }
 #w_sheet .w_fieldRow { display: flex; gap: 6px; align-items: center; }
 #w_sheet .w_field { flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 16px; box-sizing: border-box; resize: none; }
+#w_sheet .w_field.w_order { white-space: pre; padding-left: calc(50% - 11.5ch); font-family: ui-monospace, Menlo, monospace; min-height: 88px; }
 #w_sheet .w_field::placeholder { color: inherit; opacity: .6; }
 /* v1.0.327 (Ofir 22:16): either/or choices work like the iOS camera zoom picker: no frame, the others plain, the chosen one in a soft gray round mark */
 #w_sheet .w_seg { display: flex; justify-content: center; gap: 6px; padding: 2px 0; border: 0; }
@@ -131,8 +132,7 @@
 #a_app .w_card2 .w_cicon { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #a_app .w_card2 .w_cicon:active { background: #00000014; }
 #a_app .w_card2 .w_body { padding: 2px 12px 0; }
-#a_app .w_card2 .w_grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 4px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-#a_app .w_card2 .w_grid small { font-size: 11px; font-weight: 500; opacity: .6; }
+#a_app .w_card2 .w_orderGrid { margin: 0 auto; width: 23ch; white-space: pre; font: 600 17px/1.45 ui-monospace, Menlo, monospace; }
 #a_app .w_card2 .w_passText { font-size: 18px; font-weight: 600; word-break: break-word; white-space: pre-wrap; }
 #a_app .w_card2 .w_note2 { margin: 10px 0 0; font-size: 13px; line-height: 1.35; opacity: .8; }
 #w_sheet .w_strength { font-size: 14px; font-weight: 600; line-height: 1.35; }

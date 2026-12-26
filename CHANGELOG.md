@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.440 (2026-12-26)
+
+A seed goes to the puck by sound, and a hidden wallet has a beginning and an end. Web app.
+
+- **Play to my puck**, under Your wallet (Ofir 10:07: "I want to seed by sound from the web app"): scan the lock that the puck shows at Seed by sound, then play. Only that puck can read the sound; without the lock nothing plays. The wallet that shows is the one that goes, with its passphrase if there is one, and at the end both screens show the same eight letters and digits. Checked with the puck's own code for 12 and 24 words, with and without a passphrase, and for both wallets of a hidden one.
+- **Your order**: the numbers stand in three rows of eight, each in its own column (09:54), also in the Classic view. Type my own opens them for typing. A wrong order is told by its numbers: "7 is there twice, and 12 is missing."
+- **The circles stay above the phone's keyboard** while something is typed, on every screen (09:57), and one tap on a circle works at once.
+- **Making a hidden wallet ends** (10:04): write down the poem, write down the order, open the wallet. From there Back goes Home, also after making an ordinary wallet. Going back halfway asks first.
+- **Opening a hidden wallet** is under I have a wallet (10:03): the poem, then the order. Home says which of the two wallets is open.
+- **Nothing dims by itself** (10:04), and his show starts after 20 seconds instead of 5. Times set by hand stay.
+- **The switches in his show**: the bulb is lit when the lights stay on, and a half circle that flips is dark mode, with no gray circle behind them (10:13 to 10:16).
+- **Copy** on the words and the poem is a plain icon with no circle (10:06).
+
 ## v1.1.439 (2026-12-26)
 
 A poem longer than the screen can be scrolled (Ofir 10:00: "I cannot scroll to see the bottom of the poem if it's a long poem"). Web app.
