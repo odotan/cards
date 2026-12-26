@@ -20,16 +20,15 @@ input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:22px;heig
 input:checked{background:currentColor}input:checked::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
 button{display:block;font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{opacity:.55}
-#lips button{display:inline-block;padding:0 7px;font-size:14px;border-radius:22px}#lips button[aria-pressed=true]{background:#5A5F6ACC;color:#C8D3EA}#lips{white-space:nowrap}#lips legend{white-space:normal}canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(min-width:760px){#set{padding-left:28px}}
 @media(max-width:329px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1;padding:8px 0}canvas{width:min(100%,46vh)}#set{padding:12px 12px 45vh}}
 </style></head><body>
 <main id="app"><div id="set">
-<p id="news">Version 4, Dec 26 at /*TIME*/. New: his eyes are back as they were, and he wears just a bow tie.</p>
+<p id="news">Version 5, Dec 26 at /*TIME*/. New: his hands are one line, traced round three fingers and a thumb, the bow tie is small and stays at the bottom, and the hat sits on top of the headphones.</p>
 <button id="pause" type="button">Pause</button>
 <fieldset id="wears"><legend>What he wears</legend></fieldset>
 <fieldset id="has"><legend>What he has</legend></fieldset>
-<fieldset id="lips"><legend>Mouth</legend></fieldset>
 <fieldset id="acts"><legend>Show me</legend></fieldset>
 </div><div id="stage"><canvas id="c" role="img" aria-label="A round screen. He looks around, chats, puts on his hat and lifts it to greet you. Touch him and he looks at your finger."></canvas></div></main>
 <script>
@@ -39,17 +38,13 @@ button:active{opacity:.55}
 </script>
 <script>
 {
-const HAS=[['brow','Eyebrows',1],['lash','Eyelashes',0],['nose','Nose',0]],MOUTH=[['off','Off'],['mouth','Mouth'],['smile','Smile']],
- WEARS=[['hat','Hat',1],['tie','Bow tie',1],['headphones','Headphones',0],['earphones','Earphones',0],['earbuds','Earbuds',0]],EARS=['headphones','earphones','earbuds'],
+const HAS=[['brow','Eyebrows',1],['lash','Eyelashes',0],['nose','Nose',0],['mouth','Mouth',1]],
+ WEARS=[['hat','Hat',1],['tie','Bow tie',1],['headphones','Headphones',0]],
  ACTS=[['hello','Say hello'],['chat','Chat'],['hatOn','Put the hat on'],['lift','Lift the hat'],['toss','Toss the hat'],['surprise','Look surprised'],['angry','Look angry'],['sneeze','Sneeze'],['marble','Drop a marble'],['tie','Fix the bow tie'],['music','Hear music'],['yawn','Yawn']];
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),state={},box={};
-const on=k=>!!state[k],set=(k,v)=>{state[k]=v;box[k].checked=v;if(v&&EARS.includes(k))for(const o of EARS)if(o!==k&&state[o])set(o,false)};
-const face=window.CIRCLE_FACE({on,mouth:()=>state.smile?2:state.mouth?1:0}),show=window.SHOW(face,on,k=>set(k,true));
+const on=k=>!!state[k],set=(k,v)=>{state[k]=v;box[k].checked=v};
+const face=window.CIRCLE_FACE({on,mouth:()=>state.mouth?1:0}),show=window.SHOW(face,on,k=>set(k,true));
 for(const[list,where]of[[HAS,'has'],[WEARS,'wears']])for(const[k,t,d]of list){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id=k;i.onchange=()=>{set(k,i.checked);show.changed(k)};l.append(i,t);$(where).append(l);box[k]=i;set(k,!!d)}
-// no mouth, the mouth or the smile: one choice (Ofir 04:48), in the app's own picker look
-const lips={},say=()=>{const at=state.smile?'smile':state.mouth?'mouth':'off';for(const k in lips)lips[k].setAttribute('aria-pressed',k===at)};
-for(const k of['mouth','smile'])box[k]={set checked(v){say()}};state.mouth=true;
-for(const[k,t]of MOUTH){const b=document.createElement('button');b.type='button';b.id='lips-'+k;b.textContent=t;b.onclick=()=>{set('mouth',k==='mouth');set('smile',k==='smile');show.changed('mouth')};$('lips').append(b);lips[k]=b}say();
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let paused=false;
 const pause=p=>{paused=p;show.pause(p);$('pause').textContent=p?'Play':'Pause'};$('pause').onclick=()=>pause(!paused);
 for(const[k,t]of ACTS){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{pause(false);show.play(k)};$('acts').append(b)}

@@ -7,8 +7,15 @@ window.CIRCLE_FACE = api => {
   const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
-  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.mouth() === 2 ? F.smile : {}), ...(MOODS[n] || {}) });
-  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.mouth() > 0 });
+  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, SELF = F.self, by = { at: -1, t: 0, ms: 0 }, mood = n => ({ ...REST, ...(!MOODS[n] && by.at >= 0 ? SELF.faces[by.at][1] : {}), ...(MOODS[n] || {}) });
+  // With a mouth he now and then smiles, and now and then frowns, by himself (Ofir 2026-12-26 05:15); can: he has one, is awake and has no other mood; dt: s
+  const some = q => q[0] + Math.random() * (q[1] - q[0]);
+  function self(dt, can) {
+    if (!can || !has().mouth) { by.at = -1; by.ms = 0; return; } by.t += dt * 1000; if (by.ms && by.t < by.ms) return;
+    if (by.ms && by.at < 0) { let r = Math.random(); by.at = 0; while (by.at < SELF.faces.length - 1 && r >= SELF.faces[by.at][0]) r -= SELF.faces[by.at++][0]; } else by.at = -1;
+    by.t = 0; by.ms = some(by.at < 0 ? SELF.every_ms : SELF.for_ms);
+  }
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
   const wears = () => CL.parts.filter(q => api.on(q));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits
@@ -85,5 +92,5 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, place, wears, dress, CL, bar, barFits, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, place, wears, dress, CL, bar, barFits, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

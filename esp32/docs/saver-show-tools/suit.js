@@ -4,25 +4,17 @@
    the app and the puck already draw. `node suit.js` prints the layers to paste into shared/styles.js. */
 const path=(d,n=9)=>{const v=d.match(/[MCL]|-?[\d.]+/g);let i=0,p=[],c;while(i<v.length){const k=v[i++],r=()=>[+v[i++],+v[i++]];if(k==='M'||k==='L'){c=r();p.push(c)}else{const a=r(),b=r(),e=r();for(let q=1;q<=n;q++){const t=q/n,u=1-t;p.push([0,1].map(j=>+(u*u*u*c[j]+3*u*u*t*a[j]+3*u*t*t*b[j]+t*t*t*e[j]).toFixed(2)))}c=e}}return p};
 const L=(part,kind,form,tone,d,more={})=>({part,kind,form,tone,...more,pts:typeof d==='string'?path(d):d});
-const ear=(d,n)=>path(d,n).map(p=>[...p,0]);   // measured from between his eyes, in radii of an eye
-const BAND=3.2,TOP=1.2;   // the headphones' band: half its width, and how far over the top of his head
-// a tall round cup, its foot a little nearer his face than its top: middle, half width, half height
-const cup=(x,y,w,h,lean=.1)=>Array.from({length:40},(_,i)=>{const a=Math.PI*i/20,p=q=>Math.sign(q)*Math.abs(q)**.88,u=w*p(Math.cos(a)),v=h*p(Math.sin(a));return[+(x+u*Math.cos(lean)-v*Math.sin(lean)).toFixed(2),+(y+u*Math.sin(lean)+v*Math.cos(lean)).toFixed(2),0]});
+// a cup: a tall box with round corners, measured from between his eyes, in radii of an eye
+const box=(l,t,r,b,q)=>[[r-q,t+q,-90],[r-q,b-q,0],[l+q,b-q,90],[l+q,t+q,180]].flatMap(([x,y,a])=>[0,1,2,3,4,5].map(i=>{const g=(a+i*18)*Math.PI/180;return[+(x+q*Math.cos(g)).toFixed(3),+(y+q*Math.sin(g)).toFixed(3),0]}));
 const LINE=.17;   // every line here, in radii of an eye
 module.exports=[
- // just a bow tie (Ofir 05:12): two soft wings, a fold in each, and a round knot over them
- L('tie','fill','pair','page',path('M.12,.62 C.5,.5 .95,.12 1.4,-.02 C1.75,-.12 1.95,.08 1.93,.36 C1.9,.66 1.9,.9 1.95,1.18 C1.98,1.46 1.75,1.62 1.42,1.5 C.95,1.32 .5,.98 .12,.88',12),{edge:'ink'}),
- L('tie','line','pair','ink',path('M.55,.72 C.8,.68 1,.6 1.2,.5',8),{w:LINE,unit:'eye'}),
- L('tie','fill','whole','page',path('M0,.34 C.3,.34 .42,.46 .42,.75 C.42,1.04 .3,1.16 0,1.16',12),{edge:'ink'}),
- // his ears (Ofir 04:47, 04:57): round cups and a slim band; of the earphones and earbuds only what stays outside the ear, no tip
- // the band is half an ellipse over his head: a point's third number under 0 is how much of the way up to the top of his head it goes
- L('headphones','line','one','ink',Array.from({length:33},(_,i)=>{const a=Math.PI*i/32,s=Math.sin(a);return[+(BAND*Math.cos(a)).toFixed(3),+(-.7-s*(TOP-.7)).toFixed(3),+(-s).toFixed(4)]}),{edge:'page',unit:'eye',w:LINE}),
- L('headphones','fill','pair','page',cup(2.74,.36,.36,1.0),{edge:'ink',unit:'eye'}),   // the cushion, on his side
- L('headphones','fill','pair','page',cup(3.16,.34,.46,1.2),{edge:'ink',unit:'eye'}),   // the cup
- L('earphones','curve','pair','ink',[[2.92,.6,0],[2.92,1.7,0],[1.2,1.07,1],[.19,1.64,1],[0,2.14,1]],{edge:'page',unit:'eye',w:LINE}),
- L('earphones','curve','one','ink',[[0,2.14,1],[0,2.58,1],[.44,2.58,1],[.35,3.02,1]],{edge:'page',unit:'eye',w:LINE}),
- L('earphones','fill','pair','page',ear('M2.73,-.48 C2.94,-.48 3.11,-.31 3.11,-.1 L3.11,.55 C3.11,.81 2.73,.81 2.73,.55 L2.73,.28 C2.52,.28 2.35,.11 2.35,-.1 C2.35,-.31 2.52,-.48 2.73,-.48'),{edge:'ink',unit:'eye'}),
- // a round head and a straight stem, as thick at the top as at its round end (Ofir 04:58)
- L('earbuds','fill','pair','page',ear('M2.73,-.48 C2.94,-.48 3.11,-.31 3.11,-.1 L3.11,1.1 C3.11,1.36 2.73,1.36 2.73,1.1 L2.73,.28 C2.52,.28 2.35,.11 2.35,-.1 C2.35,-.31 2.52,-.48 2.73,-.48'),{edge:'ink',unit:'eye'})
+ // just a small bow tie (Ofir 05:12; half as wide since 06:12, "too big, obviously"): two soft wings and a round knot over them
+ L('tie','fill','pair','page',path('M.06,.42 C.24,.36 .46,.14 .68,.05 C.86,-.02 .97,.08 .96,.24 C.94,.4 .94,.54 .97,.7 C.99,.87 .87,.95 .69,.88 C.46,.78 .24,.6 .06,.54',12),{edge:'ink'}),
+ L('tie','fill','whole','page',path('M0,.25 C.17,.25 .24,.32 .24,.48 C.24,.64 .17,.71 0,.71',12),{edge:'ink'}),
+ // the squarish headphones, solid as in the app (Ofir 05:13: with the round thin band he looked bald): a low band with square shoulders and cups with
+ // round corners. Nothing else goes in his ears (05:14)
+ L('headphones','curve','one','ink',[[2.95,-.5,0],[2.95,-.1,2],[1.75,-.5,2],[0,-.5,2],[-1.75,-.5,2],[-2.95,-.1,2],[-2.95,-.5,0]],{edge:'page',unit:'eye',w:.27}),
+ L('headphones','fill','pair','ink',box(2.43,-.83,3.47,1.07,.42),{edge:'page',unit:'eye'}),
+ L('headphones','line','pair','page',[[2.72,-.62,0],[2.72,.86,0]],{unit:'eye',w:.1})
 ];
 if(require.main===module)console.log(module.exports.map(l=>'   '+JSON.stringify(l)).join(',\n'));

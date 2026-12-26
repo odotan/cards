@@ -1,0 +1,2 @@
+// the hat and the headphones both on, in every act that moves either
+const H=require('./h.cjs');const o=[];for(const [act,ts] of [['Say hello',[4200]],['Lift the hat',[850,1300,2000,2900]],['Hear music',[1200,2100,3000]],['Toss the hat',[1300,1800]],['Look angry',[1700]],['Look surprised',[1500]],['Sneeze',[1500,2400,3000]],['Put the hat on',[2700,3700,4400]]])for(const t of ts){const h=H(500,5);h.check('headphones');h.step(26000);h.press(act);h.step(t);o.push(h.snap());if(h.errs.length)console.log(h.errs[0].stack)}H.sheet(o,6,process.argv[2],320);

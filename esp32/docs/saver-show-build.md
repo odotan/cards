@@ -46,3 +46,21 @@ His words: "everything should be stroke-like", eyes "the same color as the blue 
 - Headphones after a look at Apple's own AirPods Max page: one round arc for the band, tall cups whose foot leans in, a slimmer cushion on his side. Our own drawing, no logo, crown or mesh.
 - The band is half an ellipse. A layer point whose third number is under 0 goes that share of the way to the top of his head; with no hat that top is at least 2.3 (`CL.round`), so the band is as round with no eyebrows.
 - `older-v3-jacket/` keeps the sources with the jacket. `eyes.sh "Chat" ...` runs the eye check.
+
+## Version 4 (Dec 26, 5:12 to 5:20 AM): this replaces what the parts above say of eyes, clothes, ears, hands and mouth
+- **Eyes:** the app's own, unchanged: the light disc with the dark pupil. Only the two small mends for lids and the `low` line (cheeks over his eyes in a smile) are to be carried over.
+- **Clothes:** just a bow tie, key `tie`, named Bow tie. `shirt` and `jacket` leave `clothes.parts` and the layers, in the app and the puck. Three layers, `node suit.js` prints them. His head counts 1.6 units for it.
+- **Headphones:** the app's squarish ones, solid as they were (band .27, `crown` .75), only the cups' corners have more points. The thin round band of version 3 looked like a bald head. Thin lines were tried on the squarish shape too: solid reads better.
+- **Earphones and earbuds go** from the Face list, the clothes and every act, in the app and the puck. A saved choice of either falls back to nothing in his ears.
+- **Hands:** `HAND` in show.js, single strokes .21 of an eye wide: one from the thumb round the palm to the little finger, and two fingers. Shut it is one curve, open to his face; pointing, the finger goes on from that curve's end.
+- **Mouth:** one switch, on to start with. No Smile choice. Between the acts he is now plain, now smiling, now frowning (`LIPS`: 1, 2 and 1 parts, a frown about 2 s, the others 2.4 to 4.5 s). A saved Smile counts as Mouth on.
+- The page follows the app's `CIRCLE_FACE(api)`, which now also asks for `mouth()`.
+
+## Version 5 (Dec 26, 6:12 to 6:25 AM): this replaces what version 4 says of hands and the bow tie
+- **Hands:** one pencil line traced round the hand (Ofir 06:12: "one stroke all the way around until my thumb"; "maybe it doesn't need five fingers"): `HAND` and `trace()` in show.js. Three fingers and a thumb, open at the wrist, line .17 of an eye, unit 1.12 radii. Each finger has an open and a folded shape, so open, pointing and shut are the same line. Its inside is filled with the screen's color.
+- **Bow tie:** half as wide (two layers, `node suit.js`), always in one place and one size: `TIE` y 124, unit of a 30 px eye. It doesn't lean with his head.
+- **His place:** `fit()` puts the face in the middle of the room between the top of the circle and the bow tie, as large as fits, with room left to lift the hat.
+- **Hat with headphones:** the brim rests on top of their band: `crown()` is `top + .92` then, and his brows no longer move the hat. Without headphones it sits as before.
+- **Hands and the rim:** a hand's middle stays within 132 px of the circle's middle, and clear of his eyes when the face sits low.
+- `mix.cjs` draws all 128 mixes of the seven switches (`node mix.cjs out.png`), or one act for each part, each pair and all of them (`node mix.cjs out.png "Say hello" 1600`), and says what comes near the rim. `both.cjs`: the hat and the headphones in every act.
+- LIPS uses the app's own `face.self.faces` now. The page breaks if that key goes.

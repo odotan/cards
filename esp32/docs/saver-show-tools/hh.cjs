@@ -1,0 +1,2 @@
+// the hands close up in every act that uses them
+const H=require('./h.cjs');const o=[];for(const [act,ts] of [['Put the hat on',[900,2600,3500]],['Lift the hat',[850,1500,2600]],['Toss the hat',[700,1300]],['Fix the bow tie',[700,1100]],['Yawn',[1700]],['Chat',[1100,4100]],['Sneeze',[900,1500,2300]]])for(const t of ts){const h=H(500,5);h.step(24000);h.press(act);h.step(t);o.push(h.snap());if(h.errs.length)console.log(h.errs[0].stack)}H.sheet(o,6,process.argv[2],320);

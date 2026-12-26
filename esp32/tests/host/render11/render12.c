@@ -18,6 +18,8 @@ bool sound_start(void *q) { return true; } void sound_stop(void) {} void sound_p
 void click_play(void) {} bool click_start(void) { return true; } void sleep_sound(bool on) {} void sleep_sound_kind(int k) {} void sleep_sound_preview(int k) {}
 #include "dome.c"
 static uint8_t dome_px[360*360]; static int dome_k; static bool no_dome; static uint16_t dome_tones[131072]; static int8_t dome_bends[2 * DOME_BEND * DOME_BEND]; void display_dome(int k, int edge, const int *code) { dome_k = k; if (!tones) dome_room(dome_tones, dome_bends); dome_make(dome_px, k, edge, code); if (lv_display_get_default()) lv_obj_invalidate(lv_screen_active()); }
+static uint16_t fb[360 * 360]; static int painted;
+void display_paint(display_painter f) { painted++; for (int k = 17; k >= 0; k--) { static uint16_t b[20 * 360]; const int x1 = k * 20; f(b, 20, x1, 0, x1 + 19, 359); for (int y = 0; y < 360; y++) memcpy(fb + y * 360 + x1, b + y * 20, 40); } }   /* as the board does it: in columns */
 void display_backlight(int p) {} void display_panel_init(int v) {}
 static int fake_angle; void display_set_angle(int d) { fake_angle = d; } int display_angle(void) { return fake_angle; } uint32_t display_frames(void) { return 0; }
 int touch_bus_scan(uint8_t *f, int cap) { f[0] = 0x15; return 1; }
@@ -47,9 +49,8 @@ bool sd_ok(void) { return true; } bool seed_file_read(char *w, size_t a, char *p
 bool puck_seed_save(const char *w, const char *p) { return true; } bool puck_seed_read(char *w, size_t a, char *p, size_t b) { w[0] = p[0] = 0; return false; } bool puck_seed_exists(void) { return false; } bool puck_seed_wipe(void) { return true; } bool puck_settings_reset(bool k) { return true; }
 static update_status_t ust; bool update_start(void) { return true; } void update_stop(void) {} const update_status_t *update_status(void) { return &ust; }
 /* display: draw into a 360x360 RGB565 buffer */
-static uint16_t fb[360 * 360];
 static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *px) {
-    uint16_t *p = (uint16_t *)px; if (dome_k && !no_dome) dome_lay(p, a->x1, a->y1, a->x2, a->y2);
+    uint16_t *p = (uint16_t *)px; 
     for (int y = a->y1; y <= a->y2; y++) for (int x = a->x1; x <= a->x2; x++) fb[y * 360 + x] = *p++;
     lv_display_flush_ready(d);
 }

@@ -32,7 +32,7 @@ o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *st
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
 for (const [key, s] of Object.entries(M.screens)) {
-  if (s.checks) { o.push(`#define MENU_CHECKS_${key.toUpperCase()} { ${s.checks.map(c => `{ ${q(c.key)}, ${q(c.label)}, ${c.group ? q(c.group) : 'NULL'}, { ${(c.names || ['']).map(q).join(', ')} }, ${(c.names || []).length} }`).join(', ')} }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */`); o.push(`#define MENU_CHECKS_${key.toUpperCase()}_N ${s.checks.length}`); }
+  if (s.checks) { o.push(`#define MENU_CHECKS_${key.toUpperCase()} { ${s.checks.map(c => `{ ${q(c.key)}, ${q(c.label)}, ${c.group ? q(c.group) : 'NULL'} }`).join(', ')} }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */`); o.push(`#define MENU_CHECKS_${key.toUpperCase()}_N ${s.checks.length}`); }
   if (!Array.isArray(s.items)) {                          // a screen with no marbles (Screensaver): its title only
     if (s.title) scr.push(`{ ${q(key)}, ${q(s.title)}, 0, NULL }`);
     continue;

@@ -15,6 +15,7 @@ typedef struct {
     lv_color_t ink; float ink_opa; film_word word[8]; int words; film_eyes eyes; bool has_eyes;
     const uint16_t *ball; int ball_w; float ball_on;                 /* the circle's own rounded look (dome.c), a picture ball_w across, and how much of it still shows */
 } film_t;
+void film_ready(const film_t *f);          /* before a picture is drawn, once; then film_rows can draw parts of it on both cores */
 void film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* out: the pixel x1, y1; stride in pixels */
 void eyes_rows(const film_eyes *q, uint16_t *out, int stride, int x1, int y1, int x2, int y2);
 bool film_mask(film_word *w, const char *text, int n, const lv_font_t *font);                  /* w->a is the caller's to free */

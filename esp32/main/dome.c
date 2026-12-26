@@ -92,36 +92,36 @@ static inline uint32_t step_dots(int x, int y) { const uint32_t b = dots[(x + 3)
 static inline uint16_t under(uint32_t c, uint32_t t, uint32_t n, uint32_t b) {   /* the pixel's three colours at once; n: how many 32nds of the way to its tone */
     c = ((c | c << 16) & SPREAD) * (32 - n) + ((t | t << 16) & SPREAD) * n + b; c = c >> 5 & SPREAD; return (uint16_t)(c | c >> 16);
 }
-static struct { int x1, y1, x2, y2; uint16_t ink, ink2; } keep = { 0, 0, -1, -1, 0, 0 };
-void dome_keep(int x1, int y1, int x2, int y2, uint16_t ink, uint16_t ink2) { keep.x1 = x1; keep.y1 = y1; keep.x2 = x2; keep.y2 = y2; keep.ink = ink; keep.ink2 = ink2; }
-static inline bool kept(uint16_t v, int x) { return x >= keep.x1 && x <= keep.x2 && (v == keep.ink || v == keep.ink2); }
-uint16_t dome_one(uint16_t v, int x, int y) {
-    if (!the_map || (x >= first[y] && x <= last[y]) || (y >= keep.y1 && y <= keep.y2 && kept(v, x))) return v;
-    const uint32_t m = the_map[y * DOME_W + x]; return m ? under(v, tone_of(v, m >> 7), m & 127, step_dots(x, y)) : v;
-}
-static void IRAM_ATTR row(uint16_t *px, const uint8_t *m, int x1, int x2, const uint32_t *b, bool write) {   /* the glass's pixels x1 to x2; px and m start at x1 */
+static void IRAM_ATTR row(uint16_t *px, const uint8_t *m, int x1, int x2, const uint32_t *b) {   /* the glass's pixels x1 to x2; px and m start at x1 */
     uint32_t had = ~0u, t = 0;                              /* the last colour and way, and its tone: colours come in runs */
-    for (int x = x1; x <= x2; x++, px++, m++) if (*m && !(write && kept(*px, x))) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
+    for (int x = x1; x <= x2; x++, px++, m++) if (*m) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
 }
-void IRAM_ATTR dome_lay(uint16_t *px, int x1, int y1, int x2, int y2) {
+void IRAM_ATTR dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
     if (!the_map) return;
-    const int w = x2 - x1 + 1;
-    for (int y = y1; y <= y2; y++, px += w) {
+    if (x1 < 0) { px -= x1; x1 = 0; } if (y1 < 0) { px -= y1 * stride; y1 = 0; } if (x2 >= DOME_W) x2 = DOME_W - 1; if (y2 >= DOME_W) y2 = DOME_W - 1;
+    for (int y = y1; y <= y2; y++, px += stride) {
         const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *m = the_map + y * DOME_W; if (x1 >= f && x2 <= l) continue;
-        const bool write = y >= keep.y1 && y <= keep.y2; uint32_t b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
-        if (x1 < f) row(px, m + x1, x1, x2 < f ? x2 : f - 1, b, write);
-        if (x2 > l) { const int s = x1 > l ? x1 : l + 1; row(px + (s - x1), m + s, s, x2, b, write); }
+        uint32_t b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
+        if (x1 < f) row(px, m + x1, x1, x2 < f ? x2 : f - 1, b);
+        if (x2 > l) { const int s = x1 > l ? x1 : l + 1; row(px + (s - x1), m + s, s, x2, b); }
     }
 }
 
-/* ---------- an arc's own rounded edge ----------
-   Ofir 2026-12-26 04:31, of outside, inside and both: "Both". The arc is a part of a neighbour's big circle: its rim is shaded with the glass, and its
-   edge inside the screen here, as the rim of that circle, in its own two tones. The curve is worked out once for each distance from its middle. */
+/* ---------- the rounded edge of a big circle: an arc, or the one that grows into the next screen ----------
+   In its own two tones. The curve is worked out once for each distance from its middle, for the few widths of edge in use. */
 #define RAMP 128
+#define RAMPS 4
+static struct { float lit[RAMP + 1], dim[RAMP + 1]; int edge; } ramps[RAMPS]; static int ramp_at;
+static int ramp_of(int edge) {
+    for (int i = 0; i < RAMPS; i++) if (ramps[i].edge == edge) return i;
+    const int i = ramp_at++ % RAMPS; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge); ramps[i].edge = edge;
+    for (int k = 0; k <= RAMP; k++) { const float r = g.from + (1 - g.from) * k / RAMP; ramps[i].lit[k] = curve(r * STY_CURVE_LIGHT_X, r * STY_CURVE_LIGHT_Y, &g); ramps[i].dim[k] = -curve(-r * STY_CURVE_LIGHT_X, -r * STY_CURVE_LIGHT_Y, &g); }   /* straight toward the light, and straight away from it */
+    return i;
+}
+void dome_edge_ready(int edge) { ramp_of(edge); }
 void dome_edge(uint16_t *px, int stride, int x1, int y1, int x2, int y2, float cx, float cy, float R, int strength, int edge, float k) {
     if (!tones || strength < 1 || strength > 3 || k <= 0 || edge <= 0) return;
-    static float lit[RAMP + 1], dim[RAMP + 1]; static int had; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge);
-    if (had != edge) { had = edge; for (int i = 0; i <= RAMP; i++) { const float r = g.from + (1 - g.from) * i / RAMP; dim[i] = -curve(r * STY_CURVE_LIGHT_X, r * STY_CURVE_LIGHT_Y, &g); lit[i] = -dim[i]; dim[i] = -curve(-r * STY_CURVE_LIGHT_X, -r * STY_CURVE_LIGHT_Y, &g); } }   /* straight toward the light, and straight away from it */
+    const int ri = ramp_of(edge); const float *const lit = ramps[ri].lit, *const dim = ramps[ri].dim; const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge);
     const float in = R * g.from, per = RAMP / (R - in); k *= strengths[strength] * 32;
     for (int y = y1; y <= y2; y++, px += stride) {
         const float Y = y + 0.5f - cy, o2 = (R + 0.5f) * (R + 0.5f) - Y * Y, i2 = in * in - Y * Y; if (o2 <= 0) continue;

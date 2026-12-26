@@ -20,20 +20,19 @@ input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:22px;heig
 input:checked{background:currentColor}input:checked::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--bg);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
 button{display:block;font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{opacity:.55}
-#lips button{display:inline-block;padding:0 7px;font-size:14px;border-radius:22px}#lips button[aria-pressed=true]{background:#5A5F6ACC;color:#C8D3EA}#lips{white-space:nowrap}#lips legend{white-space:normal}canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+canvas:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(min-width:760px){#set{padding-left:28px}}
 @media(max-width:329px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1;padding:8px 0}canvas{width:min(100%,46vh)}#set{padding:12px 12px 45vh}}
 </style></head><body>
 <main id="app"><div id="set">
-<p id="news">Version 3, Dec 26 at 5:07 AM. New: all of him in thin lines, with blue eyes, just a collar and tie, no jacket, and round headphones and earbuds after Apple’s.</p>
+<p id="news">Version 5, Dec 26 at 6:19 AM. New: his hands are one line, traced round three fingers and a thumb, the bow tie is small and stays at the bottom, and the hat sits on top of the headphones.</p>
 <button id="pause" type="button">Pause</button>
 <fieldset id="wears"><legend>What he wears</legend></fieldset>
 <fieldset id="has"><legend>What he has</legend></fieldset>
-<fieldset id="lips"><legend>Mouth</legend></fieldset>
 <fieldset id="acts"><legend>Show me</legend></fieldset>
 </div><div id="stage"><canvas id="c" role="img" aria-label="A round screen. He looks around, chats, puts on his hat and lifts it to greet you. Touch him and he looks at your finger."></canvas></div></main>
 <script>
-window.SHARED_STYLES={"pair":["#1C2840","#C8D3EA"],"marbles":["#C8DDEA","#EAC8CF","#D7C8EA","#DBEAC8","#F0EDC2"],"face":{"eye_px":15,"eye_y":38,"top_gap":13,"room":54,"apart":1.2,"edge":0.0667,"pupil":0.45,"look":0.42,"tops":{"brow":2.3,"lash":1.45,"eye":1},"bottoms":{"mouth":2.6,"nose":1.45,"eye":1},"brow":{"y":-1.5,"y_lash":-1.72,"in_x":0.72,"out_x":0.82,"arch":0.26,"out_y":0.1,"w":0.27,"lift":0.75,"tilt_in":0.55,"tilt_out":0.35,"shut_y":0.15},"lash":{"at":[-0.8,-0.4,0,0.4,0.8],"fan":0.95,"len":0.36,"len_out":0.1,"lean":0.12,"w":0.13},"nose":{"x":0.27,"y":1.12,"tip":1.55,"w":0.17},"mouth":{"y":1.8,"y_nose":2.15,"bend":0.62,"w":0.18,"open_up":0.35},"rest":{"bl":0,"br":0,"mw":0.75,"mc":0.35,"mo":0},"asleep":{"bl":-0.2,"br":-0.2,"mw":0.3,"mc":0.1,"mo":0.12},"small":{"r":0.62,"look":[-0.35,0.35]},"moods":{"hear":{"bl":0.35,"br":0.35,"pr":0.52,"mw":1,"mc":0.35,"wave":0.13},"work":{"px":0.75,"py":-0.86,"bl":0.1,"br":0.5,"mw":0.5,"mc":-0.1,"mx":0.45},"good":{"low":1,"py":-0.54,"pr":0.38,"bl":0.3,"br":0.3,"mw":1.15,"mc":1,"mo":0.5},"care":{"bl":0.2,"br":0.2,"tilt":0.5,"pr":0.36,"py":0.21,"mw":0.8,"mc":-0.55},"huh":{"bl":-0.25,"br":0.55,"px":-0.32,"pr":0.4,"mw":0.22,"mc":0,"mo":0.32,"mx":0.1}},"smile":{"mw":0.95,"mc":1},"follow":11,"title_gap":20,"bar":{"y":56,"h":58,"low_h":44,"eye_px":11,"room":46,"face_w":5.3,"pad":26,"gap":7,"word_px":14,"line":1.5,"ring":3,"ring_rest":0.35,"speed":8,"hold_ms":2600,"edge_gap":6}},"eyelids":{"open_y":-1.25,"side_y":0.12,"middle_y":0.8,"reach":1.02,"line":[0.08,0.19],"line_end":0.87,"clear_from":0.8,"blink_down_ms":160,"blink_up_ms":200,"sleep_ms":1500,"wake_ms":280},"clothes":{"parts":["shirt","tie","jacket","headphones","earphones","earbuds"],"px":17.5,"gap":3,"edge":0.15,"crown":1.2,"layers":[{"part":"tie","kind":"fill","form":"whole","tone":"page","edge":"ink","pts":[[0,1],[0.04,1],[0.07,1.01],[0.1,1.01],[0.12,1.02],[0.15,1.04],[0.16,1.06],[0.18,1.08],[0.2,1.1],[0.21,1.12],[0.22,1.15],[0.23,1.19],[0.24,1.22],[0.24,1.26],[0.25,1.3],[0.26,1.39],[0.28,1.49],[0.3,1.58],[0.33,1.66],[0.35,1.75],[0.37,1.83],[0.4,1.91],[0.42,1.98],[0.44,2.06],[0.46,2.13],[0.48,2.2],[0.49,2.27],[0.5,2.33],[0.5,2.4],[0.49,2.45],[0.48,2.5],[0.45,2.55],[0.43,2.6],[0.39,2.65],[0.36,2.69],[0.32,2.73],[0.27,2.77],[0.23,2.81],[0.18,2.84],[0.14,2.87],[0.09,2.9],[0.04,2.93],[0,2.95]]},{"part":"tie","kind":"fill","form":"whole","tone":"page","edge":"ink","pts":[[0,0.6],[0.1,0.6],[0.19,0.59],[0.28,0.59],[0.35,0.59],[0.42,0.59],[0.47,0.61],[0.51,0.63],[0.53,0.68],[0.53,0.74],[0.51,0.82],[0.48,0.9],[0.45,0.97],[0.4,1.04],[0.34,1.09],[0.28,1.14],[0.2,1.17],[0.11,1.19],[0,1.2]]},{"part":"tie","kind":"line","form":"one","tone":"ink","w":0.17,"unit":"eye","pts":[[-1,-0.22],[-0.84,-0.31],[-0.63,-0.38],[-0.39,-0.42],[-0.13,-0.44],[0.13,-0.44],[0.39,-0.42],[0.63,-0.38],[0.84,-0.31],[1,-0.22]]},{"part":"tie","kind":"fill","form":"pair","tone":"page","edge":"ink","pts":[[0,0.52],[0.12,0.49],[0.25,0.46],[0.37,0.41],[0.49,0.34],[0.6,0.26],[0.71,0.17],[0.81,0.07],[0.89,-0.05],[0.96,-0.18],[0.98,-0.21],[0.99,-0.23],[1.02,-0.25],[1.04,-0.25],[1.06,-0.25],[1.09,-0.25],[1.11,-0.23],[1.13,-0.21],[1.15,-0.18],[1.19,-0.11],[1.23,-0.03],[1.27,0.05],[1.3,0.13],[1.32,0.21],[1.34,0.29],[1.36,0.37],[1.36,0.45],[1.36,0.52],[1.35,0.62],[1.33,0.71],[1.31,0.81],[1.29,0.9],[1.27,0.99],[1.25,1.07],[1.23,1.16],[1.21,1.24],[1.18,1.32],[1.16,1.36],[1.14,1.39],[1.11,1.41],[1.08,1.43],[1.05,1.43],[1.02,1.43],[0.99,1.41],[0.95,1.39],[0.92,1.36],[0.82,1.27],[0.72,1.17],[0.61,1.07],[0.51,0.97],[0.41,0.88],[0.31,0.78],[0.2,0.69],[0.1,0.6],[0,0.52]]},{"part":"headphones","kind":"line","form":"one","tone":"ink","edge":"page","unit":"eye","w":0.17,"pts":[[3.2,-0.7,0],[3.185,-0.749,-0.098],[3.139,-0.798,-0.1951],[3.062,-0.845,-0.2903],[2.956,-0.891,-0.3827],[2.822,-0.936,-0.4714],[2.661,-0.978,-0.5556],[2.474,-1.017,-0.6344],[2.263,-1.054,-0.7071],[2.03,-1.087,-0.773],[1.778,-1.116,-0.8315],[1.508,-1.141,-0.8819],[1.225,-1.162,-0.9239],[0.929,-1.178,-0.9569],[0.624,-1.19,-0.9808],[0.314,-1.198,-0.9952],[0,-1.2,-1],[-0.314,-1.198,-0.9952],[-0.624,-1.19,-0.9808],[-0.929,-1.178,-0.9569],[-1.225,-1.162,-0.9239],[-1.508,-1.141,-0.8819],[-1.778,-1.116,-0.8315],[-2.03,-1.087,-0.773],[-2.263,-1.054,-0.7071],[-2.474,-1.017,-0.6344],[-2.661,-0.978,-0.5556],[-2.822,-0.936,-0.4714],[-2.956,-0.891,-0.3827],[-3.062,-0.845,-0.2903],[-3.139,-0.798,-0.1951],[-3.185,-0.749,-0.098],[-3.2,-0.7,0]]},{"part":"headphones","kind":"fill","form":"pair","tone":"page","edge":"ink","unit":"eye","pts":[[3.1,0.4,0],[3.07,0.59,0],[3.05,0.75,0],[3.01,0.89,0],[2.97,1.01,0],[2.93,1.12,0],[2.88,1.21,0],[2.83,1.28,0],[2.77,1.32,0],[2.71,1.35,0],[2.64,1.36,0],[2.57,1.34,0],[2.52,1.3,0],[2.47,1.24,0],[2.43,1.16,0],[2.4,1.07,0],[2.38,0.95,0],[2.37,0.82,0],[2.36,0.68,0],[2.37,0.52,0],[2.38,0.32,0],[2.41,0.13,0],[2.43,-0.03,0],[2.47,-0.17,0],[2.51,-0.29,0],[2.55,-0.4,0],[2.6,-0.49,0],[2.65,-0.56,0],[2.71,-0.6,0],[2.77,-0.63,0],[2.84,-0.64,0],[2.91,-0.62,0],[2.96,-0.58,0],[3.01,-0.52,0],[3.05,-0.44,0],[3.08,-0.35,0],[3.1,-0.23,0],[3.11,-0.1,0],[3.12,0.04,0],[3.11,0.2,0]]},{"part":"headphones","kind":"fill","form":"pair","tone":"page","edge":"ink","unit":"eye","pts":[[3.62,0.39,0],[3.59,0.62,0],[3.56,0.81,0],[3.51,0.98,0],[3.46,1.13,0],[3.41,1.25,0],[3.35,1.36,0],[3.28,1.44,0],[3.21,1.5,0],[3.13,1.53,0],[3.04,1.53,0],[2.95,1.51,0],[2.88,1.47,0],[2.82,1.4,0],[2.77,1.3,0],[2.73,1.19,0],[2.71,1.05,0],[2.69,0.89,0],[2.68,0.72,0],[2.68,0.53,0],[2.7,0.29,0],[2.73,0.06,0],[2.76,-0.13,0],[2.81,-0.3,0],[2.86,-0.45,0],[2.91,-0.57,0],[2.97,-0.68,0],[3.04,-0.76,0],[3.11,-0.82,0],[3.19,-0.85,0],[3.28,-0.85,0],[3.37,-0.83,0],[3.44,-0.79,0],[3.5,-0.72,0],[3.55,-0.62,0],[3.59,-0.51,0],[3.61,-0.37,0],[3.63,-0.21,0],[3.64,-0.04,0],[3.64,0.15,0]]},{"part":"earphones","kind":"curve","form":"pair","tone":"ink","edge":"page","unit":"eye","w":0.17,"pts":[[2.92,0.6,0],[2.92,1.7,0],[1.2,1.07,1],[0.19,1.64,1],[0,2.14,1]]},{"part":"earphones","kind":"curve","form":"one","tone":"ink","edge":"page","unit":"eye","w":0.17,"pts":[[0,2.14,1],[0,2.58,1],[0.44,2.58,1],[0.35,3.02,1]]},{"part":"earphones","kind":"fill","form":"pair","tone":"page","edge":"ink","unit":"eye","pts":[[2.73,-0.48,0],[2.8,-0.47,0],[2.86,-0.46,0],[2.92,-0.43,0],[2.97,-0.39,0],[3.02,-0.34,0],[3.06,-0.29,0],[3.09,-0.23,0],[3.1,-0.17,0],[3.11,-0.1,0],[3.11,0.55,0],[3.1,0.63,0],[3.06,0.68,0],[3.01,0.72,0],[2.95,0.74,0],[2.89,0.74,0],[2.83,0.72,0],[2.78,0.68,0],[2.74,0.63,0],[2.73,0.55,0],[2.73,0.28,0],[2.66,0.27,0],[2.6,0.26,0],[2.54,0.23,0],[2.49,0.19,0],[2.44,0.14,0],[2.4,0.09,0],[2.37,0.03,0],[2.36,-0.03,0],[2.35,-0.1,0],[2.36,-0.17,0],[2.37,-0.23,0],[2.4,-0.29,0],[2.44,-0.34,0],[2.49,-0.39,0],[2.54,-0.43,0],[2.6,-0.46,0],[2.66,-0.47,0],[2.73,-0.48,0]]},{"part":"earbuds","kind":"fill","form":"pair","tone":"page","edge":"ink","unit":"eye","pts":[[2.73,-0.48,0],[2.8,-0.47,0],[2.86,-0.46,0],[2.92,-0.43,0],[2.97,-0.39,0],[3.02,-0.34,0],[3.06,-0.29,0],[3.09,-0.23,0],[3.1,-0.17,0],[3.11,-0.1,0],[3.11,1.1,0],[3.1,1.18,0],[3.06,1.23,0],[3.01,1.27,0],[2.95,1.29,0],[2.89,1.29,0],[2.83,1.27,0],[2.78,1.23,0],[2.74,1.18,0],[2.73,1.1,0],[2.73,0.28,0],[2.66,0.27,0],[2.6,0.26,0],[2.54,0.23,0],[2.49,0.19,0],[2.44,0.14,0],[2.4,0.09,0],[2.37,0.03,0],[2.36,-0.03,0],[2.35,-0.1,0],[2.36,-0.17,0],[2.37,-0.23,0],[2.4,-0.29,0],[2.44,-0.34,0],[2.49,-0.39,0],[2.54,-0.43,0],[2.6,-0.46,0],[2.66,-0.47,0],[2.73,-0.48,0]]}]}};
+window.SHARED_STYLES={"pair":["#1C2840","#C8D3EA"],"marbles":["#C8DDEA","#EAC8CF","#D7C8EA","#DBEAC8","#F0EDC2"],"face":{"eye_px":15,"eye_y":38,"top_gap":13,"room":54,"apart":1.2,"edge":0.0667,"pupil":0.45,"look":0.42,"tops":{"brow":2.3,"lash":1.45,"eye":1},"bottoms":{"mouth":2.6,"nose":1.45,"eye":1},"brow":{"y":-1.5,"y_lash":-1.72,"in_x":0.72,"out_x":0.82,"arch":0.26,"out_y":0.1,"w":0.27,"lift":0.75,"tilt_in":0.55,"tilt_out":0.35,"shut_y":0.15},"lash":{"at":[-0.8,-0.4,0,0.4,0.8],"fan":0.95,"len":0.36,"len_out":0.1,"lean":0.12,"w":0.13},"nose":{"x":0.27,"y":1.12,"tip":1.55,"w":0.17},"mouth":{"y":1.8,"y_nose":2.15,"bend":0.62,"w":0.18,"open_up":0.35},"rest":{"bl":0,"br":0,"mw":0.75,"mc":0.35,"mo":0},"asleep":{"bl":-0.2,"br":-0.2,"mw":0.3,"mc":0.1,"mo":0.12},"small":{"r":0.62,"look":[-0.35,0.35]},"moods":{"hear":{"bl":0.35,"br":0.35,"pr":0.52,"mw":1,"mc":0.35,"wave":0.13},"work":{"px":0.75,"py":-0.86,"bl":0.1,"br":0.5,"mw":0.5,"mc":-0.1,"mx":0.45},"good":{"low":1,"py":-0.54,"pr":0.38,"bl":0.3,"br":0.3,"mw":1.15,"mc":1,"mo":0.5},"care":{"bl":0.2,"br":0.2,"tilt":0.5,"pr":0.36,"py":0.21,"mw":0.8,"mc":-0.55},"huh":{"bl":-0.25,"br":0.55,"px":-0.32,"pr":0.4,"mw":0.22,"mc":0,"mo":0.32,"mx":0.1}},"self":{"faces":[[0.6,{"mw":0.95,"mc":1}],[0.4,{"mw":0.8,"mc":-0.6}]],"every_ms":[5000,12000],"for_ms":[1800,3500],"ease":5},"follow":11,"title_gap":20,"bar":{"y":56,"h":58,"low_h":44,"eye_px":11,"room":46,"face_w":5.3,"pad":26,"gap":7,"word_px":14,"line":1.5,"ring":3,"ring_rest":0.35,"speed":8,"hold_ms":2600,"edge_gap":6}},"eyelids":{"open_y":-1.25,"side_y":0.12,"middle_y":0.8,"reach":1.02,"line":[0.08,0.19],"line_end":0.87,"clear_from":0.8,"blink_down_ms":160,"blink_up_ms":200,"sleep_ms":1500,"wake_ms":280},"clothes":{"parts":["shirt","tie","jacket","headphones","earphones","earbuds"],"px":17.5,"gap":3,"edge":0.15,"crown":0.75,"layers":[{"part":"tie","kind":"fill","form":"pair","tone":"page","edge":"ink","pts":[[0.06,0.42],[0.11,0.4],[0.15,0.38],[0.2,0.35],[0.25,0.32],[0.3,0.28],[0.36,0.25],[0.41,0.21],[0.46,0.17],[0.52,0.14],[0.57,0.1],[0.63,0.08],[0.68,0.05],[0.72,0.04],[0.76,0.03],[0.8,0.03],[0.83,0.03],[0.86,0.04],[0.89,0.06],[0.91,0.08],[0.93,0.1],[0.95,0.13],[0.96,0.17],[0.96,0.2],[0.96,0.24],[0.96,0.28],[0.95,0.32],[0.95,0.36],[0.95,0.39],[0.95,0.43],[0.95,0.47],[0.95,0.51],[0.95,0.55],[0.95,0.58],[0.96,0.62],[0.96,0.66],[0.97,0.7],[0.97,0.74],[0.97,0.78],[0.96,0.81],[0.95,0.84],[0.93,0.86],[0.9,0.88],[0.88,0.89],[0.85,0.9],[0.81,0.91],[0.77,0.9],[0.73,0.89],[0.69,0.88],[0.63,0.85],[0.58,0.82],[0.52,0.79],[0.46,0.76],[0.41,0.73],[0.36,0.69],[0.3,0.66],[0.25,0.63],[0.2,0.6],[0.15,0.58],[0.11,0.56],[0.06,0.54]]},{"part":"tie","kind":"fill","form":"whole","tone":"page","edge":"ink","pts":[[0,0.25],[0.04,0.25],[0.08,0.26],[0.11,0.26],[0.14,0.27],[0.16,0.29],[0.18,0.3],[0.2,0.33],[0.22,0.35],[0.23,0.38],[0.23,0.41],[0.24,0.44],[0.24,0.48],[0.24,0.52],[0.23,0.55],[0.23,0.58],[0.22,0.61],[0.2,0.63],[0.18,0.65],[0.16,0.67],[0.14,0.69],[0.11,0.7],[0.08,0.7],[0.04,0.71],[0,0.71]]},{"part":"headphones","kind":"curve","form":"one","tone":"ink","edge":"page","unit":"eye","w":0.27,"pts":[[2.95,-0.5,0],[2.95,-0.1,2],[1.75,-0.5,2],[0,-0.5,2],[-1.75,-0.5,2],[-2.95,-0.1,2],[-2.95,-0.5,0]]},{"part":"headphones","kind":"fill","form":"pair","tone":"ink","edge":"page","unit":"eye","pts":[[3.05,-0.83,0],[3.18,-0.809,0],[3.297,-0.75,0],[3.39,-0.657,0],[3.449,-0.54,0],[3.47,-0.41,0],[3.47,0.65,0],[3.449,0.78,0],[3.39,0.897,0],[3.297,0.99,0],[3.18,1.049,0],[3.05,1.07,0],[2.85,1.07,0],[2.72,1.049,0],[2.603,0.99,0],[2.51,0.897,0],[2.451,0.78,0],[2.43,0.65,0],[2.43,-0.41,0],[2.451,-0.54,0],[2.51,-0.657,0],[2.603,-0.75,0],[2.72,-0.809,0],[2.85,-0.83,0]]},{"part":"headphones","kind":"line","form":"pair","tone":"page","unit":"eye","w":0.1,"pts":[[2.72,-0.62,0],[2.72,0.86,0]]}]}};
 /* circle-face.js: his face (Ofir 2026-12-25 11:49, 11:50, 12:19): two eyes, and the eyebrows, eyelashes, nose and mouth that
    Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
    bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
@@ -43,8 +42,15 @@ window.CIRCLE_FACE = api => {
   const F = window.SHARED_STYLES.face, LID = window.SHARED_STYLES.eyelids, TAU = Math.PI * 2, mx = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   // lid and lidR: how far the left and right eye are shut; low: cheeks pushed up; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, low: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
-  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, mood = n => ({ ...REST, ...(!MOODS[n] && api.on('smile') ? F.smile : {}), ...(MOODS[n] || {}) });
-  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') || api.on('smile') });
+  const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, SELF = F.self, by = { at: -1, t: 0, ms: 0 }, mood = n => ({ ...REST, ...(!MOODS[n] && by.at >= 0 ? SELF.faces[by.at][1] : {}), ...(MOODS[n] || {}) });
+  // With a mouth he now and then smiles, and now and then frowns, by himself (Ofir 2026-12-26 05:15); can: he has one, is awake and has no other mood; dt: s
+  const some = q => q[0] + Math.random() * (q[1] - q[0]);
+  function self(dt, can) {
+    if (!can || !has().mouth) { by.at = -1; by.ms = 0; return; } by.t += dt * 1000; if (by.ms && by.t < by.ms) return;
+    if (by.ms && by.at < 0) { let r = Math.random(); by.at = 0; while (by.at < SELF.faces.length - 1 && r >= SELF.faces[by.at][0]) r -= SELF.faces[by.at++][0]; } else by.at = -1;
+    by.t = 0; by.ms = some(by.at < 0 ? SELF.every_ms : SELF.for_ms);
+  }
+  const has = () => ({ brow: api.on('brow'), lash: api.on('lash'), nose: api.on('nose'), mouth: api.on('mouth') });
   const wears = () => CL.parts.filter(q => api.on(q));
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that what he has on fits
@@ -59,7 +65,7 @@ window.CIRCLE_FACE = api => {
     for (const u of [-1, 1]) {
       const t = u < 0 ? p.lid : p.lidR, shut = t * t * (3 - 2 * t), side = mx(LID.open_y, LID.side_y, shut), mid = mx(LID.open_y, LID.middle_y, shut), lidY = q => mid + (side - mid) * (q / LID.reach) ** 2, ex = cx + u * F.apart * e;
       if (!edge) { x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = ink; if (shut < .97) x.fill(); x.clip();
-      x.beginPath(); x.arc(ex, cy, e * .83, 0, TAU); x.fillStyle = dark; x.fill(); x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e * (.8), 0, TAU); x.lineWidth = .17 * e; x.strokeStyle = x.fillStyle = ink; x.stroke();
+      x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = dark; x.fill();
       if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low (Ofir 11:00, 11:50)
         const edge = w => { for (let i = -20; i <= 20; i++) { const q = i / 20 * w, a = at(ex, q, lidY(q)); if (i === -20) x.moveTo(...a); else x.lineTo(...a); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
         x.fillStyle = back || dark; if (all > 0) { x.save(); x.globalAlpha *= all; x.fillRect(ex - e, cy - e, 2 * e, 2 * e); x.restore(); }
@@ -105,7 +111,7 @@ window.CIRCLE_FACE = api => {
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
   function dress(x, cx, y, c, on, ink, dark, back, ey, e, h) {
     const L = light(ink) > light(dark), page = back || dark, tone = { ink, page, light: L ? ink : page, dark: L ? page : ink }; tone.tie = on.includes('shirt') ? tone.dark : ink; tone.tie_line = on.includes('shirt') ? tone.light : page;
-    const at = ([u, v, w]) => w === 0 ? [cx + u * e, ey + v * e] : w < 0 ? [cx + u * e, ey + (v + w * Math.max(top(h), CL.round || 0)) * e] : w === 2 ? [cx + u * e, ey + (v - top(h)) * e] : [cx + u * c, y + v * c];
+    const at = ([u, v, w]) => w === 0 ? [cx + u * e, ey + v * e] : w === 2 ? [cx + u * e, ey + (v - top(h)) * e] : [cx + u * c, y + v * c];
     x.save(); x.lineCap = x.lineJoin = 'round';
     for (const l of CL.layers) { if (!on.includes(l.part) || on.includes(l.without)) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]), wide = l.w * (l.unit === 'eye' ? e : c), rim = l.edge === 'ink' ? .17 * e : .1 * e;
       for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
@@ -120,7 +126,7 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, place, wears, dress, CL, bar, barFits, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, place, wears, dress, CL, bar, barFits, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };
 
 /* His screensaver show: a hat, two hands, and short bits he plays in changing order.
@@ -128,7 +134,7 @@ window.CIRCLE_FACE = api => {
    Every moving number is a spring that is told where to go, so a bit is only a list of "go there, wait": a table on the puck. */
 window.SHOW = (FACE, on, setOn) => {
   const S = window.SHARED_STYLES, CL = S.clothes, LOOK = S.face.look, TAU = Math.PI * 2, DARK = S.pair[0], INK = S.pair[1], MARBLES = S.marbles;
-  const EYE = 'B', PULL = 1010, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+  const PULL = 1010, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   /* ---- springs: w how quick, z how much it swings past (1 is not at all) ---- */
   const all = [], spring = (x, w, z) => { const s = { x, v: 0, to: x, w, z }; all.push(s); return s; };
   const go = (s, dt) => { s.v += ((s.to - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * dt; s.x += s.v * dt; if (Math.abs(s.v) < .004 && Math.abs(s.to - s.x) < .0004) { s.x = s.to; s.v = 0; } };
@@ -136,26 +142,28 @@ window.SHOW = (FACE, on, setOn) => {
   const B = { e: spring(30, 9, .8), eye: spring(-8, 9, .8), neck: spring(70, 9, .8), oy: spring(330, 8, .62), nod: spring(0, 15, .42), lean: spring(0, 9, .5), low: spring(0, 14, .6) };
   const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), at: null, rot: 0 });
   const R = hand(1), L = hand(-1), hat = { is: 'gone', x: 0, y: 0, r: 0, v: { x: 0, y: 0, r: 0 }, by: null, off: null };
-  let tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
+  let lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, touched = -99, held = false, talking = false, queue = null, paused = false;
 
   /* ---- where things are ---- */
-  const h = () => FACE.has(), worn = () => on('tie'), ears = () => ['headphones', 'earphones', 'earbuds'].find(on);
-  const crown = () => on('brow') ? 2.4 : on('lash') ? 1.78 : 1.4, neckY = () => B.neck.x + B.oy.x * 1, eyeY = () => B.eye.x + B.oy.x + B.nod.x;
+  const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones');
+  const crown = () => ears() ? FACE.top(h()) + .92 : on('brow') ? 2.4 : on('lash') ? 1.78 : 1.4, neckY = () => B.neck.x + B.oy.x * 1, eyeY = () => B.eye.x + B.oy.x + B.nod.x;
   const turn = (x, y) => { const c = Math.cos(B.lean.x), s = Math.sin(B.lean.x), n = neckY(); return [x * c - (y - n) * s, n + x * s + (y - n) * c]; };   // his head leans round his neck
   const at = (u, v) => () => turn(u * B.e.x, eyeY() + v * B.e.x), chest = (u, v) => () => [u * B.e.x, neckY() + v * B.e.x];
-  const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') ? 1 : 0);
-  const seat = () => { const [x, y] = turn(0, eyeY() - (crown() + lift() - B.low.x * (crown() + .1)) * B.e.x); return [x, y, B.lean.x + (hat.tilt || 0)]; };
+  const cup = v => () => [4.05 * B.e.x, Math.min(50, eyeY() + v * B.e.x)];   // by the foot of the right cup, clear of his eye
+  const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') && !ears() ? 1 : 0);   // with the headphones on, the hat rests on their band, clear of it (Ofir 06:13), whatever his brows do
+  const seat = () => { const [x, y] = turn(0, eyeY() - (crown() + lift() - (ears() ? 0 : B.low.x) * (crown() + .1)) * B.e.x); return [x, y, B.lean.x + (hat.tilt || 0)]; };
   const RIM = 2.55, brim = side => () => { const e = B.e.x, c = Math.cos(hat.r), s = Math.sin(hat.r); return [hat.x + side * RIM * e * c + .1 * e * s, hat.y + side * RIM * e * s - .02 * e]; };
-  function fit() {   // his size, so that all he has on fits the circle; clothes run on past the rim
-    const phones = !on('hat') && ears() === 'headphones'; CL.round = phones ? 2.3 : 0;
-    const top = Math.max(FACE.top(h()), CL.round) + (on('hat') ? 1.95 : phones ? CL.crown : 0), bot = FACE.bottom(h()), c = CL.px / 15;
-    const body = worn() ? 2.65 * c + .46 : ears() === 'earphones' ? 2.9 * c : 0, e = cl(318 / (top + bot + body + (on('hat') ? 1.15 : .3)), 25, 33);
-    B.e.to = e; B.eye.to = (top - bot - body) / 2 * e + (on('hat') ? .42 * e : 0); B.neck.to = B.eye.to + bot * e + CL.gap * e / 15 + (worn() ? .46 * e : 0);   // the collar stands up, so it needs room under his mouth
-   
+  // the bow tie has one place, near the bottom, and one size, whatever else he has on (Ofir 06:14); its unit is that of a 30 px eye
+  const TIE = { y: 124, e: 30 }, tieY = () => TIE.y + B.oy.x;
+  function fit() {   // his size and his place: the largest that fits between the top of the circle and the bow tie, in the middle of that room
+    const top = FACE.top(h()) + (on('hat') ? ears() ? 2.85 : 1.95 : ears() ? CL.crown : 0), up = on('hat') ? .95 : 0, bot = FACE.bottom(h()), from = -166, room = (worn() ? TIE.y - 12 : 166) - from;   // up: to lift his hat
+    const e = cl(room / (top + up + bot), 25, 33); B.e.to = e; B.eye.to = from + top * e + Math.max(up * e, (room - (top + bot) * e) / 2); B.neck.to = B.eye.to + bot * e + CL.gap * e / 15;
   }
 
   /* ---- the little language the bits are written in ---- */
-  const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest, ...(on('smile') ? S.face.smile : {}) }); talk = 0; };
+  const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest }); lips(); talk = 0; };
+  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns")
+  const [SMILE, FROWN] = S.face.self.faces.map(f => f[1]), LIPS = [{}, SMILE, SMILE, FROWN], lips = () => { let n; do n = pick(LIPS); while (n === lipsNow && n.mc < 0); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
   const hush = () => { talk = 0; talking = false; face({ mo: 0, mw: .85, mc: .6 }); };
   const see = p => { look = p ? { at: p } : { free: true }; }, YOU = () => [0, eyeY() + 2];
   const to = (H, p, rot = 0, curl = .1, point = 0) => { H.at = p; H.r.to = rot * H.side; H.curl.to = curl; H.point.to = point; };
@@ -168,7 +176,7 @@ window.SHOW = (FACE, on, setOn) => {
   /* ---- the bits ---- */
   const BITS = {
     *rise() { B.oy.to = B.oy.x = 330; calm(); see(() => [0, 0]); yield .3; B.oy.to = 158 - B.eye.to; yield .9; see(() => [-300, 60]); yield .75; see(() => [300, 60]); yield .75; see(YOU); face({ bl: .5, br: .5 }); yield .55; B.oy.to = 330; yield .55; B.oy.to = 0; face({ bl: .3, br: .3, mc: 1, mw: 1 }); yield 1; calm(); },
-    *hello() { see(YOU); face({ bl: .5, br: .5, pr: .52 }); B.nod.v -= 110; yield .5; face({ bl: .25, br: .25, mc: 1, mw: 1.05, mo: .2 }); to(R, at(3.75, .1), .12, 0); yield .5; wave = 1; yield 1.7; wave = 0; talk = 1; yield .7; hush(); face({ mc: 1, mw: 1.05, mo: 0 }); away(R); yield .9; calm(); },
+    *hello() { see(YOU); face({ bl: .5, br: .5, pr: .52 }); B.nod.v -= 110; yield .5; face({ bl: .25, br: .25, mc: 1, mw: 1.05, mo: .2 }); to(R, ears() ? cup(2) : at(3.75, .1), .12, 0); yield .5; wave = 1; yield 1.7; wave = 0; talk = 1; yield .7; hush(); face({ mc: 1, mw: 1.05, mo: 0 }); away(R); yield .9; calm(); },
     *chat() {
       const H = pick([R, L]), O = H === R ? L : R; see(YOU); face({ bl: .15, br: .15 }); yield .3; talk = 1; to(H, chest(H.side * 3.3, .4), .5, .05); yield 1.1; to(H, chest(H.side * 3.7, -.35), .75, 0); yield .8;
       if (Math.random() < .6) { to(O, chest(O.side * 3.5, .1), .65, 0); yield .9; away(O); } hush(); see(() => [H.side * -260, -170]); face({ mx: -.35 * H.side, mc: -.1, mw: .4, br: .45, bl: -.05 }); to(H, at(H.side * 1.9, 2.9), -.35, .75, 1); yield 1.2;
@@ -181,7 +189,7 @@ window.SHOW = (FACE, on, setOn) => {
       face({ lid: 0, lidR: 0, bl: .2, br: .2 }); see(YOU); to(H, brim(s), -.12, .6); yield .3; for (const q of [-.13, .1, -.07]) { hat.tilt = q * s; H.r.v += q * 30; yield .24; } away(H); face({ mc: 1, mw: 1.05 }); hat.tilt = pick([-.08, .06, 0]); yield 1; calm(); },
     *lift() {
       const H = pick([R, L]), s = H.side; see(YOU); face({ bl: .3, br: .3 }); to(H, brim(s), -.12, .35); yield .62; H.curl.to = 1; yield .16; grab(H); face({ mc: 1, mw: 1.05 });
-      to(H, () => { const [x, y] = turn(0, eyeY() - B.nod.x - crown() * B.e.x); return [x + s * (RIM + .5) * B.e.x, y - .42 * B.e.x]; }, .24, 1); yield .42; B.lean.to = -.13 * s; B.nod.to = 11; face({ [s > 0 ? 'lid' : 'lidR']: 1 }); yield .95; B.nod.to = 0; B.lean.to = 0; face({ lid: 0, lidR: 0 }); talk = .8; yield .55; hush();
+      to(H, () => { const [x, y] = turn(0, eyeY() - B.nod.x - crown() * B.e.x); return [x + s * (RIM + .5) * B.e.x, y - (ears() ? .28 : .42) * B.e.x]; }, .24, 1); yield .42; B.lean.to = -.13 * s; B.nod.to = 11; face({ [s > 0 ? 'lid' : 'lidR']: 1 }); yield .95; B.nod.to = 0; B.lean.to = 0; face({ lid: 0, lidR: 0 }); talk = .8; yield .55; hush();
       to(H, () => { const [x, y] = seat(); return [x + s * RIM * B.e.x, y - .02 * B.e.x]; }, 0, 1); yield .5; wear(); B.nod.v += 90; H.curl.to = .2; yield .22; away(H); yield .7; calm(); },
     *toss() {
       const H = R, s = 1; see(() => [hat.x, hat.y]); face({ bl: .4, br: .4 }); to(H, brim(s), -.12, .35); yield .6; H.curl.to = 1; yield .14; grab(H); to(H, at(s * 4.2, .4), .45, 1); yield .3; to(H, at(s * 3.1, 3.9), .05, 1); yield .45; to(H, at(s * 3.1, 4.9), .05, 1); face({ mw: .4, mc: 0 }); yield .4;
@@ -189,7 +197,7 @@ window.SHOW = (FACE, on, setOn) => {
       face({ lid: 1, lidR: 1, mo: 0 }); yield .18; face({ lid: 0, lidR: 0, mc: 1, mw: 1.15, mo: .3, bl: .3, br: .3, pr: .45 }); see(YOU); yield 1.1; calm(); },
     *sneeze() {
       see(() => [0, eyeY() + 60]); face({ mw: .35, mc: -.2, bl: .1, br: .1 }); yield .5; for (const k of [.3, .6]) { face({ mo: k * .6, mw: .5, bl: k, br: k, tilt: .5 }); B.nod.to = -9 * k - 3; yield .42; face({ mo: k * .3 }); yield .2; } B.nod.to = -14; face({ lid: 1, lidR: 1, mo: .55, bl: .9, br: .9 }); yield .5;
-      B.nod.to = 0; B.nod.v = 520; face({ lid: 1, lidR: 1, mo: .12, mw: .55, bl: -.3, br: -.3, tilt: -.5 }); if (hat.is === 'head') { hat.is = 'air'; hat.v = { x: 0, y: -330, r: .15 }; B.low.x = B.low.to = 1; while (hat.is === 'air') yield .02; B.nod.v += 80;
+      B.nod.to = 0; B.nod.v = 520; face({ lid: 1, lidR: 1, mo: .12, mw: .55, bl: -.3, br: -.3, tilt: -.5 }); if (hat.is === 'head') { hat.is = 'air'; hat.v = { x: 0, y: -Math.min(330, Math.sqrt(2 * PULL * Math.max(10, hat.y + 174 - 1.95 * B.e.x))), r: .15 }; B.low.x = B.low.to = 1; while (hat.is === 'air') yield .02; B.nod.v += 80;
         face({ lid: 0, lidR: 0, mo: .22, mw: .25, mc: 0, bl: -.5, br: -.5, tilt: 0 }); see(YOU); yield 1.1; to(L, () => [hat.x - 2.05 * B.e.x, hat.y + .85 * B.e.x], -.12, .9, 1); yield .7; B.low.to = .42; face({ bl: .2, br: .2 }); L.y.v -= 160; see(() => [0, -400]); yield .55; B.low.to = 0; L.y.v -= 160; B.nod.v -= 60; yield .5; away(L); see(YOU); }
       else { yield .5; face({ lid: 0, lidR: 0, mo: .1, mw: .3, bl: .3, br: .3, tilt: 0 }); yield .7; }
       face({ mc: 1, mw: .95, mo: 0, bl: .35, br: .35 }); yield 1.2; calm(); },
@@ -197,12 +205,12 @@ window.SHOW = (FACE, on, setOn) => {
       ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; see(() => [ball ? ball.x : 0, ball ? ball.y : 0]); face({ bl: .45, br: .45, pr: .54, mw: .3, mo: .16, mc: 0 }); let n = 0; while (ball) { if (ball.n > n) { n = ball.n; face({ lid: 1, lidR: 1 }); yield .12; face({ lid: 0, lidR: 0 }); } yield .03; }
       see(YOU); face({ mo: 0, bl: -.2, br: .6, mw: .5, mx: .15, mc: .1 }); yield .8; face({ mx: 0, mc: 1, mw: 1.1, bl: .3, br: .3 }); yield 1; calm(); },
     *tie() {
-      see(chest(0, 1)); B.nod.to = 5; face({ mc: 0, mw: .5 }); to(R, chest(.62, .95), -.95, .75); yield .75; for (const q of [.1, -.1, .06]) { B.lean.to = q; R.x.v += q * 900; yield .24; } B.lean.to = 0; B.nod.to = -7; see(() => [-220, -60]); face({ bl: .45, br: .45, mc: .5, mw: .7 }); R.y.v -= 120; yield .8; away(R); B.nod.to = 0; see(YOU); face({ mc: 1, mw: 1, lidR: 1 }); yield .45; face({ lidR: 0 }); yield .6; calm(); },
-    *music() { see(() => [0, eyeY() + 90]); face({ mc: .9, mw: .8, bl: .15, br: .15 }); if (ears() === 'headphones') to(R, at(4, .45), -.25, .25); else to(R, chest(3.5, .2), .3, .8, 0); yield .4; beat = 1; yield 3.4; face({ lid: 1, lidR: 1, mw: 1 }); yield 1.6; beat = 0; B.lean.to = 0; B.nod.to = 0; away(R); face({ lid: 0, lidR: 0 }); see(YOU); yield .5; calm(); },
+      see(() => [0, tieY()]); B.nod.to = 5; face({ mc: 0, mw: .5 }); to(R, () => [50, tieY() - 3], -1, .75); yield .75; for (const q of [.1, -.1, .06]) { B.lean.to = q; R.x.v += q * 900; yield .24; } B.lean.to = 0; B.nod.to = -7; see(() => [-220, -60]); face({ bl: .45, br: .45, mc: .5, mw: .7 }); R.y.v -= 120; yield .8; away(R); B.nod.to = 0; see(YOU); face({ mc: 1, mw: 1, lidR: 1 }); yield .45; face({ lidR: 0 }); yield .6; calm(); },
+    *music() { see(() => [0, eyeY() + 90]); face({ mc: .9, mw: .8, bl: .15, br: .15 }); to(R, cup(1.55), -.12, 0); yield .4; beat = 1; yield 3.4; face({ lid: 1, lidR: 1, mw: 1 }); yield 1.6; beat = 0; B.lean.to = 0; B.nod.to = 0; away(R); face({ lid: 0, lidR: 0 }); see(YOU); yield .5; calm(); },
     *yawn() { face({ mw: .5, bl: -.1, br: -.1 }); see(() => [0, 150]); yield .7; B.nod.to = -10; face({ lid: 1, lidR: 1, mw: .55, mo: .62, mc: 0, bl: .7, br: .7 }); yield .35; to(L, at(-.55, h().nose ? 2.35 : 2), -.75, .12); yield 1.35; B.nod.to = 0; face({ mo: 0, mw: .5, lid: 0, lidR: 0, bl: -.1, br: -.1 }); away(L); yield .8; face({ lid: 1, lidR: 1 }); B.nod.to = 12; B.lean.to = .1; yield 1.7; B.nod.to = 0; B.nod.v = -170; B.lean.to = 0; face({ lid: 0, lidR: 0, bl: .6, br: .6, pr: .38, mw: .3, mo: .1 }); see(YOU); yield .7; calm(); yield .4; },
     *angry() { see(() => [150, eyeY() + 10]); face({ bl: .3, br: -.1, mw: .5, mc: 0 }); yield .7; see(YOU); face(NEW.angry); B.nod.to = 5; B.nod.v += 90; yield 1.1; for (const v of [2.2, -2.2, 2.2, -2.2]) { B.lean.v += v; yield .13; } yield .8; face({ mo: .16, mw: .7 }); yield .35; face({ mo: 0, mw: .6 }); yield .8;
       see(() => [-170, eyeY() - 40]); face({ tilt: -.3, br: .4, mw: .45, mc: -.2 }); B.nod.to = 0; yield .8; see(YOU); face({ tilt: 0, bl: .3, br: .3, pr: S.face.pupil, mw: 1, mc: 1 }); yield 1.1; calm(); },
-    *surprise() { see(() => [-200, eyeY() + 30]); yield .7; see(YOU); face(NEW.surprise); B.nod.v -= 330; if (hat.is === 'head') hat.v.y -= 520; to(R, at(3.7, 1.5), .3, 0); to(L, at(-3.7, 1.5), .3, 0); yield 1.7; face({ lid: 1, lidR: 1 }); yield .13; face({ lid: 0, lidR: 0 }); yield .7; away(R); away(L); face({ bl: .3, br: .3, tilt: 0, pr: S.face.pupil, mo: 0, mw: 1, mc: 1 }); B.nod.v += 60; yield 1.2; calm(); },
+    *surprise() { see(() => [-200, eyeY() + 30]); yield .7; see(YOU); face(NEW.surprise); B.nod.v -= 330; if (hat.is === 'head') hat.v.y -= 520; const by = u => () => [u * (ears() ? 4.4 : 3.8) * B.e.x, Math.min(48, eyeY() + 1.5 * B.e.x)]; to(R, by(1), .3, 0); to(L, by(-1), .3, 0); yield 1.7; face({ lid: 1, lidR: 1 }); yield .13; face({ lid: 0, lidR: 0 }); yield .7; away(R); away(L); face({ bl: .3, br: .3, tilt: 0, pr: S.face.pupil, mo: 0, mw: 1, mc: 1 }); B.nod.v += 60; yield 1.2; calm(); },
     *hatOff() { const H = R, s = 1; to(H, brim(s), -.12, .35); yield .55; H.curl.to = 1; yield .14; grab(H); see(() => [hat.x, hat.y]); to(H, at(s * 3.9, .2), .2, 1); yield .6; H.at = () => [s * 118, 300]; H.r.to = 0; yield .75; hat.is = 'gone'; hat.by = null; away(H); see(YOU); yield .3; calm(); },
     *rest() { see(null); calm(); yield rnd(2.2, 4); if (Math.random() < .5) { face({ mw: .35, mx: pick([-.3, .3]), mc: .2 }); yield 1.4; calm(); } yield rnd(.8, 1.8); }
   };
@@ -225,12 +233,13 @@ window.SHOW = (FACE, on, setOn) => {
     if (held || tm - touched < 4) { if (!held && tm - touched >= 3.96) { touched = -99; see(null); calm(); } }
     else if (bit) { wait -= dt; let n = 0; while (wait <= 0 && n++ < 4) { const r = bit.next(); if (r.done) { bit = null; break; } wait += r.value; } }
     else next();
+    if (look.free && !talk && now === 'rest' && tm > lipsAt) lips();
     if (look.free) { if (tm > wanderAt) { wander = [rnd(-.95, .95), rnd(-.75, .75)]; if (Math.random() < .25) wander = [0, .05]; wanderAt = tm + rnd(1, 2.8); } F.px.to = wander[0]; F.py.to = wander[1]; }
     else { const [x, y] = look.at(), dx = x, dy = y - eyeY(), d = Math.hypot(dx, dy), f = d < 1 ? 0 : Math.min(1, d / 95) / d; F.px.to = dx * f; F.py.to = dy * f; }
     if (talk) { if (tm > sylAt) { const gap = Math.random() < .16; F.mo.to = gap ? .02 : rnd(.14, .5) * talk; F.mw.to = gap ? .7 : rnd(.45, .95); F.mc.to = rnd(.1, .7); sylAt = tm + (gap ? rnd(.2, .34) : rnd(.09, .17)); if (Math.random() < .3) { F.bl.to = rnd(0, .4); F.br.to = rnd(0, .4); B.nod.v += rnd(20, 55); } } talking = true; }
     else if (talking) { talking = false; F.mo.to = 0; }
-    if (beat) { const b = tm / .52; if (Math.floor(b) !== tap) { tap = Math.floor(b); B.nod.v += 95; B.lean.to = (tap % 2 ? 1 : -1) * .085; if (ears() !== 'headphones') { R.y.v += 120; R.curl.to = tap % 2 ? .5 : .9; } } }
-    for (const H of [R, L]) { let [x, y] = H.at ? H.at() : [H.side * 112, 290]; const far = Math.hypot(x, y); if (y < 190 && far > 140) { x *= 140 / far; y *= 140 / far; } H.x.to = x; H.y.to = y;   // a hand stays whole inside the circle
+    if (beat) { const b = tm / .52; if (Math.floor(b) !== tap) { tap = Math.floor(b); B.nod.v += 95; B.lean.to = (tap % 2 ? 1 : -1) * .085; R.curl.to = tap % 2 ? .3 : 0; } }
+    for (const H of [R, L]) { let [x, y] = H.at ? H.at() : [H.side * 112, 290]; const far = Math.hypot(x, y); if (y < 190 && far > 132) { x *= 132 / far; y *= 132 / far; } H.x.to = x; H.y.to = y;   // a hand stays whole inside the circle
       if (H === R && wave) H.r.to = .1 + .42 * Math.sin((tm - wave) * 12); }
     for (const s of all) go(s, dt);
     if (hat.is === 'hand') { const H = hat.by; hat.r = H.r.x + hat.off[2]; hat.x = H.x.x + hat.off[0] * Math.cos(H.r.x) - hat.off[1] * Math.sin(H.r.x); hat.y = H.y.x + hat.off[0] * Math.sin(H.r.x) + hat.off[1] * Math.cos(H.r.x); }
@@ -250,23 +259,31 @@ window.SHOW = (FACE, on, setOn) => {
     x.strokeStyle = x.fillStyle = DARK; x.lineWidth = .36; dome(); x.fill(); x.stroke(); rim(); x.lineWidth = .4; x.stroke();
     x.strokeStyle = INK; x.lineWidth = LINE; dome(); x.stroke(); rim(); x.stroke(); x.restore();
   }
-  // a hand: a palm, three fingers and a thumb, drawn as one line round them all; curl folds them, point leaves one out
+  // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
+  // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
+  // being less; a finger is where it starts, its angle and its length, open and then folded
+  const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],
+    fingers: [[[-.4, -.1, -13, .8, .165], [-.32, -.02, -5, .12, .2]], [[.08, -.17, 2, .92, .165], [.08, -.06, 1, .12, .2]], [[.54, -.03, 17, .7, .165], [.46, .04, 7, .12, .2]]] };
+  function trace(c, P) {   // c: how far the hand is shut; P: how far the first finger points all the same
+    const mix = (a, b, q) => a + (b - a) * q, D = Math.PI / 180, out = [HAND.wrist[0]], bend = (a, p, q, b) => { for (let i = 1; i < 9; i++) { const t = i / 9, u = 1 - t; out.push([0, 1].map(m => u * u * u * a[m] + 3 * u * u * t * p[m] + 3 * u * t * t * q[m] + t * t * t * b[m])); } out.push(b); };
+    const parts = [HAND.thumb, ...HAND.fingers].map(([o, f], i) => { const q = i === 1 ? c * (1 - P) : c, [u, v, a, l, r] = o.map((n, m) => mix(n, f[m], q)); return { u, v, l, r, x: Math.sin(a * D), y: -Math.cos(a * D) }; });
+    const at = (p, s, t) => [p.u + p.x * t - s * p.r * p.y, p.v + p.y * t + s * p.r * p.x], back = (b, p, g) => [b[0] - p.x * g, b[1] - p.y * g];
+    parts.forEach((p, i) => { const A = out[out.length - 1], B = at(p, -1, i === 1 ? .12 : .1), g = i === 1 ? .2 : .13;
+      bend(A, i ? back(A, parts[i - 1], g) : [A[0] + .02, A[1] - .3], back(B, p, i ? g : .25), B);
+      const t = at(p, 0, p.l); for (let k = 0; k <= 10; k++) { const n = (180 - k * 18) * D; out.push([t[0] + p.r * (Math.sin(n) * p.x - Math.cos(n) * p.y), t[1] + p.r * (Math.cos(n) * p.x + Math.sin(n) * p.y)]); }
+      out.push(at(p, 1, i === 3 ? .05 : i ? .1 : mix(.3, .24, c))); });
+    const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
+  }
   function drawHand(x, H) {
-    if (H.y.x > 262) return; const e = B.e.x, s = H.side, k = 1.12 * e, hx = H.x.x, hy = H.y.x, r = H.r.x, c = cl(H.curl.x), P = cl(H.point.x), t = (u, v) => [hx + (u * s * Math.cos(r) - v * Math.sin(r)) * k, hy + (u * s * Math.sin(r) + v * Math.cos(r)) * k], w = LINE * e * .92, mix = (a, b, q) => a + (b - a) * q;
-    x.save(); x.lineCap = x.lineJoin = 'round'; const fat = .46 * k;
-    const fingers = [[-.36, -.2, -.36, .84], [0, -.3, 0, .98], [.36, -.2, .36, .82]].map(([u, v, a, len], i) => { const q = i === 0 ? c * (1 - P) : c, l = mix(len, .3, q) * (i === 0 ? 1 + .12 * P : 1), g = a * (1 - q); return [t(u, v), t(u + Math.sin(g) * l, v - Math.cos(g) * l)]; });
-    const bent = c > .45, thumb = bent ? [t(-.5, .2), t(-.12, .06)] : [t(-.34, .2), t(mix(-1, -.6, c), mix(-.26, -.2, c))], palm = [t(0, .02), t(0, .3)];
-    // the page's colour round it, the line, and the page's colour inside: what the parts share is never drawn
-    for (const [add, col] of [[w * 1.3, DARK], [0, INK], [-2 * w, DARK]]) { line(x, palm, 1.02 * k + add, col); if (!bent) line(x, thumb, fat + add, col); for (const f of fingers) line(x, f, fat + add, col); }
-    if (bent) for (const [add, col] of [[0, INK], [-2 * w, DARK]]) line(x, thumb, fat * .94 + add, col);
-    x.restore();
+    if (H.y.x > 262) return; const e = B.e.x, s = H.side, k = HAND.k * e, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
+    const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.strokeStyle = x.fillStyle = DARK; x.lineWidth = (HAND.w + .3) * e; x.stroke(); x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e; x.stroke(); x.restore();
   }
   function draw(x, W) {
     const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360);
-    const e = B.e.x, c = CL.px * e / 15, q = {}; for (const n in F) q[n] = F[n].x; q.tm = tm; q.mo = Math.max(0, q.mo); if (EYE === 'A') { q.pr = .8 + (Math.max(.2, q.pr) - .45) * .5; const m = Math.hypot(q.px, q.py), far = .93 - q.pr; q.px *= far * 1.6 / LOOK; q.py *= far * 1.6 / LOOK; }
-    else { q.pr = Math.max(.24, q.pr); const m = Math.hypot(q.px, q.py) * LOOK, room = .66 - q.pr * .8; if (m > room) { q.px *= room / m; q.py *= room / m; } }
+    const e = B.e.x, c = CL.px * e / 15, q = {}; for (const n in F) q[n] = F[n].x; q.tm = tm; q.mo = Math.max(0, q.mo); q.pr = Math.max(.2, q.pr); { const m = Math.hypot(q.px, q.py) * LOOK, room = .88 - q.pr; if (m > room) { q.px *= room / m; q.py *= room / m; } }   // his pupils stay inside, so the disc round them is never broken
     const b = tm > blinkAt ? Math.sin(cl((tm - blinkAt) / .22) * Math.PI) : 0; q.lid = cl(Math.max(q.lid, b)); q.lidR = cl(Math.max(q.lidR, b));
-    const n = neckY(), y = eyeY(), wear = FACE.wears(), body = wear.filter(p => p === 'tie'), head = wear.filter(p => !body.includes(p)); if (body.length) FACE.dress(x, 0, n, c, body, INK, DARK, DARK, y, e, h());
+    const n = neckY(), y = eyeY(), wear = FACE.wears(), body = wear.filter(p => p === 'tie'), head = wear.filter(p => !body.includes(p)); if (body.length) FACE.dress(x, 0, tieY(), CL.px * TIE.e / 15, body, INK, DARK, DARK, y, TIE.e, h());
     x.save(); x.translate(0, n); x.rotate(B.lean.x); x.translate(0, -n); if (head.length) FACE.dress(x, 0, n, c, head, INK, DARK, DARK, y, e, h()); FACE.draw(x, 0, y, e, q, h(), INK, DARK, DARK); x.restore();
     if (hat.is !== 'gone') drawHat(x); if (ball) { x.fillStyle = DARK; x.beginPath(); x.arc(ball.x, ball.y, ball.r + 2, 0, TAU); x.fill(); x.fillStyle = ball.c; x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
     drawHand(x, L); drawHand(x, R); x.restore();
@@ -274,8 +291,8 @@ window.SHOW = (FACE, on, setOn) => {
   return {
     step(dt) { if (!paused) for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n); }, draw, start: () => start('rise'),
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
-    play(n) { const need = NEEDS[n]; if (need === 'ears') { if (!ears()) setOn('headphones'); } else if (need && !on(need) && !(need === 'mouth' && on('smile'))) setOn(need); touched = -99; held = false; first = 99; if (hat.is === 'air') hat.is = 'head'; drop(); if ((n === 'lift' || n === 'toss') && hat.is !== 'head') { queue = n; start('hatOn'); } else if (n === 'hatOn' && hat.is === 'head') { queue = n; start('hatOff'); } else start(n); },
-    changed(k) { if (k === 'hat') { if (on('hat') && hat.is === 'gone') { drop(); start('hatOn'); } else if (!on('hat') && hat.is !== 'gone') { drop(); hat.is = 'head'; start('hatOff'); } } else if (!bit || now === 'rest') { const down = ['shirt', 'tie', 'jacket', 'earphones'].includes(k); start('rest'); see(down ? chest(0, 2) : YOU); wait = 1; } },
+    play(n) { const need = NEEDS[n]; if (need === 'ears') { if (!ears()) setOn('headphones'); } else if (need && !on(need)) setOn(need); touched = -99; held = false; first = 99; if (hat.is === 'air') hat.is = 'head'; drop(); if ((n === 'lift' || n === 'toss') && hat.is !== 'head') { queue = n; start('hatOn'); } else if (n === 'hatOn' && hat.is === 'head') { queue = n; start('hatOff'); } else start(n); },
+    changed(k) { if (k === 'hat') { if (on('hat') && hat.is === 'gone') { drop(); start('hatOn'); } else if (!on('hat') && hat.is !== 'gone') { drop(); hat.is = 'head'; start('hatOff'); } } else if (!bit || now === 'rest') { const down = k === 'tie'; start('rest'); see(down ? chest(0, 2) : YOU); wait = 1; } },
     settle() { B.oy.x = B.oy.to = 0; fit(); for (const s of [B.e, B.eye, B.neck]) s.x = s.to; if (on('hat')) { hat.is = 'head'; const q = seat(); [hat.x, hat.y, hat.r] = q; } calm(); see(YOU); }, pause(p) { paused = p; }, get now() { return now; }, get hat() { return hat.is; }, get done() { return !bit; }
   };
 };
@@ -283,17 +300,13 @@ window.SHOW = (FACE, on, setOn) => {
 </script>
 <script>
 {
-const HAS=[['brow','Eyebrows',1],['lash','Eyelashes',0],['nose','Nose',0]],MOUTH=[['off','Off'],['mouth','Mouth'],['smile','Smile']],
- WEARS=[['hat','Hat',1],['tie','Collar and tie',1],['headphones','Headphones',0],['earphones','Earphones',0],['earbuds','Earbuds',0]],EARS=['headphones','earphones','earbuds'],
- ACTS=[['hello','Say hello'],['chat','Chat'],['hatOn','Put the hat on'],['lift','Lift the hat'],['toss','Toss the hat'],['surprise','Look surprised'],['angry','Look angry'],['sneeze','Sneeze'],['marble','Drop a marble'],['tie','Fix the tie'],['music','Hear music'],['yawn','Yawn']];
+const HAS=[['brow','Eyebrows',1],['lash','Eyelashes',0],['nose','Nose',0],['mouth','Mouth',1]],
+ WEARS=[['hat','Hat',1],['tie','Bow tie',1],['headphones','Headphones',0]],
+ ACTS=[['hello','Say hello'],['chat','Chat'],['hatOn','Put the hat on'],['lift','Lift the hat'],['toss','Toss the hat'],['surprise','Look surprised'],['angry','Look angry'],['sneeze','Sneeze'],['marble','Drop a marble'],['tie','Fix the bow tie'],['music','Hear music'],['yawn','Yawn']];
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),state={},box={};
-const on=k=>!!state[k],set=(k,v)=>{state[k]=v;box[k].checked=v;if(v&&EARS.includes(k))for(const o of EARS)if(o!==k&&state[o])set(o,false)};
-const face=window.CIRCLE_FACE({on}),show=window.SHOW(face,on,k=>set(k,true));
+const on=k=>!!state[k],set=(k,v)=>{state[k]=v;box[k].checked=v};
+const face=window.CIRCLE_FACE({on,mouth:()=>state.mouth?1:0}),show=window.SHOW(face,on,k=>set(k,true));
 for(const[list,where]of[[HAS,'has'],[WEARS,'wears']])for(const[k,t,d]of list){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id=k;i.onchange=()=>{set(k,i.checked);show.changed(k)};l.append(i,t);$(where).append(l);box[k]=i;set(k,!!d)}
-// no mouth, the mouth or the smile: one choice (Ofir 04:48), in the app's own picker look
-const lips={},say=()=>{const at=state.smile?'smile':state.mouth?'mouth':'off';for(const k in lips)lips[k].setAttribute('aria-pressed',k===at)};
-for(const k of['mouth','smile'])box[k]={set checked(v){say()}};state.mouth=true;
-for(const[k,t]of MOUTH){const b=document.createElement('button');b.type='button';b.id='lips-'+k;b.textContent=t;b.onclick=()=>{set('mouth',k==='mouth');set('smile',k==='smile');show.changed('mouth')};$('lips').append(b);lips[k]=b}say();
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let paused=false;
 const pause=p=>{paused=p;show.pause(p);$('pause').textContent=p?'Play':'Pause'};$('pause').onclick=()=>pause(!paused);
 for(const[k,t]of ACTS){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{pause(false);show.play(k)};$('acts').append(b)}

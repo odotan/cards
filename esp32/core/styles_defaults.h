@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: f513fe9191090df29431600db3007718a60b0062023f27acde688482280b1d0f */
+/* SHA-256 of shared/styles.js: a657a575fd7a0eecba07b0d87f137623c28e185dafedf4e06a94ff0455011705 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -21,7 +21,7 @@
 #define STY_MARBLE_MAX_R 76
 #define STY_OPEN_RING_MS 900.000f
 #define STY_OPEN_DROP_MS 700.000f
-#define STY_OPEN_GROW_MS 2650.000f
+#define STY_OPEN_GROW_MS 2300.000f
 #define STY_OPEN_GRAVITY 1100.000f
 #define STY_OPEN_SWELL_PX 34.000f
 #define STY_OPEN_SWELL_MS 2400.000f
@@ -70,7 +70,7 @@
 #define STY_ADR_SETTLE_MS 220
 #define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
 #define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
-#define STY_COIN_INVERSE { { 0xFFFFFF, 0xD78017 }, { 0xFFFFFF, 0x627EEA }, { 0xFFFFFF, 0x23292F }, { 0xFFFFFF, 0x9945FF }, { 0xFFFFFF, 0xDC062B }, { 0xFFFFFF, 0xAB922D }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xFFFFFF, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xFFFFFF, 0x2E3148 }, { 0xFFFFFF, 0x2D2DF1 }, { 0xFFFFFF, 0x5BA197 }, { 0xFFFFFF, 0x129FD6 }, { 0xFFFFFF, 0x008DE4 }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
+#define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
 #define STY_COIN_ADDRESS { { 0xF7931A, 0x2C1A05 }, { 0xECF0FC, 0x5067C0 }, { 0xE5E5E6, 0x23292F }, { 0xF3E9FF, 0x8A3EE6 }, { 0xFBE1E6, 0xCF0628 }, { 0xC2A633, 0x231E09 }, { 0xFDDA24, 0x2E2706 }, { 0xF4B728, 0x2C2107 }, { 0xE7ECF3, 0x345D9D }, { 0x00EC97, 0x002A1B }, { 0xE6E6E9, 0x2E3148 }, { 0xE6E6FD, 0x2D2DF1 }, { 0x70C7BA, 0x142421 }, { 0x15BDFF, 0x04222E }, { 0x008DE4, 0x001929 }, { 0x33FF99, 0x1C2731 } }   /* its address screen: fill, ink */
 #define STY_CAR_STEP_DEG 55.000f
 #define STY_CAR_SEEN_DEG 80.000f
@@ -110,17 +110,17 @@
 #define STY_MAP_CALM_2 3.0000f
 #define STY_MAP_STEPS 240
 #define STY_MAP_ITER 12
-#define STY_MAP_MOVE_MS 1600
-#define STY_MAP_EDGE_MS 400
-#define STY_MAP_DROP_MS 950
-#define STY_MAP_FADE_MS 250
+#define STY_MAP_MOVE_MS 1280
+#define STY_MAP_EDGE_MS 320
+#define STY_MAP_DROP_MS 760
+#define STY_MAP_FADE_MS 200
 #define STY_MAP_HAND_MS 1100
 #define STY_MAP_HOME_MS 900
 #define STY_MAP_INSIDE 0.3400f
 #define STY_MAP_SAVER_R 57.6f
 #define STY_MAP_EYES 0.1500f
-#define STY_MAP_COVER 1.1000f
-#define STY_MAP_COVER_BACK 1.6000f
+#define STY_MAP_COVER 1.0000f
+#define STY_MAP_COVER_BACK 1.0000f
 #define STY_MAP_PUSH 2.0400f
 #define STY_MAP_OUT_ARC 0.0800f
 #define STY_MAP_OUT_EDGE 0.0400f
@@ -176,16 +176,16 @@
 #define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
 #define STY_DOME_TOP 312   /* its top edge on the 360 px screen */
 #define STY_DOME_ZOOM_IN 0.200f   /* its whole circle fades in over this part of the zoom into a marble */
-#define STY_DOME_RISE_MS 700
-#define STY_DOME_DELAY_MS 120
+#define STY_DOME_RISE_MS 560
+#define STY_DOME_DELAY_MS 96
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */
 #define STY_DOME_FADE_TO 1.000f
 #define STY_DOME_WORD_PX 14   /* its message */
 #define STY_DOME_SPLIT 22   /* where a split arc is cut, right of the middle: the page's name is longer than the word beside it */
 #define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
 #define STY_DOME_EYES_PX 19   /* how high the two eyes are that stand for Home */
-#define STY_ZOOM_OPEN_MS 330   /* a tapped marble grows into its screen */
-#define STY_ZOOM_BACK_MS 560   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
+#define STY_ZOOM_OPEN_MS 264   /* a tapped marble grows into its screen */
+#define STY_ZOOM_BACK_MS 448   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
 #define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f
@@ -235,9 +235,14 @@
 #define STY_FACE_ASLEEP_MW 0.3000f
 #define STY_FACE_ASLEEP_MC 0.1000f
 #define STY_FACE_ASLEEP_MO 0.1200f
-#define STY_FACE_SMILE_MW 0.9500f
-#define STY_FACE_SMILE_MC 1.0000f
 #define STY_FACE_MOODS { { 0.0000f, 0.0000f, 0.0000f, 0.4500f, 0.0000f, 0.0000f, 0.0000f, 0.7500f, 0.3500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.5200f, 0.3500f, 0.3500f, 0.0000f, 1.0000f, 0.3500f, 0.0000f, 0.0000f, 0.1300f }, { 0.0000f, 0.7500f, -0.8600f, 0.4500f, 0.1000f, 0.5000f, 0.0000f, 0.5000f, -0.1000f, 0.0000f, 0.4500f, 0.0000f }, { 1.0000f, 0.0000f, -0.5400f, 0.3800f, 0.3000f, 0.3000f, 0.0000f, 1.1500f, 1.0000f, 0.5000f, 0.0000f, 0.0000f }, { 0.0000f, 0.0000f, 0.2100f, 0.3600f, 0.2000f, 0.2000f, 0.5000f, 0.8000f, -0.5500f, 0.0000f, 0.0000f, 0.0000f }, { 0.0000f, -0.3200f, 0.0000f, 0.4000f, -0.2500f, 0.5500f, 0.0000f, 0.2200f, 0.0000f, 0.3200f, 0.1000f, 0.0000f }, { 0.0000f, 0.0000f, 0.0000f, 0.4500f, -0.2000f, -0.2000f, 0.0000f, 0.3000f, 0.1000f, 0.1200f, 0.0000f, 0.0000f } }   /* rest, hear, work, good, care, huh, asleep */
+#define STY_FACE_SELF { { 0.6000f, 0.9500f, 1.0000f }, { 0.4000f, 0.8000f, -0.6000f } }   /* with a mouth on he does these by himself: how often each, mw, mc */
+#define STY_FACE_SELF_N 2
+#define STY_FACE_SELF_EVERY_MIN 5000
+#define STY_FACE_SELF_EVERY_MAX 12000
+#define STY_FACE_SELF_FOR_MIN 1800
+#define STY_FACE_SELF_FOR_MAX 3500
+#define STY_FACE_SELF_EASE 5.0000f
 #define STY_FACE_FOLLOW 11.0000f
 #define STY_FACE_BAR_Y 56.0000f
 #define STY_FACE_BAR_H 58.0000f
@@ -275,9 +280,6 @@
 #define STY_CHECK_X { -133, 18 }
 #define STY_CHECK_Y -23
 #define STY_CHECK_ROW 37.800f
-#define STY_CHOICE_H 28
-#define STY_CHOICE_PAD 12
-#define STY_CHOICE_GAP 6
 #define STY_CHECK_BOX 20
 #define STY_CHECK_RADIUS 6
 #define STY_CHECK_LINE 2

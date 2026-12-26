@@ -539,7 +539,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "circle_size",
-     "label": "Circle size",
+     "label": "Edge circles",
      "look": [
       "Glacier",
       false
@@ -893,17 +893,8 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group (his ears, Ofir 02:34) only one is checked at a time. One with names is a row of choices, only one of which is on (Ofir 04:48: mouth and smile are one choice)",
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group (his ears, Ofir 02:34) only one is checked at a time.",
    "checks": [
-    {
-     "key": "mouth",
-     "label": "Mouth",
-     "names": [
-      "No mouth",
-      "Mouth",
-      "Smile"
-     ]
-    },
     {
      "key": "brow",
      "label": "Eyebrows"
@@ -915,6 +906,10 @@ window.SHARED_MENU = {
     {
      "key": "nose",
      "label": "Nose"
+    },
+    {
+     "key": "mouth",
+     "label": "Mouth"
     },
     {
      "key": "shirt",
@@ -1395,6 +1390,6 @@ window.SHARED_MENU = {
    ]
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Settings > Circle size. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Settings > Edge circles. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

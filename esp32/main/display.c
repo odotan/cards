@@ -35,34 +35,30 @@ static esp_err_t tx_param(uint8_t cmd, const void *d, size_t n) {
     return esp_lcd_panel_io_tx_param(io, (0x02u << 24) | ((uint32_t)cmd << 8), d, n);
 }
 
-/* How a frame gets to the panel, which wants the high byte of each pixel first:
-   - upright: LVGL draws strips in internal memory, two in turn, and each goes straight out.
-   - a quarter turn (what Rotation 0 is on this board: the panel sits turned by 90): LVGL draws a strip in internal
-     memory, it is turned into a second strip there, and that one goes out while LVGL draws the next.
-   - any other angle: LVGL draws into one whole frame in PSRAM, and each panel pixel looks up the frame pixel that
-     lands on it.
-   Until 1.1.399 a quarter turn also went through the frame in PSRAM: drawn there, read back sideways, one rectangle
-   round everything that had moved, and nothing else done until all of it had gone out. That made each frame long, and
-   as long as whatever was moving (Ofir 2026-12-25 08:49: "Everything is still super jittery"). */
-static uint16_t *frame;                                   /* LCD_W x LCD_H, as LVGL draws it */
+/* How a picture gets to the panel, which wants the high byte of each pixel first.
+   A picture is always finished first, in one whole frame in the outside memory, and only then sent: in one go, row after row as the
+   panel itself shows them, by a task of its own on the second core while the next picture is being drawn. 13 ms for the whole glass.
+   - turned by 0, 90, 180 or 270 (90 is what Rotation 0 is on this board): the frame is the panel's own, each piece of a picture is
+     turned as it is put there, and the rows of what changed are sent.
+   - any other angle: the frame is as LVGL draws it, and each panel pixel looks up the frame pixel that lands on it.
+   Until 1.1.424 each strip went out as soon as it was drawn. Turned by 90 a strip is a column of the panel, so the panel, which
+   shows its rows one after another, was seen with some of the nine columns new and the rest old: a circle that grew had an edge in
+   steps, one tooth every 40 pixels (Ofir 2026-12-26 05:40: "The edges of the circle, when a circle grows, it looks like a saw blade"). */
+static uint16_t *frame;                                   /* LCD_W x LCD_H: the panel's rows, bytes its way round; for any other angle as LVGL draws it */
+#define STRIP_LINES 40                            /* LVGL's drawing memory, 29 KB of the internal: more left its own objects to the slow outside memory */
+#define SEND_PX (LCD_W * 12)                      /* what goes out at a time, from one of two pieces of internal memory of 8.6 KB */
+static uint16_t *draw_px;
 static uint16_t *strip[2];
 static SemaphoreHandle_t strip_free[2];
-#define STRIP_LINES 40                            /* 2 x 29 KB of internal memory: bigger ones left LVGL's own objects to the slow outside memory */
-static int strip_lines = STRIP_LINES;              /* 24 if the internal memory for 40 isn't there */
 static volatile int angle_deg;                             /* 0..355, clockwise */
 static int32_t rot_c = 1 << 16, rot_s = 0;                 /* cos and sin of the angle, 16.16 */
 static bool full_next;                                     /* the angle changed: send the whole frame once (ANY_ANGLE) */
 
 static volatile int done_k;                                /* strips finish in the order they were sent */
 static lv_display_t *the_disp;
-static volatile enum { UPRIGHT, QUARTER, ANY_ANGLE } way;   /* which of the three above */
+static volatile enum { STRAIGHT, ANY_ANGLE } way;           /* which of the two above */
 static bool flush_done(esp_lcd_panel_io_handle_t h, esp_lcd_panel_io_event_data_t *e, void *ctx) {
-    if (way == UPRIGHT) { lv_display_flush_ready(the_disp); return false; }
-    BaseType_t woke = pdFALSE;
-    if (way == QUARTER) { xSemaphoreGiveFromISR(strip_free[1], &woke); return woke == pdTRUE; }   /* strip 1 is the only one sent */
-    xSemaphoreGiveFromISR(strip_free[done_k], &woke);
-    done_k ^= 1;
-    return woke == pdTRUE;
+    BaseType_t woke = pdFALSE; xSemaphoreGiveFromISR(strip_free[done_k], &woke); done_k ^= 1; return woke == pdTRUE;
 }
 
 static int strip_k;
@@ -86,7 +82,76 @@ static void wait_all(void) {
     for (int k = 0; k < 2; k++) xSemaphoreGive(strip_free[k]);
 }
 
-static int dome;                                           /* the dome on now, 0 to 3 */
+/* ---------- the task that sends ---------- */
+#define RECTS 40
+typedef struct { int16_t x1, y1, x2, y2; } rect_t;         /* on the panel */
+static rect_t out[RECTS], next[RECTS]; static int next_n;  /* what is being sent, and what the picture now being drawn has put in the frame */
+static int out_n, out_i, out_row;                          /* of out: how many, which one it is at, and that one's first row still to be read; -1 rows are none */
+static TaskHandle_t sender; static SemaphoreHandle_t idle;  /* idle: there to be taken while nothing is being sent */
+#define GET(v) __atomic_load_n(&(v), __ATOMIC_ACQUIRE)
+#define SET(v, to) __atomic_store_n(&(v), to, __ATOMIC_RELEASE)
+static void send_task(void *arg) {
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        for (int i = 0; i < out_n; i++) {
+            const rect_t r = out[i]; const int w = r.x2 - r.x1 + 1, lines = (SEND_PX / w) & ~1; SET(out_row, r.y1); SET(out_i, i);
+            for (int y = r.y1; y <= r.y2; y += lines) {
+                const int ye = LV_MIN(y + lines - 1, r.y2); uint16_t *o = next_strip();
+                for (int k = y; k <= ye; k++, o += w) memcpy(o, frame + k * LCD_W + r.x1, 2 * (size_t)w);
+                SET(out_row, ye + 1);                      /* these may be drawn over now */
+                send_strip(r.x1, y, r.x2, ye);
+            }
+        }
+        SET(out_n, 0); xSemaphoreGive(idle);
+    }
+}
+static void sent_all(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); wait_all(); }   /* nothing more is on its way */
+static bool still_to_go(int x1, int y1, int x2, int y2) {  /* part of it belongs to the picture before, and hasn't been read yet */
+    const int n = GET(out_n), at = GET(out_i);
+    for (int i = at; i < n; i++) { const int top = i == at ? GET(out_row) : out[i].y1; if (out[i].y2 >= y1 && top <= y2 && out[i].x1 <= x2 && out[i].x2 >= x1) return true; }
+    return false;
+}
+static void put_next(int x1, int y1, int x2, int y2) {     /* this rectangle of the frame is new; the pieces of one area come one after another, and count as one */
+    if (next_n) { rect_t *p = &next[next_n - 1];
+        if (p->y1 == y1 && p->y2 == y2 && (x1 == p->x2 + 1 || x2 == p->x1 - 1)) { p->x1 = LV_MIN(p->x1, x1); p->x2 = LV_MAX(p->x2, x2); return; }
+        if (p->x1 == x1 && p->x2 == x2 && (y1 == p->y2 + 1 || y2 == p->y1 - 1)) { p->y1 = LV_MIN(p->y1, y1); p->y2 = LV_MAX(p->y2, y2); return; } }
+    if (next_n == RECTS) { rect_t a = next[0]; for (int i = 1; i < RECTS; i++) { a.x1 = LV_MIN(a.x1, next[i].x1); a.y1 = LV_MIN(a.y1, next[i].y1); a.x2 = LV_MAX(a.x2, next[i].x2); a.y2 = LV_MAX(a.y2, next[i].y2); } next[0] = a; next_n = 1; }
+    next[next_n++] = (rect_t){ x1, y1, x2, y2 };
+}
+static void post(void) {                                    /* the picture is finished: off it goes */
+    if (!next_n) return;
+    xSemaphoreTake(idle, portMAX_DELAY);                   /* the one before has gone */
+    memcpy(out, next, sizeof out); SET(out_row, out[0].y1); SET(out_i, 0); SET(out_n, next_n); next_n = 0; xTaskNotifyGive(sender);
+}
+/* One piece of a picture into the frame, turned, with the bytes put the panel's way round. px: that piece, packed. The panel rectangle it lands on: r */
+static void IRAM_ATTR put_piece(int x1, int y1, int x2, int y2, const uint16_t *px, rect_t *r) {
+    const int W = LCD_W - 1, H = LCD_H - 1, w = x2 - x1 + 1, h = y2 - y1 + 1, a = angle_deg;
+    if (a == 90) *r = (rect_t){ H - y2, x1, H - y1, x2 }; else if (a == 180) *r = (rect_t){ W - x2, H - y2, W - x1, H - y1 }; else if (a == 270) *r = (rect_t){ y1, W - x2, y2, W - x1 }; else *r = (rect_t){ x1, y1, x2, y2 };
+    while (still_to_go(r->x1, r->y1, r->x2, r->y2)) vTaskDelay(1);
+    const int step = a == 90 ? -w : a == 270 ? w : a == 180 ? -1 : 1, rows = r->y2 - r->y1 + 1, n = r->x2 - r->x1 + 1;
+    for (int row = 0; row < rows; row++) {                 /* each panel row is a row of the piece, or a column of it: up it for 90, down it for 270 */
+        const uint16_t *p = a == 90 ? px + (h - 1) * w + row : a == 270 ? px + (w - 1 - row) : a == 180 ? px + (h - row) * w - 1 : px + row * w; uint16_t *o = frame + (r->y1 + row) * LCD_W + r->x1;
+        for (int i = 0; i < n; i++, p += step) { const uint16_t v = *p; *o++ = (uint16_t)(v << 8 | v >> 8); }
+    }
+}
+
+/* ---------- a picture of the whole glass, drawn by both cores ----------
+   For the way from one screen to the next (film.c): each core takes the next band, draws it in its half of LVGL's memory, and puts it
+   in the frame. The bands go down the panel's rows, so that the first ones land where the picture before has gone already. */
+#define BAND (STRIP_LINES / 2)
+#define BANDS (LCD_W / BAND)
+static display_painter painter; static int band_next = BANDS, bands_done; static TaskHandle_t helper;
+static void bands(uint16_t *px) {
+    for (int k; (k = __atomic_fetch_add(&band_next, 1, __ATOMIC_ACQ_REL)) < BANDS;) {
+        const int a = angle_deg, p1 = k * BAND, p2 = p1 + BAND - 1; rect_t r;
+        if (way == ANY_ANGLE) painter(frame + p1 * LCD_W, LCD_W, 0, p1, LCD_W - 1, p2);
+        else if (a % 180) { const int x1 = a == 90 ? p1 : LCD_W - 1 - p2; painter(px, BAND, x1, 0, x1 + BAND - 1, LCD_H - 1); put_piece(x1, 0, x1 + BAND - 1, LCD_H - 1, px, &r); }
+        else { const int y1 = a ? LCD_H - 1 - p2 : p1; painter(px, LCD_W, 0, y1, LCD_W - 1, y1 + BAND - 1); put_piece(0, y1, LCD_W - 1, y1 + BAND - 1, px, &r); }
+        __atomic_fetch_add(&bands_done, 1, __ATOMIC_ACQ_REL);
+    }
+}
+static void help_task(void *arg) { for (;;) { ulTaskNotifyTake(pdTRUE, portMAX_DELAY); bands(draw_px + LCD_W * BAND); } }
+
 static int in_box(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 #define TILE 16                                            /* small squares: neighbours in the turned frame are neighbours in the slow memory too */
 static void send_turned(const lv_area_t *f) {              /* the panel rectangle that the changed part of the frame lands on */
@@ -98,10 +163,10 @@ static void send_turned(const lv_area_t *f) {              /* the panel rectangl
         x1 = LV_MIN(x1, px - 2); x2 = LV_MAX(x2, px + 2); y1 = LV_MIN(y1, py - 2); y2 = LV_MAX(y2, py + 2);
     }
     x1 = in_box(x1, 0, LCD_W - 1) & ~1; x2 = in_box(x2, 0, LCD_W - 1) | 1; y1 = in_box(y1, 0, LCD_H - 1) & ~1; y2 = in_box(y2, 0, LCD_H - 1) | 1;
-    int w = x2 - x1 + 1;
-    for (int y = y1; y <= y2; y += strip_lines) {
-        int ye = LV_MIN(y + strip_lines - 1, y2);
-        uint16_t *out = next_strip();
+    const int w = x2 - x1 + 1, lines = SEND_PX / LCD_W;
+    for (int y = y1; y <= y2; y += lines) {
+        int ye = LV_MIN(y + lines - 1, y2);
+        uint16_t *to = next_strip();
         for (int ty = y; ty <= ye; ty += TILE) for (int tx = x1; tx <= x2; tx += TILE) {
             int te = LV_MIN(ty + TILE - 1, ye), xe = LV_MIN(tx + TILE - 1, x2);
             for (int yy = ty; yy <= te; yy++) {
@@ -109,10 +174,9 @@ static void send_turned(const lv_area_t *f) {              /* the panel rectangl
                 int32_t dy = yy - cy, dx = tx - cx;
                 int32_t fx = (dx * rot_c + dy * rot_s) + (cx << 16) + (1 << 15);
                 int32_t fy = (-dx * rot_s + dy * rot_c) + (cy << 16) + (1 << 15);
-                uint16_t *o = out + (yy - y) * w + (tx - x1);
+                uint16_t *o = to + (yy - y) * w + (tx - x1);
                 for (int x = tx; x <= xe; x++) {
-                    int sx = in_box(fx >> 16, 0, LCD_W - 1), sy = in_box(fy >> 16, 0, LCD_H - 1);   /* past the frame's edge: repeat the edge */
-                    uint16_t v = dome ? dome_one(frame[sy * LCD_W + sx], sx, sy) : frame[sy * LCD_W + sx];   /* never into the frame, which is kept: it would darken again each time */
+                    const uint16_t v = frame[in_box(fy >> 16, 0, LCD_H - 1) * LCD_W + in_box(fx >> 16, 0, LCD_W - 1)];   /* past the frame's edge: repeat the edge */
                     *o++ = (uint16_t)(v << 8 | v >> 8);
                     fx += rot_c; fy -= rot_s;
                 }
@@ -120,23 +184,6 @@ static void send_turned(const lv_area_t *f) {              /* the panel rectangl
         }
         send_strip(x1, y, x2, ye);
     }
-}
-
-/* A quarter turn of one strip, internal memory to internal memory, with the bytes put the panel's way round. */
-static void IRAM_ATTR turn_strip(const uint16_t *px, int w, int h, uint16_t *out, int a) {
-    if (a == 180) { const uint16_t *p = px + w * h; for (int i = 0; i < w * h; i++) { uint16_t v = *--p; *out++ = (uint16_t)(v << 8 | v >> 8); } return; }
-    for (int row = 0; row < w; row++) {                    /* each panel row is one column of the strip: up it for 90, down it for 270 */
-        const uint16_t *p = a == 90 ? px + (h - 1) * w + row : px + (w - 1 - row); int step = a == 90 ? -w : w;
-        for (int i = 0; i < h; i++, p += step) { uint16_t v = *p; *out++ = (uint16_t)(v << 8 | v >> 8); }
-    }
-}
-static void send_quarter(const lv_area_t *f, const uint16_t *px) {
-    const int W = LCD_W - 1, H = LCD_H - 1, a = angle_deg;
-    xSemaphoreTake(strip_free[1], portMAX_DELAY);          /* the strip before this one has gone */
-    turn_strip(px, lv_area_get_width(f), lv_area_get_height(f), strip[1], a);
-    if (a == 90)       send_rect(H - f->y2, f->x1, H - f->y1, f->x2, strip[1]);
-    else if (a == 180) send_rect(W - f->x2, H - f->y2, W - f->x1, H - f->y1, strip[1]);
-    else               send_rect(f->y1, W - f->x2, f->y2, W - f->x1, strip[1]);
 }
 
 /* How long frames take, for About: while something moves, the time from one frame to the next, and the part of it
@@ -164,36 +211,33 @@ static void frame_end(void) {
 static lv_area_t dirty; static bool have_dirty;
 static volatile uint32_t frames;                           /* frames sent, for the frame rate in Settings */
 uint32_t display_frames(void) { return frames; }
+static const lv_area_t all = { 0, 0, LCD_W - 1, LCD_H - 1 };
 static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
-    bool last = lv_display_flush_is_last(disp);
-    if (last) frames++;
-    if (dome && way != ANY_ANGLE) dome_lay((uint16_t *)px, a->x1, a->y1, a->x2, a->y2);
-    if (way == UPRIGHT) {
-        lv_draw_sw_rgb565_swap(px, (uint32_t)lv_area_get_size(a));
-        send_rect(a->x1, a->y1, a->x2, a->y2, (uint16_t *)px);
-        if (last) frame_end();
-        return;                                            /* flush_done says when it has gone */
-    }
-    if (way == QUARTER) { send_quarter(a, (uint16_t *)px); if (last) frame_end(); lv_display_flush_ready(disp); return; }
-    if (!have_dirty) { dirty = *a; have_dirty = true; }
+    const bool last = lv_display_flush_is_last(disp);
+    if (way == STRAIGHT) { rect_t r; put_piece(a->x1, a->y1, a->x2, a->y2, (const uint16_t *)px, &r); put_next(r.x1, r.y1, r.x2, r.y2); }
+    else if (!have_dirty) { dirty = *a; have_dirty = true; }
     else { dirty.x1 = LV_MIN(dirty.x1, a->x1); dirty.y1 = LV_MIN(dirty.y1, a->y1); dirty.x2 = LV_MAX(dirty.x2, a->x2); dirty.y2 = LV_MAX(dirty.y2, a->y2); }
     if (last) {
-        static const lv_area_t all = { 0, 0, LCD_W - 1, LCD_H - 1 };
-        send_turned(full_next ? &all : &dirty); full_next = have_dirty = false;
-        wait_all(); frame_end();
+        if (way == STRAIGHT) post(); else { send_turned(full_next ? &all : &dirty); full_next = have_dirty = false; wait_all(); }
+        frames++; frame_end();
     }
     lv_display_flush_ready(disp);
+}
+void display_paint(display_painter f) {
+    frame_start(NULL); painter = f; SET(bands_done, 0); SET(band_next, 0); xTaskNotifyGive(helper); bands(draw_px);
+    while (GET(bands_done) < BANDS) taskYIELD();
+    if (way == STRAIGHT) { next_n = 0; put_next(0, 0, LCD_W - 1, LCD_H - 1); post(); } else { send_turned(&all); have_dirty = false; wait_all(); }
+    frames++; frame_end();
 }
 
 /* LVGL's drawing memory for the way frames go out now. */
 static void set_way(int deg) {
-    int want = deg == 0 ? UPRIGHT : deg % 90 == 0 ? QUARTER : ANY_ANGLE;
-    if (!the_disp || want == (int)way) return;
-    tx_param(0x00, NULL, 0);                               /* no operation: it waits until every strip under way has gone */
-    way = want; have_dirty = false;
-    size_t sz = LCD_W * strip_lines * 2;
+    const int want = deg % 90 == 0 ? STRAIGHT : ANY_ANGLE;
+    if (!the_disp) return;
+    sent_all(); next_n = 0; have_dirty = false; if (want == (int)way) return;
+    way = want;
     if (want == ANY_ANGLE) lv_display_set_buffers(the_disp, frame, NULL, LCD_W * LCD_H * 2, LV_DISPLAY_RENDER_MODE_DIRECT);
-    else lv_display_set_buffers(the_disp, strip[0], want == UPRIGHT ? strip[1] : NULL, sz, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    else lv_display_set_buffers(the_disp, draw_px, NULL, LCD_W * STRIP_LINES * 2, LV_DISPLAY_RENDER_MODE_PARTIAL);
 }
 void display_set_angle(int deg) {
     deg = ((deg % 360) + 360) % 360;
@@ -206,6 +250,7 @@ void display_set_angle(int deg) {
     lv_obj_invalidate(lv_screen_active());
 }
 int display_angle(void) { return angle_deg; }
+static int dome;                                           /* the dome on now, 0 to 3 */
 void display_dome(int k, int edge, const int *code) {
     static uint8_t *map; static int had, at[4]; const int none[4] = { 0 }, *c = k && code ? code : none; if (k == dome && (!k || edge == had) && !memcmp(c, at, sizeof at)) return;
     if (k && !map) {
@@ -250,7 +295,7 @@ bool display_wake(void) {
 
 /* Reset the panel and send one version's start-up settings. Called again during setup to try the other. */
 void display_panel_init(int version) {
-    static bool rst_ready;
+    static bool rst_ready; if (idle) sent_all();
     if (!rst_ready) { gpio_config_t g = { .pin_bit_mask = 1ULL << LCD_PIN_RST, .mode = GPIO_MODE_OUTPUT }; gpio_config(&g); rst_ready = true; }
     gpio_set_level(LCD_PIN_RST, 0); vTaskDelay(pdMS_TO_TICKS(20));
     gpio_set_level(LCD_PIN_RST, 1); vTaskDelay(pdMS_TO_TICKS(120));
@@ -284,11 +329,10 @@ lv_display_t *display_start(int version) {
     ledc_channel_config(&ch);
     ledc_fade_func_install(0);
 
-    const int lines = STRIP_LINES;
     spi_bus_config_t bus = {
         .sclk_io_num = LCD_PIN_SCLK, .data0_io_num = LCD_PIN_D0, .data1_io_num = LCD_PIN_D1,
         .data2_io_num = LCD_PIN_D2, .data3_io_num = LCD_PIN_D3,
-        .max_transfer_sz = LCD_W * lines * 2, .flags = SPICOMMON_BUSFLAG_QUAD,
+        .max_transfer_sz = SEND_PX * 2, .flags = SPICOMMON_BUSFLAG_QUAD,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(LCD_SPI_HOST, &bus, SPI_DMA_CH_AUTO));
 
@@ -303,19 +347,15 @@ lv_display_t *display_start(int version) {
 
     display_panel_init(version);
 
-    size_t sz = LCD_W * STRIP_LINES * 2;
-    for (int k = 0; k < 2; k++) strip[k] = heap_caps_malloc(sz, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-    if (!strip[0] || !strip[1]) {                  /* not enough: smaller ones */
-        free(strip[0]); free(strip[1]);
-        strip_lines = 24; sz = LCD_W * strip_lines * 2;
-        for (int k = 0; k < 2; k++) strip[k] = heap_caps_malloc(sz, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-    }
-    for (int k = 0; k < 2; k++) { strip_free[k] = xSemaphoreCreateBinary(); xSemaphoreGive(strip_free[k]); }
-    ESP_LOGI(TAG, "screen strips of %d lines", strip_lines);
-    frame = heap_caps_malloc(LCD_W * LCD_H * 2, MALLOC_CAP_SPIRAM);
-    assert(strip[0] && strip[1] && frame);
-    the_disp = disp; way = UPRIGHT;
-    lv_display_set_buffers(disp, strip[0], strip[1], sz, LV_DISPLAY_RENDER_MODE_PARTIAL);   /* upright to start */
+    const size_t sz = LCD_W * STRIP_LINES * 2;
+    draw_px = heap_caps_malloc(sz, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT); if (!draw_px) draw_px = heap_caps_malloc(sz, MALLOC_CAP_SPIRAM);   /* slower, but it works */
+    for (int k = 0; k < 2; k++) { strip[k] = heap_caps_malloc(SEND_PX * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL); strip_free[k] = xSemaphoreCreateBinary(); xSemaphoreGive(strip_free[k]); }
+    frame = heap_caps_calloc(LCD_W * LCD_H, 2, MALLOC_CAP_SPIRAM); idle = xSemaphoreCreateBinary(); xSemaphoreGive(idle);
+    assert(strip[0] && strip[1] && frame && draw_px);
+    xTaskCreatePinnedToCore(send_task, "screen", 3072, NULL, 6, &sender, 1);   /* over all else on that core: it mostly waits for the wire */
+    xTaskCreatePinnedToCore(help_task, "paint", 4096, NULL, 2, &helper, 1);
+    the_disp = disp; way = STRAIGHT;
+    lv_display_set_buffers(disp, draw_px, NULL, sz, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(disp, flush);
     lv_display_add_event_cb(disp, round_area, LV_EVENT_INVALIDATE_AREA, NULL);
     lv_display_add_event_cb(disp, frame_start, LV_EVENT_REFR_START, NULL);

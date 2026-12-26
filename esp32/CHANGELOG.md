@@ -3,6 +3,21 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.425 (2026-12-26)
+
+A growing circle has a smooth edge.
+
+- Why it looked like a saw blade (Ofir 05:40): each picture was sent to the screen in nine strips, one after another, side by side on the panel. The screen kept showing itself in between, with some strips new and the rest old, so the edge of a moving circle had a step where they met, 4 to 7 pixels on average and up to 11, in 8 of 10 pictures the screen showed (worked out on a computer, tests/host/panel).
+- Now a picture is finished first and then sent in one go, in 13 thousandths of a second, in the order the screen shows its rows. The next one is drawn meanwhile. Everything that moves goes this way: marbles, circles, the opening, the games.
+- Both halves of the chip draw the way from one screen to the next, each one strip after another, so there are more pictures a second.
+- Going from screen to screen takes 1.28 seconds in place of 1.6, and the arcs and marbles come in a fifth faster too (05:46).
+- A circle on top hides the shading of the one below: the shading round the glass belongs to the screen, and circles, arcs and marbles lie over it with only their own (05:51). The circle that comes in keeps its rounded edge until it is the screen.
+- Going back, the arc itself comes over; it no longer leaves a copy of itself behind on the old screen.
+- Each of the 12 coins with a white logo turns into its own white when tapped, a breath of its color (05:48).
+- Settings > Circle size is called Edge circles: how big the circles at the edge are (05:40).
+- Mouth is one switch, and he smiles and frowns by himself now and then (05:15). A saved Smile counts as on.
+- The opening's ball rests on the ring for 1.1 seconds, as up to 1.1.417, in place of 1.5 (05:18).
+
 ## v1.1.424 (2026-12-26)
 
 The map of connected circles: every screen is a circle, and the ones it leads to stand round it.

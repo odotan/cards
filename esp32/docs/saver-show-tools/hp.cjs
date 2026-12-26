@@ -1,0 +1,2 @@
+// the headphones without the hat: with and without brows, with the bow tie, and in Hear music
+const H=require('./h.cjs');const o=[];for(const [on,act,t] of [[['headphones','brow'],'Say hello',4200],[['headphones','brow','tie'],'Say hello',4200],[['headphones'],'Chat',1200],[['headphones','brow','tie'],'Hear music',1400]]){const h=H(600,5);for(const i of h.doc.querySelectorAll('input'))if(i.checked!==on.includes(i.id))i.click();h.step(24000);h.press(act);h.step(t);o.push(h.snap());if(h.errs.length)console.log(h.errs[0].stack)}H.sheet(o,4,process.argv[2],480);

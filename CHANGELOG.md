@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.425 (2026-12-26)
+A circle on top of another one hides the shading of the one below, and screens change a fifth faster.
+
+- The shading round the edge of a screen is part of that screen now. A marble, a coin or the bottom arc that lies on top of it hides it and has only its own (Ofir 05:51: 'once there is a circle above a circle, it should hide the shading from the lower circle').
+- A tapped marble gets the rounded edge of a screen as it grows into one.
+- Opening a screen, going back and the arc coming up take 20% less time (05:46: 'fasten them slightly. 10, 20, 30% maybe'). One number in shared/styles.js sets it for the puck too.
+- More coins: 12 of the 16 coins have a white logo, so tapped they all turned into the same white. Each has its own now, a breath of the coin's color (05:48).
+- Mouth is one switch on the Face page, and with it on he smiles and frowns by himself now and then (05:15). A saved Smile counts as on.
+- In this change log, code stands in a box only when it is shorter than 10 lines (05:32). The old sample poems are plain text now.
+- Puck 1.1.425: a growing circle's edge is smooth, see esp32/CHANGELOG.md: esp32/release/puck-v1.1.425.bin (sha256 cbe28aadca0cc3c85facf9b7af7aae71b7798cdf3db4f4ec738be82569cfdd55).
+
 ## v1.1.424 (2026-12-26)
 He starts with eyebrows and a mouth, and arcs are rounded on both sides, like a thick coin.
 
@@ -2188,78 +2199,23 @@ Five 24-word samples:
 - Word lists only shape suggested sentences, so no seed of an existing phrase changes.
 
 Five 12-word samples:
-```
-on a quiet wednesday afternoon liam and jessica are calling to a lovely playful gray tiger opposite enormous meadows with their bunny peeking out as the gardens are blooming while their auntie rings a bell and their godmother brings biscuits  so the bonfire glows and shortly afterwards the guests sit down as the evening glows with kindness
-```
-```
-on saturday dave and walter are lifting a timeless red rowboat in front of a dreamy sweeping weathered jetty with their piglet sitting nearby as the tulips are blooming while their neighbor joins in  by supper the choir sings and afterwards everyone cheers as the candles shimmer everywhere
-```
-```
-in the deep shade liam and jonah are polishing a precious massive purple lamp not far from a beautiful historic church with their gerbil dozing nearby as the bells are ringing while their teacher cheers loudly and their stepmother counts the stars  by nightfall the kittens wake up and shortly afterwards breakfast is served
-```
-```
-on a pleasant evening ava is holding a charming new wallet in front of a sprawling terrace with her bunny waiting patiently as the bakery is giving out samples while her teacher skips along and her playmate waters the plants  by teatime everyone sits down to eat and shortly afterwards everyone cheers while the waves sparkle softly nearby
-```
-```
-craig is sharing a big weathered black notebook not far from a mysterious enormous historic seafront with his gerbil peeking out as the farmers are bringing in the hay while his nanny skips along and his grandpa gives a big hug  by evening he decides to bake a pie for the neighbors and finally the cows moo while the bells peal peacefully
-```
+- on a quiet wednesday afternoon liam and jessica are calling to a lovely playful gray tiger opposite enormous meadows with their bunny peeking out as the gardens are blooming while their auntie rings a bell and their godmother brings biscuits  so the bonfire glows and shortly afterwards the guests sit down as the evening glows with kindness
+- on saturday dave and walter are lifting a timeless red rowboat in front of a dreamy sweeping weathered jetty with their piglet sitting nearby as the tulips are blooming while their neighbor joins in  by supper the choir sings and afterwards everyone cheers as the candles shimmer everywhere
+- in the deep shade liam and jonah are polishing a precious massive purple lamp not far from a beautiful historic church with their gerbil dozing nearby as the bells are ringing while their teacher cheers loudly and their stepmother counts the stars  by nightfall the kittens wake up and shortly afterwards breakfast is served
+- on a pleasant evening ava is holding a charming new wallet in front of a sprawling terrace with her bunny waiting patiently as the bakery is giving out samples while her teacher skips along and her playmate waters the plants  by teatime everyone sits down to eat and shortly afterwards everyone cheers while the waves sparkle softly nearby
+- craig is sharing a big weathered black notebook not far from a mysterious enormous historic seafront with his gerbil peeking out as the farmers are bringing in the hay while his nanny skips along and his grandpa gives a big hug  by evening he decides to bake a pie for the neighbors and finally the cows moo while the bells peal peacefully
 
 Five 24-word samples:
-```
-in the firelight irene is lifting a classic red toaster beside a dreamy large ancient temple with her gerbil peeking out as the lilacs are blooming while her grandma plays the accordion and her teammate laughs happily  after supper she is admiring a mini new pan not far from a pleasant marsh as the plums are ripe while her stepmother hangs up flags and her tutor cheers from the porch  at bedtime she is feeding a handsome gray bear alongside a charming toyshop as grandma is baking pies while her godmother bakes cookies  by evening she decides to go stargazing and afterwards the orchestra plays while the bells peal slowly by the shore
-```
-```
-on a quiet wednesday afternoon craig is carrying a pocket-sized red stroller next to massive highlands with his duckling peeking out as grandpa is turning ninety while his nanny laughs happily and his godfather brings lemonade  after a while everyone cheers and meanwhile the cows moo while the waves shimmer nearby
-```
-```
-on a balmy saturday evening vera is sketching a nice white tambourine alongside a plain massive newly built aquarium with her chick peeping happily as the bells are ringing while her playmate pops some popcorn and her grandpa hands out balloons  by nightfall she decides to go hiking in the hills after which the doorbell chimes so everyone sleeps peacefully
-```
-```
-at bedtime nora is holding a large wind chime beside a gorgeous compact modern pantry with her kitty dozing nearby as the lambs are born while her godfather gives a big hug and her grandpa sprinkles glitter  by nightfall the dancers twirl and hence the flowers bloom as the lanterns shimmer peacefully
-```
-```
-in the moonlight alex is showing an elegant enormous gray mailbox beside a broad promenade with his pup sniffing the flowers as the bakery is giving out samples while his schoolmate waves a scarf and his playmate bakes a pie  by teatime the dancers bow which is why everyone is laughing while the clouds roll by calmly nearby
-```
+- in the firelight irene is lifting a classic red toaster beside a dreamy large ancient temple with her gerbil peeking out as the lilacs are blooming while her grandma plays the accordion and her teammate laughs happily  after supper she is admiring a mini new pan not far from a pleasant marsh as the plums are ripe while her stepmother hangs up flags and her tutor cheers from the porch  at bedtime she is feeding a handsome gray bear alongside a charming toyshop as grandma is baking pies while her godmother bakes cookies  by evening she decides to go stargazing and afterwards the orchestra plays while the bells peal slowly by the shore
+- on a quiet wednesday afternoon craig is carrying a pocket-sized red stroller next to massive highlands with his duckling peeking out as grandpa is turning ninety while his nanny laughs happily and his godfather brings lemonade  after a while everyone cheers and meanwhile the cows moo while the waves shimmer nearby
+- on a balmy saturday evening vera is sketching a nice white tambourine alongside a plain massive newly built aquarium with her chick peeping happily as the bells are ringing while her playmate pops some popcorn and her grandpa hands out balloons  by nightfall she decides to go hiking in the hills after which the doorbell chimes so everyone sleeps peacefully
+- at bedtime nora is holding a large wind chime beside a gorgeous compact modern pantry with her kitty dozing nearby as the lambs are born while her godfather gives a big hug and her grandpa sprinkles glitter  by nightfall the dancers twirl and hence the flowers bloom as the lanterns shimmer peacefully
+- in the moonlight alex is showing an elegant enormous gray mailbox beside a broad promenade with his pup sniffing the flowers as the bakery is giving out samples while his schoolmate waves a scarf and his playmate bakes a pie  by teatime the dancers bow which is why everyone is laughing while the clouds roll by calmly nearby
 
 Rhyming poem samples (two 12-word, one 24-word):
-```
-william brings home a big waterfall
-while his teacher smiles at a friendly snowball
-at noon he looks at a red teddy bear
-but his godfather likes a lovely armchair
-at bedtime he sings of a cozy treehouse
-till his schoolmate remembers a dreamy lighthouse
-by noon he draws a golden daffodil
-as his neighbor notices a jolly mill
-```
-```
-emily brings home a shiny pancake
-while her auntie shows us a red cupcake
-at bedtime she spots a jolly fig
-so her classmate remembers a purple wig
-at noon she admires a spotted pail
-and her teammate waves at a golden ponytail
-by noon she looks at a striped scarecrow
-but her grandpa sings of a cozy rainbow
-```
-```
-walter likes a gentle ponytail
-and soon his godfather shows us a big pail
-at bedtime he dreams of a quiet purple firefly
-and his grandmother finds a lovely striped bow tie
-at last he hugs a jolly golden windmill
-while his stepmother notices a shiny daffodil
-by noon he sees a dreamy raincoat
-as his schoolmate admires a cheerful moat
-at noon he spots a spotted bell
-meanwhile his teacher picks a red doorbell
-on sunday he draws a cozy wig
-so his teammate points at a white fig
-at the fair he sings of a white lunchbox
-but his grandpa thinks of a red toolbox
-at noon he remembers a friendly dollhouse
-till his grandma looks at a red treehouse
-```
+- william brings home a big waterfall / while his teacher smiles at a friendly snowball / at noon he looks at a red teddy bear / but his godfather likes a lovely armchair / at bedtime he sings of a cozy treehouse / till his schoolmate remembers a dreamy lighthouse / by noon he draws a golden daffodil / as his neighbor notices a jolly mill
+- emily brings home a shiny pancake / while her auntie shows us a red cupcake / at bedtime she spots a jolly fig / so her classmate remembers a purple wig / at noon she admires a spotted pail / and her teammate waves at a golden ponytail / by noon she looks at a striped scarecrow / but her grandpa sings of a cozy rainbow
+- walter likes a gentle ponytail / and soon his godfather shows us a big pail / at bedtime he dreams of a quiet purple firefly / and his grandmother finds a lovely striped bow tie / at last he hugs a jolly golden windmill / while his stepmother notices a shiny daffodil / by noon he sees a dreamy raincoat / as his schoolmate admires a cheerful moat / at noon he spots a spotted bell / meanwhile his teacher picks a red doorbell / on sunday he draws a cozy wig / so his teammate points at a white fig / at the fair he sings of a white lunchbox / but his grandpa thinks of a red toolbox / at noon he remembers a friendly dollhouse / till his grandma looks at a red treehouse
 
 ## v1.0.20 (2026-12-18)
 - Paste and Copy buttons: when the browser blocks the clipboard inside the page, the app now says so and selects the box, so you can paste or copy by hand (Ctrl+V / Ctrl+C or long-press). Copy only shows Copied when it worked.

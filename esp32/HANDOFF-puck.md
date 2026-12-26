@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.424)
+# Puck firmware: handoff (2026-12-26, after v1.1.425)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.424, one commit, web + esp32/,
-  release/puck-v1.1.424.bin, sha256 f9cf002f9c5236b8e43a71777d9892595c1df7cfd7b29fd2676d5abfd36f0156.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.425, one commit, web + esp32/,
+  release/puck-v1.1.425.bin, sha256 cbe28aadca0cc3c85facf9b7af7aae71b7798cdf3db4f4ec738be82569cfdd55.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,13 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.425 changed
+- main/display.c: every picture is finished in one frame in the outside memory, laid out as the panel's own rows, and a task on core 1 (send_task) sends what changed; put_piece turns each piece into it and waits for rows that still have to go. display_paint draws a whole picture past LVGL on both cores (help_task), in bands down the panel's rows; film_show in ui.c uses it. No strip goes out by itself any more. Any other angle than a quarter turn works as before.
+- main/film.c: film_ready works out what each row needs once a picture, film_rows only reads it. main/dome.c: dome_lay goes on a screen's own ground (glass_shade in ui.c), not over the finished picture, and dome_keep is gone; dome_edge_ready before two cores draw.
+- shared/styles.js: moves.faster divides every time of going from screen to screen, puck and web; map.cover and cover_back are 1; coin_colours has 12 whites; face.self.
+- Web: ground() and fillBall(..., grows) in circle.js, lay() in circle-dome.js.
+- Tests: tests/host/panel (README there), render11/cw.c taps every coin under More coins.
 
 ## What 1.1.424 changed
 - The map (docs/circles-map-build.md), on the puck only; the web app's comes in the next version. main/circles.c settles the circles, main/film.c draws the way between two screens straight into the drawing memory (LV_USE_SNAPSHOT is on for the picture of the old screen), and in ui.c: arc_* and came_* (where Back stands and what was pressed), map_lay and head_fits (where the circles, the name and his eyes go), show and film_* (the way in and back), arrive_* and mm_arrive (what pushes and drops in after it), page_fit (a page beside its arc), pull_* (a finger pulling). Which circles peek in: EDGE in make-shared-menu.py, item.edge in shared/menu.js. Numbers: shared/styles.js map and look.

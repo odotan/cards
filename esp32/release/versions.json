@@ -1,5 +1,12 @@
 [
 {
+"version": "1.1.425",
+"file": "puck-v1.1.425.bin",
+"sha256": "cbe28aadca0cc3c85facf9b7af7aae71b7798cdf3db4f4ec738be82569cfdd55",
+"date": "2026-12-26",
+"what": "A growing circle has a smooth edge."
+},
+{
 "version": "1.1.424",
 "file": "puck-v1.1.424.bin",
 "sha256": "f9cf002f9c5236b8e43a71777d9892595c1df7cfd7b29fd2676d5abfd36f0156",

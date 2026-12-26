@@ -10,10 +10,24 @@ static inline uint32_t wide(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E
 static inline uint16_t blend(uint16_t a, uint16_t b, uint32_t w32) {   /* w32: how much of b, 0 to 32 */
     const uint32_t p = wide(a), q = wide(b), m = (p + ((q - p) * w32 >> 5)) & 0x07E0F81F; return (uint16_t)(m | m >> 16);
 }
+/* What each row needs, worked out once a picture: it is drawn in 18 narrow bands (display_paint), and each of them has every row */
+static struct { uint16_t tone[4], rest; float h, old_h; } rows_[FILM_W];   /* the new circle's four colours there, the colour beside the old screen, and half of how wide the circle and the old screen are; below 0: not there */
+void film_ready(const film_t *f) {
+    const uint16_t own = lv_color_to_u16(f->own); const bool plain = !memcmp(&f->own, &f->top, sizeof f->own) && !memcmp(&f->own, &f->low, sizeof f->own); const float in = 1 / f->k, half = FILM_W / 2.0f;
+    for (int y = 0; y < FILM_W; y++) {
+        const float dy = y + 0.5f - f->y, d2 = f->r * f->r - dy * dy, v = (y + 0.5f - f->oy) * in, dv = half * half - v * v, g = y / (float)(FILM_W - 1);
+        rows_[y].h = d2 > 0 ? sqrtf(d2) : -1; rows_[y].old_h = dv > 0 ? sqrtf(dv) * f->k : -1; rows_[y].rest = lv_color_to_u16(lv_color_mix(f->rest2, f->rest, (lv_opa_t)(255 * LV_CLAMP(0.0f, (v + half) / FILM_W, 1.0f))));
+        const float R = mixf(f->own.red, mixf(f->top.red, f->low.red, g), f->is_page) / 255 * 31, G = mixf(f->own.green, mixf(f->top.green, f->low.green, g), f->is_page) / 255 * 63, B = mixf(f->own.blue, mixf(f->top.blue, f->low.blue, g), f->is_page) / 255 * 31;
+        for (int k = 0; k < 4; k++) {
+            const float d = (bayer[y & 3][k] + 0.5f) / 16.0f; const int r5 = (int)(R + d), g6 = (int)(G + d), b5 = (int)(B + d);
+            rows_[y].tone[k] = plain ? own : (uint16_t)(LV_MIN(r5, 31) << 11 | LV_MIN(g6, 63) << 5 | LV_MIN(b5, 31));   /* one plain colour: as LVGL writes it */
+        }
+    }
+}
 /* The screen you leave, from x to xe on row y */
 static void old_row(const film_t *f, uint16_t *o, int x, int xe, int y) {
-    const float in = 1 / f->k, half = FILM_W / 2.0f, v = (y + 0.5f - f->oy) * in, dv = half * half - v * v, g = LV_CLAMP(0.0f, (v + half) / FILM_W, 1.0f); const uint16_t rest = lv_color_to_u16(lv_color_mix(f->rest2, f->rest, (lv_opa_t)(255 * g))); int a = xe + 1, b = xe;
-    if (dv > 0) { const float h = sqrtf(dv) * f->k; a = (int)ceilf(f->ox - h - 0.5f); b = (int)floorf(f->ox + h - 0.5f); if (a < x) a = x; if (b > xe) b = xe; }
+    const float in = 1 / f->k, half = FILM_W / 2.0f, v = (y + 0.5f - f->oy) * in, h = rows_[y].old_h; const uint16_t rest = rows_[y].rest; int a = xe + 1, b = xe;
+    if (h >= 0) { a = (int)ceilf(f->ox - h - 0.5f); b = (int)floorf(f->ox + h - 0.5f); if (a < x) a = x; if (b > xe) b = xe; }
     if (a > b) { for (; x <= xe; x++) *o++ = rest; return; }
     for (; x < a; x++) *o++ = rest;
     const float sy = v + half - 0.5f; int yi = (int)floorf(sy); uint32_t wy = (uint32_t)((sy - yi) * 32); if (yi < 0) { yi = 0; wy = 0; } if (yi > FILM_W - 2) { yi = FILM_W - 2; wy = 31; }
@@ -29,19 +43,14 @@ static void old_row(const film_t *f, uint16_t *o, int x, int xe, int y) {
 void film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     const uint16_t ink = lv_color_to_u16(f->ink); uint16_t *const first = out;
     for (int y = y1; y <= y2; y++, out += stride) {
-        const float dy = y + 0.5f - f->y, d2 = f->r * f->r - dy * dy, h = d2 > 0 ? sqrtf(d2) : -1, l = f->x - h, r = f->x + h;   /* the circle on this row is from l to r */
+        const float h = rows_[y].h, l = f->x - h, r = f->x + h;   /* the circle on this row is from l to r */
         int a = h < 0 ? x2 + 1 : (int)floorf(l), b = h < 0 ? x2 : (int)floorf(r); if (a > x2) a = x2 + 1; if (b > x2) b = x2 + 1;   /* its two soft pixels */
         if (h < 0 || a >= x1 || b <= x2) {
             if (h < 0 || a > x2 || b < x1) { old_row(f, out, x1, x2, y); continue; }
             if (a >= x1) old_row(f, out, x1, a, y);
             if (b <= x2) old_row(f, out + (LV_MAX(b, x1) - x1), LV_MAX(b, x1), x2, y);
         }
-        uint16_t tone[4]; const float g = LV_CLAMP(0, y, FILM_W - 1) / (float)(FILM_W - 1);
-        for (int k = 0; k < 4; k++) {
-            const float d = (bayer[y & 3][k] + 0.5f) / 16.0f; const int r5 = (int)(mixf(f->own.red, mixf(f->top.red, f->low.red, g), f->is_page) / 255 * 31 + d), g6 = (int)(mixf(f->own.green, mixf(f->top.green, f->low.green, g), f->is_page) / 255 * 63 + d), b5 = (int)(mixf(f->own.blue, mixf(f->top.blue, f->low.blue, g), f->is_page) / 255 * 31 + d);
-            tone[k] = (uint16_t)(LV_MIN(r5, 31) << 11 | LV_MIN(g6, 63) << 5 | LV_MIN(b5, 31));
-        }
-        if (f->own.red == f->top.red && !memcmp(&f->own, &f->top, sizeof f->own) && !memcmp(&f->own, &f->low, sizeof f->own)) for (int k = 0; k < 4; k++) tone[k] = lv_color_to_u16(f->own);   /* one plain colour: as LVGL writes it */
+        const uint16_t *const tone = rows_[y].tone;
         const int ia = LV_MAX(a + 1, x1), ib = LV_MIN(b - 1, x2); for (int x = ia; x <= ib; x++) out[x - x1] = tone[x & 3];
         if (f->ball && f->ball_on > .01f && ia <= ib) {
             const float to = f->ball_w / (2 * f->r); int by = (int)((y + 0.5f - f->y + f->r) * to); by = LV_CLAMP(0, by, f->ball_w - 1); const uint16_t *p = f->ball + by * f->ball_w; int32_t u = (int32_t)((ia + 0.5f - f->x + f->r) * to * 65536); const int32_t du = (int32_t)(to * 65536); const uint32_t w = (uint32_t)(f->ball_on * 32 + .5f);

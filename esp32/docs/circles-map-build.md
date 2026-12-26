@@ -1,4 +1,4 @@
-# The map of circles: numbers for the build (preview version 14, 2026-12-26 04:07)
+# The map of circles: numbers for the build (preview version 15, 2026-12-26 06:16)
 
 Preview and working code: docs/connected-circles-map-preview.html. Copy its functions; the names below are in it.
 Lengths are in radii of the glass (180 px on the puck), from its middle, y down. Not timed on the board.
@@ -67,3 +67,28 @@ All 28 circles in and back, by tap and by drag, in all three sizes: the same pic
 - The circle stays in the middle of the window on the page's own color, with the version in the bottom right corner as now.
 - One size for every screen, because each circle grows to exactly that size: 1.1 of the smallest of the width, 480 px and 0.62 of the height, as Home now, but never wider than the window. Today's bigger zooms per screen (1.2 to 2) cut off the sides on a phone, and the edge circles there with them.
 - Fill the screen's color a hair past the rim (1.01), or its soft edge pixels show what is behind as a thin line.
+
+## 11. Version 15 (06:16): Back at the bottom. ON TRIAL, build it only after Ofir has tried it on the preview and said yes
+His words: "it's hard to kind of tell how you would go back... So potentially the back should always be at the bottom" (05:44, about Settings > Display). Asked whether Back should sit in the bottom arc on every screen with nothing else ever there: "Yeah, let's give it a try... I'll test it on the puck or in the preview first, and then we'll see" (06:09). The preview has both; Back at the bottom starts on. Where this section and an earlier one differ, this one is newer.
+
+**Places**
+- The arc back is always at the bottom: radius 1.39, peeking in 0.2667 (48 px), the app's bottom arc, on every screen. Its name in the middle of what shows, only the eyes for Home.
+- Nothing else ever lies there, on Home neither: settle() treats that arc as standing on every screen, Home too, where it is not drawn. The other circles come to rest at the sides and top, or on the arc.
+- Back by swipe is always a swipe up.
+
+**Going in: the circle you came from goes to the bottom** (arrive(), arcOf(n, out, roll))
+1. The new circle covers the screen, as before (section 4).
+2. The circle you came from peeks in on its true side (0.42 in, from 0.08 outside), and rolls along the rim, the short way round, to the bottom, where it peeks in 0.2667. It is on top of the others, and its name stays upright and in the middle of what shows. 0.75 s for a turn of 1.6 radians or more, less for a shorter one, never under half of that. roll = 3t^2 - 2t^3 from 15% on.
+3. At 60% of that time the edge circles push in and the ones inside drop in.
+- Going back there is no roll: the arc grows from the bottom to the whole screen and pushes the old one up. Then the next arc back pushes in straight at the bottom, with the others.
+
+**Times, a fifth less** (05:46: "10, 20, 30% maybe"; 20% is our pick)
+- Main move 1.28 s (was 1.6), edges 0.32 s (was 0.4), circles inside 0.76 s (was 0.95). Same for both places of Back.
+
+**Shading** (05:51: "once there is a circle above a circle, it should hide the shading from the lower circle")
+- Each circle's shade is laid right after its color and before anything that lies on it: screen color, screen shade, then each circle's color, its own shade, its name. So the screen's rim shade is never seen on an arc or an edge circle, also not where they reach the rim: there they are flat, because they go on past the edge. This is newer than "Both" (04:31) for the arcs' outer side: their own rounded edge stays, on the side inside the screen.
+- Screen edge 7.5% on the screen, arc edge 5% on the arc and the edge circles, the marble shape on the circles inside.
+- A circle that grows into the screen: its own edge goes over into the screen's (at the circle until it covers, then at the glass), over the last 20% of the way in and the last 40% of the way back (grown()).
+- A name that changes from one line to two (I have a wallet): the words go up or down first and then sideways, and keep their spacing (name()).
+
+**Checked on the preview:** all 28 circles in and back, by tap and drag, three sizes, both places of Back: same picture after each trip, nothing drawn over the circle that comes back, no overlap, no circle missing, nothing in the bottom arc. Not timed on the board. Picture: docs/circles-map-back-at-the-bottom-v15.gif.
