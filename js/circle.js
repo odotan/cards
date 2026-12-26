@@ -118,8 +118,8 @@
   function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; else the first one brings up the switches, with the light, and the next one, off them, ends the show
     const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
     const on = at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u);
-    if (on === 'dark') { light.stay(); setLight(!day); show.nod(); return; }
-    if (on) { light.keep(!light.kept); light.offer = true; show.nod(); show.glance(0, 120); return; }
+    if (on === 'dark') { light.stay(); setLight(!day); say('Dark mode ' + (day ? 'off' : 'on')); show.nod(); return; }
+    if (on) { light.keep(!light.kept); say(light.kept ? 'The lights stay on until the show ends' : 'The lights go off as usual'); light.offer = true; show.nod(); show.glance(0, 120); return; }
     if (light.touch() === 'offer') show.glance(0, 120); else showEnd();
   }
   function showStep(raw) {

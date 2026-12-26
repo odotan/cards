@@ -269,6 +269,8 @@ window.SHARED_STYLES = {
    "1"
   ],
   "in_marble": { "step": 31, "size": 30, "font_px": 13, "name_y": -0.36, "y": 0.14, "why_y": 0.16 },
+  "show": { "x": 27, "y": 146, "tap": 30, "line": 2, "clear": 2, "icon": 1.18 },
+  "show_note": "The two round buttons over his show, the lights and dark mode (Ofir 2026-12-26 09:42: 'like the camera switching icons, that same interface'): how far each is from the middle and how low, how far round one a tap counts, and its line, on a screen 360 across",
   "note": "Ofir 04:00, the only toggle interface: like the iOS camera zoom picker; 0.5 on the left, 1 on the right, plain numbers, no frame or pill; the tapped one gets a grey circle and an x (0.5x, 1x): unselected is a plain number, selected is the number with a mark in a grey circle; tap moves it"
  },
  "dome": {

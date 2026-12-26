@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.436 (2026-12-26)
+
+The two switches in his show are round buttons, as the one that turns the camera round (Ofir 09:42: "they should just be like the camera switching icons, that same interface"). Web app; the puck gets the same in its next build.
+
+- The first tap in the show brings up a bulb, the lights stay on until it ends, and a moon, dark mode, side by side at the bottom. On, each stands in the gray circle of the camera's picker; off, it is the bare icon. Both can be on. The big arc that held them is gone.
+
 ## v1.1.435 (2026-12-26)
 
 The switches come up with the first tap, the rim is the base blue, and his eyes are on every screen. Web app; the puck gets the same in its next build.
