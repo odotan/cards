@@ -1040,20 +1040,12 @@
   /* ---------- Hidden wallet ----------
      One poem, two wallets. Its words as written are the apparent wallet; the same words in the order you
      chose are the actual wallet. Both are valid BIP39 mnemonics: the last word of each is its own checksum.
-     Any length works (12, 15, 18, 21 or 24 words). The checksum has length/3 bits, so one poem in 16 fits at
-     12 words and one in 256 at 24, and Generate tries poems until one does.
+     A new one always has 24 words (Ofir 2026-12-26 09:52: "it can only be 24 words... we don't want to make this easy to hack"): with 12, someone
+     who has the poem could try every order in under a minute; with 24 there are about 2 to the 71. A shorter one that somebody already has
+     still opens with its poem and its order, but none is made. The checksum has length/3 bits, so one poem in 256 fits at 24 words, and
+     Generate tries poems until one does.
      The order is kept only while the page is open (never stored): it belongs on its own paper. */
-  const LENGTHS = [12, 15, 18, 21, 24];
-  // How hard the actual wallet is to find for someone who has the poem and suspects a hidden wallet:
-  // every order of the words, less the ones the checksum rules out, each needing a full wallet derivation.
-  // Bits = log2(n!) - n/3. The times assume about a million wallets a second, a strong graphics card rig.
-  const STRENGTH = {
-    12: { bits: 25, text: 'Weak. A computer could try every order in under a minute.' },
-    15: { bits: 35, text: 'Weak. One strong computer could try every order in under a day.' },
-    18: { bits: 46, text: 'Fair. Years for one strong computer, much less for a big rig.' },
-    21: { bits: 58, text: 'Strong. Thousands of years for one strong computer.' },
-    24: { bits: 71, text: 'Very strong. Tens of millions of years for one strong computer.' },
-  };
+  const MADE = 24, OPENS = [12, 15, 18, 21, 24];
   // A new order is random (the browser's secure random source): a pattern is the first thing someone would try.
   function randomOrder(n) {
     const a = Array.from({ length: n }, (_, i) => i + 1);
@@ -1098,22 +1090,27 @@
   }
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
-    LENGTHS, random: n => randomOrder(n).join(' '), average: n => 1 << (n / 3),
-    says: n => n + ' words, about ' + STRENGTH[n].bits + ' bits: ' + STRENGTH[n].text,
+    ABOUT: 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet. To keep this secure, a hidden wallet always has ' + MADE + ' words.',
+    MADE, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
+    start: () => hidden.order ? hidden.order.join(' ') : HIDDEN.random(),   // what Your order opens with: the order in use, or a new one
+    // a phrase of fewer words is open, or is what the page is set to make: said before a new one is made
+    note: () => { const n = HIDDEN.has() ? hidden.apparent.split(' ').length : +$('count').value; return n && n < MADE ? 'Your phrase has ' + n + ' words, so this makes a new one with ' + MADE + '.' : ''; },
     order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
-    length: () => { const n = hidden.order ? hidden.order.length : +$('count').value || 24; return LENGTHS.includes(n) ? n : 24; },
-    has: n => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && hidden.apparent.split(' ').length === n),   // a phrase of that many words is open
+    has: () => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && OPENS.includes(hidden.apparent.split(' ').length)),   // a phrase is open
     show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); },
     drop() { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; },
-    // the phrase that is open, in this order: throws what is wrong with it
-    use(text, n) {
+    // the phrase that is open, in this order, whatever its length: throws what is wrong with it
+    use(text) {
+      const n = hidden.apparent.split(' ').length, given = String(text).trim().split(/[\s,]+/).filter(Boolean).length;
+      if (n < MADE && given === MADE) throw new Error('Your phrase has ' + n + ' words, and a new hidden wallet always has ' + MADE + '. To open one you already have, type its ' + n + ' numbers here.');
       const o = parseOrder(text, n);
-      if (!fits(hidden.apparent, o)) throw new Error('The ' + n + ' words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in ' + HIDDEN.average(n) + ' fits; change a word, or tap Generate a hidden wallet.');
+      if (!fits(hidden.apparent, o)) throw new Error('The words of this phrase don\u2019t make a valid mnemonic in this order. ' + (n < MADE ? 'Check the order on your paper.' : 'About one phrase in ' + HIDDEN.average + ' fits; change a word, or tap Generate a hidden wallet.'));
       hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
     },
+    check(text) { if (String(text).trim().split(/[\s,]+/).filter(Boolean).length < MADE) throw new Error('A hidden wallet always has ' + MADE + ' words: use each number from 1 to ' + MADE + ' once.'); return parseOrder(text, MADE); },   // the order for a new one
     // tries poems until one fits the order, and shows that one; tell(tries, seconds) after each. false when stopped() says so
-    async search(text, n, tell, stopped) {
-      const o = parseOrder(text, n), avg = HIDDEN.average(n), t0 = Date.now();
+    async search(text, tell, stopped) {
+      const n = MADE, o = HIDDEN.check(text), avg = HIDDEN.average, t0 = Date.now();
       for (let tries = 1; tries <= avg * 16; tries++) {
         if (stopped()) return false;
         const g = window.APP_MAKE_POEM(n), words = await window.APP_PHRASE_WORDS(g.text, n);
@@ -1124,46 +1121,32 @@
     },
   };
   const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase
-  // The pop-up. n: the number of words to start with (the order's own length, else the length picked on the mnemonic card).
-  function openHidden(nWanted) {
+  // The pop-up
+  function openHidden() {
     if (!window.HIU || !window.APP_MAKE_POEM) return;
-    let n = LENGTHS.includes(nWanted) ? nWanted : HIDDEN.length();
     sheet(colorsOf($('a_phraseCard')), card => {
       card.append(el('h2', null, 'Hidden wallet'));
-      card.append(el('p', 'w_text', 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet.'));
-      const seg = el('div', 'w_seg'); card.append(seg);
-      const strength = el('div', 'w_strength'); card.append(strength);
+      card.append(el('p', 'w_text', HIDDEN.ABOUT)); if (HIDDEN.note()) card.append(el('p', 'w_text', HIDDEN.note()));
       card.append(el('p', 'w_small', 'Your order: which word comes first, second and so on. The last number is the actual wallet\u2019s checksum word. It starts as a random order, which is much harder to guess than a pattern; you can type your own.'));
       const field = el('textarea', 'w_field w_mono'); field.rows = 2; field.spellcheck = false; field.autocapitalize = 'off'; card.append(field);
       const shuffle = btn('Another random order', 'w_soft'); card.append(shuffle);
       const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.')); card.append(w);
       const err = el('div', 'w_err'); card.append(err);
       const prog = el('div', 'w_prog'); prog.hidden = true; const fill = el('i'); prog.append(fill); const progText = el('div', 'w_small'); progText.hidden = true; card.append(prog, progText);
-      const gen = btn('Generate a hidden wallet', null, ' '); card.append(gen);
+      const gen = btn('Generate a hidden wallet', null, 'Tries poems until one fits your order: about ' + HIDDEN.average + ' on average'); card.append(gen);
       const useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
       const cancel = closeBtn(card, 'Cancel');
-      const setLength = k => {
-        n = k; err.textContent = '';
-        [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.n === n));
-        field.value = hidden.order && hidden.order.length === n ? hidden.order.join(' ') : HIDDEN.random(n);
-        strength.textContent = HIDDEN.says(n);
-        strength.classList.toggle('w_weak', STRENGTH[n].bits < 40);
-        gen.querySelector('small').textContent = 'Tries poems until one fits your order: about ' + HIDDEN.average(n) + ' on average';
-        useBox.hidden = !HIDDEN.has(n);
-      };
-      for (const k of LENGTHS) { const b = el('button', null, String(k)); b.type = 'button'; b.dataset.n = k; b.onclick = () => { if (!gen.disabled) setLength(k); }; seg.append(b); }
-      shuffle.onclick = () => { field.value = HIDDEN.random(n); };
-      setLength(n);
+      field.value = HIDDEN.start(); useBox.hidden = !HIDDEN.has(); shuffle.onclick = () => { field.value = HIDDEN.random(); };
       let stop = false;
-      useBox.onclick = () => { try { err.textContent = ''; HIDDEN.use(field.value, n); close(); } catch (e) { err.textContent = e.message; } };
+      useBox.onclick = () => { try { err.textContent = ''; HIDDEN.use(field.value); close(); } catch (e) { err.textContent = e.message; } };
       gen.onclick = async () => {
-        const avg = HIDDEN.average(n);
-        try { err.textContent = ''; parseOrder(field.value, n); } catch (e) { err.textContent = e.message; return; }
+        const avg = HIDDEN.average;
+        try { err.textContent = ''; HIDDEN.check(field.value); } catch (e) { err.textContent = e.message; return; }
         gen.disabled = true; useBox.hidden = true; shuffle.disabled = true; field.disabled = true; prog.hidden = false; progText.hidden = false;
         cancel.firstChild.textContent = 'Stop';
         cancel.onclick = () => { stop = true; };
         try {
-          await HIDDEN.search(field.value, n, (tries, secs) => {
+          await HIDDEN.search(field.value, (tries, secs) => {
             fill.style.width = Math.min(100, tries / avg * 70) + '%';   // a rough guide: avg tries is the average
             progText.textContent = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + secs + ' s';
           }, () => stop || !$('w_sheet'));   // Stop, or the pop-up was closed
@@ -1174,12 +1157,12 @@
     });
   }
   // Picking another length on the mnemonic card while a hidden wallet is showing: the order no longer fits,
-  // so the pop-up opens at the new length, ready to make a hidden wallet of that many words.
+  // so the pop-up opens, ready to make a new one.
   function watchLength() {
     const c = $('count') ? $('count').value : '';
-    if (hidden.order && hidden.count && c && c !== hidden.count && LENGTHS.includes(+c) && !$('w_sheet')) {
+    if (hidden.order && hidden.count && c && c !== hidden.count && OPENS.includes(+c) && !$('w_sheet')) {
       hidden.order = null; hidden.count = ''; hidden.cacheKey = '';
-      openHidden(+c);
+      openHidden();
     }
   }
 

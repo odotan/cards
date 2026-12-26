@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.438 (2026-12-26)
+
+A new hidden wallet always has 24 words (Ofir 09:52: "it can only be 24 words... we don't want to make this easy to hack"). Web app.
+
+- The choice of 12 to 24 words is gone from the Hidden wallet screen and the Classic pop-up, with the line that rated each length. The explanation now ends: "To keep this secure, a hidden wallet always has 24 words."
+- With a phrase of fewer words open, the screen says that it makes a new one with 24.
+- A shorter hidden wallet that somebody already has still opens with its phrase and its order, but none is made.
+- The page's own version number is right again: the file that holds it was left out of 1.1.437, so that release still called itself 1.1.436 and its list of hashes did not match it. Before every push the commit itself is now checked: its version, this list's top entry and every hash.
+
 ## v1.1.437 (2026-12-26)
 
 The wheel for changing a word of the poem is over twice as tall (Ofir 09:48: "the diameter should be bigger... it should show probably five or six words. At the same time, so I can swipe on any of them"). Web app; the puck gets the same in its next build.
