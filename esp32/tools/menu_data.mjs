@@ -29,7 +29,7 @@ o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
 // The app's Interaction is one page of rows since 1.1.431; until the puck has that page too, it keeps its four circles, each with a page of its own, as they were
@@ -47,7 +47,7 @@ for (const [key, s] of Object.entries(M.screens)) {
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
     if (i.pick && !(i.pick.names.length <= 4 && i.r)) throw new Error('a picker needs up to 4 names and r: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''} }`; }).join(', ') + ' };');
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}${i.pick.says ? `, .says = { ${i.pick.says.map(q).join(', ')} }` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
@@ -62,7 +62,7 @@ o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => 
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Ofir 2026-12-25 11:47: Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
-for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(k === 'home' && !v ? '#define PAGE_HOME "\\177"   /* its sign, home_font in main/ui.c */' : `#define PAGE_${k.toUpperCase()} ${q(v)}`); }
+for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }
 const MID = ((M.middle || {}).pages || []).filter(k => B.pages[k]); if (!MID.length) throw new Error('middle.pages in menu.js');   /* a web page that no Back leads to has no name */   // Ofir 2026-12-26 10:26
 o.push(`/* in the middle of something: the screensaver never moves their circles */`, `#define MENU_MIDDLE_N ${MID.length}`, `static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { ${MID.map(k => q(B.pages[k])).join(', ')} };`);
 if (!(M.screens.settings.inside > 0 && M.screens.settings.inside <= 1)) throw new Error('settings.inside');

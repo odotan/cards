@@ -19,7 +19,7 @@ p { margin: 8px auto; max-width: 340px }
 section { background: var(--a); color: var(--b); border-radius: 50%; width: min(100%, 440px); aspect-ratio: 1; margin: 14px auto 0; padding: 5% 13%; display: flex; flex-direction: column; align-items: center; justify-content: center }
 section p { margin: 5px 0 }
 section h2 { font-size: 20px; margin: 0 0 2px }
-.one { --a: #DBEAC8; --b: #31401C } .two { --a: #411A23; --b: #EAC8CF } .three { --a: #F0EDC2; --b: #494612 }
+section { --a: var(--ink); --b: var(--ground) }   /* the base pair only (Ofir 2026-12-26 18:57: "We use base colors. Everywhere. Unless there's a reason not to.") */
 button, a.go { display: block; width: 100%; max-width: 250px; border: 0; border-radius: 28px; padding: 14px; margin: 9px auto 0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; background: var(--b); color: var(--a); cursor: pointer }
 #make { width: 190px; aspect-ratio: 1; border-radius: 50%; margin-top: 18px; font-size: 20px; background: var(--ink); color: var(--ground) }
 b.name { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
@@ -41,20 +41,20 @@ section :focus-visible { outline-color: var(--b) }
 
 <div id="steps" hidden>
 <p><strong>Leave this page open until the end.</strong> If it closes, start again: nothing is lost.</p>
-<section class="one">
+<section>
 <h2>1. The name</h2>
 <p>Copy the name, open GitHub, and paste it into <strong>Name</strong>.</p>
 <p><b class="name">PUCK_SIGN_KEY</b></p>
 <button id="copyName">Copy the name</button>
 <a class="go" href="https://github.com/ODOTAN/cards/settings/secrets/actions/new" target="_blank" rel="noopener noreferrer">Open GitHub</a>
 </section>
-<section class="two">
+<section>
 <h2>2. The private key</h2>
 <p>Copy it here, paste it into <strong>Secret</strong> on GitHub, and press <strong>Add secret</strong>.</p>
 <button id="copyPrivate">Copy the private key</button>
 <p class="quiet">Keep it in your password manager too: without it, your Jonemo needs a new file over the cable once. It goes to no one else, and never into a chat.</p>
 </section>
-<section id="last" class="three">
+<section id="last">
 <h2>3. The public key</h2>
 <p id="wait">It opens once the private key is on GitHub.</p>
 <button id="added">It's on GitHub</button>

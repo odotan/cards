@@ -9,7 +9,11 @@
 #include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#if CONFIG_IDF_TARGET_ARCH_XTENSA
 #include "xtensa_context.h"
+#else
+#include "riscv/rvruntime-frames.h"
+#endif
 #include "esp_log.h"
 #include "nvs.h"
 #include "esp_private/panic_internal.h"
@@ -28,10 +32,17 @@ void crash_stop(const char *what) {
 /* Looks once a second whether the main loop still goes round. When it doesn't, the place where it stands is worth more than the place
    of this look: that is what goes in the note. The chip's own watchdog, a little later, is there for when even this no longer runs. */
 #define STUCK_S 12
+static uint32_t stands_at(TaskHandle_t t) {                  /* where a task that isn't running goes on: from what it put away on its stack */
+#if CONFIG_IDF_TARGET_ARCH_XTENSA
+    const XtExcFrame *f = *(const XtExcFrame *const *)t; const uint32_t pc = f->exit ? (uint32_t)f->pc : (uint32_t)((const XtSolFrame *)f)->pc; return (pc & 0x3FFFFFFF) | 0x40000000;
+#else
+    return (uint32_t)(*(const RvExcFrame *const *)t)->mepc;
+#endif
+}
 static void look(void *arg) {
     if (away || esp_timer_get_time() - beat < STUCK_S * 1000000LL) return;
-    const XtExcFrame *f = *(const XtExcFrame *const *)main_task; const uint32_t pc = f->exit ? (uint32_t)f->pc : (uint32_t)((const XtSolFrame *)f)->pc;
-    note.mark = NOTE; note.pc = (pc & 0x3FFFFFFF) | 0x40000000; note.kind = PANIC_EXCEPTION_ABORT; note.secs = (uint32_t)(esp_timer_get_time() / 1000000); crash_stop("main loop");
+    const uint32_t pc = stands_at(main_task);
+    note.mark = NOTE; note.pc = pc; note.kind = PANIC_EXCEPTION_ABORT; note.secs = (uint32_t)(esp_timer_get_time() / 1000000); crash_stop("main loop");
 }
 /* the chip's own last step before it starts again: any crash, the watchdog's included */
 void __real_esp_panic_handler(panic_info_t *info);

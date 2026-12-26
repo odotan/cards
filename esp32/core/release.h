@@ -5,6 +5,12 @@
 /* release.c: what the puck reads about a new version, before it loads any of it (release/latest-big.json, or the one of its own board), and whether that is really ours.
    {"board": "big", "version": "1.1.458", "file": "jonemo-big-v1.1.458.bin", "sha256": "64 hex digits", "sig": "128 hex digits"}
    sig: Ed25519 over release_text(), made with the key whose public half is in core/release_key.h. The file itself is checked against sha256 once it is here. */
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
+#if !defined(RELEASE_BOARD) && CONFIG_IDF_TARGET_ESP32C3
+#define RELEASE_BOARD "small"                               /* one file for each family of chips (main/boards.h) */
+#endif
 #ifndef RELEASE_BOARD
 #define RELEASE_BOARD "big"                                 /* which Jonemo this is: in the name of its files and in what is signed, so that neither board takes the other's */
 #endif

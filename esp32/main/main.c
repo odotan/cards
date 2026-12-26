@@ -20,6 +20,8 @@
 #include "crash.h"
 #include "ui.h"
 #include "boardver.h"
+#include "boards.h"
+#include <string.h>
 #include "version.h"
 #include "clock.h"
 #include "esp_ota_ops.h"
@@ -35,20 +37,29 @@ void tc_fault_handler(const char *msg) { ESP_LOGE("puck", "crypto fault: %s", ms
 
 static uint32_t ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
+/* The panel's angle, from his choice under Settings > Display > Rotation. The small one's first files, to 1.1.460, kept it as "rot", from the panel's own way
+   up: that is taken over once, so that the picture stays the way he had it. */
+static int rotation(void) {
+    int chosen = setting_int(board->turn_key, -1), before;
+    if (chosen < 0 && strcmp(board->turn_key, "rot") && (before = setting_int("rot", -1)) >= 0) setting_save_int(board->turn_key, chosen = (before + 360 - board->turned) % 360);
+    return board_angle(chosen < 0 ? 0 : chosen);
+}
+
 void app_main(void) {
     ESP_LOGI("puck", "Puck firmware v%s", PUCK_VERSION);
+    board_find();                                         /* what it runs on: boards.c */
     settings_load();                                      /* which screen settings and microphone, if chosen */
     clock_start();                                        /* from the time saved last or the hour of this build */
     crash_start();                                        /* why the last run ended, and from here on a watch on this one */
     lv_init();
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);
-    display_set_angle((setting_int("rot", 0) + 90) % 360);  /* the screen angle from Settings: 0 is the panel turned 90 */
+    display_set_angle(rotation());
     display_backlight(setting_brightness());          /* the light chosen last time */
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();
     sd_mount();
-    if (setting_screen() && setting_mic()) ui_start();
+    if (!board_has(HAS_VERSIONS) || (setting_screen() && setting_mic())) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
     bool kept = false; const uint32_t began = ms();
     for (;;) {

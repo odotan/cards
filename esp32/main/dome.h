@@ -11,6 +11,7 @@ void dome_room(uint16_t *tones);                             /* DOME_TONES bytes
 void dome_use(const uint8_t *map);                         /* the one on the glass now; NULL: none */
 void dome_make(uint8_t *map, int strength); /* map: DOME_W x DOME_W bytes; strength 0 to 3 */
 void dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* the glass over a part of a screen's own ground, before anything is drawn on it: a circle on top hides it (Ofir 2026-12-26 05:51). px: the pixel x1, y1 */
+void dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, int x1, int y1, int x2, int y2);   /* the glass over what was drawn on that ground since, him and his marbles (Ofir 2026-12-26 18:50); all inside the screen. px and was: the pixel x1, y1 */
 void dome_quiet(bool on);                                    /* nothing from dome_lay while on: for a picture of what is on a screen */
 uint32_t dome_light(uint32_t rgb, float k);                  /* that colour, k of the way to its own light tone: his eyeballs on a light screen */
 uint32_t dome_deep(uint32_t rgb);                             /* that colour's deep tone */

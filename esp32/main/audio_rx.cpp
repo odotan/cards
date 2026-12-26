@@ -83,7 +83,7 @@ extern "C" void mic_monitor_close(void) { if (rx) mic_close(); }
 extern "C" int mic_probe(int kind) {
     if (rx) mic_close();
     if (!mic_open_as(kind == 2)) return 0;
-    static int32_t buf[FRAME];
+    static EXT_RAM_BSS_ATTR int32_t buf[FRAME];
     long long sum = 0; int n = 0, zeros = 0, rails = 0, changes = 0; int32_t last = 0x7fffffff;
     for (int f = 0; f < 18; f++) {
         size_t got = 0;
@@ -117,7 +117,7 @@ extern "C" int mic_auto(void) {
 
 /* One frame (about 21 ms) as n points, each the loudest sample in its slice, scaled to -100..100. */
 extern "C" int mic_monitor_read(int16_t *out, int n) {
-    static int32_t buf[FRAME];
+    static EXT_RAM_BSS_ATTR int32_t buf[FRAME];
     size_t got = 0;
     if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK) return 0;
     int k = (int)(got / (pdm_mode ? 2 : 4));
@@ -139,7 +139,7 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
    into a window of the newest 1024 samples and finds the period with YIN (de Cheveigne and Kawahara, 2002):
    the squared difference of the sound with itself shifted, normalised by its running mean, and the first dip below
    0.15 between 80 and 1000 Hz. Returns the loudness 0..100 and sets *hz to the pitch, or 0 when there is none. */
-static float win[1024];                                   /* the newest 1024 samples that mic_pitch read */
+static EXT_RAM_BSS_ATTR float win[1024];                                   /* the newest 1024 samples that mic_pitch read */
 /* The sound mic_pitch last heard as n points, each the loudest sample in its slice, -100..100 as mic_monitor_read:
    for drawing a live wave without a second read of the microphone. */
 extern "C" int mic_last_wave(int16_t *out, int n) {
@@ -154,7 +154,7 @@ extern "C" int mic_last_wave(int16_t *out, int n) {
     return n;
 }
 extern "C" int mic_pitch(int *hz) {
-    static int32_t buf[FRAME];
+    static EXT_RAM_BSS_ATTR int32_t buf[FRAME];
     *hz = 0;
     size_t got = 0;
     if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK) return 0;
@@ -272,8 +272,8 @@ static void listen(void *) {
 
     static EXT_RAM_BSS_ATTR sound_joiner joiner;
     sound_reset(&joiner);
-    static int32_t raw[FRAME];
-    static int16_t pcm[FRAME];
+    static EXT_RAM_BSS_ATTR int32_t raw[FRAME];
+    static EXT_RAM_BSS_ATTR int16_t pcm[FRAME];
     static EXT_RAM_BSS_ATTR char text[8192];
     GGWave::TxRxData got;
     while (running) {

@@ -131,6 +131,7 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   o.push(`#define STY_CLOTHES_PARTS { ${part.map(p => JSON.stringify(p)).join(', ')} }`); o.push(`#define STY_CLOTHES_PARTS_N ${part.length}`);
   for (const k of ['px', 'gap', 'edge', 'half', 'room', 'band', 'hair', 'tie_high', 'tie_free']) o.push(`#define STY_CLOTHES_${k.toUpperCase()} ${f(k === 'gap' ? C[k] || 0 : C[k])}`);
   for (const g of ['hat', 'neck', 'out']) for (const [k, v] of Object.entries(C[g])) o.push(`#define STY_CLOTHES_${(g + '_' + k).toUpperCase()} ${f(v)}`);
+  const T = C.contact, tops = ['brow', 'lash', 'hair', 'headphones', 'hat']; if (tops.some(k => T[k].length !== T.hair.length)) throw new Error('clothes.contact: of one length'); o.push(`/* where a marble touches him: the top of each thing, column by column, -99 where there is nothing */`, `#define STY_CONTACT_FROM ${f(T.from)}`, `#define STY_CONTACT_STEP ${f(T.step)}`, ...tops.map(k => `#define STY_CONTACT_${k.toUpperCase()} { ${T[k].map(v => v === null ? '-99' : f(v)).join(', ')} }`));
   o.push(`#define STY_CLOTHES_LAYERS_N ${L.length}`, `#define STY_CLOTHES_POINTS_N ${P.length}`, `#define STY_CLOTHES_POINTS_MOST ${Math.max(...L.map(q => +q.split(', ')[5]))}`);
   o.push(`#define STY_CLOTHES_POINTS { ${P.map(p => `{ ${f(p[0])}, ${f(p[1])}, ${f(p[2] === undefined ? 1 : p[2])} }`).join(', ')} }`); o.push(`#define STY_CLOTHES_LAYERS { ${L.join(', ')} }`);
   o.push(`#define STY_CHECK_SHOW ${K.show}`);

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "carousel.h"
 #include "esp_heap_caps.h"
+#include "boards.h"
 #include "styles_defaults.h"
 #define FACE_H 34                                           /* the writing's height, flat */
 #define FACES 12
@@ -16,7 +17,7 @@ typedef struct { carousel c; float said, z; int r, finger; float step; int at, o
 
 static face *face_room(int w, int h) {                      /* the one longest unused, made to fit */
     face *f = &faces[0]; for (int i = 1; i < FACES; i++) if (faces[i].used < f->used) f = &faces[i];
-    if (!f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = heap_caps_malloc(w * h, MALLOC_CAP_SPIRAM); }
+    if (!f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = heap_caps_malloc(w * h, OUTSIDE_MEM); }
     f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return f->px ? f : NULL;
 }
 static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
@@ -28,7 +29,7 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
     }
     lv_point_t sz; lv_text_get_size(&sz, t, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     const int w = LV_CLAMP(1, sz.x, 340); face *f = face_room(w, FACE_H); if (!f) return NULL;
-    uint16_t *b = heap_caps_malloc(w * FACE_H * 2, MALLOC_CAP_SPIRAM); if (!b) return NULL; memset(b, 0, w * FACE_H * 2);
+    uint16_t *b = heap_caps_malloc(w * FACE_H * 2, OUTSIDE_MEM); if (!b) return NULL; memset(b, 0, w * FACE_H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, FACE_H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * FACE_H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
     lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = &lv_font_montserrat_28; d.text = t;
@@ -114,16 +115,31 @@ static void touch(lv_event_t *e) {
     }
     q->off = 0; if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); paint(q);
 }
-static void gone(lv_event_t *e) { wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); lv_free(q); }
+static int wheels;                                          /* how many there are now */
+static void gone(lv_event_t *e) {
+    wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); lv_free(q);
+    if (!--wheels && !ROOMY) for (int i = 0; i < FACES; i++) { heap_caps_free(faces[i].px); memset(&faces[i], 0, sizeof faces[i]); }   /* with little memory nothing is kept for the next one */
+}
+/* LVGL makes a second copy of a picture like this each time it draws it. Where there is no room for that, its ink goes on the page from here. */
+static void ink_on(lv_event_t *e) {
+    const wheel *q = lv_event_get_user_data(e); lv_obj_t *o = lv_event_get_target(e); lv_layer_t *l = lv_event_get_layer(e); if (!q->px || l->color_format != LV_COLOR_FORMAT_RGB565) return;
+    lv_area_t a; lv_obj_get_coords(o, &a); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; const uint16_t k = lv_color_to_u16(lv_obj_get_style_image_recolor(o, 0)); const int stride = l->draw_buf->header.stride / 2; const uint32_t opa = lv_obj_get_style_opa_recursive(o, 0) + 1;
+    for (int y = LV_MAX(c->y1, a.y1); y <= LV_MIN(c->y2, a.y2); y++) {
+        uint16_t *px = (uint16_t *)l->draw_buf->data + (y - b->y1) * stride - b->x1; const uint8_t *m = q->px + (y - a.y1) * q->w - a.x1;
+        for (int x = LV_MAX(c->x1, a.x1); x <= LV_MIN(c->x2, a.x2); x++) { const uint32_t v = m[x] * opa >> 8; if (v > 2) px[x] = v > 252 ? k : lv_color_16_16_mix(k, px[x], (uint8_t)v); }
+    }
+}
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
-    wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
+    wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
-    q->px = heap_caps_malloc(q->w * q->h, MALLOC_CAP_SPIRAM);
+    q->px = heap_caps_malloc(q->w * q->h, OUTSIDE_MEM);
     lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */
     lv_obj_remove_style_all(o); lv_obj_set_size(o, q->w + 2 * more, q->h); lv_obj_set_pos(o, cx - q->w / 2 - more, cy - q->h / 2);
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 2);
     if (q->px) {
-        q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8); lv_obj_set_style_image_recolor(q->cv, q->c.ink, 0); lv_obj_set_pos(q->cv, more, 0); lv_obj_remove_flag(q->cv, LV_OBJ_FLAG_CLICKABLE);
+        if (ROOMY) { q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8); }
+        else { q->cv = lv_obj_create(o); lv_obj_remove_style_all(q->cv); lv_obj_set_size(q->cv, q->w, q->h); lv_obj_add_event_cb(q->cv, ink_on, LV_EVENT_DRAW_MAIN, q); }
+        lv_obj_set_style_image_recolor(q->cv, q->c.ink, 0); lv_obj_set_pos(q->cv, more, 0); lv_obj_remove_flag(q->cv, LV_OBJ_FLAG_CLICKABLE);
     }
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, touch, on[k], q);

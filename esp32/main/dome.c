@@ -11,11 +11,7 @@
 #include <string.h>
 #include "dome.h"
 #include "styles_defaults.h"
-#ifdef ESP_PLATFORM
-#include "esp_attr.h"
-#else
-#define IRAM_ATTR
-#endif
+#include "boards.h"
 
 static const uint8_t *the_map; static uint16_t *tones; static bool quiet;   /* quiet: the glass is drawn without its shade */
 static int16_t first[DOME_W], last[DOME_W];                 /* the row's pixels from first to last are not touched */
@@ -124,11 +120,11 @@ static inline uint32_t step_dots(int x, int y) { const uint32_t b = dots[(x + 3)
 static inline uint16_t under(uint32_t c, uint32_t t, uint32_t n, uint32_t b) {   /* the pixel's three colours at once; n: how many 32nds of the way to its tone */
     c = ((c | c << 16) & SPREAD) * (32 - n) + ((t | t << 16) & SPREAD) * n + b; c = c >> 5 & SPREAD; return (uint16_t)(c | c >> 16);
 }
-static void IRAM_ATTR row(uint16_t *px, const uint8_t *m, int x1, int x2, const uint32_t *b) {   /* the glass's pixels x1 to x2; px and m start at x1 */
+static void FAST_CODE row(uint16_t *px, const uint8_t *m, int x1, int x2, const uint32_t *b) {   /* the glass's pixels x1 to x2; px and m start at x1 */
     uint32_t had = ~0u, t = 0;                              /* the last colour and way, and its tone: colours come in runs */
     for (int x = x1; x <= x2; x++, px++, m++) if (*m) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
 }
-void IRAM_ATTR dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
+void FAST_CODE dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
     if (!the_map || quiet) return;
     if (x1 < 0) { px -= x1; x1 = 0; } if (y1 < 0) { px -= y1 * stride; y1 = 0; } if (x2 >= DOME_W) x2 = DOME_W - 1; if (y2 >= DOME_W) y2 = DOME_W - 1;
     for (int y = y1; y <= y2; y++, px += stride) {
@@ -136,6 +132,19 @@ void IRAM_ATTR dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2
         uint32_t b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
         if (x1 < f) row(px, m + x1, x1, x2 < f ? x2 : f - 1, b);
         if (x2 > l) { const int s = x1 > l ? x1 : l + 1; row(px + (s - x1), m + s, s, x2, b); }
+    }
+}
+
+/* The same over what was drawn on the ground since: only the pixels that aren't as they were (was: row by row what lay there, its own stride) */
+void FAST_CODE dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, int x1, int y1, int x2, int y2) {
+    if (!the_map) return;
+    for (int y = y1; y <= y2; y++, px += stride, was += was_stride) {
+        const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *m = the_map + y * DOME_W; uint32_t had = ~0u, t = 0, b[8]; if (x1 >= f && x2 <= l) continue;
+        for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
+        for (int x = x1; x <= x2; x++) {
+            if (x == f && l < DOME_W) { x = l; continue; } const int i = x - x1; if (px[i] == was[i] || !m[x]) continue;
+            const uint32_t c = px[i], now = c << 1 | m[x] >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, m[x] >> 7); } px[i] = under(c, t, m[x] & 127, b[x & 7]);
+        }
     }
 }
 
@@ -147,7 +156,7 @@ void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int streng
     q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
     q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k);
 }
-static void IRAM_ATTR glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
+static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
     if (x1 < 0) x1 = 0;
     if (x2 >= DOME_W) x2 = DOME_W - 1;
     const uint8_t *const m = the_map + y * DOME_W, *const dot = dots[y & 7]; const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; uint32_t had = ~0u, t = 0, b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
@@ -158,7 +167,7 @@ static void IRAM_ATTR glass_row(uint16_t *px, int x1, int x2, int y, int k) {   
         const uint32_t c = px[x], now = c << 1 | m[x] >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, m[x] >> 7); } px[x] = under(c, t, n, b[x & 7]);
     }
 }
-void IRAM_ATTR dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
+void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
     if (q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->k > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
     const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, wide = q->wide, bow = q->bow; if (o2 <= 0 || K <= 0) return;
     const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
@@ -180,7 +189,7 @@ void IRAM_ATTR dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
 /* ---------- a marble or a coin ---------- */
 /* Its picture (dome_ball, full across) as a circle w across with its corner at x0, y0: the nearest point of it for each pixel, and a rim of its own that stays
    smooth at any size. Row by row: what is all inside is copied, only the rim's few pixels are worked out. */
-void IRAM_ATTR dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa) {
+void FAST_CODE dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa) {
     const float R = w / 2.0f; const uint32_t step = ((uint32_t)full << 16) / (uint32_t)w, o32 = (uint32_t)(opa * 32 + 127) / 255; if (!o32) return;
     const int ya = y1 > y0 ? y1 : y0, yb = y2 < y0 + w - 1 ? y2 : y0 + w - 1; px += (ya - y1) * stride;
     for (int y = ya; y <= yb; y++, px += stride) {

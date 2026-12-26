@@ -6,6 +6,8 @@
 typedef struct { char name[33]; int strength; bool open; } net_seen_t;   /* strength in dBm, nearer to 0 is stronger */
 typedef enum { NET_JOINED, NET_NO_SUCH, NET_WRONG_PASSWORD, NET_NO_ANSWER } net_result;
 
+const char *net_fault(void);                                /* why the last start failed, for the screen and for About; NULL: it did not */
+bool net_step(const char *what, int e);                     /* e: an esp_err_t. True when it is ESP_OK; otherwise it is kept as the fault */
 bool net_known(char *name, size_t cap);                     /* a network was saved; its name, if name isn't NULL */
 bool net_save(const char *name, const char *pass);
 void net_forget(void);

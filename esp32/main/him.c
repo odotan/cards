@@ -4,12 +4,8 @@
 #include "him.h"
 #include "dome.h"
 #include "esp_heap_caps.h"
+#include "boards.h"
 #include "styles_defaults.h"
-#ifdef ESP_PLATFORM
-#include "esp_attr.h"
-#else
-#define IRAM_ATTR
-#endif
 #define W 360
 #define OPS 128                                             /* shapes in one picture, and all their points; what doesn't fit is left out */
 #define PTS 3600
@@ -40,7 +36,7 @@ static inline uint16_t blend(uint16_t a, uint16_t b, uint32_t w32) { const uint3
 /* ---------- the list ---------- */
 void him_free(him_pic *p) { heap_caps_free(p); }
 him_pic *him_new(bool quick) {
-    him_pic *p = quick && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) > sizeof *p + 8192 ? heap_caps_malloc(sizeof *p, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL; if (!p) p = heap_caps_malloc(sizeof *p, MALLOC_CAP_SPIRAM);
+    him_pic *p = quick && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) > sizeof *p + 8192 ? heap_caps_malloc(sizeof *p, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL; if (!p) p = heap_caps_malloc(sizeof *p, OUTSIDE_MEM);
     if (p) him_begin(p, lv_color_white(), lv_color_black());
     return p;
 }
@@ -143,22 +139,22 @@ bool him_covers(const him_pic *p, lv_area_t *a) {
 
 /* ---------- the drawing: one row of one shape. px: the row's pixel 0; was: the same, the page before anything was drawn on it; from l to r ---------- */
 /* a pixel of which a part v, 0 to 1, is inside */
-static inline void IRAM_ATTR lay(const shape *s, uint16_t *px, const uint16_t *was, int x, float v) {
+static inline void FAST_CODE lay(const shape *s, uint16_t *px, const uint16_t *was, int x, float v) {
     if (v <= .015f) return;
     const uint16_t c = s->solid ? s->colour : was[x]; const uint32_t w = (uint32_t)(v * s->opa + .5f); px[x] = w >= 32 ? c : blend(px[x], c, w);
 }
 /* the same for all from a to b */
-static inline void IRAM_ATTR lay_all(const shape *s, uint16_t *px, const uint16_t *was, int a, int b, float v) {
+static inline void FAST_CODE lay_all(const shape *s, uint16_t *px, const uint16_t *was, int a, int b, float v) {
     if (v < 0) v = -v;
     if (v > 1) v = 1;
     if (v * s->opa < 31.5f) { for (int x = a; x <= b; x++) lay(s, px, was, x, v); return; }
     if (s->solid) { const uint16_t c = s->colour; for (int x = a; x <= b; x++) px[x] = c; } else for (int x = a; x <= b; x++) px[x] = was[x];
 }
 /* Only those pixels of a row are worked out that something touches: a bit for each. touch: makes ready the pixels a to b that were not yet */
-static inline void IRAM_ATTR touch(uint32_t *on, float *v, int a, int b) { for (int x = a; x <= b; x++) { const uint32_t m = 1u << (x & 31); if (!(on[x >> 5] & m)) { on[x >> 5] |= m; v[x] = 0; } } }
-static inline float IRAM_ATTR near(float r, float dx, float dy) { const float d2 = dx * dx + dy * dy, c = r > 1.5f ? .5f + (r * r - d2) / (2 * r) : r + .5f - sqrtf(d2); return c < 0 ? 0 : c > 1 ? 1 : c; }
+static inline void FAST_CODE touch(uint32_t *on, float *v, int a, int b) { for (int x = a; x <= b; x++) { const uint32_t m = 1u << (x & 31); if (!(on[x >> 5] & m)) { on[x >> 5] |= m; v[x] = 0; } } }
+static inline float FAST_CODE near(float r, float dx, float dy) { const float d2 = dx * dx + dy * dy, c = r > 1.5f ? .5f + (r * r - d2) / (2 * r) : r + .5f - sqrtf(d2); return c < 0 ? 0 : c > 1 ? 1 : c; }
 /* a disc's row: x from a to b something of it, from c to d all of it */
-static inline bool IRAM_ATTR across(float cx, float r, float dy, int l, int r0, int *a, int *b, int *c, int *d) {
+static inline bool FAST_CODE across(float cx, float r, float dy, int l, int r0, int *a, int *b, int *c, int *d) {
     const float o2 = (r + .5f) * (r + .5f) - dy * dy; if (o2 <= 0) return false; const float o = sqrtf(o2), q = r - .5f, i2 = q > 0 ? q * q - dy * dy : -1;
     *a = LV_MAX(l, (int)floorf(cx - o)); *b = LV_MIN(r0, (int)floorf(cx + o)); if (*a > *b) return false;
     if (i2 > 0) { const float i = sqrtf(i2); *c = LV_MAX(*a, (int)ceilf(cx - i - .5f)); *d = LV_MIN(*b, (int)floorf(cx + i - .5f)); } else *c = *b + 1, *d = *b;
@@ -166,7 +162,7 @@ static inline bool IRAM_ATTR across(float cx, float r, float dy, int l, int r0, 
     return true;
 }
 /* A fill or a line. What part of each pixel is inside, exactly: every side leaves how much of the row it cuts off to its right, and summed up from the left that is the cover */
-static void IRAM_ATTR fill_row(const him_pic *p, const shape *s, uint16_t *px, const uint16_t *was, int l, int r, int y) {
+static void FAST_CODE fill_row(const him_pic *p, const shape *s, uint16_t *px, const uint16_t *was, int l, int r, int y) {
     const int a = LV_MAX(l, (int)s->x1), b = LV_MIN(r, (int)s->x2), top = y * 32, low = top + 32; if (a > b) return;
     float sum[W + 2]; uint32_t on[(W + 2 + 31) / 32] = { 0 }; const float xl = 0, xr = W, to = 1 / 32.0f; bool any = false;
     struct { float x, dy, r; int a, b; } dots[24]; int n = 0;
@@ -201,7 +197,7 @@ static void IRAM_ATTR fill_row(const him_pic *p, const shape *s, uint16_t *px, c
     }
     if (t > .015f || t < -.015f) lay_all(s, px, was, LV_MAX(a, from), b, t);
 }
-static void IRAM_ATTR disc_row(uint16_t *px, const uint16_t *was, int l, int r, float cx, float cy, float R, uint16_t colour, bool solid, uint32_t opa, int y) {
+static void FAST_CODE disc_row(uint16_t *px, const uint16_t *was, int l, int r, float cx, float cy, float R, uint16_t colour, bool solid, uint32_t opa, int y) {
     const float dy = y + .5f - cy; int a, b, c, d; if (!across(cx, R, dy, l, r, &a, &b, &c, &d)) return; const float most = R < .5f ? 4 * R * R : 1;
     #define EDGE(x) do { const uint32_t w = (uint32_t)(LV_MIN(most, near(R, (x) + .5f - cx, dy)) * opa + .5f); px[x] = blend(px[x], solid ? colour : was[x], w); } while (0)
     for (int x = a; x < c && x <= b; x++) EDGE(x);
@@ -211,7 +207,7 @@ static void IRAM_ATTR disc_row(uint16_t *px, const uint16_t *was, int l, int r, 
     #undef EDGE
 }
 /* An eye, as eyes_rows in film.c, with a pupil of any size and turned with his head */
-static void IRAM_ATTR eye_row(const eye *q, uint16_t *px, const uint16_t *was, int l, int r, uint32_t opa, int y) {
+static void FAST_CODE eye_row(const eye *q, uint16_t *px, const uint16_t *was, int l, int r, uint32_t opa, int y) {
     const float R = q->r, dy = y + .5f - q->cy;
     if (!q->lid && q->rim <= 0 && opa >= 32) {              /* wide open: its ball, and the pupil on it, never out over its edge */
         int a, b, c, d; if (!across(q->cx, R, dy, l, r, &a, &b, &c, &d)) return; const float X = q->cx + q->px, Y = q->cy + q->py, in = q->pr * R; disc_row(px, was, l, r, q->cx, q->cy, R, q->ball, true, 32, y);
@@ -235,7 +231,7 @@ static void IRAM_ATTR eye_row(const eye *q, uint16_t *px, const uint16_t *was, i
         px[x] = in >= 1 && opa >= 32 ? w : blend(px[x], w, (uint32_t)(opa * in + .5f));
     }
 }
-void IRAM_ATTR him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
+void FAST_CODE him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     uint16_t page[W]; if (x1 < 0 || y1 < 0 || x2 >= W || y2 >= W) return;
     for (int y = y1; y <= y2; y++, out += stride) {
         const uint32_t *on = p->on[y / STRIP]; uint16_t *const px = out - x1; bool copied = !p->any_page;

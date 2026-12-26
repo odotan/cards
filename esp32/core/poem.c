@@ -11,14 +11,6 @@
 #include "pbkdf2.h"
 #include "bip39.h"
 #include "memzero.h"
-/* The big working tables live in the puck's slow outside memory: they are read once in a while, and the fast inside
-   memory is what the picture is drawn in. */
-#ifdef ESP_PLATFORM
-#include "esp_attr.h"
-#define SLOW_MEM EXT_RAM_BSS_ATTR
-#else
-#define SLOW_MEM
-#endif
 
 typedef struct {
     double bits; int bip_left;
@@ -41,16 +33,11 @@ static int pick_weighted(st_t *s, const int *w, int n) {
 static bool used(st_t *s, const char *w) { for (int i = 0; i < s->n_used; i++) if (!strcmp(s->used[i], w)) return true; return false; }
 static void use(st_t *s, const char *w) { if (s->n_used < 96) s->used[s->n_used++] = w; }
 /* pickNoun: among the entries that fit the BIP-39 budget, those not used yet if any. */
-static const char *pick_noun(st_t *s, const poem_list *l) {
-    static SLOW_MEM const char *from[4096]; int nf = 0, nopt = 0;   /* not on the stack: that is 16 KB in all on the puck */
-    static SLOW_MEM const char *opt[4096];
-    static SLOW_MEM int opt_i[4096];
-    for (int i = 0; i < l->n && nopt < 4096; i++) if (l->bip[i] <= s->bip_left) { opt_i[nopt] = i; opt[nopt++] = l->w[i]; }
-    for (int i = 0; i < nopt; i++) if (!used(s, opt[i])) from[nf++] = opt[i];
-    const char **src = nf ? from : opt; int n = nf ? nf : nopt;
-    int k = choose_i(s, n);
-    const char *w = src[k];
-    for (int i = 0; i < nopt; i++) if (opt[i] == w) { s->bip_left -= l->bip[opt_i[i]]; break; }
+static const char *pick_noun(st_t *s, const poem_list *l) {   /* counted, then walked to: no list of them is made, so it needs no memory of its own */
+    int nopt = 0, nf = 0; for (int i = 0; i < l->n; i++) if (l->bip[i] <= s->bip_left) { nopt++; nf += !used(s, l->w[i]); }
+    int k = choose_i(s, nf ? nf : nopt); const char *w = NULL;
+    for (int i = 0; i < l->n; i++) if (l->bip[i] <= s->bip_left && !(nf && used(s, l->w[i])) && !k--) { w = l->w[i]; break; }
+    for (int i = 0; i < l->n; i++) if (l->bip[i] <= s->bip_left && l->w[i] == w) { s->bip_left -= l->bip[i]; break; }
     use(s, w);
     return w;
 }
@@ -93,35 +80,34 @@ static int pick_family(st_t *s, const int *idx, int n) {  /* weight n(n-1): ever
 /* v1.0.334 (Ofir 01:24): the big lists. pickFree: fair among every entry not used yet in the poem, leaving out
    those made from a BIP-39 word; it does not spend the BIP-39 budget. */
 static const char *pick_free(st_t *s, const poem_list *l) {
-    static SLOW_MEM const char *opt[1024]; int n = 0;
-    for (int i = 0; i < l->n && n < 1024; i++) if (!(l->bip && l->bip[i]) && !used(s, l->w[i])) opt[n++] = l->w[i];
-    const char *w = opt[choose_i(s, n)];
+    int n = 0; for (int i = 0; i < l->n; i++) n += !(l->bip && l->bip[i]) && !used(s, l->w[i]);
+    int k = choose_i(s, n); const char *w = NULL;
+    for (int i = 0; i < l->n; i++) if (!(l->bip && l->bip[i]) && !used(s, l->w[i]) && !k--) { w = l->w[i]; break; }
     use(s, w);
     return w;
 }
 /* A thing: one or two describing words, the second one a describing word or a simple colour, then a plural from
    the pair's rhyme family: "shiny boats", "sleepy little goats", "fluffy red coats". No "a" or "an". */
-static void things(st_t *s, const char *const *fam, int fam_n, rset *ur, char *o, size_t cap) {
+static void things(st_t *s, const poem_list *fam, rset *ur, char *o, size_t cap) {
     int form = choose_i(s, 3);                              /* one, two, colour */
     size_t l = strlen(o);
     snprintf(o + l, cap - l, "%s", pick_free(s, &P_POEM_DESCRIBE));
     if (form == 1) { l = strlen(o); snprintf(o + l, cap - l, " %s", pick_free(s, &P_POEM_DESCRIBE)); }
     if (form == 2) { l = strlen(o); snprintf(o + l, cap - l, " %s", pick_free(s, &P_POEM_SIMPLE_COLORS)); }
     const char *free_[64]; int nf = 0;
-    for (int i = 0; i < fam_n && nf < 64; i++) if (!in_rset(ur, fam[i])) free_[nf++] = fam[i];
+    for (int i = 0; i < fam->n && nf < 64; i++) if (!fam->bip[i] && !in_rset(ur, fam->w[i])) free_[nf++] = fam->w[i];
     const char *r = free_[choose_i(s, nf)];
     if (ur->n < 8) ur->w[ur->n++] = r;
     l = strlen(o); snprintf(o + l, cap - l, " %s", r);
 }
 /* The rhyme families of things, with the words made from a BIP-39 word left out, and only those still two or more. */
-static SLOW_MEM const char *tf_w[4096]; static SLOW_MEM int tf_off[512], tf_n[512]; static int tf_count = -1;
+static uint16_t tf_at[512], tf_n[512]; static int tf_count = -1;   /* which family, and how many words it has left */
 static void things_families(void) {
     if (tf_count >= 0) return;
-    int w = 0; tf_count = 0;
+    tf_count = 0;
     for (int f = 0; f < P_THINGS_COUNT && tf_count < 512; f++) {
-        int start = w;
-        for (int i = 0; i < P_THINGS[f].n && w < 4096; i++) if (!P_THINGS[f].bip[i]) tf_w[w++] = P_THINGS[f].w[i];
-        if (w - start >= 2) { tf_off[tf_count] = start; tf_n[tf_count] = w - start; tf_count++; } else w = start;
+        int n = 0; for (int i = 0; i < P_THINGS[f].n; i++) n += !P_THINGS[f].bip[i];
+        if (n >= 2) { tf_at[tf_count] = f; tf_n[tf_count] = n; tf_count++; }
     }
 }
 static int pick_thing_family(st_t *s, const int *idx, int n) {   /* weight n(n-1), as pickFamily */
@@ -180,13 +166,13 @@ static double build(int target, int bip_cap, uint32_t (*rnd)(void), char *out, s
         if (!lines && choose_i(&s, 2) == 0) CAT("%s ", pick_noun(&s, &P_POEM_STARTS));
         if (shape == 1) CAT("with %s %s ", poss, pick_noun(&s, &P_RELATIVES));
         CAT("%s %s ", lines ? subj : name, pick_free(&s, &P_POEM_ACTIONS));
-        things(&s, tf_w + tf_off[fam], tf_n[fam], &ur, line, sizeof line);
+        things(&s, &P_THINGS[tf_at[fam]], &ur, line, sizeof line);
         PUSH();
         line[0] = 0;
         CAT("%s ", pick_noun(&s, &P_POEM_JOINERS));
         if (shape == 0) CAT("%s %s ", poss, pick_noun(&s, &P_RELATIVES)); else CAT("%s ", subj);
         CAT("%s ", pick_free(&s, &P_POEM_ACTIONS));
-        things(&s, tf_w + tf_off[fam], tf_n[fam], &ur, line, sizeof line);
+        things(&s, &P_THINGS[tf_at[fam]], &ur, line, sizeof line);
         PUSH();
     }
     return s.bits;

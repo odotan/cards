@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.467 (2026-12-26)
+
+The web app and both Jonemos, the big and the small one, at one number and from one code.
+
+- **Home.** The bottom arc says Home in letters, in place of the bent bar.
+- **Headphones.** In the screensaver he takes his ear buds out before he puts the headphones on, never both.
+- **Balls.** They bounce off what is really there: his eyes, his brows, his hair, the cap or the headphones' band.
+- **Shading.** The glass's shading lies over him and the balls. With the flat look there is none.
+- **Signing page.** The page that makes the key for the software has the base colors only.
+- **On Jonemo.** Wi-Fi had too little memory to start; it has enough now, and says why if it ever fails. More in esp32/CHANGELOG.md.
+
 ## v1.1.466 (2026-12-26)
 
 A new file for the small Jonemo, on jonemo.com/install. Rotation: what was 270 is now 0, so it stands the right way up from the start, and the circles fall down on the glass.

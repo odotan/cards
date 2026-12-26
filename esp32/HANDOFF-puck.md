@@ -210,6 +210,7 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Word-entry swipe screen: 1.1 already has its own.
 
 ## Rules Ofir gave that shape the puck (see memory MEMORY.md for all)
+- Colors (2026-12-26 18:57): "We use base colors. Everywhere. Everywhere. Unless there's a reason not to." Install page, signing page, pages the device shows a phone: the base pair only.
 - One source for both builds: menus, colours, labels, styles, settings, with include/exclude per build (07:38).
 - No white anywhere; every marble/card is a palette colour or its inverse; contrast 7:1 on text.
 - Toggles look like the iOS camera zoom picker. Version only in Settings > Extras > About.

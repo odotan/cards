@@ -9,6 +9,7 @@
 #include "esp_system.h"
 #include "esp_log.h"
 #include "board.h"
+#include "boards.h"
 #include "boardver.h"
 #include "settings_defaults.h"
 
@@ -69,7 +70,7 @@ void setting_erase(const char *key) {                       /* a setting gone: i
 static void watch(void *arg) {
     int held = 0;
     for (;;) {
-        held = gpio_get_level(BTN_PIN) == 0 ? held + 50 : 0;
+        held = gpio_get_level(board->boot) == 0 ? held + 50 : 0;
         if (held >= 3000) {
             ESP_LOGI(TAG, "BOOT held: setup again");
             put("screen", 0); put("mic", 0);
@@ -81,7 +82,7 @@ static void watch(void *arg) {
 }
 
 void settings_button_start(void) {
-    gpio_config_t g = { .pin_bit_mask = 1ULL << BTN_PIN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
+    gpio_config_t g = { .pin_bit_mask = 1ULL << board->boot, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
     gpio_config(&g);
     xTaskCreate(watch, "button", 4096, NULL, 3, NULL);
 }

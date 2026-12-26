@@ -97,7 +97,6 @@ static float top(void) { return on(P_BROW) ? STY_FACE_TOPS_BROW : on(P_LASH) ? S
 static float bottom(void) { return on(P_MOUTH) ? STY_FACE_BOTTOMS_MOUTH : on(P_NOSE) ? STY_FACE_BOTTOMS_NOSE : STY_FACE_BOTTOMS_EYE; }
 static bool ears(void) { return on(P_PHONES) && phones != PH_GONE; }
 static float crown(void) { return him_seat(h(), on(P_HAIR) ? HIM_HAIR : 0); }   /* where his hat's brim rests */
-static float crest(void) { return ears() ? STY_CLOTHES_BAND : on(P_HAIR) ? STY_CLOTHES_HAIR - 1.2f : crown() - .1f; }   /* where a marble lands on him */
 static float neckY(void) { return B.neck.x + B.oy.x; }
 static float eyeY(void) { return B.eye.x + B.oy.x + B.nod.x; }
 static float pivot(void) { return eyeY() + .25f * (neckY() - eyeY()); }   /* his head leans round a point just under his eyes, so that they stay in the middle */
@@ -105,6 +104,17 @@ static void turn(float x, float y, float o[2]) { const float c = cosf(B.lean.x),
 static float phonesAt(void) { return ((R.y.x + L.y.x) / 2 - eyeY()) / B.e.x - HOLD; }
 static float lift(void) { return on(P_BROW) ? (F.bl.x + F.br.x) / 2 * STY_FACE_BROW_LIFT : 0; }   /* his brows push his hat and his hair up */
 static void seat(float o[3]) { turn(0, eyeY() - (crown() + lift() - B.low.x * (crown() + .1f)) * B.e.x, o); o[2] = B.lean.x + hat.tilt; }
+/* Where a marble of radius r whose middle is at x comes to touch him: the height of its middle then. On his eyes that is their own edge; on what he wears, the top of it as it is drawn, leaning with his
+   head (js/circle-show.js touch(), the numbers are shared/styles.js clothes.contact) */
+static void nears(float *y, float x, float X, float Y, float q) { const float d = fabsf(x - X); if (d < q) *y = small(*y, Y - sqrtf(q * q - d * d)); }
+static float touch(float x, float r) {
+    static const float brow[] = STY_CONTACT_BROW, lash[] = STY_CONTACT_LASH, hair[] = STY_CONTACT_HAIR, band[] = STY_CONTACT_HEADPHONES, cap[] = STY_CONTACT_HAT; const float e = B.e.x, up = lift(); float y = 999, o[2];
+    for (int u = -1; u < 2; u += 2) { turn(u * STY_FACE_APART * e, eyeY(), o); nears(&y, x, o[0], o[1], e + r); }
+    if (on(P_HAT) && hat.is == H_HEAD) { const float c = cosf(hat.r), s = sinf(hat.r); for (int i = 0; i < (int)(sizeof cap / sizeof *cap); i++) if (cap[i] > -90) { const float u = STY_CONTACT_FROM + i * STY_CONTACT_STEP, v = cap[i]; nears(&y, x, hat.x + (u * c + v * s) * e, hat.y + (u * s - v * c) * e, r); } return y; }   /* under his cap neither his hair nor the headphones' band show */
+    const struct { bool on; const float *top; float more; } has[] = { { on(P_LASH), lash, 0 }, { on(P_BROW), brow, up }, { on(P_HAIR), hair, up }, { ears(), band, 0 } };
+    for (int k = 0; k < 4; k++) if (has[k].on) for (int i = 0; i < (int)(sizeof hair / sizeof *hair); i++) if (has[k].top[i] > -90) { turn((STY_CONTACT_FROM + i * STY_CONTACT_STEP) * e, eyeY() - (has[k].top[i] + has[k].more) * e, o); nears(&y, x, o[0], o[1], r); }
+    return y;
+}
 static float mouthY(void) { return eyeY() + (on(P_NOSE) ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y) * B.e.x; }
 static float mouthLow(void) { return mouthY() + (fabsf(F.mc.x) * STY_FACE_MOUTH_BEND / 2 + big(0, F.mo.x) + STY_FACE_MOUTH_W / 2 + fabsf(sinf(B.lean.x)) * F.mw.x) * B.e.x; }   /* the lowest his mouth reaches now */
 static float tieY(void) { const float at = B.tie.x + B.oy.x; return on(P_MOUTH) ? big(at, mouthLow() + TIE_FREE * B.e.x) : at; }
@@ -406,9 +416,10 @@ ACT(a_chat) {
 }
 ACT(a_phones_on) {                                          /* both hands bring the headphones up from below, over his head, and down onto it */
     BEGIN
+    if (on(P_BUDS)) { see(A(t_hand, 1, 0)); F.br.to = .4f; EACH_HAND(H) { H->x.x = H->side * 118; H->y.x = 285; H->x.v = H->y.v = 0; send(H, A(t_at, H->side * 3.35f, .35f), .05f, .1f, 0); } Y(.75f); lids(1); EACH_HAND(H) H->curl.to = 1; Y(.16f); have(P_BUDS, false); B.nod.v -= 90; lids(0); away(&R); away(&L); Y(.6f); }   /* his ear buds come out first: never both (Ofir 2026-12-26 19:14) */
     have(P_PHONES, true); if (hat.is == H_HEAD) { see_to(0, -400); B.nod.to = 12; Y(.3f); B.nod.to = 0; B.nod.v = -500; hat.is = H_AIR; hat_v(0, -1180, TAU / 2.4f); Y(.25f); }   /* his cap goes up high, he puts them on meanwhile, and it comes down on top */
     see_to(0, 200); F.br.to = .35f; Y(.35f); EACH_HAND(H) { H->x.x = H->side * 122; H->y.x = 300; H->x.v = H->y.v = 0; } phones = PH_HAND; EACH_HAND(H) send(H, A(t_grip, H->side, -1.15f), .1f, 1, 0);
-    see(A(t_phones, 0, 0)); brows(.5f); F.mc.to = F.mw.to = 1; Y(.95f); EACH_HAND(H) send(H, A(t_grip, H->side, 0), .1f, 1, 0); Y(.42f); phones = PH_ON; have(P_BUDS, false); B.nod.v += 150; lids(1); Y(.16f); EACH_HAND(H) H->curl.to = 0; Y(.1f); lids(0); brows(.2f); see_you(); Y(.35f); away(&R); away(&L);
+    see(A(t_phones, 0, 0)); brows(.5f); F.mc.to = F.mw.to = 1; Y(.95f); EACH_HAND(H) send(H, A(t_grip, H->side, 0), .1f, 1, 0); Y(.42f); phones = PH_ON; B.nod.v += 150; lids(1); Y(.16f); EACH_HAND(H) H->curl.to = 0; Y(.1f); lids(0); brows(.2f); see_you(); Y(.35f); away(&R); away(&L);
     if (hat.is == H_AIR) { see(A(t_hat, 0, 0)); while (hat.is == H_AIR) Y(.02f); BLINK(1, .11f) see_you(); F.mc.to = 1; F.mw.to = 1.1f; brows(.4f); } Y(.8f); calm();
     END;
 }
@@ -540,7 +551,7 @@ static void next(void) {
 static void drop(void) {                                    /* whatever he does ends now */
     awake(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
     for (int i = 0; i < balls; i++) slot[order[i]].is = OUT;
-    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, false); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
+    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, false); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; else if (phones == PH_GONE) have(P_PHONES, false); talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
     if (hat.is == H_HAND) { if (on(P_HAT)) wear(); else hat.is = H_GONE; hat.by = NULL; } calm();
 }
 static void still(void) { fit(); spring *const s[] = { &B.e, &B.eye, &B.neck, &B.tie, &B.oy, &B.ox, &B.tx, &B.ty, &B.flap, &B.turn }; for (int i = 0; i < 10; i++) { s[i]->x = s[i]->to; s[i]->v = 0; } if (on(P_HAT)) { float q[3]; hat.is = H_HEAD; hat.by = NULL; hat_v(0, 0, 0); seat(q); hat.x = q[0]; hat.y = q[1]; hat.r = q[2]; } }
@@ -604,8 +615,8 @@ static void step(float dt) {
         if (hat.vy > 0 && hat.y >= q[1]) { hat.r = q[2] + (fabsf(hat.vr) < 1 ? .1f : 0); hat.x = q[0]; hat.is = H_HEAD; hat_v(0, 160, 0); B.nod.v += 190; }
     }
     if (ball.on) {
-        float o[2]; turn(0, eyeY() - crest() * B.e.x, o); const float t = on(P_HAT) && hat.is == H_HEAD ? hat.y - STY_CLOTHES_HAT_HIGH * B.e.x : o[1]; ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-        if (ball.vy > 0 && ball.n < 3 && ball.y + ball.r > t) { static const float up[] = { 330, 260, 210 }; ball.y = t - ball.r; ball.vy = -up[ball.n++]; ball.vx = ball.n > 2 ? side() * 185 : rnd(-6, 6); B.nod.v += 130; if (hat.is == H_HEAD) hat.vy += 110; }
+        ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        const float t = ball.vy > 0 && ball.n < 3 ? touch(ball.x, ball.r) : 999; if (ball.y > t) { static const float up[] = { 330, 260, 210 }; ball.y = t; ball.vy = -up[ball.n++]; ball.vx = ball.n > 2 ? side() * 185 : rnd(-6, 6); B.nod.v += 130; if (hat.is == H_HEAD) hat.vy += 110; }
         if (ball.y > 230 || fabsf(ball.x) > 230) ball.on = false;
     }
     if (tm > blinkAt + .22f) blinkAt = tm + rnd(2, 5.5f);

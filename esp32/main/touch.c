@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "lvgl.h"
 #include "board.h"
+#include "boards.h"
 #include "touch.h"
 #include "display.h"
 #include "touch_path.h"
@@ -34,7 +35,7 @@ static void touch_task(void *arg) {
 static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
     uint32_t v = touch_path_get(&path);
     if (v) {
-        int x = (v >> 12) & 0xfff, y = v & 0xfff;
+        int x = (int)((v >> 12) & 0xfff) * LCD_W / board->w, y = (int)(v & 0xfff) * LCD_H / board->h;   /* on the page */
         int a = display_angle();
         if (a) {                                          /* the picture is turned: turn the touch back */
             float r = a * 3.14159265f / 180.0f, c = cosf(r), s = sinf(r), dx = x - 180, dy = y - 180;
@@ -49,18 +50,19 @@ static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
 }
 
 void touch_start(void) {
-    gpio_config_t g = { .pin_bit_mask = 1ULL << TP_PIN_RST, .mode = GPIO_MODE_OUTPUT };
+    gpio_config_t g = { .pin_bit_mask = 1ULL << board->touch.rst, .mode = GPIO_MODE_OUTPUT };
     gpio_config(&g);
-    gpio_set_level(TP_PIN_RST, 0); vTaskDelay(pdMS_TO_TICKS(10));
-    gpio_set_level(TP_PIN_RST, 1); vTaskDelay(pdMS_TO_TICKS(50));
-    i2c_master_bus_config_t bc = { .i2c_port = TP_I2C_PORT, .sda_io_num = TP_PIN_SDA, .scl_io_num = TP_PIN_SCL,
+    gpio_set_level(board->touch.rst, 0); vTaskDelay(pdMS_TO_TICKS(10));
+    gpio_set_level(board->touch.rst, 1); vTaskDelay(pdMS_TO_TICKS(50));
+    i2c_master_bus_config_t bc = { .i2c_port = I2C_NUM_0, .sda_io_num = board->touch.sda, .scl_io_num = board->touch.scl,
                                    .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,
                                    .flags.enable_internal_pullup = true };
     ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
-    i2c_device_config_t dc = { .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = TP_ADDR, .scl_speed_hz = 400000 };
+    i2c_device_config_t dc = { .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = board->touch.addr, .scl_speed_hz = 400000 };
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &dc, &dev));
     esp_log_level_set("i2c.master", ESP_LOG_NONE);         /* no answer from a sleeping chip is not news */
-    xTaskCreatePinnedToCore(touch_task, "touch", 3072, NULL, 3, NULL, 1);
+    { uint8_t reg = 0xA7, id = 0; board_touch_id(i2c_master_transmit_receive(dev, &reg, 1, &id, 1, 20) == ESP_OK ? id : -1); }   /* which chip it is: it has just been reset, so it is awake */
+    xTaskCreatePinnedToCore(touch_task, "touch", 3072, NULL, 3, NULL, portNUM_PROCESSORS - 1);
     lv_indev_t *in = lv_indev_create();
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(in, read_cb);

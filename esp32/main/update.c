@@ -72,7 +72,7 @@ static const char HOME_HEAD[] =
 "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
 "<title>Jonemo</title><style>body{margin:0;background:#C8D3EA;font:16px system-ui,sans-serif;color:#1C2840}"
 "main{max-width:420px;margin:0 auto;padding:24px}.card{background:#1C2840;color:#C8D3EA;border-radius:22px;padding:22px;margin-bottom:16px}"
-"h1{font-size:24px;margin:0 0 4px}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid #33405C}"
+"h1{font-size:24px;margin:0 0 4px}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid}"
 "td+td{text-align:right;font-weight:600}a.b{display:block;text-align:center;background:#C8D3EA;color:#1C2840;border-radius:26px;"
 "padding:15px;font-weight:600;text-decoration:none;margin-top:12px}</style></head><body><main>";
 
@@ -249,7 +249,7 @@ bool update_start(bool wifi) {
     if (!net_own(st.ssid, st.pass)) return false;
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
     hc.recv_wait_timeout = 15; hc.stack_size = 8192; hc.lru_purge_enable = true;
-    if (httpd_start(&server, &hc) != ESP_OK) { net_off(); return false; }
+    if (!net_step("Page", httpd_start(&server, &hc))) { net_off(); return false; }
     if (wifi) {
         const httpd_uri_t u[] = { { .uri = "/", .method = HTTP_GET, .handler = net_get }, { .uri = "/nets", .method = HTTP_GET, .handler = nets_get }, { .uri = "/net", .method = HTTP_POST, .handler = net_post } };
         for (int i = 0; i < 3; i++) httpd_register_uri_handler(server, &u[i]); httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, lead_here);

@@ -2,8 +2,10 @@
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "circles.h"
 #include "esp_heap_caps.h"
+#include "boards.h"
 #include "styles_defaults.h"
 #ifdef ESP_PLATFORM
 #include "freertos/FreeRTOS.h"
@@ -17,6 +19,10 @@ static SemaphoreHandle_t one;                               /* one at a time wor
 #define GIVE()
 #endif
 #define GAP STY_MAP_GAP
+/* The small chip has no part for numbers with a point, so there each step is worked out a little coarser, and the way they fell isn't kept: what
+   isn't ready() below is there at once. */
+#define STEPS (ROOMY ? STY_MAP_STEPS : STY_MAP_STEPS / 2)
+#define ITER (ROOMY ? STY_MAP_ITER : STY_MAP_ITER / 2)
 #define NEVER 1e9f
 typedef struct { float r, d, m, x, y, vx, vy, at, ex, ey; float other[8][4]; int others; bool inside; } ball;
 typedef struct { float x, y, r; } fixed;
@@ -41,7 +47,7 @@ static void hold(ball *o, float t) {                        /* on its way in it 
 }
 static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
     if (!n) return 0;
-    static ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STY_MAP_STEPS; float left = 0, right = 0;
+    static ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STEPS; float left = 0, right = 0;
     for (int i = 0; i < n; i++) {
         ball *o = &b[i]; memset(o, 0, sizeof *o); o->r = c[i].r; o->d = c[i].d; o->m = c[i].d > 0 ? 1 + c[i].r - c[i].d : 1 - c[i].r - GAP * 1.5f; const float m = c[i].d > 0 ? o->m : 1 - o->r;
         const float al = enter(s, ns, -1, m, o->r), ar = enter(s, ns, 1, m, o->r); float sd = left <= right ? -1 : 1; if ((sd < 0 ? al : ar) > 1.7f && (sd < 0 ? ar : al) < 1.7f) sd = -sd;
@@ -50,7 +56,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
         for (int k = 0; k < 7; k++) if (!stands(s, ns, sinf(top[k]) * m, -cosf(top[k]) * m, o->r)) from(o->other[o->others++], top[k], o->r, m);
         o->at = i ? NEVER : 0;
     }
-    const int most = (int)(STY_MAP_MOST * STY_MAP_STEPS) + 2, every = STY_MAP_STEPS / 60; int kept = 0; if (f) { f->n = n; f->every = every; f->xy = heap_caps_malloc((most / every + 2) * n * 2 * sizeof(float), MALLOC_CAP_SPIRAM); }
+    const int most = (int)(STY_MAP_MOST * STEPS) + 2, every = STEPS / 60; int kept = 0; if (f) { f->n = n; f->every = every; if (ROOMY) f->xy = heap_caps_malloc((most / every + 2) * n * 2 * sizeof(float), OUTSIDE_MEM); }
 #define KEEP() if (f && f->xy) { for (int q = 0; q < n; q++) { f->xy[kept * n * 2 + q * 2] = b[q].x; f->xy[kept * n * 2 + q * 2 + 1] = b[q].y; } kept++; }
     KEEP(); int step = 0; float quiet = 0, last = 0; const float calm[3] = { expf(-STY_MAP_CALM_1 * H), expf(-STY_MAP_CALM_2 * H), expf(-12 * H) };
     for (float t = 0; t < STY_MAP_MOST && quiet < 0.1f; t += H) {
@@ -71,7 +77,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
             for (int j = i + 1; j < no; j++) { const float dx = on[j]->x - on[i]->x, dy = on[j]->y - on[i]->y, m = on[i]->r + on[j]->r + GAP + NEAR; if (dx * dx + dy * dy < m * m) { pa[np][0] = (uint8_t)i; pa[np++][1] = (uint8_t)j; } }
             for (int k = 0; k < ns; k++) { const float dx = on[i]->x - s[k].x, dy = on[i]->y - s[k].y, m = on[i]->r + s[k].r + GAP + NEAR; if (dx * dx + dy * dy < m * m) { sa[nq][0] = (uint8_t)i; sa[nq++][1] = (uint8_t)k; } }
         }
-        for (int it = 0; it < STY_MAP_ITER; it++) {
+        for (int it = 0; it < ITER; it++) {
             for (int p = 0; p < np; p++) {
                 ball *a = on[pa[p][0]], *o = on[pa[p][1]]; const float dx = o->x - a->x, dy = o->y - a->y, m = a->r + o->r + GAP, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
                 const float L = fmaxf(sqrtf(d2), 1e-6f), ov = m - L, ux = dx / L, uy = dy / L, wa = 1 / (a->r * a->r), wb = 1 / (o->r * o->r), W = wa + wb;
@@ -106,10 +112,28 @@ static void settle_all(circle_at *c, int n, circle_fall *f) {
 }
 /* Where they come to rest takes 60 ms to work out, and is the same each time for the same circles: the last few are kept, with the way
    they fell (f->xy stays ours). */
-#define KEPT 24
+#define KEPT (ROOMY ? 24 : 8)
 typedef struct { int n; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; circle_fall f; uint32_t used; } kept_t;
+#if !ROOMY
+/* Every menu's circles stand and fall as they do on the big one: that is worked out when the file is made (tests/host/render11/falls_make.py). Only what
+   he put together himself, as his own choice of coins, is worked out here. */
+#include "circles_ready.inc"
+static bool ready(circle_at *c, int n, circle_fall *f) {
+    for (size_t i = 0; i < sizeof READY / sizeof READY[0]; i++) {
+        if (READY[i].n != n) continue; bool same = true;
+        for (int k = 0; k < n && same; k++) same = abs((int)(c[k].r * 8192) - READY[i].in[k][0]) < 12 && abs((int)(c[k].d * 8192) - READY[i].in[k][1]) < 12 && c[k].above == READY[i].in[k][2];
+        if (!same) continue;
+        for (int k = 0; k < n; k++) { c[k].x = READY[i].at[k][0] / 8192.0f; c[k].y = READY[i].at[k][1] / 8192.0f; }
+        *f = (circle_fall){ .n = READY[i].falls, .steps = READY[i].steps, .every = 1, .ready = READY[i].xy }; return true;
+    }
+    return false;
+}
+#else
+static bool ready(circle_at *c, int n, circle_fall *f) { return false; }
+#endif
 static void find(circle_at *c, int n, circle_fall *f) {
-    static kept_t *all; static uint32_t clock; if (!all) all = heap_caps_calloc(KEPT, sizeof *all, MALLOC_CAP_SPIRAM);
+    if (f && ready(c, n, f)) return;
+    static kept_t *all; static uint32_t clock; if (!all) all = heap_caps_calloc(KEPT, sizeof *all, OUTSIDE_MEM);
     if (!all || !f) { settle_all(c, n, f); return; }
     kept_t *old = all; for (kept_t *k = all; k < all + KEPT; k++) {
         if (k->used && k->n == n && !memcmp(k->in, c, n * sizeof *c)) { memcpy(c, k->out, n * sizeof *c); *f = k->f; k->used = ++clock; return; }
@@ -125,7 +149,7 @@ static struct { circle_at c[CIRCLES_MAX]; int n; volatile bool on; } soon;
 static void soon_task(void *x) { circle_fall f; circles_settle(soon.c, soon.n, &f); soon.on = false; vTaskDelete(NULL); }
 bool circles_soon(const circle_at *c, int n) {
     if (!one) one = xSemaphoreCreateMutex(); if (soon.on || !one || n > CIRCLES_MAX) return false;
-    memcpy(soon.c, c, n * sizeof *c); soon.n = n; soon.on = true; if (xTaskCreatePinnedToCore(soon_task, "circles", 5120, NULL, 1, NULL, 1) != pdPASS) soon.on = false;
+    memcpy(soon.c, c, n * sizeof *c); soon.n = n; soon.on = true; if (xTaskCreatePinnedToCore(soon_task, "circles", 5120, NULL, 1, NULL, portNUM_PROCESSORS - 1) != pdPASS) soon.on = false;
     return soon.on;
 }
 #else

@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.467 (2026-12-26)
+
+The big and the small Jonemo now come from one code, with one number.
+
+- **Wi-Fi.** It said "Wi-Fi did not start" because too little of the chip's own memory was left for it. What is only needed now and then moved to the outside memory: 97 KB are free now, in place of 59, and turning Wi-Fi on takes 30 of them before its network even opens. If it ever fails again, the screen says in small what failed, and About does too.
+- **Update software.** The menu for updates over Wi-Fi isn't ready, so it doesn't show any more: Update software goes straight to the page that takes a file, and back to Settings.
+- **Headphones.** He never wears headphones over his ear buds: he takes the ear buds out first, then the cap goes up and the headphones go on.
+- **Balls.** In the screensaver a ball bounces off what is really there: his eyes, his brows, his hair, the cap or the headphones' band.
+- **Shading.** The glass's shading lies over him and the balls, so he is on the screen and not above it.
+- **Home.** The bottom arc says Home in letters, in place of the bent bar.
+- **Small Jonemo.** The circles fall, and Rotation's 0 is what was 270, as in its 1.1.466.
+- A thin line of hair that stuck out beside the cap is gone.
+
 ## v1.1.458 (2026-12-26)
 
 It's Jonemo everywhere now, and it knows your key.

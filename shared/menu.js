@@ -68,7 +68,7 @@ window.SHARED_MENU = {
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "bottom_arc": {
-  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home has no name but a round sign (shared/styles.js bottom_arc.home_icon) since 1.1.450: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
+  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home says Home in letters since 1.1.467 (Ofir 2026-12-26 18:47: 'that light blue sort of like curved smile... I don't know where that's coming from', of the bent bar before it). Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
   "default": {
    "kind": "back",
    "label": "Back"
@@ -143,7 +143,7 @@ window.SHARED_MENU = {
   "game_popup": "Long press to exit",
   "about_pages": "What Back's arc shows beside its arrow: where it leads. Home is the two eyes, every other page its name, never the word Back; the arc is in that page's own colour, or in its pair turned round where it would not show on this screen. A name with web or puck as its key's page id is that build's screen; a page opened by a marble of this file has the marble's words",
   "pages": {
-   "home": "",
+   "home": "Home",
    "create": "Create a wallet",
    "have": "I have a wallet",
    "settings": "Settings",
@@ -1374,7 +1374,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "update_mode",
-     "label": "By itself?",
+     "label": "Update by itself?",
      "look": [
       "Glacier",
       false
@@ -1389,6 +1389,11 @@ window.SHARED_MENU = {
        "Yes",
        "Ask",
        "No"
+      ],
+      "says": [
+       "While it rests",
+       "It asks you first",
+       "Only with Look now"
       ]
      },
      "about": "Yes: a new version is taken while the puck rests. Ask: it says so and waits. No: only when Look now is tapped"

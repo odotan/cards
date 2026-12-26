@@ -4,12 +4,8 @@
 #include "film.h"
 #include "dome.h"
 #include "esp_heap_caps.h"
+#include "boards.h"
 #include "styles_defaults.h"
-#ifdef ESP_PLATFORM
-#include "esp_attr.h"
-#else
-#define IRAM_ATTR
-#endif
 static const uint8_t bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };   /* the page's own pattern (sheen_tile in ui.c), so nothing changes when the page takes over */
 static float mixf(float a, float b, float t) { return a + (b - a) * t; }
 static inline uint32_t wide(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81F; }
@@ -29,7 +25,7 @@ static void ready(film_screen *s) {                         /* each row's ground
 }
 void film_ready(film_t *f) { ready(&f->old); ready(&f->fresh); }
 /* A circle out of its screen's picture. Its edge is worked out anew, and takes its colour a little further in, where no ground is mixed in. px: row y's pixel 0; opa: of 32 */
-static void IRAM_ATTR ball_row(const film_ball *b, uint16_t *px, int l, int r, int y, uint32_t opa) {
+static void FAST_CODE ball_row(const film_ball *b, uint16_t *px, int l, int r, int y, uint32_t opa) {
     const float cx = b->x + b->dx, Y = y + .5f - b->y - b->dy, out = b->r + .5f, in = b->r - 1, o2 = out * out - Y * Y, i2 = in * in - Y * Y; if (o2 <= 0) return;
     const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0; int a = (int)floorf(cx - o), e = (int)ceilf(cx + o), c = (int)ceilf(cx - i), d = (int)floorf(cx + i) - 1; if (a < l) a = l; if (e > r) e = r; if (c > d) { c = e + 1; d = e; }
     const int sy = y - b->dy;
@@ -40,7 +36,7 @@ static void IRAM_ATTR ball_row(const film_ball *b, uint16_t *px, int l, int r, i
         px[x] = blend(px[x], b->px[qy * FILM_W + qx], (uint32_t)(cov * opa + .5f));
     }
 }
-static void IRAM_ATTR word_row(const film_word *q, uint16_t *px, int l, int r, int y) {
+static void FAST_CODE word_row(const film_word *q, uint16_t *px, int l, int r, int y) {
     const float in = 1 / q->s, sy = (y + 0.5f - q->y) * in + q->h / 2.0f - 0.5f; if (sy <= -1 || sy >= q->h) return;
     const int yi = (int)floorf(sy); const uint32_t wy = (uint32_t)((sy - yi) * 256), opa = (uint32_t)(q->opa * 256); const uint8_t *p = yi >= 0 ? q->a + yi * q->w : NULL, *n = yi + 1 < q->h ? q->a + (yi + 1) * q->w : NULL;
     const float hw = q->w / 2.0f * q->s; for (int x = LV_MAX(l, (int)floorf(q->x - hw)), e = LV_MIN(r, (int)ceilf(q->x + hw)); x <= e; x++) {
@@ -56,7 +52,7 @@ static void piece_row(const film_piece *q, uint16_t *px, int l, int r, int y) {
     for (int x = a, e = LV_MIN(r, (int)ceilf(q->x + hw)); x <= e; x++, u += du) { const int k = u >> 16; if (k < 0 || k >= q->w || p[k] == FILM_KEY) continue; px[x] = opa >= 32 ? p[k] : blend(px[x], p[k], opa); }
 }
 /* One screen's part of row y, from l to r. px: the row's pixel 0 */
-static void IRAM_ATTR half(const film_screen *s, uint16_t *px, int l, int r, int y) {
+static void FAST_CODE half(const film_screen *s, uint16_t *px, int l, int r, int y) {
     const uint16_t *t = s->tone[y]; for (int x = l; x <= r; x++) px[x] = t[x & 3];
     for (int k = 0; k < 2; k++) if (s->rim[k].k > 0) dome_rim_row(&s->rim[k], px, l, r, y);
     for (int k = 0; k < 2; k++) piece_row(&s->piece[k], px, l, r, y);
@@ -66,7 +62,7 @@ static void IRAM_ATTR half(const film_screen *s, uint16_t *px, int l, int r, int
     const uint16_t *p = s->page + sy * FILM_W - s->dx; const uint32_t opa = (uint32_t)(s->page_opa * 32 + .5f);
     for (int x = LV_MAX(l, s->dx), e = LV_MIN(r, FILM_W - 1 + s->dx); x <= e; x++) if (p[x] != FILM_KEY) px[x] = opa >= 32 ? p[x] : blend(px[x], p[x], opa);
 }
-void IRAM_ATTR film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
+void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     const film_screen *const under = f->fresh_top ? &f->old : &f->fresh, *const over = f->fresh_top ? &f->fresh : &f->old; uint16_t was[FILM_W];
     for (int y = y1; y <= y2; y++, out += stride) {
         uint16_t *const px = out - x1; const float Y = y + .5f - f->y, ro = f->r + .5f, ri = f->r - .5f, o2 = ro * ro - Y * Y, i2 = ri * ri - Y * Y;   /* the disc on top: from l to r on this row, and wholly from a to b */
@@ -113,7 +109,7 @@ void eyes_rows(const film_eyes *q, uint16_t *out, int stride, int x1, int y1, in
 bool film_mask(film_word *w, const char *text, int n, const lv_font_t *font) {
     memset(w, 0, sizeof *w); w->s = 1; int width = 0; char b[64]; if (n > 60) n = 60; memcpy(b, text, n); b[n] = b[n + 1] = 0;
     for (int i = 0; b[i]; i++) width += lv_font_get_glyph_width(font, (uint8_t)b[i], (uint8_t)b[i + 1]);   /* the names are plain letters */
-    w->w = width + 2; w->h = lv_font_get_line_height(font); w->a = heap_caps_calloc(1, (size_t)w->w * w->h, MALLOC_CAP_SPIRAM); if (!w->a || !width) { heap_caps_free(w->a); w->a = NULL; return false; }
+    w->w = width + 2; w->h = lv_font_get_line_height(font); w->a = heap_caps_calloc(1, (size_t)w->w * w->h, OUTSIDE_MEM); if (!w->a || !width) { heap_caps_free(w->a); w->a = NULL; return false; }
     int x = 1; const int base = w->h - font->base_line;
     for (int i = 0; b[i]; i++) {
         lv_font_glyph_dsc_t g; if (!lv_font_get_glyph_dsc(font, &g, (uint8_t)b[i], (uint8_t)b[i + 1])) continue;
