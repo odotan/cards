@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.423 (2026-12-26)
+
+The dome: the round screen looks curved round its rim, in each screen's own color, and so do the marbles, the coins and the bottom arc.
+
+- Settings > Display > Dome: Off, 1x, 2x, 3x, picked in its marble. It starts on 3x. The rounded edge is 12.5% of a coin's width and 6.25% of the screen's. Flat look turns it off.
+- QR codes and addresses keep their plain colors: no square of a code changes at any strength.
+- One carousel, the Screensaver's, for everything that turns: the times, Gravity, Fall time, Elasticity, Rotation, changing a word of the poem and finding a word. The word list still shows five words at a time, everything else three.
+
 ## v1.1.422 (2026-12-26)
 
 The bottom arc reaches all the way to the edge of the glass: the thin line of the screen's own color under it, there since 1.1.409, is gone on every screen.

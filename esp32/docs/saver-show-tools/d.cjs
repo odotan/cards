@@ -1,0 +1,4 @@
+// looks: each set of things on, a talking moment, a hat lift and a touch
+const H=require('./h.cjs');const sets=[[],['mouth'],['brow','lash','nose','mouth'],['tie'],['shirt'],['shirt','tie','mouth'],['jacket','mouth'],['earphones','mouth'],['earbuds','smile'],['headphones','jacket','mouth'],['hat'],['hat','earphones','shirt','mouth','nose']];
+const out=[];for(const s of sets){const h=H(300,9);for(const i of h.doc.querySelectorAll('input'))if(i.checked!==s.includes(i.id))i.click();h.step(26000);h.press('Chat');h.step(1500);out.push(h.snap());h.step(9000);h.press('Say hello');h.step(1700);out.push(h.snap());h.step(8000);h.ev('pointerdown',-120,90);h.step(500);out.push(h.snap());h.ev('pointerup',-120,90);h.step(5000);if(s.includes('hat')){h.press('Lift the hat');h.step(1700)}else h.press('Hear music'),h.step(2000);out.push(h.snap());if(h.errs.length)console.log(s,h.errs[0].stack||h.errs[0])}
+H.sheet(out,8,'looks.png');

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.423 (2026-12-26)
+The dome: the round screen, the marbles and the coins look curved, like a pin badge.
+
+- Each screen is shaded round its rim in its own color, and so are its arc, its marbles and its coins (Ofir 02:54: 'some kind of shading ... on the circumference of the screen ... like those flare buttons ... They're curved').
+- Settings > Display > Dome picks how strong: Off, 1x, 2x, 3x, right in its marble. It starts on 3x (04:15: 'dome should be 3x').
+- The rounded edge takes 12.5% of a coin's width and 6.25% of the screen's (04:15). With Flat look on there is no dome.
+- A QR code and the address under it keep their plain colors at every strength.
+- One carousel: the Screensaver's is now a part of its own, and every number and word that turns uses it (03:57: 'let's make the screensaver carousel that we have a component. And you always use that same component').
+- Puck 1.1.423 has the same: esp32/release/puck-v1.1.423.bin (sha256 5a1dcbe8d611cd605a787b01c3967729499fac6a54fcc6f1b36c425f6b4f6738).
+
 ## v1.1.422 (2026-12-26)
 The bottom arc reaches all the way to the edge of the circle.
 

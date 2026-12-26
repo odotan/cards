@@ -1,10 +1,12 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 0425120503125af5aa17a8b56482b4920abf8f1de778a011a7132eebbfcb9041 */
+/* SHA-256 of shared/settings.js: a8102cb32a14229486ddb24f21978dfae5e520977240695f4a2b95270ba5a810 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
-#define SET_DEF_DOME 0
+#define SET_DEF_DOME 3
+#define SET_DEF_SCREEN_EDGE 625
+#define SET_DEF_COIN_EDGE 1250
 #define SET_DEF_BROW 0
 #define SET_DEF_LASH 0
 #define SET_DEF_NOSE 0

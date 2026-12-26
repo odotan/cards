@@ -1,8 +1,15 @@
 [
 {
+"version": "1.1.423",
+"file": "puck-v1.1.423.bin",
+"sha256": "5a1dcbe8d611cd605a787b01c3967729499fac6a54fcc6f1b36c425f6b4f6738",
+"date": "2026-12-26",
+"what": "The dome: the round screen looks curved round its rim, in each screen's own color, and so do the marbles, the coins and the bottom arc."
+},
+{
 "version": "1.1.422",
 "file": "puck-v1.1.422.bin",
-"sha256": "b7ebb146849e9f1d0c14590abe31ab8355740aa64cde9b8f3c942a264ceda370",
+"sha256": "214c3bc05902f85e5eb529c7c3a9dbe290bbb88b883885897ff91873627043f4",
 "date": "2026-12-26",
 "what": "The bottom arc reaches all the way to the edge of the glass: the thin line of the screen's own color under it, there since 1.1.409, is gone on every screen."
 },

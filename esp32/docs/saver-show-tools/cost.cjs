@@ -1,0 +1,4 @@
+// how much of the 360 screen a frame changes, at 30 frames a second, over two minutes of the show by itself
+const H=require('./h.cjs');const h=H(360,+process.argv[2]);h.step(3000);let prev,area=[],box=[],still=0,n=0;
+for(let i=0;i<1200;i++){h.step(33.3);const d=new Uint32Array(h.real.getContext('2d').getImageData(0,0,360,360).data.buffer);if(prev){let c=0,x0=360,x1=0,y0=360,y1=0;for(let p=0;p<d.length;p++)if(d[p]!==prev[p]){c++;const x=p%360,y=p/360|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}n++;if(!c)still++;else{area.push(c/129600);box.push((x1-x0+1)*(y1-y0+1)/129600)}}prev=d}
+const s=a=>{a.sort((p,q)=>p-q);return a.length?[a[a.length>>1],a[a.length*.95|0],a[a.length-1]].map(v=>(v*100).toFixed(1)+'%').join(' / '):''};console.log('still',(still/n*100).toFixed(0)+'%','changed px mid/95/max',s(area),'box',s(box),h.errs.length);

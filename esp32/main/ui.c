@@ -41,6 +41,7 @@
 #include "ui.h"
 #include "version.h"
 #include "wheel.h"
+#include "carousel.h"
 #include "boardver.h"
 #include "display.h"
 #include "dome.h"
@@ -161,29 +162,33 @@ static lv_obj_t *new_screen(void) {
 static int flat = SET_DEF_FLAT;                              /* Display > Flat look (Ofir 08:45), key "flat": plain colours, no shading or sheen */
 /* Display > Dome (Ofir 2026-12-26 02:54): the glass shaded round its rim, laid on every picture as it goes to the screen
    (dome.c). Not with Flat look, and not over a code that fills the glass, whose corners reach the rim. */
-static int set_dome = SET_DEF_DOME;
+static int set_dome = SET_DEF_DOME, screen_edge = SET_DEF_SCREEN_EDGE, coin_edge = SET_DEF_COIN_EDGE;   /* the edges: hundredths of a per cent of the width */
 #define CODE_FILLS LV_OBJ_FLAG_USER_1                       /* on a screen with such a code */
 static lv_obj_t *arc_scr;
 static void arc_write_clear(bool arc);
-static void dome_now(lv_obj_t *s) { arc_write_clear(s && s == arc_scr); display_dome(flat || (s && lv_obj_has_flag(s, CODE_FILLS)) ? 0 : set_dome); }
+static lv_obj_t *ap_scr;                                    /* the address screen, while it is up */
+static void dome_now(lv_obj_t *s) {
+    static const int code[4] = { LCD_R - (STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP) / 2, LCD_R + STY_ADR_CODE_TOP, LCD_R + (STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP) / 2 - 1, LCD_R + STY_ADR_CODE_BOTTOM - 1 };   /* an address's: the only one not full screen that a wide edge would reach */
+    arc_write_clear(s && s == arc_scr); display_dome(flat || (s && lv_obj_has_flag(s, CODE_FILLS)) ? 0 : set_dome, screen_edge, s && s == ap_scr ? code : NULL);
+}
 /* A marble or a coin with the dome on it: a ready picture in its own colour (dome.c), kept by size, colour and strength, drawn in
    place of its plain circle, so a moving one costs what it did. Its words and logo are drawn on top, in their own ink. While it
    pops up or swells, the picture of its full size is drawn smaller. With the dome Off it has its soft shade, with Flat look none. */
 #define IS_BALL LV_OBJ_FLAG_USER_2
 #define PICS 72
-static struct { lv_image_dsc_t img; uint32_t rgb, used; int16_t w, k; bool coin; } pics[PICS]; static uint32_t pics_at;
+static struct { lv_image_dsc_t img; uint32_t rgb, used; int16_t w, k, edge; } pics[PICS]; static uint32_t pics_at;
 static int balls_dome(void) { return flat ? 0 : set_dome; }
 static const lv_image_dsc_t *ball_pic(int w, lv_color_t c, bool coin) {
-    const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(); int old = 0; size_t all = 0;
+    const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(), edge = coin ? coin_edge : 0; int old = 0; size_t all = 0;
     if (w < 8 || w > 2 * LCD_R || !k) return NULL;
-    for (int i = 0; i < PICS; i++) { if (pics[i].img.data && pics[i].w == w && pics[i].rgb == rgb && pics[i].k == k && pics[i].coin == coin) { pics[i].used = ++pics_at; return &pics[i].img; } if (pics[i].used < pics[old].used) old = i; all += pics[i].img.data ? pics[i].img.data_size : 0; }
+    for (int i = 0; i < PICS; i++) { if (pics[i].img.data && pics[i].w == w && pics[i].rgb == rgb && pics[i].k == k && pics[i].edge == edge) { pics[i].used = ++pics_at; return &pics[i].img; } if (pics[i].used < pics[old].used) old = i; all += pics[i].img.data ? pics[i].img.data_size : 0; }
     const size_t size = 3 * (size_t)w * w;
     while (all + size > 1500000) { int o = -1; for (int i = 0; i < PICS; i++) if (pics[i].img.data && (o < 0 || pics[i].used < pics[o].used)) o = i; if (o < 0) break; all -= pics[o].img.data_size; free((void *)pics[o].img.data); pics[o].img.data = NULL; pics[o].used = 0; old = o; }
     free((void *)pics[old].img.data); pics[old].img.data = NULL; pics[old].used = 0;
     uint8_t *px = heap_caps_malloc(size, MALLOC_CAP_SPIRAM); if (!px) return NULL;
-    if (!dome_ball(px, w, rgb, k, coin)) { free(px); return NULL; }
+    if (!dome_ball(px, w, rgb, k, edge)) { free(px); return NULL; }
     pics[old].img = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = (uint16_t)w, .h = (uint16_t)w, .stride = (uint16_t)(2 * w) }, .data_size = size, .data = px };
-    lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = (int16_t)k; pics[old].coin = coin; pics[old].used = ++pics_at;
+    lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = (int16_t)k; pics[old].edge = (int16_t)edge; pics[old].used = ++pics_at;
     return &pics[old].img;
 }
 static int ball_full(lv_obj_t *o, bool *coin);              /* how wide it is when it's done growing, and whether it's a coin */
@@ -1207,7 +1212,6 @@ static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); 
    the sides (Ofir 22:18). */
 static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r);
 static lv_obj_t *add_back(lv_obj_t *s, lv_event_cb_t cb);
-static lv_obj_t *soft_fade(lv_obj_t *p, int x, int y, int w, int h, bool top, lv_color_t bg);
 static void wl_fade(lv_obj_t *l) {                          /* rows fade out toward the top and bottom of the list: no hard edge */
     lv_area_t la; lv_obj_get_coords(l, &la); int mid = (la.y1 + la.y2) / 2, half = (la.y2 - la.y1) / 2;
     for (uint32_t i = 0; i < lv_obj_get_child_count(l); i++) {
@@ -1686,44 +1690,13 @@ static void tw_paint(void) {
 #define TT_Y 158                                         /* the middle of the typing screen's word window */
 static void tw_cand_cb(lv_event_t *e);
 static void tw_big_gone(lv_event_t *e) { tw_big = tw_big_l = NULL; }
-static lv_obj_t *tw_troll, *tw_tpart[4], *tw_hint, *tw_mid_l;   /* the typing screen's word window: list, window, two fades; hint; middle button's label */
+static lv_obj_t *tw_troll, *tw_hint, *tw_mid_l;   /* the typing screen's carousel of words; hint; middle button's label */
 static char tw_ropts[3000];
-static void tw_troll_gone(lv_event_t *e) { tw_troll = tw_hint = tw_mid_l = NULL; for (int k = 0; k < 4; k++) tw_tpart[k] = NULL; }
-static lv_obj_t *soft_fade(lv_obj_t *p, int x, int y, int w, int h, bool top, lv_color_t bg) {   /* the background colour, fading to clear: no hard edge */
-    lv_obj_t *f = lv_obj_create(p);
-    lv_obj_remove_style_all(f);
-    lv_obj_set_size(f, w, h); lv_obj_set_pos(f, x, y);
-    lv_obj_set_style_bg_color(f, bg, 0); lv_obj_set_style_bg_grad_color(f, bg, 0);
-    lv_obj_set_style_bg_grad_dir(f, LV_GRAD_DIR_VER, 0);
-    lv_obj_set_style_bg_main_opa(f, top ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
-    lv_obj_set_style_bg_grad_opa(f, top ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_opa(f, LV_OPA_COVER, 0);
-    lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    return f;
-}
-static lv_obj_t *word_window(lv_obj_t *p, int y, int h) {   /* the fixed window the words move under */
-    lv_obj_t *win = lv_obj_create(p);
-    lv_obj_remove_style_all(win);
-    lv_obj_set_size(win, 232, h); lv_obj_align(win, LV_ALIGN_TOP_MID, 0, y - h / 2);
-    lv_obj_set_style_radius(win, h / 2, 0);
-    lv_obj_set_style_bg_color(win, LIGHT, 0); lv_obj_set_style_bg_opa(win, 46, 0);
-    lv_obj_set_style_border_color(win, LIGHT, 0); lv_obj_set_style_border_width(win, 2, 0); lv_obj_set_style_border_opa(win, 150, 0);
-    lv_obj_remove_flag(win, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    return win;
-}
-static void word_roller_style(lv_obj_t *r) {
-    lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(r, 0, 0);
-    lv_obj_set_style_text_color(r, MUTED, 0);
-    lv_obj_set_style_text_font(r, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_text_line_space(r, 4, 0);
-    lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, LV_PART_SELECTED);
-    lv_obj_set_style_text_color(r, LIGHT, LV_PART_SELECTED);
-    lv_obj_set_style_text_font(r, &lv_font_montserrat_28, LV_PART_SELECTED);
-}
+static void tw_troll_gone(lv_event_t *e) { tw_troll = tw_hint = tw_mid_l = NULL; }
 static void tw_add_word(const char *w);
 #define TYPE_BG (scr_bg ? scr_bg : pal_c[0][1])           /* the screen's own colour, as its writing: it was always the base's, so in another pair the words hardly showed */                                 /* one flat shade, so the fades have no edge */
 static void tw_use_or_list(lv_event_t *e) {
-    if (tw_pre[0] && tw_troll) { char w[16]; lv_roller_get_selected_str(tw_troll, w, sizeof w); tw_add_word(w); }
+    if (tw_pre[0] && tw_troll) { char w[16]; carousel_line(tw_troll, w, sizeof w); tw_add_word(w); }
     else tw_open_list(e);
 }
 static void tw_refresh(void) {
@@ -1743,8 +1716,7 @@ static void tw_refresh(void) {
         o += (size_t)snprintf(tw_ropts + o, sizeof tw_ropts - o, "%s%s", o ? "\n" : "", w); n++;
     }
     if (tw_troll) {
-        if (n) { lv_roller_set_options(tw_troll, tw_ropts, LV_ROLLER_MODE_NORMAL); lv_roller_set_selected(tw_troll, 0, LV_ANIM_OFF); }
-        for (int k = 0; k < 4; k++) if (tw_tpart[k]) { if (n) lv_obj_remove_flag(tw_tpart[k], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(tw_tpart[k], LV_OBJ_FLAG_HIDDEN); }
+        if (n) carousel_fill(tw_troll, tw_ropts, 0);
         if (n) lv_obj_remove_flag(tw_troll, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(tw_troll, LV_OBJ_FLAG_HIDDEN);
         if (tw_hint) { if (n) lv_obj_add_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); }
         if (tw_mid_l) lv_label_set_text(tw_mid_l, n ? "Use" : "List");   /* the middle button takes the word in the window */
@@ -1854,15 +1826,8 @@ static void screen_type(void) {
     lv_obj_align(tw_pre_l, LV_ALIGN_TOP_MID, 0, 64);
     lv_obj_add_flag(tw_pre_l, LV_OBJ_FLAG_CLICKABLE);    /* tap the letters for the word list */
     lv_obj_add_event_cb(tw_pre_l, tw_open_list, LV_EVENT_CLICKED, NULL);
-    tw_troll = lv_roller_create(s);                       /* the words that fit, moving under a fixed window */
-    lv_roller_set_visible_row_count(tw_troll, 3);
-    lv_obj_set_width(tw_troll, 210); lv_obj_set_height(tw_troll, 120);
-    lv_obj_align(tw_troll, LV_ALIGN_TOP_MID, 0, TT_Y - 60);
-    word_roller_style(tw_troll);
+    tw_troll = carousel_make(s, LCD_R, TT_Y, &(carousel){ .up = true, .runs = true, .wide = 210, .lines = "", .ink = LIGHT }, 0);   /* the words that fit */
     lv_obj_add_event_cb(tw_troll, tw_troll_gone, LV_EVENT_DELETE, NULL);
-    tw_tpart[0] = word_window(s, TT_Y, 42); lv_obj_move_to_index(tw_tpart[0], 1);   /* under the words, over the ring */
-    tw_tpart[1] = soft_fade(s, LCD_R - 110, TT_Y - 61, 220, 30, true, lv_color_hex(TYPE_BG));
-    tw_tpart[2] = soft_fade(s, LCD_R - 110, TT_Y + 31, 220, 30, false, lv_color_hex(TYPE_BG));
     tw_hint = text(s, "Tap a letter on the right, or slide them for more", &lv_font_montserrat_14, 170);
     lv_obj_set_style_text_color(tw_hint, MUTED, 0);
     lv_obj_align(tw_hint, LV_ALIGN_TOP_MID, 0, TT_Y - 14);
@@ -1903,7 +1868,7 @@ static lv_point_t tw_sw0;
 static char *tw_list, tw_lpre[12];
 static void tw_build_list(void);
 static void tw_list_use(lv_event_t *e) {
-    char w[16]; lv_roller_get_selected_str(tw_roller, w, sizeof w);
+    char w[16]; carousel_line(tw_roller, w, sizeof w);
     free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL;
     screen_type();
     tw_add_word(w);
@@ -1915,15 +1880,13 @@ static char tw_next_letter(char c, int step);
 static lv_point_t tw_swp; static int64_t tw_swt; static int tw_swmode, tw_slide_in;   /* 0 undecided, 1 sideways, 2 up and down */
 #define TW_COL_GAP 125                                   /* the distance between the columns, and their headings */
 #define TW_WIN_Y 164
-#define TW_WIN_H 42
-#define TW_SIDE_Y2 179                                   /* where the words after the first start, as in the list */                                     /* the middle of the fixed window the words move under */
-static lv_obj_t *tw_side_o[6];                           /* the side columns' headings, first words and other words, which move with the drag */
+static lv_obj_t *tw_side_o[4];                           /* the side columns' headings and words, which move with the drag */
 static void tw_col_x(void *v, int32_t x) {
     if (tw_roller) lv_obj_set_style_translate_x(tw_roller, x, 0);
     if (tw_head) lv_obj_set_style_translate_x(tw_head, x, 0);
-    for (int k = 0; k < 6; k++) if (tw_side_o[k]) lv_obj_set_style_translate_x(tw_side_o[k], x, 0);
+    for (int k = 0; k < 4; k++) if (tw_side_o[k]) lv_obj_set_style_translate_x(tw_side_o[k], x, 0);
 }
-static void tw_side_gone(lv_event_t *e) { for (int k = 0; k < 6; k++) if (tw_side_o[k] == lv_event_get_target(e)) tw_side_o[k] = NULL; }
+static void tw_side_gone(lv_event_t *e) { for (int k = 0; k < 4; k++) if (tw_side_o[k] == lv_event_get_target(e)) tw_side_o[k] = NULL; }
 static void tw_col_next(lv_anim_t *a) {
     int dir = (int)(intptr_t)lv_anim_get_user_data(a);
     tw_lpre[0] = tw_next_letter(tw_lpre[0], dir); tw_lpre[1] = 0;
@@ -1993,31 +1956,18 @@ static void tw_build_list(void) {
     lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade on this screen (Ofir, v0.0.39) */
     lv_obj_set_style_bg_color(s, lv_color_hex(TYPE_BG), 0);
     for (int k = 0; k < 2; k++) {                         /* the columns either side, like a spreadsheet: their heading and their first words */
-        char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }, w0[16] = "", wb[48]; size_t o = 0; int n = 0;
+        char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }; static char side[2][48]; size_t o = 0; int n = 0;
         for (int i = 0; i < BIP39_WORD_COUNT && n < 3; i++) {
             const char *w = mnemonic_get_word(i);
-            if (w[0] != c) continue;
-            if (!n) snprintf(w0, sizeof w0, "%s", w);
-            else o += (size_t)snprintf(wb + o, sizeof wb - o, "%s%s", o ? "\n" : "", w);
-            n++;
+            if (w[0] == c) o += (size_t)snprintf(side[k] + o, sizeof side[k] - o, "%s%s", n++ ? "\n" : "", w);
         }
         int cx = k ? TW_COL_GAP : -TW_COL_GAP;            /* each column sits exactly where it will be once it is in the middle */
-        lv_obj_t *h = tw_side_o[k * 3] = text(s, hb, &lv_font_montserrat_28, 60);   /* its heading, level with ours */
+        lv_obj_t *h = tw_side_o[k * 2] = text(s, hb, &lv_font_montserrat_28, 60);   /* its heading, level with ours */
         lv_obj_set_style_text_color(h, lv_color_mix(LIGHT, NAVY, 117), 0);
         lv_obj_align(h, LV_ALIGN_TOP_MID, cx, 46);
-        lv_obj_t *f = tw_side_o[k * 3 + 1] = lv_label_create(s);   /* its first word, in the window's row and size */
-        lv_label_set_text(f, w0);
-        lv_obj_set_style_text_font(f, &lv_font_montserrat_28, 0);
-        lv_obj_set_style_text_color(f, MUTED, 0);
-        lv_obj_set_width(f, 210); lv_obj_set_style_text_align(f, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_align(f, LV_ALIGN_TOP_MID, cx, TW_WIN_Y - 16);
-        lv_obj_t *l = tw_side_o[k * 3 + 2] = lv_label_create(s);   /* the words after it */
-        lv_label_set_text(l, wb);
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_line_space(l, 4, 0);
-        lv_obj_set_style_text_color(l, MUTED, 0);
-        lv_obj_set_width(l, 210); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_align(l, LV_ALIGN_TOP_MID, cx, TW_SIDE_Y2);
-        for (int j = 0; j < 3; j++) lv_obj_add_event_cb(tw_side_o[k * 3 + j], tw_side_gone, LV_EVENT_DELETE, NULL);
+        lv_obj_t *f = tw_side_o[k * 2 + 1] = carousel_make(s, LCD_R + cx, TW_WIN_Y, &(carousel){ .up = true, .five = true, .wide = 210, .lines = side[k], .n = n, .ink = MUTED }, 0);   /* and its first words, as they will stand there */
+        lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE);
+        for (int j = 0; j < 2; j++) lv_obj_add_event_cb(tw_side_o[k * 2 + j], tw_side_gone, LV_EVENT_DELETE, NULL);
     }
     for (int k = 0; k < 2; k++) {                         /* tap either side for that column (no shading) */
         lv_obj_t *p = lv_obj_create(s);
@@ -2033,30 +1983,9 @@ static void tw_build_list(void) {
     lv_label_set_text_fmt(t, "Word %d of %d", tw_n + 1, tw_count);
     lv_obj_set_style_text_color(t, SOFT, 0);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 24);
-    tw_roller = lv_roller_create(s);
-    lv_roller_set_options(tw_roller, tw_list, LV_ROLLER_MODE_NORMAL);
-    lv_roller_set_visible_row_count(tw_roller, 5);
+    tw_roller = carousel_make(s, LCD_R, TW_WIN_Y, &(carousel){ .up = true, .five = true, .runs = true, .wide = 210, .ink = LIGHT, .lines = "" }, 0);
+    carousel_fill(tw_roller, tw_list, 0);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(tw_roller, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
-    lv_obj_set_width(tw_roller, 210);
-    lv_obj_set_height(tw_roller, 160);
-    lv_obj_align(tw_roller, LV_ALIGN_TOP_MID, 0, 84);
-    lv_obj_set_style_bg_opa(tw_roller, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(tw_roller, 0, 0);
-    lv_obj_set_style_text_color(tw_roller, MUTED, 0);
-    lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_20, 0);
-    lv_obj_set_style_text_line_space(tw_roller, 4, 0);
-    lv_obj_set_style_bg_opa(tw_roller, LV_OPA_TRANSP, LV_PART_SELECTED);   /* the window is drawn on its own, below, and never moves */
-    lv_obj_set_style_text_color(tw_roller, LIGHT, LV_PART_SELECTED);
-    lv_obj_set_style_text_font(tw_roller, &lv_font_montserrat_28, LV_PART_SELECTED);
-    lv_obj_t *win = lv_obj_create(s);                     /* the window: fixed in the middle; the words move under it */
-    lv_obj_remove_style_all(win);
-    lv_obj_set_size(win, 170, TW_WIN_H); lv_obj_align(win, LV_ALIGN_TOP_MID, 0, TW_WIN_Y - TW_WIN_H / 2);
-    lv_obj_set_style_radius(win, TW_WIN_H / 2, 0);
-    lv_obj_set_style_bg_color(win, LIGHT, 0); lv_obj_set_style_bg_opa(win, 46, 0);
-    lv_obj_set_style_border_color(win, LIGHT, 0); lv_obj_set_style_border_width(win, 2, 0); lv_obj_set_style_border_opa(win, 150, 0);
-    lv_obj_remove_flag(win, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(win, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_move_to_index(win, 0);                         /* under the words, so they show through it */
-    soft_fade(s, LCD_R - 110, 82, 220, 34, true, lv_color_hex(TYPE_BG));      /* the list fades out at both ends, no hard line */
-    soft_fade(s, LCD_R - 110, 212, 220, 34, false, lv_color_hex(TYPE_BG));
     arc_back_and(s, tw_list_back, "Use", tw_list_use, false);   /* Back to the letters, or use this word */
     show(s);
     for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) {   /* flat buttons too, for now */
@@ -3120,7 +3049,7 @@ static const poem_list *pe_find(const char *w) {
 }
 static void pe_keep(lv_event_t *e) { poem_show(); }
 static void pe_use(lv_event_t *e) {
-    char w[40]; lv_roller_get_selected_str(pe_roll, w, sizeof w);
+    char w[40]; carousel_line(pe_roll, w, sizeof w);
     size_t nl = strlen(w), n = strlen(poem_text);
     if (n - pe_len + nl + 2 < sizeof poem_text) {
         memmove(poem_text + pe_at + nl, poem_text + pe_at + pe_len, n - pe_at - pe_len + 1);
@@ -3156,14 +3085,7 @@ static void pe_open(const char *word) {
     lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 34);
     lv_obj_t *ln = text(s, pe_line, &lv_font_montserrat_12, 260);   /* the line it stands in */
     lv_obj_set_style_text_color(ln, MUTED, 0); lv_obj_align(ln, LV_ALIGN_TOP_MID, 0, 56);
-    pe_roll = lv_roller_create(s);
-    lv_roller_set_options(pe_roll, pe_opts, LV_ROLLER_MODE_NORMAL);
-    lv_roller_set_visible_row_count(pe_roll, 3);
-    lv_obj_set_width(pe_roll, 210); lv_obj_set_height(pe_roll, 104);
-    lv_obj_align(pe_roll, LV_ALIGN_TOP_MID, 0, 94);
-    word_roller_style(pe_roll);
-    lv_roller_set_selected(pe_roll, (uint32_t)sel, LV_ANIM_OFF);
-    lv_obj_t *win = word_window(s, 146, 42); lv_obj_move_to_index(win, 0);
+    pe_roll = carousel_make(s, LCD_R, 146, &(carousel){ .up = true, .runs = true, .wide = 230, .ink = LIGHT, .lines = "" }, 0); carousel_fill(pe_roll, pe_opts, sel);
     arc_back_and(s, pe_keep, "Use", pe_use, false);   /* Back keeps the word as it was */
     show(s);
 }
@@ -3450,7 +3372,7 @@ static void key_warning(lv_event_t *e);
 #define AP_H (STY_ADR_TEXT_Y + 4 * STY_ADR_LINE4 - STY_ADR_HEAD_Y + 18)
 enum { AP_NOW, AP_PREV, AP_NEXT, AP_N };
 typedef struct { lv_obj_t *cv; uint16_t *px; int index; } ap_page;   /* index: whose address is drawn on it, or -1 */
-static ap_page ap[AP_N]; static lv_obj_t *ap_scr; static lv_timer_t *ap_timer;
+static ap_page ap[AP_N]; static lv_timer_t *ap_timer;
 static int ap_y, ap_from, ap_to; static uint32_t ap_t0, ap_tp; static float ap_v; static bool ap_going, ap_held;   /* ap_y: how far they are moved, in pixels */
 static bool ap_there(int d) { return addr_index + d >= 0 && addr_index + d <= 9999; }
 /* Draws one address, once: the coin's logo and the address's number, the code in whole pixels, as big as fits, and all of the address. */
@@ -3689,7 +3611,7 @@ static void settings_read(void) {
     }
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
-    face_load(); flat = setting_int("flat", SET_DEF_FLAT); set_dome = LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
+    face_load(); flat = setting_int("flat", SET_DEF_FLAT); set_dome = LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3); screen_edge = LV_CLAMP(100, setting_int("screen_edge", SET_DEF_SCREEN_EDGE), 2500); coin_edge = LV_CLAMP(100, setting_int("coin_edge", SET_DEF_COIN_EDGE), 2500); set_caps = setting_int("caps", SET_DEF_CAPS); set_sleepsnd = 0;   /* no sleep sounds (Ofir 07:32) */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S);
@@ -3704,21 +3626,14 @@ static void screen_settings(lv_event_t *e);
 
 /* Screen angle: turns the whole picture. The board has no motion sensor, so the picture stays at the angle
    you set. The angle shown is the user's: 0 is the way Ofir holds the puck, which is the panel turned 90. */
-/* The numbers sit on a small wheel turning on an upright axle, like an odometer on its side (Ofir, Dec 24): the
-   wheel is about two and a half numbers wide, so the next numbers curve away round it, narrowing and darkening,
-   instead of sliding in flat. Its turn and shading are the number wheels' own, from shared/styles.js. */
 #define ANGLE_BASE 90
-static lv_obj_t *angle_label;
-static lv_obj_t *rot_num[5];
-static void rot_paint(int off);
+static lv_obj_t *rot_wheel;                                  /* the carousel of angles, 5 degrees apart */
 static int user_angle(void) { return ((display_angle() - ANGLE_BASE) % 360 + 360) % 360; }
 static void set_user_angle(int a) {
     a = (a % 360 + 360) % 360;
     if (a == user_angle()) return;
     display_set_angle((a + ANGLE_BASE) % 360);
-    if (angle_label) lv_label_set_text_fmt(angle_label, "%d°", a);
     click_play();
-    if (rot_num[0] && lv_obj_is_valid(rot_num[0])) rot_paint(0);
 }
 static int snap90(int a) {                                /* straight angles pull the last 10 degrees in */
     int r = ((a % 90) + 90) % 90;
@@ -3726,13 +3641,12 @@ static int snap90(int a) {                                /* straight angles pul
     if (r >= 80) return a + 90 - r;
     return a;
 }
-static void angle_step(lv_event_t *e) { set_user_angle(user_angle() + (int)(intptr_t)lv_event_get_user_data(e)); }
 static void screen_display(lv_event_t *e);
 static void angle_done(lv_event_t *e) { setting_save_int("rot", user_angle()); screen_display(NULL); }
-/* Two ways to turn it with a finger. Round the edge: the picture follows the finger, in 5-degree steps,
-   snapping to the straight angles. Up and down in the middle, on the number: 5 degrees for every 18 pixels.
+/* Two ways to turn it with a finger. Round the edge: the picture follows the finger, in 5-degree steps, snapping to the
+   straight angles. On the carousel in the middle: 5 degrees from one number to the next.
    Both follow the finger on the glass itself, so the picture turning under it doesn't make it jump. */
-static float turn_from; static int turn_start, turn_mode; static lv_point_t turn_p0;   /* mode 1 rim, 2 number */
+static float turn_from; static int turn_start; static bool turn_rim;
 static lv_point_t glass_point(void) {                     /* the finger on the glass, before the picture's turn */
     lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     float r = display_angle() * 0.0174533f, c = cosf(r), sn = sinf(r), dx = p.x - LCD_R, dy = p.y - LCD_R;
@@ -3744,70 +3658,23 @@ static void angle_turn(lv_event_t *e) {
     lv_event_code_t code = lv_event_get_code(e);
     if (!lv_indev_active()) return;
     if (code == LV_EVENT_PRESSED) {
-        lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-        int dx = p.x - LCD_R, dy = p.y - LCD_R;
-        turn_mode = dx * dx + dy * dy > 110 * 110 ? 1 : (abs(dx) < 70 && abs(dy) < 90) ? 2 : 0;
-        turn_from = glass_angle(); turn_p0 = glass_point(); turn_start = user_angle();
-    } else if (code == LV_EVENT_PRESSING && turn_mode == 1) {
+        lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); int dx = p.x - LCD_R, dy = p.y - LCD_R;
+        turn_rim = dx * dx + dy * dy > 120 * 120; turn_from = glass_angle(); turn_start = user_angle();
+    } else if (code == LV_EVENT_PRESSING && turn_rim) {
         float d = glass_angle() - turn_from;
         while (d > 180) d -= 360;
         while (d < -180) d += 360;
-        set_user_angle(snap90(turn_start + (int)lrintf(d / 5) * 5));
-    } else if (code == LV_EVENT_PRESSING && turn_mode == 2) {
-        lv_point_t g = glass_point();                     /* "up" as the picture was when the finger came down */
-        float r = (turn_start + ANGLE_BASE) * 0.0174533f, gx = g.x - turn_p0.x, gy = g.y - turn_p0.y;
-        float up = -(-gx * sinf(r) + gy * cosf(r));
-        set_user_angle(turn_start + (int)(up / 18) * 5);
-    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turn_mode = 0;
+        set_user_angle(snap90(turn_start + (int)lrintf(d / 5) * 5)); carousel_set(rot_wheel, user_angle() / 5);
+    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turn_rim = false;
 }
-/* Rotation (Ofir, Dec 24): the same sideways numbers as the screensaver's seconds, nothing else on the screen. Slide
-   left or right: 5 degrees for every 30 px, the straight angles pulling the last 10 degrees in. The slide is read on
-   the glass, along "sideways" as the picture was when the finger came down, so the picture turning under the
-   finger doesn't make it jump. Tap a side number to step to it. */
-static int rot_moved;
-static void rot_paint(int off) {
-    int a = user_angle();
-    for (int k = 0; k < 5; k++) {
-        int v = ((a + (k - 2) * 5) % 360 + 360) % 360;
-        lv_label_set_text_fmt(rot_num[k], "%d°", v);
-        lv_obj_set_style_text_font(rot_num[k], &lv_font_montserrat_48, 0);
-        lv_obj_set_width(rot_num[k], 120);
-        (void)off;                                          /* the middle angle big, one either side smaller and dimmer */
-        if (k == 0 || k == 4) { lv_obj_add_flag(rot_num[k], LV_OBJ_FLAG_HIDDEN); continue; }
-        lv_obj_remove_flag(rot_num[k], LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_style_text_align(rot_num[k], LV_TEXT_ALIGN_CENTER, 0);
-        if (k != 2) lv_obj_set_style_text_font(rot_num[k], &lv_font_montserrat_28, 0);
-        lv_obj_set_style_text_opa(rot_num[k], k == 2 ? LV_OPA_COVER : 90, 0);   /* flat, only dimmer to the sides */
-        lv_obj_align(rot_num[k], LV_ALIGN_CENTER, (k - 2) * 108, k == 2 ? 0 : 4);
-    }
+/* Rotation: the carousel, nothing else on the screen but the dial round it. The slide is read on the glass, along "sideways"
+   as the picture was when the finger came down, so the picture turning under the finger doesn't make it jump. */
+static float rot_along(void *ctx, bool down) {
+    static float c, n; if (down) { float r = (user_angle() + ANGLE_BASE) * 0.0174533f; c = cosf(r); n = sinf(r); }
+    lv_point_t g = glass_point(); return g.x * c + g.y * n;
 }
-static bool rot_rim;
-static void rot_ev(lv_event_t *e) {
-    lv_event_code_t code = lv_event_get_code(e);
-    if (!lv_indev_active()) return;
-    if (code == LV_EVENT_PRESSED) {                         /* near the edge: turn the dial by its mark (Ofir 16:41) */
-        lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); int dx = p.x - LCD_R, dy = p.y - LCD_R;
-        rot_rim = dx * dx + dy * dy > 120 * 120;
-    }
-    if (rot_rim) { angle_turn(e); if (code != LV_EVENT_PRESSED) rot_paint(0); return; }
-    if (code == LV_EVENT_PRESSED) { turn_p0 = glass_point(); turn_start = user_angle(); rot_moved = 0; return; }
-    lv_point_t g = glass_point();
-    float r = (turn_start + ANGLE_BASE) * 0.0174533f, gx = g.x - turn_p0.x, gy = g.y - turn_p0.y;
-    float side = gx * cosf(r) + gy * sinf(r);             /* sideways, as the picture was */
-    if (code == LV_EVENT_PRESSING) {
-        int steps = (int)(-side / 30);
-        if (fabsf(side) > 8) rot_moved = 1;
-        set_user_angle(snap90(turn_start + steps * 5));
-        rot_paint(0);
-    } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
-        if (!rot_moved) {                                 /* a tap on a side number steps to it */
-            lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-            int x = p.x - LCD_R;
-            if (x > 50) set_user_angle(user_angle() + 5); else if (x < -50) set_user_angle(user_angle() - 5);
-        }
-        rot_paint(0);
-    }
-}
+static void rot_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d°", i * 5); }
+static void rot_turned(void *ctx, int i, bool done) { set_user_angle(i * 5); }
 static void screen_angle(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     lv_obj_t *dial = lv_arc_create(s);                    /* the dial round the edge, as before (Ofir 16:41: "worked beautifully") */
@@ -3823,121 +3690,20 @@ static void screen_angle(lv_event_t *e) {
     lv_obj_set_pos(knob, LCD_R - 14, LCD_R - 152 - 14);
     lv_obj_t *t = text(s, "Rotation", &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_CENTER, 0, -90);
-    for (int k = 0; k < 5; k++) { rot_num[k] = lv_label_create(s); lv_obj_set_style_text_color(rot_num[k], LIGHT, 0); }
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESSED, NULL);
-    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESSING, NULL);
-    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(s, rot_ev, LV_EVENT_PRESS_LOST, NULL);
-    angle_label = NULL;
+    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_RELEASED, NULL);
+    lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESS_LOST, NULL);
+    rot_wheel = carousel_make(s, LCD_R, LCD_R, &(carousel){ .n = 72, .loop = true, .item = rot_item, .turned = rot_turned, .along = rot_along, .ink = LIGHT }, user_angle() / 5);
+    lv_obj_set_ext_click_area(rot_wheel, 30);
     add_back(s, angle_done);   /* the dome, in the dial's gap at the bottom */
-    rot_paint(0);
     show(s);
 }
-/* Each step's seconds sit on a small sideways drum: the number in the middle, the ones a step lower and higher
-   fading to its left and right. Drag it sideways (left for more), or tap a number at the side. */
-#define DR_W 168
-#define DR_GAP 50                                          /* pixels between numbers, and per step of a drag */
-/* What is on a wheel lies on the round surface of a drum (Ofir 2026-12-25 10:56: "tilted inwards", "let's say it's 50% at the end of
-   the carousel"; 11:02: Shaded numbers, no drum drawn): each column of a number is as big and as dark as shared/styles.js wheel says
-   for its angle, so the outer side of a number is smaller; as the web app's drum(). */
-#define FACE_W 100
-#define FACE_H 34
-typedef struct { char t[12]; int w; uint8_t *px; uint32_t used; } num_face;   /* a number, flat, at its full size: how much of each pixel it covers */
-static num_face faces[12]; static uint32_t face_n;
-static const num_face *face_of(const char *t) {
-    num_face *f = &faces[0]; for (int i = 0; i < 12; i++) { if (faces[i].px && !strcmp(faces[i].t, t)) { faces[i].used = ++face_n; return &faces[i]; } if (faces[i].used < f->used) f = &faces[i]; }
-    if (!f->px && !(f->px = heap_caps_malloc(FACE_W * FACE_H, MALLOC_CAP_SPIRAM))) return NULL;
-    uint16_t *b = heap_caps_malloc(FACE_W * FACE_H * 2, MALLOC_CAP_SPIRAM); if (!b) return NULL; memset(b, 0, FACE_W * FACE_H * 2);
-    static lv_draw_buf_t db; lv_draw_buf_init(&db, FACE_W, FACE_H, LV_COLOR_FORMAT_RGB565, FACE_W * 2, b, FACE_W * FACE_H * 2);
-    lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
-    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = &lv_font_montserrat_28; d.text = t;
-    lv_point_t sz; lv_text_get_size(&sz, t, d.font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); int w = LV_MIN(sz.x, FACE_W); lv_area_t ar = { 0, (FACE_H - sz.y) / 2, w - 1, (FACE_H - sz.y) / 2 + sz.y - 1 };
-    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
-    for (int i = 0; i < FACE_W * FACE_H; i++) f->px[i] = (uint8_t)(((b[i] >> 5) & 63) * 255 / 63);
-    heap_caps_free(b); snprintf(f->t, sizeof f->t, "%s", t); f->w = w; f->used = ++face_n; return f;
-}
-#define WHEEL_H 44                                          /* a wheel's picture: as wide as its drum, this high */
-static struct { lv_obj_t *cv; uint8_t *px; } drum_pic[4];
-static void drum_pic_gone(lv_event_t *e) { for (int i = 0; i < 4; i++) if (drum_pic[i].cv == lv_event_get_target(e)) drum_pic[i].cv = NULL; heap_caps_free(lv_event_get_user_data(e)); }
-static void drum_face(lv_obj_t *s, int i, int cx, int cy) { /* wheel i's picture, its middle at cx, cy */
-    uint8_t *px = heap_caps_malloc(2 * STY_WHEEL_R * WHEEL_H * 4, MALLOC_CAP_SPIRAM); drum_pic[i].cv = NULL; if (!px) return;
-    lv_obj_t *cv = lv_canvas_create(s); lv_canvas_set_buffer(cv, px, 2 * STY_WHEEL_R, WHEEL_H, LV_COLOR_FORMAT_ARGB8888); lv_obj_set_pos(cv, cx - STY_WHEEL_R, cy - WHEEL_H / 2);
-    lv_obj_remove_flag(cv, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(cv, drum_pic_gone, LV_EVENT_DELETE, px); drum_pic[i].cv = cv; drum_pic[i].px = px;
-}
-static void drum_wipe(int i) { lv_color32_t *p = (lv_color32_t *)drum_pic[i].px, c = lv_color_to_32(LIGHT, 0); for (int n = 0; n < 2 * STY_WHEEL_R * WHEEL_H; n++) p[n] = c; }
-static float wheel_size(float a) { return 1 - (1 - STY_WHEEL_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_WHEEL_SEEN_DEG), STY_WHEEL_SIZE_CURVE); }
-static float wheel_ink(float a) { float f = LV_CLAMP(0.0f, (STY_WHEEL_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_WHEEL_INK_NONE_DEG - STY_WHEEL_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
-static void drum_write(int i, const char *t, float deg) {   /* one number on it, turned deg from the front */
-    const num_face *f = face_of(t); if (!f || !drum_pic[i].cv) return;
-    const int r = STY_WHEEL_R, W = 2 * r, H = WHEEL_H; const float a0 = deg * 0.0174533f, fit = LV_MIN(1.0f, (r * STY_WHEEL_STEP_DEG * 0.0174533f - 5) * 1.1f / f->w);
-    const float small = fit * wheel_size(a0), reach = f->w / 2.0f * small / r, end = LV_MIN(STY_WHEEL_SEEN_DEG, STY_WHEEL_INK_NONE_DEG) * 0.0174533f, from = LV_MAX(-end, a0 - reach), to = LV_MIN(end, a0 + reach); if (from >= to) return;
-    const int x1 = LV_MIN(W, (int)ceilf(r + r * sinf(to)));
-    for (int x = LV_MAX(0, (int)floorf(r + r * sinf(from))); x < x1; x++) {
-        const float a = asinf((x + 0.5f) / r - 1), z = fit * wheel_size(a), dark = wheel_ink(a);
-        float c0 = (asinf(LV_MAX(-1.0f, x / (float)r - 1)) - a0) * r / small + f->w / 2.0f, c1 = (asinf(LV_MIN(1.0f, (x + 1) / (float)r - 1)) - a0) * r / small + f->w / 2.0f; c0 = LV_MAX(0.0f, c0); c1 = LV_MIN((float)f->w, c1); if (c1 - c0 < 0.05f) continue;
-        for (int y = 0; y < H; y++) {
-            float v0 = (y - H / 2) / z + FACE_H / 2, v1 = (y + 1 - H / 2) / z + FACE_H / 2; if (v1 <= 0 || v0 >= FACE_H) continue; v0 = LV_MAX(0.0f, v0); v1 = LV_MIN((float)FACE_H, v1);
-            float sum = 0, all = 0;                         /* the part of the flat number under this pixel */
-            for (int q = (int)v0; q < v1; q++) { float wy = LV_MIN(v1, q + 1.0f) - LV_MAX(v0, (float)q); for (int p = (int)c0; p < c1; p++) { float w = wy * (LV_MIN(c1, p + 1.0f) - LV_MAX(c0, (float)p)); sum += w * f->px[q * FACE_W + p]; all += w; } }
-            uint8_t *o = drum_pic[i].px + (y * W + x) * 4; if (sum > 0) o[3] = LV_MAX(o[3], (uint8_t)(sum / all * dark));
-        }
-    }
-}
-static int drum_off[4], drum_x0[4], drum_moved[4];
-static int *drum_s[4], *drum_on[4];                         /* what each drum turns, and the step it turns on or off (or none) */
-static void (*drum_after)(int i);                           /* after a turn: save it and redraw */
-static int drum_lo, drum_hi, drum_inc; static void (*drum_text)(char *b, size_t n, int v);   /* one wheel from drum_lo to drum_hi, drum_inc apart (below 0: from the high end), written by drum_text: Gravity, Fall time, Elasticity; drum_hi 0: the Screensaver's seconds */
-static int secs_floor = 0;                               /* Ofir 22:24, 22:46: no check marks; slide a step to 0 to turn it off */
-static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
-    if (drum_hi) return LV_CLAMP(drum_lo, v + d * drum_inc, drum_hi);
-    if (d > 0) v = v < 10 ? v + 1 : v < 20 ? (v / 5 + 1) * 5 : (v / 10 + 1) * 10;
-    else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
-    if (d > 0 && v < 1) v = 1;
-    return v < secs_floor ? secs_floor : v > 600 ? 600 : v;
-}
-static void drum_paint(int i) {
-    secs_floor = 0;
-    int v[5]; v[2] = *drum_s[i];
-    v[1] = secs_step(v[2], -1); v[0] = secs_step(v[1], -1);
-    v[3] = secs_step(v[2], 1); v[4] = secs_step(v[3], 1);
-    if (!drum_pic[i].cv) return;
-    drum_wipe(i);
-    for (int k = 0; k < 5; k++) {
-        if ((k < 2 && v[k] == v[k + 1]) || (k > 2 && v[k] == v[k - 1])) continue;   /* at 1 or 600: nothing past it */
-        float deg = ((k - 2) + drum_off[i] / (float)DR_GAP) * STY_WHEEL_STEP_DEG; if (fabsf(deg) >= STY_WHEEL_SEEN_DEG) continue;
-        char b[12]; if (drum_hi) drum_text(b, sizeof b, v[k]); else snprintf(b, sizeof b, "%d", v[k]);
-        drum_write(i, b, deg);
-    }
-    lv_obj_invalidate(drum_pic[i].cv);
-}
-static void drum_ev(lv_event_t *e) {
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
-    secs_floor = 0;
-    lv_event_code_t c = lv_event_get_code(e);
-    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    if (c == LV_EVENT_PRESSED) { drum_x0[i] = p.x; drum_moved[i] = 0; drum_off[i] = 0; return; }
-    if (c == LV_EVENT_PRESSING) {
-        int dx = p.x - drum_x0[i]; drum_x0[i] = p.x;
-        drum_moved[i] += dx < 0 ? -dx : dx;
-        drum_off[i] += dx;
-        while (drum_off[i] <= -DR_GAP / 2) { int n = secs_step(*drum_s[i], 1); if (n == *drum_s[i]) { drum_off[i] = -DR_GAP / 2 + 1; break; } *drum_s[i] = n; drum_off[i] += DR_GAP; }
-        while (drum_off[i] >= DR_GAP / 2) { int n = secs_step(*drum_s[i], -1); if (n == *drum_s[i]) { drum_off[i] = DR_GAP / 2 - 1; break; } *drum_s[i] = n; drum_off[i] -= DR_GAP; }
-        drum_paint(i);
-        return;
-    }
-    if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
-        if (drum_moved[i] < 8) {                          /* a tap: a number at the side steps to it */
-            lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a);
-            int x = p.x - (a.x1 + a.x2) / 2;
-            if (x > DR_GAP / 2) *drum_s[i] = secs_step(*drum_s[i], 1);
-            else if (x < -DR_GAP / 2) *drum_s[i] = secs_step(*drum_s[i], -1);
-        }
-        drum_off[i] = 0;
-        if (drum_on[i]) *drum_on[i] = *drum_s[i] > 0;      /* 0 is off */
-        drum_after(i);
-    }
-}
+/* The Screensaver's seconds: 1 apart up to 10, 5 up to 20, then 10 up to 600; slide a step to 0 to turn it off (Ofir 22:24, 22:46) */
+#define SECS_N 71
+static int secs_of(int i) { return i <= 10 ? i : i <= 12 ? 5 * i - 40 : 10 * i - 100; }
+static int secs_at(int v) { return v <= 10 ? LV_MAX(0, v) : v < 23 ? (LV_MIN(20, v) + 42) / 5 : LV_MIN(SECS_N - 1, (v + 105) / 10); }
 static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_mic(0); esp_restart(); }
 static void stop_setup_timer(void);
 static void screen_mic_setup(void);
@@ -4520,24 +4286,16 @@ static void sv_save(int i) {
     setting_save_int("dim_s", set_dim_s);
     setting_save_int("off_on", set_off_on); setting_save_int("off_s", set_off_s);
     setting_save_int("qr_on", set_qr_on); setting_save_int("qr_s", set_qr_s);
-    for (int k = 0; k < 4; k++) drum_paint(k);
 }
-static void drum_secs(lv_obj_t *s, int x, int y) {          /* the word right of a wheel whose middle is at x, y */
+static void secs_word(lv_obj_t *s, int x, int y) {          /* the word right of a wheel whose middle is at x, y */
     lv_obj_t *u = lv_label_create(s); lv_label_set_text(u, "seconds"); lv_obj_set_style_text_font(u, &lv_font_montserrat_14, 0); lv_obj_set_style_text_color(u, LIGHT, 0);
-    lv_obj_set_style_text_opa(u, (lv_opa_t)(255 * STY_WHEEL_UNIT_INK), 0); lv_obj_align(u, LV_ALIGN_LEFT_MID, x + STY_WHEEL_WORDS_RIGHT, y - LCD_R);
+    lv_obj_set_style_text_opa(u, (lv_opa_t)(255 * STY_CAR_UNIT_INK), 0); lv_obj_align(u, LV_ALIGN_LEFT_MID, x + STY_CAR_WORDS_RIGHT, y - LCD_R);
 }
-static void drum_make(lv_obj_t *s, int i, int x, int y) {   /* a wheel of numbers, its middle at x, y */
-    drum_face(s, i, x, y);
-    lv_obj_t *d = lv_obj_create(s);
-    lv_obj_set_size(d, 2 * STY_WHEEL_R + 36, 40); lv_obj_set_pos(d, x - STY_WHEEL_R - 18, y - 20);
-    lv_obj_set_style_bg_opa(d, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(d, 0, 0); lv_obj_set_style_pad_all(d, 0, 0);
-    lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_ext_click_area(d, 4);
-    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
-    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(d, drum_ev, on[k], (void *)(intptr_t)i);
-}
+static int *const sv_s[4] = { &set_sleep_s, &set_dim_s, &set_off_s, &set_qr_s }, *const sv_on[4] = { &set_dim_on, NULL, &set_off_on, &set_qr_on };   /* each row's seconds, and what 0 turns off */
+static void sv_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d", secs_of(i)); }
+static void sv_turned(void *ctx, int i, bool done) { const int k = (int)(intptr_t)ctx; *sv_s[k] = secs_of(i); if (done) { if (sv_on[k]) *sv_on[k] = *sv_s[k] > 0; sv_save(k); } }
 static void sv_row(lv_obj_t *s, int i, int y) {
-    drum_make(s, i, SV_X, y); drum_secs(s, SV_X, y);
+    carousel_make(s, SV_X, y, &(carousel){ .n = SECS_N, .item = sv_item, .turned = sv_turned, .ctx = (void *)(intptr_t)i, .ink = LIGHT }, secs_at(*sv_s[i])); secs_word(s, SV_X, y);
     lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, SV_WORDS[i]);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0); lv_obj_set_style_text_color(l, LIGHT, 0);
     lv_obj_set_width(l, SV_LAB_W); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_RIGHT, 0);
@@ -4549,13 +4307,7 @@ static void screen_set_saver(lv_event_t *e) {
     menu_heading(s, menu_title("screensaver"), MENU_TITLE_Y);   /* Ofir asked for the title (the file has it) */
     if (!set_dim_on) set_sleep_s = 0;                       /* a step that is off shows 0 */
     if (!set_off_on) set_off_s = 0;
-    drum_s[0] = &set_sleep_s; drum_on[0] = &set_dim_on;
-    drum_s[1] = &set_dim_s;   drum_on[1] = NULL;
-    drum_s[2] = &set_off_s;   drum_on[2] = &set_off_on;
-    drum_s[3] = &set_qr_s;    drum_on[3] = &set_qr_on;
-    drum_after = sv_save; drum_hi = 0;
-    for (int i = 0; i < 4; i++) { drum_off[i] = 0; sv_row(s, i, LCD_R + STY_ROWS_FIRST_Y + STY_ROWS_STEP_Y * i); }
-    for (int i = 0; i < 4; i++) drum_paint(i);
+    for (int i = 0; i < 4; i++) sv_row(s, i, LCD_R + STY_ROWS_FIRST_Y + STY_ROWS_STEP_Y * i);
     add_back(s, settings_back);   /* the dome at the bottom, as every 1.1 page */
     show(s);
 }
@@ -4691,7 +4443,10 @@ static void screen_inertia(lv_event_t *e) { five_picker("How far a thrown marble
    number, so they can't disagree. A small marble at the left drops from the top after every change, so it is seen at once. */
 #define TRY_X (LCD_R - 116)
 #define TRY_R 12
-static const char *tn_key; static lv_obj_t *try_o; static lv_timer_t *try_t; static float try_y, try_v; static uint32_t try_ms;
+static const char *tn_key; static int *tn_val, tn_lo, tn_hi, tn_inc; static void (*tn_say)(char *b, size_t n, int v);   /* from tn_lo to tn_hi, tn_inc apart (below 0: from the high end), written by tn_say */
+static int tn_of(int i) { return tn_inc > 0 ? tn_lo + i * tn_inc : tn_hi + i * tn_inc; }
+static void tn_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { tn_say(b, n, tn_of(i)); }
+static lv_obj_t *try_o; static lv_timer_t *try_t; static float try_y, try_v; static uint32_t try_ms;
 static void try_tick(lv_timer_t *t) {                       /* the gravity, the bounce and the rest of the menus' marbles */
     uint32_t ms = LV_CLAMP(1, lv_tick_elaps(try_ms), 50); try_ms = lv_tick_get();
     const float half = sqrtf((LCD_R - 5.0f) * (LCD_R - 5.0f) - (LCD_R - TRY_X) * (float)(LCD_R - TRY_X)), low = LCD_R + half - TRY_R, g = mo_gravity(), dt = 0.001f, slow = 2.5f * g * dt + sqrtf(2 * g * STY_MO_REST_HOP * LCD_R);
@@ -4703,13 +4458,12 @@ static void try_tick(lv_timer_t *t) {                       /* the gravity, the 
 }
 static void try_drop(void) { try_y = LCD_R - sqrtf((LCD_R - 5.0f) * (LCD_R - 5.0f) - (LCD_R - TRY_X) * (float)(LCD_R - TRY_X)) + TRY_R; try_v = 0; try_ms = lv_tick_get(); lv_timer_resume(try_t); }
 static void try_gone(lv_event_t *e) { if (try_t) lv_timer_delete(try_t); try_t = NULL; try_o = NULL; }
-static void tn_save(int i) { setting_save_int(tn_key, *drum_s[0]); click_play(); drum_paint(0); try_drop(); }
+static void tn_turned(void *ctx, int i, bool done) { *tn_val = tn_of(i); if (done) { setting_save_int(tn_key, *tn_val); click_play(); try_drop(); } }
 static void wheel_picker(const char *title, int *val, const char *key, int lo, int hi, int inc, void (*say)(char *, size_t, int), bool secs) {
     lv_obj_t *s = new_screen();
     lv_obj_t *t = text(s, title, &lv_font_montserrat_16, 200); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 70);
-    tn_key = key; drum_s[0] = val; drum_on[0] = NULL; drum_off[0] = 0; drum_after = tn_save; drum_lo = lo; drum_hi = hi; drum_inc = inc; drum_text = say;
-    drum_make(s, 0, LCD_R, LCD_R - 10); if (secs) drum_secs(s, LCD_R, LCD_R - 10);
-    drum_paint(0);
+    tn_key = key; tn_val = val; tn_lo = lo; tn_hi = hi; tn_inc = inc; tn_say = say;
+    carousel_make(s, LCD_R, LCD_R - 10, &(carousel){ .n = (hi - lo) / abs(inc) + 1, .item = tn_item, .turned = tn_turned, .ink = LIGHT }, inc > 0 ? (*val - lo) / inc : (*val - hi) / inc); if (secs) secs_word(s, LCD_R, LCD_R - 10);
     if (try_t) lv_timer_delete(try_t);
     try_o = lv_obj_create(s); lv_obj_remove_style_all(try_o); lv_obj_set_size(try_o, 2 * TRY_R, 2 * TRY_R); lv_obj_set_style_radius(try_o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(try_o, TITLE, 0); lv_obj_set_style_bg_opa(try_o, LV_OPA_COVER, 0); ball_make(try_o, 0);
     lv_obj_remove_flag(try_o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(try_o, try_gone, LV_EVENT_DELETE, NULL);

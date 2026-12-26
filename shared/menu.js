@@ -782,6 +782,30 @@ window.SHARED_MENU = {
      }
     },
     {
+     "id": "dome",
+     "label": "Dome",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 66,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "pick": {
+      "key": "dome",
+      "names": [
+       "Off",
+       "1",
+       "2",
+       "3"
+      ],
+      "not_with": "flat",
+      "why": "Not with Flat look"
+     }
+    },
+    {
      "id": "face",
      "label": "Face",
      "look": [

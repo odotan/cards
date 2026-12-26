@@ -29,27 +29,40 @@
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
+  // the edge of the screen or of a coin, edge per cent of its width; the highlight keeps its place in it. 0: a marble's own
+  const shapes = new Map();
+  function shape(G, edge) {
+    const key = edge ? G + edge : G; let s = shapes.get(key); if (s) return s; s = D[G]; if (edge) { const e = 2 * edge / 100, q = e / (1 - s.from); s = { from: 1 - e, shine: 1 - (1 - s.shine) * q, width: s.width * q }; } s = { ...s, key, spots: G === 'marble' && edge ? 3 : 1 }; shapes.set(key, s); return s;
+  }
   // ---------- the pictures ----------
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
-  function field(W, G) {   // G: glass, marble or coin
-     const key = W + ' ' + G; let f = curves.get(key); if (!f) { f = new Float32Array(W * W); for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++) f[i++] = curve((x + .5) / W * 2 - 1, (y + .5) / W * 2 - 1, D[G]); curves.set(key, f); } return f; }
+  function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up
+    const key = W + ' ' + G.key; let f = curves.get(key); if (f) return f; f = new Float32Array(W * W); const m = G.spots;
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i++) { const X = (x + .5) / W * 2 - 1, Y = (y + .5) / W * 2 - 1; if (Math.hypot(X, Y) < G.from - 1.5 / W) continue; let v = 0; for (let j = 0; j < m * m; j++) v += curve(X + ((j % m + .5) / m - .5) * 2 / W, Y + ((Math.floor(j / m) + .5) / m - .5) * 2 / W, G); f[i] = v / m / m; }
+    if (curves.size > 24) curves.delete(curves.keys().next().value); curves.set(key, f); return f;
+  }
   // The tones alone, as see-through as the curve is flat: the circle's own color shows under them. W: the whole circle's width; x0, y0, w: only that square of it
   function picture(W, color, k, G, x0, y0, w) {
-    const key = [W, color, k, G, x0, y0, w].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
+    const key = [W, color, k, G.key, x0, y0, w].join(); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
     w = w || W; x0 = x0 || 0; y0 = y0 || 0; c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), I = g.createImageData(w, w), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true)], s = D.strengths[k];
     for (let y = 0, i = 0; y < w; y++) for (let x = 0; x < w; x++, i += 4) { const X = x + x0, Y = y + y0, q = X < 0 || Y < 0 || X >= W || Y >= W ? 0 : f[Y * W + X] * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(X & 7, Y & 7)); }
     g.putImageData(I, 0, 0); made.set(key, c); kept += w * w; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }
   window.CIRCLE_DOME = {
-    curve, tone,
-    // the glass (its middle X, Y and radius R) over a circle at x, y of radius r and color c, once that is filled and before its writing
+    curve, tone, shape,
+    // the glass, with an edge of so many per cent of its width: O holds its middle x, y, its radius r, its edge and, where one is on it, the code: its left, top, right
+    // and bottom in radii from the middle; over a circle at x, y of radius r and color c, once that is filled and before its writing
     // still: a small one that never moves, like My colors' ring of colors, has a small picture of its own part
-    lay(g, X, Y, R, x, y, r, c, k, still) {
-      if (R < 2 || Math.hypot(x - X, y - Y) + r < R * D.glass.from) return; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); const z = SHEET / (2 * R);
-      if (still) { const x0 = Math.floor((x - r - X + R) * z), y0 = Math.floor((y - r - Y + R) * z), w = Math.ceil(2 * r * z) + 2; g.drawImage(picture(SHEET, c, k, 'glass', x0, y0, w), X - R + x0 / z, Y - R + y0 / z, w / z, w / z); }
-      else g.drawImage(picture(SHEET, c, k, 'glass'), X - R, Y - R, 2 * R, 2 * R); g.restore();
+    lay(g, O, x, y, r, c, k, still) {
+      const { x: X, y: Y, r: R } = O, G = shape('glass', O.edge); if (R < 2 || Math.hypot(x - X, y - Y) + r < R * G.from) return; const z = SHEET / (2 * R), q = O.code, bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0;
+      const put = () => { if (still) { const x0 = Math.floor((x - r - X + R) * z), y0 = Math.floor((y - r - Y + R) * z), w = Math.ceil(2 * r * z) + 2; g.drawImage(picture(SHEET, c, k, G, x0, y0, w), X - R + x0 / z, Y - R + y0 / z, w / z, w / z); } else g.drawImage(picture(SHEET, c, k, G), X - R, Y - R, 2 * R, 2 * R); };
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); if (!bands) put();
+      // a wide edge stays off the code, and gets less and less in a band round it
+      const box = m => { const a = X + (q[0] - m) * R, b = Y + (q[1] - m) * R, w = (q[2] - q[0] + 2 * m) * R, h = (q[3] - q[1] + 2 * m) * R; g.rect(a, b, w, h); }, a0 = g.globalAlpha;
+      for (let i = 0; i < bands; i++) { g.save(); g.beginPath(); const far = j => D.code_clear + D.code_soft * j / bands; if (i === bands - 1) g.rect(X - 2 * R, Y - 2 * R, 4 * R, 4 * R); else box(far(i + 1)); box(far(i)); g.clip('evenodd'); g.globalAlpha = a0 * (i + 1) / bands; put(); g.restore(); }
+      g.restore();
     },
-    // over a filled marble or coin; px: how many of the screen's own pixels it is across
-    ball(g, x, y, r, c, k, px, coin) { const W = Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)); g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, coin ? 'coin' : 'marble'), x - r, y - r, 2 * r, 2 * r); g.restore(); },
+    // over a filled marble, edge 0, or a coin with an edge of so many per cent; px: how many of the screen's own pixels it is across
+    ball(g, x, y, r, c, k, px, edge) { const W = Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)); g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape('marble', edge)), x - r, y - r, 2 * r, 2 * r); g.restore(); },
   };
 })();

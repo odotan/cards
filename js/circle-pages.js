@@ -9,7 +9,7 @@ window.CIRCLE_PAGES = function (api) {
   const MONO = px => '500 ' + (px * k()).toFixed(1) + 'px ui-monospace, Menlo, monospace';
   const has = i => i >= 0 && i < at.list.length, page = () => at.list[at.i] || {};
 
-  function turned(deg, R) { const W = api.wheel, a = deg * Math.PI / 180, z = W.size(a); return { off: T.turn * R * Math.sin(a), across: z * Math.max(0, Math.cos(a)), along: z, a, z }; }   // a page turned deg from the front: the number wheels' own rule
+  function turned(deg, R) { const W = api.carousel, a = deg * Math.PI / 180, z = W.size(a); return { off: T.turn * R * Math.sin(a), across: z * Math.max(0, Math.cos(a)), along: z, a, z }; }   // a page turned deg from the front: the carousel's own rule
   function say() { const p = page(); api.said((at.i + 1) + ' of ' + at.list.length + '. ' + [p.h, p.p, p.code, ...(p.lines || []), p.vector && p.vector.res].filter(Boolean).join('. ')); }
   function step() {
     const g = at.go; if (!g) return; const t = Math.min(1, (performance.now() - g.t) / SETTLE), e = 1 - Math.pow(1 - t, 3); at.dx = g.from + (g.to - g.from) * e;

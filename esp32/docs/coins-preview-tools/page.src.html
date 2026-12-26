@@ -1,33 +1,42 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>More coins preview</title>
+<title>Add coins preview</title>
 <meta name="claude:search" content="Playable preview of a coins screen on a round wallet. Every coin is a loose circle in its own project's color that rolls and turns. Drop one on the arc at the top and it goes up into the circle above, tap the arc to travel up there and put coins back, and tap a coin to swipe through example addresses.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;padding:0 0 45vh;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
-#news{margin:0;height:45vh;padding:14px 16px 0;font-size:14px;text-align:center;text-wrap:balance}
-canvas{display:block;width:100vw;max-width:460px;height:100vw;max-height:460px;margin:0 auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.row{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:12px 16px 0}
-/* the app's picker: plain numbers, the one on is bigger, with a mark, in a gray circle */
-.pick{align-items:center;gap:6px}.pick button{padding:0;width:44px;font-size:14px;border-radius:50%}.pick.words button{width:auto;padding:0 14px;border-radius:22px}
-h2{margin:55vh 16px 12px;font-size:16px;font-weight:600;text-align:center}
-iframe{display:block;width:100%;max-width:460px;height:calc(min(100vw,460px) + 72px);margin:0 auto;border:0}
-button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+/* The settings on the left scroll by themselves, the circle on the right always stays in view (Ofir 2026-12-26 03:53). On a screen too narrow for both the circle stands on top */
+#app{display:grid;grid-template:minmax(0,1fr)/clamp(140px,38vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
+#set{overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 30vh 12px}
+#stage{display:grid;place-items:center;min-width:0;min-height:0}
+canvas,iframe{display:block;width:min(100%,640px,100vh);width:min(100%,640px,100dvh);border:0}
+canvas{aspect-ratio:1;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+iframe{height:min(100%,calc(100vw + 72px));max-height:712px}[hidden]{display:none!important}
+@media(max-width:349px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1}#set{padding-right:12px}canvas,iframe{width:min(100%,60vh)}}
+#news{margin:0 0 12px;font-size:14px}
+#set>div{margin:0 0 16px}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.name,.pick>span{font-size:14px}.name span{white-space:nowrap}
+output{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.track{position:relative;height:44px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.track::before{content:"";position:absolute;inset:20px 0;border-radius:2px;background:currentColor;opacity:.3}
+.track i{position:absolute;top:9px;width:26px;height:26px;border-radius:50%;background:currentColor;left:calc((100% - 26px)*var(--at))}
+/* the app's picker: plain numbers, the one on has a mark and stands in a gray circle */
+.pick div{display:flex;flex-wrap:wrap}.pick button{padding:0;width:25%;max-width:44px;font-size:14px}.words button{width:auto;max-width:none;padding:0 12px}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0;border-radius:22px;cursor:pointer;text-align:left}.pick button{text-align:center}
 button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
-canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+canvas:focus-visible,button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
-<p id="news">Version 14, Dec 26 at 03:47. New: Removed coins is now More coins, and Screen edge, below, makes the whole screen look thinner or thicker. The old Edge is now Coin edge.</p>
-<canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas>
-<div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
-<div class="row pick" id="dome" role="group" aria-label="Dome"><span>Dome</span></div>
-<div class="row pick words" id="rim" role="group" aria-label="Coin edge"><span>Coin edge</span></div>
-<div class="row pick words" id="ring" role="group" aria-label="Screen edge"><span>Screen edge</span></div>
-<div class="row pick words" id="wheel" role="group" aria-label="Wheel"><span>Wheel</span></div>
-<h2>The drawer from before</h2>
-<iframe src="drawer.html" title="The version before: a drawer at the top" loading="lazy"></iframe>
+<main id="app"><div id="set">
+<p id="news">Version 19, Dec 26 at 04:18. New: every address stands on two lines. Coin edge 12.5%, screen edge 6.25%, dome 3× and the circle are your picks.</p>
+<div><div class="name"><span>Coin edge</span><output id="rim-now"></output></div><div class="track" id="rim" role="slider" tabindex="0" aria-label="Coin edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
+<div class="pick" role="group" aria-label="Dome"><span>Dome</span><div id="dome"></div></div>
+<div class="pick words" role="group" aria-label="Add coins as"><span>Add coins as</span><div id="top"></div></div>
+<div><button id="five" type="button">Remove five</button><br><button id="back" type="button">Put all back</button></div>
+</div><div id="stage"><canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas><iframe id="older" src="drawer.html" title="The version before: a drawer at the top" loading="lazy" hidden></iframe></div></main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
@@ -154,32 +163,49 @@ function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037
 function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
  if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
  const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
-// How wide the rounded edge is, as a share of the whole width in from the rim: a coin's (Ofir 2026-12-26 03:39) and the screen's (03:44). The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
-const RIMS = [['Thin', 1 / 20], ['Medium', 1 / 10], ['Thick', 1 / 4]], RINGS = [['Thin', 1 / 20], ['Medium', .09], ['Thick', 1 / 6]];   // coins, Thick is DOME.marble; the screen, Medium is DOME.glass
-const rounded = (share, G) => { const k = 2 * share / (1 - G.from); return { from: 1 - 2 * share, shine: 1 - (1 - G.shine) * k, width: G.width * k }; };
-let dome = 2, rim = 1, ring = 1; const pics = new Map();
-function soft(u, w, D, n, m) { if (m < 2 || Math.hypot(u, w) < D.from - 3 / n) return curve(u, w, D); let k = 0; for (let i = 0; i < m * m; i++) k += curve(u + ((i % m + .5) / m - .5) * 2 / n, w + ((Math.floor(i / m) + .5) / m - .5) * 2 / n, D); return k / m / m; }   // the light over a whole dot, not at its middle: a thin edge is only a dot or two wide
-// one ready picture for a color: whole is a marble, color and all; otherwise only the two tones, see-through, to lay over a screen's color
-function pic(col, whole, n = 720) {   // n: how many dots across it is made
-  const key = col + dome + whole + n + (whole ? rim : ring); if (pics.has(key)) return pics.get(key);
-  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), c = rgb(col), T = [tone(c, -1), tone(c, 1)], D = whole ? rounded(RIMS[rim][1], DOME.marble) : rounded(RINGS[ring][1], DOME.glass);
-  for (let y = 0, i = 0; y < n; y++) for (let q = 0; q < n; q++, i += 4) { const u = (q + .5) / n * 2 - 1, w = (y + .5) / n * 2 - 1, k = soft(u, w, D, n, whole ? n > 128 ? 2 : 3 : 1) * DOME.strengths[dome], t = T[k > 0 ? 1 : 0], a = Math.abs(k), rnd = (q * 7 + y * 13) % 16 / 16;
-    for (let e = 0; e < 3; e++) I.data[i + e] = whole ? Math.floor(lerp(c[e], t[e], a) + rnd) : t[e]; I.data[i + 3] = Math.floor((whole ? 255 : 255 * a + rnd * (a > 0)) * cl((1 - Math.hypot(u, w)) * n / 2 + .5)); }   // nothing past the edge
+// How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's (Ofir 2026-12-26 03:51). The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
+const rounded = (percent, G) => { const w = percent / 50, k = w / (1 - G.from); return { from: 1 - w, shine: 1 - (1 - G.shine) * k, width: G.width * k }; };
+let dome = 3, rim = 12.5, ring = 6.25; const pics = new Map();   // Ofir's picks (04:15): coins 12.5 percent (1/8), the screen 6.25 (1/16), dome 3x
+// curve() is a shine and a shade that depend only on how far out a spot is, times how much it faces the light. Both are worked out here once for every distance, each over the width of a dot, so that an edge only a dot wide stays smooth
+const FINE = 4096; function ramps(D, n) {
+  const lit = new Float32Array(FINE + 1), dim = new Float32Array(FINE + 1), hood = 1 - Math.sqrt(1 - DOME.steep ** 2);
+  for (let i = Math.max(0, Math.floor((D.from - 2 / n) * FINE)); i <= FINE; i++) { let a = 0, b = 0; for (let m = -2; m <= 2; m++) { const r = Math.min(1, i / FINE + m * .4 / n); if (r <= D.from) continue; const u = (r - D.from) / (1 - D.from) * DOME.steep; a += Math.exp(-(((r - D.shine) / D.width) ** 2)) * Math.min(1, u * 4); b += (1 - Math.sqrt(1 - u * u)) / hood; } lit[i] = a / 5; dim[i] = b / 10; }
+  return [lit, dim];
+}
+// one ready picture for a color: whole is a marble, color and all; otherwise only the two tones, see-through, to lay over a screen's color. Only the edge is worked out dot by dot
+const same = new Map(), CODE = .45, CLEAR = .2;   // round an address code (half as wide as CODE, softly over CLEAR) the screen stays its plain color, at any width of the edge
+function shape(whole, n, hole) {   // which dots have light on them, and how much: above 0 toward the light, below 0 away from it
+  const key = '' + whole + n + hole; if (same.has(key)) return same.get(key);
+  const D = rounded(whole ? rim : ring, whole ? DOME.marble : DOME.glass), [lit, dim] = ramps(D, n), inner = Math.max(0, D.from - 3 / n), [lx, ly] = DOME.light, much = DOME.strengths[dome], at = [], k = [], end = [];
+  for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, skip = inner > Math.abs(w) ? Math.sqrt(inner * inner - w * w) : 0, from = Math.ceil((1 - skip) * n / 2), to = Math.floor((1 + skip) * n / 2);
+    for (let q = 0; q < n; q++) { if (skip && q === from && to > q) q = to; if (q >= n) break; const u = (q + .5) / n * 2 - 1, r = Math.sqrt(u * u + w * w); if (whole && r > 1 + 2 / n) continue;
+      const i = r >= 1 ? FINE : Math.round(r * FINE), face = (u * lx + w * ly) / (r || 1), up = face > 0 ? face * face * face * face * face : 0, far = hole ? clamp(Math.hypot(Math.max(0, Math.abs(u) - CODE), Math.max(0, Math.abs(w - hole) - CODE)) / CLEAR, 0, 1) : 1;
+      at.push(y * n + q); k.push((lit[i] * up - dim[i] * (1 - face)) * much * far * far * (3 - 2 * far)); end.push(cl((1 - r) * n / 2 + .5)); } }
+  const v = { at: Uint32Array.from(at), k: Float32Array.from(k), end: Float32Array.from(end) }; same.set(key, v); return v;
+}
+function pic(col, whole, n = 540, hole = 0) {   // n: how many dots across it is made
+  const key = col + whole + n + hole; if (pics.has(key)) return pics.get(key);
+  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), A = I.data, c = rgb(col), deep = tone(c, -1), light = tone(c, 1), { at, k, end } = shape(whole, n, hole);
+  if (whole) { const u = .98; for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, h = u * u - w * w; if (h <= 0) continue; const o = Math.sqrt(h); for (let q = Math.max(0, Math.floor((1 - o) * n / 2)), e = Math.min(n, Math.ceil((1 + o) * n / 2)); q < e; q++) { const i = (y * n + q) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; } } }
+  for (let j = 0; j < at.length; j++) { const p = at[j], i = p * 4, m = k[j], t = m > 0 ? light : deep, a = m > 0 ? m : -m, rnd = (p % n * 7 + (p / n | 0) * 13) % 16 / 16;
+    if (whole) { A[i] = c[0] + (t[0] - c[0]) * a + rnd | 0; A[i + 1] = c[1] + (t[1] - c[1]) * a + rnd | 0; A[i + 2] = c[2] + (t[2] - c[2]) * a + rnd | 0; A[i + 3] = 255 * end[j] | 0; }   // a marble ends at its edge; the screen is cut to its circle later
+    else if (a > 0) { A[i] = t[0]; A[i + 1] = t[1]; A[i + 2] = t[2]; A[i + 3] = 255 * a + rnd | 0; } }
   g.putImageData(I, 0, 0); if (pics.size > 160) pics.delete(pics.keys().next().value); pics.set(key, v); return v;
 }
+const forget = whole => { for (const m of [pics, same]) for (const k of m.keys()) if (whole === undefined || k.includes('' + whole)) m.delete(k); };   // the light has changed: those pictures are made again
 function marble(r, col) {   // made at one to two times the size it is drawn, so that a thin edge stays smooth on a small coin too
   if (!dome) return disc(0, 0, r, col); const n = Math.min(256, 2 ** Math.ceil(Math.log2(Math.max(16, 2 * r * S * dots)))); x.drawImage(pic(col, true, n), -r * S, -r * S, 2 * r * S, 2 * r * S);
 }
-function glass(col, a = 1) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
+function glass(col, a = 1, hole = 0, n = 540) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false, n, hole), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
 
 /* ---------- drawing ---------- */
 const paths = {}; for (const id in ART) if (ART[id].ops) paths[id] = ART[id].ops.map(([d, w]) => [new Path2D(d), w]);
 const disc = (cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx * S, cy * S, r * S, 0, 7); x.fill(); };
 const word = (t, cx, cy, px, c, w = 600, f = 'Inter, system-ui, sans-serif') => { x.fillStyle = c; x.font = w + ' ' + px * S + 'px ' + f; x.fillText(t, cx * S, cy * S); };
-function logo(id, cx, cy, size, c) {
-  if (!paths[id]) { word(ART[id], cx, cy + size * .04, size * 1.05, c, 400); return; }
-  const v = ART[id].vb, s = size * S / Math.max(v[2], v[3]); x.save(); x.translate(cx * S - (v[0] + v[2] / 2) * s, cy * S - (v[1] + v[3] / 2) * s); x.scale(s, s); x.fillStyle = x.strokeStyle = c; x.lineCap = x.lineJoin = 'round';
-  for (const [p, w] of paths[id]) if (w) { x.lineWidth = w; x.stroke(p); } else x.fill(p, 'evenodd'); x.restore();
+function logo(id, cx, cy, size, c, g = x, S1 = S) {   // g and S1: another drawing to put it on, and its radius
+  if (!paths[id]) { g.fillStyle = c; g.font = '400 ' + size * 1.05 * S1 + 'px Inter, system-ui, sans-serif'; g.fillText(ART[id], cx * S1, (cy + size * .04) * S1); return; }
+  const v = ART[id].vb, s = size * S1 / Math.max(v[2], v[3]); g.save(); g.translate(cx * S1 - (v[0] + v[2] / 2) * s, cy * S1 - (v[1] + v[3] / 2) * s); g.scale(s, s); g.fillStyle = g.strokeStyle = c; g.lineCap = g.lineJoin = 'round';
+  for (const [p, w] of paths[id]) if (w) { g.lineWidth = w; g.stroke(p); } else g.fill(p, 'evenodd'); g.restore();
 }
 function coin(b) {
   const i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
@@ -187,84 +213,117 @@ function coin(b) {
   if (b.turns) x.rotate(b.a); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
 // A circle's name on its arc: words alone, no arrow (Ofir 2026-12-26 03:30), in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
-const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1 - EDGE) / 2, px: .08 };
-function name(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
+const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1) / 2, px: .08 };
+function nameOn(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
-const clip = c => { x.beginPath(); x.arc(0, c.y * S, c.r * S, 0, 7); x.clip(); };
+const clip = (c, more = 0) => { x.beginPath(); x.arc(0, c.y * S, c.r * S + more, 0, 7); x.clip(); };
 function space() {   // the circle you are in and its neighbors; on the way, the one you leave and over it the one sliding in
   const n = ins().length, go2 = moving(), back = !!view && view.back, p = trip(), gone = go2 ? clamp(1 - p * 5, 0, 1) : 1, come = go2 ? clamp(p * 4 - 3, 0, 1) : 1, h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
-  const lay = (c, f) => { x.save(); clip(c); f(); x.restore(); }, ink = a => { x.globalAlpha = a; };
-  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); glass(NEXT[0]); }); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); name('Your wallet', NEXT[1], BELOW); }); };
+  const lay = (c, f, arc) => { x.save(); clip(c, arc || !go2 ? 1.5 / dots : 0); f(); x.restore(); }, ink = a => { x.globalAlpha = a; };
+  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); glass(NEXT[0]); }, true); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); nameOn('Your wallet', NEXT[1], BELOW); }); };
   const main = () => {
     disc(0, M.y, M.r, PAPER); lay(M, () => glass(PAPER)); below();
-    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); name('Addresses', INK, BELOW); ink(a * h); name('Drop to put back', INK, BELOW, HELD); ink(1); x.restore(); }
-    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap More coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); } }); }
+    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); nameOn('Addresses', INK, BELOW); ink(a * h); nameOn('Drop to put back', INK, BELOW, HELD); ink(1); x.restore(); }
+    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap Add coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); } }); }
   };
   const above = () => {
     disc(0, U.y, U.r, INK); lay(U, () => glass(INK));
-    if (open || go2) inside(U, () => { ink(open ? come : 1); word('MORE COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } ink(1); });
+    if (open || go2) inside(U, () => { ink(open ? come : 1); word('ADD COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } ink(1); });
     inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
-    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); name(n ? n + ' more coin' + (n > 1 ? 's' : '') : 'More coins', PAPER, ABOVE_AT); ink(a * h); name('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
+    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); nameOn('Add coins', PAPER, ABOVE_AT); ink(a * h); nameOn('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
   };
   if (go2 ? open : !open) { main(); above(); } else { back ? leaving() : above(); main(); }   // at rest the neighbor's arc lies over the screen; on the way the next circle does
   if (!go2 && !open) inside(M, () => { for (const b of outs()) if (b !== top && b.y < -.5 && !(view && view.b === b)) coin(b); });   // one coming in from the top is over the arc
   inside(U, () => { for (const b of ins()) if ((b.exit || b.rise > 0) && b !== top) coin(b); });
   if (top) inside(top.out ? M : U, () => coin(top));
 }
-const codes = {}, codeOf = t => codes[t] ??= (() => { if (!window.qrcode) return { n: 1, p: new Path2D(), q: new Path2D() }; const c = qrcode(0, 'M'); c.addData(t); c.make(); const n = c.getModuleCount(), p = new Path2D(), q = new Path2D(); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (c.isDark(r, k)) { p.rect(k, r, 1, 1); q.rect(k, r, 1.03, 1.03); } return { n, p, q }; })();   // q: its squares touch while it moves
+const codes = {}, codeOf = t => codes[t] ??= (() => { if (!window.qrcode) return { n: 1, p: new Path2D(), q: new Path2D() }; const c = qrcode(0, t.length > 42 ? 'L' : 'M'); c.addData(t); c.make(); const n = c.getModuleCount(), p = new Path2D(), q = new Path2D(); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (c.isDark(r, k)) { p.rect(k, r, 1, 1); q.rect(k, r, 1.03, 1.03); } return { n, p, q }; })();   // q: its squares touch while it moves. L for a long one, so that its squares stay big
 const HEAD = { btc: 'bc1q', eth: '0x', xrp: 'r', ltc: 'ltc1q', atom: 'cosmos1', kas: 'kaspa:', rune: 'thor1', vet: '0x', trx: 'T', doge: 'D', xlm: 'G', zec: 't1', dash: 'X' };
+const LONG = { btc: 42, eth: 42, xrp: 34, ltc: 43, atom: 45, kas: 67, rune: 43, vet: 42, trx: 34, doge: 34, xlm: 56, zec: 35, dash: 34, sol: 44, near: 64, algo: 58 };   // how many characters a real address of each has
+const example = (b, p) => { const h = HEAD[b.id] || ''; return (h + 'EXAMPLE'.repeat(10)).slice(0, LONG[b.id] - 3) + String(p + 1).padStart(3, '0'); };
 const snap = v => (Math.round((W / 2 + v * S) * dots) / dots - W / 2) / S;   // the nearest whole pixel of the screen
-function address(b, p, light, dark, still) {   // one address: its code and its letters straight on the screen, the dark of the pair on the light of it, so that a phone can read it
-  const t = (HEAD[b.id] || '') + 'EXAMPLE'.repeat(4) + String(p + 1).padStart(3, '0'), { n, p: whole, q } = codeOf(t), one = Math.max(1, Math.round(.84 * S * dots / n)) / dots, up = WHEELS[wheel][2] || [0, 0];   // every square of the code is a whole number of pixels
-  x.save(); x.translate(snap(-one * n / 2 / S) * S, snap(-.18 - one * n / 2 / S - up[0]) * S); x.scale(one, one); x.fillStyle = dark; x.fill(still ? whole : q); x.restore();
-  const m = Math.ceil(t.length / 3); for (let i = 0; i < 3; i++) word(t.slice(i * m, i * m + m), 0, .37 + i * .1 - up[1], .082, dark, 500, 'ui-monospace, Menlo, monospace');
+function address(b, p, still) {   // one address: its code and its letters straight on the screen, the dark of the pair on the light of it, so that a phone can read it
+  const t = example(b, p), dark = b.address_ink, { n, p: whole, q } = codeOf(t), one = Math.max(1, Math.round(.84 * S * dots / n)) / dots, half = one * n / 2 / S;   // every square of the code is a whole number of pixels
+  x.save(); x.translate(snap(-half) * S, snap(SPOT.code - 2 * half) * S); x.scale(one, one); x.fillStyle = dark; x.fill(still ? whole : q); x.restore();
+  const { size, ys, per } = lines(t.length); ys.forEach((y, i) => word(t.slice(i * per, i * per + per), 0, y, size, dark, 500, MONO));
 }
-// The numbers of the addresses stand on the app's own wheel, the one of Settings > Screensaver: WE is shared/styles.js wheel, wheelSize, wheelInk and drum are js/circle.js. No drum is drawn, only the numbers on it.
-const WE = { radius: .2778, step_deg: 55, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 / 195 }, RAD = Math.PI / 180, STEP = WE.radius * WE.step_deg * RAD;   // STEP: how far the finger goes for one number
+// The address stands on two even lines, the same for every coin (Ofir 2026-12-26 04:16: "lets put the address on two lines"); on three only past 84 letters, where two can't hold it
+const MONO = 'ui-monospace, Menlo, monospace', TEXT = { mid: .367, full: 42, most: .085, line: .105, side: .055 }; let wide = 0;
+function lines(long) {
+  if (!wide) { x.save(); x.font = '500 100px ' + MONO; wide = x.measureText('0000000000').width / 1000; x.restore(); }
+  for (let n = 2; ; n++) { const per = Math.ceil(long / n), ys = [...Array(n)].map((_, i) => TEXT.mid + (i - (n - 1) / 2) * TEXT.line * (n > 2 ? .8 : 1)), low = ys[n - 1] + .03, size = Math.min(TEXT.most, 2 * (Math.sqrt(1 - low * low) - TEXT.side) / per / wide); if (long <= TEXT.full * n) return { size, ys, per }; }
+}
+/* ---------- the carousel ----------
+   One part for everything that turns sideways (Ofir 2026-12-26 03:57: "make the screensaver carousel that we have a component. And you always use that same component"). It is the app's own:
+   the numbers are shared/styles.js carousel, and how it is drawn, turned and tapped is the Screensaver's in js/circle.js, line for line. No drum is drawn, only what stands on it.
+   One carousel: y, where it stands; count, get and set, what it turns through; face(i), what item i shows: a word, or { logo }. */
+const WE = { radius: .2778, step_deg: 55, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 / 195, pic: .18, step: 50 / 195, tap: 8 / 195 }, RAD = Math.PI / 180;
 const wheelSize = a => 1 - (1 - WE.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / WE.seen_deg), WE.size_curve), wheelInk = a => { const f = clamp((WE.ink_none_deg - Math.abs(a) / RAD) / (WE.ink_none_deg - WE.ink_full_deg), 0, 1); return f * f * (3 - 2 * f); };
-// Where the wheels stand: their middles, upright or not, and how far the code and the letters move up to make room
-const WHEELS = [['Right', [[.68, -.18, true]]], ['Left', [[-.68, -.18, true]]], ['Both', [[-.68, -.18, true], [.68, -.18, true]]], ['Bottom', [[0, .637, false]], [.03, .06]]]; let wheel = 0;
-const faces = new Map(), drums = new Map();
+const faces = new Map();
 function faceOf(t, ink) {
-  const px = WE.px * S * dots, key = [t, ink, px].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
-  const c = document.createElement('canvas'), g = c.getContext('2d'), f = '500 ' + px + 'px Inter, system-ui, sans-serif'; g.font = f; const w = g.measureText(t).width;
+  const px = WE.px * S * dots, key = [t.logo || t, ink, px].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  if (t.logo) { c.width = c.height = Math.ceil(px * 1.3); g.translate(c.width / 2, c.height / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; logo(t.logo, 0, 0, WE.pic, ink, g, S * dots); faces.set(key, c); return c; }
+  const f = '500 ' + px + 'px Inter, system-ui, sans-serif'; g.font = f; const w = g.measureText(t).width;
   c.width = Math.max(1, Math.ceil(w) + 4); c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
 }
-function drum(up, at, ink) {   // the wheel turned to number at, as a picture; made again only when it has turned
-  const rr = Math.round(WE.radius * S * dots), hh = Math.round(WE.px * .7 * S * dots), key = [rr, ink, at.toFixed(3)].join(); let d = drums.get(up); if (d && d.key === key) return d.cv;
-  d = d || { cv: document.createElement('canvas') }; d.key = key; drums.set(up, d); d.cv.width = 2 * (up ? hh : rr); d.cv.height = 2 * (up ? rr : hh); const g = d.cv.getContext('2d'); g.clearRect(0, 0, d.cv.width, d.cv.height); const end = Math.min(WE.seen_deg, WE.ink_none_deg) * RAD;
-  for (let i = Math.max(0, Math.ceil(at - 2)); i <= Math.min(9, at + 2); i++) {
-    const f = faceOf(String(i + 1), ink), len = up ? f.height : f.width, a0 = (i - at) * WE.step_deg * RAD, small = wheelSize(a0), reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
+const Carousel = (y, own) => ({ y, off: 0, held: false, ...own });
+const spotOf = w => w.get() - w.off / WE.step;   // where it stands, between items too
+const stepBy = (w, d) => { const i = w.get(), to = clamp(i + d, 0, w.count() - 1); if (to === i) return false; w.set(to); return true; };
+const pull = (w, dx) => { w.off += dx; while (w.off <= -WE.step / 2 && stepBy(w, 1)) w.off += WE.step; while (w.off >= WE.step / 2 && stepBy(w, -1)) w.off -= WE.step; const i = w.get(); w.off = clamp(w.off, i < w.count() - 1 ? -WE.step : -WE.step * .45, i > 0 ? WE.step : WE.step * .45); };   // it follows the finger, and each whole step it passes is one item; it stops only at the two ends
+const tapOn = (w, at) => { const d = Math.sign(at); if (Math.abs(at) > WE.step * .5 && stepBy(w, d)) w.off = d * WE.step; };   // a tap on a side item steps once towards it
+const roll = (w, to) => { const at = spotOf(w); w.set(clamp(to, 0, w.count() - 1)); w.off = (w.get() - at) * WE.step; };   // from where it stands to an item, for a swipe or a key
+const rest = (w, dt) => { if (w.held) return; w.off *= 1 - Math.min(1, dt * 14); if (Math.abs(w.off) < 4e-4) w.off = 0; };   // let go, it eases onto the item
+function drum(w, at, ink) {   // the carousel at that spot, as a picture; made again only when something moved
+  const rr = Math.round(WE.radius * S * dots), hh = Math.round(WE.px * .7 * S * dots), i0 = Math.max(0, Math.ceil(at - 2)), i1 = Math.min(w.count() - 1, Math.floor(at + 2)), list = []; for (let i = i0; i <= i1; i++) if (Math.abs(i - at) * WE.step_deg <= WE.seen_deg) list.push(i);
+  const d = w.pic ??= { cv: document.createElement('canvas') }, what = list.map(w.face), key = [rr, ink, at.toFixed(3), ...what.map(q => q.logo || q)].join(); if (d.key === key) return d.cv;
+  const cv = d.cv, end = Math.min(WE.seen_deg, WE.ink_none_deg) * RAD, arc = WE.radius * WE.step_deg * RAD; d.key = key; cv.width = 2 * rr; cv.height = 2 * hh; const g = cv.getContext('2d');
+  list.forEach((i, j) => {
+    const f = faceOf(what[j], ink), len = f.width, fit = Math.min(1, (arc - 6 / 195) * 1.1 * S * dots / len), a0 = (i - at) * WE.step_deg * RAD, small = wheelSize(a0) * fit, reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) return;
     const spot = p => clamp((Math.asin(clamp(p / rr - 1, -1, 1)) - a0) * rr / small + len / 2, 0, len);
-    for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-      const a = Math.asin((p + .5) / rr - 1), s0 = spot(p), s1 = spot(p + 1), z = wheelSize(a); if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a);
-      if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
-    }
-  }
-  return d.cv;
+    for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) { const a = Math.asin((p + .5) / rr - 1), s0 = spot(p), s1 = spot(p + 1), z = wheelSize(a) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a); g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z); }
+  });
+  return cv;
+}
+const put = (w, at, ink) => { const c = drum(w, at, ink), wd = c.width / dots, h = c.height / dots; x.drawImage(c, snap(-wd / 2 / S) * S, snap(w.y - h / 2 / S) * S, wd, h); };
+
+/* ---------- a coin's address screen ---------- */
+// Where things stand on it: the logos, the lower edge of the code, the numbers. The address stands in the middle between the code and the numbers
+const SPOT = { logo: -.82, code: .179, wheel: .611 }, HOLD = [80 / 195, 30 / 195];   // HOLD: how far from its middle a carousel takes the finger, the Screensaver's (hit and half in js/circle.js)
+const coins = Carousel(SPOT.logo, { count: () => outs().length, get: () => outs().indexOf(view.b), set: i => { view.b = outs()[i]; }, face: i => ({ logo: outs()[i].id }) });
+const numbers = Carousel(SPOT.wheel, { count: () => 10, get: () => view.b.address || 0, set: i => { view.b.address = i; }, face: i => String(i + 1) });   // each coin keeps the address it was left on
+function between() {   // the coin that is open, or the two that it is turning between: their colors go over into each other
+  const l = outs(), at = spotOf(coins), i = Math.floor(at + 1e-6), t = Math.max(0, at - i), a = l[i], b = t > 1e-3 ? l[i + 1] : null, one = a || b, k = a && b ? Math.round(t * 16) / 16 : 0;
+  return { at, i, a, b, k: a && b ? t : a ? 0 : 1, light: k ? mix(one.address_fill, b.address_fill, k) : one.address_fill, dark: k ? mix(one.address_ink, b.address_ink, k) : one.address_ink, size: k > 0 && k < 1 ? 270 : 540 };
+}
+function sheet(d, across, f, draw) {   // a page d places from the middle, turning away
+  const far = Math.abs(d); if (far > .95) return; const z = 1 - .5 * far ** 1.6, thin = z * Math.cos(far), go = d * (across ? 1.5 : 1.15) * S;   // wide enough apart that two long addresses don't touch
+ 
+  x.save(); x.globalAlpha = f * clamp(1 - far * 1.5, 0, 1); across ? x.translate(go, 0) : x.translate(0, go); x.scale(across ? thin : z, across ? z : thin); draw(); x.restore();
 }
 function page(f) {   // what stands on a coin's address screen
-  const { b } = view, light = b.address_fill, dark = b.address_ink;
-  if (dome) { const y = -.18 - (WHEELS[wheel][2] || [0])[0]; x.fillStyle = light; for (let k = 8; k >= 0; k--) { const h = .43 + k * .006; x.globalAlpha = f * (k ? .3 : 1); x.beginPath(); x.roundRect(-h * S, (y - h) * S, 2 * h * S, 2 * h * S, k * .006 * S); x.fill(); } }   // the code stands on the plain color: a wide edge fades out before it gets there
-  for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; const z = 1 - .5 * near1 ** 1.6, thin = z * Math.cos(near1), far = d * 1.15 * S; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); view.across ? x.translate(far, 0) : x.translate(0, far); x.scale(view.across ? thin : z, view.across ? z : thin); address(b, p, light, dark, !d); x.restore(); }
-  x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
-  for (const [cx, cy, up] of WHEELS[wheel][1]) { const c = drum(up, view.p, dark), w = c.width / dots, h = c.height / dots; x.drawImage(c, snap(cx - w / 2 / S) * S, snap(cy - h / 2 / S) * S, w, h); }
+  const q = between(), n = c => c.address || 0;
+  if (q.a && q.b || coins.off) { if (q.a) sheet(q.i - q.at, true, f, () => address(q.a, n(q.a))); if (q.b) sheet(q.i + 1 - q.at, true, f, () => address(q.b, n(q.b))); }
+  else { const at = spotOf(numbers); for (let p = Math.max(0, Math.floor(at)); p <= Math.min(9, Math.ceil(at)); p++) sheet(p - at, view.across, f, () => address(view.b, p, p === at)); }
+  x.globalAlpha = f; put(coins, q.at, q.dark);
+  put(numbers, q.a && q.b ? n(q.a) + (n(q.b) - n(q.a)) * q.k : spotOf(numbers), q.dark);   // as the coin turns over, the numbers roll from the address of the one to that of the other
   x.globalAlpha = 1;
 }
-function leaving() { const c = view.b.address_fill; disc(0, V.y, V.r, c); x.save(); clip(V); glass(c); x.restore(); inside(V, () => page(1)); }   // pushed out by the circle you go back to
+function leaving() { const { light: c, size } = between(); disc(0, V.y, V.r, c); x.save(); clip(V); glass(c, 1, SPOT.code - .42, size); x.restore(); inside(V, () => page(1)); }   // pushed out by the circle you go back to
 function addresses() {
-  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = b.address_fill, r = b.r + (1.01 - b.r) * k;
+  const { b, e } = view, k = ease(clamp(e, 0, 1)), { light, size } = between(), r = b.r + (1.01 - b.r) * k;
   disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .75) return;
-  const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light); x.globalAlpha = 1; page(f);
-  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); glass(PAPER); x.restore(); x.translate(0, late * S); name('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
+  const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light, 1, SPOT.code - .42, size); x.globalAlpha = 1; page(f);
+  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); glass(PAPER); x.restore(); x.translate(0, late * S); nameOn('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
 }
+// Everything is drawn a little past the rim and then cut to the screen's circle in one go, so that an arc reaches the very edge, with nothing of the screen under it left around it (Ofir 2026-12-26 03:46: "an arc area button should always reach all the way to the end")
+const PAST = 1.02;
+function toRim(under, f) { x.save(); x.beginPath(); x.arc(0, 0, PAST * S, 0, 7); x.clip(); disc(0, 0, PAST, under); f(); x.restore(); x.globalCompositeOperation = 'destination-in'; disc(0, 0, 1, '#000'); x.globalCompositeOperation = 'source-over'; }
 function draw() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);
   dots = dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); x.translate(w / 2, w / 2); x.textAlign = 'center'; x.textBaseline = 'middle';
-  const line = moving() ? NEXT0 : view && view.e > .98 ? view.b.address_fill : go ? INK : PAPER; disc(0, 0, 1, line); if (line !== NEXT0) glass(line);
-  x.save(); x.beginPath(); x.arc(0, 0, (moving() ? 1 : 1 - EDGE) * S, 0, 7); x.clip();
-  if (view && view.e >= 1 && !view.back) { addresses(); x.restore(); return; }
-  space(); if (view && !view.back) addresses(); x.restore();
+  const line = moving() ? NEXT0 : view && view.e > .98 ? between().light : go ? INK : PAPER;
+  toRim(line, () => { if (!(view && view.e >= 1 && !view.back)) space(); if (view && !view.back) addresses(); });
 }
 function tick(dt) {
   const up = drag && drag.moved || demo || all.some(b => !b.out && b.rise > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); const was = go; go = clamp(go + (open ? dt : -dt) / TRIP, 0, 1);
@@ -273,21 +332,20 @@ function tick(dt) {
   for (const b of all) b.lit = clamp(b.lit + ((drag && drag.b === b) || b.leave || (view && view.b === b && !view.back) ? dt / .1 : -dt / .15), 0, 1);
   for (const b of all) if (b.leave && (b.leave -= dt) <= 0) { b.leave = 0; b.exit = 1; b.vy = .8; b.w = (Math.random() - .5) * 6; wake(ABOVE); }
   for (const b of ins()) if (b.exit) { b.vy += G * dt; b.y += b.vy * dt; b.x = near(b.x, clamp(b.x, -.45, .45), 8, dt); b.a += b.w * dt; if (!open || b.y > .84) putBack(b); }   // down through the arc
-  if (view) { if (view.back) view.k = Math.min(1, view.k + dt / TRIP); else if (view.e < 1) view.e = Math.min(1, view.e + dt / TRIP); else { view.in = Math.min(1, view.in + dt / ARCS); if (MAIN.in) { MAIN.in = 0; wake(); } world(dt, MAIN); } if (view.k >= 1) { view = null; travel(); } else if (!view.pull) { view.p = near(view.p, view.to, 11, dt); if (Math.abs(view.p - view.to) < .002) view.p = view.to; } }
+  if (view) { if (view.back) view.k = Math.min(1, view.k + dt / TRIP); else if (view.e < 1) view.e = Math.min(1, view.e + dt / TRIP); else { view.in = Math.min(1, view.in + dt / ARCS); if (MAIN.in) { MAIN.in = 0; wake(); } world(dt, MAIN); } if (view.k >= 1) { view = null; travel(); } else { rest(coins, dt); rest(numbers, dt); }}
   else { show(dt); world(dt, MAIN); if (open && go > .25) world(dt, ABOVE); } place(dt); draw();
 }
 let peeking = 0, last = 0;
 let seen = true; new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe(cv);
-const loop = t => { if (seen) tick(clamp((t - last) / 1000, .001, .033)); last = t; requestAnimationFrame(loop); };
+const loop = t => { requestAnimationFrame(loop); const dt = clamp((t - last) / 1000, .001, .033); last = t; if (seen) tick(dt); };
 
 /* ---------- the finger ---------- */
 const at = v => { const r = cv.getBoundingClientRect(); return [(v.clientX - r.left - r.width / 2) / S, (v.clientY - r.top - r.height / 2) / S]; };
 cv.addEventListener('pointerdown', v => {
   if (drag || view && view.pull) return; const [px, py] = at(v); touched = true; if (demo) { demo = null; wake(); }
   if (moving()) return;
-  if (view) { if (view.in < 1 || view.back) return; 
-    const on = py > .7 ? null : WHEELS[wheel][1].find(([cx, cy, up]) => up ? Math.abs(px - cx) < .2 && Math.abs(py - cy) < WE.radius + .05 : Math.abs(px - cx) < WE.radius + .08 && Math.abs(py - cy) < .14);   // a wheel turns under the finger, one number for STEP; anywhere else a swipe up or down moves the address
-    view.pull = { id: v.pointerId, x0: px, y0: py, p: view.p, on, across: null, h: [[v.timeStamp, px, py]] }; cv.setPointerCapture(v.pointerId); return; }
+  if (view) { if (view.in < 1 || view.back) return; const arc = Math.hypot(px, py - BELOW[1]) < ARC.r, on = arc ? null : [coins, numbers].find(w => Math.abs(px) < HOLD[0] && Math.abs(py - w.y) < HOLD[1]) || null;
+    view.pull = { id: v.pointerId, x0: px, y0: py, lx: px, t: v.timeStamp, on, arc, p: spotOf(numbers), h: [[v.timeStamp, py]] }; if (on) { on.held = true; if (on === numbers) view.across = true; } cv.setPointerCapture(v.pointerId); return; }
   const other = open ? M : U, inTop = Math.hypot(px, py - other.y) < other.r + .03, near2 = l => l.map(b => [Math.hypot(b.x - px, b.y - py) - b.r, b]).filter(q => q[0] < .05).sort((a, b) => a[0] - b[0]).map(q => q[1])[0];
   const b = near2(open ? ins().filter(q => !q.leave && !q.exit) : outs());
   drag = { id: v.pointerId, b: b || {}, none: !b, top: inTop, x0: px, y0: py, moved: false, h: [[v.timeStamp, px, py, 0]] }; cv.setPointerCapture(v.pointerId);
@@ -295,9 +353,11 @@ cv.addEventListener('pointerdown', v => {
 });
 cv.addEventListener('pointermove', v => {
   const [px, py] = at(v);
-  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull; if (q.y0 > .7) { if (q.y0 - py > .15) { view.pull = null; view.to = clamp(Math.round(view.p), 0, 9); view.back = true; } return; }
-    if (q.across === null) { if (Math.hypot(px - q.x0, py - q.y0) * S < 4) return; q.across = !!q.on && !q.on[2] && Math.abs(px - q.x0) >= Math.abs(py - q.y0); if (q.across !== !!view.across && Math.abs(view.p - Math.round(view.p)) < .02) view.across = q.across; }
-    q.h.push([v.timeStamp, px, py]); if (q.h.length > 12) q.h.shift(); const p = q.p + (q.across ? q.x0 - px : q.y0 - py) / gear(q); view.p = p < 0 ? p * .3 : p > 9 ? 9 + (p - 9) * .3 : p; return; }
+  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull;
+    if (q.arc) { if (q.y0 - py > .15) { view.pull = null; view.back = true; } return; }
+    if (q.on) { pull(q.on, px - q.lx); q.lx = px; return; }   // a carousel turns under the finger, and only the carousel
+    if (!q.way) { if (Math.hypot(px - q.x0, py - q.y0) < WE.tap) return; q.way = true; view.across = false; numbers.held = true; }   // on the code or the letters: up or down moves the address
+    q.h.push([v.timeStamp, py]); if (q.h.length > 12) q.h.shift(); let p = q.p + (q.y0 - py) / 1.1; p = p < 0 ? p * .3 : p > 9 ? 9 + (p - 9) * .3 : p; numbers.set(clamp(Math.round(p), 0, 9)); numbers.off = (numbers.get() - p) * WE.step; return; }
   if (!drag || drag.id !== v.pointerId) return;
   if (drag.none) { const dy = py - drag.y0; if (Math.abs(dy) > .15 && Math.abs(dy) > Math.abs(px - drag.x0) && dy > 0 === !open) { drag = null; open ? open = false : goUp(); } return; }   // a swipe on an empty spot, away from a neighbor, brings that circle in
   const b = drag.b;
@@ -308,16 +368,17 @@ cv.addEventListener('pointermove', v => {
   let nx = px - ox, ny = py - oy; const m = Math.hypot(nx, ny), lim = 1 - b.r * .4; if (m > lim) { nx *= lim / m; ny *= lim / m; }
   const p = drag.h[drag.h.length - 1], s = Math.max(.008, (v.timeStamp - p[0]) / 1000); b.vx = clamp((nx - b.x) / s, -9, 9); b.vy = clamp((ny - b.y) / s, -9, 9); b.w = clamp(turn / s, -12, 12); b.x = nx; b.y = ny; drag.h.push([v.timeStamp, nx, ny, b.a]); if (drag.h.length > 20) drag.h.shift();
 });
-const gear = q => q.on && (q.on[2] || q.across) ? STEP : 1.1;   // how far the finger goes for one address
 function up(v) {
-  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull, [px, py] = at(v), k = q.across ? 1 : 2, h = q.h.filter(e => v.timeStamp - e[0] < 100), s = h.length > 1 ? (h[0][k] - h[h.length - 1][k]) / Math.max(.016, (h[h.length - 1][0] - h[0][0]) / 1000) : 0, here = Math.round(view.p); view.pull = null;
-    if (Math.hypot(px - q.x0, py - q.y0) * S < 8) { if (py > .7 && v.type !== 'pointercancel') view.back = true; const o = q.on ? q.on[2] ? py - q.on[1] : px - q.on[0] : 0; if (q.on && Math.abs(o) > .11) view.across = !q.on[2]; view.to = clamp(here + (Math.abs(o) > .11 ? Math.sign(o) : 0), 0, 9); return; }   // a tap on the next number brings it to the front
-    view.to = clamp(gear(q) === STEP ? Math.round(view.p + s / STEP * .15) : Math.abs(s) > .8 ? Math.round(q.p) + Math.sign(s) * Math.max(1, Math.round(Math.abs(view.p - q.p))) : here, 0, 9); return; }
+  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull, [px, py] = at(v), still = Math.hypot(px - q.x0, py - q.y0) < WE.tap && v.type !== 'pointercancel'; view.pull = null; coins.held = numbers.held = false;
+    if (q.arc) { if (still) view.back = true; return; }
+    if (q.on) { if (still && v.timeStamp - q.t < 400) tapOn(q.on, q.x0); return; }
+    if (!q.way) return; const h = q.h.filter(e => v.timeStamp - e[0] < 100), s = h.length > 1 ? (h[0][1] - h[h.length - 1][1]) / Math.max(.016, (h[h.length - 1][0] - h[0][0]) / 1000) : 0, p = spotOf(numbers);
+    roll(numbers, Math.abs(s) > .8 ? Math.round(q.p) + Math.sign(s) * Math.max(1, Math.round(Math.abs(p - q.p))) : Math.round(p)); return; }
   if (!drag || drag.id !== v.pointerId) return; const { b, moved, none, top } = drag, h = drag.h.filter(e => v.timeStamp - e[0] < 90); drag = null;
   if (!moved) { if (v.type === 'pointercancel') return;
     if (none) { if (top) open ? open = false : goUp(); }
     else if (!b.out) b.leave = .22;   // a tap turns its colors round, and it goes down and back
-    else { view = { b, e: 0, in: 0, k: 0, p: 0, to: 0 }; }
+    else { view = { b, e: 0, in: 0, k: 0 }; coins.off = numbers.off = 0; }
     return; }
   b.vx = b.vy = b.w = 0; if (h.length > 1) { const o = h[0], z = h[h.length - 1], s = Math.max(.016, (z[0] - o[0]) / 1000), c = Math.min(1, 6.3 / (Math.hypot(z[1] - o[1], z[2] - o[2]) / s || 1)); b.vx = (z[1] - o[1]) / s * c; b.vy = (z[2] - o[2]) / s * c; b.w = clamp((z[3] - o[3]) / s, -12, 12); }
   wake(b.out ? MAIN : ABOVE);
@@ -326,15 +387,25 @@ function up(v) {
   if (b.vy < -2) { const t = (b.y + .7) / -b.vy; if (Math.abs(b.x + b.vx * t) < .55 && b.vy * b.vy > 2 * G * Math.max(0, b.y + .7 - b.r)) b.aimed = true; }   // thrown at the hole
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('keydown', v => { if (!view) { if (v.key === 'Escape') open = false; return; } const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[v.key]; if (d) { view.to = clamp(view.to + d, 0, 9); v.preventDefault(); } if (v.key === 'Escape' && view.in >= 1) view.back = true; });
+cv.addEventListener('keydown', v => { if (!view) { if (v.key === 'Escape') open = false; return; } const w = /Down|Up/.test(v.key) ? numbers : coins, d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[v.key]; if (d && view.in >= 1 && !view.back) { view.across = false; roll(w, w.get() + d); v.preventDefault(); } if (v.key === 'Escape' && view.in >= 1) view.back = true; });
 // A picker: one button for each step, the one that is on with its mark
-function picker(id, steps, on, set) {
+function picker(id, steps, on, set, pressed) {
   const box = $(id), show = k => { set(k); for (const b of box.querySelectorAll('button')) { const q = +b.dataset.k; b.setAttribute('aria-pressed', q === k); b.textContent = steps[q] + (q === k && /\d/.test(steps[q]) ? '\u00d7' : ''); } };
-  steps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => show(k); box.append(b); }); show(on);
+  steps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => { show(k); if (pressed) pressed(); }; box.append(b); }); show(on);
 }
-picker('dome', ['Off', '1', '2', '3'], 2, k => { dome = k; }); picker('rim', RIMS.map(q => q[0]), 1, k => { rim = k; }); picker('ring', RINGS.map(q => q[0]), 1, k => { ring = k; }); picker('wheel', WHEELS.map(q => q[0]), 0, k => { wheel = k; });
-$('five').onclick = () => { touched = true; demo = null; view = null; if (open) return; outs().sort((a, b) => a.y - b.y).slice(0, 5).forEach(remove); };
-$('back').onclick = () => { touched = true; view = null; ins().forEach((b, i) => { if (open) b.leave = .1 + i * .06; else { putBack(b); b.fall = 1.2; } }); };
+// A slider from 1 to 25 percent, in quarters: the knob goes to the finger and stays with it, and the page never moves with it
+function slider(id, now, set) {
+  const bar = $(id), show = v => { v = clamp(Math.round(v * 4) / 4, 1, 25); if (v === now && bar.shown) return; bar.shown = true; now = v; bar.style.setProperty('--at', (v - 1) / 24); bar.setAttribute('aria-valuenow', v); bar.setAttribute('aria-valuetext', v + '%'); $(id + '-now').textContent = v + '%'; set(v); };
+  const go = e => { const q = bar.getBoundingClientRect(); show(1 + 24 * (e.clientX - q.left - 13) / (q.width - 26)); }; let held = null;
+  bar.addEventListener('pointerdown', e => { held = e.pointerId; bar.setPointerCapture(held); go(e); }); bar.addEventListener('pointermove', e => { if (e.pointerId === held) go(e); });
+  for (const k of ['pointerup', 'pointercancel']) bar.addEventListener(k, () => { held = null; });
+  bar.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { show(now + d); e.preventDefault(); } }); show(now);
+}
+slider('rim', rim, v => { rim = v; forget(true); }); slider('ring', ring, v => { ring = v; forget(false); });
+picker('dome', ['Off', '1', '2', '3'], dome, k => { dome = k; forget(); });
+picker('top', ['Circle', 'Drawer'], 0, k => { cv.hidden = k === 1; $('older').hidden = k !== 1; });
+$('five').onclick = () => { touched = true; demo = null; if (open) return; outs().filter(b => !view || b !== view.b).sort((a, b) => a.y - b.y).slice(0, 5).forEach(remove); };
+$('back').onclick = () => { touched = true; ins().forEach((b, i) => { if (open) b.leave = .1 + i * .06; else { putBack(b); b.fall = 1.2; } }); };
 scatter(); requestAnimationFrame(t => { last = t; loop(t); });
 /*TEST*/
 }

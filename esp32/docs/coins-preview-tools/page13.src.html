@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Removed coins preview</title>
+<meta name="claude:search" content="Playable preview of a coins screen on a round wallet. Every coin is a loose circle in its own project's color that rolls and turns. Drop one on the arc at the top and it goes up into the circle above, tap the arc to travel up there and put coins back, and tap a coin to swipe through example addresses.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 45vh;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
+#news{margin:0;height:45vh;padding:14px 16px 0;font-size:14px;text-align:center;text-wrap:balance}
+canvas{display:block;width:100vw;max-width:460px;height:100vw;max-height:460px;margin:0 auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:12px 16px 0}
+/* the app's picker: plain numbers, the one on is bigger, with a mark, in a gray circle */
+.pick{align-items:center;gap:6px}.pick button{padding:0;width:44px;font-size:14px;border-radius:50%}.pick.words button{width:auto;padding:0 14px;border-radius:22px}
+h2{margin:55vh 16px 12px;font-size:16px;font-weight:600;text-align:center}
+iframe{display:block;width:100%;max-width:460px;height:calc(min(100vw,460px) + 72px);margin:0 auto;border:0}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer}
+button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
+canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+</style></head><body>
+<p id="news">Version 13, Dec 26 at 03:45. New: tap a coin, and its addresses are on a number wheel. Wheel, below, puts it right, left, on both sides or at the bottom.</p>
+<canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas>
+<div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
+<div class="row pick" id="dome" role="group" aria-label="Dome"><span>Dome</span></div>
+<div class="row pick words" id="rim" role="group" aria-label="Edge"><span>Edge</span></div>
+<div class="row pick words" id="wheel" role="group" aria-label="Wheel"><span>Wheel</span></div>
+<h2>The drawer from before</h2>
+<iframe src="drawer.html" title="The version before: a drawer at the top" loading="lazy"></iframe>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* Lengths are parts of the circle's radius, times are seconds. The marble numbers are the app's own (shared/styles.js motion and bottom_arc). */
+const COINS = /*COINS*/;
+const ART = /*ICONS*/;
+const PAPER = '#F0EDC2', INK = '#494612', NEXT = ['#C8DDEA', '#1C3340'];   // the Addresses screen, and the page its bottom arc leads to
+const NEXT0 = '#C8D3EA', ARC = { r: 1.39, top: .7333 }, EDGE = 3 / 195, GAP = .02;
+const G = 16, BOUNCE = Math.sqrt(.5), FALL = .5, REST_HOP = .06, DRAG = 2.5, SETTLE = [2.5, 7], H = 1 / 480;
+const $ = i => document.getElementById(i), cv = $('c'), x = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => { a = rgb(a); b = rgb(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), near = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
+
+let dots = 1, S = 100, W = 0, hold = 0, go = 0, open = false, drag = null, view = null, demo = null, touched = false, now = 0;
+// turns: a marble that spins and rolls, with what is on it. An option of any marble, off unless asked for; every coin asks for it
+const all = COINS.map((c, i) => ({ ...c, size: 1 + Math.random() * .5, turns: true, out: true, i, r: .02, a: 0, w: 0, vx: 0, vy: 0, x: 0, y: 0, lit: 0 }));
+const outs = () => all.filter(b => b.out), ins = () => all.filter(b => !b.out).sort((a, b) => a.at - b.at);
+const MAIN = { in: 1 }, ABOVE = { above: true, in: 0 }, wake = (w = MAIN) => { w.settled = 0; w.calm = 0; w.asleep = false; }; wake(ABOVE);   // the two circles marbles lie in, each with its own coins in its own lengths
+const baseIn = () => Math.min(.17, Math.sqrt(.375 / Math.max(1, ins().length)) / 1.25);
+const base = () => Math.min(.21, Math.sqrt(.375 / Math.max(1, outs().length)) / 1.25);   // the fewer there are, the bigger, always 1 to 1.5 of each other
+function scatter() { outs().forEach((b, i) => { const q = i * 2.4, d = .13 * Math.sqrt(i) ; b.x = Math.cos(q) * d; b.y = Math.sin(q) * d * .8 + .02; b.a = 0; b.w = 0; b.vx = b.vy = 0; b.r = .03; }); wake(); }
+
+/* ---------- two circles in one space ----------
+   Removed coins is a whole circle above this one. They overlap by the same arc as everywhere: whichever you are in has radius 1 and the
+   other ARC.r, their middles always APART, so each sees the other as the shared arc. go is the way up, 0 to 1.
+   A move has two parts (Ofir 2026-12-26 03:14): in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
+   covers the screen do the arcs of its neighbors push themselves in, each from its own side, in ARCS seconds. */
+const APART = ARC.top + ARC.r, HELD = .14;   // while a coin is held, the other circle comes HELD nearer
+const LAPSE = ARC.r - 1, U = { y: -APART, r: ARC.r }, M = { y: 0, r: 1 };
+const TRIP = 1.6, ARCS = .4, LAP = 1 + ARC.r - APART;   // LAP: how far a neighbor reaches into the screen, which is its arc
+const away = w => (1 - ease(w.in)) * LAP;   // how far the arcs of a screen still are from their place
+const V = { y: 0, r: 1 };   // a coin's address screen, on its way out
+const moving = () => go > 0 && go < 1 || !!view && !!view.back, trip = () => view && view.back ? view.k : open ? go : 1 - go;   // trip: how far the move is, 0 to 1
+function travel() {
+  const h = ease(hold) * HELD, p = trip(), [on, off, side, w] = open ? [U, M, -1, ABOVE] : [M, view && view.back ? V : U, 1, MAIN]; if (off === V) { U.y = -APART - LAP; U.r = ARC.r; }   // on: the circle you are going to, or in; side: where it comes from
+  if (moving()) { const e = ease(p); on.y = side * APART * (1 - e); on.r = ARC.r - LAPSE * e; off.r = 1 + LAPSE * e; off.y = on.y - side * (on.r + off.r - LAP * (1 - ease(clamp(p / .4, 0, 1)))); }   // the lap closes first, then the one pushes the other
+  else { on.y = 0; on.r = 1; off.r = ARC.r; off.y = -side * (APART + away(w) - h); }
+}
+const over = (c, b) => Math.hypot(b.x, b.y - c.y) < c.r + b.r * .6;   // a coin you let go, over the arc of circle c
+function cross(b, out) { const a = b.out ? M : U, c = out ? M : U, k = a.r / c.r; b.x *= k; b.y = (b.y * a.r + a.y - c.y) / c.r; b.r *= k; b.vx *= k; b.vy *= k; b.out = out; }   // from one circle into the other, at the same spot of the space
+// Where the removed coins stay while you are not up there: high in their circle, out of sight. As it comes nearer, the lower edges of the first four show at the top of the arc
+const SLOTS = [[-.14, .055], [.17, .035], [-.33, .04], [.34, .05]];   // where across, and how much shows, in their circle's lengths
+const sight = u => (-Math.sqrt(1 - Math.min(1, (u * ARC.r) ** 2)) + APART - HELD) / ARC.r;   // how low in their circle this screen's top edge is, with a coin held
+function place(dt) {   // dt big: at once, while their circle is out of sight
+  ins().forEach((b, k) => { if (b.rise > 0) b.rise -= dt; if (open || go > 0) return;
+    const q = SLOTS[k], j = k - 4, tx = q ? q[0] : (j % 5 - 2) * .3 + (j % 3 - 1) * .04, ty = q ? sight(q[0]) + q[1] - b.r : .24 - Math.floor(j / 5) * .32 + (j % 2) * .05;
+    b.x = near(b.x, tx, 7, dt); b.y = near(b.y, ty, 7, dt); b.r = near(b.r, baseIn() * b.size, 9, dt); b.vx = b.vy = b.w = 0; });
+}
+function remove(b) { cross(b, false); b.rise = .45; b.at = ++now; b.vx = b.vy = b.w = 0; b.fall = 0; wake(); }   // it goes on up, through the arc and out of sight
+function putBack(b) { cross(b, true); b.exit = 0; b.fall = .6; b.vy = Math.max(b.vy, 1); wake(); wake(ABOVE); }   // it comes in from the top
+function goUp() { open = true; wake(ABOVE); }
+
+/* ---------- the marbles ---------- */
+// A hit or a rest against something: the bounce, and the rub that makes a marble with turns roll. n points from a to c; c is null for an edge
+function meet(a, c, nx, ny, fixedA, fixedC, slow) {
+  const ia = fixedA ? 0 : 1 / (a.r * a.r), ic = !c || fixedC ? 0 : 1 / (c.r * c.r), wa = a.turns ? a.w : 0, wc = c && c.turns ? c.w : 0;
+  const rvx = (c ? c.vx : 0) - a.vx, rvy = (c ? c.vy : 0) - a.vy, vn = rvx * nx + rvy * ny; if (vn >= 0) return;
+  const j = -(1 + (-vn > slow ? BOUNCE : 0)) * vn / (ia + ic || 1);
+  a.vx -= j * nx * ia; a.vy -= j * ny * ia; if (c) { c.vx += j * nx * ic; c.vy += j * ny * ic; }
+  const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty - wa * a.r - (c ? wc * c.r : 0), sum = (ia + ic) + 2 * ((a.turns ? ia : 0) + (c && c.turns ? ic : 0));
+  const f = clamp(-vt / (sum || 1), -.35 * j, .35 * j);
+  a.vx -= f * tx * ia; a.vy -= f * ty * ia; if (a.turns) a.w -= 2 * f * ia / a.r;
+  if (c) { c.vx += f * tx * ic; c.vy += f * ty * ic; if (c.turns) c.w -= 2 * f * ic / c.r; }
+}
+function step(M, held, w) {
+  const off = away(w);   // the arcs, wherever they are on their way in: they nudge what lies there
+  const late = w.settled / FALL, slow = 2.5 * G * H + Math.sqrt(2 * G * REST_HOP), rub = Math.exp(-(DRAG / FALL * .5 + (held || late < 2 ? 0 : SETTLE[late < 3 ? 0 : 1] + clamp((late - 2) * 14, 0, 60))) * H), rest = Math.exp(-(held ? 6 : clamp((late - .8) * 25, 0, 70)) * H);   // rest: a turning marble rolls to a stop, and stays there
+  for (const b of M) { if (b === held) continue;
+    if (b.touch) { b.vx *= rub; b.vy *= rub; b.w *= rub * rest; } b.touch = false;
+    b.vy += G * H; b.x += b.vx * H; b.y += b.vy * H; if (b.turns) b.a += b.w * H; if (b.fall > 0) b.fall -= H; }
+  for (let it = 0; it < 3; it++) {
+    for (let i = 0; i < M.length; i++) for (let k = i + 1; k < M.length; k++) {
+      const a = M[i], c = M[k], dx = c.x - a.x, dy = c.y - a.y, m = a.r + c.r + GAP, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
+      const d = Math.sqrt(d2) || 1e-4, nx = dx / d, ny = dy / d, fa = a === held, fc = c === held, ma = fa ? 1e9 : a.r * a.r, mc = fc ? 1e9 : c.r * c.r, o = Math.max(0, m - d - .002) * .6;
+      a.x -= nx * o * mc / (ma + mc); a.y -= ny * o * mc / (ma + mc); c.x += nx * o * ma / (ma + mc); c.y += ny * o * ma / (ma + mc); a.touch = c.touch = true;
+      meet(a, c, nx, ny, fa, fc, slow); }
+    for (const b of M) { if (b === held) continue;
+      const d = Math.hypot(b.x, b.y) || 1e-4, lim = 1 - b.r - EDGE; if (d > lim && !(b.fall > 0 && b.y < 0)) { const nx = b.x / d, ny = b.y / d; b.x = nx * lim; b.y = ny * lim; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
+            const ay = b.y - (ARC.top + ARC.r + off), ad = Math.hypot(b.x, ay), m = ARC.r + b.r + GAP; if (ad < m) { const nx = -b.x / ad, ny = -ay / ad; b.x = -nx * m; b.y = ARC.top + ARC.r + off - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); }
+      if (w.above) continue;   // nothing above that circle
+      const ty = b.y + ARC.top + ARC.r + off, td = Math.hypot(b.x, ty); if (td < m) { if (b.aimed) continue; if (b.fall > 0) continue; const nx = -b.x / td, ny = -ty / td; b.x = -nx * m; b.y = -ARC.top - ARC.r - off - ny * m; b.touch = true; meet(b, null, nx, ny, false, true, slow); } }
+  }
+}
+function world(dt, w) {
+  const M = w.above ? ins().filter(b => !b.exit) : outs(), d = drag && drag.moved ? drag.b : null, held = d && d.out === !w.above ? d : !w.above && demo ? demo.b : null, want = w.above ? baseIn() : base(); if (!M.length) return;
+  for (const b of M) { const t = want * b.size, r = near(b.r, t, w.above ? 9 : 7, dt); if (Math.abs(r - b.r) > 2e-4) w.asleep = false; b.r = r; }
+  if (held || M.some(b => b.fall > 0)) wake(w); if (w.asleep) return;
+  w.settled += dt; const was = M.map(b => [b.x, b.y, b.a]);
+  for (let n = Math.max(1, Math.round(dt / H)); n--;) step(M, held, w);
+  if (!w.above) for (const b of M) if (b.aimed) { if (Math.hypot(b.x, b.y + ARC.top + ARC.r) < ARC.r + b.r * .5) { b.aimed = false; remove(b); } else if (b.vy > 0) b.aimed = false; }
+  const moved = Math.max(0, ...M.map((b, i) => Math.hypot(b.x - was[i][0], b.y - was[i][1]) + Math.abs(b.a - was[i][2]) * b.r)) / dt;
+  w.calm = moved < (w.settled > 1.6 ? .14 : .04) ? w.calm + dt : 0; if (!held && (w.calm > .25 || w.settled > 3.5)) { w.asleep = true; for (const b of M) b.vx = b.vy = b.w = 0; }
+}
+// Once, if nobody has touched it yet, a coin goes up to the hole and drops back: that is how it says what the hole is for
+function show(dt) {
+  if (!demo) { if (!touched && !still && MAIN.asleep && !show.done) { show.done = true; const b = outs().sort((a, c) => a.y - c.y)[0]; demo = { b, t: 0, x: b.x, y: b.y }; } return; }
+  demo.t += dt; const { b, t } = demo, k = ease(clamp(t / .9, 0, 1)); b.x = demo.x * (1 - k); b.y = demo.y + (-.66 - demo.y) * k; b.vx = b.vy = 0; b.w = 0; b.a = near(b.a, .5, 3, dt); if (t > 1.6) { demo = null; wake(); }
+}
+
+/* ---------- the dome (docs/dome-build.md version 3; DOME to tone() are its own code) ----------
+   Coins curve from half way out, the screen from 0.82, each in two tones of its own color, lit from the upper left. */
+const DOME={
+ glass:{from:.82,shine:.92,width:.035},
+ marble:{from:.5,shine:.8,width:.1},
+ steep:.97,                     // how far round the curve goes at the rim: 1 would be a whole half ball
+ light:[-.6,-.8],               // where the light comes from, as on the marbles
+ tight:5,                       // how short the shine is along the rim
+ up:.17,down:[.06,.24],         // how much lighter and deeper than itself a color can get, in OKLab lightness; down grows with the color's own lightness
+ top:.985,deeper:.5,            // no color gets lighter than top, so none turns plain white; what is missing there makes its deep tone deeper, by this much
+ rich:.35,                      // a deep tone keeps this much more of its color, so that it looks like the same color in shade and not like black over it
+ least:.07,                    // and on a light color at least this much color, or five times its own, so that a very pale one doesn't turn gray
+ warm:.7,                       // and leans this much toward its own strongest part: orange goes to burnt orange, not to olive
+ strengths:[0,1/3,2/3,1]};
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function curve(x,y,G=DOME.glass){const L=Math.hypot(x,y),r=Math.min(1,L),D=DOME;if(r<=G.from)return 0;
+ const u=(r-G.from)/(1-G.from)*D.steep,round=(1-Math.sqrt(1-u*u))/(1-Math.sqrt(1-D.steep**2)),face=(x*D.light[0]+y*D.light[1])/L; // face: 1 toward the light, -1 away from it
+ return Math.exp(-(((r-G.shine)/G.width)**2))*Math.max(0,face)**D.tight*cl(u*4)-round*(1-face)/2}
+// the two tones of a color, both its own: tone(rgb, 1) where the glass turns toward the light, tone(rgb, -1) where it turns away
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,unlin=v=>255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+function lab(c){const [r,g,b]=c.map(lin),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037573*b*k)**3,m=(L-.1055613458*a*k-.0638541728*b*k)**3,s=(L-.0894841775*a*k-1.291485548*b*k)**3,q=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(k<=0||q.every(v=>v>-1e-4&&v<1.0001))return q.map(v=>unlin(cl(v)))}}
+function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
+ if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
+ const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
+// How wide a coin's rounded edge is, as a share of its width in from the rim (Ofir 2026-12-26 03:39). The flat middle keeps the coin's own color; the shine keeps its place in the edge, two fifths in from the rim, at every width
+const RIMS = [['Thin', 1 / 20], ['Medium', 1 / 10], ['Thick', 1 / 4]], rounded = share => { const w = 2 * share; return { from: 1 - w, shine: 1 - .4 * w, width: .2 * w }; };   // Thick is DOME.marble
+let dome = 2, rim = 1; const pics = new Map();
+function soft(u, w, D, n, m) { if (m < 2 || Math.hypot(u, w) < D.from - 3 / n) return curve(u, w, D); let k = 0; for (let i = 0; i < m * m; i++) k += curve(u + ((i % m + .5) / m - .5) * 2 / n, w + ((Math.floor(i / m) + .5) / m - .5) * 2 / n, D); return k / m / m; }   // the light over a whole dot, not at its middle: a thin edge is only a dot or two wide
+// one ready picture for a color: whole is a marble, color and all; otherwise only the two tones, see-through, to lay over a screen's color
+function pic(col, whole, n = 720) {   // n: how many dots across it is made
+  const key = col + dome + whole + n + (whole ? rim : ''); if (pics.has(key)) return pics.get(key);
+  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), c = rgb(col), T = [tone(c, -1), tone(c, 1)], D = whole ? rounded(RIMS[rim][1]) : DOME.glass;
+  for (let y = 0, i = 0; y < n; y++) for (let q = 0; q < n; q++, i += 4) { const u = (q + .5) / n * 2 - 1, w = (y + .5) / n * 2 - 1, k = soft(u, w, D, n, whole ? n > 128 ? 2 : 3 : 1) * DOME.strengths[dome], t = T[k > 0 ? 1 : 0], a = Math.abs(k), rnd = (q * 7 + y * 13) % 16 / 16;
+    for (let e = 0; e < 3; e++) I.data[i + e] = whole ? Math.floor(lerp(c[e], t[e], a) + rnd) : t[e]; I.data[i + 3] = Math.floor((whole ? 255 : 255 * a + rnd * (a > 0)) * cl((1 - Math.hypot(u, w)) * n / 2 + .5)); }   // nothing past the edge
+  g.putImageData(I, 0, 0); if (pics.size > 160) pics.delete(pics.keys().next().value); pics.set(key, v); return v;
+}
+function marble(r, col) {   // made at one to two times the size it is drawn, so that a thin edge stays smooth on a small coin too
+  if (!dome) return disc(0, 0, r, col); const n = Math.min(256, 2 ** Math.ceil(Math.log2(Math.max(16, 2 * r * S * dots)))); x.drawImage(pic(col, true, n), -r * S, -r * S, 2 * r * S, 2 * r * S);
+}
+function glass(col, a = 1) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
+
+/* ---------- drawing ---------- */
+const paths = {}; for (const id in ART) if (ART[id].ops) paths[id] = ART[id].ops.map(([d, w]) => [new Path2D(d), w]);
+const disc = (cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx * S, cy * S, r * S, 0, 7); x.fill(); };
+const word = (t, cx, cy, px, c, w = 600, f = 'Inter, system-ui, sans-serif') => { x.fillStyle = c; x.font = w + ' ' + px * S + 'px ' + f; x.fillText(t, cx * S, cy * S); };
+function logo(id, cx, cy, size, c) {
+  if (!paths[id]) { word(ART[id], cx, cy + size * .04, size * 1.05, c, 400); return; }
+  const v = ART[id].vb, s = size * S / Math.max(v[2], v[3]); x.save(); x.translate(cx * S - (v[0] + v[2] / 2) * s, cy * S - (v[1] + v[3] / 2) * s); x.scale(s, s); x.fillStyle = x.strokeStyle = c; x.lineCap = x.lineJoin = 'round';
+  for (const [p, w] of paths[id]) if (w) { x.lineWidth = w; x.stroke(p); } else x.fill(p, 'evenodd'); x.restore();
+}
+function coin(b) {
+  const i = mix(b.ink, b.inverse_ink, b.lit), named = b.r > .108;
+  x.save(); x.translate(b.x * S, b.y * S); const g = x.globalAlpha; if (b.lit < 1) marble(b.r, b.fill); if (b.lit > 0) { x.globalAlpha = g * b.lit; marble(b.r, b.inverse_fill); x.globalAlpha = g; }
+  if (b.turns) x.rotate(b.a); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
+}
+// A circle's name on its arc: words alone, no arrow (Ofir 2026-12-26 03:30), in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
+const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1 - EDGE) / 2, px: .08 };
+function name(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
+const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
+const clip = c => { x.beginPath(); x.arc(0, c.y * S, c.r * S, 0, 7); x.clip(); };
+function space() {   // the circle you are in and its neighbors; on the way, the one you leave and over it the one sliding in
+  const n = ins().length, go2 = moving(), back = !!view && view.back, p = trip(), gone = go2 ? clamp(1 - p * 5, 0, 1) : 1, come = go2 ? clamp(p * 4 - 3, 0, 1) : 1, h = clamp(hold * 2 - 1, 0, 1), l = clamp(1 - hold * 2, 0, 1), top = drag && drag.moved ? drag.b : demo ? demo.b : null;
+  const lay = (c, f) => { x.save(); clip(c); f(); x.restore(); }, ink = a => { x.globalAlpha = a; };
+  const below = () => { const wall = { y: M.y + (BELOW[1] + away(MAIN)) * M.r, r: ARC.r * M.r }; lay(M, () => { disc(0, wall.y, wall.r, NEXT[0]); clip(wall); glass(NEXT[0]); }); inside(M, () => { x.beginPath(); x.arc(0, 0, S, 0, 7); x.clip(); x.translate(0, away(MAIN) * S); name('Your wallet', NEXT[1], BELOW); }); };
+  const main = () => {
+    disc(0, M.y, M.r, PAPER); lay(M, () => glass(PAPER)); below();
+    if (open || go2) { x.save(); x.translate(0, (M.y - M.r - ARC.top) * S); const a = go2 ? (open ? 0 : gone) : 1; ink(a * l); name('Addresses', INK, BELOW); ink(a * h); name('Drop to put back', INK, BELOW, HELD); ink(1); x.restore(); }
+    if (!open || go2) { inside(M, () => { for (const b of outs()) if (b !== top && !(view && !back && view.b === b)) coin(b); if (!outs().length && !top) { word('Tap Removed coins', 0, .02, .1, INK); word('to put them back', 0, .15, .1, INK); } }); }
+  };
+  const above = () => {
+    disc(0, U.y, U.r, INK); lay(U, () => glass(INK));
+    if (open || go2) inside(U, () => { ink(open ? come : 1); word('REMOVED COINS', 0, -.76, .085, PAPER); if (n) word('Tap one to put it back', 0, -.63, .066, PAPER, 500); else { word('Nothing here yet', 0, -.04, .1, PAPER); word('Drag a coin up here to remove it', 0, .1, .068, PAPER, 500); } ink(1); });
+    inside(U, () => { for (const b of ins()) if (b !== top && !b.exit && !(b.rise > 0)) coin(b); });
+    if (!open || go2) { x.save(); x.translate(0, (U.y + U.r + ARC.top) * S); const a = go2 ? (open ? gone : 0) : 1; ink(a * l); name(n ? n + ' removed coin' + (n > 1 ? 's' : '') : 'Removed coins', PAPER, ABOVE_AT); ink(a * h); name('Drop to remove', PAPER, ABOVE_AT, HELD); ink(1); x.restore(); }
+  };
+  if (go2 ? open : !open) { main(); above(); } else { back ? leaving() : above(); main(); }   // at rest the neighbor's arc lies over the screen; on the way the next circle does
+  if (!go2 && !open) inside(M, () => { for (const b of outs()) if (b !== top && b.y < -.5 && !(view && view.b === b)) coin(b); });   // one coming in from the top is over the arc
+  inside(U, () => { for (const b of ins()) if ((b.exit || b.rise > 0) && b !== top) coin(b); });
+  if (top) inside(top.out ? M : U, () => coin(top));
+}
+const codes = {}, codeOf = t => codes[t] ??= (() => { if (!window.qrcode) return { n: 1, p: new Path2D(), q: new Path2D() }; const c = qrcode(0, 'M'); c.addData(t); c.make(); const n = c.getModuleCount(), p = new Path2D(), q = new Path2D(); for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (c.isDark(r, k)) { p.rect(k, r, 1, 1); q.rect(k, r, 1.03, 1.03); } return { n, p, q }; })();   // q: its squares touch while it moves
+const HEAD = { btc: 'bc1q', eth: '0x', xrp: 'r', ltc: 'ltc1q', atom: 'cosmos1', kas: 'kaspa:', rune: 'thor1', vet: '0x', trx: 'T', doge: 'D', xlm: 'G', zec: 't1', dash: 'X' };
+const snap = v => (Math.round((W / 2 + v * S) * dots) / dots - W / 2) / S;   // the nearest whole pixel of the screen
+function address(b, p, light, dark, still) {   // one address: its code and its letters straight on the screen, the dark of the pair on the light of it, so that a phone can read it
+  const t = (HEAD[b.id] || '') + 'EXAMPLE'.repeat(4) + String(p + 1).padStart(3, '0'), { n, p: whole, q } = codeOf(t), one = Math.max(1, Math.round(.84 * S * dots / n)) / dots, up = WHEELS[wheel][2] || [0, 0];   // every square of the code is a whole number of pixels
+  x.save(); x.translate(snap(-one * n / 2 / S) * S, snap(-.18 - one * n / 2 / S - up[0]) * S); x.scale(one, one); x.fillStyle = dark; x.fill(still ? whole : q); x.restore();
+  const m = Math.ceil(t.length / 3); for (let i = 0; i < 3; i++) word(t.slice(i * m, i * m + m), 0, .37 + i * .1 - up[1], .082, dark, 500, 'ui-monospace, Menlo, monospace');
+}
+// The numbers of the addresses stand on the app's own wheel, the one of Settings > Screensaver: WE is shared/styles.js wheel, wheelSize, wheelInk and drum are js/circle.js. No drum is drawn, only the numbers on it.
+const WE = { radius: .2778, step_deg: 55, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 / 195 }, RAD = Math.PI / 180, STEP = WE.radius * WE.step_deg * RAD;   // STEP: how far the finger goes for one number
+const wheelSize = a => 1 - (1 - WE.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / WE.seen_deg), WE.size_curve), wheelInk = a => { const f = clamp((WE.ink_none_deg - Math.abs(a) / RAD) / (WE.ink_none_deg - WE.ink_full_deg), 0, 1); return f * f * (3 - 2 * f); };
+// Where the wheels stand: their middles, upright or not, and how far the code and the letters move up to make room
+const WHEELS = [['Right', [[.68, -.18, true]]], ['Left', [[-.68, -.18, true]]], ['Both', [[-.68, -.18, true], [.68, -.18, true]]], ['Bottom', [[0, .637, false]], [.03, .06]]]; let wheel = 0;
+const faces = new Map(), drums = new Map();
+function faceOf(t, ink) {
+  const px = WE.px * S * dots, key = [t, ink, px].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+  const c = document.createElement('canvas'), g = c.getContext('2d'), f = '500 ' + px + 'px Inter, system-ui, sans-serif'; g.font = f; const w = g.measureText(t).width;
+  c.width = Math.max(1, Math.ceil(w) + 4); c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
+}
+function drum(up, at, ink) {   // the wheel turned to number at, as a picture; made again only when it has turned
+  const rr = Math.round(WE.radius * S * dots), hh = Math.round(WE.px * .7 * S * dots), key = [rr, ink, at.toFixed(3)].join(); let d = drums.get(up); if (d && d.key === key) return d.cv;
+  d = d || { cv: document.createElement('canvas') }; d.key = key; drums.set(up, d); d.cv.width = 2 * (up ? hh : rr); d.cv.height = 2 * (up ? rr : hh); const g = d.cv.getContext('2d'); g.clearRect(0, 0, d.cv.width, d.cv.height); const end = Math.min(WE.seen_deg, WE.ink_none_deg) * RAD;
+  for (let i = Math.max(0, Math.ceil(at - 2)); i <= Math.min(9, at + 2); i++) {
+    const f = faceOf(String(i + 1), ink), len = up ? f.height : f.width, a0 = (i - at) * WE.step_deg * RAD, small = wheelSize(a0), reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
+    const spot = p => clamp((Math.asin(clamp(p / rr - 1, -1, 1)) - a0) * rr / small + len / 2, 0, len);
+    for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
+      const a = Math.asin((p + .5) / rr - 1), s0 = spot(p), s1 = spot(p + 1), z = wheelSize(a); if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a);
+      if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
+    }
+  }
+  return d.cv;
+}
+function page(f) {   // what stands on a coin's address screen
+  const { b } = view, light = b.address_fill, dark = b.address_ink;
+  for (let p = Math.max(0, Math.floor(view.p) - 1); p <= Math.min(9, Math.ceil(view.p) + 1); p++) { const d = p - view.p, near1 = Math.abs(d); if (near1 > .95) continue; const z = 1 - .5 * near1 ** 1.6, thin = z * Math.cos(near1), far = d * 1.15 * S; x.save(); x.globalAlpha = f * clamp(1 - near1 * 1.5, 0, 1); view.across ? x.translate(far, 0) : x.translate(0, far); x.scale(view.across ? thin : z, view.across ? z : thin); address(b, p, light, dark, !d); x.restore(); }
+  x.globalAlpha = f; logo(b.id, 0, -.79, .17, dark);
+  for (const [cx, cy, up] of WHEELS[wheel][1]) { const c = drum(up, view.p, dark), w = c.width / dots, h = c.height / dots; x.drawImage(c, snap(cx - w / 2 / S) * S, snap(cy - h / 2 / S) * S, w, h); }
+  x.globalAlpha = 1;
+}
+function leaving() { const c = view.b.address_fill; disc(0, V.y, V.r, c); x.save(); clip(V); glass(c); x.restore(); inside(V, () => page(1)); }   // pushed out by the circle you go back to
+function addresses() {
+  const { b, e } = view, k = ease(clamp(e, 0, 1)), light = b.address_fill, r = b.r + (1.01 - b.r) * k;
+  disc(b.x * (1 - k), b.y * (1 - k), r, mix(b.inverse_fill, light, clamp(e * 2, 0, 1))); if (e < .75) return;
+  const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light); x.globalAlpha = 1; page(f);
+  if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); glass(PAPER); x.restore(); x.translate(0, late * S); name('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
+}
+function draw() {
+  const dpr = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (W !== w || cv.width !== Math.round(w * dpr)) { W = w; cv.width = cv.height = Math.round(w * dpr); } S = (w / 2 - 6);
+  dots = dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); x.translate(w / 2, w / 2); x.textAlign = 'center'; x.textBaseline = 'middle';
+  const ring = moving() ? NEXT0 : view && view.e > .98 ? view.b.address_fill : go ? INK : PAPER; disc(0, 0, 1, ring); if (ring !== NEXT0) glass(ring);
+  x.save(); x.beginPath(); x.arc(0, 0, (moving() ? 1 : 1 - EDGE) * S, 0, 7); x.clip();
+  if (view && view.e >= 1 && !view.back) { addresses(); x.restore(); return; }
+  space(); if (view && !view.back) addresses(); x.restore();
+}
+function tick(dt) {
+  const up = drag && drag.moved || demo || all.some(b => !b.out && b.rise > 0); hold = clamp(hold + (up ? dt / .22 : -dt / .3), 0, 1); const was = go; go = clamp(go + (open ? dt : -dt) / TRIP, 0, 1);
+  if (go !== was && go === 1) MAIN.in = 0; if (go !== was && go === 0) { ABOVE.in = 0; place(9); }   // out of sight: its arcs wait, and removed coins go high up
+  const here = open ? ABOVE : MAIN; if (!moving() && !view && here.in < 1) { here.in = Math.min(1, here.in + dt / ARCS); wake(here); } travel();
+  for (const b of all) b.lit = clamp(b.lit + ((drag && drag.b === b) || b.leave || (view && view.b === b && !view.back) ? dt / .1 : -dt / .15), 0, 1);
+  for (const b of all) if (b.leave && (b.leave -= dt) <= 0) { b.leave = 0; b.exit = 1; b.vy = .8; b.w = (Math.random() - .5) * 6; wake(ABOVE); }
+  for (const b of ins()) if (b.exit) { b.vy += G * dt; b.y += b.vy * dt; b.x = near(b.x, clamp(b.x, -.45, .45), 8, dt); b.a += b.w * dt; if (!open || b.y > .84) putBack(b); }   // down through the arc
+  if (view) { if (view.back) view.k = Math.min(1, view.k + dt / TRIP); else if (view.e < 1) view.e = Math.min(1, view.e + dt / TRIP); else { view.in = Math.min(1, view.in + dt / ARCS); if (MAIN.in) { MAIN.in = 0; wake(); } world(dt, MAIN); } if (view.k >= 1) { view = null; travel(); } else if (!view.pull) { view.p = near(view.p, view.to, 11, dt); if (Math.abs(view.p - view.to) < .002) view.p = view.to; } }
+  else { show(dt); world(dt, MAIN); if (open && go > .25) world(dt, ABOVE); } place(dt); draw();
+}
+let peeking = 0, last = 0;
+let seen = true; new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe(cv);
+const loop = t => { if (seen) tick(clamp((t - last) / 1000, .001, .033)); last = t; requestAnimationFrame(loop); };
+
+/* ---------- the finger ---------- */
+const at = v => { const r = cv.getBoundingClientRect(); return [(v.clientX - r.left - r.width / 2) / S, (v.clientY - r.top - r.height / 2) / S]; };
+cv.addEventListener('pointerdown', v => {
+  if (drag || view && view.pull) return; const [px, py] = at(v); touched = true; if (demo) { demo = null; wake(); }
+  if (moving()) return;
+  if (view) { if (view.in < 1 || view.back) return; 
+    const on = py > .7 ? null : WHEELS[wheel][1].find(([cx, cy, up]) => up ? Math.abs(px - cx) < .2 && Math.abs(py - cy) < WE.radius + .05 : Math.abs(px - cx) < WE.radius + .08 && Math.abs(py - cy) < .14);   // a wheel turns under the finger, one number for STEP; anywhere else a swipe up or down moves the address
+    view.pull = { id: v.pointerId, x0: px, y0: py, p: view.p, on, across: null, h: [[v.timeStamp, px, py]] }; cv.setPointerCapture(v.pointerId); return; }
+  const other = open ? M : U, inTop = Math.hypot(px, py - other.y) < other.r + .03, near2 = l => l.map(b => [Math.hypot(b.x - px, b.y - py) - b.r, b]).filter(q => q[0] < .05).sort((a, b) => a[0] - b[0]).map(q => q[1])[0];
+  const b = near2(open ? ins().filter(q => !q.leave && !q.exit) : outs());
+  drag = { id: v.pointerId, b: b || {}, none: !b, top: inTop, x0: px, y0: py, moved: false, h: [[v.timeStamp, px, py, 0]] }; cv.setPointerCapture(v.pointerId);
+  if (b) { drag.ox = px - b.x; drag.oy = py - b.y; }
+});
+cv.addEventListener('pointermove', v => {
+  const [px, py] = at(v);
+  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull; if (q.y0 > .7) { if (q.y0 - py > .15) { view.pull = null; view.to = clamp(Math.round(view.p), 0, 9); view.back = true; } return; }
+    if (q.across === null) { if (Math.hypot(px - q.x0, py - q.y0) * S < 4) return; q.across = !!q.on && !q.on[2] && Math.abs(px - q.x0) >= Math.abs(py - q.y0); if (q.across !== !!view.across && Math.abs(view.p - Math.round(view.p)) < .02) view.across = q.across; }
+    q.h.push([v.timeStamp, px, py]); if (q.h.length > 12) q.h.shift(); const p = q.p + (q.across ? q.x0 - px : q.y0 - py) / gear(q); view.p = p < 0 ? p * .3 : p > 9 ? 9 + (p - 9) * .3 : p; return; }
+  if (!drag || drag.id !== v.pointerId) return;
+  if (drag.none) { const dy = py - drag.y0; if (Math.abs(dy) > .15 && Math.abs(dy) > Math.abs(px - drag.x0) && dy > 0 === !open) { drag = null; open ? open = false : goUp(); } return; }   // a swipe on an empty spot, away from a neighbor, brings that circle in
+  const b = drag.b;
+  if (!drag.moved) { if (Math.hypot(px - drag.x0, py - drag.y0) * S < 8) return; drag.moved = true; drag.arm = Math.hypot(drag.ox, drag.oy) / b.r; b.leave = 0; wake(b.out ? MAIN : ABOVE); }
+  // a marble with turns hangs from the finger by the spot it was taken at, and trails behind it
+  const arm = drag.arm * b.r, qx = px - b.x, qy = py - b.y, d = Math.hypot(qx, qy); let ox = drag.ox, oy = drag.oy, turn = 0; const o = Math.hypot(ox, oy);
+  if (b.turns && drag.arm > .2 && d > 1e-3 && o > 1e-3) { turn = Math.atan2(ox * qy - oy * qx, ox * qx + oy * qy); ox = qx / d * arm; oy = qy / d * arm; b.a += turn; } drag.ox = ox; drag.oy = oy;
+  let nx = px - ox, ny = py - oy; const m = Math.hypot(nx, ny), lim = 1 - b.r * .4; if (m > lim) { nx *= lim / m; ny *= lim / m; }
+  const p = drag.h[drag.h.length - 1], s = Math.max(.008, (v.timeStamp - p[0]) / 1000); b.vx = clamp((nx - b.x) / s, -9, 9); b.vy = clamp((ny - b.y) / s, -9, 9); b.w = clamp(turn / s, -12, 12); b.x = nx; b.y = ny; drag.h.push([v.timeStamp, nx, ny, b.a]); if (drag.h.length > 20) drag.h.shift();
+});
+const gear = q => q.on && (q.on[2] || q.across) ? STEP : 1.1;   // how far the finger goes for one address
+function up(v) {
+  if (view && view.pull && view.pull.id === v.pointerId) { const q = view.pull, [px, py] = at(v), k = q.across ? 1 : 2, h = q.h.filter(e => v.timeStamp - e[0] < 100), s = h.length > 1 ? (h[0][k] - h[h.length - 1][k]) / Math.max(.016, (h[h.length - 1][0] - h[0][0]) / 1000) : 0, here = Math.round(view.p); view.pull = null;
+    if (Math.hypot(px - q.x0, py - q.y0) * S < 8) { if (py > .7 && v.type !== 'pointercancel') view.back = true; const o = q.on ? q.on[2] ? py - q.on[1] : px - q.on[0] : 0; if (q.on && Math.abs(o) > .11) view.across = !q.on[2]; view.to = clamp(here + (Math.abs(o) > .11 ? Math.sign(o) : 0), 0, 9); return; }   // a tap on the next number brings it to the front
+    view.to = clamp(gear(q) === STEP ? Math.round(view.p + s / STEP * .15) : Math.abs(s) > .8 ? Math.round(q.p) + Math.sign(s) * Math.max(1, Math.round(Math.abs(view.p - q.p))) : here, 0, 9); return; }
+  if (!drag || drag.id !== v.pointerId) return; const { b, moved, none, top } = drag, h = drag.h.filter(e => v.timeStamp - e[0] < 90); drag = null;
+  if (!moved) { if (v.type === 'pointercancel') return;
+    if (none) { if (top) open ? open = false : goUp(); }
+    else if (!b.out) b.leave = .22;   // a tap turns its colors round, and it goes down and back
+    else { view = { b, e: 0, in: 0, k: 0, p: 0, to: 0 }; }
+    return; }
+  b.vx = b.vy = b.w = 0; if (h.length > 1) { const o = h[0], z = h[h.length - 1], s = Math.max(.016, (z[0] - o[0]) / 1000), c = Math.min(1, 6.3 / (Math.hypot(z[1] - o[1], z[2] - o[2]) / s || 1)); b.vx = (z[1] - o[1]) / s * c; b.vy = (z[2] - o[2]) / s * c; b.w = clamp((z[3] - o[3]) / s, -12, 12); }
+  wake(b.out ? MAIN : ABOVE);
+  if (!b.out) { if (over(M, b) || b.vy > 2.5 && Math.abs(b.x + b.vx * (ARC.top - b.y) / b.vy) < .5) { b.exit = 1; b.vy = Math.max(b.vy, .8); } return; }
+  if (over(U, b)) return remove(b);
+  if (b.vy < -2) { const t = (b.y + .7) / -b.vy; if (Math.abs(b.x + b.vx * t) < .55 && b.vy * b.vy > 2 * G * Math.max(0, b.y + .7 - b.r)) b.aimed = true; }   // thrown at the hole
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('keydown', v => { if (!view) { if (v.key === 'Escape') open = false; return; } const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[v.key]; if (d) { view.to = clamp(view.to + d, 0, 9); v.preventDefault(); } if (v.key === 'Escape' && view.in >= 1) view.back = true; });
+// A picker: one button for each step, the one that is on with its mark
+function picker(id, steps, on, set) {
+  const box = $(id), show = k => { set(k); for (const b of box.querySelectorAll('button')) { const q = +b.dataset.k; b.setAttribute('aria-pressed', q === k); b.textContent = steps[q] + (q === k && /\d/.test(steps[q]) ? '\u00d7' : ''); } };
+  steps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => show(k); box.append(b); }); show(on);
+}
+picker('dome', ['Off', '1', '2', '3'], 2, k => { dome = k; }); picker('rim', RIMS.map(q => q[0]), 1, k => { rim = k; }); picker('wheel', WHEELS.map(q => q[0]), 0, k => { wheel = k; });
+$('five').onclick = () => { touched = true; demo = null; view = null; if (open) return; outs().sort((a, b) => a.y - b.y).slice(0, 5).forEach(remove); };
+$('back').onclick = () => { touched = true; view = null; ins().forEach((b, i) => { if (open) b.leave = .1 + i * .06; else { putBack(b); b.fall = 1.2; } }); };
+scatter(); requestAnimationFrame(t => { last = t; loop(t); });
+/*TEST*/
+}
+</script></body></html>

@@ -1,0 +1,22 @@
+#pragma once
+#include "lvgl.h"
+/* carousel.c: the one carousel, the one of Settings > Screensaver (Ofir 2026-12-26 03:57: "let's make the screensaver carousel that
+   we have a component. And you always use that same component"). Its items are numbers, words or pictures, side by side or, up, one
+   above another. Its look and its feel are in shared/styles.js carousel, the same as the web app's js/carousel.js. */
+typedef struct {
+    int n;                                                  /* how many items */
+    bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
+    bool five;                                              /* five in view, for a long list of words to look through; three otherwise */
+    int wide;                                               /* up: the room for a word, across */
+    const char *lines;                                      /* the items, one a line, which must stay in place; or */
+    void (*item)(void *ctx, int i, char *b, size_t size, const lv_image_dsc_t **pic);   /* each one's writing in b, or its picture (A8) */
+    void (*turned)(void *ctx, int i, bool done);            /* item i came to the front under a finger; done: it was let go there */
+    float (*along)(void *ctx, bool down);                   /* where the finger is along it, for a screen that turns under it; NULL: x, or y for up; down: it just touched */
+    void *ctx;
+    lv_color_t ink;
+} carousel;
+lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
+void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */
+void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
+int carousel_at(lv_obj_t *o);
+void carousel_line(lv_obj_t *o, char *b, size_t size);       /* the line in front */

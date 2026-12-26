@@ -7,7 +7,7 @@ static float con(uint16_t a, uint16_t b) { float x = lum(a), y = lum(b); return 
 static float least(uint16_t ink, int x0, int x1, int y0, int y1) {
     float m = 99; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { if (off[y * 360 + x] != ink) continue; float far = 0; int at = -1; for (int j = -3; j <= 3; j++) for (int i = -3; i <= 3; i++) { int p = (y + j) * 360 + x + i; const float c = con(ink, off[p]); if (c > far) { far = c; at = p; } } m = fminf(m, con(fb[y * 360 + x], fb[at])); } return m;
 }
-int main(void) { start(); float text[4] = { 99, 99, 99, 99 }, arc[4] = { 99, 99, 99, 99 };
+int main(void) { start(); if (getenv("EDGE")) screen_edge = atoi(getenv("EDGE")) * 100; float text[4] = { 99, 99, 99, 99 }, arc[4] = { 99, 99, 99, 99 };
     for (int c = 0; c < AC_COUNT; c++) { set_dome = 0; scr_bg = scr_ink = 0; screen_addresses(NULL); run(600); menu_arg = c; screen_address(NULL); run(2500); lv_obj_invalidate(lv_screen_active()); run(60); memcpy(off, fb, sizeof fb);
         const uint16_t bg = lv_color_to_u16(lv_color_hex(COIN_ADDRESS[c][0])), ink = lv_color_to_u16(lv_color_hex(COIN_ADDRESS[c][1])); const uint16_t ab = lv_color_to_u16(lv_obj_get_style_bg_color(mm[1].b, 0)); const uint16_t ai = lv_color_to_u16(arc_said.ink);
         for (int k = 0; k < 4; k++) { set_dome = k; dome_now(lv_screen_active()); lv_obj_invalidate(lv_screen_active()); run(60); int hit = 0; const int S = STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP;

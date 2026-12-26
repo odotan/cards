@@ -1,0 +1,1 @@
+const H=require('./h.cjs'),fs=require('fs');const h=H(300,5);h.step(9200);h.press('Chat');h.step(300);let n=0;const g=s=>{for(let t=0;t<s*15;t++){h.step(1000/15);fs.writeFileSync('fr/'+String(n++).padStart(4,'0')+'.png',h.real.toBuffer('image/png'))}};g(3);h.press('Lift the hat');g(11);console.log(n,h.errs.length);

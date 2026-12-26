@@ -3,12 +3,13 @@ const W=+process.argv[2]||375,html=fs.readFileSync(process.env.PAGE||'test.html'
 const qr=fs.readFileSync('qrcode.js','utf8');
 const cvs=createCanvas(W,W);cvs.clientWidth=W;const L={};cvs.addEventListener=(k,f)=>(L[k]??=[]).push(f);cvs.setPointerCapture=()=>{};cvs.getBoundingClientRect=()=>({left:0,top:0,width:W,height:W});
 const els={c:cvs};let raf;global.window=global;global.devicePixelRatio=1;global.matchMedia=()=>({matches:false});global.Path2D=Path2D;global.IntersectionObserver=class{observe(){}};global.requestAnimationFrame=f=>{raf=f};
-global.document={createElement:n=>n==='canvas'?createCanvas(1,1):{dataset:{},setAttribute(){}},getElementById:i=>els[i]??={setAttribute(k,v){this[k]=v},kids:[],append(b){this.kids.push(b)},querySelectorAll(){return this.kids}}};
-const js=html.match(/<script>\n([\s\S]*)<\/script>/)[1].replace('/*TEST*/','global.T={get fn(){return typeof RINGS=="undefined"?{}:{curve,tone,rgb,rounded,RINGS,DOME,PAPER,INK,NEXT}},all,outs,ins,get hold(){return hold},get view(){return view},get open(){return open},get asleep(){return MAIN.asleep},get asleepIn(){return (typeof ABOVE=="undefined"?DRAWER:ABOVE).asleep},get go(){return go},get U(){return typeof U=="undefined"?0:U},get M(){return typeof M=="undefined"?0:M},lip:typeof lip=="undefined"?0:lip,demo:()=>demo};');
+global.document={createElement:n=>n==='canvas'?createCanvas(1,1):{dataset:{},setAttribute(){}},getElementById:i=>els[i]??={on:{},style:{setProperty(k,v){this[k]=v}},addEventListener(k,f){this.on[k]=f},setPointerCapture(){},getBoundingClientRect:()=>({left:0,width:120}),setAttribute(k,v){this[k]=v},kids:[],append(b){this.kids.push(b)},querySelectorAll(){return this.kids}}};
+const js=html.match(/<script>\n([\s\S]*)<\/script>/)[1].replace('/*TEST*/','global.T={get nums(){return typeof numbers=="undefined"?0:{coins,numbers,spotOf,drum,lines,LONG,between,example}},get fn(){return typeof ring=="undefined"?{}:{curve,tone,rgb,rounded,DOME,ramps,pic,forget,PAPER,INK,NEXT}},all,outs,ins,get hold(){return hold},get view(){return view},get open(){return open},get ABOVEin(){return typeof ABOVE=="undefined"?1:ABOVE.in},get asleep(){return MAIN.asleep},get asleepIn(){return (typeof ABOVE=="undefined"?DRAWER:ABOVE).asleep},get go(){return go},get U(){return typeof U=="undefined"?0:U},get M(){return typeof M=="undefined"?0:M},lip:typeof lip=="undefined"?0:lip,demo:()=>demo};');
 (0,eval)(qr+';global.qrcode=qrcode;');(0,eval)(js);
 let t=0;const S=W/2-6;const run=s=>{for(let i=0;i<s*60;i++){t+=1000/60;const f=raf;f(t)}};
 const ev=(k,a,b)=>L[k].forEach(f=>f({pointerId:1,type:k,timeStamp:t,clientX:W/2+a*S,clientY:W/2+b*S}));
 const drag=(from,to,s=.4,pause=.15,mid)=>{ev('pointerdown',...from);const n=Math.round(s*60);for(let i=1;i<=n;i++){const k=i/n;ev('pointermove',from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k);run(1/60)}run(pause);mid&&mid();ev('pointermove',...to);ev('pointerup',...to)};
 const tap=(a,b)=>{ev('pointerdown',a,b);run(.08);ev('pointerup',a,b)};
 const shot=n=>fs.writeFileSync('out/'+n+'.png',cvs.toBuffer('image/png'));
-module.exports={run,ev,drag,tap,shot,T:global.T,els,W};
+const edge=(id,p)=>{const e={pointerId:7,clientX:13+94*(p-1)/24};els[id].on.pointerdown(e);els[id].on.pointerup(e)};
+module.exports={edge,run,ev,drag,tap,shot,T:global.T,els,W};

@@ -3,7 +3,14 @@
 Replaces version 2, whose black-and-white shading looked hollow on light screens (Ofir 03:05). Preview: docs/dome-preview.html.
 Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `ball()` (marbles and coins, both), `sheet()` and `lay()` (web glass). All numbers are in its `DOME`.
 
-- Setting: Off, 1x, 2x, 3x, starts on 2x. It goes for the glass, all marbles and the coins together. Flat look on = no dome anywhere. Off = today's look, today's soft shade on marbles included; 1x to 3x replace that shade.
+- **Start values, Ofir's final ones (2026-12-26 04:15): Dome 3x, Coin edge 12.5%, Screen edge 6.25%.** They replace every start value further down (2x, Thin, Medium, 5%, 10%). Both edges are in percent of the width, 1 to 25, see 1e.
+
+| Start value | from | shine | width |
+|---|---|---|---|
+| Screen edge 6.25% | 0.875 | 0.9445 | 0.0243 |
+| Coin edge 12.5% | 0.750 | 0.900 | 0.050 |
+
+- Setting: Off, 1x, 2x, 3x, starts on 3x. It goes for the glass, all marbles and the coins together. Flat look on = no dome anywhere. Off = today's look, today's soft shade on marbles included; 1x to 3x replace that shade.
 
 ## 1. The curve: which way the surface turns (one number, -1 to 1)
 - Lengths are parts of the radius. Light from (-0.6, -0.8). face = 1 toward the light, -1 away from it.
@@ -27,7 +34,7 @@ Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `
 - Preview and code: docs/coins-circle-above-preview.html, `RIMS`, `rounded()` and `soft()`.
 
 ## 1c. The screen's own edge (Ofir 2026-12-26 03:44)
-- Screen edge: Thin, Medium, Thick, starts on Medium, which is the glass as it was. Apart from Coin edge and from the Dome strength. It goes for every circle that is a screen, and for one sliding in. Same rule as the coins, with the glass's own places: with k = 2 x share / 0.18, from = 1 - 2 x share, shine = 1 - 0.08 k, width = 0.035 k.
+- Screen edge: Thin, Medium, Thick. Starts on Thin (Ofir 03:50: "for the screen edge, I like it thin"); Medium is the glass as it was in version 3. Apart from Coin edge and from the Dome strength. It goes for every circle that is a screen, and for one sliding in. Same rule as the coins, with the glass's own places: with k = 2 x share / 0.18, from = 1 - 2 x share, shine = 1 - 0.08 k, width = 0.035 k.
 
 | Screen edge | share of the width | from | shine | width |
 |---|---|---|---|---|
@@ -39,6 +46,18 @@ Copy its functions: `curve()`, `tone()`, `cover()` and `under()` (puck glass), `
 - Thick touches about 56% of the glass, Medium 33% of the circle, so the puck's time for a whole screen goes up in step. Not timed.
 - Worst contrast of a name at Thick: 5.2 to 7 at 2x, 4.2 to 6 at 3x. Address letters 4.5 or more on every coin.
 - Code: `RINGS`, and the first lines of `page()`.
+
+## 1d. An arc reaches the very rim (Ofir 2026-12-26 03:46: "an arc area button should always reach all the way to the end, because it extends beyond the end of the screen")
+- No ring of the screen's color between an arc and the rim: today's 3 px line round the circle (edge_px) goes away, at rest, while arcs push in and during a move. The rim is shaded in the tones of whatever is there, so in the arc's own where an arc is.
+- Web: draw everything a little past the rim (1.02), then cut the whole picture to the circle once (`screen()`). Cutting each circle on its own leaves a hair of the color under it.
+- A name stands in the middle of what shows: (0.7333 + 1) / 2 of the radius from the middle.
+
+## 1e. Edges in percent (Ofir 2026-12-26 03:51: "give it to me as a proportion... that I can slide it")
+- p = 1 to 25, in steps of 0.25, so that 6.25 and 12.5 are held exactly (keep it as a whole number of quarters, 25 and 50, not as a rounded percent): how far in from the rim the curve starts, in percent of the circle's whole width. Same measure for coins and screen. w = p / 50, in parts of the radius.
+- Coins: from = 1 - w, shine = 1 - 0.4 w, width = 0.2 w. Screen: from = 1 - w, shine = 1 - 0.444 w, width = 0.194 w. No steps in between to jump over: every p is a straight line from the last.
+- Thin, Medium, Thick were 5, 10, 25 for coins and 5, 9, 17 for the screen.
+- Fast way: the shine and the shade depend only on the distance from the middle. Work both out once for each distance (4,096 of them), averaged over the width of one pixel, then a pixel is lit[r] x max(0, face)^5 - dim[r] x (1 - face). Which pixels are lit, and how much, is the same for every color: keep that list and only mix the color. `ramps()`, `shape()` and `pic()` in the preview.
+- On an address screen the shading is softly kept off the code: none up to 0.45 of the radius from the code's middle, full 0.2 further out. Checked at 1, 5 and 25%, 2x and 3x: not one pixel of the code changes. This replaces the soft band in 1c.
 
 ## 2. The color rule: two tones for any color, both its own
 - In OKLab. Light tone: lightness + 0.17, never above 0.985. Deep tone: lightness - (0.06 + 0.24 x its lightness), and half of what the light tone could not reach comes off as well.

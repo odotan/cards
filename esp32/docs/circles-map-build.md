@@ -1,4 +1,4 @@
-# The map of circles: numbers for the build (preview version 11, 2026-12-26 03:49)
+# The map of circles: numbers for the build (preview version 14, 2026-12-26 04:07)
 
 Preview and working code: docs/connected-circles-map-preview.html. Copy its functions; the names below are in it.
 Lengths are in radii of the glass (180 px on the puck), from its middle, y down. Not timed on the board.
@@ -7,9 +7,10 @@ Lengths are in radii of the glass (180 px on the puck), from its middle, y down.
 - Every button is a circle, and a tapped one slides in and grows until it covers the whole screen.
 - 1.6 seconds (03:02).
 - Back is where the circle really is: "We don't want back rolls to the bottom" (03:32).
-- No arrows anywhere (03:30, 03:31). No Welcome and no other icon on Home: "The eyes are what we need" (03:30). What may stand there is still an open question to him: leave it empty.
+- No arrows anywhere (03:30, 03:31). No Welcome and no other icon on Home: "The eyes are what we need" (03:30). That spot stays empty.
 - Small, medium and large: "let's make that an option in the settings screen" (03:32).
 - Going back, the tapped circle "should grow, and it shouldn't disappear and then grow" (03:23).
+- His eyes "should follow your touch, basically. But if you haven't touched anything, they should start wandering around and all that stuff" (04:03): see section 9.
 - The arcs come only once the new screen is all the way in (03:14).
 - A circle at the edge "should always reach all the way to the end, because it extends beyond the end of the screen" (03:46): see section 3.
 
@@ -55,3 +56,14 @@ Both are multiplied by the circle's own weight (0.74 to 1.12, more important is 
 
 ## 8. Checked on the preview
 All 28 circles in and back, by tap and by drag, in all three sizes: the same picture after each round trip. Going back, what shows of the tapped circle never shrinks and nothing is drawn over it. All screens settle with no overlap and no circle missing.
+
+## 9. His eyes, wherever they show (the middle of Home, and the arc back to Home)
+- One drawing and one motion for both: js/circle-face.js draw(), and lookStep(), blinkNow() and pose() of js/circle.js, with what they have now: pace 9, 24, glances of 1.2 to 3.6 s, blinks every 2.5 to 6.5 s. The arc's eyes are drawn with the fixed look of face.small today: they get the same look and blink instead.
+- While a finger is down they follow it. Let go, they stay on the last spot touched. Closer than 1/3 radius (60 px on the puck) they don't look all the way.
+- Coming back to Home they look at the circle you come out of, where it stands now.
+- After 6 s with no touch they go on to the usual wandering and blinking, through the same easing, so nothing jumps. 6 s is the app's own time, which it has for a mouse only; a finger gets it too now (lookStep: p.down becomes the same 6 s). The time stands still during a move.
+
+## 10. In the web app
+- The circle stays in the middle of the window on the page's own color, with the version in the bottom right corner as now.
+- One size for every screen, because each circle grows to exactly that size: 1.1 of the smallest of the width, 480 px and 0.62 of the height, as Home now, but never wider than the window. Today's bigger zooms per screen (1.2 to 2) cut off the sides on a phone, and the edge circles there with them.
+- Fill the screen's color a hair past the rim (1.01), or its soft edge pixels show what is behind as a thin line.

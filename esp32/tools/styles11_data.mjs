@@ -25,8 +25,8 @@ o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
 { const Q = S.opening; for (const k of ['ring_ms', 'drop_ms', 'grow_ms', 'gravity', 'swell_px', 'swell_ms', 'slide_ms', 'from', 'speed', 'home_px']) o.push(`#define STY_OPEN_${k.toUpperCase()} ${num(Q[k], 'opening.' + k).toFixed(3)}f`);   /* the opening */
   for (const k of ['grow', 'split_ms']) o.push(`#define STY_OPEN_${k.toUpperCase()} { ${Q[k].map(v => num(v, 'opening.' + k).toFixed(3) + 'f').join(', ')} }`); }
 { const Q = S.dome, n4 = (v, n) => num(v, 'dome.' + n).toFixed(4) + 'f', up = n => n.toUpperCase();   /* Display > Dome: main/dome.c */
-  for (const w of ['glass', 'marble', 'coin']) for (const k of ['from', 'shine', 'width']) o.push(`#define STY_${up(w)}_${up(k)} ${n4(Q[w][k], w + '.' + k)}`);
-  for (const k of ['steep', 'up', 'top', 'deeper', 'rich', 'least', 'warm']) o.push(`#define STY_CURVE_${up(k)} ${n4(Q[k], k)}`);
+  for (const w of ['glass', 'marble']) for (const k of ['from', 'shine', 'width']) o.push(`#define STY_${up(w)}_${up(k)} ${n4(Q[w][k], w + '.' + k)}`);
+  for (const k of ['steep', 'up', 'top', 'deeper', 'rich', 'least', 'warm', 'code_clear', 'code_soft']) o.push(`#define STY_CURVE_${up(k)} ${n4(Q[k], k)}`);
   if (!Number.isInteger(num(Q.tight, 'dome.tight'))) throw new Error('dome.tight: a whole number'); o.push(`#define STY_CURVE_TIGHT ${Q.tight}`);
   o.push(`#define STY_CURVE_LIGHT_X ${n4(Q.light[0], 'light')}`, `#define STY_CURVE_LIGHT_Y ${n4(Q.light[1], 'light')}`, `#define STY_CURVE_DOWN ${n4(Q.down[0], 'down')}`, `#define STY_CURVE_DOWN_L ${n4(Q.down[1], 'down')}`);
   if (Q.strengths.length !== 4) throw new Error('dome.strengths needs four'); o.push(`#define STY_CURVE_STRENGTHS { ${Q.strengths.map(v => n4(v, 'strengths')).join(', ')} }`); }
@@ -40,11 +40,21 @@ o.push(`#define STY_COIN_FILLS { ${ids.map(q => HX(CC[q].fill)).join(', ')} }   
 o.push(`#define STY_COIN_INKS { ${ids.map(q => HX(CC[q].ink)).join(', ')} }`);
 o.push(`#define STY_COIN_INVERSE { ${ids.map(q => '{ ' + CC[q].inverse.map(HX).join(', ') + ' }').join(', ')} }   /* as a tap turns it: fill, ink */`);
 o.push(`#define STY_COIN_ADDRESS { ${ids.map(q => '{ ' + CC[q].address.map(HX).join(', ') + ' }').join(', ')} }   /* its address screen: fill, ink */`);
-const WE = S.wheel;    /* the wheels of numbers (Ofir 2026-12-25 10:56, 11:02) */
-for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg', 'ink_none_deg', 'unit_ink']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${num(WE[k], 'wheel.' + k).toFixed(3)}f`);
-for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'wheel.rows.' + k) * 180)}`);
-for (const k of ['words_right']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${Math.round(num(WE[k], 'wheel.' + k) * 180)}`);
-o.push(`#define STY_WHEEL_R ${Math.round(num(WE.radius, 'wheel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
+const WE = S.carousel;    /* the one carousel (Ofir 2026-12-26 03:57), main/carousel.c */
+for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg', 'ink_none_deg', 'unit_ink']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE[k], 'carousel.' + k).toFixed(3)}f`);
+for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'carousel.rows.' + k) * 180)}`);
+for (const k of ['words_right', 'pic']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(WE[k], 'carousel.' + k) * 180)}`);
+for (const k of ['finger', 'tap']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(WE[k], 'carousel.' + k))}`);
+for (const k of ['step_deg']) o.push(`#define STY_CAR_FIVE_STEP_DEG ${num(WE.five[k], 'carousel.five.' + k).toFixed(3)}f`, `#define STY_CAR_FIVE_R ${Math.round(num(WE.five.radius, 'carousel.five.radius') * 180)}`, `#define STY_CAR_FIVE_FINGER ${Math.round(num(WE.five.finger, 'carousel.five.finger'))}`);
+for (const k of ['drag', 'snap_speed', 'settle', 'fastest']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE.runs[k], 'carousel.runs.' + k).toFixed(2)}f`);
+o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
+{ const M = S.map, F = M.fall, f4 = (v, w) => num(v, 'map.' + w).toFixed(4) + 'f';   /* the map of circles (Ofir 2026-12-26 03:32), main/circles.c */
+  o.push(`#define STY_MAP_SIZES { ${['small', 'medium', 'large'].map(k => '{ ' + M.sizes[k].map(v => f4(v, 'sizes')).join(', ') + ' }').join(', ')} }`, `#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(M.arc.r, 'arc.r')}`, `#define STY_ARC_PEEK ${f4(M.arc.peek, 'arc.peek')}`);
+  for (const k of ['bounce', 'gap', 'apart', 'enter', 'calm_at', 'most']) o.push(`#define STY_MAP_${k.toUpperCase()} ${f4(F[k], 'fall.' + k)}`);
+  o.push(`#define STY_MAP_FALL_S ${f4(F.time, 'fall.time')}`, `#define STY_MAP_CALM_1 ${f4(F.calm[0], 'calm')}`, `#define STY_MAP_CALM_2 ${f4(F.calm[1], 'calm')}`, `#define STY_MAP_STEPS ${num(F.steps, 'steps')}`, `#define STY_MAP_ITER ${num(F.rounds, 'rounds')}`);
+  for (const k of ['move_ms', 'edge_ms', 'drop_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k))}`);
+  o.push(`#define STY_MAP_COVER ${f4(M.cover, 'cover')}`, `#define STY_MAP_COVER_BACK ${f4(M.cover_back, 'cover_back')}`, `#define STY_MAP_PUSH ${f4(M.push, 'push')}`, `#define STY_MAP_OUT_ARC ${f4(M.out[0], 'out')}`, `#define STY_MAP_OUT_EDGE ${f4(M.out[1], 'out')}`);
+  for (const k of Object.keys(M.finger)) o.push(`#define STY_MAP_F_${k.toUpperCase()} ${f4(M.finger[k], 'finger.' + k)}`); }
 const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
 for (const k of ['kick_gap_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
 for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);

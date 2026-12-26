@@ -137,65 +137,27 @@
   const oneFall = (list, show, unit) => ({ label: [], unit, row: 1, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   const FALL_ROW = oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), PULL_ROW = oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), ELASTIC_ROW = tenths('elastic', '');
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
-  // One wheel part for every number wheel: where its rows sit, how it is drawn, and how a finger turns it
-  const WH = { step: 50, label_px: 15, label_lh: 18, top: 100, row: 72, hit: 80, half: 30 };
+  // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
+  const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.label.length ? WE.rows.wheel_x * 195 * k() : 0);   // beside its words, or in the middle
-  function wheelAt(wx, wy) {
-    if (!cur || !cur.wheels) return -1; const top = H / 2 - Dto / 2;
-    return cur.wheels.findIndex((w, i) => Math.abs(wy - wheelY(top, w.row || i)) < WH.half * k() && Math.abs(wx - wheelX(w)) < WH.hit * k());
-  }
-  function wheelMove(w, by) {   // by steps, clamped at Off and 10 minutes
-    const l = wList(w), i0 = wIndex(w), i1 = Math.max(0, Math.min(l.length - 1, i0 + by)); if (i1 === i0) return false;
-    w.set(l[i1]); idle = 0; return true;
-  }
-  // v1.1.409 (Ofir 10:56, 11:02): what is on a wheel lies on the round surface of a drum: each column of a number (or row of a word) is as big and as
-  // dark as shared/styles.js wheel says for its angle, so the outer side of a number is smaller. No drum is drawn. items: { text, px, wt, deg, fit, wide }.
-  // Drawn once at the screen's own pixels, and again only when something moved
-  const WE = Object.assign({ radius: .2778, step_deg: 55, rows: { wheel_x: 0, words_x: -.3389 }, unit_ink: .8, words_right: .3278, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 }, ST.wheel || {}), RAD = Math.PI / 180;
-  const drums = new Map(), faces = new Map();
-  function faceOf(t, wt, px, ink) {
-    const key = [t, wt, px, ink, DPR, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
-    const c = document.createElement('canvas'), g = c.getContext('2d'), f = wt + ' ' + px * k() * DPR + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(t).width;
-    c.width = Math.max(1, Math.ceil(w) + 4); c.height = Math.ceil(px * k() * DPR * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, c.width / 2, c.height / 2 + px * k() * DPR * .04); faces.set(key, c); return c;
-  }
-  const wheelSize = a => 1 - (1 - WE.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / WE.seen_deg), WE.size_curve), wheelInk = (a, sh) => { const f = Math.max(0, Math.min(1, (sh.ink_none_deg - Math.abs(a) / RAD) / (sh.ink_none_deg - sh.ink_full_deg))); return f * f * (3 - 2 * f); };
-  function drum(id, cx, cy, r, half, up, items) {
-    const th = theme(), pen = th ? th.ink : BACK_C, key = [r, half, pen, DPR, items.map(q => [q.text, q.px, q.wt, q.deg.toFixed(2), q.fit, q.wide].join(':'))].join('|'); let d = drums.get(id);
-    if (!d || d.key !== key) {
-      d = d || { cv: document.createElement('canvas') }; d.key = key; drums.set(id, d); const rr = Math.round(r * DPR), hh = Math.round(half * DPR); d.cv.width = 2 * (up ? hh : rr); d.cv.height = 2 * (up ? rr : hh); const g = d.cv.getContext('2d'); g.clearRect(0, 0, d.cv.width, d.cv.height);
-      const sh = up ? Object.assign({ ink_full_deg: 20, ink_none_deg: 52 }, ST.word_wheel) : WE, end = Math.min(WE.seen_deg, sh.ink_none_deg) * RAD;   // a wheel of words has its own shading
-      for (const q of items) {
-        const f = faceOf(q.text, q.wt, q.px, pen), len = up ? f.height : f.width, a0 = q.deg * RAD, small = wheelSize(a0) * (q.fit || 1), reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
-        const at = p => Math.max(0, Math.min(len, (Math.asin(Math.max(-1, Math.min(1, p / rr - 1))) - a0) * rr / small + len / 2));
-        for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-          const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = wheelSize(a) * (q.fit || 1) * (q.wide || 1); if (s1 - s0 < .01) continue; g.globalAlpha = wheelInk(a, sh);
-          if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
-        }
-      }
-    }
-    x.drawImage(d.cv, cx - d.cv.width / DPR / 2, cy - d.cv.height / DPR / 2, d.cv.width / DPR, d.cv.height / DPR);
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, item: i => { const v = wList(w)[i]; return { text: w.show ? w.show(v) : v ? String(v) : SV.off }; } });
+  function wheelAt(wx, wy) {                               // a finger there takes hold of one
+    if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
+    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); if (cur.balls.includes(TRY)) dropTry(); } }; } }
+    return null;
   }
   function drawWheels(cx, top, INK, SOFT) {
-    const st = WH.step * k(), relax = Math.min(1, lastDt * 14);
     cur.wheels.forEach((w, r) => {
-      const y = wheelY(top, w.row || r), wx = wheelX(w), v = w.get(), i0 = wIndex(w), list = wList(w), unit = w.unit === undefined ? SV.unit : w.unit;
-      if (!(wdrag && wdrag.r === r)) w.off = (w.off || 0) * (1 - relax);   // let go, it eases back onto the number
+      const y = wheelY(top, w.row || r), wx = wheelX(w), v = w.get(), unit = w.unit === undefined ? SV.unit : w.unit;
       caps(false); x.textAlign = 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
       w.label.forEach((l, j) => x.fillText(l, cx + WE.rows.words_x * 195 * k(), y + (j - (w.label.length - 1) / 2) * WH.label_lh * k()));
-      x.textAlign = 'center'; const items = [], rad = WE.radius * 195 * k();
-      for (let d = -2; d <= 2; d++) {
-        const i = i0 + d; if (i < 0 || i >= list.length) continue; const deg = (d + (w.off || 0) / st) * WE.step_deg; if (Math.abs(deg) > WE.seen_deg) continue;
-        const text = w.show ? w.show(list[i]) : list[i] ? String(list[i]) : SV.off; x.font = font('500', WE.px); const arc = rad * WE.step_deg * RAD;
-        items.push({ text, wt: '500', px: WE.px, deg, fit: Math.min(1, (arc - 6 * k()) * 1.1 / x.measureText(text).width) });   // a long number a little smaller, so neighbours don't touch
-      }
-      drum('w' + r, wx, y, rad, WE.px * .7 * k(), false, items);
+      x.textAlign = 'center'; wheelOf(w).draw(x, wx, y);
       if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + WE.words_right * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
       x.globalAlpha = 1;
     });
   }
-  let wdrag = null;
   // v1.1.395 (Ofir 07:28): the bottom arc (Ofir 08:04 named it; it was the dome), one part for every screen. A big
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; what stands in it is the screen's colour,
@@ -218,10 +180,10 @@
   // v1.1.421 (Ofir 2026-12-26 02:54, 03:09): Display > Dome (js/circle-dome.js): marbles and coins look curved in their own color, in place of the soft shade
   // above, which stays with the dome Off; and the round screen's rim is shaded over each circle, in that circle's color, before its writing goes on
   const domeOf = () => GLOSS ? getSet('dome') : 0; let GLASS = null;   // GLASS: where the round screen's own circle is in what is being drawn, or null
-  const overGlass = (bx, by, r, c, still) => { if (GLASS) window.CIRCLE_DOME.lay(x, GLASS.x, GLASS.y, GLASS.r, bx, by, r, c, domeOf(), still); };
+  const overGlass = (bx, by, r, c, still) => { if (GLASS) window.CIRCLE_DOME.lay(x, GLASS, bx, by, r, c, domeOf(), still); };
   function fillBall(bx, by, r, c, own, still, coin) {   // on the path of its circle. own: how much of the dome is on, 1 for all; it goes as a marble becomes a screen. still: see lay()
     const v = domeOf(), a0 = x.globalAlpha; own = own === undefined ? 1 : own; x.fillStyle = v && own === 1 ? c : ballFill(x, bx, by, r, c); x.fill(); x.shadowColor = 'transparent';
-    if (v && own > 0) { x.globalAlpha = a0 * own; window.CIRCLE_DOME.ball(x, bx, by, r, c, v, 2 * r * DPR, coin); x.globalAlpha = a0; } overGlass(bx, by, r, c, still);
+    if (v && own > 0) { x.globalAlpha = a0 * own; window.CIRCLE_DOME.ball(x, bx, by, r, c, v, 2 * r * DPR, coin ? getSet('coin_edge') / 100 : 0); x.globalAlpha = a0; } overGlass(bx, by, r, c, still);
   }
   function arcFill(ax, ay, r, fill) {   // the arc's circle, shaded as a marble
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
@@ -465,7 +427,7 @@
   // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
   const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
-    wheel: { step: WE.step_deg, size: a => wheelSize(a), ink: a => wheelInk(a, WE) }, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
+    carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, lightInk: () => BACK_C,
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { camMsg = ''; scanTo = f; },
@@ -480,15 +442,15 @@
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405 (Ofir 09:38): changing a word of the poem, in js/circle-poem.js
   const PART = {
-    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, drum: (...a) => drum(...a), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t ? mix(hx(t.paper), hx(t.ink), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
     open: n => { const t = theme(); go(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
-    wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, wheel: { step: WE.step_deg, size: a => wheelSize(a), ink: a => wheelInk(a, WE) },
+    wrap: (t, m) => wrap(t, m), menuLabel: id => MENU.screens.settings.items.find(q => q.id === id).label, redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: () => { if (fields[0]) fields[0].el.focus({ preventScroll: true }); }, scanFor: f => { camMsg = ''; scanTo = f; },
   };
   Object.assign(PART, { into: (n, l) => into(n, l), home: n => startAt(n), says: (...a) => says(...a), lightInk: () => BACK_C });
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
-  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // the word wheel, the pages to read, and the Sound test
+  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART);   // changing a word, the pages to read, and the Sound test
   Object.assign(S, CP.screens, PG.screens, SO.screens);
 
   /* ---------- what the marbles do ---------- */
@@ -908,7 +870,7 @@
       const tint = sv.tint, pr = tint === null || tint === undefined ? null : Array.isArray(tint) ? tint : P[tint % P.length];
       const g = x.createRadialGradient(cx - r * .25, cy - r * .35, 10, cx, cy, r);
       if (pr) { const pc = hx(pr[0]); g.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS)); } else { g.addColorStop(0, GLOSS ? NAVY_LIGHT : NAVY); g.addColorStop(1, NAVY); }
-      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = g; x.fill(); GLASS = domeOf() ? { x: cx, y: cy, r } : null; overGlass(cx, cy, r, pr ? pr[0] : NAVY);
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = g; x.fill(); GLASS = domeOf() ? { x: cx, y: cy, r, edge: getSet('screen_edge') / 100 } : null; overGlass(cx, cy, r, pr ? pr[0] : NAVY);
       const ink = pr ? pr[1] : BACK_C;
       for (const b of sv.balls) {
         if (isDoor(b, stack[L + 1])) continue;
@@ -1096,7 +1058,7 @@
   function glassAt(cam, cx, cy, R) {
     if (!domeOf()) return null; let r = R * uz, X = cx + panX, Y = cy + panY;
     if (cam) { const e = Math.max(0, cam.e), e1 = shrink ? Math.min(1, e / shrink.e0) : e; r = grow ? (R + (cam.m.r * cam.f - R) * e) * uz : R + (cam.m.r * Math.pow(cam.f, shrink.e0) - R) * e1; if (grow) { X = cx + panX * (1 - e); Y = cy + panY * (1 - e); } }
-    const m = x.getTransform(); return { x: (X * DPR - m.e) / m.a, y: (Y * DPR - m.f) / m.a, r: r * DPR / m.a };
+    const m = x.getTransform(); return { x: (X * DPR - m.e) / m.a, y: (Y * DPR - m.f) / m.a, r: r * DPR / m.a, edge: getSet('screen_edge') / 100, code: !cam && cur.codeBox };
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {
@@ -1141,7 +1103,7 @@
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r && (!q.back || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (!b && cur.grab && zt >= 1 && !grow && !shrink) { custom = cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
-    if (!b) { const wr = wheelAt(a, c); if (wr >= 0) { cv.setPointerCapture(e.pointerId); wdrag = { r: wr, x0: a, lx: a, t: performance.now(), moved: 0 }; cur.wheels[wr].off = 0; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
+    if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }
   function pmove(e) {
@@ -1157,13 +1119,6 @@
       return;
     }
     if (custom) { const [a, c] = pt(e); custom.move(a, c); return; }
-    if (wdrag) {   // the wheel follows the finger; each whole step it passes moves the number by one
-      const [a] = pt(e), w = cur.wheels[wdrag.r], st = WH.step * k(); wdrag.moved = Math.max(wdrag.moved, Math.abs(a - wdrag.x0)); w.off = (w.off || 0) + (a - wdrag.lx); wdrag.lx = a;
-      while (w.off <= -st / 2 && wheelMove(w, 1)) w.off += st;
-      while (w.off >= st / 2 && wheelMove(w, -1)) w.off -= st;
-      w.off = Math.max(-st * .45, Math.min(st * .45, w.off));   // at Off or 10 minutes it stops
-      return;
-    }
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > 10) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (!drag || drag.b.back) return; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
@@ -1216,12 +1171,6 @@
       return;
     }
     if (custom) { const [a, c] = pt(e), q = custom; custom = null; q.up(a, c, false); return; }
-    if (wdrag) {   // a tap on a side number steps once towards it
-      const q = wdrag, w = cur.wheels[q.r]; wdrag = null;
-      if (q.moved < 8 * k() && performance.now() - q.t < 400) { const d = q.x0 - wheelX(w); if (Math.abs(d) > WH.step * k() * .5 && wheelMove(w, d > 0 ? 1 : -1)) w.off = (d > 0 ? 1 : -1) * WH.step * k(); }
-      if (cur.balls.includes(TRY)) dropTry();
-      return;
-    }
     if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, quick = performance.now() - drag.t < 400 && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still

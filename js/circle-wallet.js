@@ -224,7 +224,7 @@ window.CIRCLE_WALLET = function (api) {
     addcoins: () => { const l = coins().filter(c => !shown().some(q => q.id === c.id)); return { zoom: 1.4, title: 'ADD COINS', sub: l.length ? 'Tap the ones you want, then Add' : 'Every coin is under Addresses already',
       arcGo: l.length ? { word: 'Add', act: () => { if (picked.size) keep(shown().concat(l.filter(c => picked.has(c.id)))); api.back(true); } } : null,
       balls: l.map(c => coinBall(c, l.length > 9 ? 34 : 42, { here: true, act: () => { if (picked.has(c.id)) picked.delete(c.id); else picked.add(c.id); api.repair(c.id, coinPair(c.id, picked.has(c.id))); } })) }; },
-    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, paint: paintAddress, grab: grabAddress, block: C.keep,
+    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], paint: paintAddress, grab: grabAddress, block: C.keep,
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
         .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), rf: C.marble_r })) }; },
     keyask: () => ({ zoom: 1.2, title: 'SHOW THE PRIVATE KEY?', mood: 'care', sub: 'Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.', balls: [

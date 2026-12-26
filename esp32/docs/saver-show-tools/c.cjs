@@ -1,0 +1,2 @@
+// node c.cjs out bit seconds every cols checks... : he already has his hat on
+const H=require('./h.cjs');const [,,out,bit,sec,ev,cols,...ch]=process.argv;const h=H(360,5);h.step(27000);for(const c of ch){h.check(c);h.step(5000)}if(bit!=='-')h.press(bit);const o=[];for(let t=0;t<sec*1000;t+=+ev){h.step(+ev);o.push(h.snap())}H.sheet(o,+cols,out,1920/cols);console.log(h.errs.map(e=>e.stack||e),o.length);

@@ -206,14 +206,14 @@ void display_set_angle(int deg) {
     lv_obj_invalidate(lv_screen_active());
 }
 int display_angle(void) { return angle_deg; }
-void display_dome(int k) {
-    static uint8_t *map; if (k == dome) return;
+void display_dome(int k, int edge, const int *code) {
+    static uint8_t *map; static int had, at[4]; const int none[4] = { 0 }, *c = k && code ? code : none; if (k == dome && (!k || edge == had) && !memcmp(c, at, sizeof at)) return;
     if (k && !map) {
         uint16_t *tones = heap_caps_calloc(1, DOME_TONES, MALLOC_CAP_SPIRAM); int8_t *bend = heap_caps_malloc(2 * DOME_BEND * DOME_BEND, MALLOC_CAP_SPIRAM); map = heap_caps_malloc(DOME_W * DOME_W, MALLOC_CAP_SPIRAM);
         if (!tones || !bend || !map) { heap_caps_free(tones); heap_caps_free(bend); heap_caps_free(map); map = NULL; return; }
         dome_room(tones, bend);
     }
-    dome = k; dome_make(map, k); lv_obj_invalidate(lv_screen_active());
+    had = edge; memcpy(at, c, sizeof at); dome = k; dome_make(map, k, edge, k ? code : NULL); lv_obj_invalidate(lv_screen_active());
 }
 
 /* This panel wants areas that start on an even pixel and end on an odd one. */

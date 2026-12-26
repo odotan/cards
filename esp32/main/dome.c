@@ -16,19 +16,23 @@
 #define IRAM_ATTR
 #endif
 
-static const uint8_t *the_map; static uint16_t *tones; static int8_t *bend; static bool bent[2];
+static const uint8_t *the_map; static uint16_t *tones; static int8_t *bend; static bool bent; static int coin_w, coin_edge;   /* coin_w, coin_edge: what the coins' curve was worked out for */
 static int16_t first[DOME_W], last[DOME_W];                 /* the row's pixels from first to last are not touched */
 static uint8_t dots[8][8];                                  /* 0 to 63 */
 static const float strengths[4] = STY_CURVE_STRENGTHS;
 
 void dome_room(uint16_t *t, int8_t *b) {
-    tones = t; bend = b; bent[0] = bent[1] = false;
+    tones = t; bend = b; bent = false; coin_w = 0;
     for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) { int v = 0; for (int k = 0; k < 3; k++) { int p = x >> k & 1, q = y >> k & 1; v = v << 2 | (q ? (p ? 1 : 3) : (p ? 2 : 0)); } dots[y][x] = (uint8_t)v; }
 }
-static float curve(float x, float y, float from, float shine, float width) {   /* x, y: in radii from the middle, down being more */
-    const float L = sqrtf(x * x + y * y), r = L < 1 ? L : 1; if (r <= from) return 0;
-    const float u = (r - from) / (1 - from) * STY_CURVE_STEEP, round = (1 - sqrtf(1 - u * u)) / (1 - sqrtf(1 - STY_CURVE_STEEP * STY_CURVE_STEEP)), face = (x * STY_CURVE_LIGHT_X + y * STY_CURVE_LIGHT_Y) / L;   /* face: 1 toward the light, -1 away from it */
-    float lit = 0; const float z = (r - shine) / width;
+typedef struct { float from, shine, width; } edge_shape;
+static edge_shape rounded(float from, float shine, float width, int edge) {   /* with an edge of so many hundredths of a per cent of the width; the highlight keeps its place in it */
+    const float e = 2 * edge / 10000.0f, q = e / (1 - from); return (edge_shape){ 1 - e, 1 - (1 - shine) * q, width * q };
+}
+static float curve(float x, float y, const edge_shape *g) {   /* x, y: in radii from the middle, down being more */
+    const float L = sqrtf(x * x + y * y), r = L < 1 ? L : 1; if (r <= g->from) return 0;
+    const float u = (r - g->from) / (1 - g->from) * STY_CURVE_STEEP, round = (1 - sqrtf(1 - u * u)) / (1 - sqrtf(1 - STY_CURVE_STEEP * STY_CURVE_STEEP)), face = (x * STY_CURVE_LIGHT_X + y * STY_CURVE_LIGHT_Y) / L;   /* face: 1 toward the light, -1 away from it */
+    float lit = 0; const float z = (r - g->shine) / g->width;
     if (face > 0 && z * z < 12) { lit = expf(-z * z) * (u * 4 < 1 ? u * 4 : 1); for (int i = 0; i < STY_CURVE_TIGHT; i++) lit *= face; }
     return lit - round * (1 - face) / 2;
 }
@@ -67,14 +71,17 @@ static __attribute__((noinline)) uint16_t new_tone(uint16_t c, int light) {
 static inline uint32_t tone_of(uint16_t c, int light) { const uint16_t t = tones[(light ? 65536 : 0) + c]; return t ? t : new_tone(c, light); }
 
 /* ---------- the glass ---------- */
-void dome_make(uint8_t *map, int strength) {
+void dome_make(uint8_t *map, int strength, int edge, const int *code) {
     the_map = NULL; if (!map || !tones || strength < 1 || strength > 3) return;
     memset(map, 0, DOME_W * DOME_W);
+    const edge_shape g = rounded(STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH, edge); const float R = DOME_W / 2;
     for (int y = 0; y < DOME_W; y++) {
         first[y] = DOME_W; last[y] = -1;
         for (int x = 0; x < DOME_W; x++) {
-            const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= STY_GLASS_FROM * STY_GLASS_FROM) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
-            const float v = curve(X, Y, STY_GLASS_FROM, STY_GLASS_SHINE, STY_GLASS_WIDTH) * strengths[strength]; int n = (int)(32 * fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (n > 32) n = 32;
+            const float X = (x + 0.5f) / (DOME_W / 2) - 1, Y = (y + 0.5f) / (DOME_W / 2) - 1; if (X * X + Y * Y <= g.from * g.from) { if (x < first[y]) first[y] = x; last[y] = x; continue; }
+            float v = curve(X, Y, &g) * strengths[strength];
+            if (code) { const float dx = fmaxf(code[0] - x, x - code[2]), dy = fmaxf(code[1] - y, y - code[3]), far = (fmaxf(dx, dy) / R - STY_CURVE_CODE_CLEAR) / STY_CURVE_CODE_SOFT; if (far < 1) v *= far > 0 ? far : 0; }   /* not over a code, and softly less round it */
+            int n = (int)(32 * fabsf(v) + (dots[y & 7][x & 7] + 0.5f) / 64); if (n > 32) n = 32;
             map[y * DOME_W + x] = n ? (uint8_t)((v > 0 ? 128 : 0) | n) : 0;
         }
     }
@@ -108,22 +115,33 @@ void IRAM_ATTR dome_lay(uint16_t *px, int x1, int y1, int x2, int y2) {
 }
 
 /* ---------- a marble or a coin ---------- */
-bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, bool coin) {
+/* The curve once for all marbles, at one size; the coins', whose edge can be a pixel or two wide, at the very size they are drawn,
+   each pixel's from nine spots in it, or the highlight would break into dots. All the coins of a screen are of one size. */
+bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, int edge) {
     if (!bend || strength < 1 || strength > 3) return false;
-    int8_t *const curved = bend + (coin ? DOME_BEND * DOME_BEND : 0);
-    if (!bent[coin]) { bent[coin] = true; for (int y = 0; y < DOME_BEND; y++) for (int x = 0; x < DOME_BEND; x++) curved[y * DOME_BEND + x] = (int8_t)lrintf(127 * curve((x + 0.5f) / (DOME_BEND / 2) - 1, (y + 0.5f) / (DOME_BEND / 2) - 1, coin ? STY_COIN_FROM : STY_MARBLE_FROM, coin ? STY_COIN_SHINE : STY_MARBLE_SHINE, coin ? STY_COIN_WIDTH : STY_MARBLE_WIDTH)); }
+    int8_t *const curved = bend + (edge ? DOME_BEND * DOME_BEND : 0); const int n = edge ? (w < DOME_BEND ? w : DOME_BEND) : DOME_BEND, m = edge ? 3 : 1;
+    if (edge ? coin_w != w || coin_edge != edge : !bent) {
+        const edge_shape g = edge ? rounded(STY_MARBLE_FROM, STY_MARBLE_SHINE, STY_MARBLE_WIDTH, edge) : (edge_shape){ STY_MARBLE_FROM, STY_MARBLE_SHINE, STY_MARBLE_WIDTH };
+        const float flat = g.from - 1.5f / n;               /* nothing of such a pixel is curved */
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            const float X = (x + 0.5f) * 2 / n - 1, Y = (y + 0.5f) * 2 / n - 1; float v = 0;
+            if (flat <= 0 || X * X + Y * Y > flat * flat) for (int i = 0; i < m * m; i++) v += curve(X + ((i % m + 0.5f) / m - 0.5f) * 2 / n, Y + ((i / m + 0.5f) / m - 0.5f) * 2 / n, &g);
+            curved[y * n + x] = (int8_t)lrintf(127 * v / (m * m));
+        }
+        if (edge) { coin_w = w; coin_edge = edge; } else bent = true;
+    }
     const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, false, t[0]); tone(c, true, t[1]);
     static const int most[3] = { 31, 63, 31 }; int32_t own[3], way[2][3];   /* in 2048ths of a step of the screen's colour */
     for (int i = 0; i < 3; i++) { own[i] = (int32_t)(c[i] * most[i] * 2048); for (int k = 0; k < 2; k++) way[k][i] = (int32_t)lrintf((t[k][i] - c[i]) * most[i] * 2048 / 127 * strengths[strength]); }
-    uint16_t *px = (uint16_t *)out; uint8_t *cover = out + 2 * w * w; const int step = (DOME_BEND << 8) / w; const float R = w / 2.0f;
+    uint16_t *px = (uint16_t *)out; uint8_t *cover = out + 2 * w * w; const int step = (n << 8) / w; const float R = w / 2.0f;
     for (int y = 0; y < w; y++) {
-        const int8_t *q = curved + ((y * step + step / 2) >> 8) * DOME_BEND; const float Y = y + 0.5f - R, half = R * R - Y * Y > 0 ? sqrtf(R * R - Y * Y) : 0, inner = (R - 1) * (R - 1) - Y * Y > 0 ? sqrtf((R - 1) * (R - 1) - Y * Y) : 0;
+        const int8_t *q = curved + ((y * step + step / 2) >> 8) * n; const float Y = y + 0.5f - R, half = R * R - Y * Y > 0 ? sqrtf(R * R - Y * Y) : 0, inner = (R - 1) * (R - 1) - Y * Y > 0 ? sqrtf((R - 1) * (R - 1) - Y * Y) : 0;
         const int from = (int)(R - half) - 1, in1 = (int)ceilf(R - inner), in2 = (int)(R + inner) - 1;   /* from in1 to in2 the circle covers all of a pixel */
         for (int x = 0; x < w; x++) {
             uint8_t a = 255; if (x < in1 || x > in2) { const float X = x + 0.5f - R; a = x < from || x > w - 1 - from ? 0 : (uint8_t)(255 * clamp1(R + 0.5f - sqrtf(X * X + Y * Y))); }
             *cover++ = a; if (!a) { *px++ = 0; continue; }
-            const int v = q[(x * step + step / 2) >> 8], n = v < 0 ? -v : v, d = dots[y & 7][x & 7] * 32 + 16; const int32_t *k = way[v > 0];
-            int r = (own[0] + k[0] * n + d) >> 11, g = (own[1] + k[1] * n + d) >> 11, b = (own[2] + k[2] * n + d) >> 11; if (r > 31) r = 31; if (g > 63) g = 63; if (b > 31) b = 31; if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0;
+            const int v = q[(x * step + step / 2) >> 8], far = v < 0 ? -v : v, d = dots[y & 7][x & 7] * 32 + 16; const int32_t *k = way[v > 0];
+            int r = (own[0] + k[0] * far + d) >> 11, g = (own[1] + k[1] * far + d) >> 11, b = (own[2] + k[2] * far + d) >> 11; if (r > 31) r = 31; if (g > 63) g = 63; if (b > 31) b = 31; if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0;
             *px++ = (uint16_t)(r << 11 | g << 5 | b);
         }
     }

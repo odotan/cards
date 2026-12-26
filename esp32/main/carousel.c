@@ -1,0 +1,133 @@
+/* carousel.c: see carousel.h. What is on it lies on the round surface of a drum (Ofir 2026-12-25 10:56: "tilted inwards", "let's say
+   it's 50% at the end of the carousel"; 11:02: Shaded numbers, no drum drawn): each column of a number, or row of a word, is as big and
+   as dark as shared/styles.js carousel says for its angle, so the outer side of a number is smaller. */
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+#include "carousel.h"
+#include "esp_heap_caps.h"
+#include "styles_defaults.h"
+#define FACE_H 34                                           /* the writing's height, flat */
+#define FACES 12
+#define ACROSS 44                                           /* side by side: this high */
+typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px; uint32_t used; } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
+static face faces[FACES]; static uint32_t face_n;
+typedef struct { carousel c; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run; } wheel;
+
+static face *face_room(int w, int h) {                      /* the one longest unused, made to fit */
+    face *f = &faces[0]; for (int i = 1; i < FACES; i++) if (faces[i].used < f->used) f = &faces[i];
+    if (!f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = heap_caps_malloc(w * h, MALLOC_CAP_SPIRAM); }
+    f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return f->px ? f : NULL;
+}
+static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
+    for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
+    if (pic) {
+        face *f = face_room(pic->header.w, pic->header.h); if (!f) return NULL;
+        for (int y = 0; y < f->h; y++) memcpy(f->px + y * f->w, pic->data + y * pic->header.stride, f->w);
+        f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
+    }
+    lv_point_t sz; lv_text_get_size(&sz, t, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    const int w = LV_CLAMP(1, sz.x, 340); face *f = face_room(w, FACE_H); if (!f) return NULL;
+    uint16_t *b = heap_caps_malloc(w * FACE_H * 2, MALLOC_CAP_SPIRAM); if (!b) return NULL; memset(b, 0, w * FACE_H * 2);
+    static lv_draw_buf_t db; lv_draw_buf_init(&db, w, FACE_H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * FACE_H * 2);
+    lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
+    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = &lv_font_montserrat_28; d.text = t;
+    lv_area_t ar = { 0, (FACE_H - sz.y) / 2, w - 1, (FACE_H - sz.y) / 2 + sz.y - 1 };
+    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+    for (int i = 0; i < w * FACE_H; i++) f->px[i] = (uint8_t)(((b[i] >> 5) & 63) * 255 / 63);
+    heap_caps_free(b); snprintf(f->t, sizeof f->t, "%s", t); f->full = 1; f->used = ++face_n; return f;
+}
+static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
+static float ink_at(float a) { float f = LV_CLAMP(0.0f, (STY_CAR_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_CAR_INK_NONE_DEG - STY_CAR_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
+static void lay(wheel *q, const face *f, float deg) {       /* one item on it, turned deg from the front. Along the drum it is squeezed by the turn, across it only by its size there */
+    const bool up = q->c.up; const int r = q->r, len = up ? f->h : f->w, wid = up ? f->w : f->h, A = 2 * r, X = up ? q->w : q->h; const float a0 = deg * 0.0174533f;
+    float fit = LV_MIN(1.0f, (r * q->step * 0.0174533f - 5) * 1.1f / (len * f->full)); if (up) fit = LV_MIN(fit, q->c.wide / (wid * f->full)); fit *= f->full;
+    const float small = fit * size_at(a0), reach = len / 2.0f * small / r, end = LV_MIN(STY_CAR_SEEN_DEG, STY_CAR_INK_NONE_DEG) * 0.0174533f, from = LV_MAX(-end, a0 - reach), to = LV_MIN(end, a0 + reach); if (from >= to) return;
+    const int e = LV_MIN(A, (int)ceilf(r + r * sinf(to)));
+    for (int p = LV_MAX(0, (int)floorf(r + r * sinf(from))); p < e; p++) {
+        const float a = asinf((p + 0.5f) / r - 1), z = fit * size_at(a), dark = ink_at(a);
+        float c0 = (asinf(LV_MAX(-1.0f, p / (float)r - 1)) - a0) * r / small + len / 2.0f, c1 = (asinf(LV_MIN(1.0f, (p + 1) / (float)r - 1)) - a0) * r / small + len / 2.0f; c0 = LV_MAX(0.0f, c0); c1 = LV_MIN((float)len, c1); if (c1 - c0 < 0.05f) continue;
+        const int half = LV_MIN(X / 2, (int)(wid / 2 * z) + 2);
+        for (int x = X / 2 - half; x < X / 2 + half; x++) {
+            float v0 = (x - X / 2) / z + wid / 2, v1 = (x + 1 - X / 2) / z + wid / 2; if (v1 <= 0 || v0 >= wid) continue; v0 = LV_MAX(0.0f, v0); v1 = LV_MIN((float)wid, v1);
+            float sum = 0, all = 0;                         /* the part of the flat item under this pixel */
+            for (int m = (int)v0; m < v1; m++) { float wm = LV_MIN(v1, m + 1.0f) - LV_MAX(v0, (float)m); for (int n = (int)c0; n < c1; n++) { float w = wm * (LV_MIN(c1, n + 1.0f) - LV_MAX(c0, (float)n)); sum += w * f->px[up ? n * f->w + m : m * f->w + n]; all += w; } }
+            uint8_t *o = q->px + (up ? p * q->w + x : x * q->w + p) * 4; if (sum > 0) o[3] = LV_MAX(o[3], (uint8_t)(sum / all * dark));
+        }
+    }
+}
+static int step(const wheel *q, int i, int d) { i += d; if (q->c.loop) return (i % q->c.n + q->c.n) % q->c.n; return LV_CLAMP(0, i, q->c.n - 1); }
+static void line_of(const char *s, int i, char *b, size_t size) {
+    while (i-- > 0 && s) { s = strchr(s, '\n'); if (s) s++; }
+    size_t n = s ? strcspn(s, "\n") : 0; if (n >= size) n = size - 1; if (n) memcpy(b, s, n); b[n] = 0;
+}
+static void paint(wheel *q) {
+    if (!q->px) return;
+    lv_color32_t *p = (lv_color32_t *)q->px, c = lv_color_to_32(q->c.ink, 0); for (int n = 0; n < q->w * q->h; n++) p[n] = c;
+    for (int k = -3; k <= 3 && q->c.n; k++) {
+        if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
+        const float deg = (k + q->off / (float)q->finger) * q->step; if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
+        char b[40] = ""; const lv_image_dsc_t *pic = NULL; const int i = step(q, q->at, k);
+        if (q->c.lines) line_of(q->c.lines, i, b, sizeof b); else q->c.item(q->c.ctx, i, b, sizeof b, &pic);
+        const face *f = pic || b[0] ? face_of(b, pic) : NULL; if (f) lay(q, f, deg);
+    }
+    lv_obj_invalidate(q->cv);
+}
+static void pull(wheel *q, int by) {                        /* by pixels: each whole item it passes comes to the front */
+    q->off += by;
+    while (q->off <= -q->finger / 2) { int n = step(q, q->at, 1); if (n == q->at) { q->off = -q->finger / 2 + 1; q->v = 0; break; } q->at = n; q->off += q->finger; if (q->c.turned) q->c.turned(q->c.ctx, n, false); }
+    while (q->off >= q->finger / 2) { int n = step(q, q->at, -1); if (n == q->at) { q->off = q->finger / 2 - 1; q->v = 0; break; } q->at = n; q->off -= q->finger; if (q->c.turned) q->c.turned(q->c.ctx, n, false); }
+}
+static void stop(wheel *q) { if (q->run) { lv_timer_delete(q->run); q->run = NULL; } q->v = 0; }
+static void run(lv_timer_t *t) {                            /* let go, a long list runs on, then eases onto an item */
+    wheel *q = lv_timer_get_user_data(t); const float dt = LV_CLAMP(1, lv_tick_elaps(q->t), 50) / 1000.0f; q->t = lv_tick_get();
+    if (fabsf(q->v) > STY_CAR_SNAP_SPEED) { q->pos += q->v * dt * q->finger; const int by = (int)q->pos; q->pos -= by; q->v *= expf(-STY_CAR_DRAG * dt); pull(q, by); paint(q); return; }
+    const float to = q->off * (1 - LV_MIN(1.0f, dt * STY_CAR_SETTLE)); q->off = q->off > 0 ? (int)floorf(to) : (int)ceilf(to);
+    if (!q->off) { stop(q); if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); }
+    paint(q);
+}
+static void touch(lv_event_t *e) {
+    wheel *q = lv_event_get_user_data(e); const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+    const int at = q->c.along ? (int)lrintf(q->c.along(q->c.ctx, c == LV_EVENT_PRESSED)) : q->c.up ? p.y : p.x;
+    if (c == LV_EVENT_PRESSED) { q->lost = q->run != NULL; stop(q); q->last = at; q->side = p.x; q->moved = 0; if (!q->c.runs) q->off = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it, so it is no tap */
+    if (c == LV_EVENT_PRESSING) {
+        const int by = at - q->last; if (q->c.up && q->moved < STY_CAR_TAP && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) return;   /* a word's list is also swiped sideways, by its screen */
+        q->last = at; q->moved += LV_ABS(by);
+        const uint32_t ms = lv_tick_elaps(q->t); if (q->c.runs && ms >= 8) { q->v = 0.5f * q->v + 0.5f * by * 1000.0f / ms / q->finger; q->t = lv_tick_get(); }
+        pull(q, by); paint(q); return;
+    }
+    if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
+        lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
+        q->at = step(q, q->at, LV_CLAMP(q->c.five ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five ? 2 : 1));
+        if (q->at != was && q->c.runs) q->off = LV_CLAMP(-2, q->at - was, 2) * q->finger;
+        if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false);
+    }
+    if (q->c.runs) {
+        if (lv_tick_elaps(q->t) > 80 || q->moved < STY_CAR_TAP) q->v = 0;
+        q->v = LV_CLAMP(-STY_CAR_FASTEST, q->v, STY_CAR_FASTEST); q->pos = 0; q->t = lv_tick_get(); if (!q->run) q->run = lv_timer_create(run, 16, q);
+        return;
+    }
+    q->off = 0; if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); paint(q);
+}
+static void gone(lv_event_t *e) { wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); lv_free(q); }
+lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
+    wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->r = c->five ? STY_CAR_FIVE_R : STY_CAR_R; q->finger = c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER; q->step = c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
+    q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
+    q->px = heap_caps_malloc(q->w * q->h * 4, MALLOC_CAP_SPIRAM);
+    lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */
+    lv_obj_remove_style_all(o); lv_obj_set_size(o, q->w + 2 * more, q->h); lv_obj_set_pos(o, cx - q->w / 2 - more, cy - q->h / 2);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 2);
+    if (q->px) {
+        q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_ARGB8888); lv_obj_set_pos(q->cv, more, 0); lv_obj_remove_flag(q->cv, LV_OBJ_FLAG_CLICKABLE);
+    }
+    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
+    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, touch, on[k], q);
+    lv_obj_add_event_cb(o, gone, LV_EVENT_DELETE, q); lv_obj_set_user_data(o, q);
+    paint(q); return o;
+}
+void carousel_set(lv_obj_t *o, int at) { wheel *q = lv_obj_get_user_data(o); if (!q->run) q->at = LV_CLAMP(0, at, q->c.n - 1); paint(q); }
+void carousel_fill(lv_obj_t *o, const char *lines, int at) {
+    wheel *q = lv_obj_get_user_data(o); stop(q); q->off = 0; q->c.lines = lines; q->c.n = lines[0] ? 1 : 0; for (const char *s = lines; *s; s++) q->c.n += *s == '\n'; q->at = LV_CLAMP(0, at, LV_MAX(0, q->c.n - 1)); paint(q);
+}
+int carousel_at(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->at; }
+void carousel_line(lv_obj_t *o, char *b, size_t size) { wheel *q = lv_obj_get_user_data(o); line_of(q->c.lines, q->at, b, size); }

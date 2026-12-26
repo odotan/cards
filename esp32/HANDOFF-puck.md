@@ -1,11 +1,11 @@
-# Puck firmware: handoff (2026-12-26, after v1.1.422)
+# Puck firmware: handoff (2026-12-26, after v1.1.423)
 
 For the next session that works on the puck (Guition JC3636W518, round ESP32-S3, 360x360, CST816 single touch).
 Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-state.md (memory) for history.
 
 ## Where things stand
-- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.422, one commit, web + esp32/,
-  release/puck-v1.1.422.bin, sha256 b7ebb146849e9f1d0c14590abe31ab8355740aa64cde9b8f3c942a264ceda370.
+- Line: 1.1 (Ofir reverted from 1.2 at 07:04). Latest build v1.1.423, one commit, web + esp32/,
+  release/puck-v1.1.423.bin, sha256 5a1dcbe8d611cd605a787b01c3967729499fac6a54fcc6f1b36c425f6b4f6738.
 - The paused 1.2 work is in snapshot-1.2.23/ and fresh/ (also on the app repo's branch rebuild-1.2). Don't build it.
 - Source of truth for the puck: this folder. old-1.1/ holds 1.1.343-9's ui.c and styles header, for comparison.
 
@@ -33,6 +33,11 @@ Task ud0a04d4abd47111d97de48cc6c240f8c. Read this, then /channel_private/puck-st
 - Every build: a line at the top of the Claude Doc "Puck downloads" (project 5bc8b439-63da-463a-842b-6914faa0b021,
   body node 5cbc31ca-de54, now rev 32; insert before the newest listItem, find its id by reading the doc), and the
   .bin path + sha in the report (the coordinator attaches the file; this thread hit its attachment limit).
+
+## What 1.1.423 changed
+- Dome on: shared/settings.js dome 3, screen_edge 625 and coin_edge 1250 (hundredths of a per cent of the width, no marble for the two yet). main/dome.c, js/circle-dome.js. Pictures: tests/host/render11/ed.c, puck12/dome-screens.mjs.
+- One carousel: main/carousel.c/.h (carousel_make, carousel_set, carousel_fill) and js/carousel.js (window.CAROUSEL), numbers in shared/styles.js carousel; five: true keeps five in view, for the word lists. lv_roller, drum_*, word_window and the web's word_wheel are gone. Tests: car.c, car2.c, puck12/carousels.mjs.
+- main/circles.c/.h and shared/styles.js map: where the circles of the coming map settle; not built in yet.
 
 ## What 1.1.422 changed
 - An arc always reaches the rim: dome_edge() and bottom_arc.edge_px are gone; web toRim() clips a pixel past the circle. outer_circle.line_px is the web's line round the 10 times circle.

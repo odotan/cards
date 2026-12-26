@@ -1,0 +1,1 @@
+const H=require('./h.cjs');const o=[];for(const ch of [[],['jacket'],['shirt'],['shirt','jacket','tie']]){const h=H(900,5);h.step(20000);for(const c of ch)h.check(c);h.step(1500);h.press('Lift the hat');h.step(1500);o.push(h.snap());h.step(5000);h.press('Chat');h.step(2900);o.push(h.snap())}H.sheet(o,4,'z.png',480);

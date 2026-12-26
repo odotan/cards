@@ -173,38 +173,40 @@ window.SHARED_STYLES = {
   "step_deg": 90,
   "note": "Ofir 2026-12-25 09:39: nothing opens the old square pages. Longer reading, like Why it is safe, is pages on the carousel: a swipe sideways turns to the next, on a drum of radius turn, with a dot for each. top, bottom (bottom_marbles where a page has a marble) and width are parts of the circle's radius; the writing shrinks to smallest of its size at most when a page is long. Web only"
  },
- "wheel": {
+ "carousel": {
   "radius": 0.2778,
   "step_deg": 55,
-  "unit_ink": 0.8,
-  "rows": { "wheel_x": 0, "words_x": -0.3389, "first_y": -0.5556, "step_y": 0.3222 },
-  "words_right": 0.3278,
   "seen_deg": 80,
   "end_size": 0.5,
   "size_curve": 1.6,
   "ink_full_deg": 40,
   "ink_none_deg": 70,
   "px": 30,
-  "note": "Every wheel of numbers or words (Ofir 2026-12-25 10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'in the 70 the zero should be shrunk', 'the more to the center you are, the more you are close to your actual size... let's say it's 50% at the end of the carousel'; 11:02, of the two previews: 'the left one, definitely', Shaded numbers: no drum is drawn, only what is written on it). A drum of radius (in parts of the radius of a circle that fits the screen; 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), 'seconds' starting words_right of its middle, unit_ink dark. The Screensaver's rows: the wheels' middle wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x; on the puck the first row is first_y from the middle and the rest step_y apart. The drum has its numbers step_deg apart, seen seen_deg to each side. Every column of a number lies on it at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as high, and has all of the writing's colour up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:53: 'expand the shading so that we see some of the number... if there's two digits like 40 in the front and then 50, so we should see the 5 and maybe even half of the 0'; it was 20 and 52 since 11:04). A number too long for its place is a little smaller. A wheel of words is the same, turning up and down, with its own shading in word_wheel, as its neighbours stand closer"
+  "pic": 0.18,
+  "finger": 50,
+  "tap": 8,
+  "five": { "radius": 0.3889, "step_deg": 27.5, "finger": 32 },
+  "runs": { "drag": 2.2, "snap_speed": 2.5, "settle": 14, "fastest": 45 },
+  "unit_ink": 0.8,
+  "words_right": 0.3278,
+  "rows": { "wheel_x": 0, "words_x": -0.3389, "first_y": -0.5556, "step_y": 0.3222 },
+  "word": { "y": -0.2, "wide": 1.3, "line_y": -0.63, "line_w": 1.3, "line_px": 15 },
+  "note": "The one carousel, the one of Settings > Screensaver (Ofir 2026-12-26 03:57: 'let's make the screensaver carousel that we have a component. And you always use that same component', 'same shading and everything'). js/carousel.js draws and turns it on the web and puck-firmware/main/carousel.c on the puck; nothing else draws one. Its items are numbers, words or pictures, side by side or, for words, one above another (up). How it looks: a drum of radius, as part of the radius of the circle that fits the screen (Ofir 2026-12-25 11:02: 'maybe we can make this the diameter of that wheel of the carousel tighter'), that is not drawn itself: only what is written on it is (11:02: 'the left one, definitely', Shaded numbers). Items are step_deg apart, seen seen_deg to each side. Every column of a number (row of a word) lies on the drum at its own angle t, n being t over seen_deg: it is 1 - (1 - end_size) * n to the size_curve as big (10:56: 'tilted inwards... as if it's sitting on a vertical surface pointing 3D away from me', 'let's say it's 50% at the end of the carousel'), and has all of the writing's color up to ink_full_deg, fading softly (f * f * (3 - 2 * f)) to nothing at ink_none_deg (11:53: 'expand the shading so that we see some of the number... if there's two digits like 40 in the front and then 50, so we should see the 5 and maybe even half of the 0'). px: the writing in front, on a circle of 390 (28 on the puck's 360); pic: a picture's height in front, a part of the circle's radius. One too long for its place is a little smaller. How it turns: it follows the finger, finger px (of 390; 50 on the puck too) from one item to the next, and lets go onto the nearest; a tap (moved less than tap px) on one at the side brings it in front. A long list of words runs on after a flick: runs, slowing by drag until under snap_speed items a second, then easing onto one. five: for a long list of words to look through, as the puck's when typing your words: five in view on a wider drum, half as far apart, and everything else the same. rows: the Screensaver's: the middle of the carousels wheel_x right of the circle's (11:09: 'it's not centered now. So let's put the seconds back'), the words ending at words_x, on the puck the first row first_y from the middle and the rest step_y apart. words_right, unit_ink: 'seconds' beside it. word: changing a word of the poem: y, its place from the middle; wide, the room for a word; the line it stands in above it at line_y"
  },
- "word_wheel": {
-  "step_deg": 38,
-  "y": -0.2,
-  "step": 44,
-  "big": 28,
-  "side": 20,
-  "wide": 1.3,
-  "last_deg": 86,
-  "ink_full_deg": 20,
-  "ink_none_deg": 52,
-  "drag": 2.2,
-  "snap_speed": 2.5,
-  "settle": 12,
-  "fastest": 45,
-  "line_y": -0.63,
-  "line_w": 1.3,
-  "line_px": 15,
-  "note": "Ofir 2026-12-25 09:38: changing a word of the poem stays in the circle. Web only for now: the puck's is its own roller. The words that fit turn up and down on the drum of wheel, step_deg apart so that the words above and below can still be read, the one in front at y of the circle's radius from the middle. step, big, side and line_px are for a circle of 390 px. A flick runs on, slowing by drag, until under snap_speed words a second; then it eases onto a word"
+ "map": {
+  "sizes": { "small": [0.4, 0.267], "medium": [0.48, 0.36], "large": [0.58, 0.46] },
+  "least": 0.267,
+  "arc": { "r": 1.39, "peek": 0.42 },
+  "fall": { "time": 0.5, "bounce": 0.25, "gap": 0.014, "apart": 0.08, "enter": 0.62, "calm": [1, 3], "calm_at": 0.8, "most": 3, "steps": 240, "rounds": 12 },
+  "move_ms": 1600,
+  "edge_ms": 400,
+  "drop_ms": 950,
+  "cover": 1.1,
+  "cover_back": 1.6,
+  "push": 2.04,
+  "out": [0.08, 0.04],
+  "finger": { "start": 0.06, "go": 0.33, "back": 0.25, "flick": 1.1, "flick_back": 0.6 },
+  "note": "The map of circles (Ofir 2026-12-26 02:43 to 04:03; puck-firmware/docs/circles-map-build.md). Lengths are parts of the circle's radius, from its middle. A screen's circles that open the next screens peek in from the edge (shared/menu.js edge, their weight), the rest lie inside it. sizes: an edge circle's radius and how far it peeks in, for Settings > Circle size, both times its weight, never less than least in. arc: the circle the screen was opened from, on the side where it stands ('back to where it really is', 03:32). fall: how they find their places, always the same ones: gravity for a fall of time seconds across the glass, one after another, apart seconds between two, gap left between them, enter radians left or right of the top, calm the drag before and after calm_at. A tapped circle grows from its place until it is cover, a little past the glass, in move_ms, and the old screen moves and grows with it ('1.6 seconds', 03:02); going back, the arc's circle grows to cover_back and pushes the screen out by push. Only then ('then we have like a short animation', 03:14) the arc and the edge circles push in, out[0] and out[1] from outside the glass, in edge_ms, and the circles inside drop in within drop_ms. finger: a drag starts after start; past go of the way (back for Back), or with a flick faster than flick ways a second, it finishes by itself"
  },
  "picker": {
   "frame": "none",
@@ -232,7 +234,8 @@ window.SHARED_STYLES = {
  "dome": {
   "glass": { "from": 0.82, "shine": 0.92, "width": 0.035 },
   "marble": { "from": 0.5, "shine": 0.8, "width": 0.1 },
-  "coin": { "from": 0.5, "shine": 0.8, "width": 0.1 },
+  "code_clear": 0.01,
+  "code_soft": 0.05,
   "steep": 0.97,
   "light": [-0.6, -0.8],
   "tight": 5,
@@ -244,7 +247,7 @@ window.SHARED_STYLES = {
   "rich": 0.35,
   "least": 0.07,
   "warm": 0.7,
-  "note": "Every circle shaded so that it looks curved, like a pin badge: the round screen round its rim (glass), each marble (marble) and each coin (coin: he wants its edge narrower, 03:39, not settled yet) (Ofir 2026-12-26 02:54, 03:09; puck-firmware/docs/dome-build.md). The shade is always the circle's own color, lighter toward the light and deeper away from it, never black over it, which looked hollow on light screens (03:05). Lengths are parts of the radius. from: where the curve starts, for the glass outside the corners of an address's QR code (0.81); shine, width: the highlight's ring; steep: how far round the curve goes at the rim; light: where it comes from; tight: how short the highlight is; strengths: for Display > Dome 0 to 3. The two tones, in OKLab lightness: up, down (the second part grows with the color's own lightness); top: no color gets lighter, and deeper: how much of what is missing there goes to its deep tone; rich, least: how much color a deep tone keeps; warm: how far it leans toward its strongest part. Off is the soft shade marbles had before. Not over a code that fills the screen, and not with Flat look"
+  "note": "Every circle shaded so that it looks curved, like a pin badge: the round screen round its rim (glass), each marble (marble) and each coin. The edges of the screen and of the coins are settings (shared/settings.js screen_edge, coin_edge), a share e of the width: from is 1 - 2e, and the highlight keeps its place in the edge, with q = 2e / (1 - from): shine 1 - (1 - shine) q, width times q, from glass for the screen and from marble for a coin. Where an edge is so wide that it would reach an address's code, it fades out in a band of code_soft round it, code_clear away (Ofir 2026-12-26 02:54, 03:09; puck-firmware/docs/dome-build.md). The shade is always the circle's own color, lighter toward the light and deeper away from it, never black over it, which looked hollow on light screens (03:05). Lengths are parts of the radius. from: where the curve starts, for the glass outside the corners of an address's QR code (0.81); shine, width: the highlight's ring; steep: how far round the curve goes at the rim; light: where it comes from; tight: how short the highlight is; strengths: for Display > Dome 0 to 3. The two tones, in OKLab lightness: up, down (the second part grows with the color's own lightness); top: no color gets lighter, and deeper: how much of what is missing there goes to its deep tone; rich, least: how much color a deep tone keeps; warm: how far it leans toward its strongest part. Off is the soft shade marbles had before. Not over a code that fills the screen, and not with Flat look"
  },
  "icons": {
   "style": "plain line",
