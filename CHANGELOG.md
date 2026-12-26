@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.455 (2026-12-26)
+
+The words on the buttons of the signing page are as large as the rest of it.
+
 ## v1.1.454 (2026-12-26)
 
 Getting ready for a puck that updates itself: its versions will be signed.
