@@ -588,23 +588,24 @@ window.SHARED_MENU = {
     },
     {
      "id": "light",
-     "label": "Light",
+     "label": "Dark mode",
      "look": [
       "Citrus",
       true
      ],
      "r": 46,
      "on": [
+      "web",
       "puck"
      ],
      "toggle": {
       "key": "light",
       "names": [
-       "Off",
-       "On"
+       "On",
+       "Off"
       ]
      },
-     "about": "Dark is as it was. Light: the two colors of every circle change places (Ofir 2026-12-26 06:21: 'maybe like a dark mode switch'; 'they should just be the inverses of each other'; 08:43: 'let's build both')"
+     "about": "Dark mode is on to start with. Off, the two colors of every circle change places (Ofir 2026-12-26 06:21: 'maybe like a dark mode switch'; 'they should just be the inverses of each other'; 09:16: 'we need a dark mode switch, remember?'). It saves light in shared/settings.js: 0 is dark, 1 is light, so the first name is the one for dark"
     },
     {
      "id": "display",

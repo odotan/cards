@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.433 (2026-12-26)
+
+Dark mode has a switch (Ofir 09:16: "let's add to that also a night mode, a dark mode"). Web app; the puck gets the same switch in its next build.
+
+- In his show, a second switch stands beside the one for the lights, with a moon: Dark mode. Both come up and are tapped in the same way. He goes on dancing while the colors change.
+- Settings has the same switch, Dark mode, on to start with. It is one setting, so the two always agree, and it is kept.
+- With dark mode off, the two colors of every circle change places, and so do those of the big circle outside. They pass softly from one to the other. Coins keep their own colors, and the rim stays dark.
+- A page with a code to scan is always dark on light, in both modes, so every scanner can read it.
+
 ## v1.1.432 (2026-12-26)
 
 The words of a phrase line up, and can be copied, and the round screen has a rim like the puck's. Web app; the puck gets the lined-up words in its next build.
