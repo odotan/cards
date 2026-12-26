@@ -54,6 +54,7 @@
   /* Only his eyes to start with since 1.1.426 (Ofir 2026-12-26 07:05). Who still has exactly what 1.1.424 or 1.1.425 started with, eyebrows and a mouth and nothing else, gets that once too */
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (!(+had('face_v') >= 426)) { if (FACE_KEYS.every(q => had(q) !== null && (+had(q) > 0) === (q === 'brow' || q === 'mouth'))) ['smile', ...FACE_KEYS].forEach(q => localStorage.removeItem(P + q)); localStorage.setItem(P + 'face_v', '426'); } } catch (e) {}
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (['smile', ...FACE_KEYS].some(q => had(q) !== null)) { FACE_KEYS.forEach(q => { if (had(q) === null) putSet(q, 0); }); if (had('smile') === '1' || +had('mouth') > 1) putSet('mouth', 1); localStorage.removeItem(P + 'smile'); } } catch (e) {}
+  try { const P = 'phraseToSeed.set.', old = ['earphones', 'earbuds'], in_ear = old.some(q => localStorage.getItem(P + q) === '1'); if (in_ear) putSet('headphones', 1); for (const q of [...old, 'shirt', 'jacket']) localStorage.removeItem(P + q); } catch (e) {}   // v1.1.430 (Ofir 2026-12-26 09:02): only the parts of his settled look; who had something in his ears gets the headphones
   const toggleWord = t => t.names[getSet(t.key) === 1 ? 1 : 0];
   function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); mapAgain(); }
   // v1.1.419 (Ofir 2026-12-26 03:03): a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
@@ -97,40 +98,56 @@
      the screensaver is his show, js/circle-show.js, over the screen that is up, which stays as it is under it. A tap on his eyes on Home starts it where he puts his
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
   let play = null;
-  const stage = document.createElement('canvas'), MIDDLE = new Set(MENU.middle.pages);
-  const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && cur && !cur.fields && !cur.editor && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
-  const nightOf = p => { const l = c => { const q = hx(c); return .3 * q[0] + .59 * q[1] + .11 * q[2]; }; return l(p[0]) <= l(p[1]) ? [p[0], p[1]] : [p[1], p[0]]; };   // always on the darker of the screen's two colors: his eyes are a light ball with a dark pupil (Ofir 09:22)
+  const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
   let lock = null, locked = false;   // while the lights are kept on, the phone doesn't go dark either
   const awake = on => { if (on === locked || !navigator.wakeLock) return; locked = on; if (on) navigator.wakeLock.request('screen').then(q => { if (locked) lock = q; else q.release(); }).catch(() => {}); else if (lock) { lock.release().catch(() => {}); lock = null; } };
+  const lightPage = p => { const l = c => { const q = hx(c); return .3 * q[0] + .59 * q[1] + .11 * q[2]; }; return l(p[0]) > l(p[1]); };
+  /* v1.1.430 (Ofir 2026-12-26 09:07: "the light eyes that I see should just be the eyes, and maybe all the circles around him should like phase out, and basically, yeah, and the eyes should
+     turn to the screensaver view"): the eyes on the screen are the eyes of the show. They stay where they are while all the rest fades into the page, which keeps its color, and only then move
+     slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
-    const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), P = window.CIRCLE_SHOW({ pair: nightOf(pairOf(tints[stack.length - 1])), fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } });
-    play = { ...P, a: 0, end: false, rounds: 0 }; P.show.rest(); P.light.idle = idle;
-    if (from) { P.show.goTo(P.show.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else P.show.begin();
+    const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = pairOf(tints[stack.length - 1]), day = lightPage(p);
+    const P = window.CIRCLE_SHOW({ pair: day ? [p[1], p[0]] : [p[0], p[1]], day, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } }), S = P.show;
+    const R = D / 2, own = !!(cur.eyes || cur.mood), at = own ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
+    play = { ...P, day, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null };
+    S.light(day, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else S.begin();
+    S.settled(); S.step(1 / 60); const v = own ? him.p : HE.REST; S.take({ px: own ? him.p.px : gaze.x, py: own ? him.p.py : gaze.y, pr: v.pr });
   }
-  const showEnd = () => { if (play) play.end = true; idle = asleep = 0; };
+  const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
   function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; dimmed, the light and the switch; lit, it ends the show
     const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
     if (at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u)) { light.keep(!light.kept); light.offer = true; light.idle = light.kept ? 3.5 : 0; show.nod(); show.glance(0, 120); return; }
     if (light.touch() === 'offer') show.glance(0, 120); else showEnd();
   }
   function showStep(raw) {
-    const { show, light, lamp } = play; if (film || !visible()) play.end = true;
-    play.a = Math.max(0, Math.min(1, play.a + raw / (play.end ? -.25 : .4))); awake(!play.end && light.kept); if (play.end && !play.a) { play = null; return; }
-    light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } lamp.step(Math.min(.05, raw));
-    if (!play.end && !light.playing && light.level < 2) { showEnd(); return; } asleep = play.end ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
+    const { show, light, lamp } = play; if (film || !visible() || !cur) { play = null; awake(false); return; }
+    if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = gaze.x = v.px; look.y = look.ty = him.p.py = gaze.y = v.py; } play = null; awake(false); return; } }
+    else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
+    awake(!play.out && light.kept); light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } lamp.step(Math.min(.05, raw));
+    if (!play.out && !light.playing && light.level < 2) { showEnd(); return; } asleep = play.out ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
   }
-  function showDraw(cx, cy, R) {
-    if (!play || dimNow > .8 && asleep === 3) return; const n = Math.max(1, Math.round(2 * R * DPR * uz)); if (stage.width !== n) stage.width = stage.height = n;
-    const g = stage.getContext('2d'); play.show.draw(g, n); x.save(); x.globalAlpha = play.a; x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R); x.restore();
+  function showGround(n) {   // the page alone, as this screen has it, with nothing on it
+    if (play.ground && play.ground.width === n) return play.ground; const c = play.ground = canvas(), was = x, g0 = circGrad, glass = GLASS, own = pairOf(tints[stack.length - 1])[0]; c.width = c.height = n; x = c.getContext('2d');
+    try { const q = n / D; x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.fillStyle = pageFill(W / 2, H / 2, D / 2, own); x.fill(); ground(W / 2, H / 2, D / 2, own); } finally { x = was; circGrad = g0; GLASS = glass; } return c;
   }
-  function lampDraw(cx, cy, R) { if (!play) return; x.save(); x.globalAlpha = play.a; x.translate(cx, cy); x.scale(R / 180, R / 180); play.lamp.draw(x); x.restore(); }   // over the dimming
+  function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
+    const n = Math.max(1, Math.round(2 * R * DPR * uz)), S = play.show, [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2];
+    const page = g => { const m = g.getTransform().inverse(), P = (a, b) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f], r = n / 2, s = Math.hypot(m.a, m.b), q = g.createRadialGradient(...P(r * .75, r * .65), r * .05 * s, ...P(r, r), r * s); tones(dark).forEach((v, i) => q.addColorStop(i, v)); return q; };
+    x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
+    if (asleep === 3 && dimNow > .8) { x.globalAlpha = a0; return; }
+    if (stage.width !== n) stage.width = stage.height = n; S.draw(stage.getContext('2d'), n, { page, place: u < 1 ? { x: X - now[0] * k0, y: Y - now[1] * k0, k: k0 } : null }); x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
+    if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + X * q, cy + Y * q, e * q, { ...HE.REST, ...S.pose }, {}, ink, dark, circGrad); }   // his eyes never fade: they are the same ones all the way
+    x.globalAlpha = a0;
+  }
+  function lampDraw(cx, cy, R) { if (!play) return; x.save(); x.globalAlpha = play.f; x.translate(cx, cy); x.scale(R / 180, R / 180); play.lamp.draw(x); x.restore(); }   // over the dimming
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   const saverG = () => saver !== 2 ? 1 : Math.max(0, Math.min(1, (saverT * 1000 - SA.slow_ms) / SA.sink_ramp_ms));   // how much of gravity there is
   let idle = 0, asleep = 0, wokeAt = 0, held = false, waking = false;   // held: the light came back and the screensaver goes on; waking: the press going on now only wakes
   // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
-    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.end) {
+    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.out) {
       if (!press && !(e.type === 'wheel') && play.light.level === 0) return; if (e && e.type === 'pointerdown') waking = true; if (press) wokeAt = performance.now();
       if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); } if (e && e.type !== 'pointerup') showTouch(press ? e : null); return;
     }
@@ -871,8 +888,8 @@
     const key = JSON.stringify([id, mapR(), k(), getSet('circle_size'), capsOn(), title, foot, dots, s.eyes && [h, worn], list.map(q => [q.label, q.note, q.edge, q.size, q.above])]); if (lays.has(key)) return lays.get(key);
     const coins = list.filter(q => q.coin), items = list.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, least: insideWords(q).least, most: MAX_R * e });
     const him = at => {   // in the middle of Home, as big as the circles leave room for, with all of him
-      const F = ST.face, up = HE.top(h) + (worn.includes('headphones') ? HE.CL.crown : 0), chest = worn.some(q => !['headphones', 'earbuds'].includes(q));
-      for (const all of chest ? [1, 0] : [0]) for (let r = Math.min(MAP.M.eyes, worn.length ? F.eye_px * e : 1); r >= .05; r -= .006) { const a = up * r, b = HE.bottom(h) * r + (all ? (HE.CL.gap + 4.35 * HE.CL.px) * e : 0), q = MAP.room(at, 2 * (F.apart + 1) * r, a + b, .05); if (q) return { x: q[0], y: q[1] + (a - b) / 2, e: r }; }   // with his clothes, and if there is no room for them, they stay behind the circles
+      const F = ST.face, up = HE.up(h, worn), low = HE.down(h, worn);
+      for (let r = Math.min(MAP.M.eyes, worn.length ? F.eye_px * e : 1); r >= .05; r -= .006) { const a = up * r, b = low * r, q = MAP.room(at, 2 * HE.out(worn) * r, a + b, .05); if (q) return { x: q[0], y: q[1] + (a - b) / 2, e: r }; }
       return null;
     };
     const words = at => {   // the screen's name, a line under it and the palette's dots, together as near the middle and as big as there is room for
@@ -1148,17 +1165,16 @@
   const him_at = h => HE.place(h, him_k(), !!cur.checks || stack.length === 1);   // he wears his things on the first screen and on the Face page
   function him_spot(cx, top, h) { if (cur.map && lay && lay.head) return { x: cx + lay.head.x * D / 2, y: top + (1 + lay.head.y) * D / 2, e: lay.head.e * D / 2 }; const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
   function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
-    const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), kk = him_k(), at = him_spot(cx, top, h), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
-    x.globalAlpha = a0 * (1 - him.open * 2); HE.dress(x, at.x, at.y + HE.bottom(h) * at.e + HE.CL.gap * kk, HE.CL.px * kk, on, ink, dark, circGrad, at.y, at.e, h); x.globalAlpha = a0;
+    const on = HE.wears(); if (!on.length || him.open > .5) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
+    x.globalAlpha = a0 * (1 - him.open * 2); HE.dressed(x, at.x, at.y, at.e, on, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
   }
   // a page of check boxes: shared/styles.js checks, its rows from shared/menu.js. More rows than fit scroll up under him
   const CK = window.SHARED_STYLES.checks, roll = { y: 0, v: 0, held: false };
   const rollMax = () => Math.max(0, Math.ceil(cur.checks.length / CK.cols) - CK.show) * CK.row * D / 2;
   function checkAt(i) { const R = D / 2, row = Math.floor(i / CK.cols), col = i % CK.cols; return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + row * CK.row) * R - roll.y, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
   const checkSeen = q => q.y > H / 2 + (ARC.top + .03) * D / 2 ? 0 : Math.max(0, Math.min(1, 1.6 + (q.y - H / 2 - CK.y * D / 2) / (q.h * .6)));   // a row fades out before it reaches him
-  function checkFlip(c) {   // of a group, only one is checked at a time
-    const on = getSet(c.key) !== 1; if (on && c.group) for (const o of cur.checks) if (o !== c && o.group === c.group && getSet(o.key) === 1) putSet(o.key, 0);
-    putSet(c.key, on ? 1 : 0); faceKeep(); paintHits(); say(c.label + (on ? ' on' : ' off'));
+  function checkFlip(c) {
+    const on = getSet(c.key) !== 1; putSet(c.key, on ? 1 : 0); faceKeep(); paintHits(); say(c.label + (on ? ' on' : ' off'));
   }
   function rollStep() {   // glides on after a finger, and comes back from past either end
     if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
@@ -1181,8 +1197,8 @@
   };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   function wholeHim(X, Y, e, a, s, front) {   // all of him that isn't in an arc, his clothes behind his eyes and the rest on them, while his eyes go there or come from there. s: this circle's size to the one it is measured in
-    const h = HE.has(), worn = HE.wears(), kk = k() / s, [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
-    if (front) { const t = Math.max(eyeSleep, blinkNow()), p = pose('rest', t); p.px = gaze.x; p.py = gaze.y; HE.draw(x, X, Y, e, p, h, ink, dark, circGrad); } else if (worn.length) HE.dress(x, X, Y + HE.bottom(h) * e + HE.CL.gap * kk, HE.CL.px * kk, worn, ink, dark, circGrad, Y, e, h); x.globalAlpha = a0;
+    const h = HE.has(), worn = HE.wears(), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
+    if (front) { const t = Math.max(eyeSleep, blinkNow()), p = pose('rest', t); p.px = gaze.x; p.py = gaze.y; HE.draw(x, X, Y, e, p, h, ink, dark, circGrad); } else if (worn.length) HE.dressed(x, X, Y, e, worn, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
   }
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
@@ -1233,14 +1249,14 @@
     const gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === 1 && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Math.pow(film.uz, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     x.setTransform(DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py));
     if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
-    drawScreen(cx, cy, R); showDraw(cx, cy, R);
+    drawScreen(cx, cy, R);
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
   function drawScreen(cx, cy, R) {   // the screen up now, in its circle
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (busy()) shadow = 0; else if (GLOSS) { shadow += (1 - shadow) * near(8); x.shadowColor = '#1c2840' + hex2(102 * shadow); x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
-    if (intro < 1 || (play && play.a >= 1)) return; x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
+    if (intro < 1) return; x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (play) showDraw(cx, cy, R); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
   }
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
     const top = cy - R; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1310,7 +1326,7 @@
     const top = cy - R;
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
-    if (cur.eyes || cur.mood) {
+    if ((cur.eyes || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
       x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1;
     }
   }

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.430 (2026-12-26)
+
+The eyes you see are the eyes of the show. And his new look is the only one there is, on Home, on Face and in the show. Web app; the puck gets both in its next build.
+
+- When the screensaver starts, his eyes stay where they are. The circles, arcs and words fade into the page, which keeps its color, and only then do the eyes move slowly to the middle and begin (Ofir 09:07: "he shouldn't slide up from below"). A tap takes them back to their place, and the circles fade in around him. On a screen without his eyes they fade in at the top.
+- One drawing of him: a small bow tie, a plain hat, the squarish headphones, a round nose and short lashes, all in simple lines with no dark edges. The jacket, shirt, earphones and earbuds are gone; who had something in his ears gets the headphones (09:02).
+- Settings > Display > Face has a Hat (09:02: "he has no hat, no setting for a hat"). All of it is off to start with, as before: only his eyes.
+- His mouth is a little further from his nose, 10% more room (09:09), and the bow tie makes way when he opens it wide.
+- The hat sits a little over the headphones (09:11).
+
 ## v1.1.429 (2026-12-26)
 
 He dances. The screensaver is his own show now, in the web app; the puck gets it in its next build.
