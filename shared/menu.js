@@ -58,9 +58,8 @@ window.SHARED_MENU = {
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
-  "about": "Where the web app is (Ofir 2026-12-26 10:31: 'let's put it on puck dot any dot network'; 10:32: 'either one is the official domain'). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
-  "address": "puck.any.network",
-  "code": "https://odotan.github.io/cards/",
+  "about": "Where the web app is (Ofir 2026-12-26 10:31: 'let's put it on puck dot any dot network'; 10:32: 'either one is the official domain'; 14:37: he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
+  "address": "jonemo.com",
   "create": "#create",
   "phone": { "scan": "Scan this to make it on your phone", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
  },

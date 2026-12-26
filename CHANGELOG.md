@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.448 (2026-12-26)
+
+The app lives at jonemo.com.
+
+- **Its own address** (Ofir 2026-12-26 14:37): https://jonemo.com opens the app, and www.jonemo.com, johnemo.com and www.johnemo.com lead there. The old address, odotan.github.io/cards, forwards to the new one, with whatever stood after it. The file CNAME tells GitHub the name.
+- A browser keeps what an app saves for each address by itself, so colors, settings and a saved watch key start fresh at the new one, and a copy on a phone's home screen has to be added again from there. A wallet is not kept by the app, so nothing of one is lost.
+- The pictures and texts of a shared link name the new address, and so does the one place that says where the app is (shared/menu.js, app). The puck's code for On my phone takes it from there in the puck's next file; until then its code leads to the old address, which forwards.
+
 ## v1.1.447 (2026-12-26)
 
 A new file for the puck, with everything the web app got since 1.1.442. The web app itself looks the same.

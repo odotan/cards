@@ -31,7 +31,7 @@ You need a computer with Chrome or Edge, and a USB-C data cable.
 This replaces the AIDA64 screen software the board came with. To go back to it, flash the seller's own
 file from their zip (`9-Burn/Burn files/JC3636W518_2.0firmware.bin`) the same way, at `0x0`.
 
-**Easiest: the puck's own update page.** Open https://odotan.github.io/cards/esp32/flash/ in Chrome or Edge on a
+**Easiest: the puck's own update page.** Open https://jonemo.com/esp32/flash/ in Chrome or Edge on a
 computer, plug the puck in with its USB-C cable, and click **Connect the puck**, then **Put the newest on the puck**.
 The page reads the newest version from `release/latest.json`, checks the file's SHA-256 before writing anything, and
 keeps the puck's settings and a kept seed. Turn on **Update by itself** and, while the page stays open, every new
