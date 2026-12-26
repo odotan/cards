@@ -1,7 +1,7 @@
-# Jonemo's software: handoff (2026-12-26, 20:55, after v1.1.470)
+# Jonemo's software: handoff (2026-12-26, 22:10, after v1.1.474)
 
 NOW (everything further down is history, older numbers and paths in it no longer hold)
-- Live: web 1.1.470, big and small Jonemo 1.1.469. One counter for all three; the next number is 1.1.471.
+- Live: web, big and small Jonemo 1.1.474. One counter for all three; the next number is 1.1.475. Next in: spin-tray/port (#20) with its text-page.patch, then the web recorder.
 - One source: this folder for both boards (main/, boards.c tells them apart; sdkconfig.defaults.esp32c3 and partitions for the small one), shared/ of the web app for menus, styles, settings and the guide.
 - Build: big `A=/mnt/project-files/phrase-to-seed IDF_PYTHON_CHECK_CONSTRAINTS=no bash /home/user/lb11.sh`, small `bash /home/user/small.sh`, after `bash /home/user/gen.sh` when shared files changed. A changed sdkconfig default must also go into the build folder's sdkconfig.
 - Release: relj.py V "big" "small", pushboth.sh V, commitpush.sh V; GitHub signs both files by itself (key only in GitHub's secrets, never here). Web only: pushweb.sh V.

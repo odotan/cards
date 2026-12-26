@@ -51,6 +51,7 @@
 #include "ui.h"
 #include "version.h"
 #include "wheel.h"
+#include "swap.h"
 #include "carousel.h"
 #include "reading_data.h"                           /* the pages to read, made from the app's shared/reading.js by tools/reading_data.mjs */
 #include "guide_data.h"
@@ -416,6 +417,7 @@ static lv_obj_t *mm_scr_now(void);
 static bool film_goes(lv_obj_t *s); static void arrive(lv_obj_t *s); static float mt_had, mt_dim[4];   /* mt_had: how much of a pad shows in the arc that Back comes out of */
 static int set_guide = SET_DEF_GUIDE;                      /* Settings > Guide */
 static lv_obj_t *body_made, *foot_l, *foot_scr;            /* the page of text, and the line under a name, made last */
+static void body_gone(lv_event_t *e) { if (lv_event_get_target(e) == body_made) body_made = NULL; }   /* it went with its screen: show() must not read it again */
 static void guide_waits(lv_obj_t *s); static void guide_here(int id); static void guide_shut(void); static bool guide_on(void); static void guide_flip(lv_event_t *e); static bool gd_event(int line);
 static bool wake_due;                                      /* he is to wake up on Home, once it has come to rest */
 static bool wake_first;                                    /* the puck was just switched on: his eyes are shut, and he wakes up when Home comes up */
@@ -511,7 +513,7 @@ static void show(lv_obj_t *s) {
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb; } menu_item;   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; } menu_item;   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
 static bool in_arc(const menu_item *it) { return row_is_back(it) || (it && it->arc == 1); }   /* it lies in the bottom arc, not among the circles: Back, or on Home Settings (shared/menu.js arc) */
 /* The bottom dome (Ofir 2026-12-25 07:28): the wide marble that rises from below at the foot of a screen. It holds a
@@ -587,7 +589,7 @@ static void round_scroll(lv_event_t *e) { round_scroll_now(lv_event_get_current_
 
 /* The text of a screen, between BODY_TOP and bottom: it scrolls if it has to, kept inside the circle. */
 static lv_obj_t *body(lv_obj_t *parent, int bottom) {
-    lv_obj_t *c = body_made = lv_obj_create(parent);
+    lv_obj_t *c = body_made = lv_obj_create(parent); lv_obj_add_event_cb(c, body_gone, LV_EVENT_DELETE, NULL);
     lv_obj_set_size(c, 272, bottom - BODY_TOP);
     lv_obj_align(c, LV_ALIGN_TOP_MID, 0, BODY_TOP);
     lv_obj_set_style_bg_opa(c, LV_OPA_TRANSP, 0);
@@ -2797,7 +2799,8 @@ static void mm_glide_all(int ms) { mm_glide_t = lv_tick_get(); mm_glide_ms = ms;
 static int ball_full(lv_obj_t *o) { for (int i = 0; i < mm_n; i++) if (mm[i].b == o) { return (int)(2 * LV_MAX(mm[i].r, mm[i].r_to)); } return 0; }
 static lv_obj_t *mm_tunnel; static bool (*mm_tunnel_takes)(int arg); static bool mm_tunnel_open;
 static int mm_tunnel_at(void) { if (mm_tunnel) for (int i = 0; i < mm_n; i++) if (mm[i].b == mm_tunnel) return i; return -1; }
-static bool mm_flies(int k) { return (mm[k].held || (mm[k].thrown && mm[k].aimed)) && !mm[k].home && mm_items[k].icon; }
+static bool mm_goes(int k) { return mm_items[k].icon || mm_items[k].drops; }   /* one that can be let go into another: a coin, a person of the swap wheel */
+static bool mm_flies(int k) { return (mm[k].held || (mm[k].thrown && mm[k].aimed)) && !mm[k].home && mm_goes(k); }
 static bool mm_over(int k, int t) {                         /* one's middle over the other: a big coin can't come as far down as a small tunnel */
     float dx = mm[k].x - mm[t].x, dy = mm[k].y - mm[t].y, m = mm_items[t].arc ? mm[t].r + .6f * mm[k].r : LV_MAX(mm[k].r, mm[t].r); return dx * dx + dy * dy < m * m;
 }
@@ -2891,7 +2894,7 @@ static void mm_tick(lv_timer_t *t) {
     /* pinned: only while a finger's touch holds them still in the air (mm_brake); let go, they fall (mm_let_fall) */
     const int tun = mm_tunnel_at(); int eat = -1;
     if (mm_drop_word) {                                     /* the circle above, or in the arc the one below, comes nearer and says what a drop does */
-        bool up = mm_eating > 0; for (int i = 0; i < mm_n; i++) up |= mm[i].held && mm_items[i].icon;
+        bool up = mm_eating > 0; for (int i = 0; i < mm_n; i++) up |= mm[i].held && mm_goes(i);
         mm_hold = LV_CLAMP(0.0f, mm_hold + (up ? ms / 220.0f : ms / -300.0f), 1.0f); mm_nearer = roundf(ease_soft(mm_hold) * STY_ARC_NEARER * LCD_R);
         const bool drop = mm_hold > .5f; lv_obj_t *const w = tun >= 0 ? lv_obj_get_child(mm[tun].b, 0) : arc.scr == mm_scr ? arc.word : NULL; const char *t = drop ? mm_drop_word : tun >= 0 ? mm_items[tun].label : arc.at.text;
         if (w) { if (tun >= 0) arc_name(w, t, mm_nearer); else { arc_out(-mm_nearer); if (strcmp(lv_label_get_text(w), t)) lv_label_set_text(w, t); const float wide = text_w(t, arc.at.font); lv_obj_set_pos(w, (int)lrintf(DOME_R - wide / 2), (int)lrintf(((1 - STY_ARC_TOP) * LCD_R + mm_nearer) / 2 - arc.at.h / 2)); } lv_obj_set_style_opa(w, (lv_opa_t)(255 * fabsf(2 * mm_hold - 1)), 0); }
@@ -3090,7 +3093,7 @@ static void mm_touch(lv_event_t *e) {
         if (mm_dragging) {
             int tun = mm_tunnel_at(); bool drop = tun >= 0 && k != tun && mm_flies(k) && mm_over(k, tun);
             b->held = false; mm_dragging = false; float ax, ay; arc_mid(0, &ax, &ay);
-            if (mm_drops && arc.scr == mm_scr && mm_items[k].icon && hypotf(b->x - ax, b->y - ay) < DOME_R + .6f * b->r) { mm_drops(k); return; }
+            if (mm_drops && arc.scr == mm_scr && mm_goes(k) && hypotf(b->x - ax, b->y - ay) < DOME_R + .6f * b->r) { mm_drops(k); return; }
             if (drop && mm_eat(k)) return;                  /* let go over the tunnel */
             if (lv_tick_elaps(mm_tl) > 90) mm_fvx = mm_fvy = 0;      /* the finger stopped before it lifted: no throw */
             static const float by[5] = STY_MO_GLIDE_BY_INERTIA;
@@ -3235,9 +3238,9 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
     float area = 0; int prev = 999;
     for (int i = 0; i < n; i++) if (!in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items[i].r ? items[i].r : MM_SIZE(n, i); area += r * r; }
     const float grow = LV_MAX(1.0f, sqrtf(mm_share(items) * LCD_R * LCD_R / LV_MAX(1.0f, area)));   /* Ofir 01:58: never this full; room to move without jostling */
-    int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += items[i].icon && !items[i].r;
+    int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += (items[i].icon || items[i].drops) && !items[i].r;
     for (int i = 0; i < n; i++) {
-        if (items[i].icon && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R; coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
+        if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R; coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
         int r = LV_MIN((int)lrintf(MM_SIZE(n, i) * grow), STY_MARBLE_MAX_R);   /* Ofir 03:53: none bigger than halfway between I have a wallet and the old Create a wallet */
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? items[i].r : r;
@@ -5338,6 +5341,240 @@ static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the v
     add_back(s, screen_set_extras); show_here(s, screen_about);
     show(s);
 }
+/* ---------------- the swap wheel ----------------
+   Extras > Swap wheel (task 20; Ofir 2026-12-26 07:58: "drag and drop these coins, or who are going to be actually people, onto the slots, and then do a spin, and then they all turn around and
+   they get the next one... like the Wheel of Fortune", 19:22: "Yes."). SAMPLES ONLY: no real coin moves, nothing is signed, and the first page and the button say so. swap.c has the rules and the
+   picture of the wheel, shared/styles.js swap the numbers, shared/menu.js swap the words; the web app's js/circle-swap.js is the same. The wheels stay until it restarts. */
+static EXT_RAM_BSS_ATTR swap_wheel swp_w[STY_TRAY_WHEELS_N]; static int swp_n, swp_i, swp_slot; static uint8_t swp_step = 3;   /* swp_i: the wheel that is open, swp_slot: the slot whose page is; swp_step: the amount set last */
+typedef struct { float x, y, r; bool on, row, first; uint8_t n; int8_t slot; } swp_spot;
+static struct {                                              /* the page of a wheel, while it is up. Lengths are in radii of the glass, from its middle */
+    lv_obj_t *scr, *o, *top, *top_l; lv_timer_t *t; uint32_t last; swap_wheel *w;
+    float big, nf, pos, look, glide, fade; int shift;         /* big: how many times its usual size; pos: how far the tray has turned, clicks; look: how far he looked round, radians; fade: the tray still has some of the colours the coins came from */
+    bool spins; float p0, p1, at, T; bool shows; float shown; int clicks; int8_t coin[SWAP_SLOTS]; uint8_t step[SWAP_SLOTS];   /* a spin; then what landed, as it comes apart */
+    int how, held, hover; bool all, moved; float hx, hy, hr, hold, x0, y0, a0, h_a[6]; uint32_t h_t[6], t0; int h_n; int slot, on; bool ring, map;   /* the finger */
+    float seat[SWAP_PEOPLE][3]; swp_spot spot[SWAP_PEOPLE]; uint16_t c[SWAP_SLOTS], tray[SWAP_SLOTS]; uint32_t pair[SWAP_SLOTS][2]; bool busy; swap_ray ray[];                                /* room for four rings of rays, by how many slots it has */
+} *swp;
+enum { SW_FREE, SW_IDLE, SW_HUB, SW_TURN, SW_HOLD };
+typedef struct { float R, cy, step, map, hub, hubr, inner, people, coins; } swp_geo_t;
+static swap_wheel *swp_now(void) { if (!swp_n) { swp_n = 2; swap_make(&swp_w[0], 3); swap_make(&swp_w[1], 2); static const int8_t a[4] = { 0, 1, 1, 2 }, c[5][2] = { { 0, 3 }, { 2, 7 }, { 1, 4 }, { 2, 6 }, { 1, 5 } }; for (int p = 0; p < 4; p++) swp_w[0].who[p] = a[p]; swp_w[1].who[0] = 0; swp_w[1].who[1] = 1; for (int i = 0; i < 5; i++) { swap_wheel *w = &swp_w[i > 2]; const int k = i > 2 ? i - 3 : i; w->coin[k] = c[i][0]; w->step[k] = (uint8_t)c[i][1]; } } return &swp_w[swp_i]; }
+static float swp_big(int n) { return n > STY_TRAY_WHOLE_N ? LV_MAX(STY_TRAY_GROW, n / STY_TRAY_WHOLE) : 1; }   /* up to so many slots all of it is in view; with more it grows instead, and a small picture of the whole wheel lies round the button */
+static swp_geo_t swp_geo(void) {
+    const float R = STY_TRAY_R * swp->big, cy = R - STY_TRAY_R, k = LV_CLAMP(0.0f, (swp->big - 1) / .5f, 1.0f);
+    return (swp_geo_t){ R, cy, 6.2831853f / swp->nf, k, LV_MIN(cy, STY_TRAY_HUB_Y), STY_TRAY_HUB_R + (STY_TRAY_HUB_R_SMALL - STY_TRAY_HUB_R) * k, R - STY_TRAY_RING - STY_TRAY_TRAY, R - STY_TRAY_RING / 2, R - STY_TRAY_RING - STY_TRAY_TRAY / 2 };
+}
+static float swp_wrap(float a) { return a - 6.2831853f * floorf(a / 6.2831853f + .5f); }
+static float swp_near(float v, float to, float rate, float dt) { return v + (to - v) * (1 - expf(-rate * dt)); }
+static void swp_xy(const swp_geo_t *g, float a, float d, float *x, float *y) { *x = sinf(a) * d; *y = g->cy - cosf(a) * d; }   /* a: from the top, clockwise */
+static int swp_slot_at(const swp_geo_t *g, float x, float y) { const int n = swp->w->n, i = (int)lrintf((atan2f(x, g->cy - y) - swp->look) / g->step); return ((i % n) + n) % n; }
+static void swp_colours(void) {                              /* the palette's, as long as it has enough; then round the whole circle of colours */
+    static const uint8_t order[] = STY_TRAY_ORDER; const int n = swp->w->n; int few = 0; uint8_t use[STY_TRAY_ORDER_N]; for (int i = 0; i < STY_TRAY_ORDER_N; i++) if (order[i] < pal_n) use[few++] = order[i];
+    for (int i = 0; i < n; i++) for (int v = 0; v < 2; v++) swp->pair[i][v] = n <= few ? mm_place(use[i])[v ^ set_light] : swap_hue(i, n, v ^ set_light);
+    for (int i = 0; i < n; i++) swp->c[i] = lv_color_to_u16(lv_color_hex(swp->pair[i][0]));
+}
+static float swp_crowd(const swp_geo_t *g, int n, bool *row) { const float room = g->step * g->people - .02f, r = LV_MIN(STY_TRAY_PERSON, (room / n - STY_TRAY_BETWEEN) / 2); *row = r >= STY_TRAY_PERSON_LEAST || n == 1; return *row ? LV_MAX(.012f, r) : LV_MIN(STY_TRAY_PERSON, room / 2 - .006f); }   /* how n people fit into one slot: beside each other, or as one coin with their number */
+static void swp_place(float dt) {                            /* everyone goes to where they sit; dt 0: they are there */
+    const swp_geo_t g = swp_geo(); swap_wheel *const w = swp->w; for (int p = 0; p < SWAP_PEOPLE; p++) swp->spot[p].on = false;
+    for (int i = 0; i < w->n; i++) {
+        int n = 0, j = 0; for (int p = 0; p < SWAP_PEOPLE; p++) n += w->who[p] == i && !(swp->how == SW_HOLD && (p == swp->held || (swp->all && w->who[swp->held] == i))); if (!n) continue; bool row; const float r = swp_crowd(&g, n, &row);
+        for (int p = 0; p < SWAP_PEOPLE; p++) {
+            if (w->who[p] != i || (swp->how == SW_HOLD && (p == swp->held || (swp->all && w->who[swp->held] == i)))) continue; float *s = swp->seat[p]; const float to = i * g.step + (row ? (j - (n - 1) / 2.0f) * (2 * r + STY_TRAY_BETWEEN) / g.people : 0);
+            if (s[2] <= 0 || dt <= 0) { s[0] = to; s[1] = g.people; s[2] = r; } else { const float d = swp_wrap(to - s[0]); if (fabsf(d) > .002f || fabsf(s[1] - g.people) > .002f || fabsf(s[2] - r) > .001f) swp->busy = true; s[0] = swp_near(s[0], s[0] + d, STY_TRAY_SETTLE, dt); s[1] = swp_near(s[1], g.people, STY_TRAY_SETTLE, dt); s[2] = swp_near(s[2], r, STY_TRAY_SETTLE, dt); }
+            float x, y; swp_xy(&g, swp->look + s[0], s[1], &x, &y); if (swp->how == SW_HOLD) { const float dx = x - swp->hx, dy = y - swp->hy, d = LV_MAX(1e-3f, hypotf(dx, dy)), m = s[2] + swp->hr + .01f - d; if (m > 0) { x += dx / d * m; y += dy / d * m; } }   /* the one under the finger pushes the others out of its way */
+            swp->spot[p] = (swp_spot){ x, y, s[2], true, row, j == 0, (uint8_t)n, (int8_t)i }; j++;
+        }
+    }
+}
+/* ---------- drawn into LVGL's picture, a few rows at a time ---------- */
+static void swp_word(lv_layer_t *la, const char *t, float x, float y, int most, int high, uint32_t c, lv_opa_t opa) {   /* the biggest letters that fit; a name too long even so loses its end */
+    static const lv_font_t *const F[] = { &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 }; char b[24]; snprintf(b, sizeof b, "%s", t); int k = 0; while (k < 4 && (F[k]->line_height * 10 / 12 > high || text_w(b, F[k]) > most)) k++;
+    for (int n = (int)strlen(b); n > 2 && text_w(b, F[k]) > most + 6; n--) b[n - 1] = 0;
+    lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.text = b; d.text_local = 1; d.font = F[k]; d.color = lv_color_hex(c); d.opa = opa; d.flag = LV_TEXT_FLAG_EXPAND; const int w = text_w(b, F[k]), X = (int)lrintf(LCD_R + x * LCD_F - w / 2.0f), Y = (int)lrintf(LCD_R + y * LCD_F - F[k]->line_height / 2.0f);
+    const lv_area_t a = { X, Y, X + w + 2, Y + F[k]->line_height - 1 }; lv_draw_label(la, &d, &a);
+}
+static bool swp_seen(lv_layer_t *la, float x, float y, float r) { const lv_area_t *c = &la->_clip_area; const float X = LCD_R + x * LCD_F, Y = LCD_R + y * LCD_F, R = r * LCD_F + 1; return X + R >= c->x1 && X - R <= c->x2 && Y + R >= c->y1 && Y - R <= c->y2; }
+static void swp_ball(lv_layer_t *la, float x, float y, float r, float full, uint32_t c, lv_opa_t opa) {
+    const int w = LV_MAX(2, (int)lrintf(2 * r * LCD_F)), f = LV_MAX(w, (int)lrintf(2 * full * LCD_F)), X = (int)lrintf(LCD_R + (x - r) * LCD_F), Y = (int)lrintf(LCD_R + (y - r) * LCD_F); const lv_area_t a = { X, Y, X + w - 1, Y + w - 1 };
+    if (balls_dome() && w >= 8) { ball_paint(la, &a, f, lv_color_hex(c), opa); return; }
+    lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = lv_color_hex(c); d.bg_opa = opa; lv_draw_rect(la, &d, &a);
+}
+static void swp_logo(lv_layer_t *la, int c, float x, float y, float px, uint32_t ink, lv_opa_t opa) {   /* the logos are drawn 32 across */
+    lv_draw_image_dsc_t d; lv_draw_image_dsc_init(&d); d.src = COIN_LOGO[c]; d.recolor = lv_color_hex(ink); d.recolor_opa = LV_OPA_COVER; d.opa = opa; d.scale_x = d.scale_y = (int)(256 * px / 32); d.pivot.x = d.pivot.y = 16; d.antialias = 1; const int X = (int)lrintf(LCD_R + x * LCD_F) - 16, Y = (int)lrintf(LCD_R + y * LCD_F) - 16;
+    const lv_area_t a = { X, Y, X + 31, Y + 31 }; lv_draw_image(la, &d, &a);
+}
+static void swp_coin(lv_layer_t *la, float x, float y, float r, int coin, int step) {
+    if (!swp_seen(la, x, y, r)) return; const int c = swap_coin(coin); swp_ball(la, x, y, r, r, COIN_FILL[c], LV_OPA_COVER); if (r < .085f) { swp_logo(la, c, x, y, r * 1.2f * LCD_F, COIN_INK[c], LV_OPA_COVER); return; }
+    char b[12]; swap_amount(coin, step, 1, b, sizeof b); swp_logo(la, c, x, y - r * .3f, r * .84f * LCD_F, COIN_INK[c], LV_OPA_COVER); swp_word(la, b, x, y + r * .46f, (int)(r * 1.5f * LCD_F), 14, COIN_INK[c], LV_OPA_COVER);
+}
+static void swp_person(lv_layer_t *la, float x, float y, float r, uint32_t c, uint32_t ink, const char *name, const char *under, lv_opa_t opa) {
+    if (!swp_seen(la, x, y, r)) return; swp_ball(la, x, y, r, r, c, opa); if (r < .05f) return; if (!under) { swp_word(la, name, x, y, (int)(r * 1.75f * LCD_F), (int)(r * .8f * LCD_F), ink, opa); return; }
+    swp_word(la, name, x, y - r * .24f, (int)(r * 1.6f * LCD_F), (int)(r * .75f * LCD_F), ink, opa); swp_word(la, under, x, y + r * .32f, (int)(r * 1.95f * LCD_F), 10, ink, opa);
+}
+static uint32_t swp_mix(uint32_t a, uint32_t b, float t) { return lv_color_to_u32(mixc(lv_color_hex(a), lv_color_hex(b), t)) & 0xFFFFFF; }
+static void swp_draw(lv_event_t *e) {
+    lv_layer_t *const la = lv_event_get_layer(e); if (!swp || la->color_format != LV_COLOR_FORMAT_RGB565) return; const lv_area_t *c = &la->_clip_area, *bf = &la->buf_area; const int stride = la->draw_buf->header.stride / 2; const swp_geo_t g = swp_geo(); swap_wheel *const w = swp->w; const int n = w->n, dome = balls_dome();
+    const float L = LCD_F, cy = L + g.cy * L; const uint32_t paper = lv_color_to_u32(NAVY) & 0xFFFFFF, ink = lv_color_to_u32(LIGHT) & 0xFFFFFF; const uint16_t ground = lv_color_to_u16(lv_color_hex(swp_mix(paper, 0, .28f))), own = lv_color_to_u16(NAVY);
+    /* between two numbers of slots its rays stand as they will */
+    swap_ring q[4]; int rings = 2; for (int i = 0; i < n; i++) swp->tray[i] = swp->fade > 0 && swp->shift ? lv_color_to_u16(mixc(lv_color_hex(swp->pair[i][0]), lv_color_hex(swp->pair[swap_from(n, i, swp->shift)][0]), ease_soft(swp->fade))) : swp->c[i];
+    const uint16_t was = swp->c[LV_MAX(0, swp->hover)]; if (swp->how == SW_HOLD && swp->hover >= 0) swp->c[swp->hover] = lv_color_to_u16(mixc(lv_color_hex(swp->pair[swp->hover][0]), lv_color_hex(swp->pair[swp->hover][1]), .28f));
+    swap_ring_set(&q[0], L, cy, (g.R - STY_TRAY_RING) * L, g.R * L, n, swp->look, swp->c, swp->ray, dome); swap_ring_set(&q[1], L, cy, g.inner * L, (g.R - STY_TRAY_RING - STY_TRAY_GAP) * L, n, swp->look + swp->pos * g.step, swp->tray, swp->ray + SWAP_RAYS(n), dome);
+    if (g.map > .5f) {                                       /* the whole wheel, small, round the button */
+        static const float m[3] = STY_TRAY_MAP_W; const float r1 = STY_TRAY_MAP_R, r2 = r1 - m[2], hy = L + g.hub * L; rings = 4;
+        swap_ring_set(&q[2], L, hy, (r1 - m[1] / 2) * L, (r1 + m[1] / 2) * L, n, swp->look, swp->c, swp->ray + 2 * SWAP_RAYS(n), 0); swap_ring_set(&q[3], L, hy, (r2 - m[1] / 2) * L, (r2 + m[1] / 2) * L, n, swp->look + swp->pos * g.step, swp->tray, swp->ray + 3 * SWAP_RAYS(n), 0);
+    }
+    dome_rim in; dome_rim_set(&in, L, cy, (g.inner - STY_TRAY_GAP) * L, dome_look(paper), dome, 1); if (dome < 1) in.k = 0;
+    for (int y = c->y1; y <= c->y2; y++) {
+        uint16_t *const px = (uint16_t *)la->draw_buf->data + (y - bf->y1) * stride - bf->x1; swap_disc_row(L, cy, (g.R + .008f) * L, px, c->x1, c->x2, y, ground); for (int k = 0; k < 2; k++) swap_ring_row(&q[k], px, c->x1, c->x2, y, ground);
+        swap_disc_row(L, cy, (g.inner - STY_TRAY_GAP) * L, px, c->x1, c->x2, y, own); if (dome > 0) dome_rim_row(&in, px, c->x1, c->x2, y); for (int k = 2; k < rings; k++) swap_ring_row(&q[k], px, c->x1, c->x2, y, own);
+    }
+    swp->c[LV_MAX(0, swp->hover)] = was; float x, y;
+    const float cr = LV_MIN(STY_TRAY_COIN, LV_MAX(.01f, g.step * g.coins / 2 - .008f)), T1 = STY_TRAY_SPLIT_FROM_MS / 1000.0f, T2 = STY_TRAY_SPLIT_TO_MS / 1000.0f, t = swp->shows ? swp->shown : 0;
+    for (int i = 0; i < n; i++) if (w->coin[i] >= 0) { swp_xy(&g, swp->look + (i + swp->pos) * g.step, g.coins, &x, &y); if (fabsf(x) < 1.2f && fabsf(y) < 1.2f) swp_coin(la, x, y, cr, w->coin[i], w->step[i]); }
+    for (int p = 0; p < SWAP_PEOPLE; p++) {
+        const swp_spot *const s = &swp->spot[p]; if (!s->on || (!s->row && !s->first) || fabsf(s->x) > 1.2f || fabsf(s->y) > 1.2f) continue; const uint32_t light = swp->pair[s->slot][0], dark = swp->pair[s->slot][1]; char k[8]; snprintf(k, sizeof k, "%d", s->n);
+        const bool got = swp->shows && t > T2 && swp->coin[s->slot] >= 0; const float m = got ? ease_soft((t - T2) / .25f) : 0; if (m < 1) swp_person(la, s->x, s->y, s->r, dark, light, s->row ? swap_name(p) : k, s->row ? NULL : "people", LV_OPA_COVER);
+        if (got) { char a[12], cd[8]; swap_amount(swp->coin[s->slot], swp->step[s->slot], s->n, a, sizeof a); snprintf(cd, sizeof cd, "%s", APP_COINS[swap_coin(swp->coin[s->slot])].id); for (char *z = cd; *z; z++) *z = (char)toupper((unsigned char)*z); swp_person(la, s->x, s->y, s->r, dark, light, a, cd, (lv_opa_t)(255 * m)); }
+        if (swp->shows && t > T1 && t < T2 + .05f && swp->coin[s->slot] >= 0) { const float z = ease_soft((t - T1) / (T2 - T1)); swp_xy(&g, swp->look + s->slot * g.step, g.coins, &x, &y); swp_coin(la, x + (s->x - x) * z, y + (s->y - y) * z, .07f, swp->coin[s->slot], 0); }   /* it comes apart, one part to each */
+    }
+    { const bool on = swp->how == SW_HUB; const float r = g.hubr * (on ? .95f : 1); if (swp_seen(la, 0, g.hub, r)) { swp_ball(la, 0, g.hub, r, g.hubr, on ? swp_mix(ink, paper, .4f) : ink, LV_OPA_COVER); swp_word(la, MENU_SWAP_SPIN, 0, g.hub - r * .26f, (int)(r * 1.7f * L), 16, paper, LV_OPA_COVER); swp_word(la, MENU_SWAP_SPIN_NOTE, 0, g.hub + r * .24f, (int)(r * 1.9f * L), 10, paper, LV_OPA_COVER); } }
+}
+static void swp_over(lv_event_t *e) {                        /* the one under the finger, over everything */
+    if (!swp || swp->how != SW_HOLD) return; char k[8]; int n = 0; for (int p = 0; p < SWAP_PEOPLE; p++) n += swp->w->who[p] == swp->w->who[swp->held]; snprintf(k, sizeof k, "%d", n); const bool many = swp->all && n > 1; const uint32_t *const c = swp->pair[LV_MAX(0, swp->w->who[swp->held])];
+    swp_person(lv_event_get_layer(e), swp->hx, swp->hy, swp->hr, c[1], c[0], many ? k : swap_name(swp->held), many ? "people" : NULL, LV_OPA_COVER);
+}
+static void swp_dirty(bool all) {                            /* only the tray while it turns: less than half of the glass to send */
+    if (all || swp->big > 1) { lv_obj_invalidate(swp->scr); return; } const int r = (int)ceilf((STY_TRAY_R - STY_TRAY_RING) * LCD_F) + 2; const lv_area_t a = { LCD_R - r, LCD_R - r, LCD_R + r, LCD_R + r }; lv_obj_invalidate_area(swp->o, &a);
+}
+/* ---------- it turns ---------- */
+static void swp_theirs(void) { if (!swp->shows) return; swap_landed(swp->w, swp->clicks); const int n = swp->w->n; swp->shift = ((swp->clicks % n) + n) % n; swp->fade = 1; swp->pos = 0; swp->shows = false; }   /* the split has been seen: it is theirs now, and lies before them */
+static void swp_run(float to) { swp_theirs(); const float d = fabsf(to - swp->pos); swp->p0 = swp->pos; swp->p1 = to; swp->at = 0; swp->T = d < .6f ? .3f : swap_time(LV_MAX(1, (int)lrintf(d))); swp->spins = true; }
+static void swp_go(void) { swp_theirs(); swp_run(swp->w->clicks ? swp->w->clicks : swap_any(swp->w->n, esp_random())); }
+static void swp_tick(lv_timer_t *t) {
+    const float dt = LV_CLAMP(1u, lv_tick_elaps(swp->last), 50u) / 1000.0f; swp->last = lv_tick_get(); if (lv_screen_active() != swp->scr || fm.on) return; const int n = swp->w->n; bool all = swp->busy || swp->how >= SW_HUB; swp->busy = false; const float hold = swp->hold, look = swp->look;
+    swp->hold = LV_CLAMP(0.0f, swp->hold + (swp->how == SW_HOLD ? dt / .22f : -dt / .3f), 1.0f);
+    if (swp->hold != hold) {                                  /* the circle above comes nearer, and says what a drop does */
+        const float up = ease_soft(swp->hold) * STY_ARC_NEARER * LCD_F; lv_obj_set_y(swp->top, (int)lrintf(LCD_R - (STY_ARC_TOP + STY_ARC_R) * LCD_F - DOME_R + up)); int k = 0; for (int p = 0; p < SWAP_PEOPLE; p++) k += swp->w->who[p] >= 0; const char *say = swp->hold > .5f ? MENU_SWAP_REMOVE : k ? MENU_SWAP_PEOPLE : MENU_SWAP_ADD_PEOPLE;
+        if (strcmp(lv_label_get_text(swp->top_l), say)) lv_label_set_text(swp->top_l, say); lv_obj_set_style_opa(swp->top_l, (lv_opa_t)(255 * fabsf(2 * swp->hold - 1)), 0); lv_obj_align(swp->top_l, LV_ALIGN_BOTTOM_MID, 0, -(int)lrintf(((1 - STY_ARC_TOP) * LCD_F + up) / 2 - lv_font_get_line_height(lv_obj_get_style_text_font(swp->top_l, 0)) / 2));
+    }
+    if (swp->how != SW_TURN && !swp->spins) { const swp_geo_t g = swp_geo(); const float to = -roundf(-swp->look / g.step) * g.step; swp->look += swp->glide * dt; swp->glide *= expf(-STY_TRAY_DRAG * dt); if (fabsf(swp->glide) * g.people < .5f) { swp->glide = 0; swp->look = fabsf(to - swp->look) < 1e-3f ? to : swp_near(swp->look, to, 8, dt); } }   /* looked round, it comes to rest on a slot */
+    all |= look != swp->look; bool tray = swp->spins || swp->fade > 0; if (swp->fade > 0) swp->fade = LV_MAX(0.0f, swp->fade - dt / (STY_TRAY_FADE_MS / 1000));
+    if (swp->spins) {
+        swp->at += dt; swp->pos = swap_at(swp->p0, swp->p1, swp->at, swp->T); lv_display_trigger_activity(NULL);
+        if (swp->at >= swp->T) { const int c = (int)lrintf(swp->p1); swp->spins = false; swp->pos = c; if (c) { swp->shows = true; swp->shown = 0; swp->clicks = c; for (int i = 0; i < n; i++) { const int f = swap_from(n, i, c); swp->coin[i] = swp->w->coin[f]; swp->step[i] = swp->w->step[f]; } click_play(); } }
+    }
+    if (swp->shows) { const float was = swp->shown; swp->shown += dt; all |= was < STY_TRAY_SPLIT_TO_MS / 1000.0f + .3f; lv_display_trigger_activity(NULL); if (swp->shown > STY_TRAY_SHOWN_MS / 1000) { swp_theirs(); all = true; } }
+    if (all) swp_place(dt); if (all || tray) swp_dirty(all);
+}
+/* ---------- the finger ---------- */
+static bool swp_off(float x, float y) { return hypotf(x, y + STY_ARC_TOP + STY_ARC_R - .1f * swp->hold) < STY_ARC_R; }
+static int swp_over_slot(float x, float y) {
+    const swp_geo_t g = swp_geo(); const float d = hypotf(x, y - g.cy), s = 1 - STY_SIDE_PEEK + STY_SIDE_R; if (swp_off(x, y) || d > g.R + .12f || d < g.inner || hypotf(x, y - STY_ARC_TOP - STY_ARC_R) < STY_ARC_R - .06f || hypotf(fabsf(x) - s, y) < STY_SIDE_R - .06f) return -1; return swp_slot_at(&g, x, y);
+}
+static int swp_who(float x, float y) {
+    const swp_geo_t g = swp_geo(); int best = -1; float least = hypotf(x, y - g.cy) < g.R - STY_TRAY_RING ? 0 : .035f; for (int p = 0; p < SWAP_PEOPLE; p++) { const swp_spot *s = &swp->spot[p]; if (!s->on || (!s->row && !s->first)) continue; const float d = hypotf(x - s->x, y - s->y) - s->r; if (d < least) { least = d; best = p; } } return best;
+}
+static void swp_hit(lv_event_t *e) {                         /* beside the wheel a finger is the page's: up is Back */
+    lv_hit_test_info_t *q = lv_event_get_param(e); const float x = q->point->x / LCD_F - 1, y = q->point->y / LCD_F - 1; q->res = false; if (!swp) return; const swp_geo_t g = swp_geo(); q->res = hypotf(x, y - g.cy) < g.R + .03f || hypotf(x, y - g.hub) < STY_TRAY_MAP_R + .06f;
+}
+static void screen_swap_slot(lv_event_t *e);
+static void swp_finger(lv_event_t *e) {
+    const lv_event_code_t code = lv_event_get_code(e); lv_indev_t *in = lv_indev_active(); if (!in || !swp) return; lv_point_t p; lv_indev_get_point(in, &p); const float x = p.x / LCD_F - 1, y = p.y / LCD_F - 1; const swp_geo_t g = swp_geo(); const uint32_t now = lv_tick_get();
+    if (code == LV_EVENT_PRESSED) {
+        if (fm.on || swp->spins) { swp->how = SW_IDLE; return; } if (swp->shows) { swp_theirs(); swp->busy = true; } swp_place(0); swp->glide = 0; const float d = hypotf(x, y - g.cy); swp->x0 = x; swp->y0 = y; swp->t0 = now; swp->moved = false; swp->h_n = 0; swp->hover = -1;
+        if (hypotf(x, y - g.hub) < g.hubr + .02f) { swp->how = SW_HUB; return; }
+        swp->map = g.map > .5f && hypotf(x, y - g.hub) < STY_TRAY_MAP_R + .06f; if (d < g.inner && !swp->map) { swp->how = SW_IDLE; return; }
+        swp->on = swp_who(x, y); swp->ring = d > g.R - STY_TRAY_RING && g.map > .5f; swp->slot = d > g.inner ? swp_slot_at(&g, x, y) : -1; swp->how = SW_IDLE; swp->a0 = atan2f(x, (swp->map ? g.hub : g.cy) - y); swp->held = -1; return;
+    }
+    if (code == LV_EVENT_PRESSING) {
+        if (swp->how == SW_IDLE && swp->t0 && !swp->moved && hypotf(x - swp->x0, y - swp->y0) > .045f && (swp->on >= 0 || swp->slot >= 0 || swp->map)) {
+            swp->moved = true; if (swp->on >= 0) { static const float r[2] = STY_TRAY_HELD; const swp_spot *s = &swp->spot[swp->on]; swp->all = !s->row; swp->hr = LV_CLAMP(r[0], s->r, r[1]); swp->held = swp->on; swp->how = SW_HOLD; } else swp->how = SW_TURN;
+        }
+        if (swp->how == SW_HOLD) { const float m = hypotf(x, y), k = m > .97f ? .97f / m : 1; swp->hx = x * k; swp->hy = y * k; swp->hover = swp_over_slot(swp->hx, swp->hy); return; }
+        if (swp->how != SW_TURN) return; const float a = atan2f(x, (swp->map ? g.hub : g.cy) - y), d = swp_wrap(a - swp->a0); swp->a0 = a;
+        if (swp->h_n == 6) { memmove(swp->h_a, swp->h_a + 1, 5 * sizeof(float)); memmove(swp->h_t, swp->h_t + 1, 5 * sizeof(uint32_t)); swp->h_n--; } swp->h_a[swp->h_n] = d; swp->h_t[swp->h_n++] = now; if (swp->ring) swp->look += d; else swp->pos += d / g.step; return;   /* close up, the outer ring is for looking round the wheel. Anywhere else a finger pushes the tray */
+    }
+    const int how = swp->how; const bool lost = code == LV_EVENT_PRESS_LOST; swp->how = SW_FREE; swp->busy = true;
+    if (how == SW_HUB) { if (!lost && hypotf(x, y - g.hub) < g.hubr + .1f) { click_play(); swp_go(); } return; }
+    if (how == SW_HOLD) {
+        const int h = swp->held, from = swp->w->who[h], to = lost ? -1 : swp_over_slot(swp->hx, swp->hy); const bool off = !lost && swp_off(swp->hx, swp->hy); swp->hover = -1;
+        for (int i = 0; i < SWAP_PEOPLE; i++) if (i == h || (swp->all && from >= 0 && swp->w->who[i] == from)) { swp->seat[i][0] = atan2f(swp->hx, g.cy - swp->hy) - swp->look; swp->seat[i][1] = hypotf(swp->hx, swp->hy - g.cy); swp->seat[i][2] = swp->hr; if (off) { swap_seat(swp->w, i, -1); swp->seat[i][2] = 0; } else if (to >= 0) swap_seat(swp->w, i, to); }
+        if (off || to >= 0) click_play(); return;
+    }
+    if (how == SW_TURN) {
+        int a = 0; while (a < swp->h_n - 1 && now - swp->h_t[a] > 90) a++; float s = 0; for (int i = a + 1; i < swp->h_n; i++) s += swp->h_a[i]; const float T = swp->h_n - a > 1 && now - swp->h_t[swp->h_n - 1] < 80 ? LV_MAX(.016f, (swp->h_t[swp->h_n - 1] - swp->h_t[a]) / 1000.0f) : 0, v = T > 0 && !lost ? s / T : 0;
+        if (swp->ring) swp->glide = LV_CLAMP(-9.0f, v, 9.0f); else swp_run(fabsf(v / g.step) < STY_TRAY_FLICK ? roundf(swp->pos) : swap_pushed(swp->pos, v / g.step, swp->w->n, esp_random())); return;   /* let go slowly it falls into the nearest slot; fast, it runs on by its speed and by chance */
+    }
+    if (how == SW_IDLE && !lost && !swp->moved && swp->t0 && swp->slot >= 0 && now - swp->t0 < 600) {   /* a tap on a slot: what is put in there */
+        swp_slot = swp->slot; const came_t c = { .how = CAME_IN, .x = p.x, .y = p.y, .r = .1f * LCD_F, .bg = lv_color_hex(swp->pair[swp_slot][0]), .ink = lv_color_hex(swp->pair[swp_slot][1]) }; came_by(&c); scr_bg = swp->pair[swp_slot][0]; scr_ink = swp->pair[swp_slot][1]; click_play(); screen_swap_slot(NULL);
+    }
+}
+/* ---------- the pages ---------- */
+static void swp_page(bool light) { scr_bg = PAL(0, light ? 0 : 1); scr_ink = PAL(0, light ? 1 : 0); }   /* the base pair everywhere but in the slots; the wheel's own page is the dark one, those round it the light one */
+static void swp_gone(lv_event_t *e) { if (!swp || lv_event_get_target(e) != swp->scr) return; lv_timer_delete(swp->t); heap_caps_free(swp); swp = NULL; }
+static void screen_swaps(lv_event_t *e); static void screen_swap(lv_event_t *e);
+static void swap_leave(lv_event_t *e) { if (swp && swp->shows) swp_theirs(); screen_swaps(NULL); }
+static lv_obj_t *circle_above(lv_obj_t *s, const char *word, lv_color_t bg, lv_color_t ink, lv_event_cb_t cb) {   /* the bottom arc turned over, on a page that is no menu */
+    lv_obj_t *b = act_base(s, DOME_R, cb, LV_EVENT_CLICKED, false); const arc_to to = { word, bg, ink }; dome_colours(b, &to); lv_obj_add_flag(b, IS_ARC); lv_obj_set_pos(b, LCD_R - DOME_R, (int)lrintf(LCD_R - (STY_ARC_TOP + STY_ARC_R) * LCD_F - DOME_R)); lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, came_note, LV_EVENT_CLICKED | LV_EVENT_PREPROCESS, NULL);
+    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, word); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -(int)lrintf((1 - STY_ARC_TOP) * LCD_F / 2 - lv_font_get_line_height(&lv_font_montserrat_16) / 2)); return b;
+}
+static void swp_light(void (*go)(lv_event_t *)) { if (swp && (swp->spins || swp->how)) return; if (swp) swp_theirs(); swp_page(true); go(NULL); }
+static void screen_swap_people(lv_event_t *e); static void screen_swap_slots(lv_event_t *e); static void screen_swap_clicks(lv_event_t *e);
+static void swp_people(lv_event_t *e) { swp_light(screen_swap_people); } static void swp_slots(lv_event_t *e) { swp_light(screen_swap_slots); } static void swp_clicks(lv_event_t *e) { swp_light(screen_swap_clicks); }
+static void screen_swap(lv_event_t *e) {
+    swp_page(false); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); if (swp) { lv_timer_delete(swp->t); heap_caps_free(swp); } swp = heap_caps_calloc(1, sizeof *swp + 4 * SWAP_RAYS(w->n) * sizeof(swap_ray), OUTSIDE_MEM); if (!swp) { screen_set_extras(NULL); return; }
+    swp->scr = s; swp->w = w; swp->nf = w->n; swp->big = swp_big(w->n); swp->hover = swp->held = -1; swp_colours(); swp_place(0); int k = 0; for (int p = 0; p < SWAP_PEOPLE; p++) k += w->who[p] >= 0; char b[24]; const lv_color_t bg = LIGHT, ink = NAVY;
+    lv_obj_t *o = swp->o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_ADV_HITTEST);
+    lv_obj_add_event_cb(o, swp_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, swp_hit, LV_EVENT_HIT_TEST, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, swp_finger, when[i], NULL);
+    lv_obj_add_event_cb(s, swp_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
+    swp->top = circle_above(s, k ? MENU_SWAP_PEOPLE : MENU_SWAP_ADD_PEOPLE, bg, ink, swp_people); swp->top_l = lv_obj_get_child(swp->top, 0);
+    snprintf(b, sizeof b, "%d %s", w->n, MENU_SWAP_SLOTS); side_circle(s, true, false, 0, b, bg, ink, swp_slots); if (w->clicks) snprintf(b, sizeof b, "%d %s", w->clicks, w->clicks == 1 ? MENU_SWAP_CLICK : MENU_SWAP_CLICKS); else snprintf(b, sizeof b, "%s %s", MENU_SWAP_ANY, MENU_SWAP_ANY_NOTE); side_circle(s, false, false, 0, b, bg, ink, swp_clicks);
+    add_back(s, swap_leave); lv_obj_t *h = lv_obj_create(s); lv_obj_remove_style_all(h); lv_obj_set_size(h, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(h, LV_OBJ_FLAG_IGNORE_LAYOUT); lv_obj_add_event_cb(h, swp_over, LV_EVENT_DRAW_MAIN, NULL);
+    swp->last = lv_tick_get(); swp->t = lv_timer_create(swp_tick, 16, NULL); show(s);
+}
+static void swp_open(lv_event_t *e) { if (menu_arg >= swp_n) { if (swp_n >= STY_TRAY_WHEELS_N) return; swap_make(&swp_w[swp_n++], 3); } swp_i = menu_arg; screen_swap(NULL); }
+static void screen_swaps(lv_event_t *e) {                   /* every wheel, and a new one */
+    static EXT_RAM_BSS_ATTR char name[STY_TRAY_WHEELS_N][12]; static EXT_RAM_BSS_ATTR menu_item it[STY_TRAY_WHEELS_N + 2]; swp_now(); swp_page(true); int n = 0; const uint32_t bg = scr_ink, ink = scr_bg;
+    for (int i = 0; i < swp_n; i++) { snprintf(name[i], sizeof name[i], "Wheel %d", i + 1); it[n++] = (menu_item){ name[i], swp_open, i, .bg = bg, .ink = ink }; } if (swp_n < STY_TRAY_WHEELS_N) it[n++] = (menu_item){ MENU_SWAP_NEW_WHEEL, swp_open, swp_n, .bg = bg, .ink = ink };
+    it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); marble_menu(s, PAGE_SWAPS, it, n, MENU_SWAP_SAMPLES); show(s);
+}
+/* People: who isn't on the wheel. A tap puts one into the slot with the fewest, and so does a drop into the arc: the same as More coins */
+static EXT_RAM_BSS_ATTR menu_item swp_items[STY_TRAY_WAITING_N + 1]; static lv_obj_t *swp_line; static void screen_swap_people(lv_event_t *e);
+static void swp_line_gone(lv_event_t *e) { if (lv_event_get_target(e) == lv_event_get_user_data(e)) swp_line = NULL; }
+static void swp_all_on(lv_obj_t *s) { coins_say(s, MENU_SWAP_ALL_ON); }
+static void swp_drop(int k) {
+    const int p = swp_items[k].arg; mm[k].held = mm[k].thrown = false; const mm_ball b = mm_take(k); lv_obj_set_user_data(b.b, (void *)(intptr_t)lrintf(b.y - b.r)); swap_wheel *const w = swp_now(); swap_seat(w, p, swap_emptiest(w)); click_play();
+    const float v = 144, g = mo_gravity(), far = 2 * LCD_R + 8 - (b.y - b.r), s_ = (sqrtf(v * v + 2 * g * far) - v) / g; lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, b.b); lv_anim_set_exec_cb(&a, pick_fall); const int ms = (int)(s_ * 1000); lv_anim_set_values(&a, 0, ms); lv_anim_set_duration(&a, ms); lv_anim_set_completed_cb(&a, pick_landed); lv_anim_start(&a);
+    int left = 0; for (int i = 0; i < SWAP_PEOPLE; i++) left += w->who[i] < 0; if (mm_n < 2) { if (left) { screen_swap_people(NULL); return; } if (swp_line) lv_obj_add_flag(swp_line, LV_OBJ_FLAG_HIDDEN); swp_all_on(mm_scr); } mm_on();
+}
+static void swp_tap(lv_event_t *e) { for (int i = 0; i < mm_n; i++) if (!mm[i].home && swp_items[i].arg == menu_arg) { swp_drop(i); return; } }
+static void screen_swap_people(lv_event_t *e) {
+    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); int n = 0; for (int p = 0; p < SWAP_PEOPLE && n < STY_TRAY_WAITING_N; p++) if (w->who[p] < 0) swp_items[n++] = (menu_item){ swap_name(p), swp_tap, p, .bg = scr_ink, .ink = scr_bg, .here = true, .drops = true };
+    swp_items[n++] = menu_back(screen_swap); mm_called = PAGE_SWAP_PEOPLE; marble_menu(s, NULL, swp_items, n, NULL); lv_obj_add_event_cb(s, swp_line_gone, LV_EVENT_DELETE, s); swp_line = text(s, MENU_SWAP_TAP, &lv_font_montserrat_16, 260); lv_obj_align(swp_line, LV_ALIGN_CENTER, 0, (int)(STY_COINS_LINE_Y * LCD_R));
+    mm_drop_word = MENU_SWAP_ADD_PEOPLE; mm_drops = swp_drop; if (n < 2) { lv_obj_add_flag(swp_line, LV_OBJ_FLAG_HIDDEN); swp_all_on(s); } show(s);
+}
+/* Slots, and how far Spin moves it: one carousel each. A slot's page: which coin is put in, and how much */
+static lv_obj_t *swp_unit, *swp_note;
+static void swp_num(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { if (ctx) { if (i) snprintf(b, n, "%d", i); else snprintf(b, n, "%s", MENU_SWAP_ANY); } else snprintf(b, n, "%d", i + STY_TRAY_LEAST); }
+static void swp_said(int c) { lv_label_set_text(swp_unit, !c ? "" : c == 1 ? MENU_SWAP_CLICK : MENU_SWAP_CLICKS); lv_label_set_text(swp_note, c ? MENU_SWAP_PUSH : MENU_SWAP_CHANCE); }
+static void swp_turned(void *ctx, int i, bool done) { swap_wheel *w = swp_now(); if (ctx) { w->clicks = (uint8_t)i; swp_said(i); } else swap_set_slots(w, i + STY_TRAY_LEAST); }
+static void swp_number(const char *title, bool clicks) {
+    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); pad_room(); menu_heading(s, title, MENU_TITLE_Y);
+    lv_obj_t *c = carousel_make(s, LCD_R, LCD_R, &(carousel){ .n = clicks ? STY_TRAY_MOST_CLICKS_N + 1 : STY_TRAY_MOST - STY_TRAY_LEAST + 1, .runs = true, .item = swp_num, .turned = swp_turned, .ctx = (void *)(intptr_t)clicks, .ink = LIGHT }, clicks ? w->clicks : w->n - STY_TRAY_LEAST);
+    unit_word(s, LCD_R, LCD_R, clicks ? MENU_SWAP_CLICKS : MENU_SWAP_SLOTS); if (clicks) { swp_unit = lv_obj_get_child(s, -1); swp_note = text(s, MENU_SWAP_PUSH, &lv_font_montserrat_14, 240); lv_obj_align(swp_note, LV_ALIGN_CENTER, 0, 62); swp_said(w->clicks); } arc_turns(0, c, aw_car, aw_car_to); add_back(s, screen_swap); show(s);
+}
+static void screen_swap_slots(lv_event_t *e) { swp_number(MENU_SWAP_ASK_SLOTS, false); }
+static void screen_swap_clicks(lv_event_t *e) { swp_number(MENU_SWAP_ASK_CLICKS, true); }
+static lv_obj_t *swp_car;
+static void swp_coin_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", i ? APP_COINS[swap_coin(i - 1)].id : MENU_SWAP_NONE); if (i) for (char *q = b; *q; q++) *q = (char)toupper((unsigned char)*q); }
+static void swp_much_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { const int c = swp_now()->coin[swp_slot]; swap_amount(c < 0 ? 0 : c, i, 1, b, n); }
+static void swp_coin_turned(void *ctx, int i, bool done) { swap_wheel *w = swp_now(); w->coin[swp_slot] = (int8_t)(i - 1); w->step[swp_slot] = swp_step; carousel_set(swp_car, swp_step); }
+static void swp_much_turned(void *ctx, int i, bool done) { swp_step = (uint8_t)i; swp_now()->step[swp_slot] = swp_step; }
+static void screen_swap_slot(lv_event_t *e) {
+    swap_wheel *const w = swp_now(); if (w->coin[swp_slot] >= 0) swp_step = w->step[swp_slot]; lv_obj_t *s = new_screen(); menu_heading(s, MENU_SWAP_PUT_IN, MENU_TITLE_Y); char b[80] = ""; const int n = swap_in(w, swp_slot); int k = 0;
+    if (n > 4) snprintf(b, sizeof b, "%d people %s", n, MENU_SWAP_SPLIT); else if (!n) snprintf(b, sizeof b, "%s", MENU_SWAP_EMPTY); else { for (int p = 0; p < SWAP_PEOPLE; p++) if (w->who[p] == swp_slot) { const size_t l = strlen(b); snprintf(b + l, sizeof b - l, "%s%s", !k ? "" : k == n - 1 ? " and " : ", ", swap_name(p)); k++; } const size_t l = strlen(b); if (n > 1) snprintf(b + l, sizeof b - l, " %s", MENU_SWAP_SPLIT); else snprintf(b + l, sizeof b - l, " %c%s", tolower((unsigned char)MENU_SWAP_ALONE[0]), &MENU_SWAP_ALONE[1]); }
+    lv_obj_t *l = text(s, b, &lv_font_montserrat_14, 250); lv_obj_set_style_text_color(l, MUTED, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, MENU_TITLE_Y + 28);
+    wheel_at(s, LCD_R - 6, MENU_SWAP_COIN, NULL, &(carousel){ .n = STY_TRAY_COINS_N + 1, .item = swp_coin_item, .turned = swp_coin_turned, .ink = LIGHT }, w->coin[swp_slot] + 1); swp_car = wheel_at(s, LCD_R - 6 + STY_ROWS_STEP_Y, MENU_SWAP_AMOUNT, NULL, &(carousel){ .n = STY_TRAY_STEPS_N, .item = swp_much_item, .turned = swp_much_turned, .ink = LIGHT }, swp_step);
+    add_back(s, screen_swap); show(s);
+}
 #if ROOMY                                                   /* a board without outside memory has no microphone either */
 #include "recorder_ui.inc"
 #endif
@@ -5346,7 +5583,7 @@ static void screen_set_extras(lv_event_t *e) {
 #if ROOMY
                                     { "recorder", screen_recorder, 0 },
 #endif
-                                    { "practice", screen_practice, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "about", screen_about, 0 } };
+                                    { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "about", screen_about, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
@@ -7015,7 +7252,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { upd_home, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
 #endif
         { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
-        { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { practice_done, PAGE_EXTRAS },
+        { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif
@@ -7031,6 +7268,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     { uint32_t c[2]; if (rec_leads(back, c)) { a.bg = lv_color_hex(c[0]); a.ink = lv_color_hex(c[1]); } }
 #endif
     if (back == globe_back) { uint32_t b = gl.page[0], i = gl.page[1]; pal_put(MM_SEEN, &b, &i); a.bg = lv_color_hex(b); a.ink = lv_color_hex(i); }   /* My colors, whose own colour may be the one that is changing */
+    if (back == screen_swap) { a.bg = lv_color_hex(PAL(0, 1)); a.ink = lv_color_hex(PAL(0, 0)); }   /* the wheel's page is always the base pair's dark one */
     if (alike(a.bg, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }
     return arc_said = a;
 }

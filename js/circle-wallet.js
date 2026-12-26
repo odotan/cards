@@ -317,7 +317,7 @@ window.CIRCLE_WALLET = function (api) {
       navigator.share(what).catch(e => { if ((!e || e.name !== 'AbortError') && b) save(); });
     }, 'image/png');
   }
-  return { screens: S, drawIcon, coinPair, now, seedOut, words: () => A().words().trim().split(/\s+/).join(" "),
+  return { screens: S, drawIcon, icon: id => A().icon(id), coinPair, now, seedOut, words: () => A().words().trim().split(/\s+/).join(" "),
     door: name => name === 'address' ? now.coin : undefined,   // which of several marbles this screen came out of
     kind };
 };

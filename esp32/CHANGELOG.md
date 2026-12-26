@@ -3,6 +3,17 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.475 (2026-12-26)
+
+The swap wheel is on both Jonemos.
+
+- **Extras > Swap wheel**, on the web, the big Jonemo and the small one. Sample coins only: nothing real moves.
+- Everyone sits at a slot round the wheel, and what each slot puts in lies on the tray inside. Press Spin and the tray turns: everyone gets what lands before them. Several people in one slot split it equally.
+- Drag people from slot to slot, or up to the edge to take them out. People, at the top, adds them. 2 to 100 slots.
+- It moves one click, as many as you choose, or any number. Or push the tray with a finger and see where it lands.
+- Tap a slot to choose its coin and how much. There can be six wheels.
+- Fixed: after a page of text was left, the next page still looked at it, though its memory was given back. That could stop Jonemo.
+
 ## v1.1.474 (2026-12-26)
 
 The big Jonemo has a voice recorder.

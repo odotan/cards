@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.475 (2026-12-26)
+
+The swap wheel and the voice recorder are in the web app.
+
+- **Extras > Swap wheel**, on the web, the big Jonemo and the small one. Sample coins only: nothing real moves.
+- Everyone sits at a slot round the wheel, and what each slot puts in lies on the tray inside. Press Spin and the tray turns: everyone gets what lands before them. Several people in one slot split it equally.
+- Drag people from slot to slot, or up to the edge to take them out. People, at the top, adds them. 2 to 100 slots.
+- It moves one click, as many as you choose, or any number. Or push the tray with a finger and see where it lands.
+- Tap a slot to choose its coin and how much. There can be six wheels.
+- **Extras > Voice recorder**, as on the big Jonemo: the same pages, words, colors and wave. The browser asks for the microphone when you press Record, and never before; it is let go the moment the recording stops. Back, a swipe, locking the phone or going to another page stops it and keeps what was said.
+- Recordings stay on this phone, in the browser, and are never sent anywhere. Save file gives one out as a WAV, the same kind as on Jonemo's card. Delete asks first. Factory reset takes them too, and says how many.
+
 ## v1.1.474 (2026-12-26)
 
 Game, Sing and iPod are in the web app too, in Settings > Extras, as on Jonemo: the same pages, words, colors and numbers.

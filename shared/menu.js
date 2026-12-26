@@ -164,6 +164,12 @@ window.SHARED_MENU = {
    "make": "Make one",
    "mycol": "My colors",
    "globe": "Color globe",
+   "swaps": "Wheels",
+   "swap": "Wheel",
+   "swap_people": "People",
+   "swap_slots": "Slots",
+   "swap_clicks": "Clicks",
+   "swap_slot": "Slot",
    "shading": "Shading",
    "display": "Display",
    "colors": "Colors",
@@ -1410,6 +1416,20 @@ window.SHARED_MENU = {
    "title": "Extras",
    "items": [
     {
+     "id": "swap",
+     "label": "Swap wheel",
+     "look": [
+      "Deep Blue",
+      false
+     ],
+     "r": 76,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "about": "Sample coins only (task 20)"
+    },
+    {
      "id": "practice",
      "label": "Word list practice",
      "look": [
@@ -1470,8 +1490,10 @@ window.SHARED_MENU = {
       "Indigo",
       false
      ],
+     "r": 56,
      "on": [
-      "puck"
+      "puck",
+      "web"
      ]
     },
     {
@@ -1503,7 +1525,7 @@ window.SHARED_MENU = {
   },
   "recorder": {
    "title": "Voice recorder",
-   "about": "Extras > Voice recorder (Ofir 2026-12-26 10:02: 'make a voice recorder', 'let's put it on the extras screen'; 10:18: 'let's just use the same interface concept for everything', so the recordings are circles). Nothing records before a press on Record, and nothing is written before it. words: all it says. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
+   "about": "Extras > Voice recorder (Ofir 2026-12-26 10:02: 'make a voice recorder', 'let's put it on the extras screen'; 10:18: 'let's just use the same interface concept for everything', so the recordings are circles). Nothing records before a press on Record, and nothing is written before it. words: all it says; words_web: what the web app says in their place, and of its own: there it's on this phone, and a recording can be saved as a file. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
    "items": [
     {
      "id": "record",
@@ -1512,8 +1534,10 @@ window.SHARED_MENU = {
       "Burgundy",
       true
      ],
+     "r": 72,
      "on": [
-      "puck"
+      "puck",
+      "web"
      ]
     },
     {
@@ -1524,7 +1548,8 @@ window.SHARED_MENU = {
       true
      ],
      "on": [
-      "puck"
+      "puck",
+      "web"
      ],
      "edge": 0.9
     }
@@ -1538,6 +1563,12 @@ window.SHARED_MENU = {
     "no_card": "No SD card", "no_card_say": "Put one in, then press Record.", "strange": "Can't read the SD card", "strange_say": "It has to be FAT32. A computer can format it.", "no_room": "The SD card is full", "no_room_say": "Delete some recordings, or put another card in.",
     "out": "The SD card is out", "out_say": "What was recorded before that is on it.", "no_mic": "No microphone", "no_mic_say": "The microphone did not start. Try again.", "not_made": "It can't record", "not_made_say": "The SD card takes no new file.",
     "empty": "Nothing here yet", "empty_say": "Press Record to make one.", "not_deleted": "Not deleted", "not_deleted_say": "The SD card may be locked. Try again."
+   },
+   "words_web": {
+    "plays": "Kept on this phone only", "save_file": "Save file", "saved_file": "It's in your downloads", "not_saved": "It didn't save. Try again.",
+    "full": "This phone is full", "nearly": "Nearly full", "no_room": "This phone is full", "no_room_say": "Delete some recordings, or save them as files first.",
+    "no_mic_say": "Let this page use the microphone, then press Record.", "not_made_say": "This browser keeps nothing for this page. A private window may be why.", "not_deleted_say": "Try again.",
+    "too": "Your N recordings go too.", "too_one": "Your recording goes too."
    }
   },
   "game": { "title": "", "about": "Extras > Game: no words of its own; how to leave it is bottom_arc.game_popup. Its numbers: shared/styles.js game" },
@@ -1625,6 +1656,39 @@ window.SHARED_MENU = {
      "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
     }
    ]
+  },
+  "swap": {
+   "title": "Swap wheels",
+   "about": "The swap wheel (Ofir 2026-12-26 07:58 and 19:22, task 20): people sit in slots, what lies before them goes round, and what lands before a slot is split between the people in it. He doesn't want them called a group. Sample coins only: samples says so on the first page, and spin_note on the button that spins",
+   "words": {
+    "samples": "Sample coins only. Nothing real moves.",
+    "new_wheel": "New wheel",
+    "add_people": "Add people",
+    "people": "People",
+    "remove": "Drop to remove",
+    "spin": "Spin",
+    "spin_note": "samples",
+    "tap": "Tap to add",
+    "all_on": "Everyone is on the wheel",
+    "slots": "slots",
+    "click": "click",
+    "clicks": "clicks",
+    "any": "Any",
+    "any_note": "clicks",
+    "ask_slots": "How many slots?",
+    "ask_clicks": "Spin moves it by",
+    "push": "Or push the wheel yourself",
+    "chance": "It lands where it lands",
+    "put_in": "Put in",
+    "empty": "Nobody here yet",
+    "alone": "Gets all that lands here",
+    "split": "split what lands here",
+    "none": "None",
+    "each": "each",
+    "person": "person",
+    "coin": "Coin",
+    "amount": "Amount"
+   }
   },
   "shading": {
    "title": "Shading",

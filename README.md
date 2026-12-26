@@ -26,6 +26,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-face.js` | His face: the eyes, eyebrows, eyelashes, nose and mouth, what he wears, the faces he makes, and the bar he stretches out into |
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
 | `js/circle-globe.js` | the color globe behind My colors, and the maths of its colors, which the device's build uses too |
+| `js/circle-swap.js` | the swap wheel under Extras: its rules, which the device has in main/swap.c, and its pages. Sample coins only |
 | `js/circle-add.js` | Add to Home Screen in Settings: the browser's own question, or the steps |
 | `js/circle-extras.js` | Settings > Extras: Game, Sing and iPod, as on the device |
 | `js/click.js` | The one click: the iPod's wheel, the Game, Sing |

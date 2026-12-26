@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 06d6134425b805a55eea5d8ec51d79cfda30ab1ec572e2ebff78f8517570df6a */
+/* SHA-256 of shared/menu.js: 989b6aaca126c5154d62e6758879de96f6bf651918c88c11b0b3c7df5596da46 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -24,11 +24,11 @@ static const menu_look MENU_I_factory_reset[] = { { "keep_seed", "Keep the seed"
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 } };
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 }, { "why_safe", "Why it is safe", 7, 0 }, { "phrase_or_seed", "Phrase or seed?", 8, 0 } };
 static const menu_look MENU_I_update[] = { { "update_mode", "Update by itself?", 0, 0, .pick = { "Yes", "Ask", "No" }, .pick_n = 3, .r = 65, .says = { "While it rests", "It asks you first", "Only with Look now" } }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Look now", 4, 1 }, { "from_file", "From a file", 3, 1 } };
-static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "recorder", "Voice recorder", 6, 0 }, { "about", "About", 5, 0 } };
+static const menu_look MENU_I_extras[] = { { "swap", "Swap wheel", 2, 0 }, { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "recorder", "Voice recorder", 6, 0 }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 0.90f } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f }, { "shading", "Shading", 4, 0, .edge = 0.70f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 6, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "colors", "", 4, MENU_I_colors }, { "shading", "Shading", 0, NULL } };
-#define MENU_SCREENS_N 16
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "extras", "Extras", 7, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "colors", "", 4, MENU_I_colors }, { "swap", "Swap wheels", 0, NULL }, { "shading", "Shading", 0, NULL } };
+#define MENU_SCREENS_N 17
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
@@ -61,6 +61,12 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define PAGE_MAKE "Make one"
 #define PAGE_MYCOL "My colors"
 #define PAGE_GLOBE "Color globe"
+#define PAGE_SWAPS "Wheels"
+#define PAGE_SWAP "Wheel"
+#define PAGE_SWAP_PEOPLE "People"
+#define PAGE_SWAP_SLOTS "Slots"
+#define PAGE_SWAP_CLICKS "Clicks"
+#define PAGE_SWAP_SLOT "Slot"
 #define PAGE_SHADING "Shading"
 #define PAGE_DISPLAY "Display"
 #define PAGE_COLORS "Colors"
@@ -112,6 +118,33 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_BRING "Write it down, then bring it here"
 #define MENU_PHONE_SOUND "Seed by sound"
 #define MENU_PHONE_TYPE "Type the words"
+#define MENU_SWAP_SAMPLES "Sample coins only. Nothing real moves."
+#define MENU_SWAP_NEW_WHEEL "New wheel"
+#define MENU_SWAP_ADD_PEOPLE "Add people"
+#define MENU_SWAP_PEOPLE "People"
+#define MENU_SWAP_REMOVE "Drop to remove"
+#define MENU_SWAP_SPIN "Spin"
+#define MENU_SWAP_SPIN_NOTE "samples"
+#define MENU_SWAP_TAP "Tap to add"
+#define MENU_SWAP_ALL_ON "Everyone is on the wheel"
+#define MENU_SWAP_SLOTS "slots"
+#define MENU_SWAP_CLICK "click"
+#define MENU_SWAP_CLICKS "clicks"
+#define MENU_SWAP_ANY "Any"
+#define MENU_SWAP_ANY_NOTE "clicks"
+#define MENU_SWAP_ASK_SLOTS "How many slots?"
+#define MENU_SWAP_ASK_CLICKS "Spin moves it by"
+#define MENU_SWAP_PUSH "Or push the wheel yourself"
+#define MENU_SWAP_CHANCE "It lands where it lands"
+#define MENU_SWAP_PUT_IN "Put in"
+#define MENU_SWAP_EMPTY "Nobody here yet"
+#define MENU_SWAP_ALONE "Gets all that lands here"
+#define MENU_SWAP_SPLIT "split what lands here"
+#define MENU_SWAP_NONE "None"
+#define MENU_SWAP_EACH "each"
+#define MENU_SWAP_PERSON "person"
+#define MENU_SWAP_COIN "Coin"
+#define MENU_SWAP_AMOUNT "Amount"
 /* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */
 static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_REC_RECORDING "Recording"

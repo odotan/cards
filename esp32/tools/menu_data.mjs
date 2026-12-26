@@ -70,6 +70,7 @@ o.push(`#define MENU_SETTINGS_INSIDE ${M.screens.settings.inside.toFixed(2)}f`);
 const AP = M.app; if (!/^[a-z0-9.-]+$/.test(AP.address) || !/^#[a-z]+$/.test(AP.create)) throw new Error('app.address in menu.js');   // Ofir 2026-12-26 10:31
 // code: where the code leads while the address isn't set up yet; the page there sends people on once it is
 o.push(`#define MENU_APP_ADDRESS ${q(AP.address)}`, `#define MENU_APP_CREATE ${q((AP.code || 'https://' + AP.address + '/') + AP.create)}`, ...Object.entries(AP.phone).map(([k, v]) => `#define MENU_PHONE_${k.toUpperCase()} ${q(v)}`));
+for (const [k, v] of Object.entries(M.screens.swap.words)) o.push(`#define MENU_SWAP_${k.toUpperCase()} ${q(v)}`);   // the swap wheel's own words
 { const V = M.screens.recorder; if (V.tints.length !== 8) throw new Error('recorder.tints'); o.push('/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */', `static const uint8_t MENU_REC_TINTS[8] = { ${V.tints.map(n => { const i = order.indexOf(n); if (i < 0) throw new Error('recorder.tints: ' + n); return i; }).join(', ')} };`, ...Object.entries(V.words).map(([k, v]) => `#define MENU_REC_${k.toUpperCase()} ${q(v)}`)); }
 /* Extras > Sing and iPod: their words and lists, the same as the web app's (js/circle-extras.js). A list is an order of rows; its number is its place in here */
 { const S = M.screens.sing, I = M.screens.ipod, ids = Object.keys(I.lists), C = [];

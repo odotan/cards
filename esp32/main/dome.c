@@ -94,6 +94,7 @@ uint32_t dome_light(uint32_t rgb, float k) {               /* a colour k of the 
     for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)((in[i] + (o[i] - in[i]) * k) * 255 + 0.5f);
     return c;
 }
+uint32_t dome_lch(float L, float a, float b) { float o[3]; unlab(L, a, b, o); uint32_t c = 0; for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f); return c; }
 uint32_t dome_deep(uint32_t rgb) {
     const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, DEEP, o); uint32_t c = 0;
     for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f);

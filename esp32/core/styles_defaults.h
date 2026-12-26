@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b95a530b64620382599fa7c9c9c29d2cf7747301a23870f4116e845c8ca155be */
+/* SHA-256 of shared/styles.js: 830dfe853d99ac8ea45b2f4f17caad6380481c2460e3b20b6112039cc20049dc */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -95,6 +95,57 @@
 #define STY_PDOT_WORDS_Y -131
 #define STY_PDOT_BUTTONS_X 32
 #define STY_PDOT_BUTTONS_Y 76
+#define STY_TRAY_R 0.6900f
+#define STY_TRAY_RING 0.2700f
+#define STY_TRAY_TRAY 0.2500f
+#define STY_TRAY_GAP 0.0120f
+#define STY_TRAY_SEAM 0.0060f
+#define STY_TRAY_WHOLE 8.0000f
+#define STY_TRAY_GROW 1.6000f
+#define STY_TRAY_HUB_Y 0.2700f
+#define STY_TRAY_HUB_R 0.1520f
+#define STY_TRAY_HUB_R_SMALL 0.1560f
+#define STY_TRAY_MAP_R 0.2550f
+#define STY_TRAY_PERSON 0.1230f
+#define STY_TRAY_PERSON_LEAST 0.0820f
+#define STY_TRAY_COIN 0.1200f
+#define STY_TRAY_BETWEEN 0.0120f
+#define STY_TRAY_MOST_CLICKS 99.0000f
+#define STY_TRAY_WHEELS 6.0000f
+#define STY_TRAY_WAITING 12.0000f
+#define STY_TRAY_HUE_FROM 4.0000f
+#define STY_TRAY_CHROMA 0.0680f
+#define STY_TRAY_TINTS 12.0000f
+#define STY_TRAY_TINT_LIGHT 0.8600f
+#define STY_TRAY_ONE_MS 1150.0000f
+#define STY_TRAY_MOST_MS 6000.0000f
+#define STY_TRAY_SHOWN_MS 4600.0000f
+#define STY_TRAY_FADE_MS 600.0000f
+#define STY_TRAY_FLICK 1.6000f
+#define STY_TRAY_SPEED 0.5000f
+#define STY_TRAY_DRAG 3.0000f
+#define STY_TRAY_SETTLE 11.0000f
+#define STY_TRAY_MAP_W { 0.0420f, 0.0240f, 0.0440f }
+#define STY_TRAY_HELD { 0.1300f, 0.1500f }
+#define STY_TRAY_LIGHT { 0.9000f, 0.8200f }
+#define STY_TRAY_INK { 0.2700f, 0.0500f }
+#define STY_TRAY_WHOLE_N 8
+#define STY_TRAY_MOST_CLICKS_N 99
+#define STY_TRAY_WHEELS_N 6
+#define STY_TRAY_WAITING_N 12
+#define STY_TRAY_LEAST 2
+#define STY_TRAY_MOST 100
+#define STY_TRAY_SPLIT_FROM_MS 100
+#define STY_TRAY_SPLIT_TO_MS 450
+#define STY_TRAY_ORDER { 0, 1, 4, 3, 5, 2, 6 }
+#define STY_TRAY_ORDER_N 7
+#define STY_TRAY_COINS { 0, 1, 3, 8, 2, 6, 5 }
+#define STY_TRAY_UNITS { 10000, 100000, 1000000, 100000, 10000000, 10000000, 10000000 }
+#define STY_TRAY_COINS_N 7
+#define STY_TRAY_STEPS { 1, 2, 5, 10, 20, 50, 100, 200, 500 }
+#define STY_TRAY_STEPS_N 9
+#define STY_TRAY_NAMES { "You", "Dad", "Mom", "Maya", "Noam", "Eli", "Tom", "Lena", "Omar", "Ruth", "Sam", "Nina", "Leo", "Gal", "Ida", "Max", "Zoe", "Ben", "Tal", "Eva", "Ron", "Mia", "Ari", "Joy", "Kai", "Liv", "Uri", "Amy", "Dan", "Yael", "Ivo", "Fay", "Roy", "Sol", "Tess", "Ned", "Pia", "Guy", "Orly", "Jon", "Ada", "Cy", "Rina", "Hugo", "Bea", "Alex", "Shir", "Finn", "Uma", "Theo", "Carl", "Dina", "Ezra", "Flo", "Greg", "Hana", "Igor", "Jill", "Kobi", "Lior", "Moe", "Nora", "Otis", "Paz", "Rex", "Sara", "Tova", "Udi", "Vera", "Wes", "Xena", "Yoni", "Zev", "Abe", "Bella", "Cleo", "Drew", "Ella", "Fred", "Gina", "Hank", "Iris", "Jade", "Kim", "Luca", "Mira", "Nate", "Olga", "Pete", "Quin", "Rosa", "Seth", "Tina", "Ugo", "Val", "Will", "Yara", "Zack", "Anna", "Bob" }
+#define STY_TRAY_NAMES_N 100
 #define STY_GLOBE_X 0.0000f
 #define STY_GLOBE_Y -0.1111f
 #define STY_GLOBE_R 0.6889f

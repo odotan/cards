@@ -14,6 +14,7 @@ void dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* th
 void dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, int x1, int y1, int x2, int y2);   /* the glass over what was drawn on that ground since, him and his marbles (Ofir 2026-12-26 18:50); all inside the screen. px and was: the pixel x1, y1 */
 void dome_quiet(bool on);                                    /* nothing from dome_lay while on: for a picture of what is on a screen */
 uint32_t dome_light(uint32_t rgb, float k);                  /* that colour, k of the way to its own light tone: his eyeballs on a light screen */
+uint32_t dome_lch(float L, float a, float b);                /* the colour at a place in OKLab, where equal steps look equal, with less of its hue where the screen can't show that much: 0xRRGGBB */
 uint32_t dome_deep(uint32_t rgb);                             /* that colour's deep tone */
 uint32_t dome_ink(uint32_t rgb);                              /* the writing on that colour: a deep or a pale one of the same hue, whichever reads better, 7 to 1 where there is one */
 void dome_much(int light, int dark);                         /* Settings > Colors > Shading: how strong the light side and the dark side are, in per cent of the shading as it was */

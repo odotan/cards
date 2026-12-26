@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.475",
+   "board": "big",
+   "file": "jonemo-big-v1.1.475.bin",
+   "sha256": "d6ea9555070ff0b038f2e5d498b868a909c6940862e438982d873eb7e661a400",
+   "date": "2026-12-26",
+   "what": "The swap wheel under Extras, with sample coins"
+ },
+ {
+   "version": "1.1.475",
+   "board": "small",
+   "file": "jonemo-small-v1.1.475.bin",
+   "sha256": "71d4ae715d319c373cea0365ee4c0db95820277b5c4f05093cc6f26970d0f9f5",
+   "date": "2026-12-26",
+   "what": "The swap wheel under Extras, with sample coins"
+ },
+ {
    "version": "1.1.474",
    "board": "big",
    "file": "jonemo-big-v1.1.474.bin",

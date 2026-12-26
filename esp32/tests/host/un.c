@@ -1,0 +1,21 @@
+#include "pvh.c"
+/* Update software: every state of it, as the test's Wi-Fi and GitHub answer. shots un-* */
+static void tapat(int x,int y,int after){ ft_x=x;ft_y=y;ft_down=true;run(60);ft_down=false;run(after); }
+static int bad; static void ok(const char*n,bool y){ if(!y)bad++; printf("%s %s\n",y?"ok ":"BAD",n); }
+static bool says_on(lv_obj_t*o,const char*t){ if(lv_obj_check_type(o,&lv_label_class)&&!lv_obj_has_flag(o,LV_OBJ_FLAG_HIDDEN)&&strstr(lv_label_get_text(o),t))return true; for(uint32_t i=0;i<lv_obj_get_child_count(o);i++)if(says_on(lv_obj_get_child(o,i),t))return true; return false; }
+#define SEES(t) ok(t,says_on(lv_screen_active(),t))
+static void back(void){ tapat(180,340,1600); }
+int main(void){ start(); screen_home(); run(3000); ok("no Wi-Fi known, so it never looks at rest",!n_starts);
+ screen_upd(NULL); run(2500); shot0("un-menu"); tapm("Look now"); run(1200); ok("no Wi-Fi yet: Look now opens the Wi-Fi page",update_wifi); snprintf(ust.ssid,sizeof ust.ssid,"Jonemo-3F2A"); snprintf(ust.pass,9,"48271593"); ust.state=UPD_WAIT_JOIN; run(600); shot0("un-join"); SEES("Jonemo-3F2A");
+ ust.state=UPD_JOINED; run(600); shot0("un-page"); snprintf(ust.net,33,"Our home with a fairly long name"); ust.state=UPD_TRYING; run(600); shot0("un-try"); SEES("Joining"); snprintf(ust.msg,96,"The password was not right."); ust.state=UPD_NET_BAD; run(600); shot0("un-bad"); SEES("not right");
+ ust.state=UPD_NET_OK; run(1500); shot0("un-ok"); SEES("on your Wi-Fi"); snprintf(wifi_name,33,"Our home with a fairly long name"); back(); shot0("un-menu2"); tapm("Wi-Fi"); run(1500); shot0("un-net"); SEES("Our home"); back();
+ tapm("Look now"); run(1200); ok("Look now looks",n_starts==1&&n_how==NEWER_LOOK); shot0("un-look"); nbusy=false; nst.state=NEWER_LATEST; run(1500); shot0("un-latest"); SEES("nothing newer"); shot0("un-latest"); back();
+ tapm("Look now"); run(900); nbusy=false; nst.state=NEWER_FOUND; strcpy(nst.version,"1.1.499"); run(1500); shot0("un-found"); SEES("1.1.499 is here"); have_seed=true; seed_once=true; upd_offer(screen_upd); run(1500); shot0("un-once"); ok("a wallet used once: no Install",!says_on(lv_screen_active(),"Install")); have_seed=seed_once=false; upd_offer(screen_upd); run(1500); look_go(NULL); run(600); ok("Install takes it",n_how==NEWER_TAKE); strcpy(nst.version,"1.1.499"); nst.state=NEWER_LOADING; nst.total=2300000; nst.got=1000000; run(600); shot0("un-load"); SEES("43%"); nbusy=false; nst.state=NEWER_READY; run(600); shot0("un-ready"); ok("not yet",!n_switches); run(2000); ok("then it changes over",n_switches>0);
+ nst.state=NEWER_IDLE; screen_upd(NULL); run(2000); tapm("Look now"); run(900); nbusy=false; nst.state=NEWER_FAILED; strcpy(nst.msg,"Your Wi-Fi is not in reach."); run(1500); shot0("un-failed"); back();
+ tapm("From a file"); run(1500); ok("From a file opens the other page",!update_wifi); ust.state=UPD_WAIT_JOIN; run(600); shot0("un-file"); ust.state=UPD_RECEIVING; ust.total=2300000; ust.got=700000; strcpy(ust.new_version,"1.1.499"); run(600); shot0("un-recv"); back(); ust.state=UPD_OFF;
+ /* at rest */
+ n_starts=0; n_switches=0; nst.state=NEWER_IDLE; nbusy=false; upd_self=false; upd_next=lv_tick_get(); screen_home(); run(3000); sw.on=false; upd_rest(0); ok("lit: leaves it alone",!n_starts); upd_rest(2); ok("dark: looks and takes",n_starts==1&&n_how==NEWER_SELF); upd_rest(0); ok("a touch stops it",n_stops>0); nbusy=false; nst.state=NEWER_IDLE; upd_rest(2); ok("then not at once again",n_starts==1);
+ upd_next=lv_tick_get(); upd_rest(2); ok("later it looks again",n_starts==2); nbusy=false; nst.state=NEWER_READY; upd_rest(0); ok("ready but lit: waits",!n_switches); have_seed=seed_once=true; upd_rest(2); ok("a wallet used once: waits",!n_switches); have_seed=seed_once=false; upd_rest(2); ok("dark: changes over",n_switches==1&&setting_int("upd_dark",0)==2);
+ upd_self=false; nst.state=NEWER_FOUND; strcpy(nst.version,"1.1.499"); setting_save_int("upd_mode",1); upd_rest(0); run(1500); shot0("un-ask"); SEES("1.1.499 is here"); back(); upd_told=false; upd_rest(0); run(500); ok("said once",on_home()); 
+ setting_save_int("upd_mode",2); upd_next=lv_tick_get(); n_starts=0; upd_rest(2); ok("Off: never by itself",!n_starts);
+ printf("%d BAD\n",bad); return bad; }
