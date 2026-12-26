@@ -93,12 +93,48 @@
       for (; kicked < M.length && t > LID.sleep_ms + kicked * SA.kick_gap_ms; kicked++) { const b = M[kicked], a = (Math.random() * 2 - 1) * SA.side, v = Math.sqrt(2 * g * SA.lift * R); b.vx = v * Math.sin(a); b.vy = -v * Math.cos(a); }
     } else if (t < SA.slow_ms) { const f = Math.exp(-SA.slow_rate * dt); for (const b of M) if (!still(b) && !b.thrown) { b.vx *= f; b.vy *= f; } }
   }
+  /* v1.1.429 (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"; 10:55: "as soon as I can see him dancing"):
+     the screensaver is his show, js/circle-show.js, over the screen that is up, which stays as it is under it. A tap on his eyes on Home starts it where he puts his
+     headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
+  let play = null;
+  const stage = document.createElement('canvas'), MIDDLE = new Set(MENU.middle.pages);
+  const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && cur && !cur.fields && !cur.editor && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
+  const nightOf = p => { const l = c => { const q = hx(c); return .3 * q[0] + .59 * q[1] + .11 * q[2]; }; return l(p[0]) <= l(p[1]) ? [p[0], p[1]] : [p[1], p[0]]; };   // always on the darker of the screen's two colors: his eyes are a light ball with a dark pupil (Ofir 09:22)
+  let lock = null, locked = false;   // while the lights are kept on, the phone doesn't go dark either
+  const awake = on => { if (on === locked || !navigator.wakeLock) return; locked = on; if (on) navigator.wakeLock.request('screen').then(q => { if (locked) lock = q; else q.release(); }).catch(() => {}); else if (lock) { lock.release().catch(() => {}); lock = null; } };
+  function showStart(from) {
+    const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), P = window.CIRCLE_SHOW({ pair: nightOf(pairOf(tints[stack.length - 1])), fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } });
+    play = { ...P, a: 0, end: false, rounds: 0 }; P.show.rest(); P.light.idle = idle;
+    if (from) { P.show.goTo(P.show.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else P.show.begin();
+  }
+  const showEnd = () => { if (play) play.end = true; idle = asleep = 0; };
+  function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; dimmed, the light and the switch; lit, it ends the show
+    const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
+    if (at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u)) { light.keep(!light.kept); light.offer = true; light.idle = light.kept ? 3.5 : 0; show.nod(); show.glance(0, 120); return; }
+    if (light.touch() === 'offer') show.glance(0, 120); else showEnd();
+  }
+  function showStep(raw) {
+    const { show, light, lamp } = play; if (film || !visible()) play.end = true;
+    play.a = Math.max(0, Math.min(1, play.a + raw / (play.end ? -.25 : .4))); awake(!play.end && light.kept); if (play.end && !play.a) { play = null; return; }
+    light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } lamp.step(Math.min(.05, raw));
+    if (!play.end && !light.playing && light.level < 2) { showEnd(); return; } asleep = play.end ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
+  }
+  function showDraw(cx, cy, R) {
+    if (!play || dimNow > .8 && asleep === 3) return; const n = Math.max(1, Math.round(2 * R * DPR * uz)); if (stage.width !== n) stage.width = stage.height = n;
+    const g = stage.getContext('2d'); play.show.draw(g, n); x.save(); x.globalAlpha = play.a; x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R); x.restore();
+  }
+  function lampDraw(cx, cy, R) { if (!play) return; x.save(); x.globalAlpha = play.a; x.translate(cx, cy); x.scale(R / 180, R / 180); play.lamp.draw(x); x.restore(); }   // over the dimming
+  const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   const saverG = () => saver !== 2 ? 1 : Math.max(0, Math.min(1, (saverT * 1000 - SA.slow_ms) / SA.sink_ramp_ms));   // how much of gravity there is
   let idle = 0, asleep = 0, wokeAt = 0, held = false, waking = false;   // held: the light came back and the screensaver goes on; waking: the press going on now only wakes
   // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
-    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
+    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.end) {
+      if (!press && !(e.type === 'wheel') && play.light.level === 0) return; if (e && e.type === 'pointerdown') waking = true; if (press) wokeAt = performance.now();
+      if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); } if (e && e.type !== 'pointerup') showTouch(press ? e : null); return;
+    }
+    idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
     if (press || dark) wokeAt = performance.now();
     if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
     if (saver === 1 && (dark || (held && !press))) { held = true; asleep = 1; return; }
@@ -106,13 +142,14 @@
   }
   // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
   function sleepTick(dt) {
+    if (play) { showStep(dt); if (play) return; }
     idle = SO.playing() || touches.size ? 0 : idle + dt;    // playing to the puck counts as using it, and so does a finger held on the screen
     // v1.1.411 (Ofir 11:28): each time counts from the last touch on its own, in any order, the lowest first; while a QR code
     // is on the screen none of them happens before Show QR's seconds (shared/settings.js sleep_s to qr_s). 0 is Off
     const hold = onCode() && getSet('qr_on') === 1 ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
     const nap = due('sleep_s', 'dim_on'), lvl = due('off_s', 'off_on') ? 3 : due('dim_s') ? 2 : nap || (held = held && saver === 1) ? 1 : 0;
     asleep = lvl; if (saver) saverT += dt;
-    if (nap && lvl < 3 && !saver && saverCan()) { saver = 1; saverT = kicked = 0; pace = SA.pace_start; often = 1 / (SA.hits_every_s * pace); knocks = 0; for (const b of balls) { b.thrown = b.mayOut = b.sleep = false; b.glide = 0; } if (cur.map) letGo(); }
+    if (nap && lvl < 3 && !calm && showCan()) showStart();
   }
   // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
@@ -1196,14 +1233,14 @@
     const gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === 1 && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Math.pow(film.uz, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     x.setTransform(DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py));
     if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); x.restore(); return; }
-    drawScreen(cx, cy, R);
+    drawScreen(cx, cy, R); showDraw(cx, cy, R);
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
   function drawScreen(cx, cy, R) {   // the screen up now, in its circle
     x.save(); x.globalAlpha = Math.min(1, intro * 2.5); if (busy()) shadow = 0; else if (GLOSS) { shadow += (1 - shadow) * near(8); x.shadowColor = '#1c2840' + hex2(102 * shadow); x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
-    if (intro < 1) return; x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
+    if (intro < 1 || (play && play.a >= 1)) return; x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
   }
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
     const top = cy - R; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1307,6 +1344,7 @@
     dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
     if (verEl) verEl.style.opacity = String(Math.max(.15, 1 - dimNow * 1.1));
     if (dimNow > .005) { x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fillRect(0, 0, W, H); }
+    if (play) { x.setTransform(DPR * uz, 0, 0, DPR * uz, DPR * (W / 2 * (1 - uz) + panX), DPR * (H / 2 * (1 - uz) + panY)); lampDraw(W / 2, H / 2, D / 2); }
     requestAnimationFrame(loop);
   }
 
@@ -1393,7 +1431,7 @@
     }
     if (custom) { const [a, c] = pt(e), q = custom; custom = null; q.up(a, c, false); return; }
     if (pull) { pullEnd(...pt(e), false); return; }
-    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
+    if (blank) { const q = blank; blank = null; if (q.pan) return; if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !tapped(null, e.clientX, e.clientY) && cur.tapWord) { const [a, c] = pt(e), n = wordAt(a, c); if (n >= 0) pendingPress = setTimeout(() => { pendingPress = null; if (cur.tapWord) cur.tapWord(n); }, 250); } return; }
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || (b.rim && !b.free), quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
     if (!quick && !fixed) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
@@ -1430,6 +1468,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { way: () => film && film.z, still: () => !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: saver === 1 }), balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { way: () => film && film.z, still: () => !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, pace: () => pace, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

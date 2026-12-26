@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.429 (2026-12-26)
+
+He dances. The screensaver is his own show now, in the web app; the puck gets it in its next build.
+
+- After the screensaver's seconds (Settings > Screensaver, 5 to start with) only his eyes are on the screen. Then one thing after another joins him: eyebrows, a mouth, lashes, a nose, hands, a bow tie, a hat and headphones, and with each he does more and quicker, until he dances (Ofir 07:11: "things slowly get added... crazier and crazier"). A whole show takes about three and a half minutes.
+- Tap his eyes on Home, and he puts on his headphones and dances right away, with the lights on for that show (10:54: "So where can I see the screensaver where he dances and goes crazy?").
+- A tap ends the show and the same screen is back, just as it was. That tap presses nothing.
+- Dimmed: a tap brings back the light, with a switch that keeps the lights on for the rest of the show (08:21). The screen goes dark only after one whole show.
+- He never comes over a screen in the middle of something, like making a wallet, your words or a payment, nor over a code or the camera. No circles move about there any more either (10:26).
+- He always plays on the darker of the screen's two colors, so his eyes are light with a dark pupil.
+
 ## v1.1.428 (2026-12-26)
 
 Nothing shows outside the round screen any more, and every screen is in the same circle, as on the puck. Web app only; the puck stays at 1.1.427 until its next build.
