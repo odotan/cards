@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Jonemo: your signing key</title>
+<style>
+:root { --ground: #C8D3EA; --ink: #1C2840; --soft: #33456B }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.45 -apple-system, system-ui, sans-serif }
+main { max-width: 480px; margin: 0 auto; padding: 28px 20px 60px }
+.eyes { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px }
+.eyes i { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); display: grid; place-items: center }
+.eyes i::after { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--ground) }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; text-align: center }
+p { margin: 8px 0 }
+section { background: var(--ink); color: var(--ground); border-radius: 26px; padding: 22px; margin-top: 16px }
+section h2 { font-size: 19px; margin: 0 0 6px }
+button, a.go { display: block; width: 100%; border: 0; border-radius: 28px; padding: 16px; margin-top: 14px; font: 600 17px/1.2 inherit; font-family: inherit; text-align: center; text-decoration: none; background: var(--ground); color: var(--ink); cursor: pointer }
+main > button { background: var(--ink); color: var(--ground) }
+section button.second { background: var(--soft); color: var(--ground) }
+b.name { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
+.quiet { opacity: .8; font-size: 15px }
+:focus-visible { outline: 3px solid var(--soft); outline-offset: 3px }
+section :focus-visible { outline-color: var(--ground) }
+[hidden] { display: none !important }
+</style>
+</head>
+<body>
+<main>
+<div class="eyes" aria-hidden="true"><i></i><i></i></div>
+<h1>The key that signs your puck's software</h1>
+<p>It is made here, in your browser. This page can't send anything anywhere: it isn't allowed a connection.</p>
+<button id="make">Make the key</button>
+<p id="bad" role="alert" hidden></p>
+
+<div id="steps" hidden>
+<p><strong>Leave this page open until the end.</strong> If it closes, start again: nothing is lost.</p>
+<section>
+<h2>1. The name</h2>
+<p>Copy the name, open GitHub, and paste it into <strong>Name</strong>.</p>
+<p><b class="name">PUCK_SIGN_KEY</b></p>
+<button id="copyName" class="second">Copy the name</button>
+<a class="go" href="https://github.com/ODOTAN/cards/settings/secrets/actions/new" target="_blank" rel="noopener noreferrer">Open GitHub</a>
+</section>
+<section>
+<h2>2. The private key</h2>
+<p>Come back here, copy it, and paste it into <strong>Secret</strong> on GitHub. Then press <strong>Add secret</strong>.</p>
+<button id="copyPrivate">Copy the private key</button>
+<p class="quiet">Paste it into your password manager too. If it is ever lost, the puck needs a new file over the cable once. It goes to no one else, and never into a chat.</p>
+</section>
+<section id="last">
+<h2>3. The public key</h2>
+<p id="wait">It opens once the private key is on GitHub.</p>
+<button id="added" class="second">It's on GitHub</button>
+<div id="open" hidden>
+<p>This one is for Claude. Copy it and paste it into our chat.</p>
+<p><b class="name" id="public"></b></p>
+<button id="copyPublic">Copy the public key</button>
+</div>
+</section>
+</div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, secret = '', open = '', hex = function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); };
+  function bad(t) { $('bad').textContent = t; $('bad').hidden = false; }
+  function copy(button, text) {
+    var was = button.dataset.was || (button.dataset.was = button.textContent);
+    navigator.clipboard.writeText(text).then(function () { button.textContent = 'Copied'; setTimeout(function () { button.textContent = was; }, 2500); }, function () { button.textContent = 'Could not copy, tap again'; });
+  }
+  $('make').onclick = async function () {
+    $('bad').hidden = true;
+    try {
+      var k = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']), p = new Uint8Array(await crypto.subtle.exportKey('pkcs8', k.privateKey)), u = await crypto.subtle.exportKey('raw', k.publicKey);
+      var t = new TextEncoder().encode('Jonemo'), head = '302e020100300506032b657004220420', all = hex(p);
+      if (p.length !== 48 || all.slice(0, 32) !== head || u.byteLength !== 32 || !await crypto.subtle.verify({ name: 'Ed25519' }, k.publicKey, await crypto.subtle.sign({ name: 'Ed25519' }, k.privateKey, t), t)) throw 0;
+      secret = 'PRIVATE_only_for_GitHub_' + all.slice(32); open = 'public_ok_to_send_' + hex(u);
+    } catch (e) { return bad('This browser can\u2019t make this kind of key. Please open the page in a newer Safari or Chrome.'); }
+    $('public').textContent = open; $('make').hidden = true; $('steps').hidden = false; $('steps').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('copyName').onclick = function () { copy(this, 'PUCK_SIGN_KEY'); };
+  $('copyPrivate').onclick = function () { copy(this, secret); };
+  $('added').onclick = function () { this.hidden = true; $('wait').hidden = true; $('open').hidden = false; $('copyPublic').focus(); };
+  $('copyPublic').onclick = function () { copy(this, open); };
+  window.addEventListener('beforeunload', function (e) { if (secret && $('open').hidden) e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

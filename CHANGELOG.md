@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.454 (2026-12-26)
+
+Getting ready for a puck that updates itself: its versions will be signed.
+
+- **A page that makes the signing key** (Ofir 2026-12-26 17:47), at jonemo.com/esp32/sign: it makes the pair in the browser and has no connection of its own. The private key goes into this repository's secrets, by hand; only the public one goes into the puck.
+- **Every puck version on main is signed by GitHub** from then on: .github/workflows/sign-puck.yml with esp32/tools/sign-release.mjs. It runs only for main, uses nobody else's actions, never shows the key, and signs only a file that is whole and the one its notes name. Until there is a public key in esp32/core/release_key.h it does nothing.
+- The app and the puck's file are as they were.
+
 ## v1.1.453 (2026-12-26)
 
 The app is called Jonemo now, and he is its icon.

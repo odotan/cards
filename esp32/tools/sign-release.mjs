@@ -1,0 +1,15 @@
+// node tools/sign-release.mjs PUCK_FOLDER: signs release/latest.json with the key in the environment (PUCK_SIGN_KEY), as core/release.c reads it.
+// Runs on GitHub (.github/workflows/sign-puck.yml). It never prints the key. It signs only a file that is there, whole, and the one its notes say it is.
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'crypto'; import { readFileSync, writeFileSync } from 'fs';
+const at = (process.argv[2] || '.') + '/', stop = (why, code = 1) => { console.log(why); process.exit(code); }, read = f => readFileSync(at + f);
+const hex = (read('core/release_key.h').toString().match(/^#define RELEASE_KEY \{([^}]*)\}/m) || [])[1], pub = Buffer.from((hex || '').split(',').map(x => parseInt(x.trim(), 16)).concat(Array(32).fill(0)).slice(0, 32));
+if (!pub.some(b => b)) stop('No public key in core/release_key.h yet, so there is nothing to sign with.', 0);
+const key = (process.env.PUCK_SIGN_KEY || '').trim().match(/^PRIVATE_only_for_GitHub_([0-9a-f]{64})$/); delete process.env.PUCK_SIGN_KEY;
+if (!key) stop('The secret PUCK_SIGN_KEY is missing, or it is not the private key from the page (it starts with PRIVATE_only_for_GitHub_).');
+const secret = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.from(key[1], 'hex')]), format: 'der', type: 'pkcs8' }), open = createPublicKey(secret);
+if (!open.export({ type: 'spki', format: 'der' }).subarray(-32).equals(pub)) stop('The secret PUCK_SIGN_KEY does not belong to the public key in core/release_key.h.');
+const r = JSON.parse(read('release/latest.json')); if (!/^\d+\.\d+\.\d+$/.test(r.version) || r.file !== 'puck-v' + r.version + '.bin' || !/^[0-9a-f]{64}$/.test(r.sha256)) stop('release/latest.json is not as it should be.');
+const sha = createHash('sha256').update(read('release/' + r.file)).digest('hex'), note = read('release/' + r.file + '.sha256').toString().split(/\s/)[0]; if (sha !== r.sha256 || sha !== note) stop('The file ' + r.file + ' is not the one its notes say it is.');
+if (!read('main/version.h').toString().includes('"' + r.version + '"')) stop('main/version.h is not at ' + r.version + '.');
+const text = Buffer.from('Jonemo puck software\n' + r.version + '\n' + sha + '\n'), sig = sign(null, text, secret); if (!verify(null, text, open, sig)) stop('The signature does not check.');
+writeFileSync(at + 'release/latest.json', JSON.stringify({ version: r.version, file: r.file, sha256: sha, sig: sig.toString('hex') }) + '\n'); console.log('Signed ' + r.version + '.');
