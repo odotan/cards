@@ -36,6 +36,9 @@ button { font: inherit; font-weight: 600; border: 0; cursor: pointer; color: var
 summary { cursor: pointer; font-weight: 600; padding: 12px } details > div { text-align: left }
 .v { padding: 10px 0; border-top: 1px solid #C8D3EA30 } .v a { color: inherit; font-weight: 600 } .v span { opacity: .75; font-size: 14px } .v p { margin: 2px 0 0; font-size: 15px }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 260px; overflow: auto }
+.new { margin: 14px 0 0; font-size: 15px; opacity: .8 }
+/* the page's own number, as in the app (css/circle.css #cz_ver) */
+#ver { position: fixed; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 600 12px/1 -apple-system, system-ui, sans-serif; color: var(--blue); background: var(--light); border-radius: 9px; padding: 4px 7px; letter-spacing: .02em }
 .copy { padding: .5em 1.2em; border-radius: 9em; color: var(--blue); background: var(--light) }
 [hidden] { display: none !important }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
@@ -49,11 +52,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 <div class="round" id="round"></div>
 </div>
 <div class="below">
+<p class="new" id="new"></p>
 <details id="list"><summary>Every version</summary><div id="versions"></div></details>
 <details><summary>What happened</summary><div><p>Looking at a Jonemo restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log"></pre></div></details>
 </div>
 </main>
-<script>const PAGE_VERSION = 'v1.1.462'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<div id="ver"></div>
+<script>const PAGE_VERSION = 'v1.1.463'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../js/update.js"></script>
 <script type="module">
 import { ESPLoader, Transport } from '../esp32/flash/esptool-js-0.7.1/bundle.js'; const { installer, AT, STEPS, newer } = await import('./flow.js?' + PAGE_VERSION);
@@ -66,7 +71,7 @@ const BOARD = {
   small: { name: 'the small Jonemo', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') }
 };
 const step = (s, t) => `<li>${art(100, 80, s).replace('class="draw" ', '')}${t}</li>`, HOW = '<ul class="steps">' + step('<circle cx="40" cy="40" r="26"/><path d="M66 40h8M84 32v16M84 40h14"/>', 'Unplug it') + step('<circle cx="40" cy="40" r="26"/><circle cx="22" cy="21" r="5" fill="currentColor"/><path d="M8 7l8 8M66 40h32"/>', 'Hold its BOOT button and plug it in') + step('<circle cx="50" cy="40" r="26"/><path d="M39 40l8 8 14-15"/>', 'Let go, then press Install') + '</ul>';
-const press = (label, go, second) => ({ label, go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy what happened', e => copied(e.target), true), v = f => f.version, start = f => f.starts ? '' : ' Unplug it and plug it in again, and it starts.', does = f => STEPS[f.step] + (f.step === 'fetch' && f.bytes ? ', ' + (f.bytes / 1e6).toFixed(1) + (f.all ? ' of ' + (f.all / 1e6).toFixed(1) : '') + ' MB' : '');
+const press = (label, go, second) => ({ label, go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy report', e => copied(e.target), true), v = f => f.version, start = f => f.starts ? '' : ' Unplug it and plug it in again, and it starts.', does = f => STEPS[f.step] + (f.step === 'fetch' && f.bytes ? ', ' + (f.bytes / 1e6).toFixed(1) + (f.all ? ' of ' + (f.all / 1e6).toFixed(1) : '') + ' MB' : '');
 /* Every state: what he looks like, what it says, what there is to press */
 const STATES = {
   ready: () => ['good', 'Install Jonemo', 'Plug it into this computer with its cable, press Install, and pick it in the list.', [install()]],
@@ -114,10 +119,11 @@ const copied = async b => { const was = b.textContent; await navigator.clipboard
    a version on it, it is the only one plugged in, and a newer one is out. Once for each version */
 let tried = '', asked = 0; async function self(out) { if (!out || it.calm() || state === 'confirm' || document.hidden) return; const on = store.last(); if (!on || !out[on.board] || !newer(out[on.board], on.version) || tried === out[on.board]) return; const p = (await navigator.serial.getPorts()).filter(ours); if (p.length !== 1 || it.calm()) return; if (Date.now() - asked < 30000) return; asked = Date.now(); let j = null; try { j = await (await fetch(AT + 'latest-' + on.board + '.json?t=' + asked, { cache: 'no-store' })).json(); } catch (e) {} if (!j || j.version !== out[on.board] || !j.sig || it.calm()) return;   /* not signed yet: he isn't stopped for that */
   tried = out[on.board]; last = p[0]; it.run(p[0], 'self'); }
+const news = o => { $('new').textContent = 'Newest: ' + Object.keys(BOARD).filter(b => o[b]).map(b => o[b] + ' for the ' + b + ' one').join(', '); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); }).catch(() => {});
 let out = null; const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
 if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, step: { loading: 'fetch', writing: 'write' }[look[1]] || 'connect', bytes: 1e6, all: 2.4e6, starts: true, how: '', yes() {} });
 else if (!navigator.serial) show('browser');
-else { show('ready'); navigator.serial.addEventListener('connect', () => setTimeout(() => self(out), 1500)); window.UPDATE.told = o => { out = o; self(o); }; addEventListener('pagehide', () => it.release()); }
+else { show('ready'); navigator.serial.addEventListener('connect', () => setTimeout(() => self(out), 1500)); window.UPDATE.told = o => { out = o; news(o); self(o); }; addEventListener('pagehide', () => it.release()); }
 window.UPDATE.busy = () => it.busy() || !!look || !['ready', 'latest', 'done', 'none', 'notit', 'nopick', 'browser'].includes(state) || state !== 'ready' && Date.now() - shown < 30000;   /* never in the middle of something, nor over an answer that nobody has read yet */
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;

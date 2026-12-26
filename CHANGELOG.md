@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.463 (2026-12-26)
+
+The small Jonemo has its first file: jonemo.com/install puts it on, the same way as on the big one.
+
+- **The same button.** Plug it in and press Install: the page sees that it's the small one and takes its file.
+- **Version numbers.** The page's own version stands in the bottom right corner, and under the circle the newest version for the big and the small Jonemo.
+
 ## v1.1.462 (2026-12-26)
 
 jonemo.com/install doesn't get stuck any more, shows how far it is, and wears the base blue and light blue only.

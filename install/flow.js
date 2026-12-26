@@ -107,7 +107,7 @@ export function installer(on) {
   async function connect(port) {
     const line = open = new (Line(on.Transport))(port, false); let lines = 0, loader; const say = t => { on.log(t); if (now.step === 'connect') tell('connect', ++lines / 14); };
     loader = new on.ESPLoader({ transport: line, baudrate: 115200, serialOptions: { bufferSize: 16384 }, debugLogging: false, terminal: { clean() {}, write: say, writeLine: say } });
-    try { await within(limits.connect, 'Connecting', loader.main()); return { line, loader }; } catch (e) { on.log('Connecting: ' + (e.message || e)); await let_go({ line }); throw new Stop(/open|NetworkError|in use|InvalidState/i.test(e.name + ' ' + e.message) && !/connect/i.test(e.message) ? 'inuse' : 'boot', e.message); }
+    try { await within(limits.connect, 'Connecting', loader.main()); return { line, loader }; } catch (e) { on.log('Connecting: ' + (e.message || e)); await let_go({ line }); throw new Stop(/lost|gone/i.test(e.message) ? 'lost' : /open|NetworkError|in use|InvalidState/i.test(e.name + ' ' + e.message) && !/connect/i.test(e.message) ? 'inuse' : 'boot', e.message); }
   }
   async function let_go(c) { open = null; c.line.over = true; await c.line.disconnect(); }
   /* Out of listening and into its software. The library only lets go of the reset line without ever pressing it; and one started with BOOT held stays listening until its watchdog, or the plug, restarts it. true: it said that it starts */
