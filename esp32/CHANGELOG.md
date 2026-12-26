@@ -3,6 +3,20 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.447 (2026-12-26)
+
+His eyes in the middle of the first screen, a clock, and everything the web app got since 1.1.442.
+
+- **"Can you see this?"** (Ofir 11:34): his eyes stand in the center, where Home has them, and a ring along the edge fills over the 10 seconds. "Screen setting 1 of 2" is above, the round button Tap here below, and a tap anywhere says yes. On the microphone's screen the eyes stand over the words.
+- **The clock** (10:17): asked at the first setup, after the microphone, and under Settings > Display > Clock, on four wheels. It starts at the hour this file was made (10:18). The puck has no battery, so without power the clock stands still: it saves the time every half hour and when the screen goes dark, and goes on from the later of the two.
+- **A poem's word changes where it stands**: a tap brings another at random, a finger up or down rolls through all that fit, and a hold opens the big wheel, five words tall, with a circle Random word (09:48 to 10:20).
+- **A text longer than its place** scrolls under the finger, with a round down arrow and a mark at its end. The bar on the right edge is gone.
+- **Settings > Interaction** is one page: four wheels as on Screensaver, and a ball that drops with every change and every tap, so that you see what a number does.
+- **Dark mode in Settings** has the bulb of his show (11:35): lit in light mode, its outline alone in dark mode.
+- **Rows of text** (11:53) are about equally long on every screen, and none comes near the shaded edge. The rule is the web app's own (main/rows.c): 4,000 texts broke at the same places in both.
+- **No circle rests on a text**, on any of 60 screens: in dark and light mode, in capitals and flat.
+- **Update software** could stop the puck when Wi-Fi had failed to start once and the page was opened again. Mended.
+
 ## v1.1.442 (2026-12-26)
 
 He dances on the puck. His whole show from the web app plays here now, and he looks the same everywhere.

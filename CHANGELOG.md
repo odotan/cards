@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.447 (2026-12-26)
+
+A new file for the puck, with everything the web app got since 1.1.442. The web app itself looks the same.
+
+- **The puck's first screen**, its clock, the poem whose words change in place and Interaction on one page stand in esp32/CHANGELOG.md.
+- The clock's words, its rows and the names of the months are in the shared list of screens (shared/menu.js), marked as the puck's alone: a phone has its own clock.
+
 ## v1.1.446 (2026-12-26)
 
 He is the guide in the web app too, texts keep clear of the edge, and the app's icon is his face. Web app only.

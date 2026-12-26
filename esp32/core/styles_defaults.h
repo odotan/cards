@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d3d3a76d25fba16a4e6764f0b2eb977953ef46d374cb1c59f94d1471f2916e03 */
+/* SHA-256 of shared/styles.js: 069f709133a5ada2ccc2bedfc19b13defea72f54e5c78a3036b9ab5d84b5d213 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -79,13 +79,16 @@
 #define STY_CAR_INK_NONE_DEG 70.000f
 #define STY_CAR_UNIT_INK 0.800f
 #define STY_ROWS_WHEEL_X 0
-#define STY_ROWS_WORDS_X -61
+#define STY_ROWS_WORDS_X -52
 #define STY_ROWS_FIRST_Y -100
 #define STY_ROWS_STEP_Y 58
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
 #define STY_CAR_FINGER 50
 #define STY_CAR_TAP 8
+#define STY_CAR_TALL_STEP_DEG 22.500f
+#define STY_CAR_TALL_R 108
+#define STY_CAR_TALL_FINGER 46
 #define STY_CAR_FIVE_STEP_DEG 27.500f
 #define STY_CAR_FIVE_R 70
 #define STY_CAR_FIVE_FINGER 32
@@ -353,3 +356,30 @@
 #define STY_SWITCH_LINE 2.00f
 #define STY_SWITCH_CLEAR 2.00f
 #define STY_SWITCH_ICON 1.18f
+#define STY_TEXT_EDGE 0.840f   /* no letter further out than this, in radii: the rounded edge begins at .85 */
+#define STY_TEXT_EVEN 0.220f
+#define STY_TEXT_MORE 2
+#define STY_DROPS_R 0.105f
+#define STY_DROPS_X 0.720f
+#define STY_DROPS_MOST 7
+#define STY_DROPS_GAP_MS 160
+#define STY_DROPS_FIRST_MS 450
+#define STY_DROPS_PUSH 1.600f
+#define STY_DROPS_INK 0.400f
+#define STY_DROPS_LEAVE_MS 250
+#define STY_SCROLL_ARROW_R 19
+#define STY_SCROLL_ARROW_UP 12
+#define STY_SCROLL_END_W 28
+#define STY_SCROLL_END_H 2
+#define STY_SCROLL_PAGE 0.75f
+#define STY_CLEAR_GAP 3
+#define STY_CLEAR_STEP 0.94
+#define STY_CLEAR_LEAST 34
+#define STY_CLEAR_TRIES 14
+#define STY_SWAP_HOLD_MS 450
+#define STY_SWAP_MOVE_PX 7
+#define STY_SWAP_TAP_MS 460
+#define STY_SWAP_THROUGH 3
+#define STY_SWAP_DIM 0.8
+#define STY_SWAP_DIM_SPEED 16
+#define STY_SWAP_WIDE_SPEED 12

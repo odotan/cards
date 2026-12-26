@@ -1,4 +1,4 @@
-set(srcs main.c crash.c boardver.c display.c dome.c touch.c sdcard.c audio_rx.cpp ui.c seedstore.c click.c wheel.c carousel.c circles.c film.c him.c show.c address.c guide.c guide_lv.c mono_14.c mono_16.c coin_logos.c)
+set(srcs main.c crash.c boardver.c display.c dome.c touch.c sdcard.c audio_rx.cpp ui.c seedstore.c click.c wheel.c carousel.c circles.c rows.c clock.c film.c him.c show.c address.c guide.c guide_lv.c mono_14.c mono_16.c coin_logos.c)
 if(CONFIG_PUCK_DEV_UPDATE)
     list(APPEND srcs update.c)             # development build only: Update software over Wi-Fi
 endif()

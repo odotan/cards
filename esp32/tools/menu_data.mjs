@@ -29,7 +29,7 @@ o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;');
 const scr = [];
 // The app's Interaction is one page of rows since 1.1.431; until the puck has that page too, it keeps its four circles, each with a page of its own, as they were
@@ -47,7 +47,7 @@ for (const [key, s] of Object.entries(M.screens)) {
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
     if (i.pick && !(i.pick.names.length <= 4 && i.r)) throw new Error('a picker needs up to 4 names and r: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''} }`; }).join(', ') + ' };');
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${i.toggle.names.map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
@@ -75,6 +75,8 @@ if (SV && Array.isArray(SV.rows)) {
   const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves
   const got = SV.rows.map(r => r.key + '/' + (r.on_key || ''));
   if (got.join() !== want.join()) throw new Error('the Screensaver rows are not the puck\'s: ' + got.join(', '));
+  const IR = M.screens.interaction.rows; if (IR.length !== 4) throw new Error('interaction: the puck has room for four rows'); o.push('enum { ' + IR.map((r, i) => 'MENU_INTER_' + r.id.toUpperCase() + ' = ' + i).join(', ') + ' };'); o.push('static const char *const MENU_INTER_WORDS[4] = { ' + IR.map(r => q(r.label.join('\n'))).join(', ') + ' };');
+  { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'month,day,hour,minute' || C[0].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[4] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[0].names.map(q).join(', ') + ' };'); }
   o.push('static const char *const MENU_SAVER_WORDS[4] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
   o.push('static const char *const MENU_SAVER_KEYS[4] = { ' + SV.rows.map(r => q(r.key)).join(', ') + ' };   /* checked against the puck\'s rows */');
 }

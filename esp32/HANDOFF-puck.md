@@ -235,3 +235,18 @@ Ofir 10:48: "let's prioritize the web app. Before anything. Even before the puck
 Web first item (Ofir 10:50): a mask: nothing outside the round screen, at rest and in every move, any size; replaces the rule that thrown marbles fly outside it.
 #22 scroll wheel: yes (Ofir 10:51), after the build being finished; plan in /mnt/project-files/arc-wheel (9 mm, 6 s).
 1.1.428 pushed 10:58 (1abf065): WEB ONLY (mask, one circle size, 95%). So the final puck file gets the next free number, not 428. Push the web alone with /home/user/pushweb.sh V (NOT="files to leave out", message in /tmp/msg). Next (Ofir 10:55): "push to Git as soon as I can see him dancing": the show in the web app, docs/saver-show-build.md. Then Extras: Game and iPod shaded unlike the others (Ofir 10:59, on 1.1.427, probably the puck).
+
+## 1.1.442 (2026-12-26 13:10): his show on the puck; pushed with the web app (cbe191f), given to Ofir
+- main/him.c (vector painter of him, 2400 points, row lists), main/show.c (hand port of js/circle-show.js, compared step by step: node tests/host/show/show_test.mjs), ui.c "his show, the screensaver" (struct sw). Whole pictures by display_paint on both cores, LVGL's invalidation off meanwhile. sw.pic lives in internal memory only while he plays (him_new(true), him_free at the end); all other pictures of him in PSRAM.
+- The show has ONE switch, the bulb with a Y (10:52); dark mode is only in Settings (10:48). His band: styles clothes.rise .4 (10:48). Dark mode's icon in Settings (web and puck, next version): docs/switch-icons cut4 light, cut4L dark, one 180 degree flip.
+- Settings is worked out at the start by settings_soon (five sizes tried, 0.9 s before). Look for "SLOW" over 200 ms in the emulator's log before a release.
+- On my phone: the code leads to shared/menu.js app.code (github.io) until puck.any.network resolves; then remove "code" there.
+- Release: /home/user/pushboth.sh, then /home/user/commitpush.sh V. Emulator: /home/user/q442b.sh (his show, wild taps), qb.sh + qr.sh. An evening's rule: web list first, then the next puck file (clock, Interaction page, tall wheel, poem scroll and words in place, guide on the web).
+
+## 1.1.447, what is new in the code
+- `main/rows.c`: where a text breaks and where a row may stand (`rows_fit`, `rows_half`), the same rule as the web app's `js/circle-rows.js`; `tests/host/rows/rows_test.mjs` compares the two. In `ui.c` every screen goes through `texts_even()` in `show()`; a label whose text changes later is said with `label_says`.
+- `main/clock.c`: no battery and no clock chip, so the time is the later of `PUCK_BUILT` (`main/version.h`, set to the hour of each build, Israel time) and the last one saved.
+- `core/bulb_data.h` is made by `tools/bulb_data.mjs` from the web app's bulb. `more_make()` is the round down arrow, the end mark and the fading rows of any text longer than its place.
+- Update software: the access point is made once (`ap`), also after a start that failed. Wi-Fi's memory is not given back when it stops: worth doing with the updates over Wi-Fi (#16).
+- Checks on a computer: the walk through every screen, with and without the guide, in light, capitals and flat (`NOGUIDE`, `SHOTS`, `K_light=1`, `K_caps=1`, `K_flat=1`), prints BAD, ON TEXT, EDGE, UNEVEN. The caret `_` while typing, `Scan, then` and the outer letter columns of the word list are known and fine.
+- Wild taps in the emulator can press "Set the screen up again", which restarts on purpose: the run prints `RESTART asked for at`.

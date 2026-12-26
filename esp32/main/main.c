@@ -22,6 +22,7 @@
 #include "ui.h"
 #include "boardver.h"
 #include "version.h"
+#include "clock.h"
 #include "esp_ota_ops.h"
 
 /* trezor-crypto asks the platform for random bytes (signing itself is deterministic, RFC 6979). */
@@ -35,6 +36,7 @@ static uint32_t ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 void app_main(void) {
     ESP_LOGI("puck", "Puck firmware v%s", PUCK_VERSION);
     settings_load();                                      /* which screen settings and microphone, if chosen */
+    clock_start();                                        /* from the time saved last or the hour of this build */
     crash_start();                                        /* why the last run ended, and from here on a watch on this one */
     lv_init();
     lv_tick_set_cb(ms);

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 36105a6a7f94a02b7dc2c9bc49eb6b332b36567fc388d3f58a3503eeb99090c7 */
+/* SHA-256 of shared/menu.js: 188be0fed2432806b3518d3cd67310dcfeab40a7d4d1ec62a267960052d24eaa */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -10,13 +10,13 @@
 /* a look names a colour by its place in the shared order (Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo, Silver, Starlight), as the web app counts it;
    with the default palette on, that colour sits at this place on the puck */
 static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
-typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
+typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 0, .edge = 1.14f }, { "settings", "Settings", 3, 0, .arc = true } };
 static const menu_look MENU_I_address[] = { { "key", "Private key", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe the puck", 1, 0, .edge = 0.76f }, { "settings", "Settings", 3, 0, .arc = true } };
-static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "guide", "Guide", 6, 0, { "Off", "On" } }, { "light", "Dark mode", 5, 1, { "On", "Off" } }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
-static const menu_look MENU_I_display[] = { { "brightness", "Brightness", 6, 0, .edge = 1.00f }, { "rotation", "Rotation", 8, 1, .edge = 0.84f }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look" }, { "face", "Face", 3, 0, .edge = 0.76f }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
+static const menu_look MENU_I_settings[] = { { "circle_size", "Edge circles", 0, 0, .pick = { "S", "M", "L" }, .pick_n = 3, .r = 54 }, { "guide", "Guide", 6, 0, { "Off", "On" } }, { "light", "Dark mode", 5, 1, { "On", "Off" }, .bulb = true }, { "display", "Display", 4, 0 }, { "screensaver", "Screensaver", 0, 1 }, { "colors", "Colors", 5, 0 }, { "interaction", "Interaction", 3, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 6, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 } };
+static const menu_look MENU_I_display[] = { { "clock", "Clock", 4, 1 }, { "brightness", "Brightness", 6, 0, .edge = 1.00f }, { "rotation", "Rotation", 8, 1, .edge = 0.84f }, { "letters", "Letters", 1, 0, { "Normal", "Capitals" } }, { "flat", "Flat look", 7, 1, { "Off", "On" } }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look" }, { "face", "Face", 3, 0, .edge = 0.76f }, { "fps", "Frame rate", 7, 0, { "Off", "On" } } };
 #define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "tie", "Bow tie", NULL }, { "hat", "Hat", NULL }, { "headphones", "Headphones", NULL } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
 #define MENU_CHECKS_FACE_N 7
 static const menu_look MENU_I_interaction[] = { { "inertia", "Inertia", 5, 0 }, { "gravity", "Gravity", 4, 0 }, { "fall", "Fall time", 0, 0 }, { "elasticity", "Elasticity", 1, 0 } };
@@ -25,19 +25,20 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD card", 0, 0 }, { "delete_seed_now", "Delete the seed", 1, 0 }, { "erase_sd", "Erase the SD card", 4, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" } }, { "factory_reset", "Factory reset", 3, 1 } };
 static const menu_look MENU_I_extras[] = { { "practice", "Word list practice", 0, 0 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge = 1.05f }, { "make", "Make one", 0, 0, .edge = 0.76f }, { "mine", "My colors", 1, 1, .edge = 0.88f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 7, MENU_I_display }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
-#define MENU_SCREENS_N 12
+static const menu_screen MENU_SCREENS[] = { { "home", "Phrase to seed", 3, MENU_I_home }, { "address", "", 1, MENU_I_address }, { "home_kept", "Phrase to seed", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "display", "Display", 8, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "extras", "Extras", 5, MENU_I_extras }, { "colors", "", 3, MENU_I_colors } };
+#define MENU_SCREENS_N 13
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30) */
 /*   splash: The opening: it goes on to Home by itself */
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
 /*   mic_setup: First start: picking the microphone, with no screen before it. From Settings > Sound it has Back */
+/*   clock_setup: First start: the time of day, after the microphone; Next goes on. From Settings > Display it has Back */
 /*   restarting: After a factory reset: the puck is restarting */
 /*   game: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27) */
 /*   ipod: The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too */
-#define MENU_NO_BACK_N 8
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "restarting", "game", "sing", "ipod" };
+#define MENU_NO_BACK_N 9
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "restarting", "game", "sing", "ipod" };
 #define MENU_GAME_POPUP "Long press to exit"
 /* what the bottom arc calls the page Back leads to; Home is the two eyes */
 #define PAGE_CREATE "Create a wallet"
@@ -101,5 +102,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_BRING "Write it down, then bring it here"
 #define MENU_PHONE_SOUND "Seed by sound"
 #define MENU_PHONE_TYPE "Type the words"
+enum { MENU_INTER_FALL = 0, MENU_INTER_GRAVITY = 1, MENU_INTER_ELASTICITY = 2, MENU_INTER_INERTIA = 3 };
+static const char *const MENU_INTER_WORDS[4] = { "Fall\ntime", "Gravity", "Elasticity", "Inertia" };
+static const char *const MENU_CLOCK_WORDS[4] = { "Month", "Day", "Hour", "Minute" };
+static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

@@ -12,7 +12,7 @@
 #define ACROSS 44                                           /* side by side: this high */
 typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px; uint32_t used; } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run; } wheel;
+typedef struct { carousel c; float said, z; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run; } wheel;
 
 static face *face_room(int w, int h) {                      /* the one longest unused, made to fit */
     face *f = &faces[0]; for (int i = 1; i < FACES; i++) if (faces[i].used < f->used) f = &faces[i];
@@ -41,7 +41,7 @@ static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(
 static float ink_at(float a) { float f = LV_CLAMP(0.0f, (STY_CAR_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_CAR_INK_NONE_DEG - STY_CAR_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
 static void lay(wheel *q, const face *f, float deg) {       /* one item on it, turned deg from the front. Along the drum it is squeezed by the turn, across it only by its size there */
     const bool up = q->c.up; const int r = q->r, len = up ? f->h : f->w, wid = up ? f->w : f->h, A = 2 * r, X = up ? q->w : q->h; const float a0 = deg * 0.0174533f;
-    float fit = LV_MIN(1.0f, (r * q->step * 0.0174533f - 5) * 1.1f / (len * f->full)); if (up) fit = LV_MIN(fit, q->c.wide / (wid * f->full)); fit *= f->full;
+    float fit = LV_MIN(q->z, (r * q->step * 0.0174533f - 5 * q->z) * 1.1f / (len * f->full)); if (up) fit = LV_MIN(fit, q->c.wide / (wid * f->full)); fit *= f->full;
     const float small = fit * size_at(a0), reach = len / 2.0f * small / r, end = LV_MIN(STY_CAR_SEEN_DEG, STY_CAR_INK_NONE_DEG) * 0.0174533f, from = LV_MAX(-end, a0 - reach), to = LV_MIN(end, a0 + reach); if (from >= to) return;
     const int e = LV_MIN(A, (int)ceilf(r + r * sinf(to)));
     for (int p = LV_MAX(0, (int)floorf(r + r * sinf(from))); p < e; p++) {
@@ -65,7 +65,7 @@ static void paint(wheel *q) {
     if (q->c.rolls && q->said != q->at - q->off / (float)q->finger) { q->said = q->at - q->off / (float)q->finger; q->c.rolls(q->c.ctx, q->said); }
     if (!q->px) return;
     lv_color32_t *p = (lv_color32_t *)q->px, c = lv_color_to_32(q->c.ink, 0); for (int n = 0; n < q->w * q->h; n++) p[n] = c;
-    for (int k = -3; k <= 3 && q->c.n; k++) {
+    for (int k = -4; k <= 4 && q->c.n; k++) {
         if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
         const float deg = (k + q->off / (float)q->finger) * q->step; if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
         char b[40] = ""; const lv_image_dsc_t *pic = NULL; const int i = step(q, q->at, k);
@@ -100,7 +100,7 @@ static void touch(lv_event_t *e) {
     }
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
-        q->at = step(q, q->at, LV_CLAMP(q->c.five ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five ? 2 : 1));
+        q->at = step(q, q->at, LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
         if (q->at != was && q->c.runs) q->off = LV_CLAMP(-2, q->at - was, 2) * q->finger;
         if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false);
     }
@@ -113,7 +113,7 @@ static void touch(lv_event_t *e) {
 }
 static void gone(lv_event_t *e) { wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); lv_free(q); }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
-    wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->r = c->five ? STY_CAR_FIVE_R : STY_CAR_R; q->finger = c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER; q->step = c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
+    wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
     q->px = heap_caps_malloc(q->w * q->h * 4, MALLOC_CAP_SPIRAM);
     lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */

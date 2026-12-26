@@ -192,7 +192,7 @@ bool update_start(void) {
         if (esp_netif_init() != ESP_OK) return false;
         esp_err_t e = esp_event_loop_create_default();
         if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) return false;
-        ap = esp_netif_create_default_wifi_ap();
+        if (!ap) ap = esp_netif_create_default_wifi_ap();   /* once: a second one, after a start that failed, stopped the puck */
         wifi_init_config_t ic = WIFI_INIT_CONFIG_DEFAULT();
         if (esp_wifi_init(&ic) != ESP_OK) return false;
         esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, NULL);

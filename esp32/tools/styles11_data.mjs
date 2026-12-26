@@ -45,6 +45,7 @@ for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg
 for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'carousel.rows.' + k) * 180)}`);
 for (const k of ['words_right', 'pic']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(WE[k], 'carousel.' + k) * 180)}`);
 for (const k of ['finger', 'tap']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(WE[k], 'carousel.' + k))}`);
+for (const n of ['tall']) o.push(`#define STY_CAR_TALL_STEP_DEG ${num(WE[n].step_deg, 'carousel.tall').toFixed(3)}f`, `#define STY_CAR_TALL_R ${Math.round(num(WE[n].radius, 'carousel.tall') * 180)}`, `#define STY_CAR_TALL_FINGER ${Math.round(num(WE[n].finger, 'carousel.tall'))}`);
 for (const k of ['step_deg']) o.push(`#define STY_CAR_FIVE_STEP_DEG ${num(WE.five[k], 'carousel.five.' + k).toFixed(3)}f`, `#define STY_CAR_FIVE_R ${Math.round(num(WE.five.radius, 'carousel.five.radius') * 180)}`, `#define STY_CAR_FIVE_FINGER ${Math.round(num(WE.five.finger, 'carousel.five.finger'))}`);
 for (const k of ['drag', 'snap_speed', 'settle', 'fastest']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE.runs[k], 'carousel.runs.' + k).toFixed(2)}f`);
 o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
@@ -136,5 +137,12 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   o.push('/* his show: how long the screen takes to fade round his eyes, they to come to the middle, and all to come back; and where its two switches stand, on the 360 glass from its middle */');
   for (const k of ['fade_ms', 'move_ms', 'back_ms']) o.push(`#define STY_SHOW_${k.toUpperCase()} ${num(Q[k], 'show.' + k)}`);
   for (const k of ['x', 'y', 'tap', 'line', 'clear', 'icon']) o.push(`#define STY_SWITCH_${k.toUpperCase()} ${num(W[k], 'picker.show.' + k).toFixed(2)}f`);
+}
+{ const Q = S.rows, C = S.clear, O = S.opening, W = S.poem.swap;   // rows of text (main/rows.c), circles that keep off them, a poem's word that changes where it stands
+  o.push(`#define STY_TEXT_EDGE ${num(Q.edge, 'rows.edge').toFixed(3)}f   /* no letter further out than this, in radii: the rounded edge begins at .85 */`, `#define STY_TEXT_EVEN ${num(Q.even, 'rows.even').toFixed(3)}f`, `#define STY_TEXT_MORE ${num(Q.more, 'rows.more')}`);
+  { const D = S.drops; for (const k of ['r', 'x', 'most', 'gap_ms', 'first_ms', 'push', 'ink', 'leave_ms']) o.push(`#define STY_DROPS_${k.toUpperCase()} ${Number.isInteger(num(D[k], 'drops.' + k)) ? D[k] : D[k].toFixed(3) + 'f'}`); }   // the balls on Settings > Interaction
+  for (const k of ['arrow_r', 'arrow_up', 'end_w', 'end_h', 'page']) o.push(`#define STY_SCROLL_${k.toUpperCase()} ${num(S.scroll[k], 'scroll.' + k)}${Number.isInteger(S.scroll[k]) ? '' : 'f'}`);   // a text longer than its area
+  for (const k of ['gap', 'step', 'least', 'tries']) o.push(`#define STY_CLEAR_${k.toUpperCase()} ${num(C[k], 'clear.' + k)}`);
+  for (const k of ['hold_ms', 'move_px', 'tap_ms', 'through', 'dim', 'dim_speed', 'wide_speed']) o.push(`#define STY_SWAP_${k.toUpperCase()} ${num(W[k], 'poem.swap.' + k)}`);
 }
 console.log(o.join('\n'));

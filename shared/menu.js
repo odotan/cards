@@ -106,6 +106,13 @@ window.SHARED_MENU = {
     "why": "First start: picking the microphone, with no screen before it. From Settings > Sound it has Back"
    },
    {
+    "id": "clock_setup",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: the time of day, after the microphone; Next goes on. From Settings > Display it has Back"
+   },
+   {
     "id": "restarting",
     "on": [
      "puck"
@@ -829,6 +836,17 @@ window.SHARED_MENU = {
    "sub": "Tap one to change it",
    "items": [
     {
+     "id": "clock",
+     "label": "Clock",
+     "look": [
+      "Sage",
+      true
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
      "id": "brightness",
      "label": "Brightness",
      "look": [
@@ -1005,6 +1023,16 @@ window.SHARED_MENU = {
      "key": "headphones",
      "label": "Headphones"
     }
+   ]
+  },
+  "clock": {
+   "title": "Clock",
+   "about": "The puck's time of day, on the page of Screensaver and Interaction: four rows, each a carousel (Ofir 2026-12-26 10:17: 'we should have the ability to set the clock... at setup you should set the clock'). The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
+   "rows": [
+    { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
+    { "id": "day", "label": ["Day"] },
+    { "id": "hour", "label": ["Hour"] },
+    { "id": "minute", "label": ["Minute"] }
    ]
   },
   "interaction": {

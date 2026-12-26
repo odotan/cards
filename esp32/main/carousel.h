@@ -6,7 +6,8 @@
 typedef struct {
     int n;                                                  /* how many items */
     bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
-    bool five;                                              /* five in view, for a long list of words to look through; three otherwise */
+    bool five, tall;                                        /* five in view, for a long list of words to look through; tall: five or six, on a wheel over twice as high; three otherwise */
+    int px;                                                 /* the writing's height where it stands in a text, and all of the wheel with it; 0: the usual */
     int wide;                                               /* up: the room for a word, across */
     const char *lines;                                      /* the items, one a line, which must stay in place; or */
     void (*item)(void *ctx, int i, char *b, size_t size, const lv_image_dsc_t **pic);   /* each one's writing in b, or its picture (A8) */
