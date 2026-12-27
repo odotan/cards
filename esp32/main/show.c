@@ -677,6 +677,10 @@ static int trace(float (*o)[2], float c, float P) {         /* c: how far the ha
     const float e[2] = { o[n - 1][0], o[n - 1][1] }, w[2] = { .36f, 1.1f }; return n + bend(o + n, e, e[0] - part[3].x * .35f, e[1] - part[3].y * .35f, w[0] + .02f, w[1] - .35f, w);
     #undef SPOT
 }
+void show_pointing(him_pic *p, float x, float y, float turn, int side, float U) {
+    float o[HAND_N][2]; const float co = cosf(turn), si = sinf(turn); const int n = trace(o, 1, 1); for (int i = 0; i < n; i++) { const float u = o[i][0] * side, v = o[i][1]; o[i][0] = x + (u * co - v * si) * U; o[i][1] = y + (u * si + v * co) * U; }
+    him_fill(p, o, n, HIM_PAGE); him_line(p, o, n, HAND_W / HAND_K * U, HIM_INK);
+}
 static void draw_hand(him_pic *p, const hand *H) {
     if (!on(P_HAND) || (H->y.x > 262 && !loose && !arms.on)) return; const float e = B.e.x, k = HAND_K * e * H->k.x, c0 = one((one(H->curl.x) - .25f) / .4f), co = cosf(H->r.x), si = sinf(H->r.x); float with[HAND_N + 2][2], (*o)[2] = with + 1;   /* with: an arm has a point more at each end */
     int n = trace(o, c0 * c0 * (3 - 2 * c0), one(H->point.x)); for (int i = 0; i < n; i++) { const float u = o[i][0] * H->side, v = o[i][1]; o[i][0] = H->x.x + (u * co - v * si) * k; o[i][1] = H->y.x + (u * si + v * co) * k; }

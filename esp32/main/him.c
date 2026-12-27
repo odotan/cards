@@ -21,7 +21,16 @@ typedef struct { float x, y; } spot;
 typedef struct __attribute__((aligned(4))) { int16_t x, y; } point;                    /* on the glass, in 32nds of a pixel; x NONE: here one outline ends and the next begins */
 #define NONE INT16_MIN
 typedef struct { float cx, cy, r, ax, bx, px, py, pr, mid, bend, half, all, shown, end_y, side, steep, rim, high, low; uint16_t ball, pupil, ink; bool lid; } eye;   /* ax, bx: the way his head is turned; px, py: his pupil from the eye's middle, on the glass; the lid's numbers are in radii, half in pixels */
-#define EYE_PTS ((int)((sizeof(eye) + sizeof(point) - 1) / sizeof(point)))
+#ifndef WHOLE
+#define WHOLE (!ROOMY)                                      /* the rows are worked out in whole numbers */
+#endif
+#if WHOLE
+#include "whole.h"
+#define EYE_KEPT whole_eye                                  /* what is kept of an eye in the list */
+#else
+#define EYE_KEPT eye
+#endif
+#define EYE_PTS ((int)((sizeof(EYE_KEPT) + sizeof(point) - 1) / sizeof(point)))
 typedef struct { float a, b, c, d, x, y; } place;           /* where a point goes: a u + c v + x, b u + d v + y */
 struct him_pic {
     shape op[OPS]; point pt[PTS]; int16_t far[PTS / CHUNK + 1][2]; uint32_t on[STRIPS][WORDS]; int ops, pts;
@@ -231,6 +240,10 @@ static void FAST_CODE eye_row(const eye *q, uint16_t *px, const uint16_t *was, i
         px[x] = in >= 1 && opa >= 32 ? w : blend(px[x], w, (uint32_t)(opa * in + .5f));
     }
 }
+#if WHOLE
+#include "him_whole.inc"
+#define fill_row wfill_row
+#endif
 void FAST_CODE him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     uint16_t page[W]; if (x1 < 0 || y1 < 0 || x2 >= W || y2 >= W) return;
     for (int y = y1; y <= y2; y++, out += stride) {
@@ -239,8 +252,13 @@ void FAST_CODE him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int
             const shape *s = &p->op[w * 32 + __builtin_ctz(m)]; if (s->y1 >= y + 1 || s->y2 <= y) continue;
             if (!copied) { memcpy(page + x1, out, 2 * (size_t)(x2 - x1 + 1)); copied = true; }   /* nothing is on this row yet */
             if (s->kind == FILL) fill_row(p, s, px, page, x1, x2, y);
+#if WHOLE
+            else if (s->kind == DISC) { const fix R = p->pt[s->at + 1].x * 2048; wdisc_row(px, page, x1, x2, p->pt[s->at].x * 2048, p->pt[s->at].y * 2048, R, inv_of(R), s->colour, s->solid, s->opa, y); }
+            else weye_row((const whole_eye *)&p->pt[s->at], px, page, x1, x2, s->opa, y);
+#else
             else if (s->kind == DISC) disc_row(px, page, x1, x2, p->pt[s->at].x / 32.0f, p->pt[s->at].y / 32.0f, p->pt[s->at + 1].x / 32.0f, s->colour, s->solid, s->opa, y);
             else eye_row((const eye *)&p->pt[s->at], px, page, x1, x2, s->opa, y);
+#endif
         }
     }
 }
@@ -269,11 +287,20 @@ static void lashes(him_pic *p, float ex, float cy, float e, int u, float shut, f
 }
 static void one_eye(him_pic *p, float ex, float cy, float e, const him_pose *q, float t, float shut, float side, float mid) {
     shape *s = add(p, EYE, HIM_INK); if (!s || p->pts + EYE_PTS > PTS) return;
-    eye *const o = (eye *)&p->pt[p->pts]; const float g = sqrtf(p->m.a * p->m.a + p->m.b * p->m.b); if (g * e < .3f) return; const spot c = put(&p->m, ex, cy), k = put(&p->m, ex + q->px * STY_FACE_LOOK * e, cy + q->py * STY_FACE_LOOK * e);
+#if WHOLE
+    eye all, *const o = &all;
+#else
+    eye *const o = (eye *)&p->pt[p->pts];
+#endif
+    const float g = sqrtf(p->m.a * p->m.a + p->m.b * p->m.b); if (g * e < .3f) return; const spot c = put(&p->m, ex, cy), k = put(&p->m, ex + q->px * STY_FACE_LOOK * e, cy + q->py * STY_FACE_LOOK * e);
     *o = (eye){ .cx = c.x, .cy = c.y, .r = g * e, .ax = p->m.a / g, .bx = p->m.b / g, .px = k.x - c.x, .py = k.y - c.y, .pr = LV_MAX(0, q->pr), .mid = mid, .bend = (side - mid) / (STY_LID_REACH * STY_LID_REACH), .half = mixf(STY_LID_LINE_OPEN, STY_LID_LINE_SHUT, shut) / 2 * g * e,
         .all = shut < .97f ? one((shut - STY_LID_CLEAR_FROM) / (1 - STY_LID_CLEAR_FROM)) : 1, .shown = LV_MIN(1, shut * 4), .side = side, .steep = side > -1 ? 1 / sqrtf(1 - side * side) : 1, .rim = p->day && shut < .97f ? LV_MAX(STY_FACE_ON_LIGHT_MIN, STY_FACE_ON_LIGHT_LINE * g * e) : 0, .ball = p->ball, .pupil = p->day ? p->ink : p->page, .ink = p->ink, .lid = t > 0 };
     const float rim_y = mid + o->bend * 1.1f, far = (o->half + 1) / (g * e); o->high = LV_MIN(mid, rim_y) - far; o->low = LV_MAX(mid, rim_y) + far;   /* over and under all of the lid's edge, with its line */
-    o->end_y = mid + o->bend * STY_LID_LINE_END * STY_LID_LINE_END; s->n = EYE_PTS; reach(s, c.x, c.y); keep(p, s, g * e + .5f);
+    o->end_y = mid + o->bend * STY_LID_LINE_END * STY_LID_LINE_END; s->n = EYE_PTS;
+#if WHOLE
+    whole_from((whole_eye *)&p->pt[p->pts], o);
+#endif
+    reach(s, c.x, c.y); keep(p, s, g * e + .5f);
 }
 /* His mouth, one for every place that has it, as mouth() in js/circle-face.js: open, it is a line round the page's own colour, with a corner at either end */
 void him_mouth(him_pic *p, float cx, float cy, float e, const him_pose *q, float w) {

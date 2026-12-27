@@ -277,6 +277,8 @@ void display_dome(int k) {
     dome_use(k ? map : NULL); dome = k; lv_obj_invalidate(lv_screen_active());
 }
 bool display_dome_keep(int y1, int y2) { return !dome || dome_keep(dome, y1, y2); }
+bool display_bands_upright(void) { return false; }
+void display_as_told(bool on) { }                           /* this board keeps the whole picture: how it is marked makes no difference */
 void display_dome_rows(int y1, int y2, bool last) {
     if (!dome || !last) { dome_rows(map, dome, y1, y2); return; }
     if (dome_rows(map, dome, y1, y2)) made = dome + 4 * dome_much_n(); else display_dome(dome);   /* nothing ready for it: all of the map at once */

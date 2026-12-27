@@ -16,6 +16,7 @@ typedef struct {
     int shown;                         /* how many of the line's words show */
     float ink;                         /* how much of them, 0 to 1 */
     float up, room, mouth, open, nod;  /* his eyes: 0 where the screen has them, 1 at GD_EYES_Y; how far the circles have made room; how much of his mouth there is; how far it is open; px he nods down */
+    uint32_t t;                        /* ms in this phase */
     bool held, busy;                   /* held: a code or a bar waits, it is his turn; busy: something still moves */
 } guide_now;
 void guide_start(const guide_api *a);

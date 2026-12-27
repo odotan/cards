@@ -9,6 +9,7 @@ void show_begin(void); void show_goto(int stage);           /* from the start; s
 int  show_stage(const char *part);                          /* the number of the stage that brings this part, as "headphones" */
 void show_take(const him_pose *p); void show_settled(void); /* with the eyes the screen had; everything where it belongs */
 void show_step(float dt);                                   /* up to a twentieth of a second */
+void show_pointing(him_pic *p, float x, float y, float turn, int side, float U);   /* one hand, its first finger out: its middle, how far it is turned, px to one of its units. The guide's: guide_lv.c */
 void show_draw(him_pic *p, bool placed, float x, float y, float k);   /* him, his things and the marbles, without a page; placed: his middle there and so big, on his way in and out. Between him_begin and him_finish */
 void show_eye(float *x, float *y, float *e); void show_pose(him_pose *p);   /* where his eyes are now, and how */
 void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept, him_has face); bool show_waking(void);

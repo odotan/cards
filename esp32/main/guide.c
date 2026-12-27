@@ -17,7 +17,7 @@ static void fill(void) {                                    /* what he says on t
     const int k = GD_SCREEN[g.screen].tips; if (k < 0) return;
     for (int i = 0; i < GD_TIPS[k].n; i++) { const int id = GD_TIPS[k].first + i; if (g.api->has && g.api->has(GD_LINE[id].circle)) add(id); }
 }
-static void phase(int p) { g.now.phase = p; g.t = 0; }
+static void phase(int p) { g.now.phase = p; g.t = g.now.t = 0; }
 static void say(int id) {
     g.wait = sp[UP].to > 0 ? GD_AGAIN_MS : GD_UP_MS; g.now.line = id; g.now.shown = 0; g.now.ink = 0; sp[UP].to = sp[ROOM].to = 1; phase(GUIDE_UP); if (id == GD_BACK) g.told_back = true; if (id == GD_PAD) g.told_pad = true;
 }
@@ -69,7 +69,7 @@ bool guide_step(uint32_t ms) {
         const float d = fminf(1 / 120.0f, t);
         for (int i = 0; i < SPRINGS; i++) { spring *s = &sp[i]; s->v += ((s->to - s->x) * s->w * s->w - 2 * s->z * s->w * s->v) * d; s->x += s->v * d; if (fabsf(s->v) < 0.004f && fabsf(s->to - s->x) < 0.0008f) { s->x = s->to; s->v = 0; } }
     }
-    g.now.up = sp[UP].x; g.now.room = sp[ROOM].x; g.now.mouth = sp[MOUTH].x; g.now.open = sp[OPEN].x; g.now.nod = sp[NOD].x;
+    g.now.t = g.t; g.now.up = sp[UP].x; g.now.room = sp[ROOM].x; g.now.mouth = sp[MOUTH].x; g.now.open = sp[OPEN].x; g.now.nod = sp[NOD].x;
     g.now.busy = (g.now.phase != GUIDE_OFF && g.now.phase != GUIDE_IDLE) || !rest();
     return was.up != g.now.up || was.room != g.now.room || was.mouth != g.now.mouth || was.open != g.now.open || was.nod != g.now.nod || was.ink != g.now.ink || was.shown != g.now.shown || was.phase != g.now.phase || was.line != g.now.line;
 }

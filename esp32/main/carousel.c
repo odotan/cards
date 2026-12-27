@@ -8,22 +8,42 @@
 #include "esp_heap_caps.h"
 #include "boards.h"
 #include "styles_defaults.h"
+#ifndef WHOLE
+#define WHOLE (!ROOMY)                                      /* drawn in whole numbers, and kept small: carousel_whole.inc */
+#endif
 #define FACE_H 34                                           /* the writing's height, flat */
 #define FACES 12
 #define ACROSS 44                                           /* side by side: this high */
-typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px; uint32_t used; } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
+typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
+#if WHOLE
+    int top, rows; bool small; uint8_t shade[16];           /* the rows with something on them; small: 4 bits a pixel, each one of these shades */
+#endif
+} face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said, z; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run; } wheel;
+typedef struct { carousel c; float said, z; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run;
+#if WHOLE
+    uint16_t *row; uint8_t *half; uint32_t room;            /* up: where each row starts in px, and half of how wide it is; room: how much there is */
+#endif
+} wheel;
 
+static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
+static float ink_at(float a) { float f = LV_CLAMP(0.0f, (STY_CAR_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_CAR_INK_NONE_DEG - STY_CAR_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
+#if WHOLE
+#include "carousel_whole.inc"
+#endif
 static face *face_room(int w, int h) {                      /* the one longest unused, made to fit */
     face *f = &faces[0]; for (int i = 1; i < FACES; i++) if (faces[i].used < f->used) f = &faces[i];
-    if (!f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = heap_caps_malloc(w * h, OUTSIDE_MEM); }
-    f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return f->px ? f : NULL;
+    if (WHOLE || !f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = WHOLE ? NULL : heap_caps_malloc(w * h, OUTSIDE_MEM); }
+    f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return WHOLE || f->px ? f : NULL;
 }
 static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
     for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
     if (pic) {
         face *f = face_room(pic->header.w, pic->header.h); if (!f) return NULL;
+        if (!f->px && !(f->px = heap_caps_malloc(f->w * f->h, OUTSIDE_MEM))) return NULL;
+        #if WHOLE
+        f->top = 0; f->rows = f->h; f->small = false;
+        #endif
         for (int y = 0; y < f->h; y++) memcpy(f->px + y * f->w, pic->data + y * pic->header.stride, f->w);
         f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
     }
@@ -35,11 +55,15 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
     lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = &lv_font_montserrat_28; d.text = t;
     lv_area_t ar = { 0, (FACE_H - sz.y) / 2, w - 1, (FACE_H - sz.y) / 2 + sz.y - 1 };
     lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+    #if WHOLE
+    const bool kept = face_pack(f, b); heap_caps_free(b); if (!kept) return NULL;
+    #else
     for (int i = 0; i < w * FACE_H; i++) f->px[i] = (uint8_t)(((b[i] >> 5) & 63) * 255 / 63);
-    heap_caps_free(b); snprintf(f->t, sizeof f->t, "%s", t); f->full = 1; f->used = ++face_n; return f;
+    heap_caps_free(b);
+    #endif
+    snprintf(f->t, sizeof f->t, "%s", t); f->full = 1; f->used = ++face_n; return f;
 }
-static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
-static float ink_at(float a) { float f = LV_CLAMP(0.0f, (STY_CAR_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_CAR_INK_NONE_DEG - STY_CAR_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
+#if !WHOLE
 static void lay(wheel *q, const face *f, float deg) {       /* one item on it, turned deg from the front. Along the drum it is squeezed by the turn, across it only by its size there */
     const bool up = q->c.up; const int r = q->r, len = up ? f->h : f->w, wid = up ? f->w : f->h, A = 2 * r, X = up ? q->w : q->h; const float a0 = deg * 0.0174533f;
     float fit = LV_MIN(q->z, (r * q->step * 0.0174533f - 5 * q->z) * 1.1f / (len * f->full)); if (up) fit = LV_MIN(fit, q->c.wide / (wid * f->full)); fit *= f->full;
@@ -60,6 +84,7 @@ static void lay(wheel *q, const face *f, float deg) {       /* one item on it, t
         }
     }
 }
+#endif
 static int step(const wheel *q, int i, int d) { i += d; if (q->c.loop) return (i % q->c.n + q->c.n) % q->c.n; return LV_CLAMP(0, i, q->c.n - 1); }
 static void line_of(const char *s, int i, char *b, size_t size) {
     while (i-- > 0 && s) { s = strchr(s, '\n'); if (s) s++; }
@@ -67,15 +92,27 @@ static void line_of(const char *s, int i, char *b, size_t size) {
 }
 static void paint(wheel *q) {
     if (q->c.rolls && q->said != q->at - q->off / (float)q->finger) { q->said = q->at - q->off / (float)q->finger; q->c.rolls(q->c.ctx, q->said); }
+    #if WHOLE
+    laid t[9]; int n = 0; if (!q->cv || !turn_of(q->r)) return;
+    #else
     if (!q->px) return;
     memset(q->px, 0, q->w * q->h);                          /* how much ink is on each pixel; the canvas gives it its colour */
+    #endif
     for (int k = -4; k <= 4 && q->c.n; k++) {
         if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
         const float deg = (k + q->off / (float)q->finger) * q->step; if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
         char b[40] = ""; const lv_image_dsc_t *pic = NULL; const int i = step(q, q->at, k);
         if (q->c.lines) line_of(q->c.lines, i, b, sizeof b); else q->c.item(q->c.ctx, i, b, sizeof b, &pic);
-        const face *f = pic || b[0] ? face_of(b, pic) : NULL; if (f) lay(q, f, deg);
+        const face *f = pic || b[0] ? face_of(b, pic) : NULL;
+        #if WHOLE
+        if (f && lay_at(q, f, deg, &t[n])) n++;
     }
+    if (q->half) { if (!rows_for(q, t, n)) return; } else if (!q->px) return; else memset(q->px, 0, q->w * q->h);
+    for (int k = 0; k < n; k++) lay_down(q, &t[k]);
+        #else
+        if (f) lay(q, f, deg);
+    }
+        #endif
     lv_obj_invalidate(q->cv);
 }
 static void pull(wheel *q, int by) {                        /* by pixels: each whole item it passes comes to the front */
@@ -117,28 +154,30 @@ static void touch(lv_event_t *e) {
 }
 static int wheels;                                          /* how many there are now */
 static void gone(lv_event_t *e) {
-    wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); lv_free(q);
+    wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px);
+    #if WHOLE
+    heap_caps_free(q->row);
+    #endif
+    lv_free(q);
     if (!--wheels && !ROOMY) for (int i = 0; i < FACES; i++) { heap_caps_free(faces[i].px); memset(&faces[i], 0, sizeof faces[i]); }   /* with little memory nothing is kept for the next one */
-}
-/* LVGL makes a second copy of a picture like this each time it draws it. Where there is no room for that, its ink goes on the page from here. */
-static void ink_on(lv_event_t *e) {
-    const wheel *q = lv_event_get_user_data(e); lv_obj_t *o = lv_event_get_target(e); lv_layer_t *l = lv_event_get_layer(e); if (!q->px || l->color_format != LV_COLOR_FORMAT_RGB565) return;
-    lv_area_t a; lv_obj_get_coords(o, &a); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; const uint16_t k = lv_color_to_u16(lv_obj_get_style_image_recolor(o, 0)); const int stride = l->draw_buf->header.stride / 2; const uint32_t opa = lv_obj_get_style_opa_recursive(o, 0) + 1;
-    for (int y = LV_MAX(c->y1, a.y1); y <= LV_MIN(c->y2, a.y2); y++) {
-        uint16_t *px = (uint16_t *)l->draw_buf->data + (y - b->y1) * stride - b->x1; const uint8_t *m = q->px + (y - a.y1) * q->w - a.x1;
-        for (int x = LV_MAX(c->x1, a.x1); x <= LV_MIN(c->x2, a.x2); x++) { const uint32_t v = m[x] * opa >> 8; if (v > 2) px[x] = v > 252 ? k : lv_color_16_16_mix(k, px[x], (uint8_t)v); }
-    }
 }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
     wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
+    #if WHOLE
+    if (c->up) { q->row = heap_caps_calloc(q->h, 3, OUTSIDE_MEM); q->half = q->row ? (uint8_t *)(q->row + q->h) : NULL; } else
+    #endif
     q->px = heap_caps_malloc(q->w * q->h, OUTSIDE_MEM);
     lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */
     lv_obj_remove_style_all(o); lv_obj_set_size(o, q->w + 2 * more, q->h); lv_obj_set_pos(o, cx - q->w / 2 - more, cy - q->h / 2);
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 2);
+    #if WHOLE
+    if (q->px || q->half) {
+         q->cv = lv_obj_create(o); lv_obj_remove_style_all(q->cv); lv_obj_set_size(q->cv, q->w, q->h); lv_obj_add_event_cb(q->cv, ink_on, LV_EVENT_DRAW_MAIN, q);
+    #else
     if (q->px) {
-        if (ROOMY) { q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8); }
-        else { q->cv = lv_obj_create(o); lv_obj_remove_style_all(q->cv); lv_obj_set_size(q->cv, q->w, q->h); lv_obj_add_event_cb(q->cv, ink_on, LV_EVENT_DRAW_MAIN, q); }
+        q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8);
+    #endif
         lv_obj_set_style_image_recolor(q->cv, q->c.ink, 0); lv_obj_set_pos(q->cv, more, 0); lv_obj_remove_flag(q->cv, LV_OBJ_FLAG_CLICKABLE);
     }
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
@@ -165,7 +204,7 @@ int carousel_n(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->c.n; }
 int carousel_finger(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->finger; }
 bool carousel_loops(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->c.loop; }
 void carousel_ink(lv_obj_t *o, lv_color_t ink) {
-    wheel *q = lv_obj_get_user_data(o); if (lv_color_eq(q->c.ink, ink) || !q->px) return; q->c.ink = ink; lv_obj_set_style_image_recolor(q->cv, ink, 0); lv_obj_invalidate(q->cv);
+    wheel *q = lv_obj_get_user_data(o); if (lv_color_eq(q->c.ink, ink) || !q->cv) return; q->c.ink = ink; lv_obj_set_style_image_recolor(q->cv, ink, 0); lv_obj_invalidate(q->cv);
 }
 bool carousel_turns(lv_obj_t *o) { const wheel *q = lv_obj_get_user_data(o); return q->held || q->run; }
 int carousel_at(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->at; }

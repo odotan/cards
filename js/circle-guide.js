@@ -1,7 +1,8 @@
 /* circle-guide.js: he as the guide (task 11). What he says is shared/guide.js; this file is the order of things: his eyes come up, a small mouth comes in, the words appear one by one with it, the
    mouth goes, the words stand for a moment, and he names the next circle or goes back down. It keeps the time and says what to draw; it draws only his words and his mouth, his eyes are the
    app's own (js/circle-face.js). The puck has the same in main/guide.c, step for step (docs/guide/build/tests/same.cjs compares the two). Plain script, no library.
-   const him = CIRCLE_GUIDE(api);  api.on(): is the guide on; api.seen(screen, add): how often this screen has been opened, add 1 to count one; api.has(circle id): is it on the screen now.
+   const him = CIRCLE_GUIDE(api);  api.on(): is the guide on; api.seen(screen, add): how often this screen has been opened, add 1 to count one; api.has(circle id): is it on the screen now;
+   api.spot(circle id): where it is, { x, y, r }, api.circles(): all of them, for his hand.
    On a screen: him.open('web', 'home', { home: true }); when it is left: him.close(). On every press: him.press(). On a tap on his eyes or on the screen's name: him.again().
    Every frame: if (him.step(dt)) draw again. him.busy: the frames must go on. him.holds: a code or a bar waits, it is his turn. him.look(): { at: 'circle', id } and so on: where his eyes go. */
 window.CIRCLE_GUIDE = api => {
@@ -26,7 +27,7 @@ window.CIRCLE_GUIDE = api => {
   const down = () => { up.to = room.to = mouth.to = open.to = 0; st.phase = 'down'; st.t = 0; st.queue = []; };
   const next = () => { const id = st.queue.shift(); if (id) say(id); else down(); };
   function step(dt) {
-    const was = [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase].join(); st.t = Math.round((st.t + dt) * 1e6) / 1e6; const L = LINES[st.line];
+    const was = [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase, hx.x, hy.x, hk.x, pushed()].join(); st.t = Math.round((st.t + dt) * 1e6) / 1e6; const L = LINES[st.line];
     if (st.phase === 'wait' && st.t >= H.wait) next();
     else if (st.phase === 'up' && st.t >= st.wait) { st.phase = 'in'; st.t = 0; mouth.to = 1; }
     else if (st.phase === 'in' && st.t >= H.mouth_in) { st.phase = 'talk'; st.t = 0; st.ink = 1; if (api.speaks) api.speaks(st.line); }
@@ -37,10 +38,32 @@ window.CIRCLE_GUIDE = api => {
     else if (st.phase === 'down' && st.t >= H.away) { st.phase = 'off'; st.held = false; st.line = null; st.shown = 0; st.idle = 0; }
     else if (st.phase === 'idle' && (st.idle = Math.round((st.idle + dt) * 1e6) / 1e6) >= H.often.idle) { st.phase = 'wait'; st.t = H.wait; st.queue = list(); }
     if (st.phase === 'between' || st.phase === 'down') st.ink = Math.max(0, st.ink - dt / H.word_fade);
+    handStep();
     if (st.still) { for (const s of all) { s.x = s.to; s.v = 0; } }
     else for (let t = dt; t > 1e-6; t -= 1 / 120) { const d = Math.min(1 / 120, t); for (const s of all) { s.v += ((s.to - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * d; s.x += s.v * d; if (Math.abs(s.v) < .004 && Math.abs(s.to - s.x) < .0008) { s.x = s.to; s.v = 0; } } }
-    return was !== [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase].join();
+    return was !== [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase, hx.x, hy.x, hk.x, pushed()].join();
   }
+  // ---------- his hand: it points at the circle he names, and taps toward it as he says so (Ofir 2026-12-27 01:57: "he should actually be pointing to each of the buttons... tap here to create a wallet").
+  // Lengths are px of the 360 from its middle; a hand is js/circle-show.js HAND, U px to one of its units. main/guide_lv.c does the same
+  const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), D13 = 13 * Math.PI / 180, TIP = [-.617, -1.04];
+  const gapTo = (X, Y, [w, a, b]) => Math.hypot(Math.max(0, Math.abs(X) - w), Math.max(0, a - Y, Y - b));
+  // where the hand stands to point at c: round the circle, wherever it is clearest of the words, of him and of the other circles, and hangs most as a hand does
+  function aim(c, others) {
+    let best = null; for (const U of N.size) { for (let i = 0; i < 36; i++) for (const s of [1, -1]) {
+      const a = i * Math.PI / 18, n = [Math.cos(a), Math.sin(a)], r = Math.atan2(-n[0], n[1]) + D13 * s, co = Math.cos(r), si = Math.sin(r), on = (u, v) => [(u * s * co - v * si) * U, (u * s * si + v * co) * U], t = [c.x + n[0] * (c.r + N.off), c.y + n[1] * (c.r + N.off)], q = on(...TIP), m = [t[0] - q[0], t[1] - q[1]];
+      let free = 9; for (const [u, v, w] of [[-.5, -.6, .25], [-.1, 0, .62], [.05, .8, .5]]) { const [X, Y] = on(u, v).map((z, k) => z + m[k]), W = w * U; free = Math.min(free, 176 - Math.hypot(X, Y) - W, gapTo(X, Y, N.words) - W, gapTo(X, Y, N.face) - W); for (const o of others) free = Math.min(free, Math.hypot(X - o.x, Y - o.y) - o.r - W); }
+      const turned = Math.abs(Math.atan2(Math.sin(r), Math.cos(r))), score = Math.min(free, 4) * 10 - turned * 3 - Math.hypot(m[0], m[1] - 20) / 12; if (!best || score > best.score + 1e-6) best = { x: m[0], y: m[1], r, side: s, U, out: n, free, score };
+    } if (best.free >= 2) break; } return best.free >= N.least ? best : null;
+  }
+  const tapped = (t, at) => t > at && t < at + N.tap_s ? Math.sin(Math.PI * (t - at) / N.tap_s) : 0;
+  function handStep() {   // which circle it points at now; it goes from one to the next by itself
+    const L = st.line && LINES[st.line], id = L && L.circle && api.spot && !['up', 'down', 'off', 'idle', 'wait'].includes(st.phase) ? st.line : null;
+    if (id && id !== h.id) { const c = api.spot(L.circle), q = c && aim(c, api.circles().filter(o => Math.hypot(o.x - c.x, o.y - c.y) >= o.r)); h.id = id; if (!q) { hk.to = 0; return; }
+      const d = Math.atan2(Math.sin(q.r - hr.x), Math.cos(q.r - hr.x)); if (hk.x < .05 || q.side !== h.side) { hx.x = q.x + q.out[0] * N.from; hy.x = q.y + q.out[1] * N.from; hr.x = q.r; hk.x = 0; hk.v = hx.v = hy.v = hr.v = 0; hr.to = q.r; } else hr.to = hr.x + d; Object.assign(h, q); hx.to = q.x; hy.to = q.y; hk.to = 1; }
+    if (!id && ['down', 'off', 'idle', 'up', 'wait'].includes(st.phase) && h.id) { h.id = null; hk.to = 0; }
+  }
+  const pushed = () => { if (!h.id) return 0; const w = st.b && st.b.words; return (st.phase === 'talk' ? tapped(st.t, w[1].at) : st.phase === 'stand' ? tapped(st.t, N.again_s) : 0) * (N.off + N.in); };
+  const hand = () => hk.x < .03 ? null : { x: hx.x - h.out[0] * pushed(), y: hy.x - h.out[1] * pushed(), r: hr.x, side: h.side, U: h.U * hk.x };
   // ---------- drawing: the words. x: the canvas; k: px of the canvas for one of the puck's 360. His mouth is js/circle-face.js mouth(), with these lips: a small smile, open with every syllable
   const lips = () => { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); return a < .05 ? null : { mw: (M.w[0] + M.w[1] * m) * a, mc: M.curve * a, mo: M.open * m * a, mx: 0 }; };
   const places = new Map();
@@ -60,11 +83,11 @@ window.CIRCLE_GUIDE = api => {
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }
     open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
-    close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; } st.held = false; },
+    close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; h.id = null; } st.held = false; },
     event(id) { if (!api.on() || !S.events[id]) return false; st.queue = []; say(id); st.held = true; return true; },
     press() { if (st.phase === 'idle') st.idle = 0; else if (!['off', 'down'].includes(st.phase)) { down(); st.held = false; } },
     again() { if (!api.on() || !['off', 'idle', 'down'].includes(st.phase)) return false; st.queue = list(); if (!st.queue.length) return false; st.phase = 'wait'; st.t = 0; return true; },
-    step, lips, drawWords, place, beats, parts, line: id => LINES[id],
+    step, lips, hand, aim, drawWords, place, beats, parts, line: id => LINES[id],
     get up() { return up.x; }, get room() { return room.x; }, get nod() { return nod.x; }, get mouth() { return mouth.x; }, get opening() { return open.x; }, get shown() { return st.shown; }, get says() { return st.line; }, get phase() { return st.phase; },
     get busy() { return st.phase !== 'off' && st.phase !== 'idle' || all.some(s => s.x !== s.to || s.v); }, get holds() { return st.held; }, get mood() { return st.line && st.phase !== 'down' ? LINES[st.line].mood || null : null; },
     look() { if (!st.line || ['off', 'idle', 'down'].includes(st.phase)) return null; const l = LINES[st.line], a = !l.look ? 'you' : st.phase === 'talk' || st.phase === 'in' || st.phase === 'up' ? l.look[st.phase === 'talk' && st.t >= (st.b.lines[1] ?? 9) ? 1 : 0] : l.then; return { at: a, id: l.circle || null, turn: st.t }; },

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ebaa45b46b22425351aaf5294715b908e0422c7bceebbc512c9ac5ba66e63af2 */
+/* SHA-256 of shared/styles.js: 67cb981a9306e6b3c0e97189a0781278daf8d07da6f3323d07c8e7f82428b5e3 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -565,19 +565,16 @@
 #define STY_SHOW_TIP_PAD 10
 #define STY_SHOW_TIP_GROUND 0.92f
 /* Home's bottom arc: his smile, main/ui.c smi */
-#define STY_SMILE_Y 140.000f
-#define STY_SMILE_E 44.000f
-#define STY_SMILE_MW 1.050f
-#define STY_SMILE_MC 0.800f
-#define STY_SMILE_MO 0.340f
-#define STY_SMILE_WIDER 0.120f
-#define STY_SMILE_OPENS 0.120f
-#define STY_SMILE_TALKS 0.300f
-#define STY_SMILE_FOLLOW 0.600f
-#define STY_SMILE_BELOW 70.000f
-#define STY_SMILE_HOP 9.000f
-#define STY_SMILE_HOP_S 0.240f
-#define STY_SMILE_UNDER 1.040f
+#define STY_SMILE_R 0.8300f
+#define STY_SMILE_HALF 13.0000f
+#define STY_SMILE_LINE 0.0328f
+#define STY_SMILE_WIDER 3.5000f
+#define STY_SMILE_TALKS 3.0000f
+#define STY_SMILE_FOLLOW 0.1600f
+#define STY_SMILE_BELOW 0.3000f
+#define STY_SMILE_HOP 0.0500f
+#define STY_SMILE_HOP_S 0.2400f
+#define STY_SMILE_UNDER 1.0400f
 #define STY_MODE_R 8.60f
 #define STY_MODE_CUT 4.40f
 #define STY_MODE_IN_MS 200

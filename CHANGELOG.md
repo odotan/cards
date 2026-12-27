@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.478 (2026-12-27)
+
+A small smile, a hand that points, the line stories, and videos to send.
+
+- **His smile on Home** is one short line along the circle now, small and gentle, in the color of his eyes. Tap it, slide up on it or push it sideways for Settings, as before.
+- **He points.** When he tells you about a circle, his hand comes out, points at it and taps: "Tap here to create a wallet." He starts with the circle that gets you going, and ends with his smile, for Settings. So he does on every screen where he names the circles.
+- **Extras > Line stories**, on the web, the big Jonemo and the small one. A fellow who is one unbroken line acts out a poem that is made up on the spot, a new one every time. Tap for another story. A long press leaves.
+- **Display > Face** has two more boxes: Show: ears, and Show: phones. They say whether his ears, with the ear buds in, and his headphones come into his show. Both are on to start with.
+- **Extras > Make a video**, in the web app: Jonemo makes a video of himself, to send to someone, with no screen recording. His show is the whole of it, from the opening to the dark, and a touch wakes him up. His dance is short. What I do films what you do, up to 3 minutes, with a light spot where your finger is.
+- The video is a square MP4 with no sound. It is made on your phone and sent nowhere until you press Share or Save. Your words, keys and addresses are never in it: the Jonemo that is filmed is a second, empty one that can't reach anything the app keeps.
+- Fixed: a change on the Face page was not read aloud, and not kept together with the others.
+
 ## v1.1.476 (2026-12-27)
 
 He smiles at the bottom of Home, and nothing on the opening frowns any more.

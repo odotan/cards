@@ -14,6 +14,8 @@ window.SHARED_GUIDE = {
   "open": { "a": 0.52, "e": 0.36, "i": 0.22, "o": 0.5, "u": 0.3, "y": 0.22 },
   "springs": { "note": "how fast, and how much it rings (1: not at all); steps of 1/120 s", "up": [8.5, 0.74], "room": [11, 1], "mouth": [20, 0.85], "open": [42, 1], "nod": [17, 0.42], "nod_px_s": 26 },
   "mouth": { "y": 1.85, "w": [0.32, 0.1], "curve": 0.6, "open": 0.85, "line": 0.15, "note": "a small smile, in the color of his eyes (Ofir 2026-12-27 01:48: 'change the mouth from that gray color to the same color as the eyes... the triangular mouth'), open with every syllable, only while he speaks; in radii of his eye: y under the eyes' middle; half its width shut, and what the opening adds; curve: how much it smiles; open: how far a syllable opens it; its line. On Home it is the big smile at the bottom that speaks (shared/styles.js home_smile)" },
+  "hand": { "size": [25, 21, 18], "off": 5, "in": 7, "from": 34, "tap_s": 0.32, "again_s": 0.3, "least": -7, "words": [100, -55, -6], "face": [48, -136, -62], "move": [9, 0.82], "grow": [14, 0.7], "smile": [150, 12],
+   "note": "his hand, that points at the circle he names and taps toward it with the word here (Ofir 2026-12-27 01:57: 'he should actually be pointing to each of the buttons, and he should be pointing and saying tap here'). size: px to one unit of js/circle-show.js HAND, the first that stands clear; off, in: its finger from the circle's edge at rest, and how far inside when it taps, tap_s long, once more again_s after his words; from: how far off it comes in; least: how much it may cover before he does without it; words, face: what it keeps clear of, half the width, top, foot; move, grow: springs, as above; smile: Home's smile as a circle, y and r" },
   "often": { "first": 3, "idle": 6, "note": "our pick: a line comes by itself the first 3 times that a screen is opened; after that only when nothing has been touched for 6 s. A line of events always comes. A tap on his eyes says it again" }
  },
  "lines": {
@@ -77,15 +79,15 @@ window.SHARED_GUIDE = {
   "let_go":   { "say": ["Hold it a bit longer", "to sign."], "when": "Hold to sign let go before the bar was full, twice", "mood": "huh" }
  },
  "tips": {
-  "home":     { "create": ["Tap Create a wallet", "if you don't have one."], "have": ["Tap I have a wallet", "if you have one."], "scan_watch": ["Tap Scan watch key to", "see your coins."], "settings": ["Tap my smile if you", "want to change things."] },
-  "home_open":{ "wallet": ["Tap Your wallet", "to see your coins."], "create_again": ["Tap Create a wallet", "to start another."], "have_again": ["Tap I have a wallet", "to open another."], "scan_watch": ["Tap Scan watch key to", "see your coins."], "settings": ["Tap my smile if you", "want to change things."] },
-  "home_kept":{ "sign": ["Tap Sign a payment", "to send coins."], "addresses": ["Tap Addresses", "to receive coins."], "watch_key": ["Tap Watch key", "to link your phone."], "wipe": ["Tap Wipe Jonemo", "to clear your words."], "settings": ["Tap my smile if you", "want to change things."] },
-  "wallet":   { "addresses": ["Tap Addresses", "to receive coins."], "words": ["Tap Your words", "to check your paper."], "watch_key": ["Tap Watch key to see", "it on another screen."], "hidden": ["Tap Hidden wallet", "for a second, secret one."], "passphrase": ["Tap Passphrase to add", "a secret of your own."], "remove": ["Tap Remove to take it", "off this page."] },
-  "create":   { "on_puck": ["Tap On Jonemo", "to make them here."], "on_phone": ["Tap On my phone", "to use the app."] },
-  "on_puck":  { "any": ["Tap Any text if you", "want a poem."], "spin": ["Tap Spin a seed", "to make it by swiping."], "mnem": ["Tap Mnemonic phrase", "for a list of words."] },
-  "ways":     { "any": ["Tap Any text if you", "want a poem."], "mnem": ["Tap Mnemonic phrase", "for a list of words."] },
-  "on_phone": { "sound": ["Tap Seed by sound", "and play it from there."], "type": ["Tap Type the words", "to type them here."] },
-  "have":     { "type_text": ["Tap Type my text", "for a poem on paper."], "type_words": ["Tap Type my words", "for words on paper."], "sound": ["Tap Seed by sound", "to play it from a phone."] }
+  "home": { "create": ["Tap here to create", "a wallet."], "have": ["Tap here if you", "have a wallet."], "scan_watch": ["Tap here to scan", "a watch key."], "settings": ["Tap my smile", "for settings."] },
+  "home_open": { "wallet": ["Tap here for your wallet,", "to see your coins."], "scan_watch": ["Tap here to scan", "a watch key."], "create_again": ["Tap here to create", "another wallet."], "have_again": ["Tap here to open", "another wallet."], "settings": ["Tap my smile", "for settings."] },
+  "home_kept": { "sign": ["Tap here to sign", "a payment."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "settings": ["Tap my smile", "for settings."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
+  "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
+  "create": { "on_puck": ["Tap here to make", "them on Jonemo."], "on_phone": ["Tap here to make", "them on your phone."] },
+  "on_puck": { "any": ["Tap here for any text,", "made into a poem."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
+  "ways": { "any": ["Tap here for any text,", "made into a poem."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
+  "on_phone": { "sound": ["Tap here to take in", "a seed by sound."], "type": ["Tap here to type", "the words."] },
+  "have": { "type_text": ["Tap here to type text,", "if you have a poem."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to take in", "a seed by sound."] }
  },
  "quiet_tips": {
   "wallet": { "which": "it is there only while a hidden wallet is open, and he doesn't speak of a hidden wallet unasked" },

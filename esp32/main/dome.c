@@ -187,7 +187,10 @@ void FAST_CODE dome_over(uint16_t *px, int stride, const uint16_t *was, int was_
 
 /* ---------- the rounded edge of one circle ----------
    In its own two tones: an arc, the circle that grows into the next screen, or the screen's own rim while it comes or goes. */
-int dome_look(uint32_t rgb) { const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; lab(c, o); return o[0] < STY_CURVE_DARK_BELOW ? DOME_DARK : DOME_PALE; }
+int dome_look(uint32_t rgb) {
+    static uint32_t of = ~0u; static int look; if (rgb == of) return look; of = rgb;   /* asked for again with every picture */
+    const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; lab(c, o); return look = o[0] < STY_CURVE_DARK_BELOW ? DOME_DARK : DOME_PALE;
+}
 void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k) {
     ramp_all(); const float most = STY_EDGE_MOST * DOME_W / 2, own = 2 * STY_EDGE * R, wide = look != DOME_SCREEN && own > most ? most : own, in = R - wide;
     q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
@@ -208,6 +211,7 @@ static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   
 }
 void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
     if (!q->plain && q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->part > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
+    if (q->k + q->deep <= 0) return;
     const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, D = q->deep, wide = q->wide, bow = q->bow; if (o2 <= 0 || K + D <= 0) return;
     const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
     const int a = left < x1 ? x1 : (int)left, b = right > x2 ? x2 : (int)right, c = i2 > 0 ? (int)(cx - i + 4096) - 4096 + 1 : x2 + 1, d = i2 > 0 ? (int)(cx + i + 4096) - 4096 - 1 : x2 + 1;   /* from c to d nothing is curved */

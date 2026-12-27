@@ -78,3 +78,20 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 #cz_size { position: absolute; z-index: 6; touch-action: none; cursor: pointer; }
 #cz_size[hidden] { display: none; }
 #cz_size div { position: absolute; border-radius: 50%; text-align: center; font: 600 13px Inter, -apple-system, system-ui, sans-serif; outline-offset: 2px; }
+
+/* Make a video (js/circle-film.js): over everything, in the base pair; the round screen on top, or beside when the window is low, then what is going on and the keys, which are signs with a word and no circle */
+#cz_film { position: fixed; inset: 0; z-index: 880; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--cz_back, #C8D3EA); color: var(--cz_ink, #1C2840); font: 500 16px/1.35 Inter, -apple-system, system-ui, sans-serif; }
+#cz_film.f_low { flex-direction: row; gap: 24px; }
+#cz_film .f_view { position: relative; flex: none; overflow: hidden; }
+#cz_film iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
+#cz_film video { width: 100%; height: 100%; display: block; background: var(--cz_back, #C8D3EA); }
+#cz_film .f_below { width: min(340px, calc(100% - 40px)); min-height: 150px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#cz_film.f_low .f_below { width: 220px; justify-content: center; }
+#cz_film .f_say { text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; }
+#cz_film .f_bar { width: 200px; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--cz_ink, #1C2840) 20%, transparent); }
+#cz_film .f_bar div { height: 100%; width: 0; border-radius: 3px; background: var(--cz_ink, #1C2840); }
+#cz_film [hidden] { display: none; }
+#cz_film .f_keys { display: flex; gap: 10px; justify-content: center; }
+#cz_film .f_key { min-width: 72px; min-height: 60px; padding: 4px 6px; border: 0; background: transparent; color: inherit; font: 600 14px Inter, -apple-system, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+#cz_film .f_key svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#cz_film .f_key:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }

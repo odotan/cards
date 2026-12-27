@@ -2,6 +2,26 @@
    here, and its acts are the same as in the puck's main/show.c. CIRCLE_SHOW(o): o.pair the screen's two colors, dark first, o.fall_s the seconds a
    circle takes to fall, o.times when it starts, dims and goes off. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
 let outfit = -1;   // which of his looks this show has: it goes on from one show to the next
+window.HIS_HAND = (() => {
+  // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
+  // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
+  // being less; a finger is where it starts, its angle and its length, open and then folded
+  const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],
+    fingers: [[[-.4, -.1, -13, .8, .165], [-.32, -.02, -5, .12, .2]], [[.08, -.17, 2, .92, .165], [.08, -.06, 1, .12, .2]], [[.54, -.03, 17, .7, .165], [.46, .04, 7, .12, .2]]] };
+  function trace(c, P) {   // c: how far the hand is shut; P: how far the first finger points all the same
+    const mix = (a, b, q) => a + (b - a) * q, D = Math.PI / 180, out = [HAND.wrist[0]], bend = (a, p, q, b) => { for (let i = 1; i < 9; i++) { const t = i / 9, u = 1 - t; out.push([0, 1].map(m => u * u * u * a[m] + 3 * u * u * t * p[m] + 3 * u * t * t * q[m] + t * t * t * b[m])); } out.push(b); };
+    const parts = [HAND.thumb, ...HAND.fingers].map(([o, f], i) => { const q = i === 1 ? c * (1 - P) : c, [u, v, a, l, r] = o.map((n, m) => mix(n, f[m], q)); return { u, v, l, r, x: Math.sin(a * D), y: -Math.cos(a * D) }; });
+    const at = (p, s, t) => [p.u + p.x * t - s * p.r * p.y, p.v + p.y * t + s * p.r * p.x], back = (b, p, g) => [b[0] - p.x * g, b[1] - p.y * g];
+    parts.forEach((p, i) => { const A = out[out.length - 1], B = at(p, -1, i === 1 ? .12 : .1), g = i === 1 ? .2 : .13;
+      bend(A, i ? back(A, parts[i - 1], g) : [A[0] + .02, A[1] - .3], back(B, p, i ? g : .25), B);
+      const t = at(p, 0, p.l); for (let k = 0; k <= 10; k++) { const n = (180 - k * 18) * D; out.push([t[0] + p.r * (Math.sin(n) * p.x - Math.cos(n) * p.y), t[1] + p.r * (Math.cos(n) * p.x + Math.sin(n) * p.y)]); }
+      out.push(at(p, 1, i === 3 ? .05 : i ? .1 : mix(.3, .24, c))); });
+    const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
+  }
+  // the guide's hand (js/circle-guide.js hand()), pointing: x, y its middle, r its turn, U px to a unit
+  function pointing(x, H, ink, back) { const co = Math.cos(H.r), si = Math.sin(H.r); x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); trace(1, 1).forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](H.x + (u * H.side * co - v * si) * H.U, H.y + (u * H.side * si + v * co) * H.U)); x.fillStyle = back; x.fill(); x.strokeStyle = ink; x.lineWidth = HAND.w / HAND.k * H.U; x.stroke(); x.restore(); }
+  return { HAND, trace, pointing };
+})();
 window.CIRCLE_SHOW = o => {
   const app = globalThis.window, s = app.SHARED_STYLES, pairs = app.SHARED_MENU.palette.pairs, names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'];
   const window = { BULB: app.BULB, SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
@@ -324,21 +344,7 @@ window.SHOW = (FACE, may, got) => {
     const e = B.e.x; if (hat.is === 'gone' || Math.abs(hat.x - turn(0, eyeY())[0]) > 1.3 * e || hat.y > eyeY() + .6 * e || hat.is !== 'head' && (parts[0] === 'beside_hat' || Math.abs(hat.r - B.lean.x) > .3)) return;
     x.save(); x.translate(hat.x, hat.y); x.rotate(hat.r); FACE.dress(x, 0, 0, 0, parts, INK, DARK, page(x), 0, e, h()); x.restore();
   }
-  // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
-  // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
-  // being less; a finger is where it starts, its angle and its length, open and then folded
-  const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],
-    fingers: [[[-.4, -.1, -13, .8, .165], [-.32, -.02, -5, .12, .2]], [[.08, -.17, 2, .92, .165], [.08, -.06, 1, .12, .2]], [[.54, -.03, 17, .7, .165], [.46, .04, 7, .12, .2]]] };
-  function trace(c, P) {   // c: how far the hand is shut; P: how far the first finger points all the same
-    const mix = (a, b, q) => a + (b - a) * q, D = Math.PI / 180, out = [HAND.wrist[0]], bend = (a, p, q, b) => { for (let i = 1; i < 9; i++) { const t = i / 9, u = 1 - t; out.push([0, 1].map(m => u * u * u * a[m] + 3 * u * u * t * p[m] + 3 * u * t * t * q[m] + t * t * t * b[m])); } out.push(b); };
-    const parts = [HAND.thumb, ...HAND.fingers].map(([o, f], i) => { const q = i === 1 ? c * (1 - P) : c, [u, v, a, l, r] = o.map((n, m) => mix(n, f[m], q)); return { u, v, l, r, x: Math.sin(a * D), y: -Math.cos(a * D) }; });
-    const at = (p, s, t) => [p.u + p.x * t - s * p.r * p.y, p.v + p.y * t + s * p.r * p.x], back = (b, p, g) => [b[0] - p.x * g, b[1] - p.y * g];
-    parts.forEach((p, i) => { const A = out[out.length - 1], B = at(p, -1, i === 1 ? .12 : .1), g = i === 1 ? .2 : .13;
-      bend(A, i ? back(A, parts[i - 1], g) : [A[0] + .02, A[1] - .3], back(B, p, i ? g : .25), B);
-      const t = at(p, 0, p.l); for (let k = 0; k <= 10; k++) { const n = (180 - k * 18) * D; out.push([t[0] + p.r * (Math.sin(n) * p.x - Math.cos(n) * p.y), t[1] + p.r * (Math.cos(n) * p.x + Math.sin(n) * p.y)]); }
-      out.push(at(p, 1, i === 3 ? .05 : i ? .1 : mix(.3, .24, c))); });
-    const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
-  }
+  const { HAND, trace } = app.HIS_HAND;
   function drawHand(x, H) {
     if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
     const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
@@ -431,6 +437,6 @@ window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a ligh
 };
 
   const got = {}, face = app.CIRCLE_FACE({ on: k => k !== 'hat' && !!got[k], edge: false });   // the hat goes from hand to hand here, so the show draws it itself
-  const show = window.SHOW(face, () => true, got), light = window.LIGHT(o.times);
+  const show = window.SHOW(face, o.may || (() => true), got), light = window.LIGHT(o.times);
   return { show, light, lamp: window.SWITCH(window.SHARED_STYLES, light, () => !!o.day), turn(on) { o.day = on; show.light(on, true); } };   // turn: the page under him changes to light or dark
 };

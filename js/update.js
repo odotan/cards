@@ -16,7 +16,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function busyNow() {
     if (own) return own.busy();
-    return !!($('w_sheet') || $('a_confirmPop') || $('a_coinMenu') || document.querySelector('.a_card.a_flipped'));
+    return !!($('w_sheet') || $('a_confirmPop') || $('a_coinMenu') || document.querySelector('.a_card.a_flipped') || $('cz_film'));
   }
   function boxHolds() {
     var t = $('a_txt'), v = t ? t.value.trim() : '';

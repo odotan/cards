@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: e8bc2b299ccb8f55c652c00c3136b2583fca259c5622228334d5ff723be16b15 */
+/* SHA-256 of shared/settings.js: 10ab748aaf60d56d0fe6a83fe747040d0c157c029ac89c4468d9bbe071281fd0 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
@@ -21,6 +21,8 @@
 #define SET_DEF_HAT 0
 #define SET_DEF_HEADPHONES 0
 #define SET_DEF_BUDS 0
+#define SET_DEF_SHOW_BUDS 1
+#define SET_DEF_SHOW_HEADPHONES 1
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50

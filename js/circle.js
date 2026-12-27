@@ -54,7 +54,7 @@
   const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 });
   // v1.1.424 (Ofir 2026-12-26 04:51): he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425 (05:15): one Mouth, on or off; the Smile there was, a 2, is on
-  const FACE_KEYS = MENU.screens.face.checks.map(c => c.key), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
+  const FACE_KEYS = MENU.screens.face.checks.map(c => c.key).filter(q => !q.startsWith('show_')), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
   /* Only his eyes to start with since 1.1.426 (Ofir 2026-12-26 07:05). Who still has exactly what 1.1.424 or 1.1.425 started with, eyebrows and a mouth and nothing else, gets that once too */
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (!(+had('face_v') >= 426)) { if (FACE_KEYS.every(q => had(q) !== null && (+had(q) > 0) === (q === 'brow' || q === 'mouth'))) ['smile', ...FACE_KEYS].forEach(q => localStorage.removeItem(P + q)); localStorage.setItem(P + 'face_v', '426'); } } catch (e) {}
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (['smile', ...FACE_KEYS].some(q => had(q) !== null)) { FACE_KEYS.forEach(q => { if (had(q) === null) putSet(q, 0); }); if (had('smile') === '1' || +had('mouth') > 1) putSet('mouth', 1); localStorage.removeItem(P + 'smile'); } } catch (e) {}
@@ -110,7 +110,7 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = pairOf(tints[stack.length - 1]), sun = lightPage(p);   // sun: this page is light, in either mode
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => { const s = { buds: 'show_buds', headphones: 'show_headphones' }[k]; return !s || getSet(s) !== 0; }, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else { S.begin(); P.light.hello(IN.hello_s[0], IN.hello_s[1]); }
@@ -281,17 +281,18 @@
   }
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   /* Home's bottom arc is his smile (Ofir 2026-12-27 01:48, 01:57: "where it says settings, we should put a smile there... it should indicate that we can slide it in there and use it as a swiper"; "right now
-     one might say that it looks like he's frowning": the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only his own mouth (js/circle-face.js mouth), in the color of his
-     eyes, and Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it opens wider and goes along; as the guide he speaks with it, and it hops when he names it.
+     one might say that it looks like he's frowning": the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only one short line along the circle, in the color of his eyes, and
+     Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it gets wider and goes along; as the guide he speaks with it, and it hops when he names it.
      The numbers: shared/styles.js home_smile */
   const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0 }, smiles = () => !!(cur && cur.eyes && onward());
   const faceHere = () => { const h = HE.has(); return smiles() && h.mouth && !HE.wears().includes('tie') ? { ...h, mouth: false } : h; };   // on Home the smile is his mouth; with his bow tie on he keeps the one over it
   function drawSmile(b, cx, cy, R) {
-    const u = R / 180, now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
+    const now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
     if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } }
     const says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named && !calm ? smi.t + dt : 0;
-    const hop = Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, [page, ink] = pairOf(tints[stack.length - 1]);
-    x.save(); toRim(cx, cy, R); HE.mouth(x, cx + (S.follow * smi.x) * u, cy + (S.y + (1 - b.rise) * S.below - hop) * u, S.e * u, { mw: S.mw * (1 + S.wider * smi.m), mc: S.mc, mo: S.mo + S.opens * smi.m + S.talks * talk, mx: 0 }, ink, circGrad || page); x.restore();
+    const hop = Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, ink = pairOf(tints[stack.length - 1])[1];
+    const half = S.half + S.wider * smi.m + S.talks * talk, at = 90 - S.follow * smi.x, rad = Math.PI / 180;
+    x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(cx, cy, (S.r + (1 - b.rise) * S.below - hop) * R, (at - half) * rad, (at + half) * rad); x.lineWidth = S.line * R; x.lineCap = 'round'; x.strokeStyle = ink; x.stroke(); x.restore();
   }
   function drawArc(b, cx, cy, R) {
     if (b.rise <= 0) return; if (b.go && cur.eyes) { drawSmile(b, cx, cy, R); return; }
@@ -349,6 +350,7 @@
   const poemBalls = { use: () => { const q = ownPair('poem'); return q && [q[1], q[0]]; }, other: () => ownPair('poem') && MENU.palette.pairs[PM.other] };
   function pageTint(name, c) {
     const own = ownPair(name); if (own) return own;
+    if (name === 'line') { const q = turned(curBase()); return [q[1], q[0]]; }   // Line stories: the base pair, as on Jonemo
     if (!CODE_PAGES.has(name)) return c; const p = pairOf(c); if (lightPage(p)) return c;
     const q = [p[1], p[0]]; if (Array.isArray(c) ? c.ci !== undefined : typeof c === 'number') { q.ci = Array.isArray(c) ? c.ci : c; q.inv = !!c.inv; } return q;
   }
@@ -442,7 +444,7 @@
   const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS };                 // a circle that is only there when it can do something
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
-    return sc.items.filter(i => i.on.includes('web') && !(i.when && !WHEN[i.when]())).map(i => {
+    return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => i.toggle.icon ? modeFlip(i.toggle, i.label) : flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
       return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...d };
     });
@@ -474,7 +476,7 @@
       display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, classic: { act: classic } }) }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: MENU.screens.display.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
@@ -573,6 +575,8 @@
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap wheel (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t) }); Object.assign(S, SW.screens);
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
+  const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
+  if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: MENU.screens.video.words.not_here.toUpperCase(), sub: MENU.screens.video.words.not_here_say, mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -683,7 +687,7 @@
   // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3. v1.1.416: a screen with a QR code has all of
   // the screen's own pixels, once it is there, or the squares of the code would be stretched. The canvas is always a whole number of them
   function fit(anew) {
-    const own = window.devicePixelRatio || 1, want = cur && cur.code && !film ? own : Math.min(2, own); if (want === DPR && !anew) return;
+    const own = window.devicePixelRatio || 1, want = cur && cur.code && !film || STUDIO ? own : Math.min(2, own); if (want === DPR && !anew) return;
     DPR = want; cv.width = Math.ceil(W * DPR - .01); cv.height = Math.ceil(H * DPR - .01); cv.style.width = cv.width / DPR + 'px'; cv.style.height = cv.height / DPR + 'px';
   }
   const atRest = () => !film && !arr && !zAnim && !springBack && !pinch && intro >= 1;   // nothing is zooming
@@ -1348,7 +1352,8 @@
   function checkAt(i) { const R = D / 2, row = Math.floor(i / CK.cols), col = i % CK.cols; return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + row * CK.row) * R - roll.y, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
   const checkSeen = q => q.y > H / 2 + (ARC.top + .03) * D / 2 ? 0 : Math.max(0, Math.min(1, 1.6 + (q.y - H / 2 - CK.y * D / 2) / (q.h * .6)));   // a row fades out before it reaches him
   function checkFlip(c) {
-    const on = getSet(c.key) !== 1; if (on && c.group) for (const q of cur.checks) if (q !== c && q.group === c.group) putSet(q.key, 0); putSet(c.key, on ? 1 : 0);   // of a group only one at a time faceKeep(); paintHits(); say(c.label + (on ? ' on' : ' off'));
+    const on = getSet(c.key) !== 1; if (on && c.group) for (const q of cur.checks) if (q !== c && q.group === c.group) putSet(q.key, 0); putSet(c.key, on ? 1 : 0);   // of a group only one at a time
+    faceKeep(); paintHits(); say(c.label + (on ? ' on' : ' off'));
   }
   function rollStep() {   // glides on after a finger, and comes back from past either end
     if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
@@ -1418,11 +1423,12 @@
   }
   /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js; Ofir 2026-12-26 07:43): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
      what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
-  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), speaks: id => say(GD.line(id).say.join(' ')),
+  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => say(GD.line(id).say.join(' ')),
     seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0, e: 20 };
   const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
   const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
   const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (AW.rest(ofArc(), !!cur.turns) + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
+  const gdSpot = id => { const b = gdBall(id), u = 360 / D, S = window.SHARED_GUIDE.how.hand.smile; return !b ? null : b.back ? smiles() ? { x: 0, y: S[0], r: S[1] } : null : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }; };   // where his hand points
   function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
     const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
     if (gd.id === null && cur.map && !film && !arr && !opening && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
@@ -1579,7 +1585,7 @@
     if (dropping) x.restore();
   }
   function drawLast(cx, cy, R, a) {
-    const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); }
+    const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
     if ((cur.eyes && !film || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
@@ -1598,6 +1604,7 @@
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {
     if (!visible()) { running = false; return; }
+    if (FM.busy()) { last = 0; idle = 0; requestAnimationFrame(loop); return; }   // while a video is made this page stands still, and leaves the phone to it
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
     sleepTick(raw); zoomStep(raw); kbStep(raw);
     if (opening) openStep(raw);

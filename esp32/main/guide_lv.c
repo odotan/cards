@@ -67,3 +67,44 @@ bool guide_lv_draw(void) {
     if (w.mouth) { const float a = roundf(g->mouth * 24) + 100 * roundf(g->open * 40); if (a != w.a) { w.a = a; lv_obj_invalidate(w.mouth); } if (lv_obj_get_style_y(w.mouth, 0) != y) lv_obj_set_y(w.mouth, y); }   /* drawn again only when it is half a pixel different */
     return w.line >= 0 && w.m < 0;
 }
+/* ---------------- his hand: it points at the circle he names and taps toward it as he says here (Ofir 2026-12-27 01:57). aim(), handStep() and hand() in js/circle-guide.js ---------------- */
+typedef struct { float x, v, to; } hand_spring;
+static struct { lv_obj_t *o; const guide_hand *by; hand_spring x, y, r, k; float ox, oy, U, drawn[4]; int side, line; } hd = { .line = -1, .side = 1 };
+static float gap_to(float X, float Y, float w_, float a, float b) { return hypotf(fmaxf(0, fabsf(X) - w_), fmaxf(0, fmaxf(a - Y, Y - b))); }
+static bool aim(const guide_circle *c, float at[3], float out[2], int *side, float *size) {   /* round the circle, wherever the hand is clearest of the words, of him and of the other circles, and hangs most as a hand does */
+    static const float SIZE[GD_HAND_SIZES] = GD_HAND_SIZE, BODY[3][3] = { { -.5f, -.6f, .25f }, { -.1f, 0, .62f }, { .05f, .8f, .5f } }; const float D = 13 * 3.14159265f / 180; float best = -1e9f, best_free = -1e9f;
+    for (int z = 0; z < GD_HAND_SIZES && best_free < 2; z++) for (int i = 0; i < 36; i++) for (int s = 1; s >= -1; s -= 2) {
+        const float U = SIZE[z], a = i * 3.14159265f / 18, nx = cosf(a), ny = sinf(a), r = atan2f(-nx, ny) + D * s, co = cosf(r), si = sinf(r), tu = -.617f * s, tv = -1.04f, mx = c->x + nx * (c->r + GD_HAND_OFF) - (tu * co - tv * si) * U, my = c->y + ny * (c->r + GD_HAND_OFF) - (tu * si + tv * co) * U;
+        float room = 9; for (int b = 0; b < 3; b++) {
+            const float u = BODY[b][0] * s, v = BODY[b][1], X = (u * co - v * si) * U + mx, Y = (u * si + v * co) * U + my, W = BODY[b][2] * U; room = fminf(room, fminf(176 - hypotf(X, Y), fminf(gap_to(X, Y, GD_HAND_WORDS), gap_to(X, Y, GD_HAND_FACE))) - W);
+            for (int k = 0; k < w.n; k++) if (hypotf(w.c[k].x - c->x, w.c[k].y - c->y) >= w.c[k].r) room = fminf(room, hypotf(X - w.c[k].x, Y - w.c[k].y) - w.c[k].r - W);
+        }
+        const float score = fminf(room, 4) * 10 - fabsf(atan2f(si, co)) * 3 - hypotf(mx, my - 20) / 12; if (score <= best + 1e-4f) continue; best = score; best_free = room; at[0] = mx; at[1] = my; at[2] = r; out[0] = nx; out[1] = ny; *side = s; *size = U;
+    }
+    return best_free >= GD_HAND_LEAST;
+}
+static void hand_go(hand_spring *s, const float how[2], float d) { s->v += ((s->to - s->x) * how[0] * how[0] - 2 * how[1] * how[0] * s->v) * d; s->x += s->v * d; if (fabsf(s->v) < .004f && fabsf(s->to - s->x) < .0008f) { s->x = s->to; s->v = 0; } }
+static float hand_tap(uint32_t t, uint32_t at) { return t > at && t < at + GD_HAND_TAP_MS ? sinf(3.14159265f * (t - at) / GD_HAND_TAP_MS) : 0; }
+static void hand_draw(lv_event_t *e) { hd.by->draw(e, GLASS + hd.drawn[0], GLASS + hd.drawn[1], hd.r.x, hd.side, hd.U * hd.k.x); }
+static void hand_gone(lv_event_t *e) { if (lv_event_get_target(e) == hd.o) hd.o = NULL; }
+void guide_lv_hand(uint32_t ms, const guide_hand *by) {
+    if (!by || !w.scr) { hd.line = -1; hd.k = (hand_spring){ 0 }; if (hd.o) lv_obj_delete(hd.o); return; }
+    const guide_now *g = guide_is(); const bool on = g->phase >= GUIDE_IN && g->phase <= GUIDE_BETWEEN; hd.by = by;
+    if (on && g->line >= 0 && GD_LINE[g->line].circle >= 0 && g->line != hd.line) {
+        guide_circle c; float at[3] = { 0 }, out[2] = { 0 }, size = 0; int side = 1; hd.line = g->line;
+        if (!by->spot(GD_LINE[g->line].circle, &c) || !aim(&c, at, out, &side, &size)) hd.k.to = 0;
+        else {
+            if (hd.k.x < .05f || side != hd.side) { hd.x = (hand_spring){ at[0] + out[0] * GD_HAND_FROM }; hd.y = (hand_spring){ at[1] + out[1] * GD_HAND_FROM }; hd.r = (hand_spring){ at[2], 0, at[2] }; hd.k = (hand_spring){ 0 }; }
+            else hd.r.to = hd.r.x + atan2f(sinf(at[2] - hd.r.x), cosf(at[2] - hd.r.x));
+            hd.x.to = at[0]; hd.y.to = at[1]; hd.k.to = 1; hd.ox = out[0]; hd.oy = out[1]; hd.side = side; hd.U = size;
+        }
+    } else if (!on && hd.line >= 0) { hd.line = -1; hd.k.to = 0; }
+    if (hd.k.to == 0 && hd.k.x < .03f) { if (hd.o) lv_obj_delete(hd.o); hd.k = (hand_spring){ 0 }; return; }
+    static const float MOVE[2] = { GD_HAND_MOVE }, GROW[2] = { GD_HAND_GROW }; const int n = LV_MAX(1, (int)(ms * 120 + 999) / 1000); for (int i = 0; i < n; i++) { const float d = ms / 1000.0f / n; hand_go(&hd.x, MOVE, d); hand_go(&hd.y, MOVE, d); hand_go(&hd.r, MOVE, d); hand_go(&hd.k, GROW, d); }
+    const float push = hd.line < 0 ? 0 : (g->phase == GUIDE_TALK ? hand_tap(g->t, GD_WORD[GD_LINE[g->line].word + 1].at) : g->phase == GUIDE_STAND ? hand_tap(g->t, GD_HAND_AGAIN_MS) : 0) * (GD_HAND_OFF + GD_HAND_IN);
+    const float now[4] = { hd.x.x - hd.ox * push, hd.y.x - hd.oy * push, hd.r.x, hd.k.x }; if (hd.k.x < .03f) return;
+    if (hd.o && fabsf(now[0] - hd.drawn[0]) < .3f && fabsf(now[1] - hd.drawn[1]) < .3f && fabsf(now[2] - hd.drawn[2]) < .01f && fabsf(now[3] - hd.drawn[3]) < .01f) return;   /* drawn again only when it is seen to have moved */
+    memcpy(hd.drawn, now, sizeof now); const int R = (int)ceilf(1.35f * hd.U * fmaxf(hd.k.x, .1f)) + 2;
+    if (!hd.o) { hd.o = plain(w.scr, 0, 0, 1, 1); lv_obj_add_event_cb(hd.o, hand_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(hd.o, hand_gone, LV_EVENT_DELETE, NULL); }
+    lv_obj_set_pos(hd.o, (int)floorf(GLASS + now[0]) - R, (int)floorf(GLASS + now[1]) - R); lv_obj_set_size(hd.o, 2 * R + 1, 2 * R + 1); lv_obj_invalidate(hd.o);
+}

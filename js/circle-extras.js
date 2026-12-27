@@ -1,4 +1,4 @@
-/* circle-extras.js: Settings > Extras: Game, Sing and iPod, as they are on the device (Ofir 2026-12-26 21:29: "Yes, I said that everything should be as close as possible"). The device draws the same three
+/* circle-extras.js: Settings > Extras: Game, Sing, iPod and Line stories (its page is js/circle-line.js), as they are on the device (Ofir 2026-12-26 21:29: "Yes, I said that everything should be as close as possible"). The device draws the same
    in main/ui.c. Their words are shared/menu.js (screens game, sing, ipod), their numbers shared/styles.js game, sing, click_wheel and popup, in the device's own pixels: a circle 360 across, whose left
    top corner is 0, 0. They need the whole glass, so they have no bottom arc: a finger held still leaves them, as their pop-up says.
    js/circle.js calls window.CIRCLE_EXTRAS(api) once. Plain script, no library. */
@@ -178,16 +178,18 @@ window.CIRCLE_EXTRAS = function (api) {
   addEventListener('keydown', e => { if (api.screen() !== 'ipod' || !api.up()) return; const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); podStep(d); } });
 
   /* ---------- the pages ---------- */
-  const made = {}, open = { game: gameOpen, sing: singOpen, ipod: podOpen };
+  const LS = window.CIRCLE_LINE({ at, write, ink, popup, awake: api.awake });   // the fellow who is one line
+  const made = {}, open = { game: gameOpen, sing: singOpen, ipod: podOpen, line: LS.open };
   const enter = id => { window.CLICK.ready(); open[id](); made[id] = true; age = 0; held = null; };   // inside the tap that opens it
-  const one = (id, paint, on, step, keys = []) => ({ [id]: () => (made[id] || (open[id](), made[id] = true), { title: '', full: true, bare: true, balls: [], paint, grab: (a, c) => Math.hypot(...from(a, c).map(v => v - C)) <= C ? finger(a, c, on) : null, keys: () => [...keys, out()], leave: () => { ear.stop(); held = null; },
+  const one = (id, paint, on, step, keys = []) => ({ [id]: () => (made[id] || (open[id](), made[id] = true), { title: '', full: true, bare: true, no_eyes: id === 'line', balls: [], paint, grab: (a, c) => Math.hypot(...from(a, c).map(v => v - C)) <= C ? finger(a, c, on) : null, keys: () => [...keys, out()], leave: () => { ear.stop(); held = null; },
     tick: raw => { if (holds()) return; age += raw; if (!api.dark()) step(Math.min(.08, raw)); else if (id === 'sing' && ear.state() !== 'off') ear.stop(); } }) });
   return {
     enter, screens: {
       ...one('game', gamePaint, gameFinger, dt => gameStep(cl(dt * 1000, 4, 50))),
       ...one('sing', singPaint, singFinger, dt => { if (ear.state() === 'off') ear.start(); if (ear.state() === 'on') singStep(dt); }),
+      ...one('line', LS.paint, LS.finger, LS.step),
       ...one('ipod', podPaint, podFinger, () => {}, [{ label: 'Choose', act: podChoose }, { label: I.menu, act: podBack }]),
     },
-    probe: { balls: () => gm, rest: () => rest, sing: () => ({ ...V, state: ear.state() }), pod: () => ({ list: here().id, at: here().at, row: row()[0], note: pod.note }), pitch, ear, age: () => age },
+    probe: { line: LS.probe, balls: () => gm, rest: () => rest, sing: () => ({ ...V, state: ear.state() }), pod: () => ({ list: here().id, at: here().at, row: row()[0], note: pod.note }), pitch, ear, age: () => age },
   };
 };

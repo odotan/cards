@@ -26,7 +26,7 @@
 #define LCD_PIN_D0          GPIO_NUM_7
 #define LCD_PIN_CS          GPIO_NUM_10
 #define LCD_PIN_DC          GPIO_NUM_2
-#define LCD_PCLK_HZ         (40 * 1000 * 1000)
+#define LCD_PCLK_HZ         (80 * 1000 * 1000)
 #else
 /* Screen: ST77916, 360 x 360, quad SPI */
 #define LCD_SPI_HOST        SPI2_HOST

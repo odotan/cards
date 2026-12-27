@@ -3,6 +3,18 @@
 Numbering starts again at v0.0.1, Ofir's first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.478 (2026-12-27)
+
+A small smile, a hand that points, and the line stories.
+
+- **His smile on Home** is one short line along the circle now, small and gentle, in the color of his eyes. Tap it, slide up on it or push it sideways for Settings, as before.
+- **He points.** When he tells you about a circle, his hand comes out, points at it and taps: "Tap here to create a wallet." He starts with the circle that gets you going, and ends with his smile, for Settings. So he does on every screen where he names the circles.
+- **Extras > Line stories**, on the web, the big Jonemo and the small one. A fellow who is one unbroken line acts out a poem that is made up on the spot, a new one every time. Tap for another story. A long press leaves.
+- **Display > Face** has two more boxes: Show: ears, and Show: phones. They say whether his ears, with the ear buds in, and his headphones come into his show. Both are on to start with.
+- **The small Jonemo is about three times as fast**: his eyes, the circles that grow and fall, and the wheels. Its file 1.1.477 had this first.
+- Fixed: the small one could start again by itself when its memory ran out, while typing words, on On my phone, on the code of a private key, and with his clothes on Home.
+- The two boxes about his show are on the big one only: the small one has no show.
+
 ## v1.1.476 (2026-12-27)
 
 He smiles at the bottom of Home, and nothing on the opening frowns any more.

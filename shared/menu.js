@@ -145,6 +145,14 @@ window.SHARED_MENU = {
      "web"
     ],
     "why": "The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too"
+   },
+   {
+    "id": "line",
+    "on": [
+     "puck",
+     "web"
+    ],
+    "why": "His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says"
    }
   ],
   "game_popup": "Long press to exit",
@@ -191,6 +199,7 @@ window.SHARED_MENU = {
    "verify": "Verify it",
    "practice": "Word list practice",
    "recorder": "Voice recorder",
+   "video": "Make a video",
    "recordings": "Recordings",
    "recording": "Recording",
    "any": "Any text",
@@ -973,6 +982,14 @@ window.SHARED_MENU = {
      "key": "headphones",
      "label": "Headphones",
      "group": "ears"
+    },
+    {
+     "key": "show_buds",
+     "label": "Show: ears"
+    },
+    {
+     "key": "show_headphones",
+     "label": "Show: phones"
     }
    ]
   },
@@ -1447,6 +1464,20 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "line",
+     "label": "Line stories",
+     "look": [
+      "Deep Blue",
+      true
+     ],
+     "r": 68,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "about": "The fellow who is one line acts out poems made on the spot (task 18; Ofir 2026-12-26 22:17)"
+    },
+    {
      "id": "game",
      "label": "Game",
      "look": [
@@ -1501,6 +1532,18 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "video",
+     "label": "Make a video",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
      "id": "about",
      "label": "About",
      "look": [
@@ -1526,6 +1569,75 @@ window.SHARED_MENU = {
      ]
     }
    ]
+  },
+  "video": {
+   "title": "Make a video",
+   "about": "Extras > Make a video, on the web only (Ofir 2026-12-27 02:11: 'just export a screenshot like that without me needing to record a screenshot'). Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
+   "items": [
+    {
+     "id": "show",
+     "label": "His show",
+     "note": "5 minutes",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 74,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "live",
+     "label": "What I do",
+     "note": "up to 3 minutes",
+     "look": [
+      "Citrus",
+      false
+     ],
+     "r": 70,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "dance",
+     "label": "His dance",
+     "note": "1 minute",
+     "look": [
+      "Burgundy",
+      false
+     ],
+     "r": 62,
+     "on": [
+      "web"
+     ]
+    }
+   ],
+   "words": {
+    "title": "Make a video",
+    "sub": "Your words, keys and addresses are never in it",
+    "opening": "Getting Jonemo ready",
+    "making": "Making the video. Keep this page open.",
+    "go_there": "This Jonemo has no wallet in it. Go to the page you want, then press Film.",
+    "film": "Film",
+    "filming": "Filming",
+    "stop": "Stop",
+    "ending": "Finishing the video",
+    "done": "Your video is ready:",
+    "on_iphone": "Share has Save Video in it too.",
+    "share": "Share",
+    "save": "Save",
+    "another": "Another",
+    "again": "Try again",
+    "close": "Close",
+    "not_shared": "It wasn't shared. Try again.",
+    "failed": "The video wasn't made. It stops when you leave the page or the phone goes dark.",
+    "no_video": "This browser can't make a video. On an iPhone it takes iOS 16.4 or later. On a computer, use Chrome, Edge or Safari.",
+    "not_here": "Not in a video",
+    "not_here_say": "Words, keys and addresses stay out of it",
+    "file": "Jonemo.mp4"
+   }
   },
   "recorder": {
    "title": "Voice recorder",
@@ -1586,6 +1698,10 @@ window.SHARED_MENU = {
     "none": ["No microphone here", "Tap to try again"],
     "tap": ["Tap to go on", "The microphone is off"]
    }
+  },
+  "line": {
+   "title": "", "about": "Extras > Line stories. next: what stands under the ground between two stories",
+   "next": "Tap for another story"
   },
   "ipod": {
    "title": "", "about": "Extras > iPod: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",

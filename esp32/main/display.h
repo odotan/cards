@@ -4,6 +4,8 @@
 lv_display_t *display_start(int version);   /* board version 1 or 2: which start-up settings */
 void display_panel_init(int version);         /* send the other version's settings (setup) */   /* screen on, LVGL display made */
 void display_backlight(int percent);
+bool display_bands_upright(void);                           /* the glass renews itself along the page's columns: a picture goes out in upright bands */
+void display_as_told(bool on);                              /* on: what is marked to be drawn is drawn just as it was marked (display_strips.c puts it together otherwise) */
 bool display_dome_keep(int y1, int y2);   /* for the page that turns the shading: gets those rows ready (dome.h dome_keep); true once all are */
 void display_dome_rows(int y1, int y2, bool last);   /* those rows of the glass's shading as the amounts are now; last: that was all of it */
 void display_dome(int strength);   /* the glass looks curved round its rim: 0 not, 1 to 3 how much (dome.h) */

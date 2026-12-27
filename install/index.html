@@ -58,7 +58,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </div>
 </main>
 <div id="ver"></div>
-<script>const PAGE_VERSION = 'v1.1.476'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.478'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../js/update.js"></script>
 <script type="module">
 import { ESPLoader, Transport } from '../esp32/flash/esptool-js-0.7.1/bundle.js'; const { installer, STEPS, newer } = await import('./flow.js?' + PAGE_VERSION), AT = new URL('../esp32/release/', location.href).href;   /* the files as they went online with this page; elsewhere they can be minutes behind */

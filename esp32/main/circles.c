@@ -113,7 +113,7 @@ static void settle_all(circle_at *c, int n, circle_fall *f) {
 /* Where they come to rest takes 60 ms to work out, and is the same each time for the same circles: the last few are kept, with the way
    they fell (f->xy stays ours). */
 #define KEPT (ROOMY ? 24 : 8)
-typedef struct { int n; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; circle_fall f; uint32_t used; } kept_t;
+typedef struct { int n; circle_at *in, *out; circle_fall f; uint32_t used; } kept_t;   /* in: as many as there are, then as many as they came to rest */
 #if !ROOMY
 /* Every menu's circles stand and fall as they do on the big one: that is worked out when the file is made (tests/host/render11/falls_make.py). Only what
    he put together himself, as his own choice of coins, is worked out here. */
@@ -139,7 +139,8 @@ static void find(circle_at *c, int n, circle_fall *f) {
         if (k->used && k->n == n && !memcmp(k->in, c, n * sizeof *c)) { memcpy(c, k->out, n * sizeof *c); *f = k->f; k->used = ++clock; return; }
         if (k->used < old->used) old = k;
     }
-    heap_caps_free(old->f.xy); memset(old, 0, sizeof *old); old->n = n; memcpy(old->in, c, n * sizeof *c);
+    heap_caps_free(old->f.xy); heap_caps_free(old->in); memset(old, 0, sizeof *old); old->in = heap_caps_malloc(2 * n * sizeof *c, OUTSIDE_MEM); if (!old->in) { settle_all(c, n, f); return; }
+    old->n = n; old->out = old->in + n; memcpy(old->in, c, n * sizeof *c);
     settle_all(c, n, f); memcpy(old->out, c, n * sizeof *c); old->f = *f; old->used = ++clock;
 }
 void circles_settle(circle_at *c, int n, circle_fall *f) { TAKE(); find(c, n, f); GIVE(); }

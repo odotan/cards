@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.478",
+   "board": "big",
+   "file": "jonemo-big-v1.1.478.bin",
+   "sha256": "e0eb141eee9e88ede4e4ee5dc879644c42c34f2fd6e6a4ad75146550b8dd8d86",
+   "date": "2026-12-27",
+   "what": "Home's smile is one small gentle line along the circle. As the guide he points at what to tap. Line stories under Extras. Show: ears and Show: phones on the Face page. Quicker, lighter drawing."
+ },
+ {
+   "version": "1.1.478",
+   "board": "small",
+   "file": "jonemo-small-v1.1.478.bin",
+   "sha256": "a05dd219b03842c57bef3e2b5eb80eeae509cd89d28be5cf8872e6c9350b2313",
+   "date": "2026-12-27",
+   "what": "Home's smile is one small gentle line along the circle. As the guide he points at what to tap. Line stories under Extras. Quicker to redraw."
+ },
+ {
    "version": "1.1.476",
    "board": "big",
    "file": "jonemo-big-v1.1.476.bin",
