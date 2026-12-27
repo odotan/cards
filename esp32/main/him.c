@@ -275,6 +275,16 @@ static void one_eye(him_pic *p, float ex, float cy, float e, const him_pose *q, 
     const float rim_y = mid + o->bend * 1.1f, far = (o->half + 1) / (g * e); o->high = LV_MIN(mid, rim_y) - far; o->low = LV_MAX(mid, rim_y) + far;   /* over and under all of the lid's edge, with its line */
     o->end_y = mid + o->bend * STY_LID_LINE_END * STY_LID_LINE_END; s->n = EYE_PTS; reach(s, c.x, c.y); keep(p, s, g * e + .5f);
 }
+/* His mouth, one for every place that has it, as mouth() in js/circle-face.js: open, it is a line round the page's own colour, with a corner at either end */
+void him_mouth(him_pic *p, float cx, float cy, float e, const him_pose *q, float w) {
+    const bool open = q->mo > .02f; float l[58][2];
+    for (int i = 0; i <= 28; i++) {
+        const float t = i / 14.0f - 1, r2 = 1 - t * t, b = q->mc * STY_FACE_MOUTH_BEND * (.5f - t * t) + (q->wave != 0 ? q->wave * sinf(t * 8 + q->tm * 9) * r2 * (.6f + .4f * sinf(q->tm * 5.3f)) : 0), o = q->mo * sqrtf(r2), x = cx + (t * q->mw + q->mx) * e;
+        l[i][0] = l[57 - i][0] = x; l[i][1] = cy + (b - o * STY_FACE_MOUTH_OPEN_UP) * e; l[57 - i][1] = cy + (b + o) * e;
+    }
+    if (open) him_fill(p, l, 58, HIM_PAGE);
+    stroke(p, l, open ? 58 : 29, w * e, w * e, HIM_INK, open);
+}
 void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_has h, bool edge) {
     for (int u = -1; u <= 1; u += 2) {
         const float t = one(u < 0 ? q->lid : q->lidR), shut = t * t * (3 - 2 * t), side = mixf(STY_LID_OPEN_Y, STY_LID_SIDE_Y, shut), mid = mixf(STY_LID_OPEN_Y, STY_LID_MIDDLE_Y, shut), ex = cx + u * STY_FACE_APART * e;
@@ -289,14 +299,7 @@ void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_ha
         }
     }
     if (h.nose) him_disc(p, cx, cy + STY_FACE_NOSE_Y * e, LV_MAX(0, STY_FACE_NOSE_R * e * q->nk), HIM_INK);
-    if (!h.mouth) return;
-    const float Y = h.nose ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y; const bool open = q->mo > .02f; float l[58][2];
-    for (int i = 0; i <= 28; i++) {
-        const float t = i / 14.0f - 1, r2 = 1 - t * t, b = q->mc * STY_FACE_MOUTH_BEND * (.5f - t * t) + (q->wave != 0 ? q->wave * sinf(t * 8 + q->tm * 9) * r2 * (.6f + .4f * sinf(q->tm * 5.3f)) : 0), o = q->mo * sqrtf(r2), x = cx + (t * q->mw + q->mx) * e;
-        l[i][0] = l[57 - i][0] = x; l[i][1] = cy + (Y + b - o * STY_FACE_MOUTH_OPEN_UP) * e; l[57 - i][1] = cy + (Y + b + o) * e;
-    }
-    if (open) him_fill(p, l, 58, HIM_PAGE);
-    stroke(p, l, open ? 58 : 29, STY_FACE_MOUTH_W * e, STY_FACE_MOUTH_W * e, HIM_INK, open);
+    if (h.mouth) him_mouth(p, cx, cy + (h.nose ? STY_FACE_MOUTH_Y_NOSE : STY_FACE_MOUTH_Y) * e, e, q, STY_FACE_MOUTH_W);
 }
 
 /* ---------- what he wears ---------- */

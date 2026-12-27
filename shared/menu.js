@@ -67,6 +67,10 @@ window.SHARED_MENU = {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app (Ofir 2026-12-26 10:26: 'I'm generating a phrase, and then the screensaver started, which meant that all the bubbles started moving around, and if I ... wanted to press it, I would have to kind of chase it around'). The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
+ "show": {
+  "about": "What the bulb over his show says while it is up (Ofir 2026-12-27 01:53 to 01:57: 'it fades in, and there's the message says tap to keep light on or off, and tap again to activate the interface'): what a tap on it does, and one anywhere else. circle-show.js LIGHT touch() is what they do",
+  "bulb": ["Tap the bulb: light on or off", "Tap elsewhere: go back"]
+ },
  "bottom_arc": {
   "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home says Home in letters since 1.1.467 (Ofir 2026-12-26 18:47: 'that light blue sort of like curved smile... I don't know where that's coming from', of the bent bar before it). Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
   "default": {

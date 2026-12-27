@@ -113,7 +113,7 @@
     const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: t('dim_s'), off_s: t('off_s', 'off_on') } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null };
-    S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else S.begin();
+    S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else { S.begin(); P.light.hello(IN.hello_s[0], IN.hello_s[1]); }
     S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : look.x, py: mine ? him.p.py : look.y, pr: v.pr });
   }
   const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
@@ -135,18 +135,26 @@
     if (play.ground && play.ground.width === n) return play.ground; const c = play.ground = canvas(), was = x, g0 = circGrad, glass = GLASS, own = pairOf(tints[stack.length - 1])[0]; c.width = c.height = n; x = c.getContext('2d');
     try { const q = n / D; x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.fillStyle = pageFill(W / 2, H / 2, D / 2, own); x.fill(); ground(W / 2, H / 2, D / 2, own); } finally { x = was; circGrad = g0; GLASS = glass; } return c;
   }
+  // On the picture of him what is filled with the page is cut out of it instead: the page itself is under it, shaded already. Until 1.1.475 the glass over him, in the color of his lines, was laid on it
+  // too, and the top of the screen shone white round his hat (Ofir 2026-12-27 01:57: "There's a bug that messes with the top part of the shading")
+  const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
   function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
     const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2];
     const page = g => { const m = g.getTransform().inverse(), P = (a, b) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f], r = n / 2, s = Math.hypot(m.a, m.b), q = g.createRadialGradient(...P(r * .75, r * .65), r * .05 * s, ...P(r, r), r * s); tones(dark).forEach((v, i) => q.addColorStop(i, v)); return q; };
     x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
     if (asleep === 3 && dimNow > .8) { x.globalAlpha = a0; return; }
-    if (stage.width !== n) stage.width = stage.height = n; S.draw(stage.getContext('2d'), n, { page, place: u < 1 ? { x: X - now[0] * k0, y: Y - now[1] * k0, k: k0 } : null });
+    if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 ? { x: X - now[0] * k0, y: Y - now[1] * k0, k: k0 } : null });
     if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page (Ofir 2026-12-26 18:50: "as if it's hovering over the puck")
+    if (play.lamp.much > .02) { const g = stage.getContext('2d'), T = IN.tip; g.save(); g.setTransform(n / 360, 0, 0, n / 360, n / 2, n / 2); g.globalAlpha = play.lamp.much * T.ground; g.fillStyle = ink; g.globalCompositeOperation = 'destination-out'; g.shadowColor = '#000'; g.shadowBlur = T.pad * n / 360; g.beginPath(); g.roundRect(-T.wide / 2, T.y - T.gap / 2, T.wide, T.low - T.y + T.gap / 2, T.gap); g.fill(); g.restore(); }   // he makes room for the bulb and its words: the page itself shows there
     x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
     if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + X * q, cy + Y * q, e * q, { ...HE.REST, ...S.pose }, {}, ink, dark, circGrad); }   // his eyes never fade: they are the same ones all the way
     x.globalAlpha = a0;
   }
-  function lampDraw(cx, cy, R) { if (!play) return; x.save(); x.globalAlpha = play.f; x.translate(cx, cy); x.scale(R / 180, R / 180); play.lamp.draw(x); x.restore(); }   // over the dimming
+  function lampDraw(cx, cy, R) {   // over the dimming: the bulb, and over it what a tap on it and a tap elsewhere do (shared/menu.js show)
+    if (!play) return; const ink = pairOf(tints[stack.length - 1])[1], T = IN.tip, a = play.lamp.much; x.save(); x.globalAlpha = play.f; x.translate(cx, cy); x.scale(R / 180, R / 180);
+    if (a > .02) { x.globalAlpha = play.f * a; caps(false); x.font = '600 ' + T.px + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = play.f * a; x.fillStyle = ink; MENU.show.bulb.forEach((t, i) => x.fillText(t, 0, T.y + i * T.gap)); }
+    x.globalAlpha = play.f; play.lamp.draw(x); x.restore();
+  }
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
   // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
@@ -272,9 +280,22 @@
     if (w > room) rows = balance(rows[0], room); rows.forEach((t, i) => x.fillText(t, cx, y + (i - (rows.length - 1) / 2) * 15 * k()));
   }
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
+  /* Home's bottom arc is his smile (Ofir 2026-12-27 01:48, 01:57: "where it says settings, we should put a smile there... it should indicate that we can slide it in there and use it as a swiper"; "right now
+     one might say that it looks like he's frowning": the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only his own mouth (js/circle-face.js mouth), in the color of his
+     eyes, and Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it opens wider and goes along; as the guide he speaks with it, and it hops when he names it.
+     The numbers: shared/styles.js home_smile */
+  const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0 }, smiles = () => !!(cur && cur.eyes && onward());
+  const faceHere = () => { const h = HE.has(); return smiles() && h.mouth && !HE.wears().includes('tie') ? { ...h, mouth: false } : h; };   // on Home the smile is his mouth; with his bow tie on he keeps the one over it
+  function drawSmile(b, cx, cy, R) {
+    const u = R / 180, now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
+    if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } }
+    const says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named && !calm ? smi.t + dt : 0;
+    const hop = Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, [page, ink] = pairOf(tints[stack.length - 1]);
+    x.save(); toRim(cx, cy, R); HE.mouth(x, cx + (S.follow * smi.x) * u, cy + (S.y + (1 - b.rise) * S.below - hop) * u, S.e * u, { mw: S.mw * (1 + S.wider * smi.m), mc: S.mc, mo: S.mo + S.opens * smi.m + S.talks * talk, mx: 0 }, ink, circGrad || page); x.restore();
+  }
   function drawArc(b, cx, cy, R) {
+    if (b.rise <= 0) return; if (b.go && cur.eyes) { drawSmile(b, cx, cy, R); return; }
     const [fill, on] = arcPair();
-    if (b.rise <= 0) return;
     same = true; x.save(); toRim(cx, cy, R);
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(b.x, b.y, b.r, fill);
@@ -1112,7 +1133,7 @@
   function aim(f) {   // what goes from where to where, once both screens are known
     f.ends = null; const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
     on(f.A, () => {
-      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.topA = ARC.top; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
+      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.topA = f.cover && !isBack(b) ? SMI.under : ARC.top; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
       f.pairA = pairOf(tints[stack.length - 1]); f.pairB0 = f.up ? arcPair() : b ? b.pair || b.shown || pairOf(b.ci || 0) : null; f.home = !!(cur.map && cur.eyes); f.title = cur.map ? cur.eyes ? lay.head : lay.head.title || null : null; f.says = b && cur.map && !b.icon && !b.pick && !b.back && !b.above ? saysOf(b) : null; f.arcA = balls.find(q => q.back);
     });
     on(f.B, () => {
@@ -1199,7 +1220,7 @@
     const f = film, z = Math.max(0, Math.min(1, f.z)), soft = MAP.soft, lerp = MAP.lerp, G = f.RA, g = soft(z / WAY.cover), V = domeOf(), DM = window.CIRCLE_DOME, X = cx, Y = cy + (f.topA + ARC.r) * (1 - g) * G, r = lerp(ARC.r, 1.02, g) * G; f.disc = { x: X, y: Y, r, fresh: true };
     const disc = (y, q) => { x.beginPath(); x.arc(cx, y, q, 0, Math.PI * 2); };
     x.save(); disc(cy, G + 1 / Math.abs(x.getTransform().a)); x.clip();
-    on(f.A, () => { circGrad = pageFill(cx, cy, G, f.pairA[0]); disc(cy, G * 1.02); x.fillStyle = circGrad; x.fill(); ground(cx, cy, G, f.pairA[0], cur.codeBox); if (g < 1) { drawInside(cx, cy, G, 1, balls.filter(b => !b.back), !!cur.eyes); drawLast(cx, cy, G, 1); } });
+    on(f.A, () => { circGrad = pageFill(cx, cy, G, f.pairA[0]); disc(cy, G * 1.02); x.fillStyle = circGrad; x.fill(); ground(cx, cy, G, f.pairA[0], cur.codeBox); if (g < 1) { drawInside(cx, cy, G, 1, balls.filter(b => !b.back), !!cur.eyes); const s = balls.find(b => b.back && b.go); if (s && cur.eyes) { s.rise = 1; drawSmile(s, cx, cy, G); } drawLast(cx, cy, G, 1); } });
     on(f.B, () => {
       const [c, ink] = f.up ? f.pairB0.map((q, i) => blend(q, f.pairB[i], g)) : f.pairB, T = f.titleB, rows = f.up ? [f.fromName] : [f.door ? f.door.label : T ? T.rows.join(' ') : '']; circGrad = pageFill(cx, cy, G, c); GLASS = !!V; disc(Y, r); x.clip(); x.fillStyle = arcFill(X, Y, r, c); x.fill(); x.save(); x.globalAlpha = soft(2 * g - .6); x.fillStyle = circGrad; x.fill(); x.restore();
       if (V) for (const [a, y, q, own] of [[1 - soft(2 * g - 1), Y, r, 0], [soft(2 * g - 1), cy, G, 1]]) if (a > 0) { x.save(); x.globalAlpha = a; DM.edge(x, cx, y, q, c, V, 0, !!own, G); x.restore(); }
@@ -1207,7 +1228,7 @@
         const a = 1 - soft(z / .3), top = Y - r, mid = (1 + f.topA) / 2 - f.topA;
         if (!T) inArc(rows[0], cx, top + mid * G, ink, a);
       }
-      if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp((1 + f.topA) / 2, T.y, g), g, ink);
+      if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.topA > 1 ? f.topA + (1 - ST.bottom_arc.top) / 2 : (1 + f.topA) / 2, T.y, g), g, ink);
       const e1 = (z - WAY.edge) / (1 - WAY.edge), e2 = (z - WAY.drop) / (1 - WAY.drop), L = balls.filter(b => !b.back);
       L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2); b.x = cx + p[0] * G; b.y = cy + p[1] * G; } });
       const show = soft((z - .7) / .3); if (show > 0) drawInside(cx, cy, G, show, [], true);
@@ -1356,9 +1377,9 @@
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     napStep(); const t = Math.max(eyeSleep, blinkNow());
-    const h = HE.has(), at = him_spot(cx, top, h), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
+    const h = faceHere(), at = him_spot(cx, top, h), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
     if (him.open > .004 && him.news) { const hh = HE.BAR.h * k(), q = him.spot || [0, HE.BAR.y * k() / (D / 2) - 1], y = (1 + q[1]) * D / 2; if (HE.bar(x, at.x + (cx + q[0] * D / 2 - at.x) * him.open, top + y, hh, k(), him.open, { e: at.e, y: at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
-    HE.draw(x, at.x, at.y, at.e, p, upNow() ? {} : h, ink, dark, circGrad); if (upNow()) GD.drawMouth(x, at.x, at.y, at.e, ink, dark);
+    HE.draw(x, at.x, at.y, at.e, p, upNow() ? {} : h, ink, dark, circGrad); if (upNow() && !smiles()) gdLips(at.x, at.y, at.e, ink, dark);
   }
   /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
      over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
@@ -1384,7 +1405,7 @@
   const HOVER_MS = ST.hover.every_ms, hvJump = () => { if (!hv.a) { hv.x = hv.at.x; hv.y = hv.at.y; hv.r = hv.at.r; } };
   function hvDraw(cx, cy, R, px, py, r, a, pair, again) {   // again: once more in the same picture
     [px, py, r] = lifted(px, py, r); if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm && !again) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, ink] = pair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
-    HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); if (upNow()) GD.drawMouth(x, X, Y, r * q, ink, page); x.globalAlpha = a0;
+    HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); if (upNow()) gdLips(X, Y, r * q, ink, page); x.globalAlpha = a0;
   }
   function hvFilm(f, cx, cy, G, z) {   // on the way to another screen they go from their place on the one to their place on the other, one pair, on each screen in its own colors as the edge between the two passes; where he has a face of his own they come or go. On Home he is himself: what else he has on goes with them
     const A = f.hvA, B = f.hvB, soft = MAP.soft, s = soft(z), l = (p, q) => MAP.lerp(p, q, s), p = A && B ? [l(A.x, B.x), l(A.y, B.y), l(A.r, B.r), 1] : A ? [A.x, A.y, A.r, 1 - soft(z / .4)] : B ? [B.x, B.y, B.r, soft((z - .6) / .4)] : null; if (!p) return;
@@ -1413,6 +1434,7 @@
     if (!(look.ptr && look.ptr.down)) { look.tx = dx; look.ty = dy; look.next = .4; look.ptr = null; }
   }
   function gdAsked(a, c) { const u = 360 / D, X = (a - W / 2) * u, Y = (c - H / 2) * u, T = lay && lay.head && lay.head.title; return hv.at && Math.hypot((X - hv.x) / 2.4, Y - hv.y) < hv.r + 6 || !!T && Math.abs(X - T.x * 180) < 90 && Math.abs(Y - T.y * 180) < 14 * T.rows.length + 6; }   // a tap on his eyes, or on the screen's name
+  const gdLips = (X, Y, e, ink, page) => { const q = GD.lips(), M = window.SHARED_GUIDE.how.mouth; if (q) HE.mouth(x, X, Y + M.y * e, e, q, ink, page, M.line); };   // his small mouth while he speaks
   const near = rate => calm ? 1 : 1 - Math.exp(-lastDt * rate);
   function pose(name, lid) {
     const free = name === 'rest' || name === 'hear'; HE.self(lastDt, name === 'rest' && !asleep && !calm); const g = HE.mood(name), f = near(name === 'rest' ? HE.ease : HE.follow); if (free) { g.px = look.x; g.py = look.y; }
@@ -1629,12 +1651,13 @@
     }
     if (custom) { const [a, c] = pt(e); custom.move(a, c); return; }
     if (pull) { pullMove(...pt(e)); return; } if (film) return;
-    if (drag && (drag.b.back || drag.b.rim)) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); return; }
+    if (drag && (drag.b.back || drag.b.rim)) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); if (drag && drag.b.back && drag.b.go) smi.to = (a - drag.sx) * 360 / D; return; }
     if (blank && !blank.pan && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const q = cv.getBoundingClientRect(), [a, c] = toWorld(blank.x - q.left, blank.y - q.top); if (pullFrom(null, a, c, ...pt(e))) return; if (!big()) return; }   // all of it is in sight: there is nowhere to move it to
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > (big() ? 10 : 1.5 * FG.start * D / 2)) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (drag && cur.map && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
       const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; if (!(drag.b.coin && cur.hole) && pullFrom(null, drag.sx, drag.sy, a, c)) return; drag.free = moved = true;
     }
+    if (drag && cur.all_over && drag.b.fix) { const [a, c] = pt(e); if (Math.hypot(a - drag.sx, c - drag.sy) < 9) return; const g = cur.grab(drag.sx, drag.sy); if (g) { drag = down = null; moved = true; custom = g; g.move(a, c); return; } }   // a swipe that starts on a small circle there is the page's too
     if (!drag) return; if (!cur.map) moved = true; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();

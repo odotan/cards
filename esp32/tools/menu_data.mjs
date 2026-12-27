@@ -60,6 +60,7 @@ for (const i of NB) o.push(`/*   ${i.id}: ${i.why.replace(/\*\//g, '')} */`);
 o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
+o.push(`#define MENU_SHOW_BULB { ${M.show.bulb.map(q).join(', ')} }   /* what the bulb over his show says: a tap on it, and one elsewhere */`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Ofir 2026-12-25 11:47: Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
 for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }

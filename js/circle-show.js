@@ -54,7 +54,7 @@ window.SHOW = (FACE, may, got) => {
   // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face (Ofir 06:39), with a little more air when that is
   // Closer still since 07:40 (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
   // only his eyes or his nose (06:14: "too close to the eyes"). chin: where his face ends for it, in radii of an eye; unit: px; h: its height in units
-  const TIE = { unit: 42, h: .95, line_e: 30, gap: .3, near: .02, free: .15, chin: { mouth: 2.6, nose: 2.25, eye: 2.1 } }, tieHome = () => B.tie.x + B.oy.x, tieY = () => on('mouth') ? Math.max(tieHome(), mouthLow() + TIE.free * B.e.x) : tieHome(), noseAt = () => turn(0, eyeY() + 1.06 * B.e.x), mouthY = () => eyeY() + (on('nose') ? S.face.mouth.y_nose : S.face.mouth.y) * B.e.x;
+  const TIE = { unit: 42, h: .95, line_e: 30, gap: .3, near: .1, free: .24, chin: { mouth: 3, nose: 2.25, eye: 2.1 } }, tieHome = () => B.tie.x + B.oy.x, tieY = () => on('mouth') ? Math.max(tieHome(), mouthLow() + TIE.free * B.e.x) : tieHome(), noseAt = () => turn(0, eyeY() + 1.06 * B.e.x), mouthY = () => eyeY() + (on('nose') ? S.face.mouth.y_nose : S.face.mouth.y) * B.e.x;
   // the lowest his mouth reaches now, its line included: open, smiling, nodding or aslant
   const mouthLow = () => { const M = S.face.mouth; return mouthY() + (Math.abs(F.mc.x) * M.bend / 2 + Math.max(0, F.mo.x) + M.w / 2 + Math.abs(Math.sin(B.lean.x)) * F.mw.x) * B.e.x; };
   function fit() {   // his eyes are in the exact middle all through the show (Ofir 07:41), so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
@@ -86,8 +86,9 @@ window.SHOW = (FACE, may, got) => {
 
   /* ---- the little language the bits are written in ---- */
   const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest }); lips(); talk = 0; };
-  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns")
-  const [SMILE, FROWN] = S.face.self.faces.map(f => f[1]), LIPS = [{}, SMILE, SMILE, FROWN], lips = () => { let n; do n = pick(LIPS); while (n === lipsNow && n.mc < 0); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
+  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns"),
+  // but never until he has everything on: the show must not start with a frown (Ofir 2026-12-27 01:57: "We can't start the animation with a frown"); nor does he look angry before he has his hat
+  const [SMILE, FROWN] = S.face.self.faces.map(f => f[1]), LIPS = [{}, SMILE, SMILE, FROWN], lips = () => { let n; do n = pick(LIPS); while (n.mc < 0 && (n === lipsNow || stage < LAST)); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
   const hush = () => { talk = 0; talking = false; face({ mo: 0, mw: .85, mc: .6 }); };
   const see = p => { look = p ? { at: p } : { free: true }; }, YOU = () => [B.ox.x, eyeY() + 2];
   const to = (H, p, rot = 0, curl = .1, point = 0) => { H.at = p; H.r.to = rot * H.side; H.curl.to = curl; H.point.to = point; };
@@ -180,7 +181,7 @@ window.SHOW = (FACE, may, got) => {
     *hello() { see(YOU); face({ bl: .5, br: .5, pr: .52 }); B.nod.v -= 110; yield .5; face({ bl: .25, br: .25, mc: 1, mw: 1.05, mo: .2 }); to(R, ears() ? cup(2.2) : at(3.75, .1), .12, 0); yield .5; wave = 1; yield 1.7; wave = 0; talk = 1; yield .7; hush(); face({ mc: 1, mw: 1.05, mo: 0 }); away(R); yield .9; calm(); },
     *chat() {
       const H = pick([R, L]), O = H === R ? L : R; see(YOU); face({ bl: .15, br: .15 }); yield .3; talk = 1; to(H, chest(H.side * 3.3, .4), .5, .05); yield 1.1; to(H, chest(H.side * 3.7, -.35), .75, 0); yield .8;
-      if (Math.random() < .6) { to(O, chest(O.side * 3.5, .1), .65, 0); yield .9; away(O); } hush(); see(() => [H.side * -260, -170]); face({ mx: -.35 * H.side, mc: -.1, mw: .4, br: .45, bl: -.05 }); to(H, at(H.side * 1.9, 2.9), -.35, .75, 1); yield 1.2;
+      if (Math.random() < .6) { to(O, chest(O.side * 3.5, .1), .65, 0); yield .9; away(O); } hush(); see(() => [H.side * -260, -170]); face({ mx: -.35 * H.side, mc: .1, mw: .4, br: .45, bl: -.05 }); to(H, at(H.side * 1.9, 2.9), -.35, .75, 1); yield 1.2;
       see(YOU); face({ mx: 0, bl: .55, br: .55, pr: .55 }); B.nod.v -= 120; to(H, at(H.side * 3.3, -.5), .05, .85, 1); talk = 1; yield 1.5; hush(); away(H); yield .15;
       face({ mc: 1, mw: 1.15, mo: .45, bl: .3, br: .3, pr: .42 }); for (let i = 0; i < 4; i++) { B.nod.v -= 130; yield .21; } face({ mo: 0 }); yield .7; calm(); },
     // both hands bring the headphones up from below, over his head, and down onto it
@@ -232,7 +233,7 @@ window.SHOW = (FACE, may, got) => {
     *rest() { const k = 1 - .068 * Math.min(stage, 10); see(null); calm(); if (on('headphones')) { beatLen = .52; beat = 1; } yield rnd(2, 3.4) * k; if (Math.random() < .5 * k) { face({ mw: .35, mx: pick([-.3, .3]), mc: .2 }); yield 1.2; calm(); } yield rnd(.4, 1) * k; if (beat) { beat = 0; B.lean.to = 0; B.nod.to = 0; } }   // a breath between two bits, shorter every time
   };
   // the bits, and what he needs on for each; until: not any more once he has that, since a sleepy bit would slow the end down
-  const NEEDS = { roll: 'eyes', peek: 'eyes', close: 'eyes', drowse: 'eyes', marble: 'eyes', wiggle: 'brow', angry: 'brow', surprise: 'brow', chat: 'mouth', gum: 'mouth', yawn: 'mouth', sneeze: 'nose', hello: 'hand', peekaboo: 'hand', juggle: 'hand', knock: 'hand', tie: 'tie', propel: 'tie', lift: 'hat', toss: 'hat', magic: 'hat', music: 'headphones', dance: 'headphones' };
+  const NEEDS = { roll: 'eyes', peek: 'eyes', close: 'eyes', drowse: 'eyes', marble: 'eyes', wiggle: 'brow', angry: 'hat', surprise: 'brow', chat: 'mouth', gum: 'mouth', yawn: 'mouth', sneeze: 'nose', hello: 'hand', peekaboo: 'hand', juggle: 'hand', knock: 'hand', tie: 'tie', propel: 'tie', lift: 'hat', toss: 'hat', magic: 'hat', music: 'headphones', dance: 'headphones' };
   const UNTIL = { drowse: 'mouth', yawn: 'tie', close: 'tie', roll: 'hat', chat: 'headphones' };
   function start(n) { now = n; bit = BITS[n](); wait = 0; }
   function choose() {   // the first bit after a part came in is one with that part; then any, but none of the last four
@@ -387,20 +388,24 @@ window.SHOW = (FACE, may, got) => {
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
   const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show (Ofir 2026-12-26 21:19: "goes dark uh, 40"); offer: the arc with the switch is up; dark: how long the screen has been off
+    left: 0, wait: 0,   // left: how long the switch stays up; wait: until it shows itself for the first time
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
     // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
     touch() {
-      if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; return 'wake'; }
+      if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; L.wait = 0; return 'wake'; }
       const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
-      if (!up && L.dims) { L.woken = L.offer = true; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
+      L.wait = 0; if (!up && L.dims) { L.woken = L.offer = true; L.left = 6; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
-    keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; },
+    // the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again (Ofir 2026-12-27 01:53: "let's have the light on by default when you
+    // start the animation, and at some point it should just fade in to show you that the light is on"). wait, stay: seconds
+    hello(wait, stay) { if (!L.dims) return; L.kept = true; L.wait = wait; L.stay = stay; },
+    keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; L.left = 6; L.wait = 0; },
     ended() { L.shows++; if (L.kept) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
-    sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
+    sleep(s) { L.wait = 0; L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
     play() { L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
-      if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.offer && L.idle > 6) L.offer = false;
+      if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = true; L.left = L.stay; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
       const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
     } };
@@ -414,11 +419,12 @@ window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a ligh
   const W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
   const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
   function button(x) {   // pressed, it draws in, changes and comes back
-    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = up.k * W.icon * window.BULB.size(is.t * 1000);   // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
+    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = (.6 + .4 * up.k) * W.icon * window.BULB.size(is.t * 1000);   // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
     for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.strokeStyle = c; window.BULB.draw(x, is.lit, W.line / W.icon, more); x.restore(); }
   }
   return {   // L.dims: with no time to dim or go dark, the lights have nothing to be kept from, and there is no switch
-    step(dt) { go(up, L.offer ? 1 : 0, 20, .72, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t * 1000 >= window.BULB.turn) is.lit = is.to; },
+    get much() { return L.dims ? Math.min(1, up.k) : 0; },   // how much of it shows, for its words
+    step(dt) { go(up, L.offer ? 1 : 0, L.offer && L.idle < 6 ? 20 : 6, L.offer && L.idle < 6 ? .72 : 1, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t * 1000 >= window.BULB.turn) is.lit = is.to; },
     hit: (x, y) => L.offer && L.dims && Math.abs(y - W.y) <= W.tap && Math.abs(x) <= W.tap ? 'lights' : '',
     draw(x) { if (up.k < .02 || !L.dims) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
   };

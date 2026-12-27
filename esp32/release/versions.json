@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.476",
+   "board": "big",
+   "file": "jonemo-big-v1.1.476.bin",
+   "sha256": "7b2cff1b6da8121c3c6af965c42365f28c6c92a65e9c724e8a686bc2e27f2262",
+   "date": "2026-12-27",
+   "what": "He smiles at the bottom of Home in place of the word Settings; the show starts with the light on and says what a tap does; swipe left or right anywhere over an address's code"
+ },
+ {
+   "version": "1.1.476",
+   "board": "small",
+   "file": "jonemo-small-v1.1.476.bin",
+   "sha256": "4c754c378eba3dafbf3fbe33f1c0519234b470696733e6af3b9c3f0e76cf2f9c",
+   "date": "2026-12-27",
+   "what": "He smiles at the bottom of Home in place of the word Settings; swipe left or right anywhere over an address's code"
+ },
+ {
    "version": "1.1.475",
    "board": "big",
    "file": "jonemo-big-v1.1.475.bin",

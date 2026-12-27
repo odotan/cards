@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 830dfe853d99ac8ea45b2f4f17caad6380481c2460e3b20b6112039cc20049dc */
+/* SHA-256 of shared/styles.js: ebaa45b46b22425351aaf5294715b908e0422c7bceebbc512c9ac5ba66e63af2 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -437,7 +437,7 @@
 #define STY_FACE_TOPS_BROW 2.3000f
 #define STY_FACE_TOPS_LASH 1.4500f
 #define STY_FACE_TOPS_EYE 1.0000f
-#define STY_FACE_BOTTOMS_MOUTH 2.6000f
+#define STY_FACE_BOTTOMS_MOUTH 2.9000f
 #define STY_FACE_BOTTOMS_NOSE 1.4500f
 #define STY_FACE_BOTTOMS_EYE 1.0000f
 #define STY_FACE_BROW_Y -1.5000f
@@ -453,8 +453,8 @@
 #define STY_FACE_BROW_SHUT_Y 0.1500f
 #define STY_FACE_NOSE_Y 1.0600f
 #define STY_FACE_NOSE_R 0.2250f
-#define STY_FACE_MOUTH_Y 1.8000f
-#define STY_FACE_MOUTH_Y_NOSE 2.1000f
+#define STY_FACE_MOUTH_Y 2.1000f
+#define STY_FACE_MOUTH_Y_NOSE 2.4000f
 #define STY_FACE_MOUTH_BEND 0.6200f
 #define STY_FACE_MOUTH_W 0.1800f
 #define STY_FACE_MOUTH_OPEN_UP 0.3500f
@@ -513,7 +513,7 @@
 #define STY_CLOTHES_BAND 4.520f
 #define STY_CLOTHES_HAIR 5.950f
 #define STY_CLOTHES_TIE_HIGH 0.950f
-#define STY_CLOTHES_TIE_FREE 0.150f
+#define STY_CLOTHES_TIE_FREE 0.240f
 #define STY_CLOTHES_HAT_HAIR 3.500f
 #define STY_CLOTHES_HAT_BROW 2.800f
 #define STY_CLOTHES_HAT_LASH 1.950f
@@ -521,7 +521,7 @@
 #define STY_CLOTHES_HAT_HIGH 2.700f
 #define STY_CLOTHES_HAT_GRIP 2.950f
 #define STY_CLOTHES_HAT_LIFT 0.500f
-#define STY_CLOTHES_NECK_MOUTH 2.620f
+#define STY_CLOTHES_NECK_MOUTH 3.050f
 #define STY_CLOTHES_NECK_BOTH 0.220f
 #define STY_CLOTHES_NECK_NOSE 2.550f
 #define STY_CLOTHES_NECK_EYE 2.400f
@@ -556,6 +556,28 @@
 #define STY_SHOW_FADE_MS 1100
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
+#define STY_SHOW_HELLO { 2.20f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
+#define STY_SHOW_TIP_PX 14
+#define STY_SHOW_TIP_Y 102
+#define STY_SHOW_TIP_GAP 18
+#define STY_SHOW_TIP_LOW 164
+#define STY_SHOW_TIP_WIDE 214
+#define STY_SHOW_TIP_PAD 10
+#define STY_SHOW_TIP_GROUND 0.92f
+/* Home's bottom arc: his smile, main/ui.c smi */
+#define STY_SMILE_Y 140.000f
+#define STY_SMILE_E 44.000f
+#define STY_SMILE_MW 1.050f
+#define STY_SMILE_MC 0.800f
+#define STY_SMILE_MO 0.340f
+#define STY_SMILE_WIDER 0.120f
+#define STY_SMILE_OPENS 0.120f
+#define STY_SMILE_TALKS 0.300f
+#define STY_SMILE_FOLLOW 0.600f
+#define STY_SMILE_BELOW 70.000f
+#define STY_SMILE_HOP 9.000f
+#define STY_SMILE_HOP_S 0.240f
+#define STY_SMILE_UNDER 1.040f
 #define STY_MODE_R 8.60f
 #define STY_MODE_CUT 4.40f
 #define STY_MODE_IN_MS 200

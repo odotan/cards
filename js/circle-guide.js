@@ -41,9 +41,8 @@ window.CIRCLE_GUIDE = api => {
     else for (let t = dt; t > 1e-6; t -= 1 / 120) { const d = Math.min(1 / 120, t); for (const s of all) { s.v += ((s.to - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * d; s.x += s.v * d; if (Math.abs(s.v) < .004 && Math.abs(s.to - s.x) < .0008) { s.x = s.to; s.v = 0; } } }
     return was !== [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase].join();
   }
-  // ---------- drawing: his mouth under his eyes, and the words. x: the canvas; k: px of the canvas for one of the puck's 360
-  const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-  function drawMouth(x, X, Y, e, ink, page) { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); if (a < .05) return; x.save(); x.translate(X, Y + M.y * e); x.scale(e, e); x.strokeStyle = mix(ink, page, M.soft); x.lineWidth = M.line; x.beginPath(); x.ellipse(0, 0, (M.w[0] + M.w[1] * m) * a + .01, Math.max(M.h[0], M.h[1] * m) * a, 0, 0, Math.PI * 2); x.stroke(); x.restore(); }
+  // ---------- drawing: the words. x: the canvas; k: px of the canvas for one of the puck's 360. His mouth is js/circle-face.js mouth(), with these lips: a small smile, open with every syllable
+  const lips = () => { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); return a < .05 ? null : { mw: (M.w[0] + M.w[1] * m) * a, mc: M.curve * a, mo: M.open * m * a, mx: 0 }; };
   const places = new Map();
   // the size and height of his two lines on this screen: circles: [{ x, y, r }], px of the 360 from the middle; wide(text): its width at 1 px
   function place(wide, circles) {
@@ -65,7 +64,7 @@ window.CIRCLE_GUIDE = api => {
     event(id) { if (!api.on() || !S.events[id]) return false; st.queue = []; say(id); st.held = true; return true; },
     press() { if (st.phase === 'idle') st.idle = 0; else if (!['off', 'down'].includes(st.phase)) { down(); st.held = false; } },
     again() { if (!api.on() || !['off', 'idle', 'down'].includes(st.phase)) return false; st.queue = list(); if (!st.queue.length) return false; st.phase = 'wait'; st.t = 0; return true; },
-    step, drawMouth, drawWords, place, beats, parts, line: id => LINES[id],
+    step, lips, drawWords, place, beats, parts, line: id => LINES[id],
     get up() { return up.x; }, get room() { return room.x; }, get nod() { return nod.x; }, get mouth() { return mouth.x; }, get opening() { return open.x; }, get shown() { return st.shown; }, get says() { return st.line; }, get phase() { return st.phase; },
     get busy() { return st.phase !== 'off' && st.phase !== 'idle' || all.some(s => s.x !== s.to || s.v); }, get holds() { return st.held; }, get mood() { return st.line && st.phase !== 'down' ? LINES[st.line].mood || null : null; },
     look() { if (!st.line || ['off', 'idle', 'down'].includes(st.phase)) return null; const l = LINES[st.line], a = !l.look ? 'you' : st.phase === 'talk' || st.phase === 'in' || st.phase === 'up' ? l.look[st.phase === 'talk' && st.t >= (st.b.lines[1] ?? 9) ? 1 : 0] : l.then; return { at: a, id: l.circle || null, turn: st.t }; },

@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.476 (2026-12-27)
+
+He smiles at the bottom of Home, and nothing on the opening frowns any more.
+
+- **Home**: the word Settings and its arc are gone from the bottom. His smile is there, in the color of his eyes. Tap it, slide up on it, or push it sideways: it opens wider and goes along with your finger, and Settings comes up from under it. The round top of the old arc had looked like a mouth turned down.
+- When he speaks on Home he speaks with that smile, and it hops when he tells you about Settings.
+- His mouth has the color of his eyes everywhere, and one shape everywhere. It sits lower, and so does the bow tie.
+- **The show starts with the light on.** The bulb fades in once, with what a tap does, and fades away: tap the bulb for light on or off, tap elsewhere to go back. He no longer begins with a frown.
+- **An address**: swipe left or right anywhere over the code for the next address, just as on the numbers under it. Up and down still work.
+- Fixed: his hat broke the shading at the top of the circle.
+
 ## v1.1.475 (2026-12-26)
 
 The swap wheel and the voice recorder are in the web app.

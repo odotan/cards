@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 989b6aaca126c5154d62e6758879de96f6bf651918c88c11b0b3c7df5596da46 */
+/* SHA-256 of shared/menu.js: bbdc921caa305104a19b89db9c6ec76fe049d6036ed24aca034f43ffc9b75ecf */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -42,6 +42,7 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home }
 #define MENU_NO_BACK_N 9
 static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "restarting", "game", "sing", "ipod" };
 #define MENU_GAME_POPUP "Long press to exit"
+#define MENU_SHOW_BULB { "Tap the bulb: light on or off", "Tap elsewhere: go back" }   /* what the bulb over his show says: a tap on it, and one elsewhere */
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"
 #define PAGE_CREATE "Create a wallet"

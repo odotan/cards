@@ -40,6 +40,13 @@ window.CIRCLE_FACE = api => {
       const line = curve([m, a, [a[0] + d[0] * .05 + (down ? .15 : .3) * l, a[1] + d[1] * .05 - (down ? 0 : .25) * l]], 36);
       x.beginPath(); line.forEach((p, j) => { const [X, Y] = at(u * p[0], p[1]), r = mx(LASH.r[0], LASH.r[1], j / 36) * e; x.moveTo(X + r, Y); x.arc(X, Y, r, 0, TAU); }); x.fill(); });
   }
+  /* His mouth, one for every place that has it: his face, his words as the guide, and the smile at the bottom of Home (Ofir 2026-12-27 01:48). cx, cy: its middle; e: an eye's radius;
+     w: its line. Open, it is a line round the page's own colour, with a corner at either end (Ofir 04:56) */
+  function mouth(x, cx, cy, e, p, ink, back, w = F.mouth.w) {
+    const T = [], B = [], wave = p.wave || 0, tm = p.tm || 0;
+    for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * F.mouth.bend * (.5 - t * t) + wave * Math.sin(t * 8 + tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t), X = cx + (t * p.mw + p.mx) * e; T.push([X, cy + (b - o * F.mouth.open_up) * e]); B.unshift([X, cy + (b + o) * e]); }
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); T.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); if (p.mo > .02) { B.forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = back; x.fill(); } x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); x.restore();
+  }
   /* cx, cy: between the eyes; e: an eye's radius; ink: the page's ink, dark: the page's own colour; back: the page's own fill there, for the lids and for the thin
      line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
@@ -64,12 +71,7 @@ window.CIRCLE_FACE = api => {
         line(B.w, () => { x.moveTo(...at(ex, -u * B.in_x, y + i)); x.quadraticCurveTo(...at(ex, 0, y - B.arch + (i + o) / 3), ...at(ex, u * B.out_x, y + B.out_y + o)); }); }
     }
     if (h.nose) { const [X, Y] = at(cx, 0, F.nose.y); x.fillStyle = ink; x.beginPath(); x.arc(X, Y, Math.max(0, F.nose.r * e * (p.nk ?? 1)), 0, TAU); x.fill(); }   // perfectly round (Ofir 2026-12-26 06:52)
-    if (h.mouth) {
-      const M = F.mouth, Y = h.nose ? M.y_nose : M.y, T = [], B = [];
-      for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * M.bend * (.5 - t * t) + p.wave * Math.sin(t * 8 + p.tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(p.tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t); T.push([t * p.mw + p.mx, Y + b - o * M.open_up]); B.unshift([t * p.mw + p.mx, Y + b + o]); }
-      const path = () => { T.forEach((q, i) => i ? x.lineTo(...at(cx, ...q)) : x.moveTo(...at(cx, ...q))); if (p.mo > .02) { B.forEach(q => x.lineTo(...at(cx, ...q))); x.closePath(); } };
-      if (p.mo > .02) { x.beginPath(); path(); x.fillStyle = back || dark; x.fill(); } line(M.w, path);   // open, it is a line round the page's own colour (Ofir 04:56)
-    }
+    if (h.mouth) mouth(x, cx, cy + (h.nose ? F.mouth.y_nose : F.mouth.y) * e, e, p, ink, back || dark);
     x.restore();
   }
   /* The bar he stretches out into to tell something short (Ofir 2026-12-25 11:49: "could we make him like a dynamic island?... He can convey a lot
@@ -118,5 +120,5 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, mouth, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

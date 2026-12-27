@@ -45,6 +45,7 @@ static void FAST_CODE word_row(const film_word *q, uint16_t *px, int l, int r, i
         const uint32_t t = AT(p, xi) * (256 - wx) + AT(p, xi + 1) * wx, u = AT(n, xi) * (256 - wx) + AT(n, xi + 1) * wx, c = (t * (256 - wy) + u * wy) >> 16; if (c > 3) px[x] = blend(px[x], q->ink, (c * opa * 32 / 255 + 128) >> 8);
     }
 }
+void film_word_rows(const film_word *w, uint16_t *out, int stride, int x1, int y1, int x2, int y2) { for (int y = y1; y <= y2; y++) word_row(w, out + (y - y1) * stride - x1, x1, x2, y); }   /* a word by itself, on any picture */
 static void piece_row(const film_piece *q, uint16_t *px, int l, int r, int y) {
     if (!q->px || q->opa <= .01f) return;
     const float in = 1 / q->s; const int sy = (int)floorf((y + .5f - q->y) * in + q->h / 2.0f); if (sy < 0 || sy >= q->h) return;
@@ -55,7 +56,7 @@ static void piece_row(const film_piece *q, uint16_t *px, int l, int r, int y) {
 static void FAST_CODE half(const film_screen *s, uint16_t *px, int l, int r, int y) {
     const uint16_t *t = s->tone[y]; for (int x = l; x <= r; x++) px[x] = t[x & 3];
     for (int k = 0; k < 2; k++) if (s->rim[k].k > 0) dome_rim_row(&s->rim[k], px, l, r, y);
-    for (int k = 0; k < 2; k++) piece_row(&s->piece[k], px, l, r, y);
+    for (int k = 0; k < 3; k++) piece_row(&s->piece[k], px, l, r, y);
     for (uint32_t on = s->words_on[y]; on; on &= on - 1) word_row(&s->word[__builtin_ctz(on)], px, l, r, y);
     for (uint32_t on = s->balls_on[y]; on; on &= on - 1) ball_row(&s->ball[__builtin_ctz(on)], px, l, r, y, 32);
     const int sy = y - s->dy; if (!s->page || s->page_opa <= .01f || sy < 0 || sy >= FILM_W) return;

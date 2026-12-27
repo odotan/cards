@@ -18,8 +18,8 @@
 #define TIE_H .95f
 #define TIE_LINE_E 30.0f
 #define TIE_AIR .3f
-#define TIE_NEAR .02f
-#define TIE_FREE .15f
+#define TIE_NEAR .1f
+#define TIE_FREE .24f
 #define LINE .19f                                           /* every line of him */
 #define NEVER 1e9f
 
@@ -45,7 +45,7 @@ static struct { uint8_t part, act, beats; } STAGES[] = { { P_EYES, RISE, 2 }, { 
 #define LAST ((int)(sizeof STAGES / sizeof STAGES[0]) - 1)
 /* the bits, and what he needs on for each; until: not any more once he has that, since a sleepy bit would slow the end down */
 static const struct { uint8_t act, needs, until; } BITS[] = { { ROLL, P_EYES, P_HAT }, { PEEK, P_EYES, P_NONE }, { CLOSE, P_EYES, P_TIE }, { DROWSE, P_EYES, P_MOUTH }, { MARBLE, P_EYES, P_NONE },
-    { WIGGLE, P_BROW, P_NONE }, { ANGRY, P_BROW, P_NONE }, { SURPRISE, P_BROW, P_NONE }, { CHAT, P_MOUTH, P_PHONES }, { GUM, P_MOUTH, P_NONE }, { YAWN, P_MOUTH, P_TIE },
+    { WIGGLE, P_BROW, P_NONE }, { ANGRY, P_HAT, P_NONE }, { SURPRISE, P_BROW, P_NONE }, { CHAT, P_MOUTH, P_PHONES }, { GUM, P_MOUTH, P_NONE }, { YAWN, P_MOUTH, P_TIE },
     { SNEEZE, P_NOSE, P_NONE }, { HELLO, P_HAND, P_NONE }, { PEEKABOO, P_HAND, P_NONE }, { JUGGLE, P_HAND, P_NONE }, { KNOCK, P_HAND, P_NONE }, { TIE, P_TIE, P_NONE }, { PROPEL, P_TIE, P_NONE },
     { LIFT, P_HAT, P_NONE }, { TOSS, P_HAT, P_NONE }, { MAGIC, P_HAT, P_NONE }, { MUSIC, P_PHONES, P_NONE }, { DANCE, P_PHONES, P_NONE } };
 #define BITS_N (int)(sizeof BITS / sizeof BITS[0])
@@ -122,7 +122,7 @@ static float tieY(void) { const float at = B.tie.x + B.oy.x; return on(P_MOUTH) 
 static void noseAt(float o[2]) { turn(0, eyeY() + 1.06f * B.e.x, o); }
 static void fit(void) {   /* his eyes are in the exact middle all through the show, so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest */
     const float head = on(P_HAT) ? crown() + STY_CLOTHES_HAT_HIGH + STY_CLOTHES_HAT_LIFT : big(big(top(), ears() ? STY_CLOTHES_BAND : 0), on(P_HAIR) ? STY_CLOTHES_HAIR : 0);
-    const float chin = (on(P_MOUTH) ? 2.6f + (on(P_NOSE) ? .22f : 0) : on(P_NOSE) ? 2.25f : 2.1f) + (on(P_MOUTH) ? TIE_NEAR : TIE_AIR);
+    const float chin = (on(P_MOUTH) ? 3 + (on(P_NOSE) ? .22f : 0) : on(P_NOSE) ? 2.25f : 2.1f) + (on(P_MOUTH) ? TIE_NEAR : TIE_AIR);
     const float e = small(small(33, (ears() ? 173 : 167) / head), on(P_TIE) ? (160 - TIE_H * TIE_UNIT) / chin : 166 / bottom());
     B.e.to = e * zoom; B.eye.to = 0; B.neck.to = bottom() * e + CLOTHES_GAP * e / 15; B.tie.to = chin * e;
 }
@@ -184,7 +184,7 @@ PLACE(t_highest) { const marble *b = juggle.b[0]; if (!juggle.J) { t_you(q, o); 
 static void lids(float v) { F.lid.to = F.lidR.to = v; }
 static void brows(float v) { F.bl.to = F.br.to = v; }
 static void lips(void) {   /* between his acts the mouth is now plain, now a smile and now and then a frown */
-    static const float faces[STY_FACE_SELF_N][3] = STY_FACE_SELF; int n; do n = pick(4); while (n == 3 && lipsNow == 3); lipsNow = n;
+    static const float faces[STY_FACE_SELF_N][3] = STY_FACE_SELF; int n; do n = pick(4); while (n == 3 && (lipsNow == 3 || stage < LAST)); lipsNow = n;   /* never a frown before he has everything on (Ofir 2026-12-27 01:57: "We can't start the animation with a frown") */
     F.mw.to = n ? faces[n == 3][1] : STY_FACE_REST_MW; F.mc.to = n ? faces[n == 3][2] : STY_FACE_REST_MC; lipsAt = tm + (n == 3 ? rnd(1.6f, 2.4f) : rnd(2.4f, 4.5f));
 }
 static void calm(void) { F.pr.to = STY_FACE_PUPIL; F.tilt.to = F.mx.to = 0; lids(0); F.bl.to = STY_FACE_REST_BL; F.br.to = STY_FACE_REST_BR; F.mo.to = STY_FACE_REST_MO; lips(); talk = 0; }
@@ -425,7 +425,7 @@ ACT(a_chat) {
     #define O (fr.who == &R ? &L : &R)
     BEGIN
     H = pick(2) ? &L : &R; see_you(); brows(.15f); Y(.3f); talk = 1; send(H, A(t_chest, H->side * 3.3f, .4f), .5f, .05f, 0); Y(1.1f); send(H, A(t_chest, H->side * 3.7f, -.35f), .75f, 0, 0); Y(.8f);
-    if (style.random() < .6f) { send(O, A(t_chest, O->side * 3.5f, .1f), .65f, 0, 0); Y(.9f); away(O); } hush(); see_to(H->side * -260, -170); F.mx.to = -.35f * H->side; F.mc.to = -.1f; F.mw.to = .4f; F.br.to = .45f; F.bl.to = -.05f; send(H, A(t_at, H->side * 1.9f, 2.9f), -.35f, .75f, 1); Y(1.2f);
+    if (style.random() < .6f) { send(O, A(t_chest, O->side * 3.5f, .1f), .65f, 0, 0); Y(.9f); away(O); } hush(); see_to(H->side * -260, -170); F.mx.to = -.35f * H->side; F.mc.to = .1f; F.mw.to = .4f; F.br.to = .45f; F.bl.to = -.05f; send(H, A(t_at, H->side * 1.9f, 2.9f), -.35f, .75f, 1); Y(1.2f);
     see_you(); F.mx.to = 0; brows(.55f); F.pr.to = .55f; B.nod.v -= 120; send(H, A(t_at, H->side * 3.3f, -.5f), .05f, .85f, 1); talk = 1; Y(1.5f); hush(); away(H); Y(.15f);
     F.mc.to = 1; F.mw.to = 1.15f; F.mo.to = .45f; brows(.3f); F.pr.to = .42f; TIMES(4) { B.nod.v -= 130; Y(.21f); } F.mo.to = 0; Y(.7f); calm();
     END;
@@ -758,35 +758,29 @@ void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
 int light_touch(show_light *l) {                            /* a touch on a dark screen: he wakes up on Home; the next brings the light back and both switches up, and he carries on; one while they are up ends the show */
-    if (l->level == 2) { l->idle = 0; l->level = l->shows = 0; l->kept = l->offer = l->woken = false; return SHOW_TOUCH_WAKE; }
+    if (l->level == 2) { l->idle = 0; l->level = l->shows = 0; l->kept = l->offer = l->woken = false; l->wait = 0; return SHOW_TOUCH_WAKE; }
     const bool was = light_playing(l), up = l->offer; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
-    if (!up) { l->woken = l->offer = true; return SHOW_TOUCH_OFFER; } l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME;
+    l->wait = 0; if (!up && light_dims(l)) { l->woken = l->offer = true; l->left = 6; return SHOW_TOUCH_OFFER; } l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME;
 }
-void light_keep(show_light *l, bool yes) { l->kept = yes; l->idle = 0; l->level = 0; l->woken = true; }
-void light_stays(show_light *l) { l->idle = 0; l->level = 0; l->woken = l->offer = true; }   /* a tap on dark mode: he plays on, and the switches stay */
+void light_keep(show_light *l, bool yes) { l->kept = yes; l->idle = 0; l->level = 0; l->woken = true; l->left = 6; l->wait = 0; }
+/* the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again (Ofir 2026-12-27 01:53) */
+void light_hello(show_light *l, float wait, float stay) { if (!light_dims(l)) return; l->kept = true; l->wait = wait; l->stay = stay; }
 void light_ended(show_light *l) { l->shows++; if (l->kept) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
 void light_play(show_light *l) { l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
-    if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->offer && l->idle > 6) l->offer = false;
+    if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->wait > 0 && (l->wait -= dt) <= 0) { l->offer = true; l->left = l->stay; } if (l->offer && (l->left -= dt) <= 0) l->offer = false;
     const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
 }
 
-/* ---------------- the two switches: the lights, and dark mode ---------------- */
-static struct { float k, v; } up; static struct { bool lit, to; float t; } is; static struct { bool day, to; float t; } mode;   /* up: they are there; is: the lights stay on or not, and the seconds since it was pressed; mode: light mode or dark */
+/* ---------------- the switch: a bulb, low in the middle ---------------- */
+static struct { float k, v; } up; static struct { bool lit, to; float t; } is;   /* up: it is there; is: the lights stay on or not, and the seconds since it was pressed */
 #define GO(s, to, w, z) for (int i = 0; i < 4; i++) { s.v += (((to) - s.k) * (w) * (w) - 2 * (z) * (w) * s.v) * dt / 4; s.k += s.v * dt / 4; }
-void switch_open(bool day) { up.k = up.v = 0; is.lit = is.to = false; is.t = 9; mode.day = mode.to = day; mode.t = 9; }
-void switch_turn(void) { if (mode.day != mode.to) return; mode.to = !mode.day; mode.t = 0; }
-bool switch_step(const show_light *l, float dt) {          /* true: the page turns light or dark now, its icon stands on its edge */
-    GO(up, l->offer ? 1 : 0, 20, .72f) if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;
-    mode.t += dt; if (mode.day == mode.to || mode.t * 1000 < STY_MODE_IN_MS) return false; mode.day = mode.to; return true;
+void switch_open(void) { up.k = up.v = 0; is.lit = is.to = false; is.t = 9; }
+void switch_step(const show_light *l, float dt) {
+    const bool quick = l->offer && l->idle < 6; GO(up, l->offer ? 1 : 0, quick ? 20 : 6, quick ? .72f : 1) if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;
 }
-/* The lights left, dark mode right; with no time to dim or go dark, the lights have nothing to be kept from, and dark mode stands alone in the middle */
-static float dark_x(const show_light *l) { return light_dims(l) ? STY_SWITCH_X : 0; }
-int switch_hit(const show_light *l, float x, float y) {
-    if (!l->offer || fabsf(y - STY_SWITCH_Y) > STY_SWITCH_TAP) return SWITCH_NONE;
-    if (light_dims(l) && x < 0) return x >= -STY_SWITCH_X - STY_SWITCH_TAP ? SWITCH_LIGHTS : SWITCH_NONE;
-    return fabsf(x - dark_x(l)) <= STY_SWITCH_TAP ? SWITCH_DARK : SWITCH_NONE;
-}
+float switch_much(const show_light *l) { return light_dims(l) ? LV_CLAMP(0.0f, up.k, 1.0f) : 0; }
+bool switch_hit(const show_light *l, float x, float y) { return l->offer && light_dims(l) && fabsf(y - STY_SWITCH_Y) <= STY_SWITCH_TAP && fabsf(x) <= STY_SWITCH_TAP; }
 /* the bulb's lines, more wider in colour c; lit: with five short rays round it, and nothing in it */
 static void bulb(him_pic *p, float more, int c) {
     const float w = (STY_SWITCH_LINE / STY_SWITCH_ICON + more) / .8f;
@@ -794,17 +788,10 @@ static void bulb(him_pic *p, float more, int c) {
     him_line(p, o, n, w, c); him_line(p, (const float[2][2]){ { -3, 9 }, { 3, 9 } }, 2, w, c); if (!is.lit) return;
     for (int i = 0; i < 5; i++) { const float a = PI * (1 + i / 4.0f), x = cosf(a), y = sinf(a); him_line(p, (const float[2][2]){ { 10.3f * x, -3 + 10.3f * y }, { 13 * x, -3 + 13 * y } }, 2, w, c); }
 }
-static void button(him_pic *p, float x) {                   /* twice, first a little wider in the page's colour, so that it stands clear of what goes on behind it; pressed, it draws in, changes and comes back */
-    const float q = 1 - small(1, (is.t - .09f) / .17f), z = up.k * STY_SWITCH_ICON * (is.t < .09f ? 1 - .2f * is.t / .09f : 1 - .2f * q * q); if (z <= .01f) return;
-    him_push(p); him_shift(p, x, STY_SWITCH_Y); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
-}
-/* Dark mode (Ofir 2026-12-26 15:13): the circle he picked at 12:36, modeSign() in js/circle.js: cut in two right of its middle, the small part filled in light mode, the same turned round in dark mode; one turn, and the mode changes on its edge */
-static void moon(him_pic *p, float x) {
-    const float ms = mode.t * 1000, in = LV_CLAMP(0.0f, ms / STY_MODE_IN_MS, 1.0f), out = 1 - LV_CLAMP(0.0f, (ms - STY_MODE_IN_MS) / STY_MODE_OUT_MS, 1.0f), q = ms < STY_MODE_IN_MS ? in * in : out * out;
-    const float r = STY_MODE_R * STY_SWITCH_ICON * up.k, w = r * LV_MAX(.02f, cosf(q * PI / 2)), way = mode.day ? w : -w, cut = acosf(STY_MODE_CUT / STY_MODE_R); if (r <= .5f) return;
-    float o[41][2], s[18][2]; for (int i = 0; i <= 40; i++) { const float a = 2 * PI * i / 40; o[i][0] = w * cosf(a); o[i][1] = r * sinf(a); } for (int i = 0; i < 18; i++) { const float a = cut * (i / 8.5f - 1); s[i][0] = way * cosf(a); s[i][1] = r * sinf(a); }
-    him_push(p); him_shift(p, x, STY_SWITCH_Y); him_line(p, o, 41, STY_SWITCH_LINE + 2 * STY_SWITCH_CLEAR, HIM_PAGE); him_fill(p, s, 18, HIM_INK); him_line(p, o, 41, STY_SWITCH_LINE, HIM_INK); him_pop(p);
+static void button(him_pic *p) {                   /* twice, first a little wider in the page's colour, so that it stands clear of what goes on behind it; pressed, it draws in, changes and comes back */
+    const float q = 1 - small(1, (is.t - .09f) / .17f), z = (.6f + .4f * up.k) * STY_SWITCH_ICON * (is.t < .09f ? 1 - .2f * is.t / .09f : 1 - .2f * q * q); if (z <= .01f) return;
+    him_push(p); him_shift(p, 0, STY_SWITCH_Y); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
 }
 void switch_draw(him_pic *p, const show_light *l) {
-    if (up.k < .02f) return; him_push(p); him_shift(p, 180, 180); him_alpha(p, small(1, up.k)); if (light_dims(l)) button(p, -STY_SWITCH_X); moon(p, dark_x(l)); him_alpha(p, 1); him_pop(p);
+    if (up.k < .02f || !light_dims(l)) return; him_push(p); him_shift(p, 180, 180); him_alpha(p, small(1, up.k)); button(p); him_alpha(p, 1); him_pop(p);
 }
