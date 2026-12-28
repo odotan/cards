@@ -1,5 +1,5 @@
 /* circle-face.js: his face: two eyes, and the eyebrows, eyelashes, nose and mouth that
-   Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
+   Extras > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
    bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
    Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
 window.CIRCLE_FACE = api => {

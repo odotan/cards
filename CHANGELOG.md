@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.492 (2026-12-28)
+
+Fewer settings.
+
+- **Settings has only what people use**: Flat look, Invert colors and Guide as switches, then Colors, Sound, Security and Extras, and Add to Home Screen where it can be done.
+- **Colors opens the ready-made palettes at once.** Make a palette and My colors are in Extras > Advanced.
+- **Face is in Extras**, beside Create avatar.
+- **Extras > Advanced** also has Capitals, Left hand, Double-tap zoom and Screensaver now. Every setting keeps the value it had.
+- Security, wallets, words, passphrase and reset are where they were.
+
 ## v1.1.491 (2026-12-28)
 
 On the big Jonemo a new version downloads at once. In full in esp32/CHANGELOG.md. The web app itself is as it was.

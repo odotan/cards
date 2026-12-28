@@ -341,7 +341,7 @@ static void ball_draw(lv_event_t *e) {
     lv_area_t a; lv_obj_get_coords(o, &a); int full = ball_full(o); if (!full) full = (int)(intptr_t)lv_event_get_user_data(e);
     ball_paint(lv_event_get_layer(e), &a, full ? full : lv_area_get_width(&a), lv_obj_get_style_bg_color(o, LV_PART_MAIN), lv_obj_get_style_opa(o, LV_PART_MAIN));
 }
-static void ball_shade(lv_obj_t *o) {                       /* as Display > Dome and Flat look are now */
+static void ball_shade(lv_obj_t *o) {                       /* as Advanced > Dome and Flat look are now */
     const int k = balls_dome(); lv_obj_set_style_bg_opa(o, k ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
     if (k) lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_NONE, 0);
 }
@@ -1929,9 +1929,8 @@ static void big_bright_ev(lv_event_t *e) {
     else if (c == LV_EVENT_RELEASED) setting_save_brightness(v);
 }
 static void screen_settings(lv_event_t *e);
-static void screen_display(lv_event_t *e);
 static void screen_set_saver(lv_event_t *e);
-static void bright_done(lv_event_t *e) { screen_display(NULL); }
+
 static void screen_clock(lv_event_t *e);
 static void screen_brightness(lv_event_t *e) {
     lv_obj_t *s = new_screen();
@@ -1953,7 +1952,7 @@ static void screen_brightness(lv_event_t *e) {
     bright_pct = text(s, "", &lv_font_montserrat_28, 200);
     lv_label_set_text_fmt(bright_pct, "%d%%", setting_brightness());
     lv_obj_align(bright_pct, LV_ALIGN_CENTER, 0, -8);
-    add_back(s, bright_done);  /* in the ring's gap at the bottom */
+    add_back(s, settings_back);  /* in the ring's gap at the bottom */
     show(s);
 }
 
@@ -4630,8 +4629,7 @@ static int snap90(int a) {                                /* straight angles pul
     if (r >= 80) return a + 90 - r;
     return a;
 }
-static void screen_display(lv_event_t *e);
-static void angle_done(lv_event_t *e) { setting_save_int(board->turn_key, user_angle()); screen_display(NULL); }
+static void angle_done(lv_event_t *e) { setting_save_int(board->turn_key, user_angle()); settings_back(NULL); }
 /* Two ways to turn it with a finger. Round the edge: the picture follows the finger, in 5-degree steps, snapping to the
    straight angles. On the carousel in the middle: 5 degrees from one number to the next.
    Both follow the finger on the glass itself, so the picture turning under it doesn't make it jump. */
@@ -4698,7 +4696,6 @@ static void stop_setup_timer(void);
 static void screen_mic_setup(void);
 static bool mic_from_settings;                              /* the microphone picked again from Settings > Sound, not at the first start */
 static void again_mic(lv_event_t *e) { mic_from_settings = true; screen_mic_setup(); }
-static void screen_display(lv_event_t *e);
 static bool at_hand;                                        /* the page was opened from the quick button on Home: Back goes there */
 static void go_home(lv_event_t *e);
 static lv_event_cb_t up_or_home(lv_event_cb_t up) { return at_hand ? go_home : up; }
@@ -4772,7 +4769,7 @@ static void pal_end(void) {                               /* after */
     for (int i = 0; i < MM_SEEN; i++) pal_put(i, &mm_seen[i].bg, &mm_seen[i].ink);
     pal_put(MM_SEEN, &scr_bg, &scr_ink); mm_cur_bg = scr_bg; mm_cur_ink = scr_ink;
 }
-static void screen_colours(lv_event_t *e);
+static void screen_advanced(lv_event_t *e);
 static void settings_back(lv_event_t *e);
 static void pal_dots(lv_obj_t *s) {                          /* the whole palette in small round swatches, where the circles leave room for them */
     const int per = (pal_n + dots_rows - 1) / LV_MAX(1, dots_rows);
@@ -4801,9 +4798,9 @@ static void pal_pick(lv_event_t *e) {                       /* Put it on and sta
 static void screen_palettes(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR menu_item it[N_PRESETS + 1];
     for (int i = 0; i < N_PRESETS; i++) it[i] = (menu_item){ PRESETS[i].name, pal_pick, i, NULL, PRESETS[i].c[0][set_light], PRESETS[i].c[0][!set_light] };   /* each in its own base pair, as in the app */
-    it[N_PRESETS] = menu_back(up_or_home(screen_colours));
+    it[N_PRESETS] = menu_back(up_or_home(settings_back));
     lv_obj_t *s = new_screen();
-    marble_menu(s, "Palettes", it, N_PRESETS + 1, "Tap one to try it. Back keeps the one on now");
+    marble_menu(s, PAGE_PALETTES, it, N_PRESETS + 1, "Tap one to try it. Back keeps the one on now");
     for (int i = 0, on = pal_on(); i < N_PRESETS; i++) if (i != on) {   /* the one on has its name in full, the others grayed; no ring round any */
         lv_obj_t *l = lv_obj_get_child(mm[i].b, 0);
         mm[i].ink = lv_color_to_u32(lv_color_mix(lv_color_hex(mm[i].ink), lv_color_hex(mm[i].bg), STY_CHOICE_QUIET)) & 0xFFFFFF;
@@ -4818,14 +4815,14 @@ static void pal_make(void) {
     for (int i = 0; i < pal_n; i++) pal_pair_from_hue(i, (pal_hue + i * 137) % 360);   /* the golden angle: neighbours never alike */
 }
 static void screen_make_pal(lv_event_t *e);
-static void make_keep(lv_event_t *e) { pal_save(); screen_colours(NULL); }
+static void make_keep(lv_event_t *e) { pal_save(); screen_advanced(NULL); }
 static void make_another(lv_event_t *e) { if (mm_cur_bg) { scr_bg = mm_cur_bg; scr_ink = mm_cur_ink; } pal_hue = (pal_hue + 47) % 360; pal_begin(); pal_make(); pal_end(); screen_make_pal(NULL); }
 static void make_new(lv_event_t *e) { pal_hold(); pal_hue = (int)(lv_tick_get() % 360); pal_begin(); pal_make(); pal_end(); screen_make_pal(NULL); }   /* from the menu: a new starting colour; Back puts the old palette on again */
-static void make_back(lv_event_t *e) { pal_begin(); pal_restore(); pal_end(); screen_colours(NULL); }
+static void make_back(lv_event_t *e) { pal_begin(); pal_restore(); pal_end(); screen_advanced(NULL); }
 static void screen_make_pal(lv_event_t *e) {
     static const menu_item it[] = { { "Keep it", make_keep, 0 }, { "Another", make_another, 0 }, { "Back", make_back, 0 } };
     lv_obj_t *s = new_screen();
-    mm_dots = pal_n; marble_menu(s, "Make one", it, 3, "Seven colors spread round the wheel from one");
+    mm_dots = pal_n; marble_menu(s, PAGE_MAKE, it, 3, "Seven colors spread round the wheel from one");
     pal_dots(s);
     show(s);
 }
@@ -4857,7 +4854,7 @@ static void myc_touch(lv_event_t *e) {                      /* a swipe sideways:
 }
 static void myc_add(lv_event_t *e) { if (pal_n >= PAL_MAX) return; myc_i = pal_n++; pal_pair_from_hue(myc_i, (myc_i * 137) % 360); click_play(); screen_my_colours(NULL); }
 static void myc_remove(lv_event_t *e) { if (pal_n <= 2 || myc_i == 0) return; memmove(pal_c[myc_i], pal_c[myc_i + 1], (size_t)(pal_n - myc_i - 1) * sizeof pal_c[0]); pal_n--; if (myc_i >= pal_n) myc_i = pal_n - 1; click_play(); screen_my_colours(NULL); }
-static void myc_done(lv_event_t *e) { pal_save(); screen_colours(NULL); }
+static void myc_done(lv_event_t *e) { pal_save(); screen_advanced(NULL); }
 static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r) {
     lv_obj_t *b = lv_button_create(s);
     lv_obj_set_size(b, 2 * r, 2 * r); lv_obj_set_pos(b, cx - r, cy - r);
@@ -4985,15 +4982,6 @@ static void screen_my_colours(lv_event_t *e) {
 }
 static void mine_open(lv_event_t *e) { myc_i = 0; screen_my_colours(NULL); }
 static void screen_shading(lv_event_t *e); static void screen_advanced(lv_event_t *e);
-static void screen_colours(lv_event_t *e) {
-    static const menu_do does[] = { { "palettes", screen_palettes, 0 }, { "make", make_new, 0 }, { "mine", mine_open, 0 } };
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("colors", does, MENU_N(does), it, MM_MAX - 1);
-    it[n++] = menu_back(settings_back);
-    lv_obj_t *s = new_screen();
-    mm_called = PAGE_COLORS; mm_dots = pal_n; marble_menu(s, menu_title("colors"), it, n, NULL);   /* No title (the file has none), no line */
-    pal_dots(s);
-    show(s);
-}
 
 /* The games (Game, Sing) and the iPod have no bottom arc: they need the whole glass, and a long press leaves them, one screen back
 . shared/menu.js bottom_arc.no_back lists them, and has the pop-up's words. */
@@ -5325,7 +5313,7 @@ static void screen_set_saver(lv_event_t *e) {
     if (!set_dim_on) set_sleep_s = 0;                       /* a step that is off shows 0 */
     if (!set_off_on) set_off_s = 0;
     for (int i = 0; i < 4; i++) sv_row(s, i);
-    add_back(s, settings_back);   /* the dome at the bottom, as every 1.1 page */
+    add_back(s, screen_advanced);   /* the dome at the bottom, as every 1.1 page */
     guide_here(GD_S_SCREEN_SET_SAVER); show_here(s, screen_set_saver); show(s);
 }
 static void screen_set_sound(lv_event_t *e) {
@@ -5779,12 +5767,13 @@ static void jp_open(const char *file, const char *page, bool light, void (*back)
 }
 static void screen_avatar(lv_event_t *e) { jp_open("CIRCLE_AVATAR", "avatar", true, screen_set_extras); }
 #endif
+static void screen_face(lv_event_t *e);
 static void screen_set_extras(lv_event_t *e) {
     static const menu_do does[] = {
 #if ROOMY
                                     { "avatar", screen_avatar, 0 }, { "recorder", screen_recorder, 0 },
 #endif
-                                    { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "advanced", screen_advanced, 0 }, { "about", screen_about, 0 } };
+                                    { "face", screen_face, 0 }, { "clock", screen_clock, 0 }, { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "advanced", screen_advanced, 0 }, { "about", screen_about, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
@@ -5814,8 +5803,9 @@ static void screen_edges(lv_event_t *e) {
     hv_none = s; show(s);
 }
 static bool light_on(void); static void light_flip(lv_event_t *e);
+static bool flat_on(void); static void flat_flip(lv_event_t *e);
 static const menu_do set_does[] = {                         /* Settings: what each marble in shared/menu.js does on the puck */
-    { "guide", guide_flip, 0, guide_on }, { "light", light_flip, 0, light_on }, { "display", screen_display, 0 }, { "screensaver", screen_set_saver, 0 }, { "colors", screen_colours, 0 },
+    { "guide", guide_flip, 0, guide_on }, { "light", light_flip, 0, light_on }, { "flat", flat_flip, 0, flat_on }, { "colors", screen_palettes, 0 }, { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 },
     { "sound", screen_set_sound, 0 }, { "security", screen_set_seed, 0 },  
 #if CONFIG_PUCK_DEV_UPDATE
     { "update", NEWER_ON ? screen_upd : screen_update, 0 },
@@ -5942,7 +5932,7 @@ static void clock_page(void (*next)(void), lv_event_cb_t back, const char *word,
     static const int n[4] = { 12, 31, 24, 60 }; for (int k = 0; k < 4; k++) ck.wheel[k] = wheel_row(s, k, MENU_CLOCK_WORDS[k], NULL, &(carousel){ .n = n[k], .loop = true, .runs = k == 3, .item = ck_item, .turned = ck_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, ck_of(k, &t));
     ck.utc = text(s, "UTC", &lv_font_montserrat_14, 60); lv_obj_set_style_text_color(ck.utc, TITLE, 0); lv_obj_align(ck.utc, LV_ALIGN_TOP_MID, 0, MENU_TITLE_Y + 16); lv_obj_update_flag(ck.utc, LV_OBJ_FLAG_HIDDEN, !clock_utc());   /* until somebody sets it */
     ck.next = next; ck.t = lv_timer_create(ck_tick, 1000, NULL); lv_obj_add_event_cb(s, ck_gone, LV_EVENT_DELETE, NULL);
-    if (next) { if (back) add_back(s, back); else no_back(s, "clock_setup"); side_next(s, word, ck_next, false); } else { add_back(s, screen_display); show_here(s, screen_clock); }
+    if (next) { if (back) add_back(s, back); else no_back(s, "clock_setup"); side_next(s, word, ck_next, false); } else { add_back(s, screen_set_extras); show_here(s, screen_clock); }
     show(s);
 }
 static void clock_ask(void (*next)(void)) { clock_page(next, NULL, "Next", NULL); }
@@ -5990,23 +5980,11 @@ static void screen_face(lv_event_t *e) {
     lv_obj_t *s = new_screen(), *p = check_page(s);
     for (int i = 0; i < FACE_BOXES; i++) { const int k = face_key(face_box[i].key); check_make(p, i, face_box[i].label, k < F_N && face_set[k], face_flip); }
     lv_obj_update_layout(p); if (lv_obj_get_scroll_bottom(p) > 3) { pad_room(); arc_turns(1, p, aw_list, aw_list_to); }   /* more rows than fit */
-    add_back(s, screen_display); face_logo(s); show_here(s, screen_face); show(s);
-}
-static const menu_do disp_does[] = {
-    { "clock", screen_clock, 0 },
-    { "face", screen_face, 0 },
-    { "brightness", screen_brightness, 0 }, { "rotation", screen_angle, 0 }, { "letters", letters_flip, 0, letters_on }, { "flat", flat_flip, 0, flat_on }, { "hand", hand_flip, 0, hand_on },
-};
-static EXT_RAM_BSS_ATTR menu_item disp_items[MM_MAX]; static int disp_n;
-static void screen_display(lv_event_t *e) {
-    lv_obj_t *s = new_screen();
-    disp_n = menu_from("display", disp_does, MENU_N(disp_does), disp_items, MM_MAX - 1); disp_items[disp_n++] = menu_back(settings_back);
-    marble_menu(s, menu_title("display"), disp_items, disp_n, NULL);
-    show(s);
+    add_back(s, screen_set_extras); face_logo(s); show_here(s, screen_face); show(s);
 }
 /* What is there to try things out, and nobody needs: Extras > Advanced */
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "circle_size", screen_edges, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "interaction", screen_interaction, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "hand", hand_flip, 0, hand_on }, { "screensaver", screen_set_saver, 0 }, { "make", make_new, 0 }, { "mine", mine_open, 0 }, { "circle_size", screen_edges, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "interaction", screen_interaction, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1); for (int i = 0; flat && i < n; i++) if (it[i].go == screen_shading) { memmove(it + i, it + i + 1, (n - i - 1) * sizeof *it); n--; }   /* nothing to shade with Flat look */
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
@@ -7570,8 +7548,8 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #if CONFIG_PUCK_DEV_UPDATE
         { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { upd_home, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
 #endif
-        { bright_done, PAGE_DISPLAY }, { angle_done, PAGE_DISPLAY }, { screen_display, PAGE_DISPLAY }, { screen_interaction, PAGE_INTERACTION },
-        { screen_colours, PAGE_COLORS }, { make_back, PAGE_COLORS }, { myc_done, PAGE_COLORS }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
+        { angle_done, PAGE_SETTINGS }, { screen_interaction, PAGE_INTERACTION },
+        { make_back, PAGE_ADVANCED }, { myc_done, PAGE_ADVANCED }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif

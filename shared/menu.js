@@ -64,7 +64,7 @@ window.SHARED_MENU = {
     { "name": "Dogecoin", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
     { "name": "Stellar", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
   ],
-  "sets_note": "Settings > Colors > Palettes. Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
+  "sets_note": "Settings > Colors. Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -132,7 +132,7 @@ window.SHARED_MENU = {
     "on": [
      "puck"
     ],
-    "why": "First start: the time of day, after the microphone; Next goes on. From Settings > Display it has Back"
+    "why": "First start: the time of day, after the microphone; Next goes on. From Extras it has Back"
    },
    {
     "id": "restarting",
@@ -195,8 +195,8 @@ window.SHARED_MENU = {
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Face",
-   "palettes": "Palettes",
-   "make": "Make one",
+   "palettes": "Colors",
+   "make": "Make a palette",
    "mycol": "My colors",
    "globe": "Color globe",
    "swaps": "Trays",
@@ -206,8 +206,6 @@ window.SHARED_MENU = {
    "swap_clicks": "Clicks",
    "swap_slot": "Slot",
    "shading": "Shading",
-   "display": "Display",
-   "colors": "Colors",
    "interaction": "Interaction",
    "sound": "Sound",
    "security": "Security",
@@ -253,7 +251,7 @@ window.SHARED_MENU = {
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
- "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Palettes"] }, { "id": "invert", "words": ["Invert"] } ],
+ "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Colors"] }, { "id": "invert", "words": ["Invert"] } ],
   "about": "The quick button at the top of Home, on the web. No light switch there: on the web the light never dims" },
  "screens": {
   "home": {
@@ -628,25 +626,24 @@ window.SHARED_MENU = {
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
    "items": [
     {
-     "id": "guide",
-     "label": "Guide",
+     "id": "flat",
+     "label": "Flat look",
      "look": [
-      "Indigo",
+      "Silver",
       true
      ],
-     "r": 50,
+     "r": 52,
      "on": [
       "web",
       "puck"
      ],
      "toggle": {
-      "key": "guide",
+      "key": "flat",
       "names": [
        "Off",
        "On"
       ]
-     },
-     "about": "His eyes come up and say what to do on each screen"
+     }
     },
     {
      "id": "light",
@@ -671,30 +668,25 @@ window.SHARED_MENU = {
      "about": "Dark mode is on to start with. Off, the two colors of every circle change places. It saves light in shared/settings.js: 0 is dark, 1 is light, so the first name is the one for dark"
     },
     {
-     "id": "display",
-     "label": "Display",
+     "id": "guide",
+     "label": "Guide",
      "look": [
-      "Sage",
+      "Indigo",
       true
      ],
      "r": 50,
      "on": [
       "web",
       "puck"
-     ]
-    },
-    {
-     "id": "screensaver",
-     "label": "Screensaver",
-     "look": [
-      "Silver",
-      true
      ],
-     "r": 46,
-     "on": [
-      "web",
-      "puck"
-     ]
+     "toggle": {
+      "key": "guide",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "His eyes come up and say what to do on each screen"
     },
     {
      "id": "colors",
@@ -706,6 +698,30 @@ window.SHARED_MENU = {
      "r": 64,
      "on": [
       "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "brightness",
+     "label": "Brightness",
+     "look": [
+      "Indigo",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "rotation",
+     "label": "Rotation",
+     "look": [
+      "Starlight",
+      true
+     ],
+     "r": 54,
+     "on": [
       "puck"
      ]
     },
@@ -775,136 +791,9 @@ window.SHARED_MENU = {
     }
    ]
   },
-  "display": {
-   "title": "Display",
-   "sub": "Tap one to change it",
-   "items": [
-    {
-     "id": "clock",
-     "label": "Clock",
-     "look": [
-      "Sage",
-      true
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "brightness",
-     "label": "Brightness",
-     "look": [
-      "Indigo",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "rotation",
-     "label": "Rotation",
-     "look": [
-      "Starlight",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "letters",
-     "label": "Capitals",
-     "look": [
-      "Burgundy",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "caps",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "flat",
-     "label": "Flat look",
-     "look": [
-      "Silver",
-      true
-     ],
-     "r": 52,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "flat",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "face",
-     "label": "Face",
-     "look": [
-      "Lavender",
-      false
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "hand",
-     "label": "Left hand",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 60,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "hand",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "tapzoom",
-     "kind": "step",
-     "label": "Double-tap zoom",
-     "look": [
-      "Citrus",
-      true
-     ],
-     "r": 52,
-     "on": [
-      "web"
-     ]
-    }
-   ]
-  },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him. Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
+   "about": "Extras > Face: a page of check boxes with him at the top, so each change shows on him. Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
    "checks": [
     {
      "key": "brow",
@@ -1416,6 +1305,98 @@ window.SHARED_MENU = {
    "about": "Settings that nobody needs, for trying things out: Extras > Advanced",
    "items": [
     {
+     "id": "letters",
+     "label": "Capitals",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "caps",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "hand",
+     "label": "Left hand",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 60,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "hand",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "tapzoom",
+     "kind": "step",
+     "label": "Double-tap zoom",
+     "look": [
+      "Citrus",
+      true
+     ],
+     "r": 52,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "screensaver",
+     "label": "Screensaver",
+     "look": [
+      "Silver",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "make",
+     "label": "Make a palette",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "mine",
+     "label": "My colors",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 56,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "circle_size",
      "label": "Edge circles",
      "look": [
@@ -1543,6 +1524,19 @@ window.SHARED_MENU = {
      "about": "An avatar out of 19 parts, with moves"
     },
     {
+     "id": "face",
+     "label": "Face",
+     "look": [
+      "Lavender",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "swap",
      "label": "Swap tray",
      "look": [
@@ -1647,6 +1641,17 @@ window.SHARED_MENU = {
      "r": 54,
      "on": [
       "web"
+     ]
+    },
+    {
+     "id": "clock",
+     "label": "Clock",
+     "look": [
+      "Sage",
+      true
+     ],
+     "on": [
+      "puck"
      ]
     },
     {
@@ -1826,53 +1831,6 @@ window.SHARED_MENU = {
     "extras": { "title": "Extras", "items": [["Clock"], ["Notes"], ["Stopwatch"]] },
     "settings": { "title": "Settings", "items": [["Clicker"], ["Brightness"], ["About"]] }
    }
-  },
-  "colors": {
-   "title": "Colors",
-   "items": [
-    {
-     "id": "palettes",
-     "label": "Palettes",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 60,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 1.05
-    },
-    {
-     "id": "make",
-     "label": "Make one",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 0.76
-    },
-    {
-     "id": "mine",
-     "label": "My colors",
-     "look": [
-      "Burgundy",
-      true
-     ],
-     "r": 56,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 0.88
-    }
-   ]
   },
   "edges": { "title": "Edge circles", "items": [], "words": { "size": "Size", "gap": "Gap", "demo": ["One", "Two", "Three", "Four"] } },
   "sliders": { "title": "Sliders", "items": [], "words": { "up": "up and down", "across": "sideways", "sides": "One on each side", "next": "Tap here for the next" } },

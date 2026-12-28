@@ -88,7 +88,7 @@
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
-  function lay(list, size, head, full, apart = 0, turned = false, cheeks = null) {   // turned: left and right the other way round, for a left hand (Settings > Display > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+  function lay(list, size, head, full, apart = 0, turned = false, cheeks = null) {   // turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
    
     if (turned) { const o = lay(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, cheeks), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
     const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, rest = arc(), stand = top ? [rest, top] : [rest], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;

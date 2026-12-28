@@ -31,7 +31,7 @@
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
   // v1.0.340: marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
-  // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
+  // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
@@ -40,7 +40,7 @@
   const setDef = k => SH()[k].default;
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? setDef(k) : +v; } catch (e) { return setDef(k); } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
-  // v1.1.399: Display > Flat look. On, every screen, marble and card is
+  // v1.1.399: Settings > Flat look. On, every screen, marble and card is
   // one plain palette colour, with no sheen, shading or shadow; GLOSS 0 takes them out of every drawing, html.flat off the cards
   let GLOSS = 1;
   function setFlat(on) { GLOSS = on ? 0 : 1; document.documentElement.classList.toggle('flat', !!on); }
@@ -340,7 +340,7 @@
   }
   // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null, made = null, madeFrom = 'Open Color', madeNames = '';
-  // v1.0.370: Colors works as on the puck: Palettes, Make one, My colors. The presets are the puck's own.
+  // v1.0.370: Colors works as on the puck: ready-made palettes in Settings, Make a palette and My colors in Extras > Advanced. The presets are the puck's own.
   const PRESETS = MENU.palette.sets, BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
   const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
   const presetBase = p => p.pairs ? p.pairs[BASE_AT].slice() : DEFAULT_BASE.slice();
@@ -440,7 +440,6 @@
   const GB = window.CIRCLE_GLOBE({ own: () => turned(cw[myc])[0], give: (c, pen) => { const q = turned([c, pen]); cw[myc][0] = q[0]; cw[myc][1] = q[1]; tints[stack.length - 1] = turned(cw[myc]); circGrad = null; }, pen: () => pairOf(tints[stack.length - 1])[1],
     calm: () => calm, awake: () => { idle = 0; }, px: () => DPR * uz, much: () => GLOSS ? ST.dome.strengths[domeOf()] : 0, screen: () => stack[stack.length - 1], up: () => visible() && !film && zt >= 1 });
   const CT = () => (window.WALLET_UI && window.WALLET_UI.colorTools) || null;
-  function startColors() { cw = null; }
   function contrastLine(q) { const t = CT(); if (!t) return ''; const c = t.contrast(q[0], q[1]); return c < 7 ? 'Contrast ' + c.toFixed(1) + ' to 1: QR codes need about 7 to 1' : 'Contrast ' + c.toFixed(1) + ' to 1: QR codes scan well'; }
   async function rollPalette() {
     const t = CT(); if (!t) return; made = null; madeNames = 'Loading…'; redraw();
@@ -467,13 +466,8 @@
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
-    // v1.0.370: Colors: its name, the palette as a row of dots, and three ways to change it
-    colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
-      palettes: { go: 'palettes' },
-      make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
-      mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } }, }) }),
     shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
-    palettes: () => ({ map: true, title: 'PALETTES', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: turned(presetBase(p)), preset: i, quiet: presetOn() !== i, act: () => pickPreset(i) })) }),
+    palettes: () => ({ map: true, title: 'COLORS', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: turned(presetBase(p)), preset: i, quiet: presetOn() !== i, act: () => pickPreset(i) })) }),
     make: () => ({ map: true, title: 'MAKE A PALETTE', sub: 'Every color with its dark one. The first is for Home', dots: () => (made ? [made[BASE_AT]].concat(made.filter((_, i) => i !== BASE_AT)) : []).map(turned), dotsY: -.38, balls: [
       { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[BASE_AT].slice(), made.map(q => q.slice())); goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
@@ -486,13 +480,12 @@
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
-      display: { go: 'display' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
+      colors: { go: 'palettes' }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473: Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
-    display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
-      face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep } }) }),
-    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { shading: { go: 'shading' }, interaction: { go: 'interaction' }, sliders: { go: 'sliders' }, circle_size: { go: 'edges' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, face: { go: 'face' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
+    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' }, make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } },
+      shading: { go: 'shading' }, interaction: { go: 'interaction' }, sliders: { go: 'sliders' }, circle_size: { go: 'edges' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: MENU.screens.advanced.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
     face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416: one page of check boxes, with him at the top to see each change
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
@@ -595,7 +588,7 @@
   const lookIn = (screen, id) => { const d = MENU.screens[screen].items.find(i => i.id === id), ci = lookIndex(d.look[0]); return lookOf(pal()[ci % pal().length], !!d.look[1], ci); };
   const QK = window.CIRCLE_QUICK({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), home: () => stack.length === 1 && !!(cur && cur.eyes) && !film && !play && !opening && !first, rest: () => intro >= 1 && !arr && !smi.high && Math.abs(smi.up) < .05 && ['off', 'idle'].includes(GD.phase) && zt >= 1,   // the quick button at the top of Home
     pair: () => pairOf(null), font: (w, p) => font(w, p), k: () => k(), calm: () => calm, awake: () => { idle = 0; }, arc: { r: ARC.r }, sign: (g, X, Y, ink, z = 1) => { g.save(); g.translate(X, Y); g.scale(z, z); modeSign(0, -MI.down_px * k(), ink, 1); g.restore(); },
-    go: id => { if (id === 'invert') { const t = MENU.screens.settings.items.find(i => i.id === 'light'); modeFlip(t.toggle, t.label); } else goFrom(id, id === 'palettes' ? lookIn('colors', 'palettes') : lookIn('advanced', 'circle_size')); } });
+    go: id => { if (id === 'invert') { const t = MENU.screens.settings.items.find(i => i.id === 'light'); modeFlip(t.toggle, t.label); } else goFrom(id, id === 'palettes' ? lookIn('settings', 'colors') : lookIn('advanced', 'circle_size')); } });
   const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }) }); Object.assign(S, AV.screens);   // the avatar maker (task 27)
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap tray (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t),

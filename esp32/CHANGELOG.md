@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.492 (2026-12-28)
+
+Fewer settings, as in the web app.
+
+- **Settings has only what people use**: Flat look, Invert colors and Guide as switches, then Colors, Brightness, Rotation, Sound, Security, Update software and Extras.
+- **Colors opens the ready-made palettes at once.** Make a palette and My colors are in Extras > Advanced, and so are Capitals, Left hand and Screensaver.
+- **Face and Clock are in Extras.** Every setting keeps the value it had.
+
 ## v1.1.491 (2026-12-28)
 
 One screen for a new version, and no waiting before it downloads.
