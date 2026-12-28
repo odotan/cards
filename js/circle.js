@@ -694,8 +694,10 @@
   const visible = () => root && !root.classList.contains('cz_off');
   document.addEventListener('visibilitychange', () => stayLit()); addEventListener('pointerdown', () => stayLit(), true);
   // the bar under the circle that moves it down and up: js/circle-place.js
+  const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('sleep_s'),
+    carry: () => MV.carried(), landed: () => MV.landed(), back: () => { if (play && !play.out) showEnd(); idle = 0; } }) : null;
   const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default, high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
-    ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FRAMED });
+    ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
   // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3. v1.1.416: a screen with a QR code has all of
   // the screen's own pixels, once it is there, or the squares of the code would be stretched. The canvas is always a whole number of them
@@ -1509,7 +1511,8 @@
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
   function drawScreen(cx, cy, R) {   // the screen up now, in its circle
-    x.save(); if (busy()) shadow = 0; else if (GLOSS) { shadow += (1 - shadow) * near(8); x.shadowColor = '#1c2840' + hex2(102 * shadow); x.shadowBlur = 30; x.shadowOffsetY = 12; }
+    x.save(); if (busy()) shadow = 0; else if (GLOSS && !FRAMED) {   // in a frame its shadow would end at the frame's edge
+       shadow += (1 - shadow) * near(8); x.shadowColor = '#1c2840' + hex2(102 * shadow); x.shadowBlur = 30; x.shadowOffsetY = 12; }
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
     if (intro < 1) return; if (opening) { openDraw(cx, cy, R); return; } if (ringOut) ringDraw(cx, cy, R, ringOut.ring, ringOut.turn);
@@ -1643,7 +1646,7 @@
     if (!visible()) { running = false; return; }
     if (FM.busy()) { last = 0; idle = 0; requestAnimationFrame(loop); return; }   // while a video is made this page stands still, and leaves the phone to it
     const raw = Math.min(.25, (t - (last || t)) / 1000), dt = Math.min(.033, raw); last = t; lastDt = dt;   // v1.0.346: zooms run on real time, so a slow frame can't stretch them
-    sleepTick(raw); zoomStep(raw); kbStep(raw);
+    sleepTick(raw); if (FR) FR.show(!!play && !play.out); zoomStep(raw); kbStep(raw);
     if (opening) openStep(raw);
     else if (intro < 1) { if (calm || !MV.busy || MV.hits >= 2) { intro = 1; show(false, 'intro'); if (toOpen) { toOpen = false; arr = null; zt = 1; opening = window.CIRCLE_OPENING.make(); } } }   // the plain circle drops in (js/circle-place.js), and from its second bounce on things happen in it
     else {

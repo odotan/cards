@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.516 (2026-12-28)
+
+- **Another page can carry the circle.** What shows in a frame ends at the frame's edge, so a page that has Jonemo in one can now carry the whole frame: Jonemo tells it when the circle is about to come in and how it falls, and when his show begins and ends, with the place of the circle in the frame (js/circle-framed.js). Nothing else is told, and nothing of what is on the screen. The page answers that it brings the circle in, that it has landed, or that his show is over. Without an answer in 0.3 seconds the circle comes in by itself, as in 1.1.515.
+- **No faint box round the circle in a frame**: its soft shadow ended at the frame's straight edge, and is left out there.
+
 ## v1.1.515 (2026-12-28)
 
 - **On another page, the circle comes in whole.** In a tab of aftpeople.net it fell in from above, and the edge of its frame cut it off as it fell and as it bounced. In a frame it now comes up from its middle to its full size, with the same fall and the same bounces, and never goes past the edge (shows in js/circle-place.js). On jonemo.com it falls in from above as before.

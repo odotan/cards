@@ -26,15 +26,19 @@ window.CIRCLE_PLACE = api => {
     });
     hit.addEventListener('keydown', e => { const d = { ArrowDown: 10, ArrowUp: -10, End: 200, Home: -200 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const o = off(), v = cl(partOf(o) + d, -100, 100); api.set(v); if (off() !== o) api.moved(); hit.setAttribute('aria-valuenow', v); place(); });
   }
-  // in a frame on another page there is no room to fall through and that frame's edge would cut him, so the same fall and bounces show as his size: from nothing up to full, never past it
+  // in a frame on another page that frame's edge would cut him, so the same fall and bounces show as his size: from nothing up to full, never past it. Unless that page carries the frame (js/circle-framed.js):
+  // it is asked first, for ask_s, and then he lies still in the frame until it says that he has landed, or for carry_s
   const shows = f => api.framed ? grown(Math.max(0, Math.min(1, 1 + f.s / f.h))) : (show(f.s, f.b), squeeze(f.s > 0 ? Math.min(.05, f.s / api.circle() * P.flat) : 0));
   function grown(k) { const c = api.canvas(); c.style.scale = k < 1 ? k.toFixed(4) : ''; c.style.transformOrigin = k < 1 ? '50% ' + (api.high() / 2 + off()) + 'px' : ''; }
   /* s: how far the circle is under its place, below 0 over it; b: the bar the same. In the air it only falls; on the bar the two go down together as on a spring, and it leaves with back of its speed */
-  function drop() { if (!root || api.calm()) return false; const h = api.high() / 2 + off() + api.circle() / 2 + P.under_px; fall = { h, s: -h, v: 0, b: 0, w: 0, hits: 0, g: 2 * h / P.fall_s ** 2 }; shows(fall); return true; }
+  function drop() { if (!root || api.calm()) return false; const h = api.high() / 2 + off() + api.circle() / 2 + P.under_px; fall = { h, out: api.framed ? 'ask' : '', t: 0, s: -h, v: 0, b: 0, w: 0, hits: 0, g: 2 * h / P.fall_s ** 2 }; shows(fall); if (api.framed) api.framed.drop(); return true; }
+  function carried() { if (fall && fall.out === 'ask') { fall.out = 'away'; fall.t = 0; grown(1); } }
+  function landed() { if (fall && fall.out === 'away') land(); }
   function land() { if (!fall) return; fall = null; squeeze(0); show(0); }
   function squeeze(k) { const c = api.canvas(); c.style.scale = k ? (1 + k).toFixed(4) + ' ' + (1 - k).toFixed(4) : ''; c.style.transformOrigin = k ? '50% ' + (api.high() / 2 + off() + api.circle() / 2) + 'px' : ''; }   // a ball gets a little flat where it hits
   function falls(dt) {
-    const f = fall, W = P.spring; for (let i = 0; i < 8; i++) { const h = dt / 8;
+    const f = fall, W = P.spring; if (f.out) { f.t += dt; if (f.t >= (f.out === 'ask' ? P.ask_s : P.carry_s)) { if (f.out === 'ask') f.out = ''; else land(); } return; }
+    for (let i = 0; i < 8; i++) { const h = dt / 8;
       if (f.s < 0 || f.v < 0 && f.s <= f.b - .01) { f.v += f.g * h; f.w += (-W * W * f.b - 1.1 * W * f.w) * h; f.b += f.w * h; f.s += f.v * h; if (f.s >= f.b && f.v > 0) { f.hits++; f.s = f.b; f.v *= f.hits > 1 ? P.back : 1; } }
       else { const v0 = f.v; f.v += -W * W * f.s * h; f.s += f.v * h; f.b = f.s; f.w = f.v; if (v0 < 0 && f.s <= 0) { f.v *= P.back; if (Math.abs(f.v) < f.g * .06) { land(); return; } } }
     }
@@ -44,5 +48,5 @@ window.CIRCLE_PLACE = api => {
     if (!hit) return; if (fall) falls(Math.min(.033, raw)); if (slide) { slide.t = Math.min(1, slide.t + raw * 1000 / P.move_ms); const e = 1 - Math.pow(1 - slide.t, 3); show(slide.from + (slide.to - slide.from) * e - off()); if (slide.t >= 1) { const to = slide.to; slide = null; rest(to); } }
     const there = !hit.dataset.none && (held || slide || fall || api.ready()), want = !there ? 0 : held || slide || fall ? 1 : P.quiet; much += (want - much) * Math.min(1, raw * 10); if (Math.abs(want - much) < .01) much = want; const o = much.toFixed(2); if (bar.style.opacity !== o) bar.style.opacity = o; hit.style.pointerEvents = there ? '' : 'none';
   }
-  return { make, off, place, step, drop, land, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, fall.b]; }, get busy() { return !!(held || slide || fall); } };
+  return { make, off, place, step, drop, land, carried, landed, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, fall.b]; }, get busy() { return !!(held || slide || fall); } };
 };
