@@ -302,7 +302,9 @@ window.SHARED_MENU = {
  "screens": {
   "home": {
    "title": "Jonemo",
-   "cheeks": [0.32, 0.65, 0.36],
+   "alike": true,
+   "inside": 0.205,
+   "alike_note": "Its circles are all the same size, on the devices too: beside his smile they look like cheeks. They fall like every other screen's, until they lie on the bottom arc. inside: how much of the glass the two take together, so that his smile has room between them",
    "items": [
     {
      "id": "create",
@@ -311,12 +313,11 @@ window.SHARED_MENU = {
       "Glacier",
       false
      ],
-     "r": 82,
+     "r": 72,
      "on": [
       "web",
       "puck"
-     ],
-     "edge": 0.95
+     ]
     },
     {
      "id": "have",
@@ -329,8 +330,7 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ],
-     "edge": 0.95
+     ]
     },
     {
      "id": "settings",
@@ -349,7 +349,8 @@ window.SHARED_MENU = {
   },
   "home_open": {
    "title": "Jonemo",
-   "cheeks": [0.32, 0.65, 0.36],
+   "alike": true,
+   "inside": 0.205,
    "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one",
    "items": [
     {
@@ -359,11 +360,10 @@ window.SHARED_MENU = {
       "Glacier",
       false
      ],
-     "r": 88,
+     "r": 72,
      "on": [
       "web"
-     ],
-     "edge": 0.92
+     ]
     },
     {
      "id": "addresses",
@@ -375,8 +375,7 @@ window.SHARED_MENU = {
      "r": 72,
      "on": [
       "web"
-     ],
-     "edge": 0.95
+     ]
     },
     {
      "id": "settings",
@@ -663,8 +662,7 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ],
-     "edge": 1.08
+     ]
     },
     {
      "id": "watch_key",
@@ -675,8 +673,7 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ],
-     "edge": 0.84
+     ]
     },
     {
      "id": "addresses",
@@ -687,8 +684,7 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ],
-     "edge": 0.94
+     ]
     },
     {
      "id": "wipe",
@@ -699,8 +695,7 @@ window.SHARED_MENU = {
      ],
      "on": [
       "puck"
-     ],
-     "edge": 0.76
+     ]
     },
     {
      "id": "settings",

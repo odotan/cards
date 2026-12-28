@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.517 (2026-12-28)
+
+The first screen's two circles fall like all the others, on the web app and both devices.
+
+- **Create a wallet and I have a wallet fall and lie on the bottom arc**: after the opening, once he has come in, they drop in from above, bounce and roll down until they lie on the arc, with the same gravity as on every other screen. Until now they grew out of him and stayed a little higher up. They are as big as before, and still look like cheeks beside his smile. Your wallet and Addresses, with a wallet open, do the same, and so do the circles of a device that keeps a wallet.
+- **The two small balls of the opening have the colors of the two circles on the devices too**, as on the web.
+- **The logo on his cap is a tiny bit lower**, and so it is on the caps of Create avatar.
+
 ## v1.1.516 (2026-12-28)
 
 - **Another page can carry the circle.** What shows in a frame ends at the frame's edge, so a page that has Jonemo in one can now carry the whole frame: Jonemo tells it when the circle is about to come in and how it falls, and when his show begins and ends, with the place of the circle in the frame (js/circle-framed.js). Nothing else is told, and nothing of what is on the screen. The page answers that it brings the circle in, that it has landed, or that his show is over. Without an answer in 0.3 seconds the circle comes in by itself, as in 1.1.515.

@@ -1,6 +1,6 @@
 /* circle-first.js: how the first screen comes in, right after the opening. The opening's first ball rolls to
    the middle and splits into his two eyes, the small ones go in behind it, his mouth comes, small and close under them, and goes down onto the bottom arc as the arc comes up, and Home's
-   circles come out from behind him and grow until they stick out over the edge. This file keeps the time and says where all that is; js/circle.js draws it, with his own eyes,
+   circles fall in from above and roll down until they lie on it, as on every other screen. This file keeps the time and says where all that is; js/circle.js draws it, with his own eyes,
    smile and circles. Lengths are px of a circle 360 wide, from its middle. The times are shared/styles.js first */
 (() => {
   'use strict';

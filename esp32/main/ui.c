@@ -549,7 +549,7 @@ static void show(lv_obj_t *s) {
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; float own[3]; uint8_t sign; const menu_screen *of; } menu_item;   /* of: the menu it is from */   /* own: at the edge, but round and at a place of its own (shared/menu.js cheeks) */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; uint8_t sign; const menu_screen *of; } menu_item;   /* of: the menu it is from */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
 static bool is_sign(const menu_item *it) { return it->here && (it->on || it->pick_n || it->sign); }   /* it does its one thing right there: a switch, a pick or a sign, in rows under the page's name with no circle round it (signs.c) */
 static bool in_arc(const menu_item *it) { return row_is_back(it) || (it && it->arc == 1); }   /* it lies in the bottom arc, not among the circles: Back, or on Home Settings (shared/menu.js arc) */
@@ -2983,7 +2983,7 @@ static void pull_end(lv_point_t p, bool let_go) {
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, thrown, home; float r_to; uint32_t bg, ink; bool touch, lay, may_out, out, aimed; float glide, pull; float ax, ay; bool sign; bool rim; float sx, sy, sr, gx, gy, gr; } mm_ball;   /* home: the arc, Back; rim: a circle at the edge of the glass; sx, sy, sr: where those two stand, gx, gy, gr: where one glides from */
 /* The splash hands its balls to Home, which carries on with them as its marbles */
 static float eye_sleep;                                  /* 0 awake, 1 with his eyelids down */
-static struct { bool on; float x, y; } mm_hand;
+static bool mm_hand;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
 /* The marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
    after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
@@ -3012,19 +3012,19 @@ static float mo_keep(float ke, float pe, float *e0, bool hold) {
 }
 static uint32_t fs_t0; static float fs_at(int k);              /* how the first screen comes in, right after the opening: when that began, 0 once it is all there; fs_at: how far on, 0 to 1 */
 enum { FS_GATHER, FS_SPLIT, FS_LOOK, FS_SMILE };
-static bool mm_gliding, mm_handed;                          /* every circle glides to its place; straight from the opening */
+static bool mm_gliding, mm_handed;                          /* every circle glides to its place; straight from the opening, the circles wait until he has come in, and fall then */
 static const menu_item *home_items_now(void);
 /* A tunnel: one marble that takes in another one dragged or thrown onto it. Only a marble with a logo that a finger holds
    or has just thrown goes in; one that rolls or settles against it is a neighbour like any other. */
 static const menu_item *mm_items;                          /* the list this screen's marbles were made from, one for one */
 /* The arc and the circles at the edge stay where they are: the others bounce off them. gx, gy, gr: where one of them glides from, over glide_ms */
-static uint32_t mm_glide_t; static int mm_glide_ms, mm_glide_gap;   /* 0: nothing glides; gap: each a little after the one before */
+static uint32_t mm_glide_t; static int mm_glide_ms;   /* 0: nothing glides */
 static void mm_seat(mm_ball *b) {
-    const float f = mm_glide_ms ? ease_soft(((float)(int32_t)(lv_tick_get() - mm_glide_t) - mm_glide_gap * (int)(b - mm)) / mm_glide_ms) : 1;
+    const float f = mm_glide_ms ? ease_soft((float)(int32_t)(lv_tick_get() - mm_glide_t) / mm_glide_ms) : 1;
     b->vx = b->vy = 0; b->x = b->gx + (b->sx - b->gx) * f; b->y = b->gy + (b->sy - b->gy) * f; b->in = true;
     if (!b->home) b->r = b->gr + (b->sr - b->gr) * f;
 }
-static void mm_glide_all(int ms) { mm_glide_t = lv_tick_get(); mm_glide_ms = ms; mm_glide_gap = 0; for (int i = 0; i < mm_n; i++) { mm[i].gx = mm[i].x; mm[i].gy = mm[i].y; mm[i].gr = mm[i].r; } }
+static void mm_glide_all(int ms) { mm_glide_t = lv_tick_get(); mm_glide_ms = ms; for (int i = 0; i < mm_n; i++) { mm[i].gx = mm[i].x; mm[i].gy = mm[i].y; mm[i].gr = mm[i].r; } }
 static int ball_full(lv_obj_t *o) { for (int i = 0; i < mm_n; i++) if (mm[i].b == o) { return (int)(2 * LV_MAX(mm[i].r, mm[i].r_to)); } return 0; }
 static lv_obj_t *mm_tunnel; static bool (*mm_tunnel_takes)(int arg); static bool mm_tunnel_open;
 static int mm_tunnel_at(void) { if (mm_tunnel) for (int i = 0; i < mm_n; i++) if (mm[i].b == mm_tunnel) return i; return -1; }
@@ -3237,7 +3237,7 @@ static void mm_tick(lv_timer_t *t) {
         for (int i = 0; i < mm_n; i++) { mm_ball *b = &mm[i]; if (fabsf(b->x - b->ax) + fabsf(b->y - b->ay) > near || b->r_to > b->r) lie = false; b->ax = b->x; b->ay = b->y; }
         rest_t = lv_tick_get(); if (lie) mm_still = 21;
     }
-    if (mm_glide_ms) { if ((int32_t)(lv_tick_get() - mm_glide_t) >= mm_glide_ms + mm_glide_gap * mm_n + 20) { mm_glide_ms = 0; for (int i = 0; i < mm_n; i++) { mm[i].gx = mm[i].sx; mm[i].gy = mm[i].sy; mm[i].gr = mm[i].sr; } fs_t0 = 0; if (mm_gliding) { mm_gliding = mm_handed = false; mm_remember(); mm_stop(); } } return; }
+    if (mm_glide_ms) { if ((int32_t)(lv_tick_get() - mm_glide_t) >= mm_glide_ms + 20) { mm_glide_ms = 0; for (int i = 0; i < mm_n; i++) { mm[i].gx = mm[i].sx; mm[i].gy = mm[i].sy; mm[i].gr = mm[i].sr; } if (mm_gliding) { mm_gliding = false; mm_remember(); mm_stop(); } } return; }
     if (!holding && (mm_still > 20 || (lay && !ever && age > 8 * LV_MAX(1000.0f, longer)))) { mm_e0 = NAN; mm_remember(); mm_stop(); }   /* settled */
 }
 static int set_caps;                                    /* set further down, with the other display settings */
@@ -3410,7 +3410,7 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
                     out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
                     if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].on = does[j].on; out[n].asks = does[j].asks; out[n].bulb = sc->items[i].bulb; }
                     if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].says = sc->items[i].says; out[n].r = sc->items[i].r; }
-                    if (sc->items[i].sign) { out[n].here = true; out[n].sign = sc->items[i].sign; } out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; out[n].of = sc; if (sc->cheeks[0] > 0 && sc->items[i].edge > 0) { bool second = false; for (int q = 0; q < n; q++) second |= out[q].edge > 0; out[n].own[0] = sc->cheeks[0]; out[n].own[1] = second ? sc->cheeks[1] : -sc->cheeks[1]; out[n].own[2] = sc->cheeks[2]; }
+                    if (sc->items[i].sign) { out[n].here = true; out[n].sign = sc->items[i].sign; } out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; out[n].of = sc;
                     n++;
                 }
                 break;
@@ -3493,18 +3493,18 @@ static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX];
 #ifndef MENU_SETTINGS_INSIDE_NOW
 #define MENU_SETTINGS_INSIDE_NOW MENU_SETTINGS_INSIDE
 #endif
-static float mm_share(const menu_item *items) { return items == set_items ? MENU_SETTINGS_INSIDE_NOW : items == sim_items ? STY_SIM_INSIDE : STY_MAP_INSIDE; }   /* how much of the glass the ones inside take together; Settings is fuller (shared/menu.js inside) */
+static float mm_share(const menu_item *items) { return items == set_items ? MENU_SETTINGS_INSIDE_NOW : items == sim_items ? STY_SIM_INSIDE : items[0].of && items[0].of->inside > 0 ? items[0].of->inside : STY_MAP_INSIDE; }   /* how much of the glass the ones inside take together; Settings is fuller (shared/menu.js inside) */
 static float map_open(const menu_item *items, int n);
 static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones that lie inside, by their place in the list, together their share of the glass */
-    float area = 0; int prev = 999, m = n, j = 0; for (int i = 0; i < n; i++) m -= is_sign(&items[i]);   /* the signs have rows of their own, and the circles under them are all alike */
-    for (int i = 0; i < n; i++) if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items == sim_items ? 60 - 5 * j : items[i].r ? items[i].r : m < n ? 40 : MM_SIZE(m, j); area += r * r; j++; } j = 0;
+    float area = 0; int prev = 999, m = n, j = 0; for (int i = 0; i < n; i++) m -= is_sign(&items[i]); const bool alike = m < n || (n && items[0].of && items[0].of->alike);   /* the signs have rows of their own, and the circles under them are all alike */
+    for (int i = 0; i < n; i++) if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items == sim_items ? 60 - 5 * j : items[i].r ? items[i].r : alike ? 40 : MM_SIZE(m, j); area += r * r; j++; } j = 0;
     const float open = area > 0 ? map_open(items, n) : 1, grow = LV_MAX(sqrtf(open), sqrtf(mm_share(items) * open * LCD_R * LCD_R / LV_MAX(1.0f, area)));   /* Never this full; room to move without jostling */
     const float fill = look_fill(); int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += (items[i].icon || items[i].drops) && !items[i].r;
     for (int i = 0; i < n; i++) {
         if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R * fill; if (items[i].icon) out[i] = LV_MAX(out[i], COIN_LEAST); coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (is_sign(&items[i]) || in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
         if (items == sim_items) { out[i] = LV_MAX((int)lrintf(LV_MIN((60 - 5 * j) * sqrtf(mm_share(items) * open * LCD_R * LCD_R / area), STY_MARBLE_MAX_R) * fill), mm_least(&items[i])); j++; continue; }   /* the Simulator's are nearly alike, so that each setting shows on all of them */
-        int r = LV_MIN((int)lrintf((m < n ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)(STY_MARBLE_MAX_R * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
+        int r = LV_MIN((int)lrintf((alike ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)(STY_MARBLE_MAX_R * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
@@ -3578,7 +3578,7 @@ static int map_circles(const menu_item *items, int n, const float *r, float smal
     int m = 0; memset(c, 0, MM_MAX * sizeof *c);
     for (int i = 0; i < n; i++) {
         if (in_arc(&items[i]) || is_sign(&items[i])) continue;
-        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, LV_MAX(mm_least(&items[i]), items[i].r ? items[i].r * .85f : items[i].icon ? COIN_LEAST : items == sim_items ? 0 : 24 * LV_MIN(1.0f, look_fill()))) / LCD_R; at[m++] = i;
+        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) c[m].edge = items[i].edge; else c[m].r = LV_MAX(r[i] * small, LV_MAX(mm_least(&items[i]), items[i].r ? items[i].r * .85f : items[i].icon ? COIN_LEAST : items == sim_items ? 0 : 24 * LV_MIN(1.0f, look_fill()))) / LCD_R; at[m++] = i;
     }
     return m;
 }
@@ -3694,7 +3694,9 @@ static void mm_show_at(mm_ball *b) {                        /* a circle where it
 /* The circles of a screen that comes up with no way there: the ones at the edge push in from outside it, each from its own side, and the ones inside drop
    in and settle, the way circles.c worked out. A finger on one that is still falling sets them all free, with the pace they have. */
 static bool mm_arrive(uint32_t ms) {
-    if (!mm_n || mm_handed) return false;
+    if (!mm_n) return false;
+    static uint32_t late; if (!ms) late = 0; if (mm_handed && fs_t0 && lv_tick_elaps(fs_t0) < STY_FIRST_CIRCLES) late = ms;
+    ms -= late;
     const float e = ease_soft((float)ms / STY_MAP_AGAIN_MS), u = LV_MIN(1.0f, (float)ms / STY_MAP_DROP_MS); int in = 0;
     if (arc.scr == mm_scr && arc.same) { for (int i = 0; i < mm_n; i++) if (!mm[i].home) mm_show_at(&mm[i]); return false; }   /* the same screen again: they stand there already */
     if (!ms) mm_falling = true;
@@ -3706,7 +3708,7 @@ static bool mm_arrive(uint32_t ms) {
         const float at = u * (lay.fall.steps - 1); const int q = LV_MIN((int)at, lay.fall.steps - 2); const float p[2] = { fall_at(&lay.fall, q, k, 0), fall_at(&lay.fall, q, k, 1) }, g[2] = { fall_at(&lay.fall, q + 1, k, 0), fall_at(&lay.fall, q + 1, k, 1) }, f = at - q, s = LCD_R * (lay.fall.steps - 1) * 1000.0f / STY_MAP_DROP_MS;
         b->x = LCD_R + (p[0] + (g[0] - p[0]) * f) * LCD_R; b->y = LCD_R + (p[1] + (g[1] - p[1]) * f) * LCD_R; b->vx = (g[0] - p[0]) * s; b->vy = (g[1] - p[1]) * s; mm_show_at(b);
     }
-    if (u >= 1) { if (mm_falling) for (int i = 0; i < mm_n; i++) mm[i].vx = mm[i].vy = 0; mm_falling = false; }
+    if (u >= 1) { if (mm_falling) for (int i = 0; i < mm_n; i++) mm[i].vx = mm[i].vy = 0; mm_falling = false; if (mm_handed) { mm_handed = false; fs_t0 = 0; } }
     return u < 1;
 }
 static void smi_make(lv_obj_t *s);
@@ -3808,12 +3810,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         mm[i].sx = mm[i].gx = mm[i].x; mm[i].sy = mm[i].gy = mm[i].y; mm[i].sr = mm[i].gr = mm[i].r_to = r;
         mm_word(&items[i], i);
     }
-    mm_items = items; mm_handed = false;
-    if (mm_hand.on) {                                       /* straight from the opening: they come out from behind him and grow until they stick out over the edge */
-        for (int i = 0; i < n; i++) { mm_ball *b = &mm[i]; if (b->home) continue; b->r = .5f; b->x = mm_hand.x; b->y = mm_hand.y; }
-        mm_hand.on = false; mm_handed = mm_gliding = true; mm_glide_all(fs_t0 ? STY_FIRST_MS : STY_MAP_HAND_MS); if (fs_t0) { mm_glide_t = fs_t0 + STY_FIRST_CIRCLES; mm_glide_gap = STY_FIRST_GAP_MS; } for (int i = 0; i < n; i++) if (!mm[i].home) mm_show_at(&mm[i]);
-        mm_wake();
-    }
+    mm_items = items; mm_handed = mm_hand; mm_hand = false;
     mm_remember();
     return s;
 }
@@ -6190,9 +6187,8 @@ static void mk_tick(lv_timer_t *t) {
         for (int k = 0; k < SV_N; k++) if (sv_o[k]) { const float q = sv_r[k] * (1 - .7f * g); lv_obj_update_flag(sv_o[k], LV_OBJ_FLAG_HIDDEN, !mk.small[k] || g >= 1); lv_obj_set_size(sv_o[k], (int)lrintf(2 * q), (int)lrintf(2 * q)); lv_obj_set_pos(sv_o[k], (int)lrintf(mixf(sv_x[k], X, g) - q), (int)lrintf(mixf(sv_y[k], Y, g) - q)); }
         lv_obj_t *const both[2] = { mk.ball, mk.two }; lv_obj_update_flag(mk.two, LV_OBJ_FLAG_HIDDEN, h <= 0); for (int k = 0; k < 2; k++) { lv_obj_set_size(both[k], (int)lrintf(2 * r), (int)lrintf(2 * r)); lv_obj_set_pos(both[k], (int)lrintf(mixf(mk.bx, X, g) + (k ? 1 : -1) * STY_FACE_APART * E * h - r), (int)lrintf(mixf(mk.by, Y, g) - r)); }
         if (h < 1) return;
-        mm_hand.x = X; mm_hand.y = Y;                       /* Home's circles come out from behind him */
         lv_timer_delete(mk.timer); mk.timer = NULL;
-        mm_hand.on = true; mk.t1 = 0; eye_sleep = 0;
+        mm_hand = true; mk.t1 = 0; eye_sleep = 0;
         show_anim = LV_SCR_LOAD_ANIM_NONE;                 /* no fade: one movement from the splash into Home */
         lv_display_trigger_activity(NULL);                 /* the time to the screensaver starts now, not at power on: it began a second after the opening */
         screen_home(); smi_high();
@@ -6225,7 +6221,8 @@ static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
         lv_obj_remove_style_all(o);
         lv_obj_set_size(o, (int)(2 * sv_r[k]), (int)(2 * sv_r[k]));
         lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_color(o, lv_color_hex(PAL((k + 1) % pal_n, 0)), 0); ball_make(o, (int)(2 * sv_r[k]));
+        uint32_t c[2] = { PAL((k + 1) % pal_n, 0) }; const menu_item *h = home_items_now() + k; if (!loop && h->look) { if (!k) { mm_nused = 0; mm_used[mm_nused++] = lv_color_to_u32(NAVY) & 0xFFFFFF; mm_used[mm_nused++] = lv_color_to_u32(LIGHT) & 0xFFFFFF; } mm_look(h->look - 1, h->inv, c); }   /* the opening's have the colours of Home's circles, as on the web */
+        lv_obj_set_style_bg_color(o, lv_color_hex(c[0]), 0); ball_make(o, (int)(2 * sv_r[k]));
         lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); sv_free[k] = false; if (!loop) lv_obj_move_background(o);   /* the opening's come out from behind the first */
     }
     mk.loop = loop;
@@ -6772,7 +6769,7 @@ static int gd_count(int id) { char k[8]; snprintf(k, sizeof k, "gd%d", id); if (
 static bool gd_has(int circle) { for (int i = 0; i < mm_n; i++) if (mm_items[i].id && !strcmp(mm_items[i].id, GD_CIRCLE_ID[circle])) return true; return false; }
 static int gd_which(int circle) { for (int i = 0; i < mm_n; i++) if (mm_items[i].id && !strcmp(mm_items[i].id, GD_CIRCLE_ID[circle])) return i; return -1; }
 static bool gd_quiet_press;                                 /* he was quiet when the finger came down */
-static void fs_end(void) { if (!fs_t0 || mk.t1) return; fs_t0 = 0; if (mm_glide_ms) mm_glide_t = lv_tick_get() - mm_glide_ms - mm_glide_gap * mm_n - 40; }   /* a press: all of the first screen is there at once */
+static void fs_end(void) { if (!fs_t0 || mk.t1) return; fs_t0 = 0; if (mm_handed) arr.t0 -= STY_FIRST_CIRCLES + STY_MAP_DROP_MS; }   /* a press: all of the first screen is there at once */
 static bool guide_talking(void) { const int p = guide_is()->phase; return gd.open && p >= GUIDE_WAIT && p <= GUIDE_BETWEEN; }
 static void gd_press(lv_event_t *e) {                       /* any press, on anything: he makes way; a tap on his eyes or on the screen's name: he says it again */
     lv_indev_t *in = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(in, &p); if (lv_event_get_code(e) == LV_EVENT_PRESSED) fs_end(); if (!gd.open || fm.on || lv_screen_active() != gd.scr) return;

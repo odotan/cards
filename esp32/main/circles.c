@@ -121,8 +121,7 @@ static int rims(circle_at *c, int n, fixed *s) {
      static EXT_RAM_BSS_ATTR struct { int n; circles_set look; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
     int ns = 1; s[0] = (fixed){ 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R };   /* Back's arc: always at the bottom, and nothing else ever lies there, on Home neither */
     for (int i = 0; i < n; i++) if (c[i].above) { c[i].x = 0; c[i].y = -(STY_ARC_TOP + c[i].r); s[ns++] = (fixed){ c[i].x, c[i].y, c[i].r }; }
-    for (int i = 0; i < n; i++) if (c[i].own[0] > 0) { circle_at *o = &c[i]; o->r = o->own[0] * fmaxf(.85f, lerp(SIZE[0], SIZE[1], look.size / 100.0f) / lerp(SIZE[0], SIZE[1], SET_DEF_EDGE_SIZE / 100.0f)); o->x = o->own[1]; o->y = o->own[2]; o->d = 1 + o->r - len(o->x, o->y); s[ns++] = (fixed){ o->x, o->y, o->r }; }
-    circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0; memset(t, 0, sizeof t); for (int i = 0; i < n; i++) if (c[i].edge > 0 && !(c[i].own[0] > 0)) { t[k].edge = c[i].edge; t[k].above = ns > 1; at[k++] = i; } if (!k) return ns;
+    circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0; memset(t, 0, sizeof t); for (int i = 0; i < n; i++) if (c[i].edge > 0) { t[k].edge = c[i].edge; t[k].above = ns > 1; at[k++] = i; } if (!k) return ns;
     int q = 0; while (q < SEEN && !(seen[q].n == k && !memcmp(&seen[q].look, &look, sizeof look) && !memcmp(seen[q].in, t, k * sizeof *t))) q++;
     if (q == SEEN) {
         q = next++ % SEEN; seen[q].n = k; seen[q].look = look; memcpy(seen[q].in, t, sizeof t);
@@ -158,7 +157,7 @@ typedef struct { int n; circle_at *in, *out; circle_fall f; uint32_t used; } kep
 static bool ready(circle_at *c, int n, circle_fall *f) {
     static const circles_set as_made = CIRCLES_SET; if (memcmp(&look, &as_made, sizeof look)) return false;
     for (size_t i = 0; i < sizeof READY / sizeof READY[0]; i++) {
-        if (READY[i].n != n || c[0].own[0] > 0) continue; bool same = true;
+        if (READY[i].n != n) continue; bool same = true;
         for (int k = 0; k < n && same; k++) same = abs((int)(c[k].r * 8192) - READY[i].in[k][0]) < 12 && abs((int)(c[k].edge * 8192) - READY[i].in[k][1]) < 12 && c[k].above == READY[i].in[k][2];
         if (!same) continue;
         for (int k = 0; k < n; k++) { circle_at *o = &c[k]; o->x = READY[i].at[k][0] / 8192.0f; o->y = READY[i].at[k][1] / 8192.0f; if (o->edge > 0) { o->r = READY[i].at[k][2] / 8192.0f; o->d = 1 + o->r - len(o->x, o->y); } }

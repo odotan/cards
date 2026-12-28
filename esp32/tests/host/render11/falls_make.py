@@ -5,7 +5,7 @@ for p in sys.argv[2:]:
     L=load(p)
     for q,(k,inp,out,fn,st,xy) in enumerate(L):
         key=tuple((round(a[0]*8192),round(a[2]*8192),int(a[5])) for a in inp)
-        if key in seen or not inp or inp[0][6]>0: continue   # Home's has places of its own
+        if key in seen or not inp: continue
         seen.add(key); good=(q+1>=len(L) or L[q+1][0]==0) and st>1
         idx=(list(range(0,st-1,4))+[st-1]) if good else []
         R.append((key,out,fn,idx,[round(v*8192) for t in idx for v in xy[2*fn*t:2*fn*(t+1)]]))

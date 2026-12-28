@@ -3701,7 +3701,7 @@ return UNDEF; }
 V top_1577 = js_mcall(H_1526, W[653], M_none, 3, Vs({ N((float)(0)), N((y0_1534 + 0.84f)), N((float)(0)) })); (void)top_1577;
 V o_1578 = js_mcall(H_1526, W[652], M_none, 2, Vs({ idx(top_1577, 0), idx(top_1577, 1) })); (void)o_1578;
 (void)b136(idx(o_1578, 0), idx(o_1578, 1), N((0.07f * num(get(H_1526, W[651], &C[900])))), p_1576);
-if (((m_1540 > 0))) { (void)js_call(badge_1536, 5, Vs({ N((y0_1534 + 0.47f)), N((0.23f * num(s_1531))), N(0.8f), z_1530, c_1529 })); } else { if (((num(idx(get(H_1526, W[583], &C[901]), 2)) > (float)(0)))) { V q_1579 = js_mcall(js_arr(Vs({ N((-0.32f)), N((-0.2f)), N((float)(0)), N(0.2f), N(0.32f) }), 5), W[81], M_map, 1, Vs({ js_fn(w241, Vs({ H_1526, val(y0_1534), s_1531 }), 3) })); (void)q_1579;
+if (((m_1540 > 0))) { (void)js_call(badge_1536, 5, Vs({ N((y0_1534 + 0.445f)), N((0.23f * num(s_1531))), N(0.8f), z_1530, c_1529 })); } else { if (((num(idx(get(H_1526, W[583], &C[901]), 2)) > (float)(0)))) { V q_1579 = js_mcall(js_arr(Vs({ N((-0.32f)), N((-0.2f)), N((float)(0)), N(0.2f), N(0.32f) }), 5), W[81], M_map, 1, Vs({ js_fn(w241, Vs({ H_1526, val(y0_1534), s_1531 }), 3) })); (void)q_1579;
 (void)b135(q_1579, idx(get(get(P_859, W[402], &C[902]), W[223], &C[903]), get(get(get(B_1525, W[561], &C[904]), W[73], &C[905]), W[71], &C[906])), UNDEF); } }
 if (!(peakBack_1541)) { (void)js_call(peak_1537, 2, Vs({ N((float)(m_1540)), p_1576 })); }
 return UNDEF; }

@@ -1062,7 +1062,7 @@
       }
       return null;
     };
-    const out = MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : words, s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, (MENU.screens[id] || {}).cheeks); if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (q.side) out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - ST.side.peek + ST.side.r), y: 0, r: ST.side.r }; });   // one that has its place beside a page's own things, as the device's side circles
+    const out = MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : words, s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1); if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (q.side) out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - ST.side.peek + ST.side.r), y: 0, r: ST.side.r }; });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : signs.length ? over([]) : words([]); out.key = key;
     out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [tr(q.label)], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); const n = q.note ? 13 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [tr(q.note)] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
     if (lays.size > 60) lays.delete(lays.keys().next().value); lays.set(key, out); return out;
@@ -1120,9 +1120,9 @@
   function noteOn(q, X, Y, R, ink, a, paper) { if (q.sign) { modeSign(X + (q.x || 0) * R, Y + q.noteY[0] * R, ink, a); return; } const a0 = x.globalAlpha, [c, much] = fine(ink, paper, STM.state_ink); x.globalAlpha = a0 * a * much; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', q.px > 14 ? 12 : 11); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
   // ---------- they arrive on a screen that nothing leads to, as when the app opens ----------
   function arriveStep(raw) {
-    if (!arr || film || D !== Dto) return; arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
+    if (!arr || film || D !== Dto) return; if (!arr.waits) arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
     for (const b of balls) {
-      if (b.back) { b.rise = e; arcPlace(b, cx, cy, R); continue; } if (!cur.map) continue; const n = i++;
+      if (b.back) { if (!first && !opening) b.rise = e; arcPlace(b, cx, cy, R); continue; } if (!cur.map) continue; const n = i++;
       if (b.rim) { const X = b.sx - cx, Y = b.sy - cy, d = Math.hypot(X, Y), m = e; b.x = cx + X * m; b.y = cy + Y * m; b.r = b.sr * (.08 + .92 * e); }   // out of the middle, growing
       else if (arr.falling) { const q = lay.fall(n, arr.t / DROP_S) || [(b.sx - cx) / R, (b.sy - cy) / R, 0, 0]; b.x = cx + q[0] * R; b.y = cy + q[1] * R; b.vx = q[2] * R / DROP_S; b.vy = q[3] * R / DROP_S; }
     }
@@ -1779,13 +1779,13 @@
   const openStep = raw => { opening.run(Math.min(.05, raw)); if (opening.over) openEnd(); };   // a picture that comes late slows it down, and never skips a part of it
   function openEnd() {
     const m = opening, q = D / 360, cx = W / 2, cy = H / 2, r = m.main.r, out = Math.hypot(m.main.x, m.main.y) > 180 + r; opening = null; idle = 0; eyeSleep = 1; ringOut = { ring: m.ring, turn: m.turn, from: m.ring, t: 0, ms: m.over ? 250 : 450 };
-    eyeSleep = 0; for (const b of balls) if (b.back) b.rise = 1; else { b.x = cx; b.y = cy; b.r = .01; b.g = { x: cx, y: cy, r: .01, to: [b.sx, b.sy, b.sr], t: -1e9, ms: ST.first.ms }; }   // they wait behind him
-    first = window.CIRCLE_FIRST(out ? { main: { x: 0, y: 0, r: 1 }, balls: [] } : m, () => { const s = him_spot(cx, cy - D / 2, HE.has()); return { x: (s.x - cx) / q, y: (s.y - cy) / q, e: s.e / q, apart: ST.face.apart * s.e / q }; }); smiHigh();
+    eyeSleep = 0; for (const b of balls) if (b.back) b.rise = 1; else b.r = b.sr;
+    first = window.CIRCLE_FIRST(out ? { main: { x: 0, y: 0, r: 1 }, balls: [] } : m, () => { const s = him_spot(cx, cy - D / 2, HE.has()); return { x: (s.x - cx) / q, y: (s.y - cy) / q, e: s.e / q, apart: ST.face.apart * s.e / q }; }); smiHigh(); arr = { t: 0, falling: true, waits: true }; arriveStep(0);   // the circles wait above the glass until he is there
   }
   function firstStep(raw) {
-    if (!first) return; first.step(raw); if (!first.circles) return; const L = balls.filter(b => b.g); if (!first.sent) { first.sent = true; L.forEach((b, i) => { b.g.t = -i * ST.first.gap_ms / ST.first.ms; }); look.next = 0; } else if (!L.length) first = null;
+    if (!first) return; first.step(raw); if (!first.circles) return; if (arr && arr.waits) { arr.waits = false; look.next = 0; } else if (!arr) first = null;
   }
-  function firstEnd() { if (!first) return; first = null; for (const b of balls) if (b.g) { [b.x, b.y, b.r] = b.g.to; b.g = null; b.in = b.sleep = true; } }   // a tap: all is there at once
+  function firstEnd() { if (!first) return; const waits = arr && arr.waits; first = null; if (waits) arriveEnd(); }   // a tap: all is there at once
   function firstDraw(cx, cy, R) { const q = R / 180, L = balls.filter(b => !b.back && !b.eaten); for (const [X, Y, r, i] of first.eyes ? [] : first.discs) { x.beginPath(); x.arc(cx + X * q, cy + Y * q, r * q, 0, Math.PI * 2); if (i < 0) { x.fillStyle = pairOf(tints[0])[1]; x.fill(); } else if (L[i]) fillBall(cx + X * q, cy + Y * q, r * q, (L[i].pair || L[i].shown)[0]); } }
   function ringStep(raw) { const o = ringOut; if (!o) return; o.t += raw * 1000 / o.ms; o.ring = o.from + (184 + OL / 2 - o.from) * Math.min(1, o.t); if (o.t >= 1) ringOut = null; }   // the ring goes on, past the edge
   const OL = window.CIRCLE_OPENING ? window.CIRCLE_OPENING.line : 0;
