@@ -3,7 +3,7 @@
    top, as the bottom arc turned over, with the other choices on it: slide to one and let go, or let go and tap one. Left alone it goes.
    CIRCLE_QUICK(api) answers { step, paint, grab, probe }. Sizes and times: shared/styles.js quick; words and choices: shared/menu.js quick. Plain script, no library. */
 window.CIRCLE_QUICK = api => {
-  'use strict';
+  'use strict'; const say = window.WORDS.say;
   const S = window.SHARED_STYLES.quick, T = window.SHARED_MENU.quick, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
   const q = { came: false, on: false, left: 0, much: 0, open: false, grown: 0, over: -1, held: null, pressed: -1 }, spots = T.items.map((_, i) => [(i - (T.items.length - 1) / 2) * S.apart, S.items_y + S.sag * Math.abs(i - (T.items.length - 1) / 2) ** 2]);
   const show = s => { q.on = true; q.left = s; }, close = () => { q.on = q.open = false; q.over = -1; }, at = (X, Y) => spots.findIndex(([x, y]) => Math.hypot(X - x, Y - y) < S.item_r * 1.15);
@@ -20,10 +20,10 @@ window.CIRCLE_QUICK = api => {
       const A = api.arc, low = (S.closed + (S.low - S.closed) * g) * R, r = A.r * R; x.save(); x.beginPath(); x.arc(0, 0, R, 0, 7); x.clip(); x.fillStyle = ink; x.beginPath(); x.arc(0, low - r, r, 0, 7); x.fill();
       T.items.forEach((t, i) => {
         const [X, Y] = spots[i], k = soft((g - .35) / .6), on = q.over === i, sign = t.id === 'invert'; if (k <= 0) return; x.globalAlpha = a0 * k; x.fillStyle = bg; if (!sign) { x.beginPath(); x.arc(X * R, (Y - (1 - k) * .3) * R, S.item_r * (on ? 1.1 : 1) * R, 0, 7); x.fill(); x.fillStyle = ink; } x.font = api.font('600', S.item_px);
-        const y = (Y - (1 - k) * .3) * R; t.words.forEach((w, j) => x.fillText(w, X * R, y + (sign ? S.name_y * R : 0) + (j - (sign ? 0 : (t.words.length - 1) / 2)) * S.item_px * 1.15 * api.k())); if (sign) api.sign(x, X * R, y + S.sign_y * R, bg, S.sign * (on ? 1.13 : 1));   // it acts at once: a sign, with no circle round it
+        const y = (Y - (1 - k) * .3) * R; t.words.forEach((w, j) => { w = say(w); const wide = x.measureText(w).width, room = 1.8 * S.item_r * R; if (LANG.now !== 'en' && wide > room) x.font = api.font('600', S.item_px * room / wide); x.fillText(w, X * R, y + (sign ? S.name_y * R : 0) + (j - (sign ? 0 : (t.words.length - 1) / 2)) * S.item_px * 1.15 * api.k()); }); if (sign) api.sign(x, X * R, y + S.sign_y * R, bg, S.sign * (on ? 1.13 : 1));   // it acts at once: a sign, with no circle round it
       }); x.restore();
     }
-    const h = q.much * (1 - soft(g * 2)); if (h > 0) { x.globalAlpha = a0 * h; api.sign(x, 0, S.y * R, ink, S.sign); x.fillStyle = ink; x.font = api.font('500', S.px); T.say.forEach((w, i) => x.fillText(w, 0, (S.words_y + i * S.line) * R)); }
+    const h = q.much * (1 - soft(g * 2)); if (h > 0) { x.globalAlpha = a0 * h; api.sign(x, 0, S.y * R, ink, S.sign); x.fillStyle = ink; x.font = api.font('500', S.px); (LANG.now === 'en' ? T.say : api.rows(say(T.say.join(' ')), cy + S.words_y * R, S.line * R, S.px)).forEach((w, i) => x.fillText(w, 0, (S.words_y + i * S.line) * R)); }
     x.restore(); x.globalAlpha = a0;
   }
   function pick(i) { const t = T.items[i]; close(); api.go(t.id); }

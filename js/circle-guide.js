@@ -10,12 +10,19 @@ window.CIRCLE_GUIDE = api => {
   const S = window.SHARED_GUIDE, H = S.how, P = H.springs, all = [], spring = (x, [w, z]) => { const s = { x, v: 0, to: x, w, z }; all.push(s); return s; };
   const up = spring(0, P.up), room = spring(0, P.room), mouth = spring(0, P.mouth), open = spring(0, P.open), nod = spring(0, P.nod);
   const LINES = { ...S.lines, ...S.events }; for (const [n, t] of Object.entries(S.tips)) for (const [c, say] of Object.entries(t)) LINES[n + '.' + c] = { say, look: ['circle', 'circle'], then: 'circle', circle: c, stay: H.tip_stay };
+  /* In another language each line is said whole and broken here, where its two halves come out most alike. W: js/words.js; the device's build has none, and needs none */
+  const W = window.WORDS, cut = l => W ? W.cut(l) : l.split(' ');
+  if (W && LANG.now !== 'en') for (const id of Object.keys(LINES)) { const l = LINES[id]; let made = null; LINES[id] = { ...l, get say() { return made = made || halves(l.say); } }; }
+  function halves(say) {
+    const w = W.of(W.say(say.join(' '))), long = l => W.row(l).length; let at = 0; for (let i = 1, best = 1e9; i < w.length; i++) { const d = Math.abs(long(w.slice(0, i)) - long(w.slice(i))); if (d < best) { best = d; at = i; } }
+    return (at ? [w.slice(0, at), w.slice(at)] : [w]).map(W.row);
+  }
   // ---------- the rhythm of a line: each word's time, and his mouth with every syllable
   const parts = w => { let s = w.toLowerCase().replace(/[^a-z]/g, ''); const g = s.match(/[aeiouy]+/g) || ['a']; if (g.length > 1 && /[^aeiouyl]e$|[^aeiou]es$|[^aeioutd]ed$/.test(s)) g.pop(); return g.map(q => q[0]); };
   const known = new Map();
   function beats(id) {
     if (known.has(id)) return known.get(id); let t = 0; const words = [], syl = [], lines = [];
-    LINES[id].say.forEach((l, line) => { lines.push(t); for (const text of l.split(' ')) { words.push({ text, line, at: t }); for (const v of parts(text)) { const len = v === 'i' || v === 'u' ? H.syllable[0] : H.syllable[1]; syl.push({ at: t, len, open: H.open[v] }); t = Math.round((t + len) * 1000) / 1000; } t += /[,.]$/.test(text) ? H.comma : H.word_gap; t = Math.round(t * 1000) / 1000; } });
+    LINES[id].say.forEach((l, line) => { lines.push(t); for (const text of cut(l)) { words.push({ text, line, at: t }); for (const v of parts(text)) { const len = v === 'i' || v === 'u' ? H.syllable[0] : H.syllable[1]; syl.push({ at: t, len, open: H.open[v] }); t = Math.round((t + len) * 1000) / 1000; } t += /[,.]$/.test(text) ? H.comma : H.word_gap; t = Math.round(t * 1000) / 1000; } });
     const b = { words, syl, lines, end: t }; known.set(id, b); return b;
   }
   const opening = (b, t) => { for (const s of b.syl) if (t >= s.at && t < s.at + s.len) return s.open * Math.sin(Math.PI * Math.min(1, (t - s.at) / s.len * 1.06)); return 0; };
@@ -62,7 +69,7 @@ window.CIRCLE_GUIDE = api => {
       const d = Math.atan2(Math.sin(q.r - hr.x), Math.cos(q.r - hr.x)); if (hk.x < .05 || q.side !== h.side) { hx.x = q.x + q.out[0] * N.from; hy.x = q.y + q.out[1] * N.from; hr.x = q.r; hk.x = 0; hk.v = hx.v = hy.v = hr.v = 0; hr.to = q.r; } else hr.to = hr.x + d; Object.assign(h, q); hx.to = q.x; hy.to = q.y; hk.to = 1; }
     if (!id && ['down', 'off', 'idle', 'up', 'wait'].includes(st.phase) && h.id) { h.id = null; hk.to = 0; }
   }
-  const pushed = () => { if (!h.id) return 0; const w = st.b && st.b.words; return (st.phase === 'talk' ? tapped(st.t, w[1].at) : st.phase === 'stand' ? tapped(st.t, N.again_s) : 0) * (N.off + N.in); };
+  const pushed = () => { if (!h.id) return 0; const w = st.b && st.b.words; return (st.phase === 'talk' ? tapped(st.t, (w[1] || w[0]).at) : st.phase === 'stand' ? tapped(st.t, N.again_s) : 0) * (N.off + N.in); };
   const hand = () => hk.x < .03 ? null : { x: hx.x - h.out[0] * pushed(), y: hy.x - h.out[1] * pushed(), r: hr.x, side: h.side, U: h.U * hk.x };
   // ---------- drawing: the words. x: the canvas; k: px of the canvas for one of the puck's 360. His mouth is js/circle-face.js mouth(), with these lips: a small smile, open with every syllable
   const lips = () => { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); return a < .05 ? null : { mw: (M.w[0] + M.w[1] * m) * a, mc: M.curve * a, mo: M.open * m * a, mx: 0 }; };
@@ -79,7 +86,7 @@ window.CIRCLE_GUIDE = api => {
   }
   function drawWords(x, X, Y, k, ink, font, circles) {   // font: px to a font. The words are measured and set at 100 px and scaled, or a browser rounds the size
     if (!st.b || st.ink <= 0 || !st.shown) return; x.save(); x.font = font(100); const wide = s => x.measureText(s).width / 100, q = place(wide, circles), sp = wide('a a') - 2 * wide('a'); x.globalAlpha *= st.ink; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle';
-    LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; st.b.words.forEach((w, i) => { if (w.line !== line) return; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (linesY()[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + sp) * q.f; }); }); x.restore();
+    LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; const mine = st.b.words.map((w, i) => i).filter(i => st.b.words[i].line === line); (W ? W.order(mine.map(i => st.b.words[i].text)).map(j => mine[j]) : mine).forEach(i => { const w = st.b.words[i]; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (linesY()[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + (W && W.nospace ? 0 : sp)) * q.f; }); }); x.restore();
   }
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }

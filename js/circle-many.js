@@ -12,24 +12,25 @@ window.CIRCLE_MANY = api => {
 
   /* ---------- the wallets ---------- */
   const least = (n, taken) => { for (let i = 0; ; i++) if (!taken.includes(i % n) || i >= n) return i % n; };   // the first one that nobody has
-  function made() { let n = L.length + 1; while (L.some(w => w.name === T.wallet + ' ' + n)) n++; return { name: T.wallet + ' ' + n, look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
+  const tr = window.WORDS.say, called = n => LANG(T.wallet + ' {n}', { n }), opened = () => LANG('{name} is open', { name: now().name });
+  function made() { let n = L.length + 1; while (L.some(w => w.name === called(n))) n++; return { name: called(n), look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
   const take = () => Object.assign(now(), { text: api.txt(), hid: H().keep(), pass: P().get() });      // what is open, as it is now
   function put(w) { api.clear(); H().put(w.hid); P().set(w.pass); api.setBox(w.text); }                 // open this one
   function begin() { if (!L.length) L.push(made()); if (!q.adding) take(); q.adding = true; api.clear(); }
-  function turn(i) { if (i === q.at || !L[i]) return; take(); q.at = i; put(now()); api.redraw(true); api.said(now().name + ' ' + T.added); }
+  function turn(i) { if (i === q.at || !L[i]) return; take(); q.at = i; put(now()); api.redraw(true); api.said(opened()); }
   function remove() { L.splice(q.at, 1); q.at = Math.min(q.at, L.length - 1); put(now()); }
   // while another one is being made or typed: it is one of them once Your wallet opens with it, and if the person comes back without one, the one before is open again
   function step() {
     if (!q.adding || !api.free()) return; const s = api.screen(), has = !!api.txt();
-    if (has && (s === 'wallet' || s === 'home')) { L.push(made()); q.at = L.length - 1; q.adding = false; take(); if (s === 'wallet' && api.depth() > 2) api.dropUnder(api.depth() - 2); api.redraw(true); api.said(now().name + ' ' + T.added); }
+    if (has && (s === 'wallet' || s === 'home')) { L.push(made()); q.at = L.length - 1; q.adding = false; take(); if (s === 'wallet' && api.depth() > 2) api.dropUnder(api.depth() - 2); api.redraw(true); api.said(opened()); }
     else if (['home', 'settings', 'security', 'wallets', 'another'].includes(s)) { q.adding = false; put(now()); api.redraw(true); }
   }
 
   const screens = {
-    wallets: () => ({ map: true, title: M.wallets.title.toUpperCase(), live: () => q.at + ' ' + L.map(w => w.name).join(), balls: [...L.map((w, i) => ({ label: w.name, note: i === q.at ? T.open : undefined, r: S.r, c: color(w), inv: i !== q.at, ...(i === q.at ? { go: 'wallet_name' } : { act: () => turn(i) }) })),
+    wallets: () => ({ map: true, title: tr(M.wallets.title).toUpperCase(), live: () => q.at + ' ' + L.map(w => w.name).join(), balls: [...L.map((w, i) => ({ label: w.name, raw: true, note: i === q.at ? T.open : undefined, r: S.r, c: color(w), inv: i !== q.at, ...(i === q.at ? { go: 'wallet_name' } : { act: () => turn(i) }) })),
       ...api.menuBalls('wallets', { add_wallet: { go: 'another' } })] }),
-    another: () => ({ map: true, title: M.another.title, sub: M.another.sub, balls: api.menuBalls('another', { create: { go: 'create', pre: begin }, have: { go: 'have', pre: begin } }) }),
-    wallet_name: () => ({ zoom: 1.4, title: M.wallet_name.title, sub: M.wallet_name.sub, focus: true, fields: [{ id: 'name', y: -.2, h: .18, w: 1.1, hint: now().name, get: () => now().name, set: v => { const t = v.replace(/\s+/g, ' ').slice(0, S.name_most); if (t.trim() && !L.some(w => w !== now() && w.name === t.trim())) now().name = t; }, enter: () => api.back() }], balls: [] }),
+    another: () => ({ map: true, title: tr(M.another.title), sub: tr(M.another.sub), balls: api.menuBalls('another', { create: { go: 'create', pre: begin }, have: { go: 'have', pre: begin } }) }),
+    wallet_name: () => ({ zoom: 1.4, title: tr(M.wallet_name.title), sub: tr(M.wallet_name.sub), focus: true, fields: [{ id: 'name', y: -.2, h: .18, w: 1.1, hint: now().name, raw: true, get: () => now().name, set: v => { const t = v.replace(/\s+/g, ' ').slice(0, S.name_most); if (t.trim() && !L.some(w => w !== now() && w.name === t.trim())) now().name = t; }, enter: () => api.back() }], balls: [] }),
   };
   window.CIRCLE_KEEPS = () => q.adding;   // a watch key that is only put aside stays saved: js/wallet-ui.js asks
   return { screens, several, name: () => now().name, remove, step, probe: { L, q } };

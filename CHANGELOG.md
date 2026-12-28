@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.511 (2026-12-28)
+
+- **The web app in eleven languages**, and its install page too: English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese and Japanese. It opens in the language of the browser. Settings > Language changes it, on the same carousel as everywhere; before there is a wallet, a small globe in the corner leads there too, for whoever can't read the circles. The pick is kept in that browser.
+- **The wallet's words are never translated.** Poems, phrases, seed words, addresses, amounts and codes are the same in every language and stand from left to right. The same words open the same wallet, whatever the language: every coin's first address was compared in eight of them.
+- **With a wallet open it asks before it changes**, because the page opens again and the wallet closes with it.
+- **Names in circles and under signs** are measured in the language they are drawn in, so a longer one takes two rows or is a little smaller. Hebrew and Arabic run from right to left; circles, his face, coins and codes stay where they are.
+- The languages are the same shared part as on aftpeople.net, hiu.sh and any.network: `lang/lang.js`, and one list of sentences for each language. `node tools/lang.mjs` checks that none is missing. A sentence that isn't in a list shows in English.
+- Only the web app changes. Jonemo itself, big and small, stays at 1.1.510 and in English.
+
 ## v1.1.510 (2026-12-28)
 
 - **Simulator** (Extras > Advanced), in the web app and on both Jonemos: every setting of how the circles move and lie, tried on the circles of its own page as they are set. Gravity, Bounce, Glide, Attraction and Pull reach toss them up, so that each change is seen; Gap, Size, Edge size, Edge depth and Edge gap put them where they lie now. On a wide window all ten stand on the left, beside the round screen; elsewhere one at a time stands over the circles, and a swipe on its name brings the next. Defaults sets all of them back.

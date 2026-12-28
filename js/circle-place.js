@@ -17,7 +17,7 @@ window.CIRCLE_PLACE = api => {
     hit.style.left = px(api.wide() / 2 - W / 2); hit.style.top = px(y + h / 2 - H / 2); hit.style.width = px(W); hit.style.height = px(H); bar.style.width = px(w); bar.style.height = px(h); bar.style.borderRadius = px(h / 2); bar.style.background = ink; hit.dataset.none = down() < 12 ? '1' : '';
   }
   function make(r) {
-    root = r; hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', 'Where the circle stands'); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
+    root = r; hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG('Where the circle stands')); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
     hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
     hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });

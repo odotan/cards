@@ -15,6 +15,6 @@ window.CIRCLE_ROWS = (() => {
     return best ? best.out : w.map(() => 1);
   }
   // the same for a text, with the font that x has now
-  function of(x, text, o) { const w = String(text).trim().split(/\s+/).filter(Boolean); if (!w.length) return []; let n = 0; return fit(w.map(t => x.measureText(t).width), x.measureText(' ').width, o).map(c => w.slice(n, n += c).join(' ')); }
+  function of(x, text, o) { const W = window.WORDS, w = W.of(String(text).trim()).filter(Boolean), sp = x.measureText(' ').width, none = W.nospace; if (!w.length) return []; let n = 0; return fit(w.map(t => x.measureText(t).width + (none && W.spaced(t) ? sp : 0)), none ? 0 : sp, o).map(c => W.row(w.slice(n, n += c))); }
   return { fit, of, half };
 })();

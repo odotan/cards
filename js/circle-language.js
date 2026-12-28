@@ -1,0 +1,24 @@
+/* circle-language.js: Settings > Language, on the web only: the languages of lang/lang.js on the one carousel, each by its own name, and a sign that opens the page in the one in front.
+   A small globe in the window's corner leads here too as long as there is no wallet, for whoever can't read the circles. The page loads again for another language, and what is open is in its memory alone:
+   with a wallet open it asks first, as before an update. Shared menus are the device's too, so the circle in Settings is put in from here. js/circle.js calls window.CIRCLE_LANGUAGE(api) once. */
+window.CIRCLE_LANGUAGE = api => {
+  'use strict';
+  const M = window.SHARED_MENU, C = window.SHARED_STYLES.carousel.word, ALL = Object.entries(LANG.all), here = () => Math.max(0, ALL.findIndex(([code]) => code === LANG.now)), can = ALL.length > 1 && !window.FILM_STUDIO; let at = here(), globe = null;
+  M.bottom_arc.pages.language = M.bottom_arc.pages.newlanguage = 'Language';
+  if (can) M.screens.settings.items.push({ id: 'language', label: 'Language', look: ['Glacier', false], r: 54, on: ['web'] });
+  const names = api.carousel.make({ up: true, tall: true, runs: true, loop: true, wt: '600', wide: () => C.wide * .92 * api.circle().R, n: () => ALL.length, at: () => at, item: i => ({ text: ALL[i][1] }), turned: (i, done) => { at = i; if (done) api.said(ALL[i][1]); } }), Y = R => (C.y - .09) * R;
+  function grab(a, b) { const { cx, cy, R } = api.circle(), y = cy + Y(R); if (!names.near(a - cx, b - y)) return null; const g = names.grab(a - cx, b - y); return { move: (q, c) => g.move(q - cx, c - y), up: (q, c, lost) => g.up(lost) }; }
+  addEventListener('keydown', e => { if (api.screen() !== 'language' || !api.up()) return; const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); names.turn(d); } });
+  function use() { if (at === here()) api.back(); else if (api.holds()) api.go('newlanguage'); else LANG.change(ALL[at][0]); }
+  return {
+    screens: {
+      language: () => ({ zoom: 1.5, title: LANG('LANGUAGE'), wheelBox: [C.y - .09, .6], paint: (x, cx, cy, R) => names.draw(x, cx, cy + Y(R)), grab, turns: R => ({ y: names.wheel(R) }), balls: [api.act('Choose', 'check', window.SHARED_STYLES.sign_at.page, use)] }),
+      newlanguage: () => ({ zoom: 1.35, title: LANG('CHANGE THE LANGUAGE?'), mood: 'care', sub: LANG('The page opens again in {language}. That closes the wallet that is open, so have your words on paper.', { language: ALL[at][1] }), balls: [{ label: 'Change it', r: 58, c: 0, act: () => LANG.change(ALL[at][0]) }] }),
+    },
+    make(root) {
+      if (!can) return; globe = document.createElement('button'); globe.type = 'button'; globe.id = 'cz_lang'; globe.hidden = true; globe.setAttribute('aria-label', LANG('Language')); globe.onclick = () => { at = here(); api.from(); };
+      globe.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9z"/></svg>'; root.append(globe);
+    },
+    show(on) { if (globe && globe.hidden === !!on) globe.hidden = !on; },
+  };
+};

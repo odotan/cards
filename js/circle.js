@@ -35,7 +35,9 @@
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
-  const menuTitle = id => ((MENU.screens[id] || {}).title || '').toUpperCase();
+  const SPLIT = window.WORDS, tr = SPLIT.say;   // js/words.js: names are translated only where they are drawn; b.label stays what finds a circle. b.raw: a name somebody gave, never translated; b.name: one with a number in it, said already
+  const menuTitle = id => tr((MENU.screens[id] || {}).title || '').toUpperCase();
+  const nameIs = b => b.raw ? b.label : b.name || tr(b.label), nameOf = b => { const n = nameIs(b); return capsOn() ? n.toUpperCase() : n; };
   const setDef = k => SH()[k].default;
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? setDef(k) : +v; } catch (e) { return setDef(k); } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
@@ -73,19 +75,19 @@
   }
   // v1.1.419: a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
   // a tap takes the choice under the finger, or the nearest to it; from the keyboard each press goes on to the next
-  const pickOff = p => !!p.not_with && getSet(p.not_with) === 1, pickWord = (p, v) => p.names[v] + (/^\d/.test(p.names[v]) ? PK.on.mark : '');
+  const pickOff = p => !!p.not_with && getSet(p.not_with) === 1, pickWord = (p, v) => tr(p.names[v]) + (/^\d/.test(p.names[v]) ? PK.on.mark : '');
   function pickAt(p, b) {
-    if (pickOff(p)) { say(p.why); return; } const n = p.names.length, step = PK.in_marble.step * k(), v = b.at === undefined ? (getSet(p.key) + 1) % n : Math.max(0, Math.min(n - 1, Math.round((b.at - b.x) / step + (n - 1) / 2)));
-    b.at = undefined; putSet(p.key, v); say(b.label + ' ' + pickWord(p, v)); if (b.el) b.el.textContent = hitName(b);
+    if (pickOff(p)) { say(tr(p.why)); return; } const n = p.names.length, step = PK.in_marble.step * k(), v = b.at === undefined ? (getSet(p.key) + 1) % n : Math.max(0, Math.min(n - 1, Math.round((b.at - b.x) / step + (n - 1) / 2)));
+    b.at = undefined; putSet(p.key, v); say(tr(b.label) + ' ' + pickWord(p, v)); if (b.el) b.el.textContent = hitName(b);
   }
-  const hitName = b => b.pick ? b.label + ', ' + (pickOff(b.pick) ? b.pick.why : pickWord(b.pick, getSet(b.pick.key))) : b.label;
+  const hitName = b => b.pick ? tr(b.label) + ', ' + (pickOff(b.pick) ? tr(b.pick.why) : pickWord(b.pick, getSet(b.pick.key))) : nameIs(b);
   const PK = window.SHARED_STYLES.picker;
   function drawPick(b, r, paper, ink) {   // its name, and the choices side by side, the one on in the picker's grey circle
     const M = PK.in_marble, p = b.pick, u = b.r / (b.r0 || b.r), lum = c => { const q = hx(c); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; };
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; caps(capsOn()); const name = capsOn() ? b.label.toUpperCase() : b.label, wide = 2 * r * Math.sqrt(1 - M.name_y ** 2) * .86; let px = 16; do x.font = font('600', px * u); while (x.measureText(name).width > wide && (px -= .5) > 9); x.fillText(name, b.x, b.y + M.name_y * r); caps(false);
-    if (pickOff(p)) { x.font = font('400', 12 * u); const a = x.globalAlpha; { const [c, q] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a * q; } wrap(p.why, r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * 14 * k())); x.globalAlpha = a; return; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; caps(capsOn()); const name = nameOf(b), wide = 2 * r * Math.sqrt(1 - M.name_y ** 2) * .86; let px = 16; do x.font = font('600', px * u); while (x.measureText(name).width > wide && (px -= .5) > 9); x.fillText(name, b.x, b.y + M.name_y * r); caps(false);
+    if (pickOff(p)) { x.font = font('400', 12 * u); const a = x.globalAlpha; { const [c, q] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a * q; } wrap(tr(p.why), r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * 14 * k())); x.globalAlpha = a; return; }
     const now = getSet(p.key), step = M.step * k() * u, y = b.y + M.y * r; x.font = font('600', M.font_px * u);
-    p.names.forEach((t, i) => { const X = b.x + (i - (p.names.length - 1) / 2) * step, on = i === now; if (on) { x.beginPath(); x.arc(X, y, M.size / 2 * k() * u, 0, Math.PI * 2); x.fillStyle = PK.on.background; x.fill(); } x.fillStyle = on ? (lum(paper) > lum(ink) ? paper : ink) : ink; x.fillText(on ? pickWord(p, i) : t, X, y); });
+    p.names.forEach((t, i) => { const X = b.x + (i - (p.names.length - 1) / 2) * step, on = i === now; if (on) { x.beginPath(); x.arc(X, y, M.size / 2 * k() * u, 0, Math.PI * 2); x.fillStyle = PK.on.background; x.fill(); } x.fillStyle = on ? (lum(paper) > lum(ink) ? paper : ink) : ink; x.fillText(on ? pickWord(p, i) : tr(t), X, y); });
   }
   // v1.0.367: Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
   // than before, so they bounce apart and move a little against each other
@@ -213,8 +215,9 @@
   const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + (i + (cur.lower || 0)) * WH.row) * k();   // lower: how many rows further down the first one stands
-  const wheelX = w => W / 2 + (w.label.length ? WE.rows.wheel_x * 195 * k() : 0);   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, swipe: w.swipe, loop: w.loop, seam: w.seam, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: w.show ? w.show(v) : v ? String(v) : SV.off }; } });
+  const wheelX = w => W / 2 + (w.label.length ? SIDE * WE.rows.wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, swipe: w.swipe, loop: w.loop, seam: w.seam, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : SV.off) }; } });
+  const wheelWords = (w, y) => LANG.now === 'en' || !w.label.length ? w.label : (x.font = font('500', WH.label_px), balance(tr(w.label.join(' ')), Math.max(60 * k(), ROWS.half(y - H / 2, WH.label_lh * k(), D / 2) + (WE.rows.words_x * 195 - 6) * k())));   // its words, on as many rows as they need there
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
     if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
     for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); } }; } }
@@ -222,11 +225,11 @@
   }
   function drawWheels(cx, top, INK, SOFT) {
     cur.wheels.forEach((w, r) => {
-      const y = wheelY(top, w.row || r), wx = wheelX(w), v = w.get(), unit = w.unit === undefined ? SV.unit : w.unit;
-      caps(false); x.textAlign = 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
-      w.label.forEach((l, j) => x.fillText(l, cx + WE.rows.words_x * 195 * k(), y + (j - (w.label.length - 1) / 2) * WH.label_lh * k()));
+      const y = wheelY(top, w.row || r), wx = wheelX(w), v = w.get(), unit = tr(w.unit === undefined ? SV.unit : w.unit), words = wheelWords(w, y);
+      caps(false); x.textAlign = SIDE < 0 ? 'left' : 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
+      words.forEach((l, j) => x.fillText(l, cx + SIDE * WE.rows.words_x * 195 * k(), y + (j - (words.length - 1) / 2) * WH.label_lh * k()));
       x.textAlign = 'center'; wheelOf(w).draw(x, wx, y);
-      if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + WE.words_right * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
+      if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = SIDE < 0 ? 'right' : 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + SIDE * WE.words_right * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
       x.globalAlpha = 1;
     });
   }
@@ -264,14 +267,15 @@
   // v1.1.414: the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
   const onward = () => stack.length < 2 && balls.find(b => b.back && b.go);
-  const leads = () => { const a = onward(); if (a) return { to: a.go, name: a.label }; const to = stack[stack.length - 1 - (cur.backOver || 0) - 1] || 'home', n = MENU.bottom_arc.pages[to]; if (n === undefined) throw new Error('shared/menu.js bottom_arc.pages: ' + to); return { to, name: n }; };
+  const leads = () => { const a = onward(); if (a) return { to: a.go, name: tr(a.label) }; const to = stack[stack.length - 1 - (cur.backOver || 0) - 1] || 'home', n = MENU.bottom_arc.pages[to]; if (n === undefined) throw new Error('shared/menu.js bottom_arc.pages: ' + to); return { to, name: tr(n) }; };
   const pairOf = c => { if (c === null || c === undefined) return [NAVY, BACK_C]; if (Array.isArray(c)) return c; const P = pal(); return P[c % P.length]; };   // a page's own pair, from its tint
   const alike = (a, b) => { const p = hx(a), q = hx(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < ARC.alike; };
   function arcPair(n) {   // the pair of the arc on the screen at this place in the stack
     const L = n === undefined ? stack.length - 1 : n, own = pairOf(tints[L]), a = n === undefined && onward(); if (a) return a.pair; if (L < 1) return [own[1], own[0]];
     const to = pairOf(tints[L - 1 - (n === undefined && cur.backOver || 0)]); return ownPair(stack[L]) ? [own[1], own[0]] : alike(to[0], own[0]) ? [to[1], to[0]] : to;
   }
-  function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, y); x.globalAlpha = a0; }
+  function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; t = tr(t); snug(t, 'word_px' in ARC ? ARC.word_px : 14, arcRoom(D / 2)); x.fillText(t, cx, y); x.globalAlpha = a0; }
+  const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   /* His smile lies on the bottom arc of every screen, Home too, where the arc leads on to Settings: a tap on it or a swipe up from the bottom opens it. He has one mouth, never two. As the guide he speaks with it there, and it
      hops when he names it. When the app opens, and when his show gives Home back, it is a small mouth close under his eyes, and from there it goes down onto the arc as the arc comes up to it. The numbers: shared/styles.js home_smile.
@@ -314,7 +318,7 @@
   }
   async function factoryReset() {
     try { await VR.wipe(); } catch (e) {}   // the voice recordings too
-    for (const st of [localStorage, sessionStorage]) { try { for (const key of Object.keys(st)) if (key.startsWith('phraseToSeed.')) st.removeItem(key); } catch (e) {} }
+    for (const st of [localStorage, sessionStorage]) { try { for (const key of Object.keys(st)) if (key.startsWith('phraseToSeed.') || key === 'lang') st.removeItem(key); } catch (e) {} }
     location.replace(location.pathname);   // a fresh load, with nothing in the address after the page's own name
   }
   const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
@@ -426,7 +430,7 @@
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
   let myc = 0;
   function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = turned(cw[myc]); } }
-  const mycWords = () => cw ? (myc ? 'Color ' : 'Base color, ') + (myc + 1) + ' of ' + cw.length : '';
+  const mycWords = () => cw ? LANG(myc ? 'Color {n} of {all}' : 'Base color, {n} of {all}', { n: myc + 1, all: cw.length }) : '';
   function mycStep(d) { if (!cw) return; myc = (myc + d + cw.length) % cw.length; mycSync(); }
   function mycAdd() { if (!cw || cw.length >= 13) return; cw.push(pairFromHue((cw.length * 137) % 360)); myc = cw.length - 1; mycSync(); }
   function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
@@ -454,11 +458,11 @@
     });
   }
   const S = {
-    home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
+    home: () => ({ map: true, title: menuTitle('home'), sub: LANG(txt() ? 'A wallet is open' : 'Your words make the wallet'), eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
-    palettes: () => ({ map: true, title: 'COLORS', balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: turned(presetBase(p)).slice().reverse() } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
+    palettes: () => ({ map: true, title: LANG('COLORS'), balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: turned(presetBase(p)).slice().reverse() } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
       ...menuBalls('palettes', { random: { act: anyScheme }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
     // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
@@ -466,41 +470,41 @@
         { label: 'Aa', big: true, rf: PD.big_r, fix: [0, PD.big_y], pair: turned((cw && cw[myc]) || DEFAULT_BASE), go: 'globe', pre: () => GB.open() },
         act('Add', 'add', [-PD.buttons[0], PD.buttons[1]], mycAdd), act('Take away', 'take', PD.buttons, mycRemove)] }),
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
-    scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
+    scan: () => ({ zoom: 1.35, title: LANG('SCAN'), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG('Part {n} of {all}', { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
-      colors: { go: 'palettes' }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
+      colors: { go: 'palettes' }, language: { go: 'language' }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473: Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, face: { go: 'face' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' },  }) }),
-    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' },
+    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: tr(MENU.screens.advanced.sub), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' },
       shading: { go: 'shading' }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
-    size: () => ({ zoom: 1.25, title: MENU.screens.advanced.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
+    size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label).toUpperCase(), size: true, paint: paintSize, balls: [] }),
     face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416: one page of check boxes, with him at the top to see each change
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS.filter((r, i) => !SV.rows[i].on || SV.rows[i].on.includes('web')), lower: 1, balls: [] }),
     // v1.1.394: a factory reset, for the cleanest start: it removes everything this page keeps on this phone
     // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
-    reset: () => ({ map: true, name: 'Factory reset', title: menuTitle('factory_reset'), sub: MENU.screens.factory_reset.sub_web + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
-    about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
-    create: () => ({ map: true, title: menuTitle('ways'), sub: 'On this phone', balls: menuBalls('ways', { any: { note: 'a poem or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
-    any: () => ({ map: true, title: menuTitle('any'), sub: 'Make a poem, or type your own words', balls: menuBalls('any', { poem: { go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    poem: () => ({ ...thePoem(), title: 'YOUR POEM', tapWord: n => CP.swap.tap(n), foot: 'Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.', balls: [
+    reset: () => ({ map: true, name: LANG('Factory reset'), title: menuTitle('factory_reset'), sub: tr(MENU.screens.factory_reset.sub_web) + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
+    about: () => ({ zoom: 1.3, title: LANG('ABOUT'), lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), LANG('Open source, every library pinned to its exact version with hashes')], balls: [] }),
+    create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a poem or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
+    any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a poem, or type your own words'), balls: menuBalls('any', { poem: { go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
+    poem: () => ({ ...thePoem(), title: LANG('YOUR POEM'), tapWord: n => CP.swap.tap(n), foot: LANG('Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.'), balls: [
       { label: 'Use this poem', r: PM.use_r, c: 0, look: poemBalls.use, from: .6, go: 'wallet' },
       act('Another poem', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
-    type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
+    type: () => ({ zoom: 2, title: LANG('YOUR WORDS'), sub: LANG('Any text works. Each change makes a different seed.'), editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
-    mnem: () => ({ map: true, title: menuTitle('count'), sub: 'Standard BIP39 words', balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
-    words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
+    mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG('Standard BIP39 words'), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
+    words: () => ({ zoom: 1.75, title: LANG('{n} WORDS', { n: words.split(' ').length }), grid: words.split(' '), foot: LANG('Write the words down in this order.'), balls: [
       act('New words', 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
-    newer: () => ({ zoom: 1.35, title: 'UPDATE JONEMO?', sub: newer.v + ' is ready, and you have ' + mine() + '. Updating closes the wallet that is open, so have your words on paper.', balls: [{ label: 'Update', r: 58, c: 0, act: () => newer.go() }] }),
-    replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', mood: 'care', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
+    newer: () => ({ zoom: 1.35, title: LANG('UPDATE JONEMO?'), sub: LANG('{newer} is ready, and you have {mine}. Updating closes the wallet that is open, so have your words on paper.', { newer: newer.v, mine: mine() }), balls: [{ label: 'Update', r: 58, c: 0, act: () => newer.go() }] }),
+    replace: () => ({ zoom: 1.35, title: LANG('START ANOTHER WALLET?'), mood: 'care', sub: LANG('This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.'), balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: menuTitle('have'), sub: 'Your phrase, poem or BIP39 words', balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: LANG('Your phrase, poem or BIP39 words'), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -523,7 +527,7 @@
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405: changing a word of the poem, in js/circle-poem.js
-  const thePoem = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: n + (n === 1 ? ' line' : ' lines') }; };   // the poem as it is shown wherever it is to be read
+  const thePoem = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, '{n} line', '{n} lines') }; };   // the poem as it is shown wherever it is to be read
   const PART = {
     poem: () => thePoem(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
@@ -531,7 +535,7 @@
     wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, poemView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
     lines: () => { if (!cur || !cur.tapWord) return; const q = thePoem(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
-    wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => MENU.bottom_arc.pages[id], redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
+    wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => tr(MENU.bottom_arc.pages[id]), redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), act: (...a) => act(...a), sign: id => CW.sign(id), face: (l, i) => { const b = balls.find(q => q.label === l); if (b) b.icon = CW.sign(i); }, PM, scanFor: f => { scanPre(); scanTo = f; },
   };
   Object.assign(PART, { menuBalls: (...a) => menuBalls(...a), look: (name, inv) => { const i = lookIndex(name); return lookOf(pal()[i % pal().length], inv, i); }, balls: () => balls, awake: () => { idle = 0; }, add: L => Object.assign(S, L), under: n => stack[stack.length - 1 - n],
@@ -551,7 +555,7 @@
   const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
   function padTell(raw) {
-    if (!padTip.told && AW.shows(ofArc()) === 1) { padTip.told = true; let n = 1; try { n = +localStorage.getItem('phraseToSeed.guide.pad') || 0; localStorage.setItem('phraseToSeed.guide.pad', n + 1); } catch (e) {} if (!n && getSet('guide') === 1) { padTip.t = TIP.arc_s; say(TIP.arc); } }
+    if (!padTip.told && AW.shows(ofArc()) === 1) { padTip.told = true; let n = 1; try { n = +localStorage.getItem('phraseToSeed.guide.pad') || 0; localStorage.setItem('phraseToSeed.guide.pad', n + 1); } catch (e) {} if (!n && getSet('guide') === 1) { padTip.t = TIP.arc_s; say(tr(TIP.arc)); } }
     if (padTip.t > 0) { padTip.t -= raw; if (AW.shows(ofArc()) < 1 || AW.big > 0) padTip.t = Math.min(padTip.t, .3); } const to = padTip.t > .3 ? 1 : 0; if (padTip.much !== to) { padTip.much = calm ? to : Math.abs(to - padTip.much) < .02 ? to : padTip.much + (to - padTip.much) * Math.min(1, raw * 9); idle = 0; }
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
@@ -576,15 +580,21 @@
     balls: (names, wide) => { const n = wide() ? 6 : 4; return names.slice(0, n + 2).map((label, i) => ({ label, c: [1, 3, 4, 5, 6, 2, 7, 0][i], inv: i % 2 > 0, r: 60 - 5 * i, ...(i >= n ? { r: 60, edge: .9 } : {}), act: () => {} })); } }); Object.assign(S, SM.screens);
   const lookIn = (screen, id) => { const d = MENU.screens[screen].items.find(i => i.id === id), ci = lookIndex(d.look[0]); return lookOf(pal()[ci % pal().length], !!d.look[1], ci); };
   const QK = window.CIRCLE_QUICK({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), home: () => stack.length === 1 && !!(cur && cur.eyes) && !film && !play && !opening && !first, rest: () => intro >= 1 && !arr && !smi.comes && ['off', 'idle'].includes(GD.phase) && zt >= 1,   // the quick button at the top of Home
-    pair: () => pairOf(null), font: (w, p) => font(w, p), k: () => k(), calm: () => calm, awake: () => { idle = 0; }, arc: { r: ARC.r }, sign: (g, X, Y, ink, z = 1) => { g.save(); g.translate(X, Y); g.scale(z, z); modeSign(0, -MI.down_px * k(), ink, 1); g.restore(); },
+    pair: () => pairOf(null), font: (w, p) => font(w, p), k: () => k(), rows: (...a) => rowsAt(...a), calm: () => calm, awake: () => { idle = 0; }, arc: { r: ARC.r }, sign: (g, X, Y, ink, z = 1) => { g.save(); g.translate(X, Y); g.scale(z, z); modeSign(0, -MI.down_px * k(), ink, 1); g.restore(); },
     go: id => { if (id === 'invert') { const t = MENU.screens.settings.items.find(i => i.id === 'light'); modeFlip(t.toggle, t.label); } else goFrom(id, lookIn('settings', 'colors')); } });
-  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }) }); Object.assign(S, AV.screens);   // the avatar maker (task 27)
+  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }) }); Object.assign(S, { avatar: () => { const s = AV.screens.avatar(); return { ...s, paint: (g, ...more) => spoken(g, () => s.paint(g, ...more)) }; } });   // the avatar maker (task 27)
+  /* Its scripts are the device's too and stay as they are, so what it writes is translated on its way to the canvas. No other page goes through here */
+  function spoken(g, f) {
+    if (LANG.now === 'en') { f(); return; } const wide = g.measureText.bind(g), write = g.fillText.bind(g), say = t => { const m = /^(\D+) (\d+)$/.exec(t); return m ? LANG(m[1] + ' {n}', { n: +m[2] }) : tr(t); };
+    g.measureText = t => wide(say(t)); g.fillText = (t, X, Y) => write(say(t), X, Y, 1.84 * Math.sqrt(Math.max(1, 180 ** 2 - (Y - 180) ** 2))); try { f(); } finally { delete g.measureText; delete g.fillText; }   // on a square of 360: no wider than the glass is there
+  }
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap tray (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t),
     carousel: CAR, gravity, elastic, eased: v => eased(v), rest_drag: ST.motion.rest_drag }); Object.assign(S, SW.screens);
+  const LG = window.CIRCLE_LANGUAGE({ ...PART, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('settings', 'language')) }); Object.assign(S, LG.screens);   // which language
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
-  if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: MENU.screens.video.words.not_here.toUpperCase(), sub: MENU.screens.video.words.not_here_say, mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
+  if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here).toUpperCase(), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -634,7 +644,7 @@
   let lastDt = 0, circGrad = null, eyeSleep = 0, verEl = null;
   /* A new version that would close what is open (js/update.js): the number in the corner says so, and a tap on it asks */
   let newer = null; const mine = () => (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
-  function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = newer.v + ' is ready'; verEl.classList.add('cz_new'); } }
+  function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = LANG('{newer} is ready', { newer: newer.v }); verEl.classList.add('cz_new'); } }
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
@@ -649,13 +659,13 @@
     cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
-    ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
+    ed.placeholder = LANG('Type a phrase, a poem or your BIP39 words'); ed.setAttribute('aria-label', LANG('Your words')); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
     // v1.1.408: and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
     verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = mine(); verEl.onclick = () => { if (newer && !film && !arr && intro >= 1 && stack[stack.length - 1] !== 'newer') go('newer'); };
-    document.documentElement.classList.toggle('cz_framed', FRAMED); root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); document.body.append(root);
+    document.documentElement.classList.toggle('cz_framed', FRAMED); root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); LG.make(root); root.translate = false; document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
@@ -801,7 +811,7 @@
   const spot = v => Math.log(v / VS.from) / Math.log(VS.to / VS.from), sizeAt = u => { const v = VS.from * Math.pow(VS.to / VS.from, Math.max(0, Math.min(1, u))); return Math.abs(spot(v) - spot(VS.default)) < SL.catch ? VS.default : v < 20 ? Math.round(v) : Math.round(v / 5) * 5; };
   function setSize(v) { v = Math.max(VS.from, Math.min(VS.to, v)); if (v !== getSet('view_size')) { putSet('view_size', v); toRest(); layoutEditor(); } layoutSizer(); }
   function makeSizer() {
-    sizer = document.createElement('div'); sizer.id = 'cz_size'; sizer.hidden = true; knob = document.createElement('div'); knob.tabIndex = 0; knob.setAttribute('role', 'slider'); knob.setAttribute('aria-label', 'Size on screen, percent'); knob.setAttribute('aria-valuemin', VS.from); knob.setAttribute('aria-valuemax', VS.to); sizer.append(knob);
+    sizer = document.createElement('div'); sizer.id = 'cz_size'; sizer.hidden = true; knob = document.createElement('div'); knob.tabIndex = 0; knob.setAttribute('role', 'slider'); knob.setAttribute('aria-label', LANG('Size on screen, percent')); knob.setAttribute('aria-valuemin', VS.from); knob.setAttribute('aria-valuemax', VS.to); sizer.append(knob);
     const at = e => { const q = sizer.getBoundingClientRect(), r = SL.knob_px / 2; setSize(sizeAt(W > high ? (q.bottom - r - e.clientY) / (q.height - 2 * r) : (e.clientX - q.left - r) / (q.width - 2 * r))); }; let on = false;
     sizer.addEventListener('pointerdown', e => { on = true; e.preventDefault(); try { sizer.setPointerCapture(e.pointerId); } catch (er) {} at(e); }); sizer.addEventListener('pointermove', e => { if (on) at(e); }); for (const t of ['pointerup', 'pointercancel']) sizer.addEventListener(t, () => { if (on) size(); on = false; });
     knob.addEventListener('keydown', e => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); setSize(getSet('view_size') + d); } }); root.append(sizer);
@@ -811,14 +821,14 @@
     sizer.style.cssText = 'height:' + (wide ? len : K) + 'px;width:' + (wide ? K : len) + 'px;border-radius:' + K / 2 + 'px;background:' + NAVY + ';box-shadow:0 0 0 2px ' + BACK_C + ';' + (wide ? 'right:calc(' + SL.edge_px + 'px + env(safe-area-inset-right,0px));top:' + (high - len) / 2 + 'px' : 'left:' + (W - len) / 2 + 'px;bottom:calc(' + SL.edge_px * 2.4 + 'px + env(safe-area-inset-bottom,0px))');
     knob.style.cssText = 'width:' + (K - 8) + 'px;height:' + (K - 8) + 'px;line-height:' + (K - 8) + 'px;background:' + BACK_C + ';color:' + NAVY + ';' + (wide ? 'left:4px;bottom:' + (u + 4) + 'px' : 'top:4px;left:' + (u + 4) + 'px'); knob.textContent = v + '%'; knob.setAttribute('aria-valuenow', v);
   }
-  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', 14); balance('of the shorter side of the window. It opens at this size', R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * 19 * k())); }
+  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', 14); balance(LANG('of the shorter side of the window. It opens at this size'), R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * 19 * k())); }
 
   const TI = ST.text_input || { px: 19, weight: 600, hint_ink: .55 };
   let fields = [];
   function layFields(fresh) {
     if (!root) return; const want = (cur && cur.fields) || [];
     if (fresh || fields.length !== want.length) { fields.forEach(f => f.el.remove()); fields = want.map(f => { const e = document.createElement(f.rows ? 'textarea' : 'input'); e.className = 'cz_field'; if (!f.rows) e.type = 'text'; else e.rows = f.rows; if (f.mode) e.inputMode = f.mode;
-      e.placeholder = f.hint; e.setAttribute('aria-label', f.hint); e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); if (f.cols) e.classList.add('cz_cols');
+      e.placeholder = f.raw ? f.hint : tr(f.hint); e.setAttribute('aria-label', e.placeholder); if (LANG.rtl && !f.cols) e.dir = 'auto'; e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); if (f.cols) e.classList.add('cz_cols');
       e.oninput = () => { const q = fields.find(o => o.el === e); if (!q) return; if (q.f.tidy) { const [t, i] = q.f.tidy(e.value, e.selectionStart); if (t !== e.value) { e.value = t; e.setSelectionRange(i, i); } } q.f.set(e.value); };
       if (f.tidy) e.addEventListener('beforeinput', v => { const i = e.selectionStart; if (v.inputType !== 'deleteContentBackward' || i !== e.selectionEnd || i >= e.value.length || !/\s/.test(e.value[i - 1] || '')) return; let j = i; while (j > 0 && /\s/.test(e.value[j - 1])) j--; v.preventDefault(); e.setSelectionRange(j, j); });   // what keeps the numbers in line is not something to delete
       e.onkeydown = v => { const q = fields.find(o => o.el === e); if (v.key === 'Enter' && q && q.f.enter) { v.preventDefault(); q.f.enter(); } }; root.append(e); return { el: e, f }; }); }
@@ -860,9 +870,9 @@
     atWord = 0;
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); b.el = h; hits.append(h); }
-    atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.dataset.check = i; h.textContent = c.label; h.onclick = () => { checkFlip(c); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
-    if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = q.label; h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
-    if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
+    atCheck = 0; if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.dataset.check = i; h.textContent = tr(c.label); h.onclick = () => { checkFlip(c); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
+    if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = tr(q.label); h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
+    if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = LANG('Change {word}', { word: w }); h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346: while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
@@ -1011,21 +1021,21 @@
   const EDGE_S = MAP.M.again_ms / 1000, DROP_S = MAP.M.drop_ms / 1000, FADE_S = MAP.M.fade_ms / 1000, MOVE_S = MAP.M.way.ms / 1000, SANS = 'px Inter, -apple-system, system-ui, sans-serif';
   const mapR = () => sizeOf({ map: true }) / 2, em = () => k() / mapR();   // a letter size in px, in radii of the circle
   const wideIn = wt => (t, px) => { caps(false); x.font = wt + ' 100' + SANS; return x.measureText(t).width / 100 * px * em(); }, bold = wideIn('600'), plain = wideIn('400');
-  const boldName = (t, px) => bold(t, px) + (capsOn() ? t.length * .64 * em() : 0), nameOf = b => capsOn() ? b.label.toUpperCase() : b.label;
+  const boldName = (t, px) => bold(t, px) + (capsOn() ? t.length * .64 * em() : 0);
   function linesIn(t, px, max) {   // no wider than max, all about as long
-    const w = t.split(/\s+/); if (plain(t, px) <= max || w.length < 2) return [t]; const row = m => { const out = []; let c = ''; for (const q of w) { const n = (c + ' ' + q).trim(); if (c && plain(n, px) > m) { out.push(c); c = q; } else c = n; } out.push(c); return out; };
+    const w = SPLIT.of(t); if (plain(t, px) <= max || w.length < 2) return [t]; const row = m => { const out = []; let c = ''; for (const q of w) { const n = c ? SPLIT.add(c, q) : q; if (c && plain(n, px) > m) { out.push(c); c = q; } else c = n; } out.push(c); return out; };
     const n = row(max).length; let m = max; while (m > .1 && row(m * .96).length === n) m *= .96; return row(m);
   }
-  const insideWords = b => MAP.inside(nameOf(b), b.note ? { wide: plain, rows: px => linesIn(b.note, px, 92 * em()) } : null, [18, 16, 14, 13, 12], em(), boldName);
+  const insideWords = b => MAP.inside(nameOf(b), b.note ? { wide: plain, rows: px => linesIn(tr(b.note), px, 92 * em()) } : null, [18, 16, 14, 13, 12], em(), boldName);
   let lay = null; const lays = new Map();   // lay: how the screen up now is laid out; lays: every one worked out so far
   const coinR = (i, n) => Math.min(CO.base, Math.sqrt(CO.share / n)) * (1 + (CO.biggest - 1) * (n > 1 ? 1 - i / (n - 1) : 1));   // as much of the circle together, however many; the first the biggest
-  const asLaid = (q, i) => ({ label: q.label, note: q.note, edge: q.edge, above: q.above, side: q.side, coin: !!q.coin && !q.alike, pick: q.pick, own: q.own, acts: q.acts, size: q.size === undefined ? Math.min(q.r, MAX_R) : q.size });
+  const asLaid = (q, i) => ({ label: q.label, raw: q.raw, name: q.name, note: q.note, edge: q.edge, above: q.above, side: q.side, coin: !!q.coin && !q.alike, pick: q.pick, own: q.own, acts: q.acts, size: q.size === undefined ? Math.min(q.r, MAX_R) : q.size });
   const SN = ST.signs;
   function signsIn(out, list, n) {   // each sign's place among those of the circles, in the list's own order: rows of three, or of two and two
     const rows = Math.ceil(n / SN.across), at = [], fall = out.fall, no = []; let j = 0, k = 0; for (const q of list) { no.push(q.acts ? -1 : j); if (!q.acts) { at.push(out.at[j++]); continue; } const each = Math.ceil(n / rows), row = Math.floor(k / each), m = Math.min(each, n - row * each), c = k - row * each; k++; at.push({ x: (c - (m - 1) / 2) * (m > 2 ? SN.x3 : SN.x2), y: SN.top + row * SN.row, r: SN.r }); } out.at = at; out.fall = (i, t) => no[i] < 0 ? null : fall(no[i], t);
   }
   function layFor(id, s, list) {
-    const title = s.eyes || !s.title ? '' : s.name || MENU.bottom_arc.pages[id], foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
+    const title = s.eyes || !s.title ? '' : s.name || tr(MENU.bottom_arc.pages[id]), foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
     const key = JSON.stringify([id, mapR(), k(), ...['edge_size', 'edge_deep', 'edge_gap', 'gap', 'size', 'attract', 'reach', 'hand'].map(getSet), capsOn(), title, foot, dots, s.clear, s.eyes && [h, worn], list.map(q => [q.label, q.acts ? '' : q.note, q.edge, q.size, q.above, q.side, q.acts])]); if (lays.has(key)) return lays.get(key);
     const signs = list.filter(q => q.acts), rests = signs.length ? list.filter(q => !q.acts) : list, coins = list.filter(q => q.coin), items = rests.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, coin: q.own, need: insideWords(q).least, least: (MENU.screens[id] || {}).least || ST.map.words_least, most: MAX_R * e });
     MAP.look(Object.fromEntries(['edge_deep', 'gap', 'size', 'attract', 'reach'].map(q => [q, getSet(q)])));
@@ -1051,7 +1061,7 @@
     };
     const out = MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : words, s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, (MENU.screens[id] || {}).cheeks); if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (q.side) out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - ST.side.peek + ST.side.r), y: 0, r: ST.side.r }; });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : signs.length ? over([]) : words([]); out.key = key;
-    out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [q.label], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); const n = q.note ? 13 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [q.note] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
+    out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [tr(q.label)], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); const n = q.note ? 13 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [tr(q.note)] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
     if (lays.size > 60) lays.delete(lays.keys().next().value); lays.set(key, out); return out;
   }
   function layPut() {   // where each circle of the screen up now belongs: b.sx, b.sy, b.sr
@@ -1172,15 +1182,16 @@
     const tap = early, way = film.run && film.run.to ? film.hvB : film.hvA, last = way && way.home ? null : way; Object.assign(hv, { id: stack[stack.length - 1], t: 0, at: last || null, a: last ? 1 : 0 }); if (last) Object.assign(hv, { x: last.x, y: last.y, r: last.r }); film = early = looks = null; restBalls(); him.p.px = look.x; him.p.py = look.y; if (!tap) return;
     const [a, c] = toWorld(...tap), b = Math.hypot(a - W / 2, c - H / 2) < D / 2 && balls.find(q => Math.hypot(a - q.x, c - q.y) < q.r); if (b) { b.at = a; press(b); }
   }
-  const sameName = (a, b) => a.join(' ').toLowerCase() === b.join(' ').toLowerCase();
+  const nameIn = b => SPLIT.row(SPLIT.of(nameIs(b)));   // in one row, in the same pieces as where it has more
+  const sameName = (a, b) => { const all = l => l.join(' ').toLowerCase().replace(/ ?\u200B/g, ''); return all(a) === all(b); };
   // each word's middle, from the middle of its circle, in letters' sizes; px: the letters, in radii of a circle of radius R; x, y: the middle of them all
   function eachWord(q, R, up) {
-    const sp = (x.font = '600 100' + SANS, x.measureText('a a').width - 2 * x.measureText('a').width) / 100, out = []; q.rows.forEach((t, i) => { const ws = t.split(' ').map(w => up ? w.toUpperCase() : w), l = ws.map(w => x.measureText(w).width / 100 + (up ? w.length * .64 / q.px : 0)), all = l.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let X = -all / 2; ws.forEach((w, j) => { out.push([w, X + l[j] / 2, (i - (q.rows.length - 1) / 2) * MAP.LINE]); X += l[j] + sp; }); });
+    const sp = (x.font = '600 100' + SANS, x.measureText('a a').width - 2 * x.measureText('a').width) / 100, out = []; q.rows.forEach((t, i) => { const ws = SPLIT.cut(t).map(w => up ? w.toUpperCase() : w), l = ws.map(w => x.measureText(w).width / 100 + (up ? w.length * .64 / q.px : 0)), gap = ws.map((w, j) => j && SPLIT.spaced(w) ? sp : 0), all = l.reduce((a, b) => a + b, 0) + gap.reduce((a, b) => a + b, 0), at = []; let X = -all / 2; SPLIT.order(ws).forEach((j, n) => { if (n) X += SPLIT.nospace ? gap[j] : sp; at[j] = [ws[j], X + l[j] / 2, (i - (q.rows.length - 1) / 2) * MAP.LINE]; X += l[j]; }); out.push(...at); });
     return { px: q.px * k() / R, x: q.x, y: q.y, at: out };
   }
   // words from one place, size and set of lines to another; the ones that go to a line of their own go up or down first, the ones that come onto one line go along first, so that they never cross
   function setWords(P, N, cx, cy, G, X, Y, u, ink) {
-    const { soft, lerp } = MAP, Q = N || P, px = lerp(P.px, Q.px, u) * G, first = soft(u * 2), then = soft(u * 1.6 - .6), joins = P.at[P.at.length - 1][2] > Q.at[Q.at.length - 1][2], along = joins ? first : then, down = joins ? then : first; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; caps(false); x.font = '600 100' + SANS;
+    if (N && N.at.length !== P.at.length) P = N; const { soft, lerp } = MAP, Q = N || P, px = lerp(P.px, Q.px, u) * G, first = soft(u * 2), then = soft(u * 1.6 - .6), joins = P.at[P.at.length - 1][2] > Q.at[Q.at.length - 1][2], along = joins ? first : then, down = joins ? then : first; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; caps(false); x.font = '600 100' + SANS;
     P.at.forEach(([w, wx, wy], i) => { x.save(); x.translate(cx + X * G + lerp(wx, Q.at[i][1], along) * px, cy + Y * G + lerp(wy, Q.at[i][2], down) * px); x.scale(px / 100, px / 100); x.fillText(w, 0, 0); x.restore(); });
   }
   const blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : '#' + hx(a).map((v, i) => hex2(v + (hx(b)[i] - v) * t)).join('');
@@ -1214,7 +1225,7 @@
         if (pic) x.drawImage(pic, cx - G, cy - G, 2 * G, 2 * G); else { drawInside(cx, cy, G, 1, [], true); if (T && !cur.eyes) { x.globalAlpha = 1; setRows(T, cx, cy, G, ink); } } x.globalAlpha = 1; drawBalls(cx, cy, G, pic ? L.filter(b => b.rim) : L); x.restore();
       } else {
         const bx = lerp(S.x, 0, g), by = lerp(S.y, 0, g), gone = 1 - soft(g / .7), show = soft((z - WAY.edge) / (1 - WAY.edge)), e2 = (z - WAY.drop) / (1 - WAY.drop);
-        if (f.below) { if (T) setWords(eachWord({ px: ARC.word_px, rows: [f.door ? f.door.label : T.rows.join(' ')], x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.topA + (1 - ST.bottom_arc.top) / 2, T.y, g), g, ink); }
+        if (f.below) { if (T) setWords(eachWord({ px: ARC.word_px, rows: [f.door ? nameIn(f.door) : T.rows.join(' ')], x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.topA + (1 - ST.bottom_arc.top) / 2, T.y, g), g, ink); }
         else if (f.glide) { setWords(eachWord(S0, G, capsOn()), eachWord(T, G), cx, cy, G, bx + lerp(S0.x, T.x, g), by + lerp(S0.y, T.y, g), g, ink); if (S0.notes && S0.notes.length && gone > 0) noteOn(S0, cx + bx * G, cy + by * G, G, ink, gone); }
         else if (f.door && gone > 0) { const b = f.door; on(f.A, () => { const h = lerp(1, 1.35, g), [u, w] = [b.fx === undefined ? b.x : b.fx, b.fy === undefined ? b.y : b.fy]; x.save(); x.globalAlpha *= gone; x.translate(cx + bx * G, cy + by * G); x.scale(h, h); x.translate(-u, -w); b.x = u; b.y = w; if (b.icon) face(b, b.r, ink); else label(b, b.r, ink); x.restore(); }); }
         if (!cur.map) { if (pic && show > 0) { x.save(); x.globalAlpha *= f.late === undefined ? show : soft((z - f.late) / (1 - f.late)); x.drawImage(pic, cx - G, cy - G, 2 * G, 2 * G); drawBalls(cx, cy, G, L.filter(b => b.rim), x.globalAlpha); x.restore(); } }
@@ -1277,7 +1288,7 @@
     if (fines.size > 200) fines.clear(); fines.set(key, [c, a]); return [c, a];
   }
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
-  function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
+  function wrap(t, max) { const w = SPLIT.of(t), out = []; let c = ''; for (const s of w) { const n = c ? SPLIT.add(c, s) : s; if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
   // v1.0.327: a line that fits stays one line; one that doesn't is split into lines of about equal length
   /* The rows of a text, all about as long and clear of the rounded edge (js/circle-rows.js): y, the middle of the first one on the canvas; lh, from one to the next; px, the size of its letters */
   const ROWS = window.CIRCLE_ROWS, highOf = px => .38 * px * k(), rowsAt = (t, y, lh, px, most) => ROWS.of(x, t, { y: y - H / 2, lh, R: Dto / 2, high: highOf(px), most }), even = (t, most) => ROWS.of(x, t, { y: 0, lh: 0, R: 1e6, high: 0, most });
@@ -1293,8 +1304,8 @@
   const fieldTop = f => { const y = H / 2 + f.y * Dto / 2; return f.y < 0 ? Math.max(y, headOf().end + 9 * k()) : y; };   // a box to type in stands under the text over it
   function balance(t, max) {
     if (x.measureText(t).width <= max) return [t];
-    const w = t.split(/\s+/), n = wrap(t, max).length, target = x.measureText(t).width / n, out = []; let c = '';
-    for (const s of w) { const nx = (c + ' ' + s).trim(), wd = x.measureText(nx).width; if (c && (wd > max || (wd > target * 1.04 && out.length < n - 1))) { out.push(c); c = s; } else c = nx; }
+    const w = SPLIT.of(t), n = wrap(t, max).length, target = x.measureText(t).width / n, out = []; let c = '';
+    for (const s of w) { const nx = c ? SPLIT.add(c, s) : s, wd = x.measureText(nx).width; if (c && (wd > max || (wd > target * 1.04 && out.length < n - 1))) { out.push(c); c = s; } else c = nx; }
     if (c) out.push(c); return out;
   }
   // v1.0.327: two eyes at the top of the first screen, looking up to the left
@@ -1351,10 +1362,11 @@
   const CK = window.SHARED_STYLES.checks, roll = { y: 0, v: 0, held: false };
   const rollMax = () => Math.max(0, Math.ceil(cur.checks.length / CK.cols) - CK.show) * CK.row * D / 2;
   function checkAt(i) { const R = D / 2, row = Math.floor(i / CK.cols), col = i % CK.cols; return { x: W / 2 + CK.x[col] * R, y: H / 2 + (CK.y + row * CK.row) * R - roll.y, w: (col + 1 < CK.cols ? CK.x[col + 1] - CK.x[col] : -CK.x[0] - CK.x[col]) * R, h: CK.row * R }; }
+  const across = a => LANG.rtl ? W - a : a;   // from the right the boxes stand at the right of their words
   const checkSeen = q => q.y > H / 2 + (ARC.top + .03) * D / 2 ? 0 : Math.max(0, Math.min(1, 1.6 + (q.y - H / 2 - CK.y * D / 2) / (q.h * .6)));   // a row fades out before it reaches him
   function checkFlip(c) {
     const on = getSet(c.key) !== 1; if (on && c.group) for (const q of cur.checks) if (q !== c && q.group === c.group) putSet(q.key, 0); putSet(c.key, on ? 1 : 0);   // of a group only one at a time
-    faceKeep(); paintHits(); say(c.label + (on ? ' on' : ' off'));
+    faceKeep(); paintHits(); say(LANG(on ? '{name} on' : '{name} off', { name: tr(c.label) }));
   }
   function rollStep() {   // glides on after a finger, and comes back from past either end
     if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
@@ -1362,15 +1374,15 @@
   function drawChecks(INK) {
     rollStep(); const [page] = pairOf(tints[stack.length - 1]), b = CK.box * k(), a0 = x.globalAlpha; x.save(); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.clip(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
     cur.checks.forEach((c, i) => { const q = checkAt(i), on = getSet(c.key) === 1, seen = checkSeen(q); if (!seen || q.y - b > H / 2 + D / 2) return; x.globalAlpha = a0 * seen;
-      x.beginPath(); x.roundRect(q.x, q.y - b / 2, b, b, CK.radius * k()); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * k(); x.stroke();
-      if (on) { x.fill(); x.beginPath(); CK.mark.forEach(([u, v], j) => x[j ? 'lineTo' : 'moveTo'](q.x + b / 2 + u * b, q.y + v * b)); x.strokeStyle = page; x.lineWidth = CK.line * 1.25 * k(); x.stroke(); }
-      if (atCheck === i + 1) { x.beginPath(); x.roundRect(q.x - 6 * k(), q.y - b / 2 - 6 * k(), q.w - 6 * k(), b + 12 * k(), 10 * k()); x.strokeStyle = INK; x.lineWidth = 2 * k(); x.stroke(); }
-      x.fillStyle = INK; x.font = font('500', CK.label_px); x.fillText(c.label, q.x + b + CK.gap * k(), q.y); }); x.restore();
+      const X = LANG.rtl ? across(q.x) - b : q.x; x.beginPath(); x.roundRect(X, q.y - b / 2, b, b, CK.radius * k()); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * k(); x.stroke();
+      if (on) { x.fill(); x.beginPath(); CK.mark.forEach(([u, v], j) => x[j ? 'lineTo' : 'moveTo'](X + b / 2 + u * b, q.y + v * b)); x.strokeStyle = page; x.lineWidth = CK.line * 1.25 * k(); x.stroke(); }
+      if (atCheck === i + 1) { x.beginPath(); x.roundRect(LANG.rtl ? across(q.x + q.w - 12 * k()) : q.x - 6 * k(), q.y - b / 2 - 6 * k(), q.w - 6 * k(), b + 12 * k(), 10 * k()); x.strokeStyle = INK; x.lineWidth = 2 * k(); x.stroke(); }
+      x.fillStyle = INK; x.font = font('500', CK.label_px); { const t = tr(c.label); if (LANG.rtl) x.textAlign = 'right'; snug(t, CK.label_px, q.w - b - (CK.gap + 6) * k(), '500'); x.fillText(t, across(q.x + b + CK.gap * k()), q.y); } }); x.restore();
   }
   let atCheck = 0;
   const checkShow = i => { atCheck = i + 1; const q = checkAt(i), R = D / 2, y = q.y + roll.y - H / 2 - CK.y * R; roll.v = 0; roll.y = Math.max(0, Math.min(rollMax(), Math.min(Math.max(roll.y, y - (CK.show - 1) * CK.row * R), y))); };   // with a keyboard: the box in turn comes into sight
   const grabCheck = (a, c) => {
-    if (Math.hypot(a - W / 2, c - H / 2) > D / 2 || c > H / 2 + ARC.top * D / 2) return null; const i = cur.checks.findIndex((_, j) => { const q = checkAt(j); return checkSeen(q) > .5 && a > q.x - 10 * k() && a < q.x + q.w - 6 * k() && Math.abs(c - q.y) < q.h / 2; });
+    if (Math.hypot(a - W / 2, c - H / 2) > D / 2 || c > H / 2 + ARC.top * D / 2) return null; const X = across(a), i = cur.checks.findIndex((_, j) => { const q = checkAt(j); return checkSeen(q) > .5 && X > q.x - 10 * k() && X < q.x + q.w - 6 * k() && Math.abs(c - q.y) < q.h / 2; });
     const h = [[performance.now(), c]], from = roll.y, moving = Math.abs(roll.v) > 40; let y0 = c; roll.held = true; roll.v = 0; let on = false;
     return { move(d, e) { const n = performance.now(); h.push([n, e]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); if (!on) { if (Math.abs(e - y0) < 9) return; on = true; y0 = e; } const m = rollMax(), y = from - (e - y0); roll.y = y < 0 ? y * .3 : y > m ? m + (y - m) * .3 : y; },
       up(d, e, lost) { roll.held = false; if (!on) { if (!lost && !moving && i >= 0) checkFlip(cur.checks[i]); return; } roll.v = rollMax() ? -(e - h[0][1]) / Math.max(16, performance.now() - h[0][0]) * 1000 : 0; } };
@@ -1477,7 +1489,7 @@
   }
   const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
-  const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
+  const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on && !SPLIT.joined ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
   // What lies over the round screen: the dark when it dims, only on the screen itself, the switch of the show, and the case round it all (shared/styles.js case)
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
@@ -1552,7 +1564,7 @@
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
   const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
-  const copyWords = list => act('Copy', 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say('Copied'); tick('Copy', CW.sign('check')); });
+  const copyWords = list => act('Copy', 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG('Copied')); tick('Copy', CW.sign('check')); });
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
@@ -1569,11 +1581,15 @@
     const [paper, ink] = pairOf(tints[stack.length - 1]), u = b.r / SN.r / 188, press = givesWay(b), on = b.on ? +!!b.on() : b.acts === 'switch' || b.acts === 'pick' ? b.toggle ? getSet(b.toggle.key) : getSet(b.pick.key) : 0;
     if (b.seen === undefined || calm) b.seen = on; else b.seen += (on - b.seen) * Math.min(1, lastDt * 14); if (Math.abs(b.seen - on) < .004) b.seen = on; x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
     if (b.acts === 'switch') { const [w, h] = SN.switch, r = h / 2 - 3, go = b.seen, long = 1 + .35 * Math.sin(Math.PI * Math.max(0, Math.min(1, go))); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.globalAlpha = seen * (.25 + .75 * go); x.fill(); x.globalAlpha = seen; x.beginPath(); x.ellipse(-w / 2 + 3 + r + (w - 6 - 2 * r) * go, 0, r * long, r, 0, 0, 7); x.fillStyle = go > .5 ? paper : ink; x.fill(); }
-    else if (b.acts === 'pick') { if (pickOff(b.pick)) x.globalAlpha = seen * SN.off; const n = b.pick.names, st = PK.in_marble.step * k() / u; x.beginPath(); x.arc((b.seen - (n.length - 1) / 2) * st, 0, SN.pick_r, 0, 7); x.fill(); n.forEach((t, i) => { x.fillStyle = Math.abs(i - b.seen) < .5 ? paper : ink; x.font = '600 ' + (n.length > 3 || t.length > 2 ? 11 : 13) + SANS; x.fillText(t, (i - (n.length - 1) / 2) * st, .5); }); }
-    else if (b.acts === 'step') { x.font = '600 ' + SN.step_px + SANS; x.fillText(b.note, 0, 0); }
+    else if (b.acts === 'pick') { if (pickOff(b.pick)) x.globalAlpha = seen * SN.off; const n = b.pick.names, st = PK.in_marble.step * k() / u; x.beginPath(); x.arc((b.seen - (n.length - 1) / 2) * st, 0, SN.pick_r, 0, 7); x.fill(); n.forEach((q, i) => { const t = tr(q); x.fillStyle = Math.abs(i - b.seen) < .5 ? paper : ink; x.font = '600 ' + (n.length > 3 || t.length > 2 ? 11 : 13) + SANS; if (LANG.now !== 'en' && x.measureText(t).width > st - 2) x.font = '600 ' + Math.max(7, 11 * (st - 2) / x.measureText(t).width) + SANS; x.fillText(t, (i - (n.length - 1) / 2) * st, .5); }); }
+    else if (b.acts === 'step') { x.font = '600 ' + SN.step_px + SANS; x.fillText(tr(b.note), 0, 0); }
     else if (b.icon) CW.drawIcon(x, b.icon, 0, 0, SN.icon, ink);
     else if (b.sign) { x.scale(SN.sign / u, SN.sign / u); modeSign(0, -MI.down_px * k(), ink, 1); }
-    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, 0, SN.name_y * 188 * u); caps(false); x.restore();
+    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); signName(nameOf(b), u, b); caps(false); x.restore();
+  }
+  function signName(t, u, b) {   // a longer one, in another language, stands on two rows, or a little smaller; signs that stand closer together leave less room
+    const y = SN.name_y * 188 * u, next = Math.min(SN.x3 * 188 * u, ...balls.filter(q => q.acts && q !== b && Math.abs(q.y - b.y) < b.r).map(q => Math.abs(q.x - b.x))), room = next * .94; if (LANG.now === 'en' || x.measureText(t).width <= room) { x.fillText(t, 0, y); return; }
+    const l = wrap(t, room), w = Math.max(...l.map(q => x.measureText(q).width)), px = SN.name_px * Math.min(1, room / w, 2.2 / l.length), up = Math.min(.03 * 188, (l.length - 1) * px * .5) * u; x.font = '600 ' + px * u + SANS; l.forEach((q, i) => x.fillText(q, 0, y - up + i * px * 1.12 * u));
   }
   function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;
@@ -1617,7 +1633,7 @@
     if (cur.map) { sayOn(b, ink); return; }
     if (b.peeks) { const R = D / 2, X = (b.x - W / 2) / R, Y = (b.y - H / 2) / R, key = b.label + r; if (!b.peekSays || b.peekSays.key !== key) { const w = MAP.within(nameOf(b), [15, 14, 13, 12, 11], em(), boldName, X, Y, b.r / R); b.peekSays = { ...w, key, x: w.x - X, y: w.y - Y }; } setRows(b.peekSays, b.x, b.y, R, ink, true); return; }   // one that peeks in beside a page's own things: its words are in the part of it that shows
     const px = b.px ? b.px : b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('600', px); caps(capsOn());
-    const L = wrap(nameOf(b), r * 1.5), lh = px * 1.2 * k(), lab = x.font; x.font = font('400', 12); const N = !b.note ? [] : x.measureText(b.note).width > r * 1.7 ? wrap(b.note, r * 1.6) : [b.note], nh = 14 * k(), a0 = x.globalAlpha; x.font = lab;   /* a note too wide for its marble takes more lines */ const y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
+    const L = wrap(nameOf(b), r * 1.5), lh = px * 1.2 * k(), lab = x.font; x.font = font('400', 12); const note = tr(b.note), N = !note ? [] : x.measureText(note).width > r * 1.7 ? wrap(note, r * 1.6) : [note], nh = 14 * k(), a0 = x.globalAlpha; x.font = lab;   /* a note too wide for its marble takes more lines */ const y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
     x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); caps(false);
     if (b.note) { x.font = font('400', 12); const [c, much] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a0 * much; N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); x.globalAlpha = a0; }
   }
@@ -1641,7 +1657,7 @@
       if (cur.tick && !film) cur.tick(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw); QK.step(raw); MW.step();
       if (pendingScan !== false) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
-    placeCam();
+    placeCam(); LG.show(stack.length === 1 && !txt() && !film && !opening && !first && intro >= 1 && !play);
     draw();
     nameStep(raw); MV.step(raw); if (!lock) stayLit();
     glassOver();
@@ -1790,7 +1806,7 @@
   // v1.0.372: if the circle view ever fails to start, it says so, in the console and over the whole page
   function failed(where, e) {
     try { console.error('Circle view failed (' + where + ')', e); } catch (er) {}
-    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:12vw;text-align:center;background:#1C2840;color:#C8D3EA;font:500 18px/1.5 system-ui,sans-serif'; n.textContent = 'Jonemo could not start (' + where + ': ' + ((e && e.message) || e) + '). Reload to try again.'; document.body.append(n); } } catch (er) {}
+    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:12vw;text-align:center;background:#1C2840;color:#C8D3EA;font:500 18px/1.5 system-ui,sans-serif'; n.textContent = LANG('Jonemo could not start ({why}). Reload to try again.', { why: where + ': ' + ((e && e.message) || e) }); document.body.append(n); } } catch (er) {}
   }
   function start() {
     if (!$('a_go') || !$('a_txt')) return;

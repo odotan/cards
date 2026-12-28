@@ -4,7 +4,7 @@ html.cz_on, html.cz_on body { background: var(--cz_back, #C8D3EA) !important; }
 #cz_app { position: fixed; inset: 0; z-index: 800; background: #C8D3EA; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-family: Inter, -apple-system, system-ui, sans-serif; }
 html.cz_framed.cz_on, html.cz_framed.cz_on body { background: none !important; }
 html.cz_framed.cz_on body > :not(#cz_app) { visibility: hidden; }
-html.cz_framed #cz_ver { display: none; }   /* in a frame on another page: no version number on it */
+html.cz_framed :is(#cz_ver, #cz_lang) { display: none; }   /* in a frame on another page: no version number on it */
 #cz_app.cz_off { display: none; }
 #cz_app canvas { position: absolute; inset: 0; display: block; }
 html.cz_on, html.cz_on body { overflow: hidden; }
@@ -63,6 +63,11 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 
 /* v1.0.363: the version in the bottom right corner, inside the safe area, readable on any colour */
 #cz_ver { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; pointer-events: none; font: 600 12px/1 Inter, -apple-system, system-ui, sans-serif; color: #1C2840; background: #C8D3EA; border: 1px solid #1C284033; border-radius: 9px; padding: 4px 7px; letter-spacing: .02em; }
+/* the globe in the other corner, before there is a wallet: it opens Language (js/circle-language.js) */
+#cz_lang { position: absolute; left: calc(2px + env(safe-area-inset-left, 0px)); bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 44px; height: 44px; padding: 9px; border: 0; border-radius: 50%; background: transparent; color: var(--cz_ink, #1C2840); cursor: pointer; }
+#cz_lang svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+#cz_lang[hidden] { display: none; }
+#cz_lang:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 #cz_ver.cz_new { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* v1.1.377: the scan window is only the round camera view: no square, no text, no buttons over it.
    The outline still lights up round a code when it is found. */
@@ -96,5 +101,5 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 /* The bar under the circle that moves it lower or higher (js/circle-place.js). While it moves, all that belongs to the circle is shown that much lower */
 #cz_place { position: absolute; z-index: 5; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; cursor: ns-resize; outline-offset: -4px; }
 #cz_place div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; }
-#cz_app.cz_moving > :not(#cz_ver):not(#cz_size) { translate: 0 var(--cz_by, 0px); }
-#cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */
+#cz_app.cz_moving > :not(#cz_ver):not(#cz_lang):not(#cz_size) { translate: 0 var(--cz_by, 0px); }
+#cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_lang):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */

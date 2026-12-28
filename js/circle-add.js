@@ -17,16 +17,16 @@
   const which = () => apple ? (/CriOS/.test(U) ? 'chrome' : /FxiOS|EdgiOS|OPT\/|DuckDuckGo|FBAN|FBAV|Instagram|Line\//.test(U) || !/Safari\//.test(U) ? 'other' : 'safari') : android ? 'android' : '';
   window.CIRCLE_ADD = function (api) {
     const T = window.SHARED_STYLES.add_steps, can = () => !there() && !!(ask || which()), name = () => api.menuLabel('home_screen');
-    async function put() { if (!ask) return api.go('home_screen', name()); const q = ask; ask = null; q.prompt(); const c = await q.userChoice.catch(() => null); if (c && c.outcome === 'accepted') { done = true; api.said('Jonemo is on your home screen'); api.back(); } else api.redraw(); }
+    async function put() { if (!ask) return api.go('home_screen', name()); const q = ask; ask = null; q.prompt(); const c = await q.userChoice.catch(() => null); if (c && c.outcome === 'accepted') { done = true; api.said(LANG('Jonemo is on your home screen')); api.back(); } else api.redraw(); }
     function paint(x, cx, cy, R) {
-      const k = api.k(), px = T.text_px * k, line = px * T.line, sign = T.sign_px * k, gap = T.gap_px * k, w = Math.min(T.width * R, 2 * api.edge() - 40), tw = w - sign - T.beside_px * k, ink = api.theme().ink; x.save(); x.font = api.font('500', T.text_px); x.textAlign = 'left'; x.textBaseline = 'middle';
-      const rows = STEPS[which() || 'safari'].map(([s, t]) => { const l = api.even(t, tw); return { s, l, h: Math.max(sign, l.length * line) }; }), all = rows.reduce((n, r) => n + r.h, 0) + gap * (rows.length - 1); let y = cy + T.middle * R - all / 2;
+      const k = api.k(), px = T.text_px * k, line = px * T.line, sign = T.sign_px * k, gap = T.gap_px * k, w = Math.min(T.width * R, 2 * api.edge() - 40), tw = w - sign - T.beside_px * k, ink = api.theme().ink; x.save(); x.font = api.font('500', T.text_px); x.textAlign = LANG.rtl ? 'right' : 'left'; x.textBaseline = 'middle';
+      const rows = STEPS[which() || 'safari'].map(([s, t]) => { const l = api.even(LANG(t), tw); return { s, l, h: Math.max(sign, l.length * line) }; }), all = rows.reduce((n, r) => n + r.h, 0) + gap * (rows.length - 1); let y = cy + T.middle * R - all / 2;
       for (const r of rows) {
-        const m = y + r.h / 2; x.save(); x.translate(cx - w / 2, m - sign / 2); x.scale(sign / 24, sign / 24); x.strokeStyle = ink; x.lineCap = x.lineJoin = 'round'; x.lineWidth = /^(more|menu)$/.test(r.s) ? 3.4 : 1.7; x.stroke(new Path2D(SIGN[r.s])); x.restore();
-        x.fillStyle = ink; r.l.forEach((t, i) => x.fillText(t, cx - w / 2 + sign + T.beside_px * k, m + (i - (r.l.length - 1) / 2) * line)); y += r.h + gap;
+        const m = y + r.h / 2, to = LANG.rtl ? -1 : 1; x.save(); x.translate(cx - to * w / 2 - (to < 0 ? sign : 0), m - sign / 2); x.scale(sign / 24, sign / 24); x.strokeStyle = ink; x.lineCap = x.lineJoin = 'round'; x.lineWidth = /^(more|menu)$/.test(r.s) ? 3.4 : 1.7; x.stroke(new Path2D(SIGN[r.s])); x.restore();
+        x.fillStyle = ink; r.l.forEach((t, i) => x.fillText(t, cx + to * (sign + T.beside_px * k - w / 2), m + (i - (r.l.length - 1) / 2) * line)); y += r.h + gap;
       }
       x.restore();
     }
-    return { can, item: { act: put, get acts() { return ask ? 'sign' : undefined; }, get icon() { return ask ? api.sign('add') : undefined; } }, screens: { home_screen: () => { setTimeout(() => api.said(STEPS[which() || 'safari'].map(q => q[1]).join(' ')), 500); return { zoom: 1.6, title: name().toUpperCase(), paint, balls: [] }; } } };
+    return { can, item: { act: put, get acts() { return ask ? 'sign' : undefined; }, get icon() { return ask ? api.sign('add') : undefined; } }, screens: { home_screen: () => { setTimeout(() => api.said(STEPS[which() || 'safari'].map(q => LANG(q[1])).join(' ')), 500); return { zoom: 1.6, title: name().toUpperCase(), paint, balls: [] }; } } };
   };
 })();

@@ -4,7 +4,7 @@
    js/circle.js calls window.CIRCLE_EXTRAS(api) once. Plain script, no library. */
 window.CIRCLE_EXTRAS = function (api) {
   'use strict';
-  const ST = window.SHARED_STYLES, M = window.SHARED_MENU, TXT = M.screens, P = ST.popup, HOLD = ST.hold, MO = ST.motion, C = 180, TAU = Math.PI * 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const tr = window.WORDS.say, ST = window.SHARED_STYLES, M = window.SHARED_MENU, TXT = M.screens, P = ST.popup, HOLD = ST.hold, MO = ST.motion, C = 180, TAU = Math.PI * 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const click = () => window.CLICK.play();
 
   /* ---------- what the three share ---------- */
@@ -16,7 +16,7 @@ window.CIRCLE_EXTRAS = function (api) {
   function box(g, X, Y, w, h, r, color) { const [x, y, s] = at(X, Y); g.beginPath(); g.roundRect(x, y, w * s, h * s, r * s); g.fillStyle = color; g.fill(); }
   function disc(X, Y, r, color) { const [x, y, s] = at(X, Y); api.ball(x, y, r * s, color); }
   function popup(g, looking, back = ink(), pen = page()) {   // the page's two colors turned round; on the iPod's little screen, which is that already, turned round once more
-    const a = looking ? 1 : seen(P.shows_ms, P.fade_ms), t = M.bottom_arc.game_popup; if (a <= 0) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * a; g.font = api.font('500', P.px * 390 / 360);
+    const a = looking ? 1 : seen(P.shows_ms, P.fade_ms), t = tr(M.bottom_arc.game_popup); if (a <= 0) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * a; g.font = api.font('500', P.px * 390 / 360);
     const s = at(0, 0)[2], w = g.measureText(t).width / s + 2 * P.pad[0], h = P.px * 1.1 + 2 * P.pad[1]; box(g, C - w / 2, C + P.y - h / 2, w, h, Math.min(P.r, h / 2), back); write(g, t, C, C + P.y, P.px, pen); g.globalAlpha = a0;
   }
   /* A finger that stays where it came down for HOLD.ms leaves the page. on: what the page does with a finger; still(): the page's own word on whether it is one that rests */
@@ -26,7 +26,7 @@ window.CIRCLE_EXTRAS = function (api) {
     return { move(q, w) { const [x, y] = from(q, w); f.far = Math.max(f.far, Math.abs(x - f.X) + Math.abs(y - f.Y)); on.move(x, y, f); }, up(q, w, lost) { if (held === f) held = null; const [x, y] = from(q, w); on.up(x, y, lost, f, performance.now() - f.t); } };
   }
   const holds = () => { if (held && !held.on.busy(held) && held.far <= HOLD.px && performance.now() - held.t >= HOLD.ms) { held.on.gone && held.on.gone(); leave(); return true; } return false; };
-  const out = () => ({ label: 'Back to ' + M.bottom_arc.pages.extras, act: leave });   // for a keyboard or a screen reader
+  const out = () => ({ label: LANG('Back to {page}', { page: tr(M.bottom_arc.pages.extras) }), act: leave });   // for a keyboard or a screen reader
 
   /* ---------- Game: marbles in a bowl ----------
      Balls in the palette's colors fall at the pull set in the Simulator and bounce by its Bounce. A finger pushes them, a flick throws them; a tap on an empty spot adds one, a tap on a ball takes it away. */
@@ -100,7 +100,7 @@ window.CIRCLE_EXTRAS = function (api) {
       if (d > lim) { const nx = dx / d, ny = dy / d, vn = o.vx * nx + o.vy * ny; o.x = C + nx * lim; o.y = C + ny * lim; if (vn > 0) { o.vx -= 1.3 * vn * nx; o.vy -= 1.3 * vn * ny; } if (!blow) { o.vx *= .9; o.vy *= .9; } }
     });
   }
-  function lines(g, t, Y, px, max, color, wt) { const s = at(0, 0)[2]; g.font = api.font(wt, px * 390 / 360); const l = api.even(t, max * s); l.forEach((q, i) => write(g, q, C, Y + i * px * 1.25, px, color, wt)); return Y + l.length * px * 1.25; }
+  function lines(g, t, Y, px, max, color, wt) { const s = at(0, 0)[2]; g.font = api.font(wt, px * 390 / 360); const l = api.even(tr(t), max * s); l.forEach((q, i) => write(g, q, C, Y + i * px * 1.25, px, color, wt)); return Y + l.length * px * 1.25; }
   function singPaint(g, cx, cy, R, drop, looking) {
     const L = api.looks(), r = V.dr || S.dust_r, a0 = g.globalAlpha, I = ink();
     g.globalAlpha = a0 * S.dust_ink; if (!looking) V.dust.forEach((o, i) => { const [x, y, s] = at(o.x, o.y); g.beginPath(); g.arc(x, y, r * s, 0, TAU); g.fillStyle = L[i % L.length][0]; g.fill(); }); g.globalAlpha = a0;
@@ -122,7 +122,7 @@ window.CIRCLE_EXTRAS = function (api) {
     async function start() {
       if (state === 'ask' || state === 'on') return; const mine = ++ask, md = navigator.mediaDevices; state = 'ask'; if (!md || !md.getUserMedia) { state = 'none'; return; }
       session('play-and-record'); let s = null;
-      try { s = await md.getUserMedia({ video: false, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { if (mine === ask) { state = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'no' : 'none'; session('auto'); api.said(W[state].join(' ')); } return; }
+      try { s = await md.getUserMedia({ video: false, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { if (mine === ask) { state = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'no' : 'none'; session('auto'); api.said(W[state].map(tr).join(' ')); } return; }
       if (mine !== ask) { s.getTracks().forEach(t => t.stop()); return; }   // the page was left while the phone asked
       stream = s; s.getTracks()[0].onended = () => { if (stream === s) { stop(); state = 'tap'; } };
       try {
@@ -150,11 +150,11 @@ window.CIRCLE_EXTRAS = function (api) {
   /* ---------- iPod: the click wheel ----------
      A finger that slides round the ring goes down the list, faster turns go further; a tap in the middle chooses, a tap on MENU goes one list back, from the first one to Extras. Just menus: nothing plays. */
   const K = ST.click_wheel, I = TXT.ipod; const pod = { path: [], note: '' }, spin = { a: 0, d: 0, acc: 0, moved: 0, t: 0 };
-  const here = () => pod.path[pod.path.length - 1], items = l => l.items || Array.from({ length: l.count }, (q, i) => [l.each + ' ' + (i + 1)]), row = () => { const p = here(); return items(I.lists[p.id])[p.at]; };
+  const here = () => pod.path[pod.path.length - 1], items = l => l.items || Array.from({ length: l.count }, (q, i) => [LANG(l.each + ' {n}', { n: i + 1 })]), row = () => { const p = here(); return items(I.lists[p.id])[p.at]; };
   function podOpen() { pod.path = [{ id: 'top', at: 0 }]; pod.note = ''; }
-  function podStep(by) { const p = here(), n = cl(p.at + by, 0, items(I.lists[p.id]).length - 1); if (n === p.at) return; p.at = n; click(); api.said(row()[0]); }   // at the end of the list: no click, like the original
-  function podChoose() { const [t, to] = row(); click(); if (to) { pod.path.push({ id: to, at: 0 }); api.said(I.lists[to].title + ', ' + row()[0]); } else { pod.note = I.only.replace('{}', t); api.said(pod.note); } }
-  function podBack() { click(); if (pod.path.length > 1) { pod.path.pop(); pod.note = ''; api.said(row()[0]); } else leave(); }
+  function podStep(by) { const p = here(), n = cl(p.at + by, 0, items(I.lists[p.id]).length - 1); if (n === p.at) return; p.at = n; click(); api.said(tr(row()[0])); }   // at the end of the list: no click, like the original
+  function podChoose() { const [t, to] = row(); click(); if (to) { pod.path.push({ id: to, at: 0 }); api.said(tr(I.lists[to].title) + ', ' + tr(row()[0])); } else { pod.note = tr(I.only).replace('{}', tr(t)); api.said(pod.note); } }
+  function podBack() { click(); if (pod.path.length > 1) { pod.path.pop(); pod.note = ''; api.said(tr(row()[0])); } else leave(); }
   const polar = (X, Y) => [Math.atan2(Y - C, X - C) * 360 / TAU, Math.hypot(X - C, Y - C) / C];
   const podFinger = {
     down(X, Y) { const [a, d] = polar(X, Y); Object.assign(spin, { a, d, acc: 0, moved: 0, t: performance.now() }); }, busy: () => spin.moved > K.tap_deg,
@@ -166,13 +166,13 @@ window.CIRCLE_EXTRAS = function (api) {
   };
   function podPaint(g, cx, cy, R, drop, looking) {
     const ipen = ink(), paper = page(), [x0, y0, s] = at(C, C), r = K.screen / 2, top = C - r, spaced = 'letterSpacing' in g, sign = (X, f) => { g.save(); g.translate(...at(X, C).slice(0, 2)); g.scale(s, s); g.fillStyle = ipen; f(); g.restore(); };
-    if (spaced) g.letterSpacing = 2 * s + 'px'; write(g, I.menu, C, K.menu_y, 16, ipen, '600'); if (spaced) g.letterSpacing = '0px';
+    if (spaced && !WORDS.joined) g.letterSpacing = 2 * s + 'px'; write(g, tr(I.menu), C, K.menu_y, 16, ipen, '600'); if (spaced) g.letterSpacing = '0px';
     const skip = w => { g.beginPath(); g.moveTo(w * 4, 0); g.lineTo(-w * 6, -8); g.lineTo(-w * 6, 8); g.closePath(); g.fill(); g.fillRect(w > 0 ? 4 : -6.5, -8, 2.5, 16); };
     sign(K.sign_x, () => skip(-1)); sign(2 * C - K.sign_x, () => skip(1));
     g.save(); g.translate(...at(C, K.play_y).slice(0, 2)); g.scale(s, s); g.fillStyle = ipen; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-19, -10); g.lineTo(-19, 10); g.closePath(); g.fill(); g.fillRect(4, -9, 6.5, 18); g.fillRect(14, -9, 6.5, 18); g.restore();
     g.save(); g.beginPath(); g.arc(x0, y0, r * s, 0, TAU); g.fillStyle = ipen; g.fill(); g.clip();
-    const p = here(), l = I.lists[p.id], all = items(l), n = K.rows, from = Math.max(0, Math.min(p.at - 2, all.length - n)); write(g, l.title, C, top + K.title_y, 14, paper); box(g, C - r, top + K.line_y, 2 * r, 1, 0, blend(ipen, paper, .24));
-    for (let i = 0; i < n && from + i < all.length; i++) { const Y = top + K.row_y + i * K.row, on = from + i === p.at; if (on) box(g, C - K.row_w / 2, Y, K.row_w, K.row, 6, paper); write(g, all[from + i][0], C - K.row_w / 2 + 12, Y + K.row / 2, 14, on ? ipen : paper, '500', 'left'); }
+    const p = here(), l = I.lists[p.id], all = items(l), n = K.rows, from = Math.max(0, Math.min(p.at - 2, all.length - n)); write(g, tr(l.title), C, top + K.title_y, 14, paper); box(g, C - r, top + K.line_y, 2 * r, 1, 0, blend(ipen, paper, .24));
+    for (let i = 0; i < n && from + i < all.length; i++) { const Y = top + K.row_y + i * K.row, on = from + i === p.at; if (on) box(g, C - K.row_w / 2, Y, K.row_w, K.row, 6, paper); write(g, tr(all[from + i][0]), C + (LANG.rtl ? 1 : -1) * (K.row_w / 2 - 12), Y + K.row / 2, 14, on ? ipen : paper, '500', LANG.rtl ? 'right' : 'left'); }
     lines(g, pod.note || I.how, top + K.how_y, 12, 150, hexOf(blend(ipen, paper, .75)), '500'); g.restore(); popup(g, looking, paper, ipen);
   }
   addEventListener('keydown', e => { if (api.screen() !== 'ipod' || !api.up()) return; const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); podStep(d); } });

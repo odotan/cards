@@ -19,6 +19,6 @@ window.CIRCLE_WAKE = api => {
     step(dt) { if (held) L.stay(); if (!held || !held.swipes) up += -up * Math.min(1, dt * 14); go(all, L.offer ? 1 : 0, dt); },
     draw(x, cx, cy, R, ink, font) {   // font(weight, px)
       const a0 = x.globalAlpha, a = cl(all.k) * (1 - cl(up / A.swipe)); if (a < .02) return;
-      x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); x.globalAlpha = a0 * a; x.font = font('600', A.px); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(api.words.wake, 0, A.hint_y - A.lift * (1 - Math.exp(-up / A.lift))); x.restore();
+      x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); x.globalAlpha = a0 * a; x.font = font('600', A.px); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; x.fillText(window.WORDS.say(api.words.wake), 0, A.hint_y - A.lift * (1 - Math.exp(-up / A.lift))); x.restore();
     } };
 };

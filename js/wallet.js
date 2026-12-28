@@ -69,7 +69,7 @@ function parseAmount(text, decimals) {
   const t = String(text).trim().replace(/,/g, '');
   if (!/^\d*\.?\d*$/.test(t) || t === '' || t === '.') throw new Error('Type an amount like 0.0015');
   const [w, f = ''] = t.split('.');
-  if (f.length > decimals) throw new Error('Too many digits after the point (at most ' + decimals + ')');
+  if (f.length > decimals) throw fault('Too many digits after the point (at most {n})', { n: decimals });
   return BigInt((w || '0') + f.padEnd(decimals, '0'));
 }
 
@@ -105,7 +105,7 @@ function parseViewKey(text) {
     if (!COINS[id]) continue;   // a newer page may add coins this page doesn't know yet
     const key = HDKey.fromExtendedKey(b58c.encode(fromB32(data)));
     if (key.privateKey) throw new Error('This key can spend. Only a view-only key belongs on the online phone.');
-    if (key.depth !== 3) throw new Error('The ' + COINS[id].name + ' key is not an account key');
+    if (key.depth !== 3) throw fault('The {coin} key is not an account key', { coin: COINS[id].name });
     view.keys[id] = key;
   }
   if (!Object.keys(view.keys).length) throw new Error('No coins found in this view-only key');
@@ -151,6 +151,8 @@ async function ethRpc(coin, method, params) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // True when a request never reached the explorer at all (no internet, or the page isn't allowed to go online).
+/* What went wrong with a coin's name or a number in it: the message stays English, as other code looks at it, and js/words.js says it to the person in their own language */
+function fault(t, more) { const W = globalThis.window && window.WORDS; return W ? W.fault(t, more) : new Error(t.replace(/\{(\w+)\}/g, (all, k) => more[k])); }
 const isOffline = e => e instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(String(e && e.message));
 
 // Balance and use of one address: { balance (BigInt), used (has any transaction) }
@@ -238,7 +240,7 @@ function checkAddress(id, address) {
     return address;
   }
   try { return btc.OutScript.encode(btc.Address(coin.network).decode(address)); }
-  catch (e) { throw new Error('This is not a ' + coin.name + ' address'); }
+  catch (e) { throw fault('This is not a {coin} address', { coin: coin.name }); }
 }
 // Rough size of a payment in virtual bytes, to work out the fee.
 function vsize(coin, inputs, outputs) {
@@ -258,16 +260,16 @@ async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIn
   if (amount === 'max') {
     picked = pool; total = pool.reduce((s, u) => s + u.value, 0n);
     fee = vsize(coin, picked.length, 1) * feeRate; send = total - fee;
-    if (send < coin.dust) throw new Error('Not enough ' + coin.unit + ' to pay the network fee');
+    if (send < coin.dust) throw fault('Not enough {coin} to pay the network fee', { coin: coin.unit });
   } else {
     send = amount;
-    if (send < coin.dust) throw new Error('That amount is too small to send on ' + coin.name);
+    if (send < coin.dust) throw fault('That amount is too small to send on {coin}', { coin: coin.name });
     for (const u of pool) {
       picked.push(u); total += u.value;
       fee = vsize(coin, picked.length, 2) * feeRate;
       if (total >= send + fee) break;
     }
-    if (total < send + fee) throw new Error('Not enough ' + coin.unit + ': you have ' + formatAmount(total, coin.decimals) + ', and this needs ' + formatAmount(send + fee, coin.decimals) + ' with the fee');
+    if (total < send + fee) throw fault('Not enough {coin}: you have {had}, and this needs {needed} with the fee', { coin: coin.unit, had: formatAmount(total, coin.decimals), needed: formatAmount(send + fee, coin.decimals) });
     change = total - send - fee;
     if (change < coin.dust) { fee += change; change = 0n; }   // too small to keep: it goes to the fee
   }
@@ -297,8 +299,8 @@ async function buildEthPayment(view, { from, to, amount, speed = 'normal' }) {
   const prio = BigInt(tip) * (speed === 'fast' ? 2n : 1n) + 1n;
   const maxFee = base * 2n + prio, gas = 21000n;
   const value = amount === 'max' ? from.balance - gas * maxFee : amount;
-  if (value <= 0n) throw new Error('Not enough ETH to pay the network fee');
-  if (value + gas * maxFee > from.balance) throw new Error('Not enough ETH: this needs ' + formatAmount(value + gas * maxFee, 18) + ' ETH at most, with the fee');
+  if (value <= 0n) throw fault('Not enough {coin} to pay the network fee', { coin: 'ETH' });
+  if (value + gas * maxFee > from.balance) throw fault('Not enough ETH: this needs {needed} at most, with the fee', { needed: formatAmount(value + gas * maxFee, 18) + ' ETH' });
   const body = { i: from.index, chainId: coin.chainId, nonce: from.nonce, prio: prio.toString(), maxFee: maxFee.toString(), gas: gas.toString(), to, value: value.toString() };
   return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify(body))), fee: gas * maxFee, amount: value, change: 0n, inputs: 1 };
 }
@@ -324,12 +326,12 @@ function readPayment(text, master) {
   const p = String(text).trim().toUpperCase().split(':');
   if (p[0] !== 'CARDS' || p[1] !== 'SIGN1') throw new Error('This is not a payment to sign from Cards');
   const id = (p[2] || '').toLowerCase(), coin = COINS[id];
-  if (!coin) throw new Error('This page cannot sign ' + p[2] + ' yet');
+  if (!coin) throw fault('This page cannot sign {coin} yet', { coin: p[2] });
   const data = fromB32(p[3] || '');
   const warnings = [];
   if (coin.kind === 'account') {
     const b = JSON.parse(dec.decode(data));
-    if (b.chainId !== coin.chainId) throw new Error('This payment is for another Ethereum network (chain ' + b.chainId + ')');
+    if (b.chainId !== coin.chainId) throw fault('This payment is for another Ethereum network (chain {n})', { n: b.chainId });
     const key = master.derive(fullPath('eth', 0, b.i));
     const value = BigInt(b.value), fee = BigInt(b.gas) * BigInt(b.maxFee);
     checkAddress('eth', b.to);
@@ -341,15 +343,15 @@ function readPayment(text, master) {
   for (let i = 0; i < tx.inputsLength; i++) {
     const inp = tx.getInput(i);
     const mine = (inp.bip32Derivation || []).find(([pub, d]) => d.fingerprint === fp && keyAt(master, d.path, pub, id));
-    if (!mine) throw new Error('Coin ' + (i + 1) + ' in this payment does not belong to this seed');
+    if (!mine) throw fault('Coin {n} in this payment does not belong to this seed', { n: i + 1 });
     let amt;
     if (inp.witnessUtxo) amt = inp.witnessUtxo.amount;
     else if (inp.nonWitnessUtxo) {
       const prev = inp.nonWitnessUtxo;
       const prevId = hex.encode(sha256(sha256(btc.RawTx.encode({ ...prev, segwitFlag: false, witnesses: undefined }))).reverse());
-      if (prevId !== hex.encode(inp.txid)) throw new Error('Coin ' + (i + 1) + ' does not match the earlier transaction it comes from');
+      if (prevId !== hex.encode(inp.txid)) throw fault('Coin {n} does not match the earlier transaction it comes from', { n: i + 1 });
       amt = prev.outputs[inp.index].amount;
-    } else throw new Error('Coin ' + (i + 1) + ' has no amount');
+    } else throw fault('Coin {n} has no amount', { n: i + 1 });
     totalIn += amt;
   }
   const sends = []; let change = 0n, totalOut = 0n;
@@ -396,7 +398,7 @@ function signPayment(text, master) {
 function readSigned(text) {
   const p = String(text).trim().toUpperCase().split(':');
   if (p[0] !== 'CARDS' || p[1] !== 'TX1') throw new Error('This is not a signed payment from Cards');
-  const id = (p[2] || '').toLowerCase(); if (!COINS[id]) throw new Error('Unknown coin ' + p[2]);
+  const id = (p[2] || '').toLowerCase(); if (!COINS[id]) throw fault('Unknown coin {coin}', { coin: p[2] });
   const raw = fromB32(p[3] || '');
   if (COINS[id].kind === 'account') return { id, hex: '0x' + hex.encode(raw), txid: '0x' + hex.encode(keccak_256(raw)) };
   const tx = btc.Transaction.fromRaw(raw, { allowUnknownOutputs: true });

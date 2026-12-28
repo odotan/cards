@@ -6,9 +6,9 @@
      Today, 10:28     one of them: its wave, where a finger goes to a place in it, Play, Delete at one side, which asks first, and Save file at the other: a phone has no card to take out */
 window.CIRCLE_RECORDER = function (api) {
   'use strict';
-  const M = window.SHARED_MENU, SC = M.screens.recorder, T = { ...SC.words, ...SC.words_web }, ST = window.SHARED_STYLES, RS = ST.recorder, SD = ST.side, LOW = ST.bottom_arc.top, E = window.RECORDER, MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const M = window.SHARED_MENU, SC = M.screens.recorder, T = { ...SC.words, ...SC.words_web }, ST = window.SHARED_STYLES, RS = ST.recorder, SD = ST.side, LOW = ST.bottom_arc.top, E = window.RECORDER, tr = window.WORDS.say, MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   const px = v => v * 390 / 360, font = (w, v) => api.font(w, px(v)), two = v => String(v).padStart(2, '0'), long = s => { s = Math.floor(s); return s < 3600 ? Math.floor(s / 60) + ':' + two(s % 60) : Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); };
-  const time = w => { const t = new Date(w); return t.getHours() + ':' + two(t.getMinutes()); }, day = w => { const t = new Date(w); return t.toDateString() === new Date().toDateString() ? T.today : MONTHS[t.getMonth()] + ' ' + t.getDate(); };
+  const time = w => { const t = new Date(w); return t.getHours() + ':' + two(t.getMinutes()); }, day = w => { const t = new Date(w); return t.toDateString() === new Date().toDateString() ? tr(T.today) : LANG.now === 'en' ? MONTHS[t.getMonth()] + ' ' + t.getDate() : t.toLocaleDateString(LANG.local + '-u-nu-latn', { month: 'short', day: 'numeric' }); };
   const at = { saved: '', open: null, line: '', lineT: 0, room: 0, note: ['', '', ''], shown: false };   // open: the recording whose page is up; line: what is said for a moment in place of what stands there
   const tint = r => SC.tints[r.tint % SC.tints.length], pageOf = r => () => api.look(tint(r), false), red = r => tint(r) === 'Burgundy' ? 'Glacier' : 'Burgundy';
   const A0 = window.SHARED_STYLES.sign_at;
@@ -19,15 +19,15 @@ window.CIRCLE_RECORDER = function (api) {
     const a0 = g.globalAlpha; g.strokeStyle = api.theme().ink; g.lineWidth = WV.bar * R; g.lineCap = 'round';
     v.forEach((q, i) => { const X = cx + (i - (v.length - 1) / 2) * step * R, u = (i - (v.length - 1) / 2) * step, room = Math.sqrt(Math.max(0, WV.glass ** 2 - u * u)) - Math.abs(y), H = Math.max(.004, q / 255 * Math.min(h, Math.max(0, room))) * R; g.globalAlpha = a0 * (i < lit ? 1 : RS.whole.rest); g.beginPath(); g.moveTo(X, cy + y * R - H); g.lineTo(X, cy + y * R + H); g.stroke(); }); g.globalAlpha = a0;
   }
-  const put = (g, t, X, Y, f, ink) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = f; g.fillStyle = ink || api.theme().ink; g.fillText(t, X, Y); };
-  const says = (t, ms) => { at.line = t; at.lineT = performance.now() + (ms || RS.said_ms); if (t) api.said(t); };
+  const put = (g, t, X, Y, f, ink) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = f; g.fillStyle = ink || api.theme().ink; g.fillText(tr(t), X, Y); };
+  const says = (t, ms) => { at.line = t; at.lineT = performance.now() + (ms || RS.said_ms); if (t) api.said(tr(t)); };
 
   // ---------- Record ----------
   function note(why) { const w = { no_mic: ['care', T.no_mic, T.no_mic_say], not_made: ['care', T.not_made, T.not_made_say], no_room: ['care', T.no_room, T.no_room_say] }[why] || ['care', T.not_made, T.not_made_say]; at.note = w; }
   async function record() {
     if (E.on() || E.starting()) return; at.saved = ''; let r = null;
     try { r = await E.start({ onend: over, still: () => api.screen() === 'recorder' }); } catch (e) { if (api.screen() !== 'recorder') return; note(e.message); api.into('rec_note', SC.items[0].label); return; }
-    if (!r) return; at.room = 0; api.into('recording', SC.items[0].label); if (api.screen() !== 'recording') E.stop(); else api.said(T.recording);
+    if (!r) return; at.room = 0; api.into('recording', SC.items[0].label); if (api.screen() !== 'recording') E.stop(); else api.said(tr(T.recording));
   }
   function openAfter(r) { at.open = r; at.shown = false; E.ready(r); api.into('rec_one', T.stop); }
   function halt() { const r = E.stop(); if (r) openAfter(r); else api.back(); }
@@ -36,8 +36,8 @@ window.CIRCLE_RECORDER = function (api) {
   }
   function digits(g, t, cx, y, v) { g.font = font('500', v); const w = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)) * 1.02, c = g.measureText(':').width * 1.35, all = [...t].reduce((s, q) => s + (q === ':' ? c : w), 0); let X = cx - all / 2; for (const q of t) { const u = q === ':' ? c : w; put(g, q, X + u / 2, y, g.font); X += u; } }   // every number in a place of its own, so that nothing shivers
   function paintLive(g, cx, cy, R) {
-    const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? T.nearly + ': ' + (left >= 60 ? Math.floor(left / 60) + ' min left' : left + ' s left') : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
-    const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(T.recording).width;
+    const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? tr(T.nearly) + ': ' + (left >= 60 ? LANG('{n} min left', { n: Math.floor(left / 60) }) : LANG('{n} s left', { n: left })) : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
+    const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(tr(T.recording)).width;
     g.globalAlpha = a0 * (api.calm() ? 1 : .35 + .65 * (.5 + .5 * Math.cos(performance.now() / 1000 / RS.beat_s * 2 * Math.PI))); g.fillStyle = ink; g.beginPath(); g.arc(X - w / 2 - px(18) * api.k(), Y, px(8) * api.k(), 0, Math.PI * 2); g.fill(); g.globalAlpha = a0;
     digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); at.wave = fit(E.live(L.bars)); }
     bars(g, cx, cy, R, at.wave || Array(L.bars).fill(0), L.step, mix(L.y, L.ask_y), mix(L.h, L.ask_h), L.bars); if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', 14));
@@ -46,14 +46,14 @@ window.CIRCLE_RECORDER = function (api) {
   // ---------- Recordings: a page of them is a screen of its own, so that Back from the older ones comes to the newer ones ----------
   const pageId = p => p ? 'recordings_' + p : 'recordings', pageLook = p => () => api.look(p & 1 ? 'Lavender' : 'Glacier', true), some = p => E.list().slice(p * RS.a_page, (p + 1) * RS.a_page), sure = p => { const id = pageId(p); if (!S[id]) { S[id] = listed(p); M.bottom_arc.pages[id] = M.bottom_arc.pages.recordings; } api.add(S); return id; };
   const listed = p => () => {
-    const L = some(p); if (!L.length) return { zoom: 1.35, title: T.empty.toUpperCase(), sub: T.empty_say, mood: 'good', balls: [], live: E.version };
+    const L = some(p); if (!L.length) return { zoom: 1.35, title: tr(T.empty).toUpperCase(), sub: tr(T.empty_say), mood: 'good', balls: [], live: E.version };
     const balls = [], names = new Set(); if (E.list().length > (p + 1) * RS.a_page) balls.push({ label: T.older, edge: .8, r: 40, look: pageLook(p + 1), go: sure(p + 1) });
     for (const r of L) {
       let label = time(r.when); while (names.has(label)) label += '\u200b'; names.add(label);   // two of the same minute: the same to read, and still two
       const size = RS.least + RS.more * Math.max(0, Math.min(1, Math.log(r.samples / E.RATE / RS.from_s) / Math.log(RS.times)));
       balls.push({ label, note: day(r.when), own: true, r: size * Math.min(1.25, Math.sqrt(8 / Math.max(5, L.length))) * 195, look: pageOf(r), leads: r === at.open ? 'rec_one' : undefined, act: b => { at.open = r; at.shown = true; E.ready(r); for (const q of api.balls()) q.leads = q === b ? 'rec_one' : undefined; api.into('rec_one', b.label); } });
     }
-    return { map: true, title: T.list, balls, live: E.version };
+    return { map: true, title: tr(T.list), balls, live: E.version };
   };
 
   // ---------- one of them ----------
@@ -76,8 +76,8 @@ window.CIRCLE_RECORDER = function (api) {
   }
 
   const S = {
-    recorder: () => ({ map: true, title: SC.title, sub: at.saved, balls: api.menuBalls('recorder', { record: { act: record }, recordings: { go: 'recordings' } }), leave: () => { at.saved = ''; } }),
-    recording: () => ({ zoom: 1, title: '', full: true, paint: paintLive, tick: () => api.awake(), leave: () => { const r = E.stop(); if (r && r.samples >= .3 * E.RATE) at.saved = T.saved + ', ' + long(r.samples / E.RATE); },   // any way out: it stops, and what there is is kept
+    recorder: () => ({ map: true, title: tr(SC.title), sub: at.saved, balls: api.menuBalls('recorder', { record: { act: record }, recordings: { go: 'recordings' } }), leave: () => { at.saved = ''; } }),
+    recording: () => ({ zoom: 1, title: '', full: true, paint: paintLive, tick: () => api.awake(), leave: () => { const r = E.stop(); if (r && r.samples >= .3 * E.RATE) at.saved = tr(T.saved) + ', ' + long(r.samples / E.RATE); },   // any way out: it stops, and what there is is kept
       balls: [main(T.stop, RS.stop_r, () => api.look(E.now() ? tint(E.now()) : at.stopLook || 'Citrus', false), halt)] }),
     recordings: listed(0),
     rec_one: () => {
@@ -87,8 +87,8 @@ window.CIRCLE_RECORDER = function (api) {
         balls: [api.act(word(), E.playing() ? 'pause' : 'play', A0.record[0], toggle, { rf: RS.play_sign }), side(T.delete, false, () => api.look(red(r), true), { go: 'rec_sure' }), api.act(T.save_file, 'save', A0.record[1], save)] };
     },
     rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', 14)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
-    rec_note: () => ({ zoom: 1.35, title: at.note[1].toUpperCase(), sub: at.note[2], mood: at.note[0], balls: [] }),
+    rec_note: () => ({ zoom: 1.35, title: tr(at.note[1]).toUpperCase(), sub: tr(at.note[2]), mood: at.note[0], balls: [] }),
   };
   return { screens: S, load: () => { E.load(); }, busy: () => E.on() || E.playing(), count: () => E.list().length, wipe: () => E.wipe(), at,
-    too: () => { const n = E.list().length; return n ? ' ' + (n === 1 ? T.too_one : T.too.replace('N', n)) : ''; } };
+    too: () => { const n = E.list().length; return n ? ' ' + (n === 1 ? tr(T.too_one) : tr(T.too).replace('N', n)) : ''; } };
 };

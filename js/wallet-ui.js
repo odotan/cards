@@ -209,7 +209,7 @@
     /* v1.0.272: the lenses look like the iPhone Camera app's: small round buttons at the bottom with 0.5 and 1, the one
        in use larger with an x (1x). A switch button at the bottom right turns to the front camera and back. */
     const pick = el('div', 'w_cams'); pick.hidden = true;
-    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', 'Front camera');
+    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', LANG('Front camera'));
     flip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
       + '<path d="M8.5 7.5l1.2-2h4.6l1.2 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/>'
       + '<path d="M9 12.2a3 3 0 0 1 5.4-1.4M15 13.8a3 3 0 0 1-5.4 1.4"/><path d="M14.6 9.6v1.4h-1.4M9.4 16.4V15h1.4"/></svg>';
@@ -323,7 +323,7 @@
     return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
   }
 
-  const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or something here blocks this page from the network.' : e.message;
+  const { fault, why, list } = window.WORDS, netError = e => W().isOffline(e) ? LANG('Can\u2019t reach the network. This device is offline, or something here blocks this page from the network.') : why(e);
 
   // Makes the payment, unsigned, from this one address; the change comes back to it. 
   async function buildPayment(info, target, amt, speed) {
@@ -334,7 +334,7 @@
       return W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
     }
     const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
-    if (!list.length) throw new Error('This address has no ' + coin.unit + ' to send yet.');
+    if (!list.length) throw fault('This address has no {coin} to send yet.', { coin: coin.unit });
     const coins = list.map(u => ({ ...u, chain: 0, index: info.index }));
     return W().buildUtxoPayment(coin.id, view, { coins, to: target, amount: amt, feeRate: rates[speed], changeIndex: info.index, changeChain: 0 });   // change comes back to this same card
   }
@@ -374,7 +374,7 @@
   // What the payment does, read from the payment itself (not from what the form asked for).
   function summaryRows(r) {
     const rows = [];
-    r.sends.forEach((s, i) => { rows.push(['Pay', fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? 'To (' + (i + 1) + ')' : 'To', s.address, true]); });
+    r.sends.forEach((s, i) => { rows.push(['Pay', fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? LANG('To ({n})', { n: i + 1 }) : 'To', s.address, true]); });
     if (r.change > 0n) rows.push(['Back to this address', fmt(r.coin, r.change)]);
     rows.push([r.feeIsMax ? 'Network fee, at most' : 'Network fee', fmt(r.coin, r.fee)]);
     rows.push(['Total leaving', fmt(r.coin, r.total)]);
@@ -383,11 +383,11 @@
 
   // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
   function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
-    let s; try { s = W().readSigned(text); } catch (e) { throw new Error(/^(This|Unknown)/.test(e.message) ? e.message : 'That isn\u2019t a whole signed payment. Scan it again.'); }
-    if (s.id !== id) throw new Error('This signed payment is for ' + W().COINS[s.id].name + ', not ' + W().COINS[id].name + '.');
+    let s; try { s = W().readSigned(text); } catch (e) { throw /^(This|Unknown)/.test(e.message) ? e : new Error('That isn\u2019t a whole signed payment. Scan it again.'); }
+    if (s.id !== id) throw fault('This signed payment is for {coin}, not {other}.', { coin: W().COINS[s.id].name, other: W().COINS[id].name });
     W().checkSigned(built.text, text); return s;
   }
-  const unsignedRows = (coin, built, target) => [['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this address', fmt(coin, built.change)]] : []);
+  const unsignedRows = (coin, built, target) => [['Pay', fmt(coin, built.amount)], ['To', target, true], [coin.kind === 'account' ? 'Network fee, at most' : 'Network fee', fmt(coin, built.fee)]].concat(built.change ? [['Back to this address', fmt(coin, built.change)]] : []);
 
   /* ---------- the balance on each card (v1.0.274) ----------
      Nothing shows until the balance has been seen once. While online it is checked when the card appears and every
@@ -477,21 +477,21 @@
     { code: 'sha256sum -c RELEASE.sha256\npython3 -m http.server 8000' },
     { title: 'Then run your own copy', p: 'Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)' },
   ];
-  const vectorLines = v => [...(v.input ? ['Phrase: ' + v.input] : []), ...(v.order
-    ? ['Apparent, 24 words as written: ' + v.words, 'Apparent Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Order: ' + v.order, 'Actual, the same words in that order: ' + v.hiddenWords, 'Actual Bitcoin m/84\'/0\'/0\'/0/0: ' + v.hbtc]
-    : ['12 words: ' + v.words, 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth])];
+  const vectorLines = v => [...(v.input ? [LANG('Phrase') + ': ' + v.input] : []), ...(v.order
+    ? [LANG('Apparent, 24 words as written') + ': ' + v.words, LANG('Apparent Bitcoin') + ' m/84\'/0\'/0\'/0/0: ' + v.btc, LANG('Order') + ': ' + v.order, LANG('Actual, the same words in that order') + ': ' + v.hiddenWords, LANG('Actual Bitcoin') + ' m/84\'/0\'/0\'/0/0: ' + v.hbtc]
+    : [LANG('12 words') + ': ' + v.words, 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth])];
   let ran = false;
   async function checkVectors() {   // each vector's result goes to v.res, and v.bad when it differs
     if (ran || !window.HIU || !window.APP_COIN_ADDRESS) return; ran = true; const show = () => { for (const v of VECTORS) if (v.out) { v.out.textContent = v.res || ''; v.out.classList.toggle('w_bad', !!v.bad); } };
     for (const v of VECTORS) {
-      v.res = 'checking\u2026'; show();
+      v.res = LANG('checking\u2026'); show();
       try {
         const words = v.input ? await phraseWords(v.input, v.order ? 32 : 16) : v.words;
         let ok;
         if (v.order) { const hw = rearrange(words, v.order.split(' ').map(Number)); ok = words === v.words && hw === v.hiddenWords && HIU.validateMnemonic(hw, HIU.wordlist) && cardAddress('btc', words) === v.btc && cardAddress('btc', hw) === v.hbtc; }
         else ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
-        v.res = ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.'; v.bad = !ok;
-      } catch (e) { v.res = 'Couldn\u2019t check: ' + e.message; }
+        v.res = LANG(ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.'); v.bad = !ok;
+      } catch (e) { v.res = LANG('Couldn\u2019t check: {why}', { why: why(e) }); }
       show();
     }
   }
@@ -512,7 +512,7 @@
     return a.every((x, i) => x === i + 1) ? randomOrder(n) : a;
   }
   const hidden = { order: null, show: 'decoy', apparent: '', valid: false, cacheKey: '', last: '', expect: '', count: '' };
-  const numbersIn = text => String(text).trim().split(/[\s,]+/).filter(Boolean), listed = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const numbersIn = text => String(text).trim().split(/[\s,]+/).filter(Boolean);
   // an order as numbers in rows of eight, each in its own column, wherever one is shown or typed
   const ACROSS = 8;
   function tabbed(text) {
@@ -526,10 +526,13 @@
   }
   function parseOrder(text, n) {   // what is wrong with it is said by its numbers: which are there twice, which are missing
     const given = numbersIn(text), o = given.map(Number), bad = given.filter((q, i) => !Number.isInteger(o[i])), out = o.filter(q => Number.isInteger(q) && (q < 1 || q > n));
-    if (bad.length) throw new Error('Only numbers go here, and \u201C' + bad[0].slice(0, 12) + '\u201D isn\u2019t one.');
-    if (out.length) throw new Error('There is no ' + out[0] + ': the numbers go from 1 to ' + n + '.');
-    const twice = [...new Set(o.filter((q, i) => o.indexOf(q) !== i))], gone = Array.from({ length: n }, (q, i) => i + 1).filter(q => !o.includes(q)), some = a => a.length > 6 ? a.slice(0, 5).join(', ') + ' and ' + (a.length - 5) + ' more' : listed(a), are = a => a.length > 1 ? ' are' : ' is';
-    if (twice.length || gone.length) { const t = [twice.length ? some(twice) + are(twice) + ' there twice' : '', gone.length ? some(gone) + are(gone) + ' missing' : ''].filter(Boolean).join(', and '); throw new Error(t + '. Each number from 1 to ' + n + ' goes in once.'); }
+    if (bad.length) throw fault('Only numbers go here, and \u201C{typed}\u201D isn\u2019t one.', { typed: bad[0].slice(0, 12) });
+    if (out.length) throw fault('There is no {number}: the numbers go from 1 to {n}.', { number: out[0], n });
+    const twice = [...new Set(o.filter((q, i) => o.indexOf(q) !== i))], gone = Array.from({ length: n }, (q, i) => i + 1).filter(q => !o.includes(q)), some = (a, L) => a.length > 6 ? L('{words} and {n} more', { words: a.slice(0, 5).join(', '), n: a.length - 5 }) : list(a, L);
+    if (twice.length || gone.length) throw fault(L => {   // L: in which language
+      const t = [twice.length ? L(twice.length > 1 ? '{numbers} are there twice' : '{numbers} is there twice', { numbers: some(twice, L) }) : '', gone.length ? L(gone.length > 1 ? '{numbers} are missing' : '{numbers} is missing', { numbers: some(gone, L) }) : ''].filter(Boolean);
+      return L(t.length > 1 ? '{one}, and {other}. Each number from 1 to {n} goes in once.' : '{one}. Each number from 1 to {n} goes in once.', { one: t[0], other: t[1], n });
+    });
     if (o.every((x, i) => x === i + 1)) throw new Error('This order is the words as written, so the actual wallet would be the apparent one. Pick another order.');
     return o;
   }
@@ -547,7 +550,7 @@
   }
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
-    ABOUT: 'One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet. To keep this secure, a hidden wallet always has ' + MADE + ' words.',
+    about: () => LANG('One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet. To keep this secure, a hidden wallet always has {n} words.', { n: MADE }),
     MADE, tabbed, tidy: tidyOrder, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
     start: () => hidden.order ? hidden.order.join(' ') : HIDDEN.random(),   // what Your order opens with: the order in use, or a new one
     // a phrase of fewer words is open, or is what the page is set to make: said before a new one is made
@@ -563,7 +566,7 @@
     async open(phrase, text) {
       const given = numbersIn(text).length, n = OPENS.includes(given) ? given : OPENS.find(q => q >= given) || MADE, o = parseOrder(text, n);
       const own = String(phrase).normalize('NFKD').toLowerCase().trim().split(/\s+/), typed = OPENS.includes(own.length) && own.every(q => HIU.wordlist.includes(q));
-      if (typed && own.length !== n) throw new Error('There are ' + own.length + ' words and ' + n + ' numbers. Each word needs its number.');
+      if (typed && own.length !== n) throw fault('There are {words} words and {n} numbers. Each word needs its number.', { words: own.length, n });
       const words = typed ? own.join(' ') : await window.APP_PHRASE_WORDS(phrase, n);
       if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error('This poem and this order don\u2019t belong together. Check the spelling of the poem first, then each number.');
       hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; hidden.last = ''; $('count').value = String(n); window.RECOLOR = true;
@@ -571,9 +574,9 @@
     // the phrase that is open, in this order, whatever its length: throws what is wrong with it
     use(text) {
       const n = hidden.apparent.split(' ').length, given = String(text).trim().split(/[\s,]+/).filter(Boolean).length;
-      if (n < MADE && given === MADE) throw new Error('Your phrase has ' + n + ' words, and a new hidden wallet always has ' + MADE + '. To open one you already have, type its ' + n + ' numbers here.');
+      if (n < MADE && given === MADE) throw fault('Your phrase has {n} words, and a new hidden wallet always has {all}. To open one you already have, type its {n} numbers here.', { n, all: MADE });
       const o = parseOrder(text, n);
-      if (!fits(hidden.apparent, o)) throw new Error('The words of this phrase don\u2019t make a valid mnemonic in this order. ' + (n < MADE ? 'Check the order on your paper.' : 'About one phrase in ' + HIDDEN.average + ' fits; change a word, or tap Generate a hidden wallet.'));
+      if (!fits(hidden.apparent, o)) throw fault(n < MADE ? 'The words of this phrase don\u2019t make a valid mnemonic in this order. Check the order on your paper.' : 'The words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in {n} fits; change a word, or tap Generate a hidden wallet.', { n: HIDDEN.average });
       hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
     },
     check: text => parseOrder(text, MADE),   // the order for a new one
@@ -586,7 +589,7 @@
         tell(tries, Math.round((Date.now() - t0) / 1000)); if (stopped()) return false;
         if (words && fits(words, o)) { hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n); window.APP_SHOW_GENERATED(g); return true; }
       }
-      throw new Error('No poem fitted after ' + avg * 16 + ' tries. Try again, or try another order.');
+      throw fault('No poem fitted after {n} tries. Try again, or try another order.', { n: avg * 16 });
     },
   };
   const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase
@@ -605,8 +608,8 @@
       try {
         const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
         const secs = await window.PUCK_SOUND.playFrame(fr, ctx);
-        tell('Sent \u201c' + piece + '\u201d in ' + fr.length + ' bytes, ' + secs.toFixed(1) + ' s' + (k ? ', encrypted with Jonemo\u2019s key' : ', not encrypted') + (queue.length ? '. More waiting\u2026' : '.'));
-      } catch (e) { tell(e.needsTap ? 'Tap Type live again to let the sound out.' : 'Can\u2019t play sound here: ' + e.message); }
+        tell(LANG(k ? 'Sent \u201c{text}\u201d in {n} bytes, {s} s, encrypted with Jonemo\u2019s key.' : 'Sent \u201c{text}\u201d in {n} bytes, {s} s, not encrypted.', { text: piece, n: fr.length, s: secs.toFixed(1) }) + (queue.length ? ' ' + LANG('More waiting\u2026') : ''));
+      } catch (e) { tell(e.needsTap ? LANG('Tap Type live again to let the sound out.') : LANG('Can\u2019t play sound here: {why}', { why: why(e) })); }
       playing = false; pump();
     };
     const sendNew = () => {
@@ -623,13 +626,13 @@
         if (live) { stop(); return false; }
         live = true; close(); ctx = window.PUCK_SOUND.unlock();   // inside this tap, so the phone lets the sound out
         base = value(); sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
-        tell('On Jonemo, open its Sound test. Then type here; each pause sends the new letters.'); return true;
+        tell(LANG('On Jonemo, open its Sound test. Then type here; each pause sends the new letters.')); return true;
       },
     };
   }
   async function soundSize(text) {   // how a text goes as sound, in a sentence
     const bytes = new TextEncoder().encode(text).length, m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(text), new Uint8Array(32));
-    return bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label, check and encryption, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
+    return LANG(m.frames === 1 ? '{text}, {n} bytes in sound with the label, check and encryption, in 1 part. One round plays in {s} s.' : '{text}, {n} bytes in sound with the label, check and encryption, in {parts} parts. One round plays in {s} s.', { text: LANG(bytes === 1 ? '{n} byte of text' : '{n} bytes of text', { n: bytes }), n: m.bytes, parts: m.frames, s: m.seconds.toFixed(1) });
   }
 
   const ZIP = 'https://github.com/ODOTAN/cards/archive/refs/heads/main.zip';
@@ -670,11 +673,12 @@
   const WHY = window.SHARED_READING.why_safe.map(q => [q.h, q.p]);
   window.addEventListener('DOMContentLoaded', () => setTimeout(keepWatchKey, 300));
   // v1.1.406: the same words for the circle's pages (js/circle-pages.js), one page each: { h, p, code, lines, vector }
-  const pages = () => ({
+  const inWords = l => l.map(q => ({ ...q, h: window.WORDS.say(q.h), p: window.WORDS.say(q.p) }));
+  const pages = () => Object.fromEntries(Object.entries(({
     phrase_or_seed: EXPLAIN.map(([h, p]) => ({ h, p })), why_safe: WHY.map(([h, p]) => ({ h, p })),
     verify: VERIFY.reduce((l, q) => { if (q.code) l[l.length - 1].code = q.code; else l.push(q.vector ? { h: q.vector.what, lines: vectorLines(q.vector), vector: q.vector } : { h: q.title || q.h, p: q.p }); return l; }, []),   // code stands under what is said about it
-    offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: 'Step ' + (i + 1) + ' of ' + OFFLINE.steps.length, p })), { h: 'Why a server', p: OFFLINE.note }],
-  });
+    offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: LANG('Step {n} of {all}', { n: i + 1, all: OFFLINE.steps.length }), p })), { h: 'Why a server', p: OFFLINE.note }],
+  })).map(([id, l]) => [id, inWords(l)]));
   const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
   window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, walletWords, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
 })();

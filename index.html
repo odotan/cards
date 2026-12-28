@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.510';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.511';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -84,6 +84,7 @@
         : '<script' + (f.startsWith('module:') ? ' type="module"' : '') + ' src="' + f.replace('module:', '') + ASSET_V + '"><\/script>');
     }
     if (/[?&]film=/.test(location.search) && window.parent !== window) { loadOwn(['js/mp4.js', 'js/film-studio.js']); }   /* the second Jonemo, the one that is filmed (js/circle-film.js): before everything else of the app */
+    loadOwn(['lang/lang.js', 'js/words.js']);   /* the visitor's language, before anything is written */
     loadOwn(['css/style.css']);
   </script>
   <!-- Which file each outside library name comes from (used by js/libraries.js). -->
@@ -957,7 +958,7 @@
   <script>
     loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
       'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'shared/reading.js', 'js/page.js', 'module:js/libraries.js',
-      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-wake.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-first.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-globe.js', 'js/circle-swap.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-roll.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle-practice.js', 'js/circle-add.js', 'js/click.js', 'shared/line-things.js', 'shared/line-words.js', 'shared/line-story.js', 'js/line.js', 'js/line-poem.js', 'js/circle-line.js', 'js/circle-place.js', 'js/circle-extras.js', 'js/avatar-parts.js', 'js/avatar-moves.js', 'js/avatar-body.js', 'js/avatar-draw.js', 'js/avatar-round.js', 'js/circle-avatar.js', 'js/circle-slider.js', 'js/circle-sim.js', 'js/circle-quick.js', 'js/circle-many.js', 'js/recorder.js', 'js/circle-recorder.js', 'js/circle-film.js', 'js/circle.js']);
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-wake.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-first.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-globe.js', 'js/circle-swap.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-roll.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle-practice.js', 'js/circle-add.js', 'js/circle-language.js', 'js/click.js', 'shared/line-things.js', 'shared/line-words.js', 'shared/line-story.js', 'js/line.js', 'js/line-poem.js', 'js/circle-line.js', 'js/circle-place.js', 'js/circle-extras.js', 'js/avatar-parts.js', 'js/avatar-moves.js', 'js/avatar-body.js', 'js/avatar-draw.js', 'js/avatar-round.js', 'js/circle-avatar.js', 'js/circle-slider.js', 'js/circle-sim.js', 'js/circle-quick.js', 'js/circle-many.js', 'js/recorder.js', 'js/circle-recorder.js', 'js/circle-film.js', 'js/circle.js']);
   </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase

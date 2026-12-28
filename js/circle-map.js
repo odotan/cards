@@ -68,7 +68,7 @@
 
   // ---------- words ----------
   function breaks(name) {   // every way to set a name in one, two or three lines, the fewest lines first
-    const w = name.split(' '), n = w.length, out = [[name]]; const row = (a, b) => w.slice(a, b).join(' ');
+    const W = window.WORDS, w = W.of(name), n = w.length, row = (a, b) => W.row(w.slice(a, b)), out = [[row(0, n)]];
     for (let i = n - 1; i > 0; i--) out.push([row(0, i), row(i, n)]); for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) out.push([row(0, i), row(i, j), row(j, n)]); return out;
   }
   const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.16, HIGH = .86;   // a line's height, and how much of it its letters fill, in letters' sizes

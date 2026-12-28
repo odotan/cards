@@ -21,7 +21,7 @@ window.CIRCLE_LINE = function (page) {
   return {
     open() { make(); alone = 0; story(); },
     step(dt) { if (alone < N.alone) awake(); W.step(dt); if (job.done && (pause -= dt) <= 0) { alone++; story(); } },   // left alone for some stories, the screen may go to sleep
-    paint(g, cx, cy, R, drop, looking) { if (!W) return; W.draw(g, cx, cy, R, ink(), s => words(g, s)); if (job.done) words(g, T.next); popup(g, looking); },
+    paint(g, cx, cy, R, drop, looking) { if (!W) return; W.draw(g, cx, cy, R, ink(), s => words(g, s)); if (job.done) words(g, window.WORDS.say(T.next)); popup(g, looking); },
     finger: { down() { alone = 0; }, move() {}, busy: () => false, up(X, Y, lost, f, ms) { if (!lost && f.far <= window.SHARED_STYLES.hold.px && ms < window.SHARED_STYLES.hold.ms) { window.CLICK.play(); story(); } } },
     probe: { man: () => W, poem: () => poem, rows, story: k => { poem = Q.make(S.PLOTS, k); W.kind = poem.kind; W.cast = poem.cast; W.reset(true); job = W.run(S.story(poem.lines.length)); } },
   };

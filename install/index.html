@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://count.jonemo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://count.jonemo.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1C2840">
 <title>Install Jonemo</title>
 <meta name="description" content="Plug Jonemo in, and this page puts the newest software on it.">
 <link rel="icon" href="../images/favicon-32.png">
+<link rel="stylesheet" href="../lang/lang.css">
+<script src="../lang/lang.js"></script>
+<script src="../js/words.js"></script>
 <!-- The work is in flow.js. The part that speaks to the board is Espressif's esptool-js 0.7.1, unchanged (esp32/external/SOURCES.md). -->
 <style>
 /* One round screen like Jonemo's own */
@@ -33,13 +36,15 @@ button { font: inherit; font-weight: 600; border: 0; cursor: pointer; color: var
 .round:has(button + button) { bottom: 8% } .less .round button { width: 19% } .less .round .second { width: 15% }
 :focus-visible { outline: 3px solid var(--light); outline-offset: 3px } .glass :focus-visible { outline-color: var(--blue) }
 .below { max-width: 480px; margin: 18px auto 0; padding: 0 18px }
-summary { cursor: pointer; font-weight: 600; padding: 12px } details > div { text-align: left }
+summary { cursor: pointer; font-weight: 600; padding: 12px } details > div { text-align: start }
 .v { padding: 10px 0; border-top: 1px solid #C8D3EA30 } .v a { color: inherit; font-weight: 600 } .v span { opacity: .75; font-size: 14px } .v p { margin: 2px 0 0; font-size: 15px }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 260px; overflow: auto }
 .new { margin: 14px 0 0; font-size: 15px; opacity: .8 }
 /* the page's own number, as in the app (css/circle.css #cz_ver) */
 #ver { position: fixed; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 600 12px/1 -apple-system, system-ui, sans-serif; color: var(--blue); background: var(--light); border-radius: 9px; padding: 4px 7px; letter-spacing: .02em }
 .copy { padding: .5em 1.2em; border-radius: 9em; color: var(--blue); background: var(--light) }
+/* the menu for the language (lang/lang.css), in the base pair */
+.lang { --lang-ink: var(--light); --lang-line: #C8D3EA59; --lang-round: 9em; --lang-height: 42px } .lang option { color: var(--blue); background: var(--light) }
 [hidden] { display: none !important }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 </style>
@@ -52,14 +57,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 <div class="round" id="round"></div>
 </div>
 <div class="below">
+<div data-lang-menu></div>
 <p class="new" id="new"></p>
 <p class="new">When an install has worked, this page counts it: the version, and big or small. Nothing about you.</p>
-<details id="list"><summary>Every version</summary><div id="versions"></div></details>
-<details><summary>What happened</summary><div><p>Looking at a Jonemo restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log"></pre></div></details>
+<details id="list"><summary>Every version</summary><div id="versions" lang="en" dir="ltr" translate="no"></div></details>
+<details><summary>What happened</summary><div><p>Looking at a Jonemo restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log" lang="en" dir="ltr" translate="no"></pre></div></details>
 </div>
 </main>
 <div id="ver"></div>
-<script>const PAGE_VERSION = 'v1.1.510'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>LANG.page();</script>
+<script>const PAGE_VERSION = 'v1.1.511'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -69,34 +76,34 @@ const store = { all() { try { return JSON.parse(localStorage.getItem('jonemo.ins
 /* What each board looks like, and how to get one to listen by hand */
 const face = (x, y, r) => `<circle cx="${x - r * 1.4}" cy="${y}" r="${r}" fill="currentColor"/><circle cx="${x + r * 1.4}" cy="${y}" r="${r}" fill="currentColor"/>`, art = (w, h, s) => `<svg class="draw" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">${s}</svg>`;
 const BOARD = {
-  big: { name: 'the big Jonemo', is: 'A round touch screen about 5 cm across, with a card slot and a headphone jack.', art: art(150, 120, '<circle cx="68" cy="60" r="55"/><circle cx="68" cy="60" r="47" opacity=".5"/>' + face(68, 46, 8) + '<rect x="121" y="48" width="14" height="24" rx="5"/><path d="M135 60h14"/>') },
-  small: { name: 'the small Jonemo', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') }
+  big: { none: 'There is no software for the big Jonemo here yet. Nothing was changed.', newest: '{version} for the big one', is: 'A round touch screen about 5 cm across, with a card slot and a headphone jack.', art: art(150, 120, '<circle cx="68" cy="60" r="55"/><circle cx="68" cy="60" r="47" opacity=".5"/>' + face(68, 46, 8) + '<rect x="121" y="48" width="14" height="24" rx="5"/><path d="M135 60h14"/>') },
+  small: { none: 'There is no software for the small Jonemo here yet. Nothing was changed.', newest: '{version} for the small one', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') }
 };
-const step = (s, t) => `<li>${art(100, 80, s).replace('class="draw" ', '')}${t}</li>`, HOW = '<ul class="steps">' + step('<circle cx="40" cy="40" r="26"/><path d="M66 40h8M84 32v16M84 40h14"/>', 'Unplug it') + step('<circle cx="40" cy="40" r="26"/><circle cx="22" cy="21" r="5" fill="currentColor"/><path d="M8 7l8 8M66 40h32"/>', 'Hold its BOOT button and plug it in') + step('<circle cx="50" cy="40" r="26"/><path d="M39 40l8 8 14-15"/>', 'Let go, then press Install') + '</ul>';
-const press = (label, go, second) => ({ label, go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy report', e => copied(e.target), true), v = f => f.version, W = window.SHARED_MENU.screens.update.words, both = (has, gets) => has && gets && has !== gets ? W.have + ' ' + has + '. ' + W.can_get + ' ' + gets + '.' : '', known = () => { const l = store.last(); return l && out && out[l.board] && newer(out[l.board], l.version) ? both(l.version, out[l.board]) + ' ' : ''; }, start = f => f.starts ? '' : ' Unplug it and plug it in again, and it starts.', does = f => STEPS[f.step] + (f.step === 'fetch' && f.bytes ? ', ' + (f.bytes / 1e6).toFixed(1) + (f.all ? ' of ' + (f.all / 1e6).toFixed(1) : '') + ' MB' : '');
+const step = (s, t) => `<li>${art(100, 80, s).replace('class="draw" ', '')}${t}</li>`, HOW = '<ul class="steps">' + step('<circle cx="40" cy="40" r="26"/><path d="M66 40h8M84 32v16M84 40h14"/>', LANG('Unplug it')) + step('<circle cx="40" cy="40" r="26"/><circle cx="22" cy="21" r="5" fill="currentColor"/><path d="M8 7l8 8M66 40h32"/>', LANG('Hold its BOOT button and plug it in')) + step('<circle cx="50" cy="40" r="26"/><path d="M39 40l8 8 14-15"/>', LANG('Let go, then press Install')) + '</ul>';
+const press = (label, go, second) => ({ label: LANG(label), go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy report', e => copied(e.target), true), v = f => f.version, W = window.SHARED_MENU.screens.update.words, both = (has, gets) => has && gets && has !== gets ? LANG('You have {had}. You can get {newest}.', { had: has, newest: gets }) : '', known = () => { const l = store.last(); return l && out && out[l.board] && newer(out[l.board], l.version) ? both(l.version, out[l.board]) + ' ' : ''; }, start = f => f.starts ? '' : ' ' + LANG('Unplug it and plug it in again, and it starts.'), does = f => LANG(STEPS[f.step]) + (f.step === 'fetch' && f.bytes ? ', ' + LANG(f.all ? '{n} of {all} MB' : '{n} MB', { n: (f.bytes / 1e6).toFixed(1), all: ((f.all || 0) / 1e6).toFixed(1) }) : '');
 /* Every state: what he looks like, what it says, what there is to press */
 const STATES = {
-  ready: () => ['good', 'Install Jonemo', known() + 'Plug it into this computer with its cable, press Install, and pick it in the list.', [install()]],
-  reading: f => ['work', 'Having a look', does(f)],
-  confirm: f => ['work', 'Is this yours?', BOARD[f.board].is, [press('Yes', () => f.yes(true)), press('No', () => f.yes(false), true)], BOARD[f.board].art],
-  loading: f => ['work', 'Getting ' + v(f), (both(f.has, v(f)) + ' ' + does(f)).trim()],
-  writing: f => ['work', 'Don\u2019t unplug it', (both(f.has, v(f)) + ' ' + does(f)).trim()],
-  done: f => ['good', W.updated, W.have + ' ' + v(f) + (f.starts ? '. It is starting now.' : '.') + start(f)],
-  latest: f => ['good', 'All up to date', W.have + ' ' + v(f) + ', ' + W.newest + '.' + start(f), [press('Install again', () => again(), true)]],
-  boot: () => ['care', 'It didn\u2019t answer', '', [install(), copy()], HOW],
-  inuse: () => ['care', 'It\u2019s busy', 'Another page or program is talking to it. Close that one, then press Install.', [install()]],
-  lost: () => ['care', 'It went away', 'Nothing was changed on it. If its screen is dark, unplug it and plug it in again.', [install(), copy()]],
-  partway: () => ['care', 'It stopped halfway', 'Plug it in again and press Install. Your wallet and settings are still on it.', [install(), copy()]],
-  other: f => ['care', 'I don\u2019t know this one', 'This page has software for the big Jonemo and the small one only. Nothing was changed.' + start(f), [install('Another')]],
-  none: f => ['work', 'Not ready yet', 'There is no software for ' + BOARD[f.board].name + ' here yet. Nothing was changed.' + start(f)],
-  notit: f => ['good', 'Left as it was', 'Nothing was changed on it.' + start(f), [install('Another')]],
-  nopick: () => ['work', 'Nothing was picked', 'Not in the list? Some cables only charge: try another one.', [install('Try again')]],
-  net: f => ['care', 'GitHub didn\u2019t answer', 'The software comes from there. Nothing was changed.' + start(f), [install('Try again')]],
-  wait: f => ['work', 'One minute', 'The newest version is just being signed. Nothing was changed.' + start(f), [install('Try again')]],
-  file: f => ['care', 'I left it', 'The new version didn\u2019t pass its check, so nothing was changed.' + start(f), [install('Try again')]],
-  older: f => ['care', 'This one is very old', 'Its settings are where the new software goes, so putting it on would clear a wallet kept on it. Nothing was changed.' + start(f)],
-  browser: () => ['work', 'Open this in Chrome or Edge', 'On a computer. Phones, Safari and Firefox can\u2019t reach something on a cable.', [press('Copy the address', async e => { await navigator.clipboard.writeText(location.origin + location.pathname); e.target.textContent = 'Copied'; }, true)]],
-  browser_old: () => ['work', 'Update your browser first', 'This one can\u2019t check that the software is ours yet. Nothing was changed.']
+  ready: () => ['good', LANG('Install Jonemo'), known() + LANG('Plug it into this computer with its cable, press Install, and pick it in the list.'), [install()]],
+  reading: f => ['work', LANG('Having a look'), does(f)],
+  confirm: f => ['work', LANG('Is this yours?'), LANG(BOARD[f.board].is), [press('Yes', () => f.yes(true)), press('No', () => f.yes(false), true)], BOARD[f.board].art],
+  loading: f => ['work', LANG('Getting {version}', { version: v(f) }), (both(f.has, v(f)) + ' ' + does(f)).trim()],
+  writing: f => ['work', LANG('Don\u2019t unplug it'), (both(f.has, v(f)) + ' ' + does(f)).trim()],
+  done: f => ['good', LANG(W.updated), LANG(f.starts ? 'You have {version}. It is starting now.' : 'You have {version}.', { version: v(f) }) + start(f)],
+  latest: f => ['good', LANG('All up to date'), LANG('You have {version}, the newest.', { version: v(f) }) + start(f), [press('Install again', () => again(), true)]],
+  boot: () => ['care', LANG('It didn\u2019t answer'), '', [install(), copy()], HOW],
+  inuse: () => ['care', LANG('It\u2019s busy'), LANG('Another page or program is talking to it. Close that one, then press Install.'), [install()]],
+  lost: () => ['care', LANG('It went away'), LANG('Nothing was changed on it. If its screen is dark, unplug it and plug it in again.'), [install(), copy()]],
+  partway: () => ['care', LANG('It stopped halfway'), LANG('Plug it in again and press Install. Your wallet and settings are still on it.'), [install(), copy()]],
+  other: f => ['care', LANG('I don\u2019t know this one'), LANG('This page has software for the big Jonemo and the small one only. Nothing was changed.') + start(f), [install('Another')]],
+  none: f => ['work', LANG('Not ready yet'), LANG(BOARD[f.board].none) + start(f)],
+  notit: f => ['good', LANG('Left as it was'), LANG('Nothing was changed on it.') + start(f), [install('Another')]],
+  nopick: () => ['work', LANG('Nothing was picked'), LANG('Not in the list? Some cables only charge: try another one.'), [install('Try again')]],
+  net: f => ['care', LANG('GitHub didn\u2019t answer'), LANG('The software comes from there. Nothing was changed.') + start(f), [install('Try again')]],
+  wait: f => ['work', LANG('One minute'), LANG('The newest version is just being signed. Nothing was changed.') + start(f), [install('Try again')]],
+  file: f => ['care', LANG('I left it'), LANG('The new version didn\u2019t pass its check, so nothing was changed.') + start(f), [install('Try again')]],
+  older: f => ['care', LANG('This one is very old'), LANG('Its settings are where the new software goes, so putting it on would clear a wallet kept on it. Nothing was changed.') + start(f)],
+  browser: () => ['work', LANG('Open this in Chrome or Edge'), LANG('On a computer. Phones, Safari and Firefox can\u2019t reach something on a cable.'), [press('Copy the address', async e => { await navigator.clipboard.writeText(location.origin + location.pathname); e.target.textContent = LANG('Copied'); }, true)]],
+  browser_old: () => ['work', LANG('Update your browser first'), LANG('This one can\u2019t check that the software is ours yet. Nothing was changed.')]
 };
 let state = '', awake = null, last = null, shown = 0;
 function show(name, f = {}) { shown = Date.now();
@@ -104,8 +111,9 @@ function show(name, f = {}) { shown = Date.now();
   const [mood, title, sub, buttons = [], more = ''] = STATES[name](f), part = name === 'reading' || name === 'loading' || name === 'writing' ? f.part || 0 : null, same = name === state; state = name;
   $('him').dataset.mood = mood; $('glass').classList.toggle('less', name === 'confirm' || name === 'boot'); $('title').textContent = title; $('sub').textContent = sub; if (!same) $('more').innerHTML = more;
   $('far').hidden = part === null; if (part !== null) { const p = Math.floor(part * 100); $('far').querySelector('i').style.width = p + '%'; $('far').querySelector('.far').textContent = p + '%'; $('far').firstElementChild.setAttribute('aria-valuenow', p); }
-  const to = part === null ? [0, 0] : [part * 18 - 9, 7]; for (const p of $('him').querySelectorAll('.work g path')) p.style.transform = `translate(${to[0]}px, ${to[1]}px)`;   /* he follows how far it is */
+  const to = part === null ? [0, 0] : [(part * 18 - 9) * (LANG.rtl ? -1 : 1), 7]; for (const p of $('him').querySelectorAll('.work g path')) p.style.transform = `translate(${to[0]}px, ${to[1]}px)`;   /* he follows how far it is */
   if (!same || buttons.length) $('round').replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.textContent = b.label; e.onclick = b.go; if (b.second) e.className = 'second'; return e; }));
+  for (const s of document.querySelectorAll('.lang select')) s.disabled = part !== null || name === 'confirm';
   if (name === 'writing' && !awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); if (name !== 'writing' && awake) { awake.then(l => l && l.release()); awake = null; }
 }
 /* One more on the count, once a version is on, checked and running (install-counter/worker.js): not who installed it, only which device. Asked once and not waited for: when it doesn't get through, the install knows nothing of it */
@@ -118,16 +126,17 @@ async function pick() {
 }
 function again() { if (last && last.connected !== false) it.run(last, 'again'); else pick(); }
 addEventListener('beforeunload', e => { if (state === 'writing') e.preventDefault(); });
-const copied = async b => { const was = b.textContent; await navigator.clipboard.writeText('jonemo.com/install ' + PAGE_VERSION + ', ' + navigator.userAgent + '\n' + $('log').textContent); b.textContent = 'Copied'; setTimeout(() => { b.textContent = was; }, 1500); }; $('copy').onclick = e => copied(e.target);
+const copied = async b => { const was = b.textContent; await navigator.clipboard.writeText('jonemo.com/install ' + PAGE_VERSION + ', ' + navigator.userAgent + '\n' + $('log').textContent); b.textContent = LANG('Copied'); setTimeout(() => { b.textContent = was; }, 1500); }; $('copy').onclick = e => copied(e.target);
 /* Nothing starts by itself only to look, since looking stops what runs on it. By itself only when it is known to be behind: this browser put
    a version on it, it is the only one plugged in, and a newer one is out. Once for each version */
 let tried = '', asked = 0; async function self(out) { if (!out || it.calm() || state === 'confirm' || document.hidden) return; const on = store.last(); if (!on || !out[on.board] || !newer(out[on.board], on.version) || tried === out[on.board]) return; const p = (await navigator.serial.getPorts()).filter(ours); if (p.length !== 1 || it.calm()) return; if (Date.now() - asked < 30000) return; asked = Date.now(); let j = null; try { j = await (await fetch(AT + 'latest-' + on.board + '.json?t=' + asked, { cache: 'no-store' })).json(); } catch (e) {} if (!j || j.version !== out[on.board] || !j.sig || it.calm()) return;   /* not signed yet: he isn't stopped for that */
   tried = out[on.board]; last = p[0]; it.run(p[0], 'self'); }
-const news = o => { $('new').textContent = 'Newest: ' + Object.keys(BOARD).filter(b => o[b]).map(b => o[b] + ' for the ' + b + ' one').join(', '); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); if (state === 'ready') show('ready'); }).catch(() => {});
+const news = o => { $('new').textContent = LANG('Newest: {list}', { list: Object.keys(BOARD).filter(b => o[b]).map(b => LANG(BOARD[b].newest, { version: o[b] })).join(', ') }); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); if (state === 'ready') show('ready'); }).catch(() => {});
 let out = null; const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
 if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, step: { loading: 'fetch', writing: 'write' }[look[1]] || 'connect', bytes: 1e6, all: 2.4e6, starts: true, how: '', yes() {} });
 else if (!navigator.serial) show('browser');
 else { show('ready'); navigator.serial.addEventListener('connect', () => setTimeout(() => self(out), 1500)); window.UPDATE.told = o => { out = o; news(o); self(o); }; addEventListener('pagehide', () => it.release()); }
+const pickLanguage = LANG.change; LANG.change = code => { if (!it.busy()) pickLanguage(code); };   /* another language loads the page again: never in the middle of an install */
 window.UPDATE.busy = () => it.busy() || !!look || !['ready', 'latest', 'done', 'none', 'notit', 'nopick', 'browser'].includes(state) || state !== 'ready' && Date.now() - shown < 30000;   /* never in the middle of something, nor over an answer that nobody has read yet */
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;
@@ -135,7 +144,7 @@ $('list').addEventListener('toggle', async () => {
     for (const e of await (await fetch(AT + 'versions.json?t=' + Date.now(), { cache: 'no-store' })).json()) {
       if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== (e.board ? 'jonemo-' + e.board + '-v' : 'puck-v') + e.version + '.bin') continue; const row = document.createElement('div'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p'); row.className = 'v'; a.href = AT + e.file; a.textContent = e.version; s.textContent = ' ' + (e.board === 'small' ? 'small, ' : '') + (e.date || ''); p.textContent = e.what || ''; row.append(a, s, p); $('versions').append(row);
     }
-  } catch (e) { $('versions').textContent = 'GitHub didn\u2019t answer.'; }
+  } catch (e) { $('versions').textContent = LANG('GitHub didn\u2019t answer.'); }
 });
 </script>
 </body>
