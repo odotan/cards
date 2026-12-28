@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.480 (2026-12-28)
+
+Jonemo comes in by himself, his smile is the button, and you can make an avatar. In the web app.
+
+- **A new start.** The balls gather and turn into his two eyes, a smile comes in under them, and then the two circles come out from behind him to the sides. His eyes stay in the middle while he tells you what to tap: a circle to create a wallet, or the other one if you already have a wallet. A tap skips to the end.
+- **His smile is the way to the rest.** When he has told you about the circles, his smile goes down to the bottom, and a small ring shows the swipe up from it. Touch the smile and it opens wide into the button for Settings. Settings has the color of the smile now.
+- **A new pointing hand**, drawn with one thin line. It comes from under his eyes and points up at what he talks about.
+- **Extras > Create avatar.** Swipe left or right for another style, and up or down for another part: hair, eyes, nose, hat, shirt, shoes and more, 18 parts in all. The words at the bottom change its size, length or color. The first stop, Somebody new, makes up a person at every swipe, and the last one, Moves, has him dance, jump and do kung fu. Hold him and you can throw him. Your avatar stays on this phone, as you left it.
+- Scan watch key is in I have a wallet now, and no longer on the first screen.
+- No ear buds and no ears in his show, only the big headphones. Display > Face brings the ears back.
+- Where a new version is offered, here and on jonemo.com/install, it says which one you have and which one you can get.
+- In the games, "Long press to leave" can be read on the iPod too, and it stays while Sing asks for the microphone. Sing shows its points from the first gate on.
+- On the pages with buttons of their own low in the circle, a tap down there works again; a swipe up there is still Back.
+
 ## v1.1.479 (2026-12-28)
 
 The circle goes where your thumb is, and a swipe up always takes you back. In the web app.

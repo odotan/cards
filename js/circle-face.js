@@ -42,6 +42,11 @@ window.CIRCLE_FACE = api => {
   }
   /* His mouth, one for every place that has it: his face, his words as the guide, and the smile at the bottom of Home (Ofir 2026-12-27 01:48). cx, cy: its middle; e: an eye's radius;
      w: its line. Open, it is a line round the page's own colour, with a corner at either end (Ofir 04:56) */
+  // His smile, one line with round ends, wherever he has it (Ofir 2026-12-27 05:02): x, y its lowest point, w half as wide, s how deep, o how far open, line how thick
+  function smile(g, x, y, w, s, o, line, ink) {
+    const arc = (d, back) => { const r = (w * w + d * d) / (2 * d), a = Math.atan2(w, r - d); g.arc(x, y - s + d - r, r, Math.PI / 2 + (back ? -a : a), Math.PI / 2 + (back ? a : -a), !back); };   // d deep, between the same two corners
+    g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = line; g.strokeStyle = g.fillStyle = ink; g.beginPath(); arc(s); if (o > .02 * w) { arc(s + o, true); g.closePath(); g.fill(); } g.stroke(); g.restore();
+  }
   function mouth(x, cx, cy, e, p, ink, back, w = F.mouth.w) {
     const T = [], B = [], wave = p.wave || 0, tm = p.tm || 0;
     for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * F.mouth.bend * (.5 - t * t) + wave * Math.sin(t * 8 + tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t), X = cx + (t * p.mw + p.mx) * e; T.push([X, cy + (b - o * F.mouth.open_up) * e]); B.unshift([X, cy + (b + o) * e]); }
@@ -120,5 +125,5 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { draw, mouth, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { draw, mouth, smile, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

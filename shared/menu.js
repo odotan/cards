@@ -262,23 +262,10 @@ window.SHARED_MENU = {
      "edge": 1.14
     },
     {
-     "id": "scan_watch",
-     "label": "Scan watch key",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 62,
-     "on": [
-      "web"
-     ],
-     "edge": 0.86
-    },
-    {
      "id": "settings",
      "label": "Settings",
      "look": [
-      "Lavender",
+      "Deep Blue",
       false
      ],
      "on": [
@@ -323,7 +310,7 @@ window.SHARED_MENU = {
      "id": "settings",
      "label": "Settings",
      "look": [
-      "Lavender",
+      "Deep Blue",
       false
      ],
      "on": [
@@ -557,7 +544,7 @@ window.SHARED_MENU = {
      "id": "settings",
      "label": "Settings",
      "look": [
-      "Lavender",
+      "Deep Blue",
       false
      ],
      "on": [
@@ -1341,7 +1328,8 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Update software",
-   "about": "Puck only (Ofir 2026-12-26 09:20: the puck joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible)",
+   "about": "Jonemo only (Ofir 2026-12-26 09:20: it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both (2026-12-27 03:34: 'you should tell me what version I have and what version I can download')",
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated" },
    "items": [
     {
      "id": "update_mode",
@@ -1412,6 +1400,19 @@ window.SHARED_MENU = {
   "extras": {
    "title": "Extras",
    "items": [
+    {
+     "id": "avatar",
+     "label": "Create avatar",
+     "look": [
+      "Deep Blue",
+      false
+     ],
+     "r": 76,
+     "on": [
+      "web"
+     ],
+     "about": "An avatar out of 18 parts, with moves (task 27; Ofir 2026-12-28 00:18: 'let's put it in the extras menu and like the create avatar option')"
+    },
     {
      "id": "swap",
      "label": "Swap wheel",
@@ -1752,6 +1753,13 @@ window.SHARED_MENU = {
      "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
     }
    ]
+  },
+  "avatar": {
+   "title": "Create avatar", "items": [], "words": {
+   "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves",
+   "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
+   "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
+   "about": "Extras > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap wheels",

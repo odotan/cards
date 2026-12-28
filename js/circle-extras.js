@@ -15,9 +15,9 @@ window.CIRCLE_EXTRAS = function (api) {
   function write(g, t, X, Y, px, color, wt = '500', align = 'center') { const [x, y] = at(X, Y); g.font = api.font(wt, px * 390 / 360); g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(t, x, y); }
   function box(g, X, Y, w, h, r, color) { const [x, y, s] = at(X, Y); g.beginPath(); g.roundRect(x, y, w * s, h * s, r * s); g.fillStyle = color; g.fill(); }
   function disc(X, Y, r, color) { const [x, y, s] = at(X, Y); api.ball(x, y, r * s, color); }
-  function popup(g, looking) {                             // the page's two colors turned round
+  function popup(g, looking, back = ink(), pen = page()) {   // the page's two colors turned round; on the iPod's little screen, which is that already, turned round once more (Ofir 2026-12-27 04:26)
     const a = looking ? 1 : seen(P.shows_ms, P.fade_ms), t = M.bottom_arc.game_popup; if (a <= 0) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * a; g.font = api.font('500', P.px * 390 / 360);
-    const s = at(0, 0)[2], w = g.measureText(t).width / s + 2 * P.pad[0], h = P.px * 1.1 + 2 * P.pad[1]; box(g, C - w / 2, C + P.y - h / 2, w, h, Math.min(P.r, h / 2), ink()); write(g, t, C, C + P.y, P.px, page()); g.globalAlpha = a0;
+    const s = at(0, 0)[2], w = g.measureText(t).width / s + 2 * P.pad[0], h = P.px * 1.1 + 2 * P.pad[1]; box(g, C - w / 2, C + P.y - h / 2, w, h, Math.min(P.r, h / 2), back); write(g, t, C, C + P.y, P.px, pen); g.globalAlpha = a0;
   }
   /* A finger that stays where it came down for HOLD.ms leaves the page. on: what the page does with a finger; still(): the page's own word on whether it is one that rests */
   let held = null; const leave = () => { held = null; api.back(); };
@@ -105,11 +105,11 @@ window.CIRCLE_EXTRAS = function (api) {
     const L = api.looks(), r = V.dr || S.dust_r, a0 = g.globalAlpha, I = ink();
     g.globalAlpha = a0 * S.dust_ink; if (!looking) V.dust.forEach((o, i) => { const [x, y, s] = at(o.x, o.y); g.beginPath(); g.arc(x, y, r * s, 0, TAU); g.fillStyle = L[i % L.length][0]; g.fill(); }); g.globalAlpha = a0;
     if (!looking) for (const q of V.gates) if (q.x < 360) { const c = clear(q.look); box(g, q.x, -20, S.wide, q.y - S.gap / 2 + 20, S.wide / 2, c); box(g, q.x, q.y + S.gap / 2, S.wide, 400 - q.y - S.gap / 2, S.wide / 2, c); }
-    disc(S.x, looking ? C : V.y, S.r, V.flash > 0 && Math.floor(V.flash / .05) % 2 ? hexOf(blend(page(), I, .66)) : I); write(g, String(V.points), C, S.points_y, 28, I, '600');
+    disc(S.x, looking ? C : V.y, S.r, V.flash > 0 && Math.floor(V.flash / .05) % 2 ? hexOf(blend(page(), I, .66)) : I); if (V.points) write(g, String(V.points), C, S.points_y, 28, I, '600');   // the gates passed in a row, from the first one on (Ofir 2026-12-27 04:26: "What's the 0?")
     const wait = looking ? null : W[ear.state()];          // what the microphone needs, in place of the two lines that say how to play
     if (wait) { const y = lines(g, wait[0], S.words_y, 16, 230, I, '600'); if (wait[1]) lines(g, wait[1], y + 4, 13, 230, I, '500'); }
     else { const a = looking ? 1 : seen(S.words_ms[0], S.words_ms[1]); if (a > 0) { g.globalAlpha = a0 * a; const y = lines(g, TXT.sing.how, S.words_y, 16, 240, I, '500'); lines(g, W.keeps, y + 4, 13, 230, I, '500'); g.globalAlpha = a0; } }
-    if (!wait) popup(g, looking);
+    popup(g, looking || !!wait);   // it stays while the microphone is being asked for: there is no other way out (04:26: "it doesn't say long press to exit. It should")
   }
   const hexOf = c => '#' + c.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
   const singFinger = { move() {}, busy: () => false, up(X, Y, lost, f, ms) { if (!lost && f.far <= HOLD.px && ms < HOLD.ms && ear.state() !== 'on' && ear.state() !== 'ask') { window.CLICK.ready(); ear.start(); } } };
@@ -173,7 +173,7 @@ window.CIRCLE_EXTRAS = function (api) {
     g.save(); g.beginPath(); g.arc(x0, y0, r * s, 0, TAU); g.fillStyle = ipen; g.fill(); g.clip();
     const p = here(), l = I.lists[p.id], all = items(l), n = K.rows, from = Math.max(0, Math.min(p.at - 2, all.length - n)); write(g, l.title, C, top + K.title_y, 14, paper); box(g, C - r, top + K.line_y, 2 * r, 1, 0, blend(ipen, paper, .24));
     for (let i = 0; i < n && from + i < all.length; i++) { const Y = top + K.row_y + i * K.row, on = from + i === p.at; if (on) box(g, C - K.row_w / 2, Y, K.row_w, K.row, 6, paper); write(g, all[from + i][0], C - K.row_w / 2 + 12, Y + K.row / 2, 14, on ? ipen : paper, '500', 'left'); }
-    lines(g, pod.note || I.how, top + K.how_y, 12, 150, hexOf(blend(ipen, paper, .75)), '500'); g.restore(); popup(g, looking);
+    lines(g, pod.note || I.how, top + K.how_y, 12, 150, hexOf(blend(ipen, paper, .75)), '500'); g.restore(); popup(g, looking, paper, ipen);
   }
   addEventListener('keydown', e => { if (api.screen() !== 'ipod' || !api.up()) return; const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); podStep(d); } });
 

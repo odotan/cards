@@ -287,15 +287,31 @@
      one might say that it looks like he's frowning": the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only one short line along the circle, in the color of his eyes, and
      Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it gets wider and goes along; as the guide he speaks with it, and it hops when he names it.
      The numbers: shared/styles.js home_smile */
-  const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0 }, smiles = () => !!(cur && cur.eyes && onward());
+  const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0, up: 0, uv: 0, high: false }, smiles = () => !!(cur && cur.eyes && onward());
   const faceHere = () => { const h = HE.has(); return smiles() && h.mouth && !HE.wears().includes('tie') ? { ...h, mouth: false } : h; };   // on Home the smile is his mouth; with his bow tie on he keeps the one over it
+  /* When the app opens it is under his eyes, as a mouth is, and it drops to the bottom when he comes to speak of it (Ofir 2026-12-28 00:29; js/circle-first.js). smi.high: it belongs up there now; up: how far up it is */
+  function smileHigh(raw) {
+    if (!smi.high) return; if (first) return; const S = GD.says, off = ['off', 'idle'].includes(GD.phase); smi.wait = off ? (smi.wait || 0) + raw : 0;
+    if (stack.length > 1 || play || GD.phase === 'down' || /\.settings$/.test(S || '') || smi.wait > (getSet('guide') === 1 && gd.id === null ? 1.2 : SMI.drop_s)) { smi.high = false; smi.wait = 0; }
+  }
+  /* Under a finger, and when it is tapped, his smile opens into the bottom arc itself (Ofir 2026-12-27 22:31: "his smile, which is kind of like a small arc, opens up into the arc button when we tap on it... it kind
+     of expands and becomes the swipe area"): its ends go out along the circle, its lower side down to the edge, its upper side up to the arc's round top. o: 0 the smile, 1 the arc */
+  function smilePath(o, cx, cy, R) {
+    const e = MAP.soft(Math.max(0, Math.min(1, o))), S = SMI, A = ST.bottom_arc, rad = Math.PI / 180, Yc = A.top + A.r, end = Math.acos((1 + Yc * Yc - A.r * A.r) / (2 * Yc)), n = 24, w = S.line / 2, P = [];
+    const half = MAP.lerp((S.half + S.wider * smi.m) * rad, end, e), at = (u, top) => { const a = u * half, s = Math.sin(a), c = Math.cos(a), low = MAP.lerp(S.r + w, 1.01, e); if (!top) return [s * low, c * low]; const X = Math.sin(u * end), Y = Yc - Math.sqrt(A.r * A.r - X * X), h = S.r - w; return [MAP.lerp(s * h, X, e), MAP.lerp(c * h, Y, e)]; };
+    for (let i = 0; i <= n; i++) P.push(at(-1 + 2 * i / n, true)); for (let i = n; i >= 0; i--) P.push(at(-1 + 2 * i / n, false));
+    x.beginPath(); P.forEach(([a, c], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + c * R)); x.closePath();
+  }
   function drawSmile(b, cx, cy, R) {
     const now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
-    if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } }
+    if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6], ['up', 'uv', smi.high ? 1 : 0, ...S.take]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } }
     const says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named && !calm ? smi.t + dt : 0;
     const hop = Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, ink = pairOf(tints[stack.length - 1])[1];
-    const half = S.half + S.wider * smi.m + S.talks * talk, at = 90 - S.follow * smi.x, rad = Math.PI / 180;
-    x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(cx, cy, (S.r + (1 - b.rise) * S.below - hop) * R, (at - half) * rad, (at + half) * rad); x.lineWidth = S.line * R; x.lineCap = 'round'; x.strokeStyle = ink; x.stroke(); x.restore();
+    const u = Math.max(-.05, Math.min(1.05, smi.up)), rad = Math.PI / 180, half = (S.half + S.wider * smi.m + S.talks * talk * (1 - Math.min(1, u))) * rad, r = (S.r + (1 - b.rise) * S.below - hop) * R, M = window.SHARED_GUIDE.how.mouth, q = him_spot(cx, cy - R, HE.has()), mix = (A, B) => A + (B - A) * u, big = first ? first.smile : 1;
+    if (big < .02) return; x.save(); toRim(cx, cy, R); x.translate(cx, cy);   // down, a line along the circle itself; up, the same line as his mouth (shared/guide.js how.mouth)
+    if (S.hint && smi.t > 0 && u < .1) { const s = smi.t % S.hint_s / S.hint_s, a0 = x.globalAlpha; x.globalAlpha = a0 * MAP.soft(s * 6) * MAP.soft((1 - s) * 2.5); x.beginPath(); x.arc(0, (S.r - S.hint[0] * MAP.soft(s * 1.25)) * R, S.hint[1] * R, 0, Math.PI * 2); x.lineWidth = S.hint[2] * R; x.strokeStyle = ink; x.stroke(); x.globalAlpha = a0; }   // a finger that swipes up from it
+    const o = Math.max(0, Math.min(1, smi.m)) * (1 - Math.max(0, Math.min(1, u))); if (o > .01) { x.translate(-cx, -cy); smilePath(o, cx, cy, R); x.fillStyle = x.strokeStyle = ink; x.lineJoin = 'round'; x.lineWidth = S.line * R * .5 * (1 - o); x.fill(); if (o < 1) x.stroke(); if (o > .5) inArc(b.label, cx, cy + (1 + ST.bottom_arc.top) / 2 * R, pairOf(tints[stack.length - 1])[0], 2 * o - 1); x.restore(); return; }
+    x.rotate(-S.follow * smi.x * rad * (1 - u)); HE.smile(x, mix(0, q.x - cx), mix(r, q.y - cy + (M.y + M.curve / 4) * q.e), mix(r * Math.sin(half), (M.w[0] + M.w[1] * talk) * q.e) * big, mix(r * (1 - Math.cos(half)), M.curve / 2 * q.e) * big, Math.max(0, u - .4) / .6 * M.open * talk * q.e, mix(S.line * R, M.line * q.e), ink); x.restore();
   }
   function drawArc(b, cx, cy, R) {
     if (b.rise <= 0) return; if (b.go && cur.eyes) { drawSmile(b, cx, cy, R); return; }
@@ -351,8 +367,9 @@
   // The poem has two colors of its own, violet and its inverse (shared/styles.js poem.pair), as long as the palette is the app's
   const POEM_PAGES = new Set(['poem', 'hidpoem']), ownPair = name => PM.pair && POEM_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
   const poemBalls = { use: () => { const q = ownPair('poem'); return q && [q[1], q[0]]; }, other: () => ownPair('poem') && MENU.palette.pairs[PM.other] };
+  const baseTurned = () => { const q = pairOf(null); return [q[1], q[0]]; };   // Home's own pair the other way round: the color of his eyes and his smile
   function pageTint(name, c) {
-    const own = ownPair(name); if (own) return own;
+    const own = ownPair(name); if (own) return own; if (name === 'settings') return baseTurned();
     if (name === 'line') { const q = turned(curBase()); return [q[1], q[0]]; }   // Line stories: the base pair, as on Jonemo
     if (!CODE_PAGES.has(name)) return c; const p = pairOf(c); if (lightPage(p)) return c;
     const q = [p[1], p[0]]; if (Array.isArray(c) ? c.ci !== undefined : typeof c === 'number') { q.ci = Array.isArray(c) ? c.ci : c; q.inv = !!c.inv; } return q;
@@ -454,9 +471,8 @@
   }
   const S = {
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
-      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' },
-          scan_watch: { go: 'scan', pre: scanPre }, settings: { go: 'settings' } })
-      : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, scan_watch: { go: 'scan', pre: scanPre }, settings: { go: 'settings' } }) }),
+      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
+      : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     // v1.0.370 (Ofir 03:26): Colors as on the puck: no title, the palette as a row of dots, and three ways to change it
     colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
       palettes: { go: 'palettes' },
@@ -479,7 +495,7 @@
       display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: MENU.screens.display.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
@@ -516,7 +532,7 @@
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ map: true, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
       { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
-      { label: 'Scan a QR code', r: 64, c: 1, go: 'scan', pre: scanPre },
+      { label: 'Scan watch key', note: 'or any QR code', r: 66, c: 1, go: 'scan', pre: scanPre },
       { label: 'Hidden wallet', r: 50, c: 7, go: 'hidtype', pre: () => HW.openOld() }] }),
   };
 
@@ -575,6 +591,7 @@
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list practice, the home screen, and Extras
   Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
+  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }) }); Object.assign(S, AV.screens);   // the avatar maker (task 27)
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap wheel (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t) }); Object.assign(S, SW.screens);
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
@@ -770,7 +787,7 @@
     const id = stack[stack.length - 1], keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls, list = cur.balls.filter(b => !b.arc), on = cur.balls.find(b => b.arc), cx = W / 2, R = Dto / 2;
     // v1.1.397 (Ofir 2026-12-25 07:28, 08:04): every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
-    if (on) list.push({ ...on, back: true, pair: lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair
+    if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color (Ofir 2026-12-28 01:12)
     balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
     for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + fixY(b) * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
@@ -1120,12 +1137,12 @@
     if (!arr || film || D !== Dto) return; arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
     for (const b of balls) {
       if (b.back) { b.rise = e; arcPlace(b, cx, cy, R); continue; } if (!cur.map) continue; const n = i++;
-      if (b.rim) { const X = b.sx - cx, Y = b.sy - cy, d = Math.hypot(X, Y), far = R * (1 + MAP.M.out) + b.sr, m = (far + (d - far) * e) / d; b.x = cx + X * m; b.y = cy + Y * m; }
+      if (b.rim) { const X = b.sx - cx, Y = b.sy - cy, d = Math.hypot(X, Y), m = e; b.x = cx + X * m; b.y = cy + Y * m; b.r = b.sr * (.08 + .92 * e); }   // out of the middle, growing (Ofir 2026-12-28 05:03)
       else if (arr.falling) { const q = lay.fall(n, arr.t / DROP_S); b.x = cx + q[0] * R; b.y = cy + q[1] * R; b.vx = q[2] * R / DROP_S; b.vy = q[3] * R / DROP_S; }
     }
     if (arr.t >= (cur.map ? Math.max(EDGE_S, DROP_S) : EDGE_S)) arriveEnd();
   }
-  function arriveEnd() { for (const b of balls) if (b.back) b.rise = 1; else if (cur.map && (b.rim || arr.falling)) { b.x = b.sx; b.y = b.sy; b.vx = b.vy = 0; b.in = b.sleep = true; } arr = null; settled = 0; }
+  function arriveEnd() { for (const b of balls) if (b.back) b.rise = 1; else if (cur.map && (b.rim || arr.falling)) { b.x = b.sx; b.y = b.sy; if (b.rim) b.r = b.sr; b.vx = b.vy = 0; b.in = b.sleep = true; } arr = null; settled = 0; }
   function catchBall(b) { if (!arr || !arr.falling || b.rim || b.back) return; arr.falling = false; for (const q of balls) if (!q.back && !q.rim) { q.in = Math.hypot(q.x - W / 2, q.y - H / 2) + q.r < D / 2; q.sleep = false; } settled = 0; }   // a finger on one that is still falling sets them all free, with the pace they have
   // ---------- the way from one screen to the next ----------
   /* One move (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in"), from the screen A, z 0, to the
@@ -1153,7 +1170,7 @@
   function aim(f) {   // what goes from where to where, once both screens are known
     f.ends = null; const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
     on(f.A, () => {
-      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.topA = f.cover && !isBack(b) ? SMI.under : ARC.top; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
+      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.cover = !!(b && b.back); f.fromName = leads().name; f.wheel = AW.shows(stack[stack.length - 1]); f.topA = f.cover && !isBack(b) ? MAP.lerp(SMI.under, ST.bottom_arc.top, Math.max(0, Math.min(1, smi.m))) : ARC.top; f.smile = f.cover && !isBack(b) && !!cur.eyes; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
       f.pairA = pairOf(tints[stack.length - 1]); f.pairB0 = f.up ? arcPair() : b ? b.pair || b.shown || pairOf(b.ci || 0) : null; f.home = !!(cur.map && cur.eyes); f.title = cur.map ? cur.eyes ? lay.head : lay.head.title || null : null; f.says = b && cur.map && !b.icon && !b.pick && !b.back && !b.above ? saysOf(b) : null; f.arcA = balls.find(q => q.back);
     });
     on(f.B, () => {
@@ -1242,13 +1259,13 @@
     x.save(); disc(cy, G + 1 / Math.abs(x.getTransform().a)); x.clip();
     on(f.A, () => { circGrad = pageFill(cx, cy, G, f.pairA[0]); disc(cy, G * 1.02); x.fillStyle = circGrad; x.fill(); ground(cx, cy, G, f.pairA[0], cur.codeBox); if (g < 1) { drawInside(cx, cy, G, 1, balls.filter(b => !b.back), !!cur.eyes); const s = balls.find(b => b.back && b.go); if (s && cur.eyes) { s.rise = 1; drawSmile(s, cx, cy, G); } drawLast(cx, cy, G, 1); } });
     on(f.B, () => {
-      const [c, ink] = f.up ? f.pairB0.map((q, i) => blend(q, f.pairB[i], g)) : f.pairB, T = f.titleB, rows = f.up ? [f.fromName] : [f.door ? f.door.label : T ? T.rows.join(' ') : '']; circGrad = pageFill(cx, cy, G, c); GLASS = !!V; disc(Y, r); x.clip(); x.fillStyle = arcFill(X, Y, r, c); x.fill(); x.save(); x.globalAlpha = soft(2 * g - .6); x.fillStyle = circGrad; x.fill(); x.restore();
+      const [c, ink] = f.up ? f.pairB0.map((q, i) => blend(q, f.pairB[i], g)) : f.pairB, T = f.titleB, rows = f.up ? [f.fromName] : [f.door ? f.door.label : T ? T.rows.join(' ') : '']; circGrad = pageFill(cx, cy, G, c); GLASS = !!V; const wide = f.smile ? (SMI.under - (Y - r - cy) / G) / (SMI.under - ST.bottom_arc.top) : 1; if (wide < 1) smilePath(wide, cx, cy, G); else disc(Y, r); x.clip(); x.fillStyle = arcFill(X, Y, r, c); x.fill(); x.save(); x.globalAlpha = soft(2 * g - .6); x.fillStyle = circGrad; x.fill(); x.restore();
       if (V) for (const [a, y, q, own] of [[1 - soft(2 * g - 1), Y, r, 0], [soft(2 * g - 1), cy, G, 1]]) if (a > 0) { x.save(); x.globalAlpha = a; DM.edge(x, cx, y, q, c, V, 0, !!own, G); x.restore(); }
       if (f.up && z < .3) {   // the way back: what stood in the arc goes as its circle rises
         const a = 1 - soft(z / .3), top = Y - r, mid = (1 + f.topA) / 2 - f.topA;
         if (!T) inArc(rows[0], cx, top + mid * G, ink, a);
       }
-      if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.topA > 1 ? f.topA + (1 - ST.bottom_arc.top) / 2 : (1 + f.topA) / 2, T.y, g), g, ink);
+      if (T) setWords(eachWord({ px: ARC.word_px, rows, x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.smile ? f.topA + (1 - ST.bottom_arc.top) / 2 : (1 + f.topA) / 2, T.y, g), g, ink);
       const e1 = (z - WAY.edge) / (1 - WAY.edge), e2 = (z - WAY.drop) / (1 - WAY.drop), L = balls.filter(b => !b.back);
       L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2); b.x = cx + p[0] * G; b.y = cy + p[1] * G; } });
       const show = soft((z - .7) / .3); if (show > 0) drawInside(cx, cy, G, show, [], true);
@@ -1262,6 +1279,10 @@
   /* A swipe up that starts in the lower part of the circle, or under it, is Back wherever it starts there: on the arc, on a circle or on what the page shows (Ofir 2026-12-27 08:36: "fix the swiping
      area on the bottom... it's not working too well"; 2026-12-28 05:09, 05:38: "swiping up works really, really well, and that should be our main gesture"). It may be as slanted as a thumb makes
      it, and a short one is enough. shared/styles.js map.finger low, low_page, slant */
+  /* A finger low on a page that has a use for fingers of its own (the avatar maker, the swap wheel, a game): up from there is Back, as everywhere, and anything else, a tap too, is the page's */
+  const fromLow = (x0, y0) => { let g = null; const own = () => g || (g = cur.grab(x0, y0)); return {
+    move: (a, c) => { if (g) { g.move(a, c); return; } if (Math.hypot(a - x0, c - y0) < FG.start * D / 2) return; if (pullFrom(null, x0, y0, a, c)) { custom = null; return; } if (own()) g.move(a, c); },
+    up: (a, c, lost, ...more) => { if (g || !lost && own()) g.up(a, c, lost, ...more); } }; };
   const FG = MAP.M.finger, lowAt = (y, own) => y > H / 2 + (own ? FG.low_page : FG.low) * D / 2; let pull = null;   // p: how far it is pulled; v: its pace, pv: the finger's own
   function pullFrom(b, x0, y0, a, c) {   // true once the finger has one
     const dx = a - x0, dy = c - y0, L = Math.hypot(dx, dy), R = D / 2, rim = b && (b.back || b.rim), low = lowAt(y0, cur.lines || cur.grab); if (film || L < (b && b.back || low ? Math.min(FG.start * R, FG.arc_px / uz) : FG.start * R) || !rim && big() || zt < 1 || D !== Dto) return false;   // a view that is zoomed or moved: only from a circle at the edge, any other finger moves it
@@ -1403,7 +1424,7 @@
     napStep(); const t = Math.max(eyeSleep, blinkNow());
     const h = faceHere(), at = him_spot(cx, top, h), n = newsNow(top), p = pose(n ? n.mood : cur.mood || 'rest', t), [dark, ink] = pairOf(tints[stack.length - 1]);
     if (him.open > .004 && him.news) { const hh = HE.BAR.h * k(), q = him.spot || [0, HE.BAR.y * k() / (D / 2) - 1], y = (1 + q[1]) * D / 2; if (HE.bar(x, at.x + (cx + q[0] * D / 2 - at.x) * him.open, top + y, hh, k(), him.open, { e: at.e, y: at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
-    HE.draw(x, at.x, at.y, at.e, p, upNow() ? {} : h, ink, dark, circGrad); if (upNow() && !smiles()) gdLips(at.x, at.y, at.e, ink, dark);
+    if (first) { if (!first.eyes) return; p.pr *= first.pupils; } HE.draw(x, at.x, at.y, at.e, p, upNow() && !stays() ? {} : h, ink, dark, circGrad); if (upNow() && !smiles()) gdLips(at.x, at.y, at.e, ink, dark);
   }
   /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
      over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
@@ -1445,13 +1466,14 @@
   const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => say(GD.line(id).say.join(' ')),
     seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0, e: 20 };
   const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
-  const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
+  const stays = () => !!(cur && cur.eyes) && HE.up(HE.has(), HE.wears()) < 1.7;   // on Home his eyes stay in the middle and the words stand over them (Ofir 2026-12-28 00:29); with a hat or hair on he goes up as elsewhere
+  const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; if (stays()) return [X, Y + GD.nod * .5, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
   const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (AW.rest(ofArc(), !!cur.turns) + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
   const gdSpot = id => { const b = gdBall(id), u = 360 / D, S = window.SHARED_GUIDE.how.hand.smile; return !b ? null : b.back ? smiles() ? { x: 0, y: S[0], r: S[1] } : null : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }; };   // where his hand points
   function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
     const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
-    if (gd.id === null && cur.map && !film && !arr && !opening && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
-      const e = window.SHARED_GUIDE.how, cs = gdCircles(), fits = q => cs.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - (ST.face.apart + 1) * q), Math.max(0, Math.abs(c.y - e.eyes_y) - q)) >= c.r + 2); gd.id = id; gd.e = e.eye_px; while (gd.e >= e.eye_least && !fits(gd.e)) gd.e--; if (gd.e >= e.eye_least) GD.open('web', id, { home: stack.length < 2, fromHome: stack.length === 2, low: !balls.some(b => b.back && isBack(b)), still: calm });
+    if (gd.id === null && cur.map && !film && !arr && !opening && !first && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
+      const e = window.SHARED_GUIDE.how, cs = gdCircles(), fits = q => stays() || cs.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - (ST.face.apart + 1) * q), Math.max(0, Math.abs(c.y - e.eyes_y) - q)) >= c.r + 2); gd.id = id; gd.e = e.eye_px; while (gd.e >= e.eye_least && !fits(gd.e)) gd.e--; if (gd.e >= e.eye_least) GD.open('web', id, { home: stack.length < 2, fromHome: stack.length === 2, low: !balls.some(b => b.back && isBack(b)), still: calm, stays: stays() });
     }
     if (gd.id === null) return; if (play || asleep) { if (GD.busy) GD.press(); } GD.step(Math.min(.05, raw)); if (GD.busy && GD.phase !== 'down') idle = 0;
     const l = GD.look(); if (!l || !gdHere()) return; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()), all = balls.filter(b => !b.back && !b.eaten), arc = balls.find(b => b.back), [ex, ey] = cur.eyes ? [q.x, q.y] : [W / 2, H / 2 + window.SHARED_GUIDE.how.eyes_y * D / 360];
@@ -1459,7 +1481,7 @@
     if (!(look.ptr && look.ptr.down)) { look.tx = dx; look.ty = dy; look.next = .4; look.ptr = null; }
   }
   function gdAsked(a, c) { const u = 360 / D, X = (a - W / 2) * u, Y = (c - H / 2) * u, T = lay && lay.head && lay.head.title; return hv.at && Math.hypot((X - hv.x) / 2.4, Y - hv.y) < hv.r + 6 || !!T && Math.abs(X - T.x * 180) < 90 && Math.abs(Y - T.y * 180) < 14 * T.rows.length + 6; }   // a tap on his eyes, or on the screen's name
-  const gdLips = (X, Y, e, ink, page) => { const q = GD.lips(), M = window.SHARED_GUIDE.how.mouth; if (q) HE.mouth(x, X, Y + M.y * e, e, q, ink, page, M.line); };   // his small mouth while he speaks
+  const gdLips = (X, Y, e, ink) => { const q = GD.lips(), M = window.SHARED_GUIDE.how.mouth; if (q) HE.smile(x, X, Y + (M.y + q.mc / 4) * e, q.mw * e, q.mc / 2 * e, q.mo * e, M.line * e, ink); };   // his small mouth while he speaks
   const near = rate => calm ? 1 : 1 - Math.exp(-lastDt * rate);
   function pose(name, lid) {
     const free = name === 'rest' || name === 'hear'; HE.self(lastDt, name === 'rest' && !asleep && !calm); const g = HE.mood(name), f = near(name === 'rest' ? HE.ease : HE.follow); if (free) { g.px = look.x; g.py = look.y; }
@@ -1605,6 +1627,7 @@
   }
   function drawLast(cx, cy, R, a) {
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }
+    if (first) firstDraw(cx, cy, R);
     // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
     if ((cur.eyes && !film || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
@@ -1631,7 +1654,7 @@
     else {
       modeStep(raw); ringStep(raw); if (zt < 1 && !film) { zt = calm ? 1 : Math.min(1, zt + raw / (D === Dto ? FADE_S : .3)); if (D !== Dto) D = zt < 1 ? Dfrom + (Dto - Dfrom) * ease(zt) : Dto; }
       if (springBack) { uz += (rest() - uz) * Math.min(1, raw * 14); if (Math.abs(rest() - uz) < .004) { uz = rest(); springBack = false; } layoutEditor(); }
-      filmStep(raw); arriveStep(raw); glideStep(raw); if (!film) coinsStep(raw);
+      filmStep(raw); arriveStep(raw); firstStep(raw); smileHigh(raw); glideStep(raw); if (!film) coinsStep(raw);
       if (!film && !arr) { AW.step(ofArc(), turnsNow(), raw, !!(drag && drag.wheel)); arcTall(); padTell(raw); }
       if (cur.live && !film && !custom && cur.live() !== seenLive) sync();
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
@@ -1656,6 +1679,7 @@
   function pdown(e) {
     if (cur && cur.tapWord && CP.swap.on()) CP.swap.settle();   // a word that still rolls is what is in front
     if (opening) { openEnd(); return; }   // a tap skips the opening
+    if (first) firstEnd();
     const spoke = gd.id !== null && !['off', 'idle', 'down'].includes(GD.phase); GD.press(); gd.quiet = spoke;
     if (performance.now() - wokeAt < 60) return;   // the touch that woke the eyes does nothing else
     touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1664,6 +1688,7 @@
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true)) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (!b && cur.grab && !cur.lines && zt >= 1) { custom = fromLow(a, c); cv.setPointerCapture(e.pointerId); return; }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; if (b.back && AW.shows(ofArc()) && AW.touch((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), n)) drag.wheel = true; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }
@@ -1754,16 +1779,20 @@
     window.scrollTo(0, 0);
   }
   /* The opening (v1.1.443, js/circle-opening.js), once in a new tab: a reload in the same one goes straight to Home, and so does less motion. While it runs Home is already laid out
-     under it, so the balls grow into its circles where they are: the colored ones into the first two, the first one into the third, and the rest comes in from the edge */
-  let opening = null, ringOut = null;
+     under it, and then he comes in: js/circle-first.js */
+  let opening = null, ringOut = null, first = null;
   function fresh() { let q = true; try { q = !sessionStorage.getItem('phraseToSeed.opened'); sessionStorage.setItem('phraseToSeed.opened', '1'); } catch (e) {} return q && !calm && !!window.CIRCLE_OPENING; }
   const openStep = raw => { opening.run(Math.min(.05, raw)); if (opening.over) openEnd(); };   // a picture that comes late slows it down, and never skips a part of it
   function openEnd() {
     const m = opening, q = D / 360, cx = W / 2, cy = H / 2, r = m.main.r, out = Math.hypot(m.main.x, m.main.y) > 180 + r; opening = null; idle = 0; eyeSleep = 1; ringOut = { ring: m.ring, turn: m.turn, from: m.ring, t: 0, ms: m.over ? 250 : 450 };
-    arr = { t: 0, falling: out && !!cur.map }; const L = balls.filter(b => !b.back && !b.eaten), H0 = [...m.balls.map(b => b.out ? b : { x: m.main.x, y: m.main.y, r: b.full }), m.main];
-    if (!out) L.forEach((b, i) => { const h = H0[i]; if (!h) return; const g = { x: cx + h.x * q, y: cy + h.y * q, r: h.r * q }; b.g = { ...g, to: [b.sx, b.sy, b.sr], t: 0, ms: MAP.M.hand_ms, born: h === m.main ? pairOf(tints[0])[1] : (b.pair || b.shown)[0] }; b.x = g.x; b.y = g.y; b.r = g.r; });
-    arriveStep(0); glideStep(0);
+    eyeSleep = 0; for (const b of balls) if (b.back) b.rise = 1; else { b.x = cx; b.y = cy; b.r = .01; b.g = { x: cx, y: cy, r: .01, to: [b.sx, b.sy, b.sr], t: -1e9, ms: ST.first.ms }; }   // they wait behind him
+    first = window.CIRCLE_FIRST(out ? { main: { x: 0, y: 0, r: 1 }, balls: [] } : m, () => { const s = him_spot(cx, cy - D / 2, HE.has()); return { x: (s.x - cx) / q, y: (s.y - cy) / q, e: s.e / q, apart: ST.face.apart * s.e / q }; }); smi.high = true; smi.up = 1; smi.uv = 0;
   }
+  function firstStep(raw) {
+    if (!first) return; first.step(raw); if (!first.circles) return; const L = balls.filter(b => b.g); if (!first.sent) { first.sent = true; L.forEach((b, i) => { b.g.t = -i * ST.first.gap_ms / ST.first.ms; }); look.next = 0; } else if (!L.length) first = null;
+  }
+  function firstEnd() { if (!first) return; first = null; for (const b of balls) if (b.g) { [b.x, b.y, b.r] = b.g.to; b.g = null; b.in = b.sleep = true; } }   // a tap: all is there at once
+  function firstDraw(cx, cy, R) { const q = R / 180, L = balls.filter(b => !b.back && !b.eaten); for (const [X, Y, r, i] of first.eyes ? [] : first.discs) { x.beginPath(); x.arc(cx + X * q, cy + Y * q, r * q, 0, Math.PI * 2); if (i < 0) { x.fillStyle = pairOf(tints[0])[1]; x.fill(); } else if (L[i]) fillBall(cx + X * q, cy + Y * q, r * q, (L[i].pair || L[i].shown)[0]); } }
   function ringStep(raw) { const o = ringOut; if (!o) return; o.t += raw * 1000 / o.ms; o.ring = o.from + (184 + OL / 2 - o.from) * Math.min(1, o.t); if (o.t >= 1) ringOut = null; }   // the ring goes on, past the edge
   const OL = window.CIRCLE_OPENING ? window.CIRCLE_OPENING.line : 0;
   function ringDraw(cx, cy, R, r, turn) { if (turn <= 0) return; x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(cx, cy, r * R / 180, -Math.PI / 2, (2 * turn - .5) * Math.PI); x.lineWidth = OL * R / 180; x.lineCap = 'butt'; x.strokeStyle = pairOf(tints[0])[1]; x.stroke(); x.restore(); }
@@ -1776,12 +1805,12 @@
     if (location.hash !== MENU.app.create) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     const d = MENU.screens.home.items.find(i => i.id === 'create'), ci = lookIndex(d.look[0]); intro = 1; stack = ['home', 'create']; tints = [null, lookOf(pal()[ci % pal().length], !!d.look[1], ci)]; saved = []; show(); return true;
   }
-  function open(first) {
+  function open(start) {
     if (!root) build();
     root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true; setInert(true);
-    stack = ['home']; tints = [null]; saved = []; film = arr = null; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; opening = ringOut = null; size();
-    const now = first === true && fresh();
-    if (first === true && byLink()) {} else if (now) { intro = 1; show(false, 'intro'); arr = null; zt = 1; opening = window.CIRCLE_OPENING.make(); } else if (calm) show();
+    stack = ['home']; tints = [null]; saved = []; film = arr = null; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; opening = ringOut = first = null; smi.high = false; smi.up = 0; size();
+    const now = start === true && fresh();
+    if (start === true && byLink()) {} else if (now) { intro = 1; show(false, 'intro'); arr = null; zt = 1; opening = window.CIRCLE_OPENING.make(); } else if (calm) show();
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   }
   // v1.0.372 (Ofir 03:44): if the circle view ever fails to start, it says so, in the console and in a line at the top
@@ -1795,6 +1824,6 @@
     let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
     try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { extras: EX.probe, globe: GB, tray: SW.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), still: () => !opening && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, showCards, wordAt, probe: { extras: EX.probe, globe: GB, tray: SW.probe, avatar: AV.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), first: () => first, smile: () => smi, still: () => !opening && !first && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

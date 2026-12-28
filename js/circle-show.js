@@ -19,7 +19,12 @@ window.HIS_HAND = (() => {
     const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
   }
   // the guide's hand (js/circle-guide.js hand()), pointing: x, y its middle, r its turn, U px to a unit
-  function pointing(x, H, ink, back) { const co = Math.cos(H.r), si = Math.sin(H.r); x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); trace(1, 1).forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](H.x + (u * H.side * co - v * si) * H.U, H.y + (u * H.side * si + v * co) * H.U)); x.fillStyle = back; x.fill(); x.strokeStyle = ink; x.lineWidth = HAND.w / HAND.k * H.U; x.stroke(); x.restore(); }
+  const PT = window.SHARED_STYLES.hand;
+  function pointing(x, H, ink, back) {   // one freehand line (shared/styles.js hand), smooth from point to point
+    const co = Math.cos(H.r), si = Math.sin(H.r), P = PT.point.map(([u, v]) => [H.x + (u * H.side * co - v * si) * H.U, H.y + (u * H.side * si + v * co) * H.U]), p = i => P[Math.max(0, Math.min(P.length - 1, i))]; x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(...P[0]);
+    for (let i = 0; i + 1 < P.length; i++) { const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; x.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c); }
+    x.fillStyle = back; x.fill(); x.strokeStyle = ink; x.lineWidth = PT.line * H.U; x.stroke(); x.restore();
+  }
   return { HAND, trace, pointing };
 })();
 window.CIRCLE_SHOW = o => {

@@ -59,6 +59,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>const PAGE_VERSION = 'v1.1.478'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
 import { ESPLoader, Transport } from '../esp32/flash/esptool-js-0.7.1/bundle.js'; const { installer, STEPS, newer } = await import('./flow.js?' + PAGE_VERSION), AT = new URL('../esp32/release/', location.href).href;   /* the files as they went online with this page; elsewhere they can be minutes behind */
@@ -71,16 +72,16 @@ const BOARD = {
   small: { name: 'the small Jonemo', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') }
 };
 const step = (s, t) => `<li>${art(100, 80, s).replace('class="draw" ', '')}${t}</li>`, HOW = '<ul class="steps">' + step('<circle cx="40" cy="40" r="26"/><path d="M66 40h8M84 32v16M84 40h14"/>', 'Unplug it') + step('<circle cx="40" cy="40" r="26"/><circle cx="22" cy="21" r="5" fill="currentColor"/><path d="M8 7l8 8M66 40h32"/>', 'Hold its BOOT button and plug it in') + step('<circle cx="50" cy="40" r="26"/><path d="M39 40l8 8 14-15"/>', 'Let go, then press Install') + '</ul>';
-const press = (label, go, second) => ({ label, go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy report', e => copied(e.target), true), v = f => f.version, start = f => f.starts ? '' : ' Unplug it and plug it in again, and it starts.', does = f => STEPS[f.step] + (f.step === 'fetch' && f.bytes ? ', ' + (f.bytes / 1e6).toFixed(1) + (f.all ? ' of ' + (f.all / 1e6).toFixed(1) : '') + ' MB' : '');
+const press = (label, go, second) => ({ label, go, second }), install = l => press(l || 'Install', () => pick()), copy = () => press('Copy report', e => copied(e.target), true), v = f => f.version, W = window.SHARED_MENU.screens.update.words, both = (has, gets) => has && gets && has !== gets ? W.have + ' ' + has + '. ' + W.can_get + ' ' + gets + '.' : '', known = () => { const l = store.last(); return l && out && out[l.board] && newer(out[l.board], l.version) ? both(l.version, out[l.board]) + ' ' : ''; }, start = f => f.starts ? '' : ' Unplug it and plug it in again, and it starts.', does = f => STEPS[f.step] + (f.step === 'fetch' && f.bytes ? ', ' + (f.bytes / 1e6).toFixed(1) + (f.all ? ' of ' + (f.all / 1e6).toFixed(1) : '') + ' MB' : '');
 /* Every state: what he looks like, what it says, what there is to press */
 const STATES = {
-  ready: () => ['good', 'Install Jonemo', 'Plug it into this computer with its cable, press Install, and pick it in the list.', [install()]],
+  ready: () => ['good', 'Install Jonemo', known() + 'Plug it into this computer with its cable, press Install, and pick it in the list.', [install()]],
   reading: f => ['work', 'Having a look', does(f)],
   confirm: f => ['work', 'Is this yours?', BOARD[f.board].is, [press('Yes', () => f.yes(true)), press('No', () => f.yes(false), true)], BOARD[f.board].art],
-  loading: f => ['work', 'Getting ' + v(f), does(f)],
-  writing: f => ['work', 'Don\u2019t unplug it', does(f)],
-  done: f => ['good', 'It\u2019s on', v(f) + (f.starts ? ' is starting now.' : ' is on it.') + start(f)],
-  latest: f => ['good', 'All up to date', 'It runs ' + v(f) + ', the newest.' + start(f), [press('Install again', () => again(), true)]],
+  loading: f => ['work', 'Getting ' + v(f), (both(f.has, v(f)) + ' ' + does(f)).trim()],
+  writing: f => ['work', 'Don\u2019t unplug it', (both(f.has, v(f)) + ' ' + does(f)).trim()],
+  done: f => ['good', W.updated, W.have + ' ' + v(f) + (f.starts ? '. It is starting now.' : '.') + start(f)],
+  latest: f => ['good', 'All up to date', W.have + ' ' + v(f) + ', ' + W.newest + '.' + start(f), [press('Install again', () => again(), true)]],
   boot: () => ['care', 'It didn\u2019t answer', '', [install(), copy()], HOW],
   inuse: () => ['care', 'It\u2019s busy', 'Another page or program is talking to it. Close that one, then press Install.', [install()]],
   lost: () => ['care', 'It went away', 'Nothing was changed on it. If its screen is dark, unplug it and plug it in again.', [install(), copy()]],
@@ -119,7 +120,7 @@ const copied = async b => { const was = b.textContent; await navigator.clipboard
    a version on it, it is the only one plugged in, and a newer one is out. Once for each version */
 let tried = '', asked = 0; async function self(out) { if (!out || it.calm() || state === 'confirm' || document.hidden) return; const on = store.last(); if (!on || !out[on.board] || !newer(out[on.board], on.version) || tried === out[on.board]) return; const p = (await navigator.serial.getPorts()).filter(ours); if (p.length !== 1 || it.calm()) return; if (Date.now() - asked < 30000) return; asked = Date.now(); let j = null; try { j = await (await fetch(AT + 'latest-' + on.board + '.json?t=' + asked, { cache: 'no-store' })).json(); } catch (e) {} if (!j || j.version !== out[on.board] || !j.sig || it.calm()) return;   /* not signed yet: he isn't stopped for that */
   tried = out[on.board]; last = p[0]; it.run(p[0], 'self'); }
-const news = o => { $('new').textContent = 'Newest: ' + Object.keys(BOARD).filter(b => o[b]).map(b => o[b] + ' for the ' + b + ' one').join(', '); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); }).catch(() => {});
+const news = o => { $('new').textContent = 'Newest: ' + Object.keys(BOARD).filter(b => o[b]).map(b => o[b] + ' for the ' + b + ' one').join(', '); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); if (state === 'ready') show('ready'); }).catch(() => {});
 let out = null; const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
 if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, step: { loading: 'fetch', writing: 'write' }[look[1]] || 'connect', bytes: 1e6, all: 2.4e6, starts: true, how: '', yes() {} });
 else if (!navigator.serial) show('browser');

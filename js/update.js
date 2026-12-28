@@ -26,7 +26,8 @@
   function offer() {
     if (bar) return;
     bar = document.createElement('button'); bar.type = 'button'; bar.id = 'w_update';
-    bar.textContent = 'Version ' + found + ' is ready. Tap to update (this clears the phrase box).';
+    var w = window.SHARED_MENU.screens.update.words;   // both versions, said as on Jonemo and on the install page
+    bar.textContent = w.have + ' ' + running.slice(1) + '. ' + w.can_get + ' ' + found.slice(1) + '. Tap to update (this clears the phrase box).';
     bar.onclick = function () { if (!busyNow()) reload(); };
     document.body.append(bar);
   }

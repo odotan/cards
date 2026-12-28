@@ -45,13 +45,13 @@ window.CIRCLE_GUIDE = api => {
   }
   // ---------- his hand: it points at the circle he names, and taps toward it as he says so (Ofir 2026-12-27 01:57: "he should actually be pointing to each of the buttons... tap here to create a wallet").
   // Lengths are px of the 360 from its middle; a hand is js/circle-show.js HAND, U px to one of its units. main/guide_lv.c does the same
-  const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), D13 = 13 * Math.PI / 180, TIP = [-.617, -1.04];
+  const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), TIP = [-.17, -1.26];
   const gapTo = (X, Y, [w, a, b]) => Math.hypot(Math.max(0, Math.abs(X) - w), Math.max(0, a - Y, Y - b));
   // where the hand stands to point at c: round the circle, wherever it is clearest of the words, of him and of the other circles, and hangs most as a hand does
   function aim(c, others) {
     let best = null; for (const U of N.size) { for (let i = 0; i < 36; i++) for (const s of [1, -1]) {
-      const a = i * Math.PI / 18, n = [Math.cos(a), Math.sin(a)], r = Math.atan2(-n[0], n[1]) + D13 * s, co = Math.cos(r), si = Math.sin(r), on = (u, v) => [(u * s * co - v * si) * U, (u * s * si + v * co) * U], t = [c.x + n[0] * (c.r + N.off), c.y + n[1] * (c.r + N.off)], q = on(...TIP), m = [t[0] - q[0], t[1] - q[1]];
-      let free = 9; for (const [u, v, w] of [[-.5, -.6, .25], [-.1, 0, .62], [.05, .8, .5]]) { const [X, Y] = on(u, v).map((z, k) => z + m[k]), W = w * U; free = Math.min(free, 176 - Math.hypot(X, Y) - W, gapTo(X, Y, N.words) - W, gapTo(X, Y, N.face) - W); for (const o of others) free = Math.min(free, Math.hypot(X - o.x, Y - o.y) - o.r - W); }
+      const a = i * Math.PI / 18, n = [Math.cos(a), Math.sin(a)], r = Math.atan2(-n[0], n[1]), co = Math.cos(r), si = Math.sin(r), on = (u, v) => [(u * s * co - v * si) * U, (u * s * si + v * co) * U], t = [c.x + n[0] * (c.r + N.off), c.y + n[1] * (c.r + N.off)], q = on(...TIP), m = [t[0] - q[0], t[1] - q[1]];
+      let free = 9; for (const [u, v, w] of [[-.17, -.7, .16], [0, .15, .52], [.02, .75, .34]]) { const [X, Y] = on(u, v).map((z, k) => z + m[k]), W = w * U; free = Math.min(free, 176 - Math.hypot(X, Y) - W, gapTo(X, Y, st.stays ? N.home_words : N.words) - W, gapTo(X, Y, st.stays ? N.home_face : N.face) - W, st.stays ? Y - N.under + 9 : 9); for (const o of others) free = Math.min(free, Math.hypot(X - o.x, Y - o.y) - o.r - W); }
       const turned = Math.abs(Math.atan2(Math.sin(r), Math.cos(r))), score = Math.min(free, 4) * 10 - turned * 3 - Math.hypot(m[0], m[1] - 20) / 12; if (!best || score > best.score + 1e-6) best = { x: m[0], y: m[1], r, side: s, U, out: n, free, score };
     } if (best.free >= 2) break; } return best.free >= N.least ? best : null;
   }
@@ -66,23 +66,24 @@ window.CIRCLE_GUIDE = api => {
   const hand = () => hk.x < .03 ? null : { x: hx.x - h.out[0] * pushed(), y: hy.x - h.out[1] * pushed(), r: hr.x, side: h.side, U: h.U * hk.x };
   // ---------- drawing: the words. x: the canvas; k: px of the canvas for one of the puck's 360. His mouth is js/circle-face.js mouth(), with these lips: a small smile, open with every syllable
   const lips = () => { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); return a < .05 ? null : { mw: (M.w[0] + M.w[1] * m) * a, mc: M.curve * a, mo: M.open * m * a, mx: 0 }; };
+  const linesY = () => st.stays ? H.home_y : H.lines_y;   // over his eyes where they stay, else under them
   const places = new Map();
   // the size and height of his two lines on this screen: circles: [{ x, y, r }], px of the 360 from the middle; wide(text): its width at 1 px
   function place(wide, circles) {
-    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', api.pad && api.pad() ? 'pad' : null, st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
+    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', api.pad && api.pad() ? 'pad' : null, st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, st.stays, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
     const all = ids.map(id => LINES[id].say.map(l => wide(l) / 2));
-    for (const f of H.font_px) for (const gap of [H.lines_y[1] - H.lines_y[0], Math.round(f * H.close)]) for (const dy of H.higher) for (const dx of H.aside) {   // his usual place first, then closer lines, higher, aside
-      let m = 9; for (const say of all) say.forEach((v, i) => { const w = v * f, y = H.lines_y[0] + dy + i * gap, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w + Math.abs(dx), Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x - dx) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, dx, gap, m };
+    for (const f of H.font_px) for (const gap of [linesY()[1] - linesY()[0], Math.round(f * H.close)]) for (const dy of H.higher) for (const dx of H.aside) {   // his usual place first, then closer lines, higher, aside
+      let m = 9; for (const say of all) say.forEach((v, i) => { const w = v * f, y = linesY()[0] + dy + i * gap, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w + Math.abs(dx), Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x - dx) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, dx, gap, m };
     }
     if (places.size > 60) places.clear(); places.set(key, best); return best;
   }
   function drawWords(x, X, Y, k, ink, font, circles) {   // font: px to a font. The words are measured and set at 100 px and scaled, or a browser rounds the size
     if (!st.b || st.ink <= 0 || !st.shown) return; x.save(); x.font = font(100); const wide = s => x.measureText(s).width / 100, q = place(wide, circles), sp = wide('a a') - 2 * wide('a'); x.globalAlpha *= st.ink; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle';
-    LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; st.b.words.forEach((w, i) => { if (w.line !== line) return; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (H.lines_y[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + sp) * q.f; }); }); x.restore();
+    LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; st.b.words.forEach((w, i) => { if (w.line !== line) return; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (linesY()[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + sp) * q.f; }); }); x.restore();
   }
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }
-    open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
+    open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, stays: !!how.stays, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
     close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; h.id = null; } st.held = false; },
     event(id) { if (!api.on() || !S.events[id]) return false; st.queue = []; say(id); st.held = true; return true; },
     press() { if (st.phase === 'idle') st.idle = 0; else if (!['off', 'down'].includes(st.phase)) { down(); st.held = false; } },

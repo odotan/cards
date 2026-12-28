@@ -131,7 +131,7 @@ export function installer(on) {
           at = await within(limits.read, 'Reading', (async () => { tell('read'); const mac = await c.loader.chip.readMac(c.loader), size = parseInt(await c.loader.detectFlashSize()) || 0; if (size < BOARDS[board].flash) throw new Stop('other', chip + ', ' + size + ' MB'); return { mac, ...await running(c.loader, p => tell('read', p)) }; })()); break;
         } catch (e) { if (c) { on.log('Stopped at "' + STEPS[now.step] + '": ' + (e.more || e.message)); if (!(e instanceof Stop)) await let_go(c); } if (go > 1 || gone() || e instanceof Stop && e.why !== 'boot') throw e; on.log('Once more, from the start'); now.step = ''; c = null; await wait(700); }
       }
-      now.facts.board = board; tell('look'); const j = await latest(board); on.log(at.app ? 'It runs ' + at.app : 'It does not run our software'); if (!j) return await over('none');
+      now.facts.board = board; now.facts.has = at.app || ''; tell('look'); const j = await latest(board); on.log(at.app ? 'It runs ' + at.app : 'It does not run our software'); if (!j) return await over('none');
       if (at.app && how !== 'again' && !newer(j.version, at.app)) { on.store.set(at.mac, board, at.app); return await over('latest', { version: at.app }); }
       if (!at.app && on.store.get(at.mac) !== board && !await on.ask(board)) return await over('notit');
       now.facts.version = j.version; tell('fetch', 0, 'loading'); const f = await file(board, j); if (at.app && at.settings.some(s => s < f.u.length)) return await over('older', { more: at.app });
