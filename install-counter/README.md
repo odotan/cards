@@ -1,10 +1,10 @@
 # Install counter (#30)
 
-Counts which Jonemo version was installed, on the big or the small one, by day: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. The counts are at count.jonemo.com.
+Counts how many times Jonemo's software was installed, all versions on the big and the small one together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. The count is one number at count.jonemo.com.
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
-- `port/device.md` and `port/device.patch`: what the device sends, and its code.
+- `port/device.md`: what the device sends. `port/device.patch`: its code, live since 1.1.490. `port/before-restart.patch`: the same, but sent before the restart.
 - `wrangler.jsonc`: only for someone who puts it up from a terminal.
 - `tests/`: see Checked here.
 
@@ -58,17 +58,18 @@ See `port/device.md`.
 
 ## What it keeps, and what it can't know
 
-- One row for each day, version and board, with a number, in one table for cable and one for Wi-Fi. The only thing it reads about a request is which page it comes from, or that it comes from none. Cloudflare itself carries the request, so it sees an address, as with any site on it.
+- The page shows one sum. Behind it is a number for each day, version and board, in one table for cable and one for Wi-Fi: the check for made-up reports and the daily limit need the version and the board. The only thing it reads about a request is which page it comes from, or that it comes from none. Cloudflare itself carries the request, so it sees an address, as with any site on it.
 - It counts installs, not devices or people. "Install again" counts again.
 - **Made-up reports:** anyone can write a program that claims to be the page, and since nothing about the sender is kept, the counter can't always tell. Against that: only our page's origin for cable and no page at all for Wi-Fi (stops other web pages, not programs), only exactly those two values, only one of the five newest versions really out for that board (read from jonemo.com's own versions.json), and at most 300 a day for each version, board and way. So a flood can spoil a day's number by at most that, and fill nothing up. It is a good guess, not proof.
 - Over the free plan's 100,000 requests a day, Cloudflare stops answering until midnight UTC. Installs go on, uncounted.
-- Anyone who opens count.jonemo.com sees the counts. Search engines are asked to leave it out.
-- **Not counted:** a file loaded by hand (Update software > From a file) or flashed by another tool, an update on a Jonemo where looking for new versions is set to Never, and one whose reports got no answer ten times. If the answer to a report is lost on the way, that update is counted twice.
+- Anyone who opens count.jonemo.com sees the count. Search engines are asked to leave it out.
+- **Not counted:** a file loaded by hand (Update software > From a file) or flashed by another tool, an update on a Jonemo where looking for new versions is set to Never, one whose restart came before the counter answered, and one on a Jonemo that stays off the Wi-Fi afterwards when the counter refused it, as in the first minutes after a release.
+- **Counted, though it may not run:** an update over Wi-Fi that is on and checked, but doesn't start. Jonemo then goes back to the version before by itself, and that isn't told. An update is never counted twice from the same Jonemo, unless its settings were cleared in between.
 
 ## Checked here
 
 - `tests/worker.mjs`: worker.js in Cloudflare's own runtime (miniflare 4.20260730.0) with a D1: 36 checks. Counting both ways, on top of the table the first counter left, 14 kinds of wrong report, other pages, versions that aren't out, forty at once at the limit, jonemo.com down, no database.
 - `tests/browser.mjs`: the patched install page in Chromium at https://jonemo.com with a made-up board: big, small, a failed check (nothing sent), one that never says it runs (nothing sent), the counter off, the counter silent, the `#look-` screens, another address. Then the counts page on a phone and a computer.
-- `tests/device.sh NEWER.C CORE`: the device's own newer.c with port/device.patch, for big and small, with a pretend web, Wi-Fi and memory: what is sent, once for each version, not after a cable install or an update that was left again, tried again until counted, ten times at most, and never seen by the look for a new version.
+- `tests/device.sh NEWER.C CORE`: the device's own newer.c with port/device.patch, for big and small, with a pretend web, Wi-Fi and memory: what is sent right before the restart and what after it, once for each version, not after a cable install or an update that was called off, and that a counter that is gone, refuses or hangs holds the restart up 3 seconds at most.
 - `install-flow.mjs` with tools.patch: all 38 cases, also with a counter that breaks; told exactly once when an install is good and running, never otherwise. It needs a signed latest-big.json: the one in puck-firmware/release has no signature yet, so I signed a copy with a test key.
 - Not checked: Cloudflare itself. It can't be reached from here.

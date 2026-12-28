@@ -11,6 +11,7 @@ window.CIRCLE_RECORDER = function (api) {
   const time = w => { const t = new Date(w); return t.getHours() + ':' + two(t.getMinutes()); }, day = w => { const t = new Date(w); return t.toDateString() === new Date().toDateString() ? T.today : MONTHS[t.getMonth()] + ' ' + t.getDate(); };
   const at = { saved: '', open: null, line: '', lineT: 0, room: 0, note: ['', '', ''], shown: false };   // open: the recording whose page is up; line: what is said for a moment in place of what stands there
   const tint = r => SC.tints[r.tint % SC.tints.length], pageOf = r => () => api.look(tint(r), false), red = r => tint(r) === 'Burgundy' ? 'Glacier' : 'Burgundy';
+  const A0 = window.SHARED_STYLES.sign_at;
   const main = (label, r, look, act, more) => ({ label, rf: r, fix: [0, LOW - .044 - r], px: px(20), look, act, ...more });   // the page's one round button, on the arc
   function side(label, left, look, more) { const D = 1 - SD.peek + SD.r, x = Math.sqrt(D * D - SD.low * SD.low); return { label, rf: SD.r, fix: [left ? -x : x, SD.low], rim: true, peeks: true, look, ...more }; }
   function bars(g, cx, cy, R, v, step, y, h, lit) {   // lit: how many are in full, the rest are fainter
@@ -62,7 +63,7 @@ window.CIRCLE_RECORDER = function (api) {
   }
   const titleOf = r => day(r.when) + ', ' + time(r.when), word = () => E.playing() ? T.pause : T.play;
   function toggle() { if (E.playing()) E.pause(); else { const r = at.open; if (E.at() + E.RATE / 20 >= r.samples) E.seek(0); if (!E.play()) return; } name(); }
-  let playSays = T.play; function name() { if (playSays !== word()) { api.rename(playSays, word()); playSays = word(); } }
+  let playSays = T.play; function name() { if (playSays !== word()) { api.rename(playSays, word()); playSays = word(); api.face(playSays, E.playing() ? 'pause' : 'play'); } }
   function grab(a, b) {   // on the wave: to that place in it
     const { cx, cy, R } = api.circle(), W = RS.whole, r = at.open; if (!r || Math.abs((b - cy) / R - W.y) > W.reach || Math.abs(a - cx) > .86 * R) return null; const w = (r.shape.length - 1) * W.step * R, to = q => E.seek(Math.max(0, Math.min(1, (q - cx + w / 2) / w)) * (r.samples - 1)); to(a); return { move: q => to(q), up() {} };
   }
@@ -82,7 +83,7 @@ window.CIRCLE_RECORDER = function (api) {
       const r = at.open; if (!r) return { zoom: 1, title: '', full: true, balls: [] }; M.bottom_arc.pages.rec_one = titleOf(r); playSays = word();
       if (!at.shown) { at.shown = true; api.swapUnder('recordings', pageLook(0)()); }   // straight from Stop: Back leads to the list that it is in now
       return { zoom: 1, title: '', full: true, paint: paintOne, grab, tick: () => { name(); if (E.playing()) api.awake(); }, leave: () => { if (E.playing()) E.pause(); },
-        balls: [main(word(), RS.play_r, () => { const q = api.look(tint(r), true); return q; }, toggle), side(T.delete, false, () => api.look(red(r), true), { go: 'rec_sure' }), side(T.save_file, true, () => api.look(tint(r) === 'Lavender' ? 'Glacier' : 'Lavender', true), { act: save })] };
+        balls: [api.act(word(), E.playing() ? 'pause' : 'play', A0.record[0], toggle, { rf: RS.play_sign }), side(T.delete, false, () => api.look(red(r), true), { go: 'rec_sure' }), api.act(T.save_file, 'save', A0.record[1], save)] };
     },
     rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', 14)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
     rec_note: () => ({ zoom: 1.35, title: at.note[1].toUpperCase(), sub: at.note[2], mood: at.note[0], balls: [] }),

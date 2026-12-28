@@ -43,6 +43,7 @@ window.CIRCLE_WALLET = function (api) {
   }
   const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 3.5L21 10l-8 6.5V12.6h-1.5C7.6 12.6 5 14.8 3.5 19.5 3.5 12 7 7.4 11.5 7.4H13Z"/></svg>';
+  const SIGNS = window.SHARED_STYLES.sign_icons, SIGN = id => { if (!SIGNS[id]) throw new Error('no sign called ' + id); return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + window.SHARED_STYLES.signs.line + '"><path d="' + SIGNS[id] + '"/></svg>'; };   // what does its one thing right there: shared/styles.js sign_icons
   const ICON = id => ({ eye: EYE, share: SHARE })[id] || (UI().icons || {})[id] || EYE;
 
   /* ---------- a QR code and rows of text, on any canvas ---------- */
@@ -283,7 +284,7 @@ window.CIRCLE_WALLET = function (api) {
       { label: 'Show key', r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
     key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),
     watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || 'WATCH KEY', sub: 'Scan it on your online device. It can never spend.', code: true, paint: paintWatch, balls: [
-      { label: 'Copy watch key', icon: ICON('copy'), plain: true, r: ST.plain_icon.r, fix: ST.plain_icon.under_code, act: async () => { if (watch) { await UI().copyText(watch); api.tick('Copy watch key', ICON('check')); } } }] }),
+      api.act('Copy', 'copy', ST.sign_at.under_code, async () => { if (watch) { await UI().copyText(watch); api.tick('Copy', SIGN('check')); } }, { bare: true })] }),
     mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: 'YOUR WORDS', lines: t.split('\n'), count: (n => n + (n === 1 ? ' line' : ' lines'))(t.split('\n').filter(l => l.trim()).length), foot: 'Written on paper, exactly like this, ' + (api.hid().also() ? 'it opens this wallet again together with ' + api.hid().also() + '.' : 'it opens this wallet again.'), balls: [{ label: 'BIP39 words', r: 52, c: 2, go: 'bipwords' }] }; },
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: w.length + ' WORDS', grid: w, foot: UI().passphrase() ? 'These words and your passphrase open this wallet in other apps too.' : 'These words open this wallet in other apps too.', balls: [api.copyWords(w.join(' '))] }; },
     remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? 'FORGET THIS WATCH KEY?' : api.many().several() ? 'REMOVE ' + api.many().name().toUpperCase() + '?' : 'REMOVE THIS WALLET?', mood: 'care', sub: kind() === 'watch' ? 'This page stops showing its addresses.' : 'It goes from this page: the phrase, its words and its addresses. Make sure you have written down anything you need.', balls: [
@@ -293,20 +294,20 @@ window.CIRCLE_WALLET = function (api) {
         { id: 'amount', y: -.14, h: .15, w: .9, mode: 'decimal', hint: 'Amount in ' + unit, off: form.max, get: () => form.max ? 'Everything, less the fee' : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
       grab: (wx, wy) => { const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
       balls: [{ label: 'Check it', r: 50, c: 0, act: check }, { label: 'Scan address', r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); form.to = p.address; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
-        { label: form.max ? 'Not all' : 'All of it', r: 34, c: 2, act: () => { form.max = !form.max; api.redraw(true); } }] }; },
+        api.act('All of it', null, ST.sign_at.send, () => { form.max = !form.max; api.redraw(true); }, { on: () => form.max })] }; },
     sendcheck: () => ({ zoom: 1.5, title: 'CHECK BEFORE YOU SEND', mood: 'care', paint: paintCheck, balls: [{ label: 'Send it', r: 50, c: 0, act: sendIt }] }),
-    puckpay: () => { const st = puck.step, play = (label, r, c) => ({ label, note: '5 times', r, c, now: true, act: () => puck.player().play() }), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = e.message; } }) }),
+    puckpay: () => { const st = puck.step, play = label => api.act(label, 'play', ST.sign_at.play, () => puck.player().play()), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = e.message; } }) }),
         asQr = { label: 'As a QR code', note: 'for a phone', r: 42, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
         lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t Jonemo\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
       return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON JONEMO', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
-        balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it', 44, 3), asQr] : st === 'play' ? [play(PLAY, 60, 0), asQr]
-          : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again', 42, 3), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
-    puckseed: () => { const st = seedOut.step, play = (label, r) => ({ label, note: '5 times', r, c: 0, now: true, act: () => seedOut.play() });
+        balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it'), asQr] : st === 'play' ? [play(PLAY), asQr]
+          : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again'), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
+    puckseed: () => { const st = seedOut.step, play = label => api.act(label, 'play', ST.sign_at.play, () => seedOut.play());
       return { zoom: 1.6, title: 'PLAY TO MY JONEMO', paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
-        balls: st === 'lock' ? [{ label: 'Scan its lock', r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = e.message; } }) }] : st === 'play' ? [play(PLAY, 60)] : [play('Play it again', 50)] }; },
+        balls: st === 'lock' ? [{ label: 'Scan its lock', r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = e.message; } }) }] : st === 'play' ? [play(PLAY)] : [play('Play it again')] }; },
     payqr: () => ({ zoom: 1.5, title: 'SCAN IT TO SIGN', code: true, fills: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
     sent: () => ({ zoom: 1.2, title: 'SENT', mood: 'good', sub: 'The payment is on its way. It takes a few minutes to confirm.' + (kind() === 'watch' ? ' If you chose Use once on Jonemo, wipe it now.' : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
-      { label: 'See it online', r: 58, c: 3, act: () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); } }] }),
+      api.act('See it online', 'web', ST.sign_at.low, () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); })] }),
   };
   async function copy() { await UI().copyText(addr(now)); say('Copied'); api.tick('Copy', ICON('check')); }
   function share() {
@@ -319,7 +320,7 @@ window.CIRCLE_WALLET = function (api) {
       navigator.share(what).catch(e => { if ((!e || e.name !== 'AbortError') && b) save(); });
     }, 'image/png');
   }
-  return { screens: S, drawIcon, icon: id => A().icon(id), coinPair, now, seedOut, words: () => A().words().trim().split(/\s+/).join(" "),
+  return { screens: S, drawIcon, sign: id => SIGN(id), icon: id => A().icon(id), coinPair, now, seedOut, words: () => A().words().trim().split(/\s+/).join(" "),
     door: name => name === 'address' ? now.coin : undefined,   // which of several marbles this screen came out of
     kind };
 };

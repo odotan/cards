@@ -3,9 +3,10 @@
 #pragma once
 #include "lvgl.h"
 #include <stdbool.h>
-typedef enum { SIGN_NONE, SIGN_LATER, SIGN_SKIP, SIGN_YES } sign_icon;   /* drawn here, for what is done once: a clock, on to the next, a check mark */
-typedef struct { const char *label; bool caps; bool (*on)(void); int (*at)(void); const char *const *names; int n; const char *const *says; sign_icon icon; bool big; } sign_what;   /* on: a switch, or a sign with a picture of its own, which stands in it as a child; at: which choice, -1 while it can't be chosen; says: a line on what each choice does; big: larger, to be hit in a hurry */
+#include "sign_icons.h"                                    /* what is done at once has one of these: shared/styles.js sign_icons */
+typedef struct { const char *label; bool caps; bool (*on)(void); int (*at)(void); const char *const *names; int n; const char *const *says; sign_icon icon; bool big; float size; } sign_what;   /* on: a switch, or a sign with a picture of its own, which stands in it as a child; at: which choice, -1 while it can't be chosen; says: a line on what each choice does; big: larger, to be hit in a hurry; size: how much larger the rest are, 0 for as they are */
 lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, lv_color_t ink, lv_color_t paper, bool picture);   /* x, y: the middle of the sign */
 void sign_again(lv_obj_t *o, bool caps);                   /* its setting may have changed, or how it is written */
-int sign_choice(lv_obj_t *o, int32_t x);                   /* the choice under a finger at x, or the nearest to it */
 bool sign_near(lv_obj_t *o, lv_point_t p, int more);        /* the finger is on it, or no further than so many pixels from it */
+void sign_face(lv_obj_t *o, const char *label, sign_icon icon);   /* it does another thing now: Play is Pause. The words have to stay */
+int sign_choice(lv_obj_t *o, int32_t x);                   /* the choice under a finger at x, or the nearest to it */

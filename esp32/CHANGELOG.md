@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.493 (2026-12-28)
+
+A circle opens a screen of Jonemo's own, which you come back from. What acts where you are is a sign, as in the web app.
+
+- **Colors**: Make a palette and My colors are back there. A palette named after a coin looks as that coin does, its colors and logo and no name, and the one that is on is bigger than the rest.
+- **The screensaver has the colors of the page it comes over again.**
+- **These were circles and are signs now**: New poem, another word on the word wheel, another palette, Add and Take away in My colors, the key that takes a letter away in free text, and Play on a recording.
+- The signs come from the web app's shared/styles.js sign_icons (tools/sign_icons.mjs, core/sign_icons.h). tests/kinds.sh checks that each circle made by hand leads on.
+- **An update over Wi-Fi is counted right before the restart into it**, so Jonemo needn't go on the Wi-Fi again afterwards. Still only the version, and big or small; the restart waits 3 seconds for it at most.
+
 ## v1.1.492 (2026-12-28)
 
 Fewer settings, as in the web app.

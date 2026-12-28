@@ -20,7 +20,7 @@ window.CIRCLE_PRACTICE = function (api) {
   const S = {
     practice: () => ({ zoom: 1.6, title: api.menuLabel('practice').toUpperCase(), sub: 'Try the word list with any words.', focus: true, paint, leave: () => { typed = ''; },
       fields: [{ id: 'practice', y: -.52, h: .46, w: 1.3, rows: 4, plain: true, hint: 'Type a word', get: () => typed, set: v => { typed = v; }, enter: finish }],
-      balls: [{ label: 'Start again', r: 56, c: 1, act: () => { typed = ''; api.redraw(); api.focus(); } }] }),
+      balls: [api.act('Start again', 'again', window.SHARED_STYLES.sign_at.low, () => { typed = ''; api.redraw(); api.focus(); })] }),
   };
   return { screens: S };
 };

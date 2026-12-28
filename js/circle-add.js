@@ -27,6 +27,6 @@
       }
       x.restore();
     }
-    return { can, item: { act: put }, screens: { home_screen: () => { setTimeout(() => api.said(STEPS[which() || 'safari'].map(q => q[1]).join(' ')), 500); return { zoom: 1.6, title: name().toUpperCase(), paint, balls: [] }; } } };
+    return { can, item: { act: put, get acts() { return ask ? 'sign' : undefined; }, get icon() { return ask ? api.sign('add') : undefined; } }, screens: { home_screen: () => { setTimeout(() => api.said(STEPS[which() || 'safari'].map(q => q[1]).join(' ')), 500); return { zoom: 1.6, title: name().toUpperCase(), paint, balls: [] }; } } };
   };
 })();

@@ -57,12 +57,12 @@ window.SHARED_MENU = {
   },
   "sets": [
     { "name": "Jonemo" },
-    { "name": "Bitcoin", "from": "Gruvbox", "pairs": [["#8EC07C", "#273920"], ["#FB5F4D", "#2A0F0C"], ["#F7931A", "#32210F"], ["#D3869B", "#361921"], ["#B8BB26", "#363711"], ["#FABD2F", "#514018"], ["#83A598", "#1D2522"], ["#EBDBB2", "#5A4A20"], ["#D5C4A1", "#4D4129"]] },
-    { "name": "Ethereum", "from": "Dracula", "pairs": [["#8BE9FD", "#1C535F"], ["#FF79C6", "#4F1737"], ["#BD93F9", "#282A36"], ["#FF6E6E", "#411313"], ["#50FA7B", "#1A5B2B"], ["#F1FA8C", "#595F1C"], ["#9AA8E0", "#222C54"], ["#D9D9D2", "#414139"], ["#FFB86C", "#5B3C1A"]] },
-    { "name": "Solana", "from": "Catppuccin", "pairs": [["#94E2D5", "#1F544B"], ["#F5C2E7", "#5F1C4C"], ["#CBA6F7", "#1E1E2E"], ["#B4BEFE", "#1C255F"], ["#A6E3A1", "#255421"], ["#F9E2AF", "#5F4A1C"], ["#89B4FA", "#1B345D"], ["#F38BA8", "#551929"], ["#FAB387", "#5F351C"]] },
-    { "name": "Litecoin", "from": "Nord", "pairs": [["#88C0D0", "#203B43"], ["#D08770", "#2D1913"], ["#D8DEE9", "#2E3440"], ["#B48EAD", "#251B23"], ["#A3BE8C", "#2E3A25"], ["#EBCB8B", "#5B451A"], ["#81A1C1", "#1A242D"], ["#CB7E85", "#241213"], ["#8FBCBB", "#263938"]] },
-    { "name": "Dogecoin", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
-    { "name": "Stellar", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
+    { "name": "Bitcoin", "coin": "btc", "from": "Gruvbox", "pairs": [["#8EC07C", "#273920"], ["#FB5F4D", "#2A0F0C"], ["#F7931A", "#32210F"], ["#D3869B", "#361921"], ["#B8BB26", "#363711"], ["#FABD2F", "#514018"], ["#83A598", "#1D2522"], ["#EBDBB2", "#5A4A20"], ["#D5C4A1", "#4D4129"]] },
+    { "name": "Ethereum", "coin": "eth", "from": "Dracula", "pairs": [["#8BE9FD", "#1C535F"], ["#FF79C6", "#4F1737"], ["#BD93F9", "#282A36"], ["#FF6E6E", "#411313"], ["#50FA7B", "#1A5B2B"], ["#F1FA8C", "#595F1C"], ["#9AA8E0", "#222C54"], ["#D9D9D2", "#414139"], ["#FFB86C", "#5B3C1A"]] },
+    { "name": "Solana", "coin": "sol", "from": "Catppuccin", "pairs": [["#94E2D5", "#1F544B"], ["#F5C2E7", "#5F1C4C"], ["#CBA6F7", "#1E1E2E"], ["#B4BEFE", "#1C255F"], ["#A6E3A1", "#255421"], ["#F9E2AF", "#5F4A1C"], ["#89B4FA", "#1B345D"], ["#F38BA8", "#551929"], ["#FAB387", "#5F351C"]] },
+    { "name": "Litecoin", "coin": "ltc", "from": "Nord", "pairs": [["#88C0D0", "#203B43"], ["#D08770", "#2D1913"], ["#D8DEE9", "#2E3440"], ["#B48EAD", "#251B23"], ["#A3BE8C", "#2E3A25"], ["#EBCB8B", "#5B451A"], ["#81A1C1", "#1A242D"], ["#CB7E85", "#241213"], ["#8FBCBB", "#263938"]] },
+    { "name": "Dogecoin", "coin": "doge", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
+    { "name": "Stellar", "coin": "xlm", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
   ],
   "sets_note": "Settings > Colors. Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
@@ -438,7 +438,8 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "Only while a hidden wallet is open: which of the two is shown, the actual or the apparent one; a tap changes it"
+     "about": "Only while a hidden wallet is open: which of the two is shown, the actual or the apparent one; a tap changes it",
+     "kind": "step"
     },
     {
      "id": "remove",
@@ -1300,6 +1301,39 @@ window.SHARED_MENU = {
     }
    ]
   },
+  "palettes": {
+   "title": "COLORS",
+   "sub": "Tap one to try it. Back keeps the one on now",
+   "about": "Settings > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Then these",
+   "items": [
+    {
+     "id": "make",
+     "label": "Make a palette",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "mine",
+     "label": "My colors",
+     "look": [
+      "Burgundy",
+      true
+     ],
+     "r": 44,
+     "on": [
+      "web",
+      "puck"
+     ]
+    }
+   ]
+  },
   "advanced": {
    "title": "Advanced",
    "about": "Settings that nobody needs, for trying things out: Extras > Advanced",
@@ -1365,32 +1399,6 @@ window.SHARED_MENU = {
       true
      ],
      "r": 46,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "make",
-     "label": "Make a palette",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "mine",
-     "label": "My colors",
-     "look": [
-      "Burgundy",
-      true
-     ],
-     "r": 56,
      "on": [
       "web",
       "puck"

@@ -124,7 +124,7 @@ window.SHARED_STYLES = {
  "film": { "fps": 30, "bitrate": 1200000, "sizes": [1080, 720], "live_s": 180, "most_px": 620, "frame_px": 540, "wait_s": 30, "finger": { "r": 20, "press": 4, "line": 1.7, "fill": "#C8D3EA66", "color": "#C8D3EA" }, "stages": [0, 20, 39, 60, 75, 94, 111, 138, 161, 176, 195, 245], "note": "Make a video, on the web only (js/circle-film.js, js/film-studio.js). sizes: how many pixels the square video has, the second where a phone can't do the first; live_s: the longest that What I do films; most_px: the round screen while a video is made; frame_px: the size the show is drawn for; finger: where a touch is, on a screen 360 across; stages: when each part of his show starts, in seconds, only for how far the bar is" },
  "recorder": {
   "live": { "bars": 38, "step": 0.042, "y": -0.05, "h": 0.15, "ask_y": -0.108, "ask_h": 0.085 }, "whole": { "step": 0.0359, "y": -0.2, "h": 0.19, "rest": 0.38, "reach": 0.25 }, "bar": 0.022,
-  "word_y": -0.545, "time_y": -0.325, "ask_text_y": 0.045, "stop_r": 0.265, "name_y": -0.6, "line_y": -0.475, "times_y": 0.085, "play_r": 0.28, "sure_r": 0.37, "beat_s": 1, "loud": 0.25, "said_ms": 2400, "tell_s": 3600,
+  "word_y": -0.545, "time_y": -0.325, "ask_text_y": 0.045, "stop_r": 0.265, "name_y": -0.6, "line_y": -0.475, "times_y": 0.085, "play_sign": 0.21, "sure_r": 0.37, "beat_s": 1, "loud": 0.25, "said_ms": 2400, "tell_s": 3600,
   "least": 0.18, "more": 0.08, "from_s": 5, "times": 20, "a_page": 8,
   "note": "The voice recorder. Lengths are parts of the glass's radius from its middle, down being more. live: the wave while it records, a bar for each 80 ms, lower while it asks for the time. whole: a recording's wave, 40 bars, what is still to be played as faint as rest; a finger as near as reach goes to that place. loud: so much of the most a sample can be fills the height. least, more, from_s, times: a recording's circle grows with the logarithm of its length, from 5 seconds to 100. tell_s: with less room than that left, it says how much"
  },
@@ -391,8 +391,8 @@ window.SHARED_STYLES = {
   "note": "A text longer than its area (js/circle-scroll.js). arrow_r: that round arrow, only on the puck now and only where the bottom arc has no pad to show that there is more (Hold to sign); arrow_up: how far its middle is over the area's lower edge; fade: over how much a row fades where there is more past an edge; end_w, end_h: the short line under the last row, which says that this is all; page: how much of the area a tap on the arrow goes on by; lengths in the 390 unit"
  },
  "plain_icon": {
-  "px": 25, "r": 38, "at": [0, 0.55], "under_code": [0, 0.6],
-  "note": "An action that is only an icon on the page, with no circle behind it: Copy where words or a poem are listed, web only. px: its size in the 390 unit; r: the finger's room round it, as a circle's radius on a page; at: where it stands, in radii of the screen from its middle; under_code: where it stands under the watch key's code"
+  "px": 25,
+  "note": "An action that is only an icon beside a code, as on the address screen, with no circle and no name. px: its size in the 390 unit"
  },
  "order": {
   "bounce": { "roof": 0.23, "period_s": 1.5, "side": [0.16, 0.5], "tap": 1.35 },
@@ -419,6 +419,7 @@ window.SHARED_STYLES = {
   "note": "A line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
  "palette_dots": {
+  "pick_r": [38, 54],
   "y": -0.5889,
   "r": 0.03,
   "on": 0.046,
@@ -566,8 +567,19 @@ window.SHARED_STYLES = {
   "r": 0.83, "on_arc": 0.848, "half": 13, "line": 0.0328, "wider": 3.5, "talks": 3, "follow": 0.16, "below": 0.3, "hop": 0.05, "hop_s": 0.24, "under": 1.04, "take": [9, 0.62], "drop_s": 0.6, "hint": [0.3, 0.052, 0.014], "hint_s": 1.5,
   "note": "Home's bottom arc: his smile, in place of the word Settings and of the arc, whose round top looked like a mouth turned down under his eyes. One line with round ends, along the circle itself (until 1.1.476 a mouth with a line all round). r: how far from the circle's middle, line: how thick, both in parts of its radius; half: degrees to either side of straight down; wider: how many more under a finger; talks: with every syllable as the guide; follow: degrees it goes along the circle for every px that the finger goes sideways; below: how much further out it starts when it comes in; hop, hop_s: a small hop when he names it, and its seconds; under: where Settings starts, coming up from under it; take: how fast and how springy it goes from under his eyes to the bottom; drop_s: how long it stays up there when he has nothing to say; hint: a ring like a fingertip that goes up from it while he names it, how far, how big, its line; hint_s: once in so many seconds"
  },
- "signs": { "title_y": -0.81, "title_px": 20, "top": -0.56, "row": 0.35, "across": 3, "x2": 0.8, "x3": 0.49, "wide": 0.72, "under": 0.21, "r": 0.15, "name_y": 0.145, "name_px": 11.5, "switch": [44, 25], "pick_r": 12.5, "step_px": 19, "sign": 1.35, "big": 2.4, "big_y": 41, "gives": 0.28, "off": 0.3, "tap": [0.28, 0.17, 0.05], "spring_ms": 420,
-  "note": "What does its one thing right there, beside the circles, which open a screen (shared/menu.js kind): a sign, a switch, a pick or a step, in rows of up to across under the screen's name. title_y, top, row, x2, x3 (from one to the next in a row of two or of three), wide, under (how far below a row the circles stay), r (where a finger counts), name_y: in radii of the screen from its middle; the rest px in a circle of 376; big, big_y: a sign that is to be hit in a hurry, and how far under it its name stands; off: how much of a pick is seen that does nothing just now; sign: how much larger the sign is than in a circle (mode_icon). gives, spring_ms: how much smaller it is under a finger, and how long it takes to spring back"
+ "sign_icons": {
+  "again": "M19.500 12a7.500 7.500 0 1 1-2.400-5.500M19.500 3.500v4h-4", "play": "M8 5.500v13l10.500-6.500z", "stop": "M8.500 6.500h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "pause": "M9 6v12M15 6v12",
+  "save": "M12 3.500V15M8.200 11.200L12 15l3.800-3.800M5 19.500h14", "add": "M12 5.500v13M5.500 12h13", "take": "M5.500 12h13", "remove": "M7 7l10 10M17 7L7 17", "check": "M5 12.500l4.500 4.500L19 7.500", "erase": "M9 6.500h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9L3.500 12zM11.500 9.700l4.600 4.600M16.100 9.700l-4.600 4.600",
+  "copy": "M11 8.500h6a2.500 2.500 0 0 1 2.500 2.500v6a2.500 2.500 0 0 1-2.500 2.500h-6a2.500 2.500 0 0 1-2.500-2.500v-6a2.500 2.500 0 0 1 2.500-2.500zM15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2",
+  "write": "M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500zM14 7l3 3", "later": "M12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16zM12 7.800V12.200l3 1.800", "skip": "M6.500 6v12l8.500-6zM17.700 6v12", "web": "M12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16zM4 12h16M12 4a5 8 0 0 1 0 16a5 8 0 0 1 0-16z",
+  "note": "The pictures of the signs, lines on a square of 24, as an SVG path; the web app draws them as they are, tools/sign_icons.mjs makes them lines for the devices"
+ },
+ "sign_at": {
+  "words": [[-0.36, 0.5], [0, 0.5]], "pair": [[-0.47, 0.13], [0.47, 0.13]], "dots": -0.27, "make": [-0.4, 0.2], "play": [0, 0.4], "low": [0, 0.45], "page": [0, 0.48], "send": [0, 0.42], "under_code": [0, 0.6], "record": [[0, 0.36], [0.5, 0.36]],
+  "note": "Where a sign stands on a page that has no rows of signs, in radii of the screen from its middle. words: under a poem or a list of words, another and Copy, the circle that goes on is in the corner beside them; pair: two under a field; dots, make: a new palette's colors, and Another under them; play: the one that plays to Jonemo; page: on the pages to read; under_code: under the watch key's code; record: Play and Save on the page of one recording"
+ },
+ "signs": { "icon": 25, "line": 1.7, "title_y": -0.81, "title_px": 20, "top": -0.56, "row": 0.35, "across": 3, "x2": 0.8, "x3": 0.49, "wide": 0.72, "under": 0.21, "r": 0.15, "name_y": 0.145, "name_px": 11.5, "switch": [44, 25], "pick_r": 12.5, "step_px": 19, "sign": 1.35, "big": 2.4, "big_y": 41, "gives": 0.28, "off": 0.3, "tap": [0.28, 0.17, 0.05], "spring_ms": 420,
+  "note": "What does its one thing right there, beside the circles, which open a screen (shared/menu.js kinds): icon, line: how high one of sign_icons is, and its line on a square of 24; a sign, a switch, a pick or a step, in rows of up to across under the screen's name. title_y, top, row, x2, x3 (from one to the next in a row of two or of three), wide, under (how far below a row the circles stay), r (where a finger counts), name_y: in radii of the screen from its middle; the rest px in a circle of 376; big, big_y: a sign that is to be hit in a hurry, and how far under it its name stands; off: how much of a pick is seen that does nothing just now; sign: how much larger the sign is than in a circle (mode_icon). gives, spring_ms: how much smaller it is under a finger, and how long it takes to spring back"
  },
  "wallets": {
   "looks": ["Burgundy", "Sage", "Lavender", "Glacier", "Silver", "Citrus"], "r": 58, "name_most": 18,

@@ -28,7 +28,7 @@ o.push(`/* the default palette as the puck keeps it, base first: ${puckOrder.joi
 o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n)}, ${hex(P.pairs[n][1], n)} }`).join(', ') + ' }');
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
-o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const all = t.pairs || order.map(n => P.pairs[n]), at = puckOrder.map(n => all[order.indexOf(n)]); return `{ ${JSON.stringify(t.name)}, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
+o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const all = t.pairs || order.map(n => P.pairs[n]), at = puckOrder.map(n => all[order.indexOf(n)]); return `{ ${JSON.stringify(t.name)}, ${t.coin ? q(t.coin) : 'NULL'}, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
 o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; float cheeks[3]; } menu_screen;');
@@ -53,6 +53,7 @@ for (const [key, s] of Object.entries(M.screens)) {
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
 o.push(`#define MENU_SCREENS_N ${scr.length}`);
+o.push(`#define MENU_SUB_PALETTES ${q(M.screens.palettes.sub)}`);
 const B = M.bottom_arc || M.bottom || {};   // The dome is the bottom arc
 const NB = (B.no_back || []).filter(i => (i.on || []).includes('puck'));   // Every other screen has Back
 if (!NB.length || !B.game_popup) throw new Error('no bottom_arc.no_back or game_popup in menu.js');

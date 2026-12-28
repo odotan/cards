@@ -4,7 +4,7 @@
 window.CIRCLE_HIDDEN = api => {
   'use strict';
   const { font, k } = api, H = () => window.WALLET_UI.hidden, P = () => window.WALLET_UI.pass;
-  const at = { text: '', note: '', bar: null, busy: false, stop: false, pass: '', phrase: '' }, PM = api.PM, T = window.SHARED_STYLES.order;
+  const at = { text: '', note: '', bar: null, busy: false, stop: false, pass: '', phrase: '' }, PM = api.PM, T = window.SHARED_STYLES.order, at0 = window.SHARED_STYLES.sign_at;
   const open = () => { at.note = ''; at.text = H().tabbed(H().start()); }, openOld = () => { at.note = at.text = at.phrase = ''; };
   const KEEP = 'Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.';
 
@@ -31,11 +31,11 @@ window.CIRCLE_HIDDEN = api => {
   const S = {
     hidden: () => ({ zoom: 1.6, title: 'HIDDEN WALLET', sub: H().ABOUT, paint: (x, cx, cy, R) => { if (H().note()) say(x, H().note(), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
       balls: [{ label: 'Your order', r: 60, c: 0, go: 'hidorder', pre: () => { at.note = ''; } }]
-        .concat(H().on() ? [{ label: 'Remove it', note: 'the order only', r: 46, c: 1, act: () => { H().drop(); at.text = H().tabbed(H().start()); api.said('Removed'); api.redraw(); } }] : []) }),
+        .concat(H().on() ? [api.act('Remove the order', 'remove', at0.low, () => { H().drop(); at.text = H().tabbed(H().start()); api.said('Removed'); api.redraw(); })] : []) }),
     hidorder: () => ({ zoom: 1.6, full: true, title: 'YOUR ORDER', sub: at.busy ? 'Tries poems until one fits your order, about ' + H().average + ' on average' : 'Which word comes first, second and so on. A random order is much harder to guess than a pattern.', paint: under, live: () => at.busy, leave: () => { at.stop = true; },
       fields: [field(at.busy)],
       balls: at.busy ? [{ label: 'Stop', r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
-        : [{ label: 'Another random order', r: 47, c: 3, from: -.6, act: () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); } }, { label: 'Type my own', r: 43, c: 4, from: .6, types: true, act: () => api.focus(true) }, { label: 'Generate a hidden wallet', r: 60, c: 0, from: 0, act: generate }] }),
+        : [api.act('Another order', 'again', at0.pair[0], () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); }), api.act('Type my own', 'write', at0.pair[1], () => api.focus(true), { types: true }), { label: 'Generate a hidden wallet', r: 56, c: 0, from: 0, act: generate }] }),
     // the steps after a poem was found, on their way to the open wallet, which is the end
     hidpoem: () => ({ ...api.poem(), title: 'WRITE DOWN THE POEM', foot: 'Your order fits this poem as it is, so don\u2019t change a word. Next comes the order, for a paper of its own.', backAct: () => api.go('hidleave'), balls: [
       { label: 'Next, the order', r: PM.use_r, c: 0, from: .6, go: 'hidkeep' }, api.copyWords(api.txt)] }),

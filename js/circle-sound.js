@@ -5,7 +5,7 @@ window.CIRCLE_SOUND = function (api) {
   'use strict';
   const { font, k } = api, UI = () => window.WALLET_UI || {}, PS = () => window.PUCK_SOUND;
   const at = { text: 'Hello Jonemo', key: null, size: '', status: '', bar: null, n: 0, timer: 0, live: null };
-  const PLAY = 'Play to Jonemo', LIVE = 'Type live';
+  const at0 = window.SHARED_STYLES.sign_at, PLAY = 'Play to Jonemo', LIVE = 'Type live';
 
   function size() {                                        // how long this text plays, worked out a moment after the last letter
     clearTimeout(at.timer); const mine = ++at.n; at.timer = setTimeout(async () => { let t; try { t = await UI().soundSize(at.text); } catch (e) { t = 'Can\u2019t work out the sound here: ' + e.message; } if (mine === at.n) at.size = t; }, 300);
@@ -30,9 +30,9 @@ window.CIRCLE_SOUND = function (api) {
     } };
   }
   const pl = player({ text: () => PS().testText(at.text), key: () => at.key, tell: (t, bar) => { at.status = t; at.bar = bar; }, here: () => api.screen() === 'sound_test',
-    state: q => { api.note(PLAY, q === 'playing' ? 'Stop' : q === 'played' ? 'again' : '5 times'); if (q === 'played') at.status = 'Played ' + PS().ROUNDS + ' times. If Jonemo didn\u2019t show it, play again.'; } });
+    state: q => { api.face(PLAY, q === 'playing' ? 'stop' : 'play'); if (q === 'played') at.status = 'Played ' + PS().ROUNDS + ' times. If Jonemo didn\u2019t show it, play again.'; } });
   const stop = () => { pl.stop(); at.status = ''; };
-  function play() { if (live().on()) { live().stop(); api.note(LIVE, 'Off'); } pl.play(); }
+  function play() { if (live().on()) live().stop(); pl.play(); }
   function paint(x, cx, cy, R) {
     const t = at.status || at.size, b = pl.on() && at.bar && api.says(-.02 * R, at.bar.text, 'work', at.bar.part); if (!t) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 14);
     api.rows(t, cy - (b ? .21 : .13) * R, 20 * k(), 14, Math.min(2 * cx - 56, R * 1.2)).forEach((l, i) => x.fillText(l, cx, cy - (b ? .21 : .13) * R + i * 20 * k()));
@@ -42,9 +42,9 @@ window.CIRCLE_SOUND = function (api) {
       if (!at.size) size();
       return { zoom: 1.6, title: api.menuLabel('sound_test').toUpperCase(), sub: 'On Jonemo, open its Sound test too.', paint, leave: () => { stop(); if (at.live) at.live.stop(); },
         fields: [{ id: 'text', y: -.48, h: .26, w: 1.2, rows: 2, plain: true, hint: 'Type anything', get: () => at.text, set: v => { at.text = v; if (live().on()) live().changed(); else { stop(); size(); } } }],
-        balls: [{ label: PLAY, note: '5 times', r: 66, c: 0, now: true, act: play },
-          { label: LIVE, note: 'Off', r: 48, c: 3, now: true, act: () => { stop(); const on = live().toggle(); api.note(LIVE, on ? 'On' : 'Off'); if (on) api.focus(); else at.status = ''; } },
-          { label: 'Scan its key', note: at.key ? 'Got it' : 'to encrypt', r: 48, c: 5, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = q ? 'Got Jonemo\u2019s key. What you play now is encrypted.' : 'That QR isn\u2019t a Jonemo key.'; }) }] };
+        balls: [api.act(PLAY, 'play', at0.pair[0], play),
+          api.act(LIVE, null, at0.pair[1], () => { stop(); if (live().toggle()) api.focus(); else at.status = ''; }, { on: () => live().on() }),
+          { label: 'Scan its key', note: at.key ? 'Got it' : 'to encrypt', r: 52, c: 5, from: 0, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = q ? 'Got Jonemo\u2019s key. What you play now is encrypted.' : 'That QR isn\u2019t a Jonemo key.'; }) }] };
     },
   };
   return { screens: S, at, player, playing: () => !!sounding };

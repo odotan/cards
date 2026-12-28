@@ -24,6 +24,7 @@
 #define COUNT_AT "https://count.jonemo.com/updated"         /* install-counter/worker.js in the web app's folder */
 #endif
 #define COUNT_TRIES 10
+#define KEPT_S 20                                           /* longer than the last countdown (ui.c) */
 #define APP_AT 0x10000                                      /* where the program starts in our one file (partitions.csv); before it is what only a cable writes */
 
 static newer_t st;
@@ -76,16 +77,25 @@ static const char *load(const release_t *r) {
 }
 /* Taken twice and still not the one that runs: it doesn't start on this puck, so it isn't taken by itself again. The next version is */
 bool newer_left(const char *v) { return setting_int("upd_tried", 0) == (int)release_number(v) && setting_int("upd_times", 0) >= 2; }
-/* One more on the count of updates, once a version that came over Wi-Fi runs well: its number and big or small, nothing about this Jonemo or whose it is. Sent while the Wi-Fi
-   is on anyway to look for a new version, so with looking set to Never nothing is sent either. Only "counted" (204) ends it, since the counter may not know a version of a few
-   minutes ago yet; after ten looks it is left. The update itself is long over by then, and knows nothing of it */
-static void count(void) {
-    if (setting_int("upd_count", 0) != (int)release_number(PUCK_VERSION)) return; const int tries = setting_int("upd_counts", 0) + 1; setting_save_int("upd_counts", tries); int code = 0;
-    static const char says[] = "{\"version\":\"" PUCK_VERSION "\",\"board\":\"" RELEASE_BOARD "\"}"; const int len = sizeof says - 1;
-    const esp_http_client_config_t c = { .url = COUNT_AT, .method = HTTP_METHOD_POST, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 5000, .user_agent = "Jonemo", .disable_auto_redirect = true };
-    esp_http_client_handle_t h = esp_http_client_init(&c);
-    if (h) { esp_http_client_set_header(h, "Content-Type", "application/json"); if (esp_http_client_open(h, len) == ESP_OK && esp_http_client_write(h, says, len) == len && esp_http_client_fetch_headers(h) >= 0) code = esp_http_client_get_status_code(h); end(h); }
-    if (code == 204 || tries >= COUNT_TRIES) setting_save_int("upd_count", 0); ESP_LOGI(TAG, "count: %d", code);
+/* One more on the count of updates: the version's number and big or small, nothing about this Jonemo or whose it is. Told right before the restart into it, when it is written, checked and next to start,
+   since a Jonemo that holds a wallet stays off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
+   told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
+static bool told(const char *version, int ms) {             /* false: surely not counted */
+    char says[64]; const int len = snprintf(says, sizeof says, "{\"version\":\"%s\",\"board\":\"" RELEASE_BOARD "\"}", version); int code = 0; bool away = false;
+    const esp_http_client_config_t c = { .url = COUNT_AT, .method = HTTP_METHOD_POST, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = ms, .user_agent = "Jonemo", .disable_auto_redirect = true };
+    esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return false; esp_http_client_set_header(h, "Content-Type", "application/json");
+    if (esp_http_client_open(h, len) == ESP_OK) { away = esp_http_client_write(h, says, len) == len; if (away && esp_http_client_fetch_headers(h) >= 0) code = esp_http_client_get_status_code(h); }
+    end(h); ESP_LOGI(TAG, "count %s: %d", version, code); return code == 204 || (away && code <= 0);
+}
+static void count(void) {                                   /* after the restart: what is left to tell. Noted as told first, so that a power cut can't make it two */
+    const int n = (int)release_number(PUCK_VERSION); if (setting_int("upd_count", 0) != n) return; const int tries = setting_int("upd_counts", 0) + 1; setting_save_int("upd_counts", tries);
+    setting_save_int("upd_count", 0); if (!told(PUCK_VERSION, 5000) && tries < COUNT_TRIES) setting_save_int("upd_count", n);
+}
+/* The Wi-Fi stays on for a little while a version that is ready waits for its start, so that the count can go out with it */
+static volatile enum { LINE_OFF, LINE_KEPT, LINE_TELL } line;
+static void keep_line(const char *version) {
+    const int n = (int)release_number(version); if (setting_int("upd_said", 0) == n) return; line = LINE_KEPT; st.state = NEWER_READY; for (int i = 0; i < KEPT_S * 20 && line == LINE_KEPT && !stop; i++) vTaskDelay(pdMS_TO_TICKS(50));
+    if (line == LINE_TELL) { setting_save_int("upd_said", n); if (!told(version, 2500)) setting_save_int("upd_said", 0); } line = LINE_OFF;
 }
 static void task(void *arg) {
     const newer_how how = (newer_how)(intptr_t)arg; const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
@@ -96,7 +106,7 @@ static void task(void *arg) {
         else if (!release_ours(&r)) { if (release_key_there()) bad = "The new version is not signed by us, so Jonemo left it."; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
     }
-    if (!bad && !stop) count(); net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
+    if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
 }
 bool newer_start(newer_how how) {
     if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } memset(&st, 0, sizeof st); stop = false; busy = true; st.state = NEWER_LOOKING;
@@ -104,6 +114,6 @@ bool newer_start(newer_how how) {
 }
 void newer_switch(void) {
     if (st.state != NEWER_READY || !slot) return; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
-    if (esp_ota_set_boot_partition(slot) == ESP_OK) esp_restart(); st.state = NEWER_FAILED; strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg);
+    if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } esp_restart(); } st.state = NEWER_FAILED; strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg);
 }
-void newer_started(void) { esp_ota_mark_app_valid_cancel_rollback(); if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0); if (setting_int("upd_tried", 0) == (int)release_number(PUCK_VERSION)) { setting_save_int("upd_counts", 0); setting_save_int("upd_count", setting_int("upd_tried", 0)); setting_save_int("upd_times", 0); setting_save_int("upd_tried", 0); } }
+void newer_started(void) { esp_ota_mark_app_valid_cancel_rollback(); if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0); if (setting_int("upd_tried", 0) == (int)release_number(PUCK_VERSION)) { setting_save_int("upd_counts", 0); setting_save_int("upd_count", setting_int("upd_said", 0) == setting_int("upd_tried", 0) ? 0 : setting_int("upd_tried", 0)); setting_save_int("upd_times", 0); setting_save_int("upd_tried", 0); } }

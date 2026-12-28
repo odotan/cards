@@ -4,7 +4,7 @@
    the cards. js/circle.js calls window.CIRCLE_PAGES(api) once and takes these screens in with its own. Sizes: shared/styles.js reading. */
 window.CIRCLE_PAGES = function (api) {
   'use strict';
-  const T = window.SHARED_STYLES.reading, SETTLE = T.settle_ms, { font, k } = api, UI = () => window.WALLET_UI || {};
+  const T = window.SHARED_STYLES.reading, SETTLE = T.settle_ms, at0 = window.SHARED_STYLES.sign_at, { font, k } = api, UI = () => window.WALLET_UI || {};
   const at = { id: '', i: 0, dx: 0, go: null, list: [] };
   const MONO = px => '500 ' + (px * k()).toFixed(1) + 'px ui-monospace, Menlo, monospace';
   const has = i => i >= 0 && i < at.list.length, page = () => at.list[at.i] || {};
@@ -69,8 +69,8 @@ window.CIRCLE_PAGES = function (api) {
   for (const id of ['phrase_or_seed', 'why_safe', 'verify', 'offline']) S[id] = () => {
     if (at.id !== id) { at.id = id; at.i = 0; at.dx = 0; at.go = null; at.list = UI().pages()[id]; laid.clear(); if (id === 'verify') UI().checkVectors(); setTimeout(say, 500); }
     const p = page(), balls = [];
-    if (p.code) balls.push({ label: 'Copy', r: 40, c: 0, icon: api.icons().copy, act: async () => { await UI().copyText(p.code); api.said('Copied'); api.tick('Copy', api.icons().check); } });
-    if (id === 'offline') balls.push({ label: 'Download', note: 'from GitHub', r: 60, c: 5, act: () => UI().download() });
+    if (p.code) balls.push(api.act('Copy', 'copy', at0.page, async () => { await UI().copyText(p.code); api.said('Copied'); api.tick('Copy', api.sign('check')); }));
+    if (id === 'offline') balls.push(api.act('Download from GitHub', 'save', at0.page, () => UI().download()));
     return { zoom: 1.7, full: true, title: api.menuLabel(id).toUpperCase(), paint, grab, balls, live: () => at.i, leave: () => { at.id = ''; } };
   };
   return { screens: S, at };

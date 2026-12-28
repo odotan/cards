@@ -109,7 +109,7 @@
     const on = visible() && document.visibilityState !== 'hidden'; if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
     asking = true; navigator.wakeLock.request('screen').then(q => { asking = false; lock = q; if (!visible()) stayLit(); }, () => { asking = false; });
   }
-  const showPair = () => pairOf(tints[0]);   // his show has Home's colors, in either mode, whatever page it comes over
+  const showPair = () => pairOf(tints[stack.length - 1]);   // his show has the colors of the page it comes over
   const lightPage = p => { const l = c => { const q = hx(c); return .3 * q[0] + .59 * q[1] + .11 * q[2]; }; return l(p[0]) > l(p[1]); };
   /* v1.1.430: the eyes on the screen are the eyes of the show. They stay where they are while all the rest fades into the page, which keeps its color, and only then move
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
@@ -415,7 +415,8 @@
   // the preset on now, by its colours, so it is marked from the first look (it was marked only after a tap)
   const samePairs = (a, b) => a.length === b.length && a.every((q, i) => q[0].toUpperCase() === b[i][0].toUpperCase() && q[1].toUpperCase() === b[i][1].toUpperCase());
   const presetOn = () => PRESETS.findIndex(p => samePairs(presetPairs(p), rawPal()));
-  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.quiet = b.preset !== i; }
+  const presetR = i => ST.palette_dots.pick_r[presetOn() === i ? 1 : 0];   // the one that is on is bigger
+  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.size = presetR(b.preset); mapAgain(); }
   const hex2 = v => Math.round(v).toString(16).padStart(2, '0');
   function hsv(h, s1, v1) { const f = n => { const k2 = (n + h / 60) % 6; return v1 - v1 * s1 * Math.max(0, Math.min(k2, 4 - k2, 1)); }; return '#' + [f(5), f(3), f(1)].map(q => hex2(q * 255)).join('').toUpperCase(); }
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
@@ -467,15 +468,16 @@
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
-    palettes: () => ({ map: true, title: 'COLORS', foot: 'Tap one to try it. Back keeps the one on now', balls: PRESETS.map((p, i) => ({ label: p.name, r: 46, pair: turned(presetBase(p)), preset: i, quiet: presetOn() !== i, act: () => pickPreset(i) })) }),
-    make: () => ({ map: true, title: 'MAKE A PALETTE', sub: 'Every color with its dark one. The first is for Home', dots: () => (made ? [made[BASE_AT]].concat(made.filter((_, i) => i !== BASE_AT)) : []).map(turned), dotsY: -.38, balls: [
-      { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[BASE_AT].slice(), made.map(q => q.slice())); goBack(); } } },
-      { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
+    palettes: () => ({ map: true, title: 'COLORS', foot: MENU.screens.palettes.sub, balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: CW.coinPair(p.coin) } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
+      ...menuBalls('palettes', { make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
+    make: () => ({ zoom: 1.5, title: 'MAKE A PALETTE', sub: 'Every color with its dark one. The first is for Home', dots: () => (made ? [made[BASE_AT]].concat(made.filter((_, i) => i !== BASE_AT)) : []).map(turned), dotsY: ST.sign_at.dots, balls: [
+      { label: 'Keep it', r: 60, c: 0, from: .5, act: () => { if (made) { usePalette(made[BASE_AT].slice(), made.map(q => q.slice())); goBack(); } } },
+      act('Another', 'again', ST.sign_at.make, () => { makeHue = (makeHue + 47) % 360; makePal(); })] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
     // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
     mycol: () => ({ zoom: .98, title: '', gone: true, paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: [
         { label: 'Aa', big: true, rf: PD.big_r, fix: [0, PD.big_y], pair: turned((cw && cw[myc]) || DEFAULT_BASE), go: 'globe', pre: () => GB.open() },
-        { label: '+', rf: .1, fix: [-PD.buttons[0], PD.buttons[1]], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: PD.buttons, c: 3, act: mycRemove }] }),
+        act('Add', 'add', [-PD.buttons[0], PD.buttons[1]], mycAdd), act('Take away', 'take', PD.buttons, mycRemove)] }),
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
@@ -484,7 +486,7 @@
     // v1.1.473: Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, face: { go: 'face' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
-    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' }, make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } },
+    advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' },
       shading: { go: 'shading' }, interaction: { go: 'interaction' }, sliders: { go: 'sliders' }, circle_size: { go: 'edges' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: MENU.screens.advanced.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
     face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416: one page of check boxes, with him at the top to see each change
@@ -505,14 +507,14 @@
       { label: 'Hidden wallet', r: 52, c: 7, go: 'hidden', pre: () => HW.open() }] }),
     poem: () => ({ ...thePoem(), title: 'YOUR POEM', tapWord: n => CP.swap.tap(n), foot: 'Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.', balls: [
       { label: 'Use this poem', r: PM.use_r, c: 0, look: poemBalls.use, from: .6, go: 'wallet' },
-      { label: 'Another poem', r: PM.other_r, c: 6, look: poemBalls.other, from: -.6, act: () => { CP.swap.free(); gen(); RO.reset(); redraw(); } }, copyWords(txt)] }),
+      act('Another poem', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ map: true, title: 'MNEMONIC PHRASE', sub: 'Standard BIP39 words', balls: [
       { label: '12 words', r: 86, c: 5, go: 'words', pre: () => newWords(128) },
       { label: '24 words', r: 64, c: 1, go: 'words', pre: () => newWords(256) }] }),
     words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
-      { label: 'New words', r: PM.other_r, c: 5, from: -.6, act: () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); } },
+      act('New words', 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
@@ -536,7 +538,7 @@
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
-    copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
+    copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
     said: t => say(t),
   }) : null;
   const pageGround = (cx, cy, R, c) => { const g = circGrad; circGrad = pageFill(cx, cy, R, c); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = circGrad; x.fill(); if (domeOf()) window.CIRCLE_DOME.lay(x, cx, cy, R, c, domeOf(), cur.codeBox); circGrad = g; };   // a page's own ground, in another colour
@@ -553,7 +555,7 @@
     lines: () => { if (!cur || !cur.tapWord) return; const q = thePoem(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
     wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => MENU.bottom_arc.pages[id], redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
-    note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), PM, scanFor: f => { scanPre(); scanTo = f; },
+    note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), act: (...a) => act(...a), sign: id => CW.sign(id), face: (l, i) => { const b = balls.find(q => q.label === l); if (b) b.icon = CW.sign(i); }, PM, scanFor: f => { scanPre(); scanTo = f; },
   };
   Object.assign(PART, { menuBalls: (...a) => menuBalls(...a), look: (name, inv) => { const i = lookIndex(name); return lookOf(pal()[i % pal().length], inv, i); }, balls: () => balls, awake: () => { idle = 0; }, add: L => Object.assign(S, L), under: n => stack[stack.length - 1 - n],
     swapUnder: (name, c) => { const i = stack.length - 2; stack[i] = name; tints[i] = c; saved[i] = undefined; }, rename: (a, b) => { const q = balls.find(o => o.label === a); if (q) { q.label = b; if (q.el) q.el.textContent = hitName(q); } },   // swapUnder: the screen under this one is another one now, so Back leads there
@@ -1574,7 +1576,9 @@
   }
   // v1.1.432: the words alone, one space between them, wherever they are listed
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
-  const copyWords = list => ({ label: 'Copy', icon: window.WALLET_UI.icons.copy, plain: true, r: ST.plain_icon.r, fix: ST.plain_icon.at, act: async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say('Copied'); tick('Copy', window.WALLET_UI.icons.check); } });
+  // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
+  const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
+  const copyWords = list => act('Copy', 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say('Copied'); tick('Copy', CW.sign('check')); });
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
@@ -1588,13 +1592,14 @@
   /* What does its one thing right there: a sign, a switch or a pick, in the page's own ink with its name under it, and no circle round it, because a circle opens a screen. Pressed it gives way and springs back */
   function givesWay(b) { const t = b.hit ? (performance.now() - b.hit) / SN.spring_ms : 1; return b === down ? 1 - SN.gives : t < 1 && !calm ? 1 - SN.gives * Math.exp(-5 * t) * Math.cos(11 * t) : 1; }
   function drawSign(b, seen) {
-    const [paper, ink] = pairOf(tints[stack.length - 1]), u = b.r / SN.r / 188, press = givesWay(b), on = b.acts === 'switch' || b.acts === 'pick' ? b.toggle ? getSet(b.toggle.key) : getSet(b.pick.key) : 0;
+    const [paper, ink] = pairOf(tints[stack.length - 1]), u = b.r / SN.r / 188, press = givesWay(b), on = b.on ? +!!b.on() : b.acts === 'switch' || b.acts === 'pick' ? b.toggle ? getSet(b.toggle.key) : getSet(b.pick.key) : 0;
     if (b.seen === undefined || calm) b.seen = on; else b.seen += (on - b.seen) * Math.min(1, lastDt * 14); if (Math.abs(b.seen - on) < .004) b.seen = on; x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
     if (b.acts === 'switch') { const [w, h] = SN.switch, r = h / 2 - 3, go = b.seen, long = 1 + .35 * Math.sin(Math.PI * Math.max(0, Math.min(1, go))); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.globalAlpha = seen * (.25 + .75 * go); x.fill(); x.globalAlpha = seen; x.beginPath(); x.ellipse(-w / 2 + 3 + r + (w - 6 - 2 * r) * go, 0, r * long, r, 0, 0, 7); x.fillStyle = go > .5 ? paper : ink; x.fill(); }
     else if (b.acts === 'pick') { if (pickOff(b.pick)) x.globalAlpha = seen * SN.off; const n = b.pick.names, st = PK.in_marble.step * k() / u; x.beginPath(); x.arc((b.seen - (n.length - 1) / 2) * st, 0, SN.pick_r, 0, 7); x.fill(); n.forEach((t, i) => { x.fillStyle = Math.abs(i - b.seen) < .5 ? paper : ink; x.font = '600 ' + (n.length > 3 || t.length > 2 ? 11 : 13) + SANS; x.fillText(t, (i - (n.length - 1) / 2) * st, .5); }); }
     else if (b.acts === 'step') { x.font = '600 ' + SN.step_px + SANS; x.fillText(b.note, 0, 0); }
+    else if (b.icon) CW.drawIcon(x, b.icon, 0, 0, SN.icon, ink);
     else if (b.sign) { x.scale(SN.sign / u, SN.sign / u); modeSign(0, -MI.down_px * k(), ink, 1); }
-    x.restore(); x.fillStyle = ink; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, 0, SN.name_y * 188 * u); caps(false); x.restore();
+    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = ink; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, 0, SN.name_y * 188 * u); caps(false); x.restore();
   }
   function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;

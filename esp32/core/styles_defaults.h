@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 088617631ed8ac28e4dc5c75f161c781ef7ffe00e63ba6d639b5a6fc1d3b7406 */
+/* SHA-256 of shared/styles.js: 6323a2db7da7e3cba53954c42bb73bae480250071906661c61347188c432c640 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -85,6 +85,7 @@
 #define STY_CURVE_DOWN 0.0600f
 #define STY_CURVE_DOWN_L 0.2400f
 #define STY_CURVE_STRENGTHS { 0.0000f, 0.3333f, 0.6667f, 1.0000f }
+#define STY_PALETTE_R { 35, 50 }   /* Colors: a ready palette, and the one that is on */
 #define STY_PDOT_Y -106   /* My colors: the palette's dots */
 #define STY_PDOT_R 5.40f
 #define STY_PDOT_ON 8.28f
@@ -393,7 +394,7 @@
 #define STY_REC_NAME_Y -0.6000f
 #define STY_REC_LINE_Y -0.4750f
 #define STY_REC_TIMES_Y 0.0850f
-#define STY_REC_PLAY_R 0.2800f
+#define STY_REC_PLAY_SIGN 0.2100f
 #define STY_REC_SURE_R 0.3700f
 #define STY_REC_BEAT_S 1.0000f
 #define STY_REC_LOUD 0.2500f
@@ -627,8 +628,20 @@
 #define STY_EDGES_Y 0.1000f
 #define STY_EDGES_LEN 0.5400f
 #define STY_EDGES_TITLE_Y -0.4500f
+#define STY_SIGN_AT_WORDS { { -0.3600f, 0.5000f }, { 0.0000f, 0.5000f } }
+#define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
+#define STY_SIGN_AT_DOTS -0.2700f
+#define STY_SIGN_AT_MAKE { -0.4000f, 0.2000f }
+#define STY_SIGN_AT_PLAY { 0.0000f, 0.4000f }
+#define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
+#define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
+#define STY_SIGN_AT_SEND { 0.0000f, 0.4200f }
+#define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
+#define STY_SIGN_AT_RECORD { { 0.0000f, 0.3600f }, { 0.5000f, 0.3600f } }
 /* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
 #define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */
+#define STY_SIGNS_ICON 25.0000f
+#define STY_SIGNS_LINE 1.7000f
 #define STY_SIGNS_TITLE_Y -0.8100f
 #define STY_SIGNS_TITLE_PX 20.0000f
 #define STY_SIGNS_TOP -0.5600f

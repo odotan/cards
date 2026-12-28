@@ -145,7 +145,7 @@ static void rv_draw(lv_event_t *e) { rec_bars(e, rv.r.shape, REC_BARS, STY_REC_W
 static void rv_paint(void) {
     char b[12]; rec_long(b, sizeof b, rv.at / REC_RATE); if (!says_now(rv.now, b)) lv_label_set_text(rv.now, b);
     const int l = rv_lit(); if (l != rv.lit) { rv.lit = l; lv_obj_invalidate(rv.wave); }
-    lv_obj_t *w = lv_obj_get_child(rv.play, 0); const char *const t = rec_playing() ? MENU_REC_PAUSE : MENU_REC_PLAY; if (!says_now(w, t)) { lv_label_set_text(w, t); lv_obj_center(w); }
+    sign_face(rv.play, rec_playing() ? MENU_REC_PAUSE : MENU_REC_PLAY, rec_playing() ? SIGN_PAUSE : SIGN_PLAY);
 }
 static void rv_tick(lv_timer_t *t) { if (rec_playing()) { rv.at = rec_at_sample(); rv.heard = true; } else if (rv.heard) { rv.heard = false; if (rec_at_sample() >= rv.r.samples) rv.at = 0; } rv_paint(); }
 static void rv_gone(lv_event_t *e) { if (lv_event_get_target(e) != rv.scr) return; rec_shut(); lv_timer_delete(rv.t); rv.t = NULL; rv.scr = NULL; }
@@ -164,7 +164,7 @@ static void rv_page(lv_event_t *e) {
     rec_say(s, rv.title, &lv_font_montserrat_20, STY_REC_NAME_Y); rec_say(s, rv.r.flags & REC_IS_CUT ? MENU_REC_CUT : rv.r.flags & REC_IS_FULL ? MENU_REC_FULL : rv.r.flags & REC_IS_LONG ? MENU_REC_LONG : rv.r.unsure ? MENU_REC_UNSURE : MENU_REC_PLAYS, &lv_font_montserrat_14, STY_REC_LINE_Y);
     lv_obj_t *w = rv.wave = rec_area(s, .86f, STY_REC_WHOLE_Y - STY_REC_WHOLE_REACH, STY_REC_WHOLE_Y + STY_REC_WHOLE_REACH, rv_draw); lv_obj_add_flag(w, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(w, LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_event_cb(w, rv_finger, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(w, rv_finger, LV_EVENT_PRESSING, NULL);
     for (int k = 0; k < 2; k++) { rec_long(b, sizeof b, k ? rv.r.samples / REC_RATE : 0); lv_obj_t *l = rec_say(s, b, &lv_font_montserrat_16, STY_REC_TIMES_Y); const int x = (int)((REC_BARS - 1) * STY_REC_WHOLE_STEP / 2 * LCD_R) - 2, y = RP(STY_REC_TIMES_Y) - 9; if (k) { lv_obj_set_style_text_opa(l, 191, 0); lv_obj_align(l, LV_ALIGN_TOP_RIGHT, x - LCD_R, y); } else { rv.now = l; lv_obj_align(l, LV_ALIGN_TOP_LEFT, LCD_R - x, y); } }
-    c[0] = scr_ink; c[1] = scr_bg; rv.play = rec_round(s, STY_REC_PLAY_R, MENU_REC_PLAY, c, rv_play); rec_pair(rv_red() ? LOOK_GLACIER : LOOK_BURGUNDY, true, c); side_circle(s, false, false, STY_SIDE_LOW, MENU_REC_DELETE, lv_color_hex(c[0]), lv_color_hex(c[1]), rd_page);
+    static const float at[2][2] = STY_SIGN_AT_RECORD; rv.play = act_sign(s, MENU_REC_PLAY, SIGN_PLAY, rv_play, LCD_R + at[0][0] * LCD_R, LCD_R + at[0][1] * LCD_R, STY_REC_PLAY_SIGN / STY_SIGNS_R); rec_pair(rv_red() ? LOOK_GLACIER : LOOK_BURGUNDY, true, c); side_circle(s, false, false, STY_SIDE_LOW, MENU_REC_DELETE, lv_color_hex(c[0]), lv_color_hex(c[1]), rd_page);
     add_back(s, rv_back); show(s);
 }
 static void rec_open(const char *name) {

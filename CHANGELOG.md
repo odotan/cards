@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.493 (2026-12-28)
+
+A circle opens a screen of Jonemo's own, which you come back from. What acts where you are is a sign, a switch or a choice.
+
+- **Colors**: Make a palette and My colors are back there. A palette named after a coin looks as that coin does, its colors and logo and no name, and the one that is on is bigger than the rest.
+- **The screensaver has the colors of the page it comes over again.**
+- **These were circles and are signs with a name now**: Another poem, New words, Another palette, Add and Take away in My colors, Another order and Type my own for a hidden wallet, Download and Copy on the pages to read, Start again in Word list practice, Play to Jonemo, Play and Save on a recording, and See it online.
+- **All of it**, on the Send screen, and **Type live**, in the Sound test, are switches.
+- The signs are one list, shared/styles.js sign_icons, for the web app and the devices. A test walks every screen and presses every circle.
+
 ## v1.1.492 (2026-12-28)
 
 Fewer settings.
