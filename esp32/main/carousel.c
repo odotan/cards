@@ -206,5 +206,16 @@ void carousel_ink(lv_obj_t *o, lv_color_t ink) {
     wheel *q = lv_obj_get_user_data(o); if (lv_color_eq(q->c.ink, ink) || !q->cv) return; q->c.ink = ink; lv_obj_set_style_image_recolor(q->cv, ink, 0); lv_obj_invalidate(q->cv);
 }
 bool carousel_turns(lv_obj_t *o) { const wheel *q = lv_obj_get_user_data(o); return q->held || q->run; }
+#if !WHOLE
+void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
+    const wheel *q = lv_obj_get_user_data(o); lv_area_t a; if (!q->px || !q->cv) return; lv_obj_get_coords(q->cv, &a); const uint32_t c = (ink | (uint32_t)ink << 16) & 0x07E0F81F, m = (uint32_t)(256 * LV_CLAMP(0.0f, much, 1.0f));
+    for (int y = LV_MAX(y1, a.y1); y <= LV_MIN(y2, a.y1 + q->h - 1); y++) {
+        const uint8_t *const s = q->px + (y - a.y1) * q->w - a.x1; uint16_t *const d = px + (y - y1) * stride - x1;
+        for (int x = LV_MAX(x1, a.x1); x <= LV_MIN(x2, a.x1 + q->w - 1); x++) { const uint32_t k = (s[x] * m + 1024) >> 11; if (!k) continue; const uint32_t b = (d[x] | (uint32_t)d[x] << 16) & 0x07E0F81F, r = (b + ((c - b) * LV_MIN(k, 32u) >> 5)) & 0x07E0F81F; d[x] = (uint16_t)(r | r >> 16); }
+    }
+}
+#else
+void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2) { }
+#endif
 int carousel_at(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->at; }
 void carousel_line(lv_obj_t *o, char *b, size_t size) { wheel *q = lv_obj_get_user_data(o); line_of(q->c.lines, q->at, b, size); }

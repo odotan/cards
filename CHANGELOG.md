@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.502 (2026-12-28)
+
+- **Screensaver on Jonemo**: with the bulb off, the carousel of Settings > Screensaver stands under it with the seconds until the light dims, and changes that setting (Dim screen). The line says "Keeping the lights on" or "Dimming in 30 seconds", with the number that is in front. Screen off stays later than that. A small sun marks the low end of the brightness arc (esp32/main/ask.c, ui.c).
+- **The badge on his cap is the tiny Home** of the Invert colors sign, in the cap's own two colors, in his show, on his face and in Create avatar.
+- **His hand points at every circle he names on Home**, also at one that lies high, like Addresses with a kept wallet, where it stayed away before. It keeps clear of his smile (shared/guide.js hand).
+- **Sign a transaction**, where it said payment, through the whole of it: in the app, create the transaction, then tap Play to Jonemo, then tap Listen.
+- **The wave on the listening screens is larger and far more sensitive**: a quiet room already moves it, louder sounds more (esp32/main/audio_rx.cpp).
+
 ## v1.1.501 (2026-12-28)
 
 - **A real smile**: on Home it is his mouth, wide under his eyes, where it lay flat along the bottom edge before. The same curve, smaller, lies on the bottom arc of every other screen, a little lower than before. A tap on the smile itself opens Settings too, and he speaks with it as the guide; with his bow tie on it is small. One drawing for the web app and both devices (shared/styles.js home_smile).

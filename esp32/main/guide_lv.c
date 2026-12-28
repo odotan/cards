@@ -75,15 +75,18 @@ typedef struct { float x, v, to; } hand_spring;
 static struct { lv_obj_t *o; const guide_hand *by; hand_spring x, y, r, k; float ox, oy, U, drawn[4]; int side, line; } hd = { .line = -1, .side = 1 };
 static float gap_to(float X, float Y, const float z[3]) { return hypotf(fmaxf(0, fabsf(X) - z[0]), fmaxf(0, fmaxf(z[1] - Y, Y - z[2]))); }
 static bool aim(const guide_circle *c, float at[3], float out[2], int *side, float *size) {   /* round the circle, wherever the hand is clearest of the words, of him and of the other circles, and hangs most as a hand does */
-    static const float SIZE[GD_HAND_SIZES] = GD_HAND_SIZE, BODY[3][3] = { { -.17f, -.7f, .16f }, { 0, .15f, .52f }, { .02f, .75f, .34f } }; float best = -1e9f, best_free = -1e9f;
-    for (int z = 0; z < GD_HAND_SIZES && best_free < 2; z++) for (int i = 0; i < 36; i++) for (int s = 1; s >= -1; s -= 2) {
+    static const float SIZE[GD_HAND_SIZES] = GD_HAND_SIZE, BODY[3][3] = { { -.17f, -.7f, .16f }, { 0, .15f, .52f }, { .02f, .75f, .34f } }; float best = -1e9f, best_free = -1e9f; static const float SMILE[3] = { GD_HAND_HOME_SMILE }; const bool on_smile = c->r <= GD_HAND_SMILE_R;
+    for (int low = w.stays; low >= 0 && best_free < GD_HAND_OVER; low--) for (int z = 0; z < GD_HAND_SIZES && best_free < 2; z++) for (int i = 0; i < 36; i++) for (int s = 1; s >= -1; s -= 2) {
         const float U = SIZE[z], a = i * 3.14159265f / 18, nx = cosf(a), ny = sinf(a), r = atan2f(-nx, ny), co = cosf(r), si = sinf(r), tu = -.17f * s, tv = -1.26f, mx = c->x + nx * (c->r + GD_HAND_OFF) - (tu * co - tv * si) * U, my = c->y + ny * (c->r + GD_HAND_OFF) - (tu * si + tv * co) * U;
         float room = 9; for (int b = 0; b < 3; b++) {
-            const float u = BODY[b][0] * s, v = BODY[b][1], X = (u * co - v * si) * U + mx, Y = (u * si + v * co) * U + my, W = BODY[b][2] * U; room = fminf(room, fminf(176 - hypotf(X, Y), fminf(gap_to(X, Y, zone(false)), gap_to(X, Y, zone(true)))) - W); if (w.stays) room = fminf(room, Y - GD_HAND_UNDER + 9);
+            const float u = BODY[b][0] * s, v = BODY[b][1], X = (u * co - v * si) * U + mx, Y = (u * si + v * co) * U + my, W = BODY[b][2] * U; room = fminf(room, fminf(176 - hypotf(X, Y), fminf(gap_to(X, Y, zone(false)), gap_to(X, Y, zone(true)))) - W); if (low) room = fminf(room, Y - GD_HAND_UNDER + 9); if (w.stays && !on_smile) room = fminf(room, gap_to(X, Y, SMILE) - W);
             for (int k = 0; k < w.n; k++) if (hypotf(w.c[k].x - c->x, w.c[k].y - c->y) >= w.c[k].r) room = fminf(room, hypotf(X - w.c[k].x, Y - w.c[k].y) - w.c[k].r - W);
         }
         const float score = fminf(room, 4) * 10 - fabsf(atan2f(si, co)) * 3 - hypotf(mx, my - 20) / 12; if (score <= best + 1e-4f) continue; best = score; best_free = room; at[0] = mx; at[1] = my; at[2] = r; out[0] = nx; out[1] = ny; *side = s; *size = U;
     }
+    #ifdef HAND_AIMED
+    HAND_AIMED(c, best_free, at, *size);
+    #endif
     return best_free >= GD_HAND_LEAST;
 }
 static void hand_go(hand_spring *s, const float how[2], float d) { s->v += ((s->to - s->x) * how[0] * how[0] - 2 * how[1] * how[0] * s->v) * d; s->x += s->v * d; if (fabsf(s->v) < .004f && fabsf(s->to - s->x) < .0008f) { s->x = s->to; s->v = 0; } }

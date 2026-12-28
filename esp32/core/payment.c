@@ -245,12 +245,12 @@ static uint8_t *split_text(const char *text, const char *kind, const coin_info *
     while (*p && isspace((unsigned char)*p)) p++;
     size_t kl = strlen(kind);
     if (strncasecmp(p, "CARDS:", 6) || strncasecmp(p + 6, kind, kl) || p[6 + kl] != ':') {
-        if (err) snprintf(err, errlen, "This is not a payment to sign from Phrase to seed.");
+        if (err) snprintf(err, errlen, "This is not a transaction to sign from Phrase to seed.");
         return NULL;
     }
     p += 7 + kl;
     const char *c = strchr(p, ':');
-    if (!c || c - p >= (long)sizeof(tag)) { if (err) snprintf(err, errlen, "This payment has no coin."); return NULL; }
+    if (!c || c - p >= (long)sizeof(tag)) { if (err) snprintf(err, errlen, "This transaction has no coin."); return NULL; }
     memcpy(tag, p, (size_t)(c - p));
     *coin = coin_by_tag(tag);
     if (!*coin) { if (err) snprintf(err, errlen, "Jonemo cannot sign %s yet.", tag); return NULL; }
@@ -258,9 +258,9 @@ static uint8_t *split_text(const char *text, const char *kind, const coin_info *
     size_t dl = strlen(d);
     while (dl && isspace((unsigned char)d[dl - 1])) dl--;
     uint8_t *buf = malloc(dl * 5 / 8 + 8);
-    if (!buf) { if (err) snprintf(err, errlen, "Not enough memory for this payment."); return NULL; }
+    if (!buf) { if (err) snprintf(err, errlen, "Not enough memory for this transaction."); return NULL; }
     int n = b32_decode(d, dl, buf, dl * 5 / 8 + 8);
-    if (n <= 0) { free(buf); if (err) snprintf(err, errlen, "This payment is damaged (it does not decode)."); return NULL; }
+    if (n <= 0) { free(buf); if (err) snprintf(err, errlen, "This transaction is damaged (it does not decode)."); return NULL; }
     *len = (size_t)n;
     return buf;
 }
@@ -349,20 +349,20 @@ static bool json_get(const char *js, const char *key, char *out, size_t cap) {
 }
 static bool parse_eth(const uint8_t *d, size_t n, eth_pay *e, char *err, size_t errlen) {
     char js[512], v[96];
-    if (n >= sizeof(js)) ERR("This Ethereum payment is too long.");
+    if (n >= sizeof(js)) ERR("This Ethereum transaction is too long.");
     memcpy(js, d, n); js[n] = 0;
     memset(e, 0, sizeof(*e));
     u256 t;
-    if (!json_get(js, "i", v, sizeof v) || !u256_dec(v, &t)) ERR("This Ethereum payment has no address number.");
+    if (!json_get(js, "i", v, sizeof v) || !u256_dec(v, &t)) ERR("This Ethereum transaction has no address number.");
     e->i = strtoull(v, NULL, 10);
-    if (!json_get(js, "chainId", v, sizeof v)) ERR("This Ethereum payment has no network.");
+    if (!json_get(js, "chainId", v, sizeof v)) ERR("This Ethereum transaction has no network.");
     e->chain = strtoull(v, NULL, 10);
-    if (!json_get(js, "nonce", v, sizeof v) || !u256_dec(v, &t)) ERR("This Ethereum payment has no nonce.");
+    if (!json_get(js, "nonce", v, sizeof v) || !u256_dec(v, &t)) ERR("This Ethereum transaction has no nonce.");
     e->nonce = strtoull(v, NULL, 10);
-    if (!json_get(js, "prio", v, sizeof v) || !u256_dec(v, &e->prio)) ERR("This Ethereum payment has no tip.");
-    if (!json_get(js, "maxFee", v, sizeof v) || !u256_dec(v, &e->maxfee)) ERR("This Ethereum payment has no fee.");
-    if (!json_get(js, "gas", v, sizeof v) || !u256_dec(v, &e->gas)) ERR("This Ethereum payment has no gas.");
-    if (!json_get(js, "value", v, sizeof v) || !u256_dec(v, &e->value)) ERR("This Ethereum payment has no amount.");
+    if (!json_get(js, "prio", v, sizeof v) || !u256_dec(v, &e->prio)) ERR("This Ethereum transaction has no tip.");
+    if (!json_get(js, "maxFee", v, sizeof v) || !u256_dec(v, &e->maxfee)) ERR("This Ethereum transaction has no fee.");
+    if (!json_get(js, "gas", v, sizeof v) || !u256_dec(v, &e->gas)) ERR("This Ethereum transaction has no gas.");
+    if (!json_get(js, "value", v, sizeof v) || !u256_dec(v, &e->value)) ERR("This Ethereum transaction has no amount.");
     if (!json_get(js, "to", v, sizeof v) || strlen(v) != 42 || v[0] != '0' || (v[1] != 'x' && v[1] != 'X')) ERR("This is not an Ethereum address.");
     bool upper = false, lower = false;
     for (int k = 0; k < 20; k++) {
@@ -387,13 +387,13 @@ static void eth_fields(wr *w, const eth_pay *e) {        /* [chainId, nonce, tip
 
 static bool read_eth(const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, eth_pay *e, hd_node *key, char *err, size_t errlen) {
     if (!parse_eth(d, n, e, err, errlen)) return false;
-    if (e->chain != COINS[COIN_ETH].chain_id) ERR("This payment is for another Ethereum network (chain %llu).", (unsigned long long)e->chain);
-    if (e->i > 0x7fffffff) ERR("This payment uses an address number Jonemo doesn't know.");
+    if (e->chain != COINS[COIN_ETH].chain_id) ERR("This transaction is for another Ethereum network (chain %llu).", (unsigned long long)e->chain);
+    if (e->i > 0x7fffffff) ERR("This transaction uses an address number Jonemo doesn't know.");
     uint32_t path[5] = { COINS[COIN_ETH].account[0], COINS[COIN_ETH].account[1], COINS[COIN_ETH].account[2], 0, (uint32_t)e->i };
     hd_node k;
-    if (!hd_path(master, path, 5, &k)) ERR("Could not make the key for this payment.");
+    if (!hd_path(master, path, 5, &k)) ERR("Could not make the key for this transaction.");
     u256 fee, total;
-    if (!u256_mul(&e->gas, &e->maxfee, &fee)) ERR("This payment's fee is too big to be real.");
+    if (!u256_mul(&e->gas, &e->maxfee, &fee)) ERR("This transaction's fee is too big to be real.");
     total = fee; u256_add(&total, &e->value);
     s->coin = &COINS[COIN_ETH];
     s->n_inputs = 1;
@@ -412,7 +412,7 @@ fail:
 }
 
 static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, psbt_t *p, char *err, size_t errlen) {
-    if (!psbt_parse(d, n, p)) ERR("This payment is damaged or of a kind Jonemo doesn't read (it needs a PSBT version 0, up to %d coins and outputs).", MAX_IO);
+    if (!psbt_parse(d, n, p)) ERR("This transaction is damaged or of a kind Jonemo doesn't read (it needs a PSBT version 0, up to %d coins and outputs).", MAX_IO);
     s->coin = c;
     s->n_inputs = p->tx.nin;
     uint64_t total_in = 0;
@@ -420,7 +420,7 @@ static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_n
         psbt_in *in = &p->in[i];
         hd_node k; bool mine = false;
         for (int j = 0; j < in->nder && !mine; j++) mine = own_key(master, c, &in->der[j], &k);
-        if (!mine) ERR("Coin %d in this payment does not belong to this seed.", i + 1);
+        if (!mine) ERR("Coin %d in this transaction does not belong to this seed.", i + 1);
         uint8_t want[25]; size_t wl = own_script(c, k.pub, want);
         hd_wipe(&k);
         uint64_t amt;
@@ -461,7 +461,7 @@ static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_n
         l->amount = o->value;
         sent += o->value;
     }
-    if (total_in < total_out) ERR("This payment sends out more than it spends.");
+    if (total_in < total_out) ERR("This transaction sends out more than it spends.");
     s->fee = total_in - total_out;
     s->total = sent + s->fee;
     if (s->fee > sent / 10 && s->fee > 10000) s->warn_big_fee = true;
@@ -479,7 +479,7 @@ bool payment_read(const char *text, const hd_node *master, pay_summary *out, cha
     if (c->kind == KIND_ACCOUNT) { eth_pay e; ok = read_eth(d, n, master, out, &e, NULL, err, errlen); }
     else {
         psbt_t *p = malloc(sizeof(psbt_t));
-        if (!p) { snprintf(err, errlen, "Not enough memory for this payment."); free(d); return false; }
+        if (!p) { snprintf(err, errlen, "Not enough memory for this transaction."); free(d); return false; }
         ok = read_utxo(c, d, n, master, out, p, err, errlen);
         free(p);
     }
@@ -555,7 +555,7 @@ static bool sign_utxo(const coin_info *c, psbt_t *p, const hd_node *master, char
         }
         put_le(&w, t->locktime, 4);
         put_le(&w, 1, 4);                                 /* SIGHASH_ALL */
-        if (w.bad) { hd_wipe(&k); snprintf(err, errlen, "This payment is too big to sign."); goto done; }
+        if (w.bad) { hd_wipe(&k); snprintf(err, errlen, "This transaction is too big to sign."); goto done; }
         dsha(pre, w.n, digest);
         uint8_t sig[64], rec;
         if (!sign_digest(k.key, digest, sig, &rec)) { hd_wipe(&k); snprintf(err, errlen, "Signing failed."); goto done; }
@@ -588,7 +588,7 @@ static bool sign_utxo(const coin_info *c, psbt_t *p, const hd_node *master, char
         put_var(&w, 33); put(&w, pubs[i], 33);
     }
     put_le(&w, t->locktime, 4);
-    if (w.bad) { snprintf(err, errlen, "This payment is too big to sign."); goto done; }
+    if (w.bad) { snprintf(err, errlen, "This transaction is too big to sign."); goto done; }
 
     /* transaction id: hash of the transaction without the segwit marker and witnesses */
     uint8_t id[32];
@@ -601,7 +601,7 @@ static bool sign_utxo(const coin_info *c, psbt_t *p, const hd_node *master, char
         sha256_Final(&cx, h); sha256_Raw(h, 32, id);
     } else dsha(raw, w.n, id);
     hex_rev(id, txid, false, true);
-    if (!finish_text(c->tag, raw, w.n, out, cap)) { snprintf(err, errlen, "The signed payment is too long for Jonemo's screen buffer."); goto done; }
+    if (!finish_text(c->tag, raw, w.n, out, cap)) { snprintf(err, errlen, "The signed transaction is too long for Jonemo's screen buffer."); goto done; }
     ok = true;
 done:
     if (pre) { memzero(pre, cap_raw); free(pre); }
@@ -617,7 +617,7 @@ static bool sign_eth(const eth_pay *e, const hd_node *key, char *out, size_t cap
     wr m = { msg, 0, sizeof msg, false };
     uint8_t type = 0x02; put(&m, &type, 1);
     rlp_list_head(&m, b.n); put(&m, body, b.n);
-    if (b.bad || m.bad) { snprintf(err, errlen, "This Ethereum payment is too big."); return false; }
+    if (b.bad || m.bad) { snprintf(err, errlen, "This Ethereum transaction is too big."); return false; }
     keccak_256(msg, m.n, digest);
     if (!sign_digest(key->key, digest, sig, &rec)) { snprintf(err, errlen, "Signing failed."); return false; }
     /* append yParity, r, s to the list */
@@ -625,10 +625,10 @@ static bool sign_eth(const eth_pay *e, const hd_node *key, char *out, size_t cap
     u256 r, s; memcpy(r.b, sig, 32); memcpy(s.b, sig + 32, 32);
     rlp_u256(&b, &r); rlp_u256(&b, &s);
     m.n = 0; put(&m, &type, 1); rlp_list_head(&m, b.n); put(&m, body, b.n);
-    if (b.bad || m.bad) { snprintf(err, errlen, "This Ethereum payment is too big."); return false; }
+    if (b.bad || m.bad) { snprintf(err, errlen, "This Ethereum transaction is too big."); return false; }
     keccak_256(msg, m.n, digest);
     hex_rev(digest, txid, true, false);
-    if (!finish_text("ETH", msg, m.n, out, cap)) { snprintf(err, errlen, "The signed payment is too long."); return false; }
+    if (!finish_text("ETH", msg, m.n, out, cap)) { snprintf(err, errlen, "The signed transaction is too long."); return false; }
     return true;
 }
 
@@ -642,7 +642,7 @@ bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap
         if (read_eth(d, n, master, &s, &e, &k, err, errlen)) { ok = sign_eth(&e, &k, out, cap, txid, err, errlen); hd_wipe(&k); }
     } else {
         psbt_t *p = malloc(sizeof(psbt_t));
-        if (!p) { snprintf(err, errlen, "Not enough memory for this payment."); free(d); return false; }
+        if (!p) { snprintf(err, errlen, "Not enough memory for this transaction."); free(d); return false; }
         if (read_utxo(c, d, n, master, &s, p, err, errlen)) ok = sign_utxo(c, p, master, out, cap, txid, err, errlen);
         free(p);
     }

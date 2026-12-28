@@ -217,9 +217,12 @@ extern "C" void mic_pitch_stop(void) {
     mic_monitor_close();
 }
 
-/* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. */
+/* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. How high it goes follows the ear and not the sound itself: a quiet room
+   already moves a good part of it, loud speech all of it, so that it is plain that Jonemo is listening. It grows at once and sinks slowly */
 #define WAVE_N 32
-static int16_t live_wave[WAVE_N];
+#define WAVE_LOUD 8000.0f                                   /* loud speech near the edge */
+#define WAVE_CURVE .28f
+static int16_t live_wave[WAVE_N]; static float live_peak;
 static volatile uint32_t live_seq;
 extern "C" int sound_wave(int16_t *out, int n) {
     static uint32_t seen;
@@ -298,12 +301,14 @@ static void listen(void *) {
             }
         }
         if (k >= WAVE_N) {                                    /* the live wave the listening screen draws */
-            int step = k / WAVE_N;
+            int step = k / WAVE_N; float top = 0;
             for (int i = 0; i < WAVE_N; i++) {
                 int32_t best = 0;
                 for (int j = 0; j < step; j++) { int32_t v = pcm[i * step + j]; if ((v < 0 ? -v : v) > (best < 0 ? -best : best)) best = v; }
-                int32_t sc = best * 100 / 8000; live_wave[i] = (int16_t)(sc > 100 ? 100 : sc < -100 ? -100 : sc);
+                live_wave[i] = (int16_t)best; if (fabsf((float)best) > top) top = fabsf((float)best);
             }
+            live_peak = top > live_peak ? top : live_peak + (top - live_peak) * .06f; const float up = live_peak < 8 ? 0 : 100 * powf(fminf(1, live_peak / WAVE_LOUD), WAVE_CURVE) / live_peak;
+            for (int i = 0; i < WAVE_N; i++) { const float s = live_wave[i] * up; live_wave[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s); }
             live_seq++;
         }
         gg->decode(pcm, (uint32_t)(k * sizeof(int16_t)));

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 9cd4c3ce56502b9294348e5e6db2917a7ce939633fc1275eb6b254acbc69b214 */
+/* SHA-256 of shared/menu.js: ae58850255915369814a5ecfd868a25c968ee445ead7ca746aa73782dce71e58 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -28,7 +28,7 @@ static const menu_look MENU_I_any[] = { { "poem", "Make a poem", 0, 0 }, { "type
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
 static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Seed by sound", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0, .away = true }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Private key", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a payment", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe Jonemo", 1, 0, .edge = 0.76f }, { "settings", "Settings", 2, 0, .arc = true } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0, .edge = 1.08f }, { "watch_key", "Watch key", 4, 0, .edge = 0.84f }, { "addresses", "Addresses", 5, 0, .edge = 0.94f }, { "wipe", "Wipe Jonemo", 1, 0, .edge = 0.76f }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 5, 1, { "On", "Off" }, .bulb = true, .acts = true }, { "guide", "Guide", 6, 0, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "brightness", "Brightness", 6, 0 }, { "rotation", "Rotation", 8, 1 }, { "sound", "Sound", 1, 0 }, { "security", "Security", 7, 1 }, { "update", "Update software", 7, 0 }, { "extras", "Extras", 8, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
 #define MENU_CHECKS_FACE { { "brow", "Eyebrows", NULL }, { "lash", "Eyelashes", NULL }, { "nose", "Nose", NULL }, { "mouth", "Mouth", NULL }, { "hair", "Hair", NULL }, { "tie", "Bow tie", NULL }, { "hat", "Cap", NULL }, { "buds", "Ear buds", "ears" }, { "headphones", "Headphones", "ears" }, { "show_buds", "Show: ears", NULL }, { "show_headphones", "Show: phones", NULL } }   /* a page of check boxes: each box's setting, its words, the group of which only one is checked, and the words of a row of choices */
 #define MENU_CHECKS_FACE_N 11
@@ -63,9 +63,9 @@ static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "scr
 #define MENU_EDGES_DEMO_N 4
 #define MENU_QUICK_SAY { "Tap here to invert the colors,", "or hold for more." }
 static const struct { const char *id; const char *words[2]; } MENU_QUICK[] = { { "palettes", { "Colors" } }, { "invert", { "Invert" } } };
-#define MENU_SHOW_OFF "Lights off after %d seconds"
-#define MENU_SHOW_DIM "Dim lights after %d seconds"
-#define MENU_SHOW_ON "Keep lights on"
+#define MENU_SHOW_OFF "Lights off in %d seconds"
+#define MENU_SHOW_DIM "Dimming in %d seconds"
+#define MENU_SHOW_ON "Keeping the lights on"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
 #define MENU_SHOW_WAKE "Swipe up to wake"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
@@ -134,11 +134,11 @@ static const struct { const char *id; const char *words[2]; } MENU_QUICK[] = { {
 #define PAGE_ON_PUCK "On Jonemo"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
-#define PAGE_READY "Sign a payment"
+#define PAGE_READY "Sign a transaction"
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 29
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a payment", "Start another", "Remove", "Private key", "Factory reset" };
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a transaction", "Start another", "Remove", "Private key", "Factory reset" };
 #define MENU_SETTINGS_INSIDE 1.00f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"

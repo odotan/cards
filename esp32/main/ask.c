@@ -3,7 +3,7 @@
 #include "ask.h"
 #include "styles_defaults.h"
 #define PI 3.14159265f
-static struct { float k, v; } lamp, all;                    /* how much of the bulb is there, and of the rest */
+static struct { float k, v; } lamp, all, wheel;             /* how much of the bulb is there, of the rest, and of the carousel under it */
 static struct { bool lit, to; float t; } is;                /* the bulb, and the seconds since it was pressed */
 static struct { bool on, slide, bulb, low, swipes, moved; float x, y, v0, v; uint32_t t0; } held;
 static float up, at, size;                                  /* up: how far the finger has moved up; at, size: where the arc's knob is drawn, and how big */
@@ -13,15 +13,16 @@ static float cl(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
 static float arc_a(float v) { return (STY_ASK_ARC_FROM + (STY_ASK_ARC_TO - STY_ASK_ARC_FROM) * v) * PI / 180; }   /* the brightness lies along the top edge */
 static float arc_v(float x, float y) { float a = atan2f(y, x) * 180 / PI; if (a < 90) a += 360; return cl((a - STY_ASK_ARC_FROM) / (STY_ASK_ARC_TO - STY_ASK_ARC_FROM)); }
 static bool shows(const show_light *l) { return l->offer && !l->quiet; }
-void ask_open(void) { lamp.k = lamp.v = all.k = all.v = up = 0; is.lit = is.to = false; is.t = 9; held.on = false; at = -1; size = STY_SLIDER_KNOB; }
+void ask_open(void) { lamp.k = lamp.v = all.k = all.v = wheel.k = wheel.v = up = 0; is.lit = is.to = false; is.t = 9; held.on = false; at = -1; size = STY_SLIDER_KNOB; }
 bool ask_held(void) { return held.on; }
 float ask_bright(void) { return held.v; }
 bool ask_shows(void) { return lamp.k > .02f || all.k > .02f; }
-void ask_room(float *y, float *k) { const float m = cl(all.k); *y = STY_ASK_Y * m; *k = 1 - (1 - STY_ASK_SMALL) * m; }
+void ask_room(float *y, float *k) { const float m = cl(all.k), w = cl(wheel.k); *y = (STY_ASK_Y + (STY_ASK_WHEEL_AT - STY_ASK_Y) * w) * m; *k = 1 - (1 - STY_ASK_SMALL - (STY_ASK_WHEEL_SMALL - STY_ASK_SMALL) * w) * m; }
+float ask_wheel(void) { return cl(wheel.k); }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
     const bool was = shows(l), slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, y))), y - ARC_R * sinf(arc_a(arc_v(x, y)))) < STY_ASK_ARC_REACH * 180;
     if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return ASK_END; }
-    held.on = true; held.slide = slide; held.bulb = was && !slide && light_dims(l) && fabsf(x) <= STY_SWITCH_TAP && fabsf(y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP; held.low = y >= STY_ASK_FROM; held.swipes = held.moved = false;
+    held.on = true; held.slide = slide; held.bulb = was && !slide && fabsf(x) <= STY_SWITCH_TAP && fabsf(y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP; held.low = y >= STY_ASK_FROM; held.swipes = held.moved = false;
     held.x = x; held.y = y; held.v0 = held.v = bright; held.t0 = lv_tick_get(); return ASK_NONE;
 }
 ask_event ask_move(show_light *l, float x, float y) {
@@ -38,7 +39,7 @@ ask_event ask_up(show_light *l, float x, float y, bool lost) {
 void ask_step(show_light *l, float dt, float bright) {
     if (held.on) light_stay(l); if (!held.on || !held.swipes) up -= up * LV_MIN(1.0f, dt * 14);
     if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;
-    GO(all, shows(l) ? 1 : 0) GO(lamp, l->offer && light_dims(l) ? 1 : 0)
+    GO(all, shows(l) ? 1 : 0) GO(lamp, l->offer && (light_dims(l) || !l->quiet) ? 1 : 0) GO(wheel, shows(l) && !l->kept ? 1 : 0)
     const bool part = held.on && held.slide; const float f = LV_MIN(1.0f, dt * STY_SLIDER_PACE); if (at < 0 || part) at = bright; else at += (bright - at) * f; size += ((part ? STY_SLIDER_KNOB_HELD : STY_SLIDER_KNOB) - size) * f;
 }
 static float lifted(void) { return STY_ASK_LIFT * (1 - expf(-up / STY_ASK_LIFT)); }
@@ -56,11 +57,15 @@ static void lamp_draw(him_pic *p) {                         /* twice, first a li
     const float q = 1 - cl((is.t - .09f) / .17f), z = (.6f + .4f * lamp.k) * STY_SWITCH_ICON * (is.t < .09f ? 1 - .2f * is.t / .09f : 1 - .2f * q * q); if (z <= .01f) return;
     him_push(p); him_shift(p, 0, STY_SWITCH_Y + (STY_ASK_BULB_Y - STY_SWITCH_Y) * cl(all.k)); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
 }
+static void sun(him_pic *p) {                              /* beside the low end of the arc */
+    static const float S[5] = STY_ASK_SUN; const float x = ARC_R * cosf(S[0] * PI / 180), y = ARC_R * sinf(S[0] * PI / 180); float o[25][2]; for (int i = 0; i < 25; i++) { o[i][0] = x + S[1] * cosf(PI * i / 12); o[i][1] = y + S[1] * sinf(PI * i / 12); } him_line(p, o, 25, S[4], HIM_INK);
+    for (int i = 0; i < 8; i++) { const float c = cosf(PI * i / 4), s = sinf(PI * i / 4); him_line(p, (const float[2][2]){ { x + S[2] * c, y + S[2] * s }, { x + S[3] * c, y + S[3] * s } }, 2, S[4], HIM_INK); }
+}
 void ask_draw(him_pic *p, float much) {
     him_push(p); him_shift(p, 180, 180); if (lamp.k > .02f) { him_alpha(p, cl(lamp.k) * much); lamp_draw(p); }
     const float m = cl(all.k) * much; if (m > .02f) {
         float o[41][2]; const float w = STY_SLIDER_LINE * 180, v = cl(at), a = arc_a(v); const int n = 1 + (int)(v * 39);
-        for (int i = 0; i < 41; i++) { const float b = arc_a(i / 40.0f); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_R * sinf(b); } him_alpha(p, m * STY_SLIDER_FAINT); him_line(p, o, 41, w, HIM_INK);
+        for (int i = 0; i < 41; i++) { const float b = arc_a(i / 40.0f); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_R * sinf(b); } him_alpha(p, m * STY_SLIDER_FAINT); him_line(p, o, 41, w, HIM_INK); him_alpha(p, m); sun(p);
         for (int i = 0; i <= n; i++) { const float b = arc_a(v * i / n); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_R * sinf(b); } him_alpha(p, m); him_line(p, o, n + 1, w, HIM_INK); him_disc(p, ARC_R * cosf(a), ARC_R * sinf(a), size * 180, HIM_INK);
     }
     him_alpha(p, 1); him_pop(p);

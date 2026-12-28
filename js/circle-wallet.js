@@ -166,8 +166,8 @@ window.CIRCLE_WALLET = function (api) {
      payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
   const puck = { step: 'lock', key: null, status: '', bar: null, signed: null, pl: null,
     open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
-    says: () => puck.status || form.note || ({ lock: 'On Jonemo, open Sign a payment and tap Listen. It shows a lock code: scan it, and the payment goes to it encrypted.',
-      play: 'Got the lock. Hold Jonemo near and play the payment.', signed: 'Check the payment on Jonemo and hold to sign. Then scan the code it shows.', send: 'Jonemo signed it, and it is the same payment. Once it is sent it can\u2019t be taken back.' })[puck.step],
+    says: () => puck.status || form.note || ({ lock: 'On Jonemo, open Sign a transaction and tap Listen. It shows a lock code: scan it, and the transaction goes to it encrypted.',
+      play: 'Got the lock. Hold Jonemo near and play the transaction.', signed: 'Check the transaction on Jonemo and hold to sign. Then scan the code it shows.', send: 'Jonemo signed it, and it is the same transaction. Once it is sent it can\u2019t be taken back.' })[puck.step],
     to(step) { puck.step = step; puck.status = ''; puck.bar = null; },
     player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, 'Play without it', 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') puck.to('signed'); } })) };
@@ -301,7 +301,7 @@ window.CIRCLE_WALLET = function (api) {
         lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error('That QR isn\u2019t Jonemo\u2019s lock.'); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
       return { zoom: 1.7, title: st === 'send' ? 'READY TO SEND' : 'SIGN IT ON JONEMO', paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
         balls: st === 'lock' ? [scan('Scan its lock', 58, 0, lock), play('Play without it'), asQr] : st === 'play' ? [play(PLAY), asQr]
-          : st === 'signed' ? [scan('Scan signed payment', 60, 1, back), play('Play it again'), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
+          : st === 'signed' ? [scan('Scan signed transaction', 60, 1, back), play('Play it again'), asQr] : [{ label: 'Send it', r: 60, c: 0, act: sendSigned }] }; },
     puckseed: () => { const st = seedOut.step, play = label => api.act(label, 'play', ST.sign_at.play, () => seedOut.play());
       return { zoom: 1.6, title: 'PLAY TO MY JONEMO', paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
         balls: st === 'lock' ? [{ label: 'Scan its lock', r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = e.message; } }) }] : st === 'play' ? [play(PLAY)] : [play('Play it again')] }; },

@@ -13,8 +13,8 @@ window.SHARED_GUIDE = {
   "open": { "a": 0.52, "e": 0.36, "i": 0.22, "o": 0.5, "u": 0.3, "y": 0.22 },
   "springs": { "note": "how fast, and how much it rings (1: not at all); steps of 1/120 s", "up": [8.5, 0.74], "room": [11, 1], "mouth": [20, 0.85], "open": [42, 1], "nod": [17, 0.42], "nod_px_s": 26 },
   "mouth": { "y": 1.95, "w": [0.95, 0.06], "curve": 0.6, "open": 0.95, "line": 0.22, "note": "Home's smile, made small: one line with round ends, in the color of his eyes, open with every syllable, only while he speaks; in radii of his eye: y under the eyes' middle; half its width shut, and what the opening adds; curve: how much it smiles; open: how far a syllable opens it; its line. On Home it is the big smile at the bottom that speaks (shared/styles.js home_smile)" },
-  "hand": { "size": [34, 29, 25, 21], "off": 5, "in": 7, "from": 34, "tap_s": 0.32, "again_s": 0.3, "least": -7, "words": [100, -55, -6], "face": [48, -136, -62], "move": [9, 0.82], "grow": [14, 0.7], "smile": [88, 12], "home_words": [118, -128, -72], "home_face": [62, -40, 62], "under": 62,
-   "note": "his hand, that points at the circle he names and taps toward it with the word here. size: px to one unit of js/circle-show.js HAND, the first that stands clear; off, in: its finger from the circle's edge at rest, and how far inside when it taps, tap_s long, once more again_s after his words; from: how far off it comes in; least: how much it may cover before he does without it; words, face: what it keeps clear of, half the width, top, foot; move, grow: springs, as above; smile: Home's smile as a circle, y and r; home_words, home_face, under: the same on Home, where his eyes stay in the middle with the words over them; his hand is always lower than under there, for it comes from below his eyes and points up" },
+  "hand": { "size": [34, 29, 25, 21], "off": 5, "in": 7, "from": 34, "tap_s": 0.32, "again_s": 0.3, "least": -7, "words": [100, -55, -6], "face": [48, -136, -62], "move": [9, 0.82], "grow": [14, 0.7], "smile": [88, 12], "home_words": [118, -128, -72], "home_face": [62, -40, 40], "home_smile": [54, 64, 98], "under": 62, "over": -2,
+   "note": "his hand, that points at the circle he names and taps toward it with the word here. size: px to one unit of js/circle-show.js HAND, the first that stands clear; off, in: its finger from the circle's edge at rest, and how far inside when it taps, tap_s long, once more again_s after his words; from: how far off it comes in; least: how much it may cover before he does without it; words, face: what it keeps clear of, half the width, top, foot; move, grow: springs, as above; smile: Home's smile as a circle, y and r; home_words, home_face, under: the same on Home, where his eyes stay in the middle with the words over them; home_smile: his smile, which it keeps clear of too, unless that is what it points at; his hand is lower than under there, for it comes from below his eyes and points up, and only where it finds no room there (less than over) does it come higher, beside them" },
   "often": { "first": 3, "idle": 6, "note": "our pick: a line comes by itself the first 3 times that a screen is opened; after that only when nothing has been touched for 6 s. A line of events always comes. A tap on his eyes says it again" }
  },
  "lines": {
@@ -53,7 +53,7 @@ window.SHARED_GUIDE = {
   "puckpay":  { "say": ["Scan Jonemo's code,", "then play it the sound."], "look": ["you", "you"], "then": "act" },
   "sent":     { "say": ["It's on its way.", "You're done."], "look": ["you", "you"], "then": "you", "mood": "glad" },
   "scan":     { "say": ["Hold the code", "inside the circle."], "look": ["page", "page"], "then": "page", "stay": 2 },
-  "ready":    { "say": ["Make the payment on your", "phone, then press Listen."], "look": ["you", "circles"], "then": "circles", "stay": 1.6, "before": true },
+  "ready":    { "say": ["Create the transaction on", "your phone, then Listen."], "look": ["you", "circles"], "then": "circles", "stay": 1.6, "before": true },
   "listen":   { "say": ["Scan the next code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
   "check":    { "say": ["Check every letter,", "then hold to sign."], "look": ["page", "act"], "then": "act" },
   "signed":   { "say": ["Signed. Scan the code", "with your phone."], "look": ["you", "you"], "then": "you", "stay": 1.6, "mood": "glad", "before": true },
@@ -68,7 +68,7 @@ window.SHARED_GUIDE = {
   "quiet":    { "say": ["I can't hear your phone.", "Turn up its sound."], "when": "listening, and nothing heard for 8 s", "mood": "care" },
   "missed":   { "say": ["I missed a part.", "Play it once more."], "when": "listening, the sound ended with parts missing", "mood": "care" },
   "other_key":{ "say": ["That was for another", "code. Scan it again."], "when": "listening, a sound locked with another key", "mood": "care" },
-  "not_payment": { "say": ["That's not a payment.", "Try it once more."], "when": "Not a payment", "mood": "huh" },
+  "not_payment": { "say": ["Not a transaction.", "Try it once more."], "when": "Not a transaction", "mood": "huh" },
   "not_seed": { "say": ["Those aren't seed words.", "Try it once more."], "when": "Not a seed, by sound", "mood": "huh" },
   "no_mic":   { "say": ["My microphone is off.", "Set it up again."], "when": "No microphone", "mood": "care" },
   "wrong_words": { "say": ["Something doesn't match.", "Look at your paper."], "when": "Check the words: the last word doesn't fit the others", "mood": "care" },
@@ -79,7 +79,7 @@ window.SHARED_GUIDE = {
  "tips": {
   "home": { "create": ["Tap here to create", "a wallet."], "have": ["Or tap here if you", "already have a wallet."], "settings": ["Tap my smile or swipe up", "for settings."] },
   "home_open": { "wallet": ["Tap here for your wallet,", "its words and its keys."], "addresses": ["Tap here for addresses,", "to receive coins."], "settings": ["Tap my smile or swipe up", "for settings."] },
-  "home_kept": { "sign": ["Tap here to sign", "a payment."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "settings": ["Tap my smile or swipe up", "for settings."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
+  "home_kept": { "sign": ["Tap here to sign", "a transaction."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "settings": ["Tap my smile or swipe up", "for settings."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
   "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
   "create": { "on_puck": ["Tap here to make", "them on Jonemo."], "on_phone": ["Tap here to make", "them on your phone."] },
   "on_puck": { "any": ["Tap here for any text,", "made into a poem."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },

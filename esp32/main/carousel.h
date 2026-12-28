@@ -25,4 +25,5 @@ float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finge
 void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
 bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
 int carousel_at(lv_obj_t *o);
+void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* its rows over a picture that LVGL doesn't draw, on the big Jonemo: only reads it */
 void carousel_line(lv_obj_t *o, char *b, size_t size);       /* the line in front */

@@ -106,9 +106,9 @@ window.SHARED_MENU = {
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): the line under the bulb says what the light does: on, it stays; off, when Jonemo's goes off, and dim, when it dims, with the seconds of Settings > Screensaver; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
-  "on": "Keep lights on",
-  "off": "Lights off after %d seconds",
-  "dim": "Dim lights after %d seconds",
+  "on": "Keeping the lights on",
+  "off": "Lights off in %d seconds",
+  "dim": "Dimming in %d seconds",
   "bright": "Brightness %d%%",
   "wake": "Swipe up to wake"
  },
@@ -264,7 +264,7 @@ window.SHARED_MENU = {
    "on_puck": "On Jonemo",
    "on_phone": "On my phone",
    "letters": "Letters",
-   "ready": "Sign a payment",
+   "ready": "Sign a transaction",
    "paper": "Write on paper"
   }
  },
@@ -631,7 +631,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "sign",
-     "label": "Sign a payment",
+     "label": "Sign a transaction",
      "look": [
       "Glacier",
       false
