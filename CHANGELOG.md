@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.499 (2026-12-28)
+
+- **Fixed: holding the sign at the top of Home stopped the web app** with an error (js/circle-quick.js): a semicolon stood where the list of names needs a comma.
+
 ## v1.1.498 (2026-12-28)
 
 - **The sign of Invert colors is a tiny Home**: the round screen in the color that a tap gives it, with the real bottom arc in the color it has now, and a thin line round it in the ink of the page. It was a circle cut in two by an upright line. In every scheme, in Settings and in the menu at Home's top (shared/styles.js mode_icon).
