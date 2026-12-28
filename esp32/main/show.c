@@ -355,7 +355,7 @@ ACT(a_peek) {                                               /* out on one side, 
     END;
     #undef s
 }
-ACT(a_close) { BEGIN see_you(); F.pr.to = .4f; zoom = 2.15f; Y(.9f); see_to(-300, 40); Y(.7f); see_to(300, -40); Y(.7f); see_you(); F.pr.to = .56f; Y(.5f); BLINK(2, .14f) zoom = 1; B.nod.v -= 100; Y(.9f); calm(); END; }   /* right up to the glass, to look at you */
+ACT(a_close) { BEGIN see_you(); F.pr.to = .4f; zoom = 1.9f; Y(.9f); see_to(-300, 40); Y(.7f); see_to(300, -40); Y(.7f); see_you(); F.pr.to = .56f; Y(.5f); BLINK(2, .14f) zoom = 1; B.nod.v -= 100; Y(.9f); calm(); END; }   /* right up to the glass, to look at you */
 ACT(a_drowse) {
     BEGIN
     see_to(0, 160); TIMES(5) { { const float k = EACH(.45f, .3f, .62f, .5f, 1); lids(k); B.nod.to = k * 14; } Y(.6f); } Y(1.1f); B.nod.to = 0; B.nod.v = -260; lids(0); F.pr.to = .32f; brows(.8f); see_you(); Y(.5f); see_to(-250, 0); Y(.3f); see_to(250, 0); Y(.3f); see_you(); Y(.4f); calm();

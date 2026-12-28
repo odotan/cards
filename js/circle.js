@@ -695,7 +695,7 @@
   document.addEventListener('visibilitychange', () => stayLit()); addEventListener('pointerdown', () => stayLit(), true);
   // the bar under the circle that moves it down and up: js/circle-place.js
   const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default, high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
-    ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv });
+    ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FRAMED });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
   // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3. v1.1.416: a screen with a QR code has all of
   // the screen's own pixels, once it is there, or the squares of the code would be stretched. The canvas is always a whole number of them

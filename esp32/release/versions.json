@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.515",
+   "board": "small",
+   "file": "jonemo-small-v1.1.515.bin",
+   "sha256": "6b8b93bfdc73f5cc4d00361a907a4f0dae12a6c3039b0c4f39d3cecd0ffc07c2",
+   "date": "2026-12-28",
+   "what": "The logo on his cap in the middle over the visor, and his eyebrows whole when he comes close to the glass."
+ },
+ {
+   "version": "1.1.515",
+   "board": "big",
+   "file": "jonemo-big-v1.1.515.bin",
+   "sha256": "58d8d3ba8f3923acd0eaea32669eac3aa613b56019d873f9682b59d435082042",
+   "date": "2026-12-28",
+   "what": "The logo on his cap in the middle over the visor, and his eyebrows whole when he comes close to the glass."
+ },
+ {
    "version": "1.1.514",
    "board": "small",
    "file": "jonemo-small-v1.1.514.bin",

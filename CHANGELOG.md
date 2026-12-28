@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.515 (2026-12-28)
+
+- **On another page, the circle comes in whole.** In a tab of aftpeople.net it fell in from above, and the edge of its frame cut it off as it fell and as it bounced. In a frame it now comes up from its middle to its full size, with the same fall and the same bounces, and never goes past the edge (shows in js/circle-place.js). On jonemo.com it falls in from above as before.
+- **The logo on his cap stands in the middle of the space over the visor**, a little smaller, with room all round it, where it touched the visor (shared/styles.js clothes). On the caps of Create avatar it stands there too, at every size and turn of his head.
+- **His eyebrows stay whole in the show** when he comes right up to the glass to look at you: he comes a little less close, 1.9 times as big where it was 2.15.
+
 ## v1.1.514 (2026-12-28)
 
 - **The update screen tells the time left in steps of 5 seconds**, where it was 10, on the big and the small Jonemo: about 25 seconds remaining, then 20, 15, 10 and 5. From a minute on it still says whole minutes. It counts down calmly and goes up again only when the download got slower by more than 11 seconds, as before (nv_time in esp32/main/ui.c). The screen belongs to the version that is already on Jonemo, so it shows from the update after this one.
