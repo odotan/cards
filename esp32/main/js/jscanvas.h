@@ -2,6 +2,7 @@
 #pragma once
 #include "jsrt.h"
 struct JsList;                                                             /* a picture as the script asked for it, each call in turn */
+void js_canvas_drop(void);                                               /* the lists are thrown away; with nobody drawing */
 void js_canvas_begin(void);                                                /* a fresh list, before the script's paint. There are two: the one before can still be drawn meanwhile */
 const JsList *js_canvas_list(void);                                        /* the newest */
 void js_canvas_play(const JsList *l, uint16_t *picture, int w, int h);     /* draws it; from one place at a time, on any core */

@@ -9,7 +9,8 @@
 #include "esp_heap_caps.h"
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
 #else
-#define BIG(n) malloc(n)
+extern int js_fail_at;
+#define BIG(n) (js_fail_at && !--js_fail_at ? NULL : malloc(n))
 #endif
 #define PI_ 3.14159265f
 enum { SET_FILL = 240, SET_LINE, SET_ALPHA, SET_WIDTH, SET_CAP, SET_FONT, SET_ALIGN, SET_MIDDLE };   /* what is set, beside the methods (js_methods.h, fewer than these) */
@@ -25,9 +26,9 @@ static void js_canvas_on(uint16_t *p, int w, int h) { pic = p; W = w; H = h; if 
 void js_canvas_free(void) { for (int i = 0; i < 2; i++) { free(lists[i].w); lists[i] = {}; } while (depth) { free(st.clip); st = stack[--depth]; } free(st.clip); st.clip = NULL; free(pt); free(ed); pt = NULL; ed = NULL; npt = cpt = ned = ced = 0; }
 
 static P2 on(float x, float y) { return (P2){ st.m[0] * x + st.m[2] * y + st.m[4], st.m[1] * x + st.m[3] * y + st.m[5] }; }
-static void put(P2 p) { if (npt == cpt) { cpt = cpt ? cpt * 2 : 512; P2 *n = (P2 *)BIG(cpt * sizeof *n); if (npt) memcpy(n, pt, npt * sizeof *n); free(pt); pt = n; } pt[npt++] = p; last = p; }
+static void put(P2 p) { if (npt == cpt) { const int c = cpt ? cpt * 2 : 512; P2 *n = (P2 *)BIG(c * sizeof *n); if (!n) { if (npt) pt[npt - 1] = last = p; return; } cpt = c; if (npt) memcpy(n, pt, npt * sizeof *n); free(pt); pt = n; } pt[npt++] = p; last = p; }
 static void begin(P2 p) { if (nsub && sub[nsub - 1].at == npt - 1) npt--, nsub--; if (nsub < 64) { sub[nsub].at = npt; sub[nsub++].shut = false; } put(p); }
-static void to(P2 p) { if (!nsub || sub[nsub - 1].shut) begin(nsub ? pt[sub[nsub - 1].at] : p); put(p); }
+static void to(P2 p) { if (!nsub || sub[nsub - 1].shut) begin(nsub && sub[nsub - 1].at < npt ? pt[sub[nsub - 1].at] : p); put(p); }
 static int bits(float l) { int n = (int)(sqrtf(l) * .9f) + 2; return n > 20 ? 20 : n; }
 static void quad(P2 c, P2 e) { P2 a = last; int n = bits(hyp(c.x - a.x, c.y - a.y) + hyp(e.x - c.x, e.y - c.y)); for (int i = 1; i <= n; i++) { float t = (float)i / n, u = 1 - t; to((P2){ u * u * a.x + 2 * u * t * c.x + t * t * e.x, u * u * a.y + 2 * u * t * c.y + t * t * e.y }); } }
 static void cube(P2 b, P2 c, P2 e) { P2 a = last; int n = bits(hyp(b.x - a.x, b.y - a.y) + hyp(c.x - b.x, c.y - b.y) + hyp(e.x - c.x, e.y - c.y)) + 2; for (int i = 1; i <= n; i++) { float t = (float)i / n, u = 1 - t, q = u * u * u, r = 3 * u * u * t, s = 3 * u * t * t, v = t * t * t; to((P2){ q * a.x + r * b.x + s * c.x + v * e.x, q * a.y + r * b.y + s * c.y + v * e.y }); } }
@@ -45,7 +46,7 @@ static void box(float x, float y, float w, float h, float r) {
 
 /* ---- from edges to a picture ---- */
 static void edge(P2 a, P2 b) {
-    if (a.y == b.y) return; if (ned == ced) { ced = ced ? ced * 2 : 512; Edge *n = (Edge *)BIG(ced * sizeof *n); if (ned) memcpy(n, ed, ned * sizeof *n); free(ed); ed = n; }
+    if (a.y == b.y) return; if (ned == ced) { const int c = ced ? ced * 2 : 512; Edge *n = (Edge *)BIG(c * sizeof *n); if (!n) return; ced = c; if (ned) memcpy(n, ed, ned * sizeof *n); free(ed); ed = n; }
     bool up = a.y > b.y; if (up) { P2 t = a; a = b; b = t; } if (b.y <= 0 || a.y >= H) return; ed[ned++] = (Edge){ a.x, a.y, b.y, (b.x - a.x) / (b.y - a.y), 0, (int8_t)(up ? -1 : 1) };
 }
 #define WMAX 480                                                           /* the widest and tallest picture, and how many edges one row can have */
@@ -118,10 +119,10 @@ static void stroke_edges(void) {                                           /* th
 static void clip(void) {
     float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f; for (int i = 0; i < npt; i++) { x0 = mn(x0, pt[i].x); y0 = mn(y0, pt[i].y); x1 = mx(x1, pt[i].x); y1 = mx(y1, pt[i].y); } if (x0 <= .5f && y0 <= .5f && x1 >= W - .5f && y1 >= H - .5f) return;   /* the whole round screen: the glass does that itself */
     int a = (int)mx(floorf(x0), (float)st.cx0), b = (int)mx(floorf(y0), (float)st.cy0), c = (int)mn(ceilf(x1), (float)st.cx1), d = (int)mn(ceilf(y1), (float)st.cy1); if (c <= a || d <= b) { st.cx1 = st.cx0; st.cy1 = st.cy0; return; }
-    static uint8_t *full; static int fz; if (fz < W * H) { free(full); full = (uint8_t *)BIG(W * H); fz = W * H; } for (int y = b; y < d; y++) memset(full + y * W + a, 0, c - a); fill_edges(); float al = st.alpha; st.alpha = 1; paint(0xFF000000u, full); st.alpha = al;
-    uint8_t *n = (uint8_t *)BIG((c - a) * (d - b)); for (int y = b; y < d; y++) memcpy(n + (y - b) * (c - a), full + y * W + a, c - a); free(st.clip); st.clip = n; st.cx0 = a; st.cy0 = b; st.cx1 = c; st.cy1 = d;
+    static uint8_t *full; static int fz; if (fz < W * H) { free(full); full = (uint8_t *)BIG(W * H); fz = full ? W * H : 0; if (!full) { npt = nsub = 0; return; } } for (int y = b; y < d; y++) memset(full + y * W + a, 0, c - a); fill_edges(); float al = st.alpha; st.alpha = 1; paint(0xFF000000u, full); st.alpha = al;
+    uint8_t *n = (uint8_t *)BIG((c - a) * (d - b)); if (!n) return; for (int y = b; y < d; y++) memcpy(n + (y - b) * (c - a), full + y * W + a, c - a); free(st.clip); st.clip = n; st.cx0 = a; st.cy0 = b; st.cx1 = c; st.cy1 = d;
 }
-static void save(void) { if (depth >= 12) { js_bad("save"); return; } stack[depth++] = st; if (st.clip) { int z = (st.cx1 - st.cx0) * (st.cy1 - st.cy0); uint8_t *c = (uint8_t *)BIG(z); memcpy(c, st.clip, z); st.clip = c; } }
+static void save(void) { if (depth >= 12) { js_bad("save"); return; } stack[depth++] = st; if (st.clip) { int z = (st.cx1 - st.cx0) * (st.cy1 - st.cy0); uint8_t *c = (uint8_t *)BIG(z); if (c) memcpy(c, st.clip, z); st.clip = c; } }
 static void restore(void) { if (!depth) { js_bad("restore"); return; } free(st.clip); st = stack[--depth]; }
 static void times(float a, float b, float c, float d, float e, float f) { float *m = st.m, n[6] = { m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5] }; memcpy(m, n, sizeof n); }
 
@@ -144,6 +145,7 @@ static void draw(int m, int n, const float *a, const char *t) {
 static int now_i; static struct { float alpha, w, px, size; int weight; } own, owns[12]; static int ownn;
 static void note(int op, int n, const uint32_t *a) { JsList *l = &lists[now_i]; if (l->n + n + 1 > l->room) { const int r = l->room ? l->room * 2 : 8192; uint32_t *z = (uint32_t *)BIG(r * 4); if (!z) return; if (l->n) memcpy(z, l->w, l->n * 4); free(l->w); l->w = z; l->room = r; } l->w[l->n++] = (uint32_t)(op | n << 8); for (int i = 0; i < n; i++) l->w[l->n++] = a[i]; }
 static void notef(int op, float a, float b = 0) { uint32_t w[2]; memcpy(w, &a, 4); memcpy(w + 1, &b, 4); note(op, 2, w); }
+void js_canvas_drop(void) { for (JsList &l : lists) { free(l.w); l = {}; } }   /* what is written down names words of the script, so it goes with it */
 void js_canvas_begin(void) { now_i ^= 1; lists[now_i].n = 0; ownn = 0; own = { 1, 1, 10, 1, 400 }; }
 const JsList *js_canvas_list(void) { return &lists[now_i]; }
 void js_canvas_play(const JsList *l, uint16_t *p, int w, int h) {

@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.503 (2026-12-28)
+
+- **Fixed: Create avatar slowed Jonemo down and could restart it.** With every new person or new hair, his hair, scarf, cape and skirt are hung sixty times over in one picture, and each round made hundreds of small lists: several megabytes at once, more than the device had free. The same rounds now make none, and he moves exactly as before (js/avatar-body.js). Drawing his body makes far fewer too, so every picture takes less than half the memory it did (js/avatar-draw.js).
+- **It can no longer restart Jonemo**: if the memory should ever run out on that page, the page starts over by itself with the avatar kept (esp32/main/js/jsrt.cpp, jspage.cpp). Minutes of wild play, and memory running out at any point, are now part of the checks before each release.
+
 ## v1.1.502 (2026-12-28)
 
 - **Screensaver on Jonemo**: with the bulb off, the carousel of Settings > Screensaver stands under it with the seconds until the light dims, and changes that setting (Dim screen). The line says "Keeping the lights on" or "Dimming in 30 seconds", with the number that is in front. Screen off stays later than that. A small sun marks the low end of the brightness arc (esp32/main/ask.c, ui.c).

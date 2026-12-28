@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <initializer_list>
+#include <setjmp.h>
 #ifdef ESP_PLATFORM
 #include "esp_attr.h"
 #define JS_OUT EXT_RAM_BSS_ATTR                                            /* in the outside memory: the inside one has to keep room for Wi-Fi */
@@ -97,9 +98,10 @@ static inline float powr(float a, float b) { if (b == 2) return a * a; if (a < 0
 struct JsPart { const char *const *words; const Str **k; int nwords; V *vals; int nvals; void (*start)(void); };
 bool js_open(const JsPart *const *parts, int n);                           /* false: no memory for it */
 void js_close(void); bool js_is_open(void);
+extern jmp_buf js_full; extern bool js_full_on;                            /* where it goes on when there is no memory left, if that is on: only js_close may follow */
 void js_frame(void);                                                       /* after every picture, with none of the page's code running */
 struct JsHold { V v; }; void js_hold(JsHold *h);                           /* a value that the C side keeps: held until js_close */
-typedef struct { uint32_t young, old, most, things; } js_mem_t; js_mem_t js_mem(void);
+typedef struct { uint32_t young, old, most, things, words; } js_mem_t; js_mem_t js_mem(void);
 
 /* what the C side gives: */
 extern "C" void js_store_get(const char *key, char *out, int len); extern "C" void js_store_set(const char *key, const char *v);

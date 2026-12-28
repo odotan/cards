@@ -74,6 +74,9 @@
     B.frames = () => frames(B.q, B.D);
     B.hang(); return B;
   }
+  function pull(a, b, l, both) {   // a and b half way each to where they are l apart; both: also when they are further than that
+    const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], e = Math.hypot(x, y, z) || 1e-5; if (!both && e >= l) return; const f = (e - l) / e / 2; a[0] += x * f; a[1] += y * f; a[2] += z * f; b[0] -= x * f; b[1] -= y * f; b[2] -= z * f;
+  }
   function tick(B) {
     const D = B.D, M = B.move; B.t += DT * B.speed; let t = B.t; const end = M.keys[M.keys.length - 1].t;
     if (M.stay && t > end) { t = M.stay[0] + (t - M.stay[0]) % (M.stay[1] - M.stay[0]); } else if (M.loop) { if (t > end) { B.t = t = t % end; B.lap = 1; } }
@@ -90,8 +93,8 @@
     }
     if (B.held) { const h = B.held, a = p[h.i]; for (let j = 0; j < 3; j++) a[j] += (h.p[j] - a[j]) * .35; }
     for (let n = B.limp ? 8 : 3; n--;) {
-      for (const [a, b, l] of B.bones) { const d = sub(p[b], p[a]), e = len(d) || 1e-5, f = (e - l) / e / 2; for (let j = 0; j < 3; j++) { p[a][j] += d[j] * f; p[b][j] -= d[j] * f; } }
-      if (B.limp) for (const [a, b, l] of B.apart) { const d = sub(p[b], p[a]), e = len(d) || 1e-5; if (e < l) { const f = (e - l) / e / 2; for (let j = 0; j < 3; j++) { p[a][j] += d[j] * f; p[b][j] -= d[j] * f; } } }
+      for (const [a, b, l] of B.bones) { pull(p[a], p[b], l, 1); }
+      if (B.limp) for (const [a, b, l] of B.apart) { pull(p[a], p[b], l, 0); }
       for (let i = 0; i < 15; i++) { const r = rest(i, D) * (B.limp ? 1 : .96); if (p[i][1] < r) p[i][1] = r; }
       if (B.limp) for (let i = 0; i < 16; i++) { p[i][0] = cl(p[i][0], -3.4, 3.4); p[i][2] = cl(p[i][2], -1.6, 1.6); }
     }
@@ -106,44 +109,61 @@
   }
   const out = (F, v, k = 1) => [F.c[0] + (F.r[0] * v[0] + F.u[0] * v[1] + F.f[0] * v[2]) * k, F.c[1] + (F.r[1] * v[0] + F.u[1] * v[1] + F.f[1] * v[2]) * k, F.c[2] + (F.r[2] * v[0] + F.u[2] * v[1] + F.f[2] * v[2]) * k];
 
-  const settle = B => { for (let i = 0; i < 60; i++) hangs(B); };   // new hair or a new skirt is there already hanging, it doesn't fall into place
-  /* ---- what hangs on him: strings (hair, scarves) and a hem (skirts) ---- */
-  function hangs(B) {
-    if (!B.strings.length && !B.hem) return; const F = frames(B.q, B.D), D = B.D;
-    for (const s of B.strings) {
-      const f = F[s.on], k = s.on === 'head' ? D.head : 1, root = out(f, s.at, k), way = s.way || (s.up ? [0, 1, 0] : null);
-      if (!s.p) { s.p = []; s.u = []; for (let i = 0; i <= s.n; i++) { s.p.push(add(root, way ? unit(add(sub(out(f, way), f.c), [0, 0, 0])) : [0, -1, 0], i * s.step)); s.u.push([0, 0, 0]); } }
-      if (s.up) {   // a balloon: it pulls up by itself, and the string only stops it from going further
-        const e = s.p[s.n], u = s.u[s.n], was = [...e], most = s.n * s.step; u[1] += G * s.up * DT; for (let j = 0; j < 3; j++) { u[j] *= 1 - s.drag * DT; e[j] += u[j] * DT; }
-        const d = sub(e, root), l = len(d) || 1e-5; if (l > most) for (let j = 0; j < 3; j++) e[j] = root[j] + d[j] / l * most; if (e[1] < 1) e[1] = 1; for (let j = 0; j < 3; j++) u[j] = cl((e[j] - was[j]) / DT, -14, 14);
-        const slack = Math.max(0, most - l) * .5; s.p[0] = root; for (let i = 1; i < s.n; i++) { const k = i / s.n; for (let j = 0; j < 3; j++) s.p[i][j] = mix(root[j], e[j], k); s.p[i][1] -= slack * 4 * k * (1 - k) * .6; } continue;
+  const settle = B => { const F = frames(B.q, B.D); for (let i = 0; i < 60; i++) hangs(B, F); };   // new hair or a new skirt is there already hanging, it doesn't fall into place
+  /* ---- what hangs on him: strings (hair, scarves) and a hem (skirts) ----
+     Sixty rounds of it can be in one picture, and it is on a small device too: so it makes no new lists while it goes, only numbers. */
+  const put = (a, F, x, y, z, k) => { const c = F.c, r = F.r, u = F.u, f = F.f; for (let j = 0; j < 3; j++) a[j] = c[j] + (r[j] * x + u[j] * y + f[j] * z) * k; return a; }, copy = (a, b) => { for (let j = 0; j < 3; j++) a[j] = b[j]; }, ROOT = [0, 0, 0], WAY = [0, 0, 0], IDEAL = [0, 0, 0], WAS = [0, 0, 0], SPOT = [0, 0, 0];
+  function speeds(u, a, was, most) { for (let j = 0; j < 3; j++) u[j] = cl((a[j] - was[j]) / DT, -most, most); }
+  function balloon(s) {   // it pulls up by itself, and the string only stops it from going further
+    const e = s.p[s.n], u = s.u[s.n], most = s.n * s.step; copy(WAS, e); u[1] += G * s.up * DT; for (let j = 0; j < 3; j++) { u[j] *= 1 - s.drag * DT; e[j] += u[j] * DT; }
+    const l = Math.hypot(e[0] - ROOT[0], e[1] - ROOT[1], e[2] - ROOT[2]) || 1e-5; if (l > most) for (let j = 0; j < 3; j++) e[j] = ROOT[j] + (e[j] - ROOT[j]) / l * most; if (e[1] < 1) e[1] = 1; speeds(u, e, WAS, 14);
+    const slack = Math.max(0, most - l) * .5; copy(s.p[0], ROOT); for (let i = 1; i < s.n; i++) { const k = i / s.n, a = s.p[i]; for (let j = 0; j < 3; j++) a[j] = mix(ROOT[j], e[j], k); a[1] -= slack * 4 * k * (1 - k) * .6; }
+  }
+  function string(s, f, F, D) {
+    const p = s.p, n = s.n, step = s.step, slow = 1 - s.drag * DT, stiff = s.stiff || 0, front = s.front ? 1 : 0; if (!s.old) s.old = p.map(() => [0, 0, 0]); const old = s.old; for (let i = 0; i <= n; i++) copy(old[i], p[i]); copy(p[0], ROOT);
+    if (stiff) { const w = s.way, c = f.c; put(WAY, f, w[0], w[1], w[2], 1); for (let j = 0; j < 3; j++) WAY[j] -= c[j]; }
+    for (let i = 1; i <= n; i++) {
+      const a = p[i], b = p[i - 1], u = s.u[i]; u[1] -= G * .8 * DT; for (let j = 0; j < 3; j++) { u[j] *= slow; a[j] += u[j] * DT; }
+      if (stiff) {
+        let x = WAY[0], y = WAY[1], z = WAY[2]; if (i > 1) { const c = p[i - 2]; x = b[0] - c[0] + x * .3; y = b[1] - c[1] + y * .3; z = b[2] - c[2] + z * .3; }
+        const l = Math.hypot(x, y, z); if (l < 1e-5) { x = 0; y = 1; z = 0; } else { x /= l; y /= l; z /= l; } a[0] += (b[0] + x * step - a[0]) * stiff; a[1] += (b[1] + y * step - a[1]) * stiff; a[2] += (b[2] + z * step - a[2]) * stiff;
       }
-      const old = s.p.map(a => [...a]); s.p[0] = root;
-      for (let i = 1; i <= s.n; i++) {
-        const a = s.p[i], u = s.u[i]; u[1] -= G * .8 * DT; for (let j = 0; j < 3; j++) { u[j] *= 1 - s.drag * DT; a[j] += u[j] * DT; }
-        if (s.stiff) { const w = sub(out(f, s.way), f.c), aim = i === 1 ? w : unit(add(sub(s.p[i - 1], s.p[Math.max(0, i - 2)]), w, .3)), to = add(s.p[i - 1], unit(aim), s.step); for (let j = 0; j < 3; j++) a[j] += (to[j] - a[j]) * s.stiff; }
-      }
-      for (let n = 2; n--;) for (let i = 1; i <= s.n; i++) {
-        const a = s.p[i], b = s.p[i - 1], d = sub(a, b), e = len(d) || 1e-5; for (let j = 0; j < 3; j++) a[j] = b[j] + d[j] / e * s.step;
-        const h = sub(a, F.head.c), r = D.head * (s.front ? .98 : 1.04), l = len(h); if (l < r) for (let j = 0; j < 3; j++) a[j] = F.head.c[j] + h[j] / l * r;   // outside his head
-        const c = sub(a, F.chest.c), y = dot(c, F.chest.u); if (y < .1 && y > -D.torso - .4) { const z = dot(c, F.chest.f), x = dot(c, F.chest.r), wide = D.shoulder + .15, e2 = Math.max(0, 1 - (x / wide) ** 2), deep = .55 * D.thick * Math.sqrt(e2), wantFront = s.front; if (wantFront ? z < deep : z > -deep) { const g = (wantFront ? deep : -deep) - z; for (let j = 0; j < 3; j++) a[j] += F.chest.f[j] * g; } }   // and outside his chest, behind it or before it
-        if (a[1] < .08) a[1] = .08;
-      }
-      for (let i = 1; i <= s.n; i++) for (let j = 0; j < 3; j++) s.u[i][j] = cl((s.p[i][j] - old[i][j]) / DT, -40, 40);
     }
-    const H = B.hem; if (H) {   // eight points around the hem: each hangs from his waist, is pushed out by his legs and thrown out when he turns
-      const f = F.hip, N = 8; if (!H.p) { H.p = []; H.u = []; for (let i = 0; i < N; i++) { const a = i / N * TAU; H.p.push(out(f, [Math.cos(a) * H.wide, -H.long, Math.sin(a) * H.wide])); H.u.push([0, 0, 0]); } }
-      const knees = [KL, KR].map(i => [B.q[i], B.q[i + 2]]); H.top = [];
-      for (let i = 0; i < N; i++) {
-        const a = i / N * TAU, w = out(f, [Math.cos(a) * H.waist, H.high, Math.sin(a) * H.waist * .8]), ideal = out(f, [Math.cos(a) * H.wide, -H.long, Math.sin(a) * H.wide * .85]), p = H.p[i], u = H.u[i], old = [...p], l = Math.hypot(H.wide - H.waist, H.long + H.high); H.top.push(w);
-        u[1] -= G * .5 * DT; for (let j = 0; j < 3; j++) { u[j] += (ideal[j] - p[j]) * 110 * DT; u[j] *= 1 - 7 * DT; p[j] += u[j] * DT; }
-        for (const [k, a2] of knees) for (const z of [k, mid(k, a2)]) { const d = sub(p, z), side = dot(d, sub(ideal, f.c)); if (len(d) < .5) { const g = unit(d); for (let j = 0; j < 3; j++) p[j] = z[j] + g[j] * .5; } }
-        const d = sub(p, w), e = len(d) || 1e-5, q = cl(e, l * .8, l * 1.02); for (let j = 0; j < 3; j++) p[j] = w[j] + d[j] / e * q; if (p[1] < .1) p[1] = .1; for (let j = 0; j < 3; j++) u[j] = cl((p[j] - old[j]) / DT, -40, 40);
+    const hc = F.head.c, cc = F.chest.c, cu = F.chest.u, cf = F.chest.f, cr = F.chest.r, hx = hc[0] * 1, hy = hc[1] * 1, hz = hc[2] * 1, r = D.head * (front ? .98 : 1.04), wide = D.shoulder + .15, deep0 = .55 * D.thick, foot = -D.torso - .4;
+    for (let m = 2; m--;) for (let i = 1; i <= n; i++) {
+      const a = p[i], b = p[i - 1], bx = b[0] * 1, by = b[1] * 1, bz = b[2] * 1; let x = a[0] - bx, y = a[1] - by, z = a[2] - bz, k = step / (Math.hypot(x, y, z) || 1e-5); x = bx + x * k; y = by + y * k; z = bz + z * k;
+      const dx = x - hx, dy = y - hy, dz = z - hz, l = Math.hypot(dx, dy, dz); if (l < r) { k = r / (l || 1e-5); x = hx + dx * k; y = hy + dy * k; z = hz + dz * k; }   // outside his head
+      const ex = x - cc[0], ey = y - cc[1], ez = z - cc[2], up = ex * cu[0] + ey * cu[1] + ez * cu[2]; if (up < .1 && up > foot) {   // and outside his chest, behind it or before it
+        const o = ex * cf[0] + ey * cf[1] + ez * cf[2], t = (ex * cr[0] + ey * cr[1] + ez * cr[2]) / wide, d = deep0 * Math.sqrt(Math.max(0, 1 - t * t)), g = front ? Math.max(0, d - o) : Math.min(0, -d - o); x += cf[0] * g; y += cf[1] * g; z += cf[2] * g;
       }
+      a[0] = x; a[1] = y < .08 ? .08 : y; a[2] = z;
+    }
+    for (let i = 1; i <= n; i++) speeds(s.u[i], p[i], old[i], 40);
+  }
+  function skirt(H, f, q) {   // eight points around the hem: each hangs from his waist, is pushed out by his legs and thrown out when he turns
+    const N = 8, c = f.c, l = Math.hypot(H.wide - H.waist, H.long + H.high); if (!H.p) { H.p = []; H.u = []; for (let i = 0; i < N; i++) { const a = i / N * TAU; H.p.push(put([0, 0, 0], f, Math.cos(a) * H.wide, -H.long, Math.sin(a) * H.wide, 1)); H.u.push([0, 0, 0]); } }
+    if (!H.top) { H.top = []; for (let i = 0; i < N; i++) H.top.push([0, 0, 0]); }
+    for (let i = 0; i < N; i++) {
+      const ca = Math.cos(i / N * TAU), sa = Math.sin(i / N * TAU), w = put(H.top[i], f, ca * H.waist, H.high, sa * H.waist * .8, 1), p = H.p[i], u = H.u[i]; put(IDEAL, f, ca * H.wide, -H.long, sa * H.wide * .85, 1); copy(WAS, p);
+      u[1] -= G * .5 * DT; for (let j = 0; j < 3; j++) { u[j] += (IDEAL[j] - p[j]) * 110 * DT; u[j] *= 1 - 7 * DT; p[j] += u[j] * DT; }
+      for (let m = 0; m < 4; m++) {   // his knees, and halfway down from them
+        const a = q[m < 2 ? KL : KR], b = q[m < 2 ? FL : FR]; for (let j = 0; j < 3; j++) SPOT[j] = m % 2 ? (a[j] + b[j]) / 2 : a[j] * 1;
+        const x = p[0] - SPOT[0], y = p[1] - SPOT[1], z = p[2] - SPOT[2], d = Math.hypot(x, y, z); if (d < .5) { if (d < 1e-5) { p[1] = SPOT[1] + .5; } else { p[0] = SPOT[0] + x / d * .5; p[1] = SPOT[1] + y / d * .5; p[2] = SPOT[2] + z / d * .5; } }
+      }
+      const e = Math.hypot(p[0] - w[0], p[1] - w[1], p[2] - w[2]) || 1e-5, k = cl(e, l * .8, l * 1.02) / e; for (let j = 0; j < 3; j++) p[j] = w[j] + (p[j] - w[j]) * k; if (p[1] < .1) p[1] = .1; speeds(u, p, WAS, 40);
     }
   }
+  function hangs(B, G0) {
+    if (!B.strings.length && !B.hem) return; const F = G0 || frames(B.q, B.D), D = B.D;
+    for (const s of B.strings) {
+      const f = F[s.on], v = s.at; put(ROOT, f, v[0], v[1], v[2], s.on === 'head' ? D.head : 1);
+      if (!s.p) { const way = s.way || (s.up ? [0, 1, 0] : null), to = way ? unit(sub(out(f, way), f.c)) : [0, -1, 0]; s.p = []; s.u = []; for (let i = 0; i <= s.n; i++) { s.p.push(add(ROOT, to, i * s.step)); s.u.push([0, 0, 0]); } }
+      if (s.up) balloon(s); else string(s, f, F, D);
+    }
+    if (B.hem) skirt(B.hem, F.hip, B.q);
+  }
   // somebody else's things on the same body, for a style that slides in; still: standing in a pose, for a small picture
-  function twin(B, av) { const T = { ...B, av, D: { ...B.D }, strings: [], hem: null }; const H = window.AVATAR_DRAW.hangs(av, sizes(av)); T.strings = H.strings; T.hem = H.hem; for (let i = 0; i < 50; i++) hangs(T); T.step = () => { hangs(T); hangs(T); }; T.frames = () => frames(B.q, B.D); return T; }
-  function still(av, move = 'idle', t = 0, show = false) { const B = make(av); B.move = window.AVATAR_MOVES.get(move); B.q = at(B.move, t, B.D, show ? 2 : av.hold.s ? 1 : 0).q; B.v = B.q.map(() => [0, 0, 0]); for (let i = 0; i < 90; i++) hangs(B); return B; }
+  function twin(B, av) { const T = { ...B, av, D: { ...B.D }, strings: [], hem: null }; const H = window.AVATAR_DRAW.hangs(av, sizes(av)); T.strings = H.strings; T.hem = H.hem; const F0 = frames(B.q, B.D); for (let i = 0; i < 50; i++) hangs(T, F0); T.step = () => { const F = frames(B.q, B.D); hangs(T, F); hangs(T, F); }; T.frames = () => frames(B.q, B.D); return T; }
+  function still(av, move = 'idle', t = 0, show = false) { const B = make(av); B.move = window.AVATAR_MOVES.get(move); B.q = at(B.move, t, B.D, show ? 2 : av.hold.s ? 1 : 0).q; B.v = B.q.map(() => [0, 0, 0]); const F = frames(B.q, B.D); for (let i = 0; i < 90; i++) hangs(B, F); return B; }
   window.AVATAR_BODY = { make, twin, still, place, at, sizes, total, frames, out, add, sub, dot, unit, len, mid, mix, cl, soft, cross, I: { HIP, CHEST, HEAD, SL, SR, EL, ER, HL, HR, PL, PR, KL, KR, FL, FR, NOSE } };
 })();

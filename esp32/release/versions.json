@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.503",
+   "board": "big",
+   "file": "jonemo-big-v1.1.503.bin",
+   "sha256": "77425f4f86177bb8e3cbc233f31f5dd986840b08ec601293286ff5f717670a83",
+   "date": "2026-12-28",
+   "what": "Create avatar no longer slows Jonemo down or restarts it"
+ },
+ {
    "version": "1.1.502",
    "board": "big",
    "file": "jonemo-big-v1.1.502.bin",

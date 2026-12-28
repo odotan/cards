@@ -13,8 +13,8 @@
   function area(p, c, round = 0) { if (p.length < 3) return; g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fillStyle = c; g.fill(); if (round) { g.lineWidth = round; g.strokeStyle = c; g.stroke(); } }
   function ball(x, y, r, c) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fillStyle = c; g.fill(); }
   function oval(x, y, a, b, turn, c) { g.beginPath(); g.ellipse(x, y, Math.max(0, a), Math.max(0, b), turn, 0, TAU); g.fillStyle = c; g.fill(); }
-  const bez = (a, b, c, d, n = 10) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([0, 1].map(j => u * u * u * a[j] + 3 * u * u * t * b[j] + 3 * u * t * t * c[j] + t * t * t * d[j])); } return o; };
-  const curve = (a, e, b, n = 10, k = .8) => { const c = [0, 1, 2].map(j => e[j] + (e[j] - (a[j] + b[j]) / 2) * k), o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([0, 1, 2].map(j => u * u * a[j] + 2 * u * t * c[j] + t * t * b[j])); } return o; };
+  const bez = (a, b, c, d, n = 10) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t; o.push([k0 * a[0] + k1 * b[0] + k2 * c[0] + k3 * d[0], k0 * a[1] + k1 * b[1] + k2 * c[1] + k3 * d[1]]); } return o; };
+  const curve = (a, e, b, n = 10, k = .8) => { const c = [0, 1, 2].map(j => e[j] + (e[j] - (a[j] + b[j]) / 2) * k), o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, k0 = u * u, k1 = 2 * u * t, k2 = t * t; o.push([k0 * a[0] + k1 * c[0] + k2 * b[0], k0 * a[1] + k1 * c[1] + k2 * b[1], k0 * a[2] + k1 * c[2] + k2 * b[2]]); } return o; };
   const some = (p, a, b) => { const n = p.length - 1, o = [], put = t => { const i = Math.min(n - 1, Math.floor(t * n)), k = t * n - i; o.push(p[i].map((v, j) => mix(v, p[i + 1][j], k))); }; put(a); for (let i = 0; i <= n; i++) if (i / n > a && i / n < b) o.push(p[i]); put(b); return o; };   // a part of a line, from a to b of its way
 
   /* ---- the head as a ball ---- */
@@ -243,18 +243,19 @@
     const F = B.frames(), D = B.D, q = B.q, r = F.chest.r, f = F.chest.f, u = F.chest.u, H = D.half.map(v => v * D.thick), deep = .62;
     const C = v => add(q[I.HIP], sub(q[I.CHEST], q[I.HIP]), v), half = v => { const k = [0, .38, .74, 1], x = cl(v, 0, 1); let i = 0; while (i < 2 && k[i + 1] < x) i++; const t = (x - k[i]) / (k[i + 1] - k[i]); return mix(H[i], H[i + 1], t * t * (3 - 2 * t)); };
     const hr = F.hip.r, turn = v => unit(add([r[0] * v, r[1] * v, r[2] * v], hr, 1 - v), r);
-    const skin = (v, a, more = 0) => { const R = turn(cl(v)), Z = [R[1] * u[2] - R[2] * u[1], R[2] * u[0] - R[0] * u[2], R[0] * u[1] - R[1] * u[0]], w = half(v) + more; return add(add(C(v), R, Math.sin(a) * w), Z, Math.cos(a) * w * deep); };   // a place on his body: how high, and around from the front
-    return { F, D, C, half, skin, f, front: f[2] > .06, side: Math.abs(f[0]) };
+    const skin = (v, a, more = 0) => { const R = turn(cl(v)), w = half(v) + more, x = Math.sin(a) * w, z = Math.cos(a) * w * deep, c = C(v); return [c[0] + R[0] * x + (R[1] * u[2] - R[2] * u[1]) * z, c[1] + R[1] * x + (R[2] * u[0] - R[0] * u[2]) * z, c[2] + R[2] * x + (R[0] * u[1] - R[1] * u[0]) * z]; };   // a place on his body: how high, and around from the front
+    const ring = (v, n, more) => { const R = turn(cl(v)), w = half(v) + more, c = C(v), Zx = R[1] * u[2] - R[2] * u[1], Zy = R[2] * u[0] - R[0] * u[2], Zz = R[0] * u[1] - R[1] * u[0], l = []; for (let k = 0; k < n; k++) { const a = k / n * TAU, x = Math.sin(a) * w, z = Math.cos(a) * w * deep; l.push([ox + (c[0] + R[0] * x + Zx * z) * S, oy - (c[1] + R[1] * x + Zy * z - (c[2] + R[2] * x + Zz * z) * .16) * S]); } return l; };   // all around him at one height, already on the canvas
+    return { F, D, C, half, skin, ring, f, front: f[2] > .06, side: Math.abs(f[0]) };
   }
   const under = c => lum(c) > .8 ? '#8FB8DE' : PALE;   // the shirt under his overalls
   function hull(p) { p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), h = []; for (const l of [p, p.slice().reverse()]) { const s = h.length; for (const q of l) { while (h.length > s + 1 && c(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); } return h; }
   function trunk(T, v0, v1, more, c, round = .16) {
-    const a = at(T.C(v0)), b = at(T.C(v1)), d = Math.hypot(b[0] - a[0], b[1] - a[1]), N = 12, rim = v => { const l = []; for (let k = 0; k < N; k++) l.push(at(T.skin(v, k / N * TAU, more - round / 2))); return l; };
+    const a = at(T.C(v0)), b = at(T.C(v1)), d = Math.hypot(b[0] - a[0], b[1] - a[1]), rim = v => T.ring(v, 12, more - round / 2);
     if (d > .55 * Math.abs(v1 - v0) * T.D.torso * S) {   // the usual case: his outline from the side you see
-      const n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d], l = [], r = [], M = Math.max(2, Math.round((v1 - v0) * 12)); for (let i = 0; i <= M; i++) { const p = rim(mix(v0, v1, i / M)); let lo = p[0], hi = p[0]; for (const q of p) { const k = q[0] * n[0] + q[1] * n[1]; if (k < lo[0] * n[0] + lo[1] * n[1]) lo = q; if (k > hi[0] * n[0] + hi[1] * n[1]) hi = q; } l.push(lo); r.push(hi); }
+      const n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d], l = [], r = [], M = Math.max(2, Math.round((v1 - v0) * 12)); for (let i = 0; i <= M; i++) { const p = rim(mix(v0, v1, i / M)); let lo = p[0], hi = p[0], least = 1e9, most = -1e9; for (const q of p) { const k = q[0] * n[0] + q[1] * n[1]; if (k < least) { least = k; lo = q; } if (k > most) { most = k; hi = q; } } l.push(lo); r.push(hi); }
       area(l.concat(r.reverse()), c, round * S); area(hull(rim(v0)), c, round * S); area(hull(rim(v1)), c, round * S); return;
     }
-    const p = []; for (let i = 0; i <= 6; i++) { const v = mix(v0, v1, i / 6), l = [], n = 8; for (let k = 0; k < n; k++) l.push(at(T.skin(v, k / n * TAU, more - round / 2))); p.push(l); } for (let i = 0; i < 6; i++) area(hull(p[i].concat(p[i + 1])), c, round * S); }   // round his body from one height to another
+    const p = []; for (let i = 0; i <= 6; i++) { p.push(T.ring(mix(v0, v1, i / 6), 8, more - round / 2)); } for (let i = 0; i < 6; i++) area(hull(p[i].concat(p[i + 1])), c, round * S); }   // round his body from one height to another
   const RAINBOW = ['#D9483B', '#EE8A3C', '#F2C53D', '#5E8C4A', '#3D63B8'];
   const SHIRT = {   // sleeve: how far down his arm; low: how far below his hips; the rest: what is on it
     'T-shirt': { sleeve: .38, low: -.1 }, 'Long sleeves': { sleeve: .93, low: -.1 }, 'Buttoned': { sleeve: .93, low: -.12, buttons: 1, collar: 1 }, 'Jacket': { sleeve: .93, low: -.2, jacket: 1, fat: .06 }, 'Hoodie': { sleeve: .93, low: -.1, hood: 1, fat: .1 }, 'Tank top': { sleeve: 0, low: -.08, tank: 1 },

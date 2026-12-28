@@ -5769,7 +5769,7 @@ static void jp_draw(lv_event_t *e) {
 static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
 static void jp_tick(lv_timer_t *t) {
     if (display_sleeping()) return; if (jp_look()) lv_obj_invalidate(jp.o); if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
-    if (!jp.pic && lv_tick_elaps(jp.since) > 5000) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", jp.back); }
+    if ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full()) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", jp.back); }
 }
 static void jp_finger(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
