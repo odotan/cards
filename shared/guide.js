@@ -80,7 +80,7 @@ window.SHARED_GUIDE = {
  },
  "tips": {
   "home": { "create": ["Tap here to create", "a wallet."], "have": ["Tap here if you", "have a wallet."], "scan_watch": ["Tap here to scan", "a watch key."], "settings": ["Tap my smile", "for settings."] },
-  "home_open": { "wallet": ["Tap here for your wallet,", "to see your coins."], "scan_watch": ["Tap here to scan", "a watch key."], "create_again": ["Tap here to create", "another wallet."], "have_again": ["Tap here to open", "another wallet."], "settings": ["Tap my smile", "for settings."] },
+  "home_open": { "wallet": ["Tap here for your wallet,", "its words and its keys."], "addresses": ["Tap here for addresses,", "to receive coins."], "settings": ["Tap my smile", "for settings."] },
   "home_kept": { "sign": ["Tap here to sign", "a payment."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "settings": ["Tap my smile", "for settings."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
   "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
   "create": { "on_puck": ["Tap here to make", "them on Jonemo."], "on_phone": ["Tap here to make", "them on your phone."] },

@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.479 (2026-12-28)
+
+The circle goes where your thumb is, and a swipe up always takes you back. In the web app.
+
+- **A bar under the circle** moves it lower or higher. Pull it, and the circle goes along and stays where you let go. A tap on the bar takes the circle all the way down, and the next tap back to the middle. It is there again the next time you open the app.
+- **The web app never dims or darkens the screen.** It also asks the phone to keep the screen lit while the app is in front, where the browser can do that. The two times for dimming and screen off are gone from Settings > Screensaver on the web. A touch ends the screensaver at once.
+- **Swipe up from the bottom to go back, on every screen**, also from an open address. It works from the whole lower part of the circle and not only from the bottom button, also when the swipe is slanted, short or slow.
+- The four arrows in the bottom button are gone. On an address, swipe left or right over the code for the next address, and up or down over it for the next coin. A long poem scrolls when you swipe on the poem.
+- **With a wallet open, Home shows Your wallet and Addresses.** Create a wallet and I have a wallet come back when you remove the wallet.
+- **Coins fall on the other coins.** One that you throw no longer slides through the rest to its old place. When a coin comes to rest on the name of the screen, the name moves to where there is room for it.
+
 ## v1.1.478 (2026-12-27)
 
 A small smile, a hand that points, the line stories, and videos to send.

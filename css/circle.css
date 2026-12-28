@@ -95,3 +95,7 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 #cz_film .f_key { min-width: 72px; min-height: 60px; padding: 4px 6px; border: 0; background: transparent; color: inherit; font: 600 14px Inter, -apple-system, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 #cz_film .f_key svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #cz_film .f_key:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
+/* The bar under the circle that moves it lower or higher (js/circle-place.js). While it moves, all that belongs to the circle is shown that much lower */
+#cz_place { position: absolute; z-index: 5; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; cursor: ns-resize; outline-offset: -4px; }
+#cz_place div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; }
+#cz_app.cz_moving > :not(#cz_ver):not(#cz_size) { translate: 0 var(--cz_by, 0px); }

@@ -291,7 +291,7 @@ window.SHARED_MENU = {
   },
   "home_open": {
    "title": "Jonemo",
-   "about": "Web: Home while a wallet is open on the page",
+   "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one (Ofir 2026-12-28 08:06: 'I already have a wallet... I shouldn't have to click create a wallet or I have a wallet')",
    "items": [
     {
      "id": "wallet",
@@ -307,43 +307,17 @@ window.SHARED_MENU = {
      "edge": 1.1
     },
     {
-     "id": "create_again",
-     "label": "Create a wallet",
+     "id": "addresses",
+     "label": "Addresses",
      "look": [
       "Citrus",
       false
      ],
-     "r": 64,
+     "r": 72,
      "on": [
       "web"
      ],
-     "edge": 0.86
-    },
-    {
-     "id": "have_again",
-     "label": "I have a wallet",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 56,
-     "on": [
-      "web"
-     ],
-     "edge": 0.8
-    },
-    {
-     "id": "scan_watch",
-     "label": "Scan watch key",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 52,
-     "on": [
-      "web"
-     ],
-     "edge": 0.76
+     "edge": 1.14
     },
     {
      "id": "settings",
@@ -1048,6 +1022,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "dim",
+     "on": ["puck"],
      "label": [
       "Dim",
       "screen"
@@ -1056,6 +1031,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "off",
+     "on": ["puck"],
      "label": [
       "Screen",
       "off"
