@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.484 (2026-12-28)
+
+More than one wallet, for those who want it. In the web app.
+
+- **One wallet is still the usual way.** With a wallet open, nothing on the main screens offers another one.
+- **Settings > Security > Add another wallet** is where a second one goes in, made or typed, in the same two ways as the first. The one you have stays open. If you come back without a new one, all is as it was.
+- **Your wallet with two or more** has a face, a name and a color for each. Swipe sideways in the upper half, or tap a face, to go to another. A tap on the big face gives that wallet another face, and More has its name to change. None of it is made from the words.
+- **Remove takes away only the wallet that shows.** With one left, Your wallet is as it always was.
+- **Each keeps its own passphrase and hidden order.** The phrases are kept as before: only on the open page, and gone when it is closed.
+
 ## v1.1.483 (2026-12-28)
 
 The circle drops in like a ball, the Swap tray is new, and he can mime. In the web app.

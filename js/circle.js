@@ -458,7 +458,7 @@
   }
   // v1.1.395 (Ofir 07:38): the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
-  const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS };                 // a circle that is only there when it can do something
+  const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS, open: () => !!txt() };                 // a circle that is only there when it can do something
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
@@ -468,7 +468,7 @@
   }
   const S = {
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
-      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
+      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || (MW.several() ? MW.name() : undefined), ...(MW.several() ? { c: lookIndex(MW.look()), inv: false } : {}) }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     // v1.0.370 (Ofir 03:26): Colors: its name (Ofir 2026-12-28 05:41: "there's no actual description for the colors... that's a big issue"), the palette as a row of dots, and three ways to change it
     colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
@@ -491,7 +491,7 @@
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
       circle_size: { go: 'edges' }, display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
-    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
+    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, sliders: { go: 'sliders' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
@@ -534,20 +534,21 @@
   };
 
   // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
-  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ arcBig: () => AW.big,
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ arcBig: () => AW.big, many: () => MW,
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { scanPre(); scanTo = f; },
     home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
-    ground: (cx, cy, R, c) => { const g = circGrad; circGrad = pageFill(cx, cy, R, c); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = circGrad; x.fill(); if (domeOf()) window.CIRCLE_DOME.lay(x, cx, cy, R, c, domeOf(), cur.codeBox); circGrad = g; },   // a page's own ground, in another colour
+    ground: (...a) => pageGround(...a),
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
     said: t => say(t),
   }) : null;
+  const pageGround = (cx, cy, R, c) => { const g = circGrad; circGrad = pageFill(cx, cy, R, c); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = circGrad; x.fill(); if (domeOf()) window.CIRCLE_DOME.lay(x, cx, cy, R, c, domeOf(), cur.codeBox); circGrad = g; };   // a page's own ground, in another colour
   function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
@@ -584,6 +585,8 @@
     if (padTip.t > 0) { padTip.t -= raw; if (AW.shows(ofArc()) < 1 || AW.big > 0) padTip.t = Math.min(padTip.t, .3); } const to = padTip.t > .3 ? 1 : 0; if (padTip.much !== to) { padTip.much = calm ? to : Math.abs(to - padTip.much) < .02 ? to : padTip.much + (to - padTip.much) * Math.min(1, raw * 9); idle = 0; }
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
+  const MW = window.CIRCLE_MANY({ ...PART, setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, blend: (a, b, t) => blend(a, b, t), dpr: () => DPR * uz, depth: () => stack.length, free: () => !film && !arr && !touches.size && zt >= 1,
+    ground: (cx, cy, R, c) => pageGround(cx, cy, R, c) }); Object.assign(S, MW.screens);   // more than one wallet
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list practice, the home screen, and Extras
@@ -1650,7 +1653,7 @@
       if (balls.some(b => b.eaten && b.eaten <= .01)) { sync(); }
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
-      dropStep(raw); if (cur.tick && !film) cur.tick(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw); QK.step(raw);
+      dropStep(raw); if (cur.tick && !film) cur.tick(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw); QK.step(raw); MW.step();
       if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();

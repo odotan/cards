@@ -182,6 +182,9 @@ window.SHARED_MENU = {
    "passphrase": "Passphrase",
    "mywords": "Your words",
    "remove": "Remove",
+   "another": "Another wallet",
+   "wallet_more": "More",
+   "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Face",
    "palettes": "Palettes",
@@ -440,6 +443,55 @@ window.SHARED_MENU = {
       "web"
      ],
      "edge": 0.74
+    }
+   ]
+  },
+  "wallet_one": {
+   "about": "Your wallet while there is more than one: its face and name, Addresses and Your words from wallet, and this for all the rest (js/circle-many.js)",
+   "items": [
+    {
+     "id": "more",
+     "label": "More",
+     "look": ["Silver", true],
+     "r": 40,
+     "on": ["web"]
+    }
+   ]
+  },
+  "wallet_more": {
+   "title": "More",
+   "items": [
+    {
+     "id": "name",
+     "label": "Name",
+     "look": ["Citrus", true],
+     "r": 48,
+     "on": ["web"]
+    }
+   ]
+  },
+  "wallet_name": {
+   "title": "NAME",
+   "sub": "Only you see it. It says nothing about the words."
+  },
+  "another": {
+   "title": "Another wallet",
+   "sub": "The one you have stays open too",
+   "words": { "wallet": "Wallet", "added": "is open", "new_face": "Another face" },
+   "items": [
+    {
+     "id": "create",
+     "label": "Create a wallet",
+     "look": ["Burgundy", false],
+     "on": ["web"],
+     "edge": 1.14
+    },
+    {
+     "id": "have",
+     "label": "I have a wallet",
+     "look": ["Burgundy", true],
+     "on": ["web"],
+     "edge": 1.14
     }
    ]
   },
@@ -1285,6 +1337,20 @@ window.SHARED_MENU = {
       ],
       "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"
      }
+    },
+    {
+     "id": "add_wallet",
+     "label": "Add another wallet",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 56,
+     "when": "open",
+     "on": [
+      "web"
+     ],
+     "about": "One wallet is the usual way, and only here can there be more (Ofir 2026-12-28 09:09: 'the main interface doesn't show you add an additional key when you've already added a key, but under the settings, you can find that'). when: only with a wallet open"
     },
     {
      "id": "factory_reset",

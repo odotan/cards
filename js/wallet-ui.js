@@ -945,7 +945,7 @@
       }
       const view = window.APP_STATE().view;
       if (view) store.set(view.text);
-      else if (wasView && !t.value.trim()) store.drop();   // the box holding the watch key was cleared
+      else if (wasView && !t.value.trim() && !(window.CIRCLE_KEEPS && window.CIRCLE_KEEPS())) store.drop();   // the box holding the watch key was cleared
       wasView = !!view; forget.hidden = !view;
     }, 300);
   }
@@ -1107,6 +1107,9 @@
     order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
     has: () => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && OPENS.includes(hidden.apparent.split(' ').length)),   // a phrase is open
     show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); },
+    // one that is put aside, and put back (js/circle-many.js)
+    keep: () => ({ order: hidden.order && hidden.order.slice(), count: hidden.count, words: hidden.order && hidden.show === 'hidden' ? hidden.apparent : '' }),
+    put(s) { HIDDEN.drop(); if (!s || !s.order) return; hidden.order = s.order.slice(); hidden.count = s.count; hidden.expect = s.words; hidden.last = ''; if (s.count) $('count').value = s.count; },
     drop() { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; },
     // one that somebody already has: its poem, or its words, and its order, as they stand on paper. As many words as the order has numbers, 12 to 24. Throws what is wrong
     async open(phrase, text) {
