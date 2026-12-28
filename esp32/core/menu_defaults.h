@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 86e3fe5d8dbe84dc8feff4cd2c2d96eb56e3cda77d9321352ebdfc60a853261c */
+/* SHA-256 of shared/menu.js: c7fcba1a64aa3d78a281b0882ee1ea25a5bc7a62b86e1e754e9803849f6ad8c5 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -230,7 +230,7 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_INSTALLS "Installing in"
 #define MENU_UPD_OF "of"
 #define MENU_UPD_MB "MB"
-#define MENU_UPD_SPEED_KB "%d KB a second"
+#define MENU_UPD_SPEED_KB "%d KB/s"
 #define MENU_UPD_SOON "%s is almost ready"
 #define MENU_UPD_AGAIN "Jonemo looks again by himself in a minute"
 #define MENU_UPD_TAKE "Update"

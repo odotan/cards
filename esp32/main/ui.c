@@ -3485,16 +3485,18 @@ static void arc_name(lv_obj_t *l, const char *t, float nearer) {   /* the words 
     lv_obj_set_width(l, (int)q.w + 2); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_pos(l, (int)lrintf(DOME_R - q.w / 2) - 1, (int)lrintf(2 * DOME_R - ((1 - STY_ARC_TOP) * LCD_R + nearer) / 2 - q.h / 2));
 }
-/* The sign of Invert colors, in place of On and Off: a circle with its small part filled, on the one side or the other. After a press it turns round once, and all the colours change at its edge */
+/* The sign of Invert colors, in place of On and Off: Home as a tap makes it, tiny, its bottom arc in the colour it has now (shared/styles.js mode_icon). After a press it turns round once, and all the colours change at its edge */
 static uint32_t bulb_t0; static lv_obj_t *bulb_o; static void (*bulb_turns)(void);
-#define SIGN_PX 22
-static const lv_image_dsc_t *sign_pic(bool light) {
-    static EXT_RAM_BSS_ATTR uint8_t px[2][SIGN_PX * SIGN_PX]; static lv_image_dsc_t pic[2]; static bool made;
-    for (int k = 0; k < 2 && !made; k++) {
-        for (int y = 0; y < SIGN_PX; y++) for (int x = 0; x < SIGN_PX; x++) { int in = 0; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { const float u = x + (i + .5f) / 4 - SIGN_PX / 2.0f, v = y + (j + .5f) / 4 - SIGN_PX / 2.0f, d = hypotf(u, v); in += fabsf(d - STY_MODE_R) < STY_MODE_LINE / 2 || (d < STY_MODE_R && (k ? u : -u) > STY_MODE_CUT); } px[k][y * SIGN_PX + x] = (uint8_t)(in * 255 / 16); }
-        pic[k] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_A8, .w = SIGN_PX, .h = SIGN_PX, .stride = SIGN_PX }, .data_size = sizeof px[k], .data = px[k] };
+#define SIGN_PX 30
+static const lv_image_dsc_t *sign_pic(lv_color_t ink) {   /* ink: that of the page it stands on, for the line round it */
+    static EXT_RAM_BSS_ATTR uint8_t px[3][SIGN_PX * SIGN_PX * 4]; static lv_image_dsc_t pic[3]; static lv_color_t of[3][3]; static int at; const lv_color_t c[3] = { BASE_INK, BASE_BG, ink };
+    for (int k = 0; k < 3; k++) if (pic[k].data && !memcmp(of[k], c, sizeof c)) return &pic[k];
+    const int k = at; at = (at + 1) % 3; memcpy(of[k], c, sizeof c); uint8_t *o = px[k];
+    for (int y = 0; y < SIGN_PX; y++) for (int x = 0; x < SIGN_PX; x++, o += 4) {
+        int n[3] = { 0 }; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { const float u = x + (i + .5f) / 4 - SIGN_PX / 2.0f, v = y + (j + .5f) / 4 - SIGN_PX / 2.0f, d = hypotf(u, v); if (d < STY_MODE_R + STY_MODE_LINE / 2) n[d > STY_MODE_R - STY_MODE_LINE / 2 ? 2 : hypotf(u, v - (STY_ARC_TOP + STY_ARC_R) * STY_MODE_R) < STY_ARC_R * STY_MODE_R]++; }
+        const int all = n[0] + n[1] + n[2]; int r = 0, g = 0, b = 0; for (int q = 0; q < 3; q++) { r += n[q] * c[q].red; g += n[q] * c[q].green; b += n[q] * c[q].blue; } if (all) { r /= all; g /= all; b /= all; } o[0] = (uint8_t)b; o[1] = (uint8_t)g; o[2] = (uint8_t)r; o[3] = (uint8_t)(all * 255 / 16);
     }
-    made = true; return &pic[light];
+    pic[k] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = SIGN_PX, .h = SIGN_PX, .stride = SIGN_PX * 4 }, .data_size = sizeof px[k], .data = px[k] }; lv_image_cache_drop(&pic[k]); return &pic[k];
 }
 static void bulb_gone(lv_event_t *e) { if (lv_event_get_target(e) == bulb_o) bulb_o = NULL; }
 static void bulb_tick(lv_timer_t *t) {
@@ -3503,12 +3505,12 @@ static void bulb_tick(lv_timer_t *t) {
     if (bulb_o) lv_image_set_scale_x(bulb_o, (uint32_t)lrintf(256 * w)); if (ms >= STY_MODE_IN_MS + STY_MODE_OUT_MS) lv_timer_delete(t);
 }
 static void bulb_press(void (*turns)(void)) { if (bulb_turns) return; bulb_turns = turns; bulb_t0 = lv_tick_get(); lv_timer_create(bulb_tick, 16, NULL); }
-static void sign_image(lv_obj_t *b, bool lit, lv_color_t ink) {   /* the sign of Invert colors, in the middle of its place */
+static void sign_image(lv_obj_t *b, lv_color_t ink) {   /* the sign of Invert colors, in the middle of its place */
     lv_obj_t *o = lv_image_create(b); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(o, bulb_gone, LV_EVENT_DELETE, NULL); if (bulb_t0 && lv_tick_elaps(bulb_t0) < 600) lv_image_set_scale_x(o, 6); bulb_o = o;
-    lv_image_set_src(o, sign_pic(lit)); lv_image_set_scale_y(o, 256); lv_obj_set_style_image_recolor(o, ink, 0); lv_obj_set_style_image_recolor_opa(o, LV_OPA_COVER, 0); static const float tap[3] = STY_SIGNS_TAP; lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf((tap[1] - tap[2]) * LCD_R) - SIGN_PX / 2);
+    lv_image_set_src(o, sign_pic(ink)); lv_image_set_scale_y(o, 256); lv_obj_set_style_text_color(o, ink, 0); static const float tap[3] = STY_SIGNS_TAP; lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf((tap[1] - tap[2]) * LCD_R) - SIGN_PX / 2);
 }
 static void mm_word(const menu_item *it, int i) {
-    if (mm[i].sign) { sign_again(mm[i].b, set_caps != 0); if (it->bulb) { lv_obj_t *const o = lv_obj_get_child(mm[i].b, 0); lv_image_set_src(o, sign_pic(it->on())); } return; }
+    if (mm[i].sign) { sign_again(mm[i].b, set_caps != 0); if (it->bulb) { lv_obj_t *const o = lv_obj_get_child(mm[i].b, 0); lv_image_set_src(o, sign_pic(lv_obj_get_style_text_color(o, 0))); } return; }
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0); int r = (int)lrintf(mm[i].rim || mm_gliding ? mm[i].sr : mm[i].r);   /* as big as it will be: on its way it can be smaller */
     static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
     char up[48]; snprintf(up, sizeof up, "%s", it->label);  /* Try capitals in the marbles */
@@ -3641,7 +3643,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         }
         if (is_sign(&items[i])) {
             const menu_item *it = &items[i]; const sign_what w = { it->label, set_caps != 0, it->on, it->at, it->pick, it->pick_n, it->says, (sign_icon)it->sign }; const lv_color_t ink = LIGHT, paper = NAVY;
-            lv_obj_t *b = sign_make(s, &w, lay.x[i], lay.y[i], ink, paper, it->bulb); for (int k = 0; k < 4; k++) lv_obj_add_event_cb(b, mm_touch, pull_when[k], (void *)it); if (it->bulb) sign_image(b, it->on(), ink);
+            lv_obj_t *b = sign_make(s, &w, lay.x[i], lay.y[i], ink, paper, it->bulb); for (int k = 0; k < 4; k++) lv_obj_add_event_cb(b, mm_touch, pull_when[k], (void *)it); if (it->bulb) sign_image(b, ink);
             mm[i] = (mm_ball){ .b = b, .home = true, .sign = true, .in = true, .bg = mm_cur_bg, .ink = mm_cur_ink, .x = -9999, .y = -9999, .sx = -9999, .sy = -9999, .gx = -9999, .gy = -9999 }; continue;
         }
         const float r = lay.r[i];
@@ -6974,9 +6976,9 @@ static void home_ready(void) { home_menu(); map_lay(home_items, home_n, NULL, NU
 /* The quick button at Home's top: quick.c */
 static bool show_on(void);
 static bool quick_rests(void) { const int p = guide_is()->phase; return !fs_t0 && !fm.on && !show_on() && !arr.timer && !mm_glide_ms && !mm_falling && !smi.high && fabsf(smi.up) < .05f && !sleep_stage && !bar_o && !gd_to_come() && (p == GUIDE_OFF || p == GUIDE_IDLE); }
-static const lv_image_dsc_t *quick_sign(void) { return sign_pic(set_light); }
+
 static void quick_go(const char *id) { at_hand = strcmp(id, "invert"); if (!at_hand) light_turns(); else screen_palettes(NULL); }
-static void quick_here(lv_obj_t *s) { static const quick_api api = { quick_rests, quick_go, quick_sign }; quick_make(s, NAVY, LIGHT, &api); }
+static void quick_here(lv_obj_t *s) { static const quick_api api = { quick_rests, quick_go, sign_pic }; quick_make(s, NAVY, LIGHT, &api); }
 static void screen_home(void) {
     at_hand = false; scr_bg = scr_ink = 0;                                  /* home is always in the base pair */
     lv_obj_t *s = new_screen();

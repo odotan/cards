@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.498",
+   "board": "big",
+   "file": "jonemo-big-v1.1.498.bin",
+   "sha256": "70a383a20e87ce375304e655c9ce2ef0b2d07531b541880998919c4edacded6f",
+   "date": "2026-12-28",
+   "what": "The sign of Invert colors is a tiny Home, and the download speed reads KB/s"
+ },
+ {
    "version": "1.1.497",
    "board": "big",
    "file": "jonemo-big-v1.1.497.bin",

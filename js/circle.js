@@ -63,15 +63,15 @@
   try { const P = 'phraseToSeed.set.', old = localStorage.getItem(P + 'circle_size'); if (old !== null) { if (localStorage.getItem(P + 'edge_size') === null) putSet('edge_size', [28, 52, 80][+old] || 80); localStorage.removeItem(P + 'circle_size'); } } catch (e) {}   // v1.1.482: Small, Medium and Large are places on a slider
   const toggleWord = t => t.names[getSet(t.key) === 1 ? 1 : 0];
   function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); mapAgain(); }
-  /* Invert colors (until 1.1.480 Dark mode; the word invert, and no bulb, which is his show's light) shows an icon in place of On and Off (shared/styles.js mode_icon): the bulb of his show, and the mode changes when it is drawn in the most; or the circle of 1.1.443, which flips once and changes at its edge */
+  /* Invert colors (until 1.1.480 Dark mode; the word invert, and no bulb, which is his show's light) shows an icon in place of On and Off (shared/styles.js mode_icon): the bulb of his show, and the mode changes when it is drawn in the most; or a tiny Home, which flips once and changes at its edge */
   const MI = window.SHARED_STYLES.mode_icon; let modeTurn = null;
   function modeFlip(t, label) { if (calm) { flip(t, label); return; } const to = 1 - (modeTurn && !modeTurn.done ? modeTurn.to : getSet(t.key)); modeTurn = { t: 0, to, toggle: t, label, done: false }; }
   function modeStep(raw) { const m = modeTurn; if (!m) return; m.t += raw * 1000; const [at, all] = MI.is === 'bulb' ? [window.BULB.turn, window.BULB.all] : [MI.flip_ms[0], MI.flip_ms[0] + MI.flip_ms[1]]; if (m.t >= at && !m.done) { m.done = true; if (getSet(m.toggle.key) !== m.to) flip(m.toggle, m.label); } if (m.t >= all) modeTurn = null; }
-  function modeSign(X, Y, ink, a) {   // the bulb, lit in light mode; or the circle with its small part filled: right of the cut in light mode, left of it in dark mode
+  function modeSign(X, Y, ink, a) {   // Home as a tap makes it: the round screen in its other color, with the bottom arc in the one it has now
     if (MI.is === 'bulb') { const B = MI.bulb, z = B.size * k() * (modeTurn ? window.BULB.size(modeTurn.t) : 1); x.save(); x.globalAlpha *= a; x.translate(X, Y + B.down_px * k()); x.scale(z, z); x.strokeStyle = ink; window.BULB.draw(x, getSet('light') === 1, B.line); x.restore(); return; }
-    const m = modeTurn, [t0, t1] = MI.flip_ms, q = !m ? 0 : m.t < t0 ? (m.t / t0) ** 2 : (1 - Math.min(1, (m.t - t0) / t1)) ** 2, w = Math.max(.02, Math.cos(q * Math.PI / 2)), s = k(), at = Math.acos(MI.cut / MI.r), way = getSet('light') === 1 ? 1 : -1, a0 = x.globalAlpha;
-    x.save(); x.globalAlpha = a0 * a; x.translate(X, Y + MI.down_px * s); x.scale(s * w * way, s); x.beginPath(); x.arc(0, 0, MI.r, -at, at); x.closePath(); x.fillStyle = ink; x.fill(); x.beginPath(); x.arc(0, 0, MI.r, 0, Math.PI * 2); x.restore();
-    x.save(); x.globalAlpha = a0 * a; x.lineWidth = MI.line * s; x.strokeStyle = ink; x.beginPath(); x.ellipse(X, Y + MI.down_px * s, MI.r * s * w, MI.r * s, 0, 0, Math.PI * 2); x.stroke(); x.restore();
+    const m = modeTurn, [t0, t1] = MI.flip_ms, q = !m ? 0 : m.t < t0 ? (m.t / t0) ** 2 : (1 - Math.min(1, (m.t - t0) / t1)) ** 2, w = Math.max(.02, Math.cos(q * Math.PI / 2)), z = k() * MI.r, A = ST.bottom_arc, [page, own] = pairOf(null);
+    x.save(); x.globalAlpha *= a; x.translate(X, Y + MI.down_px * k()); x.scale(z * w, z); x.save(); x.beginPath(); x.arc(0, 0, 1, 0, 7); x.clip(); x.fillStyle = own; x.fillRect(-1, -1, 2, 2); x.beginPath(); x.arc(0, A.top + A.r, A.r, 0, 7); x.fillStyle = page; x.fill(); x.restore();
+    x.lineWidth = MI.line / MI.r; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.stroke(); x.restore();
   }
   // v1.1.419: a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
   // a tap takes the choice under the finger, or the nearest to it; from the keyboard each press goes on to the next

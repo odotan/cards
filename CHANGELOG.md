@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.498 (2026-12-28)
+
+- **The sign of Invert colors is a tiny Home**: the round screen in the color that a tap gives it, with the real bottom arc in the color it has now, and a thin line round it in the ink of the page. It was a circle cut in two by an upright line. In every scheme, in Settings and in the menu at Home's top (shared/styles.js mode_icon).
+- **In a frame on another page the version number is hidden**; on jonemo.com it stays in the corner (css/circle.css).
+
 ## v1.1.497 (2026-12-28)
 
 Ethereum in its own blue, and a new person at a tap.

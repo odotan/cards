@@ -4,6 +4,7 @@ html.cz_on, html.cz_on body { background: var(--cz_back, #C8D3EA) !important; }
 #cz_app { position: fixed; inset: 0; z-index: 800; background: #C8D3EA; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-family: Inter, -apple-system, system-ui, sans-serif; }
 html.cz_framed.cz_on, html.cz_framed.cz_on body { background: none !important; }
 html.cz_framed.cz_on body > :not(#cz_app) { visibility: hidden; }
+html.cz_framed #cz_ver { display: none; }   /* in a frame on another page: no version number on it */
 #cz_app.cz_off { display: none; }
 #cz_app canvas { position: absolute; inset: 0; display: block; }
 html.cz_on, html.cz_on body { overflow: hidden; }

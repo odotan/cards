@@ -3,6 +3,11 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.498 (2026-12-28)
+
+- **The sign of Invert colors is a tiny Home**, as in the web app and from the same numbers (sign_pic in main/ui.c).
+- **The download speed reads 646 KB/s.**
+
 ## v1.1.497 (2026-12-28)
 
 - **The update screen says how fast the new version comes**, under how much of it is here, evened out and said anew every second.
