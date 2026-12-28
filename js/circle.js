@@ -339,11 +339,10 @@
     const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
   }
   // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
-  let cw = null, made = null, madeFrom = 'Open Color', madeNames = '';
-  // v1.0.370: Colors works as on the puck: ready-made palettes in Settings, Make a palette and My colors in Extras > Advanced. The presets are the puck's own.
+  let cw = null;
   const PRESETS = MENU.palette.sets, BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
   const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
-  const presetBase = p => p.pairs ? p.pairs[BASE_AT].slice() : DEFAULT_BASE.slice();
+  const presetBase = p => p.pairs ? p.pairs[p.base === undefined ? BASE_AT : p.base].slice() : DEFAULT_BASE.slice();
   let livePal = null;
   // v1.0.370: on a screen no two marbles share a colour, and none takes the screen's own colour. Each
   // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
@@ -377,10 +376,10 @@
     const taken = c => used.some(u => looksSame(u, c));
     used.push(th ? th.paper : NAVY);   // never the screen's own colour (Home is the base dark blue)
     for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
-    /* The colors of a screen never change by themselves (until 1.1.480 a screen of this list chose light or dark at random): most circles are the dark one of their pair,
-       and the biggest, the one to begin with, is the light one. The menus of shared/menu.js say it for each circle, in the same way */
-    const free = balls.filter(b => !(b.back || b.pair || b.dot));
-    const main = free.reduce((a, b) => !a || (b.r || 0) > (a.r || 0) ? b : a, null); for (const b of free) if (b.inv === undefined) b.inv = b !== main;
+    /* A screen mixes the two looks, light and dark in turn, and it is always the same ones, so its colors never change by themselves: the biggest circle, the one to begin with,
+       is a light one. The menus of shared/menu.js say it for each circle. From 1.1.481 to 1.1.493 all but the biggest were dark, and the pages they open too */
+    const free = balls.filter(b => !(b.back || b.pair || b.dot || b.acts));   // a sign has no color of its own
+    const main = free.reduce((a, b) => !a || (b.r || 0) > (a.r || 0) ? b : a, null); free.forEach((b, i) => { if (b.inv === undefined) b.inv = (i - free.indexOf(main)) % 2 !== 0; });
     for (const b of free) {
       let ci = (b.c || 0) % n, tries = 0, inv = !!b.inv;
       while (taken(lookOf(P[ci], inv)[0]) && taken(lookOf(P[ci], !inv)[0]) && tries++ < n) ci = (ci + 1) % n;
@@ -416,12 +415,17 @@
   const samePairs = (a, b) => a.length === b.length && a.every((q, i) => q[0].toUpperCase() === b[i][0].toUpperCase() && q[1].toUpperCase() === b[i][1].toUpperCase());
   const presetOn = () => PRESETS.findIndex(p => samePairs(presetPairs(p), rawPal()));
   const presetR = i => ST.palette_dots.pick_r[presetOn() === i ? 1 : 0];   // the one that is on is bigger
-  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); for (const b of balls) if (b.preset !== undefined) b.size = presetR(b.preset); mapAgain(); }
+  // Random: another one of the schemes (shared/menu.js palette.schemes), with another of its colors as the base one and the rest in another order, so that nearly every tap is new
+  let lastScheme = -1;
+  function anyScheme() {
+    const L = MENU.palette.schemes, rnd = n => Math.floor(Math.random() * n); let i; do i = rnd(L.length); while (i === lastScheme); lastScheme = i; const P = L[i].map(q => q.slice()), swap = (a, b) => { [P[a], P[b]] = [P[b], P[a]]; };
+    for (let a = P.length - 1; a > 0; a--) swap(a, rnd(a + 1)); usePalette(P[BASE_AT].slice(), P); sizePresets(); say('New colors');
+  }
+  const sizePresets = () => { for (const b of balls) if (b.preset !== undefined) b.size = presetR(b.preset); mapAgain(); };
+  function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); sizePresets(); }
   const hex2 = v => Math.round(v).toString(16).padStart(2, '0');
   function hsv(h, s1, v1) { const f = n => { const k2 = (n + h / 60) % 6; return v1 - v1 * s1 * Math.max(0, Math.min(k2, 4 - k2, 1)); }; return '#' + [f(5), f(3), f(1)].map(q => hex2(q * 255)).join('').toUpperCase(); }
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
-  let makeHue = 0;
-  function makePal() { made = []; for (let i = 0; i < 7; i++) made.push(pairFromHue((makeHue + i * 137) % 360)); }   // the golden angle: neighbours never alike
   let myc = 0;
   function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = turned(cw[myc]); } }
   const mycWords = () => cw ? (myc ? 'Color ' : 'Base color, ') + (myc + 1) + ' of ' + cw.length : '';
@@ -440,18 +444,6 @@
      in light mode the color you see is the second of the pair, as everywhere */
   const GB = window.CIRCLE_GLOBE({ own: () => turned(cw[myc])[0], give: (c, pen) => { const q = turned([c, pen]); cw[myc][0] = q[0]; cw[myc][1] = q[1]; tints[stack.length - 1] = turned(cw[myc]); circGrad = null; }, pen: () => pairOf(tints[stack.length - 1])[1],
     calm: () => calm, awake: () => { idle = 0; }, px: () => DPR * uz, much: () => GLOSS ? ST.dome.strengths[domeOf()] : 0, screen: () => stack[stack.length - 1], up: () => visible() && !film && zt >= 1 });
-  const CT = () => (window.WALLET_UI && window.WALLET_UI.colorTools) || null;
-  function contrastLine(q) { const t = CT(); if (!t) return ''; const c = t.contrast(q[0], q[1]); return c < 7 ? 'Contrast ' + c.toFixed(1) + ' to 1: QR codes need about 7 to 1' : 'Contrast ' + c.toFixed(1) + ' to 1: QR codes scan well'; }
-  async function rollPalette() {
-    const t = CT(); if (!t) return; made = null; madeNames = 'Loading…'; redraw();
-    try {
-      const hues = (await t.loadSet(madeFrom)).slice(), pick = [];
-      while (pick.length < MENU.palette.order.length && hues.length) pick.push(hues.splice(Math.floor(Math.random() * hues.length), 1)[0]);
-      made = pick.map(h => { const pp = h.light[Math.random() < .5 ? 0 : 1]; let kk = h.dark.find(d => t.contrast(pp, d) >= 7) || h.dark[0]; for (let n = 0; t.contrast(pp, kk) < 7 && n < 20; n++) kk = t.deeper(kk); return [pp, kk]; });
-      madeNames = pick.map(h => h.name).join(', ');
-    } catch (e) { madeNames = 'Couldn’t load the color set'; }
-    if (stack[stack.length - 1] === 'make') show();
-  }
   // v1.1.395: the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
   const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS, open: () => !!txt() };                 // a circle that is only there when it can do something
@@ -460,7 +452,7 @@
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => i.toggle.icon ? modeFlip(i.toggle, i.label) : flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
-      return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle } : {}), ...d };
+      return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle } : {}), ...d };
     });
   }
   const S = {
@@ -468,11 +460,8 @@
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
-    palettes: () => ({ map: true, title: 'COLORS', foot: MENU.screens.palettes.sub, balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: CW.coinPair(p.coin) } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
-      ...menuBalls('palettes', { make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
-    make: () => ({ zoom: 1.5, title: 'MAKE A PALETTE', sub: 'Every color with its dark one. The first is for Home', dots: () => (made ? [made[BASE_AT]].concat(made.filter((_, i) => i !== BASE_AT)) : []).map(turned), dotsY: ST.sign_at.dots, balls: [
-      { label: 'Keep it', r: 60, c: 0, from: .5, act: () => { if (made) { usePalette(made[BASE_AT].slice(), made.map(q => q.slice())); goBack(); } } },
-      act('Another', 'again', ST.sign_at.make, () => { makeHue = (makeHue + 47) % 360; makePal(); })] }),
+    palettes: () => ({ map: true, title: 'COLORS', balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: CW.coinPair(p.coin) } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
+      ...menuBalls('palettes', { random: { act: anyScheme }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
     // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
     mycol: () => ({ zoom: .98, title: '', gone: true, paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: [

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.494 (2026-12-28)
+
+The colors of 1.1.480 are back.
+
+- **The circles take light and dark in turn again**, and so do the pages they open. Since 1.1.481 most of them had the dark one of their two colors.
+- **A sign or a switch no longer takes a color from the circles beside it.**
+- **The whites of his eyes are white, or almost**, whatever the palette: one rule, in shared/styles.js face.white.
+- **Colors**: Nord, Catppuccin, Solarized and Dracula are back beside Jonemo and the coins. Random puts on another scheme with every tap, one of twenty from coolors.co in another order. Make your own is every color of the palette, to change one by one.
+- Make a palette is gone: Random does it in one tap.
+
 ## v1.1.493 (2026-12-28)
 
 A circle opens a screen of Jonemo's own, which you come back from. What acts where you are is a sign, a switch or a choice.

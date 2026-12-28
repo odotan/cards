@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6323a2db7da7e3cba53954c42bb73bae480250071906661c61347188c432c640 */
+/* SHA-256 of shared/styles.js: e4ff8291320e6d3df23888e5234681d961b5da1fd3895b17aca31cf9e09c2670 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -85,7 +85,7 @@
 #define STY_CURVE_DOWN 0.0600f
 #define STY_CURVE_DOWN_L 0.2400f
 #define STY_CURVE_STRENGTHS { 0.0000f, 0.3333f, 0.6667f, 1.0000f }
-#define STY_PALETTE_R { 35, 50 }   /* Colors: a ready palette, and the one that is on */
+#define STY_PALETTE_R { 35, 46 }   /* Colors: a ready palette, and the one that is on */
 #define STY_PDOT_Y -106   /* My colors: the palette's dots */
 #define STY_PDOT_R 5.40f
 #define STY_PDOT_ON 8.28f
@@ -445,7 +445,8 @@
 #define STY_FACE_EDGE 0.0667f
 #define STY_FACE_PUPIL 0.4500f
 #define STY_FACE_LOOK 0.4200f
-#define STY_FACE_ON_LIGHT_TINT 0.6000f
+#define STY_FACE_WHITE 246.0000f
+#define STY_FACE_WHITE_TINT 8.0000f
 #define STY_FACE_ON_LIGHT_LINE 0.1000f
 #define STY_FACE_ON_LIGHT_MIN 1.3000f
 #define STY_FACE_SMALL_R 0.6200f
@@ -630,8 +631,6 @@
 #define STY_EDGES_TITLE_Y -0.4500f
 #define STY_SIGN_AT_WORDS { { -0.3600f, 0.5000f }, { 0.0000f, 0.5000f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
-#define STY_SIGN_AT_DOTS -0.2700f
-#define STY_SIGN_AT_MAKE { -0.4000f, 0.2000f }
 #define STY_SIGN_AT_PLAY { 0.0000f, 0.4000f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }

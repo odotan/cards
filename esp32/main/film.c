@@ -3,6 +3,7 @@
 #include <string.h>
 #include "film.h"
 #include "dome.h"
+#include "him.h"
 #include "esp_heap_caps.h"
 #include "boards.h"
 #include "styles_defaults.h"
@@ -124,9 +125,7 @@ void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int
 /* His eyes, the same as on Home (eye_lids in ui.c, shared/styles.js face and eyelids): two discs, the pupils where he looks, and one low lid each */
 static float one(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 bool eyes_look(lv_color_t ink, lv_color_t own, lv_color_t *ball, lv_color_t *pupil) {
-    if (lv_color_brightness(own) <= lv_color_brightness(ink)) { *ball = ink; *pupil = own; return false; }
-    static uint32_t of = 1u << 24, is; const uint32_t c = lv_color_to_u32(own) & 0xFFFFFF; if (c != of) { is = dome_light(c, STY_FACE_ON_LIGHT_TINT); of = c; }
-    *ball = lv_color_hex(is); *pupil = ink; return true;
+    const bool day = lv_color_brightness(own) > lv_color_brightness(ink); *ball = eye_white(day ? own : ink); *pupil = day ? ink : own; return day;
 }
 void eyes_rows(const film_eyes *q, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     const uint16_t ink = lv_color_to_u16(q->ink), own = lv_color_to_u16(q->own); const float R = q->r, t = one(q->lid), shut = t * t * (3 - 2 * t), side = STY_LID_OPEN_Y + (STY_LID_SIDE_Y - STY_LID_OPEN_Y) * shut, mid = STY_LID_OPEN_Y + (STY_LID_MIDDLE_Y - STY_LID_OPEN_Y) * shut,

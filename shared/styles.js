@@ -419,7 +419,7 @@ window.SHARED_STYLES = {
   "note": "A line of the poem too long for its row is split into rows of about equal length, never at the last word that fits; its rows sit tight, and a gap under it marks a real new line. line_height and gap are parts of the writing's size; the puck has less room, so its gap is gap_puck"
  },
  "palette_dots": {
-  "pick_r": [38, 54],
+  "pick_r": [38, 50],
   "y": -0.5889,
   "r": 0.03,
   "on": 0.046,
@@ -515,7 +515,8 @@ window.SHARED_STYLES = {
   "rest": { "bl": 0, "br": 0, "mw": 0.75, "mc": 0.35, "mo": 0 },
   "asleep": { "bl": -0.2, "br": -0.2, "mw": 0.3, "mc": 0.1, "mo": 0.12 },
   "small": { "r": 0.62, "look": [-0.35, 0.35] },
-  "on_light": { "tint": 0.6, "line": 0.1, "line_min": 1.3 },
+  "on_light": { "line": 0.1, "line_min": 1.3 },
+  "white": { "light": 246, "tint": 8 },
   "moods": {
    "hear": { "bl": 0.35, "br": 0.35, "pr": 0.52, "mw": 1, "mc": 0.35, "wave": 0.13 },
    "work": { "px": 0.75, "py": -0.86, "bl": 0.1, "br": 0.5, "mw": 0.5, "mc": -0.1, "mx": 0.45 },
@@ -575,8 +576,8 @@ window.SHARED_STYLES = {
   "note": "The pictures of the signs, lines on a square of 24, as an SVG path; the web app draws them as they are, tools/sign_icons.mjs makes them lines for the devices"
  },
  "sign_at": {
-  "words": [[-0.36, 0.5], [0, 0.5]], "pair": [[-0.47, 0.13], [0.47, 0.13]], "dots": -0.27, "make": [-0.4, 0.2], "play": [0, 0.4], "low": [0, 0.45], "page": [0, 0.48], "send": [0, 0.42], "under_code": [0, 0.6], "record": [[0, 0.36], [0.5, 0.36]],
-  "note": "Where a sign stands on a page that has no rows of signs, in radii of the screen from its middle. words: under a poem or a list of words, another and Copy, the circle that goes on is in the corner beside them; pair: two under a field; dots, make: a new palette's colors, and Another under them; play: the one that plays to Jonemo; page: on the pages to read; under_code: under the watch key's code; record: Play and Save on the page of one recording"
+  "words": [[-0.36, 0.5], [0, 0.5]], "pair": [[-0.47, 0.13], [0.47, 0.13]], "play": [0, 0.4], "low": [0, 0.45], "page": [0, 0.48], "send": [0, 0.42], "under_code": [0, 0.6], "record": [[0, 0.36], [0.5, 0.36]],
+  "note": "Where a sign stands on a page that has no rows of signs, in radii of the screen from its middle. words: under a poem or a list of words, another and Copy, the circle that goes on is in the corner beside them; pair: two under a field; play: the one that plays to Jonemo; page: on the pages to read; under_code: under the watch key's code; record: Play and Save on the page of one recording"
  },
  "signs": { "icon": 25, "line": 1.7, "title_y": -0.81, "title_px": 20, "top": -0.56, "row": 0.35, "across": 3, "x2": 0.8, "x3": 0.49, "wide": 0.72, "under": 0.21, "r": 0.15, "name_y": 0.145, "name_px": 11.5, "switch": [44, 25], "pick_r": 12.5, "step_px": 19, "sign": 1.35, "big": 2.4, "big_y": 41, "gives": 0.28, "off": 0.3, "tap": [0.28, 0.17, 0.05], "spring_ms": 420,
   "note": "What does its one thing right there, beside the circles, which open a screen (shared/menu.js kinds): icon, line: how high one of sign_icons is, and its line on a square of 24; a sign, a switch, a pick or a step, in rows of up to across under the screen's name. title_y, top, row, x2, x3 (from one to the next in a row of two or of three), wide, under (how far below a row the circles stay), r (where a finger counts), name_y: in radii of the screen from its middle; the rest px in a circle of 376; big, big_y: a sign that is to be hit in a hurry, and how far under it its name stands; off: how much of a pick is seen that does nothing just now; sign: how much larger the sign is than in a circle (mode_icon). gives, spring_ms: how much smaller it is under a finger, and how long it takes to spring back"

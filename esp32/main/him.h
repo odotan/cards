@@ -12,6 +12,7 @@ typedef struct { bool brow, lash, nose, mouth; } him_has;   /* what he has on hi
 enum { HIM_TIE = 1, HIM_PHONES = 2, HIM_HAT = 4, HIM_HAIR = 8, HIM_BUDS = 16, HIM_UNDER_HAT = 32, HIM_BESIDE_HAT = 64 };   /* what he wears, by the order of clothes.parts; then what hides his hair and the band under a cap, which him_dress adds by itself */
 typedef struct him_pic him_pic;
 him_pic *him_new(bool quick); void him_free(him_pic *p);     /* NULL without memory. quick: in the fast memory where there is room, for as long as he moves all over the glass; there is too little of it to keep one there */
+lv_color_t eye_white(lv_color_t light);                    /* the white of his eyes on a page with that light color */
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page);   /* empty; ink, page: the two colours of the page he is on */
 /* where the next shapes go: as a canvas, each on top of the ones before */
 void him_push(him_pic *p); void him_pop(him_pic *p);

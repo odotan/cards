@@ -93,11 +93,6 @@ static __attribute__((noinline)) uint16_t new_tone(uint16_t c, int which) {
     uint16_t t = (uint16_t)((int)(o[0] * 31 + 0.5f) << 11 | (int)(o[1] * 63 + 0.5f) << 5 | (int)(o[2] * 31 + 0.5f)); if (!t) t = 1;   /* 0 says not worked out yet: the darkest blue instead */
     return tones[which * 65536 + c] = t;
 }
-uint32_t dome_light(uint32_t rgb, float k) {               /* a colour k of the way to its own light tone */
-    const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, LIT, o); uint32_t c = 0;
-    for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)((in[i] + (o[i] - in[i]) * k) * 255 + 0.5f);
-    return c;
-}
 uint32_t dome_lch(float L, float a, float b) { float o[3]; unlab(L, a, b, o); uint32_t c = 0; for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f); return c; }
 uint32_t dome_deep(uint32_t rgb) {
     const float in[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float o[3]; tone(in, DEEP, o); uint32_t c = 0;

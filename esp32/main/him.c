@@ -49,11 +49,15 @@ him_pic *him_new(bool quick) {
     if (p) him_begin(p, lv_color_white(), lv_color_black());
     return p;
 }
+/* The white of his eyes: one rule for every palette, all but white with a breath of the light color, and none of it where that would look yellow. The web app's is ball() in js/circle-face.js */
+lv_color_t eye_white(lv_color_t light) {
+    const float c[3] = { light.red, light.green, light.blue }, y = .3f * c[0] + .59f * c[1] + .11f * c[2]; float most = 0; for (int i = 0; i < 3; i++) most = LV_MAX(most, fabsf(c[i] - y)); const float z = c[2] < y || most <= 0 ? 0 : LV_MIN(1.0f, STY_FACE_WHITE_TINT / most);
+    #define EYE_C(i) (uint8_t)LV_MIN(255, lrintf(STY_FACE_WHITE + (c[i] - y) * z))
+    return lv_color_make(EYE_C(0), EYE_C(1), EYE_C(2));
+}
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page) {
-    static uint32_t of = 1u << 24, is; p->ops = p->pts = p->depth = 0; p->m = (place){ 1, 0, 0, 1, 0, 0 }; p->alpha = 1; p->any_page = false; p->ink = lv_color_to_u16(ink); p->page = lv_color_to_u16(page);
-    p->day = lv_color_brightness(page) > lv_color_brightness(ink); if (!p->day) { p->ball = p->ink; return; }
-    const uint32_t c = lv_color_to_u32(page) & 0xFFFFFF; if (c != of) { is = dome_light(c, STY_FACE_ON_LIGHT_TINT); of = c; }   /* his eyeballs on a light page, as eyes_look in film.c */
-    p->ball = lv_color_to_u16(lv_color_hex(is));
+    p->ops = p->pts = p->depth = 0; p->m = (place){ 1, 0, 0, 1, 0, 0 }; p->alpha = 1; p->any_page = false; p->ink = lv_color_to_u16(ink); p->page = lv_color_to_u16(page);
+    p->day = lv_color_brightness(page) > lv_color_brightness(ink); p->ball = lv_color_to_u16(eye_white(p->day ? page : ink));
 }
 void him_push(him_pic *p) { if (p->depth < 6) p->saved[p->depth] = p->m; p->depth++; }
 void him_pop(him_pic *p) { if (p->depth > 0 && --p->depth < 6) p->m = p->saved[p->depth]; }

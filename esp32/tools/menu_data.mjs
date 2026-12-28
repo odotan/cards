@@ -22,15 +22,16 @@ o.push(`/* SHA-256 of shared/menu.js: ${sha} */`);
 o.push('#pragma once');
 o.push('#include <stdint.h>');
 o.push('#include <stddef.h>');
-o.push('#include <stdbool.h>');
+o.push('#include <stdbool.h>', '#include "sign_icons.h"');
 o.push(`#define MENU_PAL_N ${puckOrder.length}`);
 o.push(`/* the default palette as the puck keeps it, base first: ${puckOrder.join(', ')} */`);
 o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n)}, ${hex(P.pairs[n][1], n)} }`).join(', ') + ' }');
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
-o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const all = t.pairs || order.map(n => P.pairs[n]), at = puckOrder.map(n => all[order.indexOf(n)]); return `{ ${JSON.stringify(t.name)}, ${t.coin ? q(t.coin) : 'NULL'}, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
+{ const G = P.schemes.map(s => puckOrder.map(n => s[order.indexOf(n)])); o.push('/* what Random on Colors picks from, base first */', `#define MENU_SCHEMES_N ${G.length}`, '#define MENU_SCHEMES { ' + G.map(s => '{ ' + s.map(([a, b]) => `{ ${hex(a, 'a scheme')}, ${hex(b, 'a scheme')} }`).join(', ') + ' }').join(', ') + ' }'); }
+o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const all = t.pairs || order.map(n => P.pairs[n]), at = t.base === 0 ? all : puckOrder.map(n => all[order.indexOf(n)]); return `{ ${JSON.stringify(t.name)}, ${t.coin ? q(t.coin) : 'NULL'}, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; uint8_t sign; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; float cheeks[3]; } menu_screen;');
 const scr = [];
 // The app's Interaction is one page of rows since 1.1.431; until the puck has that page too, it keeps its four circles, each with a page of its own, as they were
@@ -48,12 +49,11 @@ for (const [key, s] of Object.entries(M.screens)) {
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
     if (i.pick && !(i.pick.names.length <= 4 && i.r)) throw new Error('a picker needs up to 4 names and r: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${(i.toggle.short || i.toggle.names).map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}${i.pick.says ? `, .says = { ${i.pick.says.map(q).join(', ')} }` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''} }`; }).join(', ') + ' };');
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${(i.toggle.short || i.toggle.names).map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}${i.pick.says ? `, .says = { ${i.pick.says.map(q).join(', ')} }` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''}${i.sign ? `, .sign = SIGN_${i.sign.toUpperCase()}` : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key}${s.cheeks ? `, { ${s.cheeks.map(v => v.toFixed(3) + 'f').join(', ')} }` : ''} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
 o.push(`#define MENU_SCREENS_N ${scr.length}`);
-o.push(`#define MENU_SUB_PALETTES ${q(M.screens.palettes.sub)}`);
 const B = M.bottom_arc || M.bottom || {};   // The dome is the bottom arc
 const NB = (B.no_back || []).filter(i => (i.on || []).includes('puck'));   // Every other screen has Back
 if (!NB.length || !B.game_popup) throw new Error('no bottom_arc.no_back or game_popup in menu.js');

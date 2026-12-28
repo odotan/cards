@@ -532,9 +532,9 @@ static void show(lv_obj_t *s) {
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; float own[3]; } menu_item;   /* own: at the edge, but round and at a place of its own (shared/menu.js cheeks) */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; float own[3]; uint8_t sign; } menu_item;   /* own: at the edge, but round and at a place of its own (shared/menu.js cheeks) */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
-static bool is_sign(const menu_item *it) { return it->here && (it->on || it->pick_n); }   /* it does its one thing right there: a switch, a pick or a sign, in rows under the page's name with no circle round it (signs.c) */
+static bool is_sign(const menu_item *it) { return it->here && (it->on || it->pick_n || it->sign); }   /* it does its one thing right there: a switch, a pick or a sign, in rows under the page's name with no circle round it (signs.c) */
 static bool in_arc(const menu_item *it) { return row_is_back(it) || (it && it->arc == 1); }   /* it lies in the bottom arc, not among the circles: Back, or on Home Settings (shared/menu.js arc) */
 /* The bottom dome: the wide marble that rises from below at the foot of a screen. It holds a
    button, mostly Back as a left arrow, or a message with no button, as Welcome on Home. */
@@ -3256,7 +3256,7 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
                     out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
                     if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].on = does[j].on; out[n].asks = does[j].asks; out[n].bulb = sc->items[i].bulb; }
                     if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].says = sc->items[i].says; out[n].r = sc->items[i].r; }
-                    out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; if (sc->cheeks[0] > 0 && sc->items[i].edge > 0) { bool second = false; for (int q = 0; q < n; q++) second |= out[q].edge > 0; out[n].own[0] = sc->cheeks[0]; out[n].own[1] = second ? sc->cheeks[1] : -sc->cheeks[1]; out[n].own[2] = sc->cheeks[2]; }
+                    if (sc->items[i].sign) { out[n].here = true; out[n].sign = sc->items[i].sign; } out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; if (sc->cheeks[0] > 0 && sc->items[i].edge > 0) { bool second = false; for (int q = 0; q < n; q++) second |= out[q].edge > 0; out[n].own[0] = sc->cheeks[0]; out[n].own[1] = second ? sc->cheeks[1] : -sc->cheeks[1]; out[n].own[2] = sc->cheeks[2]; }
                     n++;
                 }
                 break;
@@ -3285,8 +3285,7 @@ static lv_obj_t *menu_heading(lv_obj_t *s, const char *title, int y) {   /* ever
 }
 static menu_item menu_back(void (*go)(lv_event_t *)) { return (menu_item){ "Back", go, 0 }; }   /* the dome, as a left arrow */
 static bool mm_taken(uint32_t c) { for (int u = 0; u < mm_nused; u++) if (colour_dist(c, mm_used[u]) < STY_COLOUR_SAME) return true; return false; }
-static bool pal_mostly_default(void) { int same = 0; for (int i = 0; i < MENU_PAL_N && i < pal_n; i++) same += !memcmp(pal_c[i], pal_def[i], sizeof pal_c[i]); return pal_n >= MENU_PAL_N && 2 * same > MENU_PAL_N; }   /* the first palette with a colour of it changed or one more: every other circle and page stays in its own */
-static const uint32_t *mm_place(int ci) { ci %= pal_n; return pal_c[pal_mostly_default() && ci < MENU_PAL_N ? MENU_DEF_PLACE[ci] : ci]; }   /* the app's place, on the puck's palette */
+static const uint32_t *mm_place(int ci) { ci %= pal_n; return pal_c[pal_n >= MENU_PAL_N && ci < MENU_PAL_N ? MENU_DEF_PLACE[ci] : ci]; }   /* the app's place, on the puck's palette: with all its places the base pair comes first here */
 static void mm_look(int ci, bool inv, uint32_t out[2]) {   /* the app's tintBalls (v1.1.395), word for word: the file's look, or the rule in shared/menu.js */
     int n = pal_is_default() ? MENU_PAL_N : pal_n, tries = 0; ci %= n;
 #define LOOK0(c, v) (mm_place(c)[(v) ? 1 : 0])
@@ -3336,7 +3335,7 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
         if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R; coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (is_sign(&items[i]) || in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
         int r = LV_MIN((int)lrintf((m < n ? 40 : MM_SIZE(m, j++)) * grow), STY_MARBLE_MAX_R);   /* None bigger than halfway between I have a wallet and the old Create a wallet */
-        r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? items[i].r : r;
+        r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
 static struct { float x[MM_MAX], y[MM_MAX], r[MM_MAX]; circle_fall fall; words_t head, foot; float eye; } lay;   /* fall: the way the ones inside come down, in radii */
@@ -3383,26 +3382,16 @@ static bool head_room(int n, float w, float h, float air, float *x, float *y) {
 static void foot_wrap(words_t *q, const char *t, int w) {   /* a line under a title, in rows about as long as each other and no wider than w */
     q->font = &lv_font_montserrat_12; snprintf(q->text, sizeof q->text, "%s", t); rows_at o = { .R = 1e6f, .lh = 1, .most = w }; rows_break(q->text, q->text + strlen(q->text), q->font, 0, &o); words_size(q);
 }
-/* Colors and Make one show the palette as small round swatches: under the name, or where it would be */
-static int dots_n, dots_rows; static float dots_x, dots_y; static int mm_dots;   /* mm_dots: set before marble_menu, for that screen alone */
-#define DOTS_D 22
-#define DOTS_GAP 6
-static int dots_wide(int rows) { const int k = (dots_n + rows - 1) / rows; return k * DOTS_D + (k - 1) * DOTS_GAP; }
-static int dots_high(int rows) { return rows * DOTS_D + (rows - 1) * DOTS_GAP; }
 static bool head_fits(int n, const char *title, const char *foot) {
     lay.head.text[0] = lay.foot.text[0] = 0; lay.eye = 0; float x, y;
-    if (!title) {
-        if (!dots_n) return true;
-        for (dots_rows = 1; dots_rows <= 3; dots_rows++) if (head_room(n, dots_wide(dots_rows), dots_high(dots_rows), .05f * LCD_R, &dots_x, &dots_y)) return true;
-        return false;
-    }
+    if (!title) return true;
     static const lv_font_t *const step[] = { &lv_font_montserrat_28, &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14 }; static EXT_RAM_BSS_ATTR char way[24][64]; const int ways = words_breaks(title, way, 24);
     for (int f = 0; f < 4; f++) for (int w = 0; w < LV_MIN(ways, 4); w++) {
         words_t t = { .font = step[f] }; memcpy(t.text, way[w], sizeof way[w]); words_size(&t); words_t u = { 0 }; static const int wrap[3] = { 230, 160, 120 };
-        for (int k = 0; k < (foot ? 3 : 1); k++) for (int d = dots_n ? 1 : 0; d <= (dots_n ? 3 : 0); d++) {
+        for (int k = 0; k < (foot ? 3 : 1); k++) {
             if (foot) foot_wrap(&u, foot, wrap[k]);
-            const float W = LV_MAX(LV_MAX(t.w, u.w), d ? dots_wide(d) : 0), more = d ? 8 + dots_high(d) : 0, H = t.h * .86f + (foot ? 4 + u.h : 0) + more; if (!head_room(n, W, H, .05f * LCD_R, &x, &y)) continue;
-            t.x = u.x = dots_x = x; t.y = y - H / 2 + t.h * .43f; u.y = y + H / 2 - more - u.h / 2; dots_y = y + H / 2 - dots_high(d ? d : 1) / 2.0f; dots_rows = d; lay.head = t; if (foot) lay.foot = u; return true;
+            const float W = LV_MAX(t.w, u.w), H = t.h * .86f + (foot ? 4 + u.h : 0); if (!head_room(n, W, H, .05f * LCD_R, &x, &y)) continue;
+            t.x = u.x = x; t.y = y - H / 2 + t.h * .43f; u.y = y + H / 2 - u.h / 2; lay.head = t; if (foot) lay.foot = u; return true;
         }
     }
     return false;
@@ -3419,7 +3408,7 @@ static int map_circles(const menu_item *items, int n, const float *r, float smal
     int m = 0; memset(c, 0, MM_MAX * sizeof *c);
     for (int i = 0; i < n; i++) {
         if (in_arc(&items[i]) || is_sign(&items[i])) continue;
-        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, items[i].r ? items[i].r : LV_MAX(mm_least(&items[i]), items[i].icon ? 20 : 24)) / LCD_R; at[m++] = i;
+        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, LV_MAX(mm_least(&items[i]), items[i].r ? items[i].r * .85f : items[i].icon ? 20 : 24)) / LCD_R; at[m++] = i;
     }
     return m;
 }
@@ -3433,7 +3422,7 @@ static int sign_rows(const menu_item *items, int n, float *low) {
     *low = STY_SIGNS_TOP + (rows - 1) * STY_SIGNS_ROW + STY_SIGNS_UNDER + (tall ? .09f : 0); return all;
 }
 static bool sign_fits(int n, const char *title, int signs, float low) {   /* do the circles leave the signs alone? */
-    lay.head = lay.foot = (words_t){ 0 }; lay.eye = 0; dots_rows = 0; if (title) { words_t *const t = &lay.head; snprintf(t->text, sizeof t->text, "%s", title); t->font = &lv_font_montserrat_20; words_size(t); t->x = LCD_R; t->y = LCD_R + STY_SIGNS_TITLE_Y * LCD_R; }
+    lay.head = lay.foot = (words_t){ 0 }; lay.eye = 0; if (title) { words_t *const t = &lay.head; snprintf(t->text, sizeof t->text, "%s", title); t->font = &lv_font_montserrat_20; words_size(t); t->x = LCD_R; t->y = LCD_R + STY_SIGNS_TITLE_Y * LCD_R; }
     const float wide = signs > 1 ? STY_SIGNS_WIDE : STY_SIGNS_WIDE / 2;
     for (int i = 0; i < n; i++) if (lay.r[i] > 0) { const float x = lay.x[i] / LCD_R - 1, y = lay.y[i] / LCD_R - 1, r = lay.r[i] / LCD_R; if (y - r <= low - .01f && y <= 1 && hypotf(LV_MAX(0.0f, fabsf(x) - wide), LV_MAX(0.0f, y - low)) <= r) return false; }
     return true;
@@ -3601,7 +3590,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
             if (items == home_items_now()) smi_make(s);
         }
     if (!arc.o) pull_on(s);
-    const bool eyes = items == home_items_now(); mm_title = title; mm_foot = foot; dots_n = mm_dots; mm_dots = 0;
+    const bool eyes = items == home_items_now(); mm_title = title; mm_foot = foot;
     if (own_place) { memset(&lay.head, 0, sizeof lay.head); lay.foot.text[0] = 0; lay.eye = 0; memset(&lay.fall, 0, sizeof lay.fall); lay.x[0] = STY_ADR_KEY_X; lay.y[0] = STY_ADR_KEY_Y; lay.r[0] = items[0].r; }
     else map_lay(items, n, title, foot, eyes);
     head_scr = s; head_l = foot_l = NULL;
@@ -3617,7 +3606,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
             mm[i] = (mm_ball){ .b = arc.o, .r = DOME_R, .home = true, .in = true, .bg = lv_color_to_u32(arc.to.bg) & 0xFFFFFF, .ink = lv_color_to_u32(arc.to.ink) & 0xFFFFFF }; arc_mid(0, &mm[i].sx, &mm[i].sy); mm[i].x = mm[i].gx = mm[i].sx; mm[i].y = mm[i].gy = mm[i].sy; continue;
         }
         if (is_sign(&items[i])) {
-            const menu_item *it = &items[i]; const sign_what w = { it->label, set_caps != 0, it->on, it->at, it->pick, it->pick_n, it->says }; const lv_color_t ink = LIGHT, paper = NAVY;
+            const menu_item *it = &items[i]; const sign_what w = { it->label, set_caps != 0, it->on, it->at, it->pick, it->pick_n, it->says, (sign_icon)it->sign }; const lv_color_t ink = LIGHT, paper = NAVY;
             lv_obj_t *b = sign_make(s, &w, lay.x[i], lay.y[i], ink, paper, it->bulb); for (int k = 0; k < 4; k++) lv_obj_add_event_cb(b, mm_touch, pull_when[k], (void *)it); if (it->bulb) sign_image(b, it->on(), ink);
             mm[i] = (mm_ball){ .b = b, .home = true, .sign = true, .in = true, .bg = mm_cur_bg, .ink = mm_cur_ink, .x = -9999, .y = -9999, .sx = -9999, .sy = -9999, .gx = -9999, .gy = -9999 }; continue;
         }
@@ -4742,8 +4731,6 @@ static void pal_save(void) {
     setting_save_int("paln", pal_n);
     for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); setting_save_int(k, (int)pal_c[i][0]); snprintf(k, sizeof k, "pl%d", 2 * i + 1); setting_save_int(k, (int)pal_c[i][1]); }
 }
-static void pal_hold(void) { memcpy(pal_keep, pal_c, sizeof pal_c); pal_keep_n = pal_n; }
-static void pal_restore(void) { memcpy(pal_c, pal_keep, sizeof pal_c); pal_n = pal_keep_n; }
 static uint32_t hex_of(lv_color_t c) { return ((uint32_t)c.red << 16) | ((uint32_t)c.green << 8) | c.blue; }
 static void pal_pair_from_hue(int i, int hue) {          /* a soft light colour and a deep ink of the same hue */
     pal_c[i][0] = hex_of(lv_color_hsv_to_rgb((uint16_t)hue, 18, 92));
@@ -4770,19 +4757,7 @@ static void pal_end(void) {                               /* after */
 }
 static void screen_advanced(lv_event_t *e);
 static void settings_back(lv_event_t *e);
-static void pal_dots(lv_obj_t *s) {                          /* the whole palette in small round swatches, where the circles leave room for them */
-    const int per = (pal_n + dots_rows - 1) / LV_MAX(1, dots_rows);
-    for (int i = 0; i < pal_n; i++) {
-        const int row = i / per, in = LV_MIN(per, pal_n - row * per), w = in * DOTS_D + (in - 1) * DOTS_GAP;
-        lv_obj_t *o = lv_obj_create(s);
-        lv_obj_remove_style_all(o);
-        lv_obj_set_size(o, DOTS_D, DOTS_D); lv_obj_set_pos(o, (int)dots_x - w / 2 + (i % per) * (DOTS_D + DOTS_GAP), (int)dots_y - dots_high(dots_rows) / 2 + row * (DOTS_D + DOTS_GAP));
-        lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_color(o, lv_color_hex(PAL(i, 0)), 0); lv_obj_set_style_bg_grad_color(o, lv_color_hex(PAL(i, 1)), 0); lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_HOR, 0); lv_obj_set_style_bg_main_stop(o, 126, 0); lv_obj_set_style_bg_grad_stop(o, 129, 0);   /* half of it each colour of the pair */
-        lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_flag(o, FADES);
-    }
-}
-static void screen_palettes(lv_event_t *e); static void mine_open(lv_event_t *e); static void make_new(lv_event_t *e);
+static void screen_palettes(lv_event_t *e); static void mine_open(lv_event_t *e);
 static int pal_on(void) {                                 /* which ready palette is on now, -1 for one of his own */
     if (pal_is_default()) return 0;
     for (int i = 0; i < N_PRESETS; i++) if (pal_n == PRESETS[i].n && !memcmp(pal_c, PRESETS[i].c, (size_t)pal_n * sizeof pal_c[0])) return i;
@@ -4794,35 +4769,23 @@ static void pal_pick(lv_event_t *e) {                       /* Put it on and sta
     pal_begin(); pal_n = p->n; memcpy(pal_c, p->c, sizeof pal_c); pal_save(); pal_end();
     screen_palettes(NULL);                                /* the same screen in the new colours, the marbles where they were */
 }
+/* Random: another of the schemes (shared/menu.js palette.schemes), with another of its colors as the base one and the rest in another order, so that nearly every tap is new. anyScheme in js/circle.js */
+static void pal_random(lv_event_t *e) {
+    static const uint32_t all[MENU_SCHEMES_N][MENU_PAL_N][2] = MENU_SCHEMES; static int last = -1; int k; do k = (int)(esp_random() % MENU_SCHEMES_N); while (k == last); last = k;
+    scr_bg = mm_cur_bg; scr_ink = mm_cur_ink; pal_begin(); pal_n = MENU_PAL_N; memcpy(pal_c, all[k], sizeof all[k]);
+    for (int i = MENU_PAL_N - 1; i > 0; i--) { const int j = (int)(esp_random() % (uint32_t)(i + 1)); uint32_t t[2]; memcpy(t, pal_c[i], sizeof t); memcpy(pal_c[i], pal_c[j], sizeof t); memcpy(pal_c[j], t, sizeof t); }
+    pal_save(); pal_end(); click_play(); screen_palettes(NULL);
+}
 static void screen_palettes(lv_event_t *e) {
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; static const menu_do does[] = { { "make", make_new, 0 }, { "mine", mine_open, 0 } }; static const uint8_t big[2] = STY_PALETTE_R; const int on = pal_on(); int coin[N_PRESETS];
+    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; static const menu_do does[] = { { "random", pal_random, 0 }, { "mine", mine_open, 0 } }; static const uint8_t big[2] = STY_PALETTE_R; const int on = pal_on(); int coin[N_PRESETS];
     for (int i = 0; i < N_PRESETS; i++) {                   /* one named after a coin looks as the coin does, its logo alone; Jonemo's is in its own base pair. The one that is on is bigger */
         coin[i] = -1; for (int c = 0; PRESETS[i].coin && c < AC_COUNT; c++) if (!strcmp(APP_COINS[c].id, PRESETS[i].coin)) coin[i] = c; const int c = coin[i];
         it[i] = (menu_item){ c < 0 ? PRESETS[i].name : "", pal_pick, i, c < 0 ? NULL : COIN_LOGO[c], c < 0 ? PRESETS[i].c[0][set_light] : COIN_FILL[c], c < 0 ? PRESETS[i].c[0][!set_light] : COIN_INK[c], .r = big[i == on] };
     }
-    int n = menu_from("palettes", does, 2, it + N_PRESETS, MM_MAX - N_PRESETS - 1) + N_PRESETS; for (int i = N_PRESETS; i < n; i++) it[i].r = big[0] + 6; it[n++] = menu_back(up_or_home(settings_back));
+    int n = menu_from("palettes", does, 2, it + N_PRESETS, MM_MAX - N_PRESETS - 1) + N_PRESETS; for (int i = N_PRESETS; i < n; i++) it[i].r = big[0] + 4; it[n++] = menu_back(up_or_home(settings_back));
     lv_obj_t *s = new_screen();
-    marble_menu(s, PAGE_PALETTES, it, n, MENU_SUB_PALETTES);
+    marble_menu(s, PAGE_PALETTES, it, n, NULL);
     for (int i = 0; i < N_PRESETS; i++) if (coin[i] >= 0) mm_dress_coin(&it[i], i, coin[i], false);
-    show(s);
-}
-/* Make one: a starting colour and the others spread round the colour wheel from it, all soft, each with its ink. */
-static int pal_hue;
-static void pal_make(void) {
-    pal_n = 7;
-    for (int i = 0; i < pal_n; i++) pal_pair_from_hue(i, (pal_hue + i * 137) % 360);   /* the golden angle: neighbours never alike */
-}
-static void screen_make_pal(lv_event_t *e);
-static void make_keep(lv_event_t *e) { pal_save(); screen_palettes(NULL); }
-static void make_another(lv_event_t *e) { if (mm_cur_bg) { scr_bg = mm_cur_bg; scr_ink = mm_cur_ink; } pal_hue = (pal_hue + 47) % 360; pal_begin(); pal_make(); pal_end(); screen_make_pal(NULL); }
-static void make_new(lv_event_t *e) { pal_hold(); pal_hue = (int)(lv_tick_get() % 360); pal_begin(); pal_make(); pal_end(); screen_make_pal(NULL); }   /* from the menu: a new starting colour; Back puts the old palette on again */
-static void make_back(lv_event_t *e) { pal_begin(); pal_restore(); pal_end(); screen_palettes(NULL); }
-static void screen_make_pal(lv_event_t *e) {
-    static const float at[2] = STY_SIGN_AT_MAKE; int cx, cy; lv_obj_t *s = new_screen(), *t = text(s, PAGE_MAKE, &lv_font_montserrat_20, 220), *u = text(s, "Seven colors spread round the wheel from one", &lv_font_montserrat_14, 240);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 58); lv_obj_set_style_text_color(u, SOFT, 0); lv_obj_align(u, LV_ALIGN_TOP_MID, 0, 86);
-    dots_n = pal_n; dots_rows = 1; dots_x = LCD_R; dots_y = LCD_R + STY_SIGN_AT_DOTS * LCD_R + 8; pal_dots(s);
-    act_sign(s, "Another", SIGN_AGAIN, make_another, LCD_R + at[0] * LCD_R, LCD_R + at[1] * LCD_R, 0); add_back(s, make_back);
-    arc_corner(STY_POEM_USE_R + 4, true, &cx, &cy); lv_obj_t *b = small_round(s, "Keep it", make_keep, 0, cx, cy, STY_POEM_USE_R + 4); lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
     show(s);
 }
 /* My colours: each colour in turn, big in the middle; tap a colour on the rim to change it. */
@@ -7551,7 +7514,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { upd_home, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
 #endif
         { angle_done, PAGE_SETTINGS }, { screen_interaction, PAGE_INTERACTION },
-        { make_back, PAGE_PALETTES }, { myc_done, PAGE_PALETTES }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
+        { myc_done, PAGE_PALETTES }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif

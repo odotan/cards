@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.494",
+   "board": "big",
+   "file": "jonemo-big-v1.1.494.bin",
+   "sha256": "89c7b6ff4703e58f51628682e8171d4dead9d38603b0c83421c74187aef6be17",
+   "date": "2026-12-28",
+   "what": "The colors of 1.1.480 are back, white eyes in every palette, the old palettes, Random and Make your own"
+ },
+ {
    "version": "1.1.493",
    "board": "big",
    "file": "jonemo-big-v1.1.493.bin",

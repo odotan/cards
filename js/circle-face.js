@@ -25,10 +25,11 @@ window.CIRCLE_FACE = api => {
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that all of him fits. worn: he wears his things here, on the Face page, where he has more room
   function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b)); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
-  /* His eyes are never flipped: the light one of the page's two colours is the ball, the dark one
-     the pupil. On a light page the ball is a lighter tint of the page, never white, with a line round it in the ink that stops where the lid is */
+  /* His eyes are never flipped: the ball is white, the pupil is the dark one of the page's two colors, and on a light page a line in that ink goes round the ball and stops where the lid is.
+     White is one rule for every palette (shared/styles.js face.white, main/him.c eye_white): all but white, with a breath of the light color, and none of it where that would look yellow */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
-  const balls = new Map(), ball = page => { let b = balls.get(page); if (!b) { const v = parseInt(page.slice(1), 16), c = [v >> 16, v >> 8 & 255, v & 255], t = window.CIRCLE_DOME.tone(c, true); if (balls.size > 60) balls.clear(); balls.set(page, b = '#' + c.map((q, i) => Math.round(mx(q, t[i], F.on_light.tint)).toString(16).padStart(2, '0')).join('')); } return b; };
+  const balls = new Map(), ball = own => { let b = balls.get(own); if (!b) { const v = parseInt(own.slice(1), 16), c = [v >> 16, v >> 8 & 255, v & 255], y = light(own), d = c.map(q => q - y), most = Math.max(...d.map(Math.abs)), z = d[2] < 0 || !most ? 0 : Math.min(1, F.white.tint / most);
+    if (balls.size > 60) balls.clear(); balls.set(own, b = '#' + d.map(q => Math.min(255, Math.round(F.white.light + q * z)).toString(16).padStart(2, '0')).join('')); } return b; };
   /* His lashes, as asked. A lash is a round brush along a
      curve, in radii of an eye (shared/styles.js face.lash). It grows from the lid's edge, so it goes down with it */
   const curve = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, v = 1 - t; return [0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t); });
@@ -55,7 +56,7 @@ window.CIRCLE_FACE = api => {
   /* cx, cy: between the eyes; e: an eye's radius; ink: the page's ink, dark: the page's own colour; back: the page's own fill there, for the lids and for the thin
      line that keeps his edge in sight over a marble of a like colour */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
-    x.save(); x.lineCap = x.lineJoin = 'round'; const day = light(dark) > light(ink), eye = day ? ball(dark) : ink, pupil = day ? ink : dark;
+    x.save(); x.lineCap = x.lineJoin = 'round'; const day = light(dark) > light(ink), eye = ball(day ? dark : ink), pupil = day ? ink : dark;
     const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path) => { x.beginPath(); path(); x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); };
     const alone = back && api.edge !== false && !h.brow && !h.lash && !h.nose && !h.mouth && !wears().length;   // only his eyes: a thin line in the page's colour keeps their edge in sight over a circle. With more of him on there is no dark edge round any part
     for (const u of [-1, 1]) {

@@ -3,6 +3,15 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.494 (2026-12-28)
+
+The colors of 1.1.480 are back, as in the web app: they come from the same shared/menu.js and shared/styles.js.
+
+- **The circles take light and dark in turn again**, and so do the pages they open.
+- **The whites of his eyes are white, or almost**, whatever the palette: eye_white in main/him.c, for his pictures and for his eyes on every screen.
+- **Colors**: Nord, Catppuccin, Solarized and Dracula are back. Random puts on another scheme with every tap. Make your own is every color of the palette, to change one by one. Make a palette is gone.
+- **The circles on Colors leave the sign and its name free**, and a name of one long word is no longer cut in two.
+
 ## v1.1.493 (2026-12-28)
 
 A circle opens a screen of Jonemo's own, which you come back from. What acts where you are is a sign, as in the web app.

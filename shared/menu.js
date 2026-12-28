@@ -55,8 +55,34 @@ window.SHARED_MENU = {
     "#2E3642"
    ]
   },
+  "schemes": [
+    [["#B9E4DC", "#0C312C"], ["#E8D8B2", "#342809"], ["#C5DEE9", "#162E37"], ["#F7D1B5", "#3E230C"], ["#D9DDB6", "#2A2D0D"], ["#C1E3CD", "#163022"], ["#FDCCC2", "#411F19"], ["#FFC9D0", "#441A23"], ["#D4D8ED", "#26283B"]],
+    [["#B6E2F0", "#072F3A"], ["#EFD5AB", "#392600"], ["#C7DDEB", "#182D39"], ["#FACFB2", "#422004"], ["#DEDCAD", "#2F2B00"], ["#B4E4E2", "#043130"], ["#FECBC2", "#451C15"], ["#D4D7EF", "#27283B"], ["#CCD8FB", "#212941"]],
+    [["#EAD1DA", "#38232B"], ["#C9DCEC", "#1B2C3A"], ["#E0D4E8", "#302536"], ["#F3D0CD", "#3B2322"], ["#C3E0DF", "#12302F"], ["#E6D6C4", "#352716"], ["#CFDECC", "#202F1E"], ["#BBE0F1", "#102E3A"], ["#ECD2D3", "#3A2325"]],
+    [["#F0D4B7", "#39250F"], ["#E0D9C0", "#302A15"], ["#D3DDC9", "#242E1B"], ["#DFD8CF", "#2E2922"], ["#FECCC1", "#411F18"], ["#C4E1D6", "#173028"], ["#DCDDB1", "#2C2C07"], ["#F8CDCE", "#3E2022"], ["#C6E2C6", "#1B301C"]],
+    [["#FECAC7", "#451B1B"], ["#D3DCD0", "#262C23"], ["#CDDAEE", "#1F2B3B"], ["#C3E0E1", "#122F31"], ["#FDCEB6", "#431E09"], ["#FCC9DA", "#421B2B"], ["#F1D4B0", "#3A2506"], ["#DFD4E9", "#2F2537"], ["#F2CBEC", "#3C1D39"]],
+    [["#D7DCC6", "#282D18"], ["#C7E0D6", "#173027"], ["#ECD5BF", "#372616"], ["#DFD7D3", "#2F2926"], ["#F2CFD1", "#3A2325"], ["#C5DEE8", "#152E37"], ["#E9D2DE", "#37232E"], ["#D2DBDF", "#252B2E"], ["#DBD4F1", "#2C263A"]],
+    [["#B8DFFE", "#0D2D43"], ["#AFE3F3", "#00303B"], ["#C8D9FE", "#1C2948"], ["#BFE0E7", "#132F34"], ["#D9D3FD", "#2A2542"], ["#B1E5E3", "#003231"], ["#CEDAEE", "#212A3C"], ["#E7D0EF", "#332339"], ["#B5E6D2", "#053225"]],
+    [["#EBD4C8", "#38251A"], ["#DCD6E5", "#2C2833"], ["#ECD1D6", "#392327"], ["#DDDAC4", "#2E2B16"], ["#CBDBED", "#1D2B3B"], ["#CBDFD0", "#1C2F22"], ["#C3E0E1", "#122F31"], ["#BCE0EE", "#112E38"], ["#CBDBED", "#1D2B3B"]],
+    [["#C5E0D6", "#163028"], ["#E0D9C3", "#302A15"], ["#C0DFEA", "#142E36"], ["#F4D3AD", "#3D2400"], ["#FECCBB", "#441D10"], ["#E4DAAB", "#332A00"], ["#FECACE", "#451B20"], ["#D3D8EE", "#25293C"], ["#D1E0B3", "#242F04"]],
+    [["#FDC9D7", "#431B28"], ["#E2D0FB", "#312144"], ["#D3D5FF", "#262549"], ["#B2E2F3", "#022F3C"], ["#FECBC4", "#451B18"], ["#F1CBED", "#3C1D39"], ["#C0DDF9", "#162C40"], ["#AFE5E5", "#003132"], ["#FBCFB4", "#421F06"]],
+    [["#E3D4E1", "#312630"], ["#ECD2CD", "#3A241F"], ["#D6D7ED", "#27283B"], ["#E3D8C3", "#332815"], ["#C5DEE8", "#152E37"], ["#D3DDC9", "#252E1B"], ["#C6E0D8", "#163029"], ["#D4DDC8", "#262D1A"], ["#E3D8C3", "#332815"]],
+    [["#DCD9CF", "#2C2A22"], ["#C4E0DC", "#13302D"], ["#CCDFCF", "#1D2F21"], ["#E7D6C5", "#362717"], ["#C1DFEA", "#142E36"], ["#ECD2D3", "#3A2324"], ["#CFD9EE", "#222A3C"], ["#E3D3E5", "#332434"], ["#CCDBED", "#1D2B3B"]],
+    [["#D5D7ED", "#26283B"], ["#D5DADC", "#272B2C"], ["#FECBC6", "#451B1A"], ["#FCCEB6", "#431F09"], ["#C7DDEB", "#182D39"], ["#FCC9DA", "#431B2B"], ["#E5D2E2", "#342432"], ["#F0D4B0", "#392607"], ["#C6E0D7", "#163028"]],
+    [["#DDDAC4", "#2E2A16"], ["#FECCBE", "#411F16"], ["#D4D8ED", "#26283B"], ["#C8E0D3", "#193025"], ["#F7D1B2", "#3E2309"], ["#FECAD0", "#411D24"], ["#EED3C3", "#382519"], ["#EAD7AC", "#362802"], ["#C4DFE5", "#132F35"]],
+    [["#EDD6AB", "#382700"], ["#FECCBB", "#441D10"], ["#DCD2FE", "#2D2246"], ["#FFC9D1", "#441A24"], ["#C4DBFE", "#162A4A"], ["#DCDDAE", "#2D2C00"], ["#EDCCF2", "#391E3D"], ["#F7CAE5", "#3F1C33"], ["#B4E0FA", "#062E41"]],
+    [["#D9DAD6", "#2A2A27"], ["#CEDFCD", "#202F1F"], ["#CFDAEE", "#212A3C"], ["#E0D9C3", "#302A15"], ["#DDD5EA", "#2D2639"], ["#C3DFE1", "#122F31"], ["#E7D2E0", "#362330"], ["#ECD3CA", "#39241D"], ["#E3D8C3", "#332815"]],
+    [["#FECAC7", "#451B1B"], ["#FACFB2", "#422003"], ["#F6CBDF", "#3D1F2E"], ["#C4DEE7", "#142E36"], ["#EED6AB", "#382700"], ["#ECCEEE", "#362139"], ["#EAD6BC", "#352714"], ["#DDDDAE", "#2E2C00"], ["#D2D8EE", "#24293C"]],
+    [["#F6D2AE", "#3F2200"], ["#C4E0DE", "#13302E"], ["#B1E5DE", "#00322E"], ["#E8D9AB", "#352900"], ["#B0E4EE", "#013038"], ["#FDCDBC", "#412014"], ["#F0D2C4", "#39241A"], ["#BBE5CC", "#0F3221"], ["#D5DFB1", "#282E01"]],
+    [["#FECBC3", "#441D17"], ["#E2D8C3", "#322915"], ["#C8DCEB", "#192D3A"], ["#F0D3C1", "#392518"], ["#FEC9D4", "#421C27"], ["#D0DECB", "#222E1D"], ["#D7D6EE", "#29273B"], ["#F5CAE8", "#3D1D35"], ["#C1E1DC", "#13302C"]],
+    [["#D5DFB8", "#272D0F"], ["#C6E3C0", "#1B3017"], ["#C4DCF2", "#1A2C3B"], ["#BBE4D6", "#0F3128"], ["#B6E3E4", "#073132"], ["#E5D9B2", "#322909"], ["#D0D7F9", "#242840"], ["#E7D6C5", "#362717"], ["#B0E3F2", "#00303B"]]
+  ],
   "sets": [
     { "name": "Jonemo" },
+    { "name": "Nord", "base": 0, "pairs": [["#D8DEE9", "#2E3440"], ["#88C0D0", "#2E3440"], ["#A3BE8C", "#2E3440"], ["#EBCB8B", "#2E3440"], ["#D08770", "#2E3440"], ["#B48EAD", "#2E3440"], ["#81A1C1", "#2E3440"]] },
+    { "name": "Catppuccin", "base": 0, "pairs": [["#B4BEFE", "#1E1E2E"], ["#89DCEB", "#1E1E2E"], ["#F5C2E7", "#1E1E2E"], ["#A6E3A1", "#1E1E2E"], ["#F9E2AF", "#1E1E2E"], ["#FAB387", "#1E1E2E"], ["#CBA6F7", "#1E1E2E"]] },
+    { "name": "Solarized", "base": 0, "pairs": [["#EEE8D5", "#002B36"], ["#2AA198", "#FDF6E3"], ["#268BD2", "#FDF6E3"], ["#859900", "#FDF6E3"], ["#B58900", "#FDF6E3"], ["#CB4B16", "#FDF6E3"], ["#6C71C4", "#FDF6E3"]] },
+    { "name": "Dracula", "base": 0, "pairs": [["#BD93F9", "#282A36"], ["#8BE9FD", "#282A36"], ["#FF79C6", "#282A36"], ["#50FA7B", "#282A36"], ["#F1FA8C", "#282A36"], ["#FFB86C", "#282A36"], ["#FF5555", "#282A36"]] },
     { "name": "Bitcoin", "coin": "btc", "from": "Gruvbox", "pairs": [["#8EC07C", "#273920"], ["#FB5F4D", "#2A0F0C"], ["#F7931A", "#32210F"], ["#D3869B", "#361921"], ["#B8BB26", "#363711"], ["#FABD2F", "#514018"], ["#83A598", "#1D2522"], ["#EBDBB2", "#5A4A20"], ["#D5C4A1", "#4D4129"]] },
     { "name": "Ethereum", "coin": "eth", "from": "Dracula", "pairs": [["#8BE9FD", "#1C535F"], ["#FF79C6", "#4F1737"], ["#BD93F9", "#282A36"], ["#FF6E6E", "#411313"], ["#50FA7B", "#1A5B2B"], ["#F1FA8C", "#595F1C"], ["#9AA8E0", "#222C54"], ["#D9D9D2", "#414139"], ["#FFB86C", "#5B3C1A"]] },
     { "name": "Solana", "coin": "sol", "from": "Catppuccin", "pairs": [["#94E2D5", "#1F544B"], ["#F5C2E7", "#5F1C4C"], ["#CBA6F7", "#1E1E2E"], ["#B4BEFE", "#1C255F"], ["#A6E3A1", "#255421"], ["#F9E2AF", "#5F4A1C"], ["#89B4FA", "#1B345D"], ["#F38BA8", "#551929"], ["#FAB387", "#5F351C"]] },
@@ -64,7 +90,7 @@ window.SHARED_MENU = {
     { "name": "Dogecoin", "coin": "doge", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
     { "name": "Stellar", "coin": "xlm", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
   ],
-  "sets_note": "Settings > Colors. Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
+  "sets_note": "Settings > Colors. Jonemo is the default one, in pairs. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names; their base pair is the first. The coins' have their colors from the open scheme named in from, and the third pair is the base one, as in schemes: what Random picks from, well-known palettes of coolors.co, nine pairs each",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -196,7 +222,6 @@ window.SHARED_MENU = {
    "watch_key": "Watch key",
    "face": "Face",
    "palettes": "Colors",
-   "make": "Make a palette",
    "mycol": "My colors",
    "globe": "Color globe",
    "swaps": "Trays",
@@ -262,7 +287,7 @@ window.SHARED_MENU = {
      "id": "create",
      "label": "Create a wallet",
      "look": [
-      "Burgundy",
+      "Glacier",
       false
      ],
      "r": 82,
@@ -277,7 +302,7 @@ window.SHARED_MENU = {
      "label": "I have a wallet",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 72,
      "on": [
@@ -310,7 +335,7 @@ window.SHARED_MENU = {
      "id": "wallet",
      "label": "Your wallet",
      "look": [
-      "Burgundy",
+      "Glacier",
       false
      ],
      "r": 88,
@@ -324,7 +349,7 @@ window.SHARED_MENU = {
      "label": "Addresses",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 72,
      "on": [
@@ -368,7 +393,7 @@ window.SHARED_MENU = {
      "label": "Your words",
      "look": [
       "Lavender",
-      true
+      false
      ],
      "r": 62,
      "on": [
@@ -381,7 +406,7 @@ window.SHARED_MENU = {
      "label": "Watch key",
      "look": [
       "Sage",
-      true
+      false
      ],
      "r": 54,
      "on": [
@@ -432,7 +457,7 @@ window.SHARED_MENU = {
      "label": "Showing",
      "look": [
       "Silver",
-      true
+      false
      ],
      "r": 48,
      "on": [
@@ -517,7 +542,7 @@ window.SHARED_MENU = {
      "label": "Copy",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 21,
      "on": [
@@ -531,7 +556,7 @@ window.SHARED_MENU = {
      "label": "Share",
      "look": [
       "Sage",
-      true
+      false
      ],
      "r": 21,
      "on": [
@@ -544,7 +569,7 @@ window.SHARED_MENU = {
      "label": "Private key",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 21,
      "on": [
@@ -563,7 +588,7 @@ window.SHARED_MENU = {
      "id": "sign",
      "label": "Sign a payment",
      "look": [
-      "Burgundy",
+      "Glacier",
       false
      ],
      "on": [
@@ -576,7 +601,7 @@ window.SHARED_MENU = {
      "label": "Watch key",
      "look": [
       "Sage",
-      true
+      false
      ],
      "on": [
       "puck"
@@ -588,7 +613,7 @@ window.SHARED_MENU = {
      "label": "Addresses",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "on": [
       "puck"
@@ -599,8 +624,8 @@ window.SHARED_MENU = {
      "id": "wipe",
      "label": "Wipe Jonemo",
      "look": [
-      "Silver",
-      true
+      "Burgundy",
+      false
      ],
      "on": [
       "puck"
@@ -651,7 +676,7 @@ window.SHARED_MENU = {
      "label": "Invert colors",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 46,
      "on": [
@@ -673,7 +698,7 @@ window.SHARED_MENU = {
      "label": "Guide",
      "look": [
       "Indigo",
-      true
+      false
      ],
      "r": 50,
      "on": [
@@ -694,7 +719,7 @@ window.SHARED_MENU = {
      "label": "Colors",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 64,
      "on": [
@@ -731,7 +756,7 @@ window.SHARED_MENU = {
      "label": "Sound",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 52,
      "on": [
@@ -743,7 +768,7 @@ window.SHARED_MENU = {
      "id": "security",
      "label": "Security",
      "look": [
-      "Starlight",
+      "Silver",
       true
      ],
      "r": 50,
@@ -767,8 +792,8 @@ window.SHARED_MENU = {
      "id": "extras",
      "label": "Extras",
      "look": [
-      "Burgundy",
-      false
+      "Starlight",
+      true
      ],
      "r": 50,
      "on": [
@@ -1013,7 +1038,7 @@ window.SHARED_MENU = {
      "label": "Reset everything",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 60,
      "on": [
@@ -1087,7 +1112,7 @@ window.SHARED_MENU = {
      "label": "Set up again",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "on": [
       "puck"
@@ -1196,7 +1221,7 @@ window.SHARED_MENU = {
      "label": "Phrase or seed?",
      "look": [
       "Starlight",
-      true
+      false
      ],
      "r": 62,
      "on": [
@@ -1208,8 +1233,8 @@ window.SHARED_MENU = {
      "id": "verify",
      "label": "Verify it",
      "look": [
-      "Glacier",
-      true
+      "Deep Blue",
+      false
      ],
      "r": 54,
      "on": [
@@ -1266,7 +1291,7 @@ window.SHARED_MENU = {
      "label": "Wi-Fi",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 52,
      "on": [
@@ -1303,17 +1328,18 @@ window.SHARED_MENU = {
   },
   "palettes": {
    "title": "COLORS",
-   "sub": "Tap one to try it. Back keeps the one on now",
-   "about": "Settings > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Then these",
+   "about": "Settings > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
    "items": [
     {
-     "id": "make",
-     "label": "Make a palette",
+     "id": "random",
+     "kind": "sign",
+     "label": "Random",
+     "sign": "again",
      "look": [
       "Glacier",
-      true
+      false
      ],
-     "r": 46,
+     "r": 40,
      "on": [
       "web",
       "puck"
@@ -1321,7 +1347,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "mine",
-     "label": "My colors",
+     "label": "Make your own",
      "look": [
       "Burgundy",
       true
@@ -1343,7 +1369,7 @@ window.SHARED_MENU = {
      "label": "Capitals",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 54,
      "on": [
@@ -1395,7 +1421,7 @@ window.SHARED_MENU = {
      "id": "screensaver",
      "label": "Screensaver",
      "look": [
-      "Silver",
+      "Glacier",
       true
      ],
      "r": 46,
@@ -1409,7 +1435,7 @@ window.SHARED_MENU = {
      "label": "Edge circles",
      "look": [
       "Glacier",
-      true
+      false
      ],
      "r": 58,
      "on": [
@@ -1423,7 +1449,7 @@ window.SHARED_MENU = {
      "label": "Dome",
      "look": [
       "Glacier",
-      true
+      false
      ],
      "r": 66,
      "on": [
@@ -1446,7 +1472,7 @@ window.SHARED_MENU = {
      "id": "view_size",
      "label": "Size on screen",
      "look": [
-      "Indigo",
+      "Glacier",
       true
      ],
      "r": 54,
@@ -1563,7 +1589,7 @@ window.SHARED_MENU = {
      "label": "Word list practice",
      "look": [
       "Glacier",
-      true
+      false
      ],
      "r": 72,
      "on": [
@@ -1603,7 +1629,7 @@ window.SHARED_MENU = {
      "label": "Sing",
      "look": [
       "Sage",
-      true
+      false
      ],
      "r": 58,
      "on": [
@@ -1631,7 +1657,7 @@ window.SHARED_MENU = {
      "label": "Voice recorder",
      "look": [
       "Indigo",
-      true
+      false
      ],
      "r": 56,
      "on": [
@@ -1674,7 +1700,7 @@ window.SHARED_MENU = {
      "label": "About",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 54,
      "on": [
@@ -1719,7 +1745,7 @@ window.SHARED_MENU = {
      "note": "up to 3 minutes",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 70,
      "on": [
@@ -1732,7 +1758,7 @@ window.SHARED_MENU = {
      "note": "1 minute",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 62,
      "on": [
@@ -1774,7 +1800,7 @@ window.SHARED_MENU = {
      "label": "Record",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 72,
      "on": [
