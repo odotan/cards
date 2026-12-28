@@ -47,7 +47,7 @@ bool board_can(const char *id);
 #else
 #define FAST_CODE
 #endif
-#if CONFIG_SPIRAM || !defined(ESP_PLATFORM)
+#if CONFIG_SPIRAM || (!defined(ESP_PLATFORM) && !CONFIG_IDF_TARGET_ESP32C3)
 #define OUTSIDE_MEM MALLOC_CAP_SPIRAM
 #define ROOMY 1                                             /* built for a board with outside memory */
 #else

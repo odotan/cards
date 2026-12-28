@@ -106,7 +106,13 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
 /* The ones at the edge, and the arcs. Big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another.
    A screen asks for them more than once, so the last few are kept */
 static int rims(circle_at *c, int n, fixed *s) {
-    enum { SEEN = 6 }; static EXT_RAM_BSS_ATTR struct { int n; float size, gap; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
+    
+#if UPDATER
+    enum { SEEN = 1 };
+#else
+    enum { SEEN = 6 };
+#endif
+     static EXT_RAM_BSS_ATTR struct { int n; float size, gap; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
     int ns = 1; s[0] = (fixed){ 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R };   /* Back's arc: always at the bottom, and nothing else ever lies there, on Home neither */
     for (int i = 0; i < n; i++) if (c[i].above) { c[i].x = 0; c[i].y = -(STY_ARC_TOP + c[i].r); s[ns++] = (fixed){ c[i].x, c[i].y, c[i].r }; }
     for (int i = 0; i < n; i++) if (c[i].own[0] > 0) { circle_at *o = &c[i]; o->r = o->own[0] * fmaxf(.85f, lerp(SIZE[0], SIZE[1], look_size) / lerp(SIZE[0], SIZE[1], SET_DEF_EDGE_SIZE / 100.0f)); o->x = o->own[1]; o->y = o->own[2]; o->d = 1 + o->r - len(o->x, o->y); s[ns++] = (fixed){ o->x, o->y, o->r }; }

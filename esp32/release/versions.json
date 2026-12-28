@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.507",
+   "board": "small",
+   "file": "jonemo-small-v1.1.507.bin",
+   "sha256": "3da2262d59d19e6abb7cfeeb7accb631a1c520e058e019c42a26dd985ca483b0",
+   "date": "2026-12-28",
+   "what": "Level with the web app and the big Jonemo, and from now on new versions come over Wi-Fi. This one goes on over the cable once, at jonemo.com/install; a kept wallet stays."
+ },
+ {
+   "version": "1.1.507",
+   "board": "big",
+   "file": "jonemo-big-v1.1.507.bin",
+   "sha256": "7de94d4c84480765c6aa4314933051eccd35cccee14f0a25d7bf1d749f9aac85",
+   "date": "2026-12-28",
+   "what": "The Extras page holds all its circles again, with its own name: About had gone missing. Level with the small Jonemo's new software."
+ },
+ {
    "version": "1.1.506",
    "board": "big",
    "file": "jonemo-big-v1.1.506.bin",

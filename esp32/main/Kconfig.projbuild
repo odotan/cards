@@ -7,4 +7,10 @@ config PUCK_DEV_UPDATE
         Adds Update software to Home: the puck starts its own Wi-Fi network only while that screen is open,
         and serves a small page for uploading a new version. Turn off (sdkconfig.offline) for the
         offline signer, which then has no Wi-Fi code at all.
+config PUCK_AWAY
+    bool "Update software is in a second program, the updater"
+    depends on !PUCK_DEV_UPDATE
+    default n
+    help
+        For boards with room for only one whole version (partitions.4mb.csv): this one has no Wi-Fi code, and restarts into updater/ for it.
 endmenu

@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.507 (2026-12-28)
+
+- **The small Jonemo is level with the web app and the big one**, and from this version on it takes new versions over Wi-Fi. This one still has to come over the cable once, at jonemo.com/install; a kept wallet and the settings stay.
+- **How it does that with 4 MB**: there is no room for two whole versions side by side, so it holds a second, small program that only updates (esp32/updater). The main one has no Wi-Fi in it at all: it restarts into the updater, which looks, loads the signed version in place of the old one, checks it and starts it. If the power goes halfway, the updater starts again by itself and finishes. It never touches the kept wallet. By itself it looks only while the screen is dark, and the screen stays dark.
+- What the small one still doesn't have, because of its parts: anything that needs a microphone, earphones or an SD card (signing by sound, Sing, iPod, the voice recorder), and what needs more memory than it has (Create avatar, Dome and Shading, and his show as the screensaver).
+- **Extras on the big Jonemo** had more circles than fit since 1.1.505: About was missing, and the page had the name of the one before. Where many circles share a page the smallest get a little smaller now, down to what their names need, on Jonemo and in the web app.
+- The check before each release opens every page under Settings again, on both devices.
+
 ## v1.1.506 (2026-12-28)
 
 - **Home smiles again, on the arc.** The bottom arc is back on Home with Jonemo's smile on it, so that the whole screen smiles. When Home opens, his mouth starts close under his eyes and slides down onto the arc as the arc comes up. It is one mouth all the way: its size, bend and line change little by little, and its color changes where it crosses onto the arc.

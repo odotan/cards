@@ -1,12 +1,17 @@
 #pragma once
 #include <stdbool.h>
+#include "sdkconfig.h"
 /* newer.c: looks for a new version of the software on GitHub, over the Wi-Fi at home, and loads it beside the one that runs. Only a version signed with our key
    (core/release.c) is loaded, and only one with a higher number. The puck changes over when newer_switch() is called; one that doesn't start is left again by itself. */
 typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADING, NEWER_READY, NEWER_FAILED, NEWER_SOON } newer_state;
 /* NEWER_SOON: a newer one is there and isn't signed yet. Look again in NEWER_AGAIN_MS, NEWER_AGAINS times at most */
+#if CONFIG_PUCK_AWAY
+#define NEWER_AGAIN_MS 600000                              /* every look is a restart there */
+#else
 #define NEWER_AGAIN_MS 60000
+#endif
 #define NEWER_AGAINS 15
-typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; } newer_t;
+typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; volatile bool held; } newer_t;   /* held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
 bool newer_busy(void);                                      /* it is on the network or writing now */
 #ifndef NEWER_ON
@@ -18,3 +23,17 @@ bool newer_start(newer_how how);                            /* on a task of its 
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */
 bool newer_switch(void);                                    /* NEWER_READY: checks it and restarts into it by itself, within a few seconds, while the screen goes on. NEWER_FAILED: it could not */
 void newer_started(void);                                   /* this version runs well: it stays. Told once, some seconds after the start */
+bool newer_proven(void);                                    /* it did so before */
+
+/* The small Jonemo has 4 MB, too little for two whole versions beside each other. So it holds two programs (partitions.4mb.csv): the main one, with no Wi-Fi in it, and the updater (updater/), small and with
+   nothing but this. Whatever needs Wi-Fi, the main one notes and restarts into the updater; the updater does it, writes the new main program in the place of the old one, and restarts back.
+   The power may go at any moment: "upd_dirty" is noted before the first byte is written and taken back once all of it is there and checked, and the updater starts first until then */
+enum { AWAY_NOTHING, AWAY_FILE, AWAY_WIFI, AWAY_LOOK, AWAY_GLANCE, AWAY_ASK, AWAY_TAKE };   /* what it goes there for: a file from a phone; which Wi-Fi; to look; the same with the screen dark, and back at once; to offer the one that was found; to take it */
+bool newer_away(int what);                                  /* the main program: false: there is no updater */
+const char *newer_have(void);                               /* the version of the main program */
+#if UPDATER
+bool newer_whole(void);                                     /* the main program is there, and it isn't one that failed to start twice */
+bool newer_dirty(void);                                     /* it was only half written */
+void newer_dirt(bool on);
+void newer_home(bool dark);                                 /* restarts into it, and tells it what was found */
+#endif

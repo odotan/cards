@@ -1,4 +1,4 @@
-set(srcs main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c ask.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c coin_logos.c)
+set(srcs main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c ask.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c percent_48.c coin_logos.c)
 if(IDF_TARGET STREQUAL "esp32s3")         # what this family of boards draws, hears and reads with (boards.h)
     list(APPEND srcs display.c audio_rx.cpp click.c sdcard.c recorder.c recfile.c js/avatar_js.cpp js/jsrt.cpp js/jscanvas.cpp js/jspage.cpp)
     set(parts ggwave esp_driver_i2s esp_driver_sdmmc fatfs sdmmc esp_wifi esp_netif esp_event esp_http_server esp_http_client esp-tls mbedtls lwip)
@@ -7,7 +7,9 @@ else()
     set(parts)
 endif()
 if(CONFIG_PUCK_DEV_UPDATE)
-    list(APPEND srcs net.c update.c newer.c)   # Wi-Fi and new versions over it; the offline build has none of them
+    list(APPEND srcs net.c net_saved.c update.c newer.c newer_notes.c)   # Wi-Fi and new versions over it; the offline build has none of them
+elseif(CONFIG_PUCK_AWAY)
+    list(APPEND srcs net_saved.c newer_away.c newer_notes.c)
 endif()
 idf_component_register(
     SRCS ${srcs}

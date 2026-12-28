@@ -1,0 +1,10 @@
+menu "Puck"
+config PUCK_DEV_UPDATE
+    bool "Development build: Update software over Wi-Fi"
+    depends on ESP_WIFI_ENABLED
+    default y
+    help
+        Adds Update software to Home: the puck starts its own Wi-Fi network only while that screen is open,
+        and serves a small page for uploading a new version. Turn off (sdkconfig.offline) for the
+        offline signer, which then has no Wi-Fi code at all.
+endmenu

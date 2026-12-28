@@ -25,7 +25,7 @@
 #include "version.h"
 #include "clock.h"
 #include "esp_ota_ops.h"
-#if CONFIG_PUCK_DEV_UPDATE
+#if CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY
 #include "newer.h"
 #endif
 
@@ -55,16 +55,21 @@ void app_main(void) {
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);
     display_set_angle(rotation());
-    display_backlight(setting_brightness());          /* the light chosen last time */
+    display_backlight(ui_dark() ? 0 : setting_brightness());   /* the light chosen last time */
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();
     sd_mount();
     if (!board_has(HAS_VERSIONS) || (setting_screen() && setting_mic())) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
     bool kept = false; const uint32_t began = ms();
+#if UPDATER
+    kept = true; esp_ota_mark_app_valid_cancel_rollback();   /* it has to be the one that starts from the moment it writes over the other */
+#elif CONFIG_PUCK_AWAY
+    if (newer_proven()) esp_ota_mark_app_valid_cancel_rollback();
+#endif
     for (;;) {
         if (!kept && ms() - began > 8000) { kept = true;    /* it has run for a while: keep this version (a restart before this goes back to the one before) */
-#if CONFIG_PUCK_DEV_UPDATE
+#if CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY
             newer_started();
 #else
             esp_ota_mark_app_valid_cancel_rollback();

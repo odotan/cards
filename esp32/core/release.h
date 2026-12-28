@@ -14,9 +14,12 @@
 #ifndef RELEASE_BOARD
 #define RELEASE_BOARD "big"                                 /* which Jonemo this is: in the name of its files and in what is signed, so that neither board takes the other's */
 #endif
+#define RELEASE_APP_BIG 0x10000                             /* where the program starts in our one file (partitions.csv, partitions.4mb.csv) */
+#define RELEASE_APP_SMALL 0x190000
 typedef struct { char version[24], file[64]; uint8_t sha[32], sig[64]; bool has_sig, no_sig; } release_t;   /* no_sig: none is there, or an empty one: it is still being signed */
 bool release_read(const char *json, release_t *r);          /* false: it isn't one, or a name in it is not what we give our files */
 long release_number(const char *version);                   /* "1.1.453" as one number that grows; 0 if it can't be read */
+void release_words(long number, char *out, size_t cap);      /* the version such a number stands for, written out */
 bool release_newer(const char *version, const char *than);
 int  release_text(const release_t *r, char *out, size_t cap);   /* the words that are signed */
 bool release_key_there(void);                               /* a key is built in; without one no version is ever taken by itself */

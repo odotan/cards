@@ -86,7 +86,7 @@
   // room for a block w wide and h high: the spot nearest the middle that is clear of every circle, or nothing
   const room = (circles, w, h, air) => SPOTS.find(([x, y]) => .93 - corner(x, y, w, h) >= air && circles.every(c => Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air));
 
-  /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
+  /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get, need: and where there is no room for them all, down to what its name takes; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
   function lay(list, size, head, full, apart = 0, turned = false, cheeks = null) {   // turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
    
@@ -99,8 +99,9 @@
     if (cheeks) rims.forEach((q, i) => { const [r, x, y] = cheeks; q.r = r * Math.max(.85, lerp(...ES.size, size / 100) / lerp(...ES.size, .8)); q.x = i ? x : -x; q.y = y; q.d = 1 + q.r - Math.hypot(x, y); });   // cheeks (shared/menu.js): Home's two, round and at a place of their own, below his eyes and beside his smile
     let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
     const grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
-    for (let n = 0, small = 1; n < (full ? 24 : 14); n++, small *= .95) {
-      const ins = I.map(q => ({ r: q.own ? q.r : Math.max(q.least || 0, Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * small) })), path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
+    for (let n = 0, small = 1, tight = 1, had = -1; n < (full ? 24 : 14); n++, small *= .95) {
+      const sizes = () => I.map(q => ({ r: q.own ? q.r : Math.max(q.need || 0, (q.least || 0) * (q.need ? tight : 1), Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
+      had = sum(ins); const path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
       const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, arc()]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
       if (h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
     }

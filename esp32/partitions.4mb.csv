@@ -1,7 +1,9 @@
 # Name,   Type, SubType, Offset,   Size
-# For the boards with 4 MB (the small Jonemo): one app, as big as there is room for; new versions come by USB.
-# The settings and a kept seed (nvs) sit after it, as on the big one: a USB flash of the release file ends before them, so it leaves them alone.
+# For the boards with 4 MB (the small Jonemo), too little for two whole versions beside each other. So there is the main program, ota_0, and before it a small one that only updates, ota_1 (updater/, main/newer.h).
+# With nothing in otadata, as after a flash over the cable, the main one starts. A new version over Wi-Fi changes only that one.
+# The settings and a kept seed (nvs) sit after both, as on the big one: a USB flash of the release file ends before them, so it leaves them alone.
 otadata,  data, ota,     0xd000,   0x2000
 phy_init, data, phy,     0xf000,   0x1000
-ota_0,    app,  ota_0,   0x10000,  0x3D0000
+ota_1,    app,  ota_1,   0x10000,  0x180000
+ota_0,    app,  ota_0,   0x190000, 0x250000
 nvs,      data, nvs,     0x3E0000, 0x10000

@@ -8,7 +8,7 @@ export const BOARDS = {
   big: { chip: 'ESP32-S3', id: 9, flash: 16, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h) */
   small: { chip: 'ESP32-C3', id: 5, flash: 4, dog: [0x60008090, 0x60008094, 0x600080A8] }
 };
-const APPS = ['puck', 'jonemo'];                             /* what our software calls itself in its own description */
+const APPS = ['puck', 'jonemo'], UPDATER = 'jonemo-updater';   /* what our software calls itself in its own description; the small one has a second program that only updates the first (esp32/partitions.4mb.csv) */
 
 export class Stop extends Error { constructor(why, more) { super(why); this.why = why; this.more = more; } }
 const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''), bytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
@@ -54,7 +54,7 @@ async function looked(read, tell) {
   const t = table(new Uint8Array(rows)); if (!t.length) return { settings: [] };
   const slots = t.filter(p => p.type === 0 && p.sub >= 16 && p.sub < 32).sort((a, b) => a.sub - b.sub), notes = t.find(p => p.type === 1 && p.sub === 0), first = t.find(p => p.type === 0); let app = slots[0] || first, best = 0;
   if (notes && slots.length) for (const at of [0, 0x1000]) { const n = u32(await read(notes.at + at, 4), 0), state = u32(await read(notes.at + at + 24, 4), 0); if (n !== 0xFFFFFFFF && n > best && state !== 3 && state !== 4) { best = n; app = slots[(n - 1) % slots.length]; } } tell(.75);
-  let d = null; if (app) { const u = new Uint8Array(0x60); u.set(await read(app.at + 32, 4)); if (u32(u, 0) === 0xABCD5432) { u.set(await read(app.at + 48, 12), 16); u.set(await read(app.at + 80, 12), 48); d = described(u); } } tell(1);
+  let d = null; const main = slots[0]; for (; app; app = d && d.name === UPDATER && app !== main ? main : null) { const u = new Uint8Array(0x60); u.set(await read(app.at + 32, 4)); if (u32(u, 0) === 0xABCD5432) { u.set(await read(app.at + 48, 12), 16); u.set(await read(app.at + 80, 16), 48); d = described(u); } } tell(1);
   return { settings: settings(t), app: d && APPS.includes(d.name) && /^\d+\.\d+\.\d+$/.test(d.version) ? d.version : null };
 }
 export async function running(loader, tell = () => {}) {
@@ -98,8 +98,8 @@ export function installer(on) {
   }
   async function file(board, j) {
     const u = await get(j.file, (got, all) => { now.facts.bytes = got; now.facts.all = all; tell('fetch', all ? got / all : got / (got + 1500000)); }); if (!u) throw new Stop('net', 'GitHub: 404'); const sum = hex(await crypto.subtle.digest('SHA-256', u)); if (sum !== j.sha256) throw new Stop('file', 'it did not arrive whole');
-    const d = u.length > 0x10100 && described(u.subarray(0x10020)), t = table(u.subarray(0x8000, 0x8C00)), id = at => u[at] === 0xE9 ? u[at + 12] | u[at + 13] << 8 : -1;
-    if (!d || !APPS.includes(d.name) || d.version !== j.version || id(0) !== BOARDS[board].id || id(0x10000) !== BOARDS[board].id) throw new Stop('file', 'it is not ' + j.version + ' for this board'); const s = settings(t); if (!s.length || s.some(at => at < u.length)) throw new Stop('file', 'it would reach the settings');
+    const t = table(u.subarray(0x8000, 0x8C00)), main = (t.find(p => p.type === 0 && p.sub === 16) || { at: 0x10000 }).at, d = u.length > main + 0x100 && described(u.subarray(main + 32)), id = at => u[at] === 0xE9 ? u[at + 12] | u[at + 13] << 8 : -1;
+    if (!d || !APPS.includes(d.name) || d.version !== j.version || id(0) !== BOARDS[board].id || t.some(p => p.type === 0 && id(p.at) !== BOARDS[board].id && (p.at === main || board === 'small'))) throw new Stop('file', 'it is not ' + j.version + ' for this board'); const s = settings(t); if (!s.length || s.some(at => at < u.length)) throw new Stop('file', 'it would reach the settings');
     on.log('SHA-256 ' + sum); return { u, settings: s };
   }
   /* The board made to listen. Its own USB has no speed to choose, so the port is never closed and opened again for one */

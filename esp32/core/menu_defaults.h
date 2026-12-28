@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: f155064d86aa38865c862108de1b98371ac2d4bfbdad309be9ee5892913e96fc */
+/* SHA-256 of shared/menu.js: 8ade584919afb121e6d5b402c1541e4d091839893c9de7c2900193eb4c03a05a */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -274,6 +274,8 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_TAKE "Update"
 #define MENU_UPD_SWIPE "Swipe up to cancel"
 #define MENU_UPD_SWIPE_OFFER "Swipe up for Home"
+#define MENU_UPD_PLUGGED "Keep it plugged in"
+#define MENU_UPD_RESTING "While it rests"
 #define MENU_UPD_STOP "Cancel the update?"
 #define MENU_UPD_STOP_OFFER "Update later?"
 #define MENU_UPD_KEEP "Keep updating"

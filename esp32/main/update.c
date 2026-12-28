@@ -20,11 +20,14 @@
 #include "esp_http_server.h"
 #include "esp_ota_ops.h"
 #include "esp_app_desc.h"
+#include "esp_app_format.h"
 #include "esp_log.h"
 #include "update.h"
 #include "version.h"
 #include "boardver.h"
 #include "sdcard.h"
+#include "newer.h"
+#include "release.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "esp_chip_info.h"
@@ -46,7 +49,7 @@ static const char PAGE[] =
 "button:disabled{opacity:.5}input{display:none}progress{width:100%;height:14px;margin-top:12px}"
 "</style></head><body><main>"
 "<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Update software</h1><p>This Jonemo runs <b id=cur>v?</b>.</p>"
-"<p>Choose the new <b>jonemo-big-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
+"<p>Choose the new <b>jonemo-" RELEASE_BOARD "-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"
 "<p id=out></p></div>"
@@ -56,8 +59,8 @@ static const char PAGE[] =
 "function str(u,o){var s='';for(var i=0;i<32&&u[o+i];i++)s+=String.fromCharCode(u[o+i]);return s}"
 "function app(u,o){return u[o+32]==0x32&&u[o+33]==0x54&&u[o+34]==0xCD&&u[o+35]==0xAB}"
 "f.onchange=async function(){out.textContent='';var a=new Uint8Array(await f.files[0].arrayBuffer()),o=-1;"
-"if(app(a,0))o=0;else if(a.length>0x10040&&app(a,0x10000))o=0x10000;"
-"if(o<0||str(a,o+80)!='puck'){info.textContent='That is not a file for Jonemo.';go.disabled=true;return}"
+"[0,0x10000,0x190000].forEach(x=>{if(o<0&&a.length>x+0x40&&app(a,x)&&str(a,x+80)=='puck')o=x});"
+"if(o<0){info.textContent='That is not a file for Jonemo.';go.disabled=true;return}"
 "buf=a.subarray(o);info.textContent='This file is '+str(a,o+48)+' ('+Math.round(buf.length/1024)+' KB).';go.disabled=false};"
 "go.onclick=function(){go.disabled=true;pr.hidden=false;out.textContent='Sending...';var x=new XMLHttpRequest();"
 "x.open('POST','/update');x.upload.onprogress=e=>{pr.value=e.loaded/e.total};"
@@ -87,7 +90,7 @@ static esp_err_t home_get(httpd_req_t *r) {
         "<tr><td>SD card</td><td>%s</td></tr><tr><td>Free memory</td><td>%u KB + %u KB PSRAM</td></tr>"
         "<tr><td>On for</td><td>%dm %02ds</td></tr></table>"
         "<a class=b href='/update'>Update software</a></div></main></body></html>",
-        PUCK_VERSION, run ? run->label : "?", setting_screen(), setting_mic() == 2 ? "2 (PDM)" : "1 (I2S)",
+        newer_have(), run ? run->label : "?", setting_screen(), setting_mic() == 2 ? "2 (PDM)" : "1 (I2S)",
         sd_ok() ? "in" : "not found",
         (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
         (int)(up / 60), (int)(up % 60));
@@ -105,7 +108,7 @@ static esp_err_t page_get(httpd_req_t *r) {
 }
 static esp_err_t info_get(httpd_req_t *r) {
     char b[64];
-    snprintf(b, sizeof b, "{\"version\":\"%s\"}", PUCK_VERSION);
+    snprintf(b, sizeof b, "{\"version\":\"%s\"}", newer_have());
     httpd_resp_set_type(r, "application/json");
     return httpd_resp_send(r, b, HTTPD_RESP_USE_STRLEN);
 }
@@ -120,6 +123,11 @@ static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, const char *why) {
 /* Cancel on the puck sets this; the upload loop sees it within a moment and throws the half-written copy
    away. Nothing switches over unless the whole file arrived, passed its check and nobody cancelled. */
 static volatile bool cancelling;
+#if UPDATER
+#define KEPT ". Send it again: Jonemo needs it to start."   /* the version before is gone (newer.h) */
+#else
+#define KEPT ", so nothing changed."
+#endif
 
 /* "0.0.11" -> 11 + 0 * 1000 + 0 * 1000000; anything unreadable counts as 0 */
 static long version_number(const char *v) {
@@ -139,31 +147,37 @@ static esp_err_t update_post(httpd_req_t *r) {
     bool first = true;
     cancelling = false;
     while (left > 0) {
-        if (cancelling) return fail(r, h, "Cancelled on Jonemo, so nothing changed.");
+        if (cancelling) return fail(r, h, "Cancelled on Jonemo" KEPT);
         int n = httpd_req_recv(r, buf, left < (int)sizeof buf ? left : (int)sizeof buf);
-        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, "The upload stopped part way."); continue; }
+        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, "The upload stopped part way" KEPT); continue; }
         waits = 0;
-        if (n <= 0) return fail(r, h, "The upload stopped part way.");
+        if (n <= 0) return fail(r, h, "The upload stopped part way" KEPT);
         if (first) {
             /* image header (24) + first segment header (8), then the app description */
             const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + 32);
-            if (n < 32 + (int)sizeof(esp_app_desc_t) || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", 32))
+            if (n < 32 + (int)sizeof(esp_app_desc_t) || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", 32) || ((const esp_image_header_t *)buf)->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID)   /* ours, and for this chip: the other board's file would never start */
                 return fail(r, 0, "That is not a file for Jonemo.");
             snprintf(st.new_version, sizeof st.new_version, "%.32s", d->version);
-            if (version_number(st.new_version) < version_number(PUCK_VERSION)) {   /* the wrong file, most likely */
+            if (version_number(st.new_version) < version_number(newer_have())) {   /* the wrong file, most likely */
                 char why[96];
-                snprintf(why, sizeof why, "That file is %s, older than this Jonemo's %s, so nothing changed.", st.new_version, PUCK_VERSION);
+                snprintf(why, sizeof why, "That file is %s, older than this Jonemo's %s, so nothing changed.", st.new_version, newer_have());
                 return fail(r, 0, why);
             }
+#if UPDATER
+            newer_dirt(true);
+#endif
             if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) return fail(r, 0, "Could not start writing.");
             first = false;
         }
         if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, "Could not write the new version.");
         left -= n; st.got += n;
     }
-    if (cancelling) return fail(r, h, "Cancelled on Jonemo, so nothing changed.");
-    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, "The file failed its check, so nothing changed.");
-    if (cancelling) return fail(r, 0, "Cancelled on Jonemo, so nothing changed.");
+    if (cancelling) return fail(r, h, "Cancelled on Jonemo" KEPT);
+    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, "The file failed its check" KEPT);
+#if UPDATER
+    newer_dirt(false);
+#endif
+    if (cancelling) return fail(r, 0, "Cancelled on Jonemo" KEPT);
     if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, "Could not switch to the new version.");
     httpd_resp_sendstr(r, "ok");
     st.state = UPD_DONE;                                  /* the screen shows it and restarts the puck */

@@ -24,6 +24,7 @@ long release_number(const char *v) {
     if (n[0] > 200 || n[1] > 999 || n[2] > 9999) return 0;
     return n[0] * 10000000 + n[1] * 10000 + n[2];   /* fits the 32 bits a long has on the puck */
 }
+void release_words(long n, char *out, size_t cap) { snprintf(out, cap, "%ld.%ld.%ld", n / 10000000, n / 10000 % 1000, n % 10000); }
 bool release_newer(const char *v, const char *than) { const long a = release_number(v), b = release_number(than); return a > 0 && b > 0 && a > b; }
 bool release_read(const char *json, release_t *r) {
     memset(r, 0, sizeof *r); char h[130], name[64];

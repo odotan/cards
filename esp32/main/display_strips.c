@@ -33,7 +33,11 @@ static const init_cmd INIT[] = {
 #define FROM 3                                              /* so many dots of the page */
 #define TO 2                                                /* become so many of the glass */
 #define GLASS (LCD_W * TO / FROM)
+#if UPDATER
+#define STRIP_LINES 18                                      /* Wi-Fi and its locks need the rest */
+#else
 #define STRIP_LINES 36                                      /* of the page; both ways a number that FROM divides */
+#endif
 #define STRIP_PX (LCD_W * STRIP_LINES)
 static uint16_t *draw_px, *out_px;                          /* LVGL's drawing memory, 17 KB; what is on its way to the glass, 7.7 KB */
 static SemaphoreHandle_t gone;

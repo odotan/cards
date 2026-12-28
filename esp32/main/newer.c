@@ -26,14 +26,39 @@
 #define COUNT_TRIES 10
 #define KEPT_S 20                                           /* longer than the last countdown (ui.c) */
 #define SAYS_MS 2000                                        /* that it restarts is on the screen at least so long */
-#define APP_AT 0x10000                                      /* where the program starts in our one file (partitions.csv); before it is what only a cable writes */
+#if UPDATER
+#define APP_AT RELEASE_APP_SMALL                            /* before it is what only a cable writes */
+#else
+#define APP_AT RELEASE_APP_BIG
+#endif
+#define CORE (portNUM_PROCESSORS - 1)
 
 static newer_t st;
 static volatile bool stop, busy;
 static const esp_partition_t *slot;
+#if UPDATER
+const newer_t *newer(void) {                                /* it begins with what the main program knew */
+    static bool read; if (read) return &st; read = true; st.held = newer_dirty(); const int n = setting_int("away_ver", 0); if (n) release_words(n, st.version, sizeof st.version); return &st;
+}
+#else
 const newer_t *newer(void) { return &st; }
+#endif
 bool newer_busy(void) { return busy; }
-void newer_stop(void) { stop = true; }
+static void tried(int n) { setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n); }
+#if UPDATER
+static const esp_partition_t *main_at(void) { return esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL); }
+bool newer_dirty(void) { return setting_int("upd_dirty", 0); }
+void newer_dirt(bool on) { if (newer_dirty() != on) setting_save_int("upd_dirty", on); }
+const char *newer_have(void) { static esp_app_desc_t d; if (newer_dirty() || esp_ota_get_partition_description(main_at(), &d) != ESP_OK) return "0.0.0"; return d.version; }
+bool newer_whole(void) { const int n = (int)release_number(newer_have()); return n && (setting_int("ver_ok", 0) == n || setting_int("upd_tried", 0) != n || setting_int("upd_times", 0) < 2); }
+void newer_home(bool dark) {
+    const int n = (int)release_number(newer_have()); if (!n) esp_restart(); if (setting_int("ver_ok", 0) != n) tried(n);   /* it has yet to show that it starts */
+    setting_save_int("away_st", dark || st.state == NEWER_LATEST ? st.state : NEWER_IDLE); setting_save_int("away_ver", (int)release_number(st.version)); setting_save_int("away_dark", dark); if (esp_ota_set_boot_partition(main_at()) != ESP_OK) newer_dirt(true); esp_restart();
+}
+#else
+const char *newer_have(void) { return PUCK_VERSION; }
+#endif
+void newer_stop(void) { if (!st.held) stop = true; }
 
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
 static esp_http_client_handle_t get(const char *file, int from) {
@@ -57,7 +82,7 @@ static const char *load(const release_t *r) {
     while (!bad && (!total || at < total)) {
         if (stop) { bad = "Stopped."; break; }
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= 6) { bad = "The connection dropped too often."; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (!(h = get(r->file, at))) continue;
+            if (tries++ >= (st.held ? 24 : 6)) { bad = "The connection dropped too often."; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } if (!(h = get(r->file, at))) continue;
             const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = "The new version is not there yet."; continue; }
             if (!total) { total = (int)len; if (len <= APP_AT + 0x1000 || len > APP_AT + (int64_t)slot->size) { bad = "The new version has the wrong size."; break; } st.total = total; } else if (at + len != total) { bad = "The new version changed on the way."; break; }
         }
@@ -67,6 +92,9 @@ static const char *load(const release_t *r) {
         if (n > skip) {
             if (!open) {                                    /* the first piece of the program itself: is it a puck's, and the version that was signed? */
                 const esp_app_desc_t *d = (const esp_app_desc_t *)(b + skip + 32); if (n - skip < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, r->version, sizeof d->version)) { bad = "That is not the version it says."; break; }
+#if UPDATER
+                newer_dirt(true); st.held = true; if (stop) { newer_dirt(false); st.held = false; bad = "Stopped."; break; }
+#endif
                 if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &ota) != ESP_OK) { bad = "Jonemo could not write it."; break; } open = true;
             }
             if (esp_ota_write(ota, b + skip, n - skip) != ESP_OK) { bad = "Jonemo could not write it."; break; }
@@ -74,10 +102,12 @@ static const char *load(const release_t *r) {
         at += n; st.got = at; vTaskDelay(1);                /* the screen gets its turn */
     }
     if (h) end(h); free(b); uint8_t sum[32]; sha256_Final(&sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = "The new version did not arrive whole.";
-    if (bad) { if (open) esp_ota_abort(ota); return bad; } if (esp_ota_end(ota) != ESP_OK) return "The new version failed its check."; setting_save_int("upd_ready", number); return NULL;
+    if (bad) { if (open) esp_ota_abort(ota); return bad; } if (esp_ota_end(ota) != ESP_OK) return "The new version failed its check."; setting_save_int("upd_ready", number);
+#if UPDATER
+    newer_dirt(false);
+#endif
+    return NULL;
 }
-/* Taken twice and still not the one that runs: it doesn't start on this puck, so it isn't taken by itself again. The next version is */
-bool newer_left(const char *v) { return setting_int("upd_tried", 0) == (int)release_number(v) && setting_int("upd_times", 0) >= 2; }
 /* One more on the count of updates: the version's number and big or small, nothing about this Jonemo or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a Jonemo that holds a wallet stays off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
@@ -89,8 +119,8 @@ static bool told(const char *version, int ms) {             /* false: surely not
     end(h); ESP_LOGI(TAG, "count %s: %d", version, code); return code == 204 || (away && code <= 0);
 }
 static void count(void) {                                   /* after the restart: what is left to tell. Noted as told first, so that a power cut can't make it two */
-    const int n = (int)release_number(PUCK_VERSION); if (setting_int("upd_count", 0) != n) return; const int tries = setting_int("upd_counts", 0) + 1; setting_save_int("upd_counts", tries);
-    setting_save_int("upd_count", 0); if (!told(PUCK_VERSION, 5000) && tries < COUNT_TRIES) setting_save_int("upd_count", n);
+    const int n = (int)release_number(newer_have()); if (!n || setting_int("upd_count", 0) != n) return; const int tries = setting_int("upd_counts", 0) + 1; setting_save_int("upd_counts", tries);
+    setting_save_int("upd_count", 0); if (!told(newer_have(), 5000) && tries < COUNT_TRIES) setting_save_int("upd_count", n);
 }
 /* The Wi-Fi stays on for a little while a version that is ready waits for its start, so that the count can go out with it */
 static volatile enum { LINE_OFF, LINE_KEPT, LINE_TELL } line;
@@ -103,23 +133,22 @@ static void task(void *arg) {
     if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? "Your Wi-Fi's password has changed." : j == NET_NO_SUCH ? "Your Wi-Fi is not in reach." : "Your Wi-Fi did not answer.";
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
-        if (!release_newer(r.version, PUCK_VERSION)) to = NEWER_LATEST;
+        if (release_number(newer_have()) && !release_newer(r.version, newer_have())) to = NEWER_LATEST;   /* 0.0.0: there is none, so any is taken */
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, "It is almost ready. Try again in a minute.", sizeof st.msg); } else if (release_key_there()) bad = "The new version is not signed by us, so Jonemo left it."; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
     }
     if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
 }
 bool newer_start(newer_how how) {
-    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); memset(&st, 0, sizeof st); strlcpy(st.version, known, sizeof st.version);   /* the screen goes on naming it while it is looked up once more */
+    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); const bool held = st.held; memset(&st, 0, sizeof st); st.held = held; strlcpy(st.version, known, sizeof st.version);   /* the screen goes on naming it while it is looked up once more */
     stop = false; busy = true; st.state = NEWER_LOOKING;
-    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, 1) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
+    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
 }
 static void leave(void *arg) {
     const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
     strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg); st.state = NEWER_FAILED; vTaskDelete(NULL);
 }
 bool newer_switch(void) {
-    if (st.state != NEWER_READY || !slot) return false; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
-    return xTaskCreatePinnedToCore(leave, "leave", 8192, NULL, 1, NULL, 1) == pdPASS;
+    if (st.state != NEWER_READY || !slot) return false; tried((int)release_number(st.version));
+    return xTaskCreatePinnedToCore(leave, "leave", 8192, NULL, 1, NULL, CORE) == pdPASS;
 }
-void newer_started(void) { esp_ota_mark_app_valid_cancel_rollback(); if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0); if (setting_int("upd_tried", 0) == (int)release_number(PUCK_VERSION)) { setting_save_int("upd_counts", 0); setting_save_int("upd_count", setting_int("upd_said", 0) == setting_int("upd_tried", 0) ? 0 : setting_int("upd_tried", 0)); setting_save_int("upd_times", 0); setting_save_int("upd_tried", 0); } }
