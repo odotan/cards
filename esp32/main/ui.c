@@ -98,10 +98,10 @@ static uint32_t pal_c[PAL_MAX][2] = MENU_PAL_INIT;          /* the app's palette
 static int pal_n = MENU_PAL_N;
 static const uint32_t pal_def[MENU_PAL_N][2] = MENU_PAL_INIT;   /* the default palette, for when one runs out */
 static bool pal_is_default(void) { return pal_n == MENU_PAL_N && !memcmp(pal_c, pal_def, sizeof pal_def); }
-typedef struct { const char *name, *coin; uint32_t was[2]; int n; uint32_t c[PAL_MAX][2]; } palette_t;
+typedef struct { const char *name, *coin; uint32_t was[2], were[2]; int n; uint32_t c[PAL_MAX][2]; } palette_t;
 static const palette_t PRESETS[] = MENU_PALETTE_SETS;       /* named after coins, their colours from published schemes: shared/menu.js palette.sets */
 #define N_PRESETS ((int)(sizeof PRESETS / sizeof *PRESETS))
-static void pal_coin(void) { if (pal_n == MENU_PAL_N) for (int i = 0; i < N_PRESETS; i++) if (PRESETS[i].coin && pal_c[0][0] == PRESETS[i].was[0] && pal_c[0][1] == PRESETS[i].was[1]) { pal_n = PRESETS[i].n; memcpy(pal_c, PRESETS[i].c, sizeof pal_c); return; } }   /* a coin's palette of nine pairs is that coin's new one, of seven */
+static void pal_coin(void) { for (int i = 0; i < N_PRESETS; i++) { const uint32_t *o = pal_n == MENU_PAL_N ? PRESETS[i].was : PRESETS[i].were; if (PRESETS[i].coin && (o[0] || o[1]) && pal_c[0][0] == o[0] && pal_c[0][1] == o[1]) { pal_n = PRESETS[i].n; memcpy(pal_c, PRESETS[i].c, sizeof pal_c); return; } } }   /* a coin's palette of before is that coin's new one */
 /* How alike two colours look (app v1.1.376): the redmean distance, a cheap fit to the eye. Closer than
    STY_COLOUR_SAME and they count as the same colour. */
 static float colour_dist(uint32_t a, uint32_t b) {
@@ -1875,13 +1875,17 @@ static bool upd_would_lose(void) { return have_seed && seed_once; }
 static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
 #define LAST_S 10
 enum { NV_OFFER, NV_LOAD, NV_LAST };
-static struct { lv_obj_t *s, *ring, *title, *what, *num, *got, *size, *hint, *take; lv_timer_t *t; int page, shown; bool over; float left; uint32_t last; lv_event_cb_t back; } nv;   /* left: seconds of the countdown */
+static struct { lv_obj_t *s, *ring, *title, *what, *num, *got, *size, *speed, *hint, *take; lv_timer_t *t; int page, shown; bool over; float left, pace; uint32_t last, pace_t; int pace_got; lv_event_cb_t back; } nv;   /* left: seconds of the countdown; pace: bytes a second, evened out */
 static void nv_open(void);
-static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.what = nv.num = nv.got = nv.size = nv.hint = nv.take = NULL; }
+static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.what = nv.num = nv.got = nv.size = nv.speed = nv.hint = nv.take = NULL; }
 static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
 static void nv_size(int got, int total) {                  /* how much of it is here, in megabytes. In two labels with the seam in one place, so that nothing moves as the digits change */
-    lv_obj_update_flag(nv.got, LV_OBJ_FLAG_HIDDEN, total <= 0); lv_obj_update_flag(nv.size, LV_OBJ_FLAG_HIDDEN, total <= 0); if (total <= 0) return;
+    lv_obj_update_flag(nv.got, LV_OBJ_FLAG_HIDDEN, total <= 0); lv_obj_update_flag(nv.size, LV_OBJ_FLAG_HIDDEN, total <= 0); if (total <= 0) { nv.pace = 0; nv.pace_t = 0; } lv_obj_update_flag(nv.speed, LV_OBJ_FLAG_HIDDEN, nv.pace <= 0); if (total <= 0) return;
     char b[24]; const int g = got / 100000, all = (total + 50000) / 100000; snprintf(b, sizeof b, "%d.%d", LV_MIN(g, all) / 10, LV_MIN(g, all) % 10); nv_says(nv.got, b); snprintf(b, sizeof b, " " MENU_UPD_OF " %d.%d " MENU_UPD_MB, all / 10, all % 10); nv_says(nv.size, b);
+}
+static void nv_pace(int got) {                              /* how fast it comes, said anew once a second */
+    const uint32_t now = lv_tick_get(); if (!nv.pace_t || got < nv.pace_got) { nv.pace_t = now | 1; nv.pace_got = got; return; } const uint32_t ms = now - nv.pace_t; if (ms < 1000) return;
+    const float v = 1000.0f * (float)(got - nv.pace_got) / (float)ms; nv.pace = nv.pace > 0 ? .5f * nv.pace + .5f * v : v; nv.pace_t = now | 1; nv.pace_got = got; char b[32]; snprintf(b, sizeof b, MENU_UPD_SPEED_KB, (int)lrintf(nv.pace / 1000)); nv_says(nv.speed, b);
 }
 static void nv_at(int page) {
     nv_size(0, 0); if (page != nv.page) { nv.page = page; nv.left = LAST_S; if (page == NV_LOAD && newer()->state != NEWER_READY) newer_start(NEWER_TAKE); } nv.shown = -1; const bool offer = page == NV_OFFER;
@@ -1896,7 +1900,7 @@ static void nv_tick(lv_timer_t *t) {
     if (nv.page == NV_LOAD) {
         const bool busy = newer_busy(); if (n->state == NEWER_READY) { nv_at(NV_LAST); return; }
         if (!busy) { nv.over = true; if (n->state == NEWER_LATEST) screen_note(MOOD_GOOD, "All up to date", MENU_UPD_HAVE " " PUCK_VERSION ".", nv.back); else screen_note(MOOD_CARE, "Not this time", n->msg[0] ? n->msg : "The new version did not come.", nv.back); return; }
-        const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); nv_size(n->got, n->state == NEWER_LOADING ? n->total : 0); return;
+        const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); if (n->state == NEWER_LOADING && n->total) nv_pace(n->got); nv_size(n->got, n->state == NEWER_LOADING ? n->total : 0); return;
     }
     if (nv.page != NV_LAST) return; nv.left -= dt; const int left = LV_MAX(0, (int)ceilf(nv.left)); lv_arc_set_value(nv.ring, (int)(1000 * LV_MAX(0.0f, nv.left / LAST_S)));
     if (left > 0) { if (left != nv.shown) { nv.shown = left; lv_label_set_text_fmt(nv.num, "%d", left); } return; }
@@ -1914,7 +1918,7 @@ static void nv_open(void) {
     lv_obj_remove_style(a, NULL, LV_PART_KNOB); lv_obj_set_style_arc_color(a, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_MAIN); lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
     nv.title = nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, -132); nv_line(newer()->version, &lv_font_montserrat_28, -94); nv_line(MENU_UPD_HAVE " " PUCK_VERSION, &lv_font_montserrat_14, -64);
     const sign_what q = { .label = MENU_UPD_TAKE, .icon = SIGN_CHECK, .big = true }; nv.take = sign_make(s, &q, LCD_R, LCD_R + 10 * STY_GLASS, LIGHT, NAVY, false); lv_obj_add_event_cb(nv.take, nv_take, LV_EVENT_CLICKED, NULL);
-    nv.what = nv_line("", &lv_font_montserrat_14, -20); nv.num = nv_line("0%", &lv_font_montserrat_48, 18); nv.got = nv_line("", &lv_font_montserrat_16, 56); nv.size = nv_line("", &lv_font_montserrat_16, 56); nv_size_at(); nv.hint = nv_line("", &lv_font_montserrat_14, 98); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
+    nv.what = nv_line("", &lv_font_montserrat_14, -20); nv.num = nv_line("0%", &lv_font_montserrat_48, 18); nv.got = nv_line("", &lv_font_montserrat_16, 56); nv.size = nv_line("", &lv_font_montserrat_16, 56); nv_size_at(); nv.speed = nv_line("", &lv_font_montserrat_12, 76); nv.hint = nv_line("", &lv_font_montserrat_14, 98); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
     lv_obj_add_event_cb(s, nv_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); add_back(s, nv_ask); nv.last = lv_tick_get(); nv.t = lv_timer_create(nv_tick, 50, NULL); show(s);
 }
 static void upd_offer(lv_event_cb_t back, bool goes) {     /* a new version is there; goes: it downloads at once */
@@ -4471,7 +4475,7 @@ static void key_warning(lv_event_t *e) {
 }
 static void screen_pick_coins(lv_event_t *e);
 /* Coin marbles show the coin's logo, with its ticker small underneath. */
-static void mm_dress_coin(const menu_item *it, int i, int c, bool picked) {   /* picked: the pair the other way round; with no label the logo is alone, in the middle */
+static void mm_dress_pair(const menu_item *it, int i, lv_color_t face, lv_color_t ink) {   /* with no label the logo is alone, in the middle */
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0), *im = lv_obj_get_child(b, 1); int r = (int)lrintf(mm[i].r);
     if (!im) {
         if (l) { lv_obj_set_style_text_font(l, r >= 50 ? &lv_font_montserrat_16 : &lv_font_montserrat_12, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, r * 2 / 5 + 1); }
@@ -4481,12 +4485,12 @@ static void mm_dress_coin(const menu_item *it, int i, int c, bool picked) {   /*
         lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(im, LV_ALIGN_CENTER, 0, alone ? 0 : -r / 5 - 2);
     }
-    const lv_color_t face = lv_color_hex(picked ? COIN_INVERSE[c][0] : COIN_FILL[c]), ink = lv_color_hex(picked ? COIN_INVERSE[c][1] : COIN_INK[c]);
     lv_obj_set_style_bg_color(b, face, 0); lv_obj_set_style_bg_grad_color(b, lv_color_darken(face, 40), 0);
     lv_obj_set_style_image_recolor(im, ink, 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);
     if (l) lv_obj_set_style_text_color(l, ink, 0);
     mm[i].bg = lv_color_to_u32(face) & 0xFFFFFF; mm[i].ink = lv_color_to_u32(ink) & 0xFFFFFF;
 }
+static void mm_dress_coin(const menu_item *it, int i, int c, bool picked) { mm_dress_pair(it, i, lv_color_hex(picked ? COIN_INVERSE[c][0] : COIN_FILL[c]), lv_color_hex(picked ? COIN_INVERSE[c][1] : COIN_INK[c])); }   /* picked: the pair the other way round */
 static void mm_dress_logo(const menu_item *it, int i, bool picked) { mm_dress_coin(it, i, it->arg, picked); }
 static void mm_dress_logos(const menu_item *items, int n) { for (int i = 0; i < n && i < mm_n; i++) if (items[i].icon) mm_dress_logo(&items[i], i, false); }
 static lv_obj_t *coins_l;                                   /* the words where there are no coins */
@@ -4802,14 +4806,14 @@ static void pal_random(lv_event_t *e) {
 }
 static void screen_palettes(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; static const menu_do does[] = { { "random", pal_random, 0 }, { "mine", mine_open, 0 } }; static const uint8_t big[2] = STY_PALETTE_R; const int on = pal_on(); int coin[N_PRESETS];
-    for (int i = 0; i < N_PRESETS; i++) {                   /* one named after a coin looks as the coin does, its logo alone; Jonemo's is in its own base pair. The one that is on is bigger */
+    for (int i = 0; i < N_PRESETS; i++) {                   /* one named after a coin is in the colours its Home gets, with the coin's logo alone; Jonemo's is in its own base pair. The one that is on is bigger */
         coin[i] = -1; for (int c = 0; PRESETS[i].coin && c < AC_COUNT; c++) if (!strcmp(APP_COINS[c].id, PRESETS[i].coin)) coin[i] = c; const int c = coin[i];
-        it[i] = (menu_item){ c < 0 ? PRESETS[i].name : "", pal_pick, i, c < 0 ? NULL : COIN_LOGO[c], c < 0 ? PRESETS[i].c[0][set_light] : COIN_FILL[c], c < 0 ? PRESETS[i].c[0][!set_light] : COIN_INK[c], .r = big[i == on] };
+        it[i] = (menu_item){ c < 0 ? PRESETS[i].name : "", pal_pick, i, c < 0 ? NULL : COIN_LOGO[c], PRESETS[i].c[0][c < 0 ? set_light : !set_light], PRESETS[i].c[0][c < 0 ? !set_light : set_light], .r = big[i == on] };
     }
     int n = menu_from("palettes", does, 2, it + N_PRESETS, MM_MAX - N_PRESETS - 1) + N_PRESETS; for (int i = N_PRESETS; i < n; i++) it[i].r = big[0] + 4; it[n++] = menu_back(up_or_home(settings_back));
     lv_obj_t *s = new_screen();
     marble_menu(s, PAGE_PALETTES, it, n, NULL);
-    for (int i = 0; i < N_PRESETS; i++) if (coin[i] >= 0) mm_dress_coin(&it[i], i, coin[i], false);
+    for (int i = 0; i < N_PRESETS; i++) if (coin[i] >= 0) mm_dress_pair(&it[i], i, lv_color_hex(it[i].bg), lv_color_hex(it[i].ink));
     show(s);
 }
 /* My colours: each colour in turn, big in the middle; tap a colour on the rim to change it. */

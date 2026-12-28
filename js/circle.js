@@ -339,7 +339,8 @@
   }
   // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null;
-  const PRESETS = MENU.palette.sets, BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
+  // a coin's first pair is the coin's own (shared/styles.js coin_colours address)
+  const PRESETS = MENU.palette.sets.map(p => p.coin ? { ...p, pairs: [ST.coin_colours[p.coin].address.slice().reverse(), ...p.pairs] } : p), BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
   // a scheme's seven pairs, listed by their numbers, at the places of the looks (palette.places)
   const byPlace = list => MENU.palette.places.map(k => list[k - 1].slice());
   const presetPairs = p => p.pairs ? byPlace(p.pairs) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
@@ -469,7 +470,7 @@
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     shading: () => ({ zoom: 1.3, title: menuTitle('shading'), wheels: SHADE_ROWS, balls: [] }),
-    palettes: () => ({ map: true, title: 'COLORS', balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: CW.coinPair(p.coin) } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
+    palettes: () => ({ map: true, title: 'COLORS', balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: turned(presetBase(p)).slice().reverse() } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
       ...menuBalls('palettes', { random: { act: anyScheme }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
     // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
@@ -639,7 +640,7 @@
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
   const rawPal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
-  { const P = rawPal(), p = P.length === MENU.palette.order.length && PRESETS.find(q => q.was && samePairs([q.was], [P[BASE_AT]])); if (p) { const A = window.APP_PALETTE; if (A && A.use) A.use(presetPairs(p)); livePal = presetPairs(p); saveBase(presetBase(p)); } }   // a coin's palette of nine pairs is that coin's new one, of seven
+  { const P = rawPal(), nine = P.length === MENU.palette.order.length, p = PRESETS.find(q => nine ? q.was && samePairs([q.was], [P[BASE_AT]]) : q.were && samePairs([q.were], [curBase()])); if (p) { const A = window.APP_PALETTE; if (A && A.use) A.use(presetPairs(p)); livePal = presetPairs(p); saveBase(presetBase(p)); } }   // a coin's palette of before is that coin's new one
   const ease = t => 1 - Math.pow(1 - t, 3);
   // Marbles and text grow with the circle. Every screen is in the same circle, as on the puck; a page with much on it writes smaller: zoom, by how much
   const small = s => !s || s.map ? 1 : Math.pow(s.zoom || 1, ST.view.pages), k = () => unit / 390 / (same ? 1 : small(cur)); let same = false;   // same: in the arc, alike on every screen

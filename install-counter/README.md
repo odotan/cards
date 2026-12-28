@@ -1,6 +1,6 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small one together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. The count is one number at count.jonemo.com.
+Counts how many times Jonemo's software was installed, all versions on the big and the small one together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. The count is one number at count.jonemo.com, and an open page keeps itself new.
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
@@ -23,7 +23,7 @@ Open count.jonemo.com: "None yet" means it works. "The database isn't connected 
 
 Step 6 is what makes "nothing about you" true. Cloudflare turns logs on for every new Worker, and they can hold the visitor's address and browser for up to 7 days.
 
-A newer `worker.js` is step 3 alone. It makes the table for the Wi-Fi updates by itself and leaves the counts so far as they are.
+A newer `worker.js` is step 3 alone. Its first line is its version, one more with each change, and the page's last words say which one is live. It makes the table for the Wi-Fi updates by itself and leaves the counts so far as they are.
 
 As the dashboard was on Dec 28, 2026, when this was set up.
 

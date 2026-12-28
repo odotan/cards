@@ -1,3 +1,4 @@
+const VERSION = 7;                                           /* of this counter: one more with each change; its page says it too */
 /* count.jonemo.com: how many times Jonemo's software was installed, all versions on the big and the small one together. Never who installed it. Two ways lead here:
    by cable, from jonemo.com/install, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
    A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board and day; its page shows their sum.
@@ -57,10 +58,17 @@ main { max-width: 460px; margin: 0 auto; padding: 36px 20px 60px } h1 { font-siz
 </style></head><body><main>
 <h1>Jonemo installs</h1><p>${n ? `The last one was on ${spoken(last)} (UTC).` : 'None yet. The first one shows up here.'}</p>
 <div class="all${n > 9999 ? ' long' : ''}">${n}</div>
-<p class="how">Every version, on the big and the small Jonemo together, by cable and over Wi-Fi. Nothing is kept about who installed it, so a made-up report can't always be told from a real one.</p>
-</main></body></html>`;
+<p class="how">Every version, on the big and the small Jonemo together, by cable and over Wi-Fi. Nothing is kept about who installed it, so a made-up report can't always be told from a real one. Counter version ${VERSION}.</p>
+</main><script src="/live.js?${VERSION}"></script></body></html>`;
 }
-const PAGE = { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
+/* The open page keeps itself new, every 15 seconds and when somebody comes back to it; not while nobody sees it, since each look is one of the free plan's requests */
+const LIVE = `const look = async () => {
+  if (document.hidden) return;
+  try { const r = await fetch('/', { cache: 'no-store' }); if (r.ok) document.querySelector('main').replaceWith(new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('main')); } catch (e) {}
+};
+setInterval(look, 15000); document.addEventListener('visibilitychange', look);
+`;
+const PAGE = { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
 async function counts(env, url, ctx) {
   const kept = await caches.default.match(pageKey(url)); if (kept) return new Response(kept.body, { headers: { ...PAGE, 'cache-control': 'no-store' } });
   let sum; try { sum = (await env.DB.batch([...Object.values(WAYS).map(w => env.DB.prepare(table(w.table))), env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n, MAX(day) AS last FROM (SELECT day, n FROM installs UNION ALL SELECT day, n FROM updates)')])).at(-1).results[0]; } catch (e) { return new Response(env.DB ? 'The count can\u2019t be read right now.' : 'The database isn\u2019t connected yet: add a D1 binding with the name DB.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
@@ -71,6 +79,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const way = Object.hasOwn(WAYS, url.pathname) && WAYS[url.pathname]; if (way) return request.method === 'POST' ? count(request, env, url, way) : new Response(null, { status: 405, headers: { allow: 'POST' } });
+    if (url.pathname === '/live.js') return new Response(LIVE, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'max-age=86400', 'x-content-type-options': 'nosniff' } });
     if (url.pathname !== '/') return new Response(null, { status: 404 });
     return request.method === 'GET' ? counts(env, url, ctx) : new Response(null, { status: 405, headers: { allow: 'GET' } });
   }

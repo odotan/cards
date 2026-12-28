@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.497 (2026-12-28)
+
+- **The update screen says how fast the new version comes**, under how much of it is here, evened out and said anew every second.
+- **Ethereum opens in the blue and white of its coin**, and every coin's circle on Colors is drawn in the pair that its scheme gives (mm_dress_pair in main/ui.c). The gray one that was chosen before becomes the blue one.
+- **Create avatar has Random**: a whole new person, all of him first and then his face.
+
 ## v1.1.496 (2026-12-28)
 
 As in the web app, from the same shared/menu.js and shared/styles.js.

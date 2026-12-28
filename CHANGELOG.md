@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.497 (2026-12-28)
+
+Ethereum in its own blue, and a new person at a tap.
+
+- **A coin's color scheme and its circle on Colors read one value**, the coin's own pair in shared/styles.js coin_colours, so the two can't differ. Ethereum opens in the blue and white of its coin, where it was gray, and its other six pairs are blues, a violet and a slate that go with it, from palettes on media.io. A Jonemo that has the gray one takes the blue one by itself.
+- **Create avatar has Random**: a tap makes a whole new person. All of him shows first, waving, and then the picture goes in on his face.
+- The counter's code (install-counter/) is at its version 7.
+
 ## v1.1.496 (2026-12-28)
 
 Seven pairs of colors, one hand, and a screensaver that a touch no longer ends.

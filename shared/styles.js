@@ -169,7 +169,7 @@ window.SHARED_STYLES = {
    "source": "tron.network brand guidelines PDF. White on red is one of the versions its guidelines allow" },
   "doge": { "fill": "#C2A633", "ink": "#FFFFFF", "inverse": ["#F7F6E0", "#A38B2B"], "address": ["#A48C2B", "#FFFFFF"],
    "source": "simple-icons and spothq/cryptocurrency-icons. The best known coin icon, white on gold; no official brand page found. Tapped: the mark is 16% darker than the brand color, just enough to read 3 to 1 on its white" },
-  "xlm": { "fill": "#FDDA24", "ink": "#000000", "inverse": ["#000000", "#FDDA24"], "address": ["#FDDA24", "#000000"],
+  "xlm": { "fill": "#FDDA24", "ink": "#000000", "inverse": ["#000000", "#FDDA24"], "address": ["#FDDA24", "#0F0F0F"],
    "source": "stellar/stellar-design-system on GitHub. The mark is officially black, also shown on white; the brand's own yellow is taken as the circle" },
   "zec": { "fill": "#F4B728", "ink": "#231F20", "inverse": ["#231F20", "#F4B728"], "address": ["#F4B728", "#231F20"],
    "source": "zcash-icon-fullcolor.svg in zcash/logos on GitHub. Zcash's own icon file: a dark Z on yellow. Many sites show an unofficial white Z" },
@@ -441,8 +441,8 @@ window.SHARED_STYLES = {
  "wheel": { "up": 1.15, "far": 0.82, "dim": 0.3, "space": 0.45, "arc": 0.62, "arc_out": 0.35,
   "note": "Every move from one screen to another: the circle you leave goes up over the top and behind, and comes back from below as the bottom arc. up: how far up it goes, in radii, while the new one covers it; far: how big it is then, being further off; dim: how much darker; space: the color behind the circles, so far from the dark base color to the light one; arc: when in the move it comes back from below; arc_out: by when the arc that was there is gone. The other times: map.way" },
  "avatar": {
-  "name_y": -0.87, "name_px": 0.084, "style_y": -0.755, "style_px": 0.076, "arc_r": 1.82, "arc_y": -2.49, "words_y": 0.595, "words_h": 0.146, "words_px": 0.074, "colors_y": 0.385, "slider_y": 0.395, "hold_ms": 360, "hold_low": 0.5,
-  "note": "Extras > Create avatar (task 27), in parts of the circle's radius from its middle: the part and its style in the top arc (arc_r wide, its middle at arc_y), the words of what sideways changes just over the bottom arc, the colors or the slider over them. hold_ms: a finger that rests so long, higher than hold_low, picks him up"
+  "name_y": -0.87, "name_px": 0.084, "style_y": -0.755, "style_px": 0.076, "arc_r": 1.82, "arc_y": -2.49, "words_y": 0.595, "words_h": 0.146, "words_px": 0.074, "colors_y": 0.385, "slider_y": 0.395, "hold_ms": 360, "hold_low": 0.5, "random": [0.74, -0.4], "random_r": 0.07, "random_px": 0.068, "random_w": 0.2, "whole_s": 1.8,
+  "note": "Extras > Create avatar (task 27), in parts of the circle's radius from its middle: the part and its style in the top arc (arc_r wide, its middle at arc_y), the words of what sideways changes just over the bottom arc, the colors or the slider over them. hold_ms: a finger that rests so long, higher than hold_low, picks him up. random: where the sign that makes everything about him new stands, random_r its size, random_px its word, random_w how far round it a tap counts; whole_s: how long all of him shows then, before his face"
  },
  "swap": {
   "r": 0.69, "ring": 0.27, "tray": 0.25, "gap": 0.012, "seam": 0.006,
