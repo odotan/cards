@@ -1,9 +1,9 @@
-set(srcs main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c coin_logos.c)
+set(srcs main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c ask.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c coin_logos.c)
 if(IDF_TARGET STREQUAL "esp32s3")         # what this family of boards draws, hears and reads with (boards.h)
     list(APPEND srcs display.c audio_rx.cpp click.c sdcard.c recorder.c recfile.c js/avatar_js.cpp js/jsrt.cpp js/jscanvas.cpp js/jspage.cpp)
     set(parts ggwave esp_driver_i2s esp_driver_sdmmc fatfs sdmmc esp_wifi esp_netif esp_event esp_http_server esp_http_client esp-tls mbedtls lwip)
 else()
-    list(APPEND srcs display_strips.c quick.c absent.c)
+    list(APPEND srcs display_strips.c plain.c absent.c)
     set(parts)
 endif()
 if(CONFIG_PUCK_DEV_UPDATE)
@@ -20,5 +20,5 @@ set_source_files_properties(js/avatar_js.cpp PROPERTIES COMPILE_OPTIONS "-w;-Os"
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-format-truncation -Wno-misleading-indentation)   # a line may hold a short if and what comes after it
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_panic_handler")   # crash.c notes why before the chip starts again
 if(NOT IDF_TARGET STREQUAL "esp32s3")
-    target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_image")   # quick.c draws the plain ones
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_image")   # plain.c draws the plain ones
 endif()

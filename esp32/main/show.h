@@ -9,16 +9,14 @@ void show_begin(void); void show_goto(int stage);           /* from the start; s
 int  show_stage(const char *part);                          /* the number of the stage that brings this part, as "headphones" */
 void show_take(const him_pose *p); void show_settled(void); /* with the eyes the screen had; everything where it belongs */
 void show_step(float dt);                                   /* up to a twentieth of a second */
-void show_pointing(him_pic *p, float x, float y, float turn, int side, float U);   /* one hand, its first finger out: its middle, how far it is turned, px to one of its units. The guide's: guide_lv.c */
+void show_hand(him_pic *p, float x, float y, float turn, int side, float U, float shut, float point, float line);   /* one hand: its middle, how far it is turned, px to one of its units, how far it is shut and its first finger out. The guide's too: guide_here in ui.c */
 void show_draw(him_pic *p, bool placed, float x, float y, float k);   /* him, his things and the marbles, without a page; placed: his middle there and so big, on his way in and out. Between him_begin and him_finish */
 void show_eye(float *x, float *y, float *e); void show_pose(him_pose *p);   /* where his eyes are now, and how */
 void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept, him_has face); bool show_waking(void);
 void show_day(bool on, bool now); int show_rounds(void);    /* rounds: shows played to the end */
 /* The light while it plays: LIGHT in js/circle-show.js, the same rules */
-typedef struct { float sleep_s, dim_s, off_s, sure_s, up, idle, dark, left, wait, stay; int level, shows; bool kept, offer, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off, up: how long the show has been on; each at its own seconds, also in the middle of his show; the switch keeps the light on for all of it */
-enum { SHOW_TOUCH_NONE, SHOW_TOUCH_WAKE, SHOW_TOUCH_OFFER, SHOW_TOUCH_HOME };
-void light_init(show_light *l, float sleep_s, float dim_s, float off_s); bool light_playing(const show_light *l); bool light_dims(const show_light *l); int light_touch(show_light *l);
+typedef struct { float sleep_s, dim_s, off_s, sure_s, up, idle, dark, slept, left, wait, stay; int level, shows; bool kept, mine, offer, quiet, fresh, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off, each at its own seconds, also in the middle of the show; up: how long the show has been on; kept: the lights stay on; mine: that was the person's tap, so it lasts until he wakes; dark: how long it has been off; slept: how long it was before the last touch in the dark;
+   offer: what a touch brings up is there (ask.c); quiet: only the bulb, by itself; fresh: there was another touch since the bulb was last pressed; left: how long it stays; wait: until the bulb shows itself */
+enum { SHOW_TOUCH_NONE, SHOW_TOUCH_OFFER, SHOW_TOUCH_HOME };
+void light_init(show_light *l, float sleep_s, float dim_s, float off_s); bool light_playing(const show_light *l); bool light_dims(const show_light *l); int light_touch(show_light *l); void light_stay(show_light *l);
 void light_keep(show_light *l, bool on); void light_hello(show_light *l, float wait, float stay); void light_ended(show_light *l); void light_play(show_light *l); void light_tick(show_light *l, float dt);
-/* The bulb over it: SWITCH there; much: how much of it shows, for its words. Dark mode is in Settings alone */
-void switch_open(void); void switch_step(const show_light *l, float dt); bool switch_hit(const show_light *l, float x, float y); float switch_much(const show_light *l);
-void switch_draw(him_pic *p, const show_light *l);          /* with him's own ink on his own page */

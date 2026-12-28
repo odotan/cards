@@ -2,33 +2,17 @@
    here, and its acts are the same as in the puck's main/show.c. CIRCLE_SHOW(o): o.pair the screen's two colors, dark first, o.fall_s the seconds a
    circle takes to fall, o.times when it starts, dims and goes off. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
 let outfit = -1;   // which of his looks this show has: it goes on from one show to the next
-window.HIS_HAND = (() => {
-  // a hand is one pencil line traced round it on paper, open at the wrist: up the thumb's side,
-  // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
-  // being less; a finger is where it starts, its angle and its length, open and then folded
-  const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],
-    fingers: [[[-.4, -.1, -13, .8, .165], [-.32, -.02, -5, .12, .2]], [[.08, -.17, 2, .92, .165], [.08, -.06, 1, .12, .2]], [[.54, -.03, 17, .7, .165], [.46, .04, 7, .12, .2]]] };
-  function trace(c, P) {   // c: how far the hand is shut; P: how far the first finger points all the same
-    const mix = (a, b, q) => a + (b - a) * q, D = Math.PI / 180, out = [HAND.wrist[0]], bend = (a, p, q, b) => { for (let i = 1; i < 9; i++) { const t = i / 9, u = 1 - t; out.push([0, 1].map(m => u * u * u * a[m] + 3 * u * u * t * p[m] + 3 * u * t * t * q[m] + t * t * t * b[m])); } out.push(b); };
-    const parts = [HAND.thumb, ...HAND.fingers].map(([o, f], i) => { const q = i === 1 ? c * (1 - P) : c, [u, v, a, l, r] = o.map((n, m) => mix(n, f[m], q)); return { u, v, l, r, x: Math.sin(a * D), y: -Math.cos(a * D) }; });
-    const at = (p, s, t) => [p.u + p.x * t - s * p.r * p.y, p.v + p.y * t + s * p.r * p.x], back = (b, p, g) => [b[0] - p.x * g, b[1] - p.y * g];
-    parts.forEach((p, i) => { const A = out[out.length - 1], B = at(p, -1, i === 1 ? .12 : .1), g = i === 1 ? .2 : .13;
-      bend(A, i ? back(A, parts[i - 1], g) : [A[0] + .02, A[1] - .3], back(B, p, i ? g : .25), B);
-      const t = at(p, 0, p.l); for (let k = 0; k <= 10; k++) { const n = (180 - k * 18) * D; out.push([t[0] + p.r * (Math.sin(n) * p.x - Math.cos(n) * p.y), t[1] + p.r * (Math.cos(n) * p.x + Math.sin(n) * p.y)]); }
-      out.push(at(p, 1, i === 3 ? .05 : i ? .1 : mix(.3, .24, c))); });
-    const E = out[out.length - 1], W = HAND.wrist[1]; bend(E, back(E, parts[3], .35), [W[0] + .02, W[1] - .35], W); return out;
+window.HIS_HAND = (() => {   // his one hand (shared/styles.js hand): in his show, in the guide and on the swap tray
+  const PT = window.SHARED_STYLES.hand, cl = v => Math.max(0, Math.min(1, v));
+  const smooth = (x, P) => { const p = i => P[Math.max(0, Math.min(P.length - 1, i))]; x.beginPath(); x.moveTo(...P[0]); for (let i = 0; i + 1 < P.length; i++) { const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; x.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c); } };
+  /* H: x, y its middle, r its turn, side, U px to a unit, shut: how far it is, point: how far the first finger points all the same, line: how thick beside the usual. Smooth from point to point, filled with the page's color */
+  function draw(x, H, ink, back) {
+    const co = Math.cos(H.r), si = Math.sin(H.r), c = cl(H.shut), f = cl(H.point), at = ([u, v]) => [H.x + (u * H.side * co - v * si) * H.U, H.y + (u * H.side * si + v * co) * H.U];
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = back; x.lineWidth = PT.line * H.U * (H.line || 1);
+    smooth(x, PT.open.map((o, i) => at([0, 1].map(k => o[k] + (PT.shut[i][k] + (PT.point[i][k] - PT.shut[i][k]) * f - o[k]) * c)))); x.fill(); x.stroke();
+    const fold = cl(2 * c - 1); if (fold > 0) for (const [a, b] of PT.folds) smooth(x, [at(a), at([0, 1].map(k => a[k] + (b[k] - a[k]) * fold))]), x.stroke(); x.restore();
   }
-  // the guide's hand (js/circle-guide.js hand()), pointing: x, y its middle, r its turn, U px to a unit
-  const PT = window.SHARED_STYLES.hand;
-  function pointing(x, H, ink, back) {   // a few freehand lines (shared/styles.js hand), smooth from point to point; the first is the hand itself, filled with the page's color
-    const co = Math.cos(H.r), si = Math.sin(H.r); x.save(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = back; x.lineWidth = PT.line * H.U;
-    PT.point.forEach((line, n) => {
-      const P = line.map(([u, v]) => [H.x + (u * H.side * co - v * si) * H.U, H.y + (u * H.side * si + v * co) * H.U]), p = i => P[Math.max(0, Math.min(P.length - 1, i))]; x.beginPath(); x.moveTo(...P[0]);
-      for (let i = 0; i + 1 < P.length; i++) { const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; x.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c); }
-      if (!n) x.fill(); x.stroke();
-    }); x.restore();
-  }
-  return { HAND, trace, pointing };
+  return { draw, pointing: (x, H, ink, back) => draw(x, { shut: 1, point: 1, ...H }, ink, back), size: PT.size };
 })();
 window.CIRCLE_SHOW = o => {
   const app = globalThis.window, s = app.SHARED_STYLES, pairs = app.SHARED_MENU.palette.pairs, names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'];
@@ -291,8 +275,8 @@ window.SHOW = (FACE, may, got) => {
     do stage++; while (stage < LAST && (!may(STAGES[stage][0]) || on(STAGES[stage][0]) || STAGES[stage][0] === 'buds' && budless(stage))); beats = STAGES[stage][2]; start(STAGES[stage][1]);
   }
   const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
-  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there ("you stretch them out kind of sideways at..
-  // maybe 20 or 30 degree angle upwards"), and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder. x, y: the shoulder, in radii of an eye from the middle of
+  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there,
+  // and then they drop. An arm has the hand's own line and lies behind it, from the shoulder. x, y: the shoulder, in radii of an eye from the middle of
   // his eyes; long: from there to the middle of the hand; w: half as thick; up, down: how far over straight out it ends and starts, in radians; rise: how far below it comes from, px; secs: how long it takes
   const ARM = { x: 1.05, y: 2.75, long: 2.95, w: .3, up: .436, down: -1.3, rise: 170, secs: .45 }, soft = k => { k = cl(k); return k * k * (3 - 2 * k); };
   function reach(H) { const q = soft((tm - arms.t) / ARM.secs), k = arms.up ? q : 1 - q, a = ARM.down + (ARM.up - ARM.down) * k, w = arms.up ? 1.4 * q * Math.sin(tm * 46 + H.side) : 0, e = B.e.x; H.sx = H.side * ARM.x * e; H.sy = ARM.y * e + ARM.rise * (1 - soft(k * 1.6));
@@ -362,18 +346,17 @@ window.SHOW = (FACE, may, got) => {
     const e = B.e.x; if (hat.is === 'gone' || Math.abs(hat.x - turn(0, eyeY())[0]) > 1.3 * e || hat.y > eyeY() + .6 * e || hat.is !== 'head' && (parts[0] === 'beside_hat' || Math.abs(hat.r - B.lean.x) > .3)) return;
     x.save(); x.translate(hat.x, hat.y); x.rotate(hat.r); FACE.dress(x, 0, 0, 0, parts, INK, DARK, page(x), 0, e, h()); x.restore();
   }
-  const { HAND, trace } = app.HIS_HAND;
+  const HAND = app.HIS_HAND;
   function drawHand(x, H) {
-    if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, s = H.side, k = HAND.k * e * H.k.x, r = H.r.x, c0 = cl((cl(H.curl.x) - .25) / .4), c = c0 * c0 * (3 - 2 * c0);
-    const p = trace(c, cl(H.point.x)).map(([u, v]) => [H.x.x + (u * s * Math.cos(r) - v * Math.sin(r)) * k, H.y.x + (u * s * Math.sin(r) + v * Math.cos(r)) * k]);
-    if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e * s, u = Math.sin(a) * d, v = Math.cos(a) * d; p.unshift([H.sx + u, H.sy - v]); p.push([H.sx - u, H.sy + v]); }
-    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.fillStyle = page(x); x.fill(); x.strokeStyle = INK; x.lineWidth = HAND.w * e * (1 + (H.k.x - 1) * .4); x.stroke(); x.restore();
+    if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, c0 = cl((cl(H.curl.x) - .25) / .4), U = HAND.size * e * H.k.x;
+    if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e, u = Math.sin(a) * d, v = Math.cos(a) * d; x.save(); x.lineCap = 'round'; x.strokeStyle = INK; x.fillStyle = page(x); x.lineWidth = s.hand.line * U; x.beginPath(); x.moveTo(H.sx + u, H.sy - v); x.lineTo(H.x.x + u, H.y.x - v); x.lineTo(H.x.x - u, H.y.x + v); x.lineTo(H.sx - u, H.sy + v); x.fill(); x.stroke(); x.restore(); }
+    HAND.draw(x, { x: H.x.x, y: H.y.x, r: H.r.x, side: H.side, U, shut: c0 * c0 * (3 - 2 * c0), point: H.point.x, line: (1 + (H.k.x - 1) * .4) / H.k.x }, INK, page(x));
   }
-  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out
+  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out and beside js/circle-wake.js; within: [x, y, r], nothing of him outside that circle
   let page = () => DARK, seen = {};
   function draw(x, W, o = {}) {
     page = o.page || (() => DARK);
-    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); } x.translate(B.shake.x, B.shake.x * .6);
+    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.within) { x.beginPath(); x.arc(...o.within, 0, TAU); x.clip(); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); } x.translate(B.shake.x, B.shake.x * .6);
     const e = B.e.x, c = CL.px * e / 15, q = {}; for (const n in F) q[n] = F[n].x; q.tm = tm; 
     for (const b of ['bl', 'br']) q[b] = Math.max(-.4, q[b]); q.mo = Math.max(0, q.mo); q.pr = Math.max(.2, q.pr); { const m = Math.hypot(q.px, q.py) * LOOK, room = .88 - q.pr; if (m > room) { q.px *= room / m; q.py *= room / m; } }   // his pupils stay inside, so the disc round them is never broken
     const b = tm > blinkAt ? Math.sin(cl((tm - blinkAt) / .22) * Math.PI) : 0; const hit = i => Math.sin(cl((tm - pulse[i]) / .2) * Math.PI); q.lid = cl(Math.max(q.lid, b, hit(0))); q.lidR = cl(Math.max(q.lidR, b, hit(1)));
@@ -411,50 +394,31 @@ window.SHOW = (FACE, may, got) => {
 /* The screen's light while the screensaver plays. One set of rules for the
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
-  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show; offer: the arc with the switch is up; dark: how long the screen has been off
-    left: 0, wait: 0, up: 0,   // up: how long the show has been on; left: how long the switch stays up; wait: until it shows itself for the first time
+  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, slept: 0, offer: false, quiet: false, mine: false, fresh: false, shows: 0,   // kept: the lights stay on; without that it dims and goes off at its own seconds, also in the middle of the show; mine: that was his tap, so it lasts until he wakes; dark: how long the screen has been off
+    // offer: what a touch brings up is there (js/circle-wake.js); quiet: only the bulb, by itself; fresh: there was another touch since the bulb was last pressed; slept: how long it was dark before the last touch in the dark
+    left: 0, wait: 0, up: 0,   // up: how long the show has been on; left: how long all that stays up; wait: until the bulb shows itself for the first time
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
-    // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
-    // ends the show, and so does any touch in its first sure_s; '' is a touch outside the show ("First tap puts back the light. Second tap stops the screensaver";, of the switch: "it doesn't appear")
+    // a touch: 'offer' brings the light back and all that up, and he carries on, however bright it was; in the first sure_s of the show it is 'home', back to the page; '' is a touch outside the show
     touch() {
-      if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; L.wait = 0; return 'wake'; }
-      const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
-      L.wait = 0; if (!up && L.dims && L.up >= (T.sure_s || 0)) { L.woken = L.offer = true; L.left = 6; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
+      if (L.level === 2) L.slept = L.dark; const was = L.playing || L.level === 2, early = L.level === 0 && !L.offer && L.up < (T.sure_s || 0); L.idle = 0; L.level = 0; L.shows = 0; L.wait = 0; if (!was) return '';
+      if (early) { L.woken = L.offer = L.kept = false; return 'home'; } L.fresh = L.woken = L.offer = true; L.quiet = false; L.left = T.stay_s || 5; return 'offer';
     },
-    // the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again ("let's have the light on by default when you
-    // start the animation, and at some point it should just fade in to show you that the light is on"). wait, stay: seconds
-    hello(wait, stay) { L.kept = true; L.wait = wait; L.stay = stay; },
-    keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; L.left = 6; L.wait = 0; },
-    ended() { L.shows++; if (L.kept) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
-    sleep(s) { L.wait = 0; L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
+    stay() { L.idle = 0; L.left = T.stay_s || 5; },   // a finger is on it
+    // the show begins with the light on, and says so once: the bulb fades in, lit, and goes again. wait, stay: seconds
+    hello(wait, stay) { L.kept = true; L.wait = wait; L.hi = stay; },
+    keep(on) { L.kept = L.mine = on; L.fresh = false; L.idle = 0; L.level = 0; L.woken = true; L.left = T.stay_s || 5; L.wait = 0; },
+    ended() { L.shows++; if (L.kept && !L.mine && L.dims) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
+    sleep(s) { L.wait = 0; L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },
     play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
-      L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = true; L.left = L.stay; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
+      L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = L.quiet = L.fresh = true; L.left = L.hi; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
       const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
     } };
   return L;
 };
-/* The switch over the show: an icon low in the middle. A bulb: the lights stay on for the rest of the show, and then it is lit:
-   the same bulb with five short rays round it, and nothing in it since 1.1.450.
-   Dark mode is in Settings alone. The icon alone says what is on, with no
-   circle behind it. Sizes: shared/styles.js picker.show, for where they stand on a screen 360 across, from its middle. */
-window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a light page
-  const W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
-  const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };
-  function button(x) {   // pressed, it draws in, changes and comes back
-    const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = (.6 + .4 * up.k) * W.icon * window.BULB.size(is.t * 1000);   // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
-    for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.strokeStyle = c; window.BULB.draw(x, is.lit, W.line / W.icon, more); x.restore(); }
-  }
-  return {   // L.dims: with no time to dim or go dark, as on the web, the lights have nothing to be kept from: the bulb still says that they are on, but it is no switch
-    get much() { return Math.min(1, up.k); },   // how much of it shows, for its words
-    step(dt) { go(up, L.offer ? 1 : 0, L.offer && L.idle < 6 ? 20 : 6, L.offer && L.idle < 6 ? .72 : 1, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t * 1000 >= window.BULB.turn) is.lit = is.to; },
-    hit: (x, y) => L.offer && L.dims && Math.abs(y - W.y) <= W.tap && Math.abs(x) <= W.tap ? 'lights' : '',
-    draw(x) { if (up.k < .02) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
-  };
-};
 
   const got = {}, face = app.CIRCLE_FACE({ on: k => k !== 'hat' && !!got[k], edge: false });   // the hat goes from hand to hand here, so the show draws it itself
   const show = window.SHOW(face, o.may || (() => true), got), light = window.LIGHT(o.times);
-  return { show, light, lamp: window.SWITCH(window.SHARED_STYLES, light, () => !!o.day), turn(on) { o.day = on; show.light(on, true); } };   // turn: the page under him changes to light or dark
+  return { show, light, turn(on) { o.day = on; show.light(on, true); } };   // turn: the page under him changes to light or dark
 };

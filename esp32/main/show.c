@@ -217,7 +217,7 @@ static void arms_away(void) { if (!arms.on) return; arms.on = false; have(P_HAND
 static void awake(void) {
     if (!waking) return; waking = false; arms_away(); have(P_MOUTH, lent_mouth); have(P_HAND, lent_hand); EACH_HAND(H) { away(H); if (!on(P_HAND)) below(H); } B.nod.to = 0;
 }
-/* his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there, and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder (draw_hand). ARM_X, ARM_Y: the shoulder, in radii of an eye from the
+/* his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there, and then they drop. An arm has the hand's own line and lies behind it, from the shoulder (draw_hand). ARM_X, ARM_Y: the shoulder, in radii of an eye from the
    middle of his eyes; ARM_LONG: from there to the middle of the hand; ARM_W: half as thick; ARM_UP, ARM_DOWN: how far over straight out it ends and starts, in radians; ARM_RISE: how far below it comes from, px;
    ARM_S: how long it takes */
 #define ARM_X 1.05f
@@ -676,41 +676,22 @@ static void under_hat(him_pic *p, unsigned part) {          /* his hair, and the
     float o[2]; turn(0, eyeY(), o); if (hat.is == H_GONE || fabsf(hat.x - o[0]) > 1.3f * B.e.x || hat.y > eyeY() + .6f * B.e.x || (hat.is != H_HEAD && (part == HIM_BESIDE_HAT || fabsf(hat.r - B.lean.x) > .3f))) return;
     hat_there(p); him_dress(p, 0, 0, 0, part, 0, B.e.x, h(), 0, 1); him_pop(p);
 }
-/* a hand is one pencil line traced round it on paper, open at the wrist: up the thumb's side, round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND_K
-   radii of an eye from its middle, his own side being less; a finger is where it starts, its angle and its length, open and then folded */
-#define HAND_K 1.12f
-#define HAND_W .17f
-#define HAND_N 94
-static int bend(float (*o)[2], const float a[2], float px, float py, float qx, float qy, const float b[2]) { cubic(o, 9, a[0], a[1], px, py, qx, qy, b[0], b[1]); o[8][0] = b[0]; o[8][1] = b[1]; return 9; }
-static int trace(float (*o)[2], float c, float P) {         /* c: how far the hand is shut; P: how far the first finger points all the same */
-    static const float FINGER[4][2][5] = { { { -.4f, .5f, -52, .62f, .165f }, { -.42f, .42f, -30, .34f, .165f } }, { { -.4f, -.1f, -13, .8f, .165f }, { -.32f, -.02f, -5, .12f, .2f } },
-        { { .08f, -.17f, 2, .92f, .165f }, { .08f, -.06f, 1, .12f, .2f } }, { { .54f, -.03f, 17, .7f, .165f }, { .46f, .04f, 7, .12f, .2f } } };
-    struct { float u, v, l, r, x, y; } part[4]; int n = 1; o[0][0] = -.3f; o[0][1] = 1.1f;
-    for (int i = 0; i < 4; i++) { const float q = i == 1 ? c * (1 - P) : c, (*f)[5] = FINGER[i]; float m[5]; for (int k = 0; k < 5; k++) m[k] = f[0][k] + (f[1][k] - f[0][k]) * q; part[i].u = m[0]; part[i].v = m[1]; part[i].l = m[3]; part[i].r = m[4]; part[i].x = sinf(m[2] * PI / 180); part[i].y = -cosf(m[2] * PI / 180); }
-    #define SPOT(p, s, t, to) do { to[0] = (p).u + (p).x * (t) - (s) * (p).r * (p).y; to[1] = (p).v + (p).y * (t) + (s) * (p).r * (p).x; } while (0)
-    for (int i = 0; i < 4; i++) {
-        float a[2] = { o[n - 1][0], o[n - 1][1] }, b[2], t[2]; SPOT(part[i], -1, i == 1 ? .12f : .1f, b); const float g = i == 1 ? .2f : .13f, back = i ? g : .25f;
-        n += bend(o + n, a, i ? a[0] - part[i - 1].x * g : a[0] + .02f, i ? a[1] - part[i - 1].y * g : a[1] - .3f, b[0] - part[i].x * back, b[1] - part[i].y * back, b);
-        SPOT(part[i], 0, part[i].l, t); for (int k = 0; k <= 10; k++, n++) { const float w = (180 - k * 18) * PI / 180, s = sinf(w), u = cosf(w); o[n][0] = t[0] + part[i].r * (s * part[i].x - u * part[i].y); o[n][1] = t[1] + part[i].r * (u * part[i].x + s * part[i].y); }
-        SPOT(part[i], 1, i == 3 ? .05f : i ? .1f : .3f + (.24f - .3f) * c, o[n]); n++;
-    }
-    const float e[2] = { o[n - 1][0], o[n - 1][1] }, w[2] = { .36f, 1.1f }; return n + bend(o + n, e, e[0] - part[3].x * .35f, e[1] - part[3].y * .35f, w[0] + .02f, w[1] - .35f, w);
-    #undef SPOT
-}
-void show_pointing(him_pic *p, float x, float y, float turn, int side, float U) {   /* a few freehand lines (shared/styles.js hand), smooth from point to point; the first is the hand itself, filled with the page's colour */
-    static const uint8_t N[STY_HAND_LINES] = STY_HAND_N; static const float P[STY_HAND_LINES][STY_HAND_LONG][2] = STY_HAND_POINT; const float co = cosf(turn), si = sinf(turn);
-    for (int k = 0; k < STY_HAND_LINES; k++) {
-        float q[STY_HAND_LONG][2] = { { 0 } }, o[4 * STY_HAND_LONG][2]; const int n = N[k]; for (int i = 0; i < n; i++) { const float u = P[k][i][0] * side, v = P[k][i][1]; q[i][0] = x + (u * co - v * si) * U; q[i][1] = y + (u * si + v * co) * U; }
-        int m = 1; o[0][0] = q[0][0]; o[0][1] = q[0][1];
-        for (int i = 0; i + 1 < n; i++) { const float *a = q[LV_MAX(0, i - 1)], *b = q[i], *c = q[i + 1], *d = q[LV_MIN(n - 1, i + 2)]; m += cubic(o + m, 4, b[0], b[1], b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); }
-        if (!k) him_fill(p, o, m, HIM_PAGE); him_line(p, o, m, STY_HAND_LINE * U, HIM_INK);
-    }
+/* His one hand (shared/styles.js hand), in his show, in the guide and on the swap tray: the same outline in three poses, smooth from point to point and filled with the page's colour. HIS_HAND in js/circle-show.js.
+   x, y: its middle; turn; side; U: px to a unit; shut: how far it is; point: how far the first finger points all the same; line: how thick beside the usual */
+void show_hand(him_pic *p, float x, float y, float turn, int side, float U, float shut, float point, float line) {
+    static const float POSE[3][STY_HAND_LONG][2] = { STY_HAND_OPEN, STY_HAND_SHUT, STY_HAND_POINT }, FOLD[2][2][2] = STY_HAND_FOLDS; const float co = cosf(turn), si = sinf(turn), c = one(shut), f = one(point), w = STY_HAND_LINE * U * line; float q[STY_HAND_LONG][2], o[4 * STY_HAND_LONG][2]; const int n = STY_HAND_LONG;
+    #define AT(to, u, v) do { const float u_ = (u) * side, v_ = (v); (to)[0] = x + (u_ * co - v_ * si) * U; (to)[1] = y + (u_ * si + v_ * co) * U; } while (0)
+    for (int i = 0; i < n; i++) { float m[2]; for (int k = 0; k < 2; k++) m[k] = POSE[0][i][k] + (POSE[1][i][k] + (POSE[2][i][k] - POSE[1][i][k]) * f - POSE[0][i][k]) * c; AT(q[i], m[0], m[1]); }
+    int m = 1; o[0][0] = q[0][0]; o[0][1] = q[0][1];
+    for (int i = 0; i + 1 < n; i++) { const float *a = q[LV_MAX(0, i - 1)], *b = q[i], *e = q[i + 1], *d = q[LV_MIN(n - 1, i + 2)]; m += cubic(o + m, 4, b[0], b[1], b[0] + (e[0] - a[0]) / 6, b[1] + (e[1] - a[1]) / 6, e[0] - (d[0] - b[0]) / 6, e[1] - (d[1] - b[1]) / 6, e[0], e[1]); }
+    him_fill(p, o, m, HIM_PAGE); him_line(p, o, m, w, HIM_INK);
+    const float fold = one(2 * c - 1); if (fold > 0) for (int k = 0; k < 2; k++) { const float *a = FOLD[k][0], *b = FOLD[k][1]; float l[2][2]; AT(l[0], a[0], a[1]); AT(l[1], a[0] + (b[0] - a[0]) * fold, a[1] + (b[1] - a[1]) * fold); him_line(p, l, 2, w, HIM_INK); }
+    #undef AT
 }
 static void draw_hand(him_pic *p, const hand *H) {
-    if (!on(P_HAND) || (H->y.x > 262 && !loose && !arms.on)) return; const float e = B.e.x, k = HAND_K * e * H->k.x, c0 = one((one(H->curl.x) - .25f) / .4f), co = cosf(H->r.x), si = sinf(H->r.x); float with[HAND_N + 2][2], (*o)[2] = with + 1;   /* with: an arm has a point more at each end */
-    int n = trace(o, c0 * c0 * (3 - 2 * c0), one(H->point.x)); for (int i = 0; i < n; i++) { const float u = o[i][0] * H->side, v = o[i][1]; o[i][0] = H->x.x + (u * co - v * si) * k; o[i][1] = H->y.x + (u * si + v * co) * k; }
-    if (arms.on) { const float a = atan2f(H->y.x - H->sy, H->x.x - H->sx), d = ARM_W * e * H->side, u = sinf(a) * d, v = cosf(a) * d; o[n][0] = H->sx - u; o[n][1] = H->sy + v; o = with; o[0][0] = H->sx + u; o[0][1] = H->sy - v; n += 2; }
-    him_fill(p, o, n, HIM_PAGE); him_line(p, o, n, HAND_W * e * (1 + (H->k.x - 1) * .4f), HIM_INK);
+    if (!on(P_HAND) || (H->y.x > 262 && !loose && !arms.on)) return; const float e = B.e.x, c0 = one((one(H->curl.x) - .25f) / .4f), U = STY_HAND_SIZE * e * H->k.x;
+    if (arms.on) { const float a = atan2f(H->y.x - H->sy, H->x.x - H->sx), d = ARM_W * e, u = sinf(a) * d, v = cosf(a) * d; const float o[4][2] = { { H->sx + u, H->sy - v }, { H->x.x + u, H->y.x - v }, { H->x.x - u, H->y.x + v }, { H->sx - u, H->sy + v } }; him_fill(p, o, 4, HIM_PAGE); him_line(p, o, 4, STY_HAND_LINE * U, HIM_INK); }
+    show_hand(p, H->x.x, H->y.x, H->r.x, H->side, U, c0 * c0 * (3 - 2 * c0), H->point.x, (1 + (H->k.x - 1) * .4f) / H->k.x);
 }
 static void draw_tie(him_pic *p) {
     const float m = tieY() + .48f * TIE_UNIT, f = B.flap.x; him_push(p); him_shift(p, B.ox.x + B.tx.x, m + B.ty.x + 7 * f * sinf(tm * 13)); him_turn(p, B.turn.x + f * .25f * sinf(tm * 5)); him_scale(p, (1 - f * .75f * fabsf(sinf(tm * 11))) * big(.1f, fabsf(cosf(twirl))), 1);
@@ -786,41 +767,17 @@ int show_rounds(void) { return rounds; }
 void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (show_light){ .sleep_s = sleep_s, .dim_s = dim_s, .off_s = off_s }; }
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
-int light_touch(show_light *l) {                            /* a touch on a dark screen: he wakes up on Home; the next brings the light back and both switches up, and he carries on; one while they are up ends the show, and so does any in its first sure_s */
-    if (l->level == 2) { l->idle = 0; l->level = l->shows = 0; l->kept = l->offer = l->woken = false; l->wait = 0; return SHOW_TOUCH_WAKE; }
-    const bool was = light_playing(l), up = l->offer; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
-    l->wait = 0; if (!up && light_dims(l) && l->up >= l->sure_s) { l->woken = l->offer = true; l->left = 6; return SHOW_TOUCH_OFFER; } l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME;
+int light_touch(show_light *l) {                            /* a touch brings the light back and all of ask.c up, and he carries on, however dark it was; in the show's first sure_s it ends it */
+    if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level == 0 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; l->wait = 0; if (!was) return SHOW_TOUCH_NONE;
+    if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->fresh = l->woken = l->offer = true; l->quiet = false; l->left = STY_ASK_STAY_S; return SHOW_TOUCH_OFFER;
 }
-void light_keep(show_light *l, bool yes) { l->kept = yes; l->idle = 0; l->level = 0; l->woken = true; l->left = 6; l->wait = 0; }
-/* the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again */
-void light_hello(show_light *l, float wait, float stay) { if (!light_dims(l)) return; l->kept = true; l->wait = wait; l->stay = stay; }
-void light_ended(show_light *l) { l->shows++; if (l->kept) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
+void light_stay(show_light *l) { l->idle = 0; l->left = STY_ASK_STAY_S; }   /* a finger is on it */
+void light_keep(show_light *l, bool yes) { l->kept = l->mine = yes; l->fresh = false; l->idle = 0; l->level = 0; l->woken = true; l->left = STY_ASK_STAY_S; l->wait = 0; }
+/* the show begins with the light on, and says so once: the bulb fades in, lit, and goes again */
+void light_hello(show_light *l, float wait, float stay) { l->kept = true; l->wait = wait; l->stay = stay; }
+void light_ended(show_light *l) { l->shows++; if (l->kept && !l->mine && light_dims(l)) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
 void light_play(show_light *l) { l->up = 0; l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
-    l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->wait > 0 && (l->wait -= dt) <= 0) { l->offer = true; l->left = l->stay; } if (l->offer && (l->left -= dt) <= 0) l->offer = false;
+    l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->wait > 0 && (l->wait -= dt) <= 0) { l->offer = l->quiet = l->fresh = true; l->left = l->stay; } if (l->offer && (l->left -= dt) <= 0) l->offer = false;
     const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
-}
-
-/* ---------------- the switch: a bulb, low in the middle ---------------- */
-static struct { float k, v; } up; static struct { bool lit, to; float t; } is;   /* up: it is there; is: the lights stay on or not, and the seconds since it was pressed */
-#define GO(s, to, w, z) for (int i = 0; i < 4; i++) { s.v += (((to) - s.k) * (w) * (w) - 2 * (z) * (w) * s.v) * dt / 4; s.k += s.v * dt / 4; }
-void switch_open(void) { up.k = up.v = 0; is.lit = is.to = false; is.t = 9; }
-void switch_step(const show_light *l, float dt) {
-    const bool quick = l->offer && l->idle < 6; GO(up, l->offer ? 1 : 0, quick ? 20 : 6, quick ? .72f : 1) if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;
-}
-float switch_much(const show_light *l) { return light_dims(l) ? LV_CLAMP(0.0f, up.k, 1.0f) : 0; }
-bool switch_hit(const show_light *l, float x, float y) { return l->offer && light_dims(l) && fabsf(y - STY_SWITCH_Y) <= STY_SWITCH_TAP && fabsf(x) <= STY_SWITCH_TAP; }
-/* the bulb's lines, more wider in colour c; lit: with five short rays round it, and nothing in it */
-static void bulb(him_pic *p, float more, int c) {
-    const float w = (STY_SWITCH_LINE / STY_SWITCH_ICON + more) / .8f;
-    float o[31][2] = { { -3.6f, 5.2f } }; int n = 1; n += cubic(o + n, 8, -3.6f, 5.2f, -3.6f, 2.6f, -7, 1.4f, -7, -3); for (int i = 1; i <= 13; i++, n++) { const float a = PI + PI * i / 13; o[n][0] = 7 * cosf(a); o[n][1] = -3 + 7 * sinf(a); } n += cubic(o + n, 8, 7, -3, 7, 1.4f, 3.6f, 2.6f, 3.6f, 5.2f); o[n][0] = o[0][0]; o[n++][1] = o[0][1];
-    him_line(p, o, n, w, c); him_line(p, (const float[2][2]){ { -3, 9 }, { 3, 9 } }, 2, w, c); if (!is.lit) return;
-    for (int i = 0; i < 5; i++) { const float a = PI * (1 + i / 4.0f), x = cosf(a), y = sinf(a); him_line(p, (const float[2][2]){ { 10.3f * x, -3 + 10.3f * y }, { 13 * x, -3 + 13 * y } }, 2, w, c); }
-}
-static void button(him_pic *p) {                   /* twice, first a little wider in the page's colour, so that it stands clear of what goes on behind it; pressed, it draws in, changes and comes back */
-    const float q = 1 - small(1, (is.t - .09f) / .17f), z = (.6f + .4f * up.k) * STY_SWITCH_ICON * (is.t < .09f ? 1 - .2f * is.t / .09f : 1 - .2f * q * q); if (z <= .01f) return;
-    him_push(p); him_shift(p, 0, STY_SWITCH_Y); him_scale(p, z, z); him_shift(p, 0, 1.9f); him_scale(p, .8f, .8f); bulb(p, 2 * STY_SWITCH_CLEAR / STY_SWITCH_ICON, HIM_PAGE); bulb(p, 0, HIM_INK); him_pop(p);
-}
-void switch_draw(him_pic *p, const show_light *l) {
-    if (up.k < .02f || !light_dims(l)) return; him_push(p); him_shift(p, 180, 180); him_alpha(p, small(1, up.k)); button(p); him_alpha(p, 1); him_pop(p);
 }

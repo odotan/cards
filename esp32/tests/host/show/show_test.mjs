@@ -1,7 +1,7 @@
 /* node show_test.mjs [steps]: the web app's own js/circle-show.js and main/show.c play the same rounds with the same chance, and every number is compared at every step (60 a second); then what he is
    drawn with. show.c is built three times: as it is, with doubles in place of floats (then nothing but its moves can differ), and as it is with every check of the compiler on. */
 import fs from 'fs'; import vm from 'vm'; import { execFileSync as run } from 'child_process'; import { fileURLToPath } from 'url';
-const here = fileURLToPath(new URL('.', import.meta.url)), fw = here + '../../../', app = here + '../../../../phrase-to-seed/', T = '/tmp/show/', STEPS = +process.argv[2] || 30000, N = 200, STEP = .0167, read = f => fs.readFileSync(f, 'utf8');
+const here = fileURLToPath(new URL('.', import.meta.url)), fw = here + '../../../', app = here + (fs.existsSync(here + '../../../../js/circle-show.js') ? '../../../../' : '../../../../phrase-to-seed/'), T = '/tmp/show/', STEPS = +process.argv[2] || 30000, N = 200, STEP = .0167, read = f => fs.readFileSync(f, 'utf8');
 fs.mkdirSync(T + 'dbl', { recursive: true });
 /* sine, cosine, angle and distance as plain arithmetic, the same in both: two libraries differ in the last digit, and marbles that bounce make a billion times as much of it in ten seconds */
 const SAME_C = `#include <math.h>
@@ -43,15 +43,16 @@ class pen {
   constructor() { this.m = [1, 0, 0, 1, 0, 0]; this.s = []; this.globalAlpha = 1; } mul(a, b, c, d, x, y) { const m = this.m; this.m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
   save() { this.s.push([this.m, this.fillStyle, this.strokeStyle, this.lineWidth, this.globalAlpha]); } restore() { [this.m, this.fillStyle, this.strokeStyle, this.lineWidth, this.globalAlpha] = this.s.pop(); } setTransform(...m) { this.m = m; } translate(x, y) { this.mul(1, 0, 0, 1, x, y); } rotate(a) { this.mul(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0); } scale(x, y) { this.mul(x, 0, 0, y, 0, 0); }
   clearRect() {} fillRect() {} clip() {} beginPath() { this.p = []; this.disc = null; } moveTo(x, y) { this.p.push([[x, y]]); } lineTo(x, y) { this.p.at(-1).push([x, y]); } closePath() { this.p.at(-1).push(this.p.at(-1)[0]); this.shut = true; }
-  bezierCurveTo(a, b, c, d, e, f) { const q = this.p.at(-1), [x, y] = q.at(-1), n = w.CURVE; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; q.push([u ** 3 * x + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * e, u ** 3 * y + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * f]); } }
+  bezierCurveTo(a, b, c, d, e, f) { const q = this.p.at(-1), [x, y] = q.at(-1), n = w.CURVE; if (n === 4 && Math.abs((a - x) * (f - y) - (b - y) * (e - x)) + Math.abs((c - x) * (f - y) - (d - y) * (e - x)) < 1e-6) { q.push([e, f]); return; } for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; q.push([u ** 3 * x + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * e, u ** 3 * y + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * f]); } }
   quadraticCurveTo(a, b, e, f) { const q = this.p.at(-1), [x, y] = q.at(-1); for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; q.push([u * u * x + 2 * u * t * a + t * t * e, u * u * y + 2 * u * t * b + t * t * f]); } }
-  arc(x, y, r, a, b) { if (!this.p.length && b - a > 6.28) { this.disc = [x, y, r]; if (!w.LAMP) return; } const n = w.LAMP ? b - a > 6.28 ? 32 : r === 7 ? 13 : 16 : 0; if (!this.p.length) this.p.push([]); for (let i = r === 7 ? 1 : 0; i <= n; i++) this.p.at(-1).push([x + r * Math.cos((w.LAMP && n === 32 ? -Math.PI / 2 : a) + (b - a) * i / n), y + r * Math.sin((w.LAMP && n === 32 ? -Math.PI / 2 : a) + (b - a) * i / n)]); }
-  out(what, c, lw) { const k = Math.sqrt(Math.abs(this.m[0] * this.m[3] - this.m[1] * this.m[2])), col = w.COLOUR(c); if (this.disc && !w.LAMP) { const [x, y, r] = this.disc; shapes.push(['disc', col, r * k, this.globalAlpha, ...at(this.m, x, y)]); return; } for (let q of this.p) { if (what === 'fill' && w.LAMP && q.length > 1 && q.at(-1) === q[0]) q = q.slice(0, -1); shapes.push([what, col, lw * k, this.globalAlpha, ...q.flatMap(p => at(this.m, ...p))]); } }
+  arc(x, y, r, a, b) { if (!this.p.length && b - a > 6.28) this.disc = [x, y, r]; }
+  out(what, c, lw) { const k = Math.sqrt(Math.abs(this.m[0] * this.m[3] - this.m[1] * this.m[2])), col = w.COLOUR(c); if (this.disc) { const [x, y, r] = this.disc; shapes.push(['disc', col, r * k, this.globalAlpha, ...at(this.m, x, y)]); return; } for (const q of this.p) shapes.push([what, col, lw * k, this.globalAlpha, ...q.flatMap(p => at(this.m, ...p))]); }
   fill() { this.out('fill', this.fillStyle, 0); } stroke() { this.out('line', this.strokeStyle, this.lineWidth); }
 }
 w.CURVE = 12; const POSE = 'lid lidR px py pr tilt mx wave tm bl br mw mc mo lk nk'.split(' ');
 w.TEST_FACE = o => { const f = w.CIRCLE_FACE(o); return { ...f, draw: (x, cx, cy, e, p, h) => shapes.push(['face', mask(h), 0, ...x.m, cx, cy, e, ...POSE.map(k => p[k])]), dress: (x, cx, y, c, on, i, d, b, ey, e, h, raise = 0, grow = 1) => shapes.push(['dress', on.reduce((s, k) => s | { tie: 1, headphones: 2, hat: 4, hair: 8, buds: 16, under_hat: 32, beside_hat: 64 }[k], 0), mask(h), ...x.m, cx, y, c, ey, e, on.includes('hair') ? raise : 0, grow]) }; };   // raise: nothing but his hair and a hat on it goes by it
 vm.runInContext(src, ctx); const names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'], pairs = w.SHARED_MENU.palette.pairs, PAIR = ['#1c2840', '#c8d3ea'];
+{ const H = w.HIS_HAND, draw = H.draw; H.draw = (...q) => { w.CURVE = 4; draw(...q); w.CURVE = 12; }; }   // his hand has four points from one of its own to the next
 w.COLOUR = c => c === PAIR[1] ? -1 : c === PAIR[0] ? -2 : names.findIndex(n => pairs[n][0] === c) + 1 || 99;
 function web(parts, sd, steps, ev, draw) {
   w.OUTFIT = -1; seed = sd; shapes = []; w.MAY = k => PARTS.indexOf(k) < 0 || !!(parts >> PARTS.indexOf(k) & 1); const { show } = w.CIRCLE_SHOW({ pair: PAIR, fall_s: .5, times: { sleep_s: 0, dim_s: 0, off_s: 0 }}); let lit = false; const out = new Float64Array(steps * N), seen = new Set(), x = new pen(); show.rest(); show.begin();
@@ -72,14 +73,13 @@ for (const [name, parts] of Object.entries(sets)) for (const [sd, ev] of [[1, 0]
   if (!ev) { if (drawn.length !== said.length) { off++; first = `${said.length} and ${drawn.length} shapes`; } for (let i = 0; i < said.length; i++) if (!same(said[i], drawn[i])) { off++; first ||= JSON.stringify([said[i], drawn[i]]).slice(0, 700); } } if (off) bad++;
   console.log(`${name}, seed ${sd}${ev ? ', touched and woken' : ''}: ${a.rounds} rounds; doubles ${d.first ? 'DIFFER ' : 'the same, at most '}${d.worst.toExponential(1)} (${d.where}); floats ${f.first ? `within ${f.till.toExponential(1)} until something begins a step sooner or later, at step ` + f.first : 'at most ' + f.worst.toExponential(1)} (${f.where})${ev ? '' : `; ${said.length} shapes, ${off} different ${first}`}`);
 }
-/* the light and its switch; not with both times 0: the web app has no switch then, and the puck still has dark mode to show */
-const SWITCH_Y = w.SHARED_STYLES.picker.show.y;
-w.LAMP = true; w.CURVE = 8; for (const [dim, off] of [[60, 120], [0, 90], [30, 0]]) {
-  shapes = []; const o = { pair: PAIR, fall_s: .5, times: { sleep_s: 20, dim_s: dim, off_s: off } }; w.MAY = () => true; const { light: l, lamp } = w.CIRCLE_SHOW(o), x = new pen(), S = 700; x.translate(180, 180);
+/* the light */
+for (const [dim, off] of [[60, 120], [0, 90], [30, 0]]) {
+  shapes = []; const o = { pair: PAIR, fall_s: .5, times: { sleep_s: 20, dim_s: dim, off_s: off, sure_s: 1, stay_s: w.SHARED_STYLES.show.ask.stay_s } }; w.MAY = () => true; const { light: l } = w.CIRCLE_SHOW(o), S = 700;
   for (let i = 1; i <= S * 60; i++) {
-    l.tick(.0167); if (i % 1900 === 0) l.ended(); let t = -1, s = -1; if (i % 1000 === 0 || i % 1310 === 0 || i % 9000 === 30) t = ['', 'wake', 'offer', 'home'].indexOf(l.touch());
-    if (i % 1000 === 100) { s = +!!(lamp.hit(4, i % 3000 === 100 ? SWITCH_Y - 60 : SWITCH_Y + 5)); if (s === 1) { l.keep(!l.kept); l.offer = true; } } if (i % 20000 === 0) { l.play(); l.hello(2.2, 5); }
-    lamp.step(.0167); shapes.push(['light', l.level, +l.kept, +l.offer, +l.woken, l.shows, +l.playing, t, s, l.idle, l.dark]); if (i % 13 === 0) lamp.draw(x);
+    l.tick(.0167); if (i % 1900 === 0) l.ended(); let t = -1; if (i % 1000 === 0 || i % 1310 === 0 || i % 9000 === 30) t = ['', 'offer', 'home'].indexOf(l.touch()); if (i % 3000 === 100) l.keep(!l.kept); if (i % 1700 === 0) l.stay();
+    if (i % 20000 === 0) { l.play(); l.hello(2.2, 5); }
+    shapes.push(['light', l.level, +l.kept, +l.mine, +l.offer, +l.quiet, +l.fresh, +l.woken, l.shows, +l.playing, t, l.idle, l.dark, l.slept]);
   }
   run(T + 'dbl/run', [T + 'lamp.txt', S, dim, off].map(String)); const c = read(T + 'lamp.txt').trim().split('\n').map(l => l.split(' ').map((q, i) => i ? +q : q)), i = shapes.findIndex((p, k) => !same(p, c[k])); if (i >= 0 || c.length !== shapes.length) bad++;
   console.log(`light, dims after ${dim}, off after ${off}: ${shapes.length} lines, ` + (i < 0 ? 'the same' : `DIFFERENT at ${i}: ${JSON.stringify([shapes[i], c[i]]).slice(0, 600)}`));

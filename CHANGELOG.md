@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.496 (2026-12-28)
+
+Seven pairs of colors, one hand, and a screensaver that a touch no longer ends.
+
+- **Every color scheme is seven numbered pairs, a dark one and a light one.** Number 1 is the scheme's own: Bitcoin opens orange with a white smile, Ethereum gray with white. The circles take the pairs in order, and Invert colors turns every pair round. The ones that a coin's logo doesn't give come from palettes on media.io.
+- **A circle has the same color on the web and on the big Jonemo.** The menus Create a wallet, Any text, Word count, I have a wallet and the ways to make a seed are in shared/menu.js now, and a circle that only one of them shows keeps its place in the count.
+- **Small writing on a color that is hard to read on gets a deeper tone of it.**
+- **One round hand in the whole screensaver**, for holding, pointing and waving.
+- **A touch during the screensaver** brings a bulb, a brightness slider and "Swipe up to wake", and he goes on beside them, smaller. The bulb keeps the lights on or lets them go out, and says so for a moment. A swipe up from the bottom wakes him.
+- **Inside another site's page only the round screen is drawn**, and that page shows around it.
+- Invert colors stands on the line with the other signs in the menu that is held open.
+
 ## v1.1.495 (2026-12-28)
 
 The update screen of the big Jonemo, in full in esp32/CHANGELOG.md. The web app itself is as it was.

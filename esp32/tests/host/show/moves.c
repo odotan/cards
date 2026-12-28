@@ -31,17 +31,16 @@ static void events(int i) {                                 /* the same list as 
     switch (n % 13) { case 1: show_glance(80, -60); break; case 2: show_nod(); break; case 3: show_sleep(true); break; case 4: show_sleep(false); break; case 5: show_wake(false, (him_has){ 0 }); break; case 6: show_begin(); break;
         case 7: show_goto(n / 13 * 5 % 10); break; case 8: show_day(!style.day, false); break; case 9: show_goto(1 + (n / 13 * 5 + 3) % 9); break; case 10: show_glance(-50, 40); break; case 11: show_wake(true, (him_has){ 0 }); break; case 12: show_begin(); break; }
 }
-static void lamp(int seconds, float dim_s, float off_s) {   /* the light and its switch, touched now and then; also as in show_test.mjs. Now and then the show begins anew and says that the light is on */
-    show_light l; light_init(&l, 20, dim_s, off_s); switch_open();
+static void lights(int seconds, float dim_s, float off_s) {   /* the light, touched now and then; also as in show_test.mjs. Now and then the show begins anew and says that the light is on */
+    show_light l; light_init(&l, 20, dim_s, off_s); l.sure_s = 1;
     for (int i = 1; i <= seconds * 60; i++) {
-        light_tick(&l, .0167f); if (i % 1900 == 0) light_ended(&l); int t = -1, s = -1;
-        if (i % 1000 == 0 || i % 1310 == 0 || i % 9000 == 30) t = light_touch(&l);
-        if (i % 1000 == 100) { s = switch_hit(&l, 4, i % 3000 == 100 ? STY_SWITCH_Y - 60 : STY_SWITCH_Y + 5); if (s) { light_keep(&l, !l.kept); l.offer = true; } } if (i % 20000 == 0) { light_play(&l); light_hello(&l, 2.2f, 5); }
-        switch_step(&l, .0167f); fprintf(P.f, "light %d %d %d %d %d %d %d %d %.5g %.5g\n", l.level, l.kept, l.offer, l.woken, l.shows, light_playing(&l), t, s, l.idle, l.dark); if (i % 13 == 0 && up.k >= .02f && light_dims(&l)) { him_push(&P); him_shift(&P, 180, 180); him_alpha(&P, small(1, up.k)); button(&P); him_alpha(&P, 1); him_pop(&P); if (P.n) exit(2); }
+        light_tick(&l, .0167f); if (i % 1900 == 0) light_ended(&l); int t = -1; if (i % 1000 == 0 || i % 1310 == 0 || i % 9000 == 30) t = light_touch(&l); if (i % 3000 == 100) light_keep(&l, !l.kept); if (i % 1700 == 0) light_stay(&l);
+        if (i % 20000 == 0) { light_play(&l); light_hello(&l, 2.2f, 5); }
+        fprintf(P.f, "light %d %d %d %d %d %d %d %d %d %d %.5g %.5g %.5g\n", l.level, l.kept, l.mine, l.offer, l.quiet, l.fresh, l.woken, l.shows, light_playing(&l), t, l.idle, l.dark, l.slept);
     }
 }
 int main(int argc, char **v) {
-    if (argc == 5) { P.f = fopen(v[1], "w"); lamp(atoi(v[2]), (float)atoi(v[3]), (float)atoi(v[4])); fclose(P.f); return 0; }
+    if (argc == 5) { P.f = fopen(v[1], "w"); lights(atoi(v[2]), (float)atoi(v[3]), (float)atoi(v[4])); fclose(P.f); return 0; }
     const int parts = atoi(v[2]), steps = atoi(v[4]), ev = atoi(v[5]); seed = (uint32_t)atoi(v[3]); FILE *o = fopen(v[1], "wb"); P.f = argc > 6 ? fopen(v[6], "w") : NULL;
     const show_look k = { .fall_s = 0.5f, .marbles = { 1, 2, 3, 4, 5 }, .deep = { 11, 12, 13, 14, 15 }, .random = chance };
     #define PART(p) (parts >> (p) & 1)                        /* by their place in show.c's list */

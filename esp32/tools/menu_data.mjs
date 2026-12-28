@@ -28,10 +28,11 @@ o.push(`/* the default palette as the puck keeps it, base first: ${puckOrder.joi
 o.push('#define MENU_PAL_INIT { ' + puckOrder.map(n => `{ ${hex(P.pairs[n][0], n)}, ${hex(P.pairs[n][1], n)} }`).join(', ') + ' }');
 o.push(`/* a look names a colour by its place in the shared order (${order.join(', ')}), as the web app counts it;`);
 o.push('   with the default palette on, that colour sits at this place on the puck */');
-{ const G = P.schemes.map(s => puckOrder.map(n => s[order.indexOf(n)])); o.push('/* what Random on Colors picks from, base first */', `#define MENU_SCHEMES_N ${G.length}`, '#define MENU_SCHEMES { ' + G.map(s => '{ ' + s.map(([a, b]) => `{ ${hex(a, 'a scheme')}, ${hex(b, 'a scheme')} }`).join(', ') + ' }').join(', ') + ' }'); }
-o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const all = t.pairs || order.map(n => P.pairs[n]), at = t.base === 0 ? all : puckOrder.map(n => all[order.indexOf(n)]); return `{ ${JSON.stringify(t.name)}, ${t.coin ? q(t.coin) : 'NULL'}, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
+{ const G = P.schemes; o.push('/* what Random on Colors picks from, base first */', `#define MENU_SCHEMES_N ${G.length}`, `#define MENU_PAIRS ${G[0].length}`, '#define MENU_SCHEMES { ' + G.map(s => '{ ' + s.map(([a, b]) => `{ ${hex(a, 'a scheme')}, ${hex(b, 'a scheme')} }`).join(', ') + ' }').join(', ') + ' }'); }
+o.push('/* the ready palettes, base first, the others in the shared order; the first is the default one */', '#define MENU_PALETTE_SETS { ' + P.sets.map(t => { const at = t.pairs || puckOrder.map(n => P.pairs[n]); return `{ ${JSON.stringify(t.name)}, ${t.coin ? q(t.coin) : 'NULL'}, { ${(t.was || ['#000000', '#000000']).map(c => hex(c, t.name)).join(', ')} }, ${at.length}, { ${at.map(([a, b]) => `{ ${hex(a, t.name)}, ${hex(b, t.name)} }`).join(', ')} } }`; }).join(', ') + ' }');
 o.push('static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { ' + order.map(placeOf).join(', ') + ' };');
-o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; uint8_t sign; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
+o.push('/* the same for a scheme of MENU_PAIRS pairs, which are kept by their numbers */', 'static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { ' + P.places.map(k => k - 1).join(', ') + ' };');
+o.push('typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc, bulb; uint8_t sign; bool away, acts; } menu_look;      /* bulb: its state is a bulb, lit or not, in place of the two words; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle\'s words for off and on, shown under its name */');
 o.push('typedef struct { const char *key, *title; uint8_t n; const menu_look *items; float cheeks[3]; } menu_screen;');
 const scr = [];
 // The app's Interaction is one page of rows since 1.1.431; until the puck has that page too, it keeps its four circles, each with a page of its own, as they were
@@ -42,14 +43,14 @@ for (const [key, s] of Object.entries(M.screens)) {
     if (s.title) scr.push(`{ ${q(key)}, ${q(s.title)}, 0, NULL }`);
     continue;
   }
-  const items = s.items.filter(i => (i.on || []).includes('puck'));
-  if (!items.length) continue;
+  const here = i => (i.on || []).includes('puck'), items = s.items;   // away: only on the web, named for the color it keeps; acts: no circle, so no color
+  if (!items.some(here)) continue;
   o.push(`static const menu_look MENU_I_${key}[] = { ` + items.map(i => {
     if (!/^[a-z_]+$/.test(i.id)) throw new Error('bad id ' + i.id);
     const ci = order.indexOf(i.look[0]); if (ci < 0) throw new Error('no colour called ' + i.look[0]);
     if (i.toggle && !(Array.isArray(i.toggle.names) && i.toggle.names.length === 2)) throw new Error('a toggle needs two names: ' + i.id);
     if (i.pick && !(i.pick.names.length <= 4 && i.r)) throw new Error('a picker needs up to 4 names and r: ' + i.id);
-    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${(i.toggle.short || i.toggle.names).map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}${i.pick.says ? `, .says = { ${i.pick.says.map(q).join(', ')} }` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''}${i.sign ? `, .sign = SIGN_${i.sign.toUpperCase()}` : ''} }`; }).join(', ') + ' };');
+    return `{ ${q(i.id)}, ${q(i.label)}, ${ci}, ${i.look[1] ? 1 : 0}${i.toggle ? `, { ${(i.toggle.short || i.toggle.names).map(q).join(', ')} }` : ''}${i.pick ? `, .pick = { ${i.pick.names.map(q).join(', ')} }, .pick_n = ${i.pick.names.length}, .r = ${Math.round(i.r * .928)}${i.pick.why ? `, .why = ${q(i.pick.why)}` : ''}${i.pick.says ? `, .says = { ${i.pick.says.map(q).join(', ')} }` : ''}` : ''}${i.edge ? `, .edge = ${i.edge.toFixed(2)}f` : ''}${i.arc ? ', .arc = true' : ''}${i.toggle && i.toggle.icon ? ', .bulb = true' : ''}${i.sign ? `, .sign = SIGN_${i.sign.toUpperCase()}` : ''}${here(i) ? '' : ', .away = true'}${i.kind && i.kind !== 'screen' || i.pick || i.toggle ? ', .acts = true' : ''} }`; }).join(', ') + ' };');
   scr.push(`{ ${q(key)}, ${q(s.title || '')}, ${items.length}, MENU_I_${key}${s.cheeks ? `, { ${s.cheeks.map(v => v.toFixed(3) + 'f').join(', ')} }` : ''} }`);
 }
 o.push(`static const menu_screen MENU_SCREENS[] = { ${scr.join(', ')} };`);
@@ -64,7 +65,7 @@ o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => 
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 { const W = M.screens.edges.words; o.push(`#define MENU_EDGES_SIZE ${q(W.size)}`, `#define MENU_EDGES_GAP ${q(W.gap)}`, `#define MENU_EDGES_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_EDGES_DEMO_N ${W.demo.length}`); }
 { const Q = M.quick; o.push(`#define MENU_QUICK_SAY { ${Q.say.map(q).join(', ')} }`, `static const struct { const char *id; const char *words[2]; } MENU_QUICK[] = { ${Q.items.filter(i => (i.on || ['puck']).includes('puck')).map(i => `{ ${q(i.id)}, { ${i.words.map(q).join(', ')} } }`).join(', ')} };`); }
-o.push(`#define MENU_SHOW_BULB { ${M.show.bulb.map(q).join(', ')} }   /* what the bulb over his show says: a tap on it, and one elsewhere */`);
+o.push(`#define MENU_SHOW_WORDS { ${[M.show.off, M.show.on, M.show.wake].map(q).join(', ')} }   /* over his show: what a tap on the bulb did, off or on; and how to wake him */`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
 for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }

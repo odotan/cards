@@ -20,7 +20,7 @@ window.CIRCLE_QUICK = api => {
       const A = api.arc, low = (S.closed + (S.low - S.closed) * g) * R, r = A.r * R; x.save(); x.beginPath(); x.arc(0, 0, R, 0, 7); x.clip(); x.fillStyle = ink; x.beginPath(); x.arc(0, low - r, r, 0, 7); x.fill();
       T.items.forEach((t, i) => {
         const [X, Y] = spots[i], k = soft((g - .35) / .6), on = q.over === i; sign = t.id === 'invert'; if (k <= 0) return; x.globalAlpha = a0 * k; x.fillStyle = bg; if (!sign) { x.beginPath(); x.arc(X * R, (Y - (1 - k) * .3) * R, S.item_r * (on ? 1.1 : 1) * R, 0, 7); x.fill(); x.fillStyle = ink; } x.font = api.font('600', S.item_px);
-        const y = (Y - (1 - k) * .3) * R; t.words.forEach((w, j) => x.fillText(w, X * R, y + (j - (t.words.length - 1) / 2 - (sign ? .75 : 0)) * S.item_px * 1.15 * api.k())); if (sign) api.sign(x, X * R, y + S.item_px * .55 * api.k(), bg, on ? 1.3 : 1.15);   // it acts at once: a sign, with no circle round it
+        const y = (Y - (1 - k) * .3) * R; t.words.forEach((w, j) => x.fillText(w, X * R, y + (sign ? S.name_y * R : 0) + (j - (sign ? 0 : (t.words.length - 1) / 2)) * S.item_px * 1.15 * api.k())); if (sign) api.sign(x, X * R, y + S.sign_y * R, bg, S.sign * (on ? 1.13 : 1));   // it acts at once: a sign, with no circle round it
       }); x.restore();
     }
     const h = q.much * (1 - soft(g * 2)); if (h > 0) { x.globalAlpha = a0 * h; api.sign(x, 0, S.y * R, ink, S.sign); x.fillStyle = ink; x.font = api.font('500', S.px); T.say.forEach((w, i) => x.fillText(w, 0, (S.words_y + i * S.line) * R)); }

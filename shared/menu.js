@@ -56,41 +56,42 @@ window.SHARED_MENU = {
    ]
   },
   "schemes": [
-    [["#B9E4DC", "#0C312C"], ["#E8D8B2", "#342809"], ["#C5DEE9", "#162E37"], ["#F7D1B5", "#3E230C"], ["#D9DDB6", "#2A2D0D"], ["#C1E3CD", "#163022"], ["#FDCCC2", "#411F19"], ["#FFC9D0", "#441A23"], ["#D4D8ED", "#26283B"]],
-    [["#B6E2F0", "#072F3A"], ["#EFD5AB", "#392600"], ["#C7DDEB", "#182D39"], ["#FACFB2", "#422004"], ["#DEDCAD", "#2F2B00"], ["#B4E4E2", "#043130"], ["#FECBC2", "#451C15"], ["#D4D7EF", "#27283B"], ["#CCD8FB", "#212941"]],
-    [["#EAD1DA", "#38232B"], ["#C9DCEC", "#1B2C3A"], ["#E0D4E8", "#302536"], ["#F3D0CD", "#3B2322"], ["#C3E0DF", "#12302F"], ["#E6D6C4", "#352716"], ["#CFDECC", "#202F1E"], ["#BBE0F1", "#102E3A"], ["#ECD2D3", "#3A2325"]],
-    [["#F0D4B7", "#39250F"], ["#E0D9C0", "#302A15"], ["#D3DDC9", "#242E1B"], ["#DFD8CF", "#2E2922"], ["#FECCC1", "#411F18"], ["#C4E1D6", "#173028"], ["#DCDDB1", "#2C2C07"], ["#F8CDCE", "#3E2022"], ["#C6E2C6", "#1B301C"]],
-    [["#FECAC7", "#451B1B"], ["#D3DCD0", "#262C23"], ["#CDDAEE", "#1F2B3B"], ["#C3E0E1", "#122F31"], ["#FDCEB6", "#431E09"], ["#FCC9DA", "#421B2B"], ["#F1D4B0", "#3A2506"], ["#DFD4E9", "#2F2537"], ["#F2CBEC", "#3C1D39"]],
-    [["#D7DCC6", "#282D18"], ["#C7E0D6", "#173027"], ["#ECD5BF", "#372616"], ["#DFD7D3", "#2F2926"], ["#F2CFD1", "#3A2325"], ["#C5DEE8", "#152E37"], ["#E9D2DE", "#37232E"], ["#D2DBDF", "#252B2E"], ["#DBD4F1", "#2C263A"]],
-    [["#B8DFFE", "#0D2D43"], ["#AFE3F3", "#00303B"], ["#C8D9FE", "#1C2948"], ["#BFE0E7", "#132F34"], ["#D9D3FD", "#2A2542"], ["#B1E5E3", "#003231"], ["#CEDAEE", "#212A3C"], ["#E7D0EF", "#332339"], ["#B5E6D2", "#053225"]],
-    [["#EBD4C8", "#38251A"], ["#DCD6E5", "#2C2833"], ["#ECD1D6", "#392327"], ["#DDDAC4", "#2E2B16"], ["#CBDBED", "#1D2B3B"], ["#CBDFD0", "#1C2F22"], ["#C3E0E1", "#122F31"], ["#BCE0EE", "#112E38"], ["#CBDBED", "#1D2B3B"]],
-    [["#C5E0D6", "#163028"], ["#E0D9C3", "#302A15"], ["#C0DFEA", "#142E36"], ["#F4D3AD", "#3D2400"], ["#FECCBB", "#441D10"], ["#E4DAAB", "#332A00"], ["#FECACE", "#451B20"], ["#D3D8EE", "#25293C"], ["#D1E0B3", "#242F04"]],
-    [["#FDC9D7", "#431B28"], ["#E2D0FB", "#312144"], ["#D3D5FF", "#262549"], ["#B2E2F3", "#022F3C"], ["#FECBC4", "#451B18"], ["#F1CBED", "#3C1D39"], ["#C0DDF9", "#162C40"], ["#AFE5E5", "#003132"], ["#FBCFB4", "#421F06"]],
-    [["#E3D4E1", "#312630"], ["#ECD2CD", "#3A241F"], ["#D6D7ED", "#27283B"], ["#E3D8C3", "#332815"], ["#C5DEE8", "#152E37"], ["#D3DDC9", "#252E1B"], ["#C6E0D8", "#163029"], ["#D4DDC8", "#262D1A"], ["#E3D8C3", "#332815"]],
-    [["#DCD9CF", "#2C2A22"], ["#C4E0DC", "#13302D"], ["#CCDFCF", "#1D2F21"], ["#E7D6C5", "#362717"], ["#C1DFEA", "#142E36"], ["#ECD2D3", "#3A2324"], ["#CFD9EE", "#222A3C"], ["#E3D3E5", "#332434"], ["#CCDBED", "#1D2B3B"]],
-    [["#D5D7ED", "#26283B"], ["#D5DADC", "#272B2C"], ["#FECBC6", "#451B1A"], ["#FCCEB6", "#431F09"], ["#C7DDEB", "#182D39"], ["#FCC9DA", "#431B2B"], ["#E5D2E2", "#342432"], ["#F0D4B0", "#392607"], ["#C6E0D7", "#163028"]],
-    [["#DDDAC4", "#2E2A16"], ["#FECCBE", "#411F16"], ["#D4D8ED", "#26283B"], ["#C8E0D3", "#193025"], ["#F7D1B2", "#3E2309"], ["#FECAD0", "#411D24"], ["#EED3C3", "#382519"], ["#EAD7AC", "#362802"], ["#C4DFE5", "#132F35"]],
-    [["#EDD6AB", "#382700"], ["#FECCBB", "#441D10"], ["#DCD2FE", "#2D2246"], ["#FFC9D1", "#441A24"], ["#C4DBFE", "#162A4A"], ["#DCDDAE", "#2D2C00"], ["#EDCCF2", "#391E3D"], ["#F7CAE5", "#3F1C33"], ["#B4E0FA", "#062E41"]],
-    [["#D9DAD6", "#2A2A27"], ["#CEDFCD", "#202F1F"], ["#CFDAEE", "#212A3C"], ["#E0D9C3", "#302A15"], ["#DDD5EA", "#2D2639"], ["#C3DFE1", "#122F31"], ["#E7D2E0", "#362330"], ["#ECD3CA", "#39241D"], ["#E3D8C3", "#332815"]],
-    [["#FECAC7", "#451B1B"], ["#FACFB2", "#422003"], ["#F6CBDF", "#3D1F2E"], ["#C4DEE7", "#142E36"], ["#EED6AB", "#382700"], ["#ECCEEE", "#362139"], ["#EAD6BC", "#352714"], ["#DDDDAE", "#2E2C00"], ["#D2D8EE", "#24293C"]],
-    [["#F6D2AE", "#3F2200"], ["#C4E0DE", "#13302E"], ["#B1E5DE", "#00322E"], ["#E8D9AB", "#352900"], ["#B0E4EE", "#013038"], ["#FDCDBC", "#412014"], ["#F0D2C4", "#39241A"], ["#BBE5CC", "#0F3221"], ["#D5DFB1", "#282E01"]],
-    [["#FECBC3", "#441D17"], ["#E2D8C3", "#322915"], ["#C8DCEB", "#192D3A"], ["#F0D3C1", "#392518"], ["#FEC9D4", "#421C27"], ["#D0DECB", "#222E1D"], ["#D7D6EE", "#29273B"], ["#F5CAE8", "#3D1D35"], ["#C1E1DC", "#13302C"]],
-    [["#D5DFB8", "#272D0F"], ["#C6E3C0", "#1B3017"], ["#C4DCF2", "#1A2C3B"], ["#BBE4D6", "#0F3128"], ["#B6E3E4", "#073132"], ["#E5D9B2", "#322909"], ["#D0D7F9", "#242840"], ["#E7D6C5", "#362717"], ["#B0E3F2", "#00303B"]]
+    [["#C5DEE9", "#162E37"], ["#B9E4DC", "#0C312C"], ["#E8D8B2", "#342809"], ["#F7D1B5", "#3E230C"], ["#D9DDB6", "#2A2D0D"], ["#C1E3CD", "#163022"], ["#FDCCC2", "#411F19"]],
+    [["#C7DDEB", "#182D39"], ["#B6E2F0", "#072F3A"], ["#EFD5AB", "#392600"], ["#FACFB2", "#422004"], ["#DEDCAD", "#2F2B00"], ["#B4E4E2", "#043130"], ["#FECBC2", "#451C15"]],
+    [["#E0D4E8", "#302536"], ["#EAD1DA", "#38232B"], ["#C9DCEC", "#1B2C3A"], ["#F3D0CD", "#3B2322"], ["#C3E0DF", "#12302F"], ["#E6D6C4", "#352716"], ["#CFDECC", "#202F1E"]],
+    [["#D3DDC9", "#242E1B"], ["#F0D4B7", "#39250F"], ["#E0D9C0", "#302A15"], ["#DFD8CF", "#2E2922"], ["#FECCC1", "#411F18"], ["#C4E1D6", "#173028"], ["#DCDDB1", "#2C2C07"]],
+    [["#CDDAEE", "#1F2B3B"], ["#FECAC7", "#451B1B"], ["#D3DCD0", "#262C23"], ["#C3E0E1", "#122F31"], ["#FDCEB6", "#431E09"], ["#FCC9DA", "#421B2B"], ["#F1D4B0", "#3A2506"]],
+    [["#ECD5BF", "#372616"], ["#D7DCC6", "#282D18"], ["#C7E0D6", "#173027"], ["#DFD7D3", "#2F2926"], ["#F2CFD1", "#3A2325"], ["#C5DEE8", "#152E37"], ["#E9D2DE", "#37232E"]],
+    [["#C8D9FE", "#1C2948"], ["#B8DFFE", "#0D2D43"], ["#AFE3F3", "#00303B"], ["#BFE0E7", "#132F34"], ["#D9D3FD", "#2A2542"], ["#B1E5E3", "#003231"], ["#CEDAEE", "#212A3C"]],
+    [["#ECD1D6", "#392327"], ["#EBD4C8", "#38251A"], ["#DCD6E5", "#2C2833"], ["#DDDAC4", "#2E2B16"], ["#CBDBED", "#1D2B3B"], ["#CBDFD0", "#1C2F22"], ["#C3E0E1", "#122F31"]],
+    [["#C0DFEA", "#142E36"], ["#C5E0D6", "#163028"], ["#E0D9C3", "#302A15"], ["#F4D3AD", "#3D2400"], ["#FECCBB", "#441D10"], ["#E4DAAB", "#332A00"], ["#FECACE", "#451B20"]],
+    [["#D3D5FF", "#262549"], ["#FDC9D7", "#431B28"], ["#E2D0FB", "#312144"], ["#B2E2F3", "#022F3C"], ["#FECBC4", "#451B18"], ["#F1CBED", "#3C1D39"], ["#C0DDF9", "#162C40"]],
+    [["#D6D7ED", "#27283B"], ["#E3D4E1", "#312630"], ["#ECD2CD", "#3A241F"], ["#E3D8C3", "#332815"], ["#C5DEE8", "#152E37"], ["#D3DDC9", "#252E1B"], ["#C6E0D8", "#163029"]],
+    [["#CCDFCF", "#1D2F21"], ["#DCD9CF", "#2C2A22"], ["#C4E0DC", "#13302D"], ["#E7D6C5", "#362717"], ["#C1DFEA", "#142E36"], ["#ECD2D3", "#3A2324"], ["#CFD9EE", "#222A3C"]],
+    [["#FECBC6", "#451B1A"], ["#D5D7ED", "#26283B"], ["#D5DADC", "#272B2C"], ["#FCCEB6", "#431F09"], ["#C7DDEB", "#182D39"], ["#FCC9DA", "#431B2B"], ["#E5D2E2", "#342432"]],
+    [["#D4D8ED", "#26283B"], ["#DDDAC4", "#2E2A16"], ["#FECCBE", "#411F16"], ["#C8E0D3", "#193025"], ["#F7D1B2", "#3E2309"], ["#FECAD0", "#411D24"], ["#EED3C3", "#382519"]],
+    [["#DCD2FE", "#2D2246"], ["#EDD6AB", "#382700"], ["#FECCBB", "#441D10"], ["#FFC9D1", "#441A24"], ["#C4DBFE", "#162A4A"], ["#DCDDAE", "#2D2C00"], ["#EDCCF2", "#391E3D"]],
+    [["#CFDAEE", "#212A3C"], ["#D9DAD6", "#2A2A27"], ["#CEDFCD", "#202F1F"], ["#E0D9C3", "#302A15"], ["#DDD5EA", "#2D2639"], ["#C3DFE1", "#122F31"], ["#E7D2E0", "#362330"]],
+    [["#F6CBDF", "#3D1F2E"], ["#FECAC7", "#451B1B"], ["#FACFB2", "#422003"], ["#C4DEE7", "#142E36"], ["#EED6AB", "#382700"], ["#ECCEEE", "#362139"], ["#EAD6BC", "#352714"]],
+    [["#B1E5DE", "#00322E"], ["#F6D2AE", "#3F2200"], ["#C4E0DE", "#13302E"], ["#E8D9AB", "#352900"], ["#B0E4EE", "#013038"], ["#FDCDBC", "#412014"], ["#F0D2C4", "#39241A"]],
+    [["#C8DCEB", "#192D3A"], ["#FECBC3", "#441D17"], ["#E2D8C3", "#322915"], ["#F0D3C1", "#392518"], ["#FEC9D4", "#421C27"], ["#D0DECB", "#222E1D"], ["#D7D6EE", "#29273B"]],
+    [["#C4DCF2", "#1A2C3B"], ["#D5DFB8", "#272D0F"], ["#C6E3C0", "#1B3017"], ["#BBE4D6", "#0F3128"], ["#B6E3E4", "#073132"], ["#E5D9B2", "#322909"], ["#D0D7F9", "#242840"]]
   ],
+  "places": [2, 3, 1, 4, 5, 6, 7],
   "sets": [
     { "name": "Jonemo" },
-    { "name": "Nord", "base": 0, "pairs": [["#D8DEE9", "#2E3440"], ["#88C0D0", "#2E3440"], ["#A3BE8C", "#2E3440"], ["#EBCB8B", "#2E3440"], ["#D08770", "#2E3440"], ["#B48EAD", "#2E3440"], ["#81A1C1", "#2E3440"]] },
-    { "name": "Catppuccin", "base": 0, "pairs": [["#B4BEFE", "#1E1E2E"], ["#89DCEB", "#1E1E2E"], ["#F5C2E7", "#1E1E2E"], ["#A6E3A1", "#1E1E2E"], ["#F9E2AF", "#1E1E2E"], ["#FAB387", "#1E1E2E"], ["#CBA6F7", "#1E1E2E"]] },
-    { "name": "Solarized", "base": 0, "pairs": [["#EEE8D5", "#002B36"], ["#2AA198", "#FDF6E3"], ["#268BD2", "#FDF6E3"], ["#859900", "#FDF6E3"], ["#B58900", "#FDF6E3"], ["#CB4B16", "#FDF6E3"], ["#6C71C4", "#FDF6E3"]] },
-    { "name": "Dracula", "base": 0, "pairs": [["#BD93F9", "#282A36"], ["#8BE9FD", "#282A36"], ["#FF79C6", "#282A36"], ["#50FA7B", "#282A36"], ["#F1FA8C", "#282A36"], ["#FFB86C", "#282A36"], ["#FF5555", "#282A36"]] },
-    { "name": "Bitcoin", "coin": "btc", "from": "Gruvbox", "pairs": [["#8EC07C", "#273920"], ["#FB5F4D", "#2A0F0C"], ["#F7931A", "#32210F"], ["#D3869B", "#361921"], ["#B8BB26", "#363711"], ["#FABD2F", "#514018"], ["#83A598", "#1D2522"], ["#EBDBB2", "#5A4A20"], ["#D5C4A1", "#4D4129"]] },
-    { "name": "Ethereum", "coin": "eth", "from": "Dracula", "pairs": [["#8BE9FD", "#1C535F"], ["#FF79C6", "#4F1737"], ["#BD93F9", "#282A36"], ["#FF6E6E", "#411313"], ["#50FA7B", "#1A5B2B"], ["#F1FA8C", "#595F1C"], ["#9AA8E0", "#222C54"], ["#D9D9D2", "#414139"], ["#FFB86C", "#5B3C1A"]] },
-    { "name": "Solana", "coin": "sol", "from": "Catppuccin", "pairs": [["#94E2D5", "#1F544B"], ["#F5C2E7", "#5F1C4C"], ["#CBA6F7", "#1E1E2E"], ["#B4BEFE", "#1C255F"], ["#A6E3A1", "#255421"], ["#F9E2AF", "#5F4A1C"], ["#89B4FA", "#1B345D"], ["#F38BA8", "#551929"], ["#FAB387", "#5F351C"]] },
-    { "name": "Litecoin", "coin": "ltc", "from": "Nord", "pairs": [["#88C0D0", "#203B43"], ["#D08770", "#2D1913"], ["#D8DEE9", "#2E3440"], ["#B48EAD", "#251B23"], ["#A3BE8C", "#2E3A25"], ["#EBCB8B", "#5B451A"], ["#81A1C1", "#1A242D"], ["#CB7E85", "#241213"], ["#8FBCBB", "#263938"]] },
-    { "name": "Dogecoin", "coin": "doge", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
-    { "name": "Stellar", "coin": "xlm", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
+    { "name": "Nord", "pairs": [["#D8DEE9", "#2E3440"], ["#88C0D0", "#003A46"], ["#A3BE8C", "#283917"], ["#EBCB8B", "#432F00"], ["#D08770", "#4E2113"], ["#B48EAD", "#42243D"], ["#81A1C1", "#183550"]] },
+    { "name": "Catppuccin", "pairs": [["#B4BEFE", "#1E1E2E"], ["#89DCEB", "#003A42"], ["#F5C2E7", "#46263E"], ["#A6E3A1", "#153D13"], ["#F9E2AF", "#403007"], ["#FAB387", "#502605"], ["#CBA6F7", "#3D2557"]] },
+    { "name": "Solarized", "pairs": [["#EEE8D5", "#002B36"], ["#C7EEE9", "#0D706A"], ["#CFE8FE", "#0367A2"], ["#E0EBBE", "#5C6A06"], ["#F5E3BD", "#7E5F08"], ["#FEDCD0", "#AE3A04"], ["#DFE3FE", "#595CAD"]] },
+    { "name": "Dracula", "pairs": [["#BD93F9", "#282A36"], ["#8BE9FD", "#023A43"], ["#FF79C6", "#55183D"], ["#50FA7B", "#003F14"], ["#F1FA8C", "#343600"], ["#FFB86C", "#4A2A01"], ["#FF5555", "#520D10"]] },
+    { "name": "Bitcoin", "coin": "btc", "from": "media.io/color-palette/orange-color-palette: Carrot and Charcoal UI, Papaya Lagoon, Sunset Terracotta, Neon Mandarin Night, Marmalade and Stone", "was": ["#F7931A", "#32210F"], "pairs": [["#FFFFFF", "#D9730A"], ["#FFF1E3", "#3A3A3A"], ["#FFE0B0", "#07575B"], ["#FFB26B", "#111111"], ["#FFD0A3", "#4B2E2A"], ["#FFD166", "#1B1B3A"], ["#A9A9A9", "#2E2E2E"]] },
+    { "name": "Ethereum", "coin": "eth", "from": "media.io/color-palette/gray-white-color-palette, media.io/color-palette/royal-blue-color-palette: Steel & Snow, Vintage Porcelain, Winter Linen, Berry Royale, Polar Night, Heritage Navy Blend", "was": ["#BD93F9", "#282A36"], "pairs": [["#FFFFFF", "#3C3C3D"], ["#DFE6EE", "#22272E"], ["#C7D2FE", "#2B4C9A"], ["#D9D6CF", "#4A4946"], ["#FCE7F3", "#7C3AED"], ["#A7ADB5", "#0F141B"], ["#F3EFE6", "#274C77"]] },
+    { "name": "Solana", "coin": "sol", "from": "media.io/color-palette/purple-green-color-palette: Eggplant Mint Minimal, Royal Purple Emerald Luxe, Amethyst Meadow, Plum Pine Contrast, Deep Violet Chartreuse Edge, Neon Orchid Green Circuit", "was": ["#CBA6F7", "#1E1E2E"], "pairs": [["#FFFFFF", "#9945FF"], ["#7AE0C3", "#2A063A"], ["#F5F3FF", "#4C1D95"], ["#C4B5FD", "#0B1320"], ["#F5E6D3", "#0F4C3A"], ["#B9F500", "#2B004F"], ["#FF4DCE", "#0D0D0D"]] },
+    { "name": "Litecoin", "coin": "ltc", "from": "media.io/color-palette/royal-blue-color-palette, media.io/color-palette/gray-white-color-palette: Polar Night, Winter Gala Lights, Heritage Navy Blend, Winter Linen, Indigo Ink, Soft Slate", "was": ["#D8DEE9", "#2E3440"], "pairs": [["#FFFFFF", "#345D9D"], ["#D9DDE1", "#515A66"], ["#93C5FD", "#111827"], ["#C2B280", "#2D2A32"], ["#F0EEE8", "#4A4946"], ["#60A5FA", "#312E81"], ["#C2C7D0", "#343A44"]] },
+    { "name": "Dogecoin", "coin": "doge", "from": "media.io/color-palette/gold-color-palette: Gilded Ivory, Antique Brass, Sunlit Marigold, Slate Gold Corporate, Coastal Gold and Blue, Olive and Gold Accent", "was": ["#F6C177", "#26233A"], "pairs": [["#FFFFFF", "#A48C2B"], ["#F5F0E6", "#3B2F2F"], ["#E0D2B2", "#6B4F3A"], ["#F7D67B", "#2D2A26"], ["#CAD2C5", "#2F3E46"], ["#E3F2FD", "#1D4E89"], ["#F1E7C8", "#3D4A2F"]] },
+    { "name": "Stellar", "coin": "xlm", "from": "media.io/color-palette/black-yellow-color-palette: Taxi Stripe, Lemon Graphite, Honeyed Charcoal, Desert Bee, Cosmic Gold, Retro Arcade", "was": ["#EEE8D5", "#002B36"], "pairs": [["#0F0F0F", "#FDDA24"], ["#FFF1A8", "#2B2B2B"], ["#E5E9F0", "#3C4048"], ["#CFA300", "#34363C"], ["#FFF3D6", "#4A3B2B"], ["#9AA3FF", "#1A1B22"], ["#FF4FD8", "#050508"]] }
   ],
-  "sets_note": "Settings > Colors. Jonemo is the default one, in pairs. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names; their base pair is the first. The coins' have their colors from the open scheme named in from, and the third pair is the base one, as in schemes: what Random picks from, well-known palettes of coolors.co, nine pairs each",
+  "sets_note": "Settings > Colors. Every scheme is seven pairs, each a color and its inverse, listed by their numbers. A number is a place, the same in every scheme: 1 is Home and the space around it, and places says which number each color of order takes (Silver and Starlight take 2 and 3). Jonemo is the default one, with all nine. In a coin's, 1 is the coin's own, its inverse first, and the others are from the palettes named in from; the circles of 2 to 7 are light or dark in turn. was: the pair the coin's palette began with when it had nine. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -104,10 +105,10 @@ window.SHARED_MENU = {
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "show": {
-  "about": "What the bulb over his show says while it is up: what a tap on it does, and one anywhere else. circle-show.js LIGHT touch() is what they do",
-  "bulb": ["Tap the bulb: light on or off", "Tap anywhere else to go back"],
-  "web": ["The light stays on here", "Tap anywhere to go back"],
-  "web_note": "In the web app the light never dims, so there the bulb is no switch: it only says so, once, a few seconds after the show starts"
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): on and off are what a tap on the bulb did, for a few seconds; wake, over his smile, is the only way out",
+  "on": "Keeping the lights on",
+  "off": "Lights not staying on",
+  "wake": "Swipe up to wake"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -472,6 +473,55 @@ window.SHARED_MENU = {
      ],
      "edge": 0.74
     }
+   ]
+  },
+  "create": {
+   "title": "Create a wallet",
+   "about": "Jonemo: where the seed is made. On the web it is made right there, so Create a wallet is the screen after this one",
+   "items": [
+    { "id": "on_puck", "label": "On Jonemo", "look": ["Deep Blue", false], "on": ["puck"] },
+    { "id": "on_phone", "label": "On my phone", "look": ["Burgundy", true], "on": ["puck"] }
+   ]
+  },
+  "ways": {
+   "title": "Create a wallet",
+   "about": "How the seed is made. On Jonemo its title is On Jonemo",
+   "items": [
+    { "id": "any", "label": "Any text", "look": ["Deep Blue", false], "r": 92, "on": ["web", "puck"] },
+    { "id": "spin", "label": "Spin a seed", "look": ["Burgundy", false], "on": ["puck"] },
+    { "id": "mnem", "label": "Mnemonic phrase", "look": ["Citrus", true], "r": 68, "on": ["web", "puck"] }
+   ]
+  },
+  "any": {
+   "title": "Any text",
+   "about": "A poem, or words of your own",
+   "items": [
+    { "id": "poem", "label": "Make a poem", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
+    { "id": "type", "label": "Type my own", "look": ["Lavender", true], "r": 66, "on": ["web", "puck"] },
+    { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 52, "on": ["web"] }
+   ]
+  },
+  "count": {
+   "title": "Mnemonic phrase",
+   "about": "How many words, the most used number first",
+   "items": [
+    { "id": "twelve", "label": "12 words", "look": ["Citrus", false], "r": 86, "on": ["web", "puck"] },
+    { "id": "twentyfour", "label": "24 words", "look": ["Burgundy", true], "r": 64, "on": ["web", "puck"] },
+    { "id": "eighteen", "label": "18 words", "look": ["Sage", false], "on": ["puck"] },
+    { "id": "fifteen", "label": "15 words", "look": ["Indigo", true], "on": ["puck"] },
+    { "id": "twentyone", "label": "21 words", "look": ["Lavender", false], "on": ["puck"] }
+   ]
+  },
+  "have": {
+   "title": "I have a wallet",
+   "about": "What is on your paper",
+   "items": [
+    { "id": "type_text", "label": "Type my text", "look": ["Deep Blue", false], "on": ["puck"] },
+    { "id": "type_words", "label": "Type my words", "look": ["Lavender", false], "r": 88, "on": ["web", "puck"] },
+    { "id": "watch", "label": "Scan watch key", "look": ["Burgundy", true], "r": 66, "on": ["web"] },
+    { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 50, "on": ["web"] },
+    { "id": "sound", "label": "Seed by sound", "look": ["Citrus", true], "on": ["puck"] },
+    { "id": "sd", "label": "Load from SD", "look": ["Sage", false], "on": ["puck"] }
    ]
   },
   "wallets": {

@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.496",
+   "board": "big",
+   "file": "jonemo-big-v1.1.496.bin",
+   "sha256": "4ae6dbe87fccad6da4be4f971ed4813f7d2b729da48ecbe487c5d695132b668a",
+   "date": "2026-12-28",
+   "what": "Every color scheme is seven numbered pairs, one round hand, and a touch during the screensaver brings a bulb and the brightness"
+ },
+ {
    "version": "1.1.495",
    "board": "big",
    "file": "jonemo-big-v1.1.495.bin",

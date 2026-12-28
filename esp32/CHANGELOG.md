@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.496 (2026-12-28)
+
+As in the web app, from the same shared/menu.js and shared/styles.js.
+
+- **Every color scheme is seven numbered pairs**, and Invert colors turns every pair round.
+- **A circle has the same color here and on the web**: a circle that this board doesn't show keeps its place in the count (mm_missing in main/ui.c), and four more menus come from shared/menu.js.
+- **One round hand in the whole screensaver** (show_hand in main/show.c).
+- **A touch during the screensaver** brings a bulb, a brightness slider and "Swipe up to wake" (main/ask.c). The bulb keeps the lights on or lets them go out. A swipe up from the bottom wakes him; after a touch in the dark he goes on with the light.
+- **The small Jonemo builds from this code again** (main/plain.c); its next version comes with updates over Wi-Fi.
+
 ## v1.1.495 (2026-12-28)
 
 - **The update screen**: the percent stands higher, with how much has come under it, like 1.2 of 3.2 MB. The bottom arc has his smile, and a swipe up asks before anything stops: Keep updating, Cancel, or Skip this version. The countdown waits meanwhile and the download goes on.

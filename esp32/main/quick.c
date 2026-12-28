@@ -33,8 +33,10 @@ static void draw(lv_event_t *e) {
         const float r = STY_ARC_R * R, low = (STY_QUICK_CLOSED + (STY_QUICK_LOW - STY_QUICK_CLOSED) * g) * R; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.bg_color = q.ink; d.radius = LV_RADIUS_CIRCLE;
         const lv_area_t c = { a.x1 + (int)lrintf(R - r), a.y1 + (int)lrintf(R + low - 2 * r), a.x1 + (int)lrintf(R + r) - 1, a.y1 + (int)lrintf(R + low) - 1 }; lv_draw_rect(l, &d, &c);
         const float k = soft((g - .35f) / .6f); if (k > 0) for (int i = 0; i < N; i++) {
-            float x, y; spot(i, &x, &y); y -= (1 - k) * .3f * R; const int s = (int)lrintf(ITEM_R * (q.over == i ? 1.1f : 1)); d.bg_color = q.bg; d.bg_opa = (lv_opa_t)(255 * k); const lv_area_t b = { a.x1 + R + (int)lrintf(x) - s, a.y1 + R + (int)lrintf(y) - s, a.x1 + R + (int)lrintf(x) + s - 1, a.y1 + R + (int)lrintf(y) + s - 1 }; lv_draw_rect(l, &d, &b);
-            const bool sign = !strcmp(MENU_QUICK[i].id, "invert"); const int n = MENU_QUICK[i].words[1] ? 2 : 1; words(l, &a, MENU_QUICK[i].words, n, &lv_font_montserrat_12, x, y - ((n - 1) / 2.0f + (sign ? .75f : 0)) * STY_QUICK_ITEM_PX * 1.15f, STY_QUICK_ITEM_PX * 1.15f, q.ink, d.bg_opa); if (sign) picture(l, &a, x, y + STY_QUICK_ITEM_PX * .75f, q.ink, d.bg_opa);
+            float x, y; spot(i, &x, &y); y -= (1 - k) * .3f * R; const lv_opa_t o = (lv_opa_t)(255 * k); const bool sign = !strcmp(MENU_QUICK[i].id, "invert"); const int n = MENU_QUICK[i].words[1] ? 2 : 1;
+            if (sign) { picture(l, &a, x, y + STY_QUICK_SIGN_Y * R, q.bg, o); words(l, &a, MENU_QUICK[i].words, n, &lv_font_montserrat_12, x, y + STY_QUICK_NAME_Y * R, STY_QUICK_ITEM_PX * 1.15f, q.bg, o); continue; }   /* it acts at once: a sign, with no circle round it */
+            const int s = (int)lrintf(ITEM_R * (q.over == i ? 1.1f : 1)); d.bg_color = q.bg; d.bg_opa = o; const lv_area_t b = { a.x1 + R + (int)lrintf(x) - s, a.y1 + R + (int)lrintf(y) - s, a.x1 + R + (int)lrintf(x) + s - 1, a.y1 + R + (int)lrintf(y) + s - 1 }; lv_draw_rect(l, &d, &b);
+            words(l, &a, MENU_QUICK[i].words, n, &lv_font_montserrat_12, x, y - (n - 1) / 2.0f * STY_QUICK_ITEM_PX * 1.15f, STY_QUICK_ITEM_PX * 1.15f, q.ink, o);
         }
     }
     static const char *const SAY[2] = MENU_QUICK_SAY; const float h = q.much * (1 - soft(g * 2)); if (h > .004f) { const lv_opa_t o = (lv_opa_t)(255 * h); picture(l, &a, 0, STY_QUICK_Y * R, q.ink, o); words(l, &a, SAY, 2, &lv_font_montserrat_14, 0, STY_QUICK_WORDS_Y * R, STY_QUICK_LINE * R, q.ink, o); }

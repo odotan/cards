@@ -8,6 +8,13 @@
 #define K(v) ((v) * STY_GLASS)                              /* a length of the web app's circle on this glass */
 typedef struct { sign_what w; char name[40]; float x, y, seen, give, v; lv_color_t ink, paper; bool picture, down; lv_timer_t *t; uint32_t last; } sign_t;
 #define SIZE(s) ((s)->w.size > 0 ? (s)->w.size : 1)
+static float lit(lv_color_t c) { const float v[3] = { c.red / 255.0f, c.green / 255.0f, c.blue / 255.0f }, w[3] = { .2126f, .7152f, .0722f }; float l = 0; for (int i = 0; i < 3; i++) l += w[i] * (v[i] <= .04045f ? v[i] / 12.92f : powf((v[i] + .055f) / 1.055f, 2.4f)); return l; }
+static bool faint(lv_color_t ink, lv_color_t paper, int share) { const float a = lit(lv_color_mix(ink, paper, (uint8_t)share)), b = lit(paper); return (LV_MAX(a, b) + .05f) / (LV_MIN(a, b) + .05f) < STY_FINE_LEAST; }
+lv_color_t fine_ink(lv_color_t ink, lv_color_t paper, int share) {   /* fine() in js/circle.js */
+    static lv_color_t was[3]; static int of = -1; if (of == share && lv_color_eq(was[0], ink) && lv_color_eq(was[1], paper)) return was[2]; was[0] = ink; was[1] = paper; of = share;
+    while (share < 255 && faint(ink, paper, share)) share = LV_MIN(255, share + 13); const lv_color_t end = lit(ink) < lit(paper) ? lv_color_black() : lv_color_white(), own = ink;
+    for (int t = 10; t <= 153 && faint(ink, paper, share); t += 10) ink = lv_color_mix(end, own, (uint8_t)t); return was[2] = lv_color_mix(ink, paper, (uint8_t)share);
+}
 static int now_at(const sign_t *s) { return s->w.at ? s->w.at() : s->w.on ? s->w.on() : 0; }
 static void step(lv_timer_t *t) {                           /* the knob goes over, and the sign springs back */
     lv_obj_t *o = lv_timer_get_user_data(t); sign_t *s = lv_obj_get_user_data(o); const float dt = LV_MIN(.05f, lv_tick_elaps(s->last) / 1000.0f); s->last = lv_tick_get(); const int at = now_at(s);
@@ -40,8 +47,8 @@ static void draw(lv_event_t *e) {
         round_box(l, x, y, w, h, s->ink, (lv_opa_t)(opa * (.25f + .75f * go))); round_box(l, x - w / 2 + 3 + r + (w - 6 - 2 * r) * go, y, 2 * r * lng, 2 * r, go > .5f ? s->paper : s->ink, opa);
     }
     if (s->w.big) { words(l, s->name, &lv_font_montserrat_16, x, y + K(STY_SIGNS_BIG_Y) + (strchr(s->name, '\n') ? 9 : 0), wide, s->ink, opa); return; }
-    const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f); words(l, s->name, SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_12, x, ny, wide, s->ink, opa);
-    const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, s->w.says[at], &lv_font_montserrat_12, x, ny + 15, wide, s->ink, (lv_opa_t)(opa * .7f));
+    const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f); words(l, s->name, SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_12, x, ny, wide, fine_ink(s->ink, s->paper, 255), opa);
+    const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, s->w.says[at], &lv_font_montserrat_12, x, ny + 15, wide, fine_ink(s->ink, s->paper, 178), opa);
 }
 static void touch(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); sign_t *s = lv_obj_get_user_data(o); const lv_event_code_t c = lv_event_get_code(e);

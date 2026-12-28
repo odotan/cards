@@ -18,10 +18,11 @@
   const DEFAULT_BASE = [BASE.default_base_light_blue || '#C8D3EA', BASE.default_base_blue || '#1C2840'], BASE_KEY = 'phraseToSeed.base';
   const curBase = () => { try { const q = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c))) return q; } catch (e) {} return DEFAULT_BASE.slice(); };
   // Light mode (Settings > Dark mode): the two colors of every pair of the palette change places, here and in pal(); coins keep theirs
+  const FRAMED = window.top !== window && !/[?&]film=/.test(location.search);   // on another site's page: only the round screen is drawn, and that page shows around it
   let BACK_C, NAVY, day = false; const turned = q => day ? [q[1], q[0]] : q;
   function useBase(raw) {
     const q = turned(raw); BACK_C = q[0]; NAVY = q[1];
-    try { document.documentElement.style.setProperty('--cz_ink', NAVY); document.documentElement.style.setProperty('--cz_back', BACK_C); const bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = BACK_C; if (root) root.style.background = BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
+    try { document.documentElement.style.setProperty('--cz_ink', NAVY); document.documentElement.style.setProperty('--cz_back', BACK_C); const bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = BACK_C; if (root) root.style.background = FRAMED ? 'none' : BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
   try { day = +(localStorage.getItem('phraseToSeed.set.light') || ((window.SHARED_SETTINGS || {}).light || {}).default || 0) === 1; useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
@@ -84,7 +85,7 @@
   function drawPick(b, r, paper, ink) {   // its name, and the choices side by side, the one on in the picker's grey circle
     const M = PK.in_marble, p = b.pick, u = b.r / (b.r0 || b.r), lum = c => { const q = hx(c); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; };
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; caps(capsOn()); const name = capsOn() ? b.label.toUpperCase() : b.label, wide = 2 * r * Math.sqrt(1 - M.name_y ** 2) * .86; let px = 16; do x.font = font('600', px * u); while (x.measureText(name).width > wide && (px -= .5) > 9); x.fillText(name, b.x, b.y + M.name_y * r); caps(false);
-    if (pickOff(p)) { x.font = font('400', 12 * u); const a = x.globalAlpha; x.globalAlpha = a * (STM.state_ink || .75); wrap(p.why, r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * 14 * k())); x.globalAlpha = a; return; }
+    if (pickOff(p)) { x.font = font('400', 12 * u); const a = x.globalAlpha; { const [c, q] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a * q; } wrap(p.why, r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * 14 * k())); x.globalAlpha = a; return; }
     const now = getSet(p.key), step = M.step * k() * u, y = b.y + M.y * r; x.font = font('600', M.font_px * u);
     p.names.forEach((t, i) => { const X = b.x + (i - (p.names.length - 1) / 2) * step, on = i === now; if (on) { x.beginPath(); x.arc(X, y, M.size / 2 * k() * u, 0, Math.PI * 2); x.fillStyle = PK.on.background; x.fill(); } x.fillStyle = on ? (lum(paper) > lum(ink) ? paper : ink) : ink; x.fillText(on ? pickWord(p, i) : t, X, y); });
   }
@@ -106,7 +107,7 @@
   /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
   function stayLit() {
-    const on = visible() && document.visibilityState !== 'hidden'; if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
+    const on = visible() && document.visibilityState !== 'hidden' && !(play && !play.out && !play.light.kept); if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
     asking = true; navigator.wakeLock.request('screen').then(q => { asking = false; lock = q; if (!visible()) stayLit(); }, () => { asking = false; });
   }
   const showPair = () => pairOf(tints[stack.length - 1]);   // his show has the colors of the page it comes over
@@ -115,25 +116,24 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => { const s = { buds: 'show_buds', headphones: 'show_headphones' }[k]; return !s || getSet(s) !== 0; }, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: 0, off_s: 0, sure_s: IN.sure_s } }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => { const s = { buds: 'show_buds', headphones: 'show_headphones' }[k]; return !s || getSet(s) !== 0; }, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: 0, off_s: 0, sure_s: IN.sure_s, stay_s: IN.ask.stay_s } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
-    play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null };
+    play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, slider: L => SD.page(L), bright, nod: () => S.nod(), end: showLeave, smile: (g, ink) => HE.smile(g, 0, SMI.r * 180, SMI.r * 180 * Math.sin(SMI.half * Math.PI / 180), SMI.r * 180 * (1 - Math.cos(SMI.half * Math.PI / 180)), 0, SMI.line * 180, ink),
+      on: (kept, t) => { say(t); stayLit(); } }) };   // the bulb: a phone stays lit for the show, or goes dark at its own time
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else { S.begin(); P.light.hello(IN.hello_s[0], IN.hello_s[1]); }
     S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : look.x, py: mine ? him.p.py : look.y, pr: v.pr });
   }
   const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
-  function showTouch(e) {   // the rules of the light are the show's own (LIGHT in js/circle-show.js): dark, a touch brings back the screen; else the first one brings up the switches, with the light, and the next one, off them, ends the show
-    const { show, light, lamp } = play, at = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : null, u = 360 / D;
-    const on = at && lamp.hit((at[0] - W / 2) * u, (at[1] - H / 2) * u);
-    if (on) { light.keep(!light.kept); say(light.kept ? 'The lights stay on until the show ends' : 'The lights go off as usual'); light.offer = true; show.nod(); show.glance(0, IN.tip.y); return; }
-    if (play.waking) { showEnd(); return; } const dark = light.dark, does = light.touch();   // a touch while he wakes up: he is awake at once
-    if (does === 'offer') show.glance(0, IN.tip.y); else if (does === 'wake' && stack.length === 1) { play.waking = true; show.wake(dark >= 60); } else showEnd();   // on Home he wakes up, tired after a long time in the dark, as on the device
-  }
+  const showAt = e => { const [a, c] = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : [W / 2, H / 2], u = 360 / D; return [(a - W / 2) * u, (c - H / 2) * u, a, c]; };
+  // Only a swipe up from the bottom ends his show, or Escape: js/circle-wake.js has the rules. On Home he wakes up when it had been dark, tired after a long time, as on Jonemo
+  function showLeave() { const { show, light } = play; if (!play.waking && light.slept && stack.length === 1) { play.waking = true; light.offer = false; show.wake(light.slept >= 60); } else showEnd(); }
+  // How bright the show is drawn: a web page cannot set the screen's light. It is as it was until the slider over the show has set it
+  const bright = v => { if (v !== undefined) putSet('brightness', Math.max(5, Math.round(v * 100))); let q = null; try { q = localStorage.getItem('phraseToSeed.set.brightness'); } catch (e) {} return q === null ? 1 : Math.max(.05, Math.min(1, +q / 100)); };
   function showStep(raw) {
-    const { show, light, lamp } = play; if (film || !visible() || !cur) { play = null; return; }
+    const { show, light, ask } = play; if (film || !visible() || !cur) { play = null; return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; return; } }
     else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
-    light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } lamp.step(Math.min(.05, raw));
+    light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } if (!play.out) ask.step(Math.min(.05, raw));
     if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = play.out ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
   }
   function showGround(n) {   // the page alone, as this screen has it, with nothing on it
@@ -144,21 +144,19 @@
   // too, and the top of the screen shone white round his hat
   const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
   function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
-    const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2];
+    const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2], [ax, ay, ak] = play.ask.room;   // room: where he is while something is up over him
     const page = g => { const m = g.getTransform().inverse(), P = (a, b) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f], r = n / 2, s = Math.hypot(m.a, m.b), q = g.createRadialGradient(...P(r * .75, r * .65), r * .05 * s, ...P(r, r), r * s); tones(dark).forEach((v, i) => q.addColorStop(i, v)); return q; };
     x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
     if (asleep === 3 && dimNow > .8) { x.globalAlpha = a0; return; }
-    if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 ? { x: X - now[0] * k0, y: Y - now[1] * k0, k: k0 } : null });
+    if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 || ak < 1 ? { x: (X - now[0] * k0) * ak + ax, y: (Y - now[1] * k0) * ak + ay, k: k0 * ak } : null, within: ak < 1 ? [ax, ay, 180 * ak] : null });
     if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page
-    if (play.lamp.much > .02) { const g = stage.getContext('2d'), T = IN.tip; g.save(); g.setTransform(n / 360, 0, 0, n / 360, n / 2, n / 2); g.globalAlpha = play.lamp.much * T.ground; g.fillStyle = ink; g.globalCompositeOperation = 'destination-out'; g.shadowColor = '#000'; g.shadowBlur = T.pad * n / 360; g.beginPath(); g.roundRect(-T.wide / 2, T.top, T.wide, T.low - T.top, T.gap); g.fill(); g.restore(); }   // he makes room for the bulb and its words: the page itself shows there
     x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
-    if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + X * q, cy + Y * q, e * q, { ...HE.REST, ...S.pose }, {}, blend(here[1], ink, play.f), blend(here[0], dark, play.f), circGrad); }   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
+    if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + (X * ak + ax) * q, cy + (Y * ak + ay) * q, e * ak * q, { ...HE.REST, ...S.pose }, {}, blend(here[1], ink, play.f), blend(here[0], dark, play.f), circGrad); }   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
     x.globalAlpha = a0;
   }
-  function lampDraw(cx, cy, R) {   // over the dimming: the bulb, and over it what a tap on it and a tap elsewhere do (shared/menu.js show)
-    if (!play) return; const ink = showPair()[1], T = IN.tip, a = play.lamp.much; x.save(); x.globalAlpha = play.f; x.translate(cx, cy); x.scale(R / 180, R / 180);
-    if (a > .02) { x.globalAlpha = play.f * a; caps(false); x.font = '600 ' + T.px + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = play.f * a; x.fillStyle = ink; MENU.show[play.light.dims ? 'bulb' : 'web'].forEach((t, i) => x.fillText(t, 0, T.y + i * T.gap)); }
-    x.globalAlpha = play.f; play.lamp.draw(x); x.restore();
+  function askDraw(cx, cy, R) {   // over all else: what a touch brought up, and then the brightness, over the whole window
+    if (!play) return; const [page, ink] = showPair(), dark = (1 - bright()) * IN.ask.dark_most * play.f, a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, ink, page, (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
+    if (dark > .004) { x.save(); x.fillStyle = 'rgba(0,0,0,' + dark.toFixed(3) + ')'; if (FRAMED) { x.beginPath(); x.arc(cx, cy, R * (1 + 2 * ST.case.width), 0, Math.PI * 2); x.fill(); } else { x.setTransform(1, 0, 0, 1, 0, 0); x.fillRect(0, 0, cv.width, cv.height); } x.restore(); }
   }
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
@@ -166,14 +164,15 @@
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
     const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.out) {
-      if (!press && !(e.type === 'wheel') && play.light.level === 0) return; if (e && e.type === 'pointerdown') waking = true; if (press) wokeAt = performance.now();
-      if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); } if (e && e.type !== 'pointerup') showTouch(press ? e : null); return;
+      const what = e ? e.type : ''; if (what === 'pointerdown') waking = true; if (press) wokeAt = performance.now(); if (what === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
+      if (play.waking && press || what === 'keydown' && e.key === 'Escape') { showEnd(); return; } if (what === 'pointerdown') { if (!play.by) { play.by = e.pointerId; play.ask.down(...showAt(e)); } } else if (what === 'wheel' || press) { play.ask.down(0, 0, 0, 0); if (play) play.ask.up(0, 0, 0, 0, true); if (play && !play.out) say(MENU.show.wake); } return;
     }
     idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
     if (press || dark) wokeAt = performance.now();
     if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
     asleep = 0;
   }
+  const pokeOn = e => { if (!play || play.by !== e.pointerId) return; if (e.type === 'pointermove') play.ask.move(...showAt(e)); else { play.by = 0; play.ask.up(...showAt(e), e.type === 'pointercancel'); } };   // the finger of poke goes on
   // v1.1.394:  The eyes still fall asleep, quietly.
   function sleepTick(dt) {
     if (play) { showStep(dt); if (play) return; }
@@ -341,8 +340,10 @@
   // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null;
   const PRESETS = MENU.palette.sets, BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
-  const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
-  const presetBase = p => p.pairs ? p.pairs[p.base === undefined ? BASE_AT : p.base].slice() : DEFAULT_BASE.slice();
+  // a scheme's seven pairs, listed by their numbers, at the places of the looks (palette.places)
+  const byPlace = list => MENU.palette.places.map(k => list[k - 1].slice());
+  const presetPairs = p => p.pairs ? byPlace(p.pairs) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
+  const presetBase = p => p.pairs ? p.pairs[0].slice() : DEFAULT_BASE.slice();
   let livePal = null;
   // v1.0.370: on a screen no two marbles share a colour, and none takes the screen's own colour. Each
   // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
@@ -370,23 +371,31 @@
     if (!CODE_PAGES.has(name)) return c; const p = pairOf(c); if (lightPage(p)) return c;
     const q = [p[1], p[0]]; if (Array.isArray(c) ? c.ci !== undefined : typeof c === 'number') { q.ci = Array.isArray(c) ? c.ci : c; q.inv = !!c.inv; } return q;
   }
+  // The choices of a menu that are not here (shared/menu.js on and when) keep their colors too, so that each one that is here has the same color on every kind of Jonemo
+  function withMissing(L) {
+    const all = [], at = {};
+    for (const b of L) {
+      const items = b.of ? MENU.screens[b.of].items : []; for (let i = at[b.of] || 0; i < items.length; i++) { const q = items[i]; at[b.of] = i + 1; if (q.id === b.id) break; if (!ACTS(q) && !q.arc) all.push({ c: lookIndex(q.look[0]), inv: !!q.look[1] }); }
+      all.push(b);
+    }
+    return all;
+  }
   function tintBalls() {
-    const P = pal(), n = P.length, th = theme(), used = []; for (const b of balls) if (b.look && !b.back) b.pair = b.look() || undefined;
-    const extra = (window.APP_PALETTE && window.APP_PALETTE.defaults && window.APP_PALETTE.defaults().map(turned)) || [];
+    const P = rawPal(), n = P.length, th = theme(), used = [];   // which colors go where is settled as they stand before Invert colors, so that it only makes the two of each pair change places
+    for (const b of balls) if (b.look && !b.back) b.pair = b.look() || undefined;
     const taken = c => used.some(u => looksSame(u, c));
-    used.push(th ? th.paper : NAVY);   // never the screen's own colour (Home is the base dark blue)
-    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
+    used.push(th ? (day ? th.ink : th.paper) : day ? BACK_C : NAVY);   // never the screen's own colour (Home is the base dark blue)
+    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[day && !b.icon ? 1 : 0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
     /* A screen mixes the two looks, light and dark in turn, and it is always the same ones, so its colors never change by themselves: the biggest circle, the one to begin with,
        is a light one. The menus of shared/menu.js say it for each circle. From 1.1.481 to 1.1.493 all but the biggest were dark, and the pages they open too */
     const free = balls.filter(b => !(b.back || b.pair || b.dot || b.acts));   // a sign has no color of its own
     const main = free.reduce((a, b) => !a || (b.r || 0) > (a.r || 0) ? b : a, null); free.forEach((b, i) => { if (b.inv === undefined) b.inv = (i - free.indexOf(main)) % 2 !== 0; });
-    for (const b of free) {
+    for (const b of withMissing(free)) {
       let ci = (b.c || 0) % n, tries = 0, inv = !!b.inv;
       while (taken(lookOf(P[ci], inv)[0]) && taken(lookOf(P[ci], !inv)[0]) && tries++ < n) ci = (ci + 1) % n;
       if (taken(lookOf(P[ci], inv)[0]) && !taken(lookOf(P[ci], !inv)[0])) inv = !inv;   // the other look, when this one is taken
-      let shown = lookOf(P[ci], inv, ci);
-      if (taken(shown[0])) { const f = extra.find(q => !taken(q[0])); if (f) shown = f; }
-      b.ci = ci; b.shown = shown; used.push(shown[0]);
+      if (taken(lookOf(P[ci], inv)[0])) used.length = 1;   // every color is used: the palette starts again, and only the screen's own stays out
+      b.ci = ci; b.shown = lookOf(turned(P[ci]), inv, ci); used.push(lookOf(P[ci], inv)[0]);
     }
   }
   function usePalette(base, pairs) {
@@ -419,7 +428,7 @@
   let lastScheme = -1;
   function anyScheme() {
     const L = MENU.palette.schemes, rnd = n => Math.floor(Math.random() * n); let i; do i = rnd(L.length); while (i === lastScheme); lastScheme = i; const P = L[i].map(q => q.slice()), swap = (a, b) => { [P[a], P[b]] = [P[b], P[a]]; };
-    for (let a = P.length - 1; a > 0; a--) swap(a, rnd(a + 1)); usePalette(P[BASE_AT].slice(), P); sizePresets(); say('New colors');
+    for (let a = P.length - 1; a > 0; a--) swap(a, rnd(a + 1)); usePalette(P[0].slice(), byPlace(P)); sizePresets(); say('New colors');
   }
   const sizePresets = () => { for (const b of balls) if (b.preset !== undefined) b.size = presetR(b.preset); mapAgain(); };
   function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); sizePresets(); }
@@ -452,7 +461,7 @@
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => i.toggle.icon ? modeFlip(i.toggle, i.label) : flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
-      return { id: i.id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle } : {}), ...d };
+      return { id: i.id, of: id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.toggle && i.toggle.icon ? { sign: i.toggle.icon } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle } : {}), ...d };
     });
   }
   const S = {
@@ -487,21 +496,14 @@
     // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
     reset: () => ({ map: true, name: 'Factory reset', title: menuTitle('factory_reset'), sub: MENU.screens.factory_reset.sub_web + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
-    create: () => ({ map: true, title: 'CREATE A WALLET', sub: 'On this phone', balls: [
-      { label: 'Any text', note: 'a poem or your own words', r: 92, c: 2, go: 'any' },
-      { label: 'Mnemonic phrase', r: 68, c: 5, go: 'mnem' }] }),
-    any: () => ({ map: true, title: 'ANY TEXT', sub: 'Make a poem, or type your own words', balls: [
-      { label: 'Make a poem', r: 90, c: 0, go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } },
-      { label: 'Type my own', r: 66, c: 3, go: 'type', pre: clearBox },
-      { label: 'Hidden wallet', r: 52, c: 7, go: 'hidden', pre: () => HW.open() }] }),
+    create: () => ({ map: true, title: menuTitle('ways'), sub: 'On this phone', balls: menuBalls('ways', { any: { note: 'a poem or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
+    any: () => ({ map: true, title: menuTitle('any'), sub: 'Make a poem, or type your own words', balls: menuBalls('any', { poem: { go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
     poem: () => ({ ...thePoem(), title: 'YOUR POEM', tapWord: n => CP.swap.tap(n), foot: 'Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.', balls: [
       { label: 'Use this poem', r: PM.use_r, c: 0, look: poemBalls.use, from: .6, go: 'wallet' },
       act('Another poem', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
     type: () => ({ zoom: 2, title: 'YOUR WORDS', sub: 'Any text works. Each change makes a different seed.', editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
-    mnem: () => ({ map: true, title: 'MNEMONIC PHRASE', sub: 'Standard BIP39 words', balls: [
-      { label: '12 words', r: 86, c: 5, go: 'words', pre: () => newWords(128) },
-      { label: '24 words', r: 64, c: 1, go: 'words', pre: () => newWords(256) }] }),
+    mnem: () => ({ map: true, title: menuTitle('count'), sub: 'Standard BIP39 words', balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
     words: () => ({ zoom: 1.75, title: words.split(' ').length + ' WORDS', grid: words.split(' '), foot: 'Write the words down in this order.', balls: [
       act('New words', 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
@@ -509,10 +511,7 @@
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', mood: 'care', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: 'I HAVE A WALLET', sub: 'Your phrase, poem or BIP39 words', balls: [
-      { label: 'Type my words', r: 88, c: 3, go: 'type', pre: clearBox },
-      { label: 'Scan watch key', note: 'or any QR code', r: 66, c: 1, go: 'scan', pre: scanPre },
-      { label: 'Hidden wallet', r: 50, c: 7, go: 'hidtype', pre: () => HW.openOld() }] }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: 'Your phrase, poem or BIP39 words', balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -640,6 +639,7 @@
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
   const rawPal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
+  { const P = rawPal(), p = P.length === MENU.palette.order.length && PRESETS.find(q => q.was && samePairs([q.was], [P[BASE_AT]])); if (p) { const A = window.APP_PALETTE; if (A && A.use) A.use(presetPairs(p)); livePal = presetPairs(p); saveBase(presetBase(p)); } }   // a coin's palette of nine pairs is that coin's new one, of seven
   const ease = t => 1 - Math.pow(1 - t, 3);
   // Marbles and text grow with the circle. Every screen is in the same circle, as on the puck; a page with much on it writes smaller: zoom, by how much
   const small = s => !s || s.map ? 1 : Math.pow(s.zoom || 1, ST.view.pages), k = () => unit / 390 / (same ? 1 : small(cur)); let same = false;   // same: in the arc, alike on every screen
@@ -655,7 +655,7 @@
     // phone's safe area and above everything, light with navy letters so it reads on any colour
     // v1.1.408: and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
     verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
-    root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); document.body.append(root);
+    document.documentElement.classList.toggle('cz_framed', FRAMED); root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
@@ -680,7 +680,7 @@
     document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
-    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); for (const ev of ['mousedown', 'click']) addEventListener(ev, e => { if (waking && e.isTrusted !== false) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); for (const ev of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(ev, pokeOn, true); for (const ev of ['mousedown', 'click']) addEventListener(ev, e => { if (waking && e.isTrusted !== false) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
     addEventListener('pointerdown', e => track(e, true)); addEventListener('pointerup', e => track(e, false)); addEventListener('pointercancel', e => track(e, false));
     document.addEventListener('mouseleave', () => { look.ptr = null; });
     for (const t of ['touchstart', 'mousedown']) cv.addEventListener(t, e => { if (typing()) e.preventDefault(); }, { passive: false });   // a tap on a circle leaves the keyboard up until the circle has been pressed, so nothing moves under the finger
@@ -1125,9 +1125,9 @@
     if (b.above) { const y = b.y + b.r - (b.y + b.r - (H / 2 - D / 2)) / 2, h = b.near || 0; if (h < .5) inArc(b.label, b.x, y, ink, 1 - 2 * h); else inArc(cur.hole.word, b.x, y, ink, 2 * h - 1); return; }
     if (b.g && b.g.born) { const a1 = x.globalAlpha; x.globalAlpha = a1 * MAP.soft((b.g.t - .15) / .5); const g = b.g; b.g = null; sayOn(b, ink); b.g = g; x.globalAlpha = a1; return; }   // out of the opening's balls their names come softly
     const q = saysOf(b), s = b.r / q.of, R = D / 2, bend = Math.abs(s - 1) > .004, a0 = x.globalAlpha; if (bend) { x.save(); x.translate(b.x, b.y); x.scale(s, s); x.translate(-b.x, -b.y); }
-    setRows(q, b.x, b.y, R, ink, true); if (q.notes && q.notes.length) noteOn(q, b.x, b.y, R, ink, 1); if (bend) x.restore(); x.globalAlpha = a0;
+    setRows(q, b.x, b.y, R, ink, true); if (q.notes && q.notes.length) noteOn(q, b.x, b.y, R, ink, 1, (b.pair || b.shown || pairOf(b.ci || 0))[0]); if (bend) x.restore(); x.globalAlpha = a0;
   }
-  function noteOn(q, X, Y, R, ink, a) { if (q.sign) { modeSign(X + (q.x || 0) * R, Y + q.noteY[0] * R, ink, a); return; } const a0 = x.globalAlpha; x.globalAlpha = a0 * a * (STM.state_ink || .75); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', q.px > 14 ? 12 : 11); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
+  function noteOn(q, X, Y, R, ink, a, paper) { if (q.sign) { modeSign(X + (q.x || 0) * R, Y + q.noteY[0] * R, ink, a); return; } const a0 = x.globalAlpha, [c, much] = fine(ink, paper, STM.state_ink); x.globalAlpha = a0 * a * much; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', q.px > 14 ? 12 : 11); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
   // ---------- they arrive on a screen that nothing leads to, as when the app opens ----------
   function arriveStep(raw) {
     if (!arr || film || D !== Dto) return; arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
@@ -1290,6 +1290,15 @@
 
   /* ---------- drawing ---------- */
   const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  /* Small writing stays readable (shared/styles.js fine): [its ink, how much of it shows] on that paper. A quiet one shows more of its ink as it needs to, and ink that is too close to the paper gets a deeper or a paler tone */
+  const lit = c => { const [R0, G0, B0] = hx(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * R0 + .7152 * G0 + .0722 * B0; }, clearly = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05), hexOf = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const fines = new Map();
+  function fine(ink, paper, share = 1) {
+    if (!paper || paper[0] !== '#' || ink[0] !== '#') return [ink, share]; const key = ink + paper + share; if (fines.has(key)) return fines.get(key);
+    const P = hx(paper), lp = lit(paper), at = (c, a) => clearly(lit(hexOf(hx(c).map((v, i) => P[i] + (v - P[i]) * a))), lp); let a = share, c = ink; while (a < 1 && at(c, a) < ST.fine.least) a = Math.min(1, a + .05);
+    const end = lit(ink) < lp ? 0 : 255; for (let t = .04; at(c, a) < ST.fine.least && t <= .6; t += .04) c = hexOf(hx(ink).map(v => v + (end - v) * t));
+    if (fines.size > 200) fines.clear(); fines.set(key, [c, a]); return [c, a];
+  }
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
   function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
   // v1.0.327: a line that fits stays one line; one that doesn't is split into lines of about equal length
@@ -1335,7 +1344,7 @@
   const OUTER_X = (ST.outer_circle || {}).scale || 10, OUTER_LINE = (ST.outer_circle || {}).line_px || 3;
   /* The big circle, ten times the round screen, which stands still behind it: the page's own light color, plain, with a line round it in the dark one, or it could not be seen. Nothing from the round screen is ever drawn on it */
   function drawOuter(R, scale) {
-    const r = R * OUTER_X, w = OUTER_LINE * k() / scale; if (r * scale < 2) return;
+    const r = R * OUTER_X, w = OUTER_LINE * k() / scale; if (FRAMED || r * scale < 2) return;
     x.beginPath(); x.arc(W / 2, H / 2, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.beginPath(); x.arc(W / 2, H / 2, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
   }
   function lookStep(dt, cx, cy) {
@@ -1496,10 +1505,10 @@
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
     if (dimNow > .005) { x.beginPath(); x.arc(W / 2, H / 2, R + .5, 0, Math.PI * 2); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fill(); }
-    lampDraw(W / 2, H / 2, R); x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn();   // the color of Home's own face, in dark mode and out of it
+    x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
-    fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, Math.max(H, high));
+    fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); if (FRAMED) x.clearRect(0, 0, W, Math.max(H, high)); else { x.fillStyle = BACK_C; x.fillRect(0, 0, W, Math.max(H, high)); }
     const cx = W / 2, cy = H / 2, R = D / 2;
     // v1.0.345: no version line over the circle; it is only in Settings > About
     const Z = rest(), gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === Z && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Z * Math.pow(film.uz / Z, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
@@ -1519,7 +1528,7 @@
   const above0 = () => !!cur.eyes || cur.map;
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
     const top = cy - R; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const th2 = theme(), INK = th2 ? th2.ink : BACK_C, SOFT = th2 || day ? INK + 'B3' : '#a3afc9';
+    const th2 = theme(), INK = th2 ? th2.ink : BACK_C, soft1 = fine(INK, th2 ? th2.paper : NAVY, th2 || day ? .7 : .8), SOFT = soft1[0] + Math.round(255 * soft1[1]).toString(16);
     x.globalAlpha = a;
     const hp = cur.mood && HE.place(HE.has(), k()), drop = hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0;   // with his face over the title, the title and what follows move down
     const HD = above0() ? null : headOf(drop), ty = HD ? HD.ty : top + 76 * k() + drop;
@@ -1588,7 +1597,7 @@
     else if (b.acts === 'step') { x.font = '600 ' + SN.step_px + SANS; x.fillText(b.note, 0, 0); }
     else if (b.icon) CW.drawIcon(x, b.icon, 0, 0, SN.icon, ink);
     else if (b.sign) { x.scale(SN.sign / u, SN.sign / u); modeSign(0, -MI.down_px * k(), ink, 1); }
-    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = ink; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, 0, SN.name_y * 188 * u); caps(false); x.restore();
+    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); x.fillText(capsOn() ? b.label.toUpperCase() : b.label, 0, SN.name_y * 188 * u); caps(false); x.restore();
   }
   function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;
@@ -1634,7 +1643,7 @@
     const px = b.px ? b.px : b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('600', px); caps(capsOn());
     const L = wrap(nameOf(b), r * 1.5), lh = px * 1.2 * k(), lab = x.font; x.font = font('400', 12); const N = !b.note ? [] : x.measureText(b.note).width > r * 1.7 ? wrap(b.note, r * 1.6) : [b.note], nh = 14 * k(), a0 = x.globalAlpha; x.font = lab;   /* a note too wide for its marble takes more lines */ const y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
     x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); caps(false);
-    if (b.note) { x.font = font('400', 12); x.globalAlpha = a0 * (STM.state_ink || .75); N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); x.globalAlpha = a0; }
+    if (b.note) { x.font = font('400', 12); const [c, much] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a0 * much; N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); x.globalAlpha = a0; }
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {

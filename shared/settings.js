@@ -3,7 +3,7 @@
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
-  "brightness": { "default": 50, "note": "per cent, 5 to 100; The default brightness should be 50%. The puck only: a web page cannot set a screen's light", "screen": "Settings > Brightness" },
+  "brightness": { "default": 50, "note": "per cent, 5 to 100; The default brightness should be 50%. On the web, which cannot set a screen's light, it is how bright his show is drawn, 100 until it is changed there", "screen": "Settings > Brightness" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Capitals" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Settings > Flat look", "note": "Give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },
   "guide": { "default": 1, "values": [0, 1], "screen": "Settings > Guide", "note": "What he says and when: shared/guide.js" },

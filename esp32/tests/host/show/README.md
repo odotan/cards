@@ -1,4 +1,4 @@
-main/show.c against the web app's js/circle-show.js, on a computer: the same rounds with the same chance, every number at every step, every shape he is drawn with, the light and the two switches.
+main/show.c against the web app's js/circle-show.js, on a computer: the same rounds with the same chance, every number at every step, every shape he is drawn with, and the light.
 
     node show_test.mjs [steps, 60 a second]
 
