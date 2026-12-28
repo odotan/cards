@@ -464,7 +464,7 @@
   }
   const S = {
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
-      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || (MW.several() ? MW.name() : undefined), ...(MW.several() ? { c: lookIndex(MW.look()), inv: false } : {}) }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
+      ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
     // v1.0.370: Colors: its name, the palette as a row of dots, and three ways to change it
     colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
@@ -487,7 +487,7 @@
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
       circle_size: { go: 'edges' }, display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473: Security and Extras, as on Jonemo
-    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
+    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, sliders: { go: 'sliders' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
@@ -581,8 +581,7 @@
     if (padTip.t > 0) { padTip.t -= raw; if (AW.shows(ofArc()) < 1 || AW.big > 0) padTip.t = Math.min(padTip.t, .3); } const to = padTip.t > .3 ? 1 : 0; if (padTip.much !== to) { padTip.much = calm ? to : Math.abs(to - padTip.much) < .02 ? to : padTip.much + (to - padTip.much) * Math.min(1, raw * 9); idle = 0; }
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
-  const MW = window.CIRCLE_MANY({ ...PART, setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, blend: (a, b, t) => blend(a, b, t), dpr: () => DPR * uz, depth: () => stack.length, free: () => !film && !arr && !touches.size && zt >= 1,
-    ground: (cx, cy, R, c) => pageGround(cx, cy, R, c) }); Object.assign(S, MW.screens);   // more than one wallet
+  const MW = window.CIRCLE_MANY({ ...PART, redraw: all => { if (all) sync(); else redraw(); }, depth: () => stack.length, lookIndex: n => lookIndex(n), menuBalls: (id, d) => menuBalls(id, d), free: () => !film && !arr && !touches.size && zt >= 1 }); Object.assign(S, MW.screens);   // more than one wallet
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list practice, the home screen, and Extras
@@ -757,7 +756,7 @@
   function sync() {
     cur = S[stack[stack.length - 1]](); seenLive = cur.live ? cur.live() : null; const R = D / 2, want = cur.balls;
     balls = balls.filter(b => b.back || b.eaten > .01 || want.some(q => q.label === b.label));
-    want.forEach((q, i) => { if (q.arc) return; const b = balls.find(o => o.label === q.label); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; if (cur.map) b.note = q.note; return; }
+    want.forEach((q, i) => { if (q.arc) return; const b = balls.find(o => o.label === q.label); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; if (cur.map) { b.note = q.note; b.c = q.c; b.inv = q.inv; } return; }
       balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55, y: H / 2 - R - 60 * k(), vx: 0, vy: 0, fresh: true }); });
     settled = 0; for (const b of balls) if (!b.back) b.sleep = false;
     if (cur.map) { const at = b => b.back ? 99 : b.eaten ? 98 : want.findIndex(o => o.label === b.label); balls.sort((a, b) => at(a) - at(b)); }

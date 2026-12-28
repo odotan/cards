@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.487 (2026-12-28)
+
+Switching wallets is a setting. In the web app.
+
+- **Home and Your wallet look the same with one wallet or several.** The faces, the swipe and the More circle are gone from Your wallet. Only the name at its top is the name of the wallet that is open, so nobody sends from the wrong one.
+- **Settings > Security has one circle for all of it.** With one wallet it is Add another wallet, as before. With two or more it is Wallets: tap one to open it, tap the open one to change its name, and the last circle adds another.
+- Remove is where it was, in Your wallet, asks by name, and takes away only the wallet that is open.
+
 ## v1.1.486 (2026-12-28)
 
 Cheeks beside his smile. In the web app.

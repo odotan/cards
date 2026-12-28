@@ -261,18 +261,13 @@ window.CIRCLE_WALLET = function (api) {
   const others = () => coins().filter(c => !shown().some(q => q.id === c.id));   // the coins in More coins
   const inside = (x, cx, cy, R, t, y, px) => { x.font = '600 ' + px * R + 'px Inter, -apple-system, system-ui, sans-serif'; x.fillStyle = api.theme().ink; x.textAlign = 'center'; x.textBaseline = 'middle'; t.forEach((l, i) => x.fillText(l, cx, cy + (y + (i - (t.length - 1) / 2) * 1.3 * px) * R)); };
   let read = 0;                                            // since when "You've added all the coins" shows
-  const walletLive = () => [kind(), api.hid().which(), api.hid().also()].join(), FRONT = ['addresses', 'words'];
+  const walletLive = () => [kind(), api.hid().which(), api.hid().also()].join();
   const walletBalls = () => menu('wallet', {
       addresses: { go: 'addresses' }, words: { go: 'mywords' }, watch_key: { go: 'watchkey', pre: () => { watch = null; } }, remove: { go: 'remove' },
       hidden: { go: 'hidden', pre: () => api.hid().open() }, passphrase: { go: 'passphrase', pre: () => api.hid().openPass() }, play: { go: 'puckseed', pre: () => seedOut.open() }, which: { which: true, note: api.hid().which(), act: () => { api.hid().flip(); api.redraw(true); } } })
       .filter(b => (kind() === 'words' || !['mywords', 'watchkey', 'hidden', 'passphrase', 'puckseed'].includes(b.go)) && (!b.which || (kind() === 'words' && api.hid().which())));
-  // one of several: its face, name and color over the two that are used most; a wallet that has only one thing more shows that one (js/circle-many.js)
-  const oneOfMany = () => { const all = walletBalls(), more = all.filter(b => !FRONT.includes(b.id)), N = api.many(), C2 = ST.wallets; return { map: true, title: '', no_eyes: true, name: N.name(), live: walletLive, paint: N.paint, grab: N.grab, says: () => { if (!kind()) api.says(N.sayAt * api.circle().R, 'Working out your addresses', 'work'); },
-    balls: [...all.filter(b => FRONT.includes(b.id)), ...(more.length > 1 ? menu('wallet_one', { more: { go: 'wallet_more' } }) : more.map(b => ({ ...b, edge: undefined }))).map(b => ({ ...b, r: C2.more_r, own: true }))] }; };
   const S = {
-    wallet: () => api.many().several() ? oneOfMany() : ({ map: true, title: title('wallet'), says: () => { if (!kind()) api.says(-.42 * api.circle().R, 'Working out your addresses', 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? 'With your passphrase' : '') : '', balls: walletBalls() }),
-    // with more than one, the rest of what a wallet has is a screen further on, and its name can be changed there
-    wallet_more: () => ({ map: true, title: title('wallet_more'), live: walletLive, balls: menu('wallet_more', { name: { go: 'wallet_name' } }).concat(walletBalls().filter(b => !FRONT.includes(b.id))) }),
+    wallet: () => ({ map: true, title: title('wallet'), name: api.many().several() ? api.many().name() : '', says: () => { if (!kind()) api.says(-.42 * api.circle().R, 'Working out your addresses', 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? 'With your passphrase' : '') : '', balls: walletBalls() }),
     // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
     addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? 'ADDRESSES' : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, ['Tap More coins', 'to add some'], 0, CO.words_px),
       hole: more ? { up: true, word: 'Drop to remove', take: id => keep(shown().filter(c => c.id !== id)) } : null,

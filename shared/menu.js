@@ -183,7 +183,7 @@ window.SHARED_MENU = {
    "mywords": "Your words",
    "remove": "Remove",
    "another": "Another wallet",
-   "wallet_more": "More",
+   "wallets": "Wallets",
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Face",
@@ -448,25 +448,14 @@ window.SHARED_MENU = {
     }
    ]
   },
-  "wallet_one": {
-   "about": "Your wallet while there is more than one: its face and name, Addresses and Your words from wallet, and this for all the rest (js/circle-many.js)",
+  "wallets": {
+   "title": "Wallets",
+   "about": "Web: only with two or more; before the circle here comes one for each wallet (js/circle-many.js)",
    "items": [
     {
-     "id": "more",
-     "label": "More",
-     "look": ["Silver", true],
-     "r": 40,
-     "on": ["web"]
-    }
-   ]
-  },
-  "wallet_more": {
-   "title": "More",
-   "items": [
-    {
-     "id": "name",
-     "label": "Name",
-     "look": ["Citrus", true],
+     "id": "add_wallet",
+     "label": "Add another wallet",
+     "look": ["Glacier", true],
      "r": 48,
      "on": ["web"]
     }
@@ -479,7 +468,7 @@ window.SHARED_MENU = {
   "another": {
    "title": "Another wallet",
    "sub": "The one you have stays open too",
-   "words": { "wallet": "Wallet", "added": "is open", "new_face": "Another face" },
+   "words": { "wallet": "Wallet", "added": "is open", "open": "Open" },
    "items": [
     {
      "id": "create",
@@ -1354,7 +1343,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "One wallet is the usual way, and only here can there be more. when: only with a wallet open"
+     "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"
     },
     {
      "id": "factory_reset",
