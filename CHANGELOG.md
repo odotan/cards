@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.489 (2026-12-28)
+
+A circle opens a screen, a sign does its one thing. In the web app.
+
+- **What acts at once is no circle any more.** Guide, Invert colors, Capitals, Flat look, Left hand and Double-tap zoom are signs and switches, in rows under the page's name. They give way under a finger and spring back. Copy and Share beside an address, Copy under the watch key and Invert in the quick button are signs too.
+- **The circles that open a screen fall and collect at the bottom**, and never cover a sign. A swipe up is Back also when it starts on a sign.
+- **Settings is shorter.** What was there to try things out is in Settings > Extras > Advanced: Edge circles, Dome, Size on screen, Shading, Interaction and Sliders. Each keeps the value it had. Flat look stays in Display: on is flat, off is the dome.
+- Two names say what the switch is for: Letters is now Capitals, and Held in is Left hand.
+- Two fingers still zoom everywhere, and a double tap brings the normal size back.
+- shared/menu.js says of each item whether it opens a screen or acts, for this app and the devices.
+
 ## v1.1.488 (2026-12-28)
 
 Round cheeks, and the avatar maker on the big Jonemo.

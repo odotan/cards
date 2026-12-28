@@ -1,4 +1,4 @@
-// circle-dome.js - Display > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
+// circle-dome.js - Extras > Advanced > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
 // each marble and coin. A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
 // tone, never toward black or white, which looked hollow on light screens. Numbers: shared/styles.js dome; the puck has the same
 // in main/dome.c. Pictures are worked out once for each color and strength and kept.
@@ -43,7 +43,7 @@
     const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
-  const much = { light: 1, dark: 1, curve: 0 };   // Settings > Colors > Shading: the light side and the dark side, 1 as drawn here; curve: 0 every circle comes out towards you, 1 every one goes in, 2 the dark ones go in
+  const much = { light: 1, dark: 1, curve: 0 };   // Extras > Advanced > Shading: the light side and the dark side, 1 as drawn here; curve: 0 every circle comes out towards you, 1 every one goes in, 2 the dark ones go in
   // One that goes in is the same picture turned half round: its light edge is at the bottom right (to try them going in, the dark ones one way and the light ones the other)
   const goesIn = c => much.curve === 1 || much.curve === 2 && kind(c) === 'dark', lie = (g, p, X, Y, R, c) => { if (!goesIn(c)) { g.drawImage(p, X - R, Y - R, 2 * R, 2 * R); return; } g.save(); g.translate(X, Y); g.rotate(Math.PI); g.drawImage(p, -R, -R, 2 * R, 2 * R); g.restore(); };
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP

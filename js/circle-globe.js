@@ -62,7 +62,7 @@ window.GLOBE = (() => {
   return { lab, unlin, grayOf, colorAt, placeOf, surface, table, HALF, TAU };
 })();
 /* The globe on its page. api: own() the color it starts from; give(color, writing) each new one; pen() the writing's color; calm(), awake(); px() pixels of the screen in one of the
-   canvas; much() how strong Display > Dome is, 0 to 1; screen(), up() which page is up, for the keys */
+   canvas; much() how strong Extras > Advanced > Dome is, 0 to 1; screen(), up() which page is up, for the keys */
 window.CIRCLE_GLOBE = api => {
   'use strict';
   const G = window.GLOBE, DM = window.CIRCLE_DOME, GL = window.SHARED_STYLES.globe, S = GL.slide, RAD = Math.PI / 180, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), toHex = c => '#' + c.map(v => Math.round(cl(v, 0, 255)).toString(16).padStart(2, '0')).join('').toUpperCase();

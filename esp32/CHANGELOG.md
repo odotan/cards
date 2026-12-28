@@ -1161,7 +1161,7 @@ The Watch key screen's two round buttons look the same and don't drop in like th
 
 ## v1.0.310 (2026-12-24), development build
 
-Sounds as if the seed is written and then wiped. With Forget on restart on, the seed is
+The words "wipes it at the end" sounded as if the seed is written and then wiped. With Forget on restart on, the seed is
 never written anywhere; it is only in memory and is gone when the puck restarts or is unplugged.
 
 - **Clearer words for Forget on restart.** The fingerprint screen says "Never saved: gone when the puck restarts or

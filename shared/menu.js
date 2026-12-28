@@ -184,6 +184,7 @@ window.SHARED_MENU = {
    "remove": "Remove",
    "another": "Another wallet",
    "wallets": "Wallets",
+   "advanced": "Advanced",
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Face",
@@ -243,8 +244,9 @@ window.SHARED_MENU = {
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
+ "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
- "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Palettes"] }, { "id": "invert", "words": ["Invert"] }, { "id": "edges", "words": ["Edge", "circles"] } ],
+ "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Palettes"] }, { "id": "invert", "words": ["Invert"] } ],
   "about": "The quick button at the top of Home, on the web. No light switch there: on the web the light never dims" },
  "screens": {
   "home": {
@@ -505,6 +507,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "copy",
+     "kind": "sign",
      "label": "Copy",
      "look": [
       "Citrus",
@@ -518,6 +521,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "share",
+     "kind": "sign",
      "label": "Share",
      "look": [
       "Sage",
@@ -617,20 +621,6 @@ window.SHARED_MENU = {
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
    "items": [
     {
-     "id": "circle_size",
-     "label": "Edge circles",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (until 1.1.481 Small, Medium, Large)"
-    },
-    {
      "id": "guide",
      "label": "Guide",
      "look": [
@@ -707,19 +697,6 @@ window.SHARED_MENU = {
       true
      ],
      "r": 64,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "interaction",
-     "label": "Interaction",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 48,
      "on": [
       "web",
       "puck"
@@ -813,10 +790,10 @@ window.SHARED_MENU = {
       "Indigo",
       false
      ],
+     "r": 54,
      "on": [
       "puck"
-     ],
-     "edge": 1.0
+     ]
     },
     {
      "id": "rotation",
@@ -825,14 +802,14 @@ window.SHARED_MENU = {
       "Starlight",
       true
      ],
+     "r": 54,
      "on": [
       "puck"
-     ],
-     "edge": 0.84
+     ]
     },
     {
      "id": "letters",
-     "label": "Letters",
+     "label": "Capitals",
      "look": [
       "Burgundy",
       true
@@ -845,8 +822,8 @@ window.SHARED_MENU = {
      "toggle": {
       "key": "caps",
       "names": [
-       "Normal",
-       "Capitals"
+       "Off",
+       "On"
       ]
      }
     },
@@ -871,30 +848,6 @@ window.SHARED_MENU = {
      }
     },
     {
-     "id": "dome",
-     "label": "Dome",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 66,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "pick": {
-      "key": "dome",
-      "names": [
-       "Off",
-       "1",
-       "2",
-       "3"
-      ],
-      "not_with": "flat",
-      "why": "Not with Flat look"
-     }
-    },
-    {
      "id": "face",
      "label": "Face",
      "look": [
@@ -905,24 +858,11 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ],
-     "edge": 0.76
-    },
-    {
-     "id": "view_size",
-     "label": "Size on screen",
-     "look": [
-      "Indigo",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "web"
      ]
     },
     {
      "id": "hand",
-     "label": "Held in",
+     "label": "Left hand",
      "look": [
       "Glacier",
       false
@@ -934,15 +874,15 @@ window.SHARED_MENU = {
      ],
      "toggle": {
       "key": "hand",
-      "short": ["Right", "Left"],
       "names": [
-       "Right hand",
-       "Left hand"
+       "Off",
+       "On"
       ]
      }
     },
     {
      "id": "tapzoom",
+     "kind": "step",
      "label": "Double-tap zoom",
      "look": [
       "Citrus",
@@ -952,23 +892,6 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ]
-    },
-    {
-     "id": "fps",
-     "label": "Frame rate",
-     "look": [
-      "Silver",
-      false
-     ],
-     "on": [
-      "puck"
-     ],
-     "toggle": {
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
     }
    ]
   },
@@ -1481,6 +1404,120 @@ window.SHARED_MENU = {
     }
    ]
   },
+  "advanced": {
+   "title": "Advanced",
+   "about": "Settings that nobody needs, for trying things out: Extras > Advanced",
+   "items": [
+    {
+     "id": "circle_size",
+     "label": "Edge circles",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 58,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (until 1.1.481 Small, Medium, Large)"
+    },
+    {
+     "id": "dome",
+     "label": "Dome",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 66,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "pick": {
+      "key": "dome",
+      "names": [
+       "Off",
+       "1",
+       "2",
+       "3"
+      ],
+      "not_with": "flat",
+      "why": "Not with Flat look"
+     }
+    },
+    {
+     "id": "view_size",
+     "label": "Size on screen",
+     "look": [
+      "Indigo",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "web"
+     ]
+    },
+    {
+     "id": "shading",
+     "label": "Shading",
+     "look": [
+      "Sage",
+      false
+     ],
+     "r": 50,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "when": "shaded",
+     "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
+    },
+    {
+     "id": "fps",
+     "label": "Frame rate",
+     "look": [
+      "Silver",
+      false
+     ],
+     "on": [
+      "puck"
+     ],
+     "toggle": {
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "interaction",
+     "label": "Interaction",
+     "look": [
+      "Lavender",
+      true
+     ],
+     "r": 48,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
+     "id": "sliders",
+     "label": "Sliders",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 50,
+     "on": [
+      "web"
+     ],
+     "about": "To try what a finger can do on the round screen"
+    }
+   ]
+  },
   "extras": {
    "title": "Extras",
    "items": [
@@ -1606,17 +1643,11 @@ window.SHARED_MENU = {
      ]
     },
     {
-     "id": "sliders",
-     "label": "Sliders",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web"
-     ],
-     "about": "To try what a finger can do on the round screen"
+     "id": "advanced",
+     "label": "Advanced",
+     "look": ["Silver", true],
+     "r": 46,
+     "on": ["web", "puck"]
     },
     {
      "id": "about",
@@ -1833,22 +1864,6 @@ window.SHARED_MENU = {
       "puck"
      ],
      "edge": 0.88
-    },
-    {
-     "id": "shading",
-     "label": "Shading",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 0.7,
-     "when": "shaded",
-     "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
     }
    ]
   },
@@ -1944,6 +1959,6 @@ window.SHARED_MENU = {
    "unit": "%"
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Settings > Edge circles. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Extras > Advanced > Edge circles. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

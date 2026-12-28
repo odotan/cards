@@ -32,7 +32,7 @@ window.CIRCLE_SLIDER = api => {
     },
     tick: () => { if (held) api.awake(); }, leave: () => { held = null; } });
 
-  /* Extras > Sliders: to try how they feel in the hand. The one at the top says how many,
+  /* Extras > Advanced > Sliders: to try how they feel in the hand. The one at the top says how many,
      a tap on the words under it goes on to the next way they stand */
   const T = window.SHARED_MENU.screens.sliders.words, TRY = S.try, KINDS = ['up', 'across', 'sides'], at = { kind: 0, n: 3, v: [.5, .3, .7, .4, .6, .5] };
   function tried() {
