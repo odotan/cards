@@ -2,14 +2,16 @@
    screen vertically, and then it's kind of hard to reach with your fingers... a slider below the puck that I can just swipe on to get the puck to be lower or higher"). The circle goes with the
    finger, and stays where it is let go; a tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
    js/circle.js lays it out there (moved). The sizes are shared/styles.js place, where it stands shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
+/* It also brings the circle in (Ofir 2026-12-28 09:05: "could it maybe also drop in as a bouncy ball into the screen... when it kind of drops and bounces in could actually also indicate to the user that they
+   can adjust the height by adjusting that marker at the bottom"): it falls from above the window onto the bar, which gives under it and throws it up again, until both are still */
 window.CIRCLE_PLACE = api => {
   'use strict';
   const P = window.SHARED_STYLES.place, cl = (v, a, b) => Math.max(a, Math.min(b, v)), px = v => v + 'px';
-  let root, hit, bar, held = null, slide = null, by = 0, much = 0;   // by: how far it is moved now from where it is laid out; much: how much of the bar shows
+  let root, hit, bar, held = null, slide = null, fall = null, by = 0, much = 0;   // by: how far it is moved now from where it is laid out; much: how much of the bar shows
   const safe = side => root ? parseFloat(getComputedStyle(hit)['padding' + side]) || 0 : 0;   // what the phone keeps for itself at the top and the bottom
   const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.under_px - P.bar_px[1] - P.edge_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
   const off = () => { const v = cl(api.get(), -100, 100) / 100; return Math.round(v * (v > 0 ? down() : up())); }, partOf = o => o > 0 ? Math.round(100 * o / (down() || 1)) : -Math.round(-100 * o / (up() || 1));
-  function show(d) { by = d; if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!d); }
+  function show(d, bar = d) { by = d; if (bar !== d) root.style.setProperty('--cz_bar', px(bar)); else root.style.removeProperty('--cz_bar'); if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!(d || bar)); }
   function rest(at) { const was = off(), v = partOf(at); show(0); api.set(v); if (off() !== was) api.moved(); hit.setAttribute('aria-valuenow', v); place(); }   // here it stays
   function go(to) { if (api.calm()) { rest(to); return; } const o = off(); slide = { from: o + by, to, t: 0 }; }
   function place() {   // under the circle, where that is laid out
@@ -19,16 +21,27 @@ window.CIRCLE_PLACE = api => {
   function make(r) {
     root = r; hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', 'Where the circle stands'); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
-    hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
+    hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
     hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
     for (const t of ['pointerup', 'pointercancel']) hit.addEventListener(t, e => {
       if (!held || e.pointerId !== held.id) return; const q = held; held = null; const at = off() + by; if (q.far > 4) { rest(at); return; } if (t === 'pointercancel') return; go(at > down() * .9 ? 0 : down());   // a tap
     });
     hit.addEventListener('keydown', e => { const d = { ArrowDown: 10, ArrowUp: -10, End: 200, Home: -200 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const o = off(), v = cl(partOf(o) + d, -100, 100); api.set(v); if (off() !== o) api.moved(); hit.setAttribute('aria-valuenow', v); place(); });
   }
-  function step(raw) {   // once a frame
-    if (!hit) return; if (slide) { slide.t = Math.min(1, slide.t + raw * 1000 / P.move_ms); const e = 1 - Math.pow(1 - slide.t, 3); show(slide.from + (slide.to - slide.from) * e - off()); if (slide.t >= 1) { const to = slide.to; slide = null; rest(to); } }
-    const there = !hit.dataset.none && (held || slide || api.ready()), want = !there ? 0 : held || slide ? 1 : P.quiet; much += (want - much) * Math.min(1, raw * 10); if (Math.abs(want - much) < .01) much = want; const o = much.toFixed(2); if (bar.style.opacity !== o) bar.style.opacity = o; hit.style.pointerEvents = there ? '' : 'none';
+  /* s: how far the circle is under its place, below 0 over it; b: the bar the same. In the air it only falls; on the bar the two go down together as on a spring, and it leaves with back of its speed */
+  function drop() { if (!root || api.calm()) return false; const h = api.high() / 2 + off() + api.circle() / 2 + P.under_px; fall = { s: -h, v: 0, b: 0, w: 0, hits: 0, g: 2 * h / P.fall_s ** 2 }; show(-h, 0); return true; }
+  function land() { if (!fall) return; fall = null; squeeze(0); show(0); }
+  function squeeze(k) { const c = api.canvas(); c.style.scale = k ? (1 + k).toFixed(4) + ' ' + (1 - k).toFixed(4) : ''; c.style.transformOrigin = k ? '50% ' + (api.high() / 2 + off() + api.circle() / 2) + 'px' : ''; }   // a ball gets a little flat where it hits
+  function falls(dt) {
+    const f = fall, W = P.spring; for (let i = 0; i < 8; i++) { const h = dt / 8;
+      if (f.s < 0 || f.v < 0 && f.s <= f.b - .01) { f.v += f.g * h; f.w += (-W * W * f.b - 1.1 * W * f.w) * h; f.b += f.w * h; f.s += f.v * h; if (f.s >= f.b && f.v > 0) { f.hits++; f.s = f.b; f.v *= f.hits > 1 ? P.back : 1; } }
+      else { const v0 = f.v; f.v += -W * W * f.s * h; f.s += f.v * h; f.b = f.s; f.w = f.v; if (v0 < 0 && f.s <= 0) { f.v *= P.back; if (Math.abs(f.v) < f.g * .06) { land(); return; } } }
+    }
+    show(f.s, f.b); squeeze(f.s > 0 ? Math.min(.05, f.s / api.circle() * P.flat) : 0);
   }
-  return { make, off, place, step, get busy() { return !!(held || slide); } };
+  function step(raw) {   // once a frame
+    if (!hit) return; if (fall) falls(Math.min(.033, raw)); if (slide) { slide.t = Math.min(1, slide.t + raw * 1000 / P.move_ms); const e = 1 - Math.pow(1 - slide.t, 3); show(slide.from + (slide.to - slide.from) * e - off()); if (slide.t >= 1) { const to = slide.to; slide = null; rest(to); } }
+    const there = !hit.dataset.none && (held || slide || fall || api.ready()), want = !there ? 0 : held || slide || fall ? 1 : P.quiet; much += (want - much) * Math.min(1, raw * 10); if (Math.abs(want - much) < .01) much = want; const o = much.toFixed(2); if (bar.style.opacity !== o) bar.style.opacity = o; hit.style.pointerEvents = there ? '' : 'none';
+  }
+  return { make, off, place, step, drop, land, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, fall.b]; }, get busy() { return !!(held || slide || fall); } };
 };

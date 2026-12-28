@@ -9,6 +9,7 @@ window.CAROUSEL = function (api) {
   const ink = a => { const f = Math.max(0, Math.min(1, (C.ink_none_deg - Math.abs(a) / RAD) / (C.ink_none_deg - C.ink_full_deg))); return f * f * (3 - 2 * f); };
   const kind = s => s.tall ? C.tall : s.five ? C.five : C, radius = s => kind(s).radius * 195 * k();
 
+  const LINE = { ratio: C.seam.w / C.pic, pic: (g, w, h, pen) => { g.fillStyle = pen; g.globalAlpha = C.seam.ink; g.fillRect(0, (h - h * C.seam.h / C.pic) / 2, w, h * C.seam.h / C.pic); } };   // where a round one starts again
   // ---------- one item, flat, drawn once at the screen's own pixels ----------
   const faces = new Map(); let marks = 0; const markOf = new WeakMap();
   function faceOf(q, wt, pen) {                            // q: { text } or { pic: (g, w, h, pen) => draws it, ratio: width by height }
@@ -21,13 +22,15 @@ window.CAROUSEL = function (api) {
   }
 
   /* spec: n() how many items; item(i) one of them, { text } or { pic, ratio }; at() the one in front; turned(i, done) another came to the front, done when a
-     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; loop: after the last comes the first; runs: a flick runs on (long lists); wide(): the room for a
+     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; loop: after the last comes the first; seam: a line stands between the two, a flick stops there, and a finger has to pull harder to go past it; runs: a flick runs on (long lists); wide(): the room for a
      word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
     const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), finger = () => D.finger * k(); let off = 0, v = 0, held = false, drawn = '';   // off: how far the one in front is past its place, in items
     const step = (i, d) => { const n = spec.n(); i += d; return spec.loop ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i)); };
+    const atSeam = way => !!spec.seam && spec.loop && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last
     function pull(by) {                                    // by a part of an item: each whole one it passes comes to the front
+      if (atSeam(Math.sign(off + by)) && Math.abs(off + by) > Math.abs(off)) { if (!held) { v = 0; return; } by *= C.seam.pull; }
       off += by; for (let q; off <= -.5 && (q = step(spec.at(), 1)) !== spec.at();) { spec.turned(q, false); off += 1; } for (let q; off >= .5 && (q = step(spec.at(), -1)) !== spec.at();) { spec.turned(q, false); off -= 1; }
       if (Math.abs(off) > .45 && step(spec.at(), off < 0 ? 1 : -1) === spec.at()) { off = Math.sign(off) * Math.min(.45, Math.abs(off)); v = 0; }   // at either end it stops
     }
@@ -36,7 +39,8 @@ window.CAROUSEL = function (api) {
       const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * .7 * k()) * dpr), arc = (r * D.step_deg * RAD - 6 * k()) * dpr * 1.1, items = [];
       for (let d = -3; d <= 3; d++) {
         const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const deg = (d + off) * D.step_deg; if (Math.abs(deg) > C.seen_deg) continue;
-        const f = faceOf(spec.item(step(i, 0)), wt, pen); items.push([f, deg, Math.min(1, up ? wide * dpr / f.width : arc / (f.wide || f.width))]);   // one too long for its place is a little smaller
+        if (spec.seam && spec.loop && step(i, 0) === 0) { const m = deg - D.step_deg / 2; if (Math.abs(m) < C.seen_deg) items.push([faceOf(LINE, wt, pen), m, 1]); }   // before the first one
+        const f = faceOf(spec.item(step(i, 0)), wt, pen); const end = spec.seam && spec.loop && (step(i, 0) === 0 || step(i, 0) === n - 1) ? C.seam.room : 1; items.push([f, deg, Math.min(1, up ? wide * dpr / f.width : arc * end / (f.wide || f.width))]);   // one too long for its place is a little smaller
       }
       const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2])].join('|');
       if (key !== drawn || items.some((q, i) => q[0] !== was[i])) {

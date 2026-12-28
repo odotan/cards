@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.483 (2026-12-28)
+
+The circle drops in like a ball, the Swap tray is new, and he can mime. In the web app.
+
+- **The circle drops in.** It falls from above, lands on the bar under it and bounces until both are still, so you see that the bar is what moves it up and down. A tap puts it down at once. The bar stands lower now, away from where you swipe.
+- **Swap tray** is its name everywhere, and it works right on the tray: swipe up or down on the numbers at the sides for slots and clicks, up to 100 slots. Any number of clicks is really any number, 5 to 10 for each slot, and it runs out in one go.
+- **Swipe the tray round.** The harder, the faster, and more swipes make it faster still. Chance alone decides where it stops. The people go round now and the coins stay; push the inside and the coins go round.
+- **People move like the marbles** on the tray: they fall, bounce, push each other and can be thrown. It asks before every spin, and what everybody got stays until you tap Done.
+- **Coins are picked by their logos**, with amounts from 1 to 1,000 times the smallest. Drag a tray up to delete it. A ? shows in four short steps how it works. Everything on it is still a sample.
+- **He mimes.** In his show he feels his way along a wall that nobody sees, and pushes it. And when he sets his bow tie straight, it goes where his hands go.
+- **The screensaver has Home's colors**, dark or light, whatever screen it starts on. After a few seconds the bulb and its message come up near the top: the light stays on in the web app, and a tap anywhere goes back.
+- **Settings > Display > Held in**: right hand or left hand. For a left hand the circles stand the other way round.
+- **Settings > Colors > Shading > Curve**: circles that come out, that go in, or mixed, where the light ones come out and the dark ones go in.
+
 ## v1.1.482 (2026-12-28)
 
 Sliders, and a quick button at the top. In the web app.

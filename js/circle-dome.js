@@ -43,7 +43,9 @@
     const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
-  const much = { light: 1, dark: 1 };   // Settings > Colors > Shading: the light side and the dark side, 1 as drawn here
+  const much = { light: 1, dark: 1, curve: 0 };   // Settings > Colors > Shading: the light side and the dark side, 1 as drawn here; curve: 0 every circle comes out towards you, 1 every one goes in, 2 the dark ones go in
+  // One that goes in is the same picture turned half round: its light edge is at the bottom right (Ofir 2026-12-28: to try them going in, the dark ones one way and the light ones the other)
+  const goesIn = c => much.curve === 1 || much.curve === 2 && kind(c) === 'dark', lie = (g, p, X, Y, R, c) => { if (!goesIn(c)) { g.drawImage(p, X - R, Y - R, 2 * R, 2 * R); return; } g.save(); g.translate(X, Y); g.rotate(Math.PI); g.drawImage(p, -R, -R, 2 * R, 2 * R); g.restore(); };
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
   function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up
     const key = W + ' ' + G.key; let f = curves.get(key); if (f) return f; f = new Float32Array(W * W); const m = G.spots;
@@ -71,7 +73,7 @@
     // a round screen's own ground, its middle at X, Y, of radius R and color c, once it is filled and before anything is drawn on it. q: a code that is on it, or
     // nothing: its left, top, right and bottom in radii from the middle
     lay(g, X, Y, R, c, k, q, live) {
-      if (R < 2) return; const G = shape('screen'), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => g.drawImage(picture(SHEET, c, k, G, live), X - R, Y - R, 2 * R, 2 * R);
+      if (R < 2) return; const G = shape('screen'), bands = q && Math.hypot(Math.max(-q[0], q[2]), Math.max(-q[1], q[3])) > G.from - D.code_soft ? 5 : 0, put = () => lie(g, picture(SHEET, c, k, G, live), X, Y, R, c);
       g.save(); g.beginPath(); g.arc(X, Y, R, 0, Math.PI * 2); g.clip(); if (!bands) put();
       // a wide edge stays off the code, and gets less and less in a band round it
       const box = m => { const a = X + (q[0] - m) * R, b = Y + (q[1] - m) * R, w = (q[2] - q[0] + 2 * m) * R, h = (q[3] - q[1] + 2 * m) * R; g.rect(a, b, w, h); }, a0 = g.globalAlpha;
@@ -79,6 +81,6 @@
       g.restore();
     },
     // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows. R: the screen's radius
-    edge(g, x, y, r, c, k, px, screen, R) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); g.drawImage(picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, screen ? undefined : rimOf(r / R))), x - r, y - r, 2 * r, 2 * r); g.restore(); },
+    edge(g, x, y, r, c, k, px, screen, R) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); lie(g, picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, screen ? undefined : rimOf(r / R))), x, y, r, c); g.restore(); },
   };
 })();

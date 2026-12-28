@@ -79,7 +79,9 @@ window.SHARED_MENU = {
  },
  "show": {
   "about": "What the bulb over his show says while it is up (Ofir 2026-12-27 01:53 to 01:57: 'it fades in, and there's the message says tap to keep light on or off, and tap again to activate the interface'): what a tap on it does, and one anywhere else. circle-show.js LIGHT touch() is what they do",
-  "bulb": ["Tap the bulb: light on or off", "Tap elsewhere: go back"]
+  "bulb": ["Tap the bulb: light on or off", "Tap anywhere else to go back"],
+  "web": ["The light stays on here", "Tap anywhere to go back"],
+  "web_note": "In the web app the light never dims, so there the bulb is no switch: it only says so, once, a few seconds after the show starts (Ofir 2026-12-28 00:39: 'the light should never dim on the web app... But we should pop it up just to make sure the user is aware of it')"
  },
  "bottom_arc": {
   "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home says Home in letters since 1.1.467 (Ofir 2026-12-26 18:47: 'that light blue sort of like curved smile... I don't know where that's coming from', of the bent bar before it). Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
@@ -186,8 +188,8 @@ window.SHARED_MENU = {
    "make": "Make one",
    "mycol": "My colors",
    "globe": "Color globe",
-   "swaps": "Wheels",
-   "swap": "Wheel",
+   "swaps": "Trays",
+   "swap": "Swap tray",
    "swap_people": "People",
    "swap_slots": "Slots",
    "swap_clicks": "Clicks",
@@ -876,6 +878,25 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "hand",
+     "label": "Held in",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 52,
+     "on": [
+      "web"
+     ],
+     "toggle": {
+      "key": "hand",
+      "names": [
+       "Right hand",
+       "Left hand"
+      ]
+     }
+    },
+    {
      "id": "tapzoom",
      "label": "Double-tap zoom",
      "look": [
@@ -1419,7 +1440,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "swap",
-     "label": "Swap wheel",
+     "label": "Swap tray",
      "look": [
       "Deep Blue",
       false
@@ -1781,18 +1802,18 @@ window.SHARED_MENU = {
    "about": "Extras > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
-   "title": "Swap wheels",
-   "about": "The swap wheel (Ofir 2026-12-26 07:58 and 19:22, task 20): people sit in slots, what lies before them goes round, and what lands before a slot is split between the people in it. He doesn't want them called a group. Sample coins only: samples says so on the first page, and spin_note on the button that spins",
+   "title": "Swap trays",
+   "about": "The swap tray (Ofir 2026-12-26 07:58 and 19:22, task 20): people sit in slots, what lies before them goes round, and what lands before a slot is split between the people in it. He doesn't want them called a group. Sample coins only: samples says so on the first page, and spin_note on the button that spins",
    "words": {
     "samples": "Sample coins only. Nothing real moves.",
-    "new_wheel": "New wheel",
+    "new_wheel": "New tray",
     "add_people": "Add people",
     "people": "People",
     "remove": "Drop to remove",
     "spin": "Spin",
     "spin_note": "samples",
     "tap": "Tap to add",
-    "all_on": "Everyone is on the wheel",
+    "all_on": "Everyone is on the tray",
     "slots": "slots",
     "click": "click",
     "clicks": "clicks",
@@ -1800,7 +1821,7 @@ window.SHARED_MENU = {
     "any_note": "clicks",
     "ask_slots": "How many slots?",
     "ask_clicks": "Spin moves it by",
-    "push": "Or push the wheel yourself",
+    "push": "Or swipe the tray yourself",
     "chance": "It lands where it lands",
     "put_in": "Put in",
     "empty": "Nobody here yet",
@@ -1810,7 +1831,18 @@ window.SHARED_MENU = {
     "each": "each",
     "person": "person",
     "coin": "Coin",
-    "amount": "Amount"
+    "amount": "Amount",
+    "ask": "Spin?",
+    "any_clicks": "any number",
+    "yes": "Yes",
+    "no": "Not yet",
+    "done": "Done",
+    "delete_tray": "Drop to delete",
+    "full": "Six is the most",
+    "help_1": "Drag people to any slot. Two in one slot split what lands there",
+    "help_2": "Tap a slot to choose its coin",
+    "help_3": "Swipe up or down for more slots or clicks",
+    "help_4": "Swipe it round, or press Spin. It asks first"
    }
   },
   "shading": {
@@ -1837,6 +1869,16 @@ window.SHARED_MENU = {
       "Fade"
      ],
      "key": "shade_fade"
+    }
+   ],
+   "ways": [
+    {
+     "id": "curve",
+     "label": [
+      "Curve"
+     ],
+     "key": "shade_curve",
+     "names": ["Out", "In", "Mixed"]
     }
    ],
    "unit": "%"

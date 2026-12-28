@@ -99,3 +99,4 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 #cz_place { position: absolute; z-index: 5; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; cursor: ns-resize; outline-offset: -4px; }
 #cz_place div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; }
 #cz_app.cz_moving > :not(#cz_ver):not(#cz_size) { translate: 0 var(--cz_by, 0px); }
+#cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */

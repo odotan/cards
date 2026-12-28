@@ -199,6 +199,15 @@ window.SHOW = (FACE, may, got) => {
       see(() => { const b = juggle.balls.reduce((a, q) => q.y < a.y ? q : a); return [b.x * .8, b.y]; }); face({ mw: .5, mc: .2, mo: .08, bl: .5, br: .5 }); yield 3.6; face({ mc: .9, mw: .9, mo: 0 }); yield 3.2;
       juggle.end = Math.ceil(juggle.t / (J.beat / 2)); while (juggle.t < juggle.end * J.beat / 2 + J.fly + J.beat) yield .03;   // the last ones land in his hands
       see(YOU); face({ mc: 1, mw: 1.15, mo: .4, bl: .7, br: .7, pr: .52 }); B.nod.to = 7; yield .5; B.nod.to = 0; yield .7; for (const H of [R, L]) { H.tight = 0; away(H); } yield .7; juggle = null; balls = balls.filter(b => b.is !== 'juggle'); loose = false; zoom = 1; face({ mo: 0 }); yield .4; calm(); },
+    /* he feels his way along a wall that nobody sees, pushes it, and it doesn't give (Ofir 2026-12-28 00:36: "how when mimes can like put their hands as if they're holding it against some kind of
+       mirror or wall... like the putting his hands on the invisible wall"). A hand comes off the glass, goes to its place, and stops there dead: that makes the wall */
+    *mime() {
+      const flat = function* (H, x, y, r = 0) { H.k.to = .92; H.curl.to = .3; yield .1; to(H, () => [x, y], r, .3); see(() => [H.x.x, H.y.x]); yield .36; H.curl.to = 0; H.k.to = 1.32; H.k.v = 9; yield .13; H.x.v = H.y.v = 0; B.nod.v -= 40; yield .16; };
+      see(YOU); face({ bl: .25, br: .25, mw: .45, mc: 0 }); yield .3; yield* flat(R, 98, 62, .06); face({ bl: .8, br: .8, pr: .36, mw: .32, mo: .2 }); see(YOU); yield .5; yield* flat(L, -98, 62, .06); face({ bl: .3, br: .3, mo: 0, pr: S.face.pupil }); see(YOU); yield .3;
+      for (const [H, x, y, r] of [[R, 106, -34, .1], [L, -106, -34, .1], [R, 72, -104, -.1], [L, -72, -104, -.1]]) yield* flat(H, x, y, r);
+      see(YOU); face({ mw: .5, mc: -.35, bl: -.1, br: .5 }); yield .6; for (const s of [1, -1]) { B.ox.to = 20 * s; yield* flat(s > 0 ? R : L, 112 * s, 12, .12); yield* flat(s > 0 ? L : R, -84 * s, 40, 0); } B.ox.to = 0;   // along it, one way and the other
+      yield* flat(R, 88, 74, 0); yield* flat(L, -88, 74, 0); see(YOU); face({ ...NEW.angry, mw: .5 }); for (const H of [R, L]) H.k.to = 1.62; zoom = 1.12; for (let i = 0; i < 9; i++) { B.shake.v += 70; B.nod.v += i % 2 ? 30 : -30; yield .11; } zoom = 1; for (const H of [R, L]) H.k.to = 1.2; face({ lid: 1, lidR: 1, mo: .2, mw: .4, mc: 0, tilt: 0, bl: .2, br: .2 }); B.nod.to = 8; yield .5;   // he pushes, and gives up
+      B.nod.to = 0; face({ lid: 0, lidR: 0, mo: 0, mw: 1.05, mc: 1, bl: .5, br: .5 }); see(YOU); for (const H of [R, L]) { H.k.to = 1; away(H); } yield 1; calm(); },
     *knock() {   // he raps on the glass, then lays his hand on it
       see(YOU); to(R, () => [96, 92], 0, 1); R.k.to = 1.45; yield .6; for (let i = 0; i < 3; i++) { R.k.v = 13; yield .1; B.shake.v += 330; yield .16; } face({ bl: .7, br: .2, mw: .5 }); yield .6; to(R, () => [102, 92], -.05, 0); R.k.to = 1.6; zoom = 1.08; face({ pr: .55, bl: .6, br: .6, mo: .2 }); yield 1.1; R.r.v += 5; yield .35; R.r.v -= 9; yield .7; R.k.to = 1; zoom = 1; away(R); face({ mo: 0, mc: 1, mw: 1 }); yield .7; calm(); },
     /* with his bow tie */
@@ -244,7 +253,9 @@ window.SHOW = (FACE, may, got) => {
       ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; see(() => [ball ? ball.x : 0, ball ? ball.y : 0]); face({ bl: .45, br: .45, pr: .54, mw: .3, mo: .16, mc: 0 }); let n = 0; while (ball) { if (ball.n > n) { n = ball.n; face({ lid: 1, lidR: 1 }); yield .12; face({ lid: 0, lidR: 0 }); } yield .03; }
       see(YOU); face({ mo: 0, bl: -.2, br: .6, mw: .5, mx: .15, mc: .1 }); yield .8; face({ mx: 0, mc: 1, mw: 1.1, bl: .3, br: .3 }); yield 1; calm(); },
     *tie() {
-      see(() => [0, tieY()]); B.nod.to = 5; face({ mc: 0, mw: .5 }); to(R, () => [58, tieY() + 4], -1, .75); yield .75; for (const q of [.1, -.1, .06]) { B.lean.to = q; R.x.v += q * 900; yield .24; } B.lean.to = 0; B.nod.to = -7; see(() => [-220, -60]); face({ bl: .45, br: .45, mc: .5, mw: .7 }); R.y.v -= 120; yield .8; away(R); B.nod.to = 0; see(YOU); face({ mc: 1, mw: 1, lidR: 1 }); yield .45; face({ lidR: 0 }); yield .6; calm(); },
+      // he takes it by both ends and it goes where his hands go, this way, that way and straight (Ofir 2026-12-28 00:35: "he kind of adjusts it with his hand, but his hand actually doesn't move it. So maybe we can get it to move it")
+      const end = H => () => { const a = B.turn.x, u = H.side * 1.32 * TIE.unit; return [B.ox.x + B.tx.x + Math.cos(a) * u, tieY() + .48 * TIE.unit + B.ty.x + Math.sin(a) * u]; }, tilt = (a, x) => { B.turn.to = a; B.tx.to = x; };
+      see(() => [0, tieY()]); B.nod.to = 5; face({ mc: 0, mw: .5 }); for (const H of [R, L]) to(H, end(H), -.75, .35); yield .7; for (const H of [R, L]) H.curl.to = .8; yield .2; for (const [a, x] of [[.34, 5], [-.3, -6], [.16, 3], [-.07, -1]]) { tilt(a, x); yield .4; } tilt(0, 0); yield .35; B.nod.to = -7; see(() => [-220, -60]); face({ bl: .45, br: .45, mc: .5, mw: .7 }); for (const H of [R, L]) H.curl.to = .2; yield .8; away(R); away(L); B.nod.to = 0; see(YOU); face({ mc: 1, mw: 1, lidR: 1 }); yield .45; face({ lidR: 0 }); yield .6; calm(); },
     *music() { beatLen = .52; see(() => [0, eyeY() + 90]); face({ mc: .9, mw: .8, bl: .15, br: .15 }); to(R, cup(1.8), -.12, 0); yield .4; beat = 1; yield 3.4; face({ lid: 1, lidR: 1, mw: 1 }); yield 1.6; beat = 0; B.lean.to = 0; B.nod.to = 0; away(R); face({ lid: 0, lidR: 0 }); see(YOU); yield .5; calm(); },
     *dance() {   // both hands up, faster and faster
       see(YOU); face({ mc: 1, mw: 1.1, mo: .3, bl: .4, br: .4 }); beat = 1; for (const H of [R, L]) to(H, () => at(H.side * 5.1, tap % 2 === (H.side > 0 ? 0 : 1) ? -.9 : 1.3)(), .15, 0); for (const k of [.5, .42, .34, .3]) { beatLen = k; yield k * 5; } beat = 0; beatLen = .52; B.lean.to = 0; if (hat.is === 'head') hat.v.y -= 500; face({ lid: 1, lidR: 1 }); yield .4; face({ lid: 0, lidR: 0 }); away(R); away(L); yield .6; calm(); },
@@ -261,7 +272,7 @@ window.SHOW = (FACE, may, got) => {
     *rest() { const k = 1 - .068 * Math.min(stage, 10); see(null); calm(); if (on('headphones')) { beatLen = .52; beat = 1; } yield rnd(2, 3.4) * k; if (Math.random() < .5 * k) { face({ mw: .35, mx: pick([-.3, .3]), mc: .2 }); yield 1.2; calm(); } yield rnd(.4, 1) * k; if (beat) { beat = 0; B.lean.to = 0; B.nod.to = 0; } }   // a breath between two bits, shorter every time
   };
   // the bits, and what he needs on for each; until: not any more once he has that, since a sleepy bit would slow the end down
-  const NEEDS = { roll: 'eyes', peek: 'eyes', close: 'eyes', drowse: 'eyes', marble: 'eyes', wiggle: 'brow', angry: 'hat', surprise: 'brow', chat: 'mouth', gum: 'mouth', yawn: 'mouth', sneeze: 'nose', hello: 'hand', peekaboo: 'hand', juggle: 'hand', knock: 'hand', tie: 'tie', propel: 'tie', lift: 'hat', toss: 'hat', magic: 'hat', music: 'headphones', dance: 'headphones' };
+  const NEEDS = { roll: 'eyes', peek: 'eyes', close: 'eyes', drowse: 'eyes', marble: 'eyes', wiggle: 'brow', angry: 'hat', surprise: 'brow', chat: 'mouth', gum: 'mouth', yawn: 'mouth', sneeze: 'nose', hello: 'hand', peekaboo: 'hand', juggle: 'hand', mime: 'hand', knock: 'hand', tie: 'tie', propel: 'tie', lift: 'hat', toss: 'hat', magic: 'hat', music: 'headphones', dance: 'headphones' };
   const UNTIL = { drowse: 'mouth', yawn: 'tie', close: 'tie', roll: 'hat', chat: 'headphones' };
   function start(n) { now = n; bit = BITS[n](); wait = 0; }
   function choose() {   // the first bit after a part came in is one with that part; then any, but none of the last four
@@ -402,24 +413,24 @@ window.SHOW = (FACE, may, got) => {
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
   const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show (Ofir 2026-12-26 21:19: "goes dark uh, 40"); offer: the arc with the switch is up; dark: how long the screen has been off
-    left: 0, wait: 0,   // left: how long the switch stays up; wait: until it shows itself for the first time
+    left: 0, wait: 0, up: 0,   // up: how long the show has been on; left: how long the switch stays up; wait: until it shows itself for the first time
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
-    // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
+    // ends the show, and so does any touch in its first sure_s (Ofir 2026-12-28 05:19: "in the first 2 seconds, should just cancel the screensaver immediately, regardless of where you tap"); '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; L.wait = 0; return 'wake'; }
       const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
-      L.wait = 0; if (!up && L.dims) { L.woken = L.offer = true; L.left = 6; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
+      L.wait = 0; if (!up && L.dims && L.up >= (T.sure_s || 0)) { L.woken = L.offer = true; L.left = 6; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
     // the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again (Ofir 2026-12-27 01:53: "let's have the light on by default when you
     // start the animation, and at some point it should just fade in to show you that the light is on"). wait, stay: seconds
-    hello(wait, stay) { if (!L.dims) return; L.kept = true; L.wait = wait; L.stay = stay; },
+    hello(wait, stay) { L.kept = true; L.wait = wait; L.stay = stay; },
     keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; L.left = 6; L.wait = 0; },
     ended() { L.shows++; if (L.kept) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
     sleep(s) { L.wait = 0; L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },   // the page's own button
-    play() { L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
+    play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
-      if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = true; L.left = L.stay; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
+      L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = true; L.left = L.stay; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
       const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
     } };
@@ -436,11 +447,11 @@ window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a ligh
     const [dark, light] = S.pair, page = isLight() ? light : dark, ink = isLight() ? dark : light, z = (.6 + .4 * up.k) * W.icon * window.BULB.size(is.t * 1000);   // its lines, twice, first a little wider in the page's color, so that it stands clear of what goes on behind it
     for (const [c, more] of [[page, 2 * W.clear / W.icon], [ink, 0]]) { x.save(); x.translate(0, W.y); x.scale(z, z); x.strokeStyle = c; window.BULB.draw(x, is.lit, W.line / W.icon, more); x.restore(); }
   }
-  return {   // L.dims: with no time to dim or go dark, the lights have nothing to be kept from, and there is no switch
-    get much() { return L.dims ? Math.min(1, up.k) : 0; },   // how much of it shows, for its words
+  return {   // L.dims: with no time to dim or go dark, as on the web, the lights have nothing to be kept from: the bulb still says that they are on, but it is no switch
+    get much() { return Math.min(1, up.k); },   // how much of it shows, for its words
     step(dt) { go(up, L.offer ? 1 : 0, L.offer && L.idle < 6 ? 20 : 6, L.offer && L.idle < 6 ? .72 : 1, dt); if (L.kept !== is.to) { is.to = L.kept; is.t = 0; } is.t += dt; if (is.t * 1000 >= window.BULB.turn) is.lit = is.to; },
     hit: (x, y) => L.offer && L.dims && Math.abs(y - W.y) <= W.tap && Math.abs(x) <= W.tap ? 'lights' : '',
-    draw(x) { if (up.k < .02 || !L.dims) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
+    draw(x) { if (up.k < .02) return; const a = x.globalAlpha; x.globalAlpha = a * Math.min(1, up.k); button(x); x.globalAlpha = a; },
   };
 };
 
