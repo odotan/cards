@@ -1589,7 +1589,7 @@
   }
   function signName(t, u, b) {   // a longer one, in another language, stands on two rows, or a little smaller; signs that stand closer together leave less room
     const y = SN.name_y * 188 * u, next = Math.min(SN.x3 * 188 * u, ...balls.filter(q => q.acts && q !== b && Math.abs(q.y - b.y) < b.r).map(q => Math.abs(q.x - b.x))), room = next * .94; if (LANG.now === 'en' || x.measureText(t).width <= room) { x.fillText(t, 0, y); return; }
-    const l = wrap(t, room), w = Math.max(...l.map(q => x.measureText(q).width)), px = SN.name_px * Math.min(1, room / w, 2.2 / l.length), up = Math.min(.03 * 188, (l.length - 1) * px * .5) * u; x.font = '600 ' + px * u + SANS; l.forEach((q, i) => x.fillText(q, 0, y - up + i * px * 1.12 * u));
+    const l = wrap(t, room), w = Math.max(...l.map(q => x.measureText(q).width)), px = SN.name_px * Math.min(1, room / w, 2.2 / l.length), up = b.icon ? Math.min(.03 * 188, (l.length - 1) * px * .5) * u : 0; x.font = '600 ' + px * u + SANS; l.forEach((q, i) => x.fillText(q, 0, y - up + i * px * 1.12 * u));
   }
   function drawBalls(cx, cy, R, list, seen = 1) {   // seen: how much of them shows
     const P = pal(), dropping = arr && arr.falling && !film;

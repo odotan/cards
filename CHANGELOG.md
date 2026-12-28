@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.513 (2026-12-28)
+
+- **A name on two rows under Invert colors** keeps clear of its circle, in the languages where it is that long.
+
 ## v1.1.512 (2026-12-28)
 
 - **The install page's circles fit their words** in every language: a word that is too long for its circle is a little smaller, where it was cut off before.
