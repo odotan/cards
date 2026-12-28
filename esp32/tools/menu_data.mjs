@@ -7,7 +7,7 @@ const src = fs.readFileSync(file, 'utf8');
 const m = src.match(/\/\* SHARED-MENU-JSON \*\/\s*window\.SHARED_MENU\s*=\s*(\{[\s\S]*?\});\s*\/\* END-SHARED-MENU-JSON \*\//);
 if (!m) throw new Error('no SHARED-MENU-JSON block in ' + file);
 const M = JSON.parse(m[1]);
-const COINS = (() => { const w = {}; new Function('window', fs.readFileSync(path.join(process.argv[2], 'shared', 'styles.js'), 'utf8'))(w); return w.SHARED_STYLES.coin_colours; })();   // a coin's own pair stands there only
+const STYLES = (() => { const w = {}; new Function('window', fs.readFileSync(path.join(process.argv[2], 'shared', 'styles.js'), 'utf8'))(w); return w.SHARED_STYLES; })(), COINS = STYLES.coin_colours;   // a coin's own pair stands there only
 const sha = crypto.createHash('sha256').update(src).digest('hex');
 const q = s => JSON.stringify(String(s));                  // a C string: the same escapes as JSON for these words
 const hex = (v, n) => { if (!/^#[0-9A-Fa-f]{6}$/.test(v || '')) throw new Error('bad colour ' + n); return '0x' + v.slice(1).toUpperCase(); };
@@ -78,6 +78,7 @@ const AP = M.app; if (!/^[a-z0-9.-]+$/.test(AP.address) || !/^#[a-z]+$/.test(AP.
 // code: where the code leads while the address isn't set up yet; the page there sends people on once it is
 o.push(`#define MENU_APP_ADDRESS ${q(AP.address)}`, `#define MENU_APP_CREATE ${q((AP.code || 'https://' + AP.address + '/') + AP.create)}`, ...Object.entries(AP.phone).map(([k, v]) => `#define MENU_PHONE_${k.toUpperCase()} ${q(v)}`));
 for (const g of ['codes', 'check', 'wipe']) for (const [k, v] of Object.entries(M[g])) if (k !== 'about') o.push(`#define MENU_${g === 'codes' ? 'CODE' : g.toUpperCase()}_${k.toUpperCase()} ${q(v.replace('{rec}', '%s').replace('{n}', '%d'))}`);   // over and under a code, and before something is deleted
+for (const [k, v] of Object.entries(M.screens.another.words)) o.push(`#define MENU_MANY_${k.toUpperCase()} ${q(v.replace('{name}', '%s'))}`); o.push(`#define MENU_MANY_SUB ${q(M.screens.another.sub)}`, `static const uint8_t MENU_MANY_LOOKS[] = { ${STYLES.wallets.looks.map(l => { const i = order.indexOf(l); if (i < 0) throw new Error('wallets.looks: ' + l); return i; }).join(', ')} };`);   // more than one wallet: the colors take the numbers of the looks above
 for (const [k, v] of Object.entries(M.screens.swap.words)) o.push(`#define MENU_SWAP_${k.toUpperCase()} ${q(v)}`);   // the swap wheel's own words
 { const V = M.screens.recorder; if (V.tints.length !== 8) throw new Error('recorder.tints'); o.push('/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */', `static const uint8_t MENU_REC_TINTS[8] = { ${V.tints.map(n => { const i = order.indexOf(n); if (i < 0) throw new Error('recorder.tints: ' + n); return i; }).join(', ')} };`, ...Object.entries(V.words).map(([k, v]) => `#define MENU_REC_${k.toUpperCase()} ${q(v)}`)); }
 for (const [k, v] of Object.entries(M.screens.update.words)) o.push(`#define MENU_UPD_${k.toUpperCase()} ${q(v)}`);   // both versions, wherever a new one is offered

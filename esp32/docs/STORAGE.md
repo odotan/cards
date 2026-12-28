@@ -11,10 +11,15 @@ asks it to.
 
 - The puck no longer reads the SD card at start-up. A copy exported earlier is read only when the user taps
   **Load from the SD card** on Home. It then asks Use once or Keep on the puck like any other seed.
-- **Delete the seed** (Settings) deletes the copy inside the puck. To be sure that no old copy stays in a
-  stale flash page, it saves the settings aside, erases the whole NVS area (a real flash erase) and writes
-  the settings back. A copy on an SD card stays; **Erase the SD card** removes that.
-- **Factory reset** asks: keep the seed, delete the seed, or delete the seed and erase the SD card.
+- **More than one wallet** (Settings > Security): up to six, each with a place of its own in the namespace `seed`
+  (`w` and `p` for the first, as when there was only one, then `w1` and `p1` to `w5` and `p5`). A new one always
+  goes to a place that is free, and is written before anything else changes, so none is ever written over.
+- **Delete the seed** (Settings) deletes the copy of the open wallet; the others are not touched. NVS only marks
+  what it deletes, so the bytes of every deleted entry are then written over with zeros where they lie in the
+  flash (`scrub()` in main/seedstore.c), and it reads them back to be sure. A copy on an SD card stays;
+  **Erase the SD card** removes that.
+- **Factory reset** asks: keep the seeds, delete them, or delete them and erase the SD card. Seeds that stay are not
+  read or moved: only the settings beside them are erased.
 
 ## How safe the copy inside the puck is
 

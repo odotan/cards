@@ -310,10 +310,8 @@ static void screen_swaps(lv_event_t *e) {
     for (int i = 0; i < swp_n; i++) { snprintf(name[i], sizeof name[i], "Tray %d", swp_w[i].id); swp_items[n++] = (menu_item){ name[i], swp_open, swp_w[i].id, .bg = bg, .ink = ink, .r = 62, .drops = true }; }
     const bool full = swp_n >= STY_TRAY_WHEELS_N; swp_items[n++] = (menu_item){ full ? MENU_SWAP_FULL : MENU_SWAP_NEW_WHEEL, full ? swp_none : swp_open, -1, .bg = bg, .ink = ink, .arc = 2, .here = full }; swp_items[n++] = menu_back(screen_set_extras);
     lv_obj_t *s = new_screen(); marble_menu(s, PAGE_SWAPS, swp_items, n, MENU_SWAP_SAMPLES); mm_tunnel = mm[n - 2].b; mm_tunnel_takes = swp_away; mm_drop_word = MENU_SWAP_DELETE_TRAY; lv_obj_move_background(mm_tunnel);
-    for (int i = 0; i < swp_n; i++) {                        /* under its name, how many slots and people */
-        const int k = swp_seated(&swp_w[i]); lv_obj_t *const b = mm[i].b, *l = lv_label_create(b); lv_obj_set_style_translate_y(lv_obj_get_child(b, 0), -14, 0); lv_label_set_text_fmt(l, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : "people");
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_12, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_color(l, lv_color_hex(ink), 0); lv_obj_set_style_text_opa(l, 178, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, 13);
-    } show(s);
+    for (int i = 0; i < swp_n; i++) { const int k = swp_seated(&swp_w[i]); char b[40]; snprintf(b, sizeof b, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : "people"); mm_note(i, b); }   /* under its name, how many slots and people */
+    show(s);
 }
 /* People: who isn't on the tray. A tap puts one into the slot with the fewest, and so does a drop into the arc: the same as More coins */
 static lv_obj_t *swp_line;

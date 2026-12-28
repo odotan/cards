@@ -118,6 +118,10 @@ window.SHARED_MENU = {
   "card": "Everything on it is erased, the seed{rec} too. Keep your words on paper.",
   "reset_keep": "Settings go back. The seed and the SD card stay.",
   "reset_seed": "Settings go back and the seed is deleted. Keep your words on paper.",
+  "reset_keep_more": "Settings go back. The seeds and the SD card stay.",
+  "reset_seed_more": "Settings go back and every seed is deleted. Keep your words on paper.",
+  "reset_all_more": "Settings go back. Every seed{rec} and the SD card are erased. Keep your words on paper.",
+  "forget_more": "This deletes every seed kept on Jonemo. They work until Jonemo restarts or is unplugged. After that, your paper is the only copy.",
   "reset_all": "Settings go back. The seed{rec} and the SD card are erased. Keep your words on paper.",
   "rec": ", {n} recordings", "rec_one": ", 1 recording", "hold": "Hold for 3 seconds"
  },
@@ -549,14 +553,14 @@ window.SHARED_MENU = {
   },
   "wallets": {
    "title": "Wallets",
-   "about": "Web: only with two or more; before the circle here comes one for each wallet (js/circle-many.js)",
+   "about": "Only with two or more; before the circle here comes one for each wallet (js/circle-many.js; the device has six at most)",
    "items": [
     {
      "id": "add_wallet",
      "label": "Add another wallet",
      "look": ["Glacier", true],
      "r": 48,
-     "on": ["web"]
+     "on": ["web", "puck"]
     }
    ]
   },
@@ -567,20 +571,20 @@ window.SHARED_MENU = {
   "another": {
    "title": "Another wallet",
    "sub": "The one you have stays open too",
-   "words": { "wallet": "Wallet", "added": "is open", "open": "Open" },
+   "words": { "wallet": "Wallet", "added": "is open", "open": "Open", "delete": "Delete {name}?", "wiped": "Deleted", "now": "{name} is open now." },
    "items": [
     {
      "id": "create",
      "label": "Create a wallet",
      "look": ["Burgundy", false],
-     "on": ["web"],
+     "on": ["web", "puck"],
      "edge": 1.14
     },
     {
      "id": "have",
      "label": "I have a wallet",
      "look": ["Burgundy", true],
-     "on": ["web"],
+     "on": ["web", "puck"],
      "edge": 1.14
     }
    ]
@@ -1252,7 +1256,8 @@ window.SHARED_MENU = {
      "r": 56,
      "when": "open",
      "on": [
-      "web"
+      "web",
+      "puck"
      ],
      "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"
     },

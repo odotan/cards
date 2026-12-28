@@ -1072,6 +1072,34 @@ static bool load_seed(const char *words, const char *pass) {
     return true;
 }
 
+/* More than one wallet, only in Settings > Security, as in the web app (js/circle-many.js). Each has a place, 0 to SEEDS - 1, and is named by it; the seed that was kept when there was only one is place 0, Wallet 1.
+   A kept one is read from the flash when it is opened. One that isn't kept lies here while another is open, and is gone at a restart */
+static struct { bool on, kept; char *words, *pass; } wal[SEEDS]; static int wal_at; static bool wal_adding;   /* wal_at: the one that is open; wal_adding: another one is being made or brought, and it stays open until that one is here */
+static int wal_count(void) { int n = 0; for (int k = 0; k < SEEDS; k++) n += wal[k].on; return n; }
+static bool wal_several(void) { return wal_count() > 1; }
+static const char *wal_name(int k) { static char b[2][16]; static int i; i = !i; snprintf(b[i], sizeof b[i], "%s %d", MENU_MANY_WALLET, k + 1); return b[i]; }
+static void wal_drop(char **s) { if (*s) { memzero(*s, strlen(*s)); free(*s); *s = NULL; } }
+static void wal_open_is(int k) { wal_at = k; if (setting_int("wal_at", 0) != k) setting_save_int("wal_at", k); }
+static bool wal_aside(void) {                                /* the open one is about to make room: what is nowhere else is put here first */
+    if (!have_seed || !wal[wal_at].on || wal[wal_at].kept) return true; char *w = strdup(seed_words), *p = strdup(seed_pass); if (!w || !p) { wal_drop(&w); wal_drop(&p); return false; }
+    wal_drop(&wal[wal_at].words); wal_drop(&wal[wal_at].pass); wal[wal_at].words = w; wal[wal_at].pass = p; return true;
+}
+static bool wal_open(int k) {                                /* false: the one before is still open */
+    static EXT_RAM_BSS_ATTR char w[300], p[260]; bool ok = wal[k].kept ? puck_seed_read(k, w, sizeof w, p, sizeof p) : wal[k].words != NULL; if (ok && !wal[k].kept) { snprintf(w, sizeof w, "%s", wal[k].words); snprintf(p, sizeof p, "%s", wal[k].pass); }
+    ok = ok && wal_aside() && load_seed(w, p); memzero(w, sizeof w); memzero(p, sizeof p); if (!ok) { if (have_seed) { wal_drop(&wal[wal_at].words); wal_drop(&wal[wal_at].pass); } return false; }
+    wal_drop(&wal[k].words); wal_drop(&wal[k].pass); wal_open_is(k); seed_once = !wal[k].kept; return true;
+}
+static bool wal_begin(void) {                                /* when it starts: the one that was open last. false: one is kept, but it can't be read */
+    int first = -1; for (int k = 0; k < SEEDS; k++) if ((wal[k].on = wal[k].kept = puck_seed_exists(k)) && first < 0) first = k; if (first < 0) return true;
+    const int last = LV_CLAMP(0, setting_int("wal_at", 0), SEEDS - 1); if (wal[last].on && wal_open(last)) return true; for (int k = 0; k < SEEDS; k++) if (wal[k].on && wal_open(k)) return true; return false;
+}
+static int wal_place(void) { for (int k = 0; k < SEEDS; k++) if (!wal[k].on) return k; return -1; }   /* where the next one goes: always a place that nobody has, so that nothing is written over */
+static bool wal_take(const char *words, const char *pass, bool keep, bool *saved) {   /* one that was made or brought is the open one now. It is written before anything else changes */
+    const int k = wal_place(); if (k < 0 || !wal_aside()) return false; static EXT_RAM_BSS_ATTR char was_w[300], was_p[260]; const bool had = have_seed; memcpy(was_w, seed_words, sizeof was_w); memcpy(was_p, seed_pass, sizeof was_p);
+    const bool ok = load_seed(words, pass); if (ok) { *saved = keep && puck_seed_save(k, words, pass); wal[k].on = true; wal[k].kept = *saved; wal_open_is(k); seed_once = !*saved; wal_adding = false; } else if (had) load_seed(was_w, was_p);
+    memzero(was_w, sizeof was_w); memzero(was_p, sizeof was_p); return ok;
+}
+
 static void screen_home(void);
 static void screen_new(lv_event_t *e);
 static void screen_spin(lv_event_t *e);
@@ -1437,11 +1465,11 @@ static void take_seed(bool keep) {
     char *nl = strchr(pending_text, '\n');
     const char *pass = "";
     if (nl) { *nl = 0; pass = nl + 1; }
-    bool ok = load_seed(pending_text, pass) && (!keep || puck_seed_save(pending_text, pass));
+    bool saved = false; const bool ok = wal_take(pending_text, pass, keep, &saved);
     memzero(pending_text, strlen(pending_text) + (nl ? strlen(pass) + 1 : 0));
     free(pending_text); pending_text = NULL;
-    if (!ok) { screen_error(keep ? "Not saved" : "Not a seed", keep ? "The seed could not be kept inside Jonemo. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
-    seed_once = !keep; him_tell("Wallet ready", MOOD_GOOD);
+    if (!ok || (keep && !saved)) { screen_error(ok ? "Not saved" : "Not a seed", ok ? "The seed could not be kept inside Jonemo. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
+    him_tell("Wallet ready", MOOD_GOOD);
     flow_watch_ask();
 }
 static void save_heard_seed(lv_event_t *e) { take_seed(true); }
@@ -1847,7 +1875,7 @@ static void screen_settings(lv_event_t *e); static void screen_net(lv_event_t *e
 static void upd_home(lv_event_t *e) { if (NEWER_ON) screen_upd(NULL); else screen_settings(NULL); }   /* where all of it leads back to: a menu that isn't in use yet never shows */
 static const char *upd_have(char b[40], const char *new_) { const char *v = newer_have(); if (!strcmp(v, "0.0.0")) v = ""; snprintf(b, 40, "%s%s%s%s%s", *v ? MENU_UPD_HAVE " " : "", v, *v && new_ ? "\n" : "", new_ ? MENU_UPD_CAN_GET " " : "", new_ ? new_ : ""); return b; }   /* the version that runs, and under it the one there is: said the same way everywhere */
 /* A restart would clear a wallet that isn't kept, so nothing changes over then */
-static bool upd_would_lose(void) { return have_seed && seed_once; }
+static bool upd_would_lose(void) { for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return true; return have_seed && seed_once; }
 static int upd_mode_at(void) { return LV_CLAMP(0, setting_int("upd_mode", UPD_AUTO), 2); }
 static bool upd_goes(void) { return upd_mode_at() == UPD_AUTO && !newer_left(newer()->version); }
 static bool upd_waits(lv_event_cb_t back) {                /* true: it can't come now, and a page says why */
@@ -3763,6 +3791,10 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     return s;
 }
 
+static void mm_note(int i, const char *t) {                  /* a small line or two under a circle's name */
+    lv_obj_t *const b = mm[i].b, *l = lv_label_create(b); int rows = 1; for (const char *q = t; *q; q++) rows += *q == '\n'; lv_obj_set_style_translate_y(lv_obj_get_child(b, 0), -7 * rows, 0); lv_label_set_text(l, t);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_12, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_color(l, lv_color_hex(mm[i].ink), 0); lv_obj_set_style_text_opa(l, 178, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, rows > 1 ? 13 : 11);
+}
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot);
 /* items must stay in place while the screen is shown (static storage) */
 static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot, int start) {
@@ -4616,7 +4648,7 @@ static void addresses_soon(lv_timer_t *t) {                 /* Home has come to 
 static void screen_addresses(lv_event_t *e) {
     lv_obj_t *s = new_screen(); const int n = addresses_rows(addr_items), coins = n - 2;
     if (!coins) mm_called = PAGE_ADDRESSES;
-    marble_menu(s, coins ? "Addresses" : NULL, addr_items, n, NULL); if (!coins) coins_say(s, "Tap More coins\nto add some");
+    marble_menu(s, coins ? "Addresses" : NULL, addr_items, n, coins && wal_several() ? wal_name(wal_at) : NULL); if (!coins) coins_say(s, "Tap More coins\nto add some");
     mm_dress_logos(addr_items, n);
     mm_tunnel = mm[n - 2].b; mm_tunnel_takes = coin_away; mm_drop_word = "Drop to remove"; lv_obj_move_background(mm_tunnel);   /* coins pass in front of it, and fall in */
     guide_here(GD_S_SCREEN_ADDRESSES); show(s);
@@ -5448,19 +5480,24 @@ static void screen_set_seed(lv_event_t *e);
 /* Forget on restart, a toggle: on, a seed lives in memory only. Turning it on deletes the seed kept on the puck, so with one
    kept it asks first; every other change is at once. */
 static bool forget_on(void) { return setting_int("forget", 0) != 0; }
-static bool forget_asks(void) { return !forget_on() && puck_seed_exists(); }
+static bool forget_asks(void) { return !forget_on() && puck_seed_exists(-1); }
 static void forget_set(bool on) {
     bool ok = true;
-    if (on) ok = !puck_seed_exists() || puck_seed_wipe(); else if (have_seed) ok = puck_seed_save(seed_words, seed_pass);
+    if (on) {                                             /* first all of them are here, then none is there */
+        for (int k = 0; k < SEEDS && ok; k++) if (wal[k].kept && !(have_seed && k == wal_at)) { char *w = calloc(1, 300), *p = calloc(1, 260); ok = w && p && puck_seed_read(k, w, 300, p, 260); if (ok) { wal[k].words = w; wal[k].pass = p; } else { free(w); free(p); } }
+        ok = ok && (!puck_seed_exists(-1) || puck_seed_wipe(-1)); if (ok) for (int k = 0; k < SEEDS; k++) wal[k].kept = false;
+    } else for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) { const bool open = have_seed && k == wal_at; const bool one = puck_seed_save(k, open ? seed_words : wal[k].words, open ? seed_pass : wal[k].pass); wal[k].kept = one; ok &= one; }
+    for (int k = 0; k < SEEDS; k++) if (wal[k].kept) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); }
+    seed_once = have_seed && !wal[wal_at].kept;
     if (!ok) { screen_note(MOOD_CARE, "Not changed", on ? "The kept seed could not be deleted from Jonemo." : "The seed could not be kept inside Jonemo.", screen_set_seed); return; }
-    setting_save_int("forget", on); if (have_seed) seed_once = on;
+    setting_save_int("forget", on);
 }
 static void forget_yes(lv_event_t *e) { forget_set(true); if (forget_on()) screen_set_seed(NULL); }
 static void forget_flip(lv_event_t *e) {
     if (!forget_asks()) { forget_set(!forget_on()); return; }
     lv_obj_t *s = new_screen(), *c = body(s, BODY_MAIN);
     text(c, "Forget on restart?", &lv_font_montserrat_20, 240);
-    text(c, "This deletes the seed kept on Jonemo. It works until Jonemo restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236);
+    text(c, wal_several() ? MENU_WIPE_FORGET_MORE : "This deletes the seed kept on Jonemo. It works until Jonemo restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236);
     round_main(s, "Turn on", forget_yes, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
@@ -5526,10 +5563,26 @@ static void screen_read(lv_event_t *e) {
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(s, rg_touch, on[i], NULL);
     show(s);
 }
+/* Wallets, with two or more: each is a circle, and a tap opens it. Another wallet: the same two ways in as Home */
+static void screen_wallets(lv_event_t *e); static void screen_create(lv_event_t *e);
+static void wal_tap(lv_event_t *e) { const int k = menu_arg; if (k == wal_at) { screen_addresses(NULL); return; } if (!wal_open(k)) { screen_note(MOOD_CARE, "Not opened", "That wallet could not be read. The one before is still open.", screen_wallets); return; } him_tell(wal_name(k), MOOD_GOOD); screen_wallets(NULL); }
+static void wal_create(lv_event_t *e) { wal_adding = true; screen_create(NULL); }
+static void wal_have(lv_event_t *e) { wal_adding = true; screen_have(NULL); }
+static void screen_another(lv_event_t *e) {
+    static const menu_do does[] = { { "create", wal_create }, { "have", wal_have } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("another", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_several() ? screen_wallets : screen_set_seed); wal_adding = false;
+    lv_obj_t *s = new_screen(); marble_menu(s, menu_title("another"), it, n, MENU_MANY_SUB); show(s);
+}
+static void screen_wallets(lv_event_t *e) {
+    static EXT_RAM_BSS_ATTR menu_item it[SEEDS + 2]; const menu_do does[] = { { "add_wallet", wal_count() < SEEDS ? screen_another : NULL } }; int n = 0, open = 0; wal_adding = false;
+    for (int k = 0; k < SEEDS; k++) if (wal[k].on) { static char name[SEEDS][16]; snprintf(name[k], sizeof name[k], "%s", wal_name(k)); if (k == wal_at) open = n; it[n++] = (menu_item){ name[k], wal_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .inv = k != wal_at, .here = k != wal_at, .r = 58 }; }
+    n += menu_from("wallets", does, 1, it + n, 1); it[n++] = menu_back(screen_set_seed); lv_obj_t *s = new_screen(); marble_menu(s, menu_title("wallets"), it, n, NULL); mm_note(open, MENU_MANY_OPEN); show(s);
+}
+static void screen_security_wallets(lv_event_t *e) {}      /* stands for one of the two, see below */
 static void screen_set_seed(lv_event_t *e) {
     static const menu_do does[] = { { "why_safe", screen_read, 1 }, { "phrase_or_seed", screen_read, 0 }, { "export_sd", screen_export, 0 }, { "delete_seed_now", screen_wipe, 0 }, { "erase_sd", screen_wipe, 1 },
-                                    { "forget", forget_flip, 0, forget_on, forget_asks }, { "factory_reset", screen_wipe, 2 } };
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
+                                    { "forget", forget_flip, 0, forget_on, forget_asks }, { "factory_reset", screen_wipe, 2 }, { "add_wallet", screen_security_wallets } };
+    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back); wal_adding = false;
+    for (int i = 0; i < n; i++) if (it[i].go == screen_security_wallets) { if (!have_seed) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; } it[i].go = wal_several() ? screen_wallets : screen_another; if (wal_several()) it[i].label = menu_title("wallets"); }
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("security"), it, n, NULL); show(s);
 }
 static void screen_set_extras(lv_event_t *e);
@@ -5872,18 +5925,22 @@ static void forget_keys(void) {
     memzero(&master, sizeof master); memzero(&edm, sizeof edm);
     have_seed = false; fingerprint = 0; seed_once = false; him_tell(NULL, 0);   /* no news of a wallet that is gone */
     memzero(seed_words, sizeof seed_words); memzero(seed_pass, sizeof seed_pass);
-    if (pending_text) { memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = NULL; }
+    wal_drop(&pending_text);
+}
+static bool wal_forget(void) {                               /* the open wallet goes, and the next one that is here opens. false: a kept one is still in the flash */
+    const int k = wal_at; if (wal[k].kept && !puck_seed_wipe(k)) return false; wal_drop(&wal[k].words); wal_drop(&wal[k].pass); wal[k].on = wal[k].kept = false; forget_keys();
+    for (int i = 1; i <= SEEDS; i++) { const int n = (k + i) % SEEDS; if (wal[n].on && wal_open(n)) break; } return true;
 }
 static void wipe_now(void) {
     bool ok = true;
     /* wipe_what 0: the seed inside the puck; 1: the SD card; 2: factory reset, with reset_card 0 keep the seed,
        1 delete it, 2 delete it and erase the SD card too */
-    if (wipe_what == 0) { ok = puck_seed_wipe(); forget_keys(); }
+    if (wipe_what == 0) ok = have_seed ? wal_forget() : puck_seed_wipe(-1);
     else if (wipe_what == 1) ok = sd_format();
     if (wipe_what == 2) {                                 /* every setting back as it came, then start again */
         bool card_ok = reset_card < 2 || (sd_ok() && sd_format());
         ok = puck_settings_reset(reset_card == 0) && card_ok;
-        if (reset_card) forget_keys();
+        if (reset_card) { forget_keys(); for (int k = 0; k < SEEDS; k++) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); } }
         lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK);
         text(c, ok ? "Reset" : "Reset, but the card was not erased", &lv_font_montserrat_20, 240);
         text(c, "Restarting", &lv_font_montserrat_16, 240);
@@ -5892,6 +5949,7 @@ static void wipe_now(void) {
         esp_restart();
     }
     if (!ok) { screen_note(MOOD_CARE, "Not done", wipe_what == 1 ? "The SD card could not be erased. Check it is in properly and try again." : "The seed could not be deleted from Jonemo. Try again.", screen_set_seed); return; }
+    if (wipe_what == 0 && have_seed) { char b[60]; snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, screen_set_seed); return; }
     screen_note(MOOD_GOOD, wipe_what == 1 ? "SD card erased" : "Seed deleted", wipe_what == 1 ? "The SD card is empty now. Your words on paper still bring your keys back." :
                 "The keys are gone from Jonemo. Your words on paper still bring them back.", screen_set_seed);
 }
@@ -5908,10 +5966,10 @@ static const char *rec_too(void) { return ""; }
 static void wipe_confirm(void) {
     static const char *title[3] = { "Delete the seed?", "Erase the SD card?", "Factory reset?" };
     char b[400];
-    static const char *const say[5] = { MENU_WIPE_SEED, MENU_WIPE_CARD, MENU_WIPE_RESET_KEEP, MENU_WIPE_RESET_SEED, MENU_WIPE_RESET_ALL }; const int k = wipe_what == 2 ? 2 + reset_card : wipe_what;
-    snprintf(b, sizeof b, say[k], k == 1 || k == 4 ? rec_too() : "");
+    static const char *const say[2][5] = { { MENU_WIPE_SEED, MENU_WIPE_CARD, MENU_WIPE_RESET_KEEP, MENU_WIPE_RESET_SEED, MENU_WIPE_RESET_ALL }, { MENU_WIPE_SEED, MENU_WIPE_CARD, MENU_WIPE_RESET_KEEP_MORE, MENU_WIPE_RESET_SEED_MORE, MENU_WIPE_RESET_ALL_MORE } }; const int k = wipe_what == 2 ? 2 + reset_card : wipe_what;
+    snprintf(b, sizeof b, say[wal_several()][k], k == 1 || k == 4 ? rec_too() : "");
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);   /* ends above the hold button, so nothing covers it */
-    held_title(c, title[wipe_what], &lv_font_montserrat_20);
+    char which[40]; snprintf(which, sizeof which, MENU_MANY_DELETE, wal_name(wal_at)); held_title(c, wipe_what == 0 && wal_several() ? which : title[wipe_what], &lv_font_montserrat_20);
     text(c, b, &lv_font_montserrat_16, 250);                 /* plain words in the screen's own colours, no card, and all of them in view */
     wipe_btn = round_main(s, MENU_WIPE_HOLD, wipe_leave, LV_EVENT_SHORT_CLICKED);
     lv_obj_remove_event_cb(wipe_btn, wipe_leave);         /* a short tap does nothing here: only holding counts */
@@ -5933,7 +5991,7 @@ static void screen_wipe(lv_event_t *e) {
         return;
     }
     if (wipe_what == 1 && !sd_check()) { screen_note(MOOD_HUH, "No SD card", "Put the SD card in first.", screen_set_seed); return; }
-    if (wipe_what == 0 && !puck_seed_exists() && !have_seed) { screen_note(MOOD_HUH, "No seed", "Jonemo holds no seed.", screen_set_seed); return; }
+    if (wipe_what == 0 && !puck_seed_exists(-1) && !have_seed) { screen_note(MOOD_HUH, "No seed", "Jonemo holds no seed.", screen_set_seed); return; }
     wipe_confirm();
 }
 
@@ -6223,7 +6281,7 @@ static void flow_empty(void) {
     add_back(s, done_cb);                                   /* the wipe is done: Back is Home, to start again */
     show(s);
 }
-static void flow_wipe(lv_event_t *e) { forget_keys(); seed_once = false; flow_empty(); }
+static void flow_wipe(lv_event_t *e) { wal_forget(); if (!have_seed) { flow_empty(); return; } char b[60]; snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, done_cb); }
 static void (*wipe_ask_back)(lv_event_t *) = NULL;      /* one screen back: Sign a payment, or Home when it was asked from there */
 static void wipe_ask(void) {
     lv_obj_t *s = step_screen("ON JONEMO", "Wipe Jonemo?", "This wipes the seed from Jonemo's memory. Your words on paper bring it back next time.");
@@ -6251,7 +6309,7 @@ static void go_home(lv_event_t *e) { screen_home(); }
 static void screen_create_puck(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
 static void screen_create(lv_event_t *e) {                /* Create a wallet: where the seed is made */
-    static const menu_do does[] = { { "on_puck", screen_create_puck }, { "on_phone", screen_create_phone } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("create", does, MENU_N(does), it, 2); it[n++] = menu_back(go_home);
+    static const menu_do does[] = { { "on_puck", screen_create_puck }, { "on_phone", screen_create_phone } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("create", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen();
     marble_menu(s, menu_title("create"), it, n, "Where should the seed be made?");
     guide_here(GD_S_SCREEN_CREATE); show(s);
@@ -6279,7 +6337,7 @@ static void screen_create_phone(lv_event_t *e) {           /* a code that opens 
 }
 static void screen_have(lv_event_t *e) {                  /* I have a wallet: bring its seed */
     const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_ok() && seed_file_exists() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
-    static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(go_home);
+    static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen();
     marble_menu(s, menu_title("have"), it, n, "Bring its seed from your paper");
     guide_here(GD_S_SCREEN_HAVE); show(s);
@@ -6841,7 +6899,7 @@ static bool quick_rests(void) { const int p = guide_is()->phase; return !fs_t0 &
 static void quick_go(const char *id) { at_hand = strcmp(id, "invert"); if (!at_hand) light_turns(); else screen_palettes(NULL); }
 static void quick_here(lv_obj_t *s) { static const quick_api api = { quick_rests, quick_go, sign_pic }; quick_make(s, NAVY, LIGHT, &api); }
 static void screen_home(void) {
-    at_hand = false; scr_bg = scr_ink = 0;                                  /* home is always in the base pair */
+    at_hand = wal_adding = false; scr_bg = scr_ink = 0;                     /* home is always in the base pair */
     lv_obj_t *s = new_screen();
     char b[120];
     home_menu();
@@ -7194,10 +7252,7 @@ void ui_start(void) {
     /* no version on the screens: only in Settings > About */
     if (!sound_q) sound_q = xQueueCreate(16, sizeof(sound_event));
     {   /* only a seed the user chose to keep inside the puck; an SD card is read only on Load from the SD card */
-        char words[300], pass[260];
-        if (puck_seed_read(words, sizeof words, pass, sizeof pass) && !load_seed(words, pass))
-            { memzero(words, sizeof words); memzero(pass, sizeof pass); screen_error("Kept seed", "The seed kept inside Jonemo is not a valid BIP-39 seed. Delete it in Settings."); return; }
-        memzero(words, sizeof words); memzero(pass, sizeof pass);
+        if (!wal_begin()) { screen_error("Kept seed", "The seed kept inside Jonemo is not a valid BIP-39 seed. Delete it in Settings."); return; }
     }
     if (ui_dark()) { home_ready(); screen_home(); sleep_stage = 2; display_sleep(2); } else screen_splash();
 #if UPDATES

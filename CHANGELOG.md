@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.509 (2026-12-28)
+
+- **More than one wallet on Jonemo**, big and small, as in the web app: Settings > Security > Add another wallet, by the same two ways in as on Home. With two or more, that circle is Wallets: a tap on one opens it, and the one that is open says so. Addresses has its name under the title then. Nothing else shows with only one.
+- **The seed that was kept before is Wallet 1.** Every new one goes to a free place of its own, up to six, and is written before anything else changes, so none is ever written over. The wallet that is open stays open until the other one is there.
+- **Delete the seed** deletes the open wallet, names it when there are more, and opens the next. The others are not touched, not even for a moment: what is deleted is written over with zeros where it lies in the flash, older copies too, and read back to be sure. Before, the whole area was erased and the settings were written back.
+- **Factory reset with the seed kept** erases only the settings now; the seeds stay where they are.
+- **Forget on restart** holds for all of them, and Jonemo doesn't update by itself while a wallet is open that isn't kept.
+
 ## v1.1.508 (2026-12-28)
 
 - **The swap tray on both Jonemos is the web app's now** (Extras > Swap tray). The people's ring turns and the tray inside it carries the coins; every spin asks first, and who got what stands there until Done. The numbers of slots and clicks are carousels at the two sides, right on the tray, and it changes under them. "Any" goes round five to ten times, and a swipe by its own speed, but chance alone says where it stops.

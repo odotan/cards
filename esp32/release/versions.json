@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.509",
+   "board": "small",
+   "file": "jonemo-small-v1.1.509.bin",
+   "sha256": "d57ca7ec7442e7af91764ecbf79e3c3f99d3644a30aa90b93affff473fe7b801",
+   "date": "2026-12-28",
+   "what": "More than one wallet, up to six, in Settings > Security; the one that was kept is Wallet 1"
+ },
+ {
+   "version": "1.1.509",
+   "board": "big",
+   "file": "jonemo-big-v1.1.509.bin",
+   "sha256": "063be42d6a0e0c0ae5499f91f82960f50e8ee41675e3a45d453d464f9946539d",
+   "date": "2026-12-28",
+   "what": "More than one wallet, up to six, in Settings > Security; the one that was kept is Wallet 1"
+ },
+ {
    "version": "1.1.508",
    "board": "small",
    "file": "jonemo-small-v1.1.508.bin",
