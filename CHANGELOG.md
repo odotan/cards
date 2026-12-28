@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.482 (2026-12-28)
+
+Sliders, and a quick button at the top. In the web app.
+
+- **Edge circles has two sliders now**, with circles round them that change as you slide. Size makes the circles at the edge smaller or bigger, and Gap lets them stand apart. A size you had picked stays.
+- **Extras > Sliders** is a page to try what feels right on a round screen: one to six sliders that go up and down, one to six that go sideways, or one on each side. The one at the top says how many, and a tap on the words goes on to the next kind. A finger near a slider moves it, and it doesn't have to catch the knob.
+- **A quick button at the top of Home.** For a few seconds a sign with a message stands there: tap it to invert the colors, or hold it for more. Held, a circle comes down from the top with Palettes, Invert and Edge circles on it. Left alone, it goes away. A tap at the top of Home brings it back at any time.
+
 ## v1.1.481 (2026-12-28)
 
 The circles move as real things do, his smile is the way back, and the palettes are named after coins. In the web app.

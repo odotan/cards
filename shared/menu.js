@@ -239,6 +239,8 @@ window.SHARED_MENU = {
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name (Ofir 2026-12-25 09:52: 'Let's toggle them from outside without needing to press to get inside'). key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own (Ofir 2026-12-26 03:03: 'give me a setting for the domed screen', 'with the one time and three thing'). key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
+ "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Palettes"] }, { "id": "invert", "words": ["Invert"] }, { "id": "edges", "words": ["Edge", "circles"] } ],
+  "about": "The quick button at the top of Home, on the web (Ofir 2026-12-28 00:35). No light switch there: on the web the light never dims" },
  "screens": {
   "home": {
    "title": "Jonemo",
@@ -581,15 +583,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "pick": {
-      "key": "circle_size",
-      "names": [
-       "S",
-       "M",
-       "L"
-      ]
-     },
-     "about": "How big the circles are that peek in from the edge (Ofir 2026-12-26 03:32: 'regarding small, medium, and large, let's make that an option in the settings screen')"
+     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (Ofir 2026-12-28 05:14; until 1.1.481 Small, Medium, Large)"
     },
     {
      "id": "guide",
@@ -1531,6 +1525,19 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "sliders",
+     "label": "Sliders",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 50,
+     "on": [
+      "web"
+     ],
+     "about": "To try what a finger can do on the round screen (Ofir 2026-12-28 05:14: 'let's create such an interface for trying swiping on the screen')"
+    },
+    {
      "id": "about",
      "label": "About",
      "look": [
@@ -1764,6 +1771,8 @@ window.SHARED_MENU = {
     }
    ]
   },
+  "edges": { "title": "Edge circles", "items": [], "words": { "size": "Size", "gap": "Gap", "demo": ["One", "Two", "Three", "Four"] } },
+  "sliders": { "title": "Sliders", "items": [], "words": { "up": "up and down", "across": "sideways", "sides": "One on each side", "next": "Tap here for the next" } },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves",

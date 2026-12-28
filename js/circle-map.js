@@ -6,8 +6,8 @@
   'use strict';
   const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
-  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Settings > Edge circles
-  const edge = (mul, size) => { const [R, D] = M.sizes[['small', 'medium', 'large'][size]]; return { r: R * mul, d: Math.max(M.least, D * mul) }; };
+  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Settings > Edge circles, 0 to 100
+  const ES = window.SHARED_STYLES.edges, edge = (mul, size) => { const v = size / 100; return { r: lerp(...ES.size, v) * mul, d: Math.max(M.least, lerp(...ES.deep, v) * mul) }; };
   // Back's arc: always at the bottom (Ofir 2026-12-26 06:45), and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });
   // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
@@ -21,8 +21,8 @@
   }
 
   // ---------- they fall ----------
-  function settle(list, fixed) {   // list: { r, d }; answers the places of all of them, step after step
-    if (!list.length) return [[]]; const G = 4 / F.time ** 2, H = 1 / F.steps, g = F.gap; let left = 0, right = 0;
+  function settle(list, fixed, apart = 0) {   // list: { r, d }; answers the places of all of them, step after step
+    if (!list.length) return [[]]; const G = 4 / F.time ** 2, H = 1 / F.steps, g = F.gap + apart; let left = 0, right = 0;
     const stands = (x, y, r) => fixed.some(c => Math.hypot(x - c.x, y - c.y) < r + c.r + g * 2);
     const enter = (sd, m, r) => { let a = F.enter; while (a < 2.2 && [m, (m + 1 + r) / 2, 1.04 + r].some(q => stands(Math.sin(sd * a) * q, -Math.cos(a) * q, r))) a += .04; return a; };   // left or right of the top, further round if something stands there
     const all = list.map((s, i) => {
@@ -88,10 +88,13 @@
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
-  function lay(list, size, head, full) {   // full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+  function lay(list, size, head, full, apart = 0) {   // full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
    
     const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, stand = top ? [arc(), top] : [arc()], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
-    const rims = E.map(q => edge(q.edge, size)), A = settle(rims, stand), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
+    let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another
+      rims = E.map(q => edge(q.edge, size * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
+      if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;
+    }
     let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
     const grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
     for (let n = 0, small = 1; n < (full ? 24 : 14); n++, small *= .95) {
