@@ -117,7 +117,8 @@ static float colour_dist(uint32_t a, uint32_t b) {
 }
 /* Settings > Light. Light: the two colours of every circle, and so of the
    screen it opens into, change places. PAL is the one place where a pair is looked up, and pal_c stays as it was picked: which colour a circle gets is worked out as in
-   the dark and only then turned round, so that light is the exact inverse. Coins keep their own colours, and a page with a full-size code is always CODE_DARK on CODE_LIGHT. */
+   the dark and only then turned round, so that light is the exact inverse. A coin's own pair does the same (coin_own, coin_adr, coin_inv).
+   Only a page with a full-size code is always CODE_DARK on CODE_LIGHT. */
 static int set_light = SET_DEF_LIGHT;
 #define PAL(i, v) pal_c[i][(v) ^ set_light]                     /* v 0: what the light colour of a pair is in the dark, 1: its dark one */
 #define BASE_BG    lv_color_hex(PAL(0, 1))                  /* the palette's base pair: the home screen */
@@ -129,14 +130,13 @@ static int set_light = SET_DEF_LIGHT;
 static uint32_t scr_bg, scr_ink;
 #define NAVY  lv_color_hex(scr_bg ? scr_bg : PAL(0, 1))
 #define LIGHT lv_color_hex(scr_bg ? scr_ink : PAL(0, 0))
-static const uint32_t COIN_INVERSE[][2] = STY_COIN_INVERSE, COIN_ADDRESS[][2] = STY_COIN_ADDRESS;   /* as a tap turns it; its address screen */
-static bool pal_has(uint32_t bg, uint32_t ink) { for (int i = 0; i < pal_n; i++) if ((pal_c[i][0] == bg && pal_c[i][1] == ink) || (pal_c[i][1] == bg && pal_c[i][0] == ink)) return true; return false; }
-static bool coin_pair(uint32_t bg, uint32_t ink) { for (size_t i = 0; i < sizeof COIN_ADDRESS / sizeof *COIN_ADDRESS; i++) if (COIN_ADDRESS[i][0] == bg && COIN_ADDRESS[i][1] == ink) return !pal_has(bg, ink); return false; }   /* an address screen: a coin's own colours, light or dark, unless the palette is that coin's */
-static bool coin_colour(uint32_t c) {                       /* a coin's circle, whichever way it is turned */
-    static const uint32_t own[] = STY_COIN_FILLS; for (size_t i = 0; i < sizeof own / sizeof *own; i++) if (own[i] == c) return true;
-    for (size_t i = 0; i < sizeof COIN_INVERSE / sizeof *COIN_INVERSE; i++) if (COIN_INVERSE[i][0] == c) return true;
-    for (size_t i = 0; i < sizeof COIN_ADDRESS / sizeof *COIN_ADDRESS; i++) if (COIN_ADDRESS[i][0] == c) return true; return false;
-}
+/* A coin's own pair, k 0 its circle or its page and 1 the logo or the writing on it, the other way round once the colours are inverted: own: its circle; adr: its address screen; inv: its circle after a tap.
+   Black is said as nearly black, since 0 is a colour that isn't set */
+static const uint32_t COIN_FILL[] = STY_COIN_FILLS, COIN_INK[] = STY_COIN_INKS, COIN_INVERSE[][2] = STY_COIN_INVERSE, COIN_ADDRESS[][2] = STY_COIN_ADDRESS;
+static uint32_t is_set(uint32_t c) { return c ? c : 0x010101; }
+static uint32_t coin_own(int c, int k) { return is_set(k ^ set_light ? COIN_INK[c] : COIN_FILL[c]); }
+static uint32_t coin_adr(int c, int k) { return is_set(COIN_ADDRESS[c][k ^ set_light]); }
+static uint32_t coin_inv(int c, int k) { return is_set(COIN_INVERSE[c][k ^ set_light]); }
 /* Writing a little quieter than LIGHT: the screen's writing mixed into its colour, so it reads on every screen.
    On the base pair these are the navy greys the screens always had. */
 #define MUTED  fine_ink(LIGHT, NAVY, 168)                /* was 0x8D9AB8 */
@@ -753,6 +753,11 @@ static float mm_hold; static const char *mm_drop_word;       /* how far a coin t
 static arc_to arc_said;                                     /* the last one asked for: the walk test holds it against the screen Back opens */
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own);  /* at the end of this file, where every screen is known; own: the colour of the screen the arc is on */
 static bool alike(lv_color_t a, lv_color_t b) { const int r = a.red - b.red, g = a.green - b.green, u = a.blue - b.blue; return r * r + g * g + u * u < STY_DOME_ALIKE * STY_DOME_ALIKE; }
+static bool arc_hides(const arc_to *a, lv_color_t own) {    /* the arc can't be told from its screen, as the colours are now or once they are inverted */
+    const lv_color_t p = NAVY, q = LIGHT; if (lv_color_eq(own, SHEEN_TOP)) own = p;   /* a page's color, not the shade at its top */
+    if (alike(a->bg, own)) return true; if (lv_color_eq(own, p)) return alike(a->ink, q); if (lv_color_eq(own, q)) return alike(a->ink, p);
+    for (int i = 0; i < pal_n; i++) for (int k = 0; k < 2; k++) if (lv_color_eq(own, lv_color_hex(pal_c[i][k]))) return alike(a->ink, lv_color_hex(pal_c[i][!k])); return false;
+}
 static void dot(lv_obj_t *p, float x, float y, float r, lv_color_t c) {
     lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); const int d = (int)lrintf(2 * r); lv_obj_set_size(o, d, d); lv_obj_set_pos(o, (int)lrintf(x - r), (int)lrintf(y - r));
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(o, c, 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
@@ -1954,17 +1959,20 @@ static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
 #define LAST_S (newer()->held ? 3 : 10)                     /* nothing to call off any more: only so that it can be read */
 #define DOT_MS 400                                         /* from one dot of Restarting... to the next */
 enum { NV_OFFER, NV_LOAD, NV_LAST, NV_GO };
-static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *speed, *hint, *take, *dots; lv_timer_t *t; int page, shown; bool over; float left, pace, slow; uint32_t last, pace_t, from_t; int pace_got, from_got, pace_n, step; lv_event_cb_t back; } nv;   /* left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; from: when and where the download was first seen; step: the time that is said to be left, 1 to 5 tens of seconds, then minutes, 0 while it isn't known */
+static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *speed, *hint, *take, *dots; lv_timer_t *t; int page, shown; bool over; float left, pace, slow; uint32_t last, pace_t, from_t; int pace_got, from_got, pace_n, step; lv_event_cb_t back; } nv;   /* left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
 static void nv_open(void); static void nv_no(const char *msg);
 static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.what = nv.num = nv.got = nv.size = nv.speed = nv.hint = nv.take = nv.dots = NULL; }
 static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
 static void nv_version(void) { const char *v = newer()->version; char b[40]; if (*v) { snprintf(b, sizeof b, MENU_UPD_VERSION " %s", v); nv_says(nv.ver, b); } }   /* it may be known only a while after the page is there */
-/* How long it still takes, as a Mac says it of a file it copies: from a slow average, in steps of ten seconds, from a minute on in whole minutes, once five seconds or a twentieth of it have gone by. It counts down calmly,
-   and goes up only when the line really got slower, by more than a whole step */
+/* How long it still takes, as a Mac says it of a file it copies: from a slow average, in steps of five seconds, from a minute on in whole minutes, once five seconds or a twentieth of it have gone by. It counts down calmly,
+   and goes up only when the line really got slower: by more than eleven seconds, or by more than a whole minute */
+#define LEFT_S 5                                            /* one step, in seconds */
+#define LEFT_N (60 / LEFT_S - 1)                           /* so many steps stay under a minute */
 static void nv_time(int got, int total, char *out, int cap) {
     const uint32_t now = lv_tick_get(); if (!nv.from_t || got < nv.from_got) { nv.from_t = now | 1; nv.from_got = got; nv.step = 0; }
-    if (nv.slow > 500 && (now - nv.from_t >= 5000 || got >= total / 20)) { const float s = (float)(total - got) / nv.slow, at = s < 60 ? s / 10 : 5 + s / 60, off = at - (float)nv.step; if (!nv.step || off < -.7f || off > 1.1f) nv.step = LV_CLAMP(1, (int)lrintf(at), 99); }
-    char t[32]; if (nv.step > 5) snprintf(t, sizeof t, "%d %s", nv.step - 5, nv.step > 6 ? MENU_UPD_MINUTES : MENU_UPD_MINUTE); else snprintf(t, sizeof t, "%d " MENU_UPD_SECONDS, 10 * nv.step); if (nv.step) snprintf(out, cap, MENU_UPD_TIME_LEFT, t); else snprintf(out, cap, "%s", MENU_UPD_TIME);
+    if (nv.slow > 500 && (now - nv.from_t >= 5000 || got >= total / 20)) { const float s = (float)(total - got) / nv.slow, at = s < 60 ? s / LEFT_S : LEFT_N + s / 60; const bool few = nv.step <= LEFT_N;
+        if (!nv.step || at < nv.step - .7f || s > (few ? LEFT_S * nv.step + 11 : 60 * (nv.step - LEFT_N) + 66)) nv.step = LV_CLAMP(1, (int)lrintf(at), 99); }
+    char t[32]; if (nv.step > LEFT_N) snprintf(t, sizeof t, "%d %s", nv.step - LEFT_N, nv.step > LEFT_N + 1 ? MENU_UPD_MINUTES : MENU_UPD_MINUTE); else snprintf(t, sizeof t, "%d " MENU_UPD_SECONDS, LEFT_S * nv.step); if (nv.step) snprintf(out, cap, MENU_UPD_TIME_LEFT, t); else snprintf(out, cap, "%s", MENU_UPD_TIME);
 }
 static void nv_size(int got, int total) {                  /* how much of it is here, in megabytes, and how long the rest takes. In two labels with the seam in one place, so that nothing moves as the digits change */
     lv_obj_update_flag(nv.got, LV_OBJ_FLAG_HIDDEN, total <= 0); lv_obj_update_flag(nv.size, LV_OBJ_FLAG_HIDDEN, total <= 0); if (total <= 0) { nv.pace = 0; nv.pace_t = 0; } lv_obj_update_flag(nv.speed, LV_OBJ_FLAG_HIDDEN, nv.pace <= 0); if (total <= 0) return;
@@ -3739,7 +3747,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         }
         mm_cur_bg = scr_bg; mm_cur_ink = scr_ink;
         mm_nused = 0;
-        mm_used[mm_nused++] = lv_color_to_u32(set_light && !coin_pair(scr_bg, scr_ink) ? LIGHT : NAVY) & 0xFFFFFF;   /* no marble in the screen's own colour, in the dark one's */
+        mm_used[mm_nused++] = lv_color_to_u32(set_light ? LIGHT : NAVY) & 0xFFFFFF;   /* no marble in the screen's own colour, in the dark one's */
     }
     lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL);
     lv_obj_add_event_cb(s, mm_screen_press, LV_EVENT_PRESSED, NULL);   /* a touch beside the marbles brakes them too, while it lasts */
@@ -3785,7 +3793,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         if (!has_own && items[i].look) { mm_missing(&items[i], &miss_of, &miss_at); mm_look(items[i].look - 1, items[i].inv, looked); }
         if (items[i].arc) { own[0] = scr_ink ? scr_ink : lv_color_to_u32(LIGHT) & 0xFFFFFF; own[1] = scr_bg ? scr_bg : lv_color_to_u32(NAVY) & 0xFFFFFF; has_own = true; }   /* the circle above: this page's pair turned round */
         const uint32_t *pc = has_own ? own : items[i].look ? looked : mm_pick_colour(i != main_i);   /* screens not in the file yet: the palette in order. The biggest circle, the one to begin with, is the light one of its pair, the others the dark one */
-        if (has_own && mm_nused < 2 * MM_MAX) mm_used[mm_nused++] = items[i].bg;
+        if (has_own && mm_nused < 2 * MM_MAX) mm_used[mm_nused++] = set_light ? items[i].ink : items[i].bg;
         lv_obj_set_style_bg_color(b, lv_color_hex(pc[0]), 0);
         lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0); if (items[i].arc) { lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_flag(b, IS_ARC); }
         lv_obj_set_style_bg_color(b, lv_color_mix(lv_color_hex(pc[1]), lv_color_hex(pc[0]), 40), LV_STATE_PRESSED);   /* pressed: a touch towards its words' colour, never white */
@@ -4333,7 +4341,6 @@ static void type_phone(lv_event_t *e) { tw_practice = false; type_from_phone = t
 /* ---------------- your addresses ---------------- */
 /* Every coin the app shows, in its order, each a marble in the colour its project is known by (shared/styles.js coin_colours). Its address screen is that colour, with the code and the address straight on it. The eye marble
    shows the private key and its path, after a question; it hides by itself after 10 seconds. */
-static const uint32_t COIN_FILL[] = STY_COIN_FILLS, COIN_INK[] = STY_COIN_INKS;
 _Static_assert(sizeof COIN_FILL / sizeof *COIN_FILL == AC_COUNT && sizeof COIN_INK == sizeof COIN_FILL, "shared/styles.js coin_colours: one for each coin");
 static int addr_coin, addr_index;
 static void screen_addresses(lv_event_t *e);
@@ -4484,7 +4491,7 @@ static const ap_page *ap_now(int coin, int index) {         /* that page, at onc
 static void ap_forget(void) { ap_wait(); for (int i = 0; i < AP_N; i++) ap[i].used = 0; }
 static void ap_pair(lv_color_t *bg, lv_color_t *ink) {      /* the colours now: the coin's, or between two the mix of theirs */
     const int i = LV_CLAMP(0, (int)floorf(ap_at[0] + 1e-4f), ap_coins_n - 1), j = LV_MIN(i + 1, ap_coins_n - 1); const float t = roundf(LV_CLAMP(0.0f, ap_at[0] - i, 1.0f) * 16) / 16;
-    *bg = mixc(lv_color_hex(COIN_ADDRESS[ap_coins[i]][0]), lv_color_hex(COIN_ADDRESS[ap_coins[j]][0]), t); *ink = mixc(lv_color_hex(COIN_ADDRESS[ap_coins[i]][1]), lv_color_hex(COIN_ADDRESS[ap_coins[j]][1]), t);
+    *bg = mixc(lv_color_hex(coin_adr(ap_coins[i], 0)), lv_color_hex(coin_adr(ap_coins[j], 0)), t); *ink = mixc(lv_color_hex(coin_adr(ap_coins[i], 1)), lv_color_hex(coin_adr(ap_coins[j], 1)), t);
 }
 /* letters, code: how far to the side its letters and its code are; dy: how far it is up or down, and then it shows only between the two carousels, with soft ends */
 static void ap_blit(lv_layer_t *l, const ap_page *p, int letters, int code, int dy, lv_color_t ink) {
@@ -4518,7 +4525,7 @@ static void ap_look(void) {                                 /* the screen in the
     static const int BAND[4] = STY_ADR_BAND; const lv_area_t a = { 0, LV_MIN(BAND[0], AP_TOP), 2 * LCD_R - 1, BAND[3] }; lv_obj_invalidate_area(ap_pad, &a);   /* the pages' own part of the glass; the carousels see to theirs */
 }
 static void ap_settled(void) {                              /* the coin and the address in front are the ones open now */
-    addr_index = ap_index[addr_coin]; const uint32_t bg = COIN_ADDRESS[addr_coin][0], ink = COIN_ADDRESS[addr_coin][1]; scr_bg = mm_cur_bg = bg; scr_ink = mm_cur_ink = ink;
+    addr_index = ap_index[addr_coin]; const uint32_t bg = coin_adr(addr_coin, 0), ink = coin_adr(addr_coin, 1); scr_bg = mm_cur_bg = bg; scr_ink = mm_cur_ink = ink;
     for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].items == addr_items) mm_seen[i].opened = (int8_t)ap_coin_at(addr_coin);   /* Back goes into this coin's circle */
     if (ap_timer) lv_timer_resume(ap_timer);                /* and the ones next to it are made ready */
 }
@@ -4553,7 +4560,7 @@ static void ap_touch(lv_event_t *e) {                       /* anywhere but on a
 }
 static void ap_gone(lv_event_t *e) { if (lv_event_get_target(e) != ap_scr) return; ap_scr = ap_pad = ap_wheel[0] = ap_wheel[1] = NULL; if (ap_timer) { lv_timer_delete(ap_timer); ap_timer = NULL; } ap_hands(false); }
 static void address_show(void) {
-    const uint32_t bg = COIN_ADDRESS[addr_coin][0], ink = COIN_ADDRESS[addr_coin][1]; scr_bg = bg; scr_ink = ink;
+    const uint32_t bg = coin_adr(addr_coin, 0), ink = coin_adr(addr_coin, 1); scr_bg = bg; scr_ink = ink;
     static EXT_RAM_BSS_ATTR menu_item items[2]; const menu_do does[] = { { "key", key_warning, 0 } };   /* shared/menu.js address: on the puck only the private key's marble */
     int n = menu_from("address", does, MENU_N(does), items, 1); items[0].r = STY_ADR_MARBLE_R; items[n++] = menu_back(screen_addresses);
     int k = mm_seen_find(items, 2); if (k >= 0) { mm_seen[k].bg = bg; mm_seen[k].ink = ink; }   /* another coin's since */
@@ -4584,7 +4591,7 @@ static void key_hide(lv_event_t *e) { if (key_timer) { lv_timer_delete(key_timer
 static void key_timeout(lv_timer_t *t) { key_timer = NULL; lv_timer_delete(t); address_show(); }
 /* The private key: in the address screen's colours, the key's QR and the key, and its path. */
 static void key_show(lv_event_t *e) {
-    uint32_t bg, ink; bg = COIN_ADDRESS[addr_coin][0]; ink = COIN_ADDRESS[addr_coin][1];
+    uint32_t bg, ink; bg = coin_adr(addr_coin, 0); ink = coin_adr(addr_coin, 1);
     char k[200], b[96], path[48]; const char *kind = "hex";
     lv_obj_t *s = new_screen();
     keep_awake = true;
@@ -4631,7 +4638,7 @@ static void mm_dress_pair(const menu_item *it, int i, lv_color_t face, lv_color_
     if (l) lv_obj_set_style_text_color(l, ink, 0);
     mm[i].bg = lv_color_to_u32(face) & 0xFFFFFF; mm[i].ink = lv_color_to_u32(ink) & 0xFFFFFF;
 }
-static void mm_dress_coin(const menu_item *it, int i, int c, bool picked) { mm_dress_pair(it, i, lv_color_hex(picked ? COIN_INVERSE[c][0] : COIN_FILL[c]), lv_color_hex(picked ? COIN_INVERSE[c][1] : COIN_INK[c])); }   /* picked: the pair the other way round */
+static void mm_dress_coin(const menu_item *it, int i, int c, bool picked) { mm_dress_pair(it, i, lv_color_hex(picked ? coin_inv(c, 0) : coin_own(c, 0)), lv_color_hex(picked ? coin_inv(c, 1) : coin_own(c, 1))); }   /* picked: the pair the other way round */
 static void mm_dress_logo(const menu_item *it, int i, bool picked) { mm_dress_coin(it, i, it->arg, picked); }
 static void mm_dress_logos(const menu_item *items, int n) { for (int i = 0; i < n && i < mm_n; i++) if (items[i].icon) mm_dress_logo(&items[i], i, false); }
 static lv_obj_t *coins_l;                                   /* the words where there are no coins */
@@ -4654,7 +4661,7 @@ static int addresses_rows(menu_item *to) {
         if (!coin_shown(i)) continue;
         static char tick[AC_COUNT][8];
         snprintf(tick[i], sizeof tick[i], "%s", APP_COINS[i].id); for (char *q = tick[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        to[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], COIN_FILL[i], COIN_INK[i] };
+        to[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1) };
     }
     to[n++] = (menu_item){ "More coins", screen_pick_coins, 0, .arc = 2 };   /* the circle above */
     to[n++] = (menu_item){ "Back", done_cb, 0 };
@@ -4704,7 +4711,7 @@ static void screen_pick_coins(lv_event_t *e) {
         if (coin_shown(i)) continue;
         snprintf(pick_text[i], sizeof pick_text[i], "%s", APP_COINS[i].id);   /* the ticker: it fits a small marble */
         for (char *q = pick_text[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        pick_items[n++] = (menu_item){ pick_text[i], pick_tap, i, COIN_LOGO[i], COIN_FILL[i], COIN_INK[i], .here = true };
+        pick_items[n++] = (menu_item){ pick_text[i], pick_tap, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1), .here = true };
     }
     pick_items[n++] = (menu_item){ "Back", pick_leave, 0 };
     mm_called = "More coins"; marble_menu(s, NULL, pick_items, n, NULL); lv_obj_add_event_cb(s, pick_gone, LV_EVENT_DELETE, s);
@@ -5760,7 +5767,7 @@ static void hand_flip(lv_event_t *e) { cs.turned = !cs.turned; setting_save_int(
 static bool flat_on(void) { return flat != 0; }
 static void flat_flip(lv_event_t *e) { flat = !flat; setting_save_int("flat", flat); page_face(mm_scr); shade_tree(mm_scr); dome_now(mm_scr); }
 static bool light_on(void) { return set_light != 0; }
-static void turn_pair(uint32_t *bg, uint32_t *ink) { if (coin_pair(*bg, *ink)) return; const uint32_t t = *bg; *bg = *ink; *ink = t; }   /* 0, 0, the base pair, stays 0, 0 */
+static void turn_pair(uint32_t *bg, uint32_t *ink) { const uint32_t t = *bg; *bg = *ink; *ink = t; }   /* 0, 0, the base pair, stays 0, 0 */
 static void light_turn(void) {                              /* every screen that has been open, all at once */
     set_light = !set_light; setting_save_int("light", set_light);
     for (int i = 0; i < MM_SEEN; i++) turn_pair(&mm_seen[i].bg, &mm_seen[i].ink);
@@ -7527,19 +7534,19 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         || back == go_home
 #endif
         ) { arc_to a = { PAGE_HOME, BASE_BG, BASE_INK };   /* by name, as every page: his eyes are on every screen, and there is never a second pair */
-        if (alike(a.bg, own)) { a.bg = BASE_INK; a.ink = BASE_BG; } return arc_said = a; }
+        if (arc_hides(&a, own)) { a.bg = BASE_INK; a.ink = BASE_BG; } return arc_said = a; }
     arc_to a = { "", lv_color_hex(0), lv_color_hex(0) }; uint32_t bg = code_on ? code_bg : scr_bg, ink = code_on ? code_ink : scr_ink, when = 0;
     for (size_t i = 0; i < sizeof to / sizeof to[0]; i++) if (to[i].back == back) a.name = to[i].says ? to[i].says() : to[i].name;
     if (a.name[0]) for (int i = 0; i < MM_SEEN; i++) if (mm_seen[i].when > when && !strcasecmp(mm_seen[i].name, a.name)) { when = mm_seen[i].when; bg = mm_seen[i].bg; ink = mm_seen[i].ink; }   /* a marble screen has its own colours; any other keeps those of the screen before */
     a.bg = bg ? lv_color_hex(bg) : BASE_BG; a.ink = bg ? lv_color_hex(ink) : BASE_INK;
 #if !UPDATER
-    if (back == key_hide) { a.bg = lv_color_hex(COIN_ADDRESS[addr_coin][0]); a.ink = lv_color_hex(COIN_ADDRESS[addr_coin][1]); }   /* an address: its coin's, whichever was in front last */
+    if (back == key_hide) { a.bg = lv_color_hex(coin_adr(addr_coin, 0)); a.ink = lv_color_hex(coin_adr(addr_coin, 1)); }   /* an address: its coin's, whichever was in front last */
 #if ROOMY
     { uint32_t c[2]; if (rec_leads(back, c)) { a.bg = lv_color_hex(c[0]); a.ink = lv_color_hex(c[1]); } }
 #endif
     if (back == globe_back) { uint32_t b = gl.page[0], i = gl.page[1]; pal_put(MM_SEEN, &b, &i); a.bg = lv_color_hex(b); a.ink = lv_color_hex(i); }   /* My colors, whose own colour may be the one that is changing */
     if (back == screen_swap) { a.bg = lv_color_hex(PAL(0, 1)); a.ink = lv_color_hex(PAL(0, 0)); }   /* the wheel's page is always the base pair's dark one */
 #endif
-    if (alike(a.bg, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }
+    if (arc_hides(&a, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }
     return arc_said = a;
 }

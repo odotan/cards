@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.514 (2026-12-28)
+
+- **The update screen tells the time left in steps of 5 seconds**, where it was 10, on the big and the small Jonemo: about 25 seconds remaining, then 20, 15, 10 and 5. From a minute on it still says whole minutes. It counts down calmly and goes up again only when the download got slower by more than 11 seconds, as before (nv_time in esp32/main/ui.c). The screen belongs to the version that is already on Jonemo, so it shows from the update after this one.
+- **Invert colors turns every pair over, everywhere.** Each circle, page and arc keeps its own two colors and only changes them round: the pink circle with dark red words becomes dark red with pink words. Tapped at the top of Home in the web app, one circle took another color and one stayed as it was, since the arc under his smile was not turned with them (setLight in js/circle.js). The arc at the bottom now follows the same rule in every palette (arcPair, arc_hides in esp32/main/ui.c).
+- **A coin's colors turn over too**, on its circle, on its address and in the swap tray: orange with white becomes white with orange. They stayed as they were before. Only a page with a full-size code of a key or a payment stays dark on light both ways, for the camera that reads it.
+- **He also says "You can always swipe up from below to go back"**, once, right after "Tap my smile to go back" on the first screen that is opened (shared/guide.js swipe).
+
 ## v1.1.513 (2026-12-28)
 
 - **A name on two rows under Invert colors** keeps clear of its circle, in the languages where it is that long.

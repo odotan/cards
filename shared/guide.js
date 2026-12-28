@@ -20,7 +20,8 @@ window.SHARED_GUIDE = {
  "lines": {
   "home":     { "say": ["Hey there, tap", "a circle to start."], "look": ["circles", "circles"], "then": "circles" },
   "go_on":    { "say": ["Pick any circle", "to go on."], "look": ["circles", "you"], "then": "circles" },
-  "back":     { "say": ["Tap or swipe up here", "to go back."], "look": ["you", "back"], "then": "back", "stay": 3, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
+  "back":     { "say": ["Tap my smile", "to go back."], "look": ["you", "back"], "then": "back", "stay": 1.6, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
+  "swipe":    { "say": ["You can always swipe up", "from below to go back."], "look": ["back", "back"], "then": "back", "stay": 3, "once": "right after back, until he has said it once" },
   "pad":      { "say": ["Swipe down here", "to move around."], "look": ["back", "back"], "then": "back", "stay": 3, "arc": "Swipe here to move", "arc_s": 5, "once": "on the first screen whose bottom arc has the pad with the arrows, after everything else he says there, until he has said it once. In the web app he says nothing on such pages, so there arc stands in the arc itself for arc_s, in place of the page's name" },
   "create":   { "say": ["Pick where to", "make your words."], "look": ["circles", "you"], "then": "circles" },
   "on_puck":  { "say": ["Pick a way, then", "write it on paper."], "look": ["circles", "you"], "then": "circles" },

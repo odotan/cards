@@ -12,7 +12,7 @@ window.CIRCLE_WALLET = function (api) {
   const short = (a, n) => a.length > 2 * n + 1 ? a.slice(0, n) + '…' + a.slice(-n) : a;
 
   /* ---------- a coin's own pair, the rule of shared/styles.js coin_colours ---------- */
-  const coinPair = (id, tapped) => { const c = CC[id] || CC.btc; return tapped ? c.inverse : [c.fill, c.ink]; };   // tapped: as a tap turns it
+  const coinPair = (id, tapped) => { const c = CC[id] || CC.btc; return api.turned(tapped ? c.inverse : [c.fill, c.ink]); };   // tapped: as a tap turns it. Invert colors turns every one over
   /* ---------- pictures from the page's own line icons (the coins' logos and the buttons' icons), drawn on the circle ---------- */
   const art = {};
   function icon(svg) {
@@ -67,7 +67,7 @@ window.CIRCLE_WALLET = function (api) {
   const page = api.carousel.leaf(i => i >= 0 && i < many());   // the address under a finger
   const many = () => A() && A().kind() === 'key' ? 1 : 10000;   // a single pasted key has one address on each coin
   const there = d => now.i + d >= 0 && now.i + d < many(); // is there an address d further on?
-  const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => (CC[id] || CC.btc).address, pairNow = () => pairFor(now.coin);
+  const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => api.turned((CC[id] || CC.btc).address), pairNow = () => pairFor(now.coin);
   const line = () => { const l = shown(); return l.some(c => c.id === now.coin) ? l : coins().filter(c => c.id === now.coin || l.some(q => q.id === c.id)); };   // the coins on the carousel
   const hexMix = (a, b, t) => hex(hx(a).map((v, i) => v + (hx(b)[i] - v) * t));
   // between two coins: the two, and how far it is from the first to the second

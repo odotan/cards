@@ -123,8 +123,8 @@ static void swp_ball(const swp_pic *q, lv_layer_t *la, float x, float y, float r
 }
 static void swp_logo(const swp_pic *q, int c, float x, float y, float size, uint32_t ink) { const lv_image_dsc_t *const p = COIN_LOGO[c]; if ((int)p->header.stride == (int)p->header.w) swp_mask(q, p->data, p->header.w, p->header.h, x, y, LV_MIN(1.0f, size * LCD_F / p->header.h), ink, 1); }
 static void swp_coin(const swp_pic *q, lv_layer_t *la, float x, float y, float r, int coin, int step) {
-    if (!swp_seen(q, x, y, r)) return; const int c = swap_coin(coin); swp_ball(q, la, x, y, r, COIN_FILL[c]); if (r < .085f) { swp_logo(q, c, x, y, r * 1.2f, COIN_INK[c]); return; }
-    char b[12]; swap_amount(coin, step, 1, b, sizeof b); swp_logo(q, c, x, y - r * .27f, r * .86f, COIN_INK[c]); swp_word(q, b, x, y + r * .45f, r * .56f, r * 1.4f, COIN_INK[c], 1);
+    if (!swp_seen(q, x, y, r)) return; const int c = swap_coin(coin); swp_ball(q, la, x, y, r, coin_own(c, 0)); if (r < .085f) { swp_logo(q, c, x, y, r * 1.2f, coin_own(c, 1)); return; }
+    char b[12]; swap_amount(coin, step, 1, b, sizeof b); swp_logo(q, c, x, y - r * .27f, r * .86f, coin_own(c, 1)); swp_word(q, b, x, y + r * .45f, r * .56f, r * 1.4f, coin_own(c, 1), 1);
 }
 static void swp_person(const swp_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c, uint32_t ink, const char *name, const char *under, float much) {   /* much: how far their part has come in, under their name */
     if (!swp_seen(q, x, y, r)) return; swp_ball(q, la, x, y, r, c); if (r < STY_TRAY_NAME_LEAST) return; if (much < 1) swp_word(q, name, x, y + r * .03f, r * .74f, r * 1.6f, ink, 1 - much); if (much <= 0) return;

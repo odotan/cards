@@ -15,7 +15,7 @@
   const BASE = window.SHARED_COLORS || { default_base_blue: '#1C2840', default_base_light_blue: '#C8D3EA' };
   const DEFAULT_BASE = [BASE.default_base_light_blue || '#C8D3EA', BASE.default_base_blue || '#1C2840'], BASE_KEY = 'phraseToSeed.base';
   const curBase = () => { try { const q = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c))) return q; } catch (e) {} return DEFAULT_BASE.slice(); };
-  // Light mode (Settings > Dark mode): the two colors of every pair of the palette change places, here and in pal(); coins keep theirs
+  // Light mode (Settings > Dark mode): the two colors of every pair of the palette change places, here and in pal(), and so do a coin's own
   const FRAMED = window.top !== window && !/[?&]film=/.test(location.search);   // on another site's page: only the round screen is drawn, and that page shows around it
   let BACK_C, NAVY, day = false; const turned = q => day ? [q[1], q[0]] : q;
   function useBase(raw) {
@@ -272,7 +272,7 @@
   const alike = (a, b) => { const p = hx(a), q = hx(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < ARC.alike; };
   function arcPair(n) {   // the pair of the arc on the screen at this place in the stack
     const L = n === undefined ? stack.length - 1 : n, own = pairOf(tints[L]), a = n === undefined && onward(); if (a) return a.pair; if (L < 1) return [own[1], own[0]];
-    const to = pairOf(tints[L - 1 - (n === undefined && cur.backOver || 0)]); return ownPair(stack[L]) ? [own[1], own[0]] : alike(to[0], own[0]) ? [to[1], to[0]] : to;
+    const to = pairOf(tints[L - 1 - (n === undefined && cur.backOver || 0)]); return ownPair(stack[L]) ? [own[1], own[0]] : alike(to[0], own[0]) || alike(to[1], own[1]) ? [to[1], to[0]] : to;   // alike as it shows now, or once the colors are inverted
   }
   function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; t = tr(t); snug(t, 'word_px' in ARC ? ARC.word_px : 14, arcRoom(D / 2)); x.fillText(t, cx, y); x.globalAlpha = a0; }
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
@@ -352,7 +352,7 @@
   // Palettes screen and the ones under it kept the old palette's colours until they were opened again)
   const lookOf = (q, inv, ci) => { const c = inv ? [q[1], q[0]] : [q[0], q[1]]; if (ci !== undefined) { c.ci = ci; c.inv = inv; } return c; };
   function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
-  // A page with a full-size code is dark on light, in dark mode and out of it, as on the puck: a scanner may not read one the other way round. An address keeps its coin's own colors
+  // A page with a full-size code is dark on light, in dark mode and out of it, as on the puck: a scanner may not read one the other way round. An address has its coin's own colors
   const CODE_PAGES = new Set(['key', 'watchkey', 'payqr']);
   // The poem has two colors of its own, violet and its inverse (shared/styles.js poem.pair), as long as the palette is the app's
   const POEM_PAGES = new Set(['poem', 'hidpoem']), ownPair = name => PM.pair && POEM_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
@@ -378,7 +378,7 @@
     for (const b of balls) if (b.look && !b.back) b.pair = b.look() || undefined;
     const taken = c => used.some(u => looksSame(u, c));
     used.push(th ? (day ? th.ink : th.paper) : day ? BACK_C : NAVY);   // never the screen's own colour (Home is the base dark blue)
-    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[day && !b.icon ? 1 : 0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
+    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[day ? 1 : 0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
     /* A screen mixes the two looks, light and dark in turn, and it is always the same ones, so its colors never change by themselves: the biggest circle, the one to begin with,
        is a light one. The menus of shared/menu.js say it for each circle. From 1.1.481 to 1.1.493 all but the biggest were dark, and the pages they open too */
     const free = balls.filter(b => !(b.back || b.pair || b.dot || b.acts));   // a sign has no color of its own
@@ -406,7 +406,8 @@
   let turnPic = null, turnT = 0;
   function setLight(on) {
     if (on === day) return; if (cv && cv.width && !calm && visible()) { turnPic = canvas(); turnPic.width = cv.width; turnPic.height = cv.height; turnPic.getContext('2d').drawImage(cv, 0, 0); turnT = 0; }
-    day = on; putSet('light', on ? 1 : 0); useBase(curBase()); recolor();
+    day = on; putSet('light', on ? 1 : 0); useBase(curBase()); const over = c => Array.isArray(c) && c.ci === undefined ? [c[1], c[0]] : c;   // a pair that isn't one of the palette's, as a coin's or the one behind his smile, is turned over here; recolor sees to the others
+    tints = tints.map(over); lastPress = over(lastPress); for (const sv of saved) if (sv) { sv.tint = over(sv.tint); for (const b of sv.balls) b.pair = over(b.pair); } for (const b of balls) b.pair = over(b.pair); recolor();
     if (play) { play.day = lightPage(pairOf(tints[stack.length - 1])); play.ground = null; play.turn(play.day); }
   }
   function drawTurn() {   // over all of the window
@@ -508,7 +509,7 @@
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
-  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ arcBig: () => AW.big, many: () => MW,
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ turned: q => turned(q), arcBig: () => AW.big, many: () => MW,
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],
