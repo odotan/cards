@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.512 (2026-12-28)
+
+- **The install page's circles fit their words** in every language: a word that is too long for its circle is a little smaller, where it was cut off before.
+
 ## v1.1.511 (2026-12-28)
 
 - **The web app in eleven languages**, and its install page too: English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese and Japanese. It opens in the language of the browser. Settings > Language changes it, on the same carousel as everywhere; before there is a wallet, a small globe in the corner leads there too, for whoever can't read the circles. The pick is kept in that browser.

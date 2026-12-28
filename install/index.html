@@ -66,7 +66,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.511'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.512'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -113,6 +113,7 @@ function show(name, f = {}) { shown = Date.now();
   $('far').hidden = part === null; if (part !== null) { const p = Math.floor(part * 100); $('far').querySelector('i').style.width = p + '%'; $('far').querySelector('.far').textContent = p + '%'; $('far').firstElementChild.setAttribute('aria-valuenow', p); }
   const to = part === null ? [0, 0] : [(part * 18 - 9) * (LANG.rtl ? -1 : 1), 7]; for (const p of $('him').querySelectorAll('.work g path')) p.style.transform = `translate(${to[0]}px, ${to[1]}px)`;   /* he follows how far it is */
   if (!same || buttons.length) $('round').replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.textContent = b.label; e.onclick = b.go; if (b.second) e.className = 'second'; return e; }));
+  if (LANG.now !== 'en') for (const e of $('round').children) for (let px = parseFloat(getComputedStyle(e).fontSize), least = px * .6; e.scrollWidth > e.clientWidth && px > least; px--) e.style.fontSize = px - 1 + 'px';   // a longer word is a little smaller
   for (const s of document.querySelectorAll('.lang select')) s.disabled = part !== null || name === 'confirm';
   if (name === 'writing' && !awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); if (name !== 'writing' && awake) { awake.then(l => l && l.release()); awake = null; }
 }

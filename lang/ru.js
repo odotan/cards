@@ -312,7 +312,7 @@ LANG.words({
 "Its settings are where the new software goes, so putting it on would clear a wallet kept on it. Nothing was changed.": "Новая программа ляжет туда, где у него лежат настройки, и установка стёрла бы кошелёк, если он на нём есть. Ничего не изменилось.",
 "Open this in Chrome or Edge": "Открой это в Chrome или Edge",
 "On a computer. Phones, Safari and Firefox can’t reach something on a cable.": "На компьютере. Телефоны, Safari и Firefox не видят то, что подключено кабелем.",
-"Copy the address": "Скопировать адрес",
+"Copy the address": "Копия адреса",
 "Update your browser first": "Сначала обнови браузер",
 "This one can’t check that the software is ours yet. Nothing was changed.": "Этот пока не умеет проверить, что программа наша. Ничего не изменилось.",
 "Newest: {list}": "Самое новое: {list}",
