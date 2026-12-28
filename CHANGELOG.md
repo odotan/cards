@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.488 (2026-12-28)
+
+Round cheeks, and the avatar maker on the big Jonemo.
+
+- **Create a wallet and I have a wallet are his cheeks**: two smaller, rounder circles that stand nearly whole on the screen, below his eyes and beside his smile. So are Your wallet and Addresses with a wallet open. They look like this whatever size Edge circles was set to; the slider still makes them a little bigger or smaller.
+- **The big Jonemo has a new version**, 1.1.488, with Extras > Create avatar. It runs this app's own page, line for line: esp32/tools/js2cpp.mjs turns its script into a program for the device when a version is made. All of it is listed in esp32/CHANGELOG.md.
+
 ## v1.1.487 (2026-12-28)
 
 Switching wallets is a setting. In the web app.

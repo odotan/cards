@@ -5,7 +5,7 @@
    web app's. Lengths are in radii of the glass, from its middle, y down. Nothing has a fixed place: the ones that peek in from the edge come in first and roll along
    it, then the ones inside fall between them, always the same way, so a screen's circles always end in the same places. */
 #define CIRCLES_MAX 18
-typedef struct { float r, d, edge; float x, y; bool above; } circle_at;  /* edge: the weight of one that peeks in from the edge, 0 for one that lies inside: r and d are worked out from it. r: its radius; d: how far it peeks in from the edge, 0 for one that lies inside; x, y: its place, worked out here; above: it is the circle above this one, and shows as the arc at the top */
+typedef struct { float r, d, edge; float x, y; bool above; float own[3]; } circle_at;  /* own: one at the edge with a place of its own (shared/menu.js cheeks): its radius, at the size the slider starts with, and its middle; own[0] 0: it finds its place */  /* edge: the weight of one that peeks in from the edge, 0 for one that lies inside: r and d are worked out from it. r: its radius; d: how far it peeks in from the edge, 0 for one that lies inside; x, y: its place, worked out here; above: it is the circle above this one, and shows as the arc at the top */
 typedef struct { int n, steps, every; float *xy; const int16_t *ready; } circle_fall;   /* the way they fell: steps pictures of n places, worked out just now, or ready in the flash in 8192ths */
 static inline bool fall_there(const circle_fall *f) { return (f->xy || f->ready) && f->steps > 1; }
 static inline float fall_at(const circle_fall *f, int step, int k, int axis) { const int i = (step * f->n + k) * 2 + axis; return f->xy ? f->xy[i] : f->ready[i] / 8192.0f; }   /* axis: 0 across, 1 down */

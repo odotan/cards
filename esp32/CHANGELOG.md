@@ -3,6 +3,14 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.488 (2026-12-28)
+
+Create avatar, on the big Jonemo.
+
+- **Extras > Create avatar**: the same avatar maker as in the web app. Swipe up or down for a part of him (hair, eyes, clothes, shoes and more), sideways for another style, and tap Length, Size or Color to change it. At Moves he dances, jumps and spins. He is kept when you leave.
+- **It is the web app's own page**, from the same lines, turned into a program for the device when a version is made. What changes there changes here too.
+- **Round cheeks**: on the first screen Create a wallet and I have a wallet are two smaller, rounder circles below his eyes and beside his smile.
+
 ## v1.1.485 (2026-12-28)
 
 The big Jonemo has everything new from the web app.

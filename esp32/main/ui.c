@@ -63,6 +63,7 @@
 #include "recorder.h"
 #include "address.h"
 #include "film.h"
+#include "js/jspage.h"
 #include "him.h"
 #include "show.h"
 #include "boardver.h"
@@ -530,7 +531,7 @@ static void show(lv_obj_t *s) {
 
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
-typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; } menu_item;   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
+typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; const char *const *state; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool bulb, drops; float own[3]; } menu_item;   /* own: at the edge, but round and at a place of its own (shared/menu.js cheeks) */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
 static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
 static bool in_arc(const menu_item *it) { return row_is_back(it) || (it && it->arc == 1); }   /* it lies in the bottom arc, not among the circles: Back, or on Home Settings (shared/menu.js arc) */
 /* The bottom dome: the wide marble that rises from below at the foot of a screen. It holds a
@@ -2636,7 +2637,7 @@ static void film_words(void) {                              /* the names, once m
 }
 static void film_step(lv_timer_t *t);
 static void pull_arc(void);                                 /* the arc's screen, as a swipe on it opens it */
-static bool near_arc(lv_point_t p) { return hypotf(p.x - LCD_R, p.y - (arc_top + STY_ARC_R) * LCD_R) < (STY_ARC_R + STY_MAP_F_NEAR) * LCD_R; }   /* on the bottom arc, or just beside it */
+static bool near_arc(lv_point_t p) { return hypotf(p.x - LCD_R, p.y - LCD_R - (arc_top + STY_ARC_R) * LCD_R) < (STY_ARC_R + STY_MAP_F_NEAR) * LCD_R; }   /* on the bottom arc, or just beside it */
 static void film_press(lv_event_t *e) {                      /* a tap or a swipe up on the arc once the next screen is nearly there waits, and then counts; one before that doesn't, so that a double tap doesn't go two screens */
     static bool counts; static lv_point_t p0; lv_indev_t *in = lv_indev_active(); if (!in) return;
     lv_point_t p; lv_indev_get_point(in, &p); const lv_event_code_t c = lv_event_get_code(e);
@@ -3219,7 +3220,7 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
                     out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
                     if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].state = sc->items[i].state; out[n].on = does[j].on; out[n].asks = does[j].asks; out[n].bulb = sc->items[i].bulb; }
                     if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].says = sc->items[i].says; out[n].r = sc->items[i].r; }
-                    out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id;
+                    out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; if (sc->cheeks[0] > 0 && sc->items[i].edge > 0) { bool second = false; for (int q = 0; q < n; q++) second |= out[q].edge > 0; out[n].own[0] = sc->cheeks[0]; out[n].own[1] = second ? sc->cheeks[1] : -sc->cheeks[1]; out[n].own[2] = sc->cheeks[2]; }
                     n++;
                 }
                 break;
@@ -3382,7 +3383,7 @@ static int map_circles(const menu_item *items, int n, const float *r, float smal
     int m = 0; memset(c, 0, MM_MAX * sizeof *c);
     for (int i = 0; i < n; i++) {
         if (in_arc(&items[i])) continue;
-        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) c[m].edge = items[i].edge; else c[m].r = LV_MAX(r[i] * small, items[i].r ? items[i].r : LV_MAX(mm_least(&items[i]), items[i].icon ? 20 : 24)) / LCD_R; at[m++] = i;
+        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, items[i].r ? items[i].r : LV_MAX(mm_least(&items[i]), items[i].icon ? 20 : 24)) / LCD_R; at[m++] = i;
     }
     return m;
 }
@@ -5723,10 +5724,38 @@ static void screen_line(lv_event_t *e) {
     for (int i = 0; i < 3; i++) { ls.row[i] = lv_label_create(s); lv_obj_set_style_text_color(ls.row[i], LIGHT, 0); lv_obj_remove_flag(ls.row[i], LV_OBJ_FLAG_CLICKABLE); }
     game_popup(s); ls_start(); ls_show(true); ls.last = lv_tick_get(); ls.t = lv_timer_create(ls_tick, 8, NULL); show(s);
 }
+#if ROOMY
+/* ---------------- pages of the web app itself ----------------
+   Create avatar is js/circle-avatar.js, the same lines as in the web app (js/jspage.h). Here is only its place on the glass: its newest picture, the finger, and Back. */
+static struct { lv_obj_t *scr, *o; lv_timer_t *t; const uint16_t *pic; uint32_t since, saved; void (*back)(lv_event_t *); } jp;
+static void jp_draw(lv_event_t *e) {
+    lv_layer_t *const la = lv_event_get_layer(e); if (!jp.pic || la->color_format != LV_COLOR_FORMAT_RGB565) return; const lv_area_t *c = &la->_clip_area, *bf = &la->buf_area; const int stride = la->draw_buf->header.stride / 2, x1 = LV_MAX(c->x1, 0), x2 = LV_MIN(c->x2, 2 * LCD_R - 1);
+    if (x2 >= x1) for (int y = LV_MAX(c->y1, 0); y <= LV_MIN(c->y2, 2 * LCD_R - 1); y++) memcpy((uint16_t *)la->draw_buf->data + (y - bf->y1) * stride + x1 - bf->x1, jp.pic + y * 2 * LCD_R + x1, (x2 - x1 + 1) * 2);
+}
+static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
+static void jp_tick(lv_timer_t *t) {
+    if (display_sleeping()) return; if (jp_look()) lv_obj_invalidate(jp.o); if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
+    if (!jp.pic && lv_tick_elaps(jp.since) > 5000) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", jp.back); }
+}
+static void jp_finger(lv_event_t *e) {
+    const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
+    jspage_finger(c == LV_EVENT_PRESSED ? 0 : c == LV_EVENT_PRESSING ? 1 : 2, p.x, p.y);
+}
+static void jp_gone(lv_event_t *e) { if (lv_event_get_target(e) != jp.scr) return; lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
+static void jp_open(const char *file, const char *page, bool light, void (*back)(lv_event_t *)) {
+    swp_page(light); lv_obj_t *s = new_screen(); if (jp.scr) { lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
+    if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", back); return; }
+    jp.scr = s; jp.back = back; lv_obj_add_event_cb(s, jp_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_t *o = jp.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);   /* a swipe up from low down is Back all the same (low_ev) */
+    lv_obj_add_event_cb(o, jp_draw, LV_EVENT_DRAW_MAIN, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, jp_finger, when[i], NULL);
+    add_back(s, back); jp.since = jp.saved = lv_tick_get(); while (!jp_look() && lv_tick_elaps(jp.since) < 600) vTaskDelay(1); jp.t = lv_timer_create(jp_tick, 8, NULL); show(s);   /* its first picture is there before it comes in */
+}
+static void screen_avatar(lv_event_t *e) { jp_open("CIRCLE_AVATAR", "avatar", true, screen_set_extras); }
+#endif
 static void screen_set_extras(lv_event_t *e) {
     static const menu_do does[] = {
 #if ROOMY
-                                    { "recorder", screen_recorder, 0 },
+                                    { "avatar", screen_avatar, 0 }, { "recorder", screen_recorder, 0 },
 #endif
                                     { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "about", screen_about, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);

@@ -249,7 +249,7 @@ window.SHARED_MENU = {
  "screens": {
   "home": {
    "title": "Jonemo",
-   "floor": 0.34,
+   "cheeks": [0.32, 0.65, 0.36],
    "items": [
     {
      "id": "create",
@@ -296,7 +296,7 @@ window.SHARED_MENU = {
   },
   "home_open": {
    "title": "Jonemo",
-   "floor": 0.34,
+   "cheeks": [0.32, 0.65, 0.36],
    "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one",
    "items": [
     {
@@ -1493,6 +1493,7 @@ window.SHARED_MENU = {
      ],
      "r": 76,
      "on": [
+      "puck",
       "web"
      ],
      "about": "An avatar out of 19 parts, with moves"
