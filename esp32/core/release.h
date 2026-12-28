@@ -14,7 +14,7 @@
 #ifndef RELEASE_BOARD
 #define RELEASE_BOARD "big"                                 /* which Jonemo this is: in the name of its files and in what is signed, so that neither board takes the other's */
 #endif
-typedef struct { char version[24], file[64]; uint8_t sha[32], sig[64]; bool has_sig; } release_t;
+typedef struct { char version[24], file[64]; uint8_t sha[32], sig[64]; bool has_sig, no_sig; } release_t;   /* no_sig: none is there, or an empty one: it is still being signed */
 bool release_read(const char *json, release_t *r);          /* false: it isn't one, or a name in it is not what we give our files */
 long release_number(const char *version);                   /* "1.1.453" as one number that grows; 0 if it can't be read */
 bool release_newer(const char *version, const char *than);

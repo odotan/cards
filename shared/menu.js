@@ -118,13 +118,6 @@ window.SHARED_MENU = {
   "rule": "Every screen has Back in its bottom arc, one screen back. The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
    {
-    "id": "update",
-    "on": [
-     "puck"
-    ],
-    "why": "The screen of a new version: Not now is the way out, and so is a swipe up"
-   },
-   {
     "id": "home",
     "on": [
      "puck",
@@ -1258,7 +1251,7 @@ window.SHARED_MENU = {
   "update": {
    "title": "Update software",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "later": "Not now", "home": "Not now,\ngo Home", "skip": "Skip this\nversion", "take": "Update" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "of": "of", "mb": "MB", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel", "later": "Later", "skip": "Skip this version" },
    "items": [
     {
      "id": "update_mode",

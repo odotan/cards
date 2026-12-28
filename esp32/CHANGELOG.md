@@ -3,6 +3,12 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.495 (2026-12-28)
+
+- **The update screen**: the percent stands higher, with how much has come under it, like 1.2 of 3.2 MB. The bottom arc has his smile, and a swipe up asks before anything stops: Keep updating, Cancel, or Skip this version. The countdown waits meanwhile and the download goes on.
+- **A new version is only the newest once it is signed.** It waits in release/next-big.json until GitHub has signed it (tools/sign-release.mjs).
+- **One that isn't signed yet is no longer refused**: Jonemo says that it is almost ready and looks again by himself every minute, for a quarter of an hour at most, at the start too. A signature that isn't ours is refused as before.
+
 ## v1.1.494 (2026-12-28)
 
 The colors of 1.1.480 are back, as in the web app: they come from the same shared/menu.js and shared/styles.js.

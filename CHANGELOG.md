@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.495 (2026-12-28)
+
+The update screen of the big Jonemo, in full in esp32/CHANGELOG.md. The web app itself is as it was.
+
+- **A new version for a Jonemo is only shown once it is signed.** It waits in esp32/release/next-big.json, and the workflow that signs it makes it latest-big.json. Before, there was half a minute, and up to five with GitHub's cache, in which a Jonemo found it unsigned and refused it.
+
 ## v1.1.494 (2026-12-28)
 
 The colors of 1.1.480 are back.

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 2da160e9e751e4234e2dbc06d1d1530ebc0aa5fe262860d8bc7a17108aacd1ec */
+/* SHA-256 of shared/menu.js: 6b916624c96957b61ae679bc93bac014927437cb23d98694b5a4c4ae9b49bb42 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -36,7 +36,6 @@ static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "re
 static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, { 0.320f, 0.650f, 0.360f } }, { "wallet_name", "NAME", 0, NULL }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 10, MENU_I_settings }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "palettes", "COLORS", 2, MENU_I_palettes }, { "advanced", "Advanced", 8, MENU_I_advanced }, { "extras", "Extras", 12, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "edges", "Edge circles", 0, NULL }, { "sliders", "Sliders", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL }, { "shading", "Shading", 0, NULL } };
 #define MENU_SCREENS_N 21
 /* the screens without Back in the bottom arc and why: */
-/*   update: The screen of a new version: Not now is the way out, and so is a swipe up */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
 /*   splash: The opening: it goes on to Home by itself */
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
@@ -47,8 +46,8 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
 /*   ipod: The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too */
 /*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says */
-#define MENU_NO_BACK_N 11
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "update", "home", "splash", "screen_setup", "mic_setup", "clock_setup", "restarting", "game", "sing", "ipod", "line" };
+#define MENU_NO_BACK_N 10
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_GAME_POPUP "Long press to exit"
 #define MENU_EDGES_SIZE "Size"
 #define MENU_EDGES_GAP "Gap"
@@ -221,10 +220,20 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_LOADING "Downloading"
 #define MENU_UPD_LOADED "Downloaded"
 #define MENU_UPD_INSTALLS "Installing in"
-#define MENU_UPD_LATER "Not now"
-#define MENU_UPD_HOME "Not now,\ngo Home"
-#define MENU_UPD_SKIP "Skip this\nversion"
+#define MENU_UPD_OF "of"
+#define MENU_UPD_MB "MB"
+#define MENU_UPD_SOON "%s is almost ready"
+#define MENU_UPD_AGAIN "Jonemo looks again by himself in a minute"
 #define MENU_UPD_TAKE "Update"
+#define MENU_UPD_SWIPE "Swipe up to cancel"
+#define MENU_UPD_SWIPE_OFFER "Swipe up for Home"
+#define MENU_UPD_STOP "Cancel the update?"
+#define MENU_UPD_STOP_OFFER "Update later?"
+#define MENU_UPD_KEEP "Keep updating"
+#define MENU_UPD_NOW "Update now"
+#define MENU_UPD_CANCEL "Cancel"
+#define MENU_UPD_LATER "Later"
+#define MENU_UPD_SKIP "Skip this version"
 #define MENU_LINE_NEXT "Tap for another story"
 #define MENU_SING_HOW "Hum high to rise, low to sink"
 #define MENU_POD_MENU "MENU"

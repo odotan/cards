@@ -58,6 +58,5 @@ lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, l
     return o;
 }
 void sign_again(lv_obj_t *o, bool caps) { name_it(lv_obj_get_user_data(o), caps); lv_obj_invalidate(o); wake(o); }
-bool sign_near(lv_obj_t *o, lv_point_t p, int more) { lv_area_t a; lv_obj_get_coords(o, &a); return p.x >= a.x1 - more && p.x <= a.x2 + more && p.y >= a.y1 - more && p.y <= a.y2 + more; }
 void sign_face(lv_obj_t *o, const char *label, sign_icon icon) { sign_t *s = lv_obj_get_user_data(o); s->w.icon = icon; if (s->w.label != label) { s->w.label = label; name_it(s, s->w.caps); lv_obj_invalidate(o); } }
 int sign_choice(lv_obj_t *o, int32_t x) { const sign_t *s = lv_obj_get_user_data(o); lv_area_t a; lv_obj_get_coords(o, &a); return LV_CLAMP(0, (int)lrintf((x - a.x1 - s->x) / STY_PICK_STEP + (s->w.n - 1) / 2.0f), s->w.n - 1); }

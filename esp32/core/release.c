@@ -31,6 +31,7 @@ bool release_read(const char *json, release_t *r) {
     snprintf(name, sizeof name, "jonemo-" RELEASE_BOARD "-v%s.bin", r->version);   /* our files have one form of name, so no name can lead anywhere else */
     if (!word_of(json, "file", r->file, sizeof r->file) || strcmp(r->file, name)) return false;
     if (!word_of(json, "sha256", h, sizeof h) || !bytes_of(h, r->sha, 32)) return false;
+    const char *q = strstr(json, "\"sig\""); r->no_sig = !q; if (q) { q += 5; while (*q == ' ' || *q == ':') q++; r->no_sig = q[0] == '"' && q[1] == '"'; }
     r->has_sig = word_of(json, "sig", h, sizeof h) && bytes_of(h, r->sig, 64); return true;
 }
 int release_text(const release_t *r, char *out, size_t cap) {

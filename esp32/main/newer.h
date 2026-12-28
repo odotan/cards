@@ -2,7 +2,10 @@
 #include <stdbool.h>
 /* newer.c: looks for a new version of the software on GitHub, over the Wi-Fi at home, and loads it beside the one that runs. Only a version signed with our key
    (core/release.c) is loaded, and only one with a higher number. The puck changes over when newer_switch() is called; one that doesn't start is left again by itself. */
-typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADING, NEWER_READY, NEWER_FAILED } newer_state;
+typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADING, NEWER_READY, NEWER_FAILED, NEWER_SOON } newer_state;
+/* NEWER_SOON: a newer one is there and isn't signed yet. Look again in NEWER_AGAIN_MS, NEWER_AGAINS times at most */
+#define NEWER_AGAIN_MS 60000
+#define NEWER_AGAINS 15
 typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; } newer_t;
 const newer_t *newer(void);
 bool newer_busy(void);                                      /* it is on the network or writing now */
