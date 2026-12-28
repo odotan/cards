@@ -1,5 +1,5 @@
 /* guide_data.h - made by docs/guide/build/guide_data.mjs from the app's shared/guide.js. Do not edit by hand. */
-/* SHA-256 of shared/guide.js: 20abcfea8a689fa94524f625062bd17d0955ee48653d591232955f5f778a2471 */
+/* SHA-256 of shared/guide.js: d03277fb2aa2fd5789c0d5f3ac4dfd1a8a6465cd65350d97aeeb7f08e6dc4add */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -157,11 +157,13 @@ static const struct { const char *say[2]; uint16_t word, words, syl, syls, line2
 #define GD_HAND_AGAIN_MS 300
 #define GD_HAND_WORDS 100.0f, -55.0f, -6.0f
 #define GD_HAND_FACE 48.0f, -136.0f, -62.0f
-#define GD_HAND_HOME_SMILE 54.0f, 64.0f, 98.0f
+#define GD_HAND_HOME_SMILE 34.0f, 146.0f, 176.0f
+#define GD_HAND_HOME_SIGN 32.0f, 98.0f, 124.0f
 #define GD_HAND_MOVE 9.0f, 0.82f
 #define GD_HAND_GROW 14.0f, 0.7f
-#define GD_HAND_SMILE_Y 88.0f
-#define GD_HAND_SMILE_R 12.0f
+#define GD_HAND_SMILE_X 34.0f
+#define GD_HAND_SMILE_Y 152.0f
+#define GD_HAND_SMILE_R 16.0f
 #define GD_HOME_Y0 (-112.0f)
 #define GD_HOME_Y1 (-87.0f)
 #define GD_HAND_HOME_WORDS 118.0f, -128.0f, -72.0f

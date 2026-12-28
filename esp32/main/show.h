@@ -13,6 +13,7 @@ void show_hand(him_pic *p, float x, float y, float turn, int side, float U, floa
 void show_draw(him_pic *p, bool placed, float x, float y, float k);   /* him, his things and the marbles, without a page; placed: his middle there and so big, on his way in and out. Between him_begin and him_finish */
 void show_eye(float *x, float *y, float *e); void show_pose(him_pose *p);   /* where his eyes are now, and how */
 void show_glance(float x, float y); void show_nod(void); void show_sleep(bool on); void show_wake(bool slept, him_has face); bool show_waking(void);
+bool show_mouthless(void);   /* takes his mouth off him, for the screen that draws it itself on his way back; true: he had one */
 void show_day(bool on, bool now); int show_rounds(void);    /* rounds: shows played to the end */
 /* The light while it plays: LIGHT in js/circle-show.js, the same rules */
 typedef struct { float sleep_s, dim_s, off_s, sure_s, up, idle, dark, slept, left, wait, stay; int level, shows; bool kept, mine, offer, quiet, fresh, woken; } show_light;   /* level: 0 lit, 1 dimmed, 2 off, each at its own seconds, also in the middle of the show; up: how long the show has been on; kept: the lights stay on; mine: that was the person's tap, so it lasts until he wakes; dark: how long it has been off; slept: how long it was before the last touch in the dark;

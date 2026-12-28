@@ -102,7 +102,7 @@ static void FAST_CODE behind(const film_t *f, uint16_t *px, int l, int r, int y)
         const span q = across(c->x, c->y, R, l, r, y); for (int x = l; x <= LV_MIN(r, q.l - 1); x++) px[x] = f->space; for (int x = LV_MAX(l, q.r + 1); x <= r; x++) px[x] = f->space;
         if (q.l <= q.r) { for (int x = q.l; x <= q.r; x++) was[x] = f->space; card_row(c, px, q.l, q.r, y, false); soft_edge(&q, was, px, c->x, c->y, R, y); } else for (int x = l; x <= r; x++) px[x] = f->space;
     }
-    if (f->arc[0].px) ball_row(&f->arc[0], px, l, r, y, 32); piece_row(&f->smile[0], px, l, r, y);
+    if (f->arc[0].px) ball_row(&f->arc[0], px, l, r, y, 32);
     if (f->shadow <= 0) return;
     #define SHADOW 13
     const float Y = y + .5f - f->y, out = f->r + SHADOW, o2 = out * out - Y * Y; if (o2 <= 0) return; const float o = sqrtf(o2);
@@ -119,7 +119,7 @@ void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int
             if (f->back.px) card_row(&f->back, px, q.l, q.r, y, true);
             if (f->under) soft_edge(&q, was, px, f->x, f->y, f->r, y);
         }
-        if (f->arc[1].px) ball_row(&f->arc[1], px, x1, x2, y, (uint32_t)(f->arc_opa * 32 + .5f)); piece_row(&f->smile[1], px, x1, x2, y);
+        if (f->arc[1].px) ball_row(&f->arc[1], px, x1, x2, y, (uint32_t)(f->arc_opa * 32 + .5f));
     }
 }
 /* His eyes, the same as on Home (eye_lids in ui.c, shared/styles.js face and eyelids): two discs, the pupils where he looks, and one low lid each */

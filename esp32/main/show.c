@@ -283,7 +283,7 @@ ACT(a_wake_long) {
     B.nod.to = 9; see_level(70, 40); Y(.06f); LID_RIGHT(1.0f, .35f, .28f) Y(.16f); see_level(-90, 10); Y(.2f); LID_RIGHT(.35f, .8f, .14f)   /* one eye first, for a look round */
     if (can(P_MOUTH)) have(P_MOUTH, true); if (can(P_HAND)) have(P_HAND, true); put(&F.mw, .12f); put(&F.mo, 0); put(&F.mc, 0); lids(1); F.mw.to = .36f; F.mo.to = .4f; F.mc.to = 0; B.nod.to = -11;
     arms.on = arms.up = on(P_HAND); arms.t = tm;
-    Y(.3f); F.mw.to = .72f; F.mo.to = 1.02f; Y(.78f); F.mo.to = 0; F.mw.to = .16f; arms.up = false; arms.t = tm; B.nod.to = 0; B.nod.v += 210; Y(.4f); have(P_MOUTH, lent_mouth); arms_away();
+    Y(.3f); F.mw.to = .72f; F.mo.to = 1.02f; Y(.78f); F.mo.to = 0; F.mw.to = .16f; arms.up = false; arms.t = tm; B.nod.to = 0; B.nod.v += 210; Y(.4f); have(P_MOUTH, lent_mouth); if (lent_mouth) { F.mw.to = .95f; F.mc.to = .48f; } arms_away();
     lids(.55f); TIMES(4) { B.lean.v += EACH(3.1f, -3.4f, 3.2f, -2.6f); Y(.085f); } lids(0); F.pr.to = .34f; see_you(); Y(.22f); BLINK(1, .07f) F.pr.to = STY_FACE_PUPIL; Y(.12f);   /* he shakes it off */
     END;
 }
@@ -760,6 +760,7 @@ void show_nod(void) { B.nod.v += 170; blinkAt = tm; }
 void show_sleep(bool yes) { if (yes == asleep) return; asleep = yes; if (yes) { drop(); calm(); } else { lids(0); if (!home) beats = LV_MAX(beats, 1); } }
 void show_wake(bool slept, him_has face) { to_rest(); asleep = false; have(P_BROW, face.brow); have(P_MOUTH, face.mouth); have(P_LASH, face.lash); have(P_NOSE, face.nose); put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept; face: what the screen he wakes up on has him with */
 bool show_waking(void) { return waking; }
+bool show_mouthless(void) { const bool had = on(P_MOUTH); have(P_MOUTH, false); return had; }
 void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if (at_once) day = dayTo; }
 int show_rounds(void) { return rounds; }
 

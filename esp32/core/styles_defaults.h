@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ae474a4813f05ead30067fa8f58d39fae3261f2c97bb44d2c6eb53fcd98c5878 */
+/* SHA-256 of shared/styles.js: c501e0729e8d5d71348588f8818916211d2323018a150676b6bc513a620692e5 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -616,31 +616,25 @@
 #define STY_ASK_LIFT 24.0000f
 #define STY_ASK_SUN { 207.00f, 3.10f, 5.60f, 8.40f, 1.50f }
 /* his smile, main/ui.c smi */
-#define STY_SMILE_Y 0.5200f
-#define STY_SMILE_W 0.2700f
-#define STY_SMILE_DEEP 0.1300f
-#define STY_SMILE_LINE 0.0340f
 #define STY_SMILE_ARC_Y 0.9400f
 #define STY_SMILE_ARC_W 0.1650f
 #define STY_SMILE_ARC_DEEP 0.0800f
+#define STY_SMILE_LINE 0.0340f
 #define STY_SMILE_WIDER 0.1800f
 #define STY_SMILE_TALKS 0.1000f
-#define STY_SMILE_OPEN 0.0600f
+#define STY_SMILE_OPEN 0.0500f
 #define STY_SMILE_FOLLOW 0.4000f
-#define STY_SMILE_BELOW 0.6800f
 #define STY_SMILE_HOP 0.0500f
 #define STY_SMILE_HOP_S 0.2400f
-#define STY_SMILE_UNDER 1.0400f
-#define STY_SMILE_TAP 0.1400f
-#define STY_SMILE_DROP_S 0.6000f
-#define STY_SMILE_SWIPE_Y 0.7700f
-#define STY_SMILE_SWIPE_HIGH 0.1080f
-#define STY_SMILE_SWIPE_UP 0.0500f
+#define STY_SMILE_SWIPE_Y 0.6000f
+#define STY_SMILE_SWIPE_HIGH 0.0660f
+#define STY_SMILE_SWIPE_UP 0.0400f
 #define STY_SMILE_SWIPE_S 0.7500f
-#define STY_SMILE_TAKE { 9.0000f, 0.6200f }
+#define STY_SMILE_TAKE { 9.0000f, 0.8000f }
 /* the first screen after the opening, main/first.c */
-#define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f }, { 1150.0000f, 1550.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his smile */
-#define STY_FIRST_CIRCLES 1750
+#define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f }, { 1050.0000f, 1350.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his mouth */
+#define STY_FIRST_SLIDE 1650   /* and then it goes down to the arc */
+#define STY_FIRST_CIRCLES 1950
 #define STY_FIRST_MS 950
 #define STY_FIRST_GAP_MS 220
 /* every move from one screen to another: the circle that is left goes up and behind, and comes back from below as the bottom arc (main/film.c) */

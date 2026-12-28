@@ -19,7 +19,7 @@ typedef struct {
     lv_color_t top, low, to; float become;                  /* its ground, from its top to its foot, and the one colour it comes from or goes to: how far */
     film_ball ball[FILM_BALLS]; int balls;                  /* the later ones on top */
     film_word word[FILM_WORDS]; int words;
-    film_piece piece[3];                                    /* what stands with its name, the logo of the circle it comes out of, and Home's smile */
+    film_piece piece[3];                                    /* what stands with its name, and the logo of the circle it comes out of */
     const uint16_t *page; int dx, dy; float page_opa;       /* a page's contents, moved so far */
     dome_rim rim[2];                                        /* its rounded edges, k 0 for none */
     uint16_t tone[FILM_W][4]; uint32_t balls_on[FILM_W], words_on[FILM_W];   /* worked out by film_ready */
@@ -28,7 +28,7 @@ typedef struct { const uint16_t *px; float x, y, s, opa, dim; } film_card;      
 typedef struct {
     film_card old, back; film_screen fresh; float x, y, r;  /* back: the new screen as one picture, on the way back; x, y, r: the new screen's circle, on top of the old one */
     uint16_t space; float shadow; bool under;               /* what shows behind the two; the shadow round the circle on top, 0 to 1; under: something of the old one still shows */
-    film_ball arc[2]; float arc_opa; film_piece smile[2];   /* the bottom arc of the old screen, which goes, and of the new one, which comes over all; or his smile, on Home */
+    film_ball arc[2]; float arc_opa;   /* the bottom arc of the old screen, which goes, and of the new one, which comes over all */
 } film_t;
 void film_ready(film_t *f);                /* before a picture is drawn, once; then film_rows can draw parts of it on both cores */
 void film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* out: the pixel x1, y1; stride in pixels */

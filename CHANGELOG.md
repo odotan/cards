@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.506 (2026-12-28)
+
+- **Home smiles again, on the arc.** The bottom arc is back on Home with Jonemo's smile on it, so that the whole screen smiles. When Home opens, his mouth starts close under his eyes and slides down onto the arc as the arc comes up. It is one mouth all the way: its size, bend and line change little by little, and its color changes where it crosses onto the arc.
+- **The same on the way back from the screensaver**: his mouth of the show becomes the small one and slides down to its place.
+- **His finger points beside the smile**, so that the smile and the chevron above it stay in view.
+- A rule in the style sheet: an arc never comes without the smile (shared/styles.js bottom_arc). The same in the web app and on Jonemo.
+
 ## v1.1.505 (2026-12-28)
 
 - **Factory reset says it all in view.** Before anything is deleted, two or three short lines say what goes and what stays, and nothing speaks or folds over them. The circles there hold their whole names.
