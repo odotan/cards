@@ -235,7 +235,7 @@ static void pad_lift(lv_obj_t *o, int by) { if (aw.lifts_want < PAD_LIFTS) { aw.
 /* ---------------- from circle to circle ----------------
    Every screen is a circle, and a tapped one slides in and grows until it covers the whole glass; Back is where the
    circle you came from really is; the arcs come only once the new screen is all the way in. The numbers are
-   shared/styles.js map and arc; docs/circles-map-build.md says what he decided; circles.c works out where the circles stand, film.c draws the way. */
+   shared/styles.js map and arc; circles.c works out where the circles stand, film.c draws the way. */
 static int edge_size = SET_DEF_EDGE_SIZE, edge_gap = SET_DEF_EDGE_GAP, set_hand = SET_DEF_HAND;   /* Settings > Edge circles: 0 to 100, how big the circles are that peek in from the edge, and how far apart; Display > Held in: 1 in the left hand */
 static float ease_soft(float t) { t = LV_CLAMP(0.0f, t, 1.0f); return t * t * (3 - 2 * t); }
 
@@ -4221,7 +4221,7 @@ static uint32_t addr_pick = SET_DEF_COINS;
 static EXT_RAM_BSS_ATTR menu_item addr_items[AC_COUNT + 2];
 static bool coin_shown(int i) { return addr_pick >> i & 1; }
 static void key_warning(lv_event_t *e);
-/* An open coin (docs/coins-carousel-build.md): the code and the whole address straight on the coin's own colour, the coins on a carousel
+/* An open coin : the code and the whole address straight on the coin's own colour, the coins on a carousel
    at the top and its addresses on one at the bottom. The coins turn sideways, their colours going over into each other; the addresses turn sideways with their
    carousel, or up and down with a finger anywhere else on the page. Sizes: shared/styles.js addresses and address. */
 #define AP_W 312                                            /* a page: its code and its address, as wide as the widest row */

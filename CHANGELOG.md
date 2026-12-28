@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.486 (2026-12-28)
+
+Cheeks beside his smile. In the web app.
+
+- **On Home the two circles at the sides are his cheeks**: a little higher up and a little smaller, beside his eyes and his smile. So they are with a wallet open too. The sliders of Edge circles make them bigger or smaller as before, and a size you had picked stays.
+
 ## v1.1.485 (2026-12-28)
 
 The big Jonemo catches up with the web app, and jonemo.com/install counts.

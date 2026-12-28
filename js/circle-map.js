@@ -88,10 +88,10 @@
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
-  function lay(list, size, head, full, apart = 0, turned = false) {   // turned: left and right the other way round, for a left hand (Settings > Display > Held in); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+  function lay(list, size, head, full, apart = 0, turned = false, floor = 0) {   // turned: left and right the other way round, for a left hand (Settings > Display > Held in); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
    
-    if (turned) { const o = lay(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
-    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, stand = top ? [arc(), top] : [arc()], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
+    if (turned) { const o = lay(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, floor), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
+    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, rest = arc(), stand = top ? [rest, top] : [rest], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out; rest.y -= floor;   // floor (shared/menu.js): how much higher than the bottom arc the ones at the edge come to rest, on Home: his cheeks
     let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another
       rims = E.map(q => edge(q.edge, size * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
       if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;

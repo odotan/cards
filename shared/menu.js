@@ -249,6 +249,7 @@ window.SHARED_MENU = {
  "screens": {
   "home": {
    "title": "Jonemo",
+   "floor": 0.34,
    "items": [
     {
      "id": "create",
@@ -262,7 +263,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "edge": 1.14
+     "edge": 0.95
     },
     {
      "id": "have",
@@ -276,7 +277,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "edge": 1.14
+     "edge": 0.95
     },
     {
      "id": "settings",
@@ -295,6 +296,7 @@ window.SHARED_MENU = {
   },
   "home_open": {
    "title": "Jonemo",
+   "floor": 0.34,
    "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one",
    "items": [
     {
@@ -308,7 +310,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "edge": 1.1
+     "edge": 0.92
     },
     {
      "id": "addresses",
@@ -321,7 +323,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "edge": 1.14
+     "edge": 0.95
     },
     {
      "id": "settings",

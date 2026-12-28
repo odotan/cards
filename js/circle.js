@@ -1080,7 +1080,7 @@
       }
       return null;
     };
-    const out = MAP.lay(items, getSet('edge_size'), s.eyes ? him : words, (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1); list.forEach((q, i) => { if (q.side) out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - ST.side.peek + ST.side.r), y: 0, r: ST.side.r }; });   // one that has its place beside a page's own things, as the device's side circles
+    const out = MAP.lay(items, getSet('edge_size'), s.eyes ? him : words, (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, (MENU.screens[id] || {}).floor); list.forEach((q, i) => { if (q.side) out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - ST.side.peek + ST.side.r), y: 0, r: ST.side.r }; });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : words([]); out.key = key;
     out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [q.label], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); const n = q.note ? 13 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [q.note] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
     if (lays.size > 60) lays.delete(lays.keys().next().value); lays.set(key, out); return out;
