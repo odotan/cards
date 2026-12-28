@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.519 (2026-12-28)
+
+- **The words he says are as big as before.** In 1.1.518 of the web app they came out tiny.
+
 ## v1.1.518 (2026-12-28)
 
 No word lies on the shaded edge of its circle any more, on the web app and both devices.
