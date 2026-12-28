@@ -75,7 +75,7 @@ window.SHOW = (FACE, may, got) => {
     const e = Math.min(33, (ears() ? 173 : 167) / top, worn() ? (160 - TIE.h * TIE.unit) / chin : 166 / FACE.bottom(f)); B.e.to = e * zoom; B.eye.to = 0; B.neck.to = FACE.bottom(f) * e + CL.gap * e / 15; B.tie.to = chin * e;
   }
 
-  /* ---- juggling: the marbles fall as in the rest of the app (Interaction > Fall time: from the top of the circle to its bottom), and the height of a throw then
+  /* ---- juggling: the marbles fall as in the rest of the app (Simulator > Gravity: from the top of the circle to its bottom), and the height of a throw then
      says how long it flies and how fast his hands go. Three go from hand to hand over his head; with his hat on there is no room for that, so he keeps two
      going on either side. throwX, catchX: how far out a hand lets go and catches; y: how low; high: px a throw rises; hold: the share of the time a hand is full */
   const FALL = 720 / S.fall_s ** 2;   // px a second squared

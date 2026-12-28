@@ -29,7 +29,7 @@ window.CIRCLE_EXTRAS = function (api) {
   const out = () => ({ label: 'Back to ' + M.bottom_arc.pages.extras, act: leave });   // for a keyboard or a screen reader
 
   /* ---------- Game: marbles in a bowl ----------
-     Balls in the palette's colors fall at Interaction's Fall time and bounce by its Elasticity. A finger pushes them, a flick throws them; a tap on an empty spot adds one, a tap on a ball takes it away. */
+     Balls in the palette's colors fall at the pull set in the Simulator and bounce by its Bounce. A finger pushes them, a flick throws them; a tap on an empty spot adds one, a tap on a ball takes it away. */
   const G = ST.game; let gm = [], next = 0, rest = false, look = 0, E0 = NaN, was = 0; const push = { on: false, moved: false, x: 0, y: 0, px: 0, py: 0 };
   const wake = () => { rest = false; look = 0; };
   function color() {   // the palette's looks and their inverses in turn, but never the page's own

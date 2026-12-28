@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6a6b906f6aa846dc25f6f5acf44cef4f7b450f974603fed39759f487c2fd8231 */
+/* SHA-256 of shared/styles.js: 5188e008da41f1f2b18d7ef5416421ecfc05ca763c08ab4dbcfb6755a914c220 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -643,7 +643,7 @@
 #define STY_WHEEL_SPACE 0.4500f
 #define STY_WHEEL_ARC 0.6200f
 #define STY_WHEEL_ARC_OUT 0.3500f
-/* a slider on the round screen, and the page Edge circles that has two of them */
+/* a slider on the round screen, the circles at the edge, and the Simulator */
 #define STY_SLIDER_LINE 0.0300f
 #define STY_SLIDER_KNOB 0.0660f
 #define STY_SLIDER_KNOB_HELD 0.0900f
@@ -656,10 +656,28 @@
 #define STY_EDGES_SIZE { 0.3000f, 0.6500f }
 #define STY_EDGES_DEEP { 0.1700f, 0.5300f }
 #define STY_EDGES_GAP 0.1000f
-#define STY_EDGES_X 0.1500f
-#define STY_EDGES_Y 0.1000f
-#define STY_EDGES_LEN 0.5400f
-#define STY_EDGES_TITLE_Y -0.4500f
+#define STY_PULL_MOST 24.00f
+#define STY_PULL_GAP 0.1000f
+#define STY_PULL_FILL { 0.6000f, 1.4000f }
+#define STY_SIM_INSIDE 0.170f
+#define STY_SIM_TOSS_MS 650
+#define STY_SIM_RESET { 0.4900f, -0.5400f }
+#define STY_SIM_TITLE_Y -0.8300f
+#define STY_SIM_X -0.1300f
+#define STY_SIM_Y -0.4900f
+#define STY_SIM_LEN 0.7200f
+#define STY_SIM_REACH 0.0900f
+#define STY_SIM_NAME_Y -0.6500f
+#define STY_SIM_APART 0.9500f
+#define STY_SIM_DIM 0.7500f
+#define STY_SIM_PACE 12.0000f
+#define STY_SIM_DOTS_Y -0.3800f
+#define STY_SIM_DOT 0.0550f
+#define STY_SIM_DOT_R 0.0120f
+#define STY_SIM_CLEAR -0.3600f
+#define STY_SIM_TOSS 0.8000f
+#define STY_SIM_TOSS_LEAST 0.1200f
+#define STY_SIM_PUSH 2.2000f
 #define STY_SIGN_AT_WORDS { { -0.3600f, 0.5000f }, { 0.0000f, 0.5000f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
 #define STY_SIGN_AT_PLAY { 0.0000f, 0.4000f }
@@ -748,14 +766,6 @@
 #define STY_TEXT_EDGE 0.840f   /* no letter further out than this, in radii: the rounded edge begins at .85 */
 #define STY_TEXT_EVEN 0.220f
 #define STY_TEXT_MORE 2
-#define STY_DROPS_R 0.105f
-#define STY_DROPS_X 0.720f
-#define STY_DROPS_MOST 7
-#define STY_DROPS_GAP_MS 160
-#define STY_DROPS_FIRST_MS 450
-#define STY_DROPS_PUSH 1.600f
-#define STY_DROPS_INK 0.400f
-#define STY_DROPS_LEAVE_MS 250
 #define STY_SCROLL_ARROW_R 19
 #define STY_SCROLL_ARROW_UP 12
 #define STY_SCROLL_END_W 28

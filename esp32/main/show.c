@@ -159,7 +159,7 @@ PLACE(t_flutter) { turn(q->a * 3.9f * B.e.x, eyeY() + (.4f + .9f * sinf(tm * 17 
 PLACE(t_dance) { const bool up = tap % 2 == (q->a > 0 ? 0 : 1); turn(q->a * 5.1f * B.e.x, eyeY() + (q->b > 0 ? up ? -1.0f : 1.2f : up ? -.9f : 1.3f) * B.e.x, o); }   /* b: at the very end a little less */
 PLACE(t_startled) { o[0] = q->a * (ears() ? 4.4f : 3.8f) * B.e.x; o[1] = small(48, eyeY() + 1.5f * B.e.x); }
 
-/* ---------------- juggling: the marbles fall as in the rest of the app (Interaction > Fall time), and the height of a throw then says how long it flies and how fast his hands go ---------------- */
+/* ---------------- juggling: the marbles fall as in the rest of the app (Simulator > Gravity), and the height of a throw then says how long it flies and how fast his hands go ---------------- */
 static void swing(const jug_t *J, float s, float q, float o[2]) { const float k = q * q * (3 - 2 * q); o[0] = s * (J->catchX + (J->throwX - J->catchX) * k); o[1] = J->y + 24 * sinf(PI * small(1, q * 1.02f)) * (1 - .25f * q); }   /* from the catch it sinks, swings in and lifts to the throw */
 static float mod2(float v) { return v - 2 * floorf(v / 2); }
 static void jug(const hand *H, float o[2]) {                /* where hand H is now; empty, it goes back out */

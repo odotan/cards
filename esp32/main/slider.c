@@ -33,11 +33,12 @@ static void touch(lv_event_t *e) {
     if (!w->moved && c == LV_EVENT_RELEASED && lv_tick_elaps(w->t0) < 500) v = clamp(.5f + (w->s.up ? (a.y1 + a.y2 + 1) / 2.0f - w->p0.y : w->p0.x - (a.x1 + a.x2 + 1) / 2.0f) / w->len);
     w->s.set(w->s.ctx, v, true); says(w); go(o, w);
 }
+void slider_again(lv_obj_t *o) { own *w = lv_obj_get_user_data(o); if (w->held) return; says(w); go(o, w); }
 static lv_obj_t *word(lv_obj_t *parent, const char *t, lv_color_t ink, int x, int y) { lv_obj_t *l = lv_label_create(parent); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_width(l, 90); lv_obj_set_pos(l, x - 45, y - lv_font_get_line_height(&lv_font_montserrat_14) / 2); return l; }
 lv_obj_t *slider_make(lv_obj_t *parent, int x, int y, int len, const slider *s) {
     own *w = lv_malloc_zeroed(sizeof *w); if (!w) return NULL; w->s = *s; w->len = len; w->shown = clamp(s->get(s->ctx)); w->size = STY_SLIDER_KNOB;
     lv_obj_t *o = lv_obj_create(parent); lv_obj_remove_style_all(o); lv_obj_set_user_data(o, w); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);
-    const int along = len + 2 * PAD, W = s->up ? 2 * HALF : along, H = s->up ? along : 2 * HALF; lv_obj_set_size(o, W, H); lv_obj_set_pos(o, x - W / 2, y - H / 2);
+    const int half = s->reach > 0 ? (int)PX(s->reach) : HALF, along = len + 2 * PAD, W = s->up ? 2 * half : along, H = s->up ? along : 2 * half; lv_obj_set_size(o, W, H); lv_obj_set_pos(o, x - W / 2, y - H / 2);
     lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, w); static const lv_event_code_t when[5] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_DELETE }; for (int i = 0; i < 5; i++) lv_obj_add_event_cb(o, touch, when[i], w);
     if (s->label) word(parent, s->label, s->ink, x, s->up ? y - len / 2 - (int)PX(1.5f * STY_SLIDER_WORD_GAP) : y - (int)PX(STY_SLIDER_WORD_GAP));
     if (s->say && s->up) { w->say = word(parent, "", s->ink, x, y + len / 2 + (int)PX(1.45f * STY_SLIDER_WORD_GAP)); lv_obj_set_style_text_opa(w->say, 204, 0); says(w); }

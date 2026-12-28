@@ -1,22 +1,36 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 4f98422bd7aa3b25cbbbb010d7813c85ea145543e10bab38ea72b50d3083c63e */
+/* SHA-256 of shared/settings.js: fd1caf179eead8159bfea03a25614df70a9579fc17e2f639376a0f6681a22af6 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
 #define SET_DEF_GUIDE 1
 #define SET_DEF_VIEW_DOWN 0
+#define SET_LO_VIEW_DOWN -100
 #define SET_DEF_VIEW_SIZE 95
+#define SET_LO_VIEW_SIZE 10
 #define SET_DEF_LIGHT 0
 #define SET_DEF_DOME 3
 #define SET_DEF_SHADE_LIGHT 100
 #define SET_DEF_SHADE_DARK 100
 #define SET_DEF_SHADE_FADE 100
 #define SET_DEF_EDGE_SIZE 80
+#define SET_LO_EDGE_SIZE 0
 #define SET_DEF_SIGN_NOW 0
 #define SET_DEF_HAND 0
 #define SET_DEF_SHADE_CURVE 0
 #define SET_DEF_EDGE_GAP 0
+#define SET_LO_EDGE_GAP 0
+#define SET_DEF_EDGE_DEEP 80
+#define SET_LO_EDGE_DEEP 25
+#define SET_DEF_GAP 14
+#define SET_LO_GAP 0
+#define SET_DEF_SIZE 50
+#define SET_LO_SIZE 0
+#define SET_DEF_ATTRACT 0
+#define SET_LO_ATTRACT 0
+#define SET_DEF_REACH 30
+#define SET_LO_REACH 5
 #define SET_DEF_CIRCLE_SIZE 2
 #define SET_DEF_BROW 0
 #define SET_DEF_LASH 0

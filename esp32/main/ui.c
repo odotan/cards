@@ -251,7 +251,11 @@ static void pad_lift(lv_obj_t *o, int by) { if (aw.lifts_want < PAD_LIFTS) { aw.
    Every screen is a circle, and a tapped one slides in and grows until it covers the whole glass; Back is where the
    circle you came from really is; the arcs come only once the new screen is all the way in. The numbers are
    shared/styles.js map and arc; circles.c works out where the circles stand, film.c draws the way. */
-static int edge_size = SET_DEF_EDGE_SIZE, edge_gap = SET_DEF_EDGE_GAP, set_hand = SET_DEF_HAND;   /* Settings > Edge circles: 0 to 100, how big the circles are that peek in from the edge, and how far apart; Display > Held in: 1 in the left hand */
+static circles_set cs = CIRCLES_SET; static int set_size = SET_DEF_SIZE;   /* Extras > Advanced > Simulator and Left hand: how the circles of every screen lie; set_size: how big the ones inside are */
+static void sim_load(void);
+static int look_ease = 100;                                 /* set wider apart than there is room for on the screen up now, the circles stand closer there: so much of it */
+static void look_now(void) { circles_set w = cs; if (look_ease < 100) { w.gap = w.gap * look_ease / 100; w.edge_gap = w.edge_gap * look_ease / 100; } circles_look(&w); }
+static float look_fill(void) { static const float f[2] = STY_PULL_FILL; return set_size == SET_DEF_SIZE ? 1 : f[0] + (f[1] - f[0]) * set_size / 100; }
 static float ease_soft(float t) { t = LV_CLAMP(0.0f, t, 1.0f); return t * t * (3 - 2 * t); }
 
 /* The words of a circle or a screen: their breaks, letters and place, as big and as near the middle as the room allows. */
@@ -2978,8 +2982,8 @@ static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_
 static uint32_t mm_t_start, mm_t_last;
 /* A touch hits the brakes: moving marbles slow to a stop within a fraction of a second, where they are */
 static bool mm_brake;
-/* How the marbles move: shared/styles.js motion has the rule and the numbers, and the web app's step() does the same. Interaction
-   sets Inertia (how far a throw slides, 1 to 5), Fall time (from the top to the bottom, in hundredths of a second; Gravity is the same number seen as a pull) and Elasticity
+/* How the marbles move: shared/styles.js motion has the rule and the numbers, and the web app's step() does the same. The Simulator
+   sets Glide (how far a throw slides, 1 to 5), Gravity (kept as the time from the top to the bottom, in hundredths of a second) and Bounce
    (0 to 10 tenths of the height given back). */
 static int set_inertia = SET_DEF_INERTIA, set_fall = SET_DEF_FALL_TIME, set_elastic = SET_DEF_ELASTIC;
 static const float mm_drag[5] = SET_INERTIA_DRAG;
@@ -3089,6 +3093,11 @@ static void mm_play(lv_timer_t *t) {
     mm_tick(t); draw_now();
 }
 static bool mm_hurry; static float mm_e0 = NAN;
+static EXT_RAM_BSS_ATTR menu_item sim_items[8];                /* the Simulator's own circles */
+static void sim_ceiling(void) {                              /* its settings are a ceiling for them */
+    if (mm_items != sim_items) return; const float top = LCD_R * (1 + STY_SIM_CLEAR);
+    for (int i = 0; i < mm_n; i++) { mm_ball *b = &mm[i]; if (b->home || b->rim || b->held || b->out || !b->in || mm_gliding || b->y - b->r >= top || b->vy >= 0) continue; b->y = LV_MAX(b->y, top + b->r - 2); b->vy *= -.3f; }
+}
 static void mm_tick(lv_timer_t *t) {
     /* The same gravity from the moment a marble is let go until it lies still, by the clock. mm_hurry:
        finding out, unseen, where a new screen's marbles will rest; the pull is strong there, so that it takes no time. */
@@ -3107,7 +3116,7 @@ static void mm_tick(lv_timer_t *t) {
                 calm = busy || mm_hurry || age < set_s[0] * longer ? 0 : set_d[age < set_s[1] * longer ? 0 : 1],
                 roll = ever ? 1 : expf(-(mm_hurry ? 2 * STY_MO_REST_DRAG : mo_rest_drag(calm)) * dt), slide = ever ? 1 : expf(-mm_drag[il] * dt);
     for (int i = 0; i < mm_n; i++) mm[i].lay = false;
-    float energy = 0;
+    float energy = 0; const float gap = circles_gap() * LCD_R, reach = cs.reach / 100.0f * LCD_R; const bool pull = cs.attract > 0 && !mm_hurry;
     /* pinned: only while a finger's touch holds them still in the air (mm_brake); let go, they fall (mm_let_fall) */
     const int tun = mm_tunnel_at(); int eat = -1;
     if (mm_drop_word) {                                     /* the circle above, or in the arc the one below, comes nearer and says what a drop does */
@@ -3138,7 +3147,7 @@ static void mm_tick(lv_timer_t *t) {
                 b->x += (b->vx + gx * dt / 2) * dt; b->y += (b->vy + gy * dt / 2) * dt; b->vx += gx * dt; b->vy += gy * dt;
             }
             b->touch = false;
-            float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R * (1 - 1.5f * STY_MAP_GAP) - b->r;
+            float dx = b->x - LCD_R, dy = b->y - LCD_R, d = sqrtf(dx * dx + dy * dy), lim = LCD_R * (1 - 1.5f * circles_gap()) - b->r;
             if (d > lim && !b->home && !b->rim && !mm_gliding && !b->out && (b->in || b->y > LCD_R - 60)) {
                 float nx = dx / d, ny = dy / d, vn = b->vx * nx + b->vy * ny;
                 if (b->may_out && vn > STY_MO_BREAK_OUT * LCD_R && dy < STY_MO_OUT_BELOW * LCD_R) {   /* a throw flies on past the edge, and comes back */
@@ -3156,7 +3165,10 @@ static void mm_tick(lv_timer_t *t) {
         for (int i = 0; i < mm_n; i++) for (int j = i + 1; j < mm_n; j++) {
             mm_ball *a = &mm[i], *c = &mm[j]; if (a->t0 > mm_frame || c->t0 > mm_frame || a->out || c->out) continue;   /* one past the edge meets nobody, so nothing can keep it out */
             if (mm_drops && ((a->home && c->held) || (c->home && a->held))) continue;   /* one under the finger may lie over the arc it is dropped into */
-            float dx = c->x - a->x, dy = c->y - a->y, d2 = dx * dx + dy * dy, m = a->r + c->r + STY_MAP_GAP * LCD_R; if (mm_gliding || ((a->home || a->rim) && (c->home || c->rim))) continue;
+            float dx = c->x - a->x, dy = c->y - a->y, d2 = dx * dx + dy * dy, m = a->r + c->r + gap; if (mm_gliding || ((a->home || a->rim) && (c->home || c->rim))) continue;
+            if (pull && !a->home && !a->rim && !c->home && !c->rim && d2 < (m + reach) * (m + reach)) {   /* Attraction: they draw each other, the nearer the harder */
+                const float d = LV_MAX(sqrtf(d2), 1.0f), wa = c->r * c->r, wc = a->r * a->r, f = circles_drawn((d - m) / LCD_R) * LCD_R * dt / d / (wa + wc); if (!a->held && !a->pinned) { a->vx += dx * f * wa; a->vy += dy * f * wa; } if (!c->held && !c->pinned) { c->vx -= dx * f * wc; c->vy -= dy * f * wc; }
+            }
             if (d2 < m * m) {
                 if (tun >= 0 && ((i == tun && mm_flies(j)) || (j == tun && mm_flies(i)))) {   /* over the tunnel, not against it; thrown, it falls in */
                     int k = i == tun ? j : i; if (mm[k].thrown && mm_over(k, tun)) eat = k;
@@ -3178,6 +3190,7 @@ static void mm_tick(lv_timer_t *t) {
             }
         }
     }
+    sim_ceiling();
     for (int i = 0; i < mm_n; i++) {
         mm_ball *b = &mm[i];
         if (b->t0 > mm_frame || b->home) continue;
@@ -3200,7 +3213,7 @@ static void mm_tick(lv_timer_t *t) {
     bool holding = mm_drop_word && mm_hold > 0, lay = true;                       /* lay: every one rests on something; one in the air is never stopped */
     for (int i = 0; i < mm_n; i++) { holding |= mm[i].held || mm[i].thrown; if (!mm[i].home && !mm[i].rim && !mm[i].lay) lay = false; }
     if (ever) {
-        bool hold = mm_brake || mm_frame <= mm[mm_n - 1].t0 + 10; float ke = 0, pe = 0;
+        bool hold = pull || mm_brake || mm_frame <= mm[mm_n - 1].t0 + 10; float ke = 0, pe = 0;
         for (int i = 0; i < mm_n; i++) if (!mm[i].home && !mm[i].rim) { mm_ball *b = &mm[i]; float m = b->r * b->r / 2000; hold |= b->held || b->out || b->r_to > b->r; ke += m * (b->vx * b->vx + b->vy * b->vy) / 2; pe -= m * g * b->y; }
         float f = mo_keep(ke, pe, &mm_e0, hold); if (f != 1) for (int i = 0; i < mm_n; i++) { mm[i].vx *= f; mm[i].vy *= f; }
     }
@@ -3304,7 +3317,7 @@ static void mm_touch(lv_event_t *e) {
         }
         if (!mm_dragging && LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10) return;
         if (!mm_dragging) { mm_loose(); mm_dragging = true; mm_brake = false; for (int i = 0; i < mm_n; i++) mm[i].pinned = false; b->held = true; lv_obj_remove_state(o, LV_STATE_PRESSED); }
-        float lim = LCD_R * (1 - 1.5f * STY_MAP_GAP) - b->r, nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, dx = nx - LCD_R, dy = ny - LCD_R, d = sqrtf(dx * dx + dy * dy);
+        float lim = LCD_R * (1 - 1.5f * circles_gap()) - b->r, nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, dx = nx - LCD_R, dy = ny - LCD_R, d = sqrtf(dx * dx + dy * dy);
         if (d > lim) { nx = LCD_R + dx / d * lim; ny = LCD_R + dy / d * lim; }   /* kept on the screen */
         for (int i = 0; i < mm_n && !mm_drops; i++) if (mm[i].home) {   /* and above the bottom arc */
             float hx = nx - mm[i].x, hy = ny - mm[i].y, hd = sqrtf(hx * hx + hy * hy), hm = mm[i].r + b->r + 4;
@@ -3466,23 +3479,24 @@ static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s",
 static float mm_tight = 1;                                  /* how much smaller than usual the smallest may be, on a screen with more circles than fit (map_lay) */
 static int mm_least(const menu_item *it) {                  /* big enough for all of its name at 12 pt, and never tiny */
     if (it->icon) return 0; static EXT_RAM_BSS_ATTR struct { uint32_t of; int r; } had[64]; uint32_t h = 2166136261u ^ (uint32_t)(set_caps != 0); for (const char *p = it->label; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u; if (!h) h = 1;
-    typeof(had[0]) *const c = &had[h % 64]; if (c->of != h) { char up[64]; name_caps(up, sizeof up, it->label); c->r = (int)ceilf(name_in(NULL, up, &lv_font_montserrat_12, 0)); c->of = h; } return LV_MAX(c->r, (int)lrintf(STY_MAP_WORDS_LEAST * mm_tight * LCD_R));
+    typeof(had[0]) *const c = &had[h % 64]; if (c->of != h) { char up[64]; name_caps(up, sizeof up, it->label); c->r = (int)ceilf(name_in(NULL, up, &lv_font_montserrat_12, 0)); c->of = h; } return LV_MAX(c->r, (int)lrintf((it >= sim_items && it < sim_items + 8 ? MENU_SIM_LEAST : STY_MAP_WORDS_LEAST) * mm_tight * LV_MIN(1.0f, look_fill()) * LCD_R));
 }
 static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX];
 #ifndef MENU_SETTINGS_INSIDE_NOW
 #define MENU_SETTINGS_INSIDE_NOW MENU_SETTINGS_INSIDE
 #endif
-static float mm_share(const menu_item *items) { return items == set_items ? MENU_SETTINGS_INSIDE_NOW : STY_MAP_INSIDE; }   /* how much of the glass the ones inside take together; Settings is fuller (shared/menu.js inside) */
+static float mm_share(const menu_item *items) { return items == set_items ? MENU_SETTINGS_INSIDE_NOW : items == sim_items ? STY_SIM_INSIDE : STY_MAP_INSIDE; }   /* how much of the glass the ones inside take together; Settings is fuller (shared/menu.js inside) */
 static float map_open(const menu_item *items, int n);
 static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones that lie inside, by their place in the list, together their share of the glass */
     float area = 0; int prev = 999, m = n, j = 0; for (int i = 0; i < n; i++) m -= is_sign(&items[i]);   /* the signs have rows of their own, and the circles under them are all alike */
-    for (int i = 0; i < n; i++) if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items[i].r ? items[i].r : m < n ? 40 : MM_SIZE(m, j); area += r * r; j++; } j = 0;
+    for (int i = 0; i < n; i++) if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items == sim_items ? 60 - 5 * j : items[i].r ? items[i].r : m < n ? 40 : MM_SIZE(m, j); area += r * r; j++; } j = 0;
     const float open = area > 0 ? map_open(items, n) : 1, grow = LV_MAX(sqrtf(open), sqrtf(mm_share(items) * open * LCD_R * LCD_R / LV_MAX(1.0f, area)));   /* Never this full; room to move without jostling */
-    int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += (items[i].icon || items[i].drops) && !items[i].r;
+    const float fill = look_fill(); int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += (items[i].icon || items[i].drops) && !items[i].r;
     for (int i = 0; i < n; i++) {
-        if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R; if (items[i].icon) out[i] = LV_MAX(out[i], COIN_LEAST); coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
+        if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R * fill; if (items[i].icon) out[i] = LV_MAX(out[i], COIN_LEAST); coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (is_sign(&items[i]) || in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
-        int r = LV_MIN((int)lrintf((m < n ? 40 : MM_SIZE(m, j++)) * grow), STY_MARBLE_MAX_R);   /* None bigger than halfway between I have a wallet and the old Create a wallet */
+        if (items == sim_items) { out[i] = LV_MAX((int)lrintf(LV_MIN((60 - 5 * j) * sqrtf(mm_share(items) * open * LCD_R * LCD_R / area), STY_MARBLE_MAX_R) * fill), mm_least(&items[i])); j++; continue; }   /* the Simulator's are nearly alike, so that each setting shows on all of them */
+        int r = LV_MIN((int)lrintf((m < n ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)(STY_MARBLE_MAX_R * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
@@ -3556,7 +3570,7 @@ static int map_circles(const menu_item *items, int n, const float *r, float smal
     int m = 0; memset(c, 0, MM_MAX * sizeof *c);
     for (int i = 0; i < n; i++) {
         if (in_arc(&items[i]) || is_sign(&items[i])) continue;
-        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, LV_MAX(mm_least(&items[i]), items[i].r ? items[i].r * .85f : items[i].icon ? COIN_LEAST : 24)) / LCD_R; at[m++] = i;
+        if (items[i].arc) { c[m].r = STY_ARC_R; c[m].above = true; } else if (items[i].edge) { c[m].edge = items[i].edge; memcpy(c[m].own, items[i].own, sizeof c[m].own); } else c[m].r = LV_MAX(r[i] * small, LV_MAX(mm_least(&items[i]), items[i].r ? items[i].r * .85f : items[i].icon ? COIN_LEAST : items == sim_items ? 0 : 24 * LV_MIN(1.0f, look_fill()))) / LCD_R; at[m++] = i;
     }
     return m;
 }
@@ -3575,9 +3589,9 @@ static bool sign_fits(int n, const char *title, int signs, float low) {   /* do 
     for (int i = 0; i < n; i++) if (lay.r[i] > 0) { const float x = lay.x[i] / LCD_R - 1, y = lay.y[i] / LCD_R - 1, r = lay.r[i] / LCD_R; if (y - r <= low - .01f && y <= 1 && hypotf(LV_MAX(0.0f, fabsf(x) - wide), LV_MAX(0.0f, y - low)) <= r) return false; }
     return true;
 }
-static void map_lay(const menu_item *items, int n, const char *title, const char *foot, bool eyes) {
+static bool map_try(const menu_item *items, int n, const char *title, const char *foot, bool eyes) {
     float r[MM_MAX], low = 0; mm_tight = 1; const int signs = sign_rows(items, n, &low); mm_radii(items, n, r); float small = 1, had = -1;
-    for (int k = 0; k < 12; k++, small *= .95f) {
+    for (int k = 0; k < (set_size > SET_DEF_SIZE ? 20 : 12); k++, small *= .95f) {
         circle_at c[MM_MAX]; int at[MM_MAX]; int m; float sum; for (;;) { m = map_circles(items, n, r, small, c, at); sum = 0; for (int j = 0; j < m; j++) sum += c[j].r; if (sum != had || mm_tight < .5f) break; mm_tight *= .95f; }   /* none got smaller any more: then the smallest may be smaller too, down to what their names need */
         if (sum == had) break; had = sum; for (int i = 0; i < n; i++) lay.r[i] = 0;
         #ifdef MAP_TIME
@@ -3586,13 +3600,18 @@ static void map_lay(const menu_item *items, int n, const char *title, const char
         circles_settle(c, m, &lay.fall);
         for (int j = 0; j < m; j++) { lay.x[at[j]] = LCD_R + c[j].x * LCD_R; lay.y[at[j]] = LCD_R + c[j].y * LCD_R; lay.r[at[j]] = c[j].r * LCD_R; }
         bool all = true; for (int j = 0; j < m; j++) if (!(c[j].d > 0) && !c[j].above) all &= hypotf(c[j].x, c[j].y) + c[j].r < 1.02f;   /* one that found no way in would be missing */
-        if (all && (signs ? sign_fits(n, title, signs, low) : eyes ? eyes_fit(n) : head_fits(n, title, foot))) return;
+        if (items == sim_items) for (int j = 0; j < m; j++) all &= c[j].y - c[j].r > STY_SIM_CLEAR;   /* under its settings */
+        if (all && (signs ? sign_fits(n, title, signs, low) : eyes ? eyes_fit(n) : head_fits(n, title, foot))) return true;
     }
+    return false;
+}
+static void map_lay(const menu_item *items, int n, const char *title, const char *foot, bool eyes) {
+    for (look_ease = 100; ; look_ease /= 2) { look_now(); if (map_try(items, n, title, foot, eyes)) return; if (look_ease < 10 || (cs.gap <= SET_DEF_GAP && !cs.edge_gap)) break; }
     #ifdef MAP_FULL
     MAP_FULL(title);                                        /* no room for it all: the test wants none of these */
     #endif
     if (foot) { map_lay(items, n, title, NULL, eyes); return; }
-    if (title && !signs) { words_t *const t = &lay.head; snprintf(t->text, sizeof t->text, "%s", title); t->font = &lv_font_montserrat_16; words_size(t); t->x = LCD_R; t->y = LCD_R + STY_SIGNS_TITLE_Y * LCD_R; }   /* never another page's */
+    int signs = 0; for (int i = 0; i < n; i++) signs += is_sign(&items[i]); if (title && !signs) { words_t *const t = &lay.head; snprintf(t->text, sizeof t->text, "%s", title); t->font = &lv_font_montserrat_16; words_size(t); t->x = LCD_R; t->y = LCD_R + STY_SIGNS_TITLE_Y * LCD_R; }   /* never another page's */
 }
 /* A marble's words: its name. Again when that changes. */
 static void arc_name(lv_obj_t *l, const char *t, float nearer) {   /* the words on the circle above, in the middle of what shows of it; nearer: how much more of it does */
@@ -4737,7 +4756,7 @@ static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
     face_load(); { const int old = setting_int("circle_size", -1); if (old >= 0) { static const uint8_t was[3] = { 28, 52, 80 }; setting_save_int("edge_size", was[LV_MIN(old, 2)]); setting_erase("circle_size"); } }   /* Small, Medium and Large were before the sliders */
-    edge_size = LV_CLAMP(0, setting_int("edge_size", SET_DEF_EDGE_SIZE), 100); edge_gap = LV_CLAMP(0, setting_int("edge_gap", SET_DEF_EDGE_GAP), 100); set_hand = setting_int("hand", SET_DEF_HAND) != 0; sign_now = setting_int("sign_now", SET_DEF_SIGN_NOW) != 0; circles_look(edge_size, edge_gap, set_hand);
+    sim_load(); cs.turned = setting_int("hand", SET_DEF_HAND) != 0; sign_now = setting_int("sign_now", SET_DEF_SIGN_NOW) != 0; look_now();
      flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_curve = LV_CLAMP(0, setting_int("shade_curve", SET_DEF_SHADE_CURVE), 2); set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_can("dome") ? LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3) : 0; for (int i = 0; i < 3; i++) set_shade[i] = LV_CLAMP(0, setting_int(SHADE_KEY[i], set_shade[i]), SHADE_MOST); shade_on(); for (int i = 0; i < 3; i++) { static const char *const gone[3] = { "screen_edge", "coin_edge", "arc_edge" }; if (setting_int(gone[i], 0)) setting_erase(gone[i]); } set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
@@ -5164,7 +5183,7 @@ static void gm_tick(lv_timer_t *t) {
     uint32_t ms = lv_tick_elaps(gm_last); gm_last = lv_tick_get(); ms = LV_CLAMP(4, ms, 50);
     if (gm_rest) { gm_prev = gm_p; return; }
     const int subs = (int)LV_MAX(16, ms);                   /* as on the menus: a thousandth of a second a step, or less */
-    const bool ever = set_elastic >= 10;                    /* Interaction's Fall time and Elasticity, as on the menus */
+    const bool ever = set_elastic >= 10;                    /* the Simulator's Gravity and Bounce, as on the menus */
     const float g = mo_gravity(), e1 = mo_bounce(), dt = ms / 1000.0f / subs, slow = 2.5f * g * dt + sqrtf(2 * g * STY_MO_REST_HOP * LCD_R);   /* slower than this, a touch is a rest and does not bounce */
     const float roll = ever ? 1 : expf(-mo_rest_drag(0) * dt);
     for (int i = 0; i < gm_n; i++) gm[i].lay = false;
@@ -5687,7 +5706,7 @@ static void screen_set_extras(lv_event_t *e) {
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
 static void screen_set_saver(lv_event_t *e);
-static void screen_interaction(lv_event_t *e);
+static void screen_sim(lv_event_t *e);
 #if UPDATES
 static void upd_mode_pick(lv_event_t *e) { setting_save_int("upd_mode", menu_arg); }
 #if !UPDATER
@@ -5703,20 +5722,6 @@ static void screen_upd(lv_event_t *e) {
 }
 #endif
 #endif
-/* Settings > Edge circles: how big the circles are that peek in, and how far apart, two sliders. The circles round them are the ones they are for, and go along as they move */
-static float ed_get(void *k) { return (k ? edge_gap : edge_size) / 100.0f; }
-static void ed_set(void *k, float v, bool done) {
-    int *const it = k ? &edge_gap : &edge_size, to = (int)lrintf(100 * v); if (*it != to) { *it = to; circles_look(edge_size, edge_gap, set_hand); mm_now(); } if (done) setting_save_int(k ? "edge_gap" : "edge_size", to);
-}
-static void ed_say(void *k, float v, char *b, size_t n) { snprintf(b, n, "%d", (int)lrintf(100 * v)); }
-static void ed_none(lv_event_t *e) {}
-static void screen_edges(lv_event_t *e) {
-    static const char *const word[] = MENU_EDGES_DEMO; static const uint8_t look[] = { 1, 3, 4, 5 }; static EXT_RAM_BSS_ATTR menu_item it[MENU_EDGES_DEMO_N + 1]; int n = 0;
-    for (int i = 0; i < MENU_EDGES_DEMO_N; i++) it[n++] = (menu_item){ .label = word[i], .go = ed_none, .look = look[i & 3] + 1, .inv = i > 0, .here = true, .edge = 1 - .08f * i }; it[n++] = menu_back(screen_advanced);
-    lv_obj_t *s = new_screen(); mm_called = menu_title("edges"); marble_menu(s, NULL, it, n, NULL); lv_obj_t *t = text(s, menu_title("edges"), &lv_font_montserrat_20, 220); lv_obj_update_layout(t); lv_obj_align(t, LV_ALIGN_CENTER, 0, (int)(STY_EDGES_TITLE_Y * LCD_R));
-    static const char *const name[2] = { MENU_EDGES_SIZE, MENU_EDGES_GAP }; for (int k = 0; k < 2; k++) slider_make(s, LCD_R + (int)((k ? 1 : -1) * STY_EDGES_X * LCD_R), LCD_R + (int)(STY_EDGES_Y * LCD_R), (int)(STY_EDGES_LEN * LCD_R), &(slider){ name[k], ed_get, ed_set, ed_say, (void *)(intptr_t)k, true, LIGHT });
-    hv_none = s; show(s);
-}
 static bool light_on(void); static void light_flip(lv_event_t *e);
 static bool flat_on(void); static void flat_flip(lv_event_t *e);
 static const menu_do set_does[] = {                         /* Settings: what each marble in shared/menu.js does on the puck */
@@ -5750,8 +5755,8 @@ static void fps_toggle(lv_event_t *e) {
 static bool letters_on(void) { return set_caps != 0; }
 static void letters_flip(lv_event_t *e) { set_caps = !set_caps; setting_save_int("caps", set_caps); mm_again(); }
 static bool sign_now_on(void) { return sign_now != 0; } static void sign_now_flip(lv_event_t *e) { sign_now = !sign_now; setting_save_int("sign_now", sign_now); mm_again(); }   /* the icon of Invert colors */
-static bool hand_on(void) { return set_hand != 0; }           /* Held in: in the left hand every screen's circles stand the other way round, left and right */
-static void hand_flip(lv_event_t *e) { set_hand = !set_hand; setting_save_int("hand", set_hand); circles_look(edge_size, edge_gap, set_hand); mm_again(); }
+static bool hand_on(void) { return cs.turned != 0; }           /* Held in: in the left hand every screen's circles stand the other way round, left and right */
+static void hand_flip(lv_event_t *e) { cs.turned = !cs.turned; setting_save_int("hand", cs.turned); look_now(); mm_again(); }
 static bool flat_on(void) { return flat != 0; }
 static void flat_flip(lv_event_t *e) { flat = !flat; setting_save_int("flat", flat); page_face(mm_scr); shade_tree(mm_scr); dome_now(mm_scr); }
 static bool light_on(void) { return set_light != 0; }
@@ -5771,64 +5776,74 @@ static void light_flip(lv_event_t *e) { bulb_press(light_turns); }
 static int dome_at(void) { return flat ? -1 : set_dome; }
 static void dome_pick(lv_event_t *e) { set_dome = menu_arg; setting_save_int("dome", set_dome); shade_tree(mm_scr); dome_now(mm_scr); }
 static bool fps_on(void) { return fps_label != NULL; }
-static void say_fall(char *b, size_t n, int v) { snprintf(b, n, "%d.%02d", v / 100, v % 100); }
 static void say_pull(char *b, size_t n, int v) {            /* as the web app's pullText: 1 is the default */
     float g = 2500.0f / (v * v); int c = (int)lrintf(g * 100); if (g < 0.995f) snprintf(b, n, "0.%02d", c); else if (g < 9.95f) snprintf(b, n, "%d.%d", (int)lrintf(g * 10) / 10, (int)lrintf(g * 10) % 10); else snprintf(b, n, "%d", (int)lrintf(g));
 }
-static void say_tenths(char *b, size_t n, int v) { snprintf(b, n, "%d.%d", v / 10, v % 10); }
-/* ---------------- Settings > Interaction ----------------
-   The page of Screensaver with Fall time, Gravity, Elasticity and Inertia on it, and behind the numbers balls that fall as these say: "two balls drop, one on the left
-   and one on the right of the carousel", "every time you make a change, a new one drops", "every time you tap, anywhere.. another one drops from that spot". Gravity and Fall time turn the one
-   saved number, so they can't disagree. shared/styles.js drops; the web app's dropAt, dropSide, dropStep. */
-#define IN_FALL_LO 10
-#define IN_FALL_HI 160
-#define DROP_R (STY_DROPS_R * LCD_R)
-static struct { lv_obj_t *scr, *o[STY_DROPS_MOST], *wheel[4]; float x[STY_DROPS_MOST], y[STY_DROPS_MOST], vx[STY_DROPS_MOST], vy[STY_DROPS_MOST]; uint32_t t0, last, ms; int next, side, colour, first; bool still; lv_timer_t *t; } dr;
-static int in_of(int k, int i) { return k == MENU_INTER_FALL ? IN_FALL_LO + 5 * i : k == MENU_INTER_GRAVITY ? IN_FALL_HI - 5 * i : k == MENU_INTER_ELASTICITY ? i : i + 1; }
-static int in_at(int k) { return k == MENU_INTER_FALL ? (LV_CLAMP(IN_FALL_LO, set_fall, IN_FALL_HI) - IN_FALL_LO) / 5 : k == MENU_INTER_GRAVITY ? (IN_FALL_HI - LV_CLAMP(IN_FALL_LO, set_fall, IN_FALL_HI)) / 5 : k == MENU_INTER_ELASTICITY ? LV_CLAMP(0, set_elastic, 10) : LV_CLAMP(1, set_inertia, 5) - 1; }
-static void in_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { const int k = (int)(intptr_t)ctx, v = in_of(k, i); if (k == MENU_INTER_FALL) say_fall(b, n, v); else if (k == MENU_INTER_GRAVITY) say_pull(b, n, v); else if (k == MENU_INTER_ELASTICITY) say_tenths(b, n, v); else snprintf(b, n, "%d", v); }
-static void drop_at(float X, float Y, float vx) {            /* a ball lets go there; the oldest makes room */
-    const float dx = X - LCD_R, dy = Y - LCD_R, d = LV_MAX(1.0f, hypotf(dx, dy)), m = LV_MIN(1.0f, (LCD_R - DROP_R - 6) / d); const int k = dr.next; dr.next = (k + 1) % STY_DROPS_MOST;
-    const uint32_t page = lv_color_to_u32(NAVY) & 0xFFFFFF; uint32_t c; int tries = 0; do c = PAL(dr.colour++ % pal_n, 0); while (c == page && tries++ < pal_n);
-    lv_obj_t *o = dr.o[k]; if (!o) { o = dr.o[k] = lv_obj_create(dr.scr); lv_obj_remove_style_all(o); lv_obj_set_size(o, (int)(2 * DROP_R), (int)(2 * DROP_R)); lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_style_opa(o, (lv_opa_t)(255 * STY_DROPS_INK), 0); lv_obj_move_to_index(o, 0); }
-    lv_obj_set_style_bg_color(o, lv_color_mix(lv_color_hex(c), NAVY, (lv_opa_t)(255 * STY_DROPS_INK)), 0); lv_obj_set_style_opa(o, LV_OPA_COVER, 0);   /* mixed with the page and not see-through: the glass draws it as fast as any marble */
-    dr.x[k] = LCD_R + dx * m; dr.y[k] = LCD_R + dy * m; dr.vx[k] = vx; dr.vy[k] = 0; dr.still = false; lv_obj_set_pos(o, (int)lrintf(dr.x[k] - DROP_R), (int)lrintf(dr.y[k] - DROP_R));
+/* ---------------- Extras > Advanced > Simulator ----------------
+   Every setting of how the circles move and lie, tried on the circles of its own page: one at a time over them, a swipe on its name brings the next, and Defaults sets all of them back. What
+   changes how they fly tosses them up, the rest puts them where they lie now. js/circle-sim.js, with the sizes in shared/styles.js sim. */
+static struct { const char *key; int *at; int def, lo, hi, steps; char toss; } SIMS[MENU_SIM_N] = {   /* lo, hi: what it is at either end of its slider; toss: 1 up, 2 sideways too */
+    [MENU_SIM_GRAVITY] = { "fall_time", &set_fall, SET_DEF_FALL_TIME, 160, 10, 30, 1 }, [MENU_SIM_BOUNCE] = { "elastic", &set_elastic, SET_DEF_ELASTIC, 0, 10, 10, 1 }, [MENU_SIM_GLIDE] = { "inertia", &set_inertia, SET_DEF_INERTIA, 1, 5, 4, 2 },
+    [MENU_SIM_ATTRACT] = { "attract", &cs.attract, SET_DEF_ATTRACT, 0, 100, 100, 1 }, [MENU_SIM_REACH] = { "reach", &cs.reach, SET_DEF_REACH, SET_LO_REACH, 100, 100 - SET_LO_REACH, 1 }, [MENU_SIM_GAP] = { "gap", &cs.gap, SET_DEF_GAP, 0, 100, 100, 0 }, [MENU_SIM_SIZE] = { "size", &set_size, SET_DEF_SIZE, 0, 100, 100, 0 },
+    [MENU_SIM_EDGE_SIZE] = { "edge_size", &cs.size, SET_DEF_EDGE_SIZE, 0, 100, 100, 0 }, [MENU_SIM_EDGE_DEEP] = { "edge_deep", &cs.deep, SET_DEF_EDGE_DEEP, SET_LO_EDGE_DEEP, 100, 100 - SET_LO_EDGE_DEEP, 0 }, [MENU_SIM_EDGE_GAP] = { "edge_gap", &cs.edge_gap, SET_DEF_EDGE_GAP, 0, 100, 100, 0 } };
+static void sim_load(void) { for (int i = 0; i < MENU_SIM_N; i++) { const int a = LV_MIN(SIMS[i].lo, SIMS[i].hi), b = LV_MAX(SIMS[i].lo, SIMS[i].hi); *SIMS[i].at = LV_CLAMP(a, setting_int(SIMS[i].key, SIMS[i].def), b); } }
+static struct { lv_obj_t *scr, *names, *dots, *slide; lv_timer_t *t; int at, due; float seen, by; lv_point_t p0; uint32_t tossed, last; bool held; } sim;   /* seen: which one stands there now, on its way to at; by: as far as a finger has moved it */
+static void sim_text(int k, char *b, size_t n) { const int v = *SIMS[k].at; if (k == MENU_SIM_GRAVITY) say_pull(b, n, v); else snprintf(b, n, "%d", k == MENU_SIM_BOUNCE ? 10 * v : v); }
+static void sim_done(int k) { if (SIMS[k].toss) sim.due = SIMS[k].toss; else { look_now(); mm_now(); } }
+static float sim_get(void *x) { return (*SIMS[sim.at].at - SIMS[sim.at].lo) / (float)(SIMS[sim.at].hi - SIMS[sim.at].lo); }
+static void sim_set(void *x, float v, bool done) {
+    const int k = sim.at, to = SIMS[k].lo + (int)lrintf(v * SIMS[k].steps) * (SIMS[k].hi - SIMS[k].lo) / SIMS[k].steps;
+    if (*SIMS[k].at != to) { *SIMS[k].at = to; if (SIMS[k].toss) look_now(); sim_done(k); lv_obj_invalidate(sim.names); } if (done) setting_save_int(SIMS[k].key, to);
 }
-static void drop_side(bool push) {
-    if (dr.last && lv_tick_elaps(dr.last) < STY_DROPS_GAP_MS) return;
-    dr.last = lv_tick_get(); dr.side = dr.side == 1 ? -1 : 1; const float X = STY_DROPS_X * LCD_R, h = LCD_R * (1 - STY_DROPS_R) - 6; drop_at(LCD_R - dr.side * X, LCD_R - sqrtf(LV_MAX(0.0f, h * h - X * X)), push ? dr.side * STY_DROPS_PUSH * LCD_R * (.4f + .3f * set_inertia) : 0);
+static void sim_toss(void) {                                 /* all of them up, as high as there is room under the settings; for Glide sideways too, from the side with the most room */
+    if (!sim.due || mm_dragging || fm.on || lv_tick_elaps(sim.tossed) < STY_SIM_TOSS_MS) return; const bool side = sim.due == 2; sim.due = 0; sim.tossed = lv_tick_get(); mm_loose(); mm_brake = false; const float g = mo_gravity();
+    for (int i = 0; i < mm_n; i++) { mm_ball *b = &mm[i]; if (b->home || b->rim) continue; const float up = LV_MAX(STY_SIM_TOSS_LEAST * LCD_R, (b->y - b->r - LCD_R * (1 + STY_SIM_CLEAR)) * STY_SIM_TOSS), x = b->x / LCD_R - 1;
+        b->pinned = b->thrown = b->out = b->touch = false; b->in = true; b->vy = -sqrtf(2 * g * up); b->vx = (side ? x < 0 ? 1 : -1 : -.4f * x) * STY_SIM_PUSH * LCD_R; }
+    mm_wake();
 }
-static void in_turned(void *ctx, int i, bool done) {
-    const int k = (int)(intptr_t)ctx, v = in_of(k, i); int *const at = k == MENU_INTER_ELASTICITY ? &set_elastic : k == MENU_INTER_INERTIA ? &set_inertia : &set_fall; const bool new_ = *at != v; *at = v;
-    if (new_) { if (k == MENU_INTER_FALL || k == MENU_INTER_GRAVITY) carousel_set(dr.wheel[k == MENU_INTER_FALL ? MENU_INTER_GRAVITY : MENU_INTER_FALL], in_at(k == MENU_INTER_FALL ? MENU_INTER_GRAVITY : MENU_INTER_FALL)); drop_side(k == MENU_INTER_INERTIA); }
-    if (done) setting_save_int(k == MENU_INTER_ELASTICITY ? "elastic" : k == MENU_INTER_INERTIA ? "inertia" : "fall_time", v);
+static void sim_tick(lv_timer_t *t) {
+    const float dt = LV_MIN(lv_tick_elaps(sim.last), 60u) / 1000.0f; sim.last = lv_tick_get(); if (lv_screen_active() != sim.scr) return; sim_toss();
+    if (sim.seen != sim.at && !sim.held) { sim.seen += (sim.at - sim.seen) * LV_MIN(1.0f, dt * STY_SIM_PACE); if (fabsf(sim.at - sim.seen) < .004f) sim.seen = sim.at; lv_obj_invalidate(sim.names); }
 }
-static void drop_tick(lv_timer_t *t) {
-    if (!dr.scr || lv_screen_active() != dr.scr || fm.on) { dr.ms = dr.t0 = lv_tick_get(); return; }
-    if (dr.first < 2 && lv_tick_elaps(dr.t0) >= (dr.first ? STY_DROPS_FIRST_MS : 0)) { dr.first++; dr.t0 = lv_tick_get(); dr.last = 0; drop_side(false); }
-    const uint32_t ms = LV_CLAMP(1, lv_tick_elaps(dr.ms), 50); dr.ms = lv_tick_get(); if (dr.still) return;
-    const float g = mo_gravity(), e = mo_bounce(), dt = .002f, R = LCD_R - DROP_R - 2, arc_y = DOME_TOP + DOME_R, near = DOME_R + DROP_R + 1, hop = sqrtf(2 * g * STY_MO_REST_HOP * LCD_R) + 2.5f * g * dt; const int n = (int)(ms + 1) / 2;
-    for (int q = 0; q < n; q++) for (int i = 0; i < STY_DROPS_MOST; i++) if (dr.o[i]) {
-        dr.vy[i] += g * dt; dr.x[i] += dr.vx[i] * dt; dr.y[i] += dr.vy[i] * dt; dr.vx[i] *= 1 - .25f * dt;
-        for (int w = 0; w < 2; w++) {                       /* the edge of the glass, and the arc they come to lie on */
-            const float dx = dr.x[i] - LCD_R, dy = dr.y[i] - (w ? arc_y : LCD_R), d = LV_MAX(.01f, hypotf(dx, dy)); if (w ? d >= near : d <= R) continue;
-            const float ux = dx / d * (w ? -1 : 1), uy = dy / d * (w ? -1 : 1), v = dr.vx[i] * ux + dr.vy[i] * uy; dr.x[i] = LCD_R + dx / d * (w ? near : R); dr.y[i] = (w ? arc_y : LCD_R) + dy / d * (w ? near : R);
-            if (v > 0) { const float b = v < hop && set_elastic < 10 ? 1 : 1 + e; dr.vx[i] -= b * v * ux; dr.vy[i] -= b * v * uy; dr.vx[i] *= .999f; }
-        }
-        for (int j = 0; j < i; j++) if (dr.o[j]) {          /* each other */
-            const float dx = dr.x[i] - dr.x[j], dy = dr.y[i] - dr.y[j], d = LV_MAX(.01f, hypotf(dx, dy)); if (d >= 2 * DROP_R) continue;
-            const float ux = dx / d, uy = dy / d, in = (2 * DROP_R - d) / 2, v = (dr.vx[i] - dr.vx[j]) * ux + (dr.vy[i] - dr.vy[j]) * uy; dr.x[i] += ux * in; dr.y[i] += uy * in; dr.x[j] -= ux * in; dr.y[j] -= uy * in;
-            if (v < 0) { const float b = (-v < hop ? 1 : 1 + e) * v / 2; dr.vx[i] -= b * ux; dr.vy[i] -= b * uy; dr.vx[j] += b * ux; dr.vy[j] += b * uy; }
-        }
+static void sim_names(lv_event_t *e) {
+    lv_obj_t *o = lv_event_get_target(e); lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(o, &a); const float off = sim.seen + sim.by; const lv_font_t *f = &lv_font_montserrat_16; const int h = lv_font_get_line_height(f), y = (a.y1 + a.y2 + 1) / 2 - h / 2;
+    for (int i = 0; i < MENU_SIM_N; i++) {
+        const float d = i - off, ink = (1 - fabsf(d) * STY_SIM_DIM) * (fabsf(d) < .5f ? 1 : .8f); if (fabsf(d) >= 1.3f || ink <= .02f) continue; char b[40], v[12]; sim_text(i, v, sizeof v); snprintf(b, sizeof b, fabsf(d) < .5f ? "%s  %s" : "%s", MENU_SIM_NAMES[i], v);
+        lv_draw_label_dsc_t q; lv_draw_label_dsc_init(&q); q.font = f; q.color = LIGHT; q.opa = (lv_opa_t)(255 * LV_MIN(1.0f, ink)); q.align = LV_TEXT_ALIGN_CENTER; q.text = b; q.text_local = 1; q.flag = LV_TEXT_FLAG_EXPAND;
+        const int x = (int)lrintf(LCD_R + (STY_SIM_X + d * STY_SIM_APART) * LCD_R); const lv_area_t at = { x - 90, y, x + 90, y + h }; lv_draw_label(l, &q, &at);
     }
-    bool moves = dr.first < 2; for (int i = 0; i < STY_DROPS_MOST; i++) if (dr.o[i]) { const int X = (int)lrintf(dr.x[i] - DROP_R), Y = (int)lrintf(dr.y[i] - DROP_R); if (X != lv_obj_get_x_aligned(dr.o[i]) || Y != lv_obj_get_y_aligned(dr.o[i])) { lv_obj_set_pos(dr.o[i], X, Y); moves = true; } moves |= fabsf(dr.vx[i]) + fabsf(dr.vy[i]) > 12; }
-    static int calm; calm = moves ? 0 : calm + 1; dr.still = calm > 20;
 }
-static void drop_tap(lv_event_t *e) {                        /* a tap anywhere, on a number too */
-    lv_point_t p; lv_indev_t *in = lv_indev_active(); if (!in || !dr.scr || lv_screen_active() != dr.scr || fm.on) return;
-    lv_indev_get_point(in, &p); if (hypotf(p.x - LCD_R, p.y - (DOME_TOP + DOME_R)) > DOME_R) drop_at(p.x, p.y, 0);
+static void sim_dots(lv_event_t *e) {                        /* which of them it is */
+    lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const float r = LV_MAX(1.8f, STY_SIM_DOT_R * LCD_R), y = (a.y1 + a.y2) / 2.0f; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = LIGHT;
+    for (int i = 0; i < MENU_SIM_N; i++) { const float x = LCD_R + (STY_SIM_X + (i - (MENU_SIM_N - 1) / 2.0f) * STY_SIM_DOT) * LCD_R; d.bg_opa = i == sim.at ? LV_OPA_COVER : 90; const lv_area_t b = { (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r), (int)lrintf(y + r) }; lv_draw_rect(l, &d, &b); }
 }
-static void drop_gone(lv_event_t *e) { if (dr.t) lv_timer_delete(dr.t); memset(&dr, 0, sizeof dr); }
+static void sim_turn(lv_event_t *e) {                        /* a finger on the name: a swipe brings the next, a tap beside it too */
+    const lv_event_code_t c = lv_event_get_code(e); lv_indev_t *in = lv_indev_active(); if (!in) return; lv_point_t p; lv_indev_get_point(in, &p);
+    if (c == LV_EVENT_PRESSED) { sim.held = true; sim.p0 = p; sim.by = 0; return; } if (!sim.held) return;
+    if (c == LV_EVENT_PRESSING) { const float by = (sim.p0.x - p.x) / (STY_SIM_APART * LCD_R); if (by != sim.by) { sim.by = by; lv_obj_invalidate(sim.names); } return; }
+    sim.held = false; const float by = sim.by, side = sim.p0.x / LCD_R - 1 - STY_SIM_X; sim.seen += by; sim.by = 0; const int was = sim.at;
+    if (c == LV_EVENT_RELEASED) sim.at = LV_CLAMP(0, fabsf(by) < .06f ? sim.at + (fabsf(side) < STY_SIM_APART * .5f ? 0 : side < 0 ? -1 : 1) : (int)lrintf(sim.at + by + (by < 0 ? -.3f : .3f)), MENU_SIM_N - 1);
+    if (sim.at != was) { slider_again(sim.slide); lv_obj_invalidate(sim.dots); }
+}
+static void sim_reset(lv_event_t *e) {
+    click_play(); int toss = 0; for (int i = 0; i < MENU_SIM_N; i++) { if (*SIMS[i].at != SIMS[i].def) toss |= SIMS[i].toss; *SIMS[i].at = SIMS[i].def; setting_save_int(SIMS[i].key, SIMS[i].def); }
+    look_now(); mm_now(); if (toss) sim.due = 1; slider_again(sim.slide); lv_obj_invalidate(sim.names);
+}
+static void sim_gone(lv_event_t *e) { if (lv_event_get_target(e) != sim.scr) return; if (sim.t) lv_timer_delete(sim.t); memset(&sim, 0, sizeof sim); }
+static void sim_none(lv_event_t *e) {}
+static lv_obj_t *sim_band(lv_obj_t *s, float x0, float x1, float y0, float y1, lv_event_cb_t draw) {
+    lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_set_pos(o, (int)lrintf(LCD_R * (1 + x0)), (int)lrintf(LCD_R * (1 + y0))); lv_obj_set_size(o, (int)lrintf(LCD_R * (x1 - x0)), (int)lrintf(LCD_R * (y1 - y0))); lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); return o;
+}
+static void screen_sim(lv_event_t *e) {
+    static const char *const word[] = MENU_SIM_DEMO; static const uint8_t look[] = { 1, 3, 4, 5, 6, 2 }; int n = 0; for (int i = 0; i < 6; i++) sim_items[n++] = (menu_item){ .label = word[i], .go = sim_none, .look = look[i] + 1, .inv = i % 2 > 0, .here = true, .edge = i < 4 ? 0 : .9f }; sim_items[n++] = menu_back(screen_advanced);
+    lv_obj_t *s = new_screen(); mm_called = menu_title("sim"); marble_menu(s, NULL, sim_items, n, NULL); if (sim.t) lv_timer_delete(sim.t); memset(&sim, 0, sizeof sim); sim.scr = s; sim.last = sim.tossed = lv_tick_get(); lv_obj_add_event_cb(s, sim_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_t *t = text(s, menu_title("sim"), &lv_font_montserrat_14, 160); lv_obj_update_layout(t); lv_obj_align(t, LV_ALIGN_CENTER, 0, (int)(STY_SIM_TITLE_Y * LCD_R));
+    static const float at[2] = STY_SIM_RESET; act_sign(s, MENU_SIM_RESET, SIGN_AGAIN, sim_reset, LCD_R * (1 + at[0]), LCD_R * (1 + at[1]) - 6, .8f);
+    sim.dots = sim_band(s, STY_SIM_X - .3f, STY_SIM_X + .3f, STY_SIM_DOTS_Y - .02f, STY_SIM_DOTS_Y + .02f, sim_dots); sim.names = sim_band(s, -.72f, at[0] - .19f, STY_SIM_NAME_Y - .1f, (STY_SIM_NAME_Y + STY_SIM_Y) / 2 + .01f, sim_names);
+    lv_obj_add_flag(sim.names, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(sim.names, sim_turn, when[i], NULL);
+    sim.slide = slider_make(s, (int)lrintf(LCD_R * (1 + STY_SIM_X)), (int)lrintf(LCD_R * (1 + STY_SIM_Y)), (int)(STY_SIM_LEN * LCD_R), &(slider){ .get = sim_get, .set = sim_set, .ink = LIGHT, .reach = STY_SIM_REACH });
+    sim.t = lv_timer_create(sim_tick, 16, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); show(s);
+}
 /* ---------------- the clock ----------------
    The page of Screensaver: a row each for the month, the day, the hour and the minute. What is turned to is the time at once. A screen that needs the right time opens it with clock_ask(), where to go on afterwards. */
 static struct { lv_obj_t *wheel[4], *utc; lv_timer_t *t; void (*next)(void); } ck;
@@ -5900,17 +5915,9 @@ static void screen_face(lv_event_t *e) {
 }
 /* What is there to try things out, and nobody needs: Extras > Advanced */
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "hand", hand_flip, 0, hand_on }, { "sign_now", sign_now_flip, 0, sign_now_on }, { "screensaver", screen_set_saver, 0 }, { "circle_size", screen_edges, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "interaction", screen_interaction, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "hand", hand_flip, 0, hand_on }, { "sign_now", sign_now_flip, 0, sign_now_on }, { "screensaver", screen_set_saver, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1); for (int i = 0; flat && i < n; i++) if (it[i].go == screen_shading) { memmove(it + i, it + i + 1, (n - i - 1) * sizeof *it); n--; }   /* nothing to shade with Flat look */
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
-}
-/* Beside Fall time */
-static void screen_interaction(lv_event_t *e) {
-    lv_obj_t *s = new_screen(); menu_heading(s, menu_title("interaction"), MENU_TITLE_Y); if (dr.t) lv_timer_delete(dr.t);
-    memset(&dr, 0, sizeof dr); dr.scr = s; dr.ms = dr.t0 = lv_tick_get(); lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(s, drop_tap, LV_EVENT_SHORT_CLICKED, NULL); lv_obj_add_event_cb(s, drop_gone, LV_EVENT_DELETE, NULL);
-    for (int i = 0; i < 4; i++) { const int most = i == MENU_INTER_ELASTICITY ? 11 : i == MENU_INTER_INERTIA ? 5 : (IN_FALL_HI - IN_FALL_LO) / 5 + 1;
-        dr.wheel[i] = wheel_row(s, i, MENU_INTER_WORDS[i], i == MENU_INTER_FALL ? "seconds" : NULL, &(carousel){ .n = most, .item = in_item, .turned = in_turned, .ctx = (void *)(intptr_t)i, .ink = LIGHT }, in_at(i)); lv_obj_add_event_cb(dr.wheel[i], drop_tap, LV_EVENT_SHORT_CLICKED, NULL); }
-    add_back(s, screen_advanced); dr.t = lv_timer_create(drop_tick, 16, NULL); show_here(s, screen_interaction); show(s);
 }
 /* ---------------- delete the seed, erase the card, factory reset ---------------- */
 /* Each one says what goes and what that means, then needs the button held for 3 seconds while a ring fills
@@ -7507,7 +7514,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { upd_home, NEWER_ON ? PAGE_UPDATE : PAGE_SETTINGS }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
 #endif
 #if !UPDATER
-        { angle_done, PAGE_SETTINGS }, { screen_interaction, PAGE_INTERACTION },
+        { angle_done, PAGE_SETTINGS },
         { myc_done, PAGE_PALETTES }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },

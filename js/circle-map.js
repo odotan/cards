@@ -7,7 +7,12 @@
   const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
   // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Extras > Advanced > Edge circles, 0 to 100
-  const ES = window.SHARED_STYLES.edges, edge = (mul, size) => { const v = size / 100; return { r: lerp(...ES.size, v) * mul, d: Math.max(M.least, lerp(...ES.deep, v) * mul) }; };
+  const ES = window.SHARED_STYLES.edges, PL = window.SHARED_STYLES.pull, edge = (mul, size, deep = size) => ({ r: lerp(...ES.size, size / 100) * mul, d: Math.max(M.least, lerp(...ES.deep, deep / 100) * mul) });
+  /* What Extras > Advanced > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come */
+  const LOOK = { gap: F.gap, pull: 0, reach: .3, fill: 1, deep: 80 };
+  const look = v => { const [a, b] = PL.fill; LOOK.gap = PL.gap * v.gap / 100; LOOK.pull = PL.most * v.attract / 100; LOOK.reach = v.reach / 100; LOOK.fill = v.size === 50 ? 1 : lerp(a, b, v.size / 100); LOOK.deep = v.edge_deep; };
+  // how fast two of them, apart from surface to surface, speed towards each other: each gets the share the other weighs
+  const drawn = apart => apart >= LOOK.reach ? 0 : LOOK.pull * (1 - Math.max(0, apart) / LOOK.reach);
   // Back's arc: always at the bottom, and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });
   // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
@@ -22,7 +27,7 @@
 
   // ---------- they fall ----------
   function settle(list, fixed, apart = 0) {   // list: { r, d }; answers the places of all of them, step after step
-    if (!list.length) return [[]]; const G = 4 / F.time ** 2, H = 1 / F.steps, g = F.gap + apart; let left = 0, right = 0;
+    if (!list.length) return [[]]; const G = 4 / F.time ** 2, H = 1 / F.steps, g = LOOK.gap + apart; let left = 0, right = 0;
     const stands = (x, y, r) => fixed.some(c => Math.hypot(x - c.x, y - c.y) < r + c.r + g * 2);
     const enter = (sd, m, r) => { let a = F.enter; while (a < 2.2 && [m, (m + 1 + r) / 2, 1.04 + r].some(q => stands(Math.sin(sd * a) * q, -Math.cos(a) * q, r))) a += .04; return a; };   // left or right of the top, further round if something stands there
     const all = list.map((s, i) => {
@@ -40,6 +45,9 @@
       if (next && gone > .55 && !clear(next)) { const free = next.other.find(clear); if (free) { Object.assign(next, free); const i = all.indexOf(next); path.forEach(q => { q[i] = [next.x, next.y]; }); } }   // its side is taken: it comes in on the other, or nearer the top
       if (next && gone >= F.apart && clear(next)) { next.at = t; on.push(next); }
       const late = t > 1.3;   // from here three times the pull and enough drag to come to rest without swinging
+      if (LOOK.pull) for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+        const a = on[i], b = on[j]; if (a.d || b.d || !a.inside || !b.inside) continue; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1e-6, f = drawn(L - a.r - b.r - g) * H * (late ? 3 : 1) / L / (a.r ** 2 + b.r ** 2), wa = b.r ** 2, wb = a.r ** 2; a.vx += dx * f * wa; a.vy += dy * f * wa; b.vx -= dx * f * wb; b.vy -= dy * f * wb;
+      }
       for (const o of on) { o.vy += G * H * (late ? 3 : 1); const f = Math.exp(-(late ? 12 : t - o.at > F.calm_at ? F.calm[1] : F.calm[0]) * H); o.vx *= f; o.vy *= f; o.x += o.vx * H; o.y += o.vy * H; }
       for (let it = 0; it < F.rounds; it++) {
         for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
@@ -88,24 +96,27 @@
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get, need: and where there is no room for them all, down to what its name takes; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
-  function lay(list, size, head, full, apart = 0, turned = false, cheeks = null) {   // turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+  function lay(list, size, head, full, apart = 0, ...more) {   // set wider apart than there is room for on this screen, they stand closer here: gap says how far apart, for how they move too
+    const wide = LOOK.gap; let out; for (let f = 1; ; f /= 2) { LOOK.gap = wide * f; out = layAt(list, size, head, full, apart * f, ...more); out.gap = LOOK.gap; if (out.fits || f < .1 || (wide <= F.gap && !apart)) break; } LOOK.gap = wide; return out;
+  }
+  function layAt(list, size, head, full, apart = 0, turned = false, cheeks = null) {   // turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
    
-    if (turned) { const o = lay(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, cheeks), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
-    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), top = list.some(q => q.above) ? above() : null, rest = arc(), stand = top ? [rest, top] : [rest], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
+    if (turned) { const o = layAt(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, cheeks), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
+    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = arc(), stand = top ? [rest, top] : [rest], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
     let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another
-      rims = E.map(q => edge(q.edge, size * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
+      rims = E.map(q => edge(q.edge, size * (1 - .04 * n), LOOK.deep * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
       if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;
     }
     if (cheeks) rims.forEach((q, i) => { const [r, x, y] = cheeks; q.r = r * Math.max(.85, lerp(...ES.size, size / 100) / lerp(...ES.size, .8)); q.x = i ? x : -x; q.y = y; q.d = 1 + q.r - Math.hypot(x, y); });   // cheeks (shared/menu.js): Home's two, round and at a place of their own, below his eyes and beside his smile
     let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
     const grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
-    for (let n = 0, small = 1, tight = 1, had = -1; n < (full ? 24 : 14); n++, small *= .95) {
-      const sizes = () => I.map(q => ({ r: q.own ? q.r : Math.max(q.need || 0, (q.least || 0) * (q.need ? tight : 1), Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
+    for (let n = 0, small = 1, tight = 1, had = -1; n < (full ? 24 : 14) + (F1 > 1 ? 8 : 0); n++, small *= .95) {
+      const sizes = () => I.map(q => ({ r: q.own ? q.r : Math.max(q.need || 0, (q.least || 0) * (q.need ? tight : 1) * Math.min(1, F1), Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * F1 * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
       had = sum(ins); const path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
       const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, arc()]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
-      if (h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
+      if (out.fits = h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, breaks, edge, arc, above, line, settle, within, inside, room, lay, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, above, line, settle, within, inside, room, lay, LINE, HIGH, soft, lerp };
 })();

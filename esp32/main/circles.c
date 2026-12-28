@@ -20,8 +20,10 @@ static SemaphoreHandle_t one;                               /* one at a time wor
 #define TAKE()
 #define GIVE()
 #endif
-static float GAP = STY_MAP_GAP;                             /* between two circles: more for the ones at the edge where Settings > Edge circles says so */
-static float look_size = SET_DEF_EDGE_SIZE / 100.0f, look_gap = SET_DEF_EDGE_GAP / 100.0f; static bool look_turned = SET_DEF_HAND;
+static float GAP = STY_MAP_GAP;                             /* between two circles: more for the ones at the edge where the Simulator says so */
+static circles_set look = CIRCLES_SET;
+float circles_gap(void) { return look.gap == SET_DEF_GAP ? STY_MAP_GAP : STY_PULL_GAP * look.gap / 100; }
+float circles_drawn(float apart) { const float far = look.reach / 100.0f; return !look.attract || apart >= far ? 0 : STY_PULL_MOST * look.attract / 100 * (1 - (apart > 0 ? apart : 0) / far); }
 /* The small chip has no part for numbers with a point, so there each step is worked out a little coarser, and the way they fell isn't kept: what
    isn't ready() below is there at once. */
 #define STEPS (ROOMY ? STY_MAP_STEPS : STY_MAP_STEPS / 2)
@@ -33,7 +35,7 @@ static inline float len(float x, float y) { return sqrtf(x * x + y * y); }   /* 
 static float lerp(float a, float b, float t) { return a + (b - a) * t; }
 static float soft(float t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 static const float SIZE[2] = STY_EDGES_SIZE, DEEP[2] = STY_EDGES_DEEP;
-static void edge(circle_at *c, float size) { c->r = lerp(SIZE[0], SIZE[1], size) * c->edge; c->d = fmaxf(STY_MAP_LEAST, lerp(DEEP[0], DEEP[1], size) * c->edge); }
+static void edge(circle_at *c, float size, float deep) { c->r = lerp(SIZE[0], SIZE[1], size) * c->edge; c->d = fmaxf(STY_MAP_LEAST, lerp(DEEP[0], DEEP[1], deep) * c->edge); }
 
 static bool stands(const fixed *s, int ns, float x, float y, float r) { for (int i = 0; i < ns; i++) if (len(x - s[i].x, y - s[i].y) < r + s[i].r + GAP * 2) return true; return false; }
 static float enter(const fixed *s, int ns, float sd, float m, float r) {   /* left or right of the top, further round if the arc or an edge circle stands there */
@@ -72,6 +74,10 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
             if (gone >= STY_MAP_APART && CLEAR(w)) { next->at = last = t; on[no++] = next; }
         }
         const bool late = t > 1.3f;                         /* from here three times the pull and enough drag to come to rest without swinging */
+        if (look.attract) for (int i = 0; i < no; i++) for (int j = i + 1; j < no; j++) {
+            ball *a = on[i], *o = on[j]; if (a->d > 0 || o->d > 0 || !a->inside || !o->inside) continue; const float dx = o->x - a->x, dy = o->y - a->y, L = fmaxf(len(dx, dy), 1e-6f), wa = o->r * o->r, wb = a->r * a->r, q = circles_drawn(L - a->r - o->r - GAP) * H * (late ? 3 : 1) / L / (wa + wb);
+            a->vx += dx * q * wa; a->vy += dy * q * wa; o->vx -= dx * q * wb; o->vy -= dy * q * wb;
+        }
         for (int i = 0; i < no; i++) { ball *o = on[i]; o->vy += G * H * (late ? 3 : 1); const float q = calm[late ? 2 : t - o->at > STY_MAP_CALM_AT]; o->vx *= q; o->vy *= q; o->x += o->vx * H; o->y += o->vy * H; }
         /* which can touch in this step at all: the others need no look in every round */
         uint8_t pa[CIRCLES_MAX * (CIRCLES_MAX - 1) / 2][2], sa[CIRCLES_MAX * (CIRCLES_MAX + 1)][2]; int np = 0, nq = 0;
@@ -112,16 +118,16 @@ static int rims(circle_at *c, int n, fixed *s) {
 #else
     enum { SEEN = 6 };
 #endif
-     static EXT_RAM_BSS_ATTR struct { int n; float size, gap; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
+     static EXT_RAM_BSS_ATTR struct { int n; circles_set look; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
     int ns = 1; s[0] = (fixed){ 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R };   /* Back's arc: always at the bottom, and nothing else ever lies there, on Home neither */
     for (int i = 0; i < n; i++) if (c[i].above) { c[i].x = 0; c[i].y = -(STY_ARC_TOP + c[i].r); s[ns++] = (fixed){ c[i].x, c[i].y, c[i].r }; }
-    for (int i = 0; i < n; i++) if (c[i].own[0] > 0) { circle_at *o = &c[i]; o->r = o->own[0] * fmaxf(.85f, lerp(SIZE[0], SIZE[1], look_size) / lerp(SIZE[0], SIZE[1], SET_DEF_EDGE_SIZE / 100.0f)); o->x = o->own[1]; o->y = o->own[2]; o->d = 1 + o->r - len(o->x, o->y); s[ns++] = (fixed){ o->x, o->y, o->r }; }
+    for (int i = 0; i < n; i++) if (c[i].own[0] > 0) { circle_at *o = &c[i]; o->r = o->own[0] * fmaxf(.85f, lerp(SIZE[0], SIZE[1], look.size / 100.0f) / lerp(SIZE[0], SIZE[1], SET_DEF_EDGE_SIZE / 100.0f)); o->x = o->own[1]; o->y = o->own[2]; o->d = 1 + o->r - len(o->x, o->y); s[ns++] = (fixed){ o->x, o->y, o->r }; }
     circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0; memset(t, 0, sizeof t); for (int i = 0; i < n; i++) if (c[i].edge > 0 && !(c[i].own[0] > 0)) { t[k].edge = c[i].edge; t[k].above = ns > 1; at[k++] = i; } if (!k) return ns;
-    int q = 0; while (q < SEEN && !(seen[q].n == k && seen[q].size == look_size && seen[q].gap == look_gap && !memcmp(seen[q].in, t, k * sizeof *t))) q++;
+    int q = 0; while (q < SEEN && !(seen[q].n == k && !memcmp(&seen[q].look, &look, sizeof look) && !memcmp(seen[q].in, t, k * sizeof *t))) q++;
     if (q == SEEN) {
-        q = next++ % SEEN; seen[q].n = k; seen[q].size = look_size; seen[q].gap = look_gap; memcpy(seen[q].in, t, sizeof t);
+        q = next++ % SEEN; seen[q].n = k; seen[q].look = look; memcpy(seen[q].in, t, sizeof t);
         for (int m = 0; m < 12; m++) {
-            for (int i = 0; i < k; i++) edge(&t[i], look_size * (1 - .04f * m)); GAP = STY_MAP_GAP + look_gap * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, NULL); GAP = STY_MAP_GAP; bool ok = true;
+            for (int i = 0; i < k; i++) edge(&t[i], look.size / 100.0f * (1 - .04f * m), look.deep / 100.0f * (1 - .04f * m)); GAP = circles_gap() + look.edge_gap / 100.0f * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, NULL); GAP = circles_gap(); bool ok = true;
             for (int i = 0; i < k && ok; i++) { ok = fabsf(len(t[i].x, t[i].y) - (1 + t[i].r - t[i].d)) < .02f; for (int j = i + 1; j < k && ok; j++) ok = len(t[i].x - t[j].x, t[i].y - t[j].y) > t[i].r + t[j].r - .02f; }
             if (ok) break;
         }
@@ -134,7 +140,7 @@ static void settle_all(circle_at *c, int n, circle_fall *f) {
     for (int i = 0; i < n; i++) if (!(c[i].edge > 0) && !c[i].above) { t[k] = c[i]; at[k++] = i; }
     if (f) memset(f, 0, sizeof *f);
     settle(t, k, s, ns, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
-    if (look_turned) { for (int i = 0; i < n; i++) c[i].x = -c[i].x; if (f && f->xy) for (int i = 0; i < f->steps * f->n; i++) f->xy[2 * i] = -f->xy[2 * i]; }
+    if (look.turned) { for (int i = 0; i < n; i++) c[i].x = -c[i].x; if (f && f->xy) for (int i = 0; i < f->steps * f->n; i++) f->xy[2 * i] = -f->xy[2 * i]; }
 }
 float circles_open(circle_at *c, int n) {
     TAKE(); fixed s[CIRCLES_MAX + 1]; const int ns = rims(c, n, s); int open = 0, all = 0; GIVE();
@@ -150,12 +156,12 @@ typedef struct { int n; circle_at *in, *out; circle_fall f; uint32_t used; } kep
    he put together himself, as his own choice of coins, is worked out here. */
 #include "circles_ready.inc"
 static bool ready(circle_at *c, int n, circle_fall *f) {
-    if (look_turned || look_gap || look_size != SET_DEF_EDGE_SIZE / 100.0f) return false;
+    static const circles_set as_made = CIRCLES_SET; if (memcmp(&look, &as_made, sizeof look)) return false;
     for (size_t i = 0; i < sizeof READY / sizeof READY[0]; i++) {
         if (READY[i].n != n || c[0].own[0] > 0) continue; bool same = true;
         for (int k = 0; k < n && same; k++) same = abs((int)(c[k].r * 8192) - READY[i].in[k][0]) < 12 && abs((int)(c[k].edge * 8192) - READY[i].in[k][1]) < 12 && c[k].above == READY[i].in[k][2];
         if (!same) continue;
-        for (int k = 0; k < n; k++) { c[k].x = READY[i].at[k][0] / 8192.0f; c[k].y = READY[i].at[k][1] / 8192.0f; }
+        for (int k = 0; k < n; k++) { circle_at *o = &c[k]; o->x = READY[i].at[k][0] / 8192.0f; o->y = READY[i].at[k][1] / 8192.0f; if (o->edge > 0) { o->r = READY[i].at[k][2] / 8192.0f; o->d = 1 + o->r - len(o->x, o->y); } }
         *f = (circle_fall){ .n = READY[i].falls, .steps = READY[i].steps, .every = 1, .ready = READY[i].xy }; return true;
     }
     return false;
@@ -176,9 +182,9 @@ static void find(circle_at *c, int n, circle_fall *f) {
     old->n = n; old->out = old->in + n; memcpy(old->in, c, n * sizeof *c);
     settle_all(c, n, f); memcpy(old->out, c, n * sizeof *c); old->f = *f; old->used = ++clock;
 }
-void circles_look(int size, int gap, bool turned) {
-    if (look_size == size / 100.0f && look_gap == gap / 100.0f && look_turned == turned) return;
-    TAKE(); look_size = size / 100.0f; look_gap = gap / 100.0f; look_turned = turned; for (int k = 0; all && k < KEPT; k++) { heap_caps_free(all[k].f.xy); heap_caps_free(all[k].in); memset(&all[k], 0, sizeof all[k]); } GIVE();
+void circles_look(const circles_set *v) {
+    circles_set w; memset(&w, 0, sizeof w); w.size = v->size; w.deep = v->deep; w.edge_gap = v->edge_gap; w.gap = v->gap; w.attract = v->attract; w.reach = v->reach; w.turned = v->turned; if (!memcmp(&w, &look, sizeof w)) return;
+    TAKE(); memcpy(&look, &w, sizeof w); GAP = circles_gap(); for (int k = 0; all && k < KEPT; k++) { heap_caps_free(all[k].f.xy); heap_caps_free(all[k].in); memset(&all[k], 0, sizeof all[k]); } GIVE();
 }
 void circles_settle(circle_at *c, int n, circle_fall *f) { TAKE(); find(c, n, f); GIVE(); }
 /* The next screen's, worked out while nothing moves, by the other half of the chip: many circles take a quarter of a second */

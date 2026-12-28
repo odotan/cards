@@ -9,7 +9,13 @@ typedef struct { float r, d, edge; float x, y; bool above; float own[3]; } circl
 typedef struct { int n, steps, every; float *xy; const int16_t *ready; } circle_fall;   /* the way they fell: steps pictures of n places, worked out just now, or ready in the flash in 8192ths */
 static inline bool fall_there(const circle_fall *f) { return (f->xy || f->ready) && f->steps > 1; }
 static inline float fall_at(const circle_fall *f, int step, int k, int axis) { const int i = (step * f->n + k) * 2 + axis; return f->xy ? f->xy[i] : f->ready[i] / 8192.0f; }   /* axis: 0 across, 1 down */
-void circles_look(int size, int gap, bool turned);          /* Settings > Edge circles, 0 to 100 each: how big the ones at the edge are, and how far apart; turned: left and right the other way round, for a left hand */
+/* What Extras > Advanced > Simulator sets for every screen, 0 to 100 each: how big the ones at the edge are, how far in they come and how far apart they stand; how far apart any two lie; how hard the ones inside
+   draw each other, and from how far. turned: left and right the other way round, for a left hand */
+typedef struct { int size, deep, edge_gap, gap, attract, reach, turned; } circles_set;
+#define CIRCLES_SET { SET_DEF_EDGE_SIZE, SET_DEF_EDGE_DEEP, SET_DEF_EDGE_GAP, SET_DEF_GAP, SET_DEF_ATTRACT, SET_DEF_REACH, SET_DEF_HAND }
+void circles_look(const circles_set *v);
+float circles_gap(void);                                    /* between any two, in radii */
+float circles_drawn(float apart);                           /* how fast two of them so far apart, surface to surface, speed towards each other, in radii a second squared; 0: not at all */
 float circles_open(circle_at *c, int n);                    /* how much of the glass the ones at the edge leave open, 0 to 1 */
 void circles_settle(circle_at *c, int n, circle_fall *f);   /* f: may be NULL; f->xy stays its own: read it, don't free it */
 bool circles_soon(const circle_at *c, int n);               /* false: not now, it is still at the one before. The same, ahead of time and beside everything else: circles_settle then has it at once */

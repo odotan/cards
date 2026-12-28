@@ -4,7 +4,7 @@ def load(p):
     b=open(p,'rb').read(); i=0; L=[]
     while i+16<=len(b):
         n,fn,st,k=struct.unpack_from('<4i',b,i); i+=16
-        inp=[struct.unpack_from('<4f?3x',b,i+j*20) for j in range(n)]; i+=20*n; out=[struct.unpack_from('<4f?3x',b,i+j*20) for j in range(n)]; i+=20*n
+        inp=[struct.unpack_from('<5f?3x3f',b,i+j*36) for j in range(n)]; i+=36*n; out=[struct.unpack_from('<5f?3x3f',b,i+j*36) for j in range(n)]; i+=36*n
         xy=struct.unpack_from('<%df'%(2*fn*st),b,i); i+=8*fn*st; L.append((k,inp,out,fn,st,xy))
     return L
 if __name__=='__main__':

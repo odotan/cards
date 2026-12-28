@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.510 (2026-12-28)
+
+- **Simulator** (Extras > Advanced), in the web app and on both Jonemos: every setting of how the circles move and lie, tried on the circles of its own page as they are set. Gravity, Bounce, Glide, Attraction and Pull reach toss them up, so that each change is seen; Gap, Size, Edge size, Edge depth and Edge gap put them where they lie now. On a wide window all ten stand on the left, beside the round screen; elsewhere one at a time stands over the circles, and a swipe on its name brings the next. Defaults sets all of them back.
+- **New settings**, for every screen: Attraction (the circles inside draw each other) and from how far, how far apart any two lie, how big the ones inside are, and how far in the ones at the edge come. All start as it was. Where there is no room for so wide a gap, a screen takes as much of it as fits.
+- **Interaction, Edge circles and Sliders** are gone from Advanced: the Simulator has it all, and what was set there stays.
+- **The small Jonemo's circles fall into place** on nearly every screen, as on the big one. Before, they were just there. The way they fall is worked out when the program is made (esp32/tests/host/render11/falls_new.sh).
+
 ## v1.1.509 (2026-12-28)
 
 - **More than one wallet on Jonemo**, big and small, as in the web app: Settings > Security > Add another wallet, by the same two ways in as on Home. With two or more, that circle is Wallets: a tap on one opens it, and the one that is open says so. Addresses has its name under the title then. Nothing else shows with only one.

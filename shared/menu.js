@@ -252,7 +252,7 @@ window.SHARED_MENU = {
    "swap_clicks": "Clicks",
    "swap_slot": "Slot",
    "shading": "Shading",
-   "interaction": "Interaction",
+   "sim": "Simulator",
    "sound": "Sound",
    "security": "Security",
    "extras": "Extras",
@@ -941,43 +941,12 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, on the page of Screensaver and Interaction: four rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
+   "about": "The puck's time of day, on the page of Screensaver: four rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
    "rows": [
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
     { "id": "day", "label": ["Day"] },
     { "id": "hour", "label": ["Hour"] },
     { "id": "minute", "label": ["Minute"] }
-   ]
-  },
-  "interaction": {
-   "title": "Interaction",
-   "about": "How the circles move: the same page as Screensaver, with four rows. Every change drops a ball, on the left and on the right in turn, and every tap drops one from that spot, also on a carousel, which only a swipe turns here. Fall time and Gravity are one number seen two ways. Up to 1.1.430 each was a page of its own behind a circle",
-   "rows": [
-    {
-     "id": "fall",
-     "label": [
-      "Fall",
-      "time"
-     ]
-    },
-    {
-     "id": "gravity",
-     "label": [
-      "Gravity"
-     ]
-    },
-    {
-     "id": "elasticity",
-     "label": [
-      "Elasticity"
-     ]
-    },
-    {
-     "id": "inertia",
-     "label": [
-      "Inertia"
-     ]
-    }
    ]
   },
   "screensaver": {
@@ -1522,20 +1491,6 @@ window.SHARED_MENU = {
      ]
     },
     {
-     "id": "circle_size",
-     "label": "Edge circles",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (until 1.1.481 Small, Medium, Large)"
-    },
-    {
      "id": "dome",
      "label": "Dome",
      "look": [
@@ -1604,30 +1559,18 @@ window.SHARED_MENU = {
      }
     },
     {
-     "id": "interaction",
-     "label": "Interaction",
+     "id": "simulator",
+     "label": "Simulator",
      "look": [
       "Lavender",
       true
      ],
-     "r": 48,
+     "r": 58,
      "on": [
       "web",
       "puck"
-     ]
-    },
-    {
-     "id": "sliders",
-     "label": "Sliders",
-     "look": [
-      "Glacier",
-      true
      ],
-     "r": 50,
-     "on": [
-      "web"
-     ],
-     "about": "To try what a finger can do on the round screen"
+     "about": "Every setting of how the circles move and lie, on one screen"
     }
    ]
   },
@@ -1945,8 +1888,12 @@ window.SHARED_MENU = {
     "settings": { "title": "Settings", "items": [["Clicker"], ["Brightness"], ["About"]] }
    }
   },
-  "edges": { "title": "Edge circles", "items": [], "words": { "size": "Size", "gap": "Gap", "demo": ["One", "Two", "Three", "Four"] } },
-  "sliders": { "title": "Sliders", "items": [], "words": { "up": "up and down", "across": "sideways", "sides": "One on each side", "next": "Tap here for the next" } },
+  "sim": { "title": "Simulator", "items": [], "least": 0.12, "demo": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"], "reset": "Defaults",
+   "rows": [
+    { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
+    { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
+   ],
+   "about": "Extras > Advanced > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
