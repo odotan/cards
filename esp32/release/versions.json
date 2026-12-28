@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.508",
+   "board": "small",
+   "file": "jonemo-small-v1.1.508.bin",
+   "sha256": "9fbeaf2ba6cee922b7d5b3fad0721f01c32bf1187f248eff52591d745574ef8b",
+   "date": "2026-12-28",
+   "what": "The swap tray like the web app's: it asks before it spins, people are marbles, slots and clicks turn at its sides"
+ },
+ {
+   "version": "1.1.508",
+   "board": "big",
+   "file": "jonemo-big-v1.1.508.bin",
+   "sha256": "9c7ef8d466e6f9b4eb85bfc3ef9a760b9c85fa26bbaf8711dc7b54ce692ca734",
+   "date": "2026-12-28",
+   "what": "The swap tray like the web app's: it asks before it spins, people are marbles, slots and clicks turn at its sides"
+ },
+ {
    "version": "1.1.507",
    "board": "small",
    "file": "jonemo-small-v1.1.507.bin",

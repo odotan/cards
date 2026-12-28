@@ -141,6 +141,7 @@ static void touch(lv_event_t *e) {
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
         q->at = step(q, q->at, LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
+        if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
         if (q->at != was && q->c.runs) q->off = LV_CLAMP(-2, q->at - was, 2) * q->finger;
         if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false);
     }
@@ -184,6 +185,7 @@ lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int
     lv_obj_add_event_cb(o, gone, LV_EVENT_DELETE, q); lv_obj_set_user_data(o, q);
     paint(q); return o;
 }
+void carousel_count(lv_obj_t *o, int n, int at) { wheel *q = lv_obj_get_user_data(o); q->c.n = n; if (q->at >= n) { stop(q); q->off = 0; } q->at = LV_CLAMP(0, q->run ? q->at : at, n - 1); paint(q); }
 void carousel_set(lv_obj_t *o, int at) { wheel *q = lv_obj_get_user_data(o); if (!q->run) q->at = LV_CLAMP(0, at, q->c.n - 1); paint(q); }
 void carousel_fill(lv_obj_t *o, const char *lines, int at) {
     wheel *q = lv_obj_get_user_data(o); stop(q); q->off = 0; q->c.lines = lines; q->c.n = lines[0] ? 1 : 0; for (const char *s = lines; *s; s++) q->c.n += *s == '\n'; q->at = LV_CLAMP(0, at, LV_MAX(0, q->c.n - 1)); paint(q);

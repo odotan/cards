@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c501e0729e8d5d71348588f8818916211d2323018a150676b6bc513a620692e5 */
+/* SHA-256 of shared/styles.js: 6a6b906f6aa846dc25f6f5acf44cef4f7b450f974603fed39759f487c2fd8231 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -101,18 +101,12 @@
 #define STY_TRAY_TRAY 0.2500f
 #define STY_TRAY_GAP 0.0120f
 #define STY_TRAY_SEAM 0.0060f
-#define STY_TRAY_WHOLE 100.0000f
-#define STY_TRAY_GROW 1.6000f
-#define STY_TRAY_HUB_Y 0.2700f
 #define STY_TRAY_HUB_R 0.1520f
-#define STY_TRAY_HUB_R_SMALL 0.1560f
-#define STY_TRAY_MAP_R 0.2550f
 #define STY_TRAY_PERSON 0.1230f
 #define STY_TRAY_PERSON_LEAST 0.0120f
 #define STY_TRAY_NAME_LEAST 0.0380f
 #define STY_TRAY_COIN 0.1200f
 #define STY_TRAY_BETWEEN 0.0120f
-#define STY_TRAY_MOST_CLICKS 99.0000f
 #define STY_TRAY_WHEELS 6.0000f
 #define STY_TRAY_WAITING 12.0000f
 #define STY_TRAY_HUE_FROM 4.0000f
@@ -121,11 +115,8 @@
 #define STY_TRAY_TINT_LIGHT 0.8600f
 #define STY_TRAY_ONE_MS 1150.0000f
 #define STY_TRAY_MOST_MS 6000.0000f
-#define STY_TRAY_SHOWN_MS 4600.0000f
 #define STY_TRAY_FADE_MS 600.0000f
 #define STY_TRAY_FLICK 0.2500f
-#define STY_TRAY_SPEED 0.5000f
-#define STY_TRAY_DRAG 3.0000f
 #define STY_TRAY_SETTLE 11.0000f
 #define STY_TRAY_TURNS_PER_SPEED 2.0000f
 #define STY_TRAY_FASTEST 6.0000f
@@ -140,14 +131,22 @@
 #define STY_TRAY_HELP_PX 0.0680f
 #define STY_TRAY_HELP_S 4.2000f
 #define STY_TRAY_HAND 0.1200f
-#define STY_TRAY_MAP_W { 0.0420f, 0.0240f, 0.0440f }
+#define STY_TRAY_SWIPE_S { 2.2000f, 7.0000f }
+#define STY_TRAY_HELP { 0.6000f, 0.6000f }
+#define STY_TRAY_ANY_TURNS { 5, 10 }
+#define STY_TRAY_DIAL_X 0.8400f
+#define STY_TRAY_DIAL_Y -0.0300f
+#define STY_TRAY_DIAL_SIZE 0.7200f
+#define STY_TRAY_DIAL_WIDE 0.2500f
+#define STY_TRAY_DIAL_WORD_Y 0.0750f
+#define STY_TRAY_DIAL_PX 0.0620f
+#define STY_TRAY_DIAL_TAP 0.0900f
 #define STY_TRAY_HELD { 0.1300f, 0.1500f }
 #define STY_TRAY_LIGHT { 0.9000f, 0.8200f }
 #define STY_TRAY_INK { 0.2700f, 0.0500f }
-#define STY_TRAY_WHOLE_N 100
-#define STY_TRAY_MOST_CLICKS_N 99
 #define STY_TRAY_WHEELS_N 6
 #define STY_TRAY_WAITING_N 12
+#define STY_TRAY_TINTS_N 12
 #define STY_TRAY_LEAST 2
 #define STY_TRAY_MOST 100
 #define STY_TRAY_SPLIT_FROM_MS 100

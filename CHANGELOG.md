@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.508 (2026-12-28)
+
+- **The swap tray on both Jonemos is the web app's now** (Extras > Swap tray). The people's ring turns and the tray inside it carries the coins; every spin asks first, and who got what stands there until Done. The numbers of slots and clicks are carousels at the two sides, right on the tray, and it changes under them. "Any" goes round five to ten times, and a swipe by its own speed, but chance alone says where it stops.
+- **Everyone on it is a marble**, with the same fall, bounce and throw as on every other page: they lie at the edge of the tray, go where they are thrown, and out when dropped or thrown into the circle above.
+- **The question mark** shows four short pages on how it works, with Jonemo's hand; the first time they come by themselves.
+- **Swap trays** says under each name how many slots and people it has, and one dropped into the circle above is deleted. Coin and Amount go round and round, the coins with their logos.
+- All the sizes, times and words come from the shared lists, and the rules were compared with the web app's: the same amounts, times and stops. The coins stay samples: nothing real moves.
+
 ## v1.1.507 (2026-12-28)
 
 - **The small Jonemo is level with the web app and the big one**, and from this version on it takes new versions over Wi-Fi. This one still has to come over the cable once, at jonemo.com/install; a kept wallet and the settings stay.

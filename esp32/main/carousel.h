@@ -5,6 +5,7 @@
 typedef struct {
     int n;                                                  /* how many items */
     bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
+    bool taps;                                              /* a tap on the one in front brings the next */
     bool five, tall;                                        /* five in view, for a long list of words to look through; tall: five or six, on a wheel over twice as high; three otherwise */
     int px;                                                 /* the writing's height where it stands in a text, and all of the wheel with it; 0: the usual */
     int wide;                                               /* up: the room for a word, across */
@@ -22,6 +23,7 @@ void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
 void carousel_go(lv_obj_t *o, float at);                     /* turned by its screen: there at once, between two items as well */
 void carousel_roll(lv_obj_t *o, float at, bool done);        /* turned by the wheel in the bottom arc, as by a finger: item at comes to the front, between two as well, and .turned hears of it */
 float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finger(lv_obj_t *o); bool carousel_loops(lv_obj_t *o);   /* where it stands; how many items; how far a finger goes from one to the next, pixels */
+void carousel_count(lv_obj_t *o, int n, int at);             /* another number of items */
 void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
 bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
 /* Whole pages turned one at a time by a finger anywhere on them: how it moves, the same as js/carousel.js leaf (shared/styles.js leaf). lo, hi: the first page and the last */
