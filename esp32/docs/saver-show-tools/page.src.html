@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screensaver show preview</title>
-<meta name="claude:search" content="Playable preview of a screensaver for a round screen. A character starts as only two eyes, gains eyebrows, a smile, a nose, hair, hands, a bow tie, a cap and headphones one after another, plays crazier and crazier bits, bursts into marbles and starts again. Buttons jump to any part of the show and speed it up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Montserrat:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
@@ -75,8 +74,8 @@ function frame(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const 
 if(!(light.level===2&&dim>.995))show.step(dt*speed);if(show.rounds!==rounds){rounds=show.rounds;light.ended()}lamp.step(dt);
 show.draw(x,W);dim+=((light.level===2?1:light.level?.55:0)-dim)*Math.min(1,dt*(light.level?2.2:14));if(light.level===2&&dim>.99)dim=1;if(dim>.004){x.fillStyle='rgba(6,10,22,'+dim.toFixed(3)+')';x.beginPath();x.arc(0,0,180,0,7);x.fill()}lamp.draw(x);
 for(const[k,i]of lit)i.checked=light[k];const say=paused?'Paused.':says();if(say!==said)$('light').textContent=said=say;if(shown!==show.stage){shown=show.stage;steps.forEach((b,i)=>b.setAttribute('aria-current',i===shown))}requestAnimationFrame(frame)}
-const hot=window.claude?.hot,boot=d=>{if(d&&d.mode)dress(d.mode,true);if(d&&d.once!==undefined)light.once=d.once;if(still||d&&d.paused){light.play();show.settle();pause(true)}else show.rest();requestAnimationFrame(frame)};
-hot?.snapshot?.(()=>({paused,mode,once:light.once,v:V}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const boot=d=>{if(d&&d.mode)dress(d.mode,true);if(d&&d.once!==undefined)light.once=d.once;if(still||d&&d.paused){light.play();show.settle();pause(true)}else show.rest();requestAnimationFrame(frame)};
+boot();
 requestAnimationFrame(()=>{$('set').scrollTop=$('news').offsetTop-12});
 }
 </script></body></html>

@@ -1,0 +1,64 @@
+#!/bin/bash
+# device.sh NEWER.C CORE: the device's own newer.c (port/device.patch in), with a pretend Wi-Fi, web and memory around it. What it sends after an update over Wi-Fi, how often, and that the update never notices
+set -e; D=$(mktemp -d); mkdir -p $D/freertos; N=$(realpath "$1"); C=$(realpath "$2")
+for f in net.h clock.h boardver.h version.h freertos/FreeRTOS.h freertos/task.h esp_http_client.h esp_crt_bundle.h esp_ota_ops.h esp_app_desc.h esp_system.h esp_log.h; do echo '#include "pretend.h"' > $D/$f; done; cp "$(dirname "$N")/newer.h" $D/ 2>/dev/null || true
+cat > $D/pretend.h <<'H'
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <strings.h>
+#include <stdio.h>
+#include <stdlib.h>
+#define PUCK_VERSION "1.1.500"
+typedef int esp_err_t; enum { ESP_OK, ESP_FAIL = -1 };
+int setting_int(const char *k, int d); void setting_save_int(const char *k, int v); void clock_set_http(const char *v);
+typedef enum { NET_JOINED, NET_WRONG_PASSWORD, NET_NO_SUCH, NET_NO_ANSWER } net_result; net_result net_join(const char *a, const char *b, int ms); void net_off(void);
+typedef enum { HTTP_METHOD_GET, HTTP_METHOD_POST } esp_http_client_method_t; typedef enum { HTTP_EVENT_ON_HEADER = 3 } esp_http_client_event_id_t; typedef struct { esp_http_client_event_id_t event_id; char *header_key, *header_value; } esp_http_client_event_t;
+typedef struct { const char *url; const char *user_agent; esp_http_client_method_t method; int timeout_ms; bool disable_auto_redirect; esp_err_t (*event_handler)(esp_http_client_event_t *); int buffer_size; esp_err_t (*crt_bundle_attach)(void *); } esp_http_client_config_t;
+typedef struct web *esp_http_client_handle_t; esp_http_client_handle_t esp_http_client_init(const esp_http_client_config_t *c); esp_err_t esp_http_client_set_header(esp_http_client_handle_t h, const char *k, const char *v); esp_err_t esp_http_client_open(esp_http_client_handle_t h, int n);
+int esp_http_client_write(esp_http_client_handle_t h, const char *b, int n); int64_t esp_http_client_fetch_headers(esp_http_client_handle_t h); int esp_http_client_get_status_code(esp_http_client_handle_t h); int esp_http_client_read(esp_http_client_handle_t h, char *b, int n); esp_err_t esp_http_client_close(esp_http_client_handle_t h); esp_err_t esp_http_client_cleanup(esp_http_client_handle_t h); esp_err_t esp_crt_bundle_attach(void *);
+typedef struct { size_t size; } esp_partition_t; typedef uint32_t esp_ota_handle_t; enum { OTA_WITH_SEQUENTIAL_WRITES }; typedef struct { uint32_t magic_word; char version[32], project_name[32]; } esp_app_desc_t; enum { ESP_APP_DESC_MAGIC_WORD = 0x1234 };
+const esp_partition_t *esp_ota_get_next_update_partition(const void *); esp_err_t esp_ota_get_partition_description(const esp_partition_t *, esp_app_desc_t *); esp_err_t esp_ota_begin(const esp_partition_t *, size_t, esp_ota_handle_t *); esp_err_t esp_ota_write(esp_ota_handle_t, const void *, size_t); esp_err_t esp_ota_abort(esp_ota_handle_t); esp_err_t esp_ota_end(esp_ota_handle_t); esp_err_t esp_ota_set_boot_partition(const esp_partition_t *); esp_err_t esp_ota_mark_app_valid_cancel_rollback(void); void esp_restart(void);
+enum { pdPASS = 1 }; typedef void *TaskHandle_t; int xTaskCreatePinnedToCore(void (*f)(void *), const char *n, int s, void *a, int p, void *h, int c); void vTaskDelay(int t); void vTaskDelete(void *t); 
+#define pdMS_TO_TICKS(x) (x)
+#define ESP_LOGI(t, ...) ((void)0)
+H
+cat > $D/test.c <<'T'
+#include "pretend.h"
+#include "newer.h"
+#include "release.h"
+#include <setjmp.h>
+struct web { char url[160], body[200], heads[200]; int method, status, at, timeout; bool redirects; };
+static struct { char k[20]; int v; } mem[20]; static int n_mem, writes; int setting_int(const char *k, int d) { for (int i = 0; i < n_mem; i++) if (!strcmp(mem[i].k, k)) return mem[i].v; return d; }
+void setting_save_int(const char *k, int v) { if (strlen(k) > 15) { puts("BAD a name too long for its memory"); exit(1); } writes++; for (int i = 0; i < n_mem; i++) if (!strcmp(mem[i].k, k)) { mem[i].v = v; return; } strcpy(mem[n_mem].k, k); mem[n_mem++].v = v; }
+static int wifi, offs, answer = 204, sent; static bool github = true, on; static const char *latest = "1.1.500"; static struct web got, w; static jmp_buf gone; static bool ups;
+net_result net_join(const char *a, const char *b, int ms) { on = !wifi; return wifi; } void net_off(void) { on = false; offs++; } void clock_set_http(const char *v) {} esp_err_t esp_crt_bundle_attach(void *c) { return 0; }
+esp_http_client_handle_t esp_http_client_init(const esp_http_client_config_t *c) { if (!c->crt_bundle_attach || !on) { puts("BAD no check of the certificate, or no Wi-Fi"); exit(1); } memset(&w, 0, sizeof w); strcpy(w.url, c->url); w.method = c->method; w.timeout = c->timeout_ms; w.redirects = !c->disable_auto_redirect; return &w; }
+esp_err_t esp_http_client_set_header(esp_http_client_handle_t h, const char *k, const char *v) { strcat(h->heads, k); return 0; }
+esp_err_t esp_http_client_open(esp_http_client_handle_t h, int n) { if (strstr(h->url, "count.")) { sent++; got = *h; return answer ? 0 : -1; } return github ? 0 : -1; }
+int esp_http_client_write(esp_http_client_handle_t h, const char *b, int n) { memcpy(h->body, b, n); got = *h; return n; } int64_t esp_http_client_fetch_headers(esp_http_client_handle_t h) { return answer == -1 && h->method ? -1 : 0; } int esp_http_client_get_status_code(esp_http_client_handle_t h) { return h->method ? answer : 200; }
+int esp_http_client_read(esp_http_client_handle_t h, char *b, int n) { if (h->at++) return 0; char z[129]; memset(z, 'a', 128); z[128] = 0; return snprintf(b, n, "{\"board\":\"" RELEASE_BOARD "\",\"version\":\"%s\",\"file\":\"jonemo-" RELEASE_BOARD "-v%s.bin\",\"sha256\":\"%.64s\",\"sig\":\"%s\"}", latest, latest, z, z); }
+esp_err_t esp_http_client_close(esp_http_client_handle_t h) { return 0; } esp_err_t esp_http_client_cleanup(esp_http_client_handle_t h) { return 0; }
+esp_err_t esp_ota_get_partition_description(const esp_partition_t *p, esp_app_desc_t *d) { return -1; } const esp_partition_t *esp_ota_get_next_update_partition(const void *p) { static esp_partition_t s = { 1 << 22 }; return &s; } esp_err_t esp_ota_begin(const esp_partition_t *a, size_t b, esp_ota_handle_t *c) { return 0; } esp_err_t esp_ota_write(esp_ota_handle_t a, const void *b, size_t c) { return 0; } esp_err_t esp_ota_abort(esp_ota_handle_t a) { return 0; } esp_err_t esp_ota_end(esp_ota_handle_t a) { return 0; } esp_err_t esp_ota_set_boot_partition(const esp_partition_t *p) { return 0; }
+static int kept; esp_err_t esp_ota_mark_app_valid_cancel_rollback(void) { kept++; return 0; } void esp_restart(void) { exit(3); } void vTaskDelay(int t) {} void vTaskDelete(void *t) {} int xTaskCreatePinnedToCore(void (*f)(void *), const char *n, int s, void *a, int p, void *h, int c) { f(a); return pdPASS; }
+bool ours(const release_t *r) { return true; } void random_buffer(uint8_t *b, size_t n) { memset(b, 7, n); } void tc_fault_handler(const char *m) { abort(); }
+static int bad; static void say(const char *what, bool ok) { if (!ok) bad++; printf("%s %s\n", ok ? "ok " : "BAD", what); }
+static void fresh(int tried) { n_mem = 0; sent = 0; answer = 204; wifi = 0; github = true; memset(&got, 0, sizeof got); if (tried) { setting_save_int("upd_tried", tried); setting_save_int("upd_times", 1); } }
+int main(void) {
+    const int me = (int)release_number(PUCK_VERSION); char want[80]; snprintf(want, sizeof want, "{\"version\":\"1.1.500\",\"board\":\"%s\"}", RELEASE_BOARD);
+    fresh(me); newer_started(); say("the new version stays, before anything is sent", kept == 1 && !sent); newer_start(NEWER_LOOK); say("sent at the first look after an update over Wi-Fi", sent == 1); say("only version and board", !strcmp(got.body, want) && !strcmp(got.heads, "Content-Type")); puts(got.body);
+    say("to the counter, no redirects, at most 5 s", !strcmp(got.url, "https://count.jonemo.com/updated") && !got.redirects && got.timeout == 5000); say("the look says what it says", newer()->state == NEWER_LATEST && !newer_busy() && !on);
+    newer_start(NEWER_LOOK); newer_started(); newer_start(NEWER_LOOK); say("once for each version", sent == 1);
+    fresh(0); newer_started(); newer_start(NEWER_LOOK); say("put on with a cable: the page tells it, not the device", !sent);
+    fresh(me - 1); newer_started(); newer_start(NEWER_LOOK); say("an update that was left again: the old version runs, nothing is sent", !sent && setting_int("upd_tried", 0) == me - 1);
+    fresh(me); newer_started(); answer = 422; for (int i = 0; i < 3; i++) newer_start(NEWER_LOOK); say("not on the list yet: again at the next looks", sent == 3); answer = 204; newer_start(NEWER_LOOK); newer_start(NEWER_LOOK); say("until it is counted", sent == 4);
+    const int answers[] = { 0, -1, 404, 429, 503, 200, 302 }; for (int a = 0; a < 7; a++) { fresh(me); newer_started(); answer = answers[a]; bool fine = true; for (int i = 0; i < 14; i++) { newer_start(NEWER_LOOK); fine = fine && newer()->state == NEWER_LATEST && !newer()->msg[0] && !newer_busy(); } char t[80]; snprintf(t, sizeof t, "answer %d: ten looks, then left, and no look notices", answer); say(t, sent == 10 && fine); }
+    fresh(me); newer_started(); answer = 0; latest = "1.1.501"; newer_start(NEWER_LOOK); say("counter gone, and a newer version is still found", newer()->state == NEWER_FOUND && !strcmp(newer()->version, "1.1.501") && !newer()->msg[0]); latest = "1.1.500";
+    fresh(me); newer_started(); wifi = NET_NO_SUCH; newer_start(NEWER_LOOK); say("no Wi-Fi: nothing sent, no try used up", !sent && !setting_int("upd_counts", 0)); wifi = 0; github = false; newer_start(NEWER_LOOK); say("GitHub silent: nothing sent", !sent && newer()->state == NEWER_FAILED); github = true; newer_start(NEWER_LOOK); say("and sent once both are back", sent == 1);
+    const int before = writes; for (int i = 0; i < 20; i++) newer_start(NEWER_LOOK); say("nothing more is written to its memory", writes == before);
+    printf("%d BAD\n", bad); return bad > 0;
+}
+T
+T="$C/../components/trezor_crypto"; SRC="$C/release.c $(for f in sha2.c sha3.c memzero.c consteq.c rand.c ed25519-donna/{ed25519,curve25519-donna-32bit,curve25519-donna-helpers,curve25519-donna-scalarmult-base,ed25519-donna-32bit-tables,ed25519-donna-basepoint-table,ed25519-donna-impl-base,modm-donna-32bit}.c; do echo "$T/$f"; done)"
+for b in big small; do echo "== $b"; F="-std=gnu11 -D_GNU_SOURCE -w -DRELEASE_BOARD=\"$b\" -I$D -I$C -I$T"; gcc $F -Drelease_ours=ours -c "$N" -o $D/newer.o; gcc $F $D/test.c $D/newer.o $SRC -o $D/t; $D/t; done; rm -rf "$D"

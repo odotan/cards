@@ -1,5 +1,5 @@
 import re,subprocess
-t=subprocess.check_output("TZ=Asia/Jerusalem date -d '+2 min' +%H:%M",shell=True,text=True).strip()
+t=subprocess.check_output("date -u -d '+2 min' +%H:%M",shell=True,text=True).strip()
 def both(s):
     s=re.sub(r"\bname\(",'nameOn(',s); s=s.replace('\u0000','')
     s=re.sub(r"(?<![\w.'-])screen\(",'toRim(',s)

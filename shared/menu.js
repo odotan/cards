@@ -92,6 +92,13 @@ window.SHARED_MENU = {
   "rule": "Every screen has Back in its bottom arc, one screen back. The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
    {
+    "id": "update",
+    "on": [
+     "puck"
+    ],
+    "why": "The screens of a new version: a tap anywhere is the way out, and says so"
+   },
+   {
     "id": "home",
     "on": [
      "puck",
@@ -1336,7 +1343,7 @@ window.SHARED_MENU = {
   "update": {
    "title": "Update software",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update available", "in": "Updates in", "loading": "Downloading", "installs": "Installing %s in", "later": "Don't\nupdate now", "skip": "Skip this\nversion", "take": "Update", "stop": "Cancel" },
    "items": [
     {
      "id": "update_mode",

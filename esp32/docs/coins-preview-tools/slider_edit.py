@@ -28,7 +28,7 @@ button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 canvas:focus-visible,button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 """+s[j:]
 i=s.index('<p id="news">'); j=s.index('<script src="https://cdn.jsdelivr',i); cv=re.search(r'<canvas.*?</canvas>',s).group(0)
-t=subprocess.check_output("TZ=Asia/Jerusalem date -d '+2 min' +%H:%M",shell=True,text=True).strip()
+t=subprocess.check_output("date -u -d '+2 min' +%H:%M",shell=True,text=True).strip()
 pick=lambda id,name,cls='':f'<div class="pick{cls}" role="group" aria-label="{name}"><span>{name}</span><div id="{id}"></div></div>\n'
 slide=lambda id,name:f'<div><div class="name"><span>{name}</span><output id="{id}-now"></output></div><div class="track" id="{id}" role="slider" tabindex="0" aria-label="{name}" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>\n'
 s=s[:i]+f"""<main id="app"><div id="set">

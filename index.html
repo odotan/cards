@@ -68,14 +68,13 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.489';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.490';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
       const v = document.querySelector('#a_title span'); if (v) v.textContent = PAGE_VERSION;  /* the app heading too */
     });
   </script>
-  <meta name="claude:search" content="Offline page that turns a written-down phrase into a BIP-39 seed and an address with QR code, and builds wallet sheets: one master sheet with the whole seed, or split sheets that each hold part of it. Choose seed length 12 to 24, coin, number of sheets and the slot pattern. Save each sheet as HTML, PDF or text. Dark, glowing interface.">
   <script>
     /* v1.0.259: the page's own files load with the version on their address (?v=...), so a browser that kept
        an older copy of a file always gets the one that belongs to this version. It comes from PAGE_VERSION. */
@@ -943,7 +942,7 @@
 
   </main>
 
-  <p class="note">Change log, in a separate file: <a href="https://claude.ai/artifact/Svk7JsS364SpdTFBDRJUSb">View change log</a></p>
+  <p class="note">Change log, in a separate file: <a href="https://github.com/ODOTAN/cards/blob/main/CHANGELOG.md">View change log</a></p>
 
   <!-- ===================================================
        SCRIPTS, in the order they run

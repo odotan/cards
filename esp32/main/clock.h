@@ -6,7 +6,8 @@
    last, and the hour this software was made (main/version.h PUCK_BUILT). So it is never before its own software, and at most as late as it was off. clock_known() says whether it was set since the
    power came on: who needs the right time asks then. */
 void clock_start(void);                                     /* after settings_load() */
-void clock_now(struct tm *t);                               /* local time */
+void clock_now(struct tm *t);                               /* as it shows: UTC, and what it was set from that by hand */
+bool clock_utc(void);                                       /* nobody has set it: it shows UTC, and the page says so */
 void clock_set(const struct tm *t);                         /* by hand; the year follows by itself */
 bool clock_known(void);
 int64_t clock_moved(void);                                  /* by how many seconds all settings of it since the power came on moved it, for what was named by it before (main/recorder.c) */

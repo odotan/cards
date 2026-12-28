@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marble drop test</title>
-<meta name="claude:search" content="A marble physics playground on a round screen, like a gravity toy. Drag or throw colored marbles around a dark blue circle, and change the fall time and how elastic the marbles are with two sliders.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA);--track:light-dark(#9FAFCF,#3A4A6B)}
@@ -123,9 +122,8 @@ $('el').addEventListener('input', v => { const was = e; e = +v.target.value; lab
 $('drop').addEventListener('click', drop);
 $('reset').addEventListener('click', () => { cm = 490.5; e = .4; $('el').value = e; label(); drop(); });
 new ResizeObserver(size).observe(cv);
-window.claude?.hot?.snapshot(() => ({ cm, e }));
 const start = s => { if (s && s.cm) { cm = s.cm; e = s.e; $('el').value = e; } size(); label(); drop(); requestAnimationFrame(t => { last = t; frame(t); }); };
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start({});
+start({});
 
 }
 </script></body></html>

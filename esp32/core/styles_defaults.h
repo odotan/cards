@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 1d78badd432b0cf233216333e1012c001427e0bbf83da4c26d7bc3fd86f6ebc7 */
+/* SHA-256 of shared/styles.js: 088617631ed8ac28e4dc5c75f161c781ef7ffe00e63ba6d639b5a6fc1d3b7406 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -627,6 +627,32 @@
 #define STY_EDGES_Y 0.1000f
 #define STY_EDGES_LEN 0.5400f
 #define STY_EDGES_TITLE_Y -0.4500f
+/* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
+#define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */
+#define STY_SIGNS_TITLE_Y -0.8100f
+#define STY_SIGNS_TITLE_PX 20.0000f
+#define STY_SIGNS_TOP -0.5600f
+#define STY_SIGNS_ROW 0.3500f
+#define STY_SIGNS_ACROSS 3.0000f
+#define STY_SIGNS_X2 0.8000f
+#define STY_SIGNS_X3 0.4900f
+#define STY_SIGNS_WIDE 0.7200f
+#define STY_SIGNS_UNDER 0.2100f
+#define STY_SIGNS_R 0.1500f
+#define STY_SIGNS_NAME_Y 0.1450f
+#define STY_SIGNS_NAME_PX 11.5000f
+#define STY_SIGNS_PICK_R 12.5000f
+#define STY_SIGNS_STEP_PX 19.0000f
+#define STY_SIGNS_SIGN 1.3500f
+#define STY_SIGNS_BIG 2.4000f
+#define STY_SIGNS_BIG_Y 41.0000f
+#define STY_SIGNS_GIVES 0.2800f
+#define STY_SIGNS_OFF 0.3000f
+#define STY_SIGNS_SPRING_MS 420.0000f
+#define STY_SIGNS_TAP { 0.2800f, 0.1700f, 0.0500f }
+#define STY_SIGNS_ACROSS_N 3
+#define STY_SIGNS_SWITCH_W 44
+#define STY_SIGNS_SWITCH_H 25
 /* the quick button at Home's top */
 #define STY_QUICK_Y -0.8000f
 #define STY_QUICK_SIGN 1.1500f

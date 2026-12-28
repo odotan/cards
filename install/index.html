@@ -59,7 +59,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </div>
 </main>
 <div id="ver"></div>
-<script>const PAGE_VERSION = 'v1.1.488'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.490'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -108,7 +108,7 @@ function show(name, f = {}) { shown = Date.now();
   if (!same || buttons.length) $('round').replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.textContent = b.label; e.onclick = b.go; if (b.second) e.className = 'second'; return e; }));
   if (name === 'writing' && !awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); if (name !== 'writing' && awake) { awake.then(l => l && l.release()); awake = null; }
 }
-/* One more on the count, once a version is on and checked (install-counter/worker.js): not who installed it, only which device. Asked once and not waited for: when it doesn't get through, the install knows nothing of it */
+/* One more on the count, once a version is on, checked and running (install-counter/worker.js): not who installed it, only which device. Asked once and not waited for: when it doesn't get through, the install knows nothing of it */
 const counted = (board, version) => { if (location.origin !== 'https://jonemo.com') return; const no = why => log('Not counted: ' + why); fetch('https://count.jonemo.com/installed', { method: 'POST', body: JSON.stringify({ version, board }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true }).then(r => r.ok ? log('Counted: ' + version + ', ' + board) : no(r.status), e => no(e.message)); };
 const it = installer({ installed: counted, at: AT, ESPLoader, Transport, fetch: (...a) => fetch(...a), store, show, log, ask: board => new Promise(yes => show('confirm', { board, yes })) });
 const ours = p => p.getInfo().usbVendorId === MADE_BY && p.connected !== false;

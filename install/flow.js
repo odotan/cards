@@ -73,11 +73,11 @@ export function md5(u) {                                     /* the board counts
   const r = new DataView(new ArrayBuffer(16)); [a, b, c, d].forEach((x, i) => r.setUint32(i * 4, x, true)); return hex(r.buffer);
 }
 
-/* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line), installed(board, version): a new version is on it and passed its check }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
+/* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line), installed(board, version): a new version is on it, passed its check, and runs }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
 const WAY = { connect: [0, .1], read: [.1, .16], look: [.16, .18], fetch: [.18, .4], write: [.4, .95], check: [.95, .98], start: [.98, 1] };
 export const STEPS = { connect: 'Connecting', read: 'Reading what runs on it', look: 'Looking for the newest version', fetch: 'Fetching it', write: 'Putting it on', check: 'Checking it', start: 'Starting it' };
 export function installer(on) {
-  let busy = false, quiet = 0, now = {}, open = null; const limits = { open: 5000, connect: 14000, read: 15000, answer: 8000, still: 12000, write: 25000, ...on.limits };
+  let busy = false, quiet = 0, now = {}, open = null; const limits = { open: 5000, connect: 14000, read: 15000, answer: 8000, still: 12000, write: 25000, runs: 8000, calm: 1500, ...on.limits };
   const tell = (name, part = 0, state = now.state) => { const [a, b] = WAY[name]; if (now.step !== name) on.log('[' + ((Date.now() - now.since) / 1000).toFixed(1) + ' s] ' + STEPS[name]); now.step = name; now.state = state; now.part = Math.max(now.part || 0, a + (b - a) * Math.min(1, part)); on.show(state, { ...now.facts, step: name, part: now.part }); };
   async function get(f, each) {                             /* the bytes of one file; a silence is asked again once */
     for (let go = 1; ; go++) {
@@ -118,11 +118,16 @@ export function installer(on) {
       await loader.writeReg(dog[2], 0x50D83AA1); await loader.writeReg(dog[1], 2000); await loader.writeReg(dog[0], 0xD0000102 | 0); await loader.writeReg(dog[2], 0); await wait(600); return /starts/.test(said());
     } catch (e) { on.log('Restart: ' + e.message); return false; }
   }
-  const end = async c => { if (!c || c.ended) return true; c.ended = true; const ok = await within(9000, 'Restart', restart(c)).catch(() => false); await let_go(c); return ok; };
+  /* Its software's own first words name its version (main/main.c). true: it said the new one, and didn't fall over right after */
+  async function runs(line, version) {
+    const heard = () => new TextDecoder().decode(line.peek() || new Uint8Array(0)).split('firmware v' + version).slice(1).join(''), said = () => /^[^\d.]/.test(heard()); for (const till = Date.now() + limits.runs; !said();) { if (Date.now() > till) return false; await wait(50); }
+    await wait(limits.calm); return !/Guru Meditation|abort\(\)|rst:0x/.test(heard());
+  }
+  const end = async (c, version) => { if (!c || c.ended) return true; c.ended = true; const ok = await within(9000, 'Restart', restart(c)).catch(() => false); c.runs = !!version && ok && await runs(c.line, version).catch(() => false); await let_go(c); return ok; };
   /* how: 'install' (pressed), 'again' (pressed on a board that has the newest), 'self' (a board that this page may talk to was plugged in) */
   async function run(port, how) {
     if (busy) return; busy = true; let wrote = false, board = null, c = null; now = { since: Date.now(), facts: { how } }; const gone = () => port.connected === false;
-    const over = async (state, f = {}) => { const starts = await end(c); on.show(state, { board, how, ...f, starts }); };
+    const over = async (state, f = {}) => { const starts = await end(c, state === 'done' && f.version); if (state === 'done') { if (c.runs) { on.log('It runs ' + f.version); try { if (on.installed) on.installed(board, f.version); } catch (e) {} } else on.log('Not counted: it didn\u2019t say that it runs ' + f.version); } on.show(state, { board, how, ...f, starts }); };
     try {
       tell('connect', 0, 'reading'); let at;
       for (let go = 1; ; go++) {                            /* what runs on it, with one more try from the start */
@@ -141,7 +146,7 @@ export function installer(on) {
           try { await Promise.race([work, still]); } finally { clearInterval(dog); } break;
         } catch (e) { on.log('Stopped at "' + STEPS[now.step] + '": ' + e.message); await let_go(c); if (go > 1 || gone()) throw e; on.log('Once more, from the start'); await wait(700); now.part = 0; now.step = ''; c = await connect(port); c.board = board; if (c.loader.chip.CHIP_NAME !== BOARDS[board].chip) throw new Stop('partway', 'another board'); }
       }
-      wrote = false; on.store.set(at.mac, board, j.version); try { if (on.installed) on.installed(board, j.version); } catch (e) {} tell('start'); await over('done', { version: j.version });
+      wrote = false; on.store.set(at.mac, board, j.version); tell('start'); await over('done', { version: j.version });
     } catch (e) { const why = wrote ? 'partway' : e instanceof Stop ? e.why : 'lost'; on.log('Ended (' + why + '): ' + (e.more || e.message)); await over(why, { more: e.more || e.message }); }
     finally { quiet = Date.now() + 12000; busy = false; }   /* its restart shows up as a board that was plugged in: not this one again */
   }

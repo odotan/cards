@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>He guides you</title>
-<meta name="claude:search" content="Playable preview of a round-screen device whose small character is your guide: his two eyes come up, he gets a mouth while he speaks, and one short instruction appears word by word. Four moments: the first screen, making a wallet on paper, signing a payment, and a sound that can't be heard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
 <style>
 /* The layout every preview has: what you press is on the left and scrolls by itself, the circle on the right always stays in view */
@@ -62,8 +61,8 @@ st.still=still.matches;
 new ResizeObserver(()=>paint()).observe(box);
 if(document.fonts)document.fonts.load('600 20px Inter').then(()=>{for(const m of[fits,heads,arcs,spots,cuts])m.clear();paint()}).catch(()=>{});
 (function warm(l){const k=l.shift();if(k){shade({x:9,y:9,r:.1},k.c);x.save();x.globalAlpha=0;shade(GLASS,k.c);x.restore();setTimeout(warm,20,l)}})([HOME,HOME2,check,number,signed].flatMap(function all(n){return[n,...n.kids.flatMap(all)]}));
-const hot=window.claude?.hot,boot=d=>{if(d&&d.v>=2){moment=d.moment;guideOn=d.guide;voice=d.voice;setLight(!!d.light);show()}jump(moment);requestAnimationFrame(alive)};
-hot?.snapshot?.(()=>({v:5,moment,guide:guideOn,voice,light}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const boot=d=>{if(d&&d.v>=2){moment=d.moment;guideOn=d.guide;voice=d.voice;setLight(!!d.light);show()}jump(moment);requestAnimationFrame(alive)};
+boot();
 requestAnimationFrame(()=>{const s=document.getElementById('set');s.scrollTop=document.getElementById('news').offsetTop-12});
 }
 </script></body></html>

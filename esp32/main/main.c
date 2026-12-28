@@ -46,7 +46,7 @@ static int rotation(void) {
 }
 
 void app_main(void) {
-    ESP_LOGI("puck", "Puck firmware v%s", PUCK_VERSION);
+    ESP_LOGI("puck", "Jonemo firmware v%s", PUCK_VERSION);
     board_find();                                         /* what it runs on: boards.c */
     settings_load();                                      /* which screen settings and microphone, if chosen */
     clock_start();                                        /* from the time saved last or the hour of this build */

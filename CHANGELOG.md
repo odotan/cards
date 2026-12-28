@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.490 (2026-12-28)
+
+New versions announce themselves on the big Jonemo, and circles and signs are there too.
+
+- **On the big Jonemo**: the three update screens, signs and switches that act at once, Settings > Extras > Advanced, and a clock kept in UTC. In full in esp32/CHANGELOG.md.
+- **The install page counts an install once the new version runs**, no longer when it is only written. It waits for the device to say its version; one that says another version, nothing, or that starts again and again isn't counted.
+- **The guide leaves Settings**: with signs at the top it stood in front of them. It is on every other page it was on.
+- The change log opens on GitHub. All times in the code are in UTC.
+- Old preview pages: lines that no browser reads are gone.
+
 ## v1.1.489 (2026-12-28)
 
 A circle opens a screen, a sign does its one thing. In the web app.

@@ -111,7 +111,7 @@ s=s[:i]+"""  if (view && view.pull && view.pull.id === v.pointerId) { const q = 
 i=s.index("const gear = q =>"); j=s.index("\n",i)+1; s=s[:i]+s[j:]
 r("view = { b, e: 0, in: 0, k: 0, p: 0, to: 0 };","view = { b, e: 0, in: 0, k: 0 }; coins.off = numbers.off = 0;")
 r("const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[v.key]; if (d) { view.to = clamp(view.to + d, 0, 9); v.preventDefault(); }","const w = /Down|Up/.test(v.key) ? numbers: coins, d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[v.key]; if (d && view.in >= 1 && !view.back) { view.across = false; roll(w, w.get() + d); v.preventDefault(); }")
-t=subprocess.check_output("TZ=Asia/Jerusalem date -d '+4 min' +%H:%M",shell=True,text=True).strip()
+t=subprocess.check_output("date -u -d '+4 min' +%H:%M",shell=True,text=True).strip()
 s=re.sub(r'(id="news">).*?</p>',lambda m:m[1]+f"Version 17, Dec 26 at {t}. New: in an open coin, turn the logos at the top for another coin and the numbers at the bottom for another address.</p>",s,count=1)
 open('page.src.html','w').write(s)
 t=open('sim.js').read()

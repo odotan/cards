@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.490",
+   "board": "big",
+   "file": "jonemo-big-v1.1.490.bin",
+   "sha256": "787acab97bb2cfe6e92f15198b93f9a7a78a1472f964e710e0df33b36fc49013",
+   "date": "2026-12-28",
+   "what": "A new version says so at the start and counts down, with Don't update now, Skip this version and Cancel. Circles open a screen, signs and switches act at once. Advanced under Extras. The clock is kept in UTC."
+ },
+ {
    "version": "1.1.488",
    "board": "big",
    "file": "jonemo-big-v1.1.488.bin",

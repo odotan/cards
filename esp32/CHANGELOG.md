@@ -3,6 +3,19 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.490 (2026-12-28)
+
+A new version says so when Jonemo starts, and goes on by itself unless you say no.
+
+- **New update available**: at the start it shows the new version and the one you have, and counts down from 10. Tap nothing and it updates. **Don't update now** asks again at the next start; so does a tap anywhere else. **Skip this version** never offers that one again, only the next.
+- **Downloading** shows how far it is, with Cancel. What has come is checked, then **Installing in 5, 4, 3, 2, 1**, with Cancel once more, and it starts again with the new version. Until then the version you have isn't touched. One that came whole and was called off is kept, so next time it needs no second download.
+- **Settings > Update software > Update by itself**: Yes does this; Ask shows the same without a countdown and waits for Update; No never looks by itself.
+- **It no longer updates while it rests**: a new version always shows itself first.
+- **Circles and signs**, as in the web app: a circle opens a screen, and what acts at once is a sign or a switch under the page's name, with no circle round it. The circles collect at the bottom.
+- **Settings > Extras > Advanced** has Edge circles, Dome, Shading, Frame rate and Interaction. Each keeps the value it had.
+- **The clock is kept in UTC**, with how far from it you set yours. Until you set it, it shows UTC and says so. One that was running goes on showing the same time.
+- **Counting updates**: after an update over Wi-Fi, Jonemo tells count.jonemo.com which version it now has, and whether it is the big or the small one. Nothing about you, your wallet or your Jonemo. If the counter doesn't answer, the update isn't touched.
+
 ## v1.1.488 (2026-12-28)
 
 Create avatar, on the big Jonemo.

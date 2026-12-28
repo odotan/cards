@@ -397,7 +397,7 @@
       return () => { stopped = true; view.stop(); };
     });
   }
-  const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or this page isn\u2019t allowed online here (the Claude preview blocks it; open the page on GitHub Pages).' : e.message;
+  const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or something here blocks this page from the network.' : e.message;
 
   /* ---------- Receive ---------- */
 

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screensaver show preview</title>
-<meta name="claude:search" content="Playable preview of a screensaver for a round screen: a character made of two eyes says hello, chats, puts on a hat and lifts it with his hand. Check boxes switch on and off everything he has and wears, and buttons play each short act.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
@@ -59,8 +58,8 @@ cv.addEventListener('pointermove',e=>{if(cv.dataset.on)show.touch(...spot(e))});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>{if(cv.dataset.on){delete cv.dataset.on;show.release()}});
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const W=Math.max(1,Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)));if(cv.width!==W)cv.width=cv.height=W;show.step(dt);show.draw(x,W);requestAnimationFrame(frame)}
-const hot=window.claude?.hot,boot=d=>{if(d&&d.state)for(const k in d.state)if(box[k])set(k,d.state[k]);if(still||d&&d.paused){show.settle();pause(true)}else show.start();requestAnimationFrame(frame)};
-hot?.snapshot?.(()=>({state,paused}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const boot=d=>{if(d&&d.state)for(const k in d.state)if(box[k])set(k,d.state[k]);if(still||d&&d.paused){show.settle();pause(true)}else show.start();requestAnimationFrame(frame)};
+boot();
 requestAnimationFrame(()=>{$('set').scrollTop=$('news').offsetTop-12});
 }
 </script></body></html>

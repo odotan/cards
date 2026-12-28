@@ -9,8 +9,9 @@ bool newer_busy(void);                                      /* it is on the netw
 #ifndef NEWER_ON
 #define NEWER_ON 1                                          /* 0: Update software takes a file only, and nothing looks for a new version */
 #endif
-typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SELF } newer_how;   /* only look; take it if there is one; the same, but by itself, so not one that was left again twice */
+typedef enum { NEWER_LOOK, NEWER_TAKE } newer_how;         /* only look; take it if there is one */
+bool newer_left(const char *version);                       /* it was changed over to twice and is not the one that runs: it isn't put on by itself again */
 bool newer_start(newer_how how);                            /* on a task of its own */
-void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away */
+void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */
 void newer_switch(void);                                    /* NEWER_READY: restarts into it. Does not come back */
 void newer_started(void);                                   /* this version runs well: it stays. Told once, some seconds after the start */
