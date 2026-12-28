@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.500 (2026-12-28)
+
+- **The web app has no lights and no brightness**: the phone has its own. A touch during the screensaver shows only how to wake him, "Swipe up to wake", and he goes on right above it. Nothing in the web app dims, and during the show the phone goes by its own time (js/circle-wake.js).
+- **The sign of Invert colors is easier to see**: the tiny Home is larger, its bottom arc too, and the same thin line stands round it on every page. Extras > Advanced > Icon as now shows it as Home looks now, instead of after the tap.
+- A name that was never declared is fixed in the picture of an address card (index.html). Every script is checked for such names before a release.
+
 ## v1.1.499 (2026-12-28)
 
 - **Fixed: holding the sign at the top of Home stopped the web app** with an error (js/circle-quick.js): a semicolon stood where the list of names needs a comma.

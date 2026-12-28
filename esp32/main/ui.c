@@ -3485,18 +3485,19 @@ static void arc_name(lv_obj_t *l, const char *t, float nearer) {   /* the words 
     lv_obj_set_width(l, (int)q.w + 2); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_pos(l, (int)lrintf(DOME_R - q.w / 2) - 1, (int)lrintf(2 * DOME_R - ((1 - STY_ARC_TOP) * LCD_R + nearer) / 2 - q.h / 2));
 }
-/* The sign of Invert colors, in place of On and Off: Home as a tap makes it, tiny, its bottom arc in the colour it has now (shared/styles.js mode_icon). After a press it turns round once, and all the colours change at its edge */
+/* The sign of Invert colors, in place of On and Off: Home, tiny, as a tap makes it, or as it is now (sign_now; shared/styles.js mode_icon). After a press it turns round once, and all the colours change at its edge */
 static uint32_t bulb_t0; static lv_obj_t *bulb_o; static void (*bulb_turns)(void);
-#define SIGN_PX 30
-static const lv_image_dsc_t *sign_pic(lv_color_t ink) {   /* ink: that of the page it stands on, for the line round it */
-    static EXT_RAM_BSS_ATTR uint8_t px[3][SIGN_PX * SIGN_PX * 4]; static lv_image_dsc_t pic[3]; static lv_color_t of[3][3]; static int at; const lv_color_t c[3] = { BASE_INK, BASE_BG, ink };
-    for (int k = 0; k < 3; k++) if (pic[k].data && !memcmp(of[k], c, sizeof c)) return &pic[k];
-    const int k = at; at = (at + 1) % 3; memcpy(of[k], c, sizeof c); uint8_t *o = px[k];
-    for (int y = 0; y < SIGN_PX; y++) for (int x = 0; x < SIGN_PX; x++, o += 4) {
-        int n[3] = { 0 }; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { const float u = x + (i + .5f) / 4 - SIGN_PX / 2.0f, v = y + (j + .5f) / 4 - SIGN_PX / 2.0f, d = hypotf(u, v); if (d < STY_MODE_R + STY_MODE_LINE / 2) n[d > STY_MODE_R - STY_MODE_LINE / 2 ? 2 : hypotf(u, v - (STY_ARC_TOP + STY_ARC_R) * STY_MODE_R) < STY_ARC_R * STY_MODE_R]++; }
+#define SIGN_PX(z) (2 * (int)ceilf((STY_MODE_R + STY_MODE_LINE / 2) * (z)) + 2)
+static int sign_now = SET_DEF_SIGN_NOW;
+static const lv_image_dsc_t *sign_pic(lv_color_t ink, float z) {   /* ink: that of the page it stands on, for the line round it; z: so much bigger */
+    static uint8_t *px[3]; static lv_image_dsc_t pic[3]; static struct { lv_color_t c[3]; float z; } of[3]; static int at; const lv_color_t c[3] = { sign_now ? BASE_BG : BASE_INK, sign_now ? BASE_INK : BASE_BG, ink };
+    for (int k = 0; k < 3; k++) if (px[k] && of[k].z == z && !memcmp(of[k].c, c, sizeof c)) return &pic[k];
+    const int k = at, side = SIGN_PX(z); at = (at + 1) % 3; const size_t bytes = (size_t)side * side * 4; uint8_t *o = malloc(bytes); if (!o) return px[k] ? &pic[k] : NULL; free(px[k]); px[k] = o; memcpy(of[k].c, c, sizeof c); of[k].z = z;
+    for (int y = 0; y < side; y++) for (int x = 0; x < side; x++, o += 4) {
+        int n[3] = { 0 }; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { const float u = (x + (i + .5f) / 4 - side / 2.0f) / z, v = (y + (j + .5f) / 4 - side / 2.0f) / z, d = hypotf(u, v), r = STY_MODE_BODY * STY_MODE_R; if (fabsf(d - STY_MODE_R) < STY_MODE_LINE / 2) n[2]++; else if (d < r) n[hypotf(u, v - (STY_MODE_ARC_TOP + STY_MODE_ARC_R) * r) < STY_MODE_ARC_R * r]++; }
         const int all = n[0] + n[1] + n[2]; int r = 0, g = 0, b = 0; for (int q = 0; q < 3; q++) { r += n[q] * c[q].red; g += n[q] * c[q].green; b += n[q] * c[q].blue; } if (all) { r /= all; g /= all; b /= all; } o[0] = (uint8_t)b; o[1] = (uint8_t)g; o[2] = (uint8_t)r; o[3] = (uint8_t)(all * 255 / 16);
     }
-    pic[k] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = SIGN_PX, .h = SIGN_PX, .stride = SIGN_PX * 4 }, .data_size = sizeof px[k], .data = px[k] }; lv_image_cache_drop(&pic[k]); return &pic[k];
+    pic[k] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = side, .h = side, .stride = side * 4 }, .data_size = bytes, .data = px[k] }; lv_image_cache_drop(&pic[k]); return &pic[k];
 }
 static void bulb_gone(lv_event_t *e) { if (lv_event_get_target(e) == bulb_o) bulb_o = NULL; }
 static void bulb_tick(lv_timer_t *t) {
@@ -3507,10 +3508,10 @@ static void bulb_tick(lv_timer_t *t) {
 static void bulb_press(void (*turns)(void)) { if (bulb_turns) return; bulb_turns = turns; bulb_t0 = lv_tick_get(); lv_timer_create(bulb_tick, 16, NULL); }
 static void sign_image(lv_obj_t *b, lv_color_t ink) {   /* the sign of Invert colors, in the middle of its place */
     lv_obj_t *o = lv_image_create(b); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(o, bulb_gone, LV_EVENT_DELETE, NULL); if (bulb_t0 && lv_tick_elaps(bulb_t0) < 600) lv_image_set_scale_x(o, 6); bulb_o = o;
-    lv_image_set_src(o, sign_pic(ink)); lv_image_set_scale_y(o, 256); lv_obj_set_style_text_color(o, ink, 0); static const float tap[3] = STY_SIGNS_TAP; lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf((tap[1] - tap[2]) * LCD_R) - SIGN_PX / 2);
+    lv_image_set_src(o, sign_pic(ink, STY_GLASS)); lv_image_set_scale_y(o, 256); lv_obj_set_style_text_color(o, ink, 0); static const float tap[3] = STY_SIGNS_TAP; lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf((tap[1] - tap[2]) * LCD_R) - SIGN_PX(STY_GLASS) / 2);
 }
 static void mm_word(const menu_item *it, int i) {
-    if (mm[i].sign) { sign_again(mm[i].b, set_caps != 0); if (it->bulb) { lv_obj_t *const o = lv_obj_get_child(mm[i].b, 0); lv_image_set_src(o, sign_pic(lv_obj_get_style_text_color(o, 0))); } return; }
+    if (mm[i].sign) { sign_again(mm[i].b, set_caps != 0); if (it->bulb) { lv_obj_t *const o = lv_obj_get_child(mm[i].b, 0); lv_image_set_src(o, sign_pic(lv_obj_get_style_text_color(o, 0), STY_GLASS)); } return; }
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0); int r = (int)lrintf(mm[i].rim || mm_gliding ? mm[i].sr : mm[i].r);   /* as big as it will be: on its way it can be smaller */
     static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
     char up[48]; snprintf(up, sizeof up, "%s", it->label);  /* Try capitals in the marbles */
@@ -4617,7 +4618,7 @@ static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     saver_carry();
     face_load(); { const int old = setting_int("circle_size", -1); if (old >= 0) { static const uint8_t was[3] = { 28, 52, 80 }; setting_save_int("edge_size", was[LV_MIN(old, 2)]); setting_erase("circle_size"); } }   /* Small, Medium and Large were before the sliders */
-    edge_size = LV_CLAMP(0, setting_int("edge_size", SET_DEF_EDGE_SIZE), 100); edge_gap = LV_CLAMP(0, setting_int("edge_gap", SET_DEF_EDGE_GAP), 100); set_hand = setting_int("hand", SET_DEF_HAND) != 0; circles_look(edge_size, edge_gap, set_hand);
+    edge_size = LV_CLAMP(0, setting_int("edge_size", SET_DEF_EDGE_SIZE), 100); edge_gap = LV_CLAMP(0, setting_int("edge_gap", SET_DEF_EDGE_GAP), 100); set_hand = setting_int("hand", SET_DEF_HAND) != 0; sign_now = setting_int("sign_now", SET_DEF_SIGN_NOW) != 0; circles_look(edge_size, edge_gap, set_hand);
      flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_curve = LV_CLAMP(0, setting_int("shade_curve", SET_DEF_SHADE_CURVE), 2); set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_can("dome") ? LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3) : 0; for (int i = 0; i < 3; i++) set_shade[i] = LV_CLAMP(0, setting_int(SHADE_KEY[i], set_shade[i]), SHADE_MOST); shade_on(); for (int i = 0; i < 3; i++) { static const char *const gone[3] = { "screen_edge", "coin_edge", "arc_edge" }; if (setting_int(gone[i], 0)) setting_erase(gone[i]); } set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S);
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
@@ -5829,6 +5830,7 @@ static void fps_toggle(lv_event_t *e) {
 /* Letters and Flat look, toggles: a tap changes the marbles on this very screen */
 static bool letters_on(void) { return set_caps != 0; }
 static void letters_flip(lv_event_t *e) { set_caps = !set_caps; setting_save_int("caps", set_caps); mm_again(); }
+static bool sign_now_on(void) { return sign_now != 0; } static void sign_now_flip(lv_event_t *e) { sign_now = !sign_now; setting_save_int("sign_now", sign_now); mm_again(); }   /* the icon of Invert colors */
 static bool hand_on(void) { return set_hand != 0; }           /* Held in: in the left hand every screen's circles stand the other way round, left and right */
 static void hand_flip(lv_event_t *e) { set_hand = !set_hand; setting_save_int("hand", set_hand); circles_look(edge_size, edge_gap, set_hand); mm_again(); }
 static bool flat_on(void) { return flat != 0; }
@@ -5979,7 +5981,7 @@ static void screen_face(lv_event_t *e) {
 }
 /* What is there to try things out, and nobody needs: Extras > Advanced */
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "hand", hand_flip, 0, hand_on }, { "screensaver", screen_set_saver, 0 }, { "circle_size", screen_edges, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "interaction", screen_interaction, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "hand", hand_flip, 0, hand_on }, { "sign_now", sign_now_flip, 0, sign_now_on }, { "screensaver", screen_set_saver, 0 }, { "circle_size", screen_edges, 0 }, { "dome", dome_pick, 0, NULL, NULL, dome_at }, { "shading", screen_shading, 0 }, { "fps", fps_toggle, 0, fps_on }, { "interaction", screen_interaction, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1); for (int i = 0; flat && i < n; i++) if (it[i].go == screen_shading) { memmove(it + i, it + i + 1, (n - i - 1) * sizeof *it); n--; }   /* nothing to shade with Flat look */
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
@@ -7386,7 +7388,7 @@ static void show_picture(void) {                            /* over the screen: 
     sw.eyes_too = sw.own && !sw.here && (u < 1 || sw.f < 1);            /* his eyes never fade: they are the same ones all the way */
     him_begin(sw.eyes, sw.ink, sw.paper); if (sw.eyes_too) { him_pose q; show_pose(&q); him_face(sw.eyes, LCD_R + X * s, LCD_R + Y * s + l, E * s, &q, (him_has){ 0 }, false); } ask_draw(sw.eyes, sw.f); him_finish(sw.eyes);   /* and what a touch brought up, over all of him, with its words */
     const float much = sw.f; show_word(0, ask_said(), sw.light.kept ? 0 : much); show_word(1, ask_said(), sw.light.kept ? much : 0); show_word(2, ask_wake(), much); show_word(3, ask_part(), much);
-    const int part = (int)lrintf(ask_bright() * 100); if (sw.tip[3].opa > .02f && part != sw.part) { char b[8]; const int n = snprintf(b, sizeof b, "%d%%", part); heap_caps_free(sw.tip[3].a); sw.tip[3].a = NULL; film_mask(&sw.tip[3], b, n, &lv_font_montserrat_14); show_word(3, ask_part(), much); sw.part = part; }
+    const int part = (int)lrintf(ask_bright() * 100); if (sw.tip[3].opa > .02f && part != sw.part) { char b[24]; const int n = snprintf(b, sizeof b, MENU_SHOW_BRIGHT, part); heap_caps_free(sw.tip[3].a); sw.tip[3].a = NULL; film_mask(&sw.tip[3], b, n, &lv_font_montserrat_14); show_word(3, ask_part(), much); sw.part = part; }
     display_paint(show_paint);
 }
 static void show_shut(void) {                               /* it is over, and LVGL has its screen back */
@@ -7448,7 +7450,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.still = sw.waking; sw.out = 0;
     sw.own = him_on(s) && !him_light; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
-    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? set_off_s : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(); { static const char *const say[3] = MENU_SHOW_WORDS; for (int i = 0; i < 3; i++) film_mask(&sw.tip[i], say[i], (int)strlen(say[i]), &lv_font_montserrat_14); sw.part = -1; }
+    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? set_off_s : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(); { char b[40]; const int off = set_off_on ? set_off_s : 0; const bool dims = set_dim_s > 0 && (!off || set_dim_s < off); snprintf(b, sizeof b, dims ? MENU_SHOW_DIM : MENU_SHOW_OFF, dims ? set_dim_s : off); const char *const say[3] = { b, MENU_SHOW_ON, MENU_SHOW_WAKE }; for (int i = 0; i < 3; i++) film_mask(&sw.tip[i], say[i], (int)strlen(say[i]), &lv_font_montserrat_14); sw.part = -1; }   /* the first of the two that comes */
     show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
     show_open((show_parts){ { true, true, true, true }, true, HIM_TIE | HIM_HAT | HIM_HAIR | (face_set[F_SHOW_PHONES] ? HIM_PHONES : 0) | (face_set[F_SHOW_BUDS] ? HIM_BUDS : 0) }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;

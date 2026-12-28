@@ -24,7 +24,7 @@ static void words(lv_layer_t *l, const lv_area_t *a, const char *const *w, int n
     for (int i = 0; i < n && w[i]; i++) { d.text = w[i]; const int m = (int)lrintf(y + i * line), h = lv_font_get_line_height(f); const lv_area_t b = { a->x1 + R + (int)x - 130, a->y1 + R + m - h / 2, a->x1 + R + (int)x + 130, a->y1 + R + m - h / 2 + h }; lv_draw_label(l, &d, &b); }
 }
 static void picture(lv_layer_t *l, const lv_area_t *a, float x, float y, lv_color_t c, lv_opa_t opa) {
-    const lv_image_dsc_t *s = q.api->sign(c); lv_draw_image_dsc_t d; lv_draw_image_dsc_init(&d); d.src = s; d.opa = opa;
+    const lv_image_dsc_t *s = q.api->sign(c, STY_QUICK_SIGN * STY_GLASS); if (!s) return; lv_draw_image_dsc_t d; lv_draw_image_dsc_init(&d); d.src = s; d.opa = opa;
     const int w = s->header.w, x0 = a->x1 + R + (int)lrintf(x) - w / 2, y0 = a->y1 + R + (int)lrintf(y) - w / 2; const lv_area_t b = { x0, y0, x0 + w - 1, y0 + w - 1 }; lv_draw_image(l, &d, &b);
 }
 static void draw(lv_event_t *e) {

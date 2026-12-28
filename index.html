@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.499';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.500';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1120,6 +1120,7 @@
         const n = q.getModuleCount(), cell = 8, pad = 40, qs = n * cell, W = qs + pad * 2;
         // v1.0.135: the address is smaller and split into two lines of the same length (three only if two would need tiny text)
         const mg = document.createElement('canvas').getContext('2d');
+        if (mg) mg.font = '20px ui-monospace, Menlo, monospace'; const cw20 = mg ? mg.measureText('0').width : 12;
         let nl = 2, per = Math.ceil(addr.length / 2), fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20)));
         if (fs < 14) { nl = Math.ceil(addr.length * cw20 * 14 / 20 / (W - 24)); per = Math.ceil(addr.length / nl); fs = Math.min(20, Math.floor(20 * (W - 24) / (per * cw20))); }
         const lh = Math.round(fs * 1.4);

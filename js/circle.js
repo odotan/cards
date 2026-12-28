@@ -67,10 +67,10 @@
   const MI = window.SHARED_STYLES.mode_icon; let modeTurn = null;
   function modeFlip(t, label) { if (calm) { flip(t, label); return; } const to = 1 - (modeTurn && !modeTurn.done ? modeTurn.to : getSet(t.key)); modeTurn = { t: 0, to, toggle: t, label, done: false }; }
   function modeStep(raw) { const m = modeTurn; if (!m) return; m.t += raw * 1000; const [at, all] = MI.is === 'bulb' ? [window.BULB.turn, window.BULB.all] : [MI.flip_ms[0], MI.flip_ms[0] + MI.flip_ms[1]]; if (m.t >= at && !m.done) { m.done = true; if (getSet(m.toggle.key) !== m.to) flip(m.toggle, m.label); } if (m.t >= all) modeTurn = null; }
-  function modeSign(X, Y, ink, a) {   // Home as a tap makes it: the round screen in its other color, with the bottom arc in the one it has now
+  function modeSign(X, Y, ink, a) {   // Home, tiny, as a tap makes it, or as it is now (sign_now): the round screen, its bottom arc in the other color, and a line round it
     if (MI.is === 'bulb') { const B = MI.bulb, z = B.size * k() * (modeTurn ? window.BULB.size(modeTurn.t) : 1); x.save(); x.globalAlpha *= a; x.translate(X, Y + B.down_px * k()); x.scale(z, z); x.strokeStyle = ink; window.BULB.draw(x, getSet('light') === 1, B.line); x.restore(); return; }
-    const m = modeTurn, [t0, t1] = MI.flip_ms, q = !m ? 0 : m.t < t0 ? (m.t / t0) ** 2 : (1 - Math.min(1, (m.t - t0) / t1)) ** 2, w = Math.max(.02, Math.cos(q * Math.PI / 2)), z = k() * MI.r, A = ST.bottom_arc, [page, own] = pairOf(null);
-    x.save(); x.globalAlpha *= a; x.translate(X, Y + MI.down_px * k()); x.scale(z * w, z); x.save(); x.beginPath(); x.arc(0, 0, 1, 0, 7); x.clip(); x.fillStyle = own; x.fillRect(-1, -1, 2, 2); x.beginPath(); x.arc(0, A.top + A.r, A.r, 0, 7); x.fillStyle = page; x.fill(); x.restore();
+    const m = modeTurn, [t0, t1] = MI.flip_ms, q = !m ? 0 : m.t < t0 ? (m.t / t0) ** 2 : (1 - Math.min(1, (m.t - t0) / t1)) ** 2, w = Math.max(.02, Math.cos(q * Math.PI / 2)), z = k() * MI.r, b = MI.body, [top, r] = MI.arc, pair = pairOf(null), [arc, own] = getSet('sign_now') === 1 ? [pair[1], pair[0]] : pair;
+    x.save(); x.globalAlpha *= a; x.translate(X, Y + MI.down_px * k()); x.scale(z * w, z); x.save(); x.beginPath(); x.arc(0, 0, b, 0, 7); x.clip(); x.fillStyle = own; x.fillRect(-1, -1, 2, 2); x.beginPath(); x.arc(0, (top + r) * b, r * b, 0, 7); x.fillStyle = arc; x.fill(); x.restore();
     x.lineWidth = MI.line / MI.r; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.stroke(); x.restore();
   }
   // v1.1.419: a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
@@ -104,10 +104,10 @@
   let play = null;
   const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
-  /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
+  /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front, but for his show, when the phone goes by its own time. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
   function stayLit() {
-    const on = visible() && document.visibilityState !== 'hidden' && !(play && !play.out && !play.light.kept); if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
+    const on = visible() && document.visibilityState !== 'hidden' && !(play && !play.out); if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
     asking = true; navigator.wakeLock.request('screen').then(q => { asking = false; lock = q; if (!visible()) stayLit(); }, () => { asking = false; });
   }
   const showPair = () => pairOf(tints[stack.length - 1]);   // his show has the colors of the page it comes over
@@ -118,23 +118,20 @@
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
     const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => { const s = { buds: 'show_buds', headphones: 'show_headphones' }[k]; return !s || getSet(s) !== 0; }, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: 0, off_s: 0, sure_s: IN.sure_s, stay_s: IN.ask.stay_s } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
-    play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, slider: L => SD.page(L), bright, nod: () => S.nod(), end: showLeave, smile: (g, ink) => HE.smile(g, 0, SMI.r * 180, SMI.r * 180 * Math.sin(SMI.half * Math.PI / 180), SMI.r * 180 * (1 - Math.cos(SMI.half * Math.PI / 180)), 0, SMI.line * 180, ink),
-      on: (kept, t) => { say(t); stayLit(); } }) };   // the bulb: a phone stays lit for the show, or goes dark at its own time
-    S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); P.light.keep(true); } else { S.begin(); P.light.hello(IN.hello_s[0], IN.hello_s[1]); }
+    play = { ...P, day: sun, own, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
+    S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
     S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : look.x, py: mine ? him.p.py : look.y, pr: v.pr });
   }
   const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
   const showAt = e => { const [a, c] = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : [W / 2, H / 2], u = 360 / D; return [(a - W / 2) * u, (c - H / 2) * u, a, c]; };
   // Only a swipe up from the bottom ends his show, or Escape: js/circle-wake.js has the rules. On Home he wakes up when it had been dark, tired after a long time, as on Jonemo
   function showLeave() { const { show, light } = play; if (!play.waking && light.slept && stack.length === 1) { play.waking = true; light.offer = false; show.wake(light.slept >= 60); } else showEnd(); }
-  // How bright the show is drawn: a web page cannot set the screen's light. It is as it was until the slider over the show has set it
-  const bright = v => { if (v !== undefined) putSet('brightness', Math.max(5, Math.round(v * 100))); let q = null; try { q = localStorage.getItem('phraseToSeed.set.brightness'); } catch (e) {} return q === null ? 1 : Math.max(.05, Math.min(1, +q / 100)); };
   function showStep(raw) {
     const { show, light, ask } = play; if (film || !visible() || !cur) { play = null; return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; return; } }
     else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
     light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } if (!play.out) ask.step(Math.min(.05, raw));
-    if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = play.out ? 0 : light.level === 2 ? 3 : light.level === 1 ? 2 : 0;
+    if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = 0;
   }
   function showGround(n) {   // the page alone, as this screen has it, with nothing on it
     if (play.ground && play.ground.width === n) return play.ground; const c = play.ground = canvas(), was = x, g0 = circGrad, glass = GLASS, own = showPair()[0]; c.width = c.height = n; x = c.getContext('2d');
@@ -147,28 +144,27 @@
     const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2], [ax, ay, ak] = play.ask.room;   // room: where he is while something is up over him
     const page = g => { const m = g.getTransform().inverse(), P = (a, b) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f], r = n / 2, s = Math.hypot(m.a, m.b), q = g.createRadialGradient(...P(r * .75, r * .65), r * .05 * s, ...P(r, r), r * s); tones(dark).forEach((v, i) => q.addColorStop(i, v)); return q; };
     x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
-    if (asleep === 3 && dimNow > .8) { x.globalAlpha = a0; return; }
+
     if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 || ak < 1 ? { x: (X - now[0] * k0) * ak + ax, y: (Y - now[1] * k0) * ak + ay, k: k0 * ak } : null, within: ak < 1 ? [ax, ay, 180 * ak] : null });
     if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page
     x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
     if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + (X * ak + ax) * q, cy + (Y * ak + ay) * q, e * ak * q, { ...HE.REST, ...S.pose }, {}, blend(here[1], ink, play.f), blend(here[0], dark, play.f), circGrad); }   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
     x.globalAlpha = a0;
   }
-  function askDraw(cx, cy, R) {   // over all else: what a touch brought up, and then the brightness, over the whole window
-    if (!play) return; const [page, ink] = showPair(), dark = (1 - bright()) * IN.ask.dark_most * play.f, a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, ink, page, (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
-    if (dark > .004) { x.save(); x.fillStyle = 'rgba(0,0,0,' + dark.toFixed(3) + ')'; if (FRAMED) { x.beginPath(); x.arc(cx, cy, R * (1 + 2 * ST.case.width), 0, Math.PI * 2); x.fill(); } else { x.setTransform(1, 0, 0, 1, 0, 0); x.fillRect(0, 0, cv.width, cv.height); } x.restore(); }
+  function askDraw(cx, cy, R) {   // over all else: what a touch brought up
+    if (!play) return; const a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, showPair()[1], (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
   }
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
   // v1.1.411: on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
-    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.out) {
+    const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat); if (play && !play.out) {
       const what = e ? e.type : ''; if (what === 'pointerdown') waking = true; if (press) wokeAt = performance.now(); if (what === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
       if (play.waking && press || what === 'keydown' && e.key === 'Escape') { showEnd(); return; } if (what === 'pointerdown') { if (!play.by) { play.by = e.pointerId; play.ask.down(...showAt(e)); } } else if (what === 'wheel' || press) { play.ask.down(0, 0, 0, 0); if (play) play.ask.up(0, 0, 0, 0, true); if (play && !play.out) say(MENU.show.wake); } return;
     }
     idle = 0; if (e && e.type === 'pointerdown') waking = asleep > 0; if (!asleep) return;
-    if (press || dark) wokeAt = performance.now();
+    if (press) wokeAt = performance.now();
     if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
     asleep = 0;
   }
@@ -635,7 +631,7 @@
 
   /* ---------- the stage ---------- */
   let root, cv, x, pen, ed, hits, below, back, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
-  let lastDt = 0, circGrad = null, dimNow = 0, eyeSleep = 0, verEl = null;
+  let lastDt = 0, circGrad = null, eyeSleep = 0, verEl = null;
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
@@ -1505,7 +1501,6 @@
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
-    if (dimNow > .005) { x.beginPath(); x.arc(W / 2, H / 2, R + .5, 0, Math.PI * 2); x.fillStyle = 'rgba(6,10,22,' + dimNow.toFixed(3) + ')'; x.fill(); }
     x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
@@ -1668,8 +1663,7 @@
     }
     placeCam();
     draw();
-    dimNow += ((asleep === 3 ? .82 : asleep === 2 ? .38 : 0) - dimNow) * Math.min(1, raw * (asleep ? 1.5 : 8));
-    nameStep(raw); MV.step(raw); if (!lock) stayLit(); if (verEl) verEl.style.opacity = String(Math.max(.15, 1 - dimNow * 1.1));
+    nameStep(raw); MV.step(raw); if (!lock) stayLit();
     glassOver();
     requestAnimationFrame(loop);
   }

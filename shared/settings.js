@@ -3,7 +3,7 @@
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
-  "brightness": { "default": 50, "note": "per cent, 5 to 100; The default brightness should be 50%. On the web, which cannot set a screen's light, it is how bright his show is drawn, 100 until it is changed there", "screen": "Settings > Brightness" },
+  "brightness": { "default": 50, "note": "per cent, 5 to 100; The default brightness should be 50%. Only on Jonemo: in the web app the phone has its own", "screen": "Settings > Brightness" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Capitals" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Settings > Flat look", "note": "Give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },
   "guide": { "default": 1, "values": [0, 1], "screen": "Settings > Guide", "note": "What he says and when: shared/guide.js" },
@@ -15,6 +15,7 @@ window.SHARED_SETTINGS = {
   "shade_dark": { "default": 100, "values": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150], "screen": "Extras > Advanced > Shading > Dark", "note": "the dark edge, at the bottom right" },
   "shade_fade": { "default": 100, "values": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150], "screen": "Extras > Advanced > Shading > Fade", "note": "how much a page itself goes from lighter at its top to darker at its foot; also with Dome off" },
   "edge_size": { "default": 80, "from": 0, "to": 100, "screen": "Extras > Advanced > Edge circles", "note": "How big the circles are that peek in from the edge, a slider since 1.1.482. shared/styles.js edges has the sizes; 28, 52 and 80 are what Small, Medium and Large were" },
+  "sign_now": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Icon as now", "note": "The icon of Invert colors, a tiny Home. 0: as it looks after a tap, 1: as it looks now" },
   "hand": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Left hand", "note": "0: right hand, 1: left. For a left hand the circles stand the other way round, left and right" },
   "shade_curve": { "default": 0, "values": [0, 1, 2], "screen": "Extras > Advanced > Shading > Curve", "note": "0: every circle comes out towards you, 1: every one goes in, 2: the light ones come out and the dark ones go in" },
   "edge_gap": { "default": 0, "from": 0, "to": 100, "screen": "Extras > Advanced > Edge circles", "note": "How far apart those circles stand; 0: they touch" },

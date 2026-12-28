@@ -105,9 +105,11 @@ window.SHARED_MENU = {
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): on and off are what a tap on the bulb did, for a few seconds; wake, over his smile, is the only way out",
-  "on": "Keeping the lights on",
-  "off": "Lights not staying on",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): the line under the bulb says what the light does: on, it stays; off, when Jonemo's goes off, and dim, when it dims, with the seconds of Settings > Screensaver; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
+  "on": "Keep lights on",
+  "off": "Lights off after %d seconds",
+  "dim": "Dim lights after %d seconds",
+  "bright": "Brightness %d%%",
   "wake": "Swipe up to wake"
  },
  "bottom_arc": {
@@ -1441,6 +1443,26 @@ window.SHARED_MENU = {
      ],
      "toggle": {
       "key": "hand",
+      "names": [
+       "Off",
+       "On"
+      ]
+     }
+    },
+    {
+     "id": "sign_now",
+     "label": "Icon as now",
+     "look": [
+      "Glacier",
+      false
+     ],
+     "r": 54,
+     "on": [
+      "web",
+      "puck"
+     ],
+     "toggle": {
+      "key": "sign_now",
       "names": [
        "Off",
        "On"

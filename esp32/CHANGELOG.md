@@ -3,6 +3,11 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.500 (2026-12-28)
+
+- **The brightness during the screensaver is an arc along the top edge**: swipe left and right on it. The bulb stands under it with a line that says what the light does: Keep lights on, or Dim lights after 30 seconds, with the seconds of Settings; a tap on the bulb changes it. While a finger is on the arc the line gives the brightness. The second smile at the bottom is gone (main/ask.c).
+- **The sign of Invert colors is easier to see**: the tiny Home is larger, its bottom arc too, with a thin line round it on every page. Extras > Advanced > Icon as now shows it as Home looks now, instead of after the tap (sign_pic in main/ui.c).
+
 ## v1.1.498 (2026-12-28)
 
 - **The sign of Invert colors is a tiny Home**, as in the web app and from the same numbers (sign_pic in main/ui.c).

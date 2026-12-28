@@ -66,7 +66,7 @@ o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => 
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 { const W = M.screens.edges.words; o.push(`#define MENU_EDGES_SIZE ${q(W.size)}`, `#define MENU_EDGES_GAP ${q(W.gap)}`, `#define MENU_EDGES_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_EDGES_DEMO_N ${W.demo.length}`); }
 { const Q = M.quick; o.push(`#define MENU_QUICK_SAY { ${Q.say.map(q).join(', ')} }`, `static const struct { const char *id; const char *words[2]; } MENU_QUICK[] = { ${Q.items.filter(i => (i.on || ['puck']).includes('puck')).map(i => `{ ${q(i.id)}, { ${i.words.map(q).join(', ')} } }`).join(', ')} };`); }
-o.push(`#define MENU_SHOW_WORDS { ${[M.show.off, M.show.on, M.show.wake].map(q).join(', ')} }   /* over his show: what a tap on the bulb did, off or on; and how to wake him */`);
+o.push(`#define MENU_SHOW_OFF ${q(M.show.off)}\n#define MENU_SHOW_DIM ${q(M.show.dim)}\n#define MENU_SHOW_ON ${q(M.show.on)}\n#define MENU_SHOW_BRIGHT ${q(M.show.bright)}\n#define MENU_SHOW_WAKE ${q(M.show.wake)}   /* over his show: what the light does, and how to wake him */`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
 for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }

@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: b0895f5db5a7bfe3a8f87ac85036929c9fb91028170156e3618fc86b7f393759 */
+/* SHA-256 of shared/settings.js: 4f98422bd7aa3b25cbbbb010d7813c85ea145543e10bab38ea72b50d3083c63e */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
@@ -13,6 +13,7 @@
 #define SET_DEF_SHADE_DARK 100
 #define SET_DEF_SHADE_FADE 100
 #define SET_DEF_EDGE_SIZE 80
+#define SET_DEF_SIGN_NOW 0
 #define SET_DEF_HAND 0
 #define SET_DEF_SHADE_CURVE 0
 #define SET_DEF_EDGE_GAP 0

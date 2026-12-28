@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.500",
+   "board": "big",
+   "file": "jonemo-big-v1.1.500.bin",
+   "sha256": "2eec3917ccd8199a89523eb35a4bb14d7a2c32dc04471c149ada0555c4f7ad60",
+   "date": "2026-12-28",
+   "what": "The brightness during the screensaver is an arc along the top edge, and the sign of Invert colors is larger"
+ },
+ {
    "version": "1.1.498",
    "board": "big",
    "file": "jonemo-big-v1.1.498.bin",

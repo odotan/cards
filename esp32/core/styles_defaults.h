@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: bf80c93d593aa2c750e7fbdfb049f1db702d1c8364ff92a69fecf36ccab4ddbc */
+/* SHA-256 of shared/styles.js: 5002ba6dc0ffe7fe7553a11da5cf42d3d1aec8e7e14cb5cac8a18513e178b160 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -577,20 +577,22 @@
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 #define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_SMALL 0.5800f
-#define STY_ASK_Y 12.0000f
+#define STY_ASK_SMALL 0.5200f
+#define STY_ASK_Y 20.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_SAY_Y -106.0000f
-#define STY_ASK_SAY_S 2.6000f
-#define STY_ASK_GONE_S 0.3500f
-#define STY_ASK_HINT_Y 125.0000f
+#define STY_ASK_ARC_R 0.8800f
+#define STY_ASK_ARC_FROM 215.0000f
+#define STY_ASK_ARC_TO 325.0000f
+#define STY_ASK_ARC_REACH 0.1400f
+#define STY_ASK_BULB_Y -113.0000f
+#define STY_ASK_SAY_Y -84.0000f
+#define STY_ASK_HINT_Y 142.0000f
 #define STY_ASK_FROM 78.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 46.0000f
 #define STY_ASK_FLICK 0.4500f
 #define STY_ASK_LIFT 24.0000f
-#define STY_ASK_SLIDE { 0.7900f, 0.0400f, 0.8600f }   /* the middle and the length of the brightness, in radii */
 /* Home's bottom arc: his smile, main/ui.c smi */
 #define STY_SMILE_R 0.8300f
 #define STY_SMILE_HALF 13.0000f
@@ -675,7 +677,7 @@
 #define STY_FINE_LEAST 4.50f   /* the least contrast of small writing */
 /* the quick button at Home's top */
 #define STY_QUICK_Y -0.8000f
-#define STY_QUICK_SIGN 1.1500f
+#define STY_QUICK_SIGN 1.3500f
 #define STY_QUICK_PX 14.0000f
 #define STY_QUICK_WORDS_Y -0.6400f
 #define STY_QUICK_LINE 0.0950f
@@ -704,8 +706,11 @@
 #define STY_HAND_SHUT { { -0.3500f, 0.0000f }, { -0.3350f, -0.0700f }, { -0.3000f, -0.1300f }, { -0.2500f, -0.1800f }, { -0.1900f, -0.2130f }, { -0.1250f, -0.2300f }, { -0.0600f, -0.2360f }, { 0.0000f, -0.2360f }, { 0.0600f, -0.2470f }, { 0.1200f, -0.2450f }, { 0.1850f, -0.2290f }, { 0.2550f, -0.1970f }, { 0.3200f, -0.1520f }, { 0.3750f, -0.1050f }, { 0.4220f, -0.0520f }, { 0.4620f, 0.0400f }, { 0.4880f, 0.1500f }, { 0.4960f, 0.2590f }, { 0.3330f, 0.5550f }, { 0.0520f, 0.6440f }, { -0.2150f, 0.5400f }, { -0.3920f, 0.3330f }, { -0.5850f, 0.0960f }, { -0.6140f, -0.1110f }, { -0.4660f, -0.1700f }, { -0.2890f, 0.0520f }, { -0.1550f, 0.1850f } }
 #define STY_HAND_POINT { { -0.3030f, -0.1850f }, { -0.2890f, -0.6290f }, { -0.2740f, -1.0430f }, { -0.1700f, -1.1470f }, { -0.0670f, -1.0430f }, { -0.0590f, -0.6290f }, { -0.0520f, -0.2150f }, { 0.0000f, -0.2360f }, { 0.0600f, -0.2470f }, { 0.1200f, -0.2450f }, { 0.1850f, -0.2290f }, { 0.2550f, -0.1970f }, { 0.3200f, -0.1520f }, { 0.3750f, -0.1050f }, { 0.4220f, -0.0520f }, { 0.4620f, 0.0400f }, { 0.4880f, 0.1500f }, { 0.4960f, 0.2590f }, { 0.3330f, 0.5550f }, { 0.0520f, 0.6440f }, { -0.2150f, 0.5400f }, { -0.3920f, 0.3330f }, { -0.5850f, 0.0960f }, { -0.6140f, -0.1110f }, { -0.4660f, -0.1700f }, { -0.2890f, 0.0520f }, { -0.1550f, 0.1850f } }
 #define STY_HAND_FOLDS { { { 0.0810f, -0.0070f }, { 0.1110f, 0.1410f } }, { { 0.2590f, 0.0520f }, { 0.2590f, 0.1850f } } }
-#define STY_MODE_R 13.00f
-#define STY_MODE_LINE 1.40f
+#define STY_MODE_R 14.00f
+#define STY_MODE_BODY 0.830f
+#define STY_MODE_ARC_TOP 0.420f
+#define STY_MODE_ARC_R 1.050f
+#define STY_MODE_LINE 1.50f
 #define STY_MODE_IN_MS 200
 #define STY_MODE_OUT_MS 250
 #define STY_SWITCH_X 27.00f
