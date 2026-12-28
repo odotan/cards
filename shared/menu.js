@@ -1836,7 +1836,7 @@ window.SHARED_MENU = {
       "puck",
       "web"
      ],
-     "edge": 0.9
+     "edge": 1.22
     }
    ],
    "tints": ["Citrus", "Lavender", "Sage", "Glacier", "Starlight", "Silver", "Indigo", "Burgundy"],

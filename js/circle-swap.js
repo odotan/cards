@@ -58,7 +58,7 @@ window.CIRCLE_SWAP = api => {
   // ---------- the parts everything is made of. Lengths are parts of the circle's radius, from its middle; g, S: the picture and that radius in it ----------
   let g = null, S = 1; const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * S, y * S, Math.max(0, r) * S, 0, TAU); g.fill(); };
   const family = 'Inter, -apple-system, system-ui, sans-serif', word = (t, x, y, px, c, w = 600) => { g.fillStyle = c; g.font = w + ' ' + px * S + 'px ' + family; g.fillText(t, x * S, y * S); };
-  const wide = new Map(); function widthOf(t) { let v = wide.get(t); if (v === undefined) { const f = g.font; g.font = '600 100px ' + family; v = g.measureText(t).width / 100; g.font = f; wide.set(t, v); } return v; } if (document.fonts) document.fonts.ready.then(() => wide.clear());
+  const wide = new Map(); function widthOf(t) { let v = wide.get(t); if (v === undefined) { const f = g.font; g.font = '600 16px ' + family; v = g.measureText(t).width / 16; g.font = f; wide.set(t, v); } return v; } if (document.fonts) document.fonts.ready.then(() => wide.clear());
   const fit = (s, x, y, px, most, c, t = tr(s)) => word(t, x, y, Math.min(px, most / widthOf(t)), c);
   const round = (x, y, r, c) => { if (r <= 0) return; disc(x, y, r, c); if (api.dome() && r > .02) DM.edge(g, x * S, y * S, r * S, c, api.dome(), Math.ceil(2 * r * S * 3), false, S); };
   function coin(x, y, r, t, say) { const q = M.COINS[t.c], [c, ink] = api.coinPair(q.id); round(x, y, r, c); if (r < .085) { api.logo(g, q.id, x * S, y * S, r * 1.2 * S, ink); return; } api.logo(g, q.id, x * S, (y - r * .27) * S, r * .86 * S, ink); fit(say || M.amount(t), x, y + r * .45, r * .56, r * 1.4, ink); }

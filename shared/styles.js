@@ -113,9 +113,9 @@ window.SHARED_STYLES = {
   "note": "Marbles of which one is on, as the ready palettes: the one on has its writing in full, the others have theirs grayed, quiet_ink of the way from the marble's own colour to its writing colour. No ring, no line round any"
  },
  "coins": {
-  "base": 0.21, "share": 0.24, "biggest": 1.5,
+  "base": 0.21, "share": 0.24, "biggest": 1.5, "logo_y": -0.26, "name_y": 0.36,
   "line_y": -0.7, "line_px": 0.085, "words_px": 0.1, "read_ms": 1400, "turn_ms": 220,
-  "note": "More coins, the circle above Addresses. Every coin starts under Addresses. A coin held there brings the circle above nearer (bottom_arc.nearer), and it says Drop to remove; let go over it, the coin goes up and out. In More coins only one line, at line_y, says 'Tap a coin to add it': a tap turns the coin's colours round and after turn_ms it falls through the arc, back to the others. With none left, 'You've added / all the coins', and read_ms later it goes back by itself. base: the radius of the smallest coin when there are few, share: with more of them, their squares together; biggest: the first one against the last. Lengths are parts of the circle's radius"
+  "note": "More coins, the circle above Addresses. Every coin starts under Addresses. A coin held there brings the circle above nearer (bottom_arc.nearer), and it says Drop to remove; let go over it, the coin goes up and out. In More coins only one line, at line_y, says 'Tap a coin to add it': a tap turns the coin's colours round and after turn_ms it falls through the arc, back to the others. With none left, 'You've added / all the coins', and read_ms later it goes back by itself. base: the radius of the smallest coin when there are few, share: with more of them, their squares together; biggest: the first one against the last; logo_y, name_y: where a coin's logo and its name stand, in the coin's own radii, the name clear of its shaded edge. Lengths are parts of the circle's radius"
  },
  "meter": {
   "w": 150, "h": 8, "track": 0.18, "gap": 5, "word_px": 13, "ms": 200, "y": -130, "eyes_y": -153, "eyes_px": 11, "eyes_room": 22,

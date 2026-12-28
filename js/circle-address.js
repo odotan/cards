@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const FACE = 'Inter, -apple-system, system-ui, sans-serif', g = document.createElement('canvas').getContext('2d'), wide = new Map();
-  const letter = c => { let w = wide.get(c); if (w === undefined) { g.font = '500 100px ' + FACE; w = g.measureText(c).width / 100; wide.set(c, w); } return w; };   // in letters' sizes
+  const letter = c => { let w = wide.get(c); if (w === undefined) { g.font = '500 16px ' + FACE; w = g.measureText(c).width / 16; wide.set(c, w); } return w; };   // in letters' sizes
   // where to cut it: answers the places, 0 to its length
   function cut(a, rows) {
     const n = a.length, up = [0]; for (let i = 0; i < n; i++) up.push(up[i] + letter(a[i])); if (n < 2 * rows || rows < 2) return [0, n];

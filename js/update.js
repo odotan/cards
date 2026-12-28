@@ -43,6 +43,10 @@
       .catch(function () {})
       .then(function () { busy = false; });
   }
+  /* In a frame, the page round it may have a new version of its own, and a reload there takes this one along. It is told whether something here would be lost, yes or no, and never what */
+  var told = null;
+  function tell() { var h = busyNow() || !!boxHolds() || !!(window.CIRCLE_UI && window.CIRCLE_UI.holds && window.CIRCLE_UI.holds()); if (h !== told) { told = h; parent.postMessage({ holds: h }, '*'); } }
+  if (window.parent !== window) { tell(); setInterval(tell, 500); }
   setInterval(check, 5000);
   document.addEventListener('visibilitychange', check);
   addEventListener('focus', check);

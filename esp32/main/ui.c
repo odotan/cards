@@ -268,6 +268,9 @@ static int words_breaks(const char *name, char out[][64], int max) {   /* every 
     #undef BREAK
     return n;
 }
+/* No word lies on the shaded edge of its circle: it is as wide here as dome.c draws it. words_shade: the edge of a circle of radius r px; words_hold: how big a circle has to be for words that reach so far from its middle. shade and holds in js/circle-map.js */
+static float words_shade(float r) { return LV_MIN(2 * STY_EDGE * r, STY_EDGE_MOST * LCD_R); }
+static float words_hold(float far) { return LV_MIN(far / (1 - 2 * STY_EDGE), far + STY_EDGE_MOST * LCD_R); }
 static float corner_far(float dx, float dy, float w, float h) { const float x = fabsf(dx) + w / 2, y = fabsf(dy) + h / 2; return sqrtf(x * x + y * y); }
 /* The words of a circle that is only partly on the glass, or an arc: clear of its edge and of the glass's. bx, by, br: the circle; mx, my: where they stand best */
 static bool words_in(words_t *q, const char *name, const lv_font_t *const *step, int steps, float bx, float by, float br, float mx, float my, float reach, bool near_it) {
@@ -275,7 +278,7 @@ static bool words_in(words_t *q, const char *name, const lv_font_t *const *step,
     for (int k = 0; k < steps && room < 0; k++) for (int w = 0; w < ways; w++) {
         words_t t = { .font = step[k] }; memcpy(t.text, way[w], sizeof way[w]); words_size(&t);
         for (int i = -16; i <= 16; i++) for (int j = -16; j <= 16; j++) {
-            const float X = mx + i * reach / 16, Y = my + j * reach / 16, m = LV_MIN((near_it ? .968f : .95f) * LCD_R - corner_far(X - LCD_R, Y - LCD_R, t.w, t.h * .86f), br - (near_it ? .012f : .03f) * LCD_R - corner_far(X - bx, Y - by, t.w, t.h * .86f)),
+            const float X = mx + i * reach / 16, Y = my + j * reach / 16, m = LV_MIN((near_it ? .968f * LCD_R : LCD_R - words_shade(LCD_R)) - corner_far(X - LCD_R, Y - LCD_R, t.w, t.h * .86f), br - words_shade(br) - corner_far(X - bx, Y - by, t.w, t.h * .86f)),
                         v = near_it ? LV_MIN(m, .03f * LCD_R) - hypotf(X - mx, Y - my) * .1f : m;
             if (v > best) { best = v; room = m; t.x = X; t.y = Y; *q = t; }
         }
@@ -900,10 +903,14 @@ static lv_obj_t *arc_action(lv_obj_t *s, const char *word, lv_color_t bg, lv_col
    left the way out where the arc is something else. It is a circle of the map in every way: its size, its rounded edge, the way its screen comes out of it.
    small: beside a code that fills the glass, clear of its corners; at: how far down its middle is */
 static lv_obj_t *side_circle(lv_obj_t *s, bool left, bool small, float at, const char *word, lv_color_t bg, lv_color_t ink, lv_event_cb_t cb) {
-    const float R = STY_SIDE_R * LCD_R, in = (small ? STY_SIDE_SMALL : STY_SIDE_PEEK) * LCD_R, D = LCD_R - in + R, up = at * LCD_R, out = sqrtf(D * D - up * up), x = LCD_R + (left ? -out : out), y = LCD_R + up; const float ux = (x - LCD_R) / D, uy = up / D, mid = LCD_R - in / 2 - 2; const int r = (int)lrintf(R);
+    static const lv_font_t *const step[] = { &lv_font_montserrat_14, &lv_font_montserrat_12 }; const float R = STY_SIDE_R * LCD_R, up = at * LCD_R; float in = (small ? STY_SIDE_SMALL : STY_SIDE_PEEK) * LCD_R, x, y; words_t q;
+    for (const float most = in + .12f * LCD_R; ; in += .02f * LCD_R) {   /* further in where its words have no room beside the shaded edges */
+        const float D = LCD_R - in + R, out = sqrtf(D * D - up * up), mid = LCD_R - in / 2 - 2; x = LCD_R + (left ? -out : out); y = LCD_R + up;
+        if (words_in(&q, word, step, 2, x, y, R, LCD_R + (x - LCD_R) / D * mid, LCD_R + up / D * mid, in / 2, true) || small || in > most) break;
+    }
+    const int r = (int)lrintf(R);
     lv_obj_t *b = act_base(s, r, cb, LV_EVENT_CLICKED, false); const arc_to to = { word, bg, ink }; dome_colours(b, &to); lv_obj_set_pos(b, (int)lrintf(x) - r, (int)lrintf(y) - r);
     lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, came_note, LV_EVENT_CLICKED | LV_EVENT_PREPROCESS, NULL);
-    static const lv_font_t *const step[] = { &lv_font_montserrat_14, &lv_font_montserrat_12 }; words_t q; words_in(&q, word, step, 2, x, y, R, LCD_R + ux * mid, LCD_R + uy * mid, in / 2, true);
     lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_pos(l, (int)lrintf(q.x - q.w / 2 - x) + r, (int)lrintf(q.y - q.h / 2 - y) + r); return b;
 }
@@ -3477,7 +3484,7 @@ static float name_in(words_t *q, const char *name, const lv_font_t *f, float r) 
     static EXT_RAM_BSS_ATTR char way[24][64]; const int ways = words_breaks(name, way, 24), lh = lv_font_get_line_height(f); float best = 1e9f;
     for (int k = 0; k < ways; k++) {
         float w[3] = { 0 }; int rows = 0; for (const char *p = way[k]; rows < 3; ) { const char *e = strchr(p, '\n'); lv_point_t z; char t[64]; snprintf(t, sizeof t, "%.*s", e ? (int)(e - p) : 63, p); lv_text_get_size(&z, t, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w[rows++] = z.x; if (!e) break; p = e + 1; }
-        float far = 0; for (int i = 0; i < rows; i++) far = LV_MAX(far, corner_far(0, (i - (rows - 1) / 2.0f) * lh, w[i], .72f * lh)); far += .025f * LCD_R;
+        float far = 0; for (int i = 0; i < rows; i++) far = LV_MAX(far, corner_far(0, (i - (rows - 1) / 2.0f) * lh, w[i], .72f * lh)); far = words_hold(far);
         if (far < best) { best = far; if (q) { q->font = f; memcpy(q->text, way[k], sizeof way[k]); } } if (r > 0 && best <= r) break;
     }
     return best;
@@ -3665,7 +3672,7 @@ static void mm_word(const menu_item *it, int i) {
         lv_obj_set_pos(l, (int)lrintf(q.x - q.w / 2 - (m->sx - m->sr)), (int)lrintf(q.y - q.h / 2 - (m->sy - m->sr))); return;
     }
     lv_obj_set_width(l, LV_SIZE_CONTENT); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-    if (it->icon) { int k = r >= 70 ? 0 : r >= 50 ? 1 : r >= 38 ? 2 : 3; while (k < 3 && text_w(up, steps[k]) > 2 * r - 12) k++; lv_obj_set_style_text_font(l, steps[k], 0); lv_obj_center(l); return; }
+    if (it->icon) { int k = r >= 70 ? 0 : r >= 50 ? 1 : r >= 38 ? 2 : 3; while (k < 3 && words_hold(corner_far(0, 0, text_w(up, steps[k]), .72f * lv_font_get_line_height(steps[k]))) > r) k++; lv_obj_set_style_text_font(l, steps[k], 0); lv_obj_center(l); return; }
     words_t q = { 0 }; for (int k = r >= 70 ? 0 : r >= 50 ? 1 : r >= 38 ? 2 : 3; k < 4 && name_in(&q, up, steps[k], r) > r; k++) ;
     lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0);
     lv_obj_center(l);
@@ -4623,12 +4630,12 @@ static void screen_pick_coins(lv_event_t *e);
 static void mm_dress_pair(const menu_item *it, int i, lv_color_t face, lv_color_t ink) {   /* with no label the logo is alone, in the middle */
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0), *im = lv_obj_get_child(b, 1); int r = (int)lrintf(mm[i].r);
     if (!im) {
-        if (l) { lv_obj_set_style_text_font(l, r >= 50 ? &lv_font_montserrat_16 : &lv_font_montserrat_12, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, r * 2 / 5 + 1); }
+        if (l) { static const lv_font_t *const step[] = { &lv_font_montserrat_16, &lv_font_montserrat_12, &lv_font_montserrat_10 }; int k = r < 50; while (k < 2 && words_hold(corner_far(0, r * STY_COINS_NAME_Y, text_w(it->label, step[k]), .72f * lv_font_get_line_height(step[k]))) > r) k++; lv_obj_set_style_text_font(l, step[k], 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, (int)lrintf(r * STY_COINS_NAME_Y)); }
         im = lv_image_create(b); lv_image_set_src(im, it->icon);
         const bool alone = !it->label[0]; int px = alone ? r >= 45 ? 48 : 32 : r >= 50 ? 44 : LV_MIN(30, r * 9 / 10);    /* the logos are drawn 32 across */
         lv_image_set_scale(im, (uint32_t)(256 * px / 32));
         lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_align(im, LV_ALIGN_CENTER, 0, alone ? 0 : -r / 5 - 2);
+        lv_obj_align(im, LV_ALIGN_CENTER, 0, alone ? 0 : (int)lrintf(r * STY_COINS_LOGO_Y));
     }
     lv_obj_set_style_bg_color(b, face, 0); lv_obj_set_style_bg_grad_color(b, lv_color_darken(face, 40), 0);
     lv_obj_set_style_image_recolor(im, ink, 0); lv_obj_set_style_image_recolor_opa(im, LV_OPA_COVER, 0);

@@ -71,6 +71,9 @@
     const W = window.WORDS, w = W.of(name), n = w.length, row = (a, b) => W.row(w.slice(a, b)), out = [[row(0, n)]];
     for (let i = n - 1; i > 0; i--) out.push([row(0, i), row(i, n)]); for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) out.push([row(0, i), row(i, j), row(j, n)]); return out;
   }
+  /* No word lies on the shaded edge of its circle: it is as wide here as js/circle-dome.js draws it, from the same two numbers (shared/styles.js dome edge, edge_most). shade: the edge of a circle of radius r;
+     holds: how big a circle has to be for words that reach so far from its middle */
+  const DE = window.SHARED_STYLES.dome, shade = r => Math.min(DE.edge / 50 * r, DE.edge_most), holds = far => Math.min(far / (1 - DE.edge / 50), far + DE.edge_most);
   const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.16, HIGH = .86;   // a line's height, and how much of it its letters fill, in letters' sizes
   // wide(text, px): how wide it is, in radii. steps: letter sizes in px, each em radii high. Clear of the circle's own edge (at bx, by, of radius br) and of the glass's
   function within(name, steps, em, wide, bx, by, br) {
@@ -78,7 +81,7 @@
     for (const px of steps) { if (best.room >= 0) break; for (const rows of breaks(name)) {
       const w = Math.max(...rows.map(t => wide(t, px))), h = (LINE * (rows.length - 1) + HIGH) * px * em;
       for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) {
-        const x = bx + i * br / 16, y = by + j * br / 16, room = Math.min(.95 - corner(x, y, w, h), br - .03 - corner(x - bx, y - by, w, h));
+        const x = bx + i * br / 16, y = by + j * br / 16, room = Math.min(1 - shade(1) - corner(x, y, w, h), br - shade(br) - corner(x - bx, y - by, w, h));
         if (room > best.room) best = { room, px, rows, x, y };
       } } }
     return best;
@@ -86,7 +89,7 @@
   // a name inside a circle of this size: the biggest letters, with a second, smaller line under it for what it is set to. least: how big the circle has to be for it
   function inside(name, note, steps, em, wide) {
     const at = (px, npx, r) => { let best = null; for (const rows of breaks(name)) { const N = note ? note.rows(npx) : [], h = (LINE * (rows.length - 1) + HIGH) * px * em, H = h + (N.length ? N.length * npx * em * 1.25 : 0);
-      const all = [...rows.map((t, i) => [wide(t, px), -H / 2 + (i * LINE + HIGH / 2) * px * em, px * HIGH]), ...N.map((t, i) => [note.wide(t, npx), -H / 2 + h + (i + .6) * npx * em * 1.25, npx * HIGH])], far = Math.max(...all.map(([w, y, k]) => corner(0, y, w, k * em))) + .03;
+      const all = [...rows.map((t, i) => [wide(t, px), -H / 2 + (i * LINE + HIGH / 2) * px * em, px * HIGH]), ...N.map((t, i) => [note.wide(t, npx), -H / 2 + h + (i + .6) * npx * em * 1.25, npx * HIGH])], far = holds(Math.max(...all.map(([w, y, k]) => corner(0, y, w, k * em))));
       if (!best || far < best.r) best = { r: far, px, rows, notes: N, y: all.map(q => q[1]) }; if (r && best.r <= r) break; } return best; };   // as few lines as fit
     return { least: at(steps[steps.length - 1], 11).r, fit: r => { let q; for (const px of steps) { q = at(px, px > 14 ? 12 : 11, r); if (q.r <= r) break; } return q; } };
   }
@@ -117,5 +120,5 @@
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, above, line, settle, within, inside, room, lay, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, above, line, settle, within, inside, room, lay, shade, holds, LINE, HIGH, soft, lerp };
 })();

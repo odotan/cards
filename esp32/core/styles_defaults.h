@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c88af1fbd6c91e203b742fd2c6c294ba3df2ff105a0daddabba890037cbb25f5 */
+/* SHA-256 of shared/styles.js: 76718c93bdf19fd2e847ee7e22a97210d7650414b00cb754f36ef22067a11019 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -428,6 +428,8 @@
 #define STY_COINS_BASE 0.2100f
 #define STY_COINS_SHARE 0.2400f
 #define STY_COINS_BIGGEST 1.5000f
+#define STY_COINS_LOGO_Y -0.2600f
+#define STY_COINS_NAME_Y 0.3600f
 #define STY_ADDRESS_PX 24.0f
 #define STY_ADDRESS_CODE_PX 14.0f
 #define STY_ADDRESS_ROWS 3

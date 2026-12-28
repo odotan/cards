@@ -85,7 +85,7 @@ window.CIRCLE_GUIDE = api => {
     if (places.size > 60) places.clear(); places.set(key, best); return best;
   }
   function drawWords(x, X, Y, k, ink, font, circles) {   // font: px to a font. The words are measured and set at 100 px and scaled, or a browser rounds the size
-    if (!st.b || st.ink <= 0 || !st.shown) return; x.save(); x.font = font(100); const wide = s => x.measureText(s).width / 100, q = place(wide, circles), sp = wide('a a') - 2 * wide('a'); x.globalAlpha *= st.ink; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle';
+    if (!st.b || st.ink <= 0 || !st.shown) return; x.save(); x.font = font(18); const wide = s => x.measureText(s).width / 18, q = place(wide, circles), sp = wide('a a') - 2 * wide('a'); x.globalAlpha *= st.ink; x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'middle';
     LINES[st.line].say.forEach((l, line) => { let at = q.dx - wide(l) * q.f / 2; const mine = st.b.words.map((w, i) => i).filter(i => st.b.words[i].line === line); (W ? W.order(mine.map(i => st.b.words[i].text)).map(j => mine[j]) : mine).forEach(i => { const w = st.b.words[i]; if (i < st.shown) { x.save(); x.translate(X + at * k, Y + (linesY()[0] + q.dy + line * q.gap) * k); x.scale(q.f * k / 100, q.f * k / 100); x.fillText(w.text, 0, 0); x.restore(); } at += (wide(w.text) + (W && W.nospace ? 0 : sp)) * q.f; }); }); x.restore();
   }
   return {

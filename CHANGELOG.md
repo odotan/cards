@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.518 (2026-12-28)
+
+No word lies on the shaded edge of its circle any more, on the web app and both devices.
+
+- **The words in every circle keep off its shaded edge**, by exactly as much as that edge is wide: one number for both (shared/styles.js dome edge), so where the shading gets wider or narrower, the words follow. A name that doesn't fit goes to a second line, or gets a little smaller. The circles are as big as before, but for a few with a long name.
+- **"I have a wallet" is on two lines on a Mac too.** The web app measured its words in very big letters and worked out the small ones from that. A Mac sets big letters closer together, so the words came out wider than planned and ran up to the edge. They are now measured at the size they are drawn.
+- **A coin's name stands a little higher in its coin**, and a long one in a small coin is a little smaller.
+- **A circle that peeks in from the edge comes in as far as its name needs**, which shows most in languages with long words.
+- **A page that has Jonemo in a frame knows when it can be reloaded**: Jonemo tells it whether something in it would be lost, yes or no, and never what (js/update.js). A phrase or a key, words being typed, a payment being checked, a game and a recording all count as yes.
+
 ## v1.1.517 (2026-12-28)
 
 The first screen's two circles fall like all the others, on the web app and both devices.
