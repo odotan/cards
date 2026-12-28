@@ -8,7 +8,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
-/* The settings on the left scroll by themselves, the circle on the right always stays in view (Ofir 2026-12-26 03:53). On a screen too narrow for both the circle stands on top */
+/* The settings on the left scroll by themselves, the circle on the right always stays in view. On a screen too narrow for both the circle stands on top */
 #app{display:grid;grid-template:minmax(0,1fr)/clamp(140px,38vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
 #set{overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 30vh 12px}
 #stage{display:grid;place-items:center;min-width:0;min-height:0}
@@ -30,7 +30,7 @@ button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 canvas:focus-visible,button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
 <main id="app"><div id="set">
-<p id="news">Version 20, Dec 26 at 04:24. Experiment: the arcs are rounded on their inner side too. Compare Outside (as before), Inside and Both.</p>
+<p id="news">Version 20. Experiment: the arcs are rounded on their inner side too. Compare Outside (as before), Inside and Both.</p>
 <div><div class="name"><span>Coin edge</span><output id="rim-now"></output></div><div class="track" id="rim" role="slider" tabindex="0" aria-label="Coin edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div class="pick words" role="group" aria-label="Arc shading"><span>Arc shading</span><div id="arcs"></div></div>
@@ -98,7 +98,7 @@ function scatter() { outs().forEach((b, i) => { const q = i * 2.4, d = .13 * Mat
 /* ---------- two circles in one space ----------
    Removed coins is a whole circle above this one. They overlap by the same arc as everywhere: whichever you are in has radius 1 and the
    other ARC.r, their middles always APART, so each sees the other as the shared arc. go is the way up, 0 to 1.
-   A move has two parts (Ofir 2026-12-26 03:14): in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
+   A move has two parts: in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
    covers the screen do the arcs of its neighbors push themselves in, each from its own side, in ARCS seconds. */
 const APART = ARC.top + ARC.r, HELD = .14;   // while a coin is held, the other circle comes HELD nearer
 const LAPSE = ARC.r - 1, U = { y: -APART, r: ARC.r }, M = { y: 0, r: 1 };
@@ -199,9 +199,9 @@ function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037
 function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
  if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
  const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
-// How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's (Ofir 2026-12-26 03:51). The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
+// How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's. The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
 const rounded = (percent, G) => { const w = percent / 50, k = w / (1 - G.from); return { from: 1 - w, shine: 1 - (1 - G.shine) * k, width: G.width * k }; };
-let dome = 3, rim = 12.5, ring = 6.25, bow = 6.25, arcs = 2; const pics = new Map();   // Ofir's picks (04:15): coins 12.5 percent (1/8), the screen 6.25 (1/16), dome 3x
+let dome = 3, rim = 12.5, ring = 6.25, bow = 6.25, arcs = 2; const pics = new Map();   // Picks: coins 12.5 percent (1/8), the screen 6.25 (1/16), dome 3x
 // curve() is a shine and a shade that depend only on how far out a spot is, times how much it faces the light. Both are worked out here once for every distance, each over the width of a dot, so that an edge only a dot wide stays smooth
 const FINE = 4096; function ramps(D, n) {
   const lit = new Float32Array(FINE + 1), dim = new Float32Array(FINE + 1), hood = 1 - Math.sqrt(1 - DOME.steep ** 2);
@@ -235,7 +235,7 @@ function marble(r, col) {   // made at one to two times the size it is drawn, so
 }
 function glass(col, a = 1, hole = 0, n = 540) { if (!dome || a <= 0) return; const g = x.globalAlpha; x.globalAlpha = g * a; x.drawImage(pic(col, false, n, hole), -S, -S, 2 * S, 2 * S); x.globalAlpha = g; }   // the dome belongs to the screen, not to a circle that slides under it
 
-// A neighbor's own rounded edge (Ofir 2026-12-26 04:19: an arc "is also a thick domed coin, except the edges are... actually inside"). arcs: 0 shades it at the screen's rim only, 1 at its own edge only, 2 at both.
+// A neighbor's own rounded edge. arcs: 0 shades it at the screen's rim only, 1 at its own edge only, 2 at both.
 // As the neighbor slides in and becomes the screen, its own edge goes over into the screen's, so that none is ever shaded twice
 const apart = c => clamp((c.r - 1) / (ARC.r - 1), 0, 1);
 function lid(c, col, a = 1) {   // c: a circle that is, was or becomes an arc, already cut to its shape
@@ -257,7 +257,7 @@ function coin(b) {
   x.save(); x.translate(b.x * S, b.y * S); const g = x.globalAlpha; if (b.lit < 1) marble(b.r, b.fill); if (b.lit > 0) { x.globalAlpha = g * b.lit; marble(b.r, b.inverse_fill); x.globalAlpha = g; }
   if (b.turns) x.rotate(b.a); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
-// A circle's name on its arc: words alone, no arrow (Ofir 2026-12-26 03:30), in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
+// A circle's name on its arc: words alone, no arrow, in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
 const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1) / 2, px: .08 };
 function nameOn(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };
@@ -292,14 +292,14 @@ function address(b, p, still) {   // one address: its code and its letters strai
   x.save(); x.translate(snap(-half) * S, snap(SPOT.code - 2 * half) * S); x.scale(one, one); x.fillStyle = dark; x.fill(still ? whole : q); x.restore();
   const { size, ys, per } = lines(t.length); ys.forEach((y, i) => word(t.slice(i * per, i * per + per), 0, y, size, dark, 500, MONO));
 }
-// The address stands on two even lines, the same for every coin (Ofir 2026-12-26 04:16: "lets put the address on two lines"); on three only past 84 letters, where two can't hold it
+// The address stands on two even lines, the same for every coin; on three only past 84 letters, where two can't hold it
 const MONO = 'ui-monospace, Menlo, monospace', TEXT = { mid: .367, full: 42, most: .085, line: .105, side: .055 }; let wide = 0;
 function lines(long) {
   if (!wide) { x.save(); x.font = '500 100px ' + MONO; wide = x.measureText('0000000000').width / 1000; x.restore(); }
   for (let n = 2; ; n++) { const per = Math.ceil(long / n), ys = [...Array(n)].map((_, i) => TEXT.mid + (i - (n - 1) / 2) * TEXT.line * (n > 2 ? .8 : 1)), low = ys[n - 1] + .03, size = Math.min(TEXT.most, 2 * (Math.sqrt(1 - low * low) - TEXT.side) / per / wide); if (long <= TEXT.full * n) return { size, ys, per }; }
 }
 /* ---------- the carousel ----------
-   One part for everything that turns sideways (Ofir 2026-12-26 03:57: "make the screensaver carousel that we have a component. And you always use that same component"). It is the app's own:
+   One part for everything that turns sideways. It is the app's own:
    the numbers are shared/styles.js carousel, and how it is drawn, turned and tapped is the Screensaver's in js/circle.js, line for line. No drum is drawn, only what stands on it.
    One carousel: y, where it stands; count, get and set, what it turns through; face(i), what item i shows: a word, or { logo }. */
 const WE = { radius: .2778, step_deg: 55, seen_deg: 80, end_size: .5, size_curve: 1.6, ink_full_deg: 40, ink_none_deg: 70, px: 30 / 195, pic: .18, step: 50 / 195, tap: 8 / 195 }, RAD = Math.PI / 180;
@@ -361,7 +361,7 @@ function addresses() {
   const f = (e - .75) / .25, late = (1 - ease(view.in)) * LAP; x.globalAlpha = f; glass(light, 1, SPOT.code - .42, size); x.globalAlpha = 1; page(f);
   if (view.in > 0) { x.globalAlpha = f; const c = { y: BELOW[1] + late, r: ARC.r }; disc(0, c.y, c.r, PAPER); x.save(); clip(c); lid(c, PAPER); x.restore(); x.translate(0, late * S); nameOn('Addresses', INK, BELOW); x.translate(0, -late * S); } x.globalAlpha = 1;
 }
-// Everything is drawn a little past the rim and then cut to the screen's circle in one go, so that an arc reaches the very edge, with nothing of the screen under it left around it (Ofir 2026-12-26 03:46: "an arc area button should always reach all the way to the end")
+// Everything is drawn a little past the rim and then cut to the screen's circle in one go, so that an arc reaches the very edge, with nothing of the screen under it left around it
 const PAST = 1.02;
 function toRim(under, f) { x.save(); x.beginPath(); x.arc(0, 0, PAST * S, 0, 7); x.clip(); disc(0, 0, PAST, under); f(); x.restore(); x.globalCompositeOperation = 'destination-in'; disc(0, 0, 1, '#000'); x.globalCompositeOperation = 'source-over'; }
 function draw() {

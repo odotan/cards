@@ -1,9 +1,9 @@
-/* circle-show.js - his screensaver show (Ofir 2026-12-26 07:11: "crazier and crazier"; 07:46: "the screensaver looks right now"). It is changed
+/* circle-show.js - his screensaver show. It is changed
    here, and its acts are the same as in the puck's main/show.c. CIRCLE_SHOW(o): o.pair the screen's two colors, dark first, o.fall_s the seconds a
    circle takes to fall, o.times when it starts, dims and goes off. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
 let outfit = -1;   // which of his looks this show has: it goes on from one show to the next
 window.HIS_HAND = (() => {
-  // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
+  // a hand is one pencil line traced round it on paper, open at the wrist: up the thumb's side,
   // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
   // being less; a finger is where it starts, its angle and its length, open and then folded
   const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],
@@ -34,7 +34,7 @@ window.CIRCLE_SHOW = o => {
   const app = globalThis.window, s = app.SHARED_STYLES, pairs = app.SHARED_MENU.palette.pairs, names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'];
   const window = { BULB: app.BULB, SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
 /* ---- the show ---- */
-/* His screensaver show (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"): he comes up as only
+/* His screensaver show: he comes up as only
    his eyes, one part after another joins him, each with its own entrance, and between them he plays short bits with all he has by then, a little faster every
    time. When he has it all he dances until he bursts into marbles; they bounce, fall out, and only his eyes are left: from the start.
    Lengths are pixels of the 360 circle from its middle, down being more; u and v are in radii of his eye. Times are seconds.
@@ -71,7 +71,7 @@ window.SHOW = (FACE, may, got) => {
   const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') ? 1 : 0);   // his brows push his hat and his hair up
   const seat = () => { const [x, y] = turn(0, eyeY() - (crown() + lift() - B.low.x * (crown() + .1)) * B.e.x); return [x, y, B.lean.x + (hat.tilt || 0)]; };
   /* Where a marble of radius r whose middle is at x comes to touch him: the height of its middle then. On his eyes that is their own edge; on what he wears, the top of it as it is drawn (shared/styles.js
-     clothes.contact, made by phrase-to-seed-tools/puck12/contact-tops.mjs), leaning with his head (Ofir 2026-12-26 18:49: "it didn't actually hit his eyes, as if it bounced off something higher") */
+     clothes.contact, made by phrase-to-seed-tools/puck12/contact-tops.mjs), leaning with his head */
   function touch(x, r) {
     const e = B.e.x, T = CL.contact; let y = 999; const near = (X, Y, q) => { const d = Math.abs(x - X); if (d < q) y = Math.min(y, Y - Math.sqrt(q * q - d * d)); }, over = (list, at) => list.forEach((v, i) => { if (v !== null) near(...at(T.from + i * T.step, v), r); });
     for (const u of [-1, 1]) near(...turn(u * S.face.apart * e, eyeY()), e + r);
@@ -79,13 +79,13 @@ window.SHOW = (FACE, may, got) => {
     const up = lift(), head = more => (u, v) => turn(u * e, eyeY() - (v + more) * e); if (on('lash')) over(T.lash, head(0)); if (on('brow')) over(T.brow, head(up)); if (on('hair')) over(T.hair, head(up)); if (ears()) over(T.headphones, head(0)); return y;
   }
   const RIM = CL.hat.grip, brim = side => () => { const e = B.e.x, c = Math.cos(hat.r), s = Math.sin(hat.r); return [hat.x + side * RIM * e * c + .1 * e * s, hat.y + side * RIM * e * s - .02 * e]; };
-  // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face (Ofir 06:39), with a little more air when that is
-  // Closer still since 07:40 (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
-  // only his eyes or his nose (06:14: "too close to the eyes"). chin: where his face ends for it, in radii of an eye; unit: px; h: its height in units
+  // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face, with a little more air when that is
+  // Closer still (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
+  // only his eyes or his nose. chin: where his face ends for it, in radii of an eye; unit: px; h: its height in units
   const TIE = { unit: 42, h: .95, line_e: 30, gap: .3, near: .1, free: .24, chin: { mouth: 3, nose: 2.25, eye: 2.1 } }, tieHome = () => B.tie.x + B.oy.x, tieY = () => on('mouth') ? Math.max(tieHome(), mouthLow() + TIE.free * B.e.x) : tieHome(), noseAt = () => turn(0, eyeY() + 1.06 * B.e.x), mouthY = () => eyeY() + (on('nose') ? S.face.mouth.y_nose : S.face.mouth.y) * B.e.x;
   // the lowest his mouth reaches now, its line included: open, smiling, nodding or aslant
   const mouthLow = () => { const M = S.face.mouth; return mouthY() + (Math.abs(F.mc.x) * M.bend / 2 + Math.max(0, F.mo.x) + M.w / 2 + Math.abs(Math.sin(B.lean.x)) * F.mw.x) * B.e.x; };
-  function fit() {   // his eyes are in the exact middle all through the show (Ofir 07:41), so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
+  function fit() {   // his eyes are in the exact middle all through the show, so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
     const f = h(), hatted = on('hat'), top = hatted ? crown() + CL.hat.high + CL.hat.lift : Math.max(FACE.top(f), ears() ? CL.band : 0, on('hair') ? CL.hair : 0);
     const chin = (f.mouth ? TIE.chin.mouth + (f.nose ? .22 : 0) : f.nose ? TIE.chin.nose : TIE.chin.eye) + (f.mouth ? TIE.near : TIE.gap);
     const e = Math.min(33, (ears() ? 173 : 167) / top, worn() ? (160 - TIE.h * TIE.unit) / chin : 166 / FACE.bottom(f)); B.e.to = e * zoom; B.eye.to = 0; B.neck.to = FACE.bottom(f) * e + CL.gap * e / 15; B.tie.to = chin * e;
@@ -114,8 +114,8 @@ window.SHOW = (FACE, may, got) => {
 
   /* ---- the little language the bits are written in ---- */
   const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest }); lips(); talk = 0; };
-  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns"),
-  // but never until he has everything on: the show must not start with a frown (Ofir 2026-12-27 01:57: "We can't start the animation with a frown"); nor does he look angry before he has his hat
+  // between his acts the mouth is now plain, now a smile and now and then a frown,
+  // but never until he has everything on: the show must not start with a frown; nor does he look angry before he has his hat
   const [SMILE, FROWN] = S.face.self.faces.map(f => f[1]), LIPS = [{}, SMILE, SMILE, FROWN], lips = () => { let n; do n = pick(LIPS); while (n.mc < 0 && (n === lipsNow || stage < LAST)); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
   const hush = () => { talk = 0; talking = false; face({ mo: 0, mw: .85, mc: .6 }); };
   const see = p => { look = p ? { at: p } : { free: true }; }, YOU = () => [B.ox.x, eyeY() + 2];
@@ -132,7 +132,7 @@ window.SHOW = (FACE, may, got) => {
   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
   const homing = (b, p, then) => { b.is = 'home'; b.p = p; b.then = then; b.t = 0; b.from = [b.x, b.y]; }, noseBack = () => { if (!may('nose')) return; got.nose = 1; F.nk.x = 2.3; F.nk.v = 0; F.nk.to = 1; B.nod.v += 120; };
 
-  // two new faces (Ofir 04:51), to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
+  // two new faces, to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
   const NEW = { angry: { bl: .22, br: .22, tilt: -.95, pr: .36, mw: .6, mc: -.75, mo: 0 }, surprise: { bl: .95, br: .95, tilt: .1, pr: .32, mw: .34, mc: 0, mo: .46 } };
 
   /* ---- the bits ---- */
@@ -142,7 +142,7 @@ window.SHOW = (FACE, may, got) => {
       to(H, () => { const [x, y] = seat(); return [x + s * RIM * B.e.x, y - .02 * B.e.x]; }, 0, 1); yield .5; wear(); B.nod.v += 90; H.curl.to = .2; yield .22; away(H); yield .7; calm();
   };
   const BITS = {
-    /* he wakes up (Ofir 08:32: "he kind of like looks tired and maybe kind of like does tired gestures and maybe stretches or yawns"). His mouth and hands are only
+    /* he wakes up. His mouth and hands are only
        lent to him for it: he starts and ends as only his eyes. A touch ends it at once (awake) */
     *wakeShort() { yield* lids(1, .5, .3); yield* lids(.5, 1, .22); yield .1; yield* lids(1, 0, .2); },
     *wakeLong() {
@@ -159,7 +159,7 @@ window.SHOW = (FACE, may, got) => {
       F.mc.x = F.mc.to = 0; F.mo.x = F.mo.to = 0; F.mw.x = F.mw.to = 0; F.mx.x = F.mx.to = -.95; got.mouth = 1; see(() => [(F.mx.x + F.mw.x) * 3.4 * B.e.x, mouthY() + 40]); face({ bl: .35, br: .35 }); yield .35;
       for (let i = 1; i <= 36; i++) { const k = i / 36; F.mw.x = F.mw.to = .95 * k; F.mx.x = F.mx.to = -.95 + .95 * k; yield .03; } yield .25; face({ mc: 1.05, mw: 1.05 }); B.nod.v -= 90; yield .5; see(YOU); face({ mo: .35 }); yield .6; talk = 1; yield 1.1; hush(); yield .5; calm(); },
     /* they flutter out, a little longer with every blink; he bats them and winks with them to show them off, and with the last wink they shrink away and stay away
-       until his next show (Ofir 2026-12-26 15:34: "I'm not crazy about the eyelashes. They're too much... After he does that a few times, maybe we can get rid of the eyelashes") */
+       until his next show */
     *lashIn() {
       const brows = d => { const q = d * (S.face.brow.y - S.face.brow.y_lash) / S.face.brow.lift; F.bl.x += q; F.br.x += q; };   // his brows sit a little higher over lashes: no jump
       F.lk.x = F.lk.to = 0; got.lash = 1; brows(-1); see(YOU); face({ bl: .2, br: .2 }); yield .3; for (const k of [.4, .8, 1.35]) { face({ lid: 1, lidR: 1 }); yield .13; F.lk.to = k; face({ lid: 0, lidR: 0 }); yield .3; } F.lk.to = 1; see(() => [-260, eyeY() + 60]); face({ mc: 1, mw: .7, mx: -.15 }); yield .7; yield* blink(4, .075); see(YOU); yield .2;
@@ -168,7 +168,7 @@ window.SHOW = (FACE, may, got) => {
     *noseIn() {   // a little marble bounces round him, and lands in the middle of his face
       const b = drop1(rnd(-60, 60), -200, pick([-1, 1]) * 190, 60, .225 * B.e.x, INK, 'free'); see(() => [b.x, b.y]); face({ bl: .5, br: .5, mo: .15, mw: .4, mc: 0 }); yield 2.6; homing(b, noseAt, noseBack); while (balls.includes(b)) yield .03;
       see(() => [0, eyeY() + 60]); face({ lid: .1, lidR: .1, bl: -.1, br: -.1, mo: 0 }); yield .7; for (let i = 0; i < 3; i++) { F.nk.v += 9; B.nod.v -= 70; yield .2; } see(YOU); face({ lid: 0, lidR: 0, bl: .4, br: .4, mc: 1, mw: 1 }); yield .8; calm(); },
-    *hairIn() {   // it shoots up in three goes, he looks up at it and shakes it into place (Ofir 2026-12-26 15:35: "definitely give him hair")
+    *hairIn() {   // it shoots up in three goes, he looks up at it and shakes it into place
       B.hair.x = B.hair.to = 0; B.hair.v = 0; got.hair = 1; see(() => [0, -330]); face({ bl: .5, br: .5, mw: .5, mc: 0 }); yield .6; for (const k of [.3, .62, 1]) { B.hair.to = k; B.nod.v -= 70; B.shake.v += 150; yield .3; } face({ mo: .3, mw: .6 }); see(() => [-150, -330]); yield .5; see(() => [150, -330]); yield .5;
       face({ mo: 0, lid: 1, lidR: 1 }); for (const v of [2.4, -2.6, 2.6, -2.4]) { B.lean.v += v; B.hair.v += v; yield .14; } B.lean.to = 0; yield .2; see(YOU); face({ lid: 0, lidR: 0, mc: 1, mw: 1.1, bl: .4, br: .4 }); B.nod.v -= 90; yield .9; calm(); },
     *handsIn() {   // one looks in from below, he gets a fright, then there are two, and they clap
@@ -191,7 +191,7 @@ window.SHOW = (FACE, may, got) => {
     /* with his hands */
     *peekaboo() {
       see(YOU); for (const H of [R, L]) to(H, at(H.side * 1.2, .35), .02, .05); yield .42; face({ lid: 1, lidR: 1, mw: .6, mc: .4 }); yield .8; R.at = at(2.9, .9); face({ lidR: 0, br: .5 }); see(() => [250, 0]); yield .5; see(YOU); yield .45; R.at = at(1.2, .35); yield .2; face({ lidR: 1 }); yield .7; to(R, at(3.7, .1), .25, 0); to(L, at(-3.7, .1), .25, 0); face({ lid: 0, lidR: 0, bl: .9, br: .9, pr: .55, mc: 1, mw: 1.15, mo: .5 }); B.nod.v -= 240; yield 1.3; away(R); away(L); face({ mo: 0 }); yield .5; calm(); },
-    // real juggling (Ofir 2026-12-26 07:32: "outside", "slightly slower", "make it look and feel realistic"): see jug() for where everything is
+    // real juggling: see jug() for where everything is
     *juggle() {
       const four = on('hat'), J = JUG[four ? 1 : 0], cs = [...MARBLES].sort(() => Math.random() - .5); zoom = four ? .84 : .8; see(YOU); face({ bl: .3, br: .3, mc: .8, mw: .9 });
       juggle = { J, t: -1.25, end: Infinity, balls: Array.from({ length: J.n }, (_, i) => ({ x: 0, y: 400, r: 12, c: cs[i], is: 'juggle', i })) }; balls.push(...juggle.balls);
@@ -199,8 +199,7 @@ window.SHOW = (FACE, may, got) => {
       see(() => { const b = juggle.balls.reduce((a, q) => q.y < a.y ? q : a); return [b.x * .8, b.y]; }); face({ mw: .5, mc: .2, mo: .08, bl: .5, br: .5 }); yield 3.6; face({ mc: .9, mw: .9, mo: 0 }); yield 3.2;
       juggle.end = Math.ceil(juggle.t / (J.beat / 2)); while (juggle.t < juggle.end * J.beat / 2 + J.fly + J.beat) yield .03;   // the last ones land in his hands
       see(YOU); face({ mc: 1, mw: 1.15, mo: .4, bl: .7, br: .7, pr: .52 }); B.nod.to = 7; yield .5; B.nod.to = 0; yield .7; for (const H of [R, L]) { H.tight = 0; away(H); } yield .7; juggle = null; balls = balls.filter(b => b.is !== 'juggle'); loose = false; zoom = 1; face({ mo: 0 }); yield .4; calm(); },
-    /* he feels his way along a wall that nobody sees, pushes it, and it doesn't give (Ofir 2026-12-28 00:36: "how when mimes can like put their hands as if they're holding it against some kind of
-       mirror or wall... like the putting his hands on the invisible wall"). A hand comes off the glass, goes to its place, and stops there dead: that makes the wall */
+    /* he feels his way along a wall that nobody sees, pushes it, and it doesn't give. A hand comes off the glass, goes to its place, and stops there dead: that makes the wall */
     *mime() {
       const flat = function* (H, x, y, r = 0) { H.k.to = .92; H.curl.to = .3; yield .1; to(H, () => [x, y], r, .3); see(() => [H.x.x, H.y.x]); yield .36; H.curl.to = 0; H.k.to = 1.32; H.k.v = 9; yield .13; H.x.v = H.y.v = 0; B.nod.v -= 40; yield .16; };
       see(YOU); face({ bl: .25, br: .25, mw: .45, mc: 0 }); yield .3; yield* flat(R, 98, 62, .06); face({ bl: .8, br: .8, pr: .36, mw: .32, mo: .2 }); see(YOU); yield .5; yield* flat(L, -98, 62, .06); face({ bl: .3, br: .3, mo: 0, pr: S.face.pupil }); see(YOU); yield .3;
@@ -223,11 +222,11 @@ window.SHOW = (FACE, may, got) => {
       face({ mc: 1, mw: 1.15, mo: .45, bl: .3, br: .3, pr: .42 }); for (let i = 0; i < 4; i++) { B.nod.v -= 130; yield .21; } face({ mo: 0 }); yield .7; calm(); },
     // both hands bring the headphones up from below, over his head, and down onto it
     *phonesOn() {
-      if (on('buds')) { see(() => [R.x.x, R.y.x]); face({ br: .4 }); for (const H of [R, L]) { H.x.x = H.side * 118; H.y.x = 285; H.x.v = H.y.v = 0; to(H, at(H.side * 3.35, .35), .05, .1); } yield .75; face({ lid: 1, lidR: 1 }); for (const H of [R, L]) H.curl.to = 1; yield .16; got.buds = 0; B.nod.v -= 90; face({ lid: 0, lidR: 0 }); away(R); away(L); yield .6; }   // his ear buds come out first: never both (Ofir 2026-12-26 19:14: "I just saw him put on headphones while he had earpods")
+      if (on('buds')) { see(() => [R.x.x, R.y.x]); face({ br: .4 }); for (const H of [R, L]) { H.x.x = H.side * 118; H.y.x = 285; H.x.v = H.y.v = 0; to(H, at(H.side * 3.35, .35), .05, .1); } yield .75; face({ lid: 1, lidR: 1 }); for (const H of [R, L]) H.curl.to = 1; yield .16; got.buds = 0; B.nod.v -= 90; face({ lid: 0, lidR: 0 }); away(R); away(L); yield .6; }   // his ear buds come out first: never both
       got.headphones = 1; if (hat.is === 'head') { see(() => [0, -400]); B.nod.to = 12; yield .3; B.nod.to = 0; B.nod.v = -500; hat.is = 'air'; hat.v = { x: 0, y: -1180, r: TAU / 2.4 }; yield .25; }   // his cap goes up high, he puts them on meanwhile, and it comes down on top
       const grip = v => H => () => [H.side * 4.5 * B.e.x, eyeY() + (HOLD + v) * B.e.x]; see(() => [0, 200]); face({ br: .35 }); yield .35; for (const H of [R, L]) { H.x.x = H.side * 122; H.y.x = 300; H.x.v = H.y.v = 0; } phones = 'hand'; for (const H of [R, L]) to(H, grip(-1.15)(H), .1, 1);
       see(() => [0, eyeY() + (phonesAt() - 1.5) * B.e.x]); face({ bl: .5, br: .5, mc: 1, mw: 1 }); yield .95; for (const H of [R, L]) to(H, grip(0)(H), .1, 1); yield .42; phones = 'on'; B.nod.v += 150; face({ lid: 1, lidR: 1 }); yield .16; for (const H of [R, L]) H.curl.to = 0; yield .1; face({ lid: 0, lidR: 0, bl: .2, br: .2 }); see(YOU); yield .35; away(R); away(L); if (hat.is === 'air') { see(() => [hat.x, hat.y]); while (hat.is === 'air') yield .02; yield* blink(); see(YOU); face({ mc: 1, mw: 1.1, bl: .4, br: .4 }); } yield .8; calm(); },
-    *budsIn() {   // a hand over each side of his head, a push, and there are his ears with the ear buds in; he tries them out (Ofir 2026-12-26 15:44: "Let's try like ear pods")
+    *budsIn() {   // a hand over each side of his head, a push, and there are his ears with the ear buds in; he tries them out
       see(() => [R.x.x, R.y.x]); face({ br: .4 }); for (const H of [R, L]) { H.x.x = H.side * 118; H.y.x = 285; H.x.v = H.y.v = 0; to(H, at(H.side * 3.35, .35), .05, .1); } yield .75; got.buds = 1; face({ lid: 1, lidR: 1, mw: .5, mc: .2 }); for (const H of [R, L]) H.k.v -= 6; B.nod.v += 130; yield .3; face({ lid: 0, lidR: 0, bl: .5, br: .5 }); see(YOU); away(R); away(L); yield .5;
       face({ mc: 1, mw: 1.05, bl: .2, br: .2 }); beatLen = .46; beat = 1; yield 2.6; beat = 0; beatLen = .52; B.lean.to = 0; B.nod.to = 0; yield .5; calm(); },
     *hatOn() {
@@ -253,7 +252,7 @@ window.SHOW = (FACE, may, got) => {
       ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; see(() => [ball ? ball.x : 0, ball ? ball.y : 0]); face({ bl: .45, br: .45, pr: .54, mw: .3, mo: .16, mc: 0 }); let n = 0; while (ball) { if (ball.n > n) { n = ball.n; face({ lid: 1, lidR: 1 }); yield .12; face({ lid: 0, lidR: 0 }); } yield .03; }
       see(YOU); face({ mo: 0, bl: -.2, br: .6, mw: .5, mx: .15, mc: .1 }); yield .8; face({ mx: 0, mc: 1, mw: 1.1, bl: .3, br: .3 }); yield 1; calm(); },
     *tie() {
-      // he takes it by both ends and it goes where his hands go, this way, that way and straight (Ofir 2026-12-28 00:35: "he kind of adjusts it with his hand, but his hand actually doesn't move it. So maybe we can get it to move it")
+      // he takes it by both ends and it goes where his hands go, this way, that way and straight
       const end = H => () => { const a = B.turn.x, u = H.side * 1.32 * TIE.unit; return [B.ox.x + B.tx.x + Math.cos(a) * u, tieY() + .48 * TIE.unit + B.ty.x + Math.sin(a) * u]; }, tilt = (a, x) => { B.turn.to = a; B.tx.to = x; };
       see(() => [0, tieY()]); B.nod.to = 5; face({ mc: 0, mw: .5 }); for (const H of [R, L]) to(H, end(H), -.75, .35); yield .7; for (const H of [R, L]) H.curl.to = .8; yield .2; for (const [a, x] of [[.34, 5], [-.3, -6], [.16, 3], [-.07, -1]]) { tilt(a, x); yield .4; } tilt(0, 0); yield .35; B.nod.to = -7; see(() => [-220, -60]); face({ bl: .45, br: .45, mc: .5, mw: .7 }); for (const H of [R, L]) H.curl.to = .2; yield .8; away(R); away(L); B.nod.to = 0; see(YOU); face({ mc: 1, mw: 1, lidR: 1 }); yield .45; face({ lidR: 0 }); yield .6; calm(); },
     *music() { beatLen = .52; see(() => [0, eyeY() + 90]); face({ mc: .9, mw: .8, bl: .15, br: .15 }); to(R, cup(1.8), -.12, 0); yield .4; beat = 1; yield 3.4; face({ lid: 1, lidR: 1, mw: 1 }); yield 1.6; beat = 0; B.lean.to = 0; B.nod.to = 0; away(R); face({ lid: 0, lidR: 0 }); see(YOU); yield .5; calm(); },
@@ -279,7 +278,7 @@ window.SHOW = (FACE, may, got) => {
     const part = STAGES[stage][0], can = Object.keys(NEEDS).filter(n => (NEEDS[n] === 'eyes' || on(NEEDS[n])) && !on(UNTIL[n])), fresh = can.filter(n => !recent.includes(n)), mine = fresh.filter(n => NEEDS[n] === part);
     const n = pick(mine.length && (beats === STAGES[stage][2] || Math.random() < .4) ? mine : fresh.length ? fresh : can); recent = [...recent, n].slice(-4); return n;
   }
-  // all six looks over three shows (Ofir 2026-12-26 16:06: cap or no cap, each with headphones, ear buds or neither): first the ear buds, the cap and the headphones, then
+  // all six looks over three shows (cap or no cap, each with headphones, ear buds or neither): first the ear buds, the cap and the headphones, then
   // the headphones before the cap, then the cap with nothing on his ears
   const budless = i => may('headphones') && (outfit > 0 || i > STAGES.findIndex(q => q[0] === 'headphones'));   // he has no ear buds in: they are out for the headphones by then
   function dressUp() { outfit = (outfit + 1) % 3; const a = STAGES.findIndex(q => q[0] === 'hat' || q[0] === 'headphones'); if ((STAGES[a][0] === 'headphones') !== (outfit === 1)) STAGES.splice(a, 2, STAGES[a + 1], STAGES[a]); }
@@ -292,7 +291,7 @@ window.SHOW = (FACE, may, got) => {
     do stage++; while (stage < LAST && (!may(STAGES[stage][0]) || on(STAGES[stage][0]) || STAGES[stage][0] === 'buds' && budless(stage))); beats = STAGES[stage][2]; start(STAGES[stage][1]);
   }
   const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
-  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there (Ofir 2026-12-26 21:11: "you stretch them out kind of sideways at...
+  // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there ("you stretch them out kind of sideways at..
   // maybe 20 or 30 degree angle upwards"), and then they drop. An arm is the hand's own pencil line, carried on from the wrist to the shoulder. x, y: the shoulder, in radii of an eye from the middle of
   // his eyes; long: from there to the middle of the hand; w: half as thick; up, down: how far over straight out it ends and starts, in radians; rise: how far below it comes from, px; secs: how long it takes
   const ARM = { x: 1.05, y: 2.75, long: 2.95, w: .3, up: .436, down: -1.3, rise: 170, secs: .45 }, soft = k => { k = cl(k); return k * k * (3 - 2 * k); };
@@ -356,7 +355,7 @@ window.SHOW = (FACE, may, got) => {
   const LINE = .19;   // every line of him, in radii of an eye; his brows are a little thicker, as in the app
   function line(x, pts, w, c) { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }
   function drawHat(x) {
-    // the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him (Ofir 06:39)
+    // the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him
     const e = B.e.x; x.save(); x.translate(hat.x, hat.y); x.rotate(hat.r); FACE.dress(x, 0, 0, 0, ['hat'], INK, DARK, page(x), FACE.seat(h(), []) * e, e, h()); x.restore();
   }
   function underHat(x, parts) {   // his hair, and the headphones' band, are hidden above the peak, and his hair beside it while the cap sits on his head: only the fringe shows
@@ -409,20 +408,20 @@ window.SHOW = (FACE, may, got) => {
 };
 
 /* ---- the light ---- */
-/* The screen's light while the screensaver plays (Ofir 2026-12-26 08:21, 08:22: "keep the lights on for the rest of the show"). One set of rules for the
+/* The screen's light while the screensaver plays. One set of rules for the
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
-  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show (Ofir 2026-12-26 21:19: "goes dark uh, 40"); offer: the arc with the switch is up; dark: how long the screen has been off
+  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; without that it dims and goes off at its own seconds, also in the middle of the show; offer: the arc with the switch is up; dark: how long the screen has been off
     left: 0, wait: 0, up: 0,   // up: how long the show has been on; left: how long the switch stays up; wait: until it shows itself for the first time
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
-    // ends the show, and so does any touch in its first sure_s (Ofir 2026-12-28 05:19: "in the first 2 seconds, should just cancel the screensaver immediately, regardless of where you tap"); '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
+    // ends the show, and so does any touch in its first sure_s; '' is a touch outside the show ("First tap puts back the light. Second tap stops the screensaver";, of the switch: "it doesn't appear")
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; L.wait = 0; return 'wake'; }
       const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
       L.wait = 0; if (!up && L.dims && L.up >= (T.sure_s || 0)) { L.woken = L.offer = true; L.left = 6; return 'offer'; } L.woken = L.offer = L.kept = false; return 'home';
     },
-    // the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again (Ofir 2026-12-27 01:53: "let's have the light on by default when you
+    // the show begins with the light on, and says so once: the bulb fades in, lit, with a line of what a tap does, and goes again ("let's have the light on by default when you
     // start the animation, and at some point it should just fade in to show you that the light is on"). wait, stay: seconds
     hello(wait, stay) { L.kept = true; L.wait = wait; L.stay = stay; },
     keep(on) { L.kept = on; L.idle = 0; L.level = 0; L.woken = true; L.left = 6; L.wait = 0; },
@@ -436,10 +435,10 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     } };
   return L;
 };
-/* The switch over the show: an icon low in the middle (Ofir 2026-12-26 09:42). A bulb: the lights stay on for the rest of the show, and then it is lit:
-   the same bulb with five short rays round it (10:13: "when it's selected, the light should be on. And it's the same bulb icon"), and nothing in it since 1.1.450 (15:13).
-   Dark mode is in Settings alone (10:48: "the dark mode button shouldn't even be on this"). The icon alone says what is on, with no
-   circle behind it (10:16: "there's a double circle there"). Sizes: shared/styles.js picker.show, for where they stand on a screen 360 across, from its middle. */
+/* The switch over the show: an icon low in the middle. A bulb: the lights stay on for the rest of the show, and then it is lit:
+   the same bulb with five short rays round it, and nothing in it since 1.1.450.
+   Dark mode is in Settings alone. The icon alone says what is on, with no
+   circle behind it. Sizes: shared/styles.js picker.show, for where they stand on a screen 360 across, from its middle. */
 window.SWITCH = (S, L, isLight = () => false) => {   // isLight: he is on a light page
   const W = S.picker.show, up = { k: 0, v: 0 }, is = { lit: false, to: false, t: 9 };   // up: it is there; is: lit or not, and the seconds since it was pressed
   const go = (s, to, w, z, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * w * w - 2 * z * w * s.v) * dt / 4; s.k += s.v * dt / 4; } };

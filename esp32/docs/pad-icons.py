@@ -1,4 +1,4 @@
-# Four-way arrow icons for the bottom arc (Ofir 2026-12-26 16:42: "show me some four-way arrow icons or something that could work here")
+# Four-way arrow icons for the bottom arc
 import importlib.util,math
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 sa=importlib.util.spec_from_file_location('pa','pad-arcs.py');pa=importlib.util.module_from_spec(sa);sa.loader.exec_module(pa)

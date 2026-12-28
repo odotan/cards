@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 67cb981a9306e6b3c0e97189a0781278daf8d07da6f3323d07c8e7f82428b5e3 */
+/* SHA-256 of shared/styles.js: 2f609f46bffbb1426718e7450d94764363f4f948b72de2f0da685339f4db6461 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -31,7 +31,7 @@
 #define STY_OPEN_HOME_PX 130.000f
 #define STY_OPEN_GROW { 12.000f, 12.700f }
 #define STY_OPEN_SPLIT_MS { 650.000f, 1250.000f }
-#define STY_PAD_ON 1.0000f
+#define STY_PAD_ON 0.0000f
 #define STY_PAD_TOP 0.6000f
 #define STY_PAD_HELD_TOP 0.5000f
 #define STY_PAD_GROW 14.0000f
@@ -100,14 +100,15 @@
 #define STY_TRAY_TRAY 0.2500f
 #define STY_TRAY_GAP 0.0120f
 #define STY_TRAY_SEAM 0.0060f
-#define STY_TRAY_WHOLE 8.0000f
+#define STY_TRAY_WHOLE 100.0000f
 #define STY_TRAY_GROW 1.6000f
 #define STY_TRAY_HUB_Y 0.2700f
 #define STY_TRAY_HUB_R 0.1520f
 #define STY_TRAY_HUB_R_SMALL 0.1560f
 #define STY_TRAY_MAP_R 0.2550f
 #define STY_TRAY_PERSON 0.1230f
-#define STY_TRAY_PERSON_LEAST 0.0820f
+#define STY_TRAY_PERSON_LEAST 0.0120f
+#define STY_TRAY_NAME_LEAST 0.0380f
 #define STY_TRAY_COIN 0.1200f
 #define STY_TRAY_BETWEEN 0.0120f
 #define STY_TRAY_MOST_CLICKS 99.0000f
@@ -121,15 +122,28 @@
 #define STY_TRAY_MOST_MS 6000.0000f
 #define STY_TRAY_SHOWN_MS 4600.0000f
 #define STY_TRAY_FADE_MS 600.0000f
-#define STY_TRAY_FLICK 1.6000f
+#define STY_TRAY_FLICK 0.2500f
 #define STY_TRAY_SPEED 0.5000f
 #define STY_TRAY_DRAG 3.0000f
 #define STY_TRAY_SETTLE 11.0000f
+#define STY_TRAY_TURNS_PER_SPEED 2.0000f
+#define STY_TRAY_FASTEST 6.0000f
+#define STY_TRAY_MORE_UNTIL 0.6000f
+#define STY_TRAY_SURE_MS 110.0000f
+#define STY_TRAY_SURE 0.1000f
+#define STY_TRAY_OUT 2.2000f
+#define STY_TRAY_RESTS 0.3500f
+#define STY_TRAY_FREE_S 2.5000f
+#define STY_TRAY_QUIET_S 2.5000f
+#define STY_TRAY_HELP_R 0.0620f
+#define STY_TRAY_HELP_PX 0.0680f
+#define STY_TRAY_HELP_S 4.2000f
+#define STY_TRAY_HAND 0.1200f
 #define STY_TRAY_MAP_W { 0.0420f, 0.0240f, 0.0440f }
 #define STY_TRAY_HELD { 0.1300f, 0.1500f }
 #define STY_TRAY_LIGHT { 0.9000f, 0.8200f }
 #define STY_TRAY_INK { 0.2700f, 0.0500f }
-#define STY_TRAY_WHOLE_N 8
+#define STY_TRAY_WHOLE_N 100
 #define STY_TRAY_MOST_CLICKS_N 99
 #define STY_TRAY_WHEELS_N 6
 #define STY_TRAY_WAITING_N 12
@@ -142,8 +156,8 @@
 #define STY_TRAY_COINS { 0, 1, 3, 8, 2, 6, 5 }
 #define STY_TRAY_UNITS { 10000, 100000, 1000000, 100000, 10000000, 10000000, 10000000 }
 #define STY_TRAY_COINS_N 7
-#define STY_TRAY_STEPS { 1, 2, 5, 10, 20, 50, 100, 200, 500 }
-#define STY_TRAY_STEPS_N 9
+#define STY_TRAY_STEPS { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 }
+#define STY_TRAY_STEPS_N 10
 #define STY_TRAY_NAMES { "You", "Dad", "Mom", "Maya", "Noam", "Eli", "Tom", "Lena", "Omar", "Ruth", "Sam", "Nina", "Leo", "Gal", "Ida", "Max", "Zoe", "Ben", "Tal", "Eva", "Ron", "Mia", "Ari", "Joy", "Kai", "Liv", "Uri", "Amy", "Dan", "Yael", "Ivo", "Fay", "Roy", "Sol", "Tess", "Ned", "Pia", "Guy", "Orly", "Jon", "Ada", "Cy", "Rina", "Hugo", "Bea", "Alex", "Shir", "Finn", "Uma", "Theo", "Carl", "Dina", "Ezra", "Flo", "Greg", "Hana", "Igor", "Jill", "Kobi", "Lior", "Moe", "Nora", "Otis", "Paz", "Rex", "Sara", "Tova", "Udi", "Vera", "Wes", "Xena", "Yoni", "Zev", "Abe", "Bella", "Cleo", "Drew", "Ella", "Fred", "Gina", "Hank", "Iris", "Jade", "Kim", "Luca", "Mira", "Nate", "Olga", "Pete", "Quin", "Rosa", "Seth", "Tina", "Ugo", "Val", "Will", "Yara", "Zack", "Anna", "Bob" }
 #define STY_TRAY_NAMES_N 100
 #define STY_GLOBE_X 0.0000f
@@ -209,7 +223,6 @@
 #define STY_CAR_SETTLE 14.00f
 #define STY_CAR_FASTEST 45.00f
 #define STY_CAR_R 50   /* 0.2778 of the circle's radius */
-#define STY_MAP_SIZES { { 0.4000f, 0.2670f }, { 0.4800f, 0.3600f }, { 0.5800f, 0.4600f } }
 #define STY_MAP_LEAST 0.2670f
 #define STY_ARC_R 1.3900f
 #define STY_ARC_TOP 0.7200f
@@ -251,6 +264,9 @@
 #define STY_MAP_F_FLICK 1.1000f
 #define STY_MAP_F_FLICK_BACK 0.6000f
 #define STY_MAP_F_ARC_PX 22.0000f
+#define STY_MAP_F_LOW 0.3500f
+#define STY_MAP_F_LOW_PAGE 0.5800f
+#define STY_MAP_F_SLANT 0.5500f
 #define STY_SV_KICK_GAP_MS 180
 #define STY_SV_BACK_MS 450
 #define STY_SV_SLOW_MS 600
@@ -282,7 +298,7 @@
 #define STY_LID_BLINK_UP_MS 200
 #define STY_LID_SLEEP_MS 1500
 #define STY_LID_WAKE_MS 280
-#define STY_CHOICE_QUIET 158   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */
+#define STY_CHOICE_QUIET 158   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour */
 #define STY_PICKER_GAP 9
 #define STY_PICKER_OFF 28
 #define STY_PICKER_ON 37
@@ -292,7 +308,7 @@
 #define STY_PICK_Y 0.140f
 #define STY_PICK_WHY_Y 0.160f
 #define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck's Montserrat has no multiplication sign) */
-#define STY_PICKER_ON_BG 0x5A5F6A   /* the grey circle of the chosen number (Ofir 2026-12-24 22:16); its writing is the screen's own light, never white */
+#define STY_PICKER_ON_BG 0x5A5F6A   /* the grey circle of the chosen number; its writing is the screen's own light, never white */
 #define STY_PICKER_ON_OPA 204
 #define STY_QR_QUIET 4
 #define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */
@@ -340,7 +356,7 @@
 #define POPUP_FADE_MS 500
 #define POPUP_PAD_X 20
 #define POPUP_PAD_Y 13
-#define STY_DOME_R 250   /* the bottom dome's radius (Ofir 07:28) */
+#define STY_DOME_R 250   /* the bottom dome's radius */
 #define STY_DOME_TOP 310   /* its top edge on the 360 px screen */
 #define STY_DOME_ZOOM_IN 0.200f   /* its whole circle fades in over this part of the zoom into a marble */
 #define STY_DOME_RISE_MS 560
@@ -412,13 +428,13 @@
 #define STY_DOME_WAIT_MS 800   /* after the way back has led Home, the arc there, now Settings, takes no press for this long */
 #define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
 #define STY_ZOOM_OPEN_MS 264   /* a tapped marble grows into its screen */
-#define STY_ZOOM_BACK_MS 448   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */
+#define STY_ZOOM_BACK_MS 448   /* Back: the screen shrinks into its marble, starting and ending gently */
 #define STY_POEM_OWN 1
 #define STY_POEM_PAIR { 0x3FD6C8, 0x06332F }   /* the poem's own two colors: the page, its writing */
 #define STY_POEM_OTHER { 0xF0EDC2, 0x494612 }
 #define STY_POEM_USE_R 43
 #define STY_POEM_OTHER_R 40
-#define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */
+#define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f
 #define STY_FACE_EYE_Y 45.0000f
@@ -556,11 +572,13 @@
 #define STY_SHOW_FADE_MS 1100
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
-#define STY_SHOW_HELLO { 2.20f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
+#define STY_SHOW_SURE_S 2.00f   /* for so long after its start any touch ends it */
+#define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 #define STY_SHOW_TIP_PX 14
-#define STY_SHOW_TIP_Y 102
+#define STY_SHOW_TIP_Y -106
 #define STY_SHOW_TIP_GAP 18
-#define STY_SHOW_TIP_LOW 164
+#define STY_SHOW_TIP_TOP -172
+#define STY_SHOW_TIP_LOW -74
 #define STY_SHOW_TIP_WIDE 214
 #define STY_SHOW_TIP_PAD 10
 #define STY_SHOW_TIP_GROUND 0.92f
@@ -575,12 +593,74 @@
 #define STY_SMILE_HOP 0.0500f
 #define STY_SMILE_HOP_S 0.2400f
 #define STY_SMILE_UNDER 1.0400f
+#define STY_SMILE_TAKE { 9.0000f, 0.6200f }
+#define STY_SMILE_ON_ARC 0.8480f
+#define STY_SMILE_DROP_S 0.60f
+#define STY_SMILE_HINT { 0.3000f, 0.0520f, 0.0140f }
+#define STY_SMILE_HINT_S 1.50f
+/* the first screen after the opening, main/first.c */
+#define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f }, { 1150.0000f, 1550.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his smile */
+#define STY_FIRST_CIRCLES 1750
+#define STY_FIRST_MS 950
+#define STY_FIRST_GAP_MS 220
+/* every move from one screen to another: the circle that is left goes up and behind, and comes back from below as the bottom arc (main/film.c) */
+#define STY_WHEEL_UP 1.1500f
+#define STY_WHEEL_FAR 0.8200f
+#define STY_WHEEL_DIM 0.3000f
+#define STY_WHEEL_SPACE 0.4500f
+#define STY_WHEEL_ARC 0.6200f
+#define STY_WHEEL_ARC_OUT 0.3500f
+/* a slider on the round screen, and the page Edge circles that has two of them */
+#define STY_SLIDER_LINE 0.0300f
+#define STY_SLIDER_KNOB 0.0660f
+#define STY_SLIDER_KNOB_HELD 0.0900f
+#define STY_SLIDER_FAINT 0.3000f
+#define STY_SLIDER_WORD_GAP 0.1000f
+#define STY_SLIDER_REACH 0.1600f
+#define STY_SLIDER_STILL 0.0300f
+#define STY_SLIDER_PACE 14.0000f
+#define STY_SLIDER_PX 15
+#define STY_EDGES_SIZE { 0.3000f, 0.6500f }
+#define STY_EDGES_DEEP { 0.1700f, 0.5300f }
+#define STY_EDGES_GAP 0.1000f
+#define STY_EDGES_X 0.1500f
+#define STY_EDGES_Y 0.1000f
+#define STY_EDGES_LEN 0.5400f
+#define STY_EDGES_TITLE_Y -0.4500f
+/* the quick button at Home's top */
+#define STY_QUICK_Y -0.8000f
+#define STY_QUICK_SIGN 1.1500f
+#define STY_QUICK_PX 14.0000f
+#define STY_QUICK_WORDS_Y -0.6400f
+#define STY_QUICK_LINE 0.0950f
+#define STY_QUICK_SHOW_S 6.0000f
+#define STY_QUICK_AGAIN_S 5.0000f
+#define STY_QUICK_AFTER_S 1.6000f
+#define STY_QUICK_FADE 7.0000f
+#define STY_QUICK_GROW 9.0000f
+#define STY_QUICK_HOLD_MS 380.0000f
+#define STY_QUICK_STILL 0.0600f
+#define STY_QUICK_CLOSED -1.0400f
+#define STY_QUICK_LOW -0.3000f
+#define STY_QUICK_APART 0.5000f
+#define STY_QUICK_ITEMS_Y -0.5500f
+#define STY_QUICK_SAG -0.1200f
+#define STY_QUICK_ITEM_R 0.2050f
+#define STY_QUICK_ITEM_PX 12.0000f
+#define STY_QUICK_TOUCH { 0.3400f, -0.5500f }
+/* his hand when it points, main/show.c show_pointing: a few lines of a pen, the first filled with the page */
+#define STY_HAND_LINE 0.1150f
+#define STY_HAND_LINES 3
+#define STY_HAND_LONG 19
+#define STY_HAND_N { 19, 2, 2 }
+#define STY_HAND_POINT { { { -0.3030f, -0.1850f }, { -0.2890f, -0.6290f }, { -0.2740f, -1.0430f }, { -0.1700f, -1.1470f }, { -0.0670f, -1.0430f }, { -0.0590f, -0.6290f }, { -0.0520f, -0.2150f }, { 0.1850f, -0.2290f }, { 0.4220f, -0.0520f }, { 0.4960f, 0.2590f }, { 0.3330f, 0.5550f }, { 0.0520f, 0.6440f }, { -0.2150f, 0.5400f }, { -0.3920f, 0.3330f }, { -0.5850f, 0.0960f }, { -0.6140f, -0.1110f }, { -0.4660f, -0.1700f }, { -0.2890f, 0.0520f }, { -0.1550f, 0.1850f } }, { { 0.0810f, -0.0070f }, { 0.1110f, 0.1410f } }, { { 0.2590f, 0.0520f }, { 0.2590f, 0.1850f } } }
 #define STY_MODE_R 8.60f
 #define STY_MODE_CUT 4.40f
+#define STY_MODE_LINE 1.70f
 #define STY_MODE_IN_MS 200
 #define STY_MODE_OUT_MS 250
 #define STY_SWITCH_X 27.00f
-#define STY_SWITCH_Y 146.00f
+#define STY_SWITCH_Y -138.00f
 #define STY_SWITCH_TAP 30.00f
 #define STY_SWITCH_LINE 2.00f
 #define STY_SWITCH_CLEAR 2.00f

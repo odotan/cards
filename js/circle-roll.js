@@ -1,5 +1,4 @@
-/* circle-roll.js: the pad in the bottom arc (Ofir 2026-12-26 16:23 to 16:51), on every screen that has something to move: how it moves, with the weight he asked for (10:30: "they spin fast, long
-   and fast, or I can just touch it and move it manually"), how a finger on the arc is told apart, its four arrows, and how tall the arc is. The arrows are the arc's own shape drawn smaller inside
+/* circle-roll.js: the pad in the bottom arc, on every screen that has something to move: how it moves, with the weight he asked for, how a finger on the arc is told apart, its four arrows, and how tall the arc is. The arrows are the arc's own shape drawn smaller inside
    it: left and right its corners, up and down shallow and as wide as the name. The numbers are shared/styles.js arc_pad; the puck has the same in main/roll.c. Lengths are parts of the circle's
    radius, times are seconds. js/circle.js calls window.CIRCLE_ROLL(api) once, and says once a frame what the screen has to move, sideways (x) and up and down (y). */
 window.CIRCLE_ROLL = api => {

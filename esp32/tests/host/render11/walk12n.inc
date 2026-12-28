@@ -1,5 +1,4 @@
-/* walk12.c: walks every puck screen by real touches, and proves each has its way back (Ofir 2026-12-25 08:21:
-   "virtually everything should have a back"). Every marble is tapped from Home down, as a finger does it, so what is
+/* walk12.c: walks every puck screen by real touches, and proves each has its way back. Every marble is tapped from Home down, as a finger does it, so what is
    checked is what the board shows after the zoom, the pop and the rise. On each screen the bottom arc has to be up, with
    where it leads showing, and a tap on it has to lead away. Screens without one must be on shared/menu.js bottom_arc.no_back.
    Build: as render12.c (mk12new.sh), with this file in its place. Exit code 1 if any screen fails. */
@@ -54,7 +53,7 @@ static void check(const char *path, const char *want_back) {
     him_clear(path);
     const arc_to said = arc_said; if (said.name && !said.name[0]) { bad++; printf("BAD  %s: the arc doesn't say where it leads\n", path); }
     if (st) arc_tap(); run(3600);
-    {   /* Ofir 2026-12-25 11:47: the arc says which page Back goes to, and has its colours */
+    {   /* The arc says which page Back goes to, and has its colours */
         const bool home = mm_scr == lv_screen_active() && mm_items == home_items; char all[600] = { 0 }; if (mm_scr == lv_screen_active()) snprintf(all, sizeof all, "%s|", mm_name); sig_of(lv_screen_active(), all, 500);
         for (char *q = all; *q; q++) *q = (char)tolower((unsigned char)*q); char nm[40]; snprintf(nm, sizeof nm, "%s", said.name ? said.name : ""); for (char *q = nm; *q; q++) *q = (char)tolower((unsigned char)*q);
         const bool named = said.name ? !home && strstr(all, nm) != NULL : home, col = lv_color_eq(said.bg, NAVY) || lv_color_eq(said.bg, LIGHT);

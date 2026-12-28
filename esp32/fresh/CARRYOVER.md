@@ -1,6 +1,6 @@
 # Puck 1.2 fresh start (Dec 25)
 
-Ofir 04:27-04:35: make a flowchart of every screen, then build each screen the right way; the puck is rewritten
+Make a flowchart of every screen, then build each screen the right way; the puck is rewritten
 too; the fresh start is 1.2.1, with no dash builds. Nothing here is built until he approves the flowchart.
 
 ## Stays as it is (firmware core)
@@ -10,7 +10,7 @@ too; the fresh start is 1.2.1, with no dash builds. Nothing here is built until 
   updates in the development build, the build scripts and the host renderer.
 - tools/settings_data.mjs and tools/styles_data.mjs: the shared settings and looks with the app.
 
-## No screen code carries over (Ofir 04:36: "I don't need anything to carry over")
+## No screen code carries over
 - The 1.2 interface is written new from the approved map of screens (https://claude.ai/artifact/MBJe7uQDk6EmxdPLnLtR3H),
   with nothing from the 1.1 ui.c. Only the parts above stay, because they make the same words give the same
   wallet as the app and let the board run.

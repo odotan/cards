@@ -21,7 +21,7 @@
   //   0xC5 | message id | index | count | up to 122 bytes | first 2 bytes of SHA-256(every byte before them in this part)
   // The puck drops a part whose check fails and keeps the good ones across plays, so a later play only needs the missing
   // ones. The whole message keeps its own 4-byte check at the end. (Older pucks read only 0xC4 parts, which had no check.)
-  // v1.0.281: on. The app always speaks the newest puck format (Ofir, 2026-12-24); older pucks are updated instead.
+  // v1.0.281: on. The app always speaks the newest puck format; older pucks are updated instead.
   const CHECKED = true;
   const MAGIC = CHECKED ? 0xC5 : 0xC4, DATA = CHECKED ? 122 : 124, TAIL = CHECKED ? 2 : 0, GAP_MS = 250, VOLUME = 25;
   // A test message goes in small parts of 24 bytes, so the puck can show the text as it comes in (it shows the parts

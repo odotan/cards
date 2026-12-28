@@ -1,4 +1,4 @@
-/* circle-scroll.js: a text that can be longer than its area (Ofir 2026-12-26 10:00: "we should make it scrollable"). One part for every such text: it moves with the finger and runs on, its rows fade
+/* circle-scroll.js: a text that can be longer than its area. One part for every such text: it moves with the finger and runs on, its rows fade
    where there is more, and at the end a short line stands under the last one. That there is more, and which way, is what the pad in the bottom arc says (js/circle-roll.js; until 1.1.450 a round
    arrow floated over the text). Sizes: shared/styles.js scroll. js/circle.js calls window.CIRCLE_SCROLL(api) once; make() gives one area. */
 window.CIRCLE_SCROLL = api => {

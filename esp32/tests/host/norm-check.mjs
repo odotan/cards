@@ -1,5 +1,5 @@
 // The puck's phrase cleanup (core/poem.c phrase_normalise_with, through norm_host) against the app's own
-// js/seed.js cleanPhrase, for each of the four check-mark settings, and one seed end to end (Ofir 04:39, 04:41).
+// js/seed.js cleanPhrase, for each of the four check-mark settings, and one seed end to end.
 // Run: SITE=/path/to/cards NORM_HOST=./norm_host POEM_HOST=./poem_host node norm-check.mjs
 import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module'; import path from 'node:path';
 const app = createRequire(import.meta.url)(path.resolve(process.env.SITE, 'js/seed.js'));

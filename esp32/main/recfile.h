@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>
-/* recfile.c: the voice recorder's files on the SD card (Ofir 2026-12-26 10:02: "make a voice recorder"). Plain WAV, 24,000 samples a second, 16 bits, one channel, 173 MB an hour, so any
+/* recfile.c: the voice recorder's files on the SD card. Plain WAV, 24,000 samples a second, 16 bits, one channel, 173 MB an hour, so any
    computer or phone plays them. The sound begins at byte 512, where the card writes and reads fastest; what stands between the usual WAV head and it is a JUNK part, which players skip, and
    holds what a list needs: the colour, the loudest sample and the shape of the wave. A name is the moment it began, 20261226-101502.WAV, with a Q while the clock wasn't sure of the time. */
 #define REC_RATE 24000

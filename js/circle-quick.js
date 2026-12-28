@@ -1,6 +1,4 @@
-/* circle-quick.js: the quick button at the top of Home, a part for things you want at hand (Ofir 2026-12-28 00:33 to 00:35: "in the middle top we should have that icon for a few seconds... a message that kind of
-   disappears, that fades in and out, that says tap here to change colors... and hold for additional settings"; "an interface component where there's an icon, you tap the icon, there's an area around it that grows
-   or shows more icons, and then it disappears. If you don't do anything, it disappears").
+/* circle-quick.js: the quick button at the top of Home, a part for things you want at hand.
    Once in a visit it comes by itself, when he has spoken and his smile has gone down; after that a touch at the top of Home brings it. A tap on the sign inverts the colors. Held, a circle comes down from the
    top, as the bottom arc turned over, with the other choices on it: slide to one and let go, or let go and tap one. Left alone it goes.
    CIRCLE_QUICK(api) answers { step, paint, grab, probe }. Sizes and times: shared/styles.js quick; words and choices: shared/menu.js quick. Plain script, no library. */

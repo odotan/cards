@@ -1,5 +1,4 @@
-/* carousel.js: the one carousel, the one of Settings > Screensaver (Ofir 2026-12-26 03:57: "let's make the screensaver carousel that we have a
-   component. And you always use that same component", "same shading and everything"). Numbers, words or pictures lie on the round surface of a drum:
+/* carousel.js: the one carousel, the one of Settings > Screensaver. Numbers, words or pictures lie on the round surface of a drum:
    each column of a number (or row of a word, turning up and down) is as big and as dark as shared/styles.js carousel says for its angle. No drum is
    drawn. The puck has the same in main/carousel.c. js/circle.js calls window.CAROUSEL(api) once; a screen makes one with make(spec). */
 window.CAROUSEL = function (api) {

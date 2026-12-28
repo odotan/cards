@@ -1,4 +1,4 @@
-/* The voice recorder's sound and its keeping (task 21, Ofir 2026-12-26 19:29: "everything should be as close as possible"): the same recordings as big Jonemo makes, 24,000 samples a second in
+/* The voice recorder's sound and its keeping: the same recordings as big Jonemo makes, 24,000 samples a second in
    16 bits, one channel, with the same wave beside them, so that a file saved from here is a WAV like the ones on its card. js/circle-recorder.js has its pages.
    The microphone is asked for by a press on Record and by nothing else, and let go the moment the recording stops. What it hears stays in this browser, on this phone (IndexedDB "jonemo-recordings"):
    there is no line in this file, or in the pages, that sends any of it anywhere. It is written down every 5 seconds, so that a page that is closed in the middle costs no more than that. */

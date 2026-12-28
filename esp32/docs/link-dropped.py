@@ -1,4 +1,4 @@
-# Everything dropped onto each other at random, as in the app (Ofir 2026-12-26 17:17: "kind of scattered around, kind of like randomly... somewhat overlapping... the big circles and the small circles")
+# Everything dropped onto each other at random, as in the app
 exec(open('link-eth.py').read().split("\nif __name__")[0])
 import random,math,sys
 CO=['btc','eth','xrp','sol','doge','zec']

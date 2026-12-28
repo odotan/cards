@@ -1,4 +1,4 @@
-# The bottom arc in three sizes: tap only, with a swipe, and under the finger (Ofir 2026-12-26 16:49: "when we need to swipe on that area, then we actually make it bigger")
+# The bottom arc in three sizes: tap only, with a swipe, and under the finger
 import importlib.util,math
 def mod(n,f):
     s=importlib.util.spec_from_file_location(n,f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m

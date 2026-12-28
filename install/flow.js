@@ -1,4 +1,4 @@
-/* jonemo.com/install, the work behind it (Ofir 2026-12-26 18:08: "a page on jonemo.com that will do the flashing... minimize user inputs"): which board is plugged in, which
+/* jonemo.com/install, the work behind it: which board is plugged in, which
    file is its own, is that file ours and whole, and onto the board with it. index.html shows what this says. No page code in here, so that a test can run it with a board of its own.
    A kept wallet and the settings stay: only the part before them is written, and a file that would reach them is refused. */
 
@@ -23,7 +23,7 @@ export function table(u) {
 const settings = t => t.filter(p => p.type === 1 && p.sub === 2).map(p => p.at);
 export function described(u) { return u32(u, 0) === 0xABCD5432 ? { version: word(u, 16, 32), name: word(u, 48, 32) } : null; }   /* an app's own description, 32 bytes into it */
 
-/* Nothing here may wait forever (Ofir 2026-12-26 18:43: "it seems to be stuck... for like 2, 3 minutes"): each step has its own limit. A step that is over goes on without us, and nobody listens to it any more */
+/* Nothing here may wait forever: each step has its own limit. A step that is over goes on without us, and nobody listens to it any more */
 export class Slow extends Error {}
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function within(ms, what, work) { let t; work = Promise.resolve(work); work.catch(() => {}); return Promise.race([work, new Promise((_, no) => { t = setTimeout(() => no(new Slow(what + ': no answer in ' + ms / 1000 + ' s')), ms); })]).finally(() => clearTimeout(t)); }
@@ -73,7 +73,7 @@ export function md5(u) {                                     /* the board counts
   const r = new DataView(new ArrayBuffer(16)); [a, b, c, d].forEach((x, i) => r.setUint32(i * 4, x, true)); return hex(r.buffer);
 }
 
-/* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line) }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
+/* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line), installed(board, version): a new version is on it and passed its check }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
 const WAY = { connect: [0, .1], read: [.1, .16], look: [.16, .18], fetch: [.18, .4], write: [.4, .95], check: [.95, .98], start: [.98, 1] };
 export const STEPS = { connect: 'Connecting', read: 'Reading what runs on it', look: 'Looking for the newest version', fetch: 'Fetching it', write: 'Putting it on', check: 'Checking it', start: 'Starting it' };
 export function installer(on) {
@@ -141,7 +141,7 @@ export function installer(on) {
           try { await Promise.race([work, still]); } finally { clearInterval(dog); } break;
         } catch (e) { on.log('Stopped at "' + STEPS[now.step] + '": ' + e.message); await let_go(c); if (go > 1 || gone()) throw e; on.log('Once more, from the start'); await wait(700); now.part = 0; now.step = ''; c = await connect(port); c.board = board; if (c.loader.chip.CHIP_NAME !== BOARDS[board].chip) throw new Stop('partway', 'another board'); }
       }
-      wrote = false; on.store.set(at.mac, board, j.version); tell('start'); await over('done', { version: j.version });
+      wrote = false; on.store.set(at.mac, board, j.version); try { if (on.installed) on.installed(board, j.version); } catch (e) {} tell('start'); await over('done', { version: j.version });
     } catch (e) { const why = wrote ? 'partway' : e instanceof Stop ? e.why : 'lost'; on.log('Ended (' + why + '): ' + (e.more || e.message)); await over(why, { more: e.more || e.message }); }
     finally { quiet = Date.now() + 12000; busy = false; }   /* its restart shows up as a board that was plugged in: not this one again */
   }

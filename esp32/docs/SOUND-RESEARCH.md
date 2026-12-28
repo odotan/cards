@@ -1,6 +1,6 @@
 # Sound: how fast it can go, and how to make it reliable one way
 
-Research note for puck v1.0.286 (Dec 24, 2026), answering Ofir's questions from the same day. Nothing in
+Research note for puck v1.0.286, answering the questions from the same day. Nothing in
 it is built yet; the last section says what I'd build first.
 
 ## What we have now, and why it is slow
@@ -36,7 +36,7 @@ Quiet is the strongest candidate: open source, configurable profiles, a JavaScri
 C library. The open question is whether its receiver runs fast enough on the ESP32-S3; that needs a test
 on the board before we switch.
 
-## Ofir's overlapping windows
+## the overlapping windows
 
 His scheme: send bytes 1 to 16 with a checksum, then 9 to 24 with a checksum, then 17 to 32, and so on.
 Every 8-byte piece goes out twice, so a single lost window costs nothing.
@@ -71,7 +71,7 @@ waiting for its next turn.
 4. **Then test Quiet's OFDM on the board.** If the S3 keeps up, it is the 10x step.
 
 Live typing (the app sending the whole text again on each letter) belongs to the app: it should send only
-the new letters with the last one before them, as Ofir said; the puck already joins parts by index.
+the new letters with the last one before them, as asked; the puck already joins parts by index.
 
 ## Sources
 

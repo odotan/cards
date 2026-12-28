@@ -1,4 +1,4 @@
-/* v1.1.403 (Ofir 2026-12-25 09:30 to 09:39): the open wallet, inside the circle. Your wallet, Addresses with the coins,
+/* v1.1.403: the open wallet, inside the circle. Your wallet, Addresses with the coins,
    the addresses, the private key, the watch key, and Send. js/circle.js calls window.CIRCLE_WALLET(api) once and
    takes these screens in with its own; it draws the circle, the marbles and the arc. The addresses, keys and payments are
    made by the same code as before (index.html APP_WALLET, js/wallet.js, js/wallet-ui.js): nothing is worked out here.
@@ -56,7 +56,7 @@ window.CIRCLE_WALLET = function (api) {
   }
 
   /* ---------- an open coin: its code and its address straight on its colour, the coins on a carousel at the top, its addresses on one at the bottom ----------
-     (Ofir 2026-12-26 03:56 to 04:17). A finger anywhere else moves the address up and down. Each coin keeps the address it was left on. */
+. A finger anywhere else moves the address up and down. Each coin keeps the address it was left on. */
   const now = { coin: 'btc', get i() { return left[this.coin] || 0; }, set i(v) { left[this.coin] = v; } }, left = {};   // the address in front; left: where each coin was left
   const car = { dy: 0, across: false, held: false, go: null, sheets: new Map(), fine: null, said: '' };   // dy: how far it is moved, in addresses, up and down or, across, sideways
   const shown = () => {                                    // the coins under Addresses, in the coin list's order; a bit each, as on the puck
@@ -113,7 +113,7 @@ window.CIRCLE_WALLET = function (api) {
     tops.draw(x, cx, cy + C.coins_y * R); const g = api.arcBig(), z = 1 - (1 - C.held.numbers_size) * g; x.translate(cx, cy + (C.numbers_y + (C.held.numbers_y - C.numbers_y) * g) * R); x.scale(z, z); nums.draw(x, 0, 0); x.restore();   // under a finger the arc is taller, and the numbers make room for it
   }
   const turnsBoth = R => { const by = o => { const q = o.wheel(R); return q && { ...q, to: (a, done) => { if (car.go) land(); q.to(a, done); } }; }; return { x: by(nums), y: by(tops) }; };   // the pad in the bottom arc: sideways the addresses, up and down the coins
-  function grabAddress(wx, wy) {                           // a finger on a carousel turns that one; anywhere else over the arc it moves the addresses with it, up and down or left and right (Ofir 2026-12-27 02:07: "you should actually be able to swipe left and right on the QR, and in fact anywhere")
+  function grabAddress(wx, wy) {                           // a finger on a carousel turns that one; anywhere else over the arc it moves the addresses with it, up and down or left and right
     const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null; if (car.go) land();
     for (const [q, y] of [[tops, C.coins_y], [nums, C.numbers_y]]) if (q.near(wx - cx, wy - cy - y * R)) { const g = q.grab(wx - cx, wy - cy - y * R); return { move: (a, b) => g.move(a - cx, b - cy - y * R), up: (a, b, lost) => g.up(lost) }; }
     const h = [[performance.now(), wy]]; let y0 = wy, x0 = wx;
@@ -161,7 +161,7 @@ window.CIRCLE_WALLET = function (api) {
     try { form.done = await UI().pay.send(form.made); form.made = null; form.note = ''; form.busy = false; api.into('sent', 'Send it'); }
     catch (e) { form.busy = false; form.note = 'Not sent: ' + UI().pay.error(e); api.redraw(); }
   }
-  /* v1.1.407 (Ofir 09:39): paying from a watch key, in the circle; it was a sheet of the old square page. This device makes the
+  /* v1.1.407: paying from a watch key, in the circle; it was a sheet of the old square page. This device makes the
      payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
   const puck = { step: 'lock', key: null, status: '', bar: null, signed: null, pl: null,
     open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
@@ -171,7 +171,7 @@ window.CIRCLE_WALLET = function (api) {
     player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, 'Play without it', 'Play it again']) api.note(l, q === 'playing' ? 'Stop' : '5 times'); if (q === 'played') puck.to('signed'); } })) };
   const PLAY = 'Play to Jonemo';
-  /* v1.1.440 (Ofir 2026-12-26 10:07: "I want to seed by sound from the web app"): the open wallet to the puck's Seed by sound, with the same player as a payment. The puck shows a lock, and only
+  /* v1.1.440: the open wallet to the puck's Seed by sound, with the same player as a payment. The puck shows a lock, and only
      what is sealed with it is ever played, so nobody else can read it from the sound. What goes is the wallet that shows: with a hidden one its words in their order, and a passphrase goes along. */
   const seedOut = { step: 'lock', key: null, status: '', bar: null, pl: null,
     open() { if (this.pl) this.pl.stop(); Object.assign(this, { step: 'lock', key: null, status: '', bar: null }); },
@@ -273,7 +273,7 @@ window.CIRCLE_WALLET = function (api) {
     wallet: () => api.many().several() ? oneOfMany() : ({ map: true, title: title('wallet'), says: () => { if (!kind()) api.says(-.42 * api.circle().R, 'Working out your addresses', 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? 'With your passphrase' : '') : '', balls: walletBalls() }),
     // with more than one, the rest of what a wallet has is a screen further on, and its name can be changed there
     wallet_more: () => ({ map: true, title: title('wallet_more'), live: walletLive, balls: menu('wallet_more', { name: { go: 'wallet_name' } }).concat(walletBalls().filter(b => !FRONT.includes(b.id))) }),
-    // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has Ofir's words
+    // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
     addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? 'ADDRESSES' : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, ['Tap More coins', 'to add some'], 0, CO.words_px),
       hole: more ? { up: true, word: 'Drop to remove', take: id => keep(shown().filter(c => c.id !== id)) } : null,
       balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; car.dy = 0; car.go = null; tops.still(); nums.still(); } })).concat(more ? [{ label: 'More coins', r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },

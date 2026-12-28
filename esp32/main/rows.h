@@ -1,7 +1,6 @@
 #pragma once
 #include <stdint.h>
-/* rows.c: how every text of more than one row is broken (Ofir 2026-12-26 11:53: "whenever there are rows of text, they should be wrapped so that they approximately have the same
-   length. And they should never wrap close to the edges where the shading and lighting for the rounded edges of the puck is"). The same rule as the web app's js/circle-rows.js; the
+/* rows.c: how every text of more than one row is broken. The same rule as the web app's js/circle-rows.js; the
    numbers are shared/styles.js rows (STY_TEXT_*). */
 #define ROWS_WORDS 90                                       /* the longest text on the puck has fewer */
 #define ROWS_MAX 24

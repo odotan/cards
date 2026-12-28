@@ -1,9 +1,8 @@
-/* All his lines in one place, for the puck and the web app (task 11, Ofir 2026-12-26 07:43: "he could actually be a mentor and somebody that helps you move around the
-   interface and gives you instructions"). To go beside shared/menu.js as shared/guide.js when it is built; the puck's build reads the JSON between the marks.
+/* All his lines in one place, for the puck and the web app. To go beside shared/menu.js as shared/guide.js when it is built; the puck's build reads the JSON between the marks.
    Rules: two lines at most, 25 letters a line at most, one thing to do, said only where there is something to do. What the wallet is made from is always written on paper;
    he never shows it and never asks for it.
    tips: what he goes on to say on that screen while nothing is pressed, one circle after another: its id in shared/menu.js and the two lines, with its name as it stands on it. He looks at
-   that circle for as long as he speaks of it (Ofir 08:15: "context aware, like the whatever he says, his eyes follow").
+   that circle for as long as he speaks of it.
    say: the two lines, broken here by hand so that both builds break them alike. look: what his eyes go to while he says each line (buttons: each one in turn, page: what is
    on the screen, act: the button in the bottom arc, back: Back's arc, you). then: where he looks while the words stay. stay: seconds that the words stay after he has said them, 4 if not given; less where a code waits for them to go. mood: shared/styles.js face.moods, his mouth and eyes only. */
 /* SHARED-GUIDE-JSON */

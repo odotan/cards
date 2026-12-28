@@ -1,7 +1,7 @@
-/* ui.c - the puck's screens, version 1.2, written new from the screen map Ofir approved on 2026-12-25
+/* ui.c - the puck's screens, version 1.2, written new from the approved screen map on 2026-12-25
    (https://claude.ai/artifact/MBJe7uQDk6EmxdPLnLtR3H). No 1.1 screen code is used.
 
-   How it is built (Ofir 04:43: "rules-based interfaces and functions ... and style sheets"):
+   How it is built:
    - Every screen is a node in one table (the map). A node lists the marbles it shows and what each opens.
    - One marble component draws every marble screen: the same physics, sizes, colours, entrance and Back.
    - One way in: the pressed marble zooms to fill the screen, and the new screen is that marble's colours.
@@ -53,7 +53,7 @@
 
 /* ---------------- colours ----------------
    A palette is a list of pairs, each a light colour and its dark partner; the first pair is the base (Base light
-   blue and Base blue by default, from the app's shared/settings.js). Every pair can be used two ways (Ofir 04:46):
+   blue and Base blue by default, from the app's shared/settings.js). Every pair can be used two ways:
    normal, light with dark writing, or inverse, dark with light writing. A marble screen mixes the two looks. */
 #define PAL_MAX 12
 static uint32_t pal[PAL_MAX][2] = { { SET_BASE_LIGHT, SET_BASE_DARK }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 },
@@ -162,15 +162,15 @@ static bool same_screen;                                    /* drawing the same 
 
 /* ---------------- marbles ----------------
    Real gravity would be 77,000 px/s^2 (the screen is 45.7 mm across); they fall at a gentler pull, scaled by Attraction,
-   so they drift together instead of snapping (Ofir on 1.2.8: "sticky, less attracted to each other"). Marbles bounce
+   so they drift together instead of snapping. Marbles bounce
    apart when they meet fast, lie still against each other when they meet slowly, settle, and stop; a touch beside them brakes them; a quick tap presses one; a drag carries
    it and lets it glide on with the feel of Inertia. */
-/* Back is the Done dome (Ofir 05:44, yes 05:57): one big marble, 500 across, whose top shows at the bottom of the
-   glass with a back arrow near its top edge (Ofir 06:13: an arrow, no word). It never moves; the other marbles fall onto it and rest
+/* Back is the Done dome: one big marble, 500 across, whose top shows at the bottom of the
+   glass with a back arrow near its top edge (an arrow, no word). It never moves; the other marbles fall onto it and rest
    and bounce on its curve. The typing ring keeps the small round Back in its row, where the letters run round the
    bottom of the glass. */
 #define DOME_R 250                                          /* the dome, for Done and for Back: see dome_draw */
-#define BACK_WORD LV_SYMBOL_LEFT                            /* an arrow alone, no word (Ofir 06:13) */
+#define BACK_WORD LV_SYMBOL_LEFT                            /* an arrow alone, no word */
 #define ROW_DX 120.0f                                       /* how far out from the middle marbles under a screen's words rest */
 #define BACK_DOME_TOP 294                                   /* the dome's top edge, as Done on the leaf screens */
 typedef struct {
@@ -211,9 +211,9 @@ static void mm_step(float dt) {
         ball *b = &mm[i];
         if (b->r_full > b->r) { b->r = fminf(b->r_full, b->r + 140 * dt); }   /* a ball from the opening grows into its marble */
         if (b->back || b->held || b->pinned || b->asleep) continue;
-        if (b->glide) {                                     /* thrown (1.1, Ofir 01:48): it slides on like an air-hockey puck, with no
+        if (b->glide) {                                     /* thrown: it slides on like an air-hockey puck, with no
                                                                pull, slowing as Display > Inertia says; then the pull brings it back
-                                                               down like every other marble (Ofir 06:33: "gravity pulling it back") */
+                                                               down like every other marble */
             float sp = sqrtf(b->vx * b->vx + b->vy * b->vy);
             float gx = b->x - CR, gy = b->y - CR, gd = sqrtf(gx * gx + gy * gy), glim = CR - 5 - b->r;
             if (gd > glim) {                                /* a hard throw may fly past the edge; a spring brings it back */
@@ -248,7 +248,7 @@ static void mm_step(float dt) {
         if (a->asleep && (b->held || b->glide || rv0 < -60)) { a->asleep = false; a->calm = 0; }   /* a hit wakes a sleeping one */
         if (b->asleep && (a->held || a->glide || rv0 < -60)) { b->asleep = false; b->calm = 0; }
         bool fa = a->back || a->held || a->pinned || a->asleep, fb = b->back || b->held || b->pinned || b->asleep;
-        if (fa && fb) {                                     /* two that hold still: they still never overlap (Ofir 06:18) */
+        if (fa && fb) {                                     /* two that hold still: they still never overlap */
             bool ha = a->back || a->held || a->pinned, hb = b->back || b->held || b->pinned;   /* hard: never pushed */
             if (ha && hb) continue;
             float ka = ha ? 0 : hb ? 1 : 0.5f, kb = 1 - ka;  /* a resting one makes way */
@@ -279,8 +279,7 @@ static void mm_settle_check(uint32_t ms) {                  /* a marble that has
         if (++b->calm >= 6 && !b->asleep) { b->asleep = true; b->vx = b->vy = 0; }
     }
 }
-/* Back's rise gives the marbles a little push up (Ofir 06:33: "the back button rising from below should kind of kick
-   them a little bit"), the lower ones most, so you see that they move and fall back. */
+/* Back's rise gives the marbles a little push up, the lower ones most, so you see that they move and fall back. */
 static void mm_go(void);
 static void mm_kick(void) {
     for (int i = 0; i < mm_n; i++) { ball *b = &mm[i];
@@ -314,7 +313,7 @@ static void mm_go(void) { mm_t_last = lv_tick_get(); if (!mm_timer) mm_timer = l
 static void mm_wake(void) { mm_t0 = lv_tick_get(); mm_still = 0; mm_brake = false; for (int i = 0; i < mm_n; i++) { mm[i].asleep = false; mm[i].calm = 0; } mm_go(); }
 
 /* sizes: the marble most needed is biggest; together they fill about a third of the circle; none bigger than the
-   style's cap (Ofir 03:53); Back is always the style's size */
+   style's cap; Back is always the style's size */
 static const uint8_t SIZES[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 },
     { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
 static int size_of(int n, int i) { return n <= 7 ? SIZES[n - 1][i] : 26; }   /* past seven: all alike, as 1.1 */
@@ -329,7 +328,7 @@ static int longest_word(const char *t, const lv_font_t *f) {
     return longest;
 }
 /* colours (styles.js marble.looks): the biggest marble takes the look that stands out most from the screen, light on
-   a dark screen and dark on a light one, and the rest alternate, biggest first (Ofir 04:46: mix the two looks).
+   a dark screen and dark on a light one, and the rest alternate, biggest first (mix the two looks).
    Each takes the next palette colour that looks unlike the screen and every marble already there. */
 static look used[MM_MAX + 1]; static int n_used;
 static bool unused(look c) { for (int u = 0; u < n_used; u++) if (colour_dist(c.bg, used[u].bg) < STY_COLOUR_SAME) return false; return true; }
@@ -430,11 +429,11 @@ static void mm_touch(lv_event_t *e) {
     }
 }
 
-/* The eyes on Home, as puck 1.1 drew them (Ofir 2026-12-25 05:29): two light circles 30 across, 6 apart, at the top,
+/* The eyes on Home, as puck 1.1 drew them: two light circles 30 across, 6 apart, at the top,
    with dark pupils 14 across that start up and to the left. While a finger is on the screen both pupils look at it;
    otherwise now and then they glide to a new spot, and once in a while the eyes blink. When the puck falls asleep they
    close slowly, and open quickly on a touch.
-   The lid (Ofir 06:44-06:45: "an arc that you spin around just like the visor of a helmet"): each eye is a ball and its
+   The lid: each eye is a ball and its
    lid a shell that turns down over it about the ball's level axis. Seen from the front, the lid's edge is
    y = -cos(b) * sqrt(r^2 - x^2) for the turn b from the top: curved like the eye's top at first, straight halfway,
    then curved the other way until, shut (b = pi), it lies along the bottom of the eye and its edge is the sleeping
@@ -568,11 +567,10 @@ static void dome_rise(void *o, int32_t v) {                 /* v 0..1000: from b
     lv_obj_set_y(o, (int32_t)lrintf(2 * CR + (top - 2 * CR) * t));
     lv_obj_t *l = lv_obj_get_child(o, 0); if (l) lv_obj_set_style_opa(l, (lv_opa_t)(255 * t * t), 0);   /* the arrow fades in as it rises */
 }
-/* The dome, one look for Done on every leaf screen and for Back on every marble screen (Ofir 05:44: "the back
-   button should be like the done button"): a marble 500 across whose top shows at the bottom of the glass, in the
+/* The dome, one look for Done on every leaf screen and for Back on every marble screen: a marble 500 across whose top shows at the bottom of the glass, in the
    screen's writing colour (quiet: a little into the screen's colour), its word near its top edge in the screen's
    colour. On every screen it slides up from below the edge, slowly, easing to a stop, its arrow fading in as it comes
-   (Ofir 06:21: "slide up from below, kind of slowly and elegantly"). Only the strip at the bottom is redrawn. */
+. Only the strip at the bottom is redrawn. */
 static void dome_draw(lv_obj_t *o, const char *t, bool quiet, int top) {
     lv_obj_set_size(o, 2 * DOME_R, 2 * DOME_R); lv_obj_set_pos(o, CR - DOME_R, top);
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
@@ -582,7 +580,7 @@ static void dome_draw(lv_obj_t *o, const char *t, bool quiet, int top) {
     const lv_font_t *f = arrow ? &lv_font_montserrat_28 : &lv_font_montserrat_20;
     lv_obj_set_style_text_color(l, quiet ? hx(scr.ink) : hx(scr.bg), 0); lv_obj_set_style_text_font(l, f, 0);
     int shown = 2 * CR - top;                               /* how much of the dome shows, down the middle */
-    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (shown - lv_font_get_line_height(f)) / 2);   /* centred in it (Ofir 06:19) */
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (shown - lv_font_get_line_height(f)) / 2);   /* centred in it */
     lv_obj_set_user_data(o, (void *)(intptr_t)top);
     if (same_screen) { dome_rise(o, 1000); return; }        /* already in place */
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, dome_rise);
@@ -663,7 +661,7 @@ static void marbles(lv_obj_t *s, const node *nd, bool back, int title_h) {
         }
         b->it = &nd->items[i];
         int r = (int)lrintf(size_of(nitems, i) * grow);
-        if (r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;     /* one size rule on every screen (Ofir 06:30) */
+        if (r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;     /* one size rule on every screen */
         if (r > room) r = room;
         if (r > prev) r = prev;
         prev = r;
@@ -677,7 +675,7 @@ static void marbles(lv_obj_t *s, const node *nd, bool back, int title_h) {
         if (nd->row) {                                      /* at the bottom under what the screen shows */
             if (nd->row_y && r > 30) r = 30;                /* the typing row, until the swipe typing replaces it */
             b->r = (float)r; b->pinned = nd->row_y != 0;     /* only the typing row stays fixed round its letters; the rest
-                                                               are marbles like any other (Ofir 06:22: "they're stuck there") */
+                                                               are marbles like any other */
             float side = (i % 2 ? 1 : -1), step = (float)(i / 2 + 1);
             if (nd->row_y) { b->x = CR + side * (float)(STY_BACK_R + r + 8); b->y = nd->row_y; }
             else {                                          /* resting on the dome's shoulders, one each side, then above */
@@ -747,7 +745,7 @@ static void marbles(lv_obj_t *s, const node *nd, bool back, int title_h) {
 
 /* ---------------- the way in, and the way back ---------------- */
 static lv_obj_t *zoom_o; static float zx, zy, zr; static look zlook; static const node *z_next; static bool z_built;
-/* The zoom (Ofir 06:27: "show you that the marble is zooming in and you're looking inside that marble"): the pressed
+/* The zoom: the pressed
    marble, with its word, grows from where it is until it is the whole glass, its word growing with it; then its word
    fades and the screen inside it shows through. Back runs the same zoom backwards into the marble where it rests.
    How long both take is the shared open time (styles.js open.ms), so the app moves the same way. */
@@ -829,8 +827,7 @@ static void zoom_out_into(int k) {
     zoom_out_step(zoom_o, 0);
 }
 /* The same screen with new content (New words, Another poem, Next address...): drawn again as it is, the marbles
-   where they are and Back already in place, with no way-in animation (Ofir 06:30: "if you're on the same screen,
-   you don't need to have that animation happen again"). */
+   where they are and Back already in place, with no way-in animation. */
 static void show_same(void) { mm_remember(); nav[nav_top].pressed = -1; same_screen = true; show_node(true); same_screen = false; }
 static void back_go(void) {
     if (nav_top <= 0 || zoom_o) return;
@@ -840,8 +837,8 @@ static void back_go(void) {
 }
 
 /* the version, alone at the bottom right of every screen, on a small label in the base pair: Base light blue with
-   Base blue writing and a thin Base blue edge, so it shows on light screens too (Ofir: no white, ever) */
-/* The version shows only in Settings > About (Ofir 06:19: "it should just be under about"), nowhere else. */
+   Base blue writing and a thin Base blue edge, so it shows on light screens too (no white, ever) */
+/* The version shows only in Settings > About, nowhere else. */
 
 /* ---------------- screens that are not marbles ---------------- */
 #define TITLE_FIT 192                                       /* the glass's width at the title line, less a margin each side */
@@ -894,7 +891,7 @@ static void check_row(lv_obj_t *s, int i, const check_def *d, int y) {
     lv_obj_set_style_text_color(l, hx(scr.ink), 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, 54, 0);
     check_paint(i);
 }
-static void build_phrase(lv_obj_t *s, const node *self) {   /* Settings > Phrase: the two check marks (Ofir 04:41) */
+static void build_phrase(lv_obj_t *s, const node *self) {   /* Settings > Phrase: the two check marks */
     title(s, self->title);
     static const check_def d[2] = { { "Ignore punctuation", &phrase_ignore_punct, "ignore_punct" }, { "Ignore capitals", &phrase_ignore_caps, "ignore_caps" } };
     check_row(s, 0, &d[0], 78); check_row(s, 1, &d[1], 138);
@@ -1092,7 +1089,7 @@ static const struct node n_write = { "Write it down", NULL, write_items, 1, buil
 /* ---------------- typing: the letter ring ----------------
    The letters sit round the edge of the glass, with space, delete, shift and 123; what you type is in the middle.
    Type my own takes any text. Type the words takes BIP-39 words: as you type, the words that fit show under
-   it, and a tap on one takes it (a word is never picked for you, Ofir Dec 24). */
+   it, and a tap on one takes it (a word is never picked for you). */
 #define KEYS 30
 static char ty[700]; static size_t ty_n;
 static bool ty_words_mode, ty_pass_mode, ty_shift, ty_digits; static int ty_need;   /* words mode: how many words */
@@ -1350,8 +1347,7 @@ static void wallet_forget(void) {
     memzero(w_words, sizeof w_words); memzero(w_phrase, sizeof w_phrase); memzero(w_src, sizeof w_src); memzero(w_pass, sizeof w_pass);
     hd_wipe(&w_master); memzero(&w_ed, sizeof w_ed); w_keys = false; have_wallet = false;
 }
-/* coin marbles take palette looks like every marble, the logo in the marble's writing (Ofir: every marble is a palette
-   colour and its inverse; no white) */
+/* coin marbles take palette looks like every marble, the logo in the marble's writing (every marble is a palette colour and its inverse; no white) */
 extern const lv_image_dsc_t logo_btc, logo_eth, logo_xrp, logo_sol, logo_trx, logo_doge, logo_xlm, logo_zec, logo_ltc, logo_near,
     logo_atom, logo_algo, logo_kas, logo_vet, logo_dash, logo_rune;
 static const lv_image_dsc_t *const COIN_LOGO[AC_COUNT] = { &logo_btc, &logo_eth, &logo_xrp, &logo_sol, &logo_trx, &logo_doge, &logo_xlm,
@@ -1359,7 +1355,7 @@ static const lv_image_dsc_t *const COIN_LOGO[AC_COUNT] = { &logo_btc, &logo_eth,
 static const char *const COIN_TICKER[AC_COUNT] = { "BTC", "ETH", "XRP", "SOL", "TRX", "DOGE", "XLM", "ZEC", "LTC", "NEAR", "ATOM", "ALGO", "KAS", "VET", "DASH", "RUNE" };
 static int coins_shown(void) { return setting_int("coins", 0x3F); }   /* Choose coins: the first six to start, as on paper */
 
-/* A QR code has no square behind it (Ofir on 1.2.8: "QRs should not have that white square around them"): its dark
+/* A QR code has no square behind it: its dark
    modules are drawn straight on the screen, with the screen's own colour as the quiet zone round it. So a screen
    with a code is in a light look with dark writing at 7:1 or more, even at the bottom of its sheen: the screen's
    own look if it is light, else its inverse, else the base pair. */
@@ -1373,7 +1369,7 @@ static uint8_t *qr_buf; static int qr_px; static bool qr_on_screen;
 /* A code: its dark modules in the screen's writing, the screen itself between them and round them (no square, no
    white). The quiet edge a reader needs is the plain screen, so it may lie outside box: box holds the modules alone,
    each a whole number of pixels. QR_FULL is the biggest square that fits in the glass between the title line and the
-   Back dome (Ofir 06:31: a detailed code "should occupy more of the screen"); the watch key, the densest, uses it. */
+   Back dome; the watch key, the densest, uses it. */
 #define QR_FULL 244
 #define QR_FULL_Y 50
 static lv_obj_t *qr_show(lv_obj_t *s, const char *text, int box, int y) {
@@ -1526,7 +1522,7 @@ static void build_phrase_from(lv_obj_t *s, const struct node *self) {
 
 
 
-/* ================= the 1.1 settings screens, kept as they looked (Ofir 05:29) =================
+/* ================= the 1.1 settings screens, kept as they looked =================
    A leaf setting is a screen of its own: a question, the choices, and Done in a dome at the bottom edge that drops
    in, growing as it falls, and rests at the rim. Its colours are the screen's own pair. */
 static void dome_tap(lv_event_t *e) { click_play(); void (*f)(void) = (void (*)(void))lv_event_get_user_data(e); if (f) f(); else back_go(); }
@@ -1537,7 +1533,7 @@ static lv_obj_t *dome(lv_obj_t *s, const char *t, bool quiet, int top, void (*th
     dome_draw(b, t, quiet, top);
     return b;
 }
-/* Back, the same dome on every screen (Ofir 06:13: "the done buttons are actually back buttons"): settings save as
+/* Back, the same dome on every screen: settings save as
    they change, so leaving a leaf screen is just going back. Marble screens draw it as their Back marble. */
 static lv_obj_t *back_dome(lv_obj_t *s) { return dome(s, BACK_WORD, false, BACK_DOME_TOP, NULL); }
 static lv_obj_t *muted(lv_obj_t *s, const char *t, const lv_font_t *f, int w) { return text(s, t, f, w, QUIET(168)); }
@@ -1764,17 +1760,16 @@ static const item display_items[] = { { "Brightness", &n_brightness }, { "Rotati
     { "Inertia", &n_inertia }, { "Attraction", &n_attract }, { "Double-tap zoom", &n_tapzoom }, { "Frame rate", NULL, fps_toggle } };
 
 
-/* Screensaver, as 1.1 had it (Ofir 05:56: "we should just be selecting the length of time with that swiper"): one
+/* Screensaver, as 1.1 had it: one
    row for each step, its seconds on a small sideways drum. The middle number is the time; the ones a step lower and
    higher curve away to its sides on the drum, narrowing and fading as on his iOS switcher (Carousel3D.swift). Drag it
    sideways, left for more, or tap a side number to step to it. 0 turns a step off. Steps are 1 second to 10, then 5
    to 20, then 10, up to 600. Each step counts from the one before it. */
 /* ---- the drum: one shared swiper for picking a number (Screensaver now; every number picker after it) ----
    The middle number is the value, in the screen's writing. The two a step lower and higher sit on a drum that turns
-   on a vertical axis (Ofir 06:11: "push the 6 and 7 back even further out and maybe rotate them... so that we see
-   them more from the side"): further round it they move out, turn away so they narrow, shrink as they go back, and
+   on a vertical axis: further round it they move out, turn away so they narrow, shrink as they go back, and
    shade into the screen's colour (a shaded band behind them looked like a grey box, so the numbers carry it). Drag sideways (left for more), or
-   tap a side number to step to it. The drum is centred where it is placed (Ofir 06:11: "it needs to be centered"). */
+   tap a side number to step to it. The drum is centred where it is placed. */
 #define DRUM_R 78                                           /* the drum's radius: how far out the side numbers sit */
 #define DRUM_STEP 52.0f                                     /* degrees between numbers round the drum */
 #define DRUM_SHOWN 70.0f                                    /* past this a number has turned out of sight */
@@ -1839,8 +1834,7 @@ static lv_obj_t *drum_make(lv_obj_t *parent, drum *d, int cx, int cy) {   /* cen
     return o;
 }
 
-/* Screensaver (Ofir 05:56: "we should just be selecting the length of time with that swiper"; 06:36: screensaver
-   first, then dim, then off, with each step's words on the left of its seconds): one row for each step. 0 turns a
+/* Screensaver (screensaver first, then dim, then off, with each step's words on the left of its seconds): one row for each step. 0 turns a
    step off. Steps are 1 second to 10, then 5 to 20, then 10, up to 600. Each step counts from the one before it. */
 #define ST_DRUM_R 48                                        /* a smaller drum, so its words fit beside it */
 static const char *const ST_KEY[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* the shared keys, in his order */
@@ -1852,7 +1846,7 @@ static int secs_step(int v, int d) {
     return v < 0 ? 0 : v > 600 ? 600 : v;
 }
 static const char *st_text(int i) {
-    static const char *const words[4] = { "Screensaver after", "Dim after", "Off after", "With a QR code, wait another" };   /* Ofir 06:36 */
+    static const char *const words[4] = { "Screensaver after", "Dim after", "Off after", "With a QR code, wait another" };  
     return words[i];
 }
 static void st_changed(drum *d, bool done) {
@@ -1876,7 +1870,7 @@ static void st_row(lv_obj_t *s, int i, int y) {             /* its words on the 
     lv_obj_align(u, LV_ALIGN_LEFT_MID, x0 + lw + gap + dw, y - CR + 2);
 }
 static void build_timeouts(lv_obj_t *s, const struct node *self) {
-    for (int i = 0; i < 4; i++) st_d[i].v = st_secs(i);    /* no title: the words say it (Ofir 06:36) */
+    for (int i = 0; i < 4; i++) st_d[i].v = st_secs(i);    /* no title: the words say it */
     for (int i = 0; i < 4; i++) st_row(s, i, ST_ROW_Y0 + 52 * i);   /* the four rows centred between the top and Back */
     st_changed(&st_d[0], false);
     back_dome(s);
@@ -1958,7 +1952,7 @@ static lv_obj_t *page_column(lv_obj_t *s) {
     lv_obj_set_scroll_dir(col, LV_DIR_VER); lv_obj_set_style_pad_row(col, 6, 0); lv_obj_set_scrollbar_mode(col, LV_SCROLLBAR_MODE_AUTO);
     return col;
 }
-/* the picker, as the iOS camera's zoom picker (Ofir 2024-12-24 22:16): no frame, plain choices, the chosen one in a grey
+/* the picker, as the iOS camera's zoom picker: no frame, plain choices, the chosen one in a grey
    circle with its mark; a tap moves it */
 typedef struct {
     const char *label; const char *key; int def; const int *v; const char *const *names; int n; bool mark;
@@ -2153,7 +2147,7 @@ static void build_check(lv_obj_t *s, const struct node *self) {
 }
 static const item check_items[] = { { "Sign it", &n_signed, sign_now } };
 static const struct node n_check = { "Check before you sign", NULL, check_items, 1, build_check, true };
-/* the signed payment as a QR code (one, two at most, as Ofir asked), for the app to send */
+/* the signed payment as a QR code (one, two at most, as asked), for the app to send */
 static char tx_big[2][1400]; static int tx_n, tx_at;
 static bool qr_fits_text(const char *t) {                   /* a code a phone reads easily from the round screen */
     static uint8_t tmp[qrcodegen_BUFFER_LEN_MAX], mod[qrcodegen_BUFFER_LEN_MAX];
@@ -2187,8 +2181,7 @@ static const struct node n_signed = { "Signed", NULL, NULL, 0, build_signed, .qr
 /* ---------------- Sound ---------------- */
 static const int VMIC[] = { 1, 2 }; static const char *const NMIC[] = { "I2S", "PDM" };
 static int get_mic(void) { return setting_mic(); } static void set_mic(int v) { setting_save_mic(v); }
-/* The live sound wave: one shared piece for wherever the puck shows what it hears (Ofir 06:25: "Can you put on that
-   microphone game like a waveform?"). A line across a band of the screen in the screen's writing, quietened, so it
+/* The live sound wave: one shared piece for wherever the puck shows what it hears. A line across a band of the screen in the screen's writing, quietened, so it
    sits behind what moves. Only its band is redrawn. */
 #define WAVE_N 48
 typedef struct { lv_obj_t *line; lv_point_precise_t pt[WAVE_N]; int w, h; } wave;
@@ -2229,7 +2222,7 @@ static const struct node n_mic = { "Microphone", NULL, NULL, 0, build_mic };
 static void setup_again(int a) { setting_save_screen(0); setting_save_mic(0); esp_restart(); }
 static const item setup_again_items[] = { { "Set up again", NULL, setup_again } };
 static const struct node n_setup_again = { "Set up again", "The puck starts again and asks which screen and microphone look and sound right", setup_again_items, 1, NULL };
-static const item sound_items[] = { { "Microphone", &n_mic }, { "Sound test", &n_sound_test }, { "Sleep sounds", &n_sleep_sounds }, { "Set up again", &n_setup_again } };   /* Sleep sounds moved here from Screensaver (05:56) */
+static const item sound_items[] = { { "Microphone", &n_mic }, { "Sound test", &n_sound_test }, { "Sleep sounds", &n_sleep_sounds }, { "Set up again", &n_setup_again } };   /* Sleep sounds moved here from Screensaver */
 
 /* ---------------- Security ---------------- */
 static char done_line[160];
@@ -2293,7 +2286,7 @@ static void build_load_sd(lv_obj_t *s, const struct node *self) {
 
 /* ---------------- sleeping: Fall asleep, Dim, Go dark ---------------- */
 static int sleep_stage;                                      /* bits: 1 dimmed, 2 the screensaver (eyes asleep, sleep sounds), 4 dark */
-/* Screensaver, in Ofir's order (06:36): the screensaver (eyes asleep, sleep sounds) after N seconds, then dim after
+/* Screensaver, in the order: the screensaver (eyes asleep, sleep sounds) after N seconds, then dim after
    another N, then off after another N; each counts from the step before it that is on, and 0 turns a step off.
    While a code shows, its own extra wait comes first. */
 static int st_secs(int i) {                                 /* row i of Settings > Screensaver, 0 when that step is off */
@@ -2359,12 +2352,11 @@ static const node n_saver = { NULL, NULL, NULL, 0, build_timeouts };
 static const node n_sound = { "Sound", NULL, sound_items, N(sound_items), NULL };
 static const node n_security = { "Security", NULL, security_items, N(security_items), NULL };
 static const node n_learn = { "Learn", NULL, learn_items, N(learn_items), NULL };
-/* ---------------- Extras: the marble game, Sing and the iPod, brought back from 1.1 (Ofir, Dec 25: "let's bring
-   back the iPod and the game") ----------------
+/* ---------------- Extras: the marble game, Sing and the iPod, brought back from 1.1 ----------------
    Each draws on the screen's own pair, as every 1.2 screen does: nothing here has a colour of its own outside the
    palettes. A long press anywhere leaves the game and Sing; MENU on the iPod's first list leaves it. */
 
-/* The game (1.1's Settings > Game, Ofir Dec 24): marbles in a bowl at real gravity. Drag a finger through them to
+/* The game (1.1's Settings > Game): marbles in a bowl at real gravity. Drag a finger through them to
    push them, flick to throw them, tap empty space for a new marble there, tap a marble to take it away. */
 #define GM_MAX 40
 typedef struct { lv_obj_t *o; float x, y, vx, vy, r; } gm_ball;
@@ -2378,7 +2370,7 @@ static void gm_remove(int i) {
 }
 static void gm_add(float x, float y) {
     if (!gm_scr) return;
-    if (gm_n >= GM_MAX) gm_remove(0);                       /* Ofir 23:57: always room for one more; the oldest goes */
+    if (gm_n >= GM_MAX) gm_remove(0);                       /* Always room for one more; the oldest goes */
     static const uint8_t rs[6] = { 18, 24, 30, 22, 34, 16 };
     gm_ball *b = &gm[gm_n];
     b->r = rs[gm_k % 6]; b->x = x; b->y = y; b->vx = 0; b->vy = 0;
@@ -2465,7 +2457,7 @@ static void gm_touch(lv_event_t *e) {
         }
     }
 }
-static void leave_hint(lv_obj_t *s, const char *t, int y) {   /* a short note that fades (Ofir 23:56: no close button) */
+static void leave_hint(lv_obj_t *s, const char *t, int y) {   /* a short note that fades (no close button) */
     lv_obj_t *h = text(s, t, &lv_font_montserrat_16, 230, hx(scr.ink));
     lv_obj_align(h, LV_ALIGN_CENTER, 0, y); lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_fade_out(h, 600, 2200);
@@ -2482,10 +2474,10 @@ static void build_game(lv_obj_t *s, const struct node *self) {
     for (int k = 0; k < 12; k++) { gm_add(CR - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
     lv_obj_add_event_cb(s, game_close, LV_EVENT_LONG_PRESSED, NULL);   /* a long press leaves too, as in 1.1 */
     gm_timer = lv_timer_create(gm_tick, 16, NULL);
-    back_dome(s);                                     /* Ofir 06:16: "There's no back on the game" */
+    back_dome(s);
 }
 
-/* Sing (1.1, Ofir 02:05): hum or sing to fly your marble. A higher note lifts it, a lower one lets it down, and with
+/* Sing: hum or sing to fly your marble. A higher note lifts it, a lower one lets it down, and with
    no sound it sinks. Gates slide in from the right; float through their gaps. Each gap passed is a point; touching
    a gate starts the count again. The little marbles behind are blown about by how loud you are. The note range
    follows your voice: its middle is the average of your notes over the last few seconds, about an octave across. */
@@ -2755,7 +2747,7 @@ static void go_home(void) {
 }
 
 
-/* ---------------- the opening (1.1's, as Ofir asked: "keep the splash screen the same as it was") ----------------
+/* ---------------- the opening ----------------
    The ring draws itself, a ball falls onto it and settles centred on the line. Then the ring grows, its line
    passes over the ball, the ball falls through the middle and bounces on the inside of the growing ring, swelling
    and shrinking, and two more balls come out of it. When the ring is the screen's edge, the three balls carry on
@@ -2849,9 +2841,9 @@ static void opening(void) {
     op.timer = lv_timer_create(op_tick, 16, NULL); op_tick(op.timer);
 }
 
-/* ---------------- first start: which screen settings look right (1.1's, Ofir Dec 25: "the screen blinking test") ----------------
+/* ---------------- first start: which screen settings look right ----------------
    The seller's boards come with one of two screen settings. The puck shows "Can you see this?" with a big Tap here
-   and counts down; every 5 seconds (Ofir 05:59: "let's change it to 5 seconds") it tries the other setting, so a
+   and counts down; every 5 seconds it tries the other setting, so a
    screen that shows nothing blinks into a clear one. A tap keeps the setting it was on. The microphone is found by
    ear where the puck can tell (mic_auto); otherwise the first, and Settings > Sound > Microphone changes it. */
 #define SETUP_S 5

@@ -4,8 +4,7 @@
 #include <stdint.h>
 #include "dome.h"
 #include "styles_defaults.h"
-/* swap.c: the swap wheel, Extras > Swap wheel (task 20; Ofir 2026-12-26 07:58: "drag and drop these coins, or who are going to be actually people, onto the slots, and then do a spin... like the
-   Wheel of Fortune", 19:22: "Yes."). SAMPLES ONLY: no real coin moves, nothing is signed, and the screen says so. The rules, the same as the first part of the web app's js/circle-swap.js, and
+/* swap.c: the swap wheel, Extras > Swap wheel. SAMPLES ONLY: no real coin moves, nothing is signed, and the screen says so. The rules, the same as the first part of the web app's js/circle-swap.js, and
    the picture of the wheel; the pages are in ui.c. Numbers: shared/styles.js swap. Slots stand still and people sit in them; the tray inside turns and carries what lies before each slot to other
    slots, one click being one slot; what lands before a slot is split equally between the people in it. */
 #define SWAP_PEOPLE STY_TRAY_NAMES_N

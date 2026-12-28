@@ -10,7 +10,7 @@
  * version 2 (PDM microphone, its own screen settings). One firmware runs on both: see boardver.c.
  *
  * ESP32-C3: ESP32-2424S012 ("1.28 inch round screen 240x240, ESP32-C3, 4 MB flash"). Pins: esp32-2424S012C.json in
- * github.com/rzeldent/platformio-espressif32-sunton at e49cbfed, and Ofir's board, which ran small-puck-test-1 on 2026-12-26.
+ * github.com/rzeldent/platformio-espressif32-sunton at e49cbfed, and the board, which ran small-puck-test-1 on 2026-12-26.
  */
 #pragma once
 #include "driver/gpio.h"

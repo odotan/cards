@@ -61,5 +61,5 @@ r("else if (!view.pull) view.p = near(view.p, view.to, 11, dt);","else if (!view
 r("{ ArrowDown: 1, ArrowUp: -1 }","{ ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }")
 r("picker('rim', RIMS.map(q => q[0]), 1, k => { rim = k; });","picker('rim', RIMS.map(q => q[0]), 1, k => { rim = k; }); picker('wheel', WHEELS.map(q => q[0]), 0, k => { wheel = k; });")
 r('<span>Edge</span></div>\n','<span>Edge</span></div>\n<div class="row pick words" id="wheel" role="group" aria-label="Wheel"><span>Wheel</span></div>\n')
-s=re.sub(r'(id="news">).*?</p>',lambda m:m[1]+"Version 13, Dec 26 at 03:50. New: tap a coin, and its addresses are on a number wheel. Wheel, below, puts it right, left, on both sides or at the bottom.</p>",s,count=1)
+s=re.sub(r'(id="news">).*?</p>',lambda m:m[1]+"Version 13. New: tap a coin, and its addresses are on a number wheel. Wheel, below, puts it right, left, on both sides or at the bottom.</p>",s,count=1)
 open('page.src.html','w').write(s)

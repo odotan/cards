@@ -1,4 +1,4 @@
-/* v1.1.406 (Ofir 2026-12-25 09:39): the pages to read, inside the circle: Phrase or seed, Why it is safe, Verify it and Offline
+/* v1.1.406: the pages to read, inside the circle: Phrase or seed, Why it is safe, Verify it and Offline
    copy. They used to open the old square page. Each part is a page: swipe sideways, tap a side or use the
    arrow keys to turn it; a dot for each page is under the title. The words are js/wallet-ui.js pages(), the same as under
    the cards. js/circle.js calls window.CIRCLE_PAGES(api) once and takes these screens in with its own. Sizes: shared/styles.js reading. */

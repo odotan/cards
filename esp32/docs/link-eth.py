@@ -1,4 +1,4 @@
-# The link's picture with an Ethereum screen and a poem color to fit it (Ofir 2026-12-26 17:13: "Let's put an Ethereum coin on the QR... select the poem color based on that... fit well with our base colors and the Ethereum colors"; "The background in all of them should be... the base colors. And I actually don't like this orange thing")
+# The link's picture with an Ethereum screen and a poem color to fit it
 exec(open('link-palettes.py').read().split("\nif __name__")[0])
 import json,numpy as np,zxingcpp
 def cmods(t):

@@ -1,5 +1,4 @@
-/* circle-swap.js: the swap tray, Extras > Swap tray (task 20; Ofir 2026-12-26 07:58: "drag and drop these coins, or who are going to be actually people, onto the slots, and then do a spin,
-   and then they all turn around and they get the next one... like the Wheel of Fortune", 19:22: "Yes."; 2026-12-28 05:46 to 06:04 for how it spins, asks and is set). SAMPLES ONLY: no real coin
+/* circle-swap.js: the swap tray, Extras > Swap tray (for how it spins, asks and is set). SAMPLES ONLY: no real coin
    moves here, nothing is signed or sent, and the screen says so.
    First the rules, with nothing drawn: the device has the same in main/swap.c. Then the pages, for js/circle.js. Numbers: shared/styles.js swap; words: shared/menu.js swap. Plain script, no library.
      People sit round the edge, each in a slot. The tray inside carries what each slot puts in. The people's ring turns, one click being one slot, and what then lies before a slot is split
@@ -17,7 +16,7 @@ window.SWAP = (() => {
   // A slot that is taken away keeps who sat there and what lay there, until they are given another place: with one swipe there and back nothing is lost
   const sits = (w, p) => p.slot >= 0 && p.slot < w.n, inSlot = (w, i) => w.people.filter(p => p.slot === i), waiting = w => w.people.filter(p => !sits(w, p)), seated = w => w.people.filter(p => sits(w, p));
   function setSlots(w, n) { w.n = n = Math.max(W.slots[0], Math.min(W.slots[1], n)); for (let i = 0; i < n; i++) w.things[i] = w.things[i] || null; }
-  const clicks = w => Math.min(w.clicks, w.n - 1);         // at most one less than the slots: one more would bring everybody back to where they were (Ofir 2026-12-27 04:30)
+  const clicks = w => Math.min(w.clicks, w.n - 1);         // at most one less than the slots: one more would bring everybody back to where they were
   // someone goes to slot i (-1: off the tray). Whoever sat alone takes what lay before them along, if the new place has nothing yet
   function seat(w, p, i) {
     const from = sits(w, p) ? p.slot : -1; if (from === i && i >= 0) return; if (from < 0 && p.slot >= w.n && inSlot(w, p.slot).length === 1) w.things[p.slot] = null; p.slot = i; if (from < 0 || inSlot(w, from).length) return;
@@ -32,12 +31,12 @@ window.SWAP = (() => {
   const amount = t => text(COINS[t.c].steps[t.a]), share = (w, i, t) => { const k = inSlot(w, i).length; return t && k ? text(COINS[t.c].steps[t.a], k) : ''; };
   // Chance decides who gets what, so it comes from the browser's own source for keys, never from Math.random, and every number from 0 to n - 1 is as likely as any other
   function chance(n) { const b = new Uint32Array(1), top = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(b); while (b[0] >= top); return b[0] % n; }
-  /* Any number, by the button: 5 to 10 clicks for each slot (Ofir 06:04: "if there are 2 participants, there should be 10 to 20 clicks, randomly chosen... 10 participants, 50 to 100").
+  /* Any number, by the button: 5 to 10 clicks for each slot.
      Where it stops is drawn first, then how many times round: so 20 is in it and still nobody is luckier than anybody else */
   const any = (n, draw = chance) => { const [lo, hi] = W.any_turns, r = draw(n); return lo * n + r + n * draw(hi - lo + (r ? 0 : 1)); };
   // Any number, by a swipe: the speed, in turns a second, says how many times round at least; where it stops is chance alone, so nobody can aim it
   const swiped = (v, n, draw = chance) => Math.max(n, Math.round(Math.abs(v) * W.turns_per_speed * n)) + draw(n);
-  // How far it has come when u of the time is over. By the button it gathers speed for a tenth of the time, then runs out; by a swipe it starts at the finger's speed. No stop on the way (Ofir 06:01)
+  // How far it has come when u of the time is over. By the button it gathers speed for a tenth of the time, then runs out; by a swipe it starts at the finger's speed. No stop on the way
   const RUN = (() => { const low = u => -10 * (u * (1 - u) ** 2.7 / 2.7 + (1 - u) ** 3.7 / 9.99), A = low(.1) - low(0), all = A + .9 ** 2.7 / 2.7; return u => (u < .1 ? low(u) - low(0) : A + (.9 ** 2.7 - (1 - u) ** 2.7) / 2.7) / all; })(), FREE = u => 1 - (1 - u) ** 2.7;
   const time = c => c === 1 ? W.one_ms / 1000 : Math.min(W.most_ms / 1000, 1 + 1.05 * Math.log(1 + c)), freeTime = (c, v) => Math.max(W.swipe_s[0], Math.min(W.swipe_s[1], 2.7 * c / Math.abs(v)));   // v: clicks a second
   function at(s) { const u = Math.min(1, s.t / s.T), d = s.p1 - s.p0; return u >= 1 ? s.p1 : s.p0 + d * (s.free ? FREE(u) : Math.abs(d) <= 1.01 ? u * u * (3 - 2 * u) : RUN(u)); }   // s: { p0, p1, t, T, free }: where it is, in clicks
@@ -78,8 +77,7 @@ window.CIRCLE_SWAP = api => {
   let mode = '', asked = null, spin = null, home = null, result = null, held = null, hold = 0, hover = -1, press = 0, turning = false, demo = null;
   const RING = W.r - W.ring, INNER = RING - W.tray, PEOPLE = W.r - W.ring / 2, COINS = RING - W.tray / 2, step1 = () => TAU / w.nf, say = m => { mode = m; api.later(() => api.sync()); };
   const angle = i => UP + w.look + i * step1(), at = (a, d) => [Math.cos(a) * d, Math.sin(a) * d], slotAt = (x, y) => mod(Math.round((Math.atan2(y, x) - UP - w.look) / step1() - w.ring), w.n);
-  /* As free as the marbles on every other page (Ofir 2026-12-28 05:46: "it's not like playing around with those marbles on the addresses page... they don't feel free enough. They're stuck in their
-     spots"): everyone is a marble, with the same fall, bounce and throw. The edge of the tray is their floor all the way round, so they lie where they are put. One that is let go or thrown is free
+  /* As free as the marbles on every other page: everyone is a marble, with the same fall, bounce and throw. The edge of the tray is their floor all the way round, so they lie where they are put. One that is let go or thrown is free
      to go where it likes, and sits in the slot where it comes to rest; the others stay between the walls of theirs. BODY: x, y, vx, vy turn with the people's ring */
   const BODY = new Map(), spots = new Map(); let quiet = 0, lastStep = 0;   // spots: where each one is on the screen
   function sizeFor(n) {                                    // how big n people can be in one slot, in as many rows as suit them best
@@ -157,12 +155,12 @@ window.CIRCLE_SWAP = api => {
 
   // ---------- it spins ----------
   const run = (part, p1, T, free) => { spin = { part, p0: w[part], p1, t: 0, T, free }; if (api.calm()) spin.t = T; };
-  function ask(q) { endFlight(); asked = q; press = 0; say('ask'); }   // every spin asks first (Ofir 05:52: "When I do spin, there should be a confirmation"). q: by the button nothing, by a swipe which ring, which way, and how fast in turns a second
+  function ask(q) { endFlight(); asked = q; press = 0; say('ask'); }   // every spin asks first. q: by the button nothing, by a swipe which ring, which way, and how fast in turns a second
   function go() {                                          // yes
     const q = asked || { part: 'ring', dir: 1 }, n = clicks(w), more = q.v ? M.swiped(q.v, w.n) : M.any(w.n); home = null; w.ring = w.tray = 0; result = null; const c = n || more; run(q.part, q.dir * c, n || !q.v ? M.time(c) : M.freeTime(c, q.v * w.n), !n && !!q.v); asked = null; say('spin');
   }
   const speed = () => { const h = .004, a = M.at(spin), b = M.at({ ...spin, t: spin.t + h }); return (b - a) / h / w.n; };   // turns a second
-  function faster(v) {                                     // another swipe while it turns: on top of the pace it has (Ofir 06:01: "if I can maybe spin more and more, and then it kind of continues getting faster and faster")
+  function faster(v) {                                     // another swipe while it turns: on top of the pace it has
     if (clicks(w) || !spin || spin.t > spin.T * W.more_until) return; let q = cl(speed() + v, -W.fastest, W.fastest); if (Math.abs(q) < .5) q = .5 * Math.sign(q || v); const p0 = w[spin.part], c = M.swiped(q, w.n), p1 = Math.round(p0) + Math.sign(q) * c; run(spin.part, p1, M.freeTime(Math.abs(p1 - p0), q * w.n), true); spin.p0 = p0;
   }
   function done() { if (!result) return; M.landed(w); w.look = wrap(w.look); result = null; look(); say(''); }   // it is theirs now, and lies before them
@@ -177,7 +175,7 @@ window.CIRCLE_SWAP = api => {
     if (result) { if (result.t < 5) api.awake(); result.t += dt; } sit(dt); fall(dt); look();
   }
 
-  // ---------- a few words on how it works, on the tray itself (Ofir 2026-12-27 04:34: "I need to understand how this interface works"): by itself the first time, and from the ? ----------
+  // ---------- a few words on how it works, on the tray itself: by itself the first time, and from the ? ----------
   const HELP = [[T.help_1, u => { const a = angle(ease(cl((u - .15) / .5))), [x, y] = at(a, PEOPLE), c = colors(w.n)[0]; return { x, y, on: u > .12 && u < .75, ghost: c }; }], [T.help_2, u => { const [x, y] = at(angle(.27), PEOPLE); return { x, y, on: Math.abs(u - .4) < .07 }; }], [T.help_3, u => ({ x: -.83, y: .12 - .24 * ease(cl((u * 2 % 1 - .15) / .6)), on: u * 2 % 1 > .12 && u * 2 % 1 < .8 })], [T.help_4, u => { const k = u * 2 % 1, [x, y] = at(-1.1 + 1.5 * ease(cl((k - .1) / .4)), PEOPLE); return { x, y, on: k > .08 && k < .55 }; }]];
   const KEY = 'phraseToSeed.swap.shown', first = () => { let n = '1'; try { n = localStorage.getItem(KEY); localStorage.setItem(KEY, '1'); } catch (e) {} if (!n) demo = { i: 0, t: 0 }; };
   function lines(t, most, px) { const out = []; let c = ''; for (const q of t.split(' ')) { const n = (c + ' ' + q).trim(); if (c && widthOf(n) * px > most) { out.push(c); c = q; } else c = n; } out.push(c); return out; }
@@ -226,7 +224,7 @@ window.CIRCLE_SWAP = api => {
     };
   }
 
-  // ---------- the numbers at the sides, right on the tray (Ofir 05:46: "I should just be able to swipe up and down on that left and right areas and not have to enter an entire whole screen") ----------
+  // ---------- the numbers at the sides, right on the tray ----------
   const DIAL = W.dial, words = (n, one, more) => n === 1 ? one : more;
   function dial(side, spec, word) {                        // one carousel, on the screen's own arc
     const car = api.carousel.make({ up: true, runs: true, ink: () => api.theme()[0], wide: () => DIAL.wide * api.circle().R / DIAL.size, ...spec }), X = side * DIAL.x, mid = R => { const c = api.circle(); return [c.cx + X * c.R, c.cy + DIAL.y * c.R]; };
@@ -240,13 +238,13 @@ window.CIRCLE_SWAP = api => {
   const base = () => { const [p, i] = api.theme(); return [i, p]; }, line = l => l.length < 3 ? l.join(' and ') : l.length < 5 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.length + ' ' + T.people.toLowerCase();
   const thing = () => w.things[open], middle = (y, t, px, a = 1) => (x, cx, cy, R) => { x.save(); x.globalAlpha *= a; x.fillStyle = api.theme()[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 ' + px * R + 'px ' + family; x.fillText(t(), cx, cy + y * R); x.restore(); };
   const pics = {}, picOf = id => pics[id] || (pics[id] = (x, W1, H1, pen) => api.logo(x, id, W1 / 2, H1 / 2, H1 * .96, pen));   // a coin's logo on the carousel, as beside an open coin's address
-  // Coin and amount go round and round, with a line where they start again and a stronger stop there (Ofir 05:52); None is the first of the coins
+  // Coin and amount go round and round, with a line where they start again and a stronger stop there; None is the first of the coins
   const coinRow = { label: [T.coin], get unit() { return thing() ? M.COINS[thing().c].code : ''; }, row: 1.15, loop: true, seam: true, runs: true, list: ['', ...M.COINS.map(q => q.id)], get: () => thing() ? M.COINS[thing().c].id : '', set: v => { w.things[open] = v ? { c: M.COINS.findIndex(q => q.id === v), a: lastA } : null; }, item: v => v ? { pic: picOf(v) } : { text: T.none } };
   const amountRow = { label: [T.amount], unit: '', row: 2.15, loop: true, seam: true, runs: true, list: W.steps.map((_, i) => i), get: () => lastA, set: v => { lastA = v; if (thing()) thing().a = v; }, show: v => M.text(M.COINS[thing() ? thing().c : 0].steps[v]) };
   const to = q => { reset(); w = q; BODY.clear(); lastStep = 0; w.nf = w.n; sit(1); for (let i = 0; i < 40; i++) fall(.016); look(); first(); };
   const fresh = () => { let id = 1; while (trays.some(q => q.id === id)) id++; const q = M.make(id, 3); trays.push(q); trays.sort((a, b) => a.id - b.id); to(q); }, still = () => !spin && !result && !held && !home && !mode && Math.abs(w.nf - w.n) < .01;
   const screens = {
-    // One dragged up into the circle above, or thrown at it, is deleted, as a coin is from Addresses (Ofir 2026-12-27 04:30: "How do I delete a wheel?")
+    // One dragged up into the circle above, or thrown at it, is deleted, as a coin is from Addresses
     swaps: () => ({ map: true, title: api.title('swap'), sub: T.samples, hole: { up: true, word: T.delete_tray, take: id => { const i = trays.findIndex(q => 'Tray ' + q.id === id); if (i >= 0) { if (w === trays[i]) reset(); trays.splice(i, 1); } } }, balls: trays.map(q => { const n = seated(q).length, label = 'Tray ' + q.id; return { label, coin: label, alike: true, note: q.n + ' ' + T.slots + ', ' + n + ' ' + words(n, T.person, T.people.toLowerCase()), r: 62, pair: base(), go: 'swap', pre: () => to(q) }; })
       .concat([trays.length < W.wheels ? { label: T.new_wheel, above: true, r: 0, pair: base(), go: 'swap', pre: fresh } : { label: T.full, above: true, r: 0, pair: base(), act() {} }]) }),
     swap: () => ({ map: true, title: '', no_eyes: true, paint: draw(paint), over: draw(() => { if (held) person(held.x, held.y, held.r, BODY.get(held.p).tint[1], BODY.get(held.p).tint[0], held.p.name); if (demo) showHelp(); }), grab: (a, c) => { const { cx, cy, R } = api.circle(); return grab(a, c, cx, cy, R); }, tick: step, leave: reset,

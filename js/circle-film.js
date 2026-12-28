@@ -1,4 +1,4 @@
-/* circle-film.js: Settings > Extras > Make a video (task 33; Ofir 2026-12-27 02:11: "Can we create an export screenshot video function for whatever we want?"). Three circles:
+/* circle-film.js: Settings > Extras > Make a video. Three circles:
      His show     he alone, from the opening to the end, then dark, and a touch wakes him up. Nothing to do but wait
      His dance    a touch on his eyes on Home, and he dances to the end
      What I do    Jonemo under your finger: go to the page you want, press Film, press Stop

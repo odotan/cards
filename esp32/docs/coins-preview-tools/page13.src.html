@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 canvas:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body>
-<p id="news">Version 13, Dec 26 at 03:45. New: tap a coin, and its addresses are on a number wheel. Wheel, below, puts it right, left, on both sides or at the bottom.</p>
+<p id="news">Version 13. New: tap a coin, and its addresses are on a number wheel. Wheel, below, puts it right, left, on both sides or at the bottom.</p>
 <canvas id="c" tabindex="0" role="img" aria-label="A round screen with 16 coins. Drag one onto the arc at the top to remove it, or tap one to see its example addresses."></canvas>
 <div class="row"><button id="five" type="button">Remove five</button><button id="back" type="button">Put all back</button></div>
 <div class="row pick" id="dome" role="group" aria-label="Dome"><span>Dome</span></div>
@@ -52,7 +52,7 @@ function scatter() { outs().forEach((b, i) => { const q = i * 2.4, d = .13 * Mat
 /* ---------- two circles in one space ----------
    Removed coins is a whole circle above this one. They overlap by the same arc as everywhere: whichever you are in has radius 1 and the
    other ARC.r, their middles always APART, so each sees the other as the shared arc. go is the way up, 0 to 1.
-   A move has two parts (Ofir 2026-12-26 03:14): in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
+   A move has two parts: in TRIP seconds the next circle slides in and pushes the whole old screen out, its arcs too; only when it
    covers the screen do the arcs of its neighbors push themselves in, each from its own side, in ARCS seconds. */
 const APART = ARC.top + ARC.r, HELD = .14;   // while a coin is held, the other circle comes HELD nearer
 const LAPSE = ARC.r - 1, U = { y: -APART, r: ARC.r }, M = { y: 0, r: 1 };
@@ -153,7 +153,7 @@ function unlab([L,a,b]){for(let k=1;;k-=.05){const l=(L+.3963377774*a*k+.2158037
 function tone(c,way){const [L,a,b]=lab(c),D=DOME,over=Math.max(0,L+D.up-D.top);
  if(way>0){const to=Math.max(L,Math.min(D.top,L+D.up)),k=(1-to)/(1-L||1);return unlab([to,a*lerp(1,k,.6),b*lerp(1,k,.6)])}
  const to=Math.max(.02,L-D.down[0]-D.down[1]*L-over*D.deeper),k=lerp(to/(L||1),1,.5)*(1+D.rich*L);const top=Math.max(...c)||1,[,A,B]=lab(c.map(v=>v*(v/top)**D.warm)),C=Math.hypot(a,b),z=Math.max(C*k,Math.min(D.least,5*C)*cl((L-.5)/.3))/(Math.hypot(A,B)||1);return unlab([to,A*z,B*z])}
-// How wide a coin's rounded edge is, as a share of its width in from the rim (Ofir 2026-12-26 03:39). The flat middle keeps the coin's own color; the shine keeps its place in the edge, two fifths in from the rim, at every width
+// How wide a coin's rounded edge is, as a share of its width in from the rim. The flat middle keeps the coin's own color; the shine keeps its place in the edge, two fifths in from the rim, at every width
 const RIMS = [['Thin', 1 / 20], ['Medium', 1 / 10], ['Thick', 1 / 4]], rounded = share => { const w = 2 * share; return { from: 1 - w, shine: 1 - .4 * w, width: .2 * w }; };   // Thick is DOME.marble
 let dome = 2, rim = 1; const pics = new Map();
 function soft(u, w, D, n, m) { if (m < 2 || Math.hypot(u, w) < D.from - 3 / n) return curve(u, w, D); let k = 0; for (let i = 0; i < m * m; i++) k += curve(u + ((i % m + .5) / m - .5) * 2 / n, w + ((Math.floor(i / m) + .5) / m - .5) * 2 / n, D); return k / m / m; }   // the light over a whole dot, not at its middle: a thin edge is only a dot or two wide
@@ -184,7 +184,7 @@ function coin(b) {
   x.save(); x.translate(b.x * S, b.y * S); const g = x.globalAlpha; if (b.lit < 1) marble(b.r, b.fill); if (b.lit > 0) { x.globalAlpha = g * b.lit; marble(b.r, b.inverse_fill); x.globalAlpha = g; }
   if (b.turns) x.rotate(b.a); logo(b.id, 0, named ? -b.r * .2 : 0, b.r * (named ? .86 : 1.15), i); if (named) word(b.id.toUpperCase(), 0, b.r * .5, b.r * .34, i); x.restore();
 }
-// A circle's name on its arc: words alone, no arrow (Ofir 2026-12-26 03:30), in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
+// A circle's name on its arc: words alone, no arrow, in the middle of the part of the arc that shows. at is that circle's middle seen from the middle of the one you are in; nearer: how much nearer it has come
 const BELOW = [0, ARC.top + ARC.r], ABOVE_AT = [0, -ARC.top - ARC.r], NAME = { at: (ARC.top + 1 - EDGE) / 2, px: .08 };
 function name(t, c, at, nearer = 0) { const d = Math.hypot(at[0], at[1]), q = (NAME.at + nearer / 2) / d; word(t, at[0] * q, at[1] * q, NAME.px, c); }
 const inside = (c, f) => { x.save(); x.translate(0, c.y * S); x.scale(c.r, c.r); f(); x.restore(); };

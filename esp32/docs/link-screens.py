@@ -1,4 +1,4 @@
-# Which of the app's screens to show in the shared link's picture (Ofir 2026-12-26 16:18). LP: the app's screens drawn by link-parts.mjs
+# Which of the app's screens to show in the shared link's picture. LP: the app's screens drawn by link-parts.mjs
 exec(open('/mnt/project-files/puck-firmware/docs/link-looks.py').read())
 FACE=look(2,0,0);HF=f;src=open('/mnt/project-files/phrase-to-seed-tools/preview-picture/colorful.py').read()
 def make(screens,seed=7):

@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.484';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.485';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -300,7 +300,7 @@
     #a_meterFill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .2s, background .2s; }
     #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print { #a_meter { display: none; } }
-    /* v1.0.308 (Ofir): say on the card that the poem can be changed, and that a change makes a different seed */
+    /* v1.0.308: say on the card that the poem can be changed, and that a change makes a different seed */
     #a_editHint { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 6px 12px 2px 14px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: left; cursor: pointer; }  /* v1.0.311: lined up with the poem, left */
     #a_editHint[hidden] { display: none; }
     #a_editHint svg { flex: none; margin-top: 1px; }
@@ -615,13 +615,13 @@
     #a_app #a_seedWrap .a_seedLabel .a_cardCoin { height: 26px !important; line-height: 26px !important; }
     #a_app #a_seedCard #a_seed { padding-top: 62px !important; }
     /* v1.0.195: more space between the phrase's lines */
-    /* v1.1.399 (Ofir 08:45): Settings > Display > Flat look, set by js/circle.js: every card one plain colour, no sheen or shadow */
+    /* v1.1.399: Settings > Display > Flat look, set by js/circle.js: every card one plain colour, no sheen or shadow */
     html.flat, html.flat body, html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard,
     html.flat #a_go, html.flat #w_sheet .w_card, html.flat #a_app .w_card2, html.flat #w_explain, html.flat #w_why, html.flat #w_verify { background-image: none !important; }
     html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard, html.flat #w_sheet .w_card, html.flat #a_app .w_card2 { box-shadow: none !important; }
-    #a_app #a_poemView { line-height: var(--poem-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js poem, the file the puck reads too (Ofir 08:24) */
+    #a_app #a_poemView { line-height: var(--poem-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js poem, the file the puck reads too */
     #a_app #a_poemView > div { margin-bottom: var(--poem-gap, .85em) !important; }
-    #a_poemView > div { text-wrap: balance; }  /* v1.0.327 (Ofir 23:24): a line that wraps splits into parts of about equal length */
+    #a_poemView > div { text-wrap: balance; }  /* v1.0.327: a line that wraps splits into parts of about equal length */
     #a_app #a_txt { line-height: 1.6; }
     /* v1.0.196: the poem box is one solid color at all times, empty, filled or while typing: no tinted field, outline or inner shadow inside the card */
     #a_app #a_phraseCard #a_txtWrap, #a_app #a_phraseCard.a_inv #a_txtWrap { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
@@ -1018,7 +1018,7 @@
             const ck = document.createElement('span'); ck.className = 'a_coinCheck';
             ck.innerHTML = shown ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
             ck.innerHTML = shown ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '';  // v1.0.226: a plain line tick for coins that show, nothing for the rest
-            // v1.0.136: the Only button is gone (Ofir didn't like it)
+            // v1.0.136: the Only button is gone (didn't like it)
             btn.append(ck);
             btn.onclick = function () {
               if (shown) { if (last) return; removeRow(shown); } else addRow(c);
@@ -1141,10 +1141,10 @@
       // Bright pastel palette: each new card gets its own colour, never the same as the one before.
       // Each pastel comes with a dark ink of the same hue, dark enough for a QR code to scan.
       // v1.1.395: the default palette and its order come from shared/menu.js, the file the puck reads too
-      const DEFAULT_PASTELS = window.SHARED_MENU ? SHARED_MENU.palette.order.map(n => SHARED_MENU.palette.pairs[n].slice()) : [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040'], ['#E3E4E5', '#2E2C2E'], ['#F0E4D3', '#2E3642']]; // v1.0.138: Ofir's 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
-      // v1.0.293 (Ofir): Apple's laptop finishes, Silver with Space Black writing and Starlight with Midnight writing. Apple publishes
+      const DEFAULT_PASTELS = window.SHARED_MENU ? SHARED_MENU.palette.order.map(n => SHARED_MENU.palette.pairs[n].slice()) : [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040'], ['#E3E4E5', '#2E2C2E'], ['#F0E4D3', '#2E3642']]; // v1.0.138: the 7 Apple-derived colors, doubles removed: Glacier, Burgundy, Deep Blue, Lavender, Sage, Citrus, Indigo
+      // v1.0.293: Apple's laptop finishes, Silver with Space Black writing and Starlight with Midnight writing. Apple publishes
       // no hex values for its finishes; these were read from the swatches on apple.com/mac/compare on 2026-12-24.
-      // v1.0.293 (Ofir): the palette can be changed in Colors (js/wallet-ui.js). It is kept on this device as JSON, a list of
+      // v1.0.293: the palette can be changed in Colors (js/wallet-ui.js). It is kept on this device as JSON, a list of
       // [card color, writing color] pairs in localStorage under phraseToSeed.palette; the 9 pairs above are the default.
       if (window.SHARED_STYLES && SHARED_STYLES.poem) { const pm = SHARED_STYLES.poem, rs = document.documentElement.style; rs.setProperty('--poem-line', pm.line_height); rs.setProperty('--poem-gap', pm.gap + 'em'); }   // v1.1.398
       const PALETTE_KEY = 'phraseToSeed.palette';
@@ -1182,14 +1182,14 @@
         // v1.0.102: the official Bitcoin logo's B (public-domain Bitcoin logo path, already slanted), drawn in the card's ink
         const btcB = '<svg viewBox="13 9 38 46"><path fill="currentColor" d="M46.103,27.444c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768l-3.511-0.875l-1.4,5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653l-3.509-0.875l-1.439,5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018l-4.842-1.209l-0.934,3.75c0,0,2.605,0.597,2.55,0.634c1.422,0.355,1.679,1.296,1.636,2.042l-1.638,6.571c0.098,0.025,0.225,0.061,0.365,0.117c-0.117-0.029-0.242-0.061-0.371-0.092l-2.296,9.205c-0.174,0.432-0.615,1.08-1.609,0.834c0.035,0.051-2.552-0.637-2.552-0.637l-1.743,4.019l4.569,1.139c0.85,0.213,1.683,0.436,2.503,0.646l-1.453,5.834l3.507,0.875l1.439-5.772c0.958,0.26,1.888,0.5,2.798,0.726l-1.434,5.745l3.511,0.875l1.453-5.823c5.987,1.133,10.489,0.676,12.384-4.739c1.527-4.36-0.076-6.875-3.226-8.515c2.294-0.529,4.022-2.038,4.483-5.155z M38.087,38.69c-1.085,4.36-8.426,2.003-10.806,1.412l1.928-7.729C31.589,32.968,39.22,34.143,38.087,38.69z M39.173,27.381c-0.99,3.966-7.1,1.951-9.082,1.457l1.748-7.01C33.821,22.322,40.205,23.244,39.173,27.381z"/></svg>';
         if (id === 'btc' || id === 'btc-legacy') return btcB;
-        const sv1 = function (inner) { return sv(inner).replace('stroke-width="1.8"', 'stroke-width="1.1"'); };  // v1.0.121: thin Tron and Cosmos (Ofir's picks)
-        if (id === 'dash') return sv('<path d="M7 6h9a3 3 0 0 1 3 3l-1.5 6a3 3 0 0 1-3 3H5"/><path d="M3 12h8"/>');  // v1.0.125: slanted D with a dash (Ofir's pick 1), so it no longer looks like Dogecoin
-        if (id === 'doge') return '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3H12C17.5 3 20.5 7 20.5 12C20.5 17 17.5 21 12 21H4V18.4H6.2V5.6H4Z M9.4 6.6H11.8C14.9 6.6 16.6 8.7 16.6 12C16.6 15.3 14.9 17.4 11.8 17.4H9.4Z"/></svg>';  // v1.0.126: block D from the official Dogecoin logo (Ofir's pick 14)
+        const sv1 = function (inner) { return sv(inner).replace('stroke-width="1.8"', 'stroke-width="1.1"'); };  // v1.0.121: thin Tron and Cosmos
+        if (id === 'dash') return sv('<path d="M7 6h9a3 3 0 0 1 3 3l-1.5 6a3 3 0 0 1-3 3H5"/><path d="M3 12h8"/>');  // v1.0.125: slanted D with a dash, so it no longer looks like Dogecoin
+        if (id === 'doge') return '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3H12C17.5 3 20.5 7 20.5 12C20.5 17 17.5 21 12 21H4V18.4H6.2V5.6H4Z M9.4 6.6H11.8C14.9 6.6 16.6 8.7 16.6 12C16.6 15.3 14.9 17.4 11.8 17.4H9.4Z"/></svg>';  // v1.0.126: block D from the official Dogecoin logo
         const glyph = { 'ltc': '\u0141' }[id];
-        if (glyph) return (id === 'ltc' || id === 'doge') ? '<span style="font-weight:400">' + glyph + '</span>' : glyph;  // v1.0.121: thin Ł and Ð (Ofir's picks), bold Đ for Dash
+        if (glyph) return (id === 'ltc' || id === 'doge') ? '<span style="font-weight:400">' + glyph + '</span>' : glyph;  // v1.0.121: thin Ł and Ð, bold Đ for Dash
         // v1.0.107: Ethereum as a simple monochrome wireframe, traced on the official Ethereum logo's exact geometry (256 x 417)
-        // v1.0.121: Ethereum = thin outline (Ofir's pick, option 9); Ethereum Classic keeps the wireframe for now
-        if (id === 'eth') return '<svg viewBox="-24 -14 304 445"><g fill="currentColor"><path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/></g></svg>';  // v1.0.127: solid Ethereum (Ofir's pick 3)
+        // v1.0.121: Ethereum = thin outline; Ethereum Classic keeps the wireframe for now
+        if (id === 'eth') return '<svg viewBox="-24 -14 304 445"><g fill="currentColor"><path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/></g></svg>';  // v1.0.127: solid Ethereum
         if (id === 'etc') return '<svg viewBox="-24 -14 304 445"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">' +
           '<path d="M128 0L0 212.3 128 288 256 212.3Z"/><path d="M0 212.3L128 154.2 256 212.3M128 0V288"/>' +
           '<path d="M0 236.6L128 416.9 256 236.6 128 312.2Z"/><path d="M128 312.2V416.9"/></g></svg>';
@@ -1767,7 +1767,7 @@
         w.classList.toggle('view', on);
       }
       function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_dice')) $('a_dice').hidden = !!t.value.trim(); if ($('a_genIcon')) $('a_genIcon').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); paintEditHint(); }
-      // v1.0.308 (Ofir): make it clear that any word of a generated poem can be changed. The seed comes from the text itself
+      // v1.0.308: make it clear that any word of a generated poem can be changed. The seed comes from the text itself
       // (lowercase, single spaces), so a change of a word or a sign gives a different seed; capitals and line breaks don't.
       function paintEditHint() {
         const h = $('a_editHint'), t = $('a_txt'); if (!h || !t) return;

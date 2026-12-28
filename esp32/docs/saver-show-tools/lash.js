@@ -1,5 +1,5 @@
-  /* His lashes and his nose, as Ofir picked them (2026-12-26 06:49: "eyelashes B", "make them shorter", less "prominent"; 06:50: "I like the A nose"; 06:52: perfectly round, "the circular").
-     07:08: "short, open, and short, closed": the open ones stand out as little as the shut ones. A lash is a round brush along a curve, in radii of an eye. It grows from the lid's edge, so it goes down with it */
+  /* His lashes and his nose, as asked.
+     "short, open, and short, closed": the open ones stand out as little as the shut ones. A lash is a round brush along a curve, in radii of an eye. It grows from the lid's edge, so it goes down with it */
   const LASH = { at: [.1, .5, .92], len: [.2, .26, .31], open: [.16, .19, .21], r: [.06, .032], turn: [.72, 1], line: .1 };
   const NOSE = { y: 1.06, r: .225 };
   const curve = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, v = 1 - t; return [0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t); });

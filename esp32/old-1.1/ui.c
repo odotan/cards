@@ -171,7 +171,7 @@ static void shade_tree(lv_obj_t *o) {
     for (uint32_t i = 0; i < n; i++) shade_tree(lv_obj_get_child(o, i));
 }
 static lv_screen_load_anim_t show_anim = LV_SCR_LOAD_ANIM_FADE_IN;   /* the next screen slides in instead, for sideways moves */
-/* The page's sheen without banding (Ofir, Dec 24): the 16-bit screen has too few shades for a smooth fade, so the
+/* The page's sheen without banding: the 16-bit screen has too few shades for a smooth fade, so the
    fade shows as stripes. A 4-pixel-wide strip of the whole fade is worked out with ordered dithering (a 4x4 Bayer
    pattern mixes the two nearest shades pixel by pixel) and tiled across the page. Made again when the palette
    changes. */
@@ -369,12 +369,12 @@ static lv_obj_t *button(lv_obj_t *parent, const char *t, lv_event_cb_t cb, lv_ev
    Not yet) on the left and the main one on the right. Made by chord() when the screen already has a pill,
    so every two-choice screen gets them. */
 static lv_obj_t *last_pill;
-/* Ofir's pick (Dec 24, "100 fully inside"): two round buttons 100 across, wholly on the screen, 8 pixels in
+/* Pick: two round buttons 100 across, wholly on the screen, 8 pixels in
    from its edge and 8 pixels apart. The quiet one on the left, the main one on the right. */
-#define RB_R 64                                    /* Ofir 13:56: much bigger, the pair fills the bottom half */
+#define RB_R 64                                    /* Much bigger, the pair fills the bottom half */
 #define RB_GAP 8
 #define RB_EDGE 8
-/* Every round button drops in like the marbles (Ofir, Dec 24): from above the screen to its place, with a bounce,
+/* Every round button drops in like the marbles: from above the screen to its place, with a bounce,
    the main one a moment after the other. */
 static void drop_y_cb(void *o, int32_t v) { lv_obj_set_y(o, v); }
 static void drop_in(lv_obj_t *b, int y, int delay) {
@@ -420,7 +420,7 @@ static void half(lv_obj_t *b, lv_obj_t *dome, bool right, bool quiet, int h) {
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(l, right ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, right ? 6 : -6, 16);   /* near the middle, where the dome is tallest */
 }
-/* Ofir 22:38: the bottom dome starts as a small marble at the top, grows as it falls until it is bigger than the screen,
+/* The bottom dome starts as a small marble at the top, grows as it falls until it is bigger than the screen,
    and comes to rest at the rim, its word near its top edge. */
 static int gd_top;
 static void gd_exec(void *o, int32_t v) {
@@ -456,7 +456,7 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     lv_label_set_text(l, t);
     fit_line(l, 200);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, (2 * LCD_R - top) > 70 ? 20 : 12);   /* near the top of the dome, where it is widest */
-    if (top < 290) {                                       /* a round marble at the bottom (Ofir, Dec 24), not the old dome; */
+    if (top < 290) {                                       /* a round marble at the bottom, not the old dome; */
         lv_obj_set_size(b, 132, 132);                       /* under a full-size code the flat dome stays, clear of the code */
         lv_obj_set_pos(b, LCD_R - 66, 2 * LCD_R - 10 - 132);
         drop_in(b, 2 * LCD_R - 10 - 132, 60);
@@ -465,8 +465,8 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(l, lv_label_get_text(l)[0] && strlen(lv_label_get_text(l)) > 12 ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0);
         lv_obj_center(l);
-    } else {                                               /* under a full-size code: the edge dome (Ofir, Dec 24: the second standard), */
-        grow_drop(b, top);                                  /* Ofir 22:38: a small marble that grows as it falls, bigger than the screen, and rests at the rim */
+    } else {                                               /* under a full-size code: the edge dome (the second standard), */
+        grow_drop(b, top);                                  /* A small marble that grows as it falls, bigger than the screen, and rests at the rim */
     }
     if (last_pill && lv_obj_is_valid(last_pill) && lv_obj_get_parent(last_pill) == s) {   /* two choices: two round buttons */
         round_choice(last_pill, false, true);
@@ -475,8 +475,8 @@ static lv_obj_t *chord(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_co
     }
     return b;
 }
-/* A dome at the edge, as the bottom one but turned this many degrees from the bottom (negative to the left): Ofir 22:20
-   and 22:24, so two choices sit at the lower left and lower right, out of the way of a list. */
+/* A dome at the edge, as the bottom one but turned this many degrees from the bottom (negative to the left),
+   so two choices sit at the lower left and lower right, out of the way of a list. */
 #define SIDE_DEPTH 56
 static lv_obj_t *side_dome(lv_obj_t *s, const char *t, lv_event_cb_t cb, int deg, bool quiet) {
     float a = deg * 0.0174533f, dx = sinf(a), dy = cosf(a), D = LCD_R - SIDE_DEPTH + DOME_R;
@@ -512,7 +512,7 @@ static lv_obj_t *pill(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_cod
     lv_obj_set_style_radius(b, 21, 0);
     lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_16, 0);
     lv_obj_align(b, LV_ALIGN_TOP_MID, 0, PILL_Y);
-    {   /* round, like every button now (Ofir, Dec 24); on its own it sits at the bottom, and a chord() after it
+    {   /* round, like every button now; on its own it sits at the bottom, and a chord() after it
            makes the two of them a pair of round buttons */
         lv_obj_set_size(b, 120, 120); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
         lv_obj_add_flag(b, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_ADV_HITTEST);
@@ -579,7 +579,7 @@ static lv_obj_t *bright_arc(lv_obj_t *s) {
     lv_obj_set_style_bg_color(a, NAVY, LV_PART_KNOB);
     lv_obj_set_style_pad_all(a, 5, LV_PART_KNOB);
     lv_obj_add_event_cb(a, bright_ev, LV_EVENT_ALL, NULL);
-    {   /* the sun is the bar's knob: it sits at the end of the lit part and moves with it (Ofir, Dec 24) */
+    {   /* the sun is the bar's knob: it sits at the end of the lit part and moves with it */
         static lv_point_precise_t ray[8][2];
         lv_obj_set_style_bg_opa(a, LV_OPA_TRANSP, LV_PART_KNOB); lv_obj_set_style_shadow_width(a, 0, LV_PART_KNOB);
         lv_obj_t *sun = lv_obj_create(s);
@@ -777,13 +777,13 @@ static void screen_qr(const char *title, const char *whole, const char *foot) {
 static void flow_ready(lv_event_t *e);
 static void screen_have(lv_event_t *e);
 static void screen_set_sound(lv_event_t *e);
-static void cancel_listen(lv_event_t *e) {                 /* Back: one screen back, to where the listening started (Ofir 17:07) */
+static void cancel_listen(lv_event_t *e) {                 /* Back: one screen back, to where the listening started */
     sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; test_clear();
     if (listen_mode == LISTEN_SEED) screen_have(NULL);
     else if (listen_mode == LISTEN_TEST) screen_set_sound(NULL);
     else flow_ready(NULL);
 }
-/* The live wave at the top of a listening screen (Ofir 17:03): what the microphone hears right now, so it is plain
+/* The live wave at the top of a listening screen: what the microphone hears right now, so it is plain
    that the puck is listening, and the chirps show as they come. */
 #define LW_N 32
 static lv_obj_t *lw_line; static lv_point_precise_t lw_pts[LW_N]; static lv_timer_t *lw_timer;
@@ -1001,13 +1001,13 @@ static void confirm_seed(char *words, const char *title) {
     lv_obj_t *s = new_screen(), *c = body(s, PILL_Y - 6);
     char b[120];
     text(c, title, &lv_font_montserrat_28, 240);
-    /* Ofir 14:00: no Keep or Use once choice here. The seed starts in memory only, wiped at the end; Keep on the puck
+    /* No Keep or Use once choice here. The seed starts in memory only, wiped at the end; Keep on the puck
        is offered later, in Settings > Seed and card. A seed made here has no paper yet, so the fingerprint goes on it. */
     bool made = !strcmp(title, "New seed") || !strcmp(title, "Poem seed");
-    snprintf(b, sizeof b, "%08X", (unsigned)fp);           /* Ofir 16:57: much bigger, much shorter */
+    snprintf(b, sizeof b, "%08X", (unsigned)fp);           /* Much bigger, much shorter */
     text(c, b, &lv_font_montserrat_48, 260);
     text(c, made ? "Write it by your words" : "Check it on your paper", &lv_font_montserrat_20, 270);
-    /* Ofir 14:03: kept on the puck by default, so a seed is not lost by unplugging after money was sent to it.
+    /* Kept on the puck by default, so a seed is not lost by unplugging after money was sent to it.
        Settings > Seed and card > Forget on restart makes it memory only. */
     bool forget = setting_int("forget", 0);
     if (forget) text(c, "Never saved", &lv_font_montserrat_16, 220);   /* kept is the usual: no words for it */
@@ -1066,8 +1066,8 @@ static void words_saved(lv_event_t *e) {          /* written down: now Use once 
 }
 static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); screen_home(); }
 
-/* Ofir 13:58: one list of all the words, scrolled with a finger, not pages of four. Cancel and Written down rest at
-   the sides (Ofir 22:18). */
+/* One list of all the words, scrolled with a finger, not pages of four. Cancel and Written down rest at
+   the sides. */
 static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intptr_t arg, int cx, int cy, int r);
 static lv_obj_t *add_back(lv_obj_t *s, lv_event_cb_t cb);
 static lv_obj_t *soft_fade(lv_obj_t *p, int x, int y, int w, int h, bool top, lv_color_t bg);
@@ -1116,9 +1116,9 @@ static void screen_words(void) {
     lv_obj_set_style_text_color(n, MUTED, 0); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 302);
     lv_obj_set_width(n, 128); lv_obj_move_foreground(n);
     /* the two buttons at the lower sides, the list between them */
-    /* Ofir 22:18 picked "buttons settle at the sides of the list": both marbles there from the start, dropping in
+    /* both marbles there from the start, dropping in
        and settling at the lower sides, Cancel in the palette's second colour, Written down the main one */
-    /* Ofir 22:24: not marbles in the way of the list but two edge domes, the bottom dome turned 40 degrees to each side */
+    /* Not marbles in the way of the list but two edge domes, the bottom dome turned 40 degrees to each side */
     side_dome(s, "Cancel", (lv_event_cb_t)words_cancel, -50, true);
     wl_done = side_dome(s, "Written down", (lv_event_cb_t)words_saved, 50, false);
     show(s);
@@ -1147,7 +1147,7 @@ static void make_words(int count) {
 static SHA256_CTX sp_hash;
 static int sp_need, sp_done, sp_count;
 static float sp_ang, sp_vel;                                /* degrees, degrees a second */
-#define SP_MAX_V 21600.0f                                   /* 60 turns a second: no real cap (Ofir, Dec 24: "as fast as my flicks") */
+#define SP_MAX_V 21600.0f                                   /* 60 turns a second: no real cap */
 static bool sp_dragging, sp_spinning;
 static int64_t sp_last;
 static lv_obj_t *sp_lab[SP_N], *sp_status, *sp_last_l, *sp_hint, *sp_blur;
@@ -1246,7 +1246,7 @@ static void sp_touch(lv_event_t *e) {
         float rx = sp_fp.x - LCD_R, ry = sp_fp.y - LCD_R, r = sqrtf(rx * rx + ry * ry);
         float dx = p.x - sp_fp.x, dy = p.y - sp_fp.y, dt = (now - sp_ft) / 1e6f;
         if (dt <= 0) { sp_fp = p; sp_ft = now; return; }
-        /* Ofir, Dec 24: the point under the finger moves with the finger, at its speed, anywhere on the wheel: the
+        /* The point under the finger moves with the finger, at its speed, anywhere on the wheel: the
            angle the finger turns round the middle. Close to the middle that angle runs away, so inside 70 px it is
            taken as at 70 px, plus a sideways push like a hand flat on the hub (right turns it clockwise). */
         float rr = LV_MAX(r, 70.0f);
@@ -1494,7 +1494,7 @@ static void screen_brightness(lv_event_t *e) {
    ones after one letter, all of them after two, scrolling if they don't fit): tap one, or keep typing. Four letters always settle the word, and often
    fewer: then the word is written for you. */
 #define TW_STEP 15.0f                                  /* degrees between letters on the left-edge arc */
-#define TW_MID (90.0f)                                  /* the arc's middle: 3 o'clock (Ofir 22:24: on the right, like the iPhone's index) */
+#define TW_MID (90.0f)                                  /* the arc's middle: 3 o'clock (on the right, like the iPhone's index) */
 #define TW_HALF 62.0f                                   /* the arc reaches this far up and down from its middle */
 #define TW_BAND 44                                       /* the letter ring, from the screen's edge inwards */
 #define TW_R (LCD_R - TW_BAND / 2)                       /* the letters' centre line */
@@ -1508,7 +1508,7 @@ static void screen_type(void);
 static void tw_open_list(lv_event_t *e);
 
 static float tw_wrap(float a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
-/* Ofir 21:59: the letters on a quarter arc along the left edge, not the whole ring (the A-B-C columns stay). The
+/* The letters on a quarter arc along the left edge, not the whole ring (the A-B-C columns stay). The
    letters slide along the arc under a finger, 1:1; a tap on one writes it. tw_scroll is the letter at the middle. */
 static float tw_scroll = 3.0f, tw_s0, tw_a0; static bool tw_drag, tw_down;
 static float tw_base(int i) { return TW_MID + (i - tw_scroll) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
@@ -1714,7 +1714,7 @@ static void screen_type(void) {
         lv_label_set_text(tw_lab[i], t);
         lv_obj_remove_flag(tw_lab[i], LV_OBJ_FLAG_CLICKABLE);
     }
-    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade (Ofir: no sharp lines) */
+    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade (no sharp lines) */
     lv_obj_set_style_bg_color(s, lv_color_hex(TYPE_BG), 0);
     tw_word = text(s, "", &lv_font_montserrat_12, 160);
     lv_obj_set_style_text_color(tw_word, SOFT, 0);
@@ -1859,7 +1859,7 @@ static void tw_build_list(void) {
     lv_obj_t *s = new_screen();
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
-    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade on this screen (Ofir, v0.0.39) */
+    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade on this screen */
     lv_obj_set_style_bg_color(s, lv_color_hex(TYPE_BG), 0);
     for (int k = 0; k < 2; k++) {                         /* the columns either side, like a spreadsheet: their heading and their first words */
         char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }, w0[16] = "", wb[48]; size_t o = 0; int n = 0;
@@ -2007,25 +2007,25 @@ static void menu_tap(lv_event_t *e) {
     menu_arg = it->arg;
     it->go(e);
 }
-/* ---------------- marble buttons (Ofir, Dec 24: every screen's choices drop in like marbles) ----------------
+/* ---------------- marble buttons (every screen's choices drop in like marbles) ----------------
    The choices are round buttons of different sizes, the first and biggest the way most people go. They drop
    in from the top one after another, bounce off each other and the round edge like rubber marbles in a bowl,
    and settle at the bottom. They can be tapped while they fall. The same drop every time: no randomness. */
 #define MM_MAX 18                                  /* up to 7 choices sized by importance; more (coins) all alike */
-/* The app's palette (PASTELS in index.html: Ofir's seven colours, light and dark of each). The puck's own navy and
+/* The app's palette (PASTELS in index.html: seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, glide, home; float r_to; uint32_t bg, ink; } mm_ball;   /* home: Back, kept at the bottom centre */   /* r_to: grows to this size; glide: thrown, sliding to a stop */
-/* Ofir 23:52: the splash hands its balls to Home, which carries on with them as its marbles */
+/* The splash hands its balls to Home, which carries on with them as its marbles */
 static struct { int n; float x[4], y[4], vx[4], vy[4], r[4]; } mm_hand;
 static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
-/* Ofir 23:53: the screensaver bounces the screen's own marbles; when it ends they settle back into the screen */
+/* The screensaver bounces the screen's own marbles; when it ends they settle back into the screen */
 static bool mm_saver; static uint32_t mm_kick[MM_MAX];
-/* Ofir 01:52: the marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
+/* The marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
    after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
 static uint32_t mm_t_start, mm_t_last, mm_saver_t0;
-/* Ofir 02:02: a touch hits the brakes: moving marbles slow to a stop within a fraction of a second, where they are */
+/* A touch hits the brakes: moving marbles slow to a stop within a fraction of a second, where they are */
 static bool mm_brake;
-/* Ofir 02:15: how far a thrown marble glides, Display > Inertia, 1 (short) to 5 (long); 3 by default, a little more
+/* How far a thrown marble glides, Display > Inertia, 1 (short) to 5 (long); 3 by default, a little more
    than before (key "inertia"). Air drag per second and a small friction, in px/s^2. */
 static int set_inertia = SET_DEF_INERTIA, set_attract = SET_DEF_ATTRACT;   /* attract: how strongly marbles fall, 1 to 5 */
 static const float mm_attract[5] = SET_ATTRACT_SCALE;
@@ -2033,7 +2033,7 @@ static const float mm_drag[5] = SET_INERTIA_DRAG, mm_fric[5] = SET_INERTIA_FRICT
 static void mm_clock(void) { mm_t_start = mm_t_last = lv_tick_get(); }
 static void mm_stop(void) { if (mm_timer) { lv_timer_delete(mm_timer); mm_timer = NULL; } }
 /* Where each screen's marbles came to rest, so going back to a screen starts them there with a little jiggle
-   instead of dropping them all again (Ofir, Dec 24). Kept until the puck restarts. */
+   instead of dropping them all again. Kept until the puck restarts. */
 #define MM_SEEN 16
 static struct { const void *items; int n; int16_t x[MM_MAX], y[MM_MAX]; bool pin[MM_MAX]; int8_t opened; uint32_t bg, ink; } mm_seen[MM_SEEN];   /* bg, ink: the screen's own colours */
 static uint32_t mm_cur_bg, mm_cur_ink;                  /* the colours the marble screen up now was opened in */   /* opened: the marble tapped to leave, -1 none */
@@ -2048,7 +2048,7 @@ static void mm_remember(void) {
 }
 static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; mm_saver = false; }   /* the old screen goes after the new one is up */
 static void mm_tick(lv_timer_t *t) {
-    /* Real gravity (Ofir, Dec 24): the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
+    /* Real gravity: the screen is 1.8 inches (45.7 mm) across for 360 px, 7.9 px a millimetre, so
        1 g (9.8 m/s^2) is 77,000 px/s^2 and a marble falls across the screen in about a tenth of a second. Small
        steps so a fast marble never jumps through another. */
     uint32_t ms = lv_tick_elaps(mm_t_last); mm_t_last = lv_tick_get();
@@ -2060,9 +2060,9 @@ static void mm_tick(lv_timer_t *t) {
     float energy = 0;
     uint32_t age = lv_tick_elaps(mm_t_start);
     bool busy = false; for (int i = 0; i < mm_n; i++) busy |= mm[i].held || mm[i].glide;
-    /* Ofir 01:56: they come to rest smoothly, slowing like a glide, never stopping dead */
+    /* They come to rest smoothly, slowing like a glide, never stopping dead */
     if (!mm_saver && !busy && age > 1400) for (int i = 0; i < mm_n; i++) { mm[i].vx *= 0.93f; mm[i].vy *= 0.93f; }
-    /* Ofir 01:58: the screensaver lets the marbles float slowly, as long as it lasts, smooth enough to read and tap:
+    /* The screensaver lets the marbles float slowly, as long as it lasts, smooth enough to read and tap:
        no gravity, each drifts at 20 to 45 px a second and now and then turns gently to a new way */
     const bool saver_over = false;
     if (mm_saver) for (int i = 0; i < mm_n; i++) {          /* now and then a marble is thrown up, as in the old screensaver */
@@ -2084,10 +2084,10 @@ static void mm_tick(lv_timer_t *t) {
                                                                and slides back there when dragged away and let go */
                 b->vx = b->vy = 0; b->x += (LCD_R - b->x) * 0.02f; b->y += (2 * LCD_R - b->r - STY_BACK_GAP - b->y) * 0.02f; b->in = true;
             } else if (b->held || b->pinned) { b->vx = b->vy = 0; }   /* under the finger, or put down: stays */
-            else if (b->glide) {                            /* Ofir 01:48: a thrown marble slides on like an air-hockey puck */
+            else if (b->glide) {                            /* A thrown marble slides on like an air-hockey puck */
                 float v = sqrtf(b->vx * b->vx + b->vy * b->vy);
                 float gx = b->x - LCD_R, gy = b->y - LCD_R, gd = sqrtf(gx * gx + gy * gy), glim = LCD_R - 5 - b->r;
-                if (gd > glim) {                            /* Ofir 03:04 (as in the app): a hard throw may fly off the edge;
+                if (gd > glim) {                            /* a hard throw may fly off the edge;
                                                                a pull like a spring always brings it back */
                     b->vx -= gx / gd * (gd - glim) * 90.0f * dt; b->vy -= gy / gd * (gd - glim) * 90.0f * dt;
                 }
@@ -2146,9 +2146,9 @@ static void mm_tick(lv_timer_t *t) {
     }
     if (!mm_saver && !holding && (mm_still > 20 || age > 2800)) { mm_remember(); mm_stop(); }   /* settled, or 2.8 seconds at most */
 }
-/* Ofir 22:33: a tapped marble grows until it fills the screen, then the next screen shows. Back is the exception: it
+/* A tapped marble grows until it fills the screen, then the next screen shows. Back is the exception: it
    goes back at once. The circle grows on the top layer, then fades away over the new screen. */
-/* Ofir 01:52: the tapped marble itself zooms in. In its own colours, it moves its centre to the screen's centre while
+/* The tapped marble itself zooms in. In its own colours, it moves its centre to the screen's centre while
    it grows, until it is exactly the round screen; its word fades as it grows, the next screen is put up under it
    and shows through as it fades away. Coming back, that marble zooms out again: the screen's colour shrinks back
    into the marble where it rested. */
@@ -2162,7 +2162,7 @@ static void mm_pop_size(void *o, int32_t v) {          /* a marble popping out a
         lv_obj_t *l = lv_obj_get_child(o, 0); if (l) lv_obj_set_style_opa(l, (lv_opa_t)LV_CLAMP(0, v * 255 / 1000, 255), 0);
         return;
     }
-}   /* Ofir 03:14: the screen a marble zooms into pops its marbles out of the middle */
+}   /* The screen a marble zooms into pops its marbles out of the middle */
 static void mm_zoom_place(lv_obj_t *o, float cx, float cy, float r) {
     lv_obj_set_size(o, (int32_t)lrintf(2 * r), (int32_t)lrintf(2 * r)); lv_obj_set_pos(o, (int32_t)lrintf(cx - r), (int32_t)lrintf(cy - r));
 }
@@ -2239,11 +2239,11 @@ static void mm_grow_open(int k, lv_event_t *e) {
     mm_grow_item = it;
     mm_grow_step(o, 0);
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, mm_grow_step);
-    lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, 330);   /* about a third of a second, as the app (Ofir 03:04) */
+    lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, 330);   /* about a third of a second, as the app */
     lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out); lv_anim_set_completed_cb(&a, mm_grow_done);
     lv_anim_start(&a);
 }
-/* Moving the marbles (Ofir, Dec 24): a finger can drag a marble anywhere, and it stays where it is put; the others
+/* Moving the marbles: a finger can drag a marble anywhere, and it stays where it is put; the others
    make room. Only a quick tap presses it: let go within 0.4 s, having moved less than 10 px. A drag never presses. */
 static lv_point_t mm_p0, mm_grab, mm_pl; static uint32_t mm_t0, mm_tl; static bool mm_dragging;
 static float mm_fvx, mm_fvy;                           /* the finger's speed, smoothed, for the throw */
@@ -2286,8 +2286,8 @@ static void mm_touch(lv_event_t *e) {
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400) { mm_stop(); mm_remember(); mm_grow_open(k, e); }   /* a quick tap */
     }
 }
-/* Ofir 02:04: marble words in normal case by default; Display > Letters can switch them to capitals (key "caps") */
-static int set_caps = SET_DEF_CAPS, set_sleepsnd = SET_DEF_SLEEP_SOUNDS;   /* sleepsnd: sleeping sounds while the eyes sleep (Ofir 03:06), on by default */
+/* Marble words in normal case by default; Display > Letters can switch them to capitals (key "caps") */
+static int set_caps = SET_DEF_CAPS, set_sleepsnd = SET_DEF_SLEEP_SOUNDS;   /* sleepsnd: sleeping sounds while the eyes sleep, on by default */
 static const menu_item *mm_menu_items; static int mm_menu_n;
 static void mm_screen_press(lv_event_t *e) {
     if (lv_event_get_target(e) != mm_scr) return;
@@ -2335,7 +2335,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     lv_obj_add_event_cb(s, mm_screen_press, LV_EVENT_PRESSED, NULL);   /* a touch beside the marbles brakes them too */
     int y = 34;
     if (title) {
-        lv_obj_t *t = text(s, title, &lv_font_montserrat_20, 240);   /* Ofir 22:39: bigger, for bad eyesight */
+        lv_obj_t *t = text(s, title, &lv_font_montserrat_20, 240);   /* Bigger, for bad eyesight */
         lv_obj_set_style_text_letter_space(t, 2, 0);
         lv_obj_set_style_text_color(t, TITLE, 0);
         lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y - 6); y += 28;
@@ -2347,12 +2347,12 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
     }
     float area = 0;                                       /* grow them all alike until together they fill most of the round screen */
     for (int i = 0; i < n; i++) { float r0 = row_is_back(&items[i]) ? STY_BACK_R : MM_SIZE(n, i); area += r0 * r0; }
-    float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Ofir 01:58: never this full; room to move without jostling */     /* Ofir 13:56: together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
+    float grow = sqrtf(0.34f * LCD_R * LCD_R / area);     /* Never this full; room to move without jostling */     /* Together about the bottom half once settled, clear of the words */     /* about as full as marbles poured into a bowl can be, below the words */
     if (grow < 1) grow = 1;
     for (int i = 0; i < n; i++) {
         bool back = row_is_back(&items[i]), main = i == 0 && !back;
         int r = back ? STY_BACK_R : (int)lrintf(MM_SIZE(n, i) * grow);   /* Back the style's size, at the bottom (styles.js back) */
-        if (!back && r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;   /* Ofir 03:53: none bigger than halfway between I have a wallet and the old Create a wallet */
+        if (!back && r > STY_MARBLE_MAX_R) r = STY_MARBLE_MAX_R;   /* None bigger than halfway between I have a wallet and the old Create a wallet */
         if (!back && i > 0 && r > mm_prev_r) r = mm_prev_r;        /* the order of sizes stays */
         if (!back) mm_prev_r = r;
         if (r > 112) r = 112;
@@ -2385,7 +2385,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_RELEASED, (void *)&items[i]);
         lv_obj_add_event_cb(b, mm_touch, LV_EVENT_PRESS_LOST, (void *)&items[i]);
         lv_obj_t *l = lv_label_create(b);
-        char up[48]; snprintf(up, sizeof up, "%s", items[i].label);   /* Ofir 22:39: try capitals in the marbles */
+        char up[48]; snprintf(up, sizeof up, "%s", items[i].label);   /* Try capitals in the marbles */
         if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q);
         lv_label_set_text(l, back ? LV_SYMBOL_LEFT : up);
         lv_obj_set_width(l, 2 * r - 10); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);   /* wide enough that words don't break */
@@ -2541,7 +2541,7 @@ static void count_pick(lv_event_t *e) {
 static void poem_cancel(lv_event_t *e);
 static void screen_have(lv_event_t *e);
 static void screen_create_puck(lv_event_t *e);
-static void count_back(lv_event_t *e) {                     /* Ofir 16:54: Back goes back one screen, not Home */
+static void count_back(lv_event_t *e) {                     /* Back goes back one screen, not Home */
     if (count_mode == 0) { memzero(tw_words, sizeof tw_words); screen_have(NULL); }
     else screen_create_puck(NULL);
 }
@@ -2558,7 +2558,7 @@ static void screen_count(int mode, const char *title, const char *foot) {
 static void screen_new(lv_event_t *e) { screen_count(1, "HOW MANY WORDS?", "Made from the chip's own noise, for you to write on paper"); }
 static void screen_spin(lv_event_t *e) { screen_count(2, "HOW MANY WORDS?", "A wheel of 16 numbers, 4 bits a spin: 32 spins for 12 words, 64 for 24"); }
 static void screen_any_text(lv_event_t *e);
-static void screen_poem(lv_event_t *e) { screen_any_text(e); }   /* Ofir 16:54: "Any text", no word count to pick */
+static void screen_poem(lv_event_t *e) { screen_any_text(e); }   /* No word count to pick */
 
 /* ---------------- make a poem: the app's rhyming poem, and its seed ---------------- */
 /* The puck makes a poem as the app does (core/poem.c, from the app's own word lists), for you to write on
@@ -2605,7 +2605,7 @@ static void poem_written(lv_event_t *e) {
     ring = edge_ring(s);
     text(c, "Making the seed", &lv_font_montserrat_28, 240);
     poem_pct = text(c, "0%", &lv_font_montserrat_48, 200);
-    /* Ofir 16:57: bigger and fewer words: why it takes time */
+    /* Bigger and fewer words: why it takes time */
     text(c, "Slow on purpose, so every guess at your text is slow too", &lv_font_montserrat_20, 240);
     add_back(s, poem_stop_making);
     show(s);
@@ -2614,14 +2614,14 @@ static void poem_written(lv_event_t *e) {
 static lv_obj_t *poem_bar, *poem_box;
 static void screen_create_puck(lv_event_t *e);
 static void screen_any_text(lv_event_t *e);
-static void poem_back(lv_event_t *e) { memzero(poem_text, sizeof poem_text); screen_any_text(NULL); }   /* one screen back */   /* Ofir, Dec 24: a way out, the poem dropped */
+static void poem_back(lv_event_t *e) { memzero(poem_text, sizeof poem_text); screen_any_text(NULL); }   /* one screen back */   /* A way out, the poem dropped */
 static void poem_scrolled(lv_event_t *e) {                  /* the rim bar shows where in the poem you are */
     int32_t top = lv_obj_get_scroll_top(poem_box), bot = lv_obj_get_scroll_bottom(poem_box), all = top + bot;
     int span = 60, pos = all > 0 ? (int)(top * (90 - span) / all) : 0;
     lv_arc_set_angles(poem_bar, (uint16_t)(315 + pos), (uint16_t)(315 + pos + span));   /* along the right-hand rim */
 }
 static void lw_null_cb(lv_event_t *e) { lv_obj_t **pp = lv_event_get_user_data(e); if (pp && *pp == lv_event_get_target(e)) *pp = NULL; }
-/* Change a poem word (Ofir 21:57, "we should do something regarding being able to edit the poem"): tap a
+/* Change a poem word: tap a
    describing word or a rhyming word and pick another from the same list, so the poem still reads and rhymes.
    The seed is made from the poem as it stands when you tap Written down, so the words you write are the seed.
    Only words from the app's lists with no BIP-39 word in them, and none already in the poem. */
@@ -2717,7 +2717,7 @@ static void pe_tap(lv_event_t *e) {                         /* which word of the
 }
 static void poem_show(void) {
     lv_obj_t *s = new_screen();
-    /* Ofir 16:55: no small heading lines; the poem gets the room */
+    /* No small heading lines; the poem gets the room */
     poem_box = lv_obj_create(s);                            /* the poem, scrolling between the heading and the buttons */
     lv_obj_set_size(poem_box, 2 * LCD_R, 262); lv_obj_align(poem_box, LV_ALIGN_TOP_MID, 0, 40);   /* the whole width: lines reach to the rim */
     lv_obj_set_style_bg_opa(poem_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(poem_box, 0, 0);
@@ -2739,7 +2739,7 @@ static void poem_show(void) {
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
-    /* Ofir, Dec 24: each line as wide as the round screen is at its height, less a margin, so lines wrap less and
+    /* Each line as wide as the round screen is at its height, less a margin, so lines wrap less and
        a poem fits on one screen. Laid out twice, as a wider line takes fewer rows and moves the ones below it up.
        A poem still too long to fit scrolls, at the width of the screen's narrowest visible row. */
     bool fits = false;
@@ -2778,7 +2778,7 @@ static void poem_show(void) {
         lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_12, 0); lv_obj_set_width(lv_obj_get_child(b, 0), i ? 60 : 52);
         if (i) { lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0); }
     }
-    pe_hint = text(s, "Tap a word to change it", &lv_font_montserrat_12, 200);   /* Ofir 14:30: make it clear the poem can be changed */
+    pe_hint = text(s, "Tap a word to change it", &lv_font_montserrat_12, 200);   /* Make it clear the poem can be changed */
     lv_obj_set_style_text_color(pe_hint, MUTED, 0); lv_obj_align(pe_hint, LV_ALIGN_TOP_MID, 0, 22);
     lv_obj_add_event_cb(pe_hint, lw_null_cb, LV_EVENT_DELETE, &pe_hint);
     {   lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, poem_back, 0, LCD_R - 86, 2 * LCD_R - 58, 22);   /* Back, the smallest */
@@ -2787,7 +2787,7 @@ static void poem_show(void) {
     lv_obj_update_layout(poem_box);
     poem_scrolled(NULL);
 }
-/* Any text (Ofir, Dec 24, "the free text and the poems is the most important thing"): type any words at all, a
+/* Any text: type any words at all, a
    sentence or a poem of your own, on a ring of letters with a space; the seed comes from it the slow way, the same
    as the app, as a 12-word seed. Tap a letter on the rim; the middle shows the text so far. */
 #define FT_N 27
@@ -2801,7 +2801,7 @@ static void ft_paint(void) {
     int words = 0; bool in = false; for (const char *q = poem_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
     lv_label_set_text_fmt(ft_count, words == 1 ? "%d word" : "%d words", words);
 }
-/* The same left-edge arc as the word typing (Ofir 21:59): slide the letters, tap one; "space" after z. */
+/* The same left-edge arc as the word typing: slide the letters, tap one; "space" after z. */
 static float ft_scroll = 3.0f, ft_s0, ft_a0; static bool ft_drag, ft_down;
 static float ft_ang(int i) { return TW_MID + (i - ft_scroll) * TW_STEP; }
 static void ft_place(void) {
@@ -3078,7 +3078,7 @@ static void key_warning(lv_event_t *e) {
     chord(s, "Show key", key_show, LV_EVENT_CLICKED, false, ACT_TOP);
     show(s);
 }
-/* Each coin's own colour, from its logo, as a marble with dark or light words to stay readable (Ofir 17:09). Coins
+/* Each coin's own colour, from its logo, as a marble with dark or light words to stay readable. Coins
    whose logo is black get a soft grey of it. */
 static const uint32_t COIN_COL[AC_COUNT][2] = {
     { 0xF7931A, 0x2A1600 }, { 0x627EEA, 0xFFFFFF }, { 0xA9B4C2, 0x111820 }, { 0x9945FF, 0xFFFFFF }, { 0xEB0029, 0xFFFFFF },
@@ -3090,7 +3090,7 @@ static void screen_pick_coins(lv_event_t *e);
 static float lin_c(uint8_t v) { float c = v / 255.0f; return c <= 0.03928f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); }
 static float rel_lum(lv_color_t c) { return 0.2126f * lin_c(c.red) + 0.7152f * lin_c(c.green) + 0.0722f * lin_c(c.blue); }
 static float contrast_ratio(lv_color_t a, lv_color_t b) { float x = rel_lum(a), y = rel_lum(b); if (x < y) { float t = x; x = y; y = t; } return (x + 0.05f) / (y + 0.05f); }
-/* Ofir 21:48: coin marbles show the coin's logo, with its ticker small underneath. */
+/* Coin marbles show the coin's logo, with its ticker small underneath. */
 static void mm_dress_logos(const menu_item *items, int n) {
     for (int i = 0; i < n && i < mm_n; i++) {
         if (!items[i].icon) continue;
@@ -3100,9 +3100,9 @@ static void mm_dress_logos(const menu_item *items, int n) {
         lv_obj_t *im = lv_image_create(b); lv_image_set_src(im, items[i].icon);
         int px = LV_MIN(30, r * 9 / 10);                      /* the logos are drawn 32 across */
         lv_image_set_scale(im, (uint32_t)(256 * px / 32));
-        /* Ofir 22:00: logo and ticker in the marble's own colour turned deep, a matched pair like the palette's
+        /* Logo and ticker in the marble's own colour turned deep, a matched pair like the palette's
            light and dark, instead of white */
-        /* Ofir 00:45: high contrast, like the palettes: a light logo and ticker, and the coin's colour deepened
+        /* High contrast, like the palettes: a light logo and ticker, and the coin's colour deepened
            until the pair reads at 7 to 1 or better, the palettes' rule (WCAG contrast) */
         lv_color_t bgc = lv_color_hex(items[i].bg), deep = lv_color_lighten(bgc, 235);
         for (int k = 0; k <= 230 && contrast_ratio(deep, bgc) < 7.0f; k += 6) bgc = lv_color_darken(lv_color_hex(items[i].bg), (lv_opa_t)k);
@@ -3116,7 +3116,7 @@ static void mm_dress_logos(const menu_item *items, int n) {
 static void screen_addresses(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     int n = 0, at = 0;
-    /* Ofir 17:09: marbles, each coin in its own colour; tap one for its address card. Choose coins sets which show. */
+    /* Marbles, each coin in its own colour; tap one for its address card. Choose coins sets which show. */
     for (int i = 0; i < AC_COUNT; i++) {
         if (!coin_shown(i)) continue;
         static char tick[AC_COUNT][8];
@@ -3156,7 +3156,7 @@ static void pick_build(int at) {                            /* small marbles in 
     pick_items[n++] = (menu_item){ "Back", pick_done, 0 };
     marble_menu(s, "CHOOSE COINS", pick_items, n, addr_pick ? "Bright ones show" : "Tap to choose. None chosen shows all");
     mm_dress_logos(pick_items, n);
-    /* Ofir 22:00: no white ring; a coin not chosen is faint instead */
+    /* No white ring; a coin not chosen is faint instead */
     for (int i = 0; i < AC_COUNT && i < mm_n; i++) if (addr_pick && !(addr_pick >> i & 1)) lv_obj_set_style_opa(mm[i].b, 90, 0);
     show(s);
 }
@@ -3166,9 +3166,9 @@ static void screen_pick_coins(lv_event_t *e) { pick_build(0); }
 static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_sav_on, set_sav_s, set_off_on, set_off_s, set_qr_on, set_qr_s;   /* qr: extra seconds on screens with a code */
 static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0);
-    /* Ofir 01:57: by default the screen dims after 20 s, stays dimmed another 40 s, then goes off; no screensaver
+    /* By default the screen dims after 20 s, stays dimmed another 40 s, then goes off; no screensaver
        step (0 is off). A puck with the older timings saved takes these once; Settings can still change them. */
-    if (setting_int("sleep_v", 0) < 4) {                  /* v1.0.367's timings (Ofir: longer than the 5 s test) */
+    if (setting_int("sleep_v", 0) < 4) {                  /* v1.0.367's timings (longer than the 5 s test) */
         setting_save_int("dim_on", SET_DEF_DIM_ON); setting_save_int("dim_s", SET_DEF_DIM_S); setting_save_int("sav_on", 0); setting_save_int("sav_s", 0);
         setting_save_int("off_on", SET_DEF_OFF_ON); setting_save_int("off_s", SET_DEF_OFF_S); setting_save_int("sleep_s", SET_DEF_SLEEP_S); setting_save_int("sleep_v", 4);
     }
@@ -3181,25 +3181,25 @@ static void settings_read(void) {
         pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
         for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); pal_c[i][0] = (uint32_t)setting_int(k, 0xC8D3EA); snprintf(k, sizeof k, "pl%d", 2 * i + 1); pal_c[i][1] = (uint32_t)setting_int(k, 0x1C2840); }
     }
-    set_qr_on = 1; set_qr_s = setting_int("qr_s", 60);   /* Ofir, Dec 24: no on/off, 0 seconds means no extra wait */   /* Ofir, Dec 24: the screensaver on code screens too, later */
+    set_qr_on = 1; set_qr_s = setting_int("qr_s", 60);   /* No on/off, 0 seconds means no extra wait */   /* The screensaver on code screens too, later */
 }
 static void screen_settings(lv_event_t *e);
 
 
 /* Screen angle: turns the whole picture. The board has no motion sensor, so the picture stays at the angle
-   you set. The angle shown is the user's: 0 is the way Ofir holds the puck, which is the panel turned 90. */
-/* The numbers sit on a small wheel turning on an upright axle, like an odometer on its side (Ofir, Dec 24): the
+   you set. The angle shown is the user's: 0 is the way you hold the puck, which is the panel turned 90. */
+/* The numbers sit on a small wheel turning on an upright axle, like an odometer on its side: the
    wheel is about two and a half numbers wide, so the next numbers curve away round it, narrowing and darkening,
    instead of sliding in flat. ODO_STEP degrees of turn for each number, ODO_R the wheel's radius. */
 #define ODO_R 62
 #define ODO_STEP 42.0f
 static void odo_place(lv_obj_t *l, float deg, int cx, int cy) {   /* a number on the wheel at this turn from the front */
-    if (deg > 66 || deg < -66) { lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return; }   /* Ofir 22:35: fewer numbers, one each side */
+    if (deg > 66 || deg < -66) { lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return; }   /* Fewer numbers, one each side */
     lv_obj_remove_flag(l, LV_OBJ_FLAG_HIDDEN);
     float a = deg * 0.0174533f, c = cosf(a);
     lv_obj_set_width(l, 76); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_opa(l, (lv_opa_t)(255 * (0.12f + 0.88f * c * c)), 0);   /* Ofir 16:41: flat, only dimmer as it turns away */
-    /* Ofir 22:35: as his iOS switcher (ANY.network-iOS, Carousel3D.swift): each item turns on a drum about the upright
+    lv_obj_set_style_text_opa(l, (lv_opa_t)(255 * (0.12f + 0.88f * c * c)), 0);   /* Flat, only dimmer as it turns away */
+    /* As his iOS switcher (ANY.network-iOS, Carousel3D.swift): each item turns on a drum about the upright
        axis, so it narrows by the cosine of its turn, and the whole item also shrinks by 1 - turn/180 */
     float sh = 1.0f - fabsf(deg) / 180.0f;
     lv_obj_set_style_transform_pivot_x(l, 38, 0); lv_obj_set_style_transform_pivot_y(l, 16, 0);
@@ -3207,7 +3207,7 @@ static void odo_place(lv_obj_t *l, float deg, int cx, int cy) {   /* a number on
     lv_obj_set_style_transform_scale_y(l, (int32_t)(256 * sh), 0);
     lv_obj_align(l, LV_ALIGN_CENTER, cx + (int)lrintf(ODO_R * sinf(a)), cy);
 }
-static void odo_wheel(lv_obj_t *parent, int w, int h) {    /* Ofir 16:41: no wheel drawn, a flat background */
+static void odo_wheel(lv_obj_t *parent, int w, int h) {    /* No wheel drawn, a flat background */
     return;
     lv_obj_t *c = lv_obj_create(parent);                    /* rounded ends; the two halves meet with no seam */
     lv_obj_remove_style_all(c); lv_obj_set_size(c, w, h); lv_obj_center(c);
@@ -3278,7 +3278,7 @@ static void angle_turn(lv_event_t *e) {
         set_user_angle(turn_start + (int)(up / 18) * 5);
     } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) turn_mode = 0;
 }
-/* Rotation (Ofir, Dec 24): the same sideways numbers as the screensaver's seconds, nothing else on the screen. Slide
+/* Rotation: the same sideways numbers as the screensaver's seconds, nothing else on the screen. Slide
    left or right: 5 degrees for every 30 px, the straight angles pulling the last 10 degrees in. The slide is read on
    the glass, along "sideways" as the picture was when the finger came down, so the picture turning under the
    finger doesn't make it jump. Tap a side number to step to it. */
@@ -3303,7 +3303,7 @@ static bool rot_rim;
 static void rot_ev(lv_event_t *e) {
     lv_event_code_t code = lv_event_get_code(e);
     if (!lv_indev_active()) return;
-    if (code == LV_EVENT_PRESSED) {                         /* near the edge: turn the dial by its mark (Ofir 16:41) */
+    if (code == LV_EVENT_PRESSED) {                         /* near the edge: turn the dial by its mark */
         lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); int dx = p.x - LCD_R, dy = p.y - LCD_R;
         rot_rim = dx * dx + dy * dy > 120 * 120;
     }
@@ -3328,7 +3328,7 @@ static void rot_ev(lv_event_t *e) {
 }
 static void screen_angle(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    lv_obj_t *dial = lv_arc_create(s);                    /* the dial round the edge, as before (Ofir 16:41: "worked beautifully") */
+    lv_obj_t *dial = lv_arc_create(s);                    /* the dial round the edge, as before */
     lv_obj_set_size(dial, 320, 320); lv_obj_center(dial);
     lv_arc_set_rotation(dial, 135); lv_arc_set_bg_angles(dial, 0, 270); lv_arc_set_value(dial, 0);
     lv_obj_remove_style(dial, NULL, LV_PART_KNOB); lv_obj_remove_flag(dial, LV_OBJ_FLAG_CLICKABLE);
@@ -3366,12 +3366,12 @@ static int *const step_on[4] = { &set_dim_on, &set_sav_on, &set_off_on, &set_qr_
 static int *const step_s[4] = { &set_dim_s, &set_sav_s, &set_off_s, &set_qr_s };
 static const char *step_text(int i) {
     bool before = (i >= 1 && set_dim_on) || (i == 2 && set_sav_on);   /* "another" only after a step that is on */
-    if (i == 3) return "With a QR code, wait another";   /* Ofir 22:46 */
+    if (i == 3) return "With a QR code, wait another";  
     if (i == 0) return "Dim after";
     if (i == 1) return before ? "Screensaver after another" : "Screensaver after";
     return before ? "Off after another" : "Off after";
 }
-static int secs_floor = 0;                               /* Ofir 22:24, 22:46: no check marks; slide a step to 0 to turn it off */
+static int secs_floor = 0;                               /* No check marks; slide a step to 0 to turn it off */
 static int secs_step(int v, int d) {                     /* 1-second steps up to 10, 5-second steps to 20, then 10; hold to run */
     if (d > 0) v = v < 10 ? v + 1 : v < 20 ? (v / 5 + 1) * 5 : (v / 10 + 1) * 10;
     else v = v <= 10 ? v - 1 : v <= 20 ? (v - 1) / 5 * 5 : (v - 1) / 10 * 10;
@@ -3437,7 +3437,7 @@ static void dim_done(lv_event_t *e) {
     screen_set_saver(NULL);
 }
 static lv_obj_t *step_tick[4];
-static void step_box_paint(int i) {                         /* Ofir 16:44: just the check mark, on or off, no circle round it */
+static void step_box_paint(int i) {                         /* Just the check mark, on or off, no circle round it */
     bool on = *step_on[i];
     lv_obj_set_style_bg_opa(step_box[i], LV_OPA_TRANSP, 0);
     lv_obj_remove_flag(step_tick[i], LV_OBJ_FLAG_HIDDEN);
@@ -3469,7 +3469,7 @@ static void check_row(lv_obj_t *s, int i, int y) {
     lv_obj_set_style_text_font(step_tick[i], &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(step_tick[i], NAVY, 0);
     lv_obj_center(step_tick[i]);
     step_box_paint(i);
-    lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);   /* Ofir 22:46: always on; 0 is off */
+    lv_obj_add_flag(box, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);   /* Always on; 0 is off */
     lv_obj_t *l = step_lab[i] = lv_label_create(row);
     lv_label_set_text(l, step_text(i));
     lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);   /* the three lines the same size */
@@ -3499,7 +3499,7 @@ static void screen_dim(lv_event_t *e) {
     lv_obj_t *t = text(s, "Screensaver", &lv_font_montserrat_20, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 14);
     for (int i = 0; i < 3; i++) if (!*step_on[i]) *step_s[i] = 0;   /* a step that was off shows 0 */
-    dim_first = 0; dim_rows = 4;                         /* Ofir 16:44: the code screens' extra wait is the fourth row here */
+    dim_first = 0; dim_rows = 4;                         /* The code screens' extra wait is the fourth row here */
     for (int i = 0; i < 4; i++) check_row(s, i, 40 + 60 * i);
     chord(s, "Done", dim_done, LV_EVENT_CLICKED, false, 296);   /* the dome at the bottom */
     dim_paint();
@@ -3548,7 +3548,7 @@ static void load_from_card(lv_event_t *e) {
     if (w) confirm_seed(w, "From the SD card");
 }
 
-/* ---------------- Settings > Colours: the palette (Ofir, Dec 24) ----------------
+/* ---------------- Settings > Colours: the palette ----------------
    A palette is a list of pairs, a light colour and its dark ink, the first pair the base: the screens take its
    dark colour and the main buttons its light one. The same shape as the app's PASTELS. Pick one of a few
    well-known palettes, make one from a colour, or set each colour yourself, and add or take away colours. */
@@ -3589,7 +3589,7 @@ static void pal_dots(lv_obj_t *s, int y) {                /* the whole palette i
 }
 static void screen_palettes(lv_event_t *e);
 static int pal_chosen = -1;
-static void pal_pick(lv_event_t *e) {                       /* Ofir, Dec 24: put it on and stay here, to try the next one */
+static void pal_pick(lv_event_t *e) {                       /* Put it on and stay here, to try the next one */
     pal_chosen = menu_arg;
     const palette_t *p = &PRESETS[menu_arg];
     pal_n = p->n; memcpy(pal_c, p->c, sizeof pal_c); pal_save();
@@ -3648,7 +3648,7 @@ static lv_obj_t *small_round(lv_obj_t *s, const char *t, lv_event_cb_t cb, intpt
     lv_obj_center(l);
     return b;
 }
-/* Ofir 22:51: "we should almost always be able to get back": a small Back at the upper left, where a screen has none */
+/*A small Back at the upper left, where a screen has none */
 static lv_obj_t *add_back(lv_obj_t *s, lv_event_cb_t cb) {
     lv_obj_t *b = small_round(s, LV_SYMBOL_LEFT, cb, 0, 76, 72, 22);
     lv_obj_set_style_bg_color(b, NAVY, 0); lv_obj_set_style_border_width(b, 2, 0); lv_obj_set_style_border_color(b, LIGHT, 0);
@@ -3690,12 +3690,12 @@ static void screen_my_colours(lv_event_t *e) {
 static void screen_colours(lv_event_t *e) {
     static const menu_item it[] = { { "Palettes", screen_palettes, 0 }, { "Make one", screen_make_pal, 0 }, { "My colors", screen_my_colours, 0 }, { "Back", settings_back, 0 } };
     lv_obj_t *s = new_screen();
-    marble_menu(s, NULL, it, 4, NULL);   /* Ofir 22:33: no title, no line */
+    marble_menu(s, NULL, it, 4, NULL);   /* No title, no line */
     pal_dots(s, 90);
     show(s);
 }
 
-/* ---------------- Settings > Game: marbles in a bowl (Ofir, Dec 24) ----------------
+/* ---------------- Settings > Game: marbles in a bowl ----------------
    The round screen is a bowl of marbles in the palette's colours, falling at real gravity (1 g at this screen's
    7.9 px a millimetre). Drag a finger through them to push them; flick to throw them. Tap empty space for a new
    marble there, tap a marble to take it away. The small round X at the top goes back to Settings. */
@@ -3708,7 +3708,7 @@ static void gm_gone(lv_event_t *e) { if (lv_event_get_target(e) == gm_scr) { gm_
 static void gm_remove(int i);
 static void gm_add(float x, float y) {
     if (!gm_scr) return;
-    if (gm_n >= GM_MAX) gm_remove(0);                       /* Ofir 23:57: always room for one more; the oldest goes */
+    if (gm_n >= GM_MAX) gm_remove(0);                       /* Always room for one more; the oldest goes */
     static const uint8_t rs[6] = { 18, 24, 30, 22, 34, 16 };
     gm_ball *b = &gm[gm_n];
     b->r = rs[gm_n % 6]; b->x = x; b->y = y; b->vx = 0; b->vy = 0;
@@ -3793,7 +3793,7 @@ static void screen_game(lv_event_t *e) {
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, gm_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     for (int k = 0; k < 12; k++) { gm_add(LCD_R - 80 + (k * 47) % 160, -40.0f - k * 30); gm[k].vx = (float)((k * 53) % 7 - 3) * 120; }
-    /* Ofir 23:56: no words and no close button; a long press anywhere leaves. A short note says so, then fades. */
+    /* No words and no close button; a long press anywhere leaves. A short note says so, then fades. */
     lv_obj_add_event_cb(s, game_close, LV_EVENT_LONG_PRESSED, NULL);
     lv_obj_t *h = text(s, "Long press to leave", &lv_font_montserrat_16, 220);
     lv_obj_set_style_text_color(h, LIGHT, 0); lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 60);
@@ -3802,7 +3802,7 @@ static void screen_game(lv_event_t *e) {
     gm_timer = lv_timer_create(gm_tick, 16, NULL);
     show(s);
 }
-/* ---------------- Sing: the microphone game (Ofir 02:05) ----------------
+/* ---------------- Sing: the microphone game ----------------
    Hum or sing to fly your marble: a higher note lifts it, a lower one lets it down, and with no sound it sinks.
    Gates slide in from the right; float through their gaps. Each gap passed is a point; touching a gate starts the
    count again. The little marbles behind are blown about by how loud you are. The note range follows your voice:
@@ -3910,7 +3910,7 @@ static void screen_sing(lv_event_t *e) {
     show(s);
 }
 static void screen_wheel(lv_event_t *e);
-/* Settings, as marbles (Ofir, Dec 24): six at most on a screen, so the settings come in groups. */
+/* Settings, as marbles: six at most on a screen, so the settings come in groups. */
 static lv_obj_t *ss_btn[2];
 /* A picker's choice, the iOS-camera way (styles.js picker): the chosen one in a grey circle with white writing,
    the others plain, in the screen's writing a little faded */
@@ -3969,7 +3969,7 @@ static void screen_sleep_snd(lv_event_t *e) {             /* app v1.0.367: on or
 /* Settings > Screensaver (app v1.1.375): a marble for each step, showing its time. A tap moves it to its next step
    and it stays where it is: 1 to 10 seconds one at a time, then 15 and 20, then every 10 seconds to 2 minutes, then
    Off, then 1 again. Each counts from the step before. Fall asleep off: he stays awake. With a code is the puck's
-   own: how much longer a screen with a QR code waits (Ofir 16:44). */
+   own: how much longer a screen with a QR code waits. */
 static char sv_lab[4][32];
 static int sv_get(int i) { return i == 0 ? (set_dim_on ? set_sleep_s : 0) : i == 1 ? set_dim_s : i == 2 ? (set_off_on ? set_off_s : 0) : set_qr_s; }
 static void sv_text(int i) {
@@ -4024,14 +4024,14 @@ static void screen_set_seed(lv_event_t *e) {
 }
 static void screen_set_extras(lv_event_t *e);
 static void home_logo(lv_obj_t *s, int cx, int cy, float k);
-static void screen_about(lv_event_t *e) {                   /* Ofir 22:44: the version, under Extras > About */
+static void screen_about(lv_event_t *e) {                   /* The version, under Extras > About */
     lv_obj_t *s = new_screen();
     home_logo(s, LCD_R, 60, 0);
     lv_obj_t *t = text(s, "puck", &lv_font_montserrat_28, 240); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 92);
     lv_obj_t *v = text(s, "Version " PUCK_VERSION, &lv_font_montserrat_20, 260); lv_obj_align(v, LV_ALIGN_TOP_MID, 0, 132);
     lv_obj_t *d = text(s, PUCK_BUILD[0] ? "Development build, with software updates over Wi-Fi" : "Final build, no Wi-Fi", &lv_font_montserrat_16, 250);
     lv_obj_set_style_text_color(d, SOFT, 0); lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 166);
-    /* Ofir 03:37: no GitHub address on any screen for now */
+    /* No GitHub address on any screen for now */
     chord(s, "Back", screen_set_extras, LV_EVENT_CLICKED, true, 296);
     show(s);
 }
@@ -4045,7 +4045,7 @@ static const menu_item set_items[] = {
     { "Screensaver", screen_set_saver, 0 },   /* app v1.0.367: the timings and the sleeping sounds */
     { "Colors", screen_colours, 0 },
     { "Sound", screen_set_sound, 0 },
-    { "Security", screen_set_seed, 0 },   /* Ofir 22:44 */
+    { "Security", screen_set_seed, 0 },  
 #if CONFIG_PUCK_DEV_UPDATE
     { "Update software", screen_update, 0 },
 #endif
@@ -4084,7 +4084,7 @@ static void screen_qr_wait(lv_event_t *e) {             /* screens with a code w
     dim_paint();
     show(s);
 }
-/* Letters: the iOS camera-zoom style picker (Ofir 22:16): the chosen one in a gray circle, the other a plain word */
+/* Letters: the iOS camera-zoom style picker: the chosen one in a gray circle, the other a plain word */
 static lv_obj_t *caps_btn[2];
 static void caps_paint(void) {
     for (int i = 0; i < 2; i++) {
@@ -4253,7 +4253,7 @@ static void screen_wipe(lv_event_t *e) {
 
 static void screen_settings(lv_event_t *e) {
     lv_obj_t *s = new_screen();
-    marble_menu(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]), NULL);   /* Ofir 22:44: the version is in Extras > About */
+    marble_menu(s, "SETTINGS", set_items, (int)(sizeof set_items / sizeof set_items[0]), NULL);   /* The version is in Extras > About */
     lv_obj_add_event_cb(s, settings_swipe, LV_EVENT_GESTURE, NULL);  /* swipe right for Home */
     show(s);
 }
@@ -4273,7 +4273,7 @@ typedef struct {
     void (*done)(void);
 } mark_t;
 static mark_t mk;
-/* The screensaver (Ofir, Dec 24): every few seconds a ball gets a sudden kick and flies up hard, nearly to the
+/* The screensaver: every few seconds a ball gets a sudden kick and flies up hard, nearly to the
    top, then slowly settles back. Two more balls in the palette's colours bounce with it and off each other. */
 #define SV_N 2
 static lv_obj_t *sv_o[SV_N]; static float sv_x[SV_N], sv_y[SV_N], sv_vx[SV_N], sv_vy[SV_N], sv_kick[SV_N + 1], mk_base;
@@ -4290,7 +4290,7 @@ static float mk_radius(float ms) {
 /* The ball's size. Style 0: always 26. Style 1: once it is inside the ring it swells to 60 and back, again and
    again. Style 2: it grows with the ring, up to the size of a round button (120), and in the screensaver it
    swells and shrinks slowly between 26 and 120. */
-static int mk_style = 1;                           /* Ofir, Dec 24: the ball grows and shrinks (style 1) */
+static int mk_style = 1;                           /* The ball grows and shrinks (style 1) */
 static float mk_ball(float ms) {
     float t = (ms - MK_GROW) / 1000.0f;
     if (mk_style == 0 || t <= 0) return BALL;
@@ -4394,7 +4394,7 @@ static void mk_tick(lv_timer_t *t) {
     }
     float name = mk_ease((ms - 900) / 400.0f) * (1 - mk_ease((ms - MK_GROW) / 250.0f));
     lv_obj_set_style_opa(mk.name, (lv_opa_t)(255 * name), 0);
-    if (!mk.loop && mk.r >= LCD_R - 8 && mk.done == screen_home) {   /* Ofir 23:52: the ring is the screen's edge now: on into Home */
+    if (!mk.loop && mk.r >= LCD_R - 8 && mk.done == screen_home) {   /* The ring is the screen's edge now: on into Home */
         mm_hand.n = 1 + SV_N;
         mm_hand.x[0] = mk.x; mm_hand.y[0] = mk.y; mm_hand.vx[0] = mk.vx; mm_hand.vy[0] = mk.vy; mm_hand.r[0] = mk_ball(ms) / 2;
         for (int k = 0; k < SV_N; k++) { bool out = sv_o[k] && !lv_obj_has_flag(sv_o[k], LV_OBJ_FLAG_HIDDEN);
@@ -4422,7 +4422,7 @@ static void mk_make(lv_obj_t *parent, bool loop, void (*done)(void)) {
     lv_obj_set_size(mk.ball, BALL, BALL); lv_obj_set_style_radius(mk.ball, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(mk.ball, LIGHT, 0); lv_obj_set_style_border_width(mk.ball, 0, 0); lv_obj_set_style_pad_all(mk.ball, 0, 0);
     lv_obj_remove_flag(mk.ball, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    mk.name = text(parent, "", &lv_font_montserrat_28, 200);   /* Ofir 16:46: the mark alone, no word (the name is not final) */
+    mk.name = text(parent, "", &lv_font_montserrat_28, 200);   /* The mark alone, no word (the name is not final) */
     lv_obj_set_style_text_letter_space(mk.name, 4, 0); lv_obj_set_style_text_color(mk.name, LIGHT, 0);
     lv_obj_align(mk.name, LV_ALIGN_CENTER, 2, 0);
     for (int k = 0; k < SV_N; k++) {
@@ -4473,7 +4473,7 @@ static void flow_show_watch(lv_event_t *e) {
     static char vk[1200];
     if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
     qr_done = flow_ready;
-    screen_qr("In the cards app, tap Scan watch key", vk, NULL);   /* Ofir 17:00: a phone camera can't use it */
+    screen_qr("In the cards app, tap Scan watch key", vk, NULL);   /* A phone camera can't use it */
 }
 static void flow_watch_ask(void) {
     lv_obj_t *s = step_screen("ON THE PHONE", "Watch key", "Does the cards app on your phone have this watch key yet?");
@@ -4487,7 +4487,7 @@ static void flow_ready(lv_event_t *e) {
     if (seed_once) pill(s, "Wipe the puck", flow_wipe_ask, LV_EVENT_CLICKED);
     else pill(s, "Home", done_cb, LV_EVENT_CLICKED);
     chord(s, "Listen", listen_pay, LV_EVENT_CLICKED, false, ACT_TOP);
-    add_back(s, done_cb);                                   /* Ofir 22:44: a way back, to Home */
+    add_back(s, done_cb);                                   /* A way back, to Home */
     show(s);
 }
 static void flow_empty(void) {
@@ -4534,7 +4534,7 @@ static void screen_create(lv_event_t *e) {                /* Create a wallet: wh
     show(s);
 }
 static void screen_create_puck(lv_event_t *e) {
-    static const menu_item it[] = { { "Any text", screen_any_text, 0 }, { "Spin a seed", screen_spin, 0 }, { "Mnemonic phrase", screen_new, 0 }, { "Back", screen_create, 0 } };   /* Ofir 16:54 names; any text first */
+    static const menu_item it[] = { { "Any text", screen_any_text, 0 }, { "Spin a seed", screen_spin, 0 }, { "Mnemonic phrase", screen_new, 0 }, { "Back", screen_create, 0 } };   /* any text first */
     lv_obj_t *s = new_screen();
     marble_menu(s, "ON THIS PUCK", it, 4, "How should it be made? You write it on paper");
     show(s);
@@ -4547,7 +4547,7 @@ static void screen_create_phone(lv_event_t *e) {
 }
 static void screen_have(lv_event_t *e) {                  /* I have a wallet: bring its seed */
     static menu_item it[5]; int n = 0;
-    it[n++] = (menu_item){ "Type my text", screen_free_text, 1 };     /* any text or poem: the most used way (Ofir 16:54) */
+    it[n++] = (menu_item){ "Type my text", screen_free_text, 1 };     /* any text or poem: the most used way */
     it[n++] = (menu_item){ "Type my words", screen_type_count, 0 };   /* a 12 to 24 word mnemonic phrase */
     it[n++] = (menu_item){ "Seed by sound", listen_seed, 0 };
     if (sd_ok() && seed_file_exists()) it[n++] = (menu_item){ "Load from SD", load_from_card, 0 };
@@ -4558,7 +4558,7 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
 }
 /* The puck's mark: the start-up ring with its ball on top, in the same proportions (ring 70 px to the middle of a
    10 px line, ball 26 across), drawn at any size. */
-/* Ofir 00:45, 01:24 and 01:35: the mark is two eyes at the top. While a finger is on the screen, dragging a marble
+/* The mark is two eyes at the top. While a finger is on the screen, dragging a marble
    or anywhere else, both pupils look at it; otherwise now and then they glide to a new spot, and once in a while the
    eyes blink. A blink is a lid that slides down and up over the eye, so the eye stays a true circle. */
 static lv_obj_t *eye_w[2], *eye_p[2], *eye_l[2]; static lv_timer_t *eye_timer; static uint32_t eye_next;
@@ -4566,7 +4566,7 @@ static float eye_x[2], eye_y[2], eye_tx, eye_ty;          /* pupil offsets from 
 #define EYE_R 15
 #define EYE_PR 7
 static void eye_lid(void *o, int32_t v) { lv_obj_set_height(o, v); }
-/* Ofir 02:04: the eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
+/* The eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
    quickly on the waking touch */
 static int sleep_stage; static float eye_sleep; static bool eyes_asleep;   /* eyes_asleep: set by sleep_check */
 static void eye_tick(lv_timer_t *t) {
@@ -4645,14 +4645,14 @@ static void screen_home(void) {
         home_items[home_n++] = (menu_item){ "Watch key", watch_key, 0 };
         home_items[home_n++] = (menu_item){ "Addresses", screen_addresses, 0 };
         if (seed_once) home_items[home_n++] = (menu_item){ "Wipe the puck", flow_wipe_ask, 0 };
-    } else {                                              /* the first question: create a wallet, or bring the one you have (Ofir, Dec 24) */
+    } else {                                              /* the first question: create a wallet, or bring the one you have */
         home_items[home_n++] = (menu_item){ "Create a wallet", screen_create, 0 };
         home_items[home_n++] = (menu_item){ "I have a wallet", screen_have, 0 };
     }
-    home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };   /* Update software lives in Settings (Ofir, Dec 24) */
-    (void)b;                                                /* Ofir 16:45: no question, version, dev or Wi-Fi line; the version is in Settings > Update software */
+    home_items[home_n++] = (menu_item){ "Settings", screen_settings, 0 };   /* Update software lives in Settings */
+    (void)b;                                                /* No question, version, dev or Wi-Fi line; the version is in Settings > Update software */
     marble_menu(s, NULL, home_items, home_n, NULL);
-    home_logo(s, LCD_R, 40, 0.36f);                         /* the mark: two eyes (Ofir 00:45) */
+    home_logo(s, LCD_R, 40, 0.36f);                         /* the mark: two eyes */
     lv_obj_add_event_cb(s, home_swipe, LV_EVENT_GESTURE, NULL);     /* Settings is the screen to the right, like a watch's tiles */
     show(s);
 }
@@ -4860,7 +4860,7 @@ static void wave_tick(lv_timer_t *t) {
     for (int i = 0; i < WAVE_POINTS; i++) lv_chart_set_value_by_id(wave, wave_series, i, pts[i]);
     lv_chart_refresh(wave);
 }
-/* The two microphones, like the iOS camera's zoom picker (Ofir 22:16): no frame. The one not chosen is just its
+/* The two microphones, like the iOS camera's zoom picker: no frame. The one not chosen is just its
    number; the chosen one has a gray circle round it. Tap the other, or swipe, and the circle moves to it. This is
    the puck's way for small either-or choices. */
 static void mic_size_cb(void *o, int32_t v) { lv_obj_set_size(o, v, v); lv_obj_align(o, LV_ALIGN_CENTER, lv_obj_get_style_x(o, 0), 0); }
@@ -4918,7 +4918,7 @@ static void screen_mic_setup(void) {
     lv_obj_set_style_size(wave, 0, 0, LV_PART_INDICATOR);          /* a line, no dots */
     wave_series = lv_chart_add_series(wave, LIGHT, LV_CHART_AXIS_PRIMARY_Y);
     lv_chart_set_all_value(wave, wave_series, 0);
-    lv_obj_t *pill = lv_obj_create(s);                       /* an invisible strip to swipe on: no frame (Ofir 22:16) */
+    lv_obj_t *pill = lv_obj_create(s);                       /* an invisible strip to swipe on: no frame */
     lv_obj_remove_style_all(pill);
     lv_obj_set_size(pill, 150, 70); lv_obj_align(pill, LV_ALIGN_CENTER, 0, 10);
     lv_obj_add_flag(pill, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(pill, LV_OBJ_FLAG_SCROLLABLE);
@@ -5017,11 +5017,11 @@ static void sleep_check(void) {
         if (saver && !saver_timer) saver_timer = lv_timer_create(saver_hide, 1000, NULL);
         sleep_stage = 0; eyes_asleep = false; return;
     }
-    /* Ofir 01:56: a finger held still on the screen counts as using it, so the screensaver never starts under it */
+    /* A finger held still on the screen counts as using it, so the screensaver never starts under it */
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
     uint32_t idle = lv_display_get_inactive_time(NULL), t = keep_awake ? (uint32_t)set_qr_s * 1000 : 0, at[3];   /* a code on the screen: the extra wait first */
-    /* v1.0.358 (Ofir 03:16, as in the app): the eyes fall asleep first, after sleep_s; dimming counts from then */
+    /* v1.0.358: the eyes fall asleep first, after sleep_s; dimming counts from then */
     eyes_asleep = set_dim_on && idle > t + (uint32_t)set_sleep_s * 1000;
     if (set_dim_on) t += (uint32_t)set_sleep_s * 1000;
     for (int i = 0; i < 3; i++) { if (i == 0 ? dim_step : *step_on[i]) { t += (uint32_t)*step_s[i] * 1000; at[i] = t; } else at[i] = UINT32_MAX; }

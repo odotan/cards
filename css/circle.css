@@ -1,5 +1,5 @@
-/* v1.0.318 (Ofir): the app in the puck's circle style, drawn by js/circle.js over the cards page */
-/* behind the circle, and past its ends when the page is pulled: the plain base light color of the palette that is on, with no sheen (Ofir 2026-12-26 09:17) */
+/* v1.0.318: the app in the puck's circle style, drawn by js/circle.js over the cards page */
+/* behind the circle, and past its ends when the page is pulled: the plain base light color of the palette that is on, with no sheen */
 html.cz_on, html.cz_on body { background: var(--cz_back, #C8D3EA) !important; }
 #cz_app { position: fixed; inset: 0; z-index: 800; background: #C8D3EA; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-family: Inter, -apple-system, system-ui, sans-serif; }
 #cz_app.cz_off { display: none; }
@@ -9,7 +9,7 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 .cz_hit { position: absolute; border: 0; border-radius: 50%; background: transparent; color: transparent; font-size: 1px; overflow: hidden; pointer-events: none; }
 .cz_word { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; pointer-events: none; }  /* a poem word, for a keyboard or a screen reader; the word is underlined on the circle */
 .cz_hit:focus-visible { outline: 3px solid #C8D3EA; outline-offset: 3px; }
-/* v1.1.403 (Ofir 09:38): what you type stands straight on the circle, with nothing round it (shared/styles.js text_input) */
+/* v1.1.403: what you type stands straight on the circle, with nothing round it (shared/styles.js text_input) */
 .cz_field { position: absolute; z-index: 2; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; resize: none; overflow: hidden; text-align: center; -webkit-user-select: text; user-select: text; }
 .cz_field::placeholder { color: inherit; opacity: var(--hint, .55); }
 .cz_field:disabled { opacity: .8; -webkit-text-fill-color: currentColor; }
@@ -21,7 +21,7 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_below { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; }
 #cz_below[hidden] { display: none; }
 #cz_below button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--cz_ink, #1C2840); font: 500 13px Inter, -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-/* v1.1.397 (Ofir 08:04): the way back to the circle from the cards is the bottom arc too, never a small circle: the top of a
+/* v1.1.397: the way back to the circle from the cards is the bottom arc too, never a small circle: the top of a
    big circle at the bottom of the window, in the base dark colour, with a left arrow in the middle of the part you see */
 #cz_return { position: fixed; left: 50%; width: calc(2 * var(--arc-r)); height: calc(2 * var(--arc-r)); bottom: calc(var(--arc-h) + env(safe-area-inset-bottom) - 2 * var(--arc-r)); transform: translateX(-50%); z-index: 700; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; box-shadow: 0 -2px 14px #0a101e66; cursor: pointer; padding: 0; }
 #cz_return span { position: absolute; left: 50%; top: calc(var(--arc-h) / 2); transform: translate(-50%, -50%); }
@@ -29,7 +29,7 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 #cz_return[hidden] { display: none; }
 @media print { #cz_app, #cz_return { display: none !important; } }
 
-/* v1.0.354 (Ofir 03:07): the camera inside the circle, a round window; the same camera parts as the old scan sheet */
+/* v1.0.354: the camera inside the circle, a round window; the same camera parts as the old scan sheet */
 #cz_cam { position: absolute; z-index: 3; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #C8D3EA55; }
 #cz_cam[hidden] { display: none; }
 #cz_cam .w_err { font-size: 14px; font-weight: 600; color: #E5484D; filter: brightness(1.1); }
@@ -66,13 +66,13 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 
 /* v1.0.363: the version in the bottom right corner, inside the safe area, readable on any colour */
 #cz_ver { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; pointer-events: none; font: 600 12px/1 Inter, -apple-system, system-ui, sans-serif; color: #1C2840; background: #C8D3EA; border: 1px solid #1C284033; border-radius: 9px; padding: 4px 7px; letter-spacing: .02em; }
-/* v1.1.377 (Ofir 03:55): the scan window is only the round camera view: no square, no text, no buttons over it.
+/* v1.1.377: the scan window is only the round camera view: no square, no text, no buttons over it.
    The outline still lights up round a code when it is found. */
 #cz_cam .w_aim, #cz_cam .w_small, #cz_cam .w_err, #cz_cam .w_steps { display: none !important; }
-/* v1.1.378 (Ofir 03:57): the lens picker (no frame, as on iOS) and the camera swap sit together near the bottom of the round
+/* v1.1.378: the lens picker (no frame, as on iOS) and the camera swap sit together near the bottom of the round
    window, inside its curve */
 #cz_cam .w_cams { bottom: 24%; }
-/* v1.1.382-383 (Ofir 04:08-04:09): only the front/back camera button, at the bottom middle; the scanner picks the lens */
+/* v1.1.382-383: only the front/back camera button, at the bottom middle; the scanner picks the lens */
 #cz_cam .w_flip { right: auto; left: 50%; transform: translateX(-50%); bottom: 10%; width: 40px; height: 40px; }
 /* Size on screen: the slider for how big the round screen shows, in the window's own place (js/circle.js makeSizer; shared/styles.js sizer) */
 #cz_size { position: absolute; z-index: 6; touch-action: none; cursor: pointer; }

@@ -36,7 +36,7 @@ window.SHOW = (FACE, on, setOn) => {
   const away = H => { H.at = null; H.curl.to = .2; H.point.to = 0; H.r.to = 0; }, grab = H => { const [hx, hy] = [H.x.x, H.y.x]; hat.off = [hat.x - hx, hat.y - hy, hat.r - H.r.x]; hat.by = H; hat.is = 'hand'; };
   const wear = () => { hat.is = 'head'; hat.by = null; hat.v = { x: 0, y: 40, r: 0 }; };
 
-  // two new faces (Ofir 04:51), to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
+  // two new faces, to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
   const NEW = { angry: { bl: .22, br: .22, tilt: -.95, pr: .36, mw: .6, mc: -.75, mo: 0 }, surprise: { bl: .95, br: .95, tilt: .1, pr: .32, mw: .34, mc: 0, mo: .46 } };
 
   /* ---- the bits ---- */

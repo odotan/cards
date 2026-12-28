@@ -1,4 +1,4 @@
-/* round.js: the avatar maker on a round screen (task 27, Ofir 2026-12-28 00:18: swiping up and down changes which part, swiping left and right changes the part itself, like the QR on the addresses).
+/* round.js: the avatar maker on a round screen (task 27, swiping up and down changes which part, swiping left and right changes the part itself, like the QR on the addresses).
    The words at the bottom say what sideways is for: its style, its size, its color. The first stop is somebody new at every swipe, the last is what he does. Hold him and he hangs from the finger.
    AVATAR_SCREEN is the screen itself, with no canvas and no page: the app paints it and hands it the finger (port/README.md). Points are from its middle, 180 is its radius.
    AVATAR_ROUND below puts it on a canvas of its own. */

@@ -1,7 +1,7 @@
-/* v1.1.405 (Ofir 2026-12-25 09:38): change a word of the poem inside the circle. Hold a word where it stands; the carousel turns
+/* v1.1.405: change a word of the poem inside the circle. Hold a word where it stands; the carousel turns
    up and down through the words that fit there, as on the puck, and the line above shows how it reads. Type my own puts a
    word of yours there. No text field with a frame, and the poem itself is never a text box.
-   v1.1.445 (Ofir 2026-12-26): a tap changes the word in place, at random, and a finger that moves up or down on it rolls it there (swap, below).
+   v1.1.445: a tap changes the word in place, at random, and a finger that moves up or down on it rolls it there (swap, below).
    js/circle.js calls window.CIRCLE_POEM(api) once and takes these screens in with its own. Which words fit, the "a" or "an"
    before one, and the seed are worked out by the page as before (js/page.js APP_POEM). Sizes: shared/styles.js carousel. */
 window.CIRCLE_POEM = function (api) {

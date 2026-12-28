@@ -1,4 +1,4 @@
-# Up and down at a much shallower angle (Ofir 2026-12-26 16:46); and wider (16:46); left and right stay. Drawn at three times the size, so lines are smooth
+# Up and down at a much shallower angle; and wider; left and right stay. Drawn at three times the size, so lines are smooth
 import importlib.util,math
 def mod(n,f):
     s=importlib.util.spec_from_file_location(n,f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m

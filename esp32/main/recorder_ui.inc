@@ -1,10 +1,10 @@
-/* recorder_ui.inc - the voice recorder's screens, a part of ui.c. Extras > Voice recorder (Ofir 2026-12-26 10:02, 19:24). What it says is shared/menu.js recorder, where things stand is
+/* recorder_ui.inc - the voice recorder's screens, a part of ui.c. Extras > Voice recorder. What it says is shared/menu.js recorder, where things stand is
    shared/styles.js recorder; recorder.c has the sound, recfile.c the files.
      Voice recorder   Record, and Recordings at the edge
      Recording        the whole glass dark red, a dot that beats, the time, the live wave, Stop. Any way out of it stops it and keeps what there is; nothing but the press on Record starts it
-     Recordings       the eight newest as circles, the longer the bigger, and Older at the edge (10:18: "let's just use the same interface concept for everything")
+     Recordings       the eight newest as circles, the longer the bigger, and Older at the edge
      Today, 10:28     one of them: its wave, where a finger goes to a place in it, Play, and Delete at the side, which asks first
-   The clock isn't sure of the time after the power was off (clock.h), so a recording then asks for it, once, and goes on meanwhile (10:21: "you pop up an optional message to set the time") */
+   The clock isn't sure of the time after the power was off (clock.h), so a recording then asks for it, once, and goes on meanwhile */
 enum { LOOK_GLACIER, LOOK_BURGUNDY, LOOK_LAVENDER = 3 };    /* places in the shared order of colours */
 static void rec_pair(int place, bool inv, uint32_t to[2]) { const uint32_t *c = mm_place(place); to[0] = c[inv ^ set_light]; to[1] = c[!inv ^ set_light]; }
 static void rec_page_pair(int place, bool inv) { uint32_t c[2]; rec_pair(place, inv, c); scr_bg = c[0]; scr_ink = c[1]; }

@@ -1,4 +1,4 @@
-# The poem screen in violet and its inverse (Ofir 2026-12-26 16:33: "let's use 5 violet and its inverse")
+# The poem screen in violet and its inverse
 import importlib.util,os
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image as I

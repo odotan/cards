@@ -1,4 +1,4 @@
-/* circle-hidden.js: the hidden wallet and the passphrase inside the circle (Ofir 2026-12-25 12:19). They were pop-ups of the
+/* circle-hidden.js: the hidden wallet and the passphrase inside the circle. They were pop-ups of the
    Classic view only; what they do is js/wallet-ui.js hidden and pass, the same for both.
    Plain script, no library. js/circle.js calls window.CIRCLE_HIDDEN(api) once and adds these screens to its own. */
 window.CIRCLE_HIDDEN = api => {
@@ -36,14 +36,14 @@ window.CIRCLE_HIDDEN = api => {
       fields: [field(at.busy)],
       balls: at.busy ? [{ label: 'Stop', r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
         : [{ label: 'Another random order', r: 47, c: 3, from: -.6, act: () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); } }, { label: 'Type my own', r: 43, c: 4, from: .6, types: true, act: () => api.focus(true) }, { label: 'Generate a hidden wallet', r: 60, c: 0, from: 0, act: generate }] }),
-    // the steps after a poem was found, on their way to the open wallet, which is the end (Ofir 2026-12-26 10:04)
+    // the steps after a poem was found, on their way to the open wallet, which is the end
     hidpoem: () => ({ ...api.poem(), title: 'WRITE DOWN THE POEM', foot: 'Your order fits this poem as it is, so don\u2019t change a word. Next comes the order, for a paper of its own.', backAct: () => api.go('hidleave'), balls: [
       { label: 'Next, the order', r: PM.use_r, c: 0, from: .6, go: 'hidkeep' }, api.copyWords(api.txt)] }),
     hidkeep: () => ({ zoom: 1.6, title: 'WRITE DOWN THE ORDER', sub: 'On its own paper, kept apart from the poem. ' + KEEP, paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
       { label: 'Open the wallet', r: 58, c: 0, go: 'wallet' }] }),
     hidleave: () => ({ zoom: 1.35, title: 'LEAVE THIS WALLET?', mood: 'care', sub: 'It is lost unless both the poem and the order are written down.', balls: [
       { label: 'Leave it', r: 64, c: 1, act: () => { api.clear(); api.home(); } }] }),
-    // one that somebody already has: the poem, then the order (Ofir 2026-12-26 10:03: "It should appear in I have a wallet, right?")
+    // one that somebody already has: the poem, then the order
     hidtype: () => ({ zoom: 2, title: 'THE POEM', sub: 'The poem of the hidden wallet, or its words, as written on the paper', editor: true, text: at.phrase, balls: [
       { label: 'Next, the order', r: 58, c: 0, act: () => { const v = api.typed().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', 'Next, the order'); } } }] }),
     hidopen: () => ({ zoom: 1.6, title: 'THE ORDER', sub: 'The numbers from the other paper, 12 to 24 of them', focus: true, paint: under, fields: [field(false)], balls: [

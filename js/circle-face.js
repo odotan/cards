@@ -1,4 +1,4 @@
-/* circle-face.js: his face (Ofir 2026-12-25 11:49, 11:50, 12:19): two eyes, and the eyebrows, eyelashes, nose and mouth that
+/* circle-face.js: his face: two eyes, and the eyebrows, eyelashes, nose and mouth that
    Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
    bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
    Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
@@ -8,7 +8,7 @@ window.CIRCLE_FACE = api => {
   // lid and lidR: how far the left and right eye are shut; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
   const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, SELF = F.self, by = { at: -1, t: 0, ms: 0 }, mood = n => ({ ...REST, ...(!MOODS[n] && by.at >= 0 ? SELF.faces[by.at][1] : {}), ...(MOODS[n] || {}) });
-  // With a mouth he now and then smiles, and now and then frowns, by himself (Ofir 2026-12-26 05:15); can: he has one, is awake and has no other mood; dt: s
+  // With a mouth he now and then smiles, and now and then frowns, by himself; can: he has one, is awake and has no other mood; dt: s
   const some = q => q[0] + Math.random() * (q[1] - q[0]);
   function self(dt, can) {
     if (!can || !has().mouth) { by.at = -1; by.ms = 0; return; } by.t += dt * 1000; if (by.ms && by.t < by.ms) return;
@@ -25,11 +25,11 @@ window.CIRCLE_FACE = api => {
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that all of him fits. worn: he wears his things here, on the Face page, where he has more room
   function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b)); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
-  /* His eyes are never flipped (Ofir 2026-12-26 09:22: "the pupils are white and the white is black"): the light one of the page's two colours is the ball, the dark one
+  /* His eyes are never flipped: the light one of the page's two colours is the ball, the dark one
      the pupil. On a light page the ball is a lighter tint of the page, never white, with a line round it in the ink that stops where the lid is */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
   const balls = new Map(), ball = page => { let b = balls.get(page); if (!b) { const v = parseInt(page.slice(1), 16), c = [v >> 16, v >> 8 & 255, v & 255], t = window.CIRCLE_DOME.tone(c, true); if (balls.size > 60) balls.clear(); balls.set(page, b = '#' + c.map((q, i) => Math.round(mx(q, t[i], F.on_light.tint)).toString(16).padStart(2, '0')).join('')); } return b; };
-  /* His lashes, as Ofir picked them (2026-12-26 06:49: "eyelashes B", "make them shorter"; 07:08: "short, open, and short, closed"). A lash is a round brush along a
+  /* His lashes, as asked. A lash is a round brush along a
      curve, in radii of an eye (shared/styles.js face.lash). It grows from the lid's edge, so it goes down with it */
   const curve = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, v = 1 - t; return [0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t); });
   function lashes(x, at, e, u, shut, lidY, grow) { const LASH = F.lash;   // grow: how much of them is out; at(u, v): a point from the eye's middle; u: which side is outward; shut: 0 to 1; lidY(q): the lid's edge
@@ -40,9 +40,9 @@ window.CIRCLE_FACE = api => {
       const line = curve([m, a, [a[0] + d[0] * .05 + (down ? .15 : .3) * l, a[1] + d[1] * .05 - (down ? 0 : .25) * l]], 36);
       x.beginPath(); line.forEach((p, j) => { const [X, Y] = at(u * p[0], p[1]), r = mx(LASH.r[0], LASH.r[1], j / 36) * e; x.moveTo(X + r, Y); x.arc(X, Y, r, 0, TAU); }); x.fill(); });
   }
-  /* His mouth, one for every place that has it: his face, his words as the guide, and the smile at the bottom of Home (Ofir 2026-12-27 01:48). cx, cy: its middle; e: an eye's radius;
-     w: its line. Open, it is a line round the page's own colour, with a corner at either end (Ofir 04:56) */
-  // His smile, one line with round ends, wherever he has it (Ofir 2026-12-27 05:02): x, y its lowest point, w half as wide, s how deep, o how far open, line how thick
+  /* His mouth, one for every place that has it: his face, his words as the guide, and the smile at the bottom of Home. cx, cy: its middle; e: an eye's radius;
+     w: its line. Open, it is a line round the page's own colour, with a corner at either end */
+  // His smile, one line with round ends, wherever he has it: x, y its lowest point, w half as wide, s how deep, o how far open, line how thick
   function smile(g, x, y, w, s, o, line, ink) {
     const arc = (d, back) => { const r = (w * w + d * d) / (2 * d), a = Math.atan2(w, r - d); g.arc(x, y - s + d - r, r, Math.PI / 2 + (back ? -a : a), Math.PI / 2 + (back ? a : -a), !back); };   // d deep, between the same two corners
     g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = line; g.strokeStyle = g.fillStyle = ink; g.beginPath(); arc(s); if (o > .02 * w) { arc(s + o, true); g.closePath(); g.fill(); } g.stroke(); g.restore();
@@ -53,17 +53,17 @@ window.CIRCLE_FACE = api => {
     x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); T.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); if (p.mo > .02) { B.forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = back; x.fill(); } x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); x.restore();
   }
   /* cx, cy: between the eyes; e: an eye's radius; ink: the page's ink, dark: the page's own colour; back: the page's own fill there, for the lids and for the thin
-     line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
+     line that keeps his edge in sight over a marble of a like colour */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
     x.save(); x.lineCap = x.lineJoin = 'round'; const day = light(dark) > light(ink), eye = day ? ball(dark) : ink, pupil = day ? ink : dark;
     const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path) => { x.beginPath(); path(); x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); };
-    const alone = back && api.edge !== false && !h.brow && !h.lash && !h.nose && !h.mouth && !wears().length;   // only his eyes: a thin line in the page's colour keeps their edge in sight over a circle. With more of him on there is no dark edge round any part (Ofir 2026-12-26 06:39, 06:41)
+    const alone = back && api.edge !== false && !h.brow && !h.lash && !h.nose && !h.mouth && !wears().length;   // only his eyes: a thin line in the page's colour keeps their edge in sight over a circle. With more of him on there is no dark edge round any part
     for (const u of [-1, 1]) {
       const t = u < 0 ? p.lid : p.lidR, shut = t * t * (3 - 2 * t), side = mx(LID.open_y, LID.side_y, shut), mid = mx(LID.open_y, LID.middle_y, shut), lidY = q => mid + (side - mid) * (q / LID.reach) ** 2, ex = cx + u * F.apart * e;
       if (alone) { x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.lineWidth = 2 * F.edge * e; x.strokeStyle = back; x.stroke(); }
       x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = eye; if (shut < .97) x.fill(); x.clip();
       x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = pupil; x.fill();
-      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low (Ofir 11:00, 11:50)
+      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low
         const edge = w => { for (let i = -20; i <= 20; i++) { const q = i / 20 * w, a = at(ex, q, lidY(q)); if (i === -20) x.moveTo(...a); else x.lineTo(...a); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
         x.fillStyle = back || dark; if (all > 0) { x.save(); x.globalAlpha *= all; x.fillRect(ex - e, cy - e, 2 * e, 2 * e); x.restore(); }
         x.beginPath(); edge(LID.reach); x.lineTo(...at(ex, 1.1, -1.1)); x.lineTo(...at(ex, -1.1, -1.1)); x.closePath(); x.fill();
@@ -75,12 +75,11 @@ window.CIRCLE_FACE = api => {
       if (h.brow) { const B = F.brow, y = (h.lash ? B.y_lash : B.y) - (u < 0 ? p.bl : p.br) * B.lift + (t > .5 ? B.shut_y * Math.min(1, (t - .5) * 4) : 0), i = -p.tilt * B.tilt_in, o = p.tilt * B.tilt_out;
         line(B.w, () => { x.moveTo(...at(ex, -u * B.in_x, y + i)); x.quadraticCurveTo(...at(ex, 0, y - B.arch + (i + o) / 3), ...at(ex, u * B.out_x, y + B.out_y + o)); }); }
     }
-    if (h.nose) { const [X, Y] = at(cx, 0, F.nose.y); x.fillStyle = ink; x.beginPath(); x.arc(X, Y, Math.max(0, F.nose.r * e * (p.nk ?? 1)), 0, TAU); x.fill(); }   // perfectly round (Ofir 2026-12-26 06:52)
+    if (h.nose) { const [X, Y] = at(cx, 0, F.nose.y); x.fillStyle = ink; x.beginPath(); x.arc(X, Y, Math.max(0, F.nose.r * e * (p.nk ?? 1)), 0, TAU); x.fill(); }   // perfectly round
     if (h.mouth) mouth(x, cx, cy + (h.nose ? F.mouth.y_nose : F.mouth.y) * e, e, p, ink, back || dark);
     x.restore();
   }
-  /* The bar he stretches out into to tell something short (Ofir 2026-12-25 11:49: "could we make him like a dynamic island?... He can convey a lot
-     of information"). cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
+  /* The bar he stretches out into to tell something short. cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
      font: px to a font. Answers false, and draws nothing, when the words are too long for the room they have */
   const span = q => top(q) + bottom(q);
   function barFits(x, text, room, font, k, q, h) { const e = Math.min(BAR.eye_px, BAR.room * h / (BAR.h * k) / span(q)) * k; for (const px of [BAR.word_px, BAR.word_px - 1, BAR.word_px - 2]) { x.font = font(px); const w = x.measureText(text).width; if (BAR.face_w * e + w + BAR.pad * k <= room) return { px, w, e, wide: BAR.face_w * e + w + BAR.pad * k }; } return null; }
@@ -94,8 +93,7 @@ window.CIRCLE_FACE = api => {
     draw(x, L + fw / 2 + mx(3, 4, open) * k, my - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back);
     if (!from) x.restore(); return true;
   }
-  /* How far something is: the app's one progress bar, him over it and its words under it (shared/styles.js meter; Ofir 2026-12-26 08:18: "Let's have the same progress
-     bar as we have for the rest of the app"). cx, y: the middle of all three; k: as everywhere; a: how much of it shows; part: 0 to 1 */
+  /* How far something is: the app's one progress bar, him over it and its words under it (shared/styles.js meter). cx, y: the middle of all three; k: as everywhere; a: how much of it shows; part: 0 to 1 */
   const MT = window.SHARED_STYLES.meter;
   function meter(x, cx, y, k, a, part, p, q, text, font, ink, dark, back) {
     const u = k * 390 / 360, w = MT.w * u, h = MT.h * u, e = Math.min(MT.eyes_px, MT.eyes_room / span(q)) * u, by = y - (MT.eyes_y - MT.y - MT.eyes_px + MT.h / 2 + MT.gap + MT.word_px) / 2 * u, a0 = x.globalAlpha, pill = l => { x.beginPath(); x.roundRect(cx - w / 2, by - h / 2, l, h, h / 2); x.fill(); };

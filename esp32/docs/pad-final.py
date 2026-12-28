@@ -1,4 +1,4 @@
-# The pad: left and right are the open corners of the arc's own inset shape, up and down open right angles (Ofir 2026-12-26 16:45: shape and direction of 8, open like 9)
+# The pad: left and right are the open corners of the arc's own inset shape, up and down open right angles (shape and direction of 8, open like 9)
 import importlib.util,math
 def mod(n,f):
     s=importlib.util.spec_from_file_location(n,f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m

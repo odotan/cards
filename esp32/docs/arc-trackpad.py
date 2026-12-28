@@ -1,4 +1,4 @@
-# The bottom arc as a trackpad with four arrows (Ofir 2026-12-26 16:35: "like a trackpad", "maybe like a four arrow something")
+# The bottom arc as a trackpad with four arrows
 import importlib.util,math
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image,ImageDraw,ImageFont

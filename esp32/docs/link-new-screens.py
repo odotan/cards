@@ -1,4 +1,4 @@
-# The link's picture with the new QR and poem screens (Ofir 2026-12-26 16:26: "And then we can post a preview")
+# The link's picture with the new QR and poem screens
 import importlib.util,os
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image as I

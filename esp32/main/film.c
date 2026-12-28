@@ -23,7 +23,7 @@ static void ready(film_screen *s) {                         /* each row's ground
     for (int i = 0; i < s->balls; i++) { const film_ball *b = &s->ball[i]; for (int y = LV_MAX(0, (int)floorf(b->y + b->dy - b->r - 1)), e = LV_MIN(FILM_W - 1, (int)ceilf(b->y + b->dy + b->r + 1)); y <= e; y++) s->balls_on[y] |= 1u << i; }
     for (int i = 0; i < s->words; i++) { const film_word *w = &s->word[i]; const float h = (w->h / 2.0f + 1) * w->s; if (w->opa > .01f) for (int y = LV_MAX(0, (int)floorf(w->y - h)), e = LV_MIN(FILM_W - 1, (int)ceilf(w->y + h)); y <= e; y++) s->words_on[y] |= 1u << i; }
 }
-void film_ready(film_t *f) { ready(&f->old); ready(&f->fresh); }
+void film_ready(film_t *f) { if (!f->back.px || f->back.opa < .99f) ready(&f->fresh); }
 /* A circle out of its screen's picture. Its edge is worked out anew, and takes its colour a little further in, where no ground is mixed in. px: row y's pixel 0; opa: of 32 */
 static void FAST_CODE ball_row(const film_ball *b, uint16_t *px, int l, int r, int y, uint32_t opa) {
     const float cx = b->x + b->dx, Y = y + .5f - b->y - b->dy, out = b->r + .5f, in = b->r - 1, o2 = out * out - Y * Y, i2 = in * in - Y * Y; if (o2 <= 0) return;
@@ -52,7 +52,7 @@ static void piece_row(const film_piece *q, uint16_t *px, int l, int r, int y) {
     const float hw = q->w / 2.0f * q->s; const uint16_t *p = q->px + sy * q->w; const uint32_t opa = (uint32_t)(q->opa * 32 + .5f); const int a = LV_MAX(l, (int)floorf(q->x - hw)); int32_t u = (int32_t)(((a + .5f - q->x) * in + q->w / 2.0f) * 65536); const int32_t du = (int32_t)(in * 65536);
     for (int x = a, e = LV_MIN(r, (int)ceilf(q->x + hw)); x <= e; x++, u += du) { const int k = u >> 16; if (k < 0 || k >= q->w || p[k] == FILM_KEY) continue; px[x] = opa >= 32 ? p[k] : blend(px[x], p[k], opa); }
 }
-/* One screen's part of row y, from l to r. px: the row's pixel 0 */
+/* The new screen's part of row y, from l to r. px: the row's pixel 0 */
 static void FAST_CODE half(const film_screen *s, uint16_t *px, int l, int r, int y) {
     const uint16_t *t = s->tone[y]; for (int x = l; x <= r; x++) px[x] = t[x & 3];
     for (int k = 0; k < 2; k++) if (s->rim[k].k > 0) dome_rim_row(&s->rim[k], px, l, r, y);
@@ -63,23 +63,62 @@ static void FAST_CODE half(const film_screen *s, uint16_t *px, int l, int r, int
     const uint16_t *p = s->page + sy * FILM_W - s->dx; const uint32_t opa = (uint32_t)(s->page_opa * 32 + .5f);
     for (int x = LV_MAX(l, s->dx), e = LV_MIN(r, FILM_W - 1 + s->dx); x <= e; x++) if (p[x] != FILM_KEY) px[x] = opa >= 32 ? p[x] : blend(px[x], p[x], opa);
 }
+#define NIGHT 0x0883                                        /* the dark that a screen further off goes to, and a shadow */
+/* A row of a whole screen's picture, from l to r. Between its pixels where it is bigger or slow (even), the nearest one where it goes by quickly */
+static void FAST_CODE card_row(const film_card *c, uint16_t *px, int l, int r, int y, bool even) {
+    const uint32_t opa = (uint32_t)(c->opa * 32 + .5f), dim = (uint32_t)(c->dim * 32 + .5f); if (!opa) return;
+    const float in = 1 / c->s; float v = (y + .5f - c->y) * in + FILM_W / 2.0f, u = (l + .5f - c->x) * in + FILM_W / 2.0f;
+    if (fabsf(c->s - 1) < 1e-4f && fabsf(u - floorf(u) - .5f) < .02f && fabsf(v - floorf(v) - .5f) < .02f) {   /* in its place: as it is */
+        const uint16_t *p = c->px + LV_CLAMP(0, (int)v, FILM_W - 1) * FILM_W + (int)floorf(u) - l; if (opa >= 32 && !dim) memcpy(px + l, p + l, 2 * (size_t)(r - l + 1)); else for (int x = l; x <= r; x++) px[x] = blend(px[x], dim ? blend(p[x], NIGHT, dim) : p[x], opa); return;
+    }
+    const int32_t du = (int32_t)(in * 65536);
+    if (!even) {
+        const uint16_t *p = c->px + LV_CLAMP(0, (int)floorf(v), FILM_W - 1) * FILM_W; int32_t w = (int32_t)(u * 65536);
+        for (int x = l; x <= r; x++, w += du) { const int k = LV_CLAMP(0, w >> 16, FILM_W - 1); uint16_t q = p[k]; if (dim) q = blend(q, NIGHT, dim); px[x] = opa >= 32 ? q : blend(px[x], q, opa); }
+        return;
+    }
+    v -= .5f; u -= .5f; const int v0 = (int)floorf(v); const uint32_t wv = (uint32_t)((v - v0) * 32); const uint16_t *p = c->px + LV_CLAMP(0, v0, FILM_W - 1) * FILM_W, *n = c->px + LV_CLAMP(0, v0 + 1, FILM_W - 1) * FILM_W; int32_t w = (int32_t)(u * 65536);
+    for (int x = l; x <= r; x++, w += du) {
+        const int k = LV_CLAMP(0, w >> 16, FILM_W - 2); const uint32_t wu = (uint32_t)w >> 11 & 31; uint16_t q = blend(blend(p[k], p[k + 1], wu), blend(n[k], n[k + 1], wu), wv);
+        if (dim) q = blend(q, NIGHT, dim); px[x] = opa >= 32 ? q : blend(px[x], q, opa);
+    }
+}
+typedef struct { int l, r, a, b; } span;                    /* what a disc has of a row: from l to r, and wholly from a to b */
+static inline span across(float cx, float cy, float R, int x1, int x2, int y) {
+    const float Y = y + .5f - cy, ro = R + .5f, ri = R - .5f, o2 = ro * ro - Y * Y, i2 = ri * ri - Y * Y; span q = { x2 + 1, x1 - 1, x2 + 1, x2 }; if (o2 <= 0) return q;
+    const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : -1; q.l = LV_MAX(x1, (int)LV_CLAMP(-9.0f, floorf(cx - o), 999.0f)); q.r = LV_MIN(x2, (int)LV_CLAMP(-9.0f, ceilf(cx + o), 999.0f));
+    if (i >= 0) { q.a = LV_MAX(q.l, (int)LV_CLAMP(-9.0f, ceilf(cx - i), 999.0f)); q.b = LV_MIN(q.r, (int)LV_CLAMP(-9.0f, floorf(cx + i) - 1, 999.0f)); } if (q.a > q.b) { q.a = q.r + 1; q.b = q.r; } return q;
+}
+static void FAST_CODE soft_edge(const span *q, const uint16_t *was, uint16_t *px, float cx, float cy, float R, int y) {
+    const float Y = y + .5f - cy;
+    for (int x = q->l; x <= q->r; x++) { if (x == q->a) { x = q->b; continue; } const float X = x + .5f - cx, cov = R + .5f - sqrtf(X * X + Y * Y); if (cov < 1) px[x] = blend(was[x], px[x], cov <= 0 ? 0 : (uint32_t)(cov * 32 + .5f)); }
+}
+/* The old screen, going up and behind, on the space there, and what is at its bottom */
+static void FAST_CODE behind(const film_t *f, uint16_t *px, int l, int r, int y) {
+    if (l > r) return; uint16_t was[FILM_W]; const film_card *c = &f->old; const float R = FILM_W / 2.0f * c->s;
+    if (c->s >= 1) card_row(c, px, l, r, y, false);
+    else {
+        const span q = across(c->x, c->y, R, l, r, y); for (int x = l; x <= LV_MIN(r, q.l - 1); x++) px[x] = f->space; for (int x = LV_MAX(l, q.r + 1); x <= r; x++) px[x] = f->space;
+        if (q.l <= q.r) { for (int x = q.l; x <= q.r; x++) was[x] = f->space; card_row(c, px, q.l, q.r, y, false); soft_edge(&q, was, px, c->x, c->y, R, y); } else for (int x = l; x <= r; x++) px[x] = f->space;
+    }
+    if (f->arc[0].px) ball_row(&f->arc[0], px, l, r, y, 32); piece_row(&f->smile[0], px, l, r, y);
+    if (f->shadow <= 0) return;
+    #define SHADOW 13
+    const float Y = y + .5f - f->y, out = f->r + SHADOW, o2 = out * out - Y * Y; if (o2 <= 0) return; const float o = sqrtf(o2);
+    for (int x = LV_MAX(l, (int)(f->x - o)), e = LV_MIN(r, (int)(f->x + o)); x <= e; x++) { const float X = x + .5f - f->x, d = 1 - (sqrtf(X * X + Y * Y) - f->r) / SHADOW; if (d > 0) px[x] = blend(px[x], NIGHT, (uint32_t)(LV_MIN(d, 1.0f) * d * 15 * f->shadow)); }
+}
 void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
-    const film_screen *const under = f->fresh_top ? &f->old : &f->fresh, *const over = f->fresh_top ? &f->fresh : &f->old; uint16_t was[FILM_W];
+    uint16_t was[FILM_W];
     for (int y = y1; y <= y2; y++, out += stride) {
-        uint16_t *const px = out - x1; const float Y = y + .5f - f->y, ro = f->r + .5f, ri = f->r - .5f, o2 = ro * ro - Y * Y, i2 = ri * ri - Y * Y;   /* the disc on top: from l to r on this row, and wholly from a to b */
-        int l = x2 + 1, r = x1 - 1, a = x2 + 1, b = x2;
-        if (o2 > 0) { const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : -1; l = LV_MAX(x1, (int)LV_CLAMP(-9.0f, floorf(f->x - o), 999.0f)); r = LV_MIN(x2, (int)LV_CLAMP(-9.0f, ceilf(f->x + o), 999.0f)); if (i >= 0) { a = LV_MAX(l, (int)LV_CLAMP(-9.0f, ceilf(f->x - i), 999.0f)); b = LV_MIN(r, (int)LV_CLAMP(-9.0f, floorf(f->x + i) - 1, 999.0f)); } if (a > b) { a = r + 1; b = r; } }
-        if (l > r) { half(under, px, x1, x2, y); continue; }
-        if (a > x1) half(under, px, x1, LV_MIN(x2, a - 1), y);
-        if (b < x2) half(under, px, b + 1, x2, y);
-        for (int x = l; x < a; x++) was[x] = px[x];
-        for (int x = b + 1; x <= r; x++) was[x] = px[x];
-        half(over, px, l, r, y);
-        if (f->arc_opa > .01f) ball_row(&f->arc, px, LV_MAX(l, x1), r, y, (uint32_t)(f->arc_opa * 32 + .5f));
-        #define SOFT(x) do { const float X = (x) + .5f - f->x, cov = f->r + .5f - sqrtf(X * X + Y * Y); if (cov < 1) px[x] = blend(was[x], px[x], cov <= 0 ? 0 : (uint32_t)(cov * 32 + .5f)); } while (0)
-        for (int x = l; x < a; x++) SOFT(x);
-        for (int x = b + 1; x <= r; x++) SOFT(x);
-        #undef SOFT
+        uint16_t *const px = out - x1; const span q = f->under ? across(f->x, f->y, f->r, x1, x2, y) : (span){ x1, x2, x1, x2 };
+        if (q.l > q.r) behind(f, px, x1, x2, y);
+        else {
+            if (f->under) { behind(f, px, x1, LV_MIN(x2, q.a - 1), y); behind(f, px, LV_MAX(x1, q.b + 1), x2, y); for (int x = q.l; x < q.a; x++) was[x] = px[x]; for (int x = LV_MAX(q.l, q.b + 1); x <= q.r; x++) was[x] = px[x]; }
+            if (!f->back.px || f->back.opa < .99f) half(&f->fresh, px, q.l, q.r, y);
+            if (f->back.px) card_row(&f->back, px, q.l, q.r, y, true);
+            if (f->under) soft_edge(&q, was, px, f->x, f->y, f->r, y);
+        }
+        if (f->arc[1].px) ball_row(&f->arc[1], px, x1, x2, y, (uint32_t)(f->arc_opa * 32 + .5f)); piece_row(&f->smile[1], px, x1, x2, y);
     }
 }
 /* His eyes, the same as on Home (eye_lids in ui.c, shared/styles.js face and eyelids): two discs, the pupils where he looks, and one low lid each */

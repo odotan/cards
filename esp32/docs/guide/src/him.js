@@ -1,5 +1,5 @@
 // ---------- he, the guide. His eyes are the ones of Home and of the bottom arc: they come up, he gets a mouth for as long as he speaks, and his words come one by one with it
-// (Ofir 2026-12-26 07:46: "once he speaks something like the instructions, such as click a button to start, then his mouth appears and I guess immediately disappears").
+
 // He stands where the screen's name stands, so nothing he does covers a button. px of the puck's 360 circle, from its middle
 const HIM={y:-112,e:20,lines:[-43,-18],f:20,word_ms:70,stay:4,nod:26};
 const LINES={...SHARED_GUIDE.lines};for(const[n,t]of Object.entries(SHARED_GUIDE.tips))for(const[c,say]of Object.entries(t))LINES[n+'.'+c]={say,look:['circle','circle'],then:'circle',circle:c,stay:1.5};
@@ -27,11 +27,11 @@ function spot(n,id){if(!n||!id)return null;const own=n.say&&(id===n.say||id==='b
  for(const f of[20,19,18,17])for(const dy of[0,-4,-8,-12]){let m=9;for(const say of says)say.forEach((l,i)=>{const w=wide(l)*f/2,y=HIM.lines[i]+dy,H=f*.42;m=Math.min(m,.965*180-Math.hypot(w,Math.abs(y)+H));for(const k of ks){const X=k.x*180,Y=k.y*180;m=Math.min(m,Math.hypot(Math.max(0,Math.abs(X)-w),Math.max(0,Math.abs(Y-y)-H))-k.r*180)}});if(!best||m>best.m+.5&&best.m<6)best={f,dy,m}}
  spots.set(key,best);return best}
 // his eyes, and his mouth while he has one
-// the eyeballs are light and the pupils dark on every color, in Dark and in Light (Ofir 08:29: "the white eyes have white... that doesn't make sense for the eyes"). On a light ground the ball is a
+// the eyeballs are light and the pupils dark on every color, in Dark and in Light. On a light ground the ball is a
 // lighter tint of it, never white, with a line round it
 const tints=new Map(),paleOf=c=>CIRCLE_DOME.kind(c)==='pale',EYE=c=>{if(!tints.has(c))tints.set(c,mixed(c,'#'+CIRCLE_DOME.tone(CIRCLE_DOME.hex(c),true).map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),.6));return tints.get(c)};
 function eyes(X,Y,e,ink,page,mouth,mood){const l=blinkNow(),pale=paleOf(page);x.save();x.scale(1/180,1/180);HE.draw(x,X*180,Y*180,e*180,{...HE.REST,...(mood&&HE.MOODS[mood]||{}),px:gaze.x,py:gaze.y,pr:mouth?G.pr.x:HE.REST.pr,lid:l,lidR:l,rim:pale?ink:null,mw:Math.max(.02,G.mw.x),mc:G.mc.x*cl(G.mw.x/.6),mo:Math.max(0,G.mo.x)*cl(G.mw.x/.5)},{},pale?EYE(page):ink,pale?ink:page,page);x.restore();if(mouth&&G.mw.x>.05)lips(X,Y,e,ink,page)}
-// his mouth, only while he speaks: a small ring that opens with every syllable (Ofir 08:16: "small o"). The app's own line under a smile was "too clear" (08:11), so it is small, thin and quiet:
+// his mouth, only while he speaks: a small ring that opens with every syllable. The app's own line under a smile was "too clear", so it is small, thin and quiet:
 // one mixed color, 60% his and 40% the screen's. Lengths in radii of his eye: at y; w and h: how wide and high, shut and what the opening adds; line: how thick
 const MOUTH={y:1.72,w:[.16,.14],h:[.012,.66],line:.11,soft:.4};
 function lips(X,Y,e,ink,page){const M=MOUTH,a=cl(G.mw.x/.72,0,1.1),m=Math.max(0,G.mo.x);x.save();x.translate(X,Y+M.y*e);x.scale(e,e);x.strokeStyle=mixed(ink,page,M.soft);x.lineWidth=M.line;x.beginPath();x.ellipse(0,0,(M.w[0]+M.w[1]*m)*a+.01,Math.max(M.h[0],M.h[1]*m)*a,0,0,TAU);x.stroke();x.restore()}

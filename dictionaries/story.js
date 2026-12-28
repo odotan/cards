@@ -82,7 +82,7 @@
     'as the bakery is celebrating', 'as everyone is invited'];
 
   // Someone close to the main character, with the names that suit them: [word, 'f' | 'm' | 'any'].
-  // v1.1.391 (Ofir 04:23): no relative that splits into two words (grandfather, classmate...)
+  // v1.1.391: no relative that splits into two words (grandfather, classmate...)
   words.RELATIVES = [['little brother', 'm'], ['little sister', 'f'], ['big brother', 'm'], ['big sister', 'f'],
     ['best friend', 'any'], ['aunt', 'f'], ['uncle', 'm'],
     ['cousin', 'any'], ['twin sister', 'f'], ['twin brother', 'm'], ['baby brother', 'm'],

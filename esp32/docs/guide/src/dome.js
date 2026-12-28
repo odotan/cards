@@ -1,9 +1,9 @@
-// Copied Dec 26 from ../connected-circles-map-preview.html, version 18. Two things mended here (Ofir 08:29, an arc "looks flipped"): the edge that faces the light is light and only the one that faces away is dark; and an arc's edge is no wider than an edge circle's.
+// Copied Dec 26 ../connected-circles-map-preview.html, version 18. Two things mended here: the edge that faces the light is light and only the one that faces away is dark; and an arc's edge is no wider than an edge circle's.
 // the rounded look: the web app's own js/circle-dome.js, unchanged, with its numbers from shared/styles.js (1.1.425)
 window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width":0.035,"tight":5,"all":0},"pale":{"from":0.82,"shine":0.9,"width":0.035,"tight":3,"all":0.6},"dark":{"from":0.82,"shine":0.93,"width":0.035,"tight":2,"all":0.6},"dark_below":0.5,"code_clear":0.01,"code_soft":0.05,"steep":0.97,"light":[-0.6,-0.8],"tight":5,"strengths":[0,0.3333,0.6667,1],"up":0.17,"down":[0.06,0.24],"top":0.985,"deeper":0.5,"rich":0.35,"least":0.07,"warm":0.7};
-// circle-dome.js - Display > Dome: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the round screen round its rim, and
-// each marble and coin (03:09). A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
-// tone, never toward black or white, which looked hollow on light screens (03:05). Numbers: shared/styles.js dome; the puck has the same
+// circle-dome.js - Display > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
+// each marble and coin. A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
+// tone, never toward black or white, which looked hollow on light screens. Numbers: shared/styles.js dome; the puck has the same
 // in main/dome.c. Pictures are worked out once for each color and strength and kept.
 (() => {
   const D = window.SHARED_STYLES.dome, SHEET = 540, KEEP = 14e6, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -14,7 +14,7 @@ window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width"
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
     const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
-    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
+    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows ("I actually don't see the shading on
     // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
     return G.look === 'dark' ? ring * (all + (1 - all) * toward) : G.look === 'pale' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** 1.4 : ring * toward - round * (all + (1 - all) * (1 - face) / 2);
   }
@@ -37,7 +37,7 @@ window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width"
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
-  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width.
   // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
   const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
   function shape(G, small, rim) {   // rim: how wide its edge is, in its own radii, when not D.edge per cent of its width

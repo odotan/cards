@@ -1,5 +1,4 @@
-/* QR codes on the screen, the one part that draws them all (v1.1.416, Ofir 2026-12-26 02:14: "a whole number of pixels per
-   QR dot"). Every square of a code is the same whole number of the screen's own pixels, the most that fit, and starts on a
+/* QR codes on the screen, the one part that draws them all. Every square of a code is the same whole number of the screen's own pixels, the most that fit, and starts on a
    whole pixel, so nothing is smoothed or uneven. Codes on paper and in a PDF are shapes, drawn elsewhere.
      CODES.paint(x, text, left, top, box, colour, level, still)  on a canvas, inside a box in the canvas's own units
      CODES.squares(g, code, x0, y0, cell)                        the squares alone, where whole pixels are already known

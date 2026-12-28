@@ -1,16 +1,21 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 10ab748aaf60d56d0fe6a83fe747040d0c157c029ac89c4468d9bbe071281fd0 */
+/* SHA-256 of shared/settings.js: dd9090f549d6e3168d0b563ff2c5e50f0203aa7476b634459a2c24a010f5d499 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_DEF_CAPS 0
 #define SET_DEF_FLAT 0
 #define SET_DEF_GUIDE 1
+#define SET_DEF_VIEW_DOWN 0
 #define SET_DEF_VIEW_SIZE 95
 #define SET_DEF_LIGHT 0
 #define SET_DEF_DOME 3
 #define SET_DEF_SHADE_LIGHT 100
 #define SET_DEF_SHADE_DARK 100
 #define SET_DEF_SHADE_FADE 100
+#define SET_DEF_EDGE_SIZE 80
+#define SET_DEF_HAND 0
+#define SET_DEF_SHADE_CURVE 0
+#define SET_DEF_EDGE_GAP 0
 #define SET_DEF_CIRCLE_SIZE 2
 #define SET_DEF_BROW 0
 #define SET_DEF_LASH 0
@@ -21,7 +26,7 @@
 #define SET_DEF_HAT 0
 #define SET_DEF_HEADPHONES 0
 #define SET_DEF_BUDS 0
-#define SET_DEF_SHOW_BUDS 1
+#define SET_DEF_SHOW_BUDS 0
 #define SET_DEF_SHOW_HEADPHONES 1
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }

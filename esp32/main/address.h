@@ -1,4 +1,4 @@
-/* A coin address on the glass: the one part that draws one, wherever an address stands (shared/styles.js address; Ofir 2026-12-26 08:36 to 08:43).
+/* A coin address on the glass: the one part that draws one, wherever an address stands (shared/styles.js address).
    Every letter of it, in the letters it was given: nothing here changes a capital into a small letter or back ("use what's right for each coin"). It is cut
    into rows where they come out most alike, and the shorter rows get a little more room between their letters, so that all are the same length. No gaps in it. */
 #pragma once

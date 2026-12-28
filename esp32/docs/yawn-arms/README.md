@@ -1,6 +1,6 @@
-# His yawn: arms out to the sides (Ofir, Dec 26, 21:11), for 1.1.471, web app and both Jonemos
+# His yawn: arms out to the sides, for 1.1.471, web app and both Jonemos
 
-His words: "it doesn't actually look like it's yawning, because like when you stretch out your hands, you stretch them out kind of sideways at... maybe 20 or 30 degree angle upwards, and he looks like he's stretching his arms like at a 70 or 80% upwards angle."
+His words: 
 
 `yawn-arms.patch`, made against web 1.1.470 and main/show.c of 1.1.469. In the folder that holds both phrase-to-seed and puck-firmware: `patch -p1 < puck-firmware/docs/yawn-arms/yawn-arms.patch`
 

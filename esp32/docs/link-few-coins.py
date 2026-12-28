@@ -1,4 +1,4 @@
-# The link's picture with few coins (Ofir 2026-12-26 17:11: "declutter the preview... maybe four or maybe six or eight... Maybe even three or four"): each coin and screen whole, none cut by the edge
+# The link's picture with few coins: each coin and screen whole, none cut by the edge
 exec(open('link-screens.py').read().split("if __name__=='__main__'")[0])
 SC=(('pT',1030,163,146),('qrP',1030,470,146))
 SPOT=[(498,90,58),(500,544,60),(800,58,47),(806,574,46),(650,46,33),(655,586,32),(402,36,26),(398,592,27)]

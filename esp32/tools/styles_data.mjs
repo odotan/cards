@@ -1,5 +1,5 @@
 // styles_data.mjs - writes core/styles_defaults.h from the app's shared/styles.js, so the puck takes its looks from
-// the same style list as the app (Ofir 03:57: "we should only refer to those style sheets").
+// the same style list as the app.
 // Sizes there are for a 390-wide phone; the puck's screen is 360 across, so they are scaled by 360/390.
 // Run: node tools/styles_data.mjs /path/to/cards > core/styles_defaults.h
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
@@ -25,13 +25,13 @@ o.push(`#define STY_BACK_GAP ${px(S.back.gap, 'back.gap')}`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
 o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);
 o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
-// colours: the puck takes every colour from the palette and the screen's own pair (Ofir 2026-12-25 05:14: "white
+// colours: the puck takes every colour from the palette and the screen's own pair ("white
 // should never appear"), so no colour from styles.js becomes a constant here. A colour role must be one of these names.
 const ROLES = ['base_dark', 'base_light', 'screen', 'screen_ink', 'marble', 'marble_ink'];
 const role = (v, name) => { if (!ROLES.includes(v)) throw new Error(`${name} must be one of ${ROLES.join(', ')}, not ${v}`); return v; };
 if (!['x', '\u00d7'].includes(S.picker.on.mark)) throw new Error('bad picker.on.mark');
 o.push('#define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck\'s Montserrat has no multiplication sign) */');
-// the version label: only in Settings > About now (Ofir 2026-12-25 06:19), drawn as About's own words, so the sheet
+// the version label: only in Settings > About now, drawn as About's own words, so the sheet
 // gives it no look; if a look comes back, its colours must still be roles
 if (S.version_label && S.version_label.colour !== undefined) {
   o.push(`/* version label: ${role(S.version_label.colour, 'version_label.colour')} on ${role(S.version_label.background, 'version_label.background')} */`);

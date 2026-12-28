@@ -1,4 +1,4 @@
-# Bitcoin in white, the eyes below the shine, more poem colors (Ofir 2026-12-26 16:36)
+# Bitcoin in white, the eyes below the shine, more poem colors
 import importlib.util
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image,ImageDraw,ImageFont

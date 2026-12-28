@@ -1,4 +1,4 @@
-# The link's picture with a very short poem in big letters (Ofir 2026-12-26 16:24), and the code in the center of its circle (16:22)
+# The link's picture with a very short poem in big letters, and the code in the center of its circle
 import os
 exec(open('/mnt/project-files/puck-firmware/docs/link-screens.py').read().split("if __name__")[0])
 LPD=os.environ['LP'];INF='/usr/share/fonts/opentype/inter/Inter-Bold.otf'

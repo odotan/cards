@@ -1,4 +1,4 @@
-/* circle-extras.js: Settings > Extras: Game, Sing, iPod and Line stories (its page is js/circle-line.js), as they are on the device (Ofir 2026-12-26 21:29: "Yes, I said that everything should be as close as possible"). The device draws the same
+/* circle-extras.js: Settings > Extras: Game, Sing, iPod and Line stories (its page is js/circle-line.js), as they are on the device. The device draws the same
    in main/ui.c. Their words are shared/menu.js (screens game, sing, ipod), their numbers shared/styles.js game, sing, click_wheel and popup, in the device's own pixels: a circle 360 across, whose left
    top corner is 0, 0. They need the whole glass, so they have no bottom arc: a finger held still leaves them, as their pop-up says.
    js/circle.js calls window.CIRCLE_EXTRAS(api) once. Plain script, no library. */
@@ -15,7 +15,7 @@ window.CIRCLE_EXTRAS = function (api) {
   function write(g, t, X, Y, px, color, wt = '500', align = 'center') { const [x, y] = at(X, Y); g.font = api.font(wt, px * 390 / 360); g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(t, x, y); }
   function box(g, X, Y, w, h, r, color) { const [x, y, s] = at(X, Y); g.beginPath(); g.roundRect(x, y, w * s, h * s, r * s); g.fillStyle = color; g.fill(); }
   function disc(X, Y, r, color) { const [x, y, s] = at(X, Y); api.ball(x, y, r * s, color); }
-  function popup(g, looking, back = ink(), pen = page()) {   // the page's two colors turned round; on the iPod's little screen, which is that already, turned round once more (Ofir 2026-12-27 04:26)
+  function popup(g, looking, back = ink(), pen = page()) {   // the page's two colors turned round; on the iPod's little screen, which is that already, turned round once more
     const a = looking ? 1 : seen(P.shows_ms, P.fade_ms), t = M.bottom_arc.game_popup; if (a <= 0) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * a; g.font = api.font('500', P.px * 390 / 360);
     const s = at(0, 0)[2], w = g.measureText(t).width / s + 2 * P.pad[0], h = P.px * 1.1 + 2 * P.pad[1]; box(g, C - w / 2, C + P.y - h / 2, w, h, Math.min(P.r, h / 2), back); write(g, t, C, C + P.y, P.px, pen); g.globalAlpha = a0;
   }
@@ -105,11 +105,11 @@ window.CIRCLE_EXTRAS = function (api) {
     const L = api.looks(), r = V.dr || S.dust_r, a0 = g.globalAlpha, I = ink();
     g.globalAlpha = a0 * S.dust_ink; if (!looking) V.dust.forEach((o, i) => { const [x, y, s] = at(o.x, o.y); g.beginPath(); g.arc(x, y, r * s, 0, TAU); g.fillStyle = L[i % L.length][0]; g.fill(); }); g.globalAlpha = a0;
     if (!looking) for (const q of V.gates) if (q.x < 360) { const c = clear(q.look); box(g, q.x, -20, S.wide, q.y - S.gap / 2 + 20, S.wide / 2, c); box(g, q.x, q.y + S.gap / 2, S.wide, 400 - q.y - S.gap / 2, S.wide / 2, c); }
-    disc(S.x, looking ? C : V.y, S.r, V.flash > 0 && Math.floor(V.flash / .05) % 2 ? hexOf(blend(page(), I, .66)) : I); if (V.points) write(g, String(V.points), C, S.points_y, 28, I, '600');   // the gates passed in a row, from the first one on (Ofir 2026-12-27 04:26: "What's the 0?")
+    disc(S.x, looking ? C : V.y, S.r, V.flash > 0 && Math.floor(V.flash / .05) % 2 ? hexOf(blend(page(), I, .66)) : I); if (V.points) write(g, String(V.points), C, S.points_y, 28, I, '600');   // the gates passed in a row, from the first one on
     const wait = looking ? null : W[ear.state()];          // what the microphone needs, in place of the two lines that say how to play
     if (wait) { const y = lines(g, wait[0], S.words_y, 16, 230, I, '600'); if (wait[1]) lines(g, wait[1], y + 4, 13, 230, I, '500'); }
     else { const a = looking ? 1 : seen(S.words_ms[0], S.words_ms[1]); if (a > 0) { g.globalAlpha = a0 * a; const y = lines(g, TXT.sing.how, S.words_y, 16, 240, I, '500'); lines(g, W.keeps, y + 4, 13, 230, I, '500'); g.globalAlpha = a0; } }
-    popup(g, looking || !!wait);   // it stays while the microphone is being asked for: there is no other way out (04:26: "it doesn't say long press to exit. It should")
+    popup(g, looking || !!wait);   // it stays while the microphone is being asked for: there is no other way out
   }
   const hexOf = c => '#' + c.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
   const singFinger = { move() {}, busy: () => false, up(X, Y, lost, f, ms) { if (!lost && f.far <= HOLD.px && ms < HOLD.ms && ear.state() !== 'on' && ear.state() !== 'ask') { window.CLICK.ready(); ear.start(); } } };

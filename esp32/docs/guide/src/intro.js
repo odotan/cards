@@ -1,5 +1,5 @@
 // ---------- the opening on the first screen. Up to the moment that the ring is the screen's edge it is the puck's own (shared/styles.js opening, 1.1.425), drawn here in short.
-// New (Ofir 2026-12-26 08:11: "the circles should... do their animation, and then like be like clearly on the screen, and then go and slide grow and slide into their position...
+// New ("the circles should.. do their animation, and then like be like clearly on the screen, and then go and slide grow and slide into their position..
 // if you've seen them come into view as a circle, which are then pushed out to the side and kind of snap onto the sides, then you know these are circles"): the three balls grow into
 // whole circles with their names, stand there for a moment, and then each one grows, slides to its side and snaps in. Then his eyes come up. Lengths are px, times seconds
 const OPEN={ring:.9,drop:.7,grow:2.3,rate:[12,12.7],pull:1100,r0:74,ball:14,swell:34,split:[.65,1.25],slide:.55,from:.35,

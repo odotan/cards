@@ -1,10 +1,10 @@
-/* The screen's light while the screensaver plays (Ofir 2026-12-26 08:21, 08:22: "keep the lights on for the rest of the show"). One set of rules for the
+/* The screen's light while the screensaver plays. One set of rules for the
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
   const L = { idle: 0, level: 0, kept: false, once: true, dark: 0, offer: false, shows: 0,   // kept: the lights stay on for the rest of the show; once: the screen goes off only after a whole show; offer: the arc with the switch is up; dark: how long the screen has been off
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'wake' is a touch on a dark screen: he wakes up on Home; 'offer' brings the light back and both switches up, and he carries on, however bright it was; 'home', a touch while they are up,
-    // ends the show; '' is a touch outside the show (Ofir 2026-12-25 11:33: "First tap puts back the light. Second tap stops the screensaver"; 2026-12-26 09:39, of the switch: "it doesn't appear")
+    // ends the show; '' is a touch outside the show
     touch() {
       if (L.level === 2) { L.idle = L.level = L.shows = 0; L.kept = L.offer = L.woken = false; return 'wake'; }
       const was = L.playing, up = L.offer; L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
@@ -22,8 +22,7 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     } };
   return L;
 };
-/* The two switches over the show: round buttons side by side, low in the middle, as the one that turns the camera round on the scan screen (Ofir 2026-12-26 09:42: "they should just pop up,
-   they should just be like the camera switching icons, that same interface"). A bulb: the lights stay on for the rest of the show; a moon: dark mode. Each is on or off by itself: on, it stands in
+/* The two switches over the show: round buttons side by side, low in the middle, as the one that turns the camera round on the scan screen. A bulb: the lights stay on for the rest of the show; a moon: dark mode. Each is on or off by itself: on, it stands in
    the picker's gray circle; off, it is the bare icon. Sizes and colors: shared/styles.js picker, and picker.show for where they stand, on a screen 360 across, from its middle. */
 window.SWITCH = (S, L, isLight = () => false, isDark = () => true) => {   // isLight: he is on a light page; isDark: dark mode is on
   const TAU = Math.PI * 2, P = S.picker, W = P.show, up = { k: 0, v: 0 }, one = on => ({ k: on ? 1 : 0, v: 0 }), kept = one(false), night = one(isDark());   // up: they are there; kept, night: each is on

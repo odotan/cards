@@ -1,4 +1,4 @@
-/* The opening, as on the puck (v1.1.443, Ofir 2026-12-26 11:13: "there's no splash screen in the web app"): the ring draws itself, the ball falls on it and stands still, the ring grows
+/* The opening, as on the puck: the ring draws itself, the ball falls on it and stands still, the ring grows
    and lets it in, two colored balls slide out from behind it, and at the edge all three become Home's circles. The numbers are shared/styles.js opening, in the puck's pixels: the round
    screen is 360 wide, its middle at 0, 0. The puck does the same in main/ui.c mk_physics; js/circle.js draws it and takes the balls over. */
 (function () {

@@ -1,4 +1,4 @@
-/* Auto-update (Ofir, 2026-12-24), the same way as hiu.sh: while the page is open and in front, it checks
+/* Auto-update, the same way as hiu.sh: while the page is open and in front, it checks
    every 5 seconds (and whenever you come back to it) whether the live page has a newer PAGE_VERSION, read
    straight from the live index.html, and reloads itself. It never reloads in the middle of something:
    it waits while a pop-up is open (a payment, a scan, signing or sound playing all happen in one), while

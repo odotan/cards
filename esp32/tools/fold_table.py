@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """fold_table.py - writes core/fold_table.h, the tables for the puck's phrase cleanup, which matches the app's
-js/seed.js cleanPhrase (Ofir 2026-12-25 04:39 and 04:41):
+js/seed.js cleanPhrase:
   FOLD:  for Latin, Greek, Cyrillic, punctuation, sub- and superscripts, letterlike and number forms, ligatures
          and fullwidth forms, what Unicode NFKD makes of each character, with and without lower case, accent marks
          dropped. Characters past these ranges are kept as they are (the puck's keyboard types only plain letters).

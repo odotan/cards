@@ -216,7 +216,7 @@ static touch_path ft_path; static void ft_chip(void) { touch_path_put(&ft_path, 
 static void fake_read(lv_indev_t *i, lv_indev_data_t *d) { static bool swallow; ft_chip(); const uint32_t v = touch_path_get(&ft_path); d->state = LV_INDEV_STATE_RELEASED; if (!v) { swallow = false; return; } d->point.x = v >> 12 & 0xfff; d->point.y = v & 0xfff; if (display_wake()) swallow = true; if (!swallow) d->state = LV_INDEV_STATE_PRESSED; }   /* as touch.c */
 int main(void) {
     if (getenv("NVS12")) nvs_like_12();
-    if (getenv("EYE")) {                                   /* Create a wallet slid up under the eyes (Ofir 07:16) */
+    if (getenv("EYE")) {                                   /* Create a wallet slid up under the eyes */
         lv_init(); lv_display_t *d = lv_display_create(360, 360); static uint8_t buf[360 * 360 * 2];
         lv_display_set_buffers(d, buf, NULL, sizeof buf, LV_DISPLAY_RENDER_MODE_FULL); lv_display_set_flush_cb(d, flush);
         system("mkdir -p shots"); sound_q = xQueueCreate(16, sizeof(sound_event));
@@ -442,7 +442,7 @@ int main(void) {
         f = 0; ft_down = true;
         for (int k = 0; k < 120; k++) { float a = k * 0.06f; ft_x = 180 + (int)(110 * cosf(a)); ft_y = 220 + (int)(100 * sinf(a)); lv_obj_set_pos(dot, ft_x - 18, ft_y - 18); lv_tick_inc(33); fake_us += 33000; lv_timer_handler(); snprintf(n, sizeof n, "anim-look-%03d", f++); shot(n); }
         ft_down = false; lv_obj_delete(dot); for (int k = 0; k < 10; k++) { lv_tick_inc(33); lv_timer_handler(); }
-        /* Ofir 01:48: throw a marble; it slides on like an air-hockey puck */
+        /* Throw a marble; it slides on like an air-hockey puck */
         for (int t = 0; t < 2; t++) { screen_home(); for (int k = 0; k < 160; k++) { lv_tick_inc(34); fake_us += 34000; lv_timer_handler(); }
           dot = lv_obj_create(lv_layer_top()); lv_obj_remove_style_all(dot); lv_obj_set_size(dot, 36, 36); lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(dot, lv_color_white(), 0); lv_obj_set_style_bg_opa(dot, LV_OPA_40, 0); lv_obj_remove_flag(dot, LV_OBJ_FLAG_CLICKABLE);
           int bi = t ? 1 : 0; ft_x = (int)mm[bi].x; ft_y = (int)mm[bi].y; ft_down = true; f = t ? f : 0;

@@ -1,7 +1,7 @@
 /*
  * touch_path.h - what the finger did, handed on whole.
  * The chip is asked every 8 ms on the other core; LVGL looks when it has time, and just as a new screen is being pulled in that can be a tenth of a second
- * later. A swipe that began at the very edge, or was over by then, used to lose its start and its end ("oh, it sort of does", Ofir 2026-12-26 10:28).
+ * later. A swipe that began at the very edge, or was over by then, used to lose its start and its end.
  * So the first point of a touch always comes first, and the last one before the finger is said to be up.
  */
 #pragma once

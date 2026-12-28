@@ -1,5 +1,4 @@
-/* circle-globe.js: the color globe, Settings > Colors > My colors > the big color (task 17; Ofir 2026-12-26 09:24: "could I create like a sphere object that I can move around it like a globe, like I
-   move around Google Earth... But for the colors", 19:20: "Yeah, build it"). Every color the screen has is somewhere in it:
+/* circle-globe.js: the color globe, Settings > Colors > My colors > the big color. Every color the screen has is somewhere in it:
      round the equator  the most vivid colors, each step along it looking about equally big
      north and south    toward white and toward black
      inward             the slider at the edge: at its top the surface, at its foot the gray core; a color keeps how light it looks on the way

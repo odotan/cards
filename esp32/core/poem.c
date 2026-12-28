@@ -77,7 +77,7 @@ static int pick_family(st_t *s, const int *idx, int n) {  /* weight n(n-1): ever
     return idx[n - 1];
 }
 #define CAT(...) do { size_t _l = strlen(line); snprintf(line + _l, sizeof line - _l, __VA_ARGS__); } while (0)
-/* v1.0.334 (Ofir 01:24): the big lists. pickFree: fair among every entry not used yet in the poem, leaving out
+/* v1.0.334: the big lists. pickFree: fair among every entry not used yet in the poem, leaving out
    those made from a BIP-39 word; it does not spend the BIP-39 budget. */
 static const char *pick_free(st_t *s, const poem_list *l) {
     int n = 0; for (int i = 0; i < l->n; i++) n += !(l->bip && l->bip[i]) && !used(s, l->w[i]);

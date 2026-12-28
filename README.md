@@ -25,6 +25,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/qr.js` | Every QR code on the screen: each square a whole number of the screen's own pixels |
 | `js/circle-face.js` | His face: the eyes, eyebrows, eyelashes, nose and mouth, what he wears, the faces he makes, and the bar he stretches out into |
 | `js/circle-many.js` | More than one wallet: Settings > Security > Add another wallet, and the faces to swipe between in Your wallet |
+| `install-counter/` | What jonemo.com/install tells the counter when an install has worked (the version, big or small, nothing else), and the counter itself |
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
 | `js/circle-globe.js` | the color globe behind My colors, and the maths of its colors, which the device's build uses too |
 | `js/circle-swap.js` | the swap tray under Extras: its rules, which the device has in main/swap.c, and its pages. Sample coins only |

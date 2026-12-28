@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Playable preview of a round-screen device where every button is a circle, inside the screen or peeking in from its edge at any angle and size. Tap one or drag it in to glide there; the arc on the side you came from leads back.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
 <style>
-/* The layout every preview has, from coins-circle-above-preview.html: what you press is on the left and scrolls by itself, the circle on the right always stays in view (Ofir 2026-12-26 04:05). On a screen too narrow for both the circle stands on top */
+/* The layout every preview has, from coins-circle-above-preview.html: what you press is on the left and scrolls by itself, the circle on the right always stays in view. On a screen too narrow for both the circle stands on top */
 :root{color-scheme:light dark;--bg:light-dark(#C8D3EA,#0F1626);--ink:light-dark(#1C2840,#C8D3EA)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
@@ -30,14 +30,14 @@ html.web #s{width:min(100%,528px,68.2vh,100vh - 36px);width:min(100%,528px,68.2d
 html.web #ver{display:block;position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:600 12px/1 Inter,system-ui,sans-serif;color:#1C2840;background:#C8D3EA;border:1px solid #1C284033;border-radius:9px;padding:4px 7px;letter-spacing:.02em}
 @media(max-width:349px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#stage{order:-1}#set{padding-right:12px}#s,html.web #s{width:min(100%,60vh)}}
 </style></head><body><main id="app"><div id="set">
-<p id="news">Version 18, Dec 26 at 06:49. New: everything has the same rounded edge, 7.5% of its own width, also the circles inside a screen. Back stays at the bottom.</p>
+<p id="news">Version 18. New: everything has the same rounded edge, 7.5% of its own width, also the circles inside a screen. Back stays at the bottom.</p>
 <div class="row" id="view" role="group" aria-label="View"></div>
 </div><div id="stage"><div id="s" class="puck" role="group"><canvas id="c" aria-hidden="true"></canvas></div><span id="ver">1.1.425</span></div>
 </main>
 <script>
 // his eyes: the web app's own js/circle-face.js, unchanged, with its numbers from shared/styles.js (1.1.422)
 window.SHARED_STYLES={"face":{"eye_px":15,"eye_y":38,"top_gap":13,"room":54,"apart":1.2,"edge":0.0667,"pupil":0.45,"look":0.42,"tops":{"brow":2.3,"lash":1.45,"eye":1},"bottoms":{"mouth":2.6,"nose":1.45,"eye":1},"brow":{"y":-1.5,"y_lash":-1.72,"in_x":0.72,"out_x":0.82,"arch":0.26,"out_y":0.1,"w":0.27,"lift":0.75,"tilt_in":0.55,"tilt_out":0.35,"shut_y":0.15},"lash":{"at":[-0.8,-0.4,0,0.4,0.8],"fan":0.95,"len":0.36,"len_out":0.1,"lean":0.12,"w":0.13},"nose":{"x":0.27,"y":1.12,"tip":1.55,"w":0.17},"mouth":{"y":1.8,"y_nose":2.15,"bend":0.62,"w":0.18,"open_up":0.35},"rest":{"bl":0,"br":0,"mw":0.75,"mc":0.35,"mo":0},"asleep":{"bl":-0.2,"br":-0.2,"mw":0.3,"mc":0.1,"mo":0.12},"small":{"r":0.62,"look":[-0.35,0.35]},"moods":{"hear":{"bl":0.35,"br":0.35,"pr":0.52,"mw":1,"mc":0.35,"wave":0.13},"work":{"px":0.75,"py":-0.86,"bl":0.1,"br":0.5,"mw":0.5,"mc":-0.1,"mx":0.45},"good":{"low":1,"py":-0.54,"pr":0.38,"bl":0.3,"br":0.3,"mw":1.15,"mc":1,"mo":0.5},"care":{"bl":0.2,"br":0.2,"tilt":0.5,"pr":0.36,"py":0.21,"mw":0.8,"mc":-0.55},"huh":{"bl":-0.25,"br":0.55,"px":-0.32,"pr":0.4,"mw":0.22,"mc":0,"mo":0.32,"mx":0.1}},"smile":{"mw":0.95,"mc":1},"follow":11,"title_gap":20,"bar":{"y":56,"h":58,"low_h":44,"eye_px":11,"room":46,"face_w":5.3,"pad":26,"gap":7,"word_px":14,"line":1.5,"ring":3,"ring_rest":0.35,"speed":8,"hold_ms":2600,"edge_gap":6}},"eyelids":{"open_y":-1.25,"side_y":0.12,"middle_y":0.8,"reach":1.02,"line":[0.08,0.19],"line_end":0.87,"clear_from":0.8,"blink_down_ms":160,"blink_up_ms":200,"sleep_ms":1500,"wake_ms":280},"clothes":{"parts":[]}};
-/* circle-face.js: his face (Ofir 2026-12-25 11:49, 11:50, 12:19): two eyes, and the eyebrows, eyelashes, nose and mouth that
+/* circle-face.js: his face: two eyes, and the eyebrows, eyelashes, nose and mouth that
    Settings > Display > Face switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
    bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
    Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
@@ -54,7 +54,7 @@ window.CIRCLE_FACE = api => {
   // worn: he wears his things here, so the headphones' band needs its room over his face
   function place(h, k, worn) { const up = top(h) + (worn && api.on('headphones') ? CL.crown : 0), e = Math.min(F.eye_px, F.room / (up + bottom(h))); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + up * e) * k }; }
   /* cx, cy: between the eyes; e: an eye's radius; ink: the eyes' colour, dark: the pupils'; back: the page's own fill there, for the lids and for the thin
-     line that keeps his edge in sight over a marble of a like colour (Ofir 07:16, 07:21) */
+     line that keeps his edge in sight over a marble of a like colour */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
     x.save(); x.lineCap = x.lineJoin = 'round';
     const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path, edge) => { if (edge && !back) return; x.beginPath(); path(); x.lineWidth = (w + (edge ? 2 * F.edge : 0)) * e; x.strokeStyle = edge ? back : ink; x.stroke(); };
@@ -64,7 +64,7 @@ window.CIRCLE_FACE = api => {
       if (!edge) { x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = ink; x.fill(); x.clip();
       x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = dark; x.fill();
       if (p.low > 0) { const s = mx(1.4, .62, p.low), m = mx(1.4, .02, p.low); x.beginPath(); x.moveTo(...at(ex, -1.1, s)); x.quadraticCurveTo(...at(ex, 0, 2 * m - s), ...at(ex, 1.1, s)); x.lineTo(...at(ex, 1.1, 1.15)); x.lineTo(...at(ex, -1.1, 1.15)); x.closePath(); x.fillStyle = back || dark; x.fill(); }
-      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low (Ofir 11:00, 11:50)
+      if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low
         const edge = w => { for (let i = -20; i <= 20; i++) { const q = i / 20 * w, a = at(ex, q, lidY(q)); if (i === -20) x.moveTo(...a); else x.lineTo(...a); } }, all = (shut - LID.clear_from) / (1 - LID.clear_from);
         x.fillStyle = back || dark; if (all > 0) { x.save(); x.globalAlpha *= all; x.fillRect(ex - e, cy - e, 2 * e, 2 * e); x.restore(); }
         x.beginPath(); edge(LID.reach); x.lineTo(...at(ex, 1.1, -1.1)); x.lineTo(...at(ex, -1.1, -1.1)); x.closePath(); x.fill();
@@ -88,8 +88,7 @@ window.CIRCLE_FACE = api => {
     }
     x.restore();
   }
-  /* The bar he stretches out into to tell something short (Ofir 2026-12-25 11:49: "could we make him like a dynamic island?... He can convey a lot
-     of information"). cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
+  /* The bar he stretches out into to tell something short. cx, y: its middle; h: how high; open: 0 to 1; from: where he sits when it is shut { e, y }, or null when he only comes for this;
      ring: how much is done, 0 to 1, or -1; font: px to a font. Answers false, and draws nothing, when the words are too long for the room they have */
   const span = q => top(q) + bottom(q);
   function barFits(x, text, room, font, k, q, h) { const e = Math.min(BAR.eye_px, BAR.room * h / (BAR.h * k) / span(q)) * k; for (const px of [BAR.word_px, BAR.word_px - 1, BAR.word_px - 2]) { x.font = font(px); const w = x.measureText(text).width; if (BAR.face_w * e + w + BAR.pad * k <= room) return { px, w, e, wide: BAR.face_w * e + w + BAR.pad * k }; } return null; }
@@ -129,9 +128,9 @@ window.CIRCLE_FACE = api => {
 
 // the rounded look: the web app's own js/circle-dome.js, unchanged, with its numbers from shared/styles.js (1.1.425)
 window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width":0.035,"tight":5,"all":0},"pale":{"from":0.82,"shine":0.9,"width":0.035,"tight":3,"all":0.6},"dark":{"from":0.82,"shine":0.93,"width":0.035,"tight":2,"all":0.6},"dark_below":0.5,"code_clear":0.01,"code_soft":0.05,"steep":0.97,"light":[-0.6,-0.8],"tight":5,"strengths":[0,0.3333,0.6667,1],"up":0.17,"down":[0.06,0.24],"top":0.985,"deeper":0.5,"rich":0.35,"least":0.07,"warm":0.7};
-// circle-dome.js - Display > Dome: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the round screen round its rim, and
-// each marble and coin (03:09). A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
-// tone, never toward black or white, which looked hollow on light screens (03:05). Numbers: shared/styles.js dome; the puck has the same
+// circle-dome.js - Display > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
+// each marble and coin. A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
+// tone, never toward black or white, which looked hollow on light screens. Numbers: shared/styles.js dome; the puck has the same
 // in main/dome.c. Pictures are worked out once for each color and strength and kept.
 (() => {
   const D = window.SHARED_STYLES.dome, SHEET = 540, KEEP = 14e6, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -140,7 +139,7 @@ window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width"
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
     const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
-    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows (Ofir 2026-12-26 06:35: "I actually don't see the shading on
+    // a part of the edge goes all the way round, so that it shows at every angle, also on a circle of which only a part shows ("I actually don't see the shading on
     // the additional circles"). A dark color's deep tone is hardly darker than itself: there the highlight carries the edge, all the way round and brightest toward the light
     return G.look === 'dark' ? ring * (all + (1 - all) * toward) : ring * toward - round * (all + (1 - all) * (1 - face) / 2);
   }
@@ -163,7 +162,7 @@ window.SHARED_STYLES.dome={"edge":7.5,"screen":{"from":0.82,"shine":0.92,"width"
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
-  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width.
   // The screen's own rim is lit from the top left; on every other circle a part goes all round, with one look for pale colors and one for dark ones. The highlight keeps its place in the edge
   const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
   function shape(G, small) {
@@ -212,7 +211,7 @@ const root=N('Home','Blue',1,[
 (function link(n){n.w=n.t.split(' ');n.kids.forEach(k=>{k.p=k.up=n;link(k)})})(root);
 
 // ---------- where things are, in radii of the glass, from its middle, down being more
-const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there (Ofir 2026-12-26 06:45: "let's keep it back at the bottom")
+const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there
 const SIZES={Small:[.4,.267],Medium:[.48,.36],Large:[.58,.46]}; // [radius, how far it peeks in]; never under the bottom arc's own 48 px
 let size='Large',puck=true,here=root; // size: Settings > Edge circles
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),soft=t=>(t=cl(t),t*t*(3-2*t));
@@ -222,7 +221,7 @@ const shape=k=>{if(k.size)return{r:k.size};const [R,D]=SIZES[size],r=R*k.mul,d=M
 const FALL={time:.5,bounce:.25,gap:.014,apart:.08,enter:.62,calm:[1,3],calm_at:.8,most:3}; // enter: how far left or right of the top they come in, in radians; time: motion's fall across the glass, s; gap: left between two; apart: s between two; calm: drag, before and after calm_at seconds of its own fall; from 1.3 s on, three times the pull and enough drag to come to rest without swinging
 // where the circle that n came from stands, seen from n: a direction, and its arc there.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn (Ofir 03:30: "Let's remove the arrow")
+// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn
 const arcOf=(out=0)=>({x:0,y:1+ARC.r-ARC.peek+out,r:ARC.r}),SWIPE=[0,-1];
 const falls=new Map();
 function fall(n){const key=size+' '+n.t;if(falls.has(key))return falls.get(key);
@@ -252,7 +251,7 @@ function settle(n,kids,fixed){if(!kids.length)return[[]];const G=4/FALL.time**2,
  return path}
 const place=k=>{const [px,py]=fall(k.up).at(k,1),s=shape(k);return{x:px,y:py,r:s.r,d:s.d}};
 // ---------- the film from one screen to the next: one move, z from 0, the screen A, to 1, the screen B that one of A's circles leads to. Going back is the same film the other way round.
-// (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in")
+
 // B comes from exactly where its circle shows and grows, on top; A gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, B's edge, so
 // that nothing ever shows between them: it starts as the edge of B's circle, straightens as that circle grows past the glass, and ends as the edge of A's arc.
 // Everything else goes at the same time: A's other circles leave, B's come in, and all of it comes to rest in the same frame.
@@ -297,7 +296,7 @@ function words(n,role,z){const two=n.w.length>1?[n.w.slice(0,-1),n.w.slice(-1)]:
  const pos=[];lines.forEach((l,i)=>{const sp=wide('a a')-2*wide('a'),ws=l.map(wide),tot=ws.reduce((a,b)=>a+b,0)+sp*(l.length-1);let X=-tot/2;ws.forEach(w=>{pos.push([(X+w/2)*f,(i-(lines.length-1)/2)*f*1.16]);X+=w+sp})});
  return{f,pos,mid:[mx,my],rows:lines.length}}
 // ---------- his eyes. They follow the finger (or the mouse), then keep looking at what was touched last; back on Home that is the circle you come out of. With no touch for
-// LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js (Ofir 04:03: "they should follow your
+// LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js ("they should follow your
 // touch, basically. But if you haven't touched anything, they should start wandering around")
 const HE=CIRCLE_FACE({on:()=>false}),LID=SHARED_STYLES.eyelids,LOOK={hold:6,near:1/3}; // hold: s, the app's own, which it had for a mouse only; near: closer than this they don't look all the way
 const look={x:-.7,y:-.7,tx:-.7,ty:-.7,next:0,blink:0,nextBlink:2.5},gaze={x:-.7,y:-.7},touch={x:0,y:0,down:false,idle:Infinity};
@@ -314,7 +313,7 @@ function lookStep(dt,n,[cx,cy]){look.next-=dt;look.nextBlink-=dt;if(!touch.down&
  if(look.nextBlink<=0){look.blink=1;look.nextBlink=2.5+Math.random()*4}if(look.blink>0)look.blink=Math.max(0,look.blink-dt*1000/(LID.blink_down_ms+LID.blink_up_ms))}
 function disc(o,col){x.fillStyle=col;x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r),0,TAU);x.fill()}
 // Every circle is a thick coin with its own rounded edge, and nothing else's: what lies on top hides the shading of what is under it, the screen's own rim included
-// (Ofir 05:51: "once there is a circle above a circle, it should hide the shading from the lower circle"). So a circle's shade is laid right after its color, before anything on it
+//. So a circle's shade is laid right after its color, before anything on it
 const DOME=3; // Display > Dome, as the app starts. How wide the edge is: SHARED_STYLES.dome.edge, one number for every circle
 const shade=(o,col,much=1)=>{if(!DOME||much<=0)return;x.save();x.globalAlpha*=much;CIRCLE_DOME.edge(x,o.x,o.y,o.r,col,DOME,o===GLASS);x.restore()};
 const coin=(o,col)=>{disc(o,col);shade(o,col)},GLASS={x:0,y:0,r:1};
@@ -332,7 +331,7 @@ function picker(n,o){const m=Math.floor(n.pick.length/2);x.font=FONT;x.textAlign
 // a button: at rest at its place; one that lies inside is a below 1 into its fall, one at the edge has pushed in by e
 function kid(k,a=1,e=1){const b=place(k);let X=b.x,Y=b.y;if(k.size){[X,Y]=fall(k.up).at(k,a);if(!puck)Y-=1.8*(1-soft(a/.3))}else if(e<1){const m=Math.hypot(b.x,b.y),d=lerp((puck?1.04:2.7)+b.r,m,soft(e))/m;X*=d;Y*=d}
  const o={x:X,y:Y,r:b.r};coin(o,k.c);name(k,o,'button','button',0)}
-// the arc back on the screen n, hid of the way outside. Home has none (Ofir 03:30: "The eyes are what we need")
+// the arc back on the screen n, hid of the way outside. Home has none
 const GAP=.08,wait=()=>puck?GAP:3.2; // how far outside the glass an arc waits; seen from around, out of sight
 const back=(n,hid=0)=>{const m=n.p;if(!m)return;const q=arcOf(hid*(ARC.peek+wait()));coin(q,m.c);name(m,q,'arc','arc',0)};
 // a whole screen at rest, seen from o

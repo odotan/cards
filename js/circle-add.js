@@ -1,5 +1,4 @@
-/* Jonemo on the home screen (Ofir 2026-12-26 18:13: "a button that will allow me to add the Jonemo web app as an icon, as like a home screen icon... put it in settings or something, or
-   somewhere where it makes sense and doesn't clutter"). Where the browser can ask by itself (Chrome and Edge), the circle in Settings asks at once; on an iPhone, an iPad and in other Android
+/* Jonemo on the home screen. Where the browser can ask by itself (Chrome and Edge), the circle in Settings asks at once; on an iPhone, an iPad and in other Android
    browsers it opens the steps, with the signs as they look there. It is not there when the app already runs from the home screen, nor in a browser that can't do it.
    js/circle.js calls window.CIRCLE_ADD(api) once. The steps for Safari: Apple's iPhone User Guide, "Turn a website into an app", iOS 26 and 27. */
 (function () {

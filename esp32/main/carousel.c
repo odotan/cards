@@ -1,5 +1,4 @@
-/* carousel.c: see carousel.h. What is on it lies on the round surface of a drum (Ofir 2026-12-25 10:56: "tilted inwards", "let's say
-   it's 50% at the end of the carousel"; 11:02: Shaded numbers, no drum drawn): each column of a number, or row of a word, is as big and
+/* carousel.c: see carousel.h. What is on it lies on the round surface of a drum (Shaded numbers, no drum drawn): each column of a number, or row of a word, is as big and
    as dark as shared/styles.js carousel says for its angle, so the outer side of a number is smaller. */
 #include <math.h>
 #include <string.h>

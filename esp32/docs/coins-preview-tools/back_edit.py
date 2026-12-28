@@ -28,5 +28,5 @@ r("if (view.back) { view.in = Math.max(0, view.in - dt / ARCS); if (!view.in) vi
 r("if (view.e <= 0) { view = null; }","if (view.k >= 1) { view = null; travel(); }")
 r("view = { b, e: 0, in: 0, p: 0, to: 0 }","view = { b, e: 0, in: 0, k: 0, p: 0, to: 0 }")
 r("if (v.key === 'Escape') view.back = true;","if (v.key === 'Escape' && view.in >= 1) view.back = true;")
-s=re.sub(r'(id="news">).*?</p>',r"\1Version 10, Dec 26 at 03:27. New: going back from a coin's addresses, the Addresses circle comes in from its own arc, in one move.</p>",s,1)
+s=re.sub(r'(id="news">).*?</p>',r"\1Version 10. New: going back from a coin's addresses, the Addresses circle comes in from its own arc, in one move.</p>",s,1)
 open('page.src.html','w').write(s)

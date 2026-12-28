@@ -1,4 +1,4 @@
-/* His screensaver show (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"): he comes up as only
+/* His screensaver show: he comes up as only
    his eyes, one part after another joins him, each with its own entrance, and between them he plays short bits with all he has by then, a little faster every
    time. When he has it all he dances until he bursts into marbles; they bounce, fall out, and only his eyes are left: from the start.
    Lengths are pixels of the 360 circle from its middle, down being more; u and v are in radii of his eye. Times are seconds.
@@ -26,25 +26,25 @@ window.SHOW = (FACE, may, got) => {
 
   /* ---- where things are ---- */
   const h = () => FACE.has(), worn = () => on('tie'), ears = () => on('headphones') && phones !== 'gone', arch = () => Math.max(FACE.top(h()), CL.arch);
-  const GAP = CL.hat.over_band;   // from the top of his head to the hat's brim over the headphones: it covers the top of their band a little (Ofir 09:11)
+  const GAP = CL.hat.over_band;   // from the top of his head to the hat's brim over the headphones: it covers the top of their band a little
   const crown = () => ears() ? arch() + GAP : on('brow') ? 2.4 : on('lash') ? 1.78 : 1.4, neckY = () => B.neck.x + B.oy.x * 1, eyeY = () => B.eye.x + B.oy.x + B.nod.x;
   const pivot = () => eyeY() + .25 * (neckY() - eyeY());   // his head leans round a point just under his eyes, so that they stay in the middle
   const turn = (x, y) => { const c = Math.cos(B.lean.x), s = Math.sin(B.lean.x), n = pivot(); return [B.ox.x + x * c - (y - n) * s, n + x * s + (y - n) * c]; };   
   const at = (u, v) => () => turn(u * B.e.x, eyeY() + v * B.e.x), chest = (u, v) => () => [B.ox.x + u * B.e.x, neckY() + v * B.e.x];
   const cup = v => () => [B.ox.x + 4.05 * B.e.x, Math.min(50, eyeY() + v * B.e.x)];   // by the foot of the right cup, clear of his eye
   const HOLD = .35, phonesAt = () => ((R.y.x + L.y.x) / 2 - eyeY()) / B.e.x - HOLD;   // how far under his ears he holds the headphones
-  const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') && !ears() ? 1 : 0);   // with the headphones on, the hat rests on their band (Ofir 06:13), whatever his brows do
+  const lift = () => (F.bl.x + F.br.x) / 2 * S.face.brow.lift * (on('brow') && !ears() ? 1 : 0);   // with the headphones on, the hat rests on their band, whatever his brows do
   const seat = () => { const [x, y] = turn(0, eyeY() - (crown() + lift() - (ears() ? 0 : B.low.x) * (crown() + .1)) * B.e.x); return [x, y, B.lean.x + (hat.tilt || 0)]; };
   const clear = () => seat()[1];   // the lowest his hat goes over the headphones
   const RIM = 2.55, brim = side => () => { const e = B.e.x, c = Math.cos(hat.r), s = Math.sin(hat.r); return [hat.x + side * RIM * e * c + .1 * e * s, hat.y + side * RIM * e * s - .02 * e]; };
-  // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face (Ofir 06:39), with a little more air when that is
-  // Closer still since 07:40 (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
-  // only his eyes or his nose (06:14: "too close to the eyes"). chin: where his face ends for it, in radii of an eye; unit: px; h: its height in units
+  // the bow tie keeps one size, 20% more than at first, and hangs close under the lowest thing on his face, with a little more air when that is
+  // Closer still (a bit over half the gap there was): near; and his chin pushes it down, so that his mouth never comes nearer than free.
+  // only his eyes or his nose. chin: where his face ends for it, in radii of an eye; unit: px; h: its height in units
   const TIE = { unit: 42, h: .95, line_e: 30, gap: .3, near: .02, free: .15, chin: { mouth: 2.6, nose: 2.25, eye: 2.1 } }, tieHome = () => B.tie.x + B.oy.x, tieY = () => on('mouth') ? Math.max(tieHome(), mouthLow() + TIE.free * B.e.x) : tieHome(), noseAt = () => turn(0, eyeY() + 1.06 * B.e.x), mouthY = () => eyeY() + (on('nose') ? S.face.mouth.y_nose : S.face.mouth.y) * B.e.x;
   // the lowest his mouth reaches now, its line included: open, smiling, nodding or aslant
   const UP = 1.45;   // how far up his hat goes when he lifts it, in radii of an eye
   const mouthLow = () => { const M = S.face.mouth; return mouthY() + (Math.abs(F.mc.x) * M.bend / 2 + Math.max(0, F.mo.x) + M.w / 2 + Math.abs(Math.sin(B.lean.x)) * F.mw.x) * B.e.x; };
-  function fit() {   // his eyes are in the exact middle all through the show (Ofir 07:41), so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
+  function fit() {   // his eyes are in the exact middle all through the show, so he is as large as leaves room over them for all he has on and for lifting his hat, and under them for the rest
     const f = h(), hatted = on('hat'), top = (ears() ? arch() : FACE.top(f)) + (hatted ? ears() ? 2.07 + GAP : 1.95 : ears() ? CL.crown : 0) + (hatted ? UP : 0);
     const chin = (f.mouth ? TIE.chin.mouth + (f.nose ? .22 : 0) : f.nose ? TIE.chin.nose : TIE.chin.eye) + (f.mouth ? TIE.near : TIE.gap);
     const e = Math.min(33, 167 / top, worn() ? (160 - TIE.h * TIE.unit) / chin : 166 / FACE.bottom(f)); B.e.to = e * zoom; B.eye.to = 0; B.neck.to = FACE.bottom(f) * e + CL.gap * e / 15; B.tie.to = chin * e;
@@ -73,7 +73,7 @@ window.SHOW = (FACE, may, got) => {
 
   /* ---- the little language the bits are written in ---- */
   const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest }); lips(); talk = 0; };
-  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns")
+  // between his acts the mouth is now plain, now a smile and now and then a frown
   const [SMILE, FROWN] = S.face.self.faces.map(f => f[1]), LIPS = [{}, SMILE, SMILE, FROWN], lips = () => { let n; do n = pick(LIPS); while (n === lipsNow && n.mc < 0); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
   const hush = () => { talk = 0; talking = false; face({ mo: 0, mw: .85, mc: .6 }); };
   const see = p => { look = p ? { at: p } : { free: true }; }, YOU = () => [B.ox.x, eyeY() + 2];
@@ -89,7 +89,7 @@ window.SHOW = (FACE, may, got) => {
   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
   const homing = (b, p, then) => { b.is = 'home'; b.p = p; b.then = then; b.t = 0; b.from = [b.x, b.y]; }, noseBack = () => { if (!may('nose')) return; got.nose = 1; F.nk.x = 2.3; F.nk.v = 0; F.nk.to = 1; B.nod.v += 120; };
 
-  // two new faces (Ofir 04:51), to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
+  // two new faces, to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
   const NEW = { angry: { bl: .22, br: .22, tilt: -.95, pr: .36, mw: .6, mc: -.75, mo: 0 }, surprise: { bl: .95, br: .95, tilt: .1, pr: .32, mw: .34, mc: 0, mo: .46 } };
 
   /* ---- the bits ---- */
@@ -99,7 +99,7 @@ window.SHOW = (FACE, may, got) => {
       to(H, () => { const [x, y] = seat(); return [x + s * RIM * B.e.x, y - .02 * B.e.x]; }, 0, 1); yield .5; wear(); B.nod.v += 90; H.curl.to = .2; yield .22; away(H); yield .7; calm();
   };
   const BITS = {
-    /* he wakes up (Ofir 08:32: "he kind of like looks tired and maybe kind of like does tired gestures and maybe stretches or yawns"). His mouth and hands are only
+    /* he wakes up. His mouth and hands are only
        lent to him for it: he starts and ends as only his eyes. A touch ends it at once (awake) */
     *wakeShort() { yield* lids(1, .5, .3); yield* lids(.5, 1, .22); yield .1; yield* lids(1, 0, .2); },
     *wakeLong() {
@@ -142,7 +142,7 @@ window.SHOW = (FACE, may, got) => {
     /* with his hands */
     *peekaboo() {
       see(YOU); for (const H of [R, L]) to(H, at(H.side * 1.2, .35), .02, .05); yield .42; face({ lid: 1, lidR: 1, mw: .6, mc: .4 }); yield .8; R.at = at(2.9, .9); face({ lidR: 0, br: .5 }); see(() => [250, 0]); yield .5; see(YOU); yield .45; R.at = at(1.2, .35); yield .2; face({ lidR: 1 }); yield .7; to(R, at(3.7, .1), .25, 0); to(L, at(-3.7, .1), .25, 0); face({ lid: 0, lidR: 0, bl: .9, br: .9, pr: .55, mc: 1, mw: 1.15, mo: .5 }); B.nod.v -= 240; yield 1.3; away(R); away(L); face({ mo: 0 }); yield .5; calm(); },
-    // real juggling (Ofir 2026-12-26 07:32: "outside", "slightly slower", "make it look and feel realistic"): see jug() for where everything is
+    // real juggling: see jug() for where everything is
     *juggle() {
       const four = on('hat'), J = JUG[four ? 1 : 0], cs = [...MARBLES].sort(() => Math.random() - .5); zoom = four ? .84 : .8; see(YOU); face({ bl: .3, br: .3, mc: .8, mw: .9 });
       juggle = { J, t: -1.25, end: Infinity, balls: Array.from({ length: J.n }, (_, i) => ({ x: 0, y: 400, r: 12, c: cs[i], is: 'juggle', i })) }; balls.push(...juggle.balls);
@@ -284,11 +284,11 @@ window.SHOW = (FACE, may, got) => {
   function drawHat(x) {
     const e = B.e.x; x.save(); x.translate(hat.x, hat.y); x.rotate(hat.r); x.scale(e, e); x.lineJoin = x.lineCap = 'round';
     const dome = () => { x.beginPath(); x.moveTo(-1.72, -.06); x.bezierCurveTo(-1.62, -.7, -1.7, -1.85, 0, -1.85); x.bezierCurveTo(1.7, -1.85, 1.62, -.7, 1.72, -.06); }, rim = () => { x.beginPath(); x.moveTo(-2.52, -.2); x.quadraticCurveTo(0, .32, 2.52, -.2); };
-    // the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him (Ofir 06:39)
+    // the page's colour inside, so that nothing shows through, and none of it outside the line: what is behind runs right up to him
     x.fillStyle = page(x); dome(); x.fill(); rim(); x.fill();
     x.strokeStyle = INK; x.lineWidth = LINE; dome(); x.stroke(); rim(); x.stroke(); x.restore();
   }
-  // a hand is one pencil line traced round it on paper (Ofir 06:12: "one stroke all the way around until my thumb"), open at the wrist: up the thumb's side,
+  // a hand is one pencil line traced round it on paper, open at the wrist: up the thumb's side,
   // round the thumb and three fingers and down again. What is inside it hides what is behind. In HAND.k radii of an eye from its middle, his own side
   // being less; a finger is where it starts, its angle and its length, open and then folded
   const HAND = { k: 1.12, w: .17, wrist: [[-.3, 1.1], [.36, 1.1]], thumb: [[-.4, .5, -52, .62, .165], [-.42, .42, -30, .34, .165]],

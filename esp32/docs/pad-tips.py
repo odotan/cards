@@ -1,4 +1,4 @@
-# The trackpad's four arrows as the tips of one wide diamond, or the ends of an ellipse (Ofir 2026-12-26 16:38); Bitcoin all white
+# The trackpad's four arrows as the tips of one wide diamond, or the ends of an ellipse; Bitcoin all white
 import importlib.util,math
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image,ImageDraw,ImageFont

@@ -1,9 +1,9 @@
-/* One menu for the web app and the puck (Ofir 2026-12-25 07:38). The web app reads window.SHARED_MENU; the puck's
+/* One menu for the web app and the puck. The web app reads window.SHARED_MENU; the puck's
    build reads the JSON between the two SHARED-MENU-JSON lines below and makes its C header from it. Change a label,
    an order or a colour here, and both follow. */
 /* SHARED-MENU-JSON */
 window.SHARED_MENU = {
- "about": "One menu for the web app and the puck (Ofir 2026-12-25 07:38: 'written in one place... implemented in two places... an exclude list or an include list for the web or for the puck'). Each screen lists its marbles in order of importance. look is [palette colour name, inverse]: false is the light colour with its ink, true is the ink colour with the light colour on it. Home is the base dark blue, so its marbles all use the light look there, where a dark marble would hardly show. A screen's own colour is the look of the marble that opened it, so no item uses its parent's look. on says which builds show it. r is the web app's marble radius (the puck sizes by order). Labels, titles and notes are written here only.",
+ "about": "One menu for the web app and the puck. Each screen lists its marbles in order of importance. look is [palette colour name, inverse]: false is the light colour with its ink, true is the ink colour with the light colour on it. Home is the base dark blue, so its marbles all use the light look there, where a dark marble would hardly show. A screen's own colour is the look of the marble that opened it, so no item uses its parent's look. on says which builds show it. r is the web app's marble radius (the puck sizes by order). Labels, titles and notes are written here only.",
  "palette": {
   "base": "Deep Blue",
   "order": [
@@ -64,32 +64,32 @@ window.SHARED_MENU = {
     { "name": "Dogecoin", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
     { "name": "Stellar", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
   ],
-  "sets_note": "Settings > Colors > Palettes (Ofir 2026-12-28 05:38: 'let's call them according to some crypto coin... all palettes have a base color and an inverse color', chosen 'by some good color schemes that have been published'). Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
+  "sets_note": "Settings > Colors > Palettes. Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
-  "about": "Where the web app is (Ofir 2026-12-26 10:31: 'let's put it on puck dot any dot network'; 10:32: 'either one is the official domain'; 14:37: he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
+  "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
   "address": "jonemo.com",
   "create": "#create",
   "phone": { "scan": "Scan this to make it on your phone", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
  },
  "middle": {
-  "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app (Ofir 2026-12-26 10:26: 'I'm generating a phrase, and then the screensaver started, which meant that all the bubbles started moving around, and if I ... wanted to press it, I would have to kind of chase it around'). The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
+  "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
   "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "show": {
-  "about": "What the bulb over his show says while it is up (Ofir 2026-12-27 01:53 to 01:57: 'it fades in, and there's the message says tap to keep light on or off, and tap again to activate the interface'): what a tap on it does, and one anywhere else. circle-show.js LIGHT touch() is what they do",
+  "about": "What the bulb over his show says while it is up: what a tap on it does, and one anywhere else. circle-show.js LIGHT touch() is what they do",
   "bulb": ["Tap the bulb: light on or off", "Tap anywhere else to go back"],
   "web": ["The light stays on here", "Tap anywhere to go back"],
-  "web_note": "In the web app the light never dims, so there the bulb is no switch: it only says so, once, a few seconds after the show starts (Ofir 2026-12-28 00:39: 'the light should never dim on the web app... But we should pop it up just to make sure the user is aware of it')"
+  "web_note": "In the web app the light never dims, so there the bulb is no switch: it only says so, once, a few seconds after the show starts"
  },
  "bottom_arc": {
-  "about": "The bottom arc (Ofir 07:28; named by Ofir 08:04, it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow (Ofir 2026-12-26 03:30). Home says Home in letters since 1.1.467 (Ofir 2026-12-26 18:47: 'that light blue sort of like curved smile... I don't know where that's coming from', of the bent bar before it). Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair (Ofir 15:11: 'I have two sets of eyes... obviously that's wrong'). On Home there is no arc. Coming back to a screen, it is already up.",
+  "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
   "default": {
    "kind": "back",
    "label": "Back"
   },
-  "rule": "Every screen has Back in its bottom arc, one screen back (Ofir 2026-12-25 08:21: 'virtually everything should have a back... the only reason it shouldn't have a back is if you started a process and you need to finish it'). The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
+  "rule": "Every screen has Back in its bottom arc, one screen back. The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
    {
     "id": "home",
@@ -97,7 +97,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "Home: nothing is behind it. It said Welcome there until 1.1.421; 'the eyes are what we need' (Ofir 2026-12-26 03:30)"
+    "why": "Home: nothing is behind it. It said Welcome there until 1.1.421; "
    },
    {
     "id": "splash",
@@ -140,7 +140,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
+    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says"
    },
    {
     "id": "sing",
@@ -148,7 +148,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says (Ofir 08:27)"
+    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says"
    },
    {
     "id": "ipod",
@@ -156,7 +156,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The wheel needs the whole glass: 'don't have that back button on there because you cannot click the entire thing' (Ofir 09:11). A long press goes back to Extras, as its pop-up says; MENU goes back too"
+    "why": "The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too"
    },
    {
     "id": "line",
@@ -242,10 +242,10 @@ window.SHARED_MENU = {
   }
  },
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
- "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name (Ofir 2026-12-25 09:52: 'Let's toggle them from outside without needing to press to get inside'). key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
- "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own (Ofir 2026-12-26 03:03: 'give me a setting for the domed screen', 'with the one time and three thing'). key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
+ "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
+ "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
  "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Palettes"] }, { "id": "invert", "words": ["Invert"] }, { "id": "edges", "words": ["Edge", "circles"] } ],
-  "about": "The quick button at the top of Home, on the web (Ofir 2026-12-28 00:35). No light switch there: on the web the light never dims" },
+  "about": "The quick button at the top of Home, on the web. No light switch there: on the web the light never dims" },
  "screens": {
   "home": {
    "title": "Jonemo",
@@ -295,7 +295,7 @@ window.SHARED_MENU = {
   },
   "home_open": {
    "title": "Jonemo",
-   "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one (Ofir 2026-12-28 08:06: 'I already have a wallet... I shouldn't have to click create a wallet or I have a wallet')",
+   "about": "Web: Home while a wallet is open on the page. Nothing here makes or brings another one",
    "items": [
     {
      "id": "wallet",
@@ -339,7 +339,7 @@ window.SHARED_MENU = {
   },
   "wallet": {
    "title": "Your wallet",
-   "about": "Web: the open wallet, inside the circle (Ofir 2026-12-25 09:39: 'when I choose these words, I'm taken to the old Square interface'). The puck has the same on its Home, home_kept",
+   "about": "Web: the open wallet, inside the circle. The puck has the same on its Home, home_kept",
    "items": [
     {
      "id": "addresses",
@@ -391,7 +391,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "Ofir 2026-12-25 12:19: moved into the circle; it was only in the Classic view"
+     "about": "Moved into the circle; it was only in the Classic view"
     },
     {
      "id": "passphrase",
@@ -416,7 +416,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "Ofir 2026-12-26 10:07: 'I want to seed by sound from the web app'. The words of the wallet that shows, and its passphrase, as sound to the puck's Seed by sound, always sealed with the lock the puck shows"
+     "about": "The words of the wallet that shows, and its passphrase, as sound to the puck's Seed by sound, always sealed with the lock the puck shows"
     },
     {
      "id": "which",
@@ -497,7 +497,7 @@ window.SHARED_MENU = {
   },
   "address": {
    "title": "",
-   "about": "One address straight on its coin's colour (Ofir 2026-12-26 02:21), up and down for more, with its marbles; the puck, offline, has only the eye",
+   "about": "One address straight on its coin's colour, up and down for more, with its marbles; the puck, offline, has only the eye",
    "items": [
     {
      "id": "send",
@@ -623,7 +623,7 @@ window.SHARED_MENU = {
   "settings": {
    "title": "Settings",
    "inside": 1.0,
-   "inside_note": "How much of the glass its circles take together (Ofir 2026-12-26 10:23: 'let's make the marbles bigger because right now they're occupying about half ... let's make them occupy like 70%'); shared/styles.js map.inside on every other screen",
+   "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
    "items": [
     {
      "id": "circle_size",
@@ -637,7 +637,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (Ofir 2026-12-28 05:14; until 1.1.481 Small, Medium, Large)"
+     "about": "How big the circles are that peek in from the edge, and how far apart: two sliders with the circles round them (until 1.1.481 Small, Medium, Large)"
     },
     {
      "id": "guide",
@@ -658,7 +658,7 @@ window.SHARED_MENU = {
        "On"
       ]
      },
-     "about": "His eyes come up and say what to do on each screen (Ofir 2026-12-26 07:43: 'a mentor and somebody that helps you move around the interface and gives you instructions'; 08:43: 'let's build both')"
+     "about": "His eyes come up and say what to do on each screen"
     },
     {
      "id": "light",
@@ -680,7 +680,7 @@ window.SHARED_MENU = {
        "Off"
       ]
      },
-     "about": "Dark mode is on to start with. Off, the two colors of every circle change places (Ofir 2026-12-26 06:21: 'maybe like a dark mode switch'; 'they should just be the inverses of each other'; 09:16: 'we need a dark mode switch, remember?'). It saves light in shared/settings.js: 0 is dark, 1 is light, so the first name is the one for dark"
+     "about": "Dark mode is on to start with. Off, the two colors of every circle change places. It saves light in shared/settings.js: 0 is dark, 1 is light, so the first name is the one for dark"
     },
     {
      "id": "display",
@@ -796,7 +796,7 @@ window.SHARED_MENU = {
       "web"
      ],
      "when": "can_add",
-     "about": "Ofir 2026-12-26 18:13: 'like a home screen icon... somewhere where it makes sense and doesn't clutter'. Only where it can be done, and not once the app runs from there (js/circle-add.js)"
+     "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"
     }
    ]
   },
@@ -936,12 +936,14 @@ window.SHARED_MENU = {
       "Glacier",
       false
      ],
-     "r": 52,
+     "r": 60,
      "on": [
-      "web"
+      "web",
+      "puck"
      ],
      "toggle": {
       "key": "hand",
+      "short": ["Right", "Left"],
       "names": [
        "Right hand",
        "Left hand"
@@ -981,7 +983,7 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "",
-   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him (Ofir 2026-12-26 02:09: 'let's make one page with check boxes for the different elements', 'And have a preview when we select it'). Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
+   "about": "Display > Face: a page of check boxes with him at the top, so each change shows on him. Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
    "checks": [
     {
      "key": "brow",
@@ -1033,7 +1035,7 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, on the page of Screensaver and Interaction: four rows, each a carousel (Ofir 2026-12-26 10:17: 'we should have the ability to set the clock... at setup you should set the clock'). The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
+   "about": "The puck's time of day, on the page of Screensaver and Interaction: four rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
    "rows": [
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
     { "id": "day", "label": ["Day"] },
@@ -1043,7 +1045,7 @@ window.SHARED_MENU = {
   },
   "interaction": {
    "title": "Interaction",
-   "about": "How the circles move: the same page as Screensaver, with four rows (Ofir 2026-12-26 09:06: 'If we go to the screensaver settings... We have four like carousels, right? We should have the exact same interface, for those four other parameters'). Every change drops a ball, on the left and on the right in turn, and every tap drops one from that spot, also on a carousel, which only a swipe turns here (09:06). Fall time and Gravity are one number seen two ways. Up to 1.1.430 each was a page of its own behind a circle",
+   "about": "How the circles move: the same page as Screensaver, with four rows. Every change drops a ball, on the left and on the right in turn, and every tap drops one from that spot, also on a carousel, which only a swipe turns here. Fall time and Gravity are one number seen two ways. Up to 1.1.430 each was a page of its own behind a circle",
    "rows": [
     {
      "id": "fall",
@@ -1350,7 +1352,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "One wallet is the usual way, and only here can there be more (Ofir 2026-12-28 09:09: 'the main interface doesn't show you add an additional key when you've already added a key, but under the settings, you can find that'). when: only with a wallet open"
+     "about": "One wallet is the usual way, and only here can there be more. when: only with a wallet open"
     },
     {
      "id": "factory_reset",
@@ -1419,7 +1421,7 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Update software",
-   "about": "Jonemo only (Ofir 2026-12-26 09:20: it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both (2026-12-27 03:34: 'you should tell me what version I have and what version I can download')",
+   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
    "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated" },
    "items": [
     {
@@ -1441,7 +1443,7 @@ window.SHARED_MENU = {
        "No"
       ],
       "says": [
-       "While it rests",
+       "At every start",
        "It asks you first",
        "Only with Look now"
       ]
@@ -1502,7 +1504,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "An avatar out of 19 parts, with moves (task 27; Ofir 2026-12-28 00:18: 'let's put it in the extras menu and like the create avatar option')"
+     "about": "An avatar out of 19 parts, with moves"
     },
     {
      "id": "swap",
@@ -1543,7 +1545,7 @@ window.SHARED_MENU = {
       "web",
       "puck"
      ],
-     "about": "The fellow who is one line acts out poems made on the spot (task 18; Ofir 2026-12-26 22:17)"
+     "about": "The fellow who is one line acts out poems made on the spot"
     },
     {
      "id": "game",
@@ -1622,7 +1624,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "To try what a finger can do on the round screen (Ofir 2026-12-28 05:14: 'let's create such an interface for trying swiping on the screen')"
+     "about": "To try what a finger can do on the round screen"
     },
     {
      "id": "about",
@@ -1653,7 +1655,7 @@ window.SHARED_MENU = {
   },
   "video": {
    "title": "Make a video",
-   "about": "Extras > Make a video, on the web only (Ofir 2026-12-27 02:11: 'just export a screenshot like that without me needing to record a screenshot'). Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
+   "about": "Extras > Make a video, on the web only. Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
    "items": [
     {
      "id": "show",
@@ -1722,7 +1724,7 @@ window.SHARED_MENU = {
   },
   "recorder": {
    "title": "Voice recorder",
-   "about": "Extras > Voice recorder (Ofir 2026-12-26 10:02: 'make a voice recorder', 'let's put it on the extras screen'; 10:18: 'let's just use the same interface concept for everything', so the recordings are circles). Nothing records before a press on Record, and nothing is written before it. words: all it says; words_web: what the web app says in their place, and of its own: there it's on this phone, and a recording can be saved as a file. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
+   "about": "Extras > Voice recorder. Nothing records before a press on Record, and nothing is written before it. words: all it says; words_web: what the web app says in their place, and of its own: there it's on this phone, and a recording can be saved as a file. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
    "items": [
     {
      "id": "record",
@@ -1869,7 +1871,7 @@ window.SHARED_MENU = {
   },
   "swap": {
    "title": "Swap trays",
-   "about": "The swap tray (Ofir 2026-12-26 07:58 and 19:22, task 20): people sit in slots, what lies before them goes round, and what lands before a slot is split between the people in it. He doesn't want them called a group. Sample coins only: samples says so on the first page, and spin_note on the button that spins",
+   "about": "The swap tray: people sit in slots, what lies before them goes round, and what lands before a slot is split between the people in it. He doesn't want them called a group. Sample coins only: samples says so on the first page, and spin_note on the button that spins",
    "words": {
     "samples": "Sample coins only. Nothing real moves.",
     "new_wheel": "New tray",
@@ -1913,7 +1915,7 @@ window.SHARED_MENU = {
   },
   "shading": {
    "title": "Shading",
-   "about": "How strong the shading is (Ofir 2026-12-26 09:23: 'the shading is too prominent... maybe we can make an interface to adjust all that on the screen. While I'm watching'): the same page as Screensaver, with three rows, and the page itself shows each change. Light is the light edge at the top left, Dark the dark one at the bottom right, Fade how a page goes from light at its top to dark at its foot. In per cent of the shading as it was; the steps are in shared/settings.js",
+   "about": "How strong the shading is: the same page as Screensaver, with three rows, and the page itself shows each change. Light is the light edge at the top left, Dark the dark one at the bottom right, Fade how a page goes from light at its top to dark at its foot. In per cent of the shading as it was; the steps are in shared/settings.js",
    "rows": [
     {
      "id": "light",

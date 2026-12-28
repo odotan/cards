@@ -1,4 +1,4 @@
-/* so.inc: the Screensaver's times (Ofir 2026-12-25 11:28): each counts from the last touch, in any order; Show QR holds them all back on a code */
+/* so.inc: the Screensaver's times: each counts from the last touch, in any order; Show QR holds them all back on a code */
 static int bad;
 static void times(const char *w, int nap, int dim, int off, int qr, int code) {
     set_dim_on = nap > 0; set_sleep_s = nap; set_dim_s = dim; set_off_on = off > 0; set_off_s = off; set_qr_on = qr > 0; set_qr_s = qr;

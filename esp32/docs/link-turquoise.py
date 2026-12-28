@@ -1,4 +1,4 @@
-# The link's picture in turquoise, with the new Bitcoin screen (Ofir 2026-12-26 17:08: "I'd like to see the preview... It's a combination of the turquoise with all the other elements")
+# The link's picture in turquoise, with the new Bitcoin screen
 import importlib.util,os
 sp=importlib.util.spec_from_file_location('ps','pad-shallow.py');ps=importlib.util.module_from_spec(sp);sp.loader.exec_module(ps);sf=ps.sf
 from PIL import Image as I

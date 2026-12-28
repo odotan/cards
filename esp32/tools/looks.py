@@ -1,4 +1,4 @@
-# His hair, cap, headphones and ear buds, out of the drawing that Ofir picked (docs/jonemo-final.py, previews/jonemo-final.png; 2026-12-26 16:06: "So basically, 1, 5, 9, 4,
+# His hair, cap, headphones and ear buds, out of the picked drawing (docs/jonemo-final.py, previews/jonemo-final.png; "So basically, 1, 5, 9, 4,
 # 8, 12": cap or no cap, each with headphones, ear buds or neither), as the layers of shared/styles.js clothes: in radii of an eye from the middle of his eyes. python3 tools/looks.py prints them.
 import math, sys, json
 from shapely.geometry import Polygon, LineString
@@ -51,5 +51,5 @@ badge = 'page' if DOME == 'ink' else 'ink'
 add('hat', 'fill', 'one', DOME, hatp(crown)); add('hat', 'line', 'one', 'ink', hatp(crown), .25); add('hat', 'fill', 'one', 'ink', hatp(disc(CX, BY - 59, 5, 14)))
 add('hat', 'fill', 'one', badge, hatp(disc(CX, BY - 40, 12))); add('hat', 'fill', 'one', DOME, hatp(disc(CX, BY - 45, 4.6, 14)))   # our circle, its hole near the top
 add('hat', 'line', 'one', 'page', hatp(peak + peak[:1]), .46); add('hat', 'fill', 'one', 'page', hatp(peak))
-add('hat', 'fill', 'one', 'half', hatp(list(Polygon(peak).buffer(2, 6).simplify(.12).exterior.coords)[:-1]))   # the softer visor, half way between the two colors (Ofir 2026-12-26 16:12: "I actually like number 5 and 10" of previews/solid-caps.png)
+add('hat', 'fill', 'one', 'half', hatp(list(Polygon(peak).buffer(2, 6).simplify(.12).exterior.coords)[:-1]))   # the softer visor, half way between the two colors
 if __name__ == '__main__': print(',\n'.join('   ' + json.dumps(l) for l in L)); print(len(L[0]['pts']), 'points of hair', file=sys.stderr)   # needs shapely

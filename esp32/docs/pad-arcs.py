@@ -1,4 +1,4 @@
-# The pad's arrows from the arc's own shape, drawn smaller inside it: two arcs parallel to its two edges (Ofir 2026-12-26 16:40)
+# The pad's arrows from the arc's own shape, drawn smaller inside it: two arcs parallel to its two edges
 import importlib.util,math
 sp=importlib.util.spec_from_file_location('sf','screens-fix.py');sf=importlib.util.module_from_spec(sp);sp.loader.exec_module(sf)
 from PIL import Image,ImageDraw,ImageFont

@@ -1,8 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-/* roll.c: the pad in the bottom arc (Ofir 2026-12-26 16:23 to 16:51): how it moves, with the weight he asked for (10:30: "they spin fast, long and fast, or I can just touch it and move it
-   manually"), how a finger on the arc is told apart, and its four arrows. Nothing in here knows a screen. The numbers are shared/styles.js arc_pad, and js/circle-roll.js does the same in the
+/* roll.c: the pad in the bottom arc: how it moves, with the weight he asked for, how a finger on the arc is told apart, and its four arrows. Nothing in here knows a screen. The numbers are shared/styles.js arc_pad, and js/circle-roll.js does the same in the
    web app. Lengths are parts of the glass's radius, times are seconds. */
 typedef struct { float at, v, lo, hi, each; bool held, eases; float rate, to, brake, before; uint32_t when; } roll_t;   /* at: how far it has come, to the left and up is on; lo, hi: the ends; each: how far apart things stand that it stops on, or 0; when: a finger came on it, ms */
 void roll_make(roll_t *r, float lo, float hi, float each);

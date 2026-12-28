@@ -43,7 +43,7 @@ window.CIRCLE_GUIDE = api => {
     else for (let t = dt; t > 1e-6; t -= 1 / 120) { const d = Math.min(1 / 120, t); for (const s of all) { s.v += ((s.to - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * d; s.x += s.v * d; if (Math.abs(s.v) < .004 && Math.abs(s.to - s.x) < .0008) { s.x = s.to; s.v = 0; } } }
     return was !== [up.x, room.x, mouth.x, open.x, nod.x, st.ink, st.shown, st.phase, hx.x, hy.x, hk.x, pushed()].join();
   }
-  // ---------- his hand: it points at the circle he names, and taps toward it as he says so (Ofir 2026-12-27 01:57: "he should actually be pointing to each of the buttons... tap here to create a wallet").
+  // ---------- his hand: it points at the circle he names, and taps toward it as he says so.
   // Lengths are px of the 360 from its middle; a hand is js/circle-show.js HAND, U px to one of its units. main/guide_lv.c does the same
   const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), TIP = [-.17, -1.26];
   const gapTo = (X, Y, [w, a, b]) => Math.hypot(Math.max(0, Math.abs(X) - w), Math.max(0, a - Y, Y - b));

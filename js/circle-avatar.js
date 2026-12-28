@@ -1,4 +1,4 @@
-/* circle-avatar.js: Extras > Create avatar (task 27; Ofir 2026-12-28 00:16 to 00:18: "let's put it in the extras menu and like the create avatar option", "swiping up and down changes the item that you're switching, and swiping left and right switches the actual item").
+/* circle-avatar.js: Extras > Create avatar.
    A page for js/circle.js in the shape js/circle-swap.js has: paint, grab, tick, leave. Everything on the screen but the app's own bottom arc is src/round.js AVATAR_SCREEN. Plain script, no library. */
 window.CIRCLE_AVATAR = api => {
   'use strict';

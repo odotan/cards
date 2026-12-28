@@ -16,7 +16,7 @@
     'juggler', 'skater', 'surfer', 'hiker', 'friend', 'builder', 'tailor',
     'ranger', 'explorer', 'astronaut', 'librarian', 'drummer'];
 
-  // v1.1.391 (Ofir 04:23): no animal that splits into two words (butterfly, goldfish, starfish...)
+  // v1.1.391: no animal that splits into two words (butterfly, goldfish, starfish...)
   words.ANIMALS = ['dog', 'horse', 'cat', 'fox', 'owl', 'deer', 'rabbit', 'goat', 'pony', 'duck', 'swan', 'lamb',
     'puppy', 'kitten', 'bear', 'cow', 'parrot', 'dolphin', 'turtle', 'eagle', 'lion', 'bird',
     'sheep', 'penguin', 'hen', 'chicken', 'rooster', 'pig', 'donkey', 'camel', 'zebra', 'giraffe',

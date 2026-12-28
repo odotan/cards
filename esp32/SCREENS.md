@@ -12,8 +12,8 @@ tapped marble's colour.
 - With a seed: Sign a payment, Watch key, Addresses, Wipe the puck (only for a seed that isn't kept), Settings.
 - A swipe right goes to Settings.
 
-## Create a wallet ("Where should the seed be made?")
-- On this puck ("How should it be made? You write it on paper"):
+## Create a wallet
+- On this puck:
   - Any text: Make me a poem (puck poem generator, same output as the app), or Type my own (free text keyboard). Gives a 12-word seed, the same as the app.
   - Spin a seed: swipe anywhere to spin 32 numbers, with momentum.
   - Mnemonic phrase: new BIP-39 words from the puck's own randomness.
@@ -27,7 +27,7 @@ tapped marble's colour.
   "Keep on the puck" (internal NVS) or "Forget on restart".
 
 ## Typing (puck-only input)
-- Letter ring in a quarter arc round the edge, and A-B-C word columns that snap; both kept (Ofir 09:45).
+- Letter ring in a quarter arc round the edge, and A-B-C word columns that snap; both kept.
 - Word list practice uses the same input.
 
 ## Sign a payment (puck-only)

@@ -8,7 +8,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
-/* What you press is on the left and scrolls by itself; the circle on the right always stays in view (Ofir 2026-12-26 03:53, 04:05) */
+/* What you press is on the left and scrolls by itself; the circle on the right always stays in view */
 #app{display:grid;grid-template:minmax(0,1fr)/clamp(158px,41vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
 #set{overflow-y:auto;overscroll-behavior:contain;padding:45vh 6px 45vh 12px}
 #stage{display:grid;place-items:center;min-width:0;min-height:0;padding-right:4px}
@@ -64,7 +64,7 @@ const bed=s=>{pause(false);show.rest();show.sleep(true);light.sleep(s);nap=1};
 const jump=i=>{pause(false);nap=0;light.play();show.goTo(i)},steps=NAMES.map((t,i)=>button(t,'stages',()=>jump(i)));$('again').onclick=()=>jump(0);
 button('See him juggle','again2',()=>{pause(false);nap=0;light.play();show.showBit('juggle',show.STAGES.findIndex(q=>q[0]==='hand'))});
 const spot=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)/r.width-.5)*360,((e.clientY-r.top)/r.height-.5)*360]};
-// on a dimmed or dark show the first tap only brings the light back, with the switch; the next one ends the show, unless it is on the switch (Ofir 2026-12-25 11:33)
+// on a dimmed or dark show the first tap only brings the light back, with the switch; the next one ends the show, unless it is on the switch
 cv.addEventListener('pointerdown',e=>{const q=spot(e);if(paused)return pause(false);
  if(lamp.hit(...q)){light.keep(!light.kept);light.offer=true;light.idle=light.kept?3.5:0;show.nod();return show.glance(0,120)}
  try{cv.setPointerCapture(e.pointerId)}catch{}show.sleep(false);const slept=light.dark,did=light.touch();if(did==='wake')return show.wake(slept>=NAP);if(did==='offer'){if(show.home)show.begin();return show.glance(0,120)}if(did==='home')show.rest();show.touch(...q);cv.dataset.on=1});

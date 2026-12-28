@@ -1,4 +1,4 @@
-/* v1.0.318 (Ofir, 2026-12-24): the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back. v1.0.344: pinch to zoom through circles inside circles. v1.0.345: opening a screen is a camera zoom onto the marble; the rim holds thrown marbles.
+/* v1.0.318: the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back. v1.0.344: pinch to zoom through circles inside circles. v1.0.345: opening a screen is a camera zoom onto the marble; the rim holds thrown marbles.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -10,14 +10,14 @@
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'phraseToSeed.view';          // 'classic' once someone chooses Classic view; anything else means the circle
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // v1.0.368 (Ofir 03:37): the two base colours come from shared/settings.js, fixed there; these are the same values
-  // v1.0.370 (Ofir 03:39): every palette has a base pair, a dark and a light shade of one colour that suit each other. The
+  // v1.0.368: the two base colours come from shared/settings.js, fixed there; these are the same values
+  // v1.0.370: every palette has a base pair, a dark and a light shade of one colour that suit each other. The
   // first screen's circle takes the dark one, the page and the big circle outside take the light one. The default pair,
   // fixed in shared/settings.js, is Base blue and Base light blue; picking another palette brings its own pair.
   const BASE = window.SHARED_COLORS || { default_base_blue: '#1C2840', default_base_light_blue: '#C8D3EA' };
   const DEFAULT_BASE = [BASE.default_base_light_blue || '#C8D3EA', BASE.default_base_blue || '#1C2840'], BASE_KEY = 'phraseToSeed.base';
   const curBase = () => { try { const q = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c))) return q; } catch (e) {} return DEFAULT_BASE.slice(); };
-  // Light mode (Settings > Dark mode; Ofir 2026-12-26 06:21: "they should just be the inverses of each other"): the two colors of every pair of the palette change places, here and in pal(); coins keep theirs
+  // Light mode (Settings > Dark mode): the two colors of every pair of the palette change places, here and in pal(); coins keep theirs
   let BACK_C, NAVY, day = false; const turned = q => day ? [q[1], q[0]] : q;
   function useBase(raw) {
     const q = turned(raw); BACK_C = q[0]; NAVY = q[1];
@@ -29,8 +29,8 @@
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
-  // v1.0.340 (Ofir 02:04): marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
-  // v1.0.352 (Ofir 03:04): the settings and their defaults come from shared/settings.js, the same list the puck uses,
+  // v1.0.340: marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
+  // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings > Display with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
@@ -40,29 +40,29 @@
   const setDef = k => SH()[k].default;
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? setDef(k) : +v; } catch (e) { return setDef(k); } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
-  // v1.1.399 (Ofir 08:45: "give the flat option under settings"): Display > Flat look. On, every screen, marble and card is
+  // v1.1.399: Display > Flat look. On, every screen, marble and card is
   // one plain palette colour, with no sheen, shading or shadow; GLOSS 0 takes them out of every drawing, html.flat off the cards
   let GLOSS = 1;
   function setFlat(on) { GLOSS = on ? 0 : 1; document.documentElement.classList.toggle('flat', !!on); }
   setFlat(getSet('flat') === 1);
-  /* Settings > Colors > Shading (task 17; Ofir 2026-12-26 09:23): how strong the light side, the dark side and a page's own fade are, 1 being as they were. js/circle-dome.js draws the first two */
+  /* Settings > Colors > Shading: how strong the light side, the dark side and a page's own fade are, 1 being as they were. js/circle-dome.js draws the first two */
   const MUCH = window.CIRCLE_DOME.much, setShade = () => { for (const q of MENU.screens.shading.rows) MUCH[q.id] = getSet(q.key) / 100; for (const q of MENU.screens.shading.ways) MUCH[q.id] = getSet(q.key); }; setShade();
   const capsOn = () => getSet('caps') === 1;
-  // v1.1.403 (Ofir 09:52: "Let's toggle them from outside without needing to press to get inside"): a marble marked toggle in
+  // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
   const TOGGLED = { flat: setFlat, light: on => setLight(on) };
   const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 });
-  // v1.1.424 (Ofir 2026-12-26 04:51): he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
-  // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425 (05:15): one Mouth, on or off; the Smile there was, a 2, is on
+  // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
+  // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
   const FACE_KEYS = MENU.screens.face.checks.map(c => c.key).filter(q => !q.startsWith('show_')), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
-  /* Only his eyes to start with since 1.1.426 (Ofir 2026-12-26 07:05). Who still has exactly what 1.1.424 or 1.1.425 started with, eyebrows and a mouth and nothing else, gets that once too */
+  /* Only his eyes to start with since 1.1.426. Who still has exactly what 1.1.424 or 1.1.425 started with, eyebrows and a mouth and nothing else, gets that once too */
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (!(+had('face_v') >= 426)) { if (FACE_KEYS.every(q => had(q) !== null && (+had(q) > 0) === (q === 'brow' || q === 'mouth'))) ['smile', ...FACE_KEYS].forEach(q => localStorage.removeItem(P + q)); localStorage.setItem(P + 'face_v', '426'); } } catch (e) {}
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (['smile', ...FACE_KEYS].some(q => had(q) !== null)) { FACE_KEYS.forEach(q => { if (had(q) === null) putSet(q, 0); }); if (had('smile') === '1' || +had('mouth') > 1) putSet('mouth', 1); localStorage.removeItem(P + 'smile'); } } catch (e) {}
-  try { const P = 'phraseToSeed.set.', old = ['earphones', 'earbuds'], in_ear = old.some(q => localStorage.getItem(P + q) === '1'); if (in_ear) putSet('headphones', 1); for (const q of [...old, 'shirt', 'jacket']) localStorage.removeItem(P + q); } catch (e) {}   // v1.1.430 (Ofir 2026-12-26 09:02): only the parts of his settled look; who had something in his ears gets the headphones
+  try { const P = 'phraseToSeed.set.', old = ['earphones', 'earbuds'], in_ear = old.some(q => localStorage.getItem(P + q) === '1'); if (in_ear) putSet('headphones', 1); for (const q of [...old, 'shirt', 'jacket']) localStorage.removeItem(P + q); } catch (e) {}   // v1.1.430: only the parts of his settled look; who had something in his ears gets the headphones
   try { const P = 'phraseToSeed.set.', old = localStorage.getItem(P + 'circle_size'); if (old !== null) { if (localStorage.getItem(P + 'edge_size') === null) putSet('edge_size', [28, 52, 80][+old] || 80); localStorage.removeItem(P + 'circle_size'); } } catch (e) {}   // v1.1.482: Small, Medium and Large are places on a slider
   const toggleWord = t => t.names[getSet(t.key) === 1 ? 1 : 0];
   function flip(t, label) { const v = getSet(t.key) === 1 ? 0 : 1; putSet(t.key, v); if (TOGGLED[t.key]) TOGGLED[t.key](v === 1); const b = balls.find(q => q.label === label); if (b) b.note = toggleWord(t); mapAgain(); }
-  /* Invert colors (until 1.1.480 Dark mode; Ofir 2026-12-28 01:12: the word invert, and no bulb, which is his show's light) shows an icon in place of On and Off (shared/styles.js mode_icon): the bulb of his show, and the mode changes when it is drawn in the most; or the circle of 1.1.443, which flips once and changes at its edge */
+  /* Invert colors (until 1.1.480 Dark mode; the word invert, and no bulb, which is his show's light) shows an icon in place of On and Off (shared/styles.js mode_icon): the bulb of his show, and the mode changes when it is drawn in the most; or the circle of 1.1.443, which flips once and changes at its edge */
   const MI = window.SHARED_STYLES.mode_icon; let modeTurn = null;
   function modeFlip(t, label) { if (calm) { flip(t, label); return; } const to = 1 - (modeTurn && !modeTurn.done ? modeTurn.to : getSet(t.key)); modeTurn = { t: 0, to, toggle: t, label, done: false }; }
   function modeStep(raw) { const m = modeTurn; if (!m) return; m.t += raw * 1000; const [at, all] = MI.is === 'bulb' ? [window.BULB.turn, window.BULB.all] : [MI.flip_ms[0], MI.flip_ms[0] + MI.flip_ms[1]]; if (m.t >= at && !m.done) { m.done = true; if (getSet(m.toggle.key) !== m.to) flip(m.toggle, m.label); } if (m.t >= all) modeTurn = null; }
@@ -72,7 +72,7 @@
     x.save(); x.globalAlpha = a0 * a; x.translate(X, Y + MI.down_px * s); x.scale(s * w * way, s); x.beginPath(); x.arc(0, 0, MI.r, -at, at); x.closePath(); x.fillStyle = ink; x.fill(); x.beginPath(); x.arc(0, 0, MI.r, 0, Math.PI * 2); x.restore();
     x.save(); x.globalAlpha = a0 * a; x.lineWidth = MI.line * s; x.strokeStyle = ink; x.beginPath(); x.ellipse(X, Y + MI.down_px * s, MI.r * s * w, MI.r * s, 0, 0, Math.PI * 2); x.stroke(); x.restore();
   }
-  // v1.1.419 (Ofir 2026-12-26 03:03): a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
+  // v1.1.419: a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):
   // a tap takes the choice under the finger, or the nearest to it; from the keyboard each press goes on to the next
   const pickOff = p => !!p.not_with && getSet(p.not_with) === 1, pickWord = (p, v) => p.names[v] + (/^\d/.test(p.names[v]) ? PK.on.mark : '');
   function pickAt(p, b) {
@@ -88,32 +88,30 @@
     const now = getSet(p.key), step = M.step * k() * u, y = b.y + M.y * r; x.font = font('600', M.font_px * u);
     p.names.forEach((t, i) => { const X = b.x + (i - (p.names.length - 1) / 2) * step, on = i === now; if (on) { x.beginPath(); x.arc(X, y, M.size / 2 * k() * u, 0, Math.PI * 2); x.fillStyle = PK.on.background; x.fill(); } x.fillStyle = on ? (lum(paper) > lum(ink) ? paper : ink) : ink; x.fillText(on ? pickWord(p, i) : t, X, y); });
   }
-  // v1.0.367 (Ofir 03:35): Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
+  // v1.0.367: Gravity (called Attraction until v1.1.401) is how hard gravity pulls the marbles together, 1 to 5; 3, the default, is looser
   // than before, so they bounce apart and move a little against each other
-  const fall = () => Math.max(10, Math.min(160, getSet('fall_time'))) / 100, gravity = () => 4 / fall() ** 2;   // v1.1.404 (Ofir 10:13): Fall time in place of Gravity; radii of the circle a second squared
-  // v1.1.403 (Ofir 09:56): Elasticity, 0 to 1 in tenths: the share of its height a bounce gives back, on the puck too
+  const fall = () => Math.max(10, Math.min(160, getSet('fall_time'))) / 100, gravity = () => 4 / fall() ** 2;   // v1.1.404: Fall time in place of Gravity; radii of the circle a second squared
+  // v1.1.403: Elasticity, 0 to 1 in tenths: the share of its height a bounce gives back, on the puck too
   const elastic = () => Math.max(0, Math.min(10, getSet('elastic'))) / 10;
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
-  // v1.0.353 (Ofir 03:06): the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
+  // v1.0.353: the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
   // Any touch wakes them, and that touch only wakes.
   const onCode = () => !!(cur && cur.code) || !!document.querySelector('.w_qr') || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
-  /* v1.1.429 (Ofir 2026-12-26 07:11: "the eyes start up, but in the screensaver, things slowly get added... crazier and crazier"; 10:55: "as soon as I can see him dancing"):
+  /* v1.1.429:
      the screensaver is his show, js/circle-show.js, over the screen that is up, which stays as it is under it. A tap on his eyes on Home starts it where he puts his
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
   let play = null;
   const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
-  /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front (Ofir 2026-12-27 09:50: "let's not do dimming on the screen for the web app... if
-     possible the web app should prevent the phone os dimming"). A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
+  /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
   function stayLit() {
     const on = visible() && document.visibilityState !== 'hidden'; if (!navigator.wakeLock) return; if (!on) { if (lock) { lock.release().catch(() => {}); lock = null; } return; } if (asking || lock && !lock.released) return;
     asking = true; navigator.wakeLock.request('screen').then(q => { asking = false; lock = q; if (!visible()) stayLit(); }, () => { asking = false; });
   }
-  const showPair = () => pairOf(tints[0]);   // his show has Home's colors, in either mode, whatever page it comes over (Ofir 2026-12-28 05:10: "when the screensaver starts, it starts in the pink area. And since we're in dark mode, we should have the screensaver also in dark mode")
+  const showPair = () => pairOf(tints[0]);   // his show has Home's colors, in either mode, whatever page it comes over
   const lightPage = p => { const l = c => { const q = hx(c); return .3 * q[0] + .59 * q[1] + .11 * q[2]; }; return l(p[0]) > l(p[1]); };
-  /* v1.1.430 (Ofir 2026-12-26 09:07: "the light eyes that I see should just be the eyes, and maybe all the circles around him should like phase out, and basically, yeah, and the eyes should
-     turn to the screensaver view"): the eyes on the screen are the eyes of the show. They stay where they are while all the rest fades into the page, which keeps its color, and only then move
+  /* v1.1.430: the eyes on the screen are the eyes of the show. They stay where they are while all the rest fades into the page, which keeps its color, and only then move
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
@@ -143,7 +141,7 @@
     try { const q = n / D; x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.fillStyle = pageFill(W / 2, H / 2, D / 2, own); x.fill(); ground(W / 2, H / 2, D / 2, own); } finally { x = was; circGrad = g0; GLASS = glass; } return c;
   }
   // On the picture of him what is filled with the page is cut out of it instead: the page itself is under it, shaded already. Until 1.1.475 the glass over him, in the color of his lines, was laid on it
-  // too, and the top of the screen shone white round his hat (Ofir 2026-12-27 01:57: "There's a bug that messes with the top part of the shading")
+  // too, and the top of the screen shone white round his hat
   const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
   function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
     const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2];
@@ -151,7 +149,7 @@
     x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
     if (asleep === 3 && dimNow > .8) { x.globalAlpha = a0; return; }
     if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 ? { x: X - now[0] * k0, y: Y - now[1] * k0, k: k0 } : null });
-    if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page (Ofir 2026-12-26 18:50: "as if it's hovering over the puck")
+    if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page
     if (play.lamp.much > .02) { const g = stage.getContext('2d'), T = IN.tip; g.save(); g.setTransform(n / 360, 0, 0, n / 360, n / 2, n / 2); g.globalAlpha = play.lamp.much * T.ground; g.fillStyle = ink; g.globalCompositeOperation = 'destination-out'; g.shadowColor = '#000'; g.shadowBlur = T.pad * n / 360; g.beginPath(); g.roundRect(-T.wide / 2, T.top, T.wide, T.low - T.top, T.gap); g.fill(); g.restore(); }   // he makes room for the bulb and its words: the page itself shows there
     x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
     if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + X * q, cy + Y * q, e * q, { ...HE.REST, ...S.pose }, {}, blend(here[1], ink, play.f), blend(here[0], dark, play.f), circGrad); }   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
@@ -164,7 +162,7 @@
   }
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
-  // v1.1.411 (Ofir 11:33): on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
+  // v1.1.411: on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
   // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
   function poke(e) {
     const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat), dark = asleep >= 2; if (play && !play.out) {
@@ -176,19 +174,19 @@
     if (e && e.type === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
     asleep = 0;
   }
-  // v1.1.394 (Ofir 07:32): "Let's remove the sleep sounds... We don't need that." The eyes still fall asleep, quietly.
+  // v1.1.394:  The eyes still fall asleep, quietly.
   function sleepTick(dt) {
     if (play) { showStep(dt); if (play) return; }
     idle = SO.playing() || VR.busy() || touches.size ? 0 : idle + dt;    // playing to the puck counts as using it, and so does a finger held on the screen
-    // v1.1.411 (Ofir 11:28): each time counts from the last touch on its own, in any order, the lowest first; while a QR code
+    // v1.1.411: each time counts from the last touch on its own, in any order, the lowest first; while a QR code
     // is on the screen none of them happens before Show QR's seconds (shared/settings.js sleep_s to qr_s). 0 is Off
     const hold = onCode() && getSet('qr_on') === 1 ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
     const nap = due('sleep_s', 'dim_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
   }
-  // v1.1.376 (Ofir 03:53): no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
+  // v1.1.376: no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
-  // v1.1.394 (Ofir 07:20): the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
+  // v1.1.394: the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
   // up to 10, then 5 s up to 20, then 10 s up to 10 minutes, with Off below 1 s.
   const SV = MENU.screens.screensaver || { rows: [], steps: { list: [0] }, unit: 'seconds', off: 'Off' };
@@ -210,7 +208,7 @@
   }
   saverCarry();
   const tenths = (key, unit) => ({ unit, list: SH()[key].values, get: () => getSet(key), set: v => putSet(key, v), show: v => (v / 10).toFixed(1) });
-  // v1.1.409 (Ofir 10:46): Fall time and Gravity are one saved number seen two ways, so they can't disagree
+  // v1.1.409: Fall time and Gravity are one saved number seen two ways, so they can't disagree
   const oneFall = (list, show, unit) => ({ unit, list, get: () => getSet('fall_time'), set: v => putSet('fall_time', v), show }), pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   const MOVES = { fall: oneFall(SH().fall_time.values, v => (v / 100).toFixed(2), 'seconds'), gravity: oneFall(SH().fall_time.values.slice().reverse(), pullText, ''), elasticity: tenths('elastic', ''), inertia: { unit: '', list: SH().inertia.values, get: () => getSet('inertia'), set: v => putSet('inertia', v), show: String } };
   const INTER_ROWS = MENU.screens.interaction.rows.map(q => ({ ...MOVES[q.id], id: q.id, label: q.label, swipe: true }));
@@ -237,16 +235,16 @@
       x.globalAlpha = 1;
     });
   }
-  // v1.1.395 (Ofir 07:28): the bottom arc (Ofir 08:04 named it; it was the dome), one part for every screen. A big
+  // v1.1.395: the bottom arc (it was the dome), one part for every screen. A big
   // circle whose top shows at the bottom of the screen's circle (the puck's Done dome). It slides up from below when a screen opens, easing out, and the marbles
   // rest on it, so rising it lifts them. It is the screen's writing colour; what stands in it is the screen's colour,
   // in the middle of the part you can see, and fades in as it rises.
   const ARC = ST.bottom_arc;   // its top is where the arc of the screen up now stands: low for a tap, taller with a pad, taller still under a finger (js/circle-roll.js)
-  // v1.1.426 (Ofir 2026-12-26 06:45: "let's keep it back at the bottom"): always there, on every screen. b.rise: how far it has pushed in from outside, 0 to 1
+  // v1.1.426: always there, on every screen. b.rise: how far it has pushed in from outside, 0 to 1
   const MAP = window.CIRCLE_MAP;
   function arcPlace(b, cx, cy, R) { const q = MAP.arc(1 - (b.rise === undefined ? 1 : b.rise)); b.x = cx + q.x * R; b.y = cy + (q.y - (b.near || 0) * ARC.nearer) * R; b.r = q.r * R; b.vx = b.vy = 0; }
-  const isBack = b => !!b.back && !b.go;   // Home's arc leads on, to Settings (Ofir 2026-12-26 06:29); every other one leads back
-  // v1.1.422 (Ofir 2026-12-26 03:46): an arc reaches all the way to the rim, a pixel of the screen past it, so that nothing of the circle behind it shows at its edge
+  const isBack = b => !!b.back && !b.go;   // Home's arc leads on, to Settings; every other one leads back
+  // v1.1.422: an arc reaches all the way to the rim, a pixel of the screen past it, so that nothing of the circle behind it shows at its edge
   const toRim = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r + 1 / Math.abs(x.getTransform().a), 0, Math.PI * 2); x.clip(); };
   // A marble with a picture on it: a line icon alone, or a coin's logo over its small name, as on the puck.
   function face(b, r, ink) {
@@ -255,9 +253,9 @@
   }
   // how every marble and round card is painted: its own colour, lighter toward the top left (Flat look: plain)
   function ballFill(g, bx, by, r, c) { const pc = hx(c), f = g.createRadialGradient(bx - r * .3, by - r * .35, r * .05, bx, by, r); f.addColorStop(0, mix(pc, [255, 255, 255], .35 * GLOSS * MUCH.light)); f.addColorStop(1, mix(pc, [0, 0, 0], .1 * GLOSS * MUCH.dark)); return f; }
-  // v1.1.421 (Ofir 2026-12-26 02:54, 03:09): Display > Dome (js/circle-dome.js): marbles and coins look curved in their own color, in place of the soft shade
+  // v1.1.421: Display > Dome (js/circle-dome.js): marbles and coins look curved in their own color, in place of the soft shade
   // above, which stays with the dome Off; and the round screen's own ground is shaded round its rim before anything stands on it, so that a circle or an arc on top
-  // hides that shade and has only its own (05:51: "once there is a circle above a circle, it should hide the shading from the lower circle")
+  // hides that shade and has only its own
   const domeOf = () => GLOSS ? getSet('dome') : 0; let GLASS = false;   // GLASS: the screen being drawn is shaded
   const ground = (gx, gy, r, c, code) => { GLASS = !!domeOf(); if (GLASS) window.CIRCLE_DOME.lay(x, gx, gy, r, c, domeOf(), code, !!cur.live_color); };
   const overArc = (ax, ay, r, c) => { if (GLASS) window.CIRCLE_DOME.edge(x, ax, ay, r, c, domeOf(), 0, false, D / 2); };
@@ -268,8 +266,8 @@
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS * MUCH.light)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS * MUCH.dark)); return g;
   }
-  // v1.1.414 (Ofir 11:47: "the back arrow should tell you which page you're going back to"): the arc shows where it leads, by the
-  // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since Ofir 2026-12-26 18:46 ("that ugly thing at the bottom that looks like a smile")
+  // v1.1.414: the arc shows where it leads, by the
+  // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
   const onward = () => stack.length < 2 && balls.find(b => b.back && b.go);
   const leads = () => { const a = onward(); if (a) return { to: a.go, name: a.label }; const to = stack[stack.length - 1 - (cur.backOver || 0) - 1] || 'home', n = MENU.bottom_arc.pages[to]; if (n === undefined) throw new Error('shared/menu.js bottom_arc.pages: ' + to); return { to, name: n }; };
   const pairOf = c => { if (c === null || c === undefined) return [NAVY, BACK_C]; if (Array.isArray(c)) return c; const P = pal(); return P[c % P.length]; };   // a page's own pair, from its tint
@@ -280,19 +278,17 @@
   }
   function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, y); x.globalAlpha = a0; }
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
-  /* Home's bottom arc is his smile (Ofir 2026-12-27 01:48, 01:57: "where it says settings, we should put a smile there... it should indicate that we can slide it in there and use it as a swiper"; "right now
-     one might say that it looks like he's frowning": the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only one short line along the circle, in the color of his eyes, and
+  /* Home's bottom arc is his smile (the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only one short line along the circle, in the color of his eyes, and
      Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it gets wider and goes along; as the guide he speaks with it, and it hops when he names it.
      The numbers: shared/styles.js home_smile */
   const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0, up: 0, uv: 0, high: false }, smiles = () => !!(cur && cur.eyes && onward());
   const faceHere = () => { const h = HE.has(); return smiles() && h.mouth && !HE.wears().includes('tie') ? { ...h, mouth: false } : h; };   // on Home the smile is his mouth; with his bow tie on he keeps the one over it
-  /* When the app opens it is under his eyes, as a mouth is, and it drops to the bottom when he comes to speak of it (Ofir 2026-12-28 00:29; js/circle-first.js). smi.high: it belongs up there now; up: how far up it is */
+  /* When the app opens it is under his eyes, as a mouth is, and it drops to the bottom when he comes to speak of it (js/circle-first.js). smi.high: it belongs up there now; up: how far up it is */
   function smileHigh(raw) {
     if (!smi.high) return; if (first) return; const S = GD.says, off = ['off', 'idle'].includes(GD.phase); smi.wait = off ? (smi.wait || 0) + raw : 0;
     if (stack.length > 1 || play || GD.phase === 'down' || /\.settings$/.test(S || '') || smi.wait > (getSet('guide') === 1 && gd.id === null ? 1.2 : SMI.drop_s)) { smi.high = false; smi.wait = 0; }
   }
-  /* Under a finger, and when it is tapped, his smile opens into the bottom arc itself (Ofir 2026-12-27 22:31: "his smile, which is kind of like a small arc, opens up into the arc button when we tap on it... it kind
-     of expands and becomes the swipe area"): its ends go out along the circle, its lower side down to the edge, its upper side up to the arc's round top. o: 0 the smile, 1 the arc */
+  /* Under a finger, and when it is tapped, his smile opens into the bottom arc itself: its ends go out along the circle, its lower side down to the edge, its upper side up to the arc's round top. o: 0 the smile, 1 the arc */
   function smilePath(o, cx, cy, R) {
     const e = MAP.soft(Math.max(0, Math.min(1, o))), S = SMI, A = ST.bottom_arc, rad = Math.PI / 180, Yc = A.top + A.r, end = Math.acos((1 + Yc * Yc - A.r * A.r) / (2 * Yc)), n = 24, w = S.line / 2, P = [];
     const half = MAP.lerp((S.half + S.wider * smi.m) * rad, end, e), at = (u, top) => { const a = u * half, s = Math.sin(a), c = Math.cos(a), low = MAP.lerp(S.r + w, 1.01, e); if (!top) return [s * low, c * low]; const X = Math.sin(u * end), Y = Yc - Math.sqrt(A.r * A.r - X * X), h = S.r - w; return [MAP.lerp(s * h, X, e), MAP.lerp(c * h, Y, e)]; };
@@ -303,7 +299,7 @@
     const now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
     if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6], ['up', 'uv', smi.high ? 1 : 0, ...S.take]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } } return dt;
   }
-  /* The way back is a smile too, on every screen (Ofir 2026-12-28 05:38 to 05:41: "let's put the smile back there"; "it's very confusing to see the word settings when you're not even on the settings page"): the bottom
+  /* The way back is a smile too, on every screen: the bottom
      arc is the circle you came from, and his smile lies on it where it lies on Home, in place of that screen's name. The name of the screen you are on stands at the top. A screen reader still says where it goes */
   function arcSmile(b, cx, cy, R, ink) {
     smileStep(b); const S = SMI, rad = Math.PI / 180, half = (S.half + S.wider * smi.m) * rad, r = S.on_arc * R; x.save(); x.translate(cx, cy + (b.y - cy - (ARC.top + ARC.r) * R)); x.rotate(-S.follow * smi.x * rad);
@@ -335,31 +331,31 @@
     location.replace(location.pathname);   // a fresh load, with nothing in the address after the page's own name
   }
   const inertia = () => Math.max(1, Math.min(5, getSet('inertia') | 0)) - 1;
-  // v1.0.344 (Ofir 02:20): a quick double tap zooms in by a step, 30% unless Settings says otherwise
+  // v1.0.344: a quick double tap zooms in by a step, 30% unless Settings says otherwise
   const STEPS = SH().tapzoom.values;
   const tapStep = () => { const v = getSet('tapzoom'); return STEPS.includes(v) ? v : SH().tapzoom.default; };
   function nextStep() {
     const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; putSet('tapzoom', v);
     const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
   }
-  // v1.0.346 (Ofir 02:21): Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
+  // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null, made = null, madeFrom = 'Open Color', madeNames = '';
-  // v1.0.370 (Ofir 03:26): Colors works as on the puck: Palettes, Make one, My colors. The presets are the puck's own.
+  // v1.0.370: Colors works as on the puck: Palettes, Make one, My colors. The presets are the puck's own.
   const PRESETS = MENU.palette.sets, BASE_AT = Math.max(0, MENU.palette.order.indexOf(MENU.palette.base));   // named after coins, their colors from published schemes (shared/menu.js palette.sets)
   const presetPairs = p => p.pairs ? p.pairs.map(q => q.slice()) : (window.APP_PALETTE ? window.APP_PALETTE.defaults() : rawPal());
   const presetBase = p => p.pairs ? p.pairs[BASE_AT].slice() : DEFAULT_BASE.slice();
   let livePal = null;
-  // v1.0.370 (Ofir 03:41): on a screen no two marbles share a colour, and none takes the screen's own colour. Each
+  // v1.0.370: on a screen no two marbles share a colour, and none takes the screen's own colour. Each
   // marble keeps its usual colour when it's free; otherwise it takes the next one that isn't used yet. Colours that look
   // the same (the same light shade) count as one.
-  // v1.1.376 (Ofir 03:52): "different" means different to the eye: two light colours closer than 25 (redmean
+  // v1.1.376: "different" means different to the eye: two light colours closer than 25 (redmean
   // distance) count as the same. If the palette runs out of colours that look different, the extra marbles take colours
   // from the default palette.
   const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   function apart(a, b) { const p = rgbOf(a), q = rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); }
   const looksSame = (a, b) => apart(a, b) < 25;
   // v1.1.398: a marble's colours remember which palette colour they are and which look, so a palette picked in Colors
-  // recolours the screens already open too (Ofir 08:31: "it looks like the palettes are not doing anything": the
+  // recolours the screens already open too (: the
   // Palettes screen and the ones under it kept the old palette's colours until they were opened again)
   const lookOf = (q, inv, ci) => { const c = inv ? [q[1], q[0]] : [q[0], q[1]]; if (ci !== undefined) { c.ci = ci; c.inv = inv; } return c; };
   function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
@@ -380,8 +376,8 @@
     const extra = (window.APP_PALETTE && window.APP_PALETTE.defaults && window.APP_PALETTE.defaults().map(turned)) || [];
     const taken = c => used.some(u => looksSame(u, c));
     used.push(th ? th.paper : NAVY);   // never the screen's own colour (Home is the base dark blue)
-    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it (Ofir 2026-12-28)
-    /* The colors of a screen never change by themselves (Ofir 2026-12-28; until 1.1.480 a screen of this list chose light or dark at random): most circles are the dark one of their pair,
+    for (const b of balls) if (b.pair && !b.dot) used.push(b.pair[0]);   // nor the smile's: what it brings is in its color, and nothing at the edge is taken for it
+    /* The colors of a screen never change by themselves (until 1.1.480 a screen of this list chose light or dark at random): most circles are the dark one of their pair,
        and the biggest, the one to begin with, is the light one. The menus of shared/menu.js say it for each circle, in the same way */
     const free = balls.filter(b => !(b.back || b.pair || b.dot));
     const main = free.reduce((a, b) => !a || (b.r || 0) > (a.r || 0) ? b : a, null); for (const b of free) if (b.inv === undefined) b.inv = b !== main;
@@ -404,7 +400,7 @@
     for (const b of balls) b.pair = repaint(b.pair);
     tintBalls();
   }
-  /* Dark mode, on or off, in Settings and with the switch in his show (Ofir 2026-12-26 09:16: "let's add to that also a night mode, a dark mode"): one setting, light in shared/settings.js.
+  /* Dark mode, on or off, in Settings and with the switch in his show: one setting, light in shared/settings.js.
      The picture as it was fades off the new one (shared/styles.js turn), so the two colors of each circle change places softly while everything goes on */
   let turnPic = null, turnT = 0;
   function setLight(on) {
@@ -431,7 +427,7 @@
   function mycStep(d) { if (!cw) return; myc = (myc + d + cw.length) % cw.length; mycSync(); }
   function mycAdd() { if (!cw || cw.length >= 13) return; cw.push(pairFromHue((cw.length * 137) % 360)); myc = cw.length - 1; mycSync(); }
   function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
-  // v1.1.421 (Ofir 2026-12-26 03:31: no arrows): the whole palette as dots over the big color, the one shown bigger (shared/styles.js palette_dots). Swipe sideways, or tap a dot
+  // v1.1.421 (no arrows): the whole palette as dots over the big color, the one shown bigger (shared/styles.js palette_dots). Swipe sideways, or tap a dot
   const PD = ST.palette_dots, mycGap = () => Math.min(PD.gap, PD.room / cw.length), SWIPE = 24;
   function mycDots(g, cx, cy, R) { if (!cw) return; const p = pairOf(tints[stack.length - 1]); g.fillStyle = mix(hx(p[0]), hx(p[1]), .78); g.font = font('500', 14); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mycWords(), cx, cy + PD.words_y * R); cw.map(turned).forEach((q, i) => { g.beginPath(); g.arc(cx + (i - (cw.length - 1) / 2) * mycGap() * R, cy + PD.y * R, (i === myc ? PD.on : PD.r) * R, 0, Math.PI * 2); g.fillStyle = q[0]; g.fill(); g.lineWidth = k(); g.strokeStyle = q[1]; g.stroke(); }); }
   function mycSwipe(dx, dy) { if (Math.abs(dx) <= SWIPE * k() || Math.abs(dx) < Math.abs(dy)) return false; mycStep(dx < 0 ? 1 : -1); return true; }
@@ -456,7 +452,7 @@
     } catch (e) { madeNames = 'Couldn’t load the color set'; }
     if (stack[stack.length - 1] === 'make') show();
   }
-  // v1.1.395 (Ofir 07:38): the menus come from shared/menu.js, the one place the web app and the puck both read: each
+  // v1.1.395: the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
   const WHEN = { can_add: () => AD.can(), shaded: () => !!GLOSS, open: () => !!txt() };                 // a circle that is only there when it can do something
   function menuBalls(id, does) {
@@ -470,7 +466,7 @@
     home: () => ({ map: true, title: menuTitle('home'), sub: txt() ? 'A wallet is open' : 'Your words make the wallet', eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || (MW.several() ? MW.name() : undefined), ...(MW.several() ? { c: lookIndex(MW.look()), inv: false } : {}) }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
-    // v1.0.370 (Ofir 03:26): Colors: its name (Ofir 2026-12-28 05:41: "there's no actual description for the colors... that's a big issue"), the palette as a row of dots, and three ways to change it
+    // v1.0.370: Colors: its name, the palette as a row of dots, and three ways to change it
     colors: () => ({ map: true, title: menuTitle('colors'), dots: () => [curBase()].concat(rawPal()).map(turned), dotsY: -.55, balls: menuBalls('colors', {
       palettes: { go: 'palettes' },
       make: { go: 'make', pre: () => { makeHue = Math.floor(Math.random() * 360); makePal(); } },
@@ -481,27 +477,27 @@
       { label: 'Keep it', r: 54, c: 0, act: () => { if (made) { usePalette(made[BASE_AT].slice(), made.map(q => q.slice())); goBack(); } } },
       { label: 'Another', r: 48, c: 2, act: () => { makeHue = (makeHue + 47) % 360; makePal(); } }] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
-    // v1.1.397 (Ofir 08:04): no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
+    // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
     mycol: () => ({ zoom: .98, title: '', gone: true, paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: [
         { label: 'Aa', big: true, rf: PD.big_r, fix: [0, PD.big_y], pair: turned((cw && cw[myc]) || DEFAULT_BASE), go: 'globe', pre: () => GB.open() },
         { label: '+', rf: .1, fix: [-PD.buttons[0], PD.buttons[1]], c: 3, act: mycAdd }, { label: '−', rf: .1, fix: PD.buttons, c: 3, act: mycRemove }] }),
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: 'SCAN', foot: camMsg, footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, 'Part ' + camPart[0] + ' of ' + camPart[1], 'work', camPart[0] / camPart[1]); }, balls: [] }),
-    // v1.0.327 (Ofir 23:00): Settings as on the puck. Colors moved here from the first screen.
+    // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', {
       circle_size: { go: 'edges' }, display: { go: 'display' }, interaction: { go: 'interaction' }, screensaver: { go: 'saver' }, colors: { go: 'colors', pre: startColors }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
-    // v1.1.473 (Ofir 2026-12-26 21:29: 'everything should be as close as possible'): Security and Extras, as on Jonemo
+    // v1.1.473: Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, sliders: { go: 'sliders' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
     display: () => ({ map: true, title: menuTitle('display'), sub: MENU.screens.display.sub, balls: menuBalls('display', {
       face: { go: 'face' }, tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: MENU.screens.display.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
-    face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416 (Ofir 02:09): one page of check boxes, with him at the top to see each change
-    // v1.1.401 (Ofir 09:11): how the marbles move under a finger has its own place, out of Display
+    face: () => ({ zoom: 1.25, title: '', eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: [] }),   // v1.1.416: one page of check boxes, with him at the top to see each change
+    // v1.1.401: how the marbles move under a finger has its own place, out of Display
     interaction: () => ({ zoom: 1.3, title: menuTitle('interaction'), wheels: INTER_ROWS, balls: [], drops: { n: 0, t: 0, last: -1e9 } }),   // v1.1.431: the same page as Screensaver's
-    // v1.1.394 (Ofir 07:20): Screensaver is the puck's wheel screen, and the sleep sounds are gone (Ofir 07:32)
+    // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS.filter((r, i) => !SV.rows[i].on || SV.rows[i].on.includes('web')), lower: 1, balls: [] }),
-    // v1.1.394 (Ofir 07:37): a factory reset, for the cleanest start: it removes everything this page keeps on this phone
+    // v1.1.394: a factory reset, for the cleanest start: it removes everything this page keeps on this phone
     // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
     reset: () => ({ map: true, name: 'Factory reset', title: menuTitle('factory_reset'), sub: MENU.screens.factory_reset.sub_web + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
     about: () => ({ zoom: 1.3, title: 'ABOUT', lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), 'Open source, every library pinned to its exact version with hashes'], balls: [] }),
@@ -533,7 +529,7 @@
       { label: 'Hidden wallet', r: 50, c: 7, go: 'hidtype', pre: () => HW.openOld() }] }),
   };
 
-  // v1.1.403 (Ofir 09:39): the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
+  // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
   const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ arcBig: () => AW.big, many: () => MW,
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
@@ -552,7 +548,7 @@
   function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
-  // v1.1.405 (Ofir 09:38): changing a word of the poem, in js/circle-poem.js
+  // v1.1.405: changing a word of the poem, in js/circle-poem.js
   const thePoem = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: n + (n === 1 ? ' line' : ' lines') }; };   // the poem as it is shown wherever it is to be read
   const PART = {
     poem: () => thePoem(),
@@ -568,7 +564,7 @@
     swapUnder: (name, c) => { const i = stack.length - 2; stack[i] = name; tints[i] = c; saved[i] = undefined; }, rename: (a, b) => { const q = balls.find(o => o.label === a); if (q) { q.label = b; if (q.el) q.el.textContent = hitName(q); } },   // swapUnder: the screen under this one is another one now, so Back leads there
     into: (n, l) => into(n, l), home: n => startAt(n), says: (...a) => says(...a), lightInk: () => turned([BACK_C, NAVY])[0] });
   const SR = window.CIRCLE_SCROLL(PART), RO = SR.make();   // v1.1.439: what a screen's own text scrolls in, when it is longer than there is room for
-  /* The wheel in the bottom arc (Ofir 2026-12-26 10:30; js/circle-roll.js), on every screen that has something to turn: a text longer than its place, a list of checks, or what the screen
+  /* The wheel in the bottom arc (js/circle-roll.js), on every screen that has something to turn: a text longer than its place, a list of checks, or what the screen
      itself says it turns (turns) */
   const AW = window.CIRCLE_ROLL({ calm: () => calm, awake: () => { idle = 0; } }), AWS = ST.arc_pad, ofArc = () => stack[stack.length - 1];
   function turnsNow() {
@@ -615,7 +611,7 @@
   function setBox(v) { const t = $('a_txt'); if (!t) return; t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
   function newWords(bits) { const H = window.HIU; if (H && H.generateMnemonic) words = H.generateMnemonic(H.wordlist, bits); }
   let pendingScan = false;
-  // v1.0.354 (Ofir 03:07): scanning is a screen of the circle, with the camera in a round window in the middle of it.
+  // v1.0.354: scanning is a screen of the circle, with the camera in a round window in the middle of it.
   // Any QR code goes into the phrase box (a watch key, BIP39 words or a private key), as the old scan sheet did, and a
   // code in several parts is read part by part. No Zoom button: the code is read as it is.
   let camView = null, camBox = null, camJoin = null, camMsg = '', camPart = null;   // camPart: how many parts of a long code it has, and of how many
@@ -625,7 +621,7 @@
     scanPre(); go('scan');
   }
   let scanTo = null;   // v1.1.403: Send scans the address to pay; anything else goes into the phrase box
-  function scanPre() { camMsg = ''; camPart = scanTo = null; }   // v1.1.379 (Ofir 03:58): no hint text; only progress or a camera problem shows
+  function scanPre() { camMsg = ''; camPart = scanTo = null; }   // v1.1.379: no hint text; only progress or a camera problem shows
   function camStart() {
     const U = window.WALLET_UI; if (!U || !U.camera || camView) return;
     camBox = document.createElement('div'); camBox.id = 'cz_cam'; root.append(camBox); placeCam();
@@ -660,7 +656,7 @@
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
   const rawPal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };
   const ease = t => 1 - Math.pow(1 - t, 3);
-  // Marbles and text grow with the circle. Every screen is in the same circle, as on the puck (Ofir 2026-12-26 10:50); a page with much on it writes smaller: zoom, by how much
+  // Marbles and text grow with the circle. Every screen is in the same circle, as on the puck; a page with much on it writes smaller: zoom, by how much
   const small = s => !s || s.map ? 1 : Math.pow(s.zoom || 1, ST.view.pages), k = () => unit / 390 / (same ? 1 : small(cur)); let same = false;   // same: in the arc, alike on every screen
 
   function build() {
@@ -670,15 +666,15 @@
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
     ed.placeholder = 'Type a phrase, a poem or your BIP39 words'; ed.setAttribute('aria-label', 'Your words');
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
-    // v1.0.363 (Ofir 03:27): the version is a small label of its own in the screen's bottom right corner, inside the
+    // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
-    // v1.1.408 (Ofir 10:42): and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
+    // v1.1.408: and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
     verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
     root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
     try { const pk = ST.picker || {}, off = pk.off || {}, on = pk.on || {}, vl = ST.version_label || {}, css = document.createElement('style');
-      // v1.1.380 (Ofir 04:00): the iOS camera picker, on every camera view: plain numbers with nothing behind them; the one in
+      // v1.1.380: the iOS camera picker, on every camera view: plain numbers with nothing behind them; the one in
       // use gets a grey circle and an x after its number
       const I = ' !important';
       css.textContent = '.w_cams{background:none' + I + ';padding:0' + I + ';border:0' + I + ';box-shadow:none' + I + ';gap:' + (pk.gap || 10) + 'px' + I + '}' +
@@ -712,7 +708,7 @@
   // the bar under the circle that moves it down and up: js/circle-place.js
   const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default, high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
     ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv });
-  // v1.1.401 (Ofir 09:08: the bottom arc is "exactly the same everywhere"): on the cards page too, it is the arc of the circle's own size
+  // v1.1.401: on the cards page too, it is the arc of the circle's own size
   function returnSize() {
     const u = Math.min(innerWidth, 480, innerHeight * .62), R = u / 2, q = u / 390, st = document.documentElement.style;
     st.setProperty('--arc-r', ARC.r * R + 'px'); st.setProperty('--arc-h', (1 - ARC.top) * R + 'px'); back.firstChild.style.font = font('600', ARC.word_px * q);
@@ -733,7 +729,7 @@
   }
   const sizeOf = () => unit;   // the circle a screen fills: every screen of circles the same one, never wider than the window; a page to read or fill in its own zoom
 
-  // v1.0.337 (Ofir 01:52): a screen opened from a circle is that circle, grown: it takes its color and ink
+  // v1.0.337: a screen opened from a circle is that circle, grown: it takes its color and ink
   let tints = [null], saved = [], age = 0;
   function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
   function go(name, c) { toRest(); roll.y = roll.v = 0; roll.held = false; if (c === undefined || c === null) c = lastPress; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
@@ -793,9 +789,9 @@
   }
   function putDown(restore, less = 1) {
     const id = stack[stack.length - 1], keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls, list = cur.balls.filter(b => !b.arc), on = cur.balls.find(b => b.arc), cx = W / 2, R = Dto / 2;
-    // v1.1.397 (Ofir 2026-12-25 07:28, 08:04): every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
+    // v1.1.397: every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
-    if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color (Ofir 2026-12-28 01:12)
+    if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color
     balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
     for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + fixY(b) * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
@@ -809,12 +805,12 @@
   function show(restore, how) {
     moved = false;
     if (cur && cur.leave) cur.leave();
-    if (!restore && stack[stack.length - 1] === 'wallet' && stack.length > 2) { const n = stack.length - 2; stack.splice(1, n); tints.splice(1, n); saved.splice(1, n); }   // v1.1.440 (Ofir 2026-12-26 10:04: "it didn't end the flow"): an open wallet is the end of making or bringing one: from there Back goes Home, never into the making
+    if (!restore && stack[stack.length - 1] === 'wallet' && stack.length > 2) { const n = stack.length - 2; stack.splice(1, n); tints.splice(1, n); saved.splice(1, n); }   // v1.1.440: an open wallet is the end of making or bringing one: from there Back goes Home, never into the making
     cur = S[stack[stack.length - 1]](); arcAt(); age = 0; custom = null; if (!restore) RO.reset(); seenLive = cur.live ? cur.live() : null; layFields(true);
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dto = sizeOf(cur); Dfrom = film || !D ? Dto : D; if (film) D = Dto; zt = film ? 1 : 0; lastEntry = restore ? 'keep' : how !== 'intro' && !calm ? 'pop' : 'drop'; arr = null; putBalls(restore);
     // v1.1.426: with no way there, as when the app opens, the circles at the edge push in, each from its own side, and the ones inside drop in and settle
-    // (js/circle-map.js); on a page the marbles pop out where they rest (Ofir 2026-12-25 04:21)
+    // (js/circle-map.js); on a page the marbles pop out where they rest
     if (!film && !calm) { arr = { t: 0, falling: !!cur.map }; let n = 0; if (!cur.map) for (const b of balls) if (!b.back) { b.vx = b.vy = 0; b.in = b.sleep = true; b.pop = -.04 - n++ * .055; } arriveStep(0); }
     const th = theme(); ed.style.color = ed.style.caretColor = th ? th.ink : BACK_C;
     ed.hidden = !cur.editor;
@@ -825,8 +821,8 @@
     if (cur.focus) setTimeout(() => { const f = fields[0] && fields[0].el; if (cur.focus && f) { f.focus({ preventScroll: true }); f.select(); } }, calm ? 0 : 420);
     if (keys && !cur.editor && !cur.focus && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
   }
-  // v1.1.403 (Ofir 09:38): a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
-  /* Settings > Display > Size on screen (Ofir 2026-12-26 10:47: "I just allow you to have a slider like that"): the slider stands in the window and not on the round screen, or it would move
+  // v1.1.403: a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
+  /* Settings > Display > Size on screen: the slider stands in the window and not on the round screen, or it would move
      under the finger. Across the bottom in an upright window, at the right side in a wide one. Its steps are even by ear, not by number: half as big and twice as big are as far from the middle */
   const VS = SH().view_size, SL = ST.sizer; let sizer = null, knob = null;
   const spot = v => Math.log(v / VS.from) / Math.log(VS.to / VS.from), sizeAt = u => { const v = VS.from * Math.pow(VS.to / VS.from, Math.max(0, Math.min(1, u))); return Math.abs(spot(v) - spot(VS.default)) < SL.catch ? VS.default : v < 20 ? Math.round(v) : Math.round(v / 5) * 5; };
@@ -859,7 +855,7 @@
       e.hidden = !!film || zt < 1; });
   }
   /* While something is typed, the phone's keyboard covers the lower part of the window. The round screen moves up, and gets smaller where it must, so that the text and the circles under it
-     stay in what is left; one tap on a circle then acts at once (Ofir 2026-12-26 09:57: "if I tap the text entry area, then the two buttons disappear"). shared/styles.js keyboard */
+     stay in what is left; one tap on a circle then acts at once. shared/styles.js keyboard */
   const KB = ST.keyboard, typing = () => { const e = document.activeElement; return !!e && (e === ed || e.classList.contains('cz_field')) && !e.hidden; }, stopTyping = () => { if (typing()) document.activeElement.blur(); };
   let kb = false;   // the view is out of its place for a keyboard
   function kbStep(raw) {
@@ -895,11 +891,11 @@
     if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = q.label; h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = 'Change ' + w; h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
-  // v1.0.346 (Ofir 02:52): while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
+  // v1.0.346: while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
   const busy = () => !!(film || pinch);
   let film = null, arr = null;   // the way from one screen to the next, and then its circles arriving (v1.1.426, further down)
-  // v1.1.388 (Ofir 04:19): one rule for a screen's colour: it is the colour of the marble you pressed to get there, because
+  // v1.1.388: one rule for a screen's colour: it is the colour of the marble you pressed to get there, because
   // the zoom goes into that marble. A screen never picks a colour of its own; one opened by the app itself (after a
   // question, say) takes the colour of the last marble pressed. Back restores the colour the earlier screen had.
   let lastPress = null;
@@ -912,7 +908,7 @@
     if (b.go) go(b.go, opens(b)); else if (b.act) b.act(b);
   }
 
-  /* More coins is the circle above the coins (Ofir 2026-12-26 04:15 to 04:37), and a coin you let go over it, or throw at it, goes up and out; in More coins one goes
+  /* More coins is the circle above the coins, and a coin you let go over it, or throw at it, goes up and out; in More coins one goes
      down through the bottom arc, by a tap or let go over it. cur.hole: which way they go there, and what the circle says while one is held; it comes nearer then.
      Coins that only roll against it are held off like any marble. shared/styles.js coins, bottom_arc.nearer; the puck has the same in main/ui.c */
   const CO = ST.coins; let hold = 0;
@@ -931,15 +927,15 @@
     }
   }
   /* ---------- the marble bowl: the inside of the circle, cut by the screen's sides ----------
-     v1.1.403 (Ofir 09:54 to 10:00: "make it feel realistic, like dropping marbles", "like 1G"): shared/styles.js motion has the
+     v1.1.403: shared/styles.js motion has the
      rule and the numbers, and the puck's mm_tick does the same: one gravity from the moment you let go, bounces that give back
      Elasticity of the height, and a throw that may fly out past any side and always comes back. */
   const MO = Object.assign({ throw_real: 6.3, throw_hard: 30, throw_max: 17, rest_hop: .06, rest_drag: 2.5, still: .009, settle_falls: [2, 3], settle_drag: [2.5, 7], break_out: .6, out_below: .35, glide_s: .45, glide_per_speed: .085, glide_max_s: 1.1, glide_by_inertia: [.5, .75, 1, 1.4, 2] }, ST.motion || {});
   let hurry = false, settled = 0, layN = 0, layT = 0, E0 = NaN;   // seconds since something last landed or was let go; the energy to keep at Elasticity 1
   const loose = b => !b.back && !b.fix && !b.bounce && !b.rim;
   const eased = v => v <= MO.throw_real ? v : Math.min(MO.throw_max, MO.throw_real * Math.pow(v / MO.throw_real, Math.log(MO.throw_max / MO.throw_real) / Math.log(MO.throw_hard / MO.throw_real)));   // a finger's speed to a marble's, shared/styles.js motion
-  // The marble on Gravity, Fall time and Elasticity: it drops from the top after every change, and on a tap, so the change is seen at once (Ofir 10:46). It can be thrown too
-  /* Settings > Interaction (Ofir 2026-12-26 09:05, 09:06): balls that fall behind the numbers as the four numbers say: one at each side when it opens, one for every
+  // The marble on Gravity, Fall time and Elasticity: it drops from the top after every change, and on a tap, so the change is seen at once. It can be thrown too
+  /* Settings > Interaction: balls that fall behind the numbers as the four numbers say: one at each side when it opens, one for every
      change, left and right in turn, and one from wherever you tap. They are marbles like any other and can be dragged and thrown. shared/styles.js drops */
   const DP = ST.drops;
   function dropAt(X, Y) {
@@ -1048,7 +1044,7 @@
     }
   }
 
-  /* ---------- the map of circles (v1.1.426, Ofir 2026-12-26 02:43 to 05:51; the puck has had it since 1.1.424) ----------
+  /* ---------- the map of circles (the puck has had it since 1.1.424) ----------
      Every screen is a circle, and a tapped one slides in and grows until it covers the whole screen; Back is where the circle you came from really is; the arc
      and the circles at the edge come only once the new screen is all the way in. js/circle-map.js says where they stand; shared/styles.js map has the numbers. */
   const EDGE_S = MAP.M.again_ms / 1000, DROP_S = MAP.M.drop_ms / 1000, FADE_S = MAP.M.fade_ms / 1000, MOVE_S = MAP.M.way.ms / 1000, SANS = 'px Inter, -apple-system, system-ui, sans-serif';
@@ -1102,8 +1098,7 @@
     for (const b of balls) if (!b.back && !b.eaten) { b.thrown = b.mayOut = b.out = false; b.glide = b.vx = b.vy = 0; if (ms && !calm) b.g = { x: b.x, y: b.y, r: b.r, to: [b.sx, b.sy, b.sr], t: 0, ms }; else { b.x = b.sx; b.y = b.sy; b.r = b.sr; b.g = null; b.in = b.sleep = true; } }
   }
   /* Should a circle that was thrown come to rest on the screen's name, the name goes to where there is room for it, smaller if it must be, and with no room at all it goes out until there is.
-     The circles stay where they fell: up to 1.1.478 they all went back to their places, through each other (Ofir 2026-12-28 05:44: "it still bounces back all the way to the bottom,
-     although there are coins there... it doesn't make sense") */
+     The circles stay where they fell: up to 1.1.478 they all went back to their places, through each other */
   let moved = false;
   function nameAway(T, R) {
     const at = balls.filter(b => !b.eaten).map(b => ({ x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R })), home = (lay.of || lay).head.title; let to = null;
@@ -1146,7 +1141,7 @@
     if (!arr || film || D !== Dto) return; arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
     for (const b of balls) {
       if (b.back) { b.rise = e; arcPlace(b, cx, cy, R); continue; } if (!cur.map) continue; const n = i++;
-      if (b.rim) { const X = b.sx - cx, Y = b.sy - cy, d = Math.hypot(X, Y), m = e; b.x = cx + X * m; b.y = cy + Y * m; b.r = b.sr * (.08 + .92 * e); }   // out of the middle, growing (Ofir 2026-12-28 05:03)
+      if (b.rim) { const X = b.sx - cx, Y = b.sy - cy, d = Math.hypot(X, Y), m = e; b.x = cx + X * m; b.y = cy + Y * m; b.r = b.sr * (.08 + .92 * e); }   // out of the middle, growing
       else if (arr.falling) { const q = lay.fall(n, arr.t / DROP_S); b.x = cx + q[0] * R; b.y = cy + q[1] * R; b.vx = q[2] * R / DROP_S; b.vy = q[3] * R / DROP_S; }
     }
     if (arr.t >= (cur.map ? Math.max(EDGE_S, DROP_S) : EDGE_S)) arriveEnd();
@@ -1154,7 +1149,7 @@
   function arriveEnd() { for (const b of balls) if (b.back) b.rise = 1; else if (cur.map && (b.rim || arr.falling)) { b.x = b.sx; b.y = b.sy; if (b.rim) b.r = b.sr; b.vx = b.vy = 0; b.in = b.sleep = true; } arr = null; settled = 0; }
   function catchBall(b) { if (!arr || !arr.falling || b.rim || b.back) return; arr.falling = false; for (const q of balls) if (!q.back && !q.rim) { q.in = Math.hypot(q.x - W / 2, q.y - H / 2) + q.r < D / 2; q.sleep = false; } settled = 0; }   // a finger on one that is still falling sets them all free, with the pace they have
   // ---------- the way from one screen to the next ----------
-  /* One move (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in"), from the screen A, z 0, to the
+  /* One move, from the screen A, z 0, to the
      screen B that one of A's circles leads to, z 1; going back is the same the other way round. B comes from exactly where its circle shows and grows, on top; A
      gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, so nothing ever shows between them: it starts as the
      edge of B's circle, straightens as that grows past the glass, and ends as the edge of A's arc. All the rest goes at the same time: A's other circles leave, B's
@@ -1223,8 +1218,7 @@
   // a screen's own ground, of radius r; d, u: on its way to that of the color d, so far
   const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS * MUCH.fade)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
   function pageFill(X, Y, r, c, d, u) { const g = x.createRadialGradient(X - r * .25, Y - r * .35, Math.min(10, r * .05), X, Y, r), p = tones(c), q = tones(d || c); p.forEach((v, i) => g.addColorStop(i, u ? blend(v, q[i], u) : v)); return g; }
-  /* Every move from one screen to another, one part for all of them (Ofir 2026-12-28 07:59: "I can see that the blue thing is kind of getting out of the way and moving in such a way that ends up bringing it back from the
-     bottom... visually similar to the 3D world"; 05:41: a swipe up looks the same on every screen). The circles are on a wheel that goes up and away over the top, behind, and comes back from below:
+  /* Every move from one screen to another, one part for all of them (a swipe up looks the same on every screen). The circles are on a wheel that goes up and away over the top, behind, and comes back from below:
      the new one comes over the old one from where it was seen, out of its own place or, for the smile and for Back, from below, and gets as big as the glass; the old one goes up and gets a little
      smaller and darker, being further off, and the space behind them shows; then it comes from below as the bottom arc, in its own color. Back is the same move again, with what is on that circle where it
      was left. shared/styles.js wheel; map.way has the times */
@@ -1267,8 +1261,7 @@
   // ---------- the finger pulls the next screen in ----------
   // A drag that starts on a circle at the edge brings that one in; one up, from anywhere on the page, brings Back in; so does one towards the middle from an edge
   // circle's side. Past a third of the way, or a quarter for Back, or with a flick, it goes on by itself; else it goes back
-  /* A swipe up that starts in the lower part of the circle, or under it, is Back wherever it starts there: on the arc, on a circle or on what the page shows (Ofir 2026-12-27 08:36: "fix the swiping
-     area on the bottom... it's not working too well"; 2026-12-28 05:09, 05:38: "swiping up works really, really well, and that should be our main gesture"). It may be as slanted as a thumb makes
+  /* A swipe up that starts in the lower part of the circle, or under it, is Back wherever it starts there: on the arc, on a circle or on what the page shows. It may be as slanted as a thumb makes
      it, and a short one is enough. shared/styles.js map.finger low, low_page, slant */
   /* A finger low on a page that has a use for fingers of its own (the avatar maker, the swap tray, a game): up from there is Back, as everywhere, and anything else, a tap too, is the page's */
   const fromLow = (x0, y0) => { let g = null; const own = () => g || (g = cur.grab(x0, y0)); return {
@@ -1296,7 +1289,7 @@
   }
   function pullEnd(a, c, lost) {
     if (!film) { pull = null; return; } const q = pull, n = performance.now(), held = n - q.t > 90, all = n - q.t0, back = isBack(q.b), over = toEnd(q.b), f = film; pull = null; let flick = held ? 0 : q.pv; if (!held && all < 250) flick = Math.max(flick, ((a - q.sx) * q.w[0] + (c - q.sy) * q.w[1]) / q.len * 1000 / Math.max(20, all));   // a quick one is over before its pace is known: then the whole of it counts
-    const yes = !lost && (flick > (back ? FG.flick_back : FG.flick) || (q.p > (back ? FG.back : FG.go) && flick > -.5) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.5));   // from the bottom arc a short way up is enough, as on the puck (Ofir 2026-12-26 08:28)
+    const yes = !lost && (flick > (back ? FG.flick_back : FG.flick) || (q.p > (back ? FG.back : FG.go) && flick > -.5) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.5));   // from the bottom arc a short way up is enough, as on the puck
     f.v = (held ? 0 : Math.max(-6, Math.min(6, Math.max(q.v, yes ? flick : -6)))) * (over ? -1 : 1);
     if (yes && back) (cur.backAct || goBack)();
     else if (yes) { const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = leaving(b); f.B = null; go(b.go, c2); f.door = b; opened(f); if (!cur.map) f.late = Math.min(.9, Math.max(WAY.edge, f.z)); filmRun(1); }
@@ -1307,7 +1300,7 @@
   const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
   function wrap(t, max) { const w = t.split(/\s+/), out = []; let c = ''; for (const s of w) { const n = (c + ' ' + s).trim(); if (x.measureText(n).width > max && c) { out.push(c); c = s; } else c = n; } if (c) out.push(c); return out; }
-  // v1.0.327 (Ofir 23:24): a line that fits stays one line; one that doesn't is split into lines of about equal length
+  // v1.0.327: a line that fits stays one line; one that doesn't is split into lines of about equal length
   /* The rows of a text, all about as long and clear of the rounded edge (js/circle-rows.js): y, the middle of the first one on the canvas; lh, from one to the next; px, the size of its letters */
   const ROWS = window.CIRCLE_ROWS, highOf = px => .38 * px * k(), rowsAt = (t, y, lh, px, most) => ROWS.of(x, t, { y: y - H / 2, lh, R: Dto / 2, high: highOf(px), most }), even = (t, most) => ROWS.of(x, t, { y: 0, lh: 0, R: 1e6, high: 0, most });
   /* The head of a page: its title, and the text under it. They are as high as they can be: a long title is a little smaller, then lower. push: how much lower than usual, for what stands under them */
@@ -1326,17 +1319,17 @@
     for (const s of w) { const nx = (c + ' ' + s).trim(), wd = x.measureText(nx).width; if (c && (wd > max || (wd > target * 1.04 && out.length < n - 1))) { out.push(c); c = s; } else c = nx; }
     if (c) out.push(c); return out;
   }
-  // v1.0.327 (Ofir 00:45): two eyes at the top of the first screen, looking up to the left
-  // v1.0.329 (Ofir 01:24): the eyes look around: now and then they glance somewhere new, follow a marble you drag, and blink
+  // v1.0.327: two eyes at the top of the first screen, looking up to the left
+  // v1.0.329: the eyes look around: now and then they glance somewhere new, follow a marble you drag, and blink
   const LK = ST.look, look = { x: -.7, y: -.7, tx: -.7, ty: -.7, next: 0, blink: 0, nextBlink: 2.5 };
-  /* ---------- v1.0.344 (Ofir 02:18): pinch to zoom, and circles inside circles ----------
+  /* ---------- v1.0.344: pinch to zoom, and circles inside circles ----------
      Two fingers (or a trackpad pinch, or Ctrl and the mouse wheel) zoom the whole circle about the middle of the screen,
      from 3 times as big down to as small as you like. Zoomed out, the circle turns out to sit at the bottom of a bigger
      circle, like a marble, beside two other marbles, and that circle sits in a bigger one, and so on. */
-  // v1.1.381 (Ofir 04:03): free zoom. A pinch zooms round the point between your fingers and moves with them, and when you
+  // v1.1.381: free zoom. A pinch zooms round the point between your fingers and moves with them, and when you
   // let go the view stays where you left it. One finger dragged on empty space moves the view. Opening a screen or going
   // Back puts the view straight again.
-  // How big the round screen shows (Ofir 2026-12-26 10:47): Settings > Display > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
+  // How big the round screen shows: Settings > Display > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
   // and comes back to it with every screen; uz: its size now, 1 being the size that is laid out. big(): it is moved, or too big for the window, so a finger on an empty spot moves it
   const rest = () => Math.max(SH().view_size.from, Math.min(SH().view_size.to, getSet('view_size'))) / SH().view_size.default, toRest = () => { uz = rest(); panX = panY = 0; zAnim = null; };
   const straight = () => uz === rest() && !panX && !panY, big = () => !kb && (!straight() || D * uz > Math.min(W, high) + 1);
@@ -1348,17 +1341,16 @@
   function setZoom(z) { uz = most(z); layoutEditor(); }   // out to where the last fixed circle fits the screen
   // How far a view can be zoomed out, in circles
   const OUTER_X = (ST.outer_circle || {}).scale || 10, OUTER_LINE = (ST.outer_circle || {}).line_px || 3;
-  /* The big circle, ten times the round screen, which stands still behind it (Ofir 2026-12-26 09:17: "we don't have the 10 times bigger circle... our background needs to be the base light
-     blue"): the page's own light color, plain, with a line round it in the dark one, or it could not be seen (Ofir 2026-12-25 10:16). Nothing from the round screen is ever drawn on it */
+  /* The big circle, ten times the round screen, which stands still behind it: the page's own light color, plain, with a line round it in the dark one, or it could not be seen. Nothing from the round screen is ever drawn on it */
   function drawOuter(R, scale) {
     const r = R * OUTER_X, w = OUTER_LINE * k() / scale; if (r * scale < 2) return;
     x.beginPath(); x.arc(W / 2, H / 2, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.beginPath(); x.arc(W / 2, H / 2, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
   }
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt;
-    // v1.0.331 (Ofir 01:35): they look at the pointer: the mouse wherever it is, a finger while it touches
+    // v1.0.331: they look at the pointer: the mouse wherever it is, a finger while it touches
     const p = look.ptr;
-    if (p && (p.down || performance.now() - p.t < LK.hold_ms)) {   // Ofir 2026-12-26 04:03: "they should always point to the last... thing you touched", and after a while with no touch they wander
+    if (p && (p.down || performance.now() - p.t < LK.hold_ms)) {   // And after a while with no touch they wander
       const [wx, wy] = toWorld(p.x, p.y), dx = wx - cx, dy = wy - cy, d = Math.hypot(dx, dy), f = Math.min(1, d / (LK.near * D / 2)) / (d || 1); look.tx = dx * f; look.ty = dy * f; look.next = LK.glance_ms[0] / 1000;
     }
     else if (look.next <= 0) {
@@ -1417,10 +1409,10 @@
     if (him.open > .004 && him.news) { const hh = HE.BAR.h * k(), q = him.spot || [0, HE.BAR.y * k() / (D / 2) - 1], y = (1 + q[1]) * D / 2; if (HE.bar(x, at.x + (cx + q[0] * D / 2 - at.x) * him.open, top + y, hh, k(), him.open, { e: at.e, y: at.y + (HE.bottom(h) - HE.top(h)) / 2 * at.e }, p, h, him.news.text, barRoom(y, hh), q => font('600', q), ink, dark, circGrad)) return; }
     if (first) { if (!first.eyes) return; p.pr *= first.pupils; } HE.draw(x, at.x, at.y, at.e, p, upNow() && !stays() ? {} : h, ink, dark, circGrad); if (upNow() && !smiles()) gdLips(at.x, at.y, at.e, ink, dark);
   }
-  /* v1.1.415 (Ofir 11:49, 12:19): his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
+  /* v1.1.415: his face says how it went, and he stretches out into a bar to tell something short. A screen's mood is the face he makes
      over its title; tell() is news for Home; says() is the short line of something that is going on, where a screen used to write it. Shapes: js/circle-face.js. */
   const him = { p: { ...HE.REST }, open: 0, news: null, ask: null, last: null, wide: 0 };
-  /* His eyes on every screen (Ofir 2026-12-26 08:26): js/circle-hover.js finds them a place, this looks at what is on the screen, now and then again, and draws them. at: their place, in the 360 of
+  /* His eyes on every screen: js/circle-hover.js finds them a place, this looks at what is on the screen, now and then again, and draws them. at: their place, in the 360 of
      shared/styles.js hover; x, y, r: where they are now, on their way there; a: how much of them shows */
   const HOVER = window.CIRCLE_HOVER, hv = { at: null, x: 0, y: 0, r: 0, a: 0, id: null, t: 0, c: null };
   const hvOwn = () => !!(cur.live_color || cur.no_eyes || cur.eyes || cur.mood || cur.checks || him.ask && him.ask.on === stack[stack.length - 1] || him.wide > .02);   // he is there already, or stretched out into a bar
@@ -1439,7 +1431,7 @@
     const own = hvOwn(), on = !own && hv.at && !play; if (hv.at) { const n = near(9); hv.x += (hv.at.x - hv.x) * n; hv.y += (hv.at.y - hv.y) * n; hv.r += (hv.at.r - hv.r) * n; } hv.a = calm ? on ? 1 : 0 : Math.max(0, Math.min(1, hv.a + (on ? 1 : -1) * lastDt / .25));
   }
   const HOVER_MS = ST.hover.every_ms, hvJump = () => { if (!hv.a) { hv.x = hv.at.x; hv.y = hv.at.y; hv.r = hv.at.r; } };
-  const eyeInk = (page, own) => lightPage([page, own]) ? own : lightPage([BACK_C, NAVY]) ? BACK_C : NAVY;   // the white of his eyes is the light base color on every dark screen, never the green or yellow of that screen's writing (Ofir 2026-12-28 05:38: "our eyes are never green")
+  const eyeInk = (page, own) => lightPage([page, own]) ? own : lightPage([BACK_C, NAVY]) ? BACK_C : NAVY;   // the white of his eyes is the light base color on every dark screen, never the green or yellow of that screen's writing
   function hvDraw(cx, cy, R, px, py, r, a, pair, again) {   // again: once more in the same picture
     [px, py, r] = lifted(px, py, r); if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm && !again) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, own] = pair || pairOf(tints[stack.length - 1]), ink = eyeInk(page, own), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
     HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); if (upNow()) gdLips(X, Y, r * q, ink, page); x.globalAlpha = a0;
@@ -1453,12 +1445,12 @@
       whole(false); hvDraw(cx, cy, G, ...p, q && q.pair || own, again); again = true; whole(true); x.restore();
     }
   }
-  /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js; Ofir 2026-12-26 07:43): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
+  /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
      what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
   const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => say(GD.line(id).say.join(' ')),
     seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0, e: 20 };
   const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
-  const stays = () => !!(cur && cur.eyes) && HE.up(HE.has(), HE.wears()) < 1.7;   // on Home his eyes stay in the middle and the words stand over them (Ofir 2026-12-28 00:29); with a hat or hair on he goes up as elsewhere
+  const stays = () => !!(cur && cur.eyes) && HE.up(HE.has(), HE.wears()) < 1.7;   // on Home his eyes stay in the middle and the words stand over them; with a hat or hair on he goes up as elsewhere
   const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; if (stays()) return [X, Y + GD.nod * .5, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
   const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (AW.rest(ofArc(), !!cur.turns) + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
   const gdSpot = id => { const b = gdBall(id), u = 360 / D, S = window.SHARED_GUIDE.how.hand.smile; return !b ? null : b.back ? smiles() ? { x: 0, y: S[0], r: S[1] } : null : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }; };   // where his hand points
@@ -1506,7 +1498,7 @@
   const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
-  // What lies over the round screen: the dark when it dims, only on the screen itself, the switch of the show, and the case round it all (shared/styles.js case; Ofir 2026-12-26 09:21)
+  // What lies over the round screen: the dark when it dims, only on the screen itself, the switch of the show, and the case round it all (shared/styles.js case)
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
@@ -1516,7 +1508,7 @@
   function draw() {
     fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = BACK_C; x.fillRect(0, 0, W, Math.max(H, high));
     const cx = W / 2, cy = H / 2, R = D / 2;
-    // v1.0.345 (Ofir 02:31): no version line over the circle; it is only in Settings > About
+    // v1.0.345: no version line over the circle; it is only in Settings > About
     const Z = rest(), gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === Z && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Z * Math.pow(film.uz / Z, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     viewT = [DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py)]; x.setTransform(...viewT);
     drawOuter(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
@@ -1529,7 +1521,7 @@
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
     if (intro < 1) return; if (opening) { openDraw(cx, cy, R); return; } if (ringOut) ringDraw(cx, cy, R, ringOut.ring, ringOut.turn);
-    x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (cur.over && !film) { x.save(); cur.over(x, cx, cy, R); x.restore(); } if (play) showDraw(cx, cy, R); x.restore();   // the mask: nothing shows outside the round screen, as on the puck (Ofir 2026-12-26 10:50)
+    x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (cur.over && !film) { x.save(); cur.over(x, cx, cy, R); x.restore(); } if (play) showDraw(cx, cy, R); x.restore();   // the mask: nothing shows outside the round screen, as on the puck
   }
   const above0 = () => !!cur.eyes || cur.map;
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
@@ -1539,13 +1531,13 @@
     const hp = cur.mood && HE.place(HE.has(), k()), drop = hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0;   // with his face over the title, the title and what follows move down
     const HD = above0() ? null : headOf(drop), ty = HD ? HD.ty : top + 76 * k() + drop;
     if ((cur.eyes || cur.mood) && !calm && !bare) { const q = him_spot(cx, top, HE.has()); lookStep(lastDt, q.x, q.y); }   // the eyes themselves are drawn after the marbles, below
-    // v1.0.357 (Ofir 03:16): the first screen shows no title or line inside the circle, where the marbles covered them;
+    // v1.0.357: the first screen shows no title or line inside the circle, where the marbles covered them;
     // its name is under the circle with the version
     const above = !!cur.eyes || cur.map, L = cur.map && lay ? lay.head : null;
     if (L && !cur.eyes && him.wide < .98) {   // among circles: the name, the line under it and the dots, where they leave room for them
       const X = q => cx + q * R, Y = q => cy + q * R; x.globalAlpha = a * (1 - him.wide) * Math.max(0, 1 - 3 * upNow()) * (L.title && L.title.much !== undefined ? L.title.much : 1); if (L.title && !bare) setRows(L.title, cx, cy, R, INK);
       if (L.foot) { x.fillStyle = SOFT; x.font = font('400', 13); L.foot.forEach((t, i) => x.fillText(t, X(L.x), Y(L.footY) + i * 17 * k())); }
-      if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); const U = X(L.x) + (i % per - (n - 1) / 2) * step, V = Y(L.dotsY) + row * step; [0, 1].forEach(h => { x.beginPath(); x.arc(U, V, d / 2, (h - 1.5) * Math.PI, (h - .5) * Math.PI); x.closePath(); x.fillStyle = q[h]; x.fill(); }); x.beginPath(); x.arc(U, V, d / 2, 0, Math.PI * 2); x.lineWidth = 1.2 * k(); x.strokeStyle = INK; x.stroke(); }); }   // both colors of a pair, half and half (Ofir 2026-12-28 04:12: the small circles did not show the real colors of the page)
+      if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); const U = X(L.x) + (i % per - (n - 1) / 2) * step, V = Y(L.dotsY) + row * step; [0, 1].forEach(h => { x.beginPath(); x.arc(U, V, d / 2, (h - 1.5) * Math.PI, (h - .5) * Math.PI); x.closePath(); x.fillStyle = q[h]; x.fill(); }); x.beginPath(); x.arc(U, V, d / 2, 0, Math.PI * 2); x.lineWidth = 1.2 * k(); x.strokeStyle = INK; x.stroke(); }); }   // both colors of a pair, half and half (the small circles did not show the real colors of the page)
       x.globalAlpha = a;
     }
     if (!above) { caps(true); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(cur.title, cx, ty); caps(false); }
@@ -1564,8 +1556,8 @@
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; drawBalls(cx, cy, R, list);
   }
-  /* The poem, in an area of its own between its name and the circles (Ofir 2026-12-26 09:58 to 10:00): as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
-     how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines (08:24). */
+  /* The poem, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
+     how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines. */
   function drawLines(cx, cy, R, top, ink, soft) {
     x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
     const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
@@ -1578,8 +1570,8 @@
     if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }
     x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', 14); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0;
   }
-  // v1.1.432 (Ofir 2026-12-26 09:20: "there should be a copy button next to it"): the words alone, one space between them, wherever they are listed
-  // v1.1.440 (10:06: "it has a white back circle around it. We don't need that"): the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
+  // v1.1.432: the words alone, one space between them, wherever they are listed
+  // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   const copyWords = list => ({ label: 'Copy', icon: window.WALLET_UI.icons.copy, plain: true, r: ST.plain_icon.r, fix: ST.plain_icon.at, act: async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say('Copied'); tick('Copy', window.WALLET_UI.icons.check); } });
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
@@ -1587,7 +1579,7 @@
       x.font = font('600', px); const em = px * k(); col = [...Array(C)].map((_, c) => { const own = list.map((w, i) => i).filter(i => i % C === c); return { num: Math.max(...own.map(i => x.measureText(num(i)).width)), word: Math.max(...own.map(i => x.measureText(list[i]).width)) }; });
       wide = col.reduce((a, q) => a + q.num + WD.num_gap * em + q.word, 0) + (C - 1) * WD.col_gap * em; const rowAt = i => Math.abs(y + i * WD.row[big] * k() - cy), room = 2 * ROWS.half(Math.max(rowAt(0), rowAt(rows - 1)), highOf(px), R); if (wide <= room || px <= 9) break;
     }
-    const em = px * k(); at = cx - wide / 2; const nf = font('500', px * WD.num_size), wf = font('600', px), [page, pen] = pairOf(tints[stack.length - 1]), quiet = mix(hx(page), hx(pen), WD.num_ink);   // the numbers in a quieter color of the page, so that the words read alone (09:20)
+    const em = px * k(); at = cx - wide / 2; const nf = font('500', px * WD.num_size), wf = font('600', px), [page, pen] = pairOf(tints[stack.length - 1]), quiet = mix(hx(page), hx(pen), WD.num_ink);   // the numbers in a quieter color of the page, so that the words read alone
     for (let c = 0; c < C; c++) { const word = at + col[c].num + WD.num_gap * em; list.forEach((w, i) => { if (i % C !== c) return; const Y = y + Math.floor(i / C) * WD.row[big] * k(); x.textAlign = 'right'; x.font = nf; x.fillStyle = quiet; x.fillText(num(i), at + col[c].num, Y); x.textAlign = 'left'; x.font = wf; x.fillStyle = ink; x.fillText(w, word, Y); }); at = word + col[c].word + WD.col_gap * em; }
     x.textAlign = 'center'; return y + (rows - 1) * WD.row[big] * k();
   }
@@ -1604,7 +1596,7 @@
       if (b.plain) { const pi = ST.plain_icon, px = pi.px * unit / 390 * (b === down ? .9 : 1); x.globalAlpha = seen; CW.drawIcon(x, b.icon, b.x, b.y, px, pairOf(tints[stack.length - 1])[1]); if (popT) x.restore(); continue; }
       const ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
-      const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401 (Ofir 09:23): of a choice, the ones not on have their writing grayed; no ring round the one on
+      const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401: of a choice, the ones not on have their writing grayed; no ring round the one on
       if (b.rim && !b.g) {   // one that peeks in from the edge: it goes on past it, and has an arc's rounded edge
         x.save(); toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; } x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = domeOf() ? paper : ballFill(x, b.x, b.y, b.r, paper); x.fill(); x.shadowColor = 'transparent';
         if (domeOf()) window.CIRCLE_DOME.edge(x, b.x, b.y, b.r, paper, domeOf(), 0, false, R); label(b, b.r, ink); x.restore(); if (popT) x.restore(); continue;
@@ -1621,7 +1613,7 @@
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }
     if (cur.eyes) QK.paint(x, cx, cy, R);
     if (first) firstDraw(cx, cy, R);
-    // v1.1.393 (Ofir 07:16): the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
+    // v1.1.393: the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
     if ((cur.eyes && !film || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
       x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1;
@@ -1667,7 +1659,7 @@
   /* ---------- touch: drag any marble; a quick tap (under 0.4 s, under 10 px) presses it ---------- */
   function pt(e) { const r = cv.getBoundingClientRect(); return toWorld(e.clientX - r.left, e.clientY - r.top); }
   const gap2 = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
-  // When the finger really was there: a busy phone hands over several touches at once, and by the clock of that moment a gentle flick would look far too fast (v1.1.409, Ofir 10:48)
+  // When the finger really was there: a busy phone hands over several touches at once, and by the clock of that moment a gentle flick would look far too fast
   const when = e => { const n = performance.now(); return e.timeStamp > 0 && e.timeStamp <= n && n - e.timeStamp < 1000 ? e.timeStamp : n; };
   function pdown(e) {
     if (cur && cur.tapWord && CP.swap.on()) CP.swap.settle();   // a word that still rolls is what is in front
@@ -1711,7 +1703,7 @@
   let custom = null;   // v1.1.403: a finger on something a screen moves itself, as the addresses
   let blank = null, lastTap = 0;
   function zoomOut() { if (straight() && stack.length > 1) goBack(); else zoomTo(); }
-  // v1.1.390 (Ofir 04:23): a double tap zooms smoothly, centred on where you tapped, with the same easing and time as the
+  // v1.1.390: a double tap zooms smoothly, centred on where you tapped, with the same easing and time as the
   // open and Back zoom; the view moves with it so the tapped spot stays under your finger
   let zAnim = null;
   function zoomTo(z, sx, sy) {   // to this size, the spot under the finger staying there; with no size, back to where the view rests
@@ -1723,7 +1715,7 @@
     const { z0, z1, p0, p1 } = zAnim, v = Math.abs(z1 / z0 - 1) < .001 ? e : ((uz = z0 * Math.pow(z1 / z0, e)) - z0) / (z1 - z0);
     panX = p0[0] + (p1[0] - p0[0]) * v; panY = p0[1] + (p1[1] - p0[1]) * v; if (zAnim.t >= 1) { uz = z1; [panX, panY] = p1; zAnim = null; } clampPan(); layoutEditor();
   }
-  /* Two quick taps on an empty spot (Ofir 2026-12-26 10:47): in the circle they zoom in there, and once zoomed in, back out; outside it, always back to the size it rests at. A circle that
+  /* Two quick taps on an empty spot: in the circle they zoom in there, and once zoomed in, back out; outside it, always back to the size it rests at. A circle that
      shows small first comes up to the size it is laid out for. A tap on a circle or an arc never waits for a second one: it acts at once */
   function tapped(tx, ty) {
     const n = performance.now(), q = cv.getBoundingClientRect(), [a, c] = toWorld(tx - q.left, ty - q.top), inside = Math.hypot(a - W / 2, c - H / 2) < D / 2;
@@ -1736,15 +1728,15 @@
     if (pinch) {
       if (touches.size < 2) {
         const q = pinch; pinch = null;
-        // v1.0.348 (Ofir 02:55): one zoom for everything. A quick two-finger tap zooms out a level; a spread on a marble
+        // v1.0.348: one zoom for everything. A quick two-finger tap zooms out a level; a spread on a marble
         // that went past a third of the way opens its screen, otherwise it springs back; on a screen past the first,
         // pinching the circle below 80% goes Back, and anything less springs back to normal size
         if (performance.now() - q.t0 < 200 && Math.abs(q.f - 1) < .05) {   // v1.1.384: only a real two-finger tap, never a small pinch
           zoomOut(); return; }
-        // v1.0.357 (Ofir 03:15): two fingers both on one marble resize it again; a spread with the fingers around a marble
+        // v1.0.357: two fingers both on one marble resize it again; a spread with the fingers around a marble
         // that opens a screen, past 1.6 times, opens that screen
-        // v1.1.384 (Ofir 04:11): a pinch only zooms and moves the view, steadily, with no jumps, and never opens a screen.
-        // v1.1.386 (Ofir 04:14): let go below 0.6 on a screen past the first and it goes Back, with the Back zoom, carrying on
+        // v1.1.384: a pinch only zooms and moves the view, steadily, with no jumps, and never opens a screen.
+        // v1.1.386: let go below 0.6 on a screen past the first and it goes Back, with the Back zoom, carrying on
         // from exactly where the pinch left the view
         if (q.mode === 'zoom' && stack.length > 1 && uz < .6 * rest() && !film) goBack(uz);
       }
@@ -1807,7 +1799,7 @@
     if (start === true && byLink()) {} else { toOpen = now; if (calm) show(); else MV.drop(); }
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   }
-  // v1.0.372 (Ofir 03:44): if the circle view ever fails to start, it says so, in the console and in a line at the top
+  // v1.0.372: if the circle view ever fails to start, it says so, in the console and in a line at the top
   // of the page, instead of quietly leaving the old page showing
   function failed(where, e) {
     try { console.error('Circle view failed (' + where + ')', e); } catch (er) {}

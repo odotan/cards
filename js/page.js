@@ -583,7 +583,7 @@ window.addEventListener('DOMContentLoaded', function () {
     // and a poem needs a few more lines than a sentence. The normaliser turns any run of spaces or line
     // breaks into one space, so the poem gives the same seed however its gaps are typed.
     function poemAdjectives(state) {
-      // v1.0.81 (app): one, two, three or four adjectives, with chances 20%, 30%, 30%, 20% (Ofir).
+      // v1.0.81 (app): one, two, three or four adjectives, with chances 20%, 30%, 30%, 20%.
       // One is a feeling or a colour; more is that many minus one feelings, then a colour.
       const n = pickWeighted([1, 2, 3, 4], [20, 30, 30, 20], state);
       const words = [];
@@ -617,7 +617,7 @@ window.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // v1.0.334 (Ofir 01:24): the big poem lists. A pick from them is fair among every entry not used yet in the
+    // v1.0.334: the big poem lists. A pick from them is fair among every entry not used yet in the
     // poem, and like the rhymes (v1.0.285) it doesn't use up the BIP39 limit. With "Leave them out" the entries
     // made from a BIP39 word are left out. A thing is a plural with one or two describing words, the second
     // one a colour or another describing word: "shiny boats", "sleepy little goats", "fluffy red coats".
@@ -642,7 +642,7 @@ window.addEventListener('DOMContentLoaded', function () {
     function buildPoem(targetBits, bipCap) {
       if (!BIP_MADE) BIP_MADE = new Set(POEM_FROM_BIP39);
       const state = { bits: 0, used: new Set(), words: new Set(), bipLeft: bipCap, slots: [] };
-      // v1.0.285 (Ofir): rhymes may be BIP39 words, and they don't use up the sentence's BIP39 budget. With
+      // v1.0.285: rhymes may be BIP39 words, and they don't use up the sentence's BIP39 budget. With
       // "Leave out BIP39 words" (bipCap 0), a poem rhymes only from the other words, and a family keeps only those.
       const plain = f => f.filter(w => !WORD_SET.has(w));
       const FAMILIES = bipCap === 0 ? RHYME_FAMILIES.map(plain).filter(f => f.length >= 2) : RHYME_FAMILIES;

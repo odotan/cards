@@ -1,6 +1,6 @@
 # The flow: puck and phone, step by step
 
-Ofir's routine with an old phone from a drawer (wipe it, offline, type the 12 words, scan where to send, type
+the routine with an old phone from a drawer (wipe it, offline, type the 12 words, scan where to send, type
 the amount, online, send, offline, wipe it again) is the model. Every screen on both devices says what to do
 next and on which device: **On the puck** or **On the phone**.
 
@@ -40,10 +40,10 @@ and the addresses are in Settings and Home.
 
 ## Formats between the two (unchanged)
 
-- Watch key: CARDS:VIEW1:... as one QR (puck v0.0.16).
+- Watch key: CARDS:VIEW1:.. as one QR (puck v0.0.16).
 - Payment by sound: 0xC5 checked parts, the whole message's 4-byte SHA-256; locked with the lock QR
   (CARDS:KEY1) shown on the puck's listening screen (docs/SOUND.md).
-- Signed payment: CARDS:SIGNED1:... as one QR, or CARDS:PART:... codes when longer.
+- Signed payment: CARDS:SIGNED1:.. as one QR, or CARDS:PART:.. codes when longer.
 
 
 From v0.0.18 nothing is written to the SD card unless the user taps Export to the SD card (docs/STORAGE.md).

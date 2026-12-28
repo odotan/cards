@@ -1,4 +1,4 @@
-# The link pictures with each of Jonemo's looks (Ofir 2026-12-26 16:13): his face laid on the three backgrounds of v1.1.449-link-pictures.png
+# The link pictures with each of Jonemo's looks: his face laid on the three backgrounds of v1.1.449-link-pictures.png
 src=open('/mnt/project-files/puck-firmware/docs/solid-caps.py').read()
 exec(src[:src.index("o=Image.new('RGB',(1724")])
 import numpy as np

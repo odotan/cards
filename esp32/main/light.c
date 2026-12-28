@@ -46,7 +46,7 @@ static void fade_duty(int percent, int ms) {              /* the chip's own fade
 }
 void display_backlight(int percent) { light = percent; if (!sleep_level && lit) set_duty(percent); }
 /* The light comes on once the first picture is on the glass. Before that the panel's memory holds whatever it woke up with, which
-   showed as snow (Ofir 2026-12-26 07:05). */
+   showed as snow. */
 void light_up(void) { vTaskDelay(pdMS_TO_TICKS(25)); lit = true; if (!sleep_level) fade_duty(light, 200); }
 void display_sleep(int level) {
     if (level == sleep_level) return;

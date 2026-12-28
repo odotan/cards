@@ -24,7 +24,7 @@
   //   - no word made of two words put together (no "bedspread", "snowball", "teacup"), and no "kazoo";
   //   - each word in one family only, and no word that is also in the names list.
   // v1.0.175 (app): joined-up words taken out (bedspread, snowball, teacup and the like), and kazoo: 313 things in 106 families.
-  // v1.0.285 (app, Ofir): rhymes may now be BIP39 words, since most plain things are (cat, boat, cake). With "Leave out
+  // v1.0.285: rhymes may now be BIP39 words, since most plain things are (cat, boat, cake). With "Leave out
   //   BIP39 words" on, a poem rhymes only from the others. Grown to 681 things in 196 families, found and checked with
   //   phrase-to-seed-tools/rhymes: WordNet (Princeton) for plain things, the CMU Pronouncing Dictionary for true rhymes
   //   and sound-alikes, and wordfreq to keep to well-known words. The other rules below are unchanged.
@@ -125,7 +125,7 @@
   words.POEM_VERBS = ['sees', 'finds', 'draws', 'paints', 'spots', 'loves', 'likes', 'sketches', 'admires',
     'notices', 'remembers', 'dreams of', 'sings of', 'laughs at', 'points at', 'looks at', 'smiles at',
     'waves at', 'thinks of', 'brings home', 'wants', 'shows us', 'hugs', 'picks',
-    // v1.0.285: more (Ofir, grow the dictionary)
+    // v1.0.285: more (grow the dictionary)
     'talks about', 'writes about', 'reads about', 'hears about', 'asks about', 'waits for', 'looks for', 'searches for', 'hopes for', 'wishes for', 'cheers for', 'whispers about', 'jokes about', 'learns about', 'imagines', 'describes', 'praises', 'greets', 'visits', 'watches', 'meets', 'names', 'counts', 'discovers', 'pictures', 'follows'];
 
   // Describing words: a feeling or look, then a colour. Many hold no BIP39 word, so a poem has plenty to
@@ -136,7 +136,7 @@
     'happy', 'lucky', 'cheerful', 'silly', 'dreamy',
     'sparkly', 'fluffy', 'bouncy', 'fuzzy', 'snowy', 'rosy', 'frosty', 'tidy', 'comfy',
     'toasty', 'twinkly', 'neat',
-    // v1.0.285: more (Ofir, grow the dictionary)
+    // v1.0.285: more (grow the dictionary)
     'bright', 'soft', 'warm', 'cool', 'round', 'smooth', 'fresh', 'clean', 'calm', 'sweet', 'kind', 'brave', 'wild', 'glossy', 'tall', 'long', 'wide', 'dainty', 'sturdy', 'wobbly', 'squeaky', 'glowing', 'glittery', 'misty', 'breezy', 'lazy', 'chirpy', 'peppy', 'zippy', 'jumpy', 'wiggly', 'giant', 'mighty', 'noble', 'royal', 'humble', 'cute', 'fine', 'fair', 'rare', 'clever', 'quick', 'slow', 'nimble', 'playful', 'starry', 'rainy', 'cloudy', 'windy', 'icy', 'chilly', 'snug', 'curly', 'wavy', 'bumpy', 'shaggy', 'huge', 'lively', 'sleek', 'polished', 'painted', 'patient', 'faithful', 'loyal', 'hungry', 'chatty', 'bashful', 'shy', 'tender', 'cheeky', 'daring', 'dashing', 'jazzy', 'snazzy', 'nifty', 'groovy', 'swift', 'eager', 'careful']; // v1.0.74: dropped proud, curious, cuddly, giggly, bubbly, wonderful, smiley, perky, grand (odd on things)
   words.POEM_COLORS = ['red', 'blue', 'green', 'yellow', 'pink', 'white', 'golden', 'silver', 'purple',
     'orange', 'brown', 'spotted', 'striped'];
@@ -150,7 +150,7 @@
     'on Sunday', 'at dusk', 'on Monday', 'on Tuesday', 'on Friday', 'on Saturday',
     'in June', 'in May', 'in July', 'at supper',
     'on the porch', 'at night', 'yesterday',
-    // v1.0.285: more (Ofir, grow the dictionary)
+    // v1.0.285: more (grow the dictionary)
     'on Thursday', 'on Wednesday', 'in April', 'in March', 'in August', 'in October', 'in winter', 'in autumn', 'after lunch', 'before bed', 'after dinner', 'at the beach', 'at the zoo', 'in the garden', 'in the woods', 'by the lake', 'by the river', 'on the bus', 'on the train', 'at the shop', 'at the library', 'in the kitchen', 'on the stairs', 'by the window', 'under the stars', 'in the morning', 'in the evening', 'last night', 'last week', 'this morning', 'this evening', 'one day', 'one night', 'every day'];
 
   // How the second line of a pair starts, before someone close to the main character.

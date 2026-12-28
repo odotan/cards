@@ -1,4 +1,4 @@
-/* circle-map.js: where a screen's circles stand on the map of connected circles (Ofir 2026-12-26 02:43 to 06:09). The ones that open the next screens peek
+/* circle-map.js: where a screen's circles stand on the map of connected circles. The ones that open the next screens peek
    in from the edge, the rest lie inside, and nothing has a place of its own: they come in at the top and fall until they touch each other, the arc back or the
    rim, always the same way. The puck does the same in main/circles.c and ui.c; the numbers are shared/styles.js map and bottom_arc. Lengths are in radii of the
    screen's circle, from its middle, down being more. Plain script, no library: js/circle.js uses window.CIRCLE_MAP. */
@@ -8,7 +8,7 @@
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
   // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Settings > Edge circles, 0 to 100
   const ES = window.SHARED_STYLES.edges, edge = (mul, size) => { const v = size / 100; return { r: lerp(...ES.size, v) * mul, d: Math.max(M.least, lerp(...ES.deep, v) * mul) }; };
-  // Back's arc: always at the bottom (Ofir 2026-12-26 06:45), and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
+  // Back's arc: always at the bottom, and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });
   // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };

@@ -1,5 +1,5 @@
 // styles11_data.mjs - writes core/styles_defaults.h for the 1.1 puck from the app's shared/styles.js, so the puck takes its
-// sizes, picker look and bottom dome from the one sheet the web app reads (Ofir 2026-12-25 03:57, 07:38).
+// sizes, picker look and bottom dome from the one sheet the web app reads.
 // Run: node tools/styles11_data.mjs /path/to/cards > core/styles_defaults.h
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { createRequire } from 'module';
 const file = path.join(process.argv[2], 'shared', 'styles.js');
@@ -40,7 +40,7 @@ o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
   list('COINS', Q.coins, c => at(c[0])); list('UNITS', Q.coins, c => Math.round(num(c[1], 'swap.coins') * 1e7)); int('COINS_N', Q.coins.length); list('STEPS', Q.steps, v => num(v, 'swap.steps')); int('STEPS_N', Q.steps.length);   /* UNITS: in ten-millionths of a coin */
   const names = Q.names.split(' '); if (names.some(n => !/^[A-Z][a-z]{1,6}$/.test(n))) throw new Error('swap.names'); list('NAMES', names, n => JSON.stringify(n)); int('NAMES_N', names.length); }
 { const Q = S.globe, put = (q, up) => { for (const [k, v] of Object.entries(q)) if (typeof v === 'object') put(v, up + k.toUpperCase() + '_'); else if (k !== 'note') o.push(`#define ${up}${k.toUpperCase()} ${num(v, 'globe.' + k).toFixed(4)}f`); }; put(Q, 'STY_GLOBE_'); }   /* the color globe: main/globe.c */
-const C = S.addresses;    /* an address straight on its coin's colour (Ofir 2026-12-26 02:21) */
+const C = S.addresses;    /* an address straight on its coin's colour */
 for (const k of ['coins_y', 'numbers_y', 'code_top', 'code_bottom', 'page', 'page_down']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 for (const [k, v] of [['KEY_X', 1 + C.marbles.key[0]], ['KEY_Y', 1 + C.marbles.key[1]], ['MARBLE_R', C.marbles.r]]) o.push(`#define STY_ADR_${k} ${Math.round(num(v, 'addresses.marbles') * 180)}`);   // on the puck only the private key's
 o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
@@ -50,7 +50,7 @@ o.push(`#define STY_COIN_FILLS { ${ids.map(q => HX(CC[q].fill)).join(', ')} }   
 o.push(`#define STY_COIN_INKS { ${ids.map(q => HX(CC[q].ink)).join(', ')} }`);
 o.push(`#define STY_COIN_INVERSE { ${ids.map(q => '{ ' + CC[q].inverse.map(HX).join(', ') + ' }').join(', ')} }   /* as a tap turns it: fill, ink */`);
 o.push(`#define STY_COIN_ADDRESS { ${ids.map(q => '{ ' + CC[q].address.map(HX).join(', ') + ' }').join(', ')} }   /* its address screen: fill, ink */`);
-const WE = S.carousel;    /* the one carousel (Ofir 2026-12-26 03:57), main/carousel.c */
+const WE = S.carousel;    /* the one carousel, main/carousel.c */
 for (const k of ['step_deg', 'seen_deg', 'end_size', 'size_curve', 'ink_full_deg', 'ink_none_deg', 'unit_ink']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE[k], 'carousel.' + k).toFixed(3)}f`);
 for (const k of ['wheel_x', 'words_x', 'first_y', 'step_y']) o.push(`#define STY_ROWS_${k.toUpperCase()} ${Math.round(num(WE.rows[k], 'carousel.rows.' + k) * 180)}`);
 for (const k of ['words_right', 'pic']) o.push(`#define STY_CAR_${k.toUpperCase()} ${Math.round(num(WE[k], 'carousel.' + k) * 180)}`);
@@ -59,26 +59,26 @@ for (const n of ['tall']) o.push(`#define STY_CAR_TALL_STEP_DEG ${num(WE[n].step
 for (const k of ['step_deg']) o.push(`#define STY_CAR_FIVE_STEP_DEG ${num(WE.five[k], 'carousel.five.' + k).toFixed(3)}f`, `#define STY_CAR_FIVE_R ${Math.round(num(WE.five.radius, 'carousel.five.radius') * 180)}`, `#define STY_CAR_FIVE_FINGER ${Math.round(num(WE.five.finger, 'carousel.five.finger'))}`);
 for (const k of ['drag', 'snap_speed', 'settle', 'fastest']) o.push(`#define STY_CAR_${k.toUpperCase()} ${num(WE.runs[k], 'carousel.runs.' + k).toFixed(2)}f`);
 o.push(`#define STY_CAR_R ${Math.round(num(WE.radius, 'carousel.radius') * 180)}   /* ${WE.radius} of the circle's radius */`);
-{ const M = S.map, F = M.fall, f4 = (v, w) => num(v, 'map.' + w).toFixed(4) + 'f';   /* the map of circles (Ofir 2026-12-26 03:32), main/circles.c */
-  o.push(`#define STY_MAP_SIZES { ${['small', 'medium', 'large'].map(k => '{ ' + M.sizes[k].map(v => f4(v, 'sizes')).join(', ') + ' }').join(', ')} }`, `#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(S.bottom_arc.r, 'bottom_arc.r')}`, `#define STY_ARC_TOP ${f4(S.bottom_arc.top, 'bottom_arc.top')}`);
+{ const M = S.map, F = M.fall, f4 = (v, w) => num(v, 'map.' + w).toFixed(4) + 'f';   /* the map of circles, main/circles.c */
+  o.push(`#define STY_MAP_LEAST ${f4(M.least, 'least')}`, `#define STY_ARC_R ${f4(S.bottom_arc.r, 'bottom_arc.r')}`, `#define STY_ARC_TOP ${f4(S.bottom_arc.top, 'bottom_arc.top')}`);
   for (const k of ['bounce', 'gap', 'apart', 'enter', 'calm_at', 'most']) o.push(`#define STY_MAP_${k.toUpperCase()} ${f4(F[k], 'fall.' + k)}`);
   o.push(`#define STY_MAP_FALL_S ${f4(F.time, 'fall.time')}`, `#define STY_MAP_CALM_1 ${f4(F.calm[0], 'calm')}`, `#define STY_MAP_CALM_2 ${f4(F.calm[1], 'calm')}`, `#define STY_MAP_STEPS ${num(F.steps, 'steps')}`, `#define STY_MAP_ITER ${num(F.rounds, 'rounds')}`);
   for (const k of ['again_ms', 'drop_ms', 'fade_ms', 'hand_ms', 'home_ms']) o.push(`#define STY_MAP_${k.toUpperCase()} ${Math.round(num(M[k], 'map.' + k))}`);
-  for (const k of Object.keys(M.way)) o.push(k === 'ms' ? `#define STY_WAY_MS ${Math.round(num(M.way.ms, 'way.ms'))}` : `#define STY_WAY_${k.toUpperCase()} ${f4(M.way[k], 'way.' + k)}`);   /* one move from screen to screen (Ofir 2026-12-26 06:32), main/film.c */
+  for (const k of Object.keys(M.way)) o.push(k === 'ms' ? `#define STY_WAY_MS ${Math.round(num(M.way.ms, 'way.ms'))}` : `#define STY_WAY_${k.toUpperCase()} ${f4(M.way[k], 'way.' + k)}`);   /* one move from screen to screen, main/film.c */
   o.push(`#define STY_MAP_INSIDE ${f4(M.inside, 'inside')}`, `#define STY_MAP_SAVER_R ${(num(M.saver_r, 'saver_r') * 180).toFixed(1)}f`, `#define STY_MAP_EYES ${f4(M.eyes, 'eyes')}`);
   o.push(`#define STY_MAP_OUT ${f4(M.out, 'out')}`);
   for (const k of Object.keys(M.finger)) o.push(`#define STY_MAP_F_${k.toUpperCase()} ${f4(M.finger[k], 'finger.' + k)}`); }
-const SA = S.saver;   /* the screensaver (Ofir 2026-12-25 09:44) */
+const SA = S.saver;   /* the screensaver */
 for (const k of ['kick_gap_ms', 'back_ms', 'slow_ms', 'sink_ramp_ms']) o.push(`#define STY_SV_${k.toUpperCase()} ${Math.round(num(SA[k], 'saver.' + k))}`);
 for (const k of ['pace']) o.push(`#define STY_SV_PACE { ${SA.pace.map(v => num(v, 'saver.pace').toFixed(3) + 'f').join(', ')} }`);
 for (const k of ['lift', 'side', 'slow_rate', 'pull', 'hits_every_s', 'pace_start']) o.push(`#define STY_SV_${k.toUpperCase()} ${num(SA[k], 'saver.' + k).toFixed(3)}f`);
 { const K = S.look; o.push(`#define STY_LOOK_HOLD_MS ${num(K.hold_ms, 'look')}`, `#define STY_LOOK_NEAR ${num(K.near, 'look').toFixed(4)}f`, `#define STY_LOOK_PACE ${num(K.pace, 'look').toFixed(1)}f`, `#define STY_LOOK_EASE ${num(K.ease, 'look').toFixed(1)}f`);
   for (const [k, v] of [['GLANCE', K.glance_ms], ['BLINK', K.blink_ms]]) o.push(`#define STY_LOOK_${k}_MIN ${num(v[0], 'look')}`, `#define STY_LOOK_${k}_MAX ${num(v[1], 'look')}`); }   /* where he looks */
-const L = S.eyelids;   /* the lid over each eye (Ofir 2026-12-25 11:50) */
+const L = S.eyelids;   /* the lid over each eye */
 for (const k of ['open_y', 'side_y', 'middle_y', 'reach', 'line_end', 'clear_from']) o.push(`#define STY_LID_${k.toUpperCase()} ${num(L[k], 'eyelids.' + k).toFixed(3)}f`);
 o.push(`#define STY_LID_LINE_OPEN ${num(L.line[0], 'eyelids.line').toFixed(3)}f`, `#define STY_LID_LINE_SHUT ${num(L.line[1], 'eyelids.line').toFixed(3)}f`);
 for (const k of ['blink_down_ms', 'blink_up_ms', 'sleep_ms', 'wake_ms']) o.push(`#define STY_LID_${k.toUpperCase()} ${Math.round(num(L[k], 'eyelids.' + k))}`);
-o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.quiet_ink') * 255)}   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour (Ofir 2026-12-25 09:23) */`);
+o.push(`#define STY_CHOICE_QUIET ${Math.round(num(S.choice.quiet_ink, 'choice.quiet_ink') * 255)}   /* the writing of a marble that isn't the one on: this much of its writing colour, of 255, in its own colour */`);
 o.push(`#define STY_PICKER_GAP ${px(S.picker.gap, 'picker.gap')}`);
 o.push(`#define STY_PICKER_OFF ${px(S.picker.off.size, 'picker.off.size')}`);
 o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
@@ -86,7 +86,7 @@ o.push(`#define STY_PICKER_ON ${px(S.picker.on.size, 'picker.on.size')}`);
 if (!['x', '\u00d7'].includes(S.picker.on.mark)) throw new Error('bad picker.on.mark');
 o.push('#define STY_PICKER_MARK "x"   /* an x after the chosen number (the puck\'s Montserrat has no multiplication sign) */');
 const [pb, pa] = rgba(S.picker.on.background, 'picker.on.background');
-o.push(`#define STY_PICKER_ON_BG 0x${pb}   /* the grey circle of the chosen number (Ofir 2026-12-24 22:16); its writing is the screen's own light, never white */`);
+o.push(`#define STY_PICKER_ON_BG 0x${pb}   /* the grey circle of the chosen number; its writing is the screen's own light, never white */`);
 o.push(`#define STY_PICKER_ON_OPA ${pa}`);
 o.push(`#define STY_QR_QUIET ${num(S.qr_display.quiet_zone, 'qr_display.quiet_zone')}`);
 o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */');
@@ -96,8 +96,8 @@ o.push('#define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RG
   put('SG', N, ['x', 'r', 'edge', 'gates', 'gap', 'wide', 'apart', 'dust', 'dust_r'], ['pace', 'sink', 'middle_hz']); o.push(`#define SG_GAP_Y0 ${N.gap_y[0]}`, `#define SG_GAP_Y1 ${N.gap_y[1]}`, `#define SG_HZ0 ${N.hz[0]}`, `#define SG_HZ1 ${N.hz[1]}`, `#define SG_DUST_OPA ${Math.floor(num(N.dust_ink, 'dust_ink') * 255)}`, `#define SG_WORDS_MS ${N.words_ms[0]}`, `#define SG_WORDS_FADE_MS ${N.words_ms[1]}`);
   put('POD', K, ['screen', 'row', 'row_w', 'row_y', 'line_y'], ['ring', 'step_deg', 'tap_deg']); o.push(`#define POD_ROWS ${K.rows}`, `#define POD_FAST_2 ${f(K.fast[0], 'fast')}`, `#define POD_FAST_3 ${f(K.fast[1], 'fast')}`);
   put('POPUP', P, ['y', 'r', 'shows_ms', 'fade_ms'], []); o.push(`#define POPUP_PAD_X ${P.pad[0]}`, `#define POPUP_PAD_Y ${P.pad[1]}`); }
-const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dome) in styles.js');   // Ofir 08:04: the dome is called the bottom arc
-o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius (Ofir 07:28) */`);
+const D = S.bottom_arc || S.dome; if (!D) throw new Error('no bottom_arc (or dome) in styles.js');   // The dome is called the bottom arc
+o.push(`#define STY_DOME_R ${Math.round(num(D.r, 'dome.r') * R)}   /* the bottom dome's radius */`);
 o.push(`#define STY_DOME_TOP ${Math.round(R + num(D.top, 'dome.top') * R)}   /* its top edge on the 360 px screen */`);
 o.push(`#define STY_DOME_ZOOM_IN ${num(D.zoom_in, 'dome.zoom_in').toFixed(3)}f   /* its whole circle fades in over this part of the zoom into a marble */`);
 o.push(`#define STY_DOME_RISE_MS ${Math.round(num(D.rise_ms, 'dome.rise_ms') / S.moves.faster)}`);
@@ -119,12 +119,12 @@ o.push(`#define STY_DOME_WAIT_MS ${num(D.wait_ms, 'dome.wait_ms')}   /* after th
 o.push(`#define STY_DOME_ALIKE ${num(D.alike, 'dome.alike')}   /* two colours closer than this are the same to the eye: the arc turns its pair round */`);
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
 o.push(`#define STY_ZOOM_OPEN_MS ${Math.round(num(Z.open_ms, 'zoom.open_ms') / S.moves.faster)}   /* a tapped marble grows into its screen */`);
-o.push(`#define STY_ZOOM_BACK_MS ${Math.round(num(Z.back_ms, 'zoom.back_ms') / S.moves.faster)}   /* Back: the screen shrinks into its marble, starting and ending gently (Ofir 2026-12-25 08:32) */`);
+o.push(`#define STY_ZOOM_BACK_MS ${Math.round(num(Z.back_ms, 'zoom.back_ms') / S.moves.faster)}   /* Back: the screen shrinks into its marble, starting and ending gently */`);
 const Q = S.poem; if (!Q || Q.wrap !== 'balance') throw new Error('no poem in styles.js, or a wrap the puck does not know');
 { const hex = c => '0x' + c.slice(1), L = (new RegExp(`"${Q.other}": \\[\\s*"(#\\w{6})",\\s*"(#\\w{6})"`).exec(fs.readFileSync(path.join(process.argv[2], 'shared', 'menu.js'), 'utf8')) || []).slice(1); if (!L.length) throw new Error('poem.other is no color of the palette'); o.push(`#define STY_POEM_OWN ${Q.pair ? 1 : 0}`, `#define STY_POEM_PAIR { ${(Q.pair || L).map(hex).join(', ')} }   /* the poem's own two colors: the page, its writing */`, `#define STY_POEM_OTHER { ${L.map(hex).join(', ')} }`); }
 o.push(`#define STY_POEM_USE_R ${Math.round(num(Q.use_r, 'poem.use_r') * 180 / 195)}`, `#define STY_POEM_OTHER_R ${Math.round(num(Q.other_r, 'poem.other_r') * 180 / 195)}`);   /* its two circles, as big as in the web app */
-o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f   /* between two real lines of the poem, a part of the writing's size (Ofir 2026-12-25 08:24) */`);
-{ const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye (Ofir 2026-12-25 11:49)
+o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f   /* between two real lines of the poem, a part of the writing's size */`);
+{ const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye
   const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
   o.push('/* his face: shared/styles.js face says what each is */');
   for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['ON_LIGHT_TINT', F.on_light.tint], ['ON_LIGHT_LINE', F.on_light.line], ['ON_LIGHT_MIN', F.on_light.line_min], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
@@ -137,7 +137,7 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   for (const [k, v] of Object.entries(F.lash)) if (Array.isArray(v)) { o.push(`#define STY_FACE_LASH_${k.toUpperCase()} { ${v.map(q => f(q, k)).join(', ')} }`); if (k === 'at') o.push(`#define STY_FACE_LASH_N ${v.length}`); } else d('LASH_' + k.toUpperCase(), v);
 }
 { const T = S.hover && S.hover.tries; if (!Array.isArray(T) || T.some(t => t.length !== 4)) throw new Error('hover.tries: from, to, on a circle, how low'); o.push('/* where his eyes go on a screen without a face of its own: shared/styles.js hover */'); o.push(`#define STY_HOVER_RIM ${num(S.hover.rim, 'hover.rim')}`); o.push(`#define STY_HOVER_TRIES { ${T.map(t => '{ ' + t.map(v => num(v, 'hover')).join(', ') + ' }').join(', ')} }`); }
-{ const C = S.clothes, K = S.checks; if (!C || !K) throw new Error('no clothes or checks in styles.js');   // what he can wear, and a page of check boxes (Ofir 2026-12-26 02:09)
+{ const C = S.clothes, K = S.checks; if (!C || !K) throw new Error('no clothes or checks in styles.js');   // what he can wear, and a page of check boxes
   // the layers come out as finished outlines, the way dress() in js/circle-face.js puts them together: both halves of a pair, a whole one closed round
   const f = v => num(v, 'clothes').toFixed(3) + 'f', part = C.parts, at = (l, n) => { const i = l.indexOf(n); if (i < 0) throw new Error('clothes the puck does not know: ' + n); return i; }, tone = n => at(['ink', 'page', 'half'], n), P = [], L = [];
   const add = (l, pts) => { if (pts.length > 225) throw new Error('clothes: too many points'); L.push(`{ ${at([...part, 'under_hat', 'beside_hat'], l.part)}, ${at(['fill', 'line'], l.kind)}, ${tone(l.tone)}, ${l.edge ? tone(l.edge) : -1}, ${P.length}, ${pts.length}, ${f(l.kind === 'line' ? l.w : C.edge)} }`); P.push(...pts); };
@@ -157,9 +157,15 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
 { const Q = S.show, W = S.picker.show; if (!Q || !W) throw new Error('no show or picker.show in styles.js');   // his screensaver show, main/show.c
   o.push('/* his show: how long the screen takes to fade round his eyes, they to come to the middle, and all to come back; and where its two switches stand, on the 360 glass from its middle */');
   for (const k of ['fade_ms', 'move_ms', 'back_ms']) o.push(`#define STY_SHOW_${k.toUpperCase()} ${num(Q[k], 'show.' + k)}`);
-  o.push(`#define STY_SHOW_HELLO { ${Q.hello_s.map(v => num(v, 'show.hello_s').toFixed(2) + 'f').join(', ')} }   /* how long after its start the bulb fades in by itself, and how long it stays */`); for (const k of ['px', 'y', 'gap', 'low', 'wide', 'pad', 'ground']) o.push(`#define STY_SHOW_TIP_${k.toUpperCase()} ${num(Q.tip[k], 'show.tip.' + k)}${Number.isInteger(Q.tip[k]) ? '' : 'f'}`);   // the bulb's two lines
-  const H = S.home_smile; o.push("/* Home's bottom arc: his smile, main/ui.c smi */"); for (const k of ['r', 'half', 'line', 'wider', 'talks', 'follow', 'below', 'hop', 'hop_s', 'under']) o.push(`#define STY_SMILE_${k.toUpperCase()} ${num(H[k], 'home_smile.' + k).toFixed(4)}f`);
-  { const m = S.mode_icon; o.push(`#define STY_MODE_R ${num(m.r, 'mode_icon.r').toFixed(2)}f`, `#define STY_MODE_CUT ${num(m.cut, 'mode_icon.cut').toFixed(2)}f`, `#define STY_MODE_IN_MS ${num(m.flip_ms[0], 'mode_icon.flip_ms')}`, `#define STY_MODE_OUT_MS ${num(m.flip_ms[1], 'mode_icon.flip_ms')}`); }
+  o.push(`#define STY_SHOW_SURE_S ${num(Q.sure_s, 'show.sure_s').toFixed(2)}f   /* for so long after its start any touch ends it */`);
+  o.push(`#define STY_SHOW_HELLO { ${Q.hello_s.map(v => num(v, 'show.hello_s').toFixed(2) + 'f').join(', ')} }   /* how long after its start the bulb fades in by itself, and how long it stays */`); for (const k of ['px', 'y', 'gap', 'top', 'low', 'wide', 'pad', 'ground']) o.push(`#define STY_SHOW_TIP_${k.toUpperCase()} ${num(Q.tip[k], 'show.tip.' + k)}${Number.isInteger(Q.tip[k]) ? '' : 'f'}`);   // the bulb's two lines
+  const H = S.home_smile; o.push("/* Home's bottom arc: his smile, main/ui.c smi */"); for (const k of ['r', 'half', 'line', 'wider', 'talks', 'follow', 'below', 'hop', 'hop_s', 'under']) o.push(`#define STY_SMILE_${k.toUpperCase()} ${num(H[k], 'home_smile.' + k).toFixed(4)}f`); const row = (v, n) => `{ ${v.map(q => num(q, n).toFixed(4) + 'f').join(', ')} }`; o.push(`#define STY_SMILE_TAKE ${row(H.take, 'home_smile.take')}`, `#define STY_SMILE_ON_ARC ${num(H.on_arc, 'home_smile.on_arc').toFixed(4)}f`, `#define STY_SMILE_DROP_S ${num(H.drop_s, 'home_smile.drop_s').toFixed(2)}f`, `#define STY_SMILE_HINT ${row(H.hint, 'home_smile.hint')}`, `#define STY_SMILE_HINT_S ${num(H.hint_s, 'home_smile.hint_s').toFixed(2)}f`);
+  const N = S.first; o.push('/* the first screen after the opening, main/first.c */', `#define STY_FIRST_AT { ${['gather', 'split', 'look', 'smile'].map(k => row(N.at[k], 'first.at')).join(', ')} }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his smile */`, `#define STY_FIRST_CIRCLES ${num(N.at.circles, 'first.at.circles')}`, `#define STY_FIRST_MS ${num(N.ms, 'first.ms')}`, `#define STY_FIRST_GAP_MS ${num(N.gap_ms, 'first.gap_ms')}`);
+  const WL = S.wheel; o.push('/* every move from one screen to another: the circle that is left goes up and behind, and comes back from below as the bottom arc (main/film.c) */'); for (const k of ['up', 'far', 'dim', 'space', 'arc', 'arc_out']) o.push(`#define STY_WHEEL_${k.toUpperCase()} ${num(WL[k], 'wheel.' + k).toFixed(4)}f`);
+  const SL = S.slider, EG = S.edges; o.push('/* a slider on the round screen, and the page Edge circles that has two of them */'); for (const k of ['line', 'knob', 'knob_held', 'faint', 'word_gap', 'reach', 'still', 'pace']) o.push(`#define STY_SLIDER_${k.toUpperCase()} ${num(SL[k], 'slider.' + k).toFixed(4)}f`); o.push(`#define STY_SLIDER_PX ${num(SL.px, 'slider.px')}`, `#define STY_EDGES_SIZE ${row(EG.size, 'edges.size')}`, `#define STY_EDGES_DEEP ${row(EG.deep, 'edges.deep')}`); for (const k of ['gap', 'x', 'y', 'len', 'title_y']) o.push(`#define STY_EDGES_${k.toUpperCase()} ${num(EG[k], 'edges.' + k).toFixed(4)}f`);
+  const QK = S.quick; o.push("/* the quick button at Home's top */"); for (const [k, v] of Object.entries(QK)) if (typeof v === 'number') o.push(`#define STY_QUICK_${k.toUpperCase()} ${num(v, 'quick.' + k).toFixed(4)}f`); o.push(`#define STY_QUICK_TOUCH ${row(QK.touch, 'quick.touch')}`);
+  const D = S.hand, long = Math.max(...D.point.map(p => p.length)); o.push('/* his hand when it points, main/show.c show_pointing: a few lines of a pen, the first filled with the page */', `#define STY_HAND_LINE ${num(D.line, 'hand.line').toFixed(4)}f`, `#define STY_HAND_LINES ${D.point.length}`, `#define STY_HAND_LONG ${long}`, `#define STY_HAND_N { ${D.point.map(p => p.length).join(', ')} }`, `#define STY_HAND_POINT { ${D.point.map(p => `{ ${p.map(q => row(q, 'hand.point')).join(', ')} }`).join(', ')} }`);
+  { const m = S.mode_icon; o.push(`#define STY_MODE_R ${num(m.r, 'mode_icon.r').toFixed(2)}f`, `#define STY_MODE_CUT ${num(m.cut, 'mode_icon.cut').toFixed(2)}f`, `#define STY_MODE_LINE ${num(m.line, 'mode_icon.line').toFixed(2)}f`, `#define STY_MODE_IN_MS ${num(m.flip_ms[0], 'mode_icon.flip_ms')}`, `#define STY_MODE_OUT_MS ${num(m.flip_ms[1], 'mode_icon.flip_ms')}`); }
   for (const k of ['x', 'y', 'tap', 'line', 'clear', 'icon']) o.push(`#define STY_SWITCH_${k.toUpperCase()} ${num(W[k], 'picker.show.' + k).toFixed(2)}f`);
 }
 { const D = S.reading; o.push(`#define STY_READ_TURN ${num(D.turn, 'reading.turn').toFixed(4)}f`, `#define STY_READ_DOT_R ${num(D.dot_px, 'reading.dot_px').toFixed(1)}f`, `#define STY_READ_DOT_GAP ${num(D.dot_gap, 'reading.dot_gap').toFixed(1)}f`, `#define STY_READ_MS ${num(D.settle_ms, 'reading.settle_ms')}`); }   // the pages to read

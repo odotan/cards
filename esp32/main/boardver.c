@@ -42,7 +42,7 @@ int setting_screen(void) { return screen; }
 int setting_mic(void) { return mic; }
 void setting_save_screen(int v) { screen = (uint8_t)v; put("screen", screen); }
 void setting_save_mic(int v) { mic = (uint8_t)v; put("mic", mic); }
-int setting_brightness(void) { return bright ? bright : SET_DEF_BRIGHTNESS; }   /* 50% to start (Ofir 22:46, 2026-12-25 08:26), from shared/settings.js; a factory reset goes back to it */
+int setting_brightness(void) { return bright ? bright : SET_DEF_BRIGHTNESS; }   /* 50% to start, from shared/settings.js; a factory reset goes back to it */
 void setting_save_brightness(int v) {
     if (v < 5) v = 5;
     if (v > 100) v = 100;

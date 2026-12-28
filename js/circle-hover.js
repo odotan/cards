@@ -1,5 +1,4 @@
-/* circle-hover.js: where his two eyes stand on a screen that has no face of its own (Ofir 2026-12-26 08:26: "maybe the eyes should always be there, like hovering over the
-   screen"). Near the top, as big as the room lets them be, and never over a word: they get smaller first, then stand on a circle, always on the middle line, and where that has no room they stay away.
+/* circle-hover.js: where his two eyes stand on a screen that has no face of its own. Near the top, as big as the room lets them be, and never over a word: they get smaller first, then stand on a circle, always on the middle line, and where that has no room they stay away.
    The puck does the same in main/ui.c, his eyes on every screen; the numbers are shared/styles.js hover, for a round screen 360 across, from its middle. Plain script, no library.
    CIRCLE_HOVER.look(draw): draw(canvas context, n) puts what may not be covered on an empty picture n across; what comes back knows where it is free.
    CIRCLE_HOVER.find(seen, circles, now): the best place { x, y, r, on }, on being the circle they stand on or -1, or null; now: where they are, which is kept while it is free. */

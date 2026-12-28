@@ -6,7 +6,7 @@ def r(a,b,n=1):
 # ---- the page
 i=s.index("body{margin:0;padding:0 0 45vh"); j=s.index("</style>",i)
 s=s[:i]+"""body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
-/* The settings on the left scroll by themselves, the circle on the right always stays in view (Ofir 2026-12-26 03:53). On a screen too narrow for both the circle stands on top */
+/* The settings on the left scroll by themselves, the circle on the right always stays in view. On a screen too narrow for both the circle stands on top */
 #app{display:grid;grid-template-columns:clamp(140px,38vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
 #set{overflow-y:auto;overscroll-behavior:contain;padding:12px 0 30vh 12px}
 #stage{display:grid;place-items:center;min-width:0;min-height:0}
@@ -38,9 +38,9 @@ s=s[:i]+f"""<main id="app"><div id="set">
 """+s[j:]
 # ---- the light
 i=s.index("// How wide the rounded edge is"); j=s.index("function marble(r, col)")
-s=s[:i]+"""// How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's (Ofir 2026-12-26 03:51). The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
+s=s[:i]+"""// How wide the rounded edge is, in percent of the whole width in from the rim, 1 to 25: the coins' and the screen's. The flat middle keeps its own color; the shine keeps the place in the edge that DOME gives it, at every width
 const rounded = (percent, G) => { const w = percent / 50, k = w / (1 - G.from); return { from: 1 - w, shine: 1 - (1 - G.shine) * k, width: G.width * k }; };
-let dome = 2, rim = 10, ring = 5; const pics = new Map();   // Ofir's picks: coins 10 percent (Medium, 03:43), the screen 5 (Thin, 03:50)
+let dome = 2, rim = 10, ring = 5; const pics = new Map();   // the picks: coins 10 percent (Medium), the screen 5 (Thin)
 // curve() is a shine and a shade that depend only on how far out a spot is, times how much it faces the light. Both are worked out here once for every distance, each over the width of a dot, so that an edge only a dot wide stays smooth
 const FINE = 4096; function ramps(D, n) {
   const lit = new Float32Array(FINE + 1), dim = new Float32Array(FINE + 1), hood = 1 - Math.sqrt(1 - DOME.steep ** 2);
@@ -51,12 +51,12 @@ const FINE = 4096; function ramps(D, n) {
 const same = new Map();
 function pic(col, whole, n = 720) {   // n: how many dots across it is made
   const key = col + whole + n; if (pics.has(key)) return pics.get(key);
-  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), A = I.data, c = rgb(col), [deep, light] = [tone(c, -1), tone(c, 1)], D = rounded(whole ? rim : ring, whole ? DOME.marble : DOME.glass), inner = Math.max(0, D.from - 3 / n), [lx, ly] = DOME.light, much = DOME.strengths[dome];
+  const v = document.createElement('canvas'); v.width = v.height = n; const g = v.getContext('2d'), I = g.createImageData(n, n), A = I.data, c = rgb(col), [deep, light] = [tone(c, -1), tone(c, 1)], D = rounded(whole ? rim: ring, whole ? DOME.marble: DOME.glass), inner = Math.max(0, D.from - 3 / n), [lx, ly] = DOME.light, much = DOME.strengths[dome];
   const shape = '' + whole + n; if (!same.has(shape)) same.set(shape, ramps(D, n)); const [lit, dim] = same.get(shape);
   if (whole) { g.fillStyle = col; g.fillRect(0, 0, n, n); const flat = g.getImageData(0, 0, 1, 1).data; new Uint32Array(A.buffer).fill(new Uint32Array(new Uint8ClampedArray(flat).buffer)[0]); }
-  for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, skip = inner > Math.abs(w) ? Math.sqrt(inner * inner - w * w) : 0, from = Math.ceil((1 - skip) * n / 2), to = Math.floor((1 + skip) * n / 2);
-    for (let q = 0; q < n; q++) { if (skip && q === from) q = Math.max(q, to); if (q >= n) break; const u = (q + .5) / n * 2 - 1, r = Math.hypot(u, w), at = r >= 1 ? FINE : Math.round(r * FINE), face = (u * lx + w * ly) / (r || 1), up = face > 0 ? face ** DOME.tight : 0, k = (lit[at] * up - dim[at] * (1 - face)) * much, t = k > 0 ? light : deep, a = Math.abs(k), rnd = (q * 7 + y * 13) % 16 / 16, i = (y * n + q) * 4;
-      for (let e = 0; e < 3; e++) A[i + e] = whole ? Math.floor(lerp(c[e], t[e], a) + rnd) : t[e]; A[i + 3] = Math.floor(whole ? 255 * cl((1 - r) * n / 2 + .5) : 255 * a + rnd * (a > 0)); } }   // a marble ends at its edge; the screen is cut to its circle later
+  for (let y = 0; y < n; y++) { const w = (y + .5) / n * 2 - 1, skip = inner > Math.abs(w) ? Math.sqrt(inner * inner - w * w): 0, from = Math.ceil((1 - skip) * n / 2), to = Math.floor((1 + skip) * n / 2);
+    for (let q = 0; q < n; q++) { if (skip && q === from) q = Math.max(q, to); if (q >= n) break; const u = (q + .5) / n * 2 - 1, r = Math.hypot(u, w), at = r >= 1 ? FINE: Math.round(r * FINE), face = (u * lx + w * ly) / (r || 1), up = face > 0 ? face ** DOME.tight: 0, k = (lit[at] * up - dim[at] * (1 - face)) * much, t = k > 0 ? light: deep, a = Math.abs(k), rnd = (q * 7 + y * 13) % 16 / 16, i = (y * n + q) * 4;
+      for (let e = 0; e < 3; e++) A[i + e] = whole ? Math.floor(lerp(c[e], t[e], a) + rnd): t[e]; A[i + 3] = Math.floor(whole ? 255 * cl((1 - r) * n / 2 + .5): 255 * a + rnd * (a > 0)); } }   // a marble ends at its edge; the screen is cut to its circle later
   g.putImageData(I, 0, 0); if (pics.size > 160) pics.delete(pics.keys().next().value); pics.set(key, v); return v;
 }
 const forget = whole => { for (const m of [pics, same]) for (const k of m.keys()) if (whole === undefined || k.includes('' + whole)) m.delete(k); };   // the light has changed: those pictures are made again
@@ -66,7 +66,7 @@ r("x.beginPath(); x.roundRect(-h * S, (y - h) * S, 2 * h * S, 2 * h * S, k * .00
 # ---- the controls
 i=s.index("function picker(id, steps, on, set) {"); j=s.index("scatter(); requestAnimationFrame",i)
 s=s[:i]+"""function picker(id, steps, on, set, pressed) {
-  const box = $(id), show = k => { set(k); for (const b of box.querySelectorAll('button')) { const q = +b.dataset.k; b.setAttribute('aria-pressed', q === k); b.textContent = steps[q] + (q === k && /\\d/.test(steps[q]) ? '\\u00d7' : ''); } };
+  const box = $(id), show = k => { set(k); for (const b of box.querySelectorAll('button')) { const q = +b.dataset.k; b.setAttribute('aria-pressed', q === k); b.textContent = steps[q] + (q === k && /\\d/.test(steps[q]) ? '\\u00d7': ''); } };
   steps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => { show(k); if (pressed) pressed(); }; box.append(b); }); show(on);
 }
 // A slider from 1 to 25 percent: the knob goes to the finger and stays with it, and the page never moves with it

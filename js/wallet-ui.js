@@ -110,7 +110,7 @@
     const info = el('div', 'w_small w_center'), msg = el('div', 'w_err'); box.append(cam, info, msg);
     // The picture on the screen shows the middle of what the camera sees, twice as big (v1.0.265). The phone can then be
     // held back where it focuses and a small code still looks big; the camera's full detail is read, not the screen's.
-    // v1.1.385 (Ofir 04:12): when the scanner tries the 0.5 lens by itself, the picture is enlarged twice as much, so it shows
+    // v1.1.385: when the scanner tries the 0.5 lens by itself, the picture is enlarged twice as much, so it shows
     // the same view as 1 and you don't see a jump. iPhones let a page use only one camera at a time, so both can't run
     // together; at each swap the last picture stays on screen until the other camera's first one arrives.
     let VIEW = 2;
@@ -315,7 +315,7 @@
       const facing = (track.getSettings && track.getSettings().facingMode) || '';
       mirrored = facing === 'user' || kindOf(track.label || '') === 'front'; setView();
       if (!mirrored) lastBack = current;
-      pick.hidden = true;   // v1.1.383 (Ofir 04:09): no lens buttons; the scanner picks 1 or 0.5 by itself
+      pick.hidden = true;   // v1.1.383: no lens buttons; the scanner picks 1 or 0.5 by itself
       flip.classList.toggle('w_sel', mirrored);
       video.onloadedmetadata = showInfo; showInfo();
       [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
@@ -354,10 +354,10 @@
       const first = (prefer === 'ultra' && back.find(d => named && kindOf(d.label) === 'ultra')) || back.find(d => named && kindOf(d.label) === 'main');
       if (first && first.deviceId !== current) await open(first.deviceId).catch(() => {});
       else [...pick.children].forEach(b => b.classList.toggle('w_sel', b.dataset.id === current));
-      // v1.1.383 (Ofir 04:09): the scanner chooses the lens itself, as the Camera app does for close-ups. It starts on 1 and,
+      // v1.1.383: the scanner chooses the lens itself, as the Camera app does for close-ups. It starts on 1 and,
       // while no code has been read, swaps between 1 and 0.5 (which focuses closer) every 2.5 seconds. With the front
       // camera on it waits, and it carries on when you switch back.
-      // v1.1.387 (Ofir 04:18): no more swapping back and forth. If no code is read after 4 seconds on 1, it tries 0.5 once,
+      // v1.1.387: no more swapping back and forth. If no code is read after 4 seconds on 1, it tries 0.5 once,
       // and then stays on whichever lens it is on until the scan screen opens again. The front camera never swaps, and
       // once you press the camera button the scanner leaves the lens to you.
       const ultra = named ? back.find(d => kindOf(d.label) === 'ultra') : null;
@@ -766,7 +766,7 @@
     let scanB = null, link = null;
     const dice = $('a_dice'), tw = $('a_txtWrap'); let hl = null;
     if (dice && tw && !$('w_hiddenLink')) {   // under New phrase in the empty box: the other way to start
-      // v1.0.285: the two ways to start (Ofir): make a new wallet, or bring one you already have.
+      // v1.0.285: the two ways to start: make a new wallet, or bring one you already have.
       hl = el('button', null, 'Create a wallet'); hl.id = 'w_hiddenLink'; hl.type = 'button';
       hl.onclick = e => { e.stopPropagation(); openStart('create'); };
       tw.appendChild(hl);
@@ -778,7 +778,7 @@
       tw.appendChild(pl);
     }
     let wl = null;
-    if (dice && tw && !$('w_watchLink')) {   // v1.0.315 (Ofir 17:00): the phone camera can't read a watch key, so the first screen says where to scan it
+    if (dice && tw && !$('w_watchLink')) {   // v1.0.315: the phone camera can't read a watch key, so the first screen says where to scan it
       wl = el('button', null, 'Scan watch key'); wl.id = 'w_watchLink'; wl.type = 'button';
       wl.onclick = e => { e.stopPropagation(); scanIntoBox(); };
       tw.appendChild(wl);
@@ -806,7 +806,7 @@
     }, 300);
   }
 
-  /* v1.0.285: the three ways to use the app (Ofir), each with Create a wallet and I have a wallet. Every time you
+  /* v1.0.285: the three ways to use the app, each with Create a wallet and I have a wallet. Every time you
      use it for the same thing, you go through the same steps, and each step says which device it happens on. */
   function openStart(kind) {
     sheet(colorsOf($('a_phraseCard')), card => {
@@ -823,7 +823,7 @@
       closeBtn(card, 'Not now');
     });
   }
-  /* v1.0.285: new poems may hold BIP39 words, rhymes included (Ofir). The way to leave them out is one quiet line in
+  /* v1.0.285: new poems may hold BIP39 words, rhymes included. The way to leave them out is one quiet line in
      Create a wallet, not a setting on the main screen. The choice is kept on this device (it is not a key). */
   const BIPKEY = 'phraseToSeed.bipWords';
   const bipRadio = v => document.querySelector('input[name="bipMode"][value="' + v + '"]');
@@ -878,7 +878,7 @@
       closeBtn(card, 'Back').onclick = () => openStart(kind);
     });
   }
-  /* v1.0.285: the explainer (Ofir): any phrase you like, how it makes the seed, and what to keep. */
+  /* v1.0.285: the explainer: any phrase you like, how it makes the seed, and what to keep. */
   const EXPLAIN = window.SHARED_READING.phrase_or_seed.map(q => [q.h, q.p]);   // the words: shared/reading.js, for Jonemo too
   function openExplainer() {
     sheet(colorsOf($('a_phraseCard')), card => {
@@ -1010,7 +1010,7 @@
     const d = el('details', 'w_info'); d.id = 'w_verify';
     d.append(el('summary', null, 'Verify it yourself'));
     const h = t => d.append(el('h4', null, t)), p = t => { const x = el('p', null, t); d.append(x); return x; };
-    // v1.0.285: each code block has a copy button (Ofir).
+    // v1.0.285: each code block has a copy button.
     const code = t => {
       const wrap = el('div', 'w_code'), x = el('pre'), cp = el('button', 'w_icon w_codeCopy'); x.textContent = t;
       cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy';
@@ -1034,7 +1034,7 @@
   /* ---------- Hidden wallet ----------
      One poem, two wallets. Its words as written are the apparent wallet; the same words in the order you
      chose are the actual wallet. Both are valid BIP39 mnemonics: the last word of each is its own checksum.
-     A new one always has 24 words (Ofir 2026-12-26 09:52: "it can only be 24 words... we don't want to make this easy to hack"): with 12, someone
+     A new one always has 24 words: with 12, someone
      who has the poem could try every order in under a minute; with 24 there are about 2 to the 71. A shorter one that somebody already has
      still opens with its poem and its order, but none is made. The checksum has length/3 bits, so one poem in 256 fits at 24 words, and
      Generate tries poems until one does.
@@ -1048,7 +1048,7 @@
   }
   const hidden = { order: null, show: 'decoy', apparent: '', valid: false, cacheKey: '', last: '', expect: '', count: '' };
   const numbersIn = text => String(text).trim().split(/[\s,]+/).filter(Boolean), listed = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  // an order as numbers in rows of eight, each in its own column, wherever one is shown or typed (Ofir 2026-12-26 09:54: "have them tabbed to the same number of columns")
+  // an order as numbers in rows of eight, each in its own column, wherever one is shown or typed
   const ACROSS = 8;
   function tabbed(text) {
     const o = numbersIn(text), rows = []; for (let i = 0; i < o.length; i += ACROSS) rows.push(o.slice(i, i + ACROSS).map(q => q.padStart(2)).join(' '));
@@ -1059,7 +1059,7 @@
     const out = tabbed(text), n = text.slice(0, at).replace(/[\s,]/g, '').length, gap = /[\s,]/.test(text[at - 1] || ''); let i = 0, k = 0;
     while (i < out.length && k < n) if (!/\s/.test(out[i++])) k++; if (gap && n) while (i < out.length && /\s/.test(out[i])) i++; return [out, i];
   }
-  function parseOrder(text, n) {   // what is wrong with it is said by its numbers: which are there twice, which are missing (09:57)
+  function parseOrder(text, n) {   // what is wrong with it is said by its numbers: which are there twice, which are missing
     const given = numbersIn(text), o = given.map(Number), bad = given.filter((q, i) => !Number.isInteger(o[i])), out = o.filter(q => Number.isInteger(q) && (q < 1 || q > n));
     if (bad.length) throw new Error('Only numbers go here, and \u201C' + bad[0].slice(0, 12) + '\u201D isn\u2019t one.');
     if (out.length) throw new Error('There is no ' + out[0] + ': the numbers go from 1 to ' + n + '.');
@@ -1426,7 +1426,7 @@
     });
   }
 
-  /* ---------- v1.0.293: Colors (Ofir): change the palette, add colors, or make one from well-known color sets ----------
+  /* ---------- v1.0.293: Colors: change the palette, add colors, or make one from well-known color sets ----------
      The palette is a list of [card color, writing color] pairs, kept on this device by window.APP_PALETTE (index.html).
      Make a palette takes a light and a dark shade of the same hue from Open Color 1.9.1 or the Tailwind CSS 3.4.17
      colors (external/, MIT, see SOURCES.md), so every pair is one hue, like the default ones. */

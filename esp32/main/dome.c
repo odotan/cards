@@ -21,17 +21,21 @@ static const float strengths[4] = STY_CURVE_STRENGTHS;
 static float much[2] = { 1, 1 }; static int much_n;         /* Settings > Colors > Shading: the dark side and the light side, 1 as they were */
 void dome_much(int light, int dark) { const float l = light / 100.0f, d = dark / 100.0f; if (much[1] != l || much[0] != d) { much[1] = l; much[0] = d; much_n++; } }
 int dome_much_n(void) { return much_n; }
+static int curve_way; static uint32_t page_rgb; static bool page_in;
+static bool goes_in(int look) { return curve_way == 1 || (curve_way == 2 && look == DOME_DARK); }
+void dome_page(uint32_t rgb) { page_rgb = rgb; page_in = goes_in(curve_way == 2 ? dome_look(rgb) : DOME_PALE); }
+void dome_curve(int way) { if (curve_way == way) return; curve_way = way; much_n++; dome_page(page_rgb); }
+#define MAP_ROW(y) (page_in ? the_map + (DOME_W - 1 - (y)) * DOME_W + DOME_W - 1 : the_map + (y) * DOME_W)   /* the glass's row y; turned half round its pixels are read the other way, which MAP_WAY says */
+#define MAP_WAY (page_in ? -1 : 1)
 
 void dome_room(uint16_t *t) {
     tones = t;
     for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) { int v = 0; for (int k = 0; k < 3; k++) { int p = x >> k & 1, q = y >> k & 1; v = v << 2 | (q ? (p ? 1 : 3) : (p ? 2 : 0)); } dots[y][x] = (uint8_t)v; }
 }
 /* ---------- the rounded edge ----------
-   One edge for everything, STY_EDGE of each circle's own width (Ofir 2026-12-26 06:44: "Let's make everything 7.5%. Everything"), but never wider than
-   STY_EDGE_MOST of the glass, or it would be nearly all of an arc that shows (08:29: "it kind of looks flipped"). Three looks: the screen's own rim, and pale
-   and dark for every other circle, where a part of the highlight goes on round the edge, so that it shows at every angle (06:35: "I actually don't see the
-   shading on the additional circles"). Pale and dark have one curve; only the light tone of a dark one goes further up from its colour (up to 1.1.427 it had just a thin
-   ring all round: "It doesn't have the right shading", Ofir 2026-12-26 08:59, on Game, iPod and Elasticity).
+   One edge for everything, STY_EDGE of each circle's own width, but never wider than
+   STY_EDGE_MOST of the glass, or it would be nearly all of an arc that shows. Three looks: the screen's own rim, and pale
+   and dark for every other circle, where a part of the highlight goes on round the edge, so that it shows at every angle. Pale and dark have one curve; only the light tone of a dark one goes further up from its colour.
    How bright the highlight is (gleam) and how far the edge has turned away (turn) depend only on how far into the edge a pixel is; to_light and off_light only
    on which way it faces. All four are worked out once. js/circle-dome.js is the same. */
 static const struct { float from, shine, width, all; int tight; } looks[3] = STY_EDGE_LOOKS;
@@ -157,18 +161,18 @@ static inline uint32_t step_dots(int x, int y) { const uint32_t b = dots[(x + 3)
 static inline uint16_t under(uint32_t c, uint32_t t, uint32_t n, uint32_t b) {   /* the pixel's three colours at once; n: how many 32nds of the way to its tone */
     c = ((c | c << 16) & SPREAD) * (32 - n) + ((t | t << 16) & SPREAD) * n + b; c = c >> 5 & SPREAD; return (uint16_t)(c | c >> 16);
 }
-static void FAST_CODE row(uint16_t *px, const uint8_t *m, int x1, int x2, const uint32_t *b) {   /* the glass's pixels x1 to x2; px and m start at x1 */
+static void FAST_CODE row(uint16_t *px, const uint8_t *m, int way, int x1, int x2, const uint32_t *b) {   /* the glass's pixels x1 to x2; px and m start at x1 */
     uint32_t had = ~0u, t = 0;                              /* the last colour and way, and its tone: colours come in runs */
-    for (int x = x1; x <= x2; x++, px++, m++) if (*m) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
+    for (int x = x1; x <= x2; x++, px++, m += way) if (*m) { const uint32_t c = *px, now = c << 1 | *m >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, *m >> 7); } *px = under(c, t, *m & 127, b[x & 7]); }
 }
 void FAST_CODE dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
     if (!the_map || quiet) return;
     if (x1 < 0) { px -= x1; x1 = 0; } if (y1 < 0) { px -= y1 * stride; y1 = 0; } if (x2 >= DOME_W) x2 = DOME_W - 1; if (y2 >= DOME_W) y2 = DOME_W - 1;
     for (int y = y1; y <= y2; y++, px += stride) {
-        const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *m = the_map + y * DOME_W; if (x1 >= f && x2 <= l) continue;
+        const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *const m = MAP_ROW(y); const int way = MAP_WAY; if (x1 >= f && x2 <= l) continue;
         uint32_t b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
-        if (x1 < f) row(px, m + x1, x1, x2 < f ? x2 : f - 1, b);
-        if (x2 > l) { const int s = x1 > l ? x1 : l + 1; row(px + (s - x1), m + s, s, x2, b); }
+        if (x1 < f) row(px, m + way * x1, way, x1, x2 < f ? x2 : f - 1, b);
+        if (x2 > l) { const int s = x1 > l ? x1 : l + 1; row(px + (s - x1), m + way * s, way, s, x2, b); }
     }
 }
 
@@ -176,11 +180,11 @@ void FAST_CODE dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2
 void FAST_CODE dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, int x1, int y1, int x2, int y2) {
     if (!the_map) return;
     for (int y = y1; y <= y2; y++, px += stride, was += was_stride) {
-        const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *m = the_map + y * DOME_W; uint32_t had = ~0u, t = 0, b[8]; if (x1 >= f && x2 <= l) continue;
+        const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *const m = MAP_ROW(y); const int way = MAP_WAY; uint32_t had = ~0u, t = 0, b[8]; if (x1 >= f && x2 <= l) continue;
         for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
         for (int x = x1; x <= x2; x++) {
-            if (x == f && l < DOME_W) { x = l; continue; } const int i = x - x1; if (px[i] == was[i] || !m[x]) continue;
-            const uint32_t c = px[i], now = c << 1 | m[x] >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, m[x] >> 7); } px[i] = under(c, t, m[x] & 127, b[x & 7]);
+            if (x == f && l < DOME_W) { x = l; continue; } const int i = x - x1; const uint32_t v = m[way * x]; if (px[i] == was[i] || !v) continue;
+            const uint32_t c = px[i], now = c << 1 | v >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, v >> 7); } px[i] = under(c, t, v & 127, b[x & 7]);
         }
     }
 }
@@ -195,25 +199,25 @@ void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int streng
     ramp_all(); const float most = STY_EDGE_MOST * DOME_W / 2, own = 2 * STY_EDGE * R, wide = look != DOME_SCREEN && own > most ? most : own, in = R - wide;
     q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
     q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k); q->plain = false;
-    q->deep = q->k * much[0]; q->k *= much[1];
+    q->deep = q->k * much[0]; q->k *= much[1]; q->side = look != DOME_SCREEN && goes_in(look) ? -1 : 1;
 }
 void dome_rim_plain(dome_rim *q, float lit, float deep) { q->k *= lit; q->deep *= deep; q->plain = true; }
 static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
     if (x1 < 0) x1 = 0;
     if (x2 >= DOME_W) x2 = DOME_W - 1;
-    const uint8_t *const m = the_map + y * DOME_W, *const dot = dots[y & 7]; const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; uint32_t had = ~0u, t = 0, b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
+    const uint8_t *const m = MAP_ROW(y), *const dot = dots[y & 7]; const int way = MAP_WAY; const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; uint32_t had = ~0u, t = 0, b[8]; for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
     for (int x = x1; x <= x2; x++) {
         if (x >= f && x < l) { x = l; continue; }
-        if (!m[x]) continue;
-        const uint32_t n = ((m[x] & 127) * k + dot[x & 7] * 4) >> 8; if (!n) continue;
-        const uint32_t c = px[x], now = c << 1 | m[x] >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, m[x] >> 7); } px[x] = under(c, t, n, b[x & 7]);
+        const uint32_t v = m[way * x]; if (!v) continue;
+        const uint32_t n = ((v & 127) * k + dot[x & 7] * 4) >> 8; if (!n) continue;
+        const uint32_t c = px[x], now = c << 1 | v >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, v >> 7); } px[x] = under(c, t, n, b[x & 7]);
     }
 }
 void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y) {
     if (!q->plain && q->look == DOME_SCREEN && the_map && y >= 0 && y < DOME_W) { if (q->part > 0) glass_row(px, x1, x2, y, (int)(q->part * 256)); return; }
     if (q->k + q->deep <= 0) return;
     const float Y = y + 0.5f - q->cy, YY = Y * Y, o2 = q->out2 - YY, i2 = q->in2 - YY, in2 = q->in2, out2 = q->out2, rim2 = q->rim2, per = q->per, one = q->one, cx = q->cx, K = q->k, D = q->deep, wide = q->wide, bow = q->bow; if (o2 <= 0 || K + D <= 0) return;
-    const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y, left = cx - o, right = cx + o;
+    const float o = sqrtf(o2), i = i2 > 0 ? sqrtf(i2) : 0, lit_y = Y * STY_CURVE_LIGHT_Y * q->side, lit_x = STY_CURVE_LIGHT_X * q->side, left = cx - o, right = cx + o;
     const int a = left < x1 ? x1 : (int)left, b = right > x2 ? x2 : (int)right, c = i2 > 0 ? (int)(cx - i + 4096) - 4096 + 1 : x2 + 1, d = i2 > 0 ? (int)(cx + i + 4096) - 4096 - 1 : x2 + 1;   /* from c to d nothing is curved */
     const float *const hi = gleam[q->look], *const to = to_light[q->look], *const off = off_light[q->look]; const uint8_t *const dot = dots[y & 7]; const int lit = q->look == DOME_DARK ? LIT_DARK : LIT; uint32_t was = ~0u, t = 0;
     for (int x = a; x <= b; x++) {
@@ -221,7 +225,7 @@ void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
         const float X = x + 0.5f - cx, L2 = X * X + YY; if (L2 <= in2 || L2 >= out2) continue;
         float s = (L2 - in2) * per; if (s > 1) s = 1;
         s += bow * s * (1 - s);                             /* how far into the edge it is, without a root: s goes with the square of the distance, bow puts that right */
-        const float far = (1 - s) * wide, face = (X * STY_CURVE_LIGHT_X + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
+        const float far = (1 - s) * wide, face = (X * lit_x + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
         const int at = (int)(s * RAMP + 0.5f); float v = hi[at] * to[f] - turn_[at] * off[f]; v *= v > 0 ? K : D; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
         const bool up = v > 0; int n = (int)((up ? v : -v) + (dot[x & 7] + 0.5f) * (1 / 64.0f)); if (!n) continue; if (n > 32) n = 32;
         const uint32_t own = px[x], now = own << 1 | up; if (q->plain) t = up ? 0xFFFF : 0; else if (now != was) { was = now; t = tone_of((uint16_t)own, up ? lit : DEEP); }
@@ -268,7 +272,7 @@ static int bend_of(int w, int look) {
 }
 bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
     if (!tones || strength < 1 || strength > 3) return false;
-    const int look = dome_look(rgb), at = bend_of(w, look); const float *const hi = bends[at].hi, *const low = bends[at].low, *const per_r = bends[at].per_r, *const to = to_light[look], *const off = off_light[look]; const float R = w / 2.0f, one = 1 / R, from = bends[at].from * R, from2 = from * from, per = bends[at].per * one * one, lx = STY_CURVE_LIGHT_X * one, ly = STY_CURVE_LIGHT_Y * one;
+    const int look = dome_look(rgb), at = bend_of(w, look); const float *const hi = bends[at].hi, *const low = bends[at].low, *const per_r = bends[at].per_r, *const to = to_light[look], *const off = off_light[look]; const float R = w / 2.0f, one = 1 / R, from = bends[at].from * R, from2 = from * from, per = bends[at].per * one * one, side = goes_in(look) ? -one : one, lx = STY_CURVE_LIGHT_X * side, ly = STY_CURVE_LIGHT_Y * side;
     const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, DEEP, t[0]); tone(c, look == DOME_DARK ? LIT_DARK : LIT, t[1]);
     static const int most[3] = { 31, 63, 31 }; int32_t own[3], way[2][3];   /* in 2048ths of a step of the screen's colour */
     for (int i = 0; i < 3; i++) { own[i] = (int32_t)(c[i] * most[i] * 2048); for (int k = 0; k < 2; k++) way[k][i] = (int32_t)lrintf((t[k][i] - c[i]) * most[i] * 2048 / 127 * strengths[strength]); }

@@ -45,7 +45,7 @@ static esp_err_t tx_param(uint8_t cmd, const void *d, size_t n) {
    - any other angle: the frame is as LVGL draws it, and each panel pixel looks up the frame pixel that lands on it.
    Until 1.1.424 each strip went out as soon as it was drawn. Turned by 90 a strip is a column of the panel, so the panel, which
    shows its rows one after another, was seen with some of the nine columns new and the rest old: a circle that grew had an edge in
-   steps, one tooth every 40 pixels (Ofir 2026-12-26 05:40: "The edges of the circle, when a circle grows, it looks like a saw blade"). */
+   steps, one tooth every 40 pixels. */
 static uint16_t *spare;                                   /* the picture that is on its way, or was the last to go. The next one is made in frame meanwhile; then they change places */
 static uint16_t *frame;                                   /* LCD_W x LCD_H: the panel's rows, bytes its way round; for any other angle as LVGL draws it */
 #define STRIP_LINES 40                            /* LVGL's drawing memory, 29 KB of the internal: more left its own objects to the slow outside memory */
@@ -100,7 +100,7 @@ static TaskHandle_t sender; static SemaphoreHandle_t idle;  /* idle: there to be
 #define SET(v, to) __atomic_store_n(&(v), to, __ATOMIC_RELEASE)
 /* Only this task may talk to the panel, and the panel's interrupt runs on its core (isr_cpu_id in display_start). In ESP-IDF 5.4.2 a task on
    the other core can ask for the bus in the very microsecond in which the interrupt gives it up, and then both wait for ever
-   (bg_exit_core in spi_bus_lock.c; mended in later ones). That was the freeze of 1.1.425, on any screen (Ofir 2026-12-26 07:05). */
+   (bg_exit_core in spi_bus_lock.c; mended in later ones). That was the freeze of 1.1.425, on any screen. */
 static void send_task(void *arg) {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);

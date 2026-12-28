@@ -1,4 +1,4 @@
-/* What he wears in round, cartoony lines (Ofir 2026-12-26 04:45), like his brows, mouth and hat: no straight edge and no sharp corner.
+/* What he wears in round, cartoony lines, like his brows, mouth and hat: no straight edge and no sharp corner.
    Half a shape each, from his neck, in units of shared/styles.js clothes.px, down being more. A path (M start, C curve) becomes the plain points
    the app and the puck already draw. `node suit.js` prints the layers to paste into shared/styles.js. */
 const path=(d,n=9)=>{const v=d.match(/[MCL]|-?[\d.]+/g);let i=0,p=[],c;while(i<v.length){const k=v[i++],r=()=>[+v[i++],+v[i++]];if(k==='M'||k==='L'){c=r();p.push(c)}else{const a=r(),b=r(),e=r();for(let q=1;q<=n;q++){const t=q/n,u=1-t;p.push([0,1].map(j=>+(u*u*u*c[j]+3*u*u*t*a[j]+3*u*t*t*b[j]+t*t*t*e[j]).toFixed(2)))}c=e}}return p};
@@ -15,7 +15,7 @@ module.exports=[
  L('jacket','fill','pair','suit','M1.36,-.16 C1.95,0 2.42,.5 2.36,.92 C2.3,1.24 1.98,1.12 1.96,1.32 C2,1.5 2.72,1.3 2.66,1.76 C2.55,2.5 1.3,3.4 0,3.95 L0,3.4 C.85,2.7 1.45,1.4 1.36,-.16',{edge:'page'}),
  L('jacket','line','pair','page','M3.95,2.5 C3.7,3 3.7,3.8 3.8,4.4',{w:.16}),
  L('jacket','dots','one','page',[[.42,4.12]],{w:.32}),
- // his ears (Ofir 04:47): a slim round band and soft cups; of the earphones and earbuds only what stays outside the ear, no tip
+ // his ears: a slim round band and soft cups; of the earphones and earbuds only what stays outside the ear, no tip
  L('headphones','curve','one','ink',[[3,-.75,0],[3.05,.1,2],[2.3,-.7,2],[.95,-1,2],[-.95,-1,2],[-2.3,-.7,2],[-3.05,.1,2],[-3,-.75,0]],{edge:'page',unit:'eye',w:.2}),
  L('headphones','fill','pair','ink',ear('M2.62,-.62 C2.75,-.98 3.16,-.98 3.34,-.6 C3.56,-.14 3.56,.42 3.34,.88 C3.16,1.26 2.75,1.26 2.62,.9 C2.54,.4 2.54,-.12 2.62,-.62'),{edge:'page',unit:'eye'}),
  L('headphones','fill','pair','ink',ear('M2.5,-.56 C2.66,-.54 2.68,.82 2.5,.84 C2.28,.86 2.25,.5 2.25,.14 C2.25,-.22 2.28,-.58 2.5,-.56'),{edge:'page',unit:'eye'}),

@@ -1,4 +1,4 @@
-/* circle-address.js: an address, wherever one stands on the round screens (Ofir 2026-12-26 08:19 to 08:43): every letter as its coin writes it, in the app's own
+/* circle-address.js: an address, wherever one stands on the round screens: every letter as its coin writes it, in the app's own
    letters, cut into rows that come out most alike and then evened out to the same length, with no groups in it. The puck does the same in main/address.c; the
    sizes are shared/styles.js address. Plain script, no library: js/circle-wallet.js uses window.CIRCLE_ADDRESS. */
 (() => {

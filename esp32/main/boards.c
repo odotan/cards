@@ -13,7 +13,7 @@
 /* The first of a family is the one taken when nothing fits: its pins are the only ones known there. */
 static const board_t BOARDS[] = {
 #if CONFIG_IDF_TARGET_ESP32C3
-    { .name = "ESP32-2424S012", .has = 0, .w = 240, .h = 240, .turned = 270, .turn_key = "turn",   /* Ofir 2026-12-26 19:06: "the default zero rotation should be what is now 270" */
+    { .name = "ESP32-2424S012", .has = 0, .w = 240, .h = 240, .turned = 270, .turn_key = "turn",
       .touch = { .sda = 4, .scl = 5, .sig = 0, .rst = 1, .addr = 0x15 }, .boot = 9, .light = 3, .flash_mb = 4, .outside_mb = 0 },
 #else
     { .name = "Guition JC3636W518", .has = HAS_MIC | HAS_EARPHONES | HAS_CARD | HAS_OUTSIDE | HAS_TWO_CORES | HAS_VERSIONS, .w = 360, .h = 360, .turned = 90, .turn_key = "rot",

@@ -1,6 +1,6 @@
-# The coins of the link's picture stacked next to each other (Ofir 2026-12-26 17:14: "instead of the other coins being... around a few corners, let's put them like kind of stacked next to each other")
+# The coins of the link's picture stacked next to each other
 exec(open('link-eth.py').read().split("\nif __name__")[0])
-CO=['btc','eth','xrp','sol','doge','zec']  # his coins, Ofir 17:14
+CO=['btc','eth','xrp','sol','doge','zec']  # the coins of the picture
 row=lambda x,y,r,st,n=6:[(x+i*st,y,r) for i in range(n)]
 LAY=[('A row under the words',row(98,566,37,57),45),('A row under Jonemo',row(523,577,43,65),0),('A small pile under the words',[(94,584,32),(152,584,32),(210,584,32),(123,533,32),(181,533,32),(152,482,32)],98)]
 def stack(k,spots,up):

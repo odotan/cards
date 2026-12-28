@@ -1,4 +1,4 @@
-# QR screen and poem screen, new versions (Ofir 2026-12-26 16:22-16:26): code in the center, more colorful poem, no jagged edge
+# QR screen and poem screen, new versions: code in the center, more colorful poem, no jagged edge
 import numpy as np, math
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 F='/usr/share/fonts/opentype/inter/Inter-';N=1200;C=N/2;R=C*.955
@@ -63,7 +63,7 @@ def code(d,h,ink,cy=0):
     for i in range(n):
         for j in range(n):
             if m[i,j]: d.rectangle((o+j*s,oy+i*s,o+j*s+s-1,oy+i*s+s-1),fill=ink)
-def btc(d,u,v,s,ink):  # the official Bitcoin mark (spothq/cryptocurrency-icons), as in the app; never a typed letter (Ofir 16:30)
+def btc(d,u,v,s,ink):  # the official Bitcoin mark (spothq/cryptocurrency-icons), as in the app; never a typed letter
     x,y=P(u,v);T=Image.open('/mnt/project-files/puck-firmware/docs/btc-official.png').split()[3];T=T.crop(T.getbbox());h=int(s*R*1.05);w=int(T.width*h/T.height);T=T.resize((w,h),Image.LANCZOS);d._image.paste(ink,(int(x-w/2),int(y-h/2)),T)
 A='bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu'
 def curved(im,text,r,size,ink,span,mid=-90):
@@ -72,7 +72,7 @@ def curved(im,text,r,size,ink,span,mid=-90):
         t=a+w*k/2;a+=w*k;g=Image.new('L',(160,160),0);ImageDraw.Draw(g).text((80,80),c,font=ft,fill=255,anchor='mm')
         g=g.rotate(-math.degrees(t)-90,resample=Image.BICUBIC);x,y=C+r*R*math.cos(t),C+r*R*math.sin(t);im.paste(ink,(int(x-80),int(y-80)),g)
 G=[('share','#C8DDEA','#1C3340'),('copy','#F0EDC2','#494612'),('send','#DBEAC8','#31401C'),('eye','#EAC8CF','#411A23')]
-OR,IK='#D9730A',(255,255,255)  # Ofir 16:39
+OR,IK='#D9730A',(255,255,255)  
 def qr(kind,style='plain'):
     im=disc(OR)
     if kind=='above':

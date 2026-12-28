@@ -145,7 +145,7 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
     return n;
 }
 
-/* The singing game (Ofir 02:05): how loud, and the pitch of a hum or a sung note. Reads one frame (about 21 ms)
+/* The singing game: how loud, and the pitch of a hum or a sung note. Reads one frame (about 21 ms)
    into a window of the newest 1024 samples and finds the period with YIN (de Cheveigne and Kawahara, 2002):
    the squared difference of the sound with itself shifted, normalised by its running mean, and the first dip below
    0.15 between 80 and 1000 Hz. Returns the loudness 0..100 and sets *hz to the pitch, or 0 when there is none. */
@@ -297,7 +297,7 @@ static void listen(void *) {
                 pcm[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : (int16_t)v;
             }
         }
-        if (k >= WAVE_N) {                                    /* the live wave the listening screen draws (Ofir, Dec 24) */
+        if (k >= WAVE_N) {                                    /* the live wave the listening screen draws */
             int step = k / WAVE_N;
             for (int i = 0; i < WAVE_N; i++) {
                 int32_t best = 0;

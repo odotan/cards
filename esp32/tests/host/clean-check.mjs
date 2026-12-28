@@ -1,4 +1,4 @@
-// The phrase cleanup (Ofir 04:39) in JavaScript, as the app does it, against the puck's: same seed words.
+// The phrase cleanup in JavaScript, as the app does it, against the puck's: same seed words.
 import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { entropyToMnemonic } from '@scure/bip39'; import { wordlist } from '@scure/bip39/wordlists/english';
 const clean = t => t.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/['\u2018\u2019\u02BC]/g, '').replace(/\p{P}/gu, ' ').replace(/\s+/g, ' ').trim();

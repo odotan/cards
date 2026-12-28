@@ -1,9 +1,7 @@
-/* circle-place.js: the bar under the round screen that moves it lower or higher in the window, on the web only (Ofir 2026-12-28 07:55: "right now it's like the circle is in the center of the
-   screen vertically, and then it's kind of hard to reach with your fingers... a slider below the puck that I can just swipe on to get the puck to be lower or higher"). The circle goes with the
+/* circle-place.js: the bar under the round screen that moves it lower or higher in the window, on the web only. The circle goes with the
    finger, and stays where it is let go; a tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
    js/circle.js lays it out there (moved). The sizes are shared/styles.js place, where it stands shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
-/* It also brings the circle in (Ofir 2026-12-28 09:05: "could it maybe also drop in as a bouncy ball into the screen... when it kind of drops and bounces in could actually also indicate to the user that they
-   can adjust the height by adjusting that marker at the bottom"): it falls from above the window onto the bar, which gives under it and throws it up again, until both are still */
+/* It also brings the circle in: it falls from above the window onto the bar, which gives under it and throws it up again, until both are still */
 window.CIRCLE_PLACE = api => {
   'use strict';
   const P = window.SHARED_STYLES.place, cl = (v, a, b) => Math.max(a, Math.min(b, v)), px = v => v + 'px';

@@ -1,4 +1,4 @@
-/* v1.1.406 (Ofir 2026-12-25 09:39): the Sound test inside the circle. It used to open a sheet of the old square page. Type
+/* v1.1.406: the Sound test inside the circle. It used to open a sheet of the old square page. Type
    anything and play it to the puck the way a payment goes; Type live plays each new bit as you type; Scan its key encrypts it.
    The sound is js/sound.js, the live typing js/wallet-ui.js liveTyper, both as before. js/circle.js calls window.CIRCLE_SOUND(api) once. */
 window.CIRCLE_SOUND = function (api) {

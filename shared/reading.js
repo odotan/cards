@@ -2,7 +2,7 @@
    SHARED-READING-JSON lines (puck-firmware/tools/reading_data.mjs). */
 /* SHARED-READING-JSON */
 window.SHARED_READING = {
- "about": "The two pages to read, Phrase or seed? and Why it is safe, for the web app and Jonemo (Ofir 2026-12-26 21:29: 'everything should be as close as possible'). Each part is one page, turned by a swipe sideways: h its title, p its words. puck: what stands there on Jonemo where the web app's words speak of the page or the phone; needs mic: only on a Jonemo with a microphone, which can sign",
+ "about": "The two pages to read, Phrase or seed? and Why it is safe, for the web app and Jonemo. Each part is one page, turned by a swipe sideways: h its title, p its words. puck: what stands there on Jonemo where the web app's words speak of the page or the phone; needs mic: only on a Jonemo with a microphone, which can sign",
  "phrase_or_seed": [
   {
    "h": "BIP39 words or a phrase of your own",

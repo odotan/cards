@@ -31,7 +31,7 @@ r('<h2>The drawer','<div class="row pick" id="dome" role="group" aria-label="Dom
 r("h2{margin:55vh","/* the app's picker: plain numbers, the one on is bigger, with a mark, in a gray circle */\n.pick{align-items:center;gap:6px}.pick button{padding:0;width:44px;font-size:14px;border-radius:50%}\nh2{margin:55vh")
 r("button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent)}","button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}")
 r("$('five').onclick","const setDome = k => { dome = k; for (const b of $('dome').querySelectorAll('button')) { const on = +b.dataset.k === k; b.setAttribute('aria-pressed', on); b.textContent = +b.dataset.k ? b.dataset.k + (on ? '\\u00d7' : '') : 'Off'; } };\nfor (let k = 0; k < 4; k++) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.onclick = () => setDome(k); $('dome').append(b); } setDome(2);\n$('five').onclick")
-k=s.index('<p id="news">');e=s.index('</p>',k); s=s[:k]+'<p id="news">Version 8, Dec 26 at 03:16. New: the coins and the screen are domed, each in its own color. Change how much under the circle.'+s[e:]
+k=s.index('<p id="news">');e=s.index('</p>',k); s=s[:k]+'<p id="news">Version 8. New: the coins and the screen are domed, each in its own color. Change how much under the circle.'+s[e:]
 open('page.src.html','w').write(s)
 t=open('sim.js').read()
 if 'createElement' not in t:

@@ -2,8 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "dome.h"
-/* globe.c: the color globe, Settings > Colors > My colors > the big color (Ofir 2026-12-26 09:24: "could I create like a sphere object that I can move around it like a globe, like I move
-   around Google Earth... But for the colors"). Every color the screen has is somewhere in it: round its equator the most vivid ones, north toward white, south toward black, and inward, by the
+/* globe.c: the color globe, Settings > Colors > My colors > the big color. Every color the screen has is somewhere in it: round its equator the most vivid ones, north toward white, south toward black, and inward, by the
    slider at the edge, toward gray, each color as light as it was. Numbers: shared/styles.js globe; the web app's js/circle-globe.js is the same, and core/globe_table.h, all its colors
    worked out ahead, is made with that very file (tools/globe_data.mjs). Drawn in whole numbers, so both boards can: a pixel needs no angle, no root and no division. */
 typedef struct { float lon, lat, vivid; } globe_at;          /* a place on it: radians, and 1 on the surface to 0 at the gray core */

@@ -1,4 +1,4 @@
-# The link's picture on the base background, without the orange screen (Ofir 2026-12-26 17:13: "The background in all of them should be... the base colors. And I actually don't like this orange thing")
+# The link's picture on the base background, without the orange screen
 exec(open('link-palettes.py').read().split("\nif __name__")[0])
 import json,numpy as np,zxingcpp
 def cmods(t):

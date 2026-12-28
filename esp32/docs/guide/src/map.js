@@ -1,6 +1,6 @@
 // Copied Dec 26 from ../connected-circles-map-preview.html, version 18 (task 2), and fitted: screens with something on them, a button beside Back, and room for him
 // ---------- where things are, in radii of the glass, from its middle, down being more
-const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there (Ofir 2026-12-26 06:45: "let's keep it back at the bottom")
+const ARC={r:1.39,peek:.2667}; // the arc back: bottom_arc in shared/styles.js, and how far it peeks in. At the bottom of every screen, with nothing else there
 const SIZES={Small:[.4,.267],Medium:[.48,.36],Large:[.58,.46]}; // [radius, how far it peeks in]; never under the bottom arc's own 48 px
 let size='Large',puck=true,here=HOME; // size: Settings > Edge circles
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),soft=t=>(t=cl(t),t*t*(3-2*t));
@@ -10,7 +10,7 @@ const shape=k=>{if(k.size)return{r:k.size};const [R,D]=SIZES[size],r=R*k.mul,d=M
 const FALL={time:.5,bounce:.25,gap:.014,apart:.08,enter:.62,calm:[1,3],calm_at:.8,most:3}; // enter: how far left or right of the top they come in, in radians; time: motion's fall across the glass, s; gap: left between two; apart: s between two; calm: drag, before and after calm_at seconds of its own fall; from 1.3 s on, three times the pull and enough drag to come to rest without swinging
 // where the circle that n came from stands, seen from n: a direction, and its arc there.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn (Ofir 03:30: "Let's remove the arrow")
+// the arc back, out of the way outside. The swipe that brings it in is up; no arrow is drawn
 const arcOf=(out=0)=>({x:0,y:1+ARC.r-ARC.peek+out,r:ARC.r}),SWIPE=[0,-1];
 const falls=new Map();
 function fall(n){const key=size+' '+n.id;if(falls.has(key))return falls.get(key);
@@ -40,7 +40,7 @@ function settle(n,kids,fixed){if(!kids.length)return[[]];const G=4/FALL.time**2,
  return path}
 const place=k=>{if(k.fixed)return k.fixed;if(k.arc)return{...arcOf(),d:ARC.peek};if(k.from)return go?.out&&k.p?.kids[0]&&!k.p.kids[0].from?place(k.p.kids[0]):k.from==='act'?(go?.from?.low?arcOf():go?.from?.side?.fixed||{x:.3,y:.9,r:.16}):{x:0,y:-.55,r:.2};const [px,py]=fall(k.up).at(k,1),s=shape(k);return{x:px,y:py,r:s.r,d:s.d}};
 // ---------- the film from one screen to the next: one move, z from 0, the screen A, to 1, the screen B that one of A's circles leads to. Going back is the same film the other way round.
-// (Ofir 2026-12-26 06:32: "we can have the drop to the bottom happen at the same time that the new screen is coming in")
+
 // B comes from exactly where its circle shows and grows, on top; A gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, B's edge, so
 // that nothing ever shows between them: it starts as the edge of B's circle, straightens as that circle grows past the glass, and ends as the edge of A's arc.
 // Everything else goes at the same time: A's other circles leave, B's come in, and all of it comes to rest in the same frame.
@@ -85,7 +85,7 @@ function words(n,role,z){if(n.arc&&role==='button')role='arc';const nw=role==='b
  const pos=[];lines.forEach((l,i)=>{const sp=wide('a a')-2*wide('a'),ws=l.map(wide),tot=ws.reduce((a,b)=>a+b,0)+sp*(l.length-1);let X=-tot/2;ws.forEach(w=>{pos.push([(X+w/2)*f,(i-(lines.length-1)/2)*f*1.16]);X+=w+sp})});
  return{f,pos,mid:[mx,my],rows:lines.length}}
 // ---------- his eyes. They follow the finger (or the mouse), then keep looking at what was touched last; back on Home that is the circle you come out of. With no touch for
-// LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js (Ofir 04:03: "they should follow your
+// LOOK.hold they wander and blink, as in the web app: look(), spots, pace and blink are lookStep(), blinkNow() and pose() of js/circle.js ("they should follow your
 // touch, basically. But if you haven't touched anything, they should start wandering around")
 const HE=CIRCLE_FACE({on:()=>false}),LID=SHARED_STYLES.eyelids,LOOK={hold:6,near:1/3}; // hold: s, the app's own, which it had for a mouse only; near: closer than this they don't look all the way
 const look={x:-.7,y:-.7,tx:-.7,ty:-.7,next:0,blink:0,nextBlink:2.5},gaze={x:-.7,y:-.7},touch={x:0,y:0,down:false,idle:Infinity};
@@ -103,7 +103,7 @@ function lookStep(dt,n,[cx,cy]){look.next-=dt;look.nextBlink-=dt;if(!touch.down&
  if(look.nextBlink<=0){look.blink=1;look.nextBlink=2.5+Math.random()*4}if(look.blink>0)look.blink=Math.max(0,look.blink-dt*1000/(LID.blink_down_ms+LID.blink_up_ms))}
 function disc(o,col){x.fillStyle=col;x.beginPath();x.arc(o.x,o.y,Math.max(0,o.r),0,TAU);x.fill()}
 // Every circle is a thick coin with its own rounded edge, and nothing else's: what lies on top hides the shading of what is under it, the screen's own rim included
-// (Ofir 05:51: "once there is a circle above a circle, it should hide the shading from the lower circle"). So a circle's shade is laid right after its color, before anything on it
+//. So a circle's shade is laid right after its color, before anything on it
 const DOME=3; // Display > Dome, as the app starts. How wide the edge is: SHARED_STYLES.dome.edge, one number for every circle
 // an arc is a very big circle, so 7.5% of its own width would be nearly all of it that shows, with the highlight right through its name: its edge is as wide as that of the circles at the sides, 16 px
 const rimOf=r=>r<=.75?0:r<=1.05?.1:r<=1.9?.0626:.035;
@@ -126,7 +126,7 @@ function toggle(n,o){x.font=FONT;x.textAlign='center';x.textBaseline='middle';x.
 // a button: at rest at its place; one that lies inside is a below 1 into its fall, one at the edge has pushed in by e
 function kid(k,a=1,e=1){const b=place(k);let X=b.x,Y=b.y;if(k.size){[X,Y]=fall(k.up).at(k,a);if(!puck)Y-=1.8*(1-soft(a/.3))}else if(e<1){const m=Math.hypot(b.x,b.y),d=lerp((puck?1.04:2.7)+b.r,m,soft(e))/m;X*=d;Y*=d}
  const o={x:X,y:Y,r:b.r};coin(o,k.c);name(k,o,'button','button',0)}
-// the arc back on the screen n, hid of the way outside. Home has none (Ofir 03:30: "The eyes are what we need")
+// the arc back on the screen n, hid of the way outside. Home has none
 const GAP=.08,wait=()=>puck?GAP:3.2; // how far outside the glass an arc waits; seen from around, out of sight
 const back=(n,hid=0)=>{const m=n.low||n.p;if(n.side&&hid<1)kid(n.side,1,1-hid);if(!m)return;const q=arcOf(hid*(ARC.peek+wait()));coin(q,m.c);name(m,q,'arc','arc',0)};
 // a whole screen at rest, seen from o

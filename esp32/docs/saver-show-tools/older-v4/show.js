@@ -30,7 +30,7 @@ window.SHOW = (FACE, on, setOn) => {
 
   /* ---- the little language the bits are written in ---- */
   const face = o => { for (const k in o) F[k].to = o[k]; }, calm = () => { face({ pr: S.face.pupil, tilt: 0, mx: 0, lid: 0, lidR: 0, ...S.face.rest }); lips(); talk = 0; };
-  // between his acts the mouth is now plain, now a smile and now and then a frown (Ofir 05:15: "the mouth sometimes smiles, obviously. And sometimes frowns")
+  // between his acts the mouth is now plain, now a smile and now and then a frown
   const LIPS = [{}, S.face.smile, S.face.smile, { mw: .62, mc: -.6 }], lips = () => { let n; do n = pick(LIPS); while (n === lipsNow && n.mc < 0); lipsNow = n; face({ mw: S.face.rest.mw, mc: S.face.rest.mc, ...n }); lipsAt = tm + (n.mc < 0 ? rnd(1.6, 2.4) : rnd(2.4, 4.5)); };
   const hush = () => { talk = 0; talking = false; face({ mo: 0, mw: .85, mc: .6 }); };
   const see = p => { look = p ? { at: p } : { free: true }; }, YOU = () => [0, eyeY() + 2];
@@ -38,7 +38,7 @@ window.SHOW = (FACE, on, setOn) => {
   const away = H => { H.at = null; H.curl.to = .2; H.point.to = 0; H.r.to = 0; }, grab = H => { const [hx, hy] = [H.x.x, H.y.x]; hat.off = [hat.x - hx, hat.y - hy, hat.r - H.r.x]; hat.by = H; hat.is = 'hand'; };
   const wear = () => { hat.is = 'head'; hat.by = null; hat.v = { x: 0, y: 40, r: 0 }; };
 
-  // two new faces (Ofir 04:51), to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
+  // two new faces, to go beside shared/styles.js face.moods. tilt under 0 brings the inner ends of the brows down
   const NEW = { angry: { bl: .22, br: .22, tilt: -.95, pr: .36, mw: .6, mc: -.75, mo: 0 }, surprise: { bl: .95, br: .95, tilt: .1, pr: .32, mw: .34, mc: 0, mo: .46 } };
 
   /* ---- the bits ---- */
@@ -128,7 +128,7 @@ window.SHOW = (FACE, on, setOn) => {
     x.strokeStyle = INK; x.lineWidth = LINE; dome(); x.stroke(); rim(); x.stroke(); x.restore();
   }
   // a hand: a palm, three fingers and a thumb, drawn as one line round them all; curl folds them, point leaves one out
-  // a hand is three single strokes (Ofir 05:13: "Basically a single stroke"): one from the thumb's tip round the palm to the little finger's tip, and two
+  // a hand is three single strokes: one from the thumb's tip round the palm to the little finger's tip, and two
   // fingers. Shut, it is one small curve, open to his face. In 1.2 radii of an eye from its middle, the thumb on his side
   const HAND = { w: .21, open: [[-.98, -.22], [-.62, .78], [.62, .72], [.6, -.86]], shut: [[-.34, .4], [.72, .52], [.72, -.62], [-.34, -.44]], fingers: [[[-.3, -.08], [-.4, -.98]], [[.13, -.12], [.13, -1.14]]] };
   function drawHand(x, H) {

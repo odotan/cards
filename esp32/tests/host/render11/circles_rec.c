@@ -103,7 +103,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, circle_fall *f) {
     return step;
 }
 static void settle_all(circle_at *c, int n, circle_fall *f) {
-    fixed s[CIRCLES_MAX + 1] = { { 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R } }; int ns = 1;   /* Back's arc: always at the bottom (Ofir 2026-12-26 06:45), and nothing else ever lies there, on Home neither */
+    fixed s[CIRCLES_MAX + 1] = { { 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R } }; int ns = 1;   /* Back's arc: always at the bottom, and nothing else ever lies there, on Home neither */
     circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0;
     for (int i = 0; i < n; i++) if (c[i].above) { c[i].x = 0; c[i].y = -(STY_ARC_TOP + c[i].r); s[ns++] = (fixed){ c[i].x, c[i].y, c[i].r }; }
     for (int i = 0; i < n; i++) if (c[i].d > 0) { t[k] = c[i]; at[k++] = i; }

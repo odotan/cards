@@ -1,4 +1,4 @@
-# The link's picture in four palettes, the coins chosen by color (Ofir 2026-12-26 17:11: "find for me a nice palette of colors to put on the preview. And based on that select the coins")
+# The link's picture in four palettes, the coins chosen by color
 exec(open('link-few-coins.py').read().split("\nif __name__")[0])
 from PIL import ImageFilter
 h2=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))

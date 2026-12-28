@@ -1,7 +1,6 @@
 #pragma once
 #include "lvgl.h"
-/* carousel.c: the one carousel, the one of Settings > Screensaver (Ofir 2026-12-26 03:57: "let's make the screensaver carousel that
-   we have a component. And you always use that same component"). Its items are numbers, words or pictures, side by side or, up, one
+/* carousel.c: the one carousel, the one of Settings > Screensaver. Its items are numbers, words or pictures, side by side or, up, one
    above another. Its look and its feel are in shared/styles.js carousel, the same as the web app's js/carousel.js. */
 typedef struct {
     int n;                                                  /* how many items */

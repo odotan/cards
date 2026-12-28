@@ -1,6 +1,6 @@
-// circle-dome.js - Display > Dome: circles that look curved, like a pin badge (Ofir 2026-12-26 02:54): the round screen round its rim, and
-// each marble and coin (03:09). A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
-// tone, never toward black or white, which looked hollow on light screens (03:05). Numbers: shared/styles.js dome; the puck has the same
+// circle-dome.js - Display > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
+// each marble and coin. A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
+// tone, never toward black or white, which looked hollow on light screens. Numbers: shared/styles.js dome; the puck has the same
 // in main/dome.c. Pictures are worked out once for each color and strength and kept.
 (() => {
   const D = window.SHARED_STYLES.dome, SHEET = 540, KEEP = 14e6, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -11,7 +11,7 @@
     const L = Math.hypot(x, y), r = Math.min(1, L); if (r <= G.from) return 0;
     const u = (r - G.from) / (1 - G.from) * D.steep, round = (1 - Math.sqrt(1 - u * u)) / (1 - Math.sqrt(1 - D.steep ** 2)), face = (x * D.light[0] + y * D.light[1]) / L;
     const ring = Math.exp(-(((r - G.shine) / G.width) ** 2)) * cl(u * 4), toward = Math.max(0, face) ** (G.tight ?? D.tight), all = G.all || 0;
-    // one curve for every circle, pale or dark (Ofir 2026-12-26 08:59, 09:03, on Game, iPod and Elasticity: "It doesn't have the right shading"): up to 1.1.430 a dark one had only
+    // one curve for every circle, pale or dark: up to 1.1.430 a dark one had only
     // a thin ring all round. A dark color's light tone goes further up from it (dome.dark.up), so that its highlight is as easy to see as a pale one's
     return G.look !== 'screen' ? ring * lit(face, all, toward) - round * Math.max(0, (1 - face) / 2) ** D.away : ring * toward - round * (1 - face) / 2;
   }
@@ -34,7 +34,7 @@
     const to = Math.max(.02, L - D.down[0] - D.down[1] * L - over * D.deeper), k = (to / (L || 1) + 1) / 2 * (1 + D.rich * L), top = Math.max(...c) || 1, [, A, B] = lab(c.map(v => v * (v / top) ** D.warm)), C = Math.hypot(a, b);
     const z = Math.max(C * k, Math.min(D.least, 5 * C) * cl((L - .5) / .3)) / (Math.hypot(A, B) || 1); return unlab(to, A * z, B * z);
   }
-  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width (Ofir 2026-12-26 06:44: "let's make everything 7.5%. Everything").
+  // every circle's edge, the screen's, a marble's, an edge circle's, an arc's and a coin's, is D.edge per cent of its own width.
   // The screen's own rim is lit from the top left; every other circle has one curve, and a dark one a lighter highlight. The highlight keeps its place in the edge
   const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
   // A big one's edge is no wider than edge_most of the screen, in steps, so that a circle that grows doesn't need a new picture in every frame
@@ -44,7 +44,7 @@
   }
   // ---------- the pictures ----------
   const much = { light: 1, dark: 1, curve: 0 };   // Settings > Colors > Shading: the light side and the dark side, 1 as drawn here; curve: 0 every circle comes out towards you, 1 every one goes in, 2 the dark ones go in
-  // One that goes in is the same picture turned half round: its light edge is at the bottom right (Ofir 2026-12-28: to try them going in, the dark ones one way and the light ones the other)
+  // One that goes in is the same picture turned half round: its light edge is at the bottom right (to try them going in, the dark ones one way and the light ones the other)
   const goesIn = c => much.curve === 1 || much.curve === 2 && kind(c) === 'dark', lie = (g, p, X, Y, R, c) => { if (!goesIn(c)) { g.drawImage(p, X - R, Y - R, 2 * R, 2 * R); return; } g.save(); g.translate(X, Y); g.rotate(Math.PI); g.drawImage(p, -R, -R, 2 * R, 2 * R); g.restore(); };
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
   function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up

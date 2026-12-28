@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """colour_check.py: stops the build if the puck's screens use a colour that isn't in a palette.
 
-Ofir (2026-12-25): "white should never appear because it's not in the palette... all cards and all marbles have a
-color and its inverse." Every 0xRRGGBB written in main/*.c must be one of the palette pairs (the pal table and the
+Every 0xRRGGBB written in main/*.c must be one of the palette pairs (the pal table and the
 PALETTES presets in main/ui.c) or the base pair; LVGL's white and black and its palette helpers are not allowed, and
 no colour from styles_defaults.h may be used unless it is in a palette too. Shades made at run time from a palette
 colour (the sheen, a mix of a screen's colour and its writing) are that colour, so they pass.

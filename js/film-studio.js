@@ -1,6 +1,4 @@
-/* film-studio.js: the Jonemo that is filmed (task 33). Ofir 2026-12-27 02:11: "create a function for us to just export a screenshot like that without me needing to record a screenshot".
-
-   A film never shows anyone's words, keys or codes, because the Jonemo in it is not the one with the wallet. js/circle-film.js opens this page a second time inside itself, in a frame that the
+/* film-studio.js: the Jonemo that is filmed (task 33). A film never shows anyone's words, keys or codes, because the Jonemo in it is not the one with the wallet. js/circle-film.js opens this page a second time inside itself, in a frame that the
    browser cuts off from everything this site keeps (sandbox, with no origin of its own). This file is loaded only in that frame, and it does three things before anything else of the app starts:
      1. It checks that the frame really is cut off: reading what the site keeps has to fail. If it doesn't, it does nothing at all, and there is no film.
      2. It gives the app an empty memory of its own, and no network. All it is told is how Jonemo looks: numbers and colors, after the # of its address.

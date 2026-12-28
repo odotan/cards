@@ -1,6 +1,4 @@
-/* circle-many.js: more than one wallet (Ofir 2026-12-28 06:06: "the option to import multiple poems or multiple seed phrases... and then you can switch between them"; 09:09: "I want you to use a single wallet,
-   but I do want to give the option to add multiple wallets, and maybe that should be under some setting"; "the main interface doesn't show you add an additional key when you've already added a key, but under
-   the settings, you can find that").
+/* circle-many.js: more than one wallet.
    One wallet is the usual way, and then nothing here shows. Settings > Security > Add another wallet puts the open one aside and goes to the same two ways in as Home. With two or more, Your wallet has the
    face, the name and the color of the one that is open, never anything of its words; sideways in the upper half goes to the next, a tap on a face too, and a tap on the one in the middle gives it another face.
    Where a phrase is kept is as it was: on this open page alone. One that is put aside is here in the page's memory, with its hidden order and its passphrase, and it is open again when it is put back.

@@ -8,7 +8,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,sans-serif}
-/* The settings on the left scroll by themselves, the circle on the right always stays in view (Ofir 2026-12-26 03:53). On a screen too narrow for both the circle stands on top */
+/* The settings on the left scroll by themselves, the circle on the right always stays in view. On a screen too narrow for both the circle stands on top */
 #app{display:grid;grid-template:minmax(0,1fr)/clamp(140px,38vw,300px) minmax(0,1fr);height:100vh;height:100dvh}
 #set{overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 30vh 12px}
 #stage{display:grid;place-items:center;min-width:0;min-height:0}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button[aria-pressed=true]{background:#5A5F6ACC;color:#fff}
 button:focus-visible,.track:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 </style></head><body><main id="app"><div id="set">
-<p id="news">Version 6, Dec 26 at 04:32. New: it starts on your values, coin edge 10%, screen edge 7.5% and arc edge 5%, and the arcs are rounded on their inner side too.</p>
+<p id="news">Version 6. New: it starts on your values, coin edge 10%, screen edge 7.5% and arc edge 5%, and the arcs are rounded on their inner side too.</p>
 <div><div class="name"><span>Coin edge</span><output id="rim-now"></output></div><div class="track" id="rim" role="slider" tabindex="0" aria-label="Coin edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div><div class="name"><span>Screen edge</span><output id="ring-now"></output></div><div class="track" id="ring" role="slider" tabindex="0" aria-label="Screen edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
 <div><div class="name"><span>Arc edge</span><output id="bow-now"></output></div><div class="track" id="bow" role="slider" tabindex="0" aria-label="Arc edge" aria-valuemin="1" aria-valuemax="25"><i></i></div></div>
@@ -60,7 +60,7 @@ const DOME={
  strengths:[0,1/3,2/3,1]};
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const edge=(percent,G)=>{const w=percent/50,k=w/(1-G.from);return{from:1-w,shine:1-(1-G.shine)*k,width:G.width*k}};
-let ring=7.5,rim=10,bow=5; // the screen's edge, the coins' and the arc's own, in percent: Ofir's own values (2026-12-26 04:31), with the dome at 3×
+let ring=7.5,rim=10,bow=5; // the screen's edge, the coins' and the arc's own, in percent: the values, with the dome at 3×
 // The shine and the shade depend only on how far out a point is. Both are worked out once for every distance, over the width of a pixel of a
 // picture n across, so that an edge only a pixel wide stays smooth
 const FINE=4096,ramps=new Map();
@@ -110,7 +110,7 @@ function ball(rad,col,k,z,G,id){const W=Math.ceil(2*rad*z),key=[W,col,k,puck,id]
  g.putImageData(I,0,0);if(balls.size>90)balls.delete(balls.keys().next().value);balls.set(key,v);return v}
 function marble(g,m){if(flat||!k)return disc(g,m.x,m.y,m.r,shade(g,m.x,m.y,m.r,m.c));const z=puck?1:g.getTransform().a,b=ball(m.r,m.c,k,z,m.id?edge(rim,DOME.marble):DOME.marble,m.id?rim:0),x=Math.round((m.x-m.r)*z)/z,y=Math.round((m.y-m.r)*z)/z;g.save();g.beginPath();g.arc(x+m.r,y+m.r,m.r,0,TAU);g.clip();g.drawImage(b,x,y,b.width/z,b.height/z);g.restore()}
 // An arc is the edge of another circle, so it is rounded twice: at the rim with the glass, and on its inner side along its own edge, as on the
-// Add coins page (Ofir 2026-12-26 04:31: "Both"). One picture of the part that shows, in the arc's own tones, made for its color
+// Add coins page. One picture of the part that shows, in the arc's own tones, made for its color
 function bank(g,col){if(flat||!k)return;const TOP=ARC.y-ARC.r,z=puck?1:g.getTransform().a,W=Math.ceil(N*z),H=Math.ceil((N-TOP)*z),key=['arc',W,col,k,puck,bow].join();let v=balls.get(key);
  if(!v){v=document.createElement('canvas');v.width=W;v.height=H;const q=v.getContext('2d'),I=q.createImageData(W,H),D=I.data,c=hex(col),T=[tone(c,-1),tone(c,1)],R=ramp(edge(bow,DOME.glass),Math.round(2*ARC.r*z));
   for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){const m=curve(((x+.5)/z-ARC.x)/ARC.r,(TOP+(y+.5)/z-ARC.y)/ARC.r,R)*DOME.strengths[k],a=Math.abs(m),t=T[m>0?1:0],d=(BAYER[y&7][x&7]+.5)/64;if(!m&&!puck)continue;

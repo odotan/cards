@@ -1,5 +1,4 @@
-/* circle-slider.js: a slider, one part for every page that has one (Ofir 2026-12-28 05:14: "instead of small, medium, and large, let's make it a slider... let's also try vertical sliders and horizontal
-   sliders... give me a screen that allows me to have n number of vertical sliders or n number of horizontal sliders... 4 sliders across the 4 sides of the screen").
+/* circle-slider.js: a slider, one part for every page that has one.
    CIRCLE_SLIDER(api) answers { page(l) }: l() gives the page's sliders, and page has paint and grab for js/circle.js. A slider is
      { x, y, len, up, get, set, label, text, side }: its middle and its length in radii, up: it stands (more is up); get and set go from 0 to 1; label its name, text(v) what it says it is at;
      side: it lies along an edge, so its words are on its inner side.
@@ -33,7 +32,7 @@ window.CIRCLE_SLIDER = api => {
     },
     tick: () => { if (held) api.awake(); }, leave: () => { held = null; } });
 
-  /* Extras > Sliders: to try how they feel in the hand (05:14: "you have to get used to what you can do with a tiny circular screen and what feels right in your fingers"). The one at the top says how many,
+  /* Extras > Sliders: to try how they feel in the hand. The one at the top says how many,
      a tap on the words under it goes on to the next way they stand */
   const T = window.SHARED_MENU.screens.sliders.words, TRY = S.try, KINDS = ['up', 'across', 'sides'], at = { kind: 0, n: 3, v: [.5, .3, .7, .4, .6, .5] };
   function tried() {

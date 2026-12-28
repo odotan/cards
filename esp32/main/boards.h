@@ -1,6 +1,5 @@
 /*
- * boards.h - the boards this software runs on, and which one it finds itself on (Ofir 2026-12-26 17:41: "make the existing firmware auto
- * detect the properties of the device that it's running on and like operate it accordingly").
+ * boards.h - the boards this software runs on, and which one it finds itself on.
  *
  * One source, one file for each family of chips: ESP32-S3 (the big Jonemo) and ESP32-C3 (the small one). boards.c holds the table and is the
  * only place that looks at the hardware to tell the boards apart. Everything above it asks here, never for a board by its name:
