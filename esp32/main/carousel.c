@@ -219,3 +219,21 @@ void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stri
 #endif
 int carousel_at(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->at; }
 void carousel_line(lv_obj_t *o, char *b, size_t size) { wheel *q = lv_obj_get_user_data(o); line_of(q->c.lines, q->at, b, size); }
+
+/* ---------- whole pages, one at a time ---------- */
+static float leaf_end(const leaf_t *q, int s) { const float p = q->base + s; return p < q->lo || p > q->hi ? q->base : p; }
+static float leaf_soft(float d) { return STY_LEAF_GIVE * (1 - expf(-d / STY_LEAF_GIVE / 2)); }
+void leaf_grab(leaf_t *q, float i, uint32_t ms) { if (!q->on) q->at = q->goal = i; q->from = q->at; q->base = q->goal; q->by = q->v = 0; q->on = q->held = true; q->n = 1; q->h[0][0] = ms; q->h[0][1] = 0; }
+void leaf_drag(leaf_t *q, float by, uint32_t ms) {
+    const float lo = leaf_end(q, -1), hi = leaf_end(q, 1), p = q->from + by; q->by = by; if (q->n == 8) { memmove(q->h, q->h + 1, 7 * sizeof q->h[0]); q->n--; } q->h[q->n][0] = ms; q->h[q->n++][1] = by;
+    while (q->n > 2 && ms - q->h[0][0] > 90) { memmove(q->h, q->h + 1, (q->n - 1) * sizeof q->h[0]); q->n--; } q->at = p > hi ? hi + leaf_soft(p - hi) : p < lo ? lo - leaf_soft(lo - p) : p;
+}
+void leaf_let_go(leaf_t *q, bool lost, uint32_t ms) {
+    if (!q->held) return; q->held = false; const float *l = q->h[q->n - 1], o = q->at - q->base; const float v = lost || ms - l[0] > 80 ? 0 : (l[1] - q->h[0][1]) / LV_MAX(.016f, (l[0] - q->h[0][0]) / 1000); int s = fabsf(o) > STY_LEAF_TURN_AT && o * q->by > 0 ? (o > 0 ? 1 : -1) : 0;
+    if (fabsf(v) > STY_LEAF_FLICK) s = v * o >= 0 || v * q->by > 0 ? (v > 0 ? 1 : -1) : 0; if (lost) s = 0; q->goal = s ? leaf_end(q, s) : q->base; const float way = q->goal - q->at, most = STY_LEAF_SPRING * fabsf(way); q->v = v * way > 0 ? LV_CLAMP(-most, v, most) : 0;
+}
+bool leaf_step(leaf_t *q, float dt) {
+    if (!q->on || q->held) return false; const float w = STY_LEAF_SPRING, d = q->at - q->goal, c = q->v + w * d, e = expf(-w * dt); q->at = q->goal + (d + c * dt) * e; q->v = (q->v - w * c * dt) * e;
+    if (fabsf(q->at - q->goal) > .002f || fabsf(q->v) > .05f) return false; q->at = q->goal; leaf_stop(q); return true;
+}
+void leaf_stop(leaf_t *q) { q->on = q->held = false; q->v = 0; }

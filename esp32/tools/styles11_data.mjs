@@ -41,10 +41,10 @@ o.push(`#define STY_MARBLE_MAX_R ${px(S.marble.max_r, 'marble.max_r')}`);
   const names = Q.names.split(' '); if (names.some(n => !/^[A-Z][a-z]{1,6}$/.test(n))) throw new Error('swap.names'); list('NAMES', names, n => JSON.stringify(n)); int('NAMES_N', names.length); }
 { const Q = S.globe, put = (q, up) => { for (const [k, v] of Object.entries(q)) if (typeof v === 'object') put(v, up + k.toUpperCase() + '_'); else if (k !== 'note') o.push(`#define ${up}${k.toUpperCase()} ${num(v, 'globe.' + k).toFixed(4)}f`); }; put(Q, 'STY_GLOBE_'); }   /* the color globe: main/globe.c */
 const C = S.addresses;    /* an address straight on its coin's colour */
-for (const k of ['coins_y', 'numbers_y', 'code_top', 'code_bottom', 'page', 'page_down']) o.push(`#define STY_ADR_${k.toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
+for (const k of ['coins_y', 'numbers_y', 'code_top', 'code_bottom', 'page', 'page_down_plain']) o.push(`#define STY_ADR_${k.replace('_plain', '').toUpperCase()} ${Math.round(num(C[k], 'addresses.' + k) * 180)}   /* ${C[k]} of the circle's radius */`);
 for (const [k, v] of [['KEY_X', 1 + C.marbles.key[0]], ['KEY_Y', 1 + C.marbles.key[1]], ['MARBLE_R', C.marbles.r]]) o.push(`#define STY_ADR_${k} ${Math.round(num(v, 'addresses.marbles') * 180)}`);   // on the puck only the private key's
-o.push(`#define STY_ADR_TURN_AT ${num(C.turn_at, 'addresses.turn_at').toFixed(2)}f`);
-o.push(`#define STY_ADR_SETTLE_MS ${num(C.settle_ms, 'addresses.settle_ms')}`);
+o.push(`#define STY_ADR_PAGE_GAP ${Math.round(num(C.page_gap, 'addresses.page_gap') * 180)}`, `#define STY_ADR_BAND { ${C.band.map(v => Math.round(180 + 180 * num(v, 'addresses.band'))).join(', ')} }   /* in the glass's own rows */`);
+{ const Q = S.leaf; o.push(`#define STY_LEAF_START ${Math.round(num(Q.start, 'leaf.start') * 180 / 195) + 1}   /* the touch chip's own trembling is one more */`); for (const k of ['flick', 'turn_at', 'spring', 'give']) o.push(`#define STY_LEAF_${k.toUpperCase()} ${num(Q[k], 'leaf.' + k).toFixed(3)}f`); }
 const CC = S.coin_colours, HX = c => { if (!/^#[0-9A-Fa-f]{6}$/.test(c)) throw new Error('not a colour: ' + c); return '0x' + c.slice(1).toUpperCase(); }, ids = Object.keys(CC).filter(q => q !== 'note');
 o.push(`#define STY_COIN_FILLS { ${ids.map(q => HX(CC[q].fill)).join(', ')} }   /* ${ids.join(' ')} */`);
 o.push(`#define STY_COIN_INKS { ${ids.map(q => HX(CC[q].ink)).join(', ')} }`);

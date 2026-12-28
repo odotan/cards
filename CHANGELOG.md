@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.504 (2026-12-28)
+
+- **Swiping between addresses follows the finger.** The next code stands right beside the one in front and is seen from the first bit of a swipe on, from either side and from above and below. Before, both faded on the way, and the next one was invisible until the finger had come a third of the way. Let go, the page goes on from where it is at the finger's own speed and comes to rest; a short quick flick shows the next one coming in all the way, several quick ones each count, and one let go too early glides back. The same between two coins at the top. The directions are as they were (shared/styles.js leaf, js/carousel.js, esp32/main/carousel.c).
+- On Jonemo the two addresses on either side are drawn ahead, and only the part of the glass that moves is sent.
+- Slow swipes, quick flicks and swipes let go early are now part of the checks before each release, in the web app and on Jonemo.
+
 ## v1.1.503 (2026-12-28)
 
 - **Fixed: Create avatar slowed Jonemo down and could restart it.** With every new person or new hair, his hair, scarf, cape and skirt are hung sixty times over in one picture, and each round made hundreds of small lists: several megabytes at once, more than the device had free. The same rounds now make none, and he moves exactly as before (js/avatar-body.js). Drawing his body makes far fewer too, so every picture takes less than half the memory it did (js/avatar-draw.js).

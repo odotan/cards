@@ -59,11 +59,12 @@ window.CIRCLE_WALLET = function (api) {
   /* ---------- an open coin: its code and its address straight on its colour, the coins on a carousel at the top, its addresses on one at the bottom ----------
 . A finger anywhere else moves the address up and down. Each coin keeps the address it was left on. */
   const now = { coin: 'btc', get i() { return left[this.coin] || 0; }, set i(v) { left[this.coin] = v; } }, left = {};   // the address in front; left: where each coin was left
-  const car = { dy: 0, across: false, held: false, go: null, sheets: new Map(), fine: null, said: '' };   // dy: how far it is moved, in addresses, up and down or, across, sideways
+  const car = { across: false, sheets: new Map(), fine: null, said: '' };   // across: the addresses are being turned sideways, not up and down
   const shown = () => {                                    // the coins under Addresses, in the coin list's order; a bit each, as on the puck
     const all = coins(); if (A() && A().kind() === 'watch') return all; const bits = api.getSet('coins') | 0; return all.filter((c, i) => bits >> i & 1);
   };
   const keep = list => api.putSet('coins', coins().reduce((b, c, i) => b | (list.some(q => q.id === c.id) ? 1 << i : 0), 0));
+  const page = api.carousel.leaf(i => i >= 0 && i < many());   // the address under a finger
   const many = () => A() && A().kind() === 'key' ? 1 : 10000;   // a single pasted key has one address on each coin
   const there = d => now.i + d >= 0 && now.i + d < many(); // is there an address d further on?
   const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => (CC[id] || CC.btc).address, pairNow = () => pairFor(now.coin);
@@ -86,56 +87,69 @@ window.CIRCLE_WALLET = function (api) {
       if (logo) drawIcon(g, A().icon(id), (-w / 2 + logo / 2) * f, y, logo * f, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, (-w / 2 + (logo ? logo + gap : 0)) * f, y); };
     if (head) text('#' + (i + 1), C.head_y * q, C.head_px * q, C.logo * q); else if (words) text(words, C.amount_y * q, C.amount_px * q, 0);
     const top = C.code_top * q, box = C.code_bottom * q - top, code = window.CODES.make(a, 'M'), c = Math.max(1, Math.floor(box / code.n + 1e-6)); window.CODES.squares(g, code, Math.round(-code.n * c / 2), Math.round(top + (box - code.n * c) / 2), c);
-    const room = [0, 1].map(l => 2 * q * Math.min(half - .02, Math.sqrt(1 - (C_Y(l) + .05) ** 2) - AD.code_edge)); AA.draw(g, AA.fit(a, AD.rows_code, AD.code_px * q, room), 0, C_Y(0) * q, AD.code_gap * q, ink);
-    const made = { cv, key, px: u, m, y0 }; if (own && own !== api.dpr()) car.fine = made; else car.sheets.set(key, made); return made;   // one drawn for a zoomed view is enough
+    const room = [0, 1].map(l => 2 * q * Math.min(half - .02, Math.sqrt(1 - (C_Y(l) + .05) ** 2) - AD.code_edge)); const written = AA.fit(a, AD.rows_code, AD.code_px * q, room); AA.draw(g, written, 0, C_Y(0) * q, AD.code_gap * q, ink);
+    const made = { cv, key, px: u, m, y0, half: written.wide * written.px / 2 / q }; if (own && own !== api.dpr()) car.fine = made; else car.sheets.set(key, made); return made;   // one drawn for a zoomed view is enough
   }
   const C_Y = l => AD.code_y + l * AD.code_gap;
-  function put(x, s, cx, cy, R, dx, dy) {                  // moved by a finger or at rest, it stands on whole pixels; only in a zoom it is in between. dx, dy: how far from its place, in pages
-    const far = Math.max(0, 1 - 1.5 * Math.hypot(dx, dy)); if (!far) return; x.save(); x.globalAlpha *= far;
-    const m = x.getTransform(), f = m.a / s.px, l = cx - s.m / s.px + dx * C.page * R, t = cy + s.y0 / s.px + dy * C.page_down * R; if (f !== 1) x.drawImage(s.cv, l, t, s.cv.width / s.px, s.cv.height / s.px);
-    else { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(s.cv, Math.round(m.e + l * m.a), Math.round(m.f + t * m.a)); } x.restore();
+  /* Moved by a finger or at rest, it stands on whole pixels; only in a zoom it is in between. code, letters: how far each is to the side, down: how far it is up or down, all in radii */
+  function put(x, s, cx, cy, R, code, letters, down) {
+    if (Math.min(Math.abs(code), Math.abs(letters)) > 1.9) return; x.save(); const a0 = x.globalAlpha, m = x.getTransform(), whole = m.a === s.px, u = s.px, q = R * u, h = s.cv.height, t = cy + s.y0 / u + down * R; if (whole) x.setTransform(1, 0, 0, 1, 0, 0);
+    const rows = (side, from, to, much) => {               // the sheet's own rows, from up to to
+      from = Math.max(0, Math.round(from)); to = Math.min(h, Math.round(to)); if (from >= to || much <= 0) return; const l = cx - s.m / u + side * R; x.globalAlpha = a0 * Math.min(1, much);
+      if (whole) x.drawImage(s.cv, 0, from, s.cv.width, to - from, Math.round(m.e + l * m.a), Math.round(m.f + t * m.a) + from, s.cv.width, to - from); else x.drawImage(s.cv, 0, from, s.cv.width, to - from, l, t + from / u, s.cv.width / u, (to - from) / u);
+    };
+    const row = y => (y - down) * q - s.y0;                // the sheet's row that is at y now
+    if (!down) { const cut = row(C.code_top - .015); rows(letters, 0, cut, 1); rows(code, cut, h, 1); }
+    else {
+      const [a, b, c, d] = C.band, N = 6, part = (u, v, t) => u + (v - u) * t; for (let i = 0; i < N; i++) { rows(0, row(part(a, b, i / N)), row(part(a, b, (i + 1) / N)), (i + .5) / N); rows(0, row(part(c, d, i / N)), row(part(c, d, (i + 1) / N)), 1 - (i + .5) / N); } rows(0, row(b), row(c), 1);
+    }
+    x.restore();
   }
-  function land() { const g = car.go; car.go = null; if (g && g.to) now.i -= g.to; car.dy = 0; nums.lean(0); }
+  const down = () => seen(now.coin, now.i) ? C.page_down : C.page_down_plain;   // from one to the next, up and down: nearer with nothing over it
+  function two(x, a, b, t, cx, cy, R, across) {            // from a to b, t of the way
+    if (!across) { put(x, a, cx, cy, R, 0, 0, -t * down()); if (b) put(x, b, cx, cy, R, 0, 0, (1 - t) * down()); return; }
+    const far = Math.max(C.page, a.half + (b ? b.half : a.half) + C.page_gap); put(x, a, cx, cy, R, -t * C.page, -t * far, 0); if (b) put(x, b, cx, cy, R, (1 - t) * C.page, (1 - t) * far, 0);
+  }
   const sayNow = () => coinOf(now.coin).name + ' address ' + (now.i + 1) + ': ' + addr(now);
-  const letGo = to => { car.go = { from: car.dy, to, t: performance.now() }; };
-  function turnTo(to) { if (car.go) land(); car.across = false; if (there(-to)) letGo(to); }   // 1: the one before, -1: the next
+  const turnTo = s => { if (!page.on) car.across = false; page.go(now.i, s); };   // 1: the next address, -1: the one before
   function paintAddress(x, cx, cy, R) {
     if (!A().kind()) return;                               // the wallet is still being worked out: its address shows when it is there
-    if (car.go) { const g = car.go, t = Math.min(1, (performance.now() - g.t) / C.settle_ms); car.dy = g.from + (g.to - g.from) * (1 - Math.pow(1 - t, 3)); if (t >= 1) land(); }
-    const lean = car.go || car.held; if (lean) nums.lean(car.dy); const q = between(), side = !lean && nums.turns() ? nums.at() - now.i : 0, still = !lean && !q.t && !side && !tops.turns() && !nums.turns();
+    if (page.on) { const over = page.step(Math.min(.05, api.dt())); nums.roll(page.at, over); }
+    const q = between(), at = page.on ? page.at : nums.turns() ? nums.at() : now.i, k0 = Math.floor(at + .001), t = Math.max(0, at - k0), across = !page.on || car.across, still = !page.on && !q.t && !tops.turns() && !nums.turns();
     const id = [A().id(), now.coin, now.i].join(); if (still && id !== car.said) { car.said = id; api.said(sayNow()); }   // for a screen reader: the address in front, once
     x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); const own = api.still() && still && x.getTransform().a;
     if (q.t) {   // from one coin to the next: the colour of the page goes over into the other's
       const other = q.a === now.coin ? q.b : q.a, much = q.a === now.coin ? q.t : 1 - q.t; x.save(); x.globalAlpha *= much; api.ground(cx, cy, R, pairFor(other)[0]); x.restore();
-      put(x, sheet(q.a, left[q.a] || 0, R), cx, cy, R, -q.t, 0); put(x, sheet(q.b, left[q.b] || 0, R), cx, cy, R, 1 - q.t, 0);
+      two(x, sheet(q.a, left[q.a] || 0, R, seen(q.a, left[q.a] || 0)), sheet(q.b, left[q.b] || 0, R, seen(q.b, left[q.b] || 0)), q.t, cx, cy, R, true);
     } else {
-      const d = side || -car.dy, other = d < 0 ? -1 : 1, go = v => side || car.across ? [v, 0] : [0, v]; put(x, sheet(now.coin, now.i, R, flash.t > performance.now() ? flash.text : money(still), own), cx, cy, R, ...go(-d)); if (Math.abs(d) > .002 && there(other)) put(x, sheet(now.coin, now.i + other, R), cx, cy, R, ...go(other - d));
+      const front = money(still), one = i => i < 0 || i >= many() ? null : sheet(now.coin, i, R, i !== now.i ? seen(now.coin, i) : flash.t > performance.now() ? flash.text : front, i === now.i && own), a = one(k0), b = t > .002 ? one(k0 + 1) : null;
+      if (a) two(x, a, b, t, cx, cy, R, across); else if (b) two(x, b, null, t - 1, cx, cy, R, across);   // before the first there is nothing
     }
     tops.draw(x, cx, cy + C.coins_y * R); const g = api.arcBig(), z = 1 - (1 - C.held.numbers_size) * g; x.translate(cx, cy + (C.numbers_y + (C.held.numbers_y - C.numbers_y) * g) * R); x.scale(z, z); nums.draw(x, 0, 0); x.restore();   // under a finger the arc is taller, and the numbers make room for it
   }
-  const turnsBoth = R => { const by = o => { const q = o.wheel(R); return q && { ...q, to: (a, done) => { if (car.go) land(); q.to(a, done); } }; }; return { x: by(nums), y: by(tops) }; };   // the pad in the bottom arc: sideways the addresses, up and down the coins
+  const turnsBoth = R => { const by = o => { const q = o.wheel(R); return q && { ...q, to: (a, done) => { page.stop(); q.to(a, done); } }; }; return { x: by(nums), y: by(tops) }; };   // the pad in the bottom arc: sideways the addresses, up and down the coins
   function grabAddress(wx, wy) {                           // a finger on a carousel turns that one; anywhere else over the arc it moves the addresses with it, up and down or left and right
-    const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null; if (car.go) land();
-    for (const [q, y] of [[tops, C.coins_y], [nums, C.numbers_y]]) if (q.near(wx - cx, wy - cy - y * R)) { const g = q.grab(wx - cx, wy - cy - y * R); return { move: (a, b) => g.move(a - cx, b - cy - y * R), up: (a, b, lost) => g.up(lost) }; }
-    const h = [[performance.now(), wy]]; let y0 = wy, x0 = wx;
+    const { cx, cy, R } = api.circle(); if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null;
+    for (const [q, y] of [[tops, C.coins_y], [nums, C.numbers_y]]) if (q.near(wx - cx, wy - cy - y * R)) { if (page.on) { page.stop(); nums.roll(now.i, true); } const g = q.grab(wx - cx, wy - cy - y * R); return { move: (a, b) => g.move(a - cx, b - cy - y * R), up: (a, b, lost) => g.up(lost) }; }
+    let told = false; const goes = page.on; if (goes) page.grab(now.i);   // one that still moves stops under the finger, and goes on the way it went
     return {
       move(a, b) {
-        const n = performance.now(); if (!car.held) { const X = Math.abs(a - x0), Y = Math.abs(b - y0); if (Math.max(X, Y) < 9) return; car.held = true; car.across = X > Y; h.length = 0; y0 = b; x0 = a; } h.push([n, car.across ? a : b]); while (h.length > 2 && n - h[0][0] > 90) h.shift();
-        const t = car.across ? (a - x0) / (C.page * R) : (b - y0) / (C.page_down * R); car.dy = Math.max(-1, Math.min(1, there(t < 0 ? 1 : -1) ? t : t * .2));
+        const X = Math.abs(a - wx), Y = Math.abs(b - wy); if (!told) { if (Math.max(X, Y) < ST.leaf.start * k()) return; told = true; if (!goes) { car.across = X > Y; page.grab(now.i); } }
+        page.drag(car.across ? (wx - a) / (C.page * R) : (wy - b) / (down() * R));
       },
-      up(a, b, lost) {
-        if (!car.held) return;
-        car.held = false; const s = car.dy < 0 ? -1 : 1, n = performance.now(), v = ((car.across ? a : b) - h[0][1]) / Math.max(16, n - h[0][0]) * s / k(); letGo(!lost && there(-s) && (Math.abs(car.dy) > C.turn_at || (v > .3 && Math.abs(car.dy) > .02)) ? s : 0);
-      },
+      up(a, b, lost) { page.letGo(lost); },
     };
   }
   addEventListener('keydown', e => {                       // with a keyboard, the arrow keys
-    if (api.screen() !== 'address' || !api.up()) return; const to = { ArrowUp: 1, ArrowDown: -1 }[e.key], side = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (to) { e.preventDefault(); turnTo(to); } if (side) { e.preventDefault(); tops.turn(side); }
+    if (api.screen() !== 'address' || !api.up()) return; const to = { ArrowUp: -1, ArrowDown: 1 }[e.key], side = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (to) { e.preventDefault(); turnTo(to); } if (side) { e.preventDefault(); tops.turn(side); }
   });
 
   /* ---------- what is on the address: looked up only for the one in front, once it has stood still a moment ---------- */
   const flash = { text: '', t: 0 }, asked = {}; let still = '', since = 0;
   const say = text => { flash.text = text; flash.t = performance.now() + 1400; api.said(text); };
+  function seen(coin, i) {                                 // what is known of one that isn't in front
+    const B = UI().balances; if (!B || !B.can(coin)) return ''; const v = B.seen(addr({ coin, i })); return v ? B.text(coin, v) + (v.live ? '' : ', last seen') : navigator.onLine === false ? 'Offline' : 'Checking\u2026';
+  }
   function money(rest) {                                   // rest: nothing is being turned
     const B = UI().balances; if (!B || !B.can(now.coin)) return '';
     const a = addr(now), n = performance.now(); if (still !== a) { still = a; since = n; }
@@ -272,7 +286,7 @@ window.CIRCLE_WALLET = function (api) {
     // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
     addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? 'ADDRESSES' : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, ['Tap More coins', 'to add some'], 0, CO.words_px),
       hole: more ? { up: true, word: 'Drop to remove', take: id => keep(shown().filter(c => c.id !== id)) } : null,
-      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; car.dy = 0; car.go = null; tops.still(); nums.still(); } })).concat(more ? [{ label: 'More coins', r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },
+      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); tops.still(); nums.still(); } })).concat(more ? [{ label: 'More coins', r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },
     addcoins: () => ({ map: true, title: '', hole: { up: false, word: 'Drop to add', take: id => keep(shown().concat(coins().filter(c => c.id === id))) },
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, ['Tap a coin to add it'], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, ['You\u2019ve added', 'all the coins'], 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },

@@ -75,5 +75,25 @@ window.CAROUSEL = function (api) {
       wheel: R => { const n = spec.n(), each = finger() / R; return n > 1 ? { at: (spec.at() - off) * each, lo: spec.loop ? -Infinity : 0, hi: spec.loop ? Infinity : (n - 1) * each, each, round: spec.loop ? n * each : 0, to: (a, done) => this_.roll(a / each, done) } : null; },   // what the wheel in the arc turns (js/circle-roll.js)
       lean: d => { v = 0; off = d; held = d !== 0; }, turns: () => held || !!v || Math.abs(off) > .002, still: () => { off = v = 0; held = false; } }; return this_;
   }
-  return { make, size, ink, radius };
+  /* Whole pages turned one at a time by a finger anywhere on them (shared/styles.js leaf); the puck has the same in main/carousel.c. there(i): is there a page i. at: where it stands, between two pages as well;
+     on: it is moving or held; goal: the page it comes to rest on */
+  function leaf(there) {
+    const L = window.SHARED_STYLES.leaf, q = { on: false, held: false, at: 0, goal: 0, v: 0 }; let from = 0, base = 0, by = 0, h = [];
+    const end = s => there(base + s) ? base + s : base, soft = d => L.give * (1 - Math.exp(-d / L.give / 2));
+    q.grab = i => { if (!q.on) q.at = q.goal = i; from = q.at; base = q.goal; by = q.v = 0; q.on = q.held = true; h = [[performance.now(), 0]]; };
+    q.drag = d => {                                        // d: how far the finger has gone since, in pages, on to the next being more
+      const n = performance.now(), lo = end(-1), hi = end(1), p = from + d; by = d; h.push([n, d]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); q.at = p > hi ? hi + soft(p - hi) : p < lo ? lo - soft(lo - p) : p;
+    };
+    q.letGo = lost => {
+      if (!q.held) return; q.held = false; const n = performance.now(), l = h[h.length - 1], o = q.at - base; let v = lost || n - l[0] > 80 ? 0 : (l[1] - h[0][1]) / Math.max(.016, (l[0] - h[0][0]) / 1000), s = Math.abs(o) > L.turn_at && o * by > 0 ? Math.sign(o) : 0;
+      if (Math.abs(v) > L.flick) s = v * o >= 0 || v * by > 0 ? Math.sign(v) : 0; if (lost) s = 0; q.goal = s ? end(s) : base; const way = q.goal - q.at, most = L.spring * Math.abs(way); q.v = v * way > 0 ? Math.max(-most, Math.min(most, v)) : 0;
+    };
+    q.go = (i, s) => { if (!q.on) q.at = q.goal = i; base = q.goal; q.goal = end(s); q.v = 0; q.on = true; q.held = false; };   // one step that way, with no finger
+    q.step = dt => {                                       // true: it has just come to rest
+      if (!q.on || q.held) return false; const w = L.spring, d = q.at - q.goal, c = q.v + w * d, e = Math.exp(-w * dt); q.at = q.goal + (d + c * dt) * e; q.v = (q.v - w * c * dt) * e;
+      if (Math.abs(q.at - q.goal) > .002 || Math.abs(q.v) > .05) return false; q.at = q.goal; q.v = 0; q.on = false; return true;
+    };
+    q.stop = () => { q.on = q.held = false; q.v = 0; }; return q;
+  }
+  return { make, leaf, size, ink, radius };
 };

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d16422016d1be944526303a251b6350bce90420e73d594718bcfbe738011aa9a */
+/* SHA-256 of shared/styles.js: 6867b2d9782e37e3223d945d3f0a734b9dd2030c658812849bdbc43415a663e6 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -187,13 +187,18 @@
 #define STY_ADR_NUMBERS_Y 92   /* 0.51 of the circle's radius */
 #define STY_ADR_CODE_TOP -73   /* -0.405 of the circle's radius */
 #define STY_ADR_CODE_BOTTOM 73   /* 0.405 of the circle's radius */
-#define STY_ADR_PAGE 270   /* 1.5 of the circle's radius */
-#define STY_ADR_PAGE_DOWN 207   /* 1.15 of the circle's radius */
+#define STY_ADR_PAGE 256   /* 1.42 of the circle's radius */
+#define STY_ADR_PAGE_DOWN 193   /* 1.07 of the circle's radius */
 #define STY_ADR_KEY_X 310
 #define STY_ADR_KEY_Y 238
 #define STY_ADR_MARBLE_R 19
-#define STY_ADR_TURN_AT 0.20f
-#define STY_ADR_SETTLE_MS 220
+#define STY_ADR_PAGE_GAP 18
+#define STY_ADR_BAND { 43, 50, 256, 263 }   /* in the glass's own rows */
+#define STY_LEAF_START 5   /* the touch chip's own trembling is one more */
+#define STY_LEAF_FLICK 1.000f
+#define STY_LEAF_TURN_AT 0.330f
+#define STY_LEAF_SPRING 12.000f
+#define STY_LEAF_GIVE 0.250f
 #define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
 #define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
 #define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */

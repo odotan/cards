@@ -24,6 +24,13 @@ void carousel_roll(lv_obj_t *o, float at, bool done);        /* turned by the wh
 float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finger(lv_obj_t *o); bool carousel_loops(lv_obj_t *o);   /* where it stands; how many items; how far a finger goes from one to the next, pixels */
 void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
 bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
+/* Whole pages turned one at a time by a finger anywhere on them: how it moves, the same as js/carousel.js leaf (shared/styles.js leaf). lo, hi: the first page and the last */
+typedef struct { bool on, held; float at, goal, v; int lo, hi; float from, base, by, h[8][2]; int n; } leaf_t;   /* on: it is moving or held; at: where it stands, between two pages as well; goal: the page it comes to rest on */
+void leaf_grab(leaf_t *q, float i, uint32_t ms);             /* i: the page in front, when nothing moves; else it is taken where it is */
+void leaf_drag(leaf_t *q, float by, uint32_t ms);            /* by: how far the finger has gone since, in pages, on to the next being more */
+void leaf_let_go(leaf_t *q, bool lost, uint32_t ms);
+bool leaf_step(leaf_t *q, float dt);                         /* true: it has just come to rest */
+void leaf_stop(leaf_t *q);
 int carousel_at(lv_obj_t *o);
 void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* its rows over a picture that LVGL doesn't draw, on the big Jonemo: only reads it */
 void carousel_line(lv_obj_t *o, char *b, size_t size);       /* the line in front */

@@ -132,6 +132,10 @@ window.SHARED_STYLES = {
   "r": 0.42, "peek": 0.3, "small": 0.24, "y": -0.02, "low": 0.46,
   "note": "A circle that peeks in at the left or right edge beside a page's own things: Next, Use or Add on the right; on the left the way out, only where the bottom arc is something else (Don't sign). r its radius, peek how far in it shows, small beside a code that fills the glass, y its middle, or low beside a column of words, as parts of the circle's radius. The bottom arc is never split in two"
  },
+ "leaf": {
+  "start": 4, "flick": 1, "turn_at": 0.33, "spring": 12, "give": 0.25,
+  "note": "Whole pages turned one at a time by a finger anywhere on them: an open address, the pages to read. The page is under the finger from the first touch on (start: pixels, of a circle 390 wide, until it is told which way), and when it lets go the page goes on from where it is, at the finger's own speed, and comes to rest: spring, a second's part. It goes on to the next after turn_at of the way, or with a finger faster than flick, in pages a second; else back. Past the last one it gives, give of a page at most. A finger that comes while it still moves takes it where it is, and each quick swipe counts"
+ },
  "address": {
   "rows": 3, "rows_code": 2, "room": 1.3333, "px": 0.1333, "line": 0.93, "code_y": -0.562, "code_gap": 0.084, "code_edge": 0.055, "code_px": 0.0778,
   "note": "An address, wherever one stands: every letter, in the letters that are right for its coin, cut into rows that come out most alike and then evened out to the same length, with no gaps in it. rows on a page of its own things, rows_code under its code. room: the longest a row may be; px: the largest letters, code_px under a code; all parts of the circle's radius. line: from row to row, of the font's own line height. code_y, code_gap: the first row beside a code, since 1.1.450 over it, and from one to the next; code_edge: the least room to the rim there"
@@ -149,12 +153,10 @@ window.SHARED_STYLES = {
   "text_y": 0.17,
   "line3": 0.1056,
   "line4": 0.0889,
-  "page": 1.5,
-  "page_down": 1.15,
-  "turn_at": 0.2,
-  "settle_ms": 220,
+  "page": 1.42, "page_gap": 0.1,
+  "page_down": 1.17, "page_down_plain": 1.07, "band": [-0.76, -0.72, 0.42, 0.46],
   "marbles": { "r": 0.105, "send": [-0.72, 0.32], "copy": [-0.56, 0.52], "share": [0.56, 0.52], "key": [0.72, 0.32] },
-  "note": "An open coin: its code and its whole address straight on the coin's own colour, with nothing round them, the coins on a carousel at the top and its addresses on one at the bottom. Lengths are parts of the circle's radius, from its middle. coins_y, numbers_y: the middles of the two. The code fills code_top to code_bottom, in squares of whole pixels, and is in the center of the circle; its address stands over it (address code_y), and over that what is on it. page: how far apart two coins, or two addresses turned sideways, are; page_down: two addresses moved up and down by a finger anywhere else; turn_at of the way, or a quick flick, goes on to the next. Between two coins the colours mix by how far it has turned. Each coin keeps the address it was left on. marbles: the places of its round buttons, two on each side of the code, and their radius r (previews/qr-screen-versions.png); the puck, offline, has only key. head_y, logo, amount_y: what is on it, where that is known"
+  "note": "An open coin: its code and its whole address straight on the coin's own colour, with nothing round them, the coins on a carousel at the top and its addresses on one at the bottom. Lengths are parts of the circle's radius, from its middle. coins_y, numbers_y: the middles of the two. The code fills code_top to code_bottom, in squares of whole pixels, and is in the center of the circle; its address stands over it (address code_y), and over that what is on it. page: how far apart the codes of two coins, or of two addresses turned sideways, are: as near as the next one can stand without being seen at rest, so that it is there from the first bit of a swipe on, and never fades; their letters are wider, so they keep at least page_gap between them. page_down: two addresses moved up and down by a finger anywhere else, page_down_plain where nothing stands over them, as on the puck, which show only in band, between the two carousels, with soft ends: nothing above the first, all of it from the second to the third, nothing below the last. How they follow a finger is leaf. Between two coins the colours mix by how far it has turned. Each coin keeps the address it was left on. marbles: the places of its round buttons, two on each side of the code, and their radius r (previews/qr-screen-versions.png); the puck, offline, has only key. head_y, logo, amount_y: what is on it, where that is known"
  },
  "coin_colours": {
   "btc": { "fill": "#F7931A", "ink": "#FFFFFF", "inverse": ["#FDE8DA", "#C17314"], "address": ["#D9730A", "#FFFFFF"],

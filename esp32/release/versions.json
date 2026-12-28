@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.504",
+   "board": "big",
+   "file": "jonemo-big-v1.1.504.bin",
+   "sha256": "41ce2ce428ecfda0a3841b59cb98a1720a498629d55d2bde369eba6390530eba",
+   "date": "2026-12-28",
+   "what": "Swiping between addresses follows the finger: the next code comes in beside it from the first touch"
+ },
+ {
    "version": "1.1.503",
    "board": "big",
    "file": "jonemo-big-v1.1.503.bin",
