@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.501 (2026-12-28)
+
+- **A real smile**: on Home it is his mouth, wide under his eyes, where it lay flat along the bottom edge before. The same curve, smaller, lies on the bottom arc of every other screen, a little lower than before. A tap on the smile itself opens Settings too, and he speaks with it as the guide; with his bow tie on it is small. One drawing for the web app and both devices (shared/styles.js home_smile).
+- **A swipe up is shown by a wide chevron** as wide as the smile, which goes up a little and back, in place of the ring that rose from it.
+- **Update screen on Jonemo**: it says "New update", "Version" with its number, and under it the one you have. The number was missing when the update started by itself: the page was made before the number was known, and never looked again. Under the percent stand how much is here and how long the rest takes, from a slow average: tens of seconds, from a minute on whole minutes. After the countdown it says "Restarting", with three dots that come one by one, while it checks the new version and starts again (esp32/main/ui.c, newer.c).
+
 ## v1.1.500 (2026-12-28)
 
 - **The web app has no lights and no brightness**: the phone has its own. A touch during the screensaver shows only how to wake him, "Swipe up to wake", and he goes on right above it. Nothing in the web app dims, and during the show the phone goes by its own time (js/circle-wake.js).

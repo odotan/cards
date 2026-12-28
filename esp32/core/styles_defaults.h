@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 5002ba6dc0ffe7fe7553a11da5cf42d3d1aec8e7e14cb5cac8a18513e178b160 */
+/* SHA-256 of shared/styles.js: b9824175114103a9c21e7375ab001a8a2b0a0e4f5c88a4d0ce299ff9199ad94f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -593,22 +593,29 @@
 #define STY_ASK_SWIPE 46.0000f
 #define STY_ASK_FLICK 0.4500f
 #define STY_ASK_LIFT 24.0000f
-/* Home's bottom arc: his smile, main/ui.c smi */
-#define STY_SMILE_R 0.8300f
-#define STY_SMILE_HALF 13.0000f
-#define STY_SMILE_LINE 0.0328f
-#define STY_SMILE_WIDER 3.5000f
-#define STY_SMILE_TALKS 3.0000f
-#define STY_SMILE_FOLLOW 0.1600f
-#define STY_SMILE_BELOW 0.3000f
+/* his smile, main/ui.c smi */
+#define STY_SMILE_Y 0.5200f
+#define STY_SMILE_W 0.2700f
+#define STY_SMILE_DEEP 0.1300f
+#define STY_SMILE_LINE 0.0340f
+#define STY_SMILE_ARC_Y 0.9400f
+#define STY_SMILE_ARC_W 0.1650f
+#define STY_SMILE_ARC_DEEP 0.0800f
+#define STY_SMILE_WIDER 0.1800f
+#define STY_SMILE_TALKS 0.1000f
+#define STY_SMILE_OPEN 0.0600f
+#define STY_SMILE_FOLLOW 0.4000f
+#define STY_SMILE_BELOW 0.6800f
 #define STY_SMILE_HOP 0.0500f
 #define STY_SMILE_HOP_S 0.2400f
 #define STY_SMILE_UNDER 1.0400f
+#define STY_SMILE_TAP 0.1400f
+#define STY_SMILE_DROP_S 0.6000f
+#define STY_SMILE_SWIPE_Y 0.7700f
+#define STY_SMILE_SWIPE_HIGH 0.1080f
+#define STY_SMILE_SWIPE_UP 0.0500f
+#define STY_SMILE_SWIPE_S 0.7500f
 #define STY_SMILE_TAKE { 9.0000f, 0.6200f }
-#define STY_SMILE_ON_ARC 0.8480f
-#define STY_SMILE_DROP_S 0.60f
-#define STY_SMILE_HINT { 0.3000f, 0.0520f, 0.0140f }
-#define STY_SMILE_HINT_S 1.50f
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f }, { 1150.0000f, 1550.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his smile */
 #define STY_FIRST_CIRCLES 1750

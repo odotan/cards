@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 0700a34162cb650f870c9343666bb1788d8e603b6f4af589af729e830edfff37 */
+/* SHA-256 of shared/menu.js: 9cd4c3ce56502b9294348e5e6db2917a7ce939633fc1275eb6b254acbc69b214 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -229,12 +229,19 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_NEWEST "the newest"
 #define MENU_UPD_UPDATED "New version updated"
 #define MENU_UPD_OFFER "New update"
+#define MENU_UPD_VERSION "Version"
 #define MENU_UPD_LOADING "Downloading"
 #define MENU_UPD_LOADED "Downloaded"
 #define MENU_UPD_INSTALLS "Installing in"
+#define MENU_UPD_RESTARTS "Restarting"
 #define MENU_UPD_OF "of"
 #define MENU_UPD_MB "MB"
 #define MENU_UPD_SPEED_KB "%d KB/s"
+#define MENU_UPD_TIME "estimating time remaining"
+#define MENU_UPD_TIME_LEFT "about %s remaining"
+#define MENU_UPD_MINUTE "minute"
+#define MENU_UPD_MINUTES "minutes"
+#define MENU_UPD_SECONDS "seconds"
 #define MENU_UPD_SOON "%s is almost ready"
 #define MENU_UPD_AGAIN "Jonemo looks again by himself in a minute"
 #define MENU_UPD_TAKE "Update"

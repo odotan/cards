@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.501",
+   "board": "big",
+   "file": "jonemo-big-v1.1.501.bin",
+   "sha256": "01a6370c40de3c86f524056130c15359423ca739bd2c65b91eaca04d15cb440d",
+   "date": "2026-12-28",
+   "what": "A real smile, a chevron for swipe up, and the update screen says which version, how long is left and that it restarts"
+ },
+ {
    "version": "1.1.500",
    "board": "big",
    "file": "jonemo-big-v1.1.500.bin",

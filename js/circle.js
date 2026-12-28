@@ -273,43 +273,49 @@
   }
   function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, y); x.globalAlpha = a0; }
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
-  /* Home's bottom arc is his smile (the round top of the arc under his eyes was a mouth turned down). So no arc lies there: only one short line along the circle, in the color of his eyes, and
-     Settings comes up from under it. A tap or a swipe up opens it, as before; under a finger it gets wider and goes along; as the guide he speaks with it, and it hops when he names it.
-     The numbers: shared/styles.js home_smile */
+  /* On Home his smile is his mouth, wide under his eyes, in their color. No arc lies there (its round top was a mouth turned down); Settings comes up from below. A tap on the smile or a swipe up from the bottom
+     opens it; under a finger it gets wider and goes along; as the guide he speaks with it, and it hops when he names it. The numbers: shared/styles.js home_smile */
   const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0, up: 0, uv: 0, high: false }, smiles = () => !!(cur && cur.eyes && onward());
-  const faceHere = () => { const h = HE.has(); return smiles() && h.mouth && !HE.wears().includes('tie') ? { ...h, mouth: false } : h; };   // on Home the smile is his mouth; with his bow tie on he keeps the one over it
-  /* When the app opens it is under his eyes, as a mouth is, and it drops to the bottom when he comes to speak of it (js/circle-first.js). smi.high: it belongs up there now; up: how far up it is */
+  const faceHere = () => { const h = HE.has(); return smiles() && h.mouth ? { ...h, mouth: false } : h; }, tied = () => HE.wears().includes('tie');   // on Home the smile is his mouth; with his bow tie on it is small, over that
+  /* When the app opens it is a small mouth, and it grows into the wide one when he comes to speak of it (js/circle-first.js). smi.high: it is small now; up: how far it is that */
   function smileHigh(raw) {
     if (!smi.high) return; if (first) return; const S = GD.says, off = ['off', 'idle'].includes(GD.phase); smi.wait = off ? (smi.wait || 0) + raw : 0;
     if (stack.length > 1 || play || GD.phase === 'down' || /\.settings$/.test(S || '') || smi.wait > (getSet('guide') === 1 && gd.id === null ? 1.2 : SMI.drop_s)) { smi.high = false; smi.wait = 0; }
   }
-  /* Under a finger, and when it is tapped, his smile opens into the bottom arc itself: its ends go out along the circle, its lower side down to the edge, its upper side up to the arc's round top. o: 0 the smile, 1 the arc */
-  function smilePath(o, cx, cy, R) {
-    const e = MAP.soft(Math.max(0, Math.min(1, o))), S = SMI, A = ST.bottom_arc, rad = Math.PI / 180, Yc = A.top + A.r, end = Math.acos((1 + Yc * Yc - A.r * A.r) / (2 * Yc)), n = 24, w = S.line / 2, P = [];
-    const half = MAP.lerp((S.half + S.wider * smi.m) * rad, end, e), at = (u, top) => { const a = u * half, s = Math.sin(a), c = Math.cos(a), low = MAP.lerp(S.r + w, 1.01, e); if (!top) return [s * low, c * low]; const X = Math.sin(u * end), Y = Yc - Math.sqrt(A.r * A.r - X * X), h = S.r - w; return [MAP.lerp(s * h, X, e), MAP.lerp(c * h, Y, e)]; };
-    for (let i = 0; i <= n; i++) P.push(at(-1 + 2 * i / n, true)); for (let i = n; i >= 0; i--) P.push(at(-1 + 2 * i / n, false));
+  // A smile as a piece of a circle: x, y its lowest point, w half its width, d how deep: that circle's middle and radius, and how far it goes to either side
+  const smileArc = (x0, y, w, d) => { const r = (w * w + d * d) / (2 * d); return { x: x0, y: y - r, r, half: Math.atan2(w, r - d) }; };
+  /* Under a finger, and when it is tapped, his smile opens into the bottom arc itself: its ends go out along the circle, its lower side down to the edge, its upper side to the arc's round top. o: 0 the smile, 1 the arc; q: where the smile is, in radii */
+  function smilePath(o, cx, cy, R, q = smileArc(0, SMI.y, SMI.w, SMI.deep), line = SMI.line) {
+    const e = MAP.soft(Math.max(0, Math.min(1, o))), A = ST.bottom_arc, Yc = A.top + A.r, end = Math.acos((1 + Yc * Yc - A.r * A.r) / (2 * Yc)), n = 24, P = [], mix = MAP.lerp;
+    for (const top of [1, 0]) for (let i = 0; i <= n; i++) { const u = (top ? 1 : -1) * (2 * i / n - 1), a = u * q.half, r = q.r + (top ? -1 : 1) * line / 2, X = Math.sin(u * end); P.push([mix(q.x + r * Math.sin(a), X * (top ? 1 : 1.01), e), mix(q.y + r * Math.cos(a), top ? Yc - Math.sqrt(A.r * A.r - X * X) : 1.01 * Math.cos(u * end), e)]); }
     x.beginPath(); P.forEach(([a, c], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + c * R)); x.closePath();
+  }
+  // A swipe up: a wide chevron that goes up a little and back, in his smile's line and as wide as it is; t: seconds since it came, y: where it stands, if not under his smile
+  function swipeSign(cx, cy, R, ink, t, much, y = SMI.swipe.y) {
+    const S = SMI.swipe, up = calm ? 0 : S.up * Math.sin(Math.PI * (t % S.s) / S.s) ** 2, a0 = x.globalAlpha; x.save(); x.globalAlpha = a0 * much; x.lineCap = x.lineJoin = 'round'; x.lineWidth = SMI.line * R; x.strokeStyle = ink;
+    x.beginPath(); x.moveTo(cx - SMI.w * R, cy + (y + S.high - up) * R); x.lineTo(cx, cy + (y - up) * R); x.lineTo(cx + SMI.w * R, cy + (y + S.high - up) * R); x.stroke(); x.restore();
   }
   function smileStep(b) {   // under a finger it opens and goes along; the same on every screen
     const now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
-    if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6], ['up', 'uv', smi.high ? 1 : 0, ...S.take]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } } return dt;
+    if (dt > 0) for (const [q, v, to, w, z] of [['x', 'v', smi.to, 16, .55], ['m', 'mv', held ? 1 : 0, 22, .6], ['up', 'uv', smi.high || smiles() && tied() ? 1 : 0, ...S.take]]) { for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) { smi[v] += ((to - smi[q]) * w * w - 2 * z * w * smi[v]) * dt / n; smi[q] += smi[v] * dt / n; } if (calm) { smi[q] = to; smi[v] = 0; } } return dt;
   }
   /* The way back is a smile too, on every screen: the bottom
-     arc is the circle you came from, and his smile lies on it where it lies on Home, in place of that screen's name. The name of the screen you are on stands at the top. A screen reader still says where it goes */
+     arc is the circle you came from, and his smile lies on it, in place of that screen's name. The name of the screen you are on stands at the top. A screen reader still says where it goes */
   function arcSmile(b, cx, cy, R, ink) {
-    smileStep(b); const S = SMI, rad = Math.PI / 180, half = (S.half + S.wider * smi.m) * rad, r = S.on_arc * R; x.save(); x.translate(cx, cy + (b.y - cy - (ARC.top + ARC.r) * R)); x.rotate(-S.follow * smi.x * rad);
-    HE.smile(x, 0, r, r * Math.sin(half), r * (1 - Math.cos(half)), 0, S.line * R, ink); x.restore();
+    smileStep(b); const S = SMI; HE.smile(x, cx + S.follow * smi.x / 180 * R, cy + S.arc_y * R + (b.y - cy - (ARC.top + ARC.r) * R), S.arc_w * (1 + S.wider * smi.m) * R, S.arc_deep * R, 0, S.line * R, ink);
   }
   function drawSmile(b, cx, cy, R) {
     const S = SMI, dt = smileStep(b);
-    const says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named && !calm ? smi.t + dt : 0;
-    const hop = Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, ink = pairOf(tints[stack.length - 1])[1];
-    const u = Math.max(-.05, Math.min(1.05, smi.up)), rad = Math.PI / 180, half = (S.half + S.wider * smi.m + S.talks * talk * (1 - Math.min(1, u))) * rad, r = (S.r + (1 - b.rise) * S.below - hop) * R, M = window.SHARED_GUIDE.how.mouth, q = him_spot(cx, cy - R, HE.has()), mix = (A, B) => A + (B - A) * u, big = first ? first.smile : 1;
-    if (big < .02) return; x.save(); toRim(cx, cy, R); x.translate(cx, cy);   // down, a line along the circle itself; up, the same line as his mouth (shared/guide.js how.mouth)
-    if (S.hint && smi.t > 0 && u < .1) { const s = smi.t % S.hint_s / S.hint_s, a0 = x.globalAlpha; x.globalAlpha = a0 * MAP.soft(s * 6) * MAP.soft((1 - s) * 2.5); x.beginPath(); x.arc(0, (S.r - S.hint[0] * MAP.soft(s * 1.25)) * R, S.hint[1] * R, 0, Math.PI * 2); x.lineWidth = S.hint[2] * R; x.strokeStyle = ink; x.stroke(); x.globalAlpha = a0; }   // a finger that swipes up from it
-    const o = Math.max(0, Math.min(1, smi.m)) * (1 - Math.max(0, Math.min(1, u))); if (o > .01) { x.translate(-cx, -cy); smilePath(o, cx, cy, R); x.fillStyle = x.strokeStyle = ink; x.lineJoin = 'round'; x.lineWidth = S.line * R * .5 * (1 - o); x.fill(); if (o < 1) x.stroke(); if (o > .5) inArc(b.label, cx, cy + (1 + ST.bottom_arc.top) / 2 * R, pairOf(tints[stack.length - 1])[0], 2 * o - 1); x.restore(); return; }
-    x.rotate(-S.follow * smi.x * rad * (1 - u)); HE.smile(x, mix(0, q.x - cx), mix(r, q.y - cy + (M.y + M.curve / 4) * q.e), mix(r * Math.sin(half), (M.w[0] + M.w[1] * talk) * q.e) * big, mix(r * (1 - Math.cos(half)), M.curve / 2 * q.e) * big, Math.max(0, u - .4) / .6 * M.open * talk * q.e, mix(S.line * R, M.line * q.e), ink); x.restore();
+    const says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named ? smi.t + dt : 0; smi.hint = Math.max(0, Math.min(1, (smi.hint || 0) + (named ? dt : -dt) * 5));
+    const hop = calm ? 0 : Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0, ink = pairOf(tints[stack.length - 1])[1];
+    const u = Math.max(-.05, Math.min(1.05, smi.up)), M = window.SHARED_GUIDE.how.mouth, h = him_spot(cx, cy - R, HE.has()), e = h.e / R, mix = (A, B) => A + (B - A) * u, big = first ? first.smile : 1;
+    if (big < .02) return; x.save(); toRim(cx, cy, R);   // its own place, wide under his eyes; at the opening, and with his bow tie on, the small mouth of shared/guide.js how.mouth
+    const w = mix(S.w * (1 + S.wider * smi.m + S.talks * talk), (M.w[0] + M.w[1] * talk) * e) * big, d = mix(S.deep, M.curve / 2 * e) * big, y = mix(S.y - hop, (h.y - cy) / R + (M.y + M.curve / 4) * e) + (1 - b.rise) * S.below, X = mix(0, (h.x - cx) / R) + S.follow * smi.x / 180, line = mix(S.line, M.line * e), o = Math.max(0, Math.min(1, smi.m));
+    if (smi.hint > .01 && (u < .3 || tied())) swipeSign(cx, cy, R, ink, smi.t, smi.hint * (1 - o));
+    if (o > .01) { smilePath(o, cx, cy, R, smileArc(X, y, w, d), line); x.fillStyle = x.strokeStyle = ink; x.lineJoin = 'round'; x.lineWidth = line * R * .5 * (1 - o); x.fill(); if (o < 1) x.stroke(); if (o > .5) inArc(b.label, cx, cy + (1 + ST.bottom_arc.top) / 2 * R, pairOf(tints[stack.length - 1])[0], 2 * o - 1); }
+    else HE.smile(x, cx + X * R, cy + y * R, w * R, d * R, mix(S.open, M.open * e) * talk * R, line * R, ink); x.restore();
   }
+  const onSmile = (a, c) => { const S = SMI, X = (a - W / 2) / (D / 2), Y = (c - H / 2) / (D / 2); return smiles() && Math.abs(X) < S.w + S.tap * .5 && Math.abs(Y - S.y + S.deep / 2) < S.tap ? balls.find(q => q.back) : undefined; };   // a finger on the smile itself presses what the arc under it does
   function drawArc(b, cx, cy, R) {
     if (b.rise <= 0) return; if (b.go && cur.eyes) { drawSmile(b, cx, cy, R); return; }
     const [fill, on] = arcPair();
@@ -1684,7 +1690,7 @@
     if (pull) { pullEnd(0, 0, true); return; }
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back && !on.acts ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => (q.acts ? Math.abs(q.x - a) < SN.tap[0] * D / 2 && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true)) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => (q.acts ? Math.abs(q.x - a) < SN.tap[0] * D / 2 && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)) || onSmile(a, c); if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true)) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b || QK.probe.open) { const g = QK.grab(a, c); if (g) { custom = g; cv.setPointerCapture(e.pointerId); return; } }
     if (!b && cur.grab && !cur.lines && zt >= 1) { custom = fromLow(a, c); cv.setPointerCapture(e.pointerId); return; }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }

@@ -1,5 +1,5 @@
 /* guide_data.h - made by docs/guide/build/guide_data.mjs from the app's shared/guide.js. Do not edit by hand. */
-/* SHA-256 of shared/guide.js: 63b508020c2edcac18fbb7aa4f461cfbf115e6059315dadfed0e3d3df1f32854 */
+/* SHA-256 of shared/guide.js: 9a654846056d13b20e1f0007a1e2ecc7a2269ac9badc98f87bcf2451c3c161cf */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -158,7 +158,7 @@ static const struct { const char *say[2]; uint16_t word, words, syl, syls, line2
 #define GD_HAND_FACE 48.0f, -136.0f, -62.0f
 #define GD_HAND_MOVE 9.0f, 0.82f
 #define GD_HAND_GROW 14.0f, 0.7f
-#define GD_HAND_SMILE_Y 150.0f
+#define GD_HAND_SMILE_Y 88.0f
 #define GD_HAND_SMILE_R 12.0f
 #define GD_HOME_Y0 (-112.0f)
 #define GD_HOME_Y1 (-87.0f)

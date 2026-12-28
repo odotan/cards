@@ -25,6 +25,7 @@
 #endif
 #define COUNT_TRIES 10
 #define KEPT_S 20                                           /* longer than the last countdown (ui.c) */
+#define SAYS_MS 2000                                        /* that it restarts is on the screen at least so long */
 #define APP_AT 0x10000                                      /* where the program starts in our one file (partitions.csv); before it is what only a cable writes */
 
 static newer_t st;
@@ -109,11 +110,16 @@ static void task(void *arg) {
     if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
 }
 bool newer_start(newer_how how) {
-    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } memset(&st, 0, sizeof st); stop = false; busy = true; st.state = NEWER_LOOKING;
+    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); memset(&st, 0, sizeof st); strlcpy(st.version, known, sizeof st.version);   /* the screen goes on naming it while it is looked up once more */
+    stop = false; busy = true; st.state = NEWER_LOOKING;
     if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, 1) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
 }
-void newer_switch(void) {
-    if (st.state != NEWER_READY || !slot) return; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
-    if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } esp_restart(); } st.state = NEWER_FAILED; strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg);
+static void leave(void *arg) {
+    const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
+    strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg); st.state = NEWER_FAILED; vTaskDelete(NULL);
+}
+bool newer_switch(void) {
+    if (st.state != NEWER_READY || !slot) return false; const int n = (int)release_number(st.version); setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n);
+    return xTaskCreatePinnedToCore(leave, "leave", 8192, NULL, 1, NULL, 1) == pdPASS;
 }
 void newer_started(void) { esp_ota_mark_app_valid_cancel_rollback(); if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0); if (setting_int("upd_tried", 0) == (int)release_number(PUCK_VERSION)) { setting_save_int("upd_counts", 0); setting_save_int("upd_count", setting_int("upd_said", 0) == setting_int("upd_tried", 0) ? 0 : setting_int("upd_tried", 0)); setting_save_int("upd_times", 0); setting_save_int("upd_tried", 0); } }
