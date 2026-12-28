@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.481 (2026-12-28)
+
+The circles move as real things do, his smile is the way back, and the palettes are named after coins. In the web app.
+
+- **Circles on a wheel.** When you open a screen, its circle comes over the one you were on, from the place where you saw it. The one you were on goes up and away over the top, behind, and comes back from below, where it waits at the bottom. Going back is the same move again, on every screen, with a swipe up or a tap.
+- **His smile is the way back.** At the bottom of every screen his smile lies on the circle you came from, in place of that screen's name. It opens and goes along under your finger. Colors has its own name on it now.
+- **Colors that stay.** A screen's circles always have the same colors. Most of them are dark, and the one to begin with is light. With Invert colors it is the other way round.
+- **Invert colors** is the new name of Dark mode, with the half circle that turns as its sign.
+- **Seven palettes, named after coins:** Jonemo, Bitcoin, Ethereum, Solana, Litecoin, Dogecoin and Stellar. A palette's circle has the color that you get. Each has a dark base color and a light one, and seven or eight more colors, each with a dark partner of its own. They come from well-known open color schemes. The white of his eyes is the light base color, never green.
+- The small circles in Colors and in Make one show both colors of each pair, half and half.
+- **His pointing hand is the round fist** now, number 4 of the six.
+- **Create avatar has hands**: 15 kinds, with sizes and colors. An avatar you already have stays the same.
+- Create a wallet and I have a wallet are pink and dark red, so that neither is taken for his smile.
+
 ## v1.1.480 (2026-12-28)
 
 Jonemo comes in by himself, his smile is the button, and you can make an avatar. In the web app.

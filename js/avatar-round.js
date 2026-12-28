@@ -62,6 +62,7 @@ window.AVATAR_SCREEN = opt => {
     const c = V.camera(B, stop().view, R, R, R - .04 * R); if (attr !== 'style') c.y -= .1 * R; return c;
   }
   function step(dt) {
+    B.show = stop().id === 'hands';   // his hands come up to be seen
     dt = Math.min(.05, dt); clock += dt * 1000; const now = clock; shown += dt; title = Math.min(1, title + dt * 5);
     if (down && !down.axis && !down.held && now - down.t > L.hold_ms && down.p[1] < L.hold_low * R) { down.held = true; B.grab(toBody(down.now)); B.pull(toBody(down.now)); if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { } }
     if (goal) { slide += (goal.to - slide) * Math.min(1, dt * 15) + Math.sign(goal.to - slide) * Math.min(Math.abs(goal.to - slide), dt * 260); if (Math.abs(goal.to - slide) < 3) settle(); }

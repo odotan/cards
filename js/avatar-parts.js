@@ -9,6 +9,8 @@
     lips: ['', '#C2415B', '#E0607E', '#F08FA6', '#8E2F3F', '#B5563C', '#7C5CD6', '#1C2840'],
     wear: ['#1C2840', '#A9BBDD', '#F4F6FB', '#30343D', '#8C939F', '#3D63B8', '#4FA3E0', '#2FA58A', '#5E8C4A', '#A9C25D', '#F2C53D', '#EE8A3C', '#D9483B', '#8E2F3F', '#E86FA0', '#F5B5C8', '#7C5CD6', '#C2A6EA', '#8A5A2F', '#D9B98A'],
   };
+  COLORS.hands = ['', ...COLORS.wear];   // the first one: his skin, or the color such a glove usually has
+  const GLOVES = { 'Mittens': '#D9483B', 'White gloves': '#F4F6FB', 'Boxing gloves': '#D9483B', 'Robot': '#8C939F', 'Hooks': '#8C939F' };
   const STYLE = 'style', COLOR = 'color', TRIM = 'trim';   // trim: a second color, for stripes, bands, badges and laces; the first one means: choose it to go with the color
   // attrs: what can be changed about it, in this order; view: what the camera looks at: [middle, how much of him is seen (his head's radius is 1)]
   const PARTS = [   // new styles only ever go at the end of a list: a code counts from the first
@@ -29,6 +31,8 @@
     { id: 'shirt', name: 'Shirt', view: ['chest', 2.2], pal: 'wear', attrs: [STYLE, 'size', 'sleeve', COLOR, TRIM],
       styles: ['T-shirt', 'Long sleeves', 'Buttoned', 'Jacket', 'Hoodie', 'Tank top', 'Stripes', 'Dress', 'Karate suit', 'Sweater', 'Jersey', 'Overalls', 'Dots', 'Heart', 'Star', 'Vest', 'Checked', 'Rainbow'] },
     { id: 'neck', name: 'Neck', view: ['chest', 1.6], pal: 'wear', attrs: [STYLE, 'size', COLOR], styles: ['None', 'Bow tie', 'Tie', 'Scarf', 'Necklace', 'Medal', 'Bandana', 'Cape', 'Flowers', 'Pearls'] },
+    { id: 'hands', name: 'Hands', late: 2, view: ['hands', 2.05], pal: 'hands', attrs: [STYLE, 'size', COLOR],
+      styles: ['Plain', 'Cartoon', 'Open', 'Fists', 'Thumbs up', 'Peace', 'Horns', 'Soft', 'Mittens', 'White gloves', 'Boxing gloves', 'Paws', 'Claws', 'Robot', 'Hooks'] },
     { id: 'pants', name: 'Pants', view: ['legs', 2], pal: 'wear', attrs: [STYLE, 'size', 'len', COLOR, TRIM], styles: ['Jeans', 'Joggers', 'Wide', 'Flared', 'Shorts', 'Tights', 'Skirt', 'Long skirt', 'Striped side', 'Cargo', 'Ripped', 'Kilt', 'Tutu', 'Checked'] },
     { id: 'shoes', name: 'Shoes', view: ['feet', 1.3], pal: 'wear', attrs: [STYLE, 'size', COLOR, TRIM], styles: ['Sneakers', 'High tops', 'Boots', 'Tall boots', 'Dress shoes', 'Heels', 'Sandals', 'Roller skates', 'Slippers', 'Barefoot', 'Cowboy boots', 'Flippers', 'Ballet shoes', 'Bunny slippers'] },
     { id: 'hold', name: 'In the hand', late: 1, view: ['all'], pal: 'wear', attrs: [STYLE, 'size', COLOR], styles: ['None', 'Balloon', 'Microphone', 'Flower', 'Marble', 'Magic wand', 'Flag', 'Umbrella', 'Ice cream'] },
@@ -42,7 +46,7 @@
   const col = (pal, hex) => COLORS[pal].indexOf(hex), set = (id, style, c, more) => ({ s: Math.max(0, of(id, style)), ...(part(id).pal ? { c: Math.max(0, c) } : {}), ...(part(id).attrs.includes(TRIM) ? { t: 0 } : {}), ...Object.fromEntries(sliders(part(id)).map(a => [a, .5])), ...more });
   const MAN = () => ({
     body: set('body', 'Man', 2), face: set('face', 'Round'), hair: set('hair', 'Windblown', 0), eyes: set('eyes', 'Rings', 0), brows: set('brows', 'Soft', 0), nose: set('nose', 'Button'), mouth: set('mouth', 'Smile', 0), beard: set('beard', 'None', 0),
-    ears: set('ears', 'Round'), glasses: set('glasses', 'None', 0), phones: set('phones', 'Big round', col('wear', '#D9483B')), hat: set('hat', 'None', col('wear', '#D9483B')), shirt: set('shirt', 'T-shirt', col('wear', '#F4F6FB')), neck: set('neck', 'Bow tie', 0), pants: set('pants', 'Jeans', col('wear', '#3D63B8')), shoes: set('shoes', 'Sneakers', col('wear', '#D9483B')), marks: set('marks', 'None', col('wear', '#E86FA0')), hold: set('hold', 'None', col('wear', '#D9483B')),
+    ears: set('ears', 'Round'), glasses: set('glasses', 'None', 0), phones: set('phones', 'Big round', col('wear', '#D9483B')), hat: set('hat', 'None', col('wear', '#D9483B')), shirt: set('shirt', 'T-shirt', col('wear', '#F4F6FB')), neck: set('neck', 'Bow tie', 0), pants: set('pants', 'Jeans', col('wear', '#3D63B8')), shoes: set('shoes', 'Sneakers', col('wear', '#D9483B')), marks: set('marks', 'None', col('wear', '#E86FA0')), hold: set('hold', 'None', col('wear', '#D9483B')), hands: set('hands', 'Plain', 0),
   });
   const WOMAN = () => ({ ...MAN(), body: set('body', 'Woman', 2), face: set('face', 'Oval'), hair: set('hair', 'Ponytail', 0), eyes: set('eyes', 'Lashes', 0), brows: set('brows', 'Arched', 0), mouth: set('mouth', 'Smile', 1) });
   const copy = a => JSON.parse(JSON.stringify(a));
@@ -57,7 +61,7 @@
   function dice(seed) { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; }
   function random(seed) {
     const d = dice(seed), av = {}, any = n => Math.floor(d() * n), near = (w = .3) => Math.max(0, Math.min(1, .5 + (d() + d() - 1) * w)), one = l => l[any(l.length)], woman = d() < .5;
-    for (const p of PARTS) { av[p.id] = { s: any(p.styles.length) }; if (p.pal) av[p.id].c = any(COLORS[p.pal].length); for (const a of sliders(p)) av[p.id][a] = near(.45); if (p.attrs.includes(TRIM)) av[p.id].t = d() < .55 ? 0 : 1 + any(COLORS.wear.length); }
+    for (const p of PARTS) { if (p.late === 2) continue; av[p.id] = { s: any(p.styles.length) }; if (p.pal) av[p.id].c = any(COLORS[p.pal].length); for (const a of sliders(p)) av[p.id][a] = near(.45); if (p.attrs.includes(TRIM)) av[p.id].t = d() < .55 ? 0 : 1 + any(COLORS.wear.length); }
     const pick = (id, ...names) => { av[id].s = of(id, one(names)); }, none = (id, chance) => { if (d() < chance) av[id].s = of(id, 'None'); };
     av.body.s = woman ? 1 : 0; av.body.height = near(.5); av.body.c = d() < .93 ? any(9) : 9 + any(6);
     if (d() < .8) woman ? pick('hair', 'Bob', 'Long', 'Long waves', 'Ponytail', 'High bun', 'Pigtails', 'Braids', 'Space buns', 'Curls', 'Afro', 'Side part', 'Dreadlocks', 'Top knot', 'Side tail', 'Half up', 'Long with bangs', 'Short waves') : pick('hair', 'Windblown', 'Short', 'Buzz cut', 'Side part', 'Quiff', 'Spikes', 'Curls', 'Afro', 'Mohawk', 'Bowl', 'Dreadlocks', 'Bald', 'Mullet', 'Shaved sides', 'Cornrows', 'Top knot', 'Short waves');
@@ -67,13 +71,14 @@
     none('nose', .5); if (av.nose.s === of('nose', 'None')) pick('nose', 'Button', 'Side line', 'Triangle');
     none('glasses', .7); none('marks', .68); none('hold', .78); none('phones', .5); none('hat', .55); none('neck', .55);
     if (!woman) { if (av.shirt.s === of('shirt', 'Dress')) pick('shirt', 'T-shirt', 'Jacket'); if (/kirt|Tutu/.test(part('pants').styles[av.pants.s])) pick('pants', 'Jeans', 'Shorts'); if (av.shoes.s === of('shoes', 'Heels')) pick('shoes', 'Sneakers', 'Boots'); }
+    av.hands = { s: d() < .5 ? of('hands', one(['Plain', 'Cartoon'])) : any(part('hands').styles.length), c: d() < .8 ? 0 : 1 + any(COLORS.wear.length), size: near(.45) };
     if (av.pants.c === av.shirt.c) av.pants.c = (av.shirt.c + 3) % COLORS.wear.length;
     return av;
   }
 
   /* An avatar as a short word, to copy and to keep: two letters a value, in the order of the list above */
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';   // no I, l, O, o, 0 or 1
-  const list = l => l.flatMap(p => [[p.id, 's'], ...(p.pal ? [[p.id, 'c']] : []), ...sliders(p).map(a => [p.id, a])]), fields = [...list(PARTS.filter(p => !p.late)), ...list(PARTS.filter(p => p.late)), ...PARTS.filter(p => p.attrs.includes(TRIM)).map(p => [p.id, 't'])];   // new things only ever go at the end, so that an older code still says the same person
+  const list = l => l.flatMap(p => [[p.id, 's'], ...(p.pal ? [[p.id, 'c']] : []), ...sliders(p).map(a => [p.id, a])]), fields = [...list(PARTS.filter(p => !p.late)), ...list(PARTS.filter(p => p.late === 1)), ...PARTS.filter(p => p.attrs.includes(TRIM)).map(p => [p.id, 't']), ...list(PARTS.filter(p => p.late === 2))];   // new things only ever go at the end, so that an older code still says the same person
   const isSlider = k => k.length > 1;
   const code = av => 'A' + fields.map(([id, k]) => ABC[Math.max(0, Math.min(ABC.length - 1, isSlider(k) ? Math.round(av[id][k] * 50) : av[id][k]))]).join('');
   function read(text) {
@@ -81,5 +86,6 @@
     for (let i = 0; i < t.length - 1; i++) { const [id, k] = fields[i], n = ABC.indexOf(t[i + 1]), p = part(id); if (n < 0 || (k === 's' && n >= p.styles.length) || (k === 'c' && n >= COLORS[p.pal].length) || (k === 't' && n > COLORS.wear.length) || (isSlider(k) && n > 50)) return null; av[id][k] = isSlider(k) ? n / 50 : n; }
     return av;
   }
-  window.AVATAR_PARTS = { PARTS, COLORS, ATTR, ENDS, part, of, sliders, palette, auto: (av, id, attr) => attr === TRIM ? window.AVATAR_DRAW.other(COLORS[part(id).pal][av[id].c]) : COLORS.skin[av.body.c], trim: (av, id) => av[id].t ? COLORS.wear[av[id].t - 1] : null, MAN, WOMAN, copy, change, random, dice, code, read, color: (av, id) => COLORS[part(id).pal][av[id].c], style: (av, id) => part(id).styles[av[id].s] };
+  const hand = av => COLORS.hands[av.hands.c] || GLOVES[part('hands').styles[av.hands.s]] || COLORS.skin[av.body.c];
+  window.AVATAR_PARTS = { PARTS, COLORS, ATTR, ENDS, part, of, sliders, palette, auto: (av, id, attr) => attr === TRIM ? window.AVATAR_DRAW.other(COLORS[part(id).pal][av[id].c]) : id === 'hands' ? hand(av) : COLORS.skin[av.body.c], hand, trim: (av, id) => av[id].t ? COLORS.wear[av[id].t - 1] : null, MAN, WOMAN, copy, change, random, dice, code, read, color: (av, id) => COLORS[part(id).pal][av[id].c], style: (av, id) => part(id).styles[av[id].s] };
 })();

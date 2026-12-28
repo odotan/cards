@@ -48,7 +48,7 @@
   function between(a, b, k) { const o = {}; for (const n in b) o[n] = typeof b[n] === 'number' ? mix(a[n], b[n], k) : Array.isArray(b[n]) ? b[n].map((v, i) => mix(a[n][i], v, k)) : b[n]; return o; }
   function at(M, t, D, carry) {   // where every point should be t seconds into move M, and his face
     const K = M.keys, end = K[K.length - 1].t; let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++;
-    const a = K[i], b = K[i + 1] || a, k = cl((t - a.t) / Math.max(1e-4, b.t - a.t)), P = between(a, b, a.lin ? k : soft(k)); if (carry && M.id === 'idle') P.R = [P.R[0] + .24, P.R[1] + .6, P.R[2] + .42]; const q = place(P, D);   // carry: he holds up what he has in his hand
+    const a = K[i], b = K[i + 1] || a, k = cl((t - a.t) / Math.max(1e-4, b.t - a.t)), P = between(a, b, a.lin ? k : soft(k)); if (carry && M.id === 'idle') { P.R = [P.R[0] + .24, P.R[1] + .6, P.R[2] + .42]; if (carry > 1) { P.R = [.34, .16, .4]; P.L = [.34, .16, .4]; } } const q = place(P, D);   // carry: 1 he holds up what he has in his hand, 2 he shows both hands
     if (a.air) {   // in the air his center of gravity goes up and comes down as anything thrown does; how long he flies says how high
       let i0 = i, i1 = i + 1; while (i0 > 0 && K[i0 - 1].air) i0--; while (i1 < K.length - 1 && K[i1].air) i1++; const t0 = K[i0].t, t1 = K[i1].t, u = (t - t0) / (t1 - t0);
       const y0 = heart(place(K[i0], D)), y1 = heart(place(K[i1], D)), y = mix(y0, y1, u) + G / 2 * (t - t0) * (t1 - t) - heart(q); for (const v of q) v[1] += y;
@@ -78,7 +78,7 @@
     const D = B.D, M = B.move; B.t += DT * B.speed; let t = B.t; const end = M.keys[M.keys.length - 1].t;
     if (M.stay && t > end) { t = M.stay[0] + (t - M.stay[0]) % (M.stay[1] - M.stay[0]); } else if (M.loop) { if (t > end) { B.t = t = t % end; B.lap = 1; } }
     else if (t > end) { if (M.limp && !B.limp) { B.limp = 1; B.limpFor = 0; B.back = 0; } else if (!B.limp) { const N = B.next; if (N) { const n = typeof N === 'function' ? N() : N; B.was = null; B.move = n.move || n; B.next = n.move ? n.then : null; B.t = t = 0; B.fade = 1; B.q0 = B.goal; B.fade = 0; B.was = B.goal; } else t = end; } }
-    const A = at(B.move, t, D, B.av.hold.s); let q = A.q; B.face.e += (A.P.e - B.face.e) * .12; B.face.mo += (A.P.mo - B.face.mo) * .16;
+    const A = at(B.move, t, D, B.show ? 2 : B.av.hold.s ? 1 : 0); let q = A.q; B.face.e += (A.P.e - B.face.e) * .12; B.face.mo += (A.P.mo - B.face.mo) * .16;
     if (B.fade < 1 && B.was) { B.fade = Math.min(1, B.fade + DT / .28); const k = soft(B.fade); q = q.map((v, i) => [mix(B.was[i][0], v[0], k), mix(B.was[i][1], v[1], k), mix(B.was[i][2], v[2], k)]); }
     if (!B.q) { B.q = q.map(v => [...v]); B.v = q.map(() => [0, 0, 0]); settle(B); }
     const goal = B.goal || q, p = B.q, v = B.v, old = p.map(a => [...a]); let m = 1;
@@ -144,6 +144,6 @@
   }
   // somebody else's things on the same body, for a style that slides in; still: standing in a pose, for a small picture
   function twin(B, av) { const T = { ...B, av, D: { ...B.D }, strings: [], hem: null }; const H = window.AVATAR_DRAW.hangs(av, sizes(av)); T.strings = H.strings; T.hem = H.hem; for (let i = 0; i < 50; i++) hangs(T); T.step = () => { hangs(T); hangs(T); }; T.frames = () => frames(B.q, B.D); return T; }
-  function still(av, move = 'idle', t = 0) { const B = make(av); B.move = window.AVATAR_MOVES.get(move); B.q = at(B.move, t, B.D, av.hold.s).q; B.v = B.q.map(() => [0, 0, 0]); for (let i = 0; i < 90; i++) hangs(B); return B; }
+  function still(av, move = 'idle', t = 0, show = false) { const B = make(av); B.move = window.AVATAR_MOVES.get(move); B.q = at(B.move, t, B.D, show ? 2 : av.hold.s ? 1 : 0).q; B.v = B.q.map(() => [0, 0, 0]); for (let i = 0; i < 90; i++) hangs(B); return B; }
   window.AVATAR_BODY = { make, twin, still, place, at, sizes, total, frames, out, add, sub, dot, unit, len, mid, mix, cl, soft, cross, I: { HIP, CHEST, HEAD, SL, SR, EL, ER, HL, HR, PL, PR, KL, KR, FL, FR, NOSE } };
 })();

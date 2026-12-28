@@ -55,6 +55,16 @@ window.SHARED_MENU = {
     "#2E3642"
    ]
   },
+  "sets": [
+    { "name": "Jonemo" },
+    { "name": "Bitcoin", "from": "Gruvbox", "pairs": [["#8EC07C", "#273920"], ["#FB5F4D", "#2A0F0C"], ["#F7931A", "#32210F"], ["#D3869B", "#361921"], ["#B8BB26", "#363711"], ["#FABD2F", "#514018"], ["#83A598", "#1D2522"], ["#EBDBB2", "#5A4A20"], ["#D5C4A1", "#4D4129"]] },
+    { "name": "Ethereum", "from": "Dracula", "pairs": [["#8BE9FD", "#1C535F"], ["#FF79C6", "#4F1737"], ["#BD93F9", "#282A36"], ["#FF6E6E", "#411313"], ["#50FA7B", "#1A5B2B"], ["#F1FA8C", "#595F1C"], ["#9AA8E0", "#222C54"], ["#D9D9D2", "#414139"], ["#FFB86C", "#5B3C1A"]] },
+    { "name": "Solana", "from": "Catppuccin", "pairs": [["#94E2D5", "#1F544B"], ["#F5C2E7", "#5F1C4C"], ["#CBA6F7", "#1E1E2E"], ["#B4BEFE", "#1C255F"], ["#A6E3A1", "#255421"], ["#F9E2AF", "#5F4A1C"], ["#89B4FA", "#1B345D"], ["#F38BA8", "#551929"], ["#FAB387", "#5F351C"]] },
+    { "name": "Litecoin", "from": "Nord", "pairs": [["#88C0D0", "#203B43"], ["#D08770", "#2D1913"], ["#D8DEE9", "#2E3440"], ["#B48EAD", "#251B23"], ["#A3BE8C", "#2E3A25"], ["#EBCB8B", "#5B451A"], ["#81A1C1", "#1A242D"], ["#CB7E85", "#241213"], ["#8FBCBB", "#263938"]] },
+    { "name": "Dogecoin", "from": "Rosé Pine", "pairs": [["#9CCFD8", "#25474D"], ["#EB6F92", "#350F1A"], ["#F6C177", "#26233A"], ["#C4A7E7", "#3B2159"], ["#8FBF9F", "#25392C"], ["#F9DDB1", "#5F451C"], ["#8FB4C9", "#23343E"], ["#D3D0E8", "#312C4E"], ["#EBBCBA", "#582422"]] },
+    { "name": "Stellar", "from": "Solarized", "pairs": [["#2EB1A7", "#0E2725"], ["#E66E6C", "#2A0D0C"], ["#EEE8D5", "#002B36"], ["#898DD0", "#121324"], ["#97AD00", "#262A0C"], ["#C99800", "#2A220C"], ["#449EDD", "#0C1D2A"], ["#93A1A1", "#212424"], ["#EB7443", "#2A150C"]] }
+  ],
+  "sets_note": "Settings > Colors > Palettes (Ofir 2026-12-28 05:38: 'let's call them according to some crypto coin... all palettes have a base color and an inverse color', chosen 'by some good color schemes that have been published'). Jonemo is the default one, in pairs. The others have their colors from the open scheme named in from, in the places of order: the third pair is the base one, light and dark; every light color has a dark partner of its own hue, deep enough to read on (contrast 5.8 or more). The first three ready palettes until 1.1.480 had one dark color for all, so a screen's dark circles were alike and others took their places",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -237,7 +247,7 @@ window.SHARED_MENU = {
      "id": "create",
      "label": "Create a wallet",
      "look": [
-      "Glacier",
+      "Burgundy",
       false
      ],
      "r": 82,
@@ -252,7 +262,7 @@ window.SHARED_MENU = {
      "label": "I have a wallet",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 72,
      "on": [
@@ -284,7 +294,7 @@ window.SHARED_MENU = {
      "id": "wallet",
      "label": "Your wallet",
      "look": [
-      "Glacier",
+      "Burgundy",
       false
      ],
      "r": 88,
@@ -298,7 +308,7 @@ window.SHARED_MENU = {
      "label": "Addresses",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 72,
      "on": [
@@ -342,7 +352,7 @@ window.SHARED_MENU = {
      "label": "Your words",
      "look": [
       "Lavender",
-      false
+      true
      ],
      "r": 62,
      "on": [
@@ -355,7 +365,7 @@ window.SHARED_MENU = {
      "label": "Watch key",
      "look": [
       "Sage",
-      false
+      true
      ],
      "r": 54,
      "on": [
@@ -406,7 +416,7 @@ window.SHARED_MENU = {
      "label": "Showing",
      "look": [
       "Silver",
-      false
+      true
      ],
      "r": 48,
      "on": [
@@ -451,7 +461,7 @@ window.SHARED_MENU = {
      "label": "Copy",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 21,
      "on": [
@@ -464,7 +474,7 @@ window.SHARED_MENU = {
      "label": "Share",
      "look": [
       "Sage",
-      false
+      true
      ],
      "r": 21,
      "on": [
@@ -477,7 +487,7 @@ window.SHARED_MENU = {
      "label": "Private key",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 21,
      "on": [
@@ -496,7 +506,7 @@ window.SHARED_MENU = {
      "id": "sign",
      "label": "Sign a payment",
      "look": [
-      "Glacier",
+      "Burgundy",
       false
      ],
      "on": [
@@ -509,7 +519,7 @@ window.SHARED_MENU = {
      "label": "Watch key",
      "look": [
       "Sage",
-      false
+      true
      ],
      "on": [
       "puck"
@@ -521,7 +531,7 @@ window.SHARED_MENU = {
      "label": "Addresses",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "on": [
       "puck"
@@ -532,8 +542,8 @@ window.SHARED_MENU = {
      "id": "wipe",
      "label": "Wipe Jonemo",
      "look": [
-      "Burgundy",
-      false
+      "Silver",
+      true
      ],
      "on": [
       "puck"
@@ -564,7 +574,7 @@ window.SHARED_MENU = {
      "label": "Edge circles",
      "look": [
       "Glacier",
-      false
+      true
      ],
      "r": 58,
      "on": [
@@ -586,7 +596,7 @@ window.SHARED_MENU = {
      "label": "Guide",
      "look": [
       "Indigo",
-      false
+      true
      ],
      "r": 50,
      "on": [
@@ -604,10 +614,10 @@ window.SHARED_MENU = {
     },
     {
      "id": "light",
-     "label": "Dark mode",
+     "label": "Invert colors",
      "look": [
       "Citrus",
-      true
+      false
      ],
      "r": 46,
      "on": [
@@ -629,7 +639,7 @@ window.SHARED_MENU = {
      "label": "Display",
      "look": [
       "Sage",
-      false
+      true
      ],
      "r": 50,
      "on": [
@@ -641,7 +651,7 @@ window.SHARED_MENU = {
      "id": "screensaver",
      "label": "Screensaver",
      "look": [
-      "Glacier",
+      "Silver",
       true
      ],
      "r": 46,
@@ -655,7 +665,7 @@ window.SHARED_MENU = {
      "label": "Colors",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 64,
      "on": [
@@ -681,7 +691,7 @@ window.SHARED_MENU = {
      "label": "Sound",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 52,
      "on": [
@@ -693,7 +703,7 @@ window.SHARED_MENU = {
      "id": "security",
      "label": "Security",
      "look": [
-      "Indigo",
+      "Starlight",
       true
      ],
      "r": 50,
@@ -717,8 +727,8 @@ window.SHARED_MENU = {
      "id": "extras",
      "label": "Extras",
      "look": [
-      "Starlight",
-      true
+      "Burgundy",
+      false
      ],
      "r": 50,
      "on": [
@@ -786,7 +796,7 @@ window.SHARED_MENU = {
      "label": "Letters",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 54,
      "on": [
@@ -826,7 +836,7 @@ window.SHARED_MENU = {
      "label": "Dome",
      "look": [
       "Glacier",
-      false
+      true
      ],
      "r": 66,
      "on": [
@@ -863,7 +873,7 @@ window.SHARED_MENU = {
      "id": "view_size",
      "label": "Size on screen",
      "look": [
-      "Glacier",
+      "Indigo",
       true
      ],
      "r": 54,
@@ -1123,7 +1133,7 @@ window.SHARED_MENU = {
      "label": "Reset everything",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 60,
      "on": [
@@ -1197,7 +1207,7 @@ window.SHARED_MENU = {
      "label": "Set up again",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "on": [
       "puck"
@@ -1292,7 +1302,7 @@ window.SHARED_MENU = {
      "label": "Phrase or seed?",
      "look": [
       "Starlight",
-      false
+      true
      ],
      "r": 62,
      "on": [
@@ -1304,8 +1314,8 @@ window.SHARED_MENU = {
      "id": "verify",
      "label": "Verify it",
      "look": [
-      "Deep Blue",
-      false
+      "Glacier",
+      true
      ],
      "r": 54,
      "on": [
@@ -1362,7 +1372,7 @@ window.SHARED_MENU = {
      "label": "Wi-Fi",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 52,
      "on": [
@@ -1411,7 +1421,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "An avatar out of 18 parts, with moves (task 27; Ofir 2026-12-28 00:18: 'let's put it in the extras menu and like the create avatar option')"
+     "about": "An avatar out of 19 parts, with moves (task 27; Ofir 2026-12-28 00:18: 'let's put it in the extras menu and like the create avatar option')"
     },
     {
      "id": "swap",
@@ -1432,7 +1442,7 @@ window.SHARED_MENU = {
      "label": "Word list practice",
      "look": [
       "Glacier",
-      false
+      true
      ],
      "r": 72,
      "on": [
@@ -1472,7 +1482,7 @@ window.SHARED_MENU = {
      "label": "Sing",
      "look": [
       "Sage",
-      false
+      true
      ],
      "r": 58,
      "on": [
@@ -1500,7 +1510,7 @@ window.SHARED_MENU = {
      "label": "Voice recorder",
      "look": [
       "Indigo",
-      false
+      true
      ],
      "r": 56,
      "on": [
@@ -1525,7 +1535,7 @@ window.SHARED_MENU = {
      "label": "About",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 54,
      "on": [
@@ -1570,7 +1580,7 @@ window.SHARED_MENU = {
      "note": "up to 3 minutes",
      "look": [
       "Citrus",
-      false
+      true
      ],
      "r": 70,
      "on": [
@@ -1583,7 +1593,7 @@ window.SHARED_MENU = {
      "note": "1 minute",
      "look": [
       "Burgundy",
-      false
+      true
      ],
      "r": 62,
      "on": [
@@ -1625,7 +1635,7 @@ window.SHARED_MENU = {
      "label": "Record",
      "look": [
       "Burgundy",
-      true
+      false
      ],
      "r": 72,
      "on": [
@@ -1692,7 +1702,7 @@ window.SHARED_MENU = {
    }
   },
   "colors": {
-   "title": "",
+   "title": "Colors",
    "items": [
     {
      "id": "palettes",
@@ -1713,7 +1723,7 @@ window.SHARED_MENU = {
      "label": "Make one",
      "look": [
       "Glacier",
-      false
+      true
      ],
      "r": 54,
      "on": [
