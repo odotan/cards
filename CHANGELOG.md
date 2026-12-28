@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.505 (2026-12-28)
+
+- **Factory reset says it all in view.** Before anything is deleted, two or three short lines say what goes and what stays, and nothing speaks or folds over them. The circles there hold their whole names.
+- **A circle is always big enough for its words**, on Jonemo and in the web app: every row of a name stays clear of the edge, and a circle with a name is never tiny. Every screen is checked for it before each release.
+- **Every code says what to scan it with.** One for the web app names the circle to press there, such as Scan watch key; one for the phone says to use its camera. If the web app is shown the code of Jonemo's own Wi-Fi, it says so.
+- **One wave everywhere**: while Jonemo listens, in the Sound test, when a microphone is picked, and in the voice recorder. It is taller, and the loudest sound of the last moments fills it, so a whisper moves it as well as a shout (shared/styles.js wave).
+- **Checking a transaction**: what is wrong with it comes first, and the amount, the fee and the whole address are in view without scrolling.
+- **The web app has no square pop-ups left.** Forgetting a watch key asks on one page of the circle and no longer a second time in a square one. A new version that would close an open wallet is said by the number in the corner, and a tap on it asks. The old Classic view and all its pop-ups are gone, which makes the page about 75 KB smaller.
+
 ## v1.1.504 (2026-12-28)
 
 - **Swiping between addresses follows the finger.** The next code stands right beside the one in front and is seen from the first bit of a swipe on, from either side and from above and below. Before, both faded on the way, and the next one was invisible until the finger had come a third of the way. Let go, the page goes on from where it is at the finger's own speed and comes to rest; a short quick flick shows the next one coming in all the way, several quick ones each count, and one let go too early glides back. The same between two coins at the top. The directions are as they were (shared/styles.js leaf, js/carousel.js, esp32/main/carousel.c).

@@ -98,7 +98,28 @@ window.SHARED_MENU = {
   "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
   "address": "jonemo.com",
   "create": "#create",
-  "phone": { "scan": "Scan this to make it on your phone", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
+  "phone": { "scan": "Scan with your phone's camera", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
+ },
+ "codes": {
+  "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
+  "wifi": "Scan with your phone's camera\nand join. Then its page opens", "wifi_big": "Scan with your phone's camera\nto join Jonemo", "page": "Pick your Wi-Fi on the phone", "page_low": "No page there? Scan with the camera", "page_big": "Now scan this with the camera", "page_big_low": "or type 192.168.4.1", "again": "Scan with the camera to try again", "wifi_again": "Try again there, or scan with the camera",
+  "in_app": "That is Jonemo's Wi-Fi. Scan it with your phone's camera.",
+  "watch": "Open Jonemo on your phone\nand select Scan watch key", "watch_low": "It's in I have a wallet",
+  "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
+  "listen": "In Jonemo: Scan its lock, then play", "sound_test": "In Jonemo: Scan its key, then play"
+ },
+ "check": {
+  "about": "Before a transaction is signed: what is wrong with it, a line each, over the amount",
+  "open": "It came unlocked: others may have heard it", "big_fee": "The fee is over a tenth of the amount", "all_back": "All of it comes back to you", "unknown": "It also pays an address I can't read"
+ },
+ "wipe": {
+  "about": "Before something is deleted: all of it in view, in two or three short lines. {rec} is what the voice recorder keeps, or nothing",
+  "seed": "The seed is deleted from Jonemo. Keep your words on paper.",
+  "card": "Everything on it is erased, the seed{rec} too. Keep your words on paper.",
+  "reset_keep": "Settings go back. The seed and the SD card stay.",
+  "reset_seed": "Settings go back and the seed is deleted. Keep your words on paper.",
+  "reset_all": "Settings go back. The seed{rec} and the SD card are erased. Keep your words on paper.",
+  "rec": ", {n} recordings", "rec_one": ", 1 recording", "hold": "Hold for 3 seconds"
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
@@ -1771,18 +1792,6 @@ window.SHARED_MENU = {
      "on": [
       "web",
       "puck"
-     ]
-    },
-    {
-     "id": "classic",
-     "label": "Classic view",
-     "look": [
-      "Sage",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web"
      ]
     }
    ]

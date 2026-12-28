@@ -125,24 +125,12 @@ extern "C" int mic_auto(void) {
     return 0;
 }
 
-/* One frame (about 21 ms) as n points, each the loudest sample in its slice, scaled to -100..100. */
-extern "C" int mic_monitor_read(int16_t *out, int n) {
-    static EXT_RAM_BSS_ATTR int32_t buf[FRAME];
-    size_t got = 0;
-    if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK) return 0;
-    int k = (int)(got / (pdm_mode ? 2 : 4));
-    if (k < n) return 0;
-    int step = k / n;
-    for (int i = 0; i < n; i++) {
-        int32_t best = 0;
-        for (int j = 0; j < step; j++) {
-            int32_t v = pdm_mode ? ((int16_t *)buf)[i * step + j] : (buf[i * step + j] >> 14);
-            if ((v < 0 ? -v : v) > (best < 0 ? -best : best)) best = v;
-        }
-        int32_t s = best * 100 / 8000;                    /* loud speech near the edge */
-        out[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s);
-    }
-    return n;
+/* How loud the loudest sample of one frame (about 21 ms) is, 0 to 32767; -1 when there is none */
+static int loudest(const int32_t *raw, int n) { int32_t top = 0; for (int i = 0; i < n; i++) { int32_t v = pdm_mode ? ((const int16_t *)raw)[i] : raw[i] >> 14; if (v < 0) v = -v; if (v > top) top = v; } return top > 32767 ? 32767 : (int)top; }
+extern "C" int mic_monitor_read(void) {
+    static EXT_RAM_BSS_ATTR int32_t buf[FRAME]; size_t got = 0;
+    if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK || !got) return -1;
+    return loudest(buf, (int)(got / (pdm_mode ? 2 : 4)));
 }
 
 /* The singing game: how loud, and the pitch of a hum or a sung note. Reads one frame (about 21 ms)
@@ -150,19 +138,6 @@ extern "C" int mic_monitor_read(int16_t *out, int n) {
    the squared difference of the sound with itself shifted, normalised by its running mean, and the first dip below
    0.15 between 80 and 1000 Hz. Returns the loudness 0..100 and sets *hz to the pitch, or 0 when there is none. */
 static EXT_RAM_BSS_ATTR float win[1024];                                   /* the newest 1024 samples that mic_pitch read */
-/* The sound mic_pitch last heard as n points, each the loudest sample in its slice, -100..100 as mic_monitor_read:
-   for drawing a live wave without a second read of the microphone. */
-extern "C" int mic_last_wave(int16_t *out, int n) {
-    if (n <= 0 || n > 1024) return 0;
-    int step = 1024 / n;
-    for (int i = 0; i < n; i++) {
-        float best = 0;
-        for (int j = 0; j < step; j++) { float v = win[i * step + j]; if (fabsf(v) > fabsf(best)) best = v; }
-        int s = (int)(best * 100 / 8000);
-        out[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s);
-    }
-    return n;
-}
 extern "C" int mic_pitch(int *hz) {
     static EXT_RAM_BSS_ATTR int32_t buf[FRAME];
     *hz = 0;
@@ -217,20 +192,10 @@ extern "C" void mic_pitch_stop(void) {
     mic_monitor_close();
 }
 
-/* The newest frame as WAVE_N points, -100..100, for the listening screen; 0 when nothing new since the last call. How high it goes follows the ear and not the sound itself: a quiet room
-   already moves a good part of it, loud speech all of it, so that it is plain that Jonemo is listening. It grows at once and sinks slowly */
-#define WAVE_N 32
-#define WAVE_LOUD 8000.0f                                   /* loud speech near the edge */
-#define WAVE_CURVE .28f
-static int16_t live_wave[WAVE_N]; static float live_peak;
-static volatile uint32_t live_seq;
-extern "C" int sound_wave(int16_t *out, int n) {
-    static uint32_t seen;
-    if (live_seq == seen || n > WAVE_N) return 0;
-    seen = live_seq;
-    for (int i = 0; i < n; i++) out[i] = live_wave[i * WAVE_N / n];
-    return n;
-}
+/* How loud it was in each of the last n steps of about 43 ms, the newest last, 0 to 32767, for the wave of a page that listens; answers how many steps there were in all */
+#define LIVE_N 64
+static uint16_t live_v[LIVE_N]; static volatile uint32_t live_steps;
+extern "C" int sound_levels(uint16_t *o, int n) { const uint32_t s = live_steps; for (int i = 0; i < n; i++) { const int64_t k = (int64_t)s - n + i; o[i] = k < 0 || n > LIVE_N ? 0 : live_v[k % LIVE_N]; } return (int)s; }
 /* Sound test: the text so far, from the parts that have come in order from the first, as UTF-8 that
    stops before any character cut in half. Not checked yet: the check is on the whole message. */
 static volatile bool partial_on;
@@ -300,17 +265,7 @@ static void listen(void *) {
                 pcm[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : (int16_t)v;
             }
         }
-        if (k >= WAVE_N) {                                    /* the live wave the listening screen draws */
-            int step = k / WAVE_N; float top = 0;
-            for (int i = 0; i < WAVE_N; i++) {
-                int32_t best = 0;
-                for (int j = 0; j < step; j++) { int32_t v = pcm[i * step + j]; if ((v < 0 ? -v : v) > (best < 0 ? -best : best)) best = v; }
-                live_wave[i] = (int16_t)best; if (fabsf((float)best) > top) top = fabsf((float)best);
-            }
-            live_peak = top > live_peak ? top : live_peak + (top - live_peak) * .06f; const float up = live_peak < 8 ? 0 : 100 * powf(fminf(1, live_peak / WAVE_LOUD), WAVE_CURVE) / live_peak;
-            for (int i = 0; i < WAVE_N; i++) { const float s = live_wave[i] * up; live_wave[i] = (int16_t)(s > 100 ? 100 : s < -100 ? -100 : s); }
-            live_seq++;
-        }
+        { static int half, before; const int top = loudest(raw, k); if ((half ^= 1)) before = top; else { live_v[live_steps % LIVE_N] = (uint16_t)(top > before ? top : before); live_steps = live_steps + 1; } }
         gg->decode(pcm, (uint32_t)(k * sizeof(int16_t)));
         int len = gg->rxTakeData(got);
         if (len > 0) {

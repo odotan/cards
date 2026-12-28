@@ -1,11 +1,4 @@
-/* Wallet on the address cards, the watch key, and the Verify it yourself and Why sections (index.html).
-   Written for this project. Each coin card gets two icons:
-     Receive  the address as a big QR code, and a button that checks its balance (the one step that goes online by itself)
-     Send     sends from this card's address. With the phrase on the page it asks first:
-                this device          the quick way: this device goes online, signs and sends
-                an offline device    the safe way: this device stays offline and only signs;
-                                     a second, online device makes the payment from a watch key and sends it
-              With a watch key pasted (the online device), Send makes the payment QR code for the offline device to sign.
+/* What the round app asks of a wallet, with nothing to see of its own: payments, balances, the camera, the hidden wallet, the watch key that this device keeps, and the pages' words.
    The coin work (addresses, payments, signing, explorers) is in js/wallet.js.
    Nothing here sends a key anywhere: only addresses, payments and signed payments leave the page. */
 (function () {
@@ -25,55 +18,11 @@
   };
   const fmt = (coin, v) => W().formatAmount(v, coin.decimals, coin.decimals === 18 ? 8 : 8) + ' ' + coin.unit;
 
-  /* ---------- the pop-up sheet, in the card's colors turned around ---------- */
-  let cleanup = null;
-  function sheet(colors, build) {
-    close();
-    const bg = el('div'); bg.id = 'w_sheet';
-    const card = el('div', 'w_card' + (isDark(colors[1]) ? ' w_light' : ' w_dark'));
-    card.style.background = colors[1]; card.style.color = colors[0]; card.style.setProperty('--w-ink', colors[0]); card.style.setProperty('--w-paper', colors[1]);
-    bg.append(card); document.body.append(bg);
-    bg.addEventListener('click', e => { if (e.target === bg) close(); });
-    const esc = e => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', esc);
-    const own = build(card);
-    cleanup = () => { document.removeEventListener('keydown', esc); if (own) try { own(); } catch (e) {} };
-    return card;
-  }
-  function close() { if (cleanup) { const c = cleanup; cleanup = null; c(); } const s = $('w_sheet'); if (s) s.remove(); }
-  function isDark(c) { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c); const n = m ? (+m[1] << 16) + (+m[2] << 8) + +m[3] : parseInt(String(c).replace('#', '').slice(0, 6), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128; }
-  function btn(text, cls, small) { const b = el('button', 'w_btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.append(document.createTextNode(text)); if (small) b.append(el('small', null, small)); return b; }
-  function lines(rows) {
-    const box = el('div', 'w_lines');
-    for (const [k, v, mono] of rows) { const d = el('div'); d.append(el('span', null, k), el('b', mono ? 'w_mono' : null, v)); box.append(d); }
-    return box;
-  }
-  // v1.0.282: the guided puck flow. Every step's sheet opens with where the next thing happens, the same words as the puck.
-  function where(card, side, text) {
-    const NAME = { puck: 'On Jonemo', old: 'On the old phone' }, w = el('div', 'w_where', NAME[side] || 'On the phone');
-    card.append(w); if (text) card.append(el('p', 'w_text w_whereText', text));
-    return { set(s2, t2) { w.textContent = NAME[s2] || 'On the phone'; const n = w.nextSibling; if (n && n.classList && n.classList.contains('w_whereText')) n.textContent = t2; } };
-  }
-  function closeBtn(card, text) { const b = btn(text || 'Close', 'w_soft'); b.onclick = close; card.append(b); return b; }
   async function copyText(text, b) {
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
     if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
     if (ok && b) { const was = b.innerHTML; b.innerHTML = ICON.check; setTimeout(() => { b.innerHTML = was; }, 1200); }
-  }
-  // A QR code; a long text loops through several codes, and the scanner joins them.
-  function qrBox(card, text, single) {
-    const parts = single ? [text] : W().toParts(text);
-    const box = el('div', 'w_qr'), label = el('div', 'w_small');
-    card.append(box, label);
-    const code = window.CODES.box(box, parts); let i = 0;
-    const draw = () => { code.show(i); label.textContent = parts.length > 1 ? 'Part ' + (i + 1) + ' of ' + parts.length + ': keep the camera on it until every part is read' : ''; i = (i + 1) % parts.length; };
-    draw();
-    const t = parts.length > 1 ? setInterval(draw, 280) : null;
-    return () => clearInterval(t);
-  }
-  function errorSheet(colors, title, message) {
-    sheet(colors, card => { card.append(el('h2', null, title), el('p', 'w_text', message)); closeBtn(card); });
   }
 
   /* ---------- the camera, shared by every scanner (v1.0.261) ----------
@@ -374,55 +323,9 @@
     return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
   }
 
-  /* ---------- the camera, for QR codes (with a box to paste the text instead) ---------- */
-  function scan(colors, title, hint, onText) {
-    sheet(colors, card => {
-      card.append(el('h2', null, title));
-      const hintP = el('p', 'w_text', hint); card.append(hintP);
-      const camBox = el('div'); card.append(camBox);
-      const paste = el('textarea', 'w_field'); paste.placeholder = 'Or paste the text of the QR code here'; paste.rows = 2; card.append(paste);
-      const use = btn('Use pasted text'); card.append(use);
-      closeBtn(card, 'Cancel');
-      const joiner = W().partJoiner();
-      let stopped = false, last = '';
-      const finish = text => { stopped = true; setTimeout(() => { view.stop(); close(); onText(text); }, 700); };   // a moment to see the square on the code
-      const feed = text => {
-        if (stopped || !text || text === last) return; last = text;
-        const r = joiner.add(text);
-        if (r.done) finish(r.text); else hintP.textContent = 'Read ' + r.have + ' of ' + r.total + ' parts. Keep the camera on the code.';
-      };
-      const view = cameraView(camBox, t => feed(t));
-      const msg = view.msg;
-      use.onclick = () => { const t = paste.value.trim(); if (!t) return; const r = joiner.add(t); if (r.done) finish(r.text); else { msg.textContent = 'That was part ' + r.have + ' of ' + r.total + '. Paste the next part.'; paste.value = ''; } };
-      return () => { stopped = true; view.stop(); };
-    });
-  }
   const netError = e => W().isOffline(e) ? 'Can\u2019t reach the network. This device is offline, or something here blocks this page from the network.' : e.message;
 
-  /* ---------- Receive ---------- */
-
-
-  /* ---------- Send ---------- */
-  function openSend(info) {
-    const coin = info.coin, wc = W() && W().COINS[coin.id], st = window.APP_STATE ? window.APP_STATE() : {};
-    if (!W()) return errorSheet(info.colors, 'One moment', 'The wallet is still loading. Try again in a second.');
-    if (!wc) return errorSheet(info.colors, 'Not yet for ' + coin.short, 'Sending works for Bitcoin, Ethereum, Dogecoin, Litecoin and Dash for now. You can still receive ' + coin.short + ' on this card.');
-    if (st.keymode) return errorSheet(info.colors, 'Not yet from a private key', 'Sending from a pasted private key isn\u2019t built yet. Paste the BIP39 mnemonic or the phrase instead.');
-    if (st.view) return payForm(info, 'watch');
-    if (!st.master) return;
-    sheet(info.colors, card => {
-      card.append(el('h2', null, 'Send ' + coin.short));
-      card.append(el('p', 'w_text', 'Where do you want to sign it?'));
-      const here = btn('On this device', null, 'Quick. This device goes online to send, with your phrase on it.');
-      const off = btn('On an offline device', null, 'Safest. Your phrase stays on a device that never goes online.');
-      here.onclick = () => payForm(info, 'here');
-      off.onclick = () => offlineSigner(info);
-      card.append(here, off);
-      closeBtn(card, 'Cancel');
-    });
-  }
-
-  // Makes the payment, unsigned, from this one address; the change comes back to it. Used by the form below and the circle's Send.
+  // Makes the payment, unsigned, from this one address; the change comes back to it. 
   async function buildPayment(info, target, amt, speed) {
     const coin = W().COINS[info.coin.id], st = window.APP_STATE();
     const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
@@ -462,48 +365,6 @@
     missed(a) { const v = balGet(a); if (v) balPut(a, Object.assign({}, v, { live: false })); },
   };
 
-  // The payment form. mode 'here': sign and send on this device. mode 'watch': make the payment QR code for the offline device.
-  function payForm(info, mode, keep) {
-    const coin = W().COINS[info.coin.id], st = window.APP_STATE();
-    let speed = 'normal', max = false;
-    sheet(info.colors, card => {
-      if (mode === 'watch') where(card, 'phone');
-      card.append(el('h2', null, 'Send ' + info.coin.short));
-      card.append(el('p', 'w_small', 'From address ' + (info.index + 1) + ': ' + info.address.slice(0, 10) + '\u2026' + info.address.slice(-6)));
-      if (mode === 'here') {
-        const w = el('div', 'w_warn'); w.innerHTML = ICON.warn;
-        w.append(el('span', null, 'Best for small amounts. A phrase kept in notes, screenshots or the clipboard of a phone that goes online is exactly what thieves look for. For savings, sign on an offline device.'));
-        card.append(w);
-      }
-      const toRow = el('div', 'w_fieldRow'); const to = el('input', 'w_field'); to.placeholder = 'Address to pay'; to.autocomplete = 'off'; to.spellcheck = false; to.autocapitalize = 'off';
-      const scanTo = el('button', 'w_icon'); scanTo.type = 'button'; scanTo.innerHTML = ICON.scan; scanTo.setAttribute('aria-label', 'Scan address'); toRow.append(to, scanTo); card.append(toRow);
-      const amRow = el('div', 'w_fieldRow'); const amount = el('input', 'w_field'); amount.placeholder = 'Amount in ' + coin.unit; amount.inputMode = 'decimal';
-      const maxBtn = btn('All', 'w_soft w_tight'); amRow.append(amount, maxBtn); card.append(amRow);
-      if (keep) { to.value = keep.to || ''; amount.value = keep.amount || ''; }
-      maxBtn.onclick = () => { max = !max; maxBtn.firstChild.textContent = max ? 'All \u2713' : 'All'; amount.disabled = max; amount.value = max ? 'everything, less the fee' : ''; };
-      const seg = el('div', 'w_seg'), speeds = coin.kind === 'account' ? ['normal', 'fast'] : ['slow', 'normal', 'fast'];
-      for (const s of speeds) { const b = el('button', s === speed ? 'on' : '', { slow: 'Slow, cheap', normal: 'Normal', fast: 'Fast' }[s]); b.type = 'button'; b.onclick = () => { speed = s; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); }; seg.append(b); }
-      card.append(seg);
-      const err = el('div', 'w_err'); card.append(err);
-      const goText = mode === 'here' ? 'Check the payment' : 'Next: play it to Jonemo';
-      const go = btn(goText, null, 'Goes online for this address\u2019s coins and the fee'); card.append(go);
-      closeBtn(card, 'Cancel');
-      scanTo.onclick = () => {
-        const k = { amount: amount.value };
-        scan(info.colors, 'Scan the address', 'Point the camera at the QR code of the address you are paying.', text => { const p = parseUri(text); payForm(info, mode, { to: p.address, amount: p.amount || k.amount }); });
-      };
-      go.onclick = async () => {
-        err.textContent = ''; go.disabled = true; go.firstChild.textContent = 'Working\u2026';
-        try {
-          const target = to.value.trim(); W().checkAddress(coin.id, target);
-          const amt = max ? 'max' : W().parseAmount(amount.value, coin.decimals);
-          const built = await buildPayment(info, target, amt, speed);
-          if (mode === 'here') confirmHere(info, built);
-          else showUnsigned(info, built, target);
-        } catch (e) { err.textContent = netError(e); go.disabled = false; go.firstChild.textContent = goText; }
-      };
-    });
-  }
   function parseUri(text) {
     let t = String(text).trim(), amount = null;
     t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum):/i, '');
@@ -520,86 +381,6 @@
     return rows;
   }
 
-  // One device: check, sign and send.
-  function confirmHere(info, built) {
-    const st = window.APP_STATE();
-    let r; try { r = W().readPayment(built.text, st.master); } catch (e) { return errorSheet(info.colors, 'Can\u2019t sign this', e.message); }
-    sheet(info.colors, card => {
-      card.append(el('h2', null, 'Check before you send'));
-      card.append(lines(summaryRows(r)));
-      for (const w of r.warnings) card.append(el('div', 'w_note', w));
-      card.append(el('p', 'w_small', 'Once it is sent it can\u2019t be taken back.'));
-      const err = el('div', 'w_err'); card.append(err);
-      const go = btn('Sign and send'); card.append(go);
-      closeBtn(card, 'Don\u2019t send');
-      go.onclick = async () => {
-        go.disabled = true; go.firstChild.textContent = 'Sending\u2026'; err.textContent = '';
-        try {
-          const s = W().signPayment(built.text, st.master);
-          const signed = W().readSigned(s.text);
-          const res = await W().broadcast(signed.id, signed.hex);
-          sent(info, res);
-        } catch (e) { err.textContent = 'Not sent: ' + netError(e); go.disabled = false; go.firstChild.textContent = 'Sign and send'; }
-      };
-    });
-  }
-  function sent(info, res, puck) {
-    sheet(info.colors, card => {
-      if (puck) where(card, 'puck', 'If you chose Use once, tap Wipe Jonemo. It is then empty and you can turn it off. With Keep on Jonemo, it is ready for the next payment.');
-      card.append(el('h2', null, 'Sent'), el('p', 'w_text', 'The payment is on its way. It takes a few minutes to confirm.'));
-      const a = el('a', 'w_btn' + (puck ? ' w_soft' : ''), 'See it on the block explorer'); a.href = res.link; a.target = '_blank'; a.rel = 'noopener'; card.append(a);
-      card.append(el('p', 'w_small w_mono', res.txid));
-      closeBtn(card, puck ? 'Done' : null);
-    });
-  }
-
-  // Two devices, on the offline one (the phrase is here): show the watch key once, then sign what the online device made.
-  function offlineSigner(info) {
-    const st = window.APP_STATE();
-    sheet(info.colors, card => {
-      card.append(el('h2', null, 'Sign on this offline device'));
-      if (navigator.onLine) { const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'This device looks online. Turn on airplane mode, and turn off Wi-Fi, before you go on.')); card.append(w); }
-      const ol = el('ol', 'w_steps');
-      ['On a second device that is online, open this page and scan this watch key into the phrase box. It sees your addresses, and it can never spend.',
-        'There, tap Send on this card and make the payment.',
-        'Here, tap Scan the payment, check it, and sign it. Show the signed code back to the online device, which sends it.'].forEach(t => ol.append(el('li', null, t)));
-      card.append(ol);
-      const vk = W().makeViewKey(st.master);
-      const stop = qrBox(card, vk, true);
-      const bar = el('div', 'w_addrRow'); bar.append(el('span', 'w_small', 'Copy the watch key as text'));
-      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy watch key'); cp.onclick = () => copyText(vk, cp); bar.append(cp); card.append(bar);
-      const sc = btn('Scan the payment'); card.append(sc);
-      sc.onclick = () => scan(info.colors, 'Scan the payment', 'Point the camera at the payment QR code on the online device.', text => {
-        let r; try { r = W().readPayment(text, window.APP_STATE().master); } catch (e) { return errorSheet(info.colors, 'Can\u2019t sign this', e.message); }
-        confirmSign(info, r, text);
-      });
-      closeBtn(card);
-      return stop;
-    });
-  }
-  function confirmSign(info, r, text) {
-    sheet(info.colors, card => {
-      card.append(el('h2', null, 'Check before you sign'));
-      card.append(el('p', 'w_small', 'Worked out from the payment itself, on this device.'));
-      card.append(lines(summaryRows(r)));
-      for (const w of r.warnings) card.append(el('div', 'w_note', w));
-      const err = el('div', 'w_err'); card.append(err);
-      const go = btn('Sign'); card.append(go);
-      closeBtn(card, 'Don\u2019t sign');
-      go.onclick = () => {
-        try {
-          const s = W().signPayment(text, window.APP_STATE().master);
-          sheet(info.colors, c2 => {
-            c2.append(el('h2', null, 'Signed payment'), el('p', 'w_text', 'Scan this with the online device. It sends it to the network.'));
-            const stop = qrBox(c2, s.text);
-            closeBtn(c2, 'Done');
-            return stop;
-          });
-        } catch (e) { err.textContent = 'Signing failed: ' + e.message; }
-      };
-    });
-  }
-
   // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
   function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
     let s; try { s = W().readSigned(text); } catch (e) { throw new Error(/^(This|Unknown)/.test(e.message) ? e.message : 'That isn\u2019t a whole signed payment. Scan it again.'); }
@@ -607,76 +388,6 @@
     W().checkSigned(built.text, text); return s;
   }
   const unsignedRows = (coin, built, target) => [['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee' + (coin.kind === 'account' ? ', at most' : ''), fmt(coin, built.fee)]].concat(built.change ? [['Back to this address', fmt(coin, built.change)]] : []);
-  function showUnsigned(info, built, target) {
-    const coin = W().COINS[info.coin.id];
-    sheet(info.colors, card => {
-      const w = where(card, 'puck', 'On Sign a payment, tap Listen so Jonemo listens and shows its lock QR. Then tap Play to Jonemo here and point this camera at the lock.');
-      card.append(el('h2', null, 'Play the payment to Jonemo'));
-      card.append(lines(unsignedRows(coin, built, target)));
-      const sound = soundButton(card, built.text, 'Play to Jonemo', 'Plays the payment as sound, 5 times, then stops', {
-        main: true,
-        onDone: () => { w.set('puck', 'Check the payment on Jonemo and hold to sign. It then shows the signed payment as a QR. Tap Scan the signed payment here.'); next.className = 'w_btn'; },
-      });
-      const next = btn('Scan the signed payment', 'w_soft'); card.append(next);
-      next.onclick = () => scan(info.colors, 'Scan the signed payment', 'Point the camera at the signed payment QR on Jonemo.', text => {
-        try {
-          const s = readBack(built, coin.id, text);
-          confirmBroadcast(info, s, built, target);
-        } catch (e) { errorSheet(info.colors, 'That didn\u2019t work', e.message); }
-      });
-      // An offline phone running this page has a camera, so it takes the payment as a QR code instead of sound.
-      let stopQr = () => {};
-      const qrLink = el('button', 'w_link w_center'); qrLink.type = 'button'; qrLink.textContent = 'Signing on an offline phone? Show it as a QR code';
-      const qrSpot = el('div', 'w_qrSpot');
-      qrLink.onclick = () => { qrLink.remove(); stopQr = qrBox(qrSpot, built.text); };
-      card.append(qrSpot, qrLink);
-      closeBtn(card, 'Cancel');
-      return () => { stopQr(); sound.stop(); };
-    });
-  }
-  function confirmBroadcast(info, s, built, target) {
-    const coin = W().COINS[s.id];
-    sheet(info.colors, card => {
-      where(card, 'phone');
-      card.append(el('h2', null, 'Ready to send'));
-      card.append(el('p', 'w_text', 'The offline device signed this payment. Once it is sent it can\u2019t be taken back.'));
-      card.append(lines([['Pay', fmt(coin, built.amount)], ['To', target, true], ['Network fee', fmt(coin, built.fee)]]));
-      const err = el('div', 'w_err'); card.append(err);
-      const go = btn('Send to the network'); card.append(go);
-      closeBtn(card, 'Not now');
-      go.onclick = async () => {
-        go.disabled = true; go.firstChild.textContent = 'Sending\u2026'; err.textContent = '';
-        try { sent(info, await W().broadcast(s.id, s.hex), true); }
-        catch (e) { err.textContent = 'Not sent: ' + netError(e); go.disabled = false; go.firstChild.textContent = 'Send to the network'; }
-      };
-    });
-  }
-
-  /* ---------- the icons on each card ---------- */
-  /* v1.0.274: the card's buttons are short words instead of icons: Key and Send on the left, Copy and Share on the
-     right. Receive is gone: its QR code is already on the card, and the balance it used to check now shows on the card.
-     The address number sits next to the coin logo in the middle, and stays there when the card turns over. */
-  function decorate(c, bar, before, info) {
-    const send = el('button', 'a_cpy w_send w_word'); send.type = 'button'; send.textContent = 'Send'; send.title = 'Send from this address';
-    send.onclick = e => { e.stopPropagation(); openSend(info); };
-    bar.append(send);
-    const word = (b, t, title) => { if (!b) return; delete b.dataset.icon; b.classList.add('w_word'); b.textContent = t; if (title) b.title = title; };
-    word(bar.querySelector('.a_cpy:not(.w_send)'), 'Copy', 'Copy this address');
-    word(bar.querySelector('.pr'), 'Share', 'Share this card');
-    const eye = bar.querySelector('.a_eye');
-    if (eye) {
-      word(eye, 'Key', 'Show the private key');
-      new MutationObserver(() => {                          // the page puts its eye icons back when the card turns
-        const t = /hide/i.test(eye.getAttribute('aria-label') || '') ? 'Hide' : 'Key';
-        if (eye.textContent !== t) eye.textContent = t;
-      }).observe(eye, { childList: true, attributes: true, attributeFilter: ['aria-label'] });
-    }
-    setTimeout(() => {                                       // the coin picker is added to the bar after this runs
-      const wrap = bar.querySelector('.a_coinWrap');
-      if (wrap && !wrap.querySelector('.w_num')) { const n = el('span', 'w_num', '#' + (info.index + 1)); n.title = 'Address ' + (info.index + 1); wrap.append(n); }
-    }, 0);
-    balanceLine(c, info);
-  }
 
   /* ---------- the balance on each card (v1.0.274) ----------
      Nothing shows until the balance has been seen once. While online it is checked when the card appears and every
@@ -690,224 +401,15 @@
     if (!(window.APP_STATE && window.APP_STATE().view)) return;
     try { const all = JSON.parse(localStorage.getItem(BAL_STORE) || '{}'); all[a] = v; localStorage.setItem(BAL_STORE, JSON.stringify(all)); } catch (e) {}
   };
-  const balQueue = []; let balBusy = false;
-  function balRun() {
-    if (balBusy || !balQueue.length) return; balBusy = true;
-    const job = balQueue.shift();
-    job().finally(() => { balBusy = false; setTimeout(balRun, 400); });
-  }
-  function balanceLine(c, info, tries) {
-    // The wallet code may still be loading for the first cards; try again shortly.
-    if (!W()) { if ((tries || 0) < 40) setTimeout(() => balanceLine(c, info, (tries || 0) + 1), 250); return; }
-    const wc = W().COINS[info.coin.id];
-    if (!wc) return;
-    const line = el('div', 'w_bal');
-    setTimeout(() => c.append(line), 0);   // under the address, once the page has put the card's bar and picture in
-    const when = t => { const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm; };
-    const draw = () => {
-      const v = balGet(info.address);
-      if (!v) { line.textContent = ''; return; }
-      const live = v.live && Date.now() - v.t < 6 * 60 * 1000;
-      line.replaceChildren(el('span', 'w_dot' + (live ? ' w_live' : '')), el('span', null, fmt(wc, BigInt(v.b))));
-      if (!live) line.append(el('span', 'w_when', ' \u00b7 ' + when(v.t)));
-      line.title = live ? 'Checked online just now' : 'Last seen ' + when(v.t) + '; not checked online since';
-    };
-    const check = () => new Promise(done => {
-      balQueue.push(async () => {
-        if (!c.isConnected) return done();
-        try {
-          const r = await W().addressInfo(info.coin.id, info.address);
-          balPut(info.address, { b: String(r.balance), t: Date.now(), live: true });
-        } catch (e) { const v = balGet(info.address); if (v) balPut(info.address, Object.assign({}, v, { live: false })); }
-        draw(); done();
-      });
-      balRun();
-    });
-    draw();
-    // The first check waits until the card is on the page (the page adds the card after this runs).
-    setTimeout(() => { if (navigator.onLine !== false) check(); }, 300);
-    const iv = setInterval(() => { if (!c.isConnected) return clearInterval(iv); if (navigator.onLine !== false) check(); else draw(); }, 5 * 60 * 1000);
-    window.addEventListener('offline', draw);
-  }
 
-  /* ---------- the watch key: export it from the mnemonic card, import it into the phrase box ---------- */
-  // A card's own colors, read from the page, so its pop-up can turn them around.
-  const colorsOf = e => { const cs = e ? getComputedStyle(e) : null; return cs ? [cs.backgroundColor, cs.color] : ['#C8D3EA', '#1C2840']; };
-  function showWatchKey() {
-    const st = window.APP_STATE ? window.APP_STATE() : {};
-    const colors = colorsOf($('a_seedCard'));
-    if (!W() || !st.master) return errorSheet(colors, 'No watch key yet', 'Type, paste or generate a phrase or a BIP39 mnemonic first. The watch key is made from it.');
-    const vk = W().makeViewKey(st.master);
-    sheet(colors, card => {
-      card.append(el('h2', null, 'Watch key'));
-      card.append(el('p', 'w_text', 'Scan or paste this into the phrase box on your online device. There it sees your addresses and balances, and makes payments for this device to sign.'));
-      card.append(el('p', 'w_text', 'It can never spend. Anyone who has it can see your balances, so keep it to your own devices.'));
-      const stop = qrBox(card, vk, true);
-      const bar = el('div', 'w_addrRow'); bar.append(el('span', 'w_small', 'Bitcoin, Ethereum, Dogecoin, Litecoin and Dash'));
-      const cp = el('button', 'w_icon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy watch key'); cp.title = 'Copy watch key'; cp.onclick = () => copyText(vk, cp); bar.append(cp);
-      card.append(bar);
-      closeBtn(card);
-      return stop;
-    });
-  }
-  // Scan any QR code into the phrase box: a watch key, a BIP39 mnemonic or a private key. The box works out which it is.
-  function scanIntoBox() {
-    if (!W()) return;
-    scan(colorsOf($('a_phraseCard')), 'Scan into the phrase box', 'Point the camera at a watch key, a BIP39 mnemonic or a private key QR code.', text => {
-      const t = $('a_txt'); if (!t) return;
-      t.value = String(text).trim(); t.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  }
-  // Import: a scan icon in the phrase box, in the copy icon's place while the box is empty (nothing to copy then).
-  // Export: a watch key icon on the mnemonic card, next to its X at the top left, shown while a phrase or mnemonic is on the page.
-  function addBoxIcons() {
-    const pc = $('a_pcbar'), paste = $('a_paste'), copy = $('a_copy'), sw = $('a_seedWrap');
-    let scanB = null, link = null;
-    const dice = $('a_dice'), tw = $('a_txtWrap'); let hl = null;
-    if (dice && tw && !$('w_hiddenLink')) {   // under New phrase in the empty box: the other way to start
-      // v1.0.285: the two ways to start: make a new wallet, or bring one you already have.
-      hl = el('button', null, 'Create a wallet'); hl.id = 'w_hiddenLink'; hl.type = 'button';
-      hl.onclick = e => { e.stopPropagation(); openStart('create'); };
-      tw.appendChild(hl);
-    }
-    let pl = null;
-    if (dice && tw && !$('w_puckLink')) {   // v1.0.282: the puck routine starts on the puck; this says so and lists every step
-      pl = el('button', null, 'I have a wallet'); pl.id = 'w_puckLink'; pl.type = 'button';
-      pl.onclick = e => { e.stopPropagation(); openStart('have'); };
-      tw.appendChild(pl);
-    }
-    let wl = null;
-    if (dice && tw && !$('w_watchLink')) {   // v1.0.315: the phone camera can't read a watch key, so the first screen says where to scan it
-      wl = el('button', null, 'Scan watch key'); wl.id = 'w_watchLink'; wl.type = 'button';
-      wl.onclick = e => { e.stopPropagation(); scanIntoBox(); };
-      tw.appendChild(wl);
-    }
-    if (pc && paste && !$('w_scanBox')) {
-      scanB = el('button'); scanB.id = 'w_scanBox'; scanB.type = 'button'; scanB.dataset.icon = '1'; scanB.innerHTML = ICON.scan; scanB.setAttribute('aria-label', 'Scan a QR code'); scanB.title = 'Scan a QR code';
-      scanB.onclick = e => { e.stopPropagation(); scanIntoBox(); };
-      pc.insertBefore(scanB, copy || null);
-    }
-    if (sw && !$('w_watchKey')) {
-      link = el('button'); link.id = 'w_watchKey'; link.type = 'button'; link.hidden = true; link.dataset.icon = '1';
-      link.innerHTML = ICON.watch; link.setAttribute('aria-label', 'Watch key'); link.title = 'Watch key';
-      link.onclick = e => { e.stopPropagation(); showWatchKey(); };
-      sw.appendChild(link);
-    }
-    setInterval(() => {
-      const t = $('a_txt'), empty = !(t && t.value.trim());
-      if (scanB) { scanB.hidden = !empty; if (copy) copy.hidden = empty; }
-      if (link) { const st = window.APP_STATE ? window.APP_STATE() : {}; link.hidden = !st.master; }
-      if (hl) hl.hidden = dice.hidden || getComputedStyle(dice).display === 'none';
-      if (pl) pl.hidden = hl ? hl.hidden : !empty;
-      if (wl) wl.hidden = hl ? hl.hidden : !empty;
-      if (empty && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
-      drawInfoCards(); watchLength();
-    }, 300);
-  }
-
-  /* v1.0.285: the three ways to use the app, each with Create a wallet and I have a wallet. Every time you
-     use it for the same thing, you go through the same steps, and each step says which device it happens on. */
-  function openStart(kind) {
-    sheet(colorsOf($('a_phraseCard')), card => {
-      where(card, 'phone');
-      card.append(el('h2', null, kind === 'create' ? 'Create a wallet' : 'I have a wallet'));
-      card.append(el('p', 'w_text', kind === 'create' ? 'Which devices will you use it with?' : 'Which devices will you use it with? Your phrase or your 12 or 24 words work in all three.'));
-      const one = btn('This phone only', 'w_soft', 'Quick. Best for small amounts, since this phone goes online.');
-      const puck = btn('This phone and a Jonemo', 'w_soft', 'Safest. Jonemo keeps the keys and never goes online.');
-      const old = btn('This phone and an old offline phone', 'w_soft', 'Safe. Any old phone can hold the keys with its internet turned off.');
-      one.onclick = () => openUseCase(kind, 'phone'); puck.onclick = () => openUseCase(kind, 'puck'); old.onclick = () => openUseCase(kind, 'old');
-      card.append(one, puck, old);
-      const why = el('button', 'w_link w_center'); why.type = 'button'; why.textContent = 'Phrase or seed? How this app is different';
-      why.onclick = () => openExplainer(); card.append(why);
-      closeBtn(card, 'Not now');
-    });
-  }
   /* v1.0.285: new poems may hold BIP39 words, rhymes included. The way to leave them out is one quiet line in
      Create a wallet, not a setting on the main screen. The choice is kept on this device (it is not a key). */
   const BIPKEY = 'phraseToSeed.bipWords';
   const bipRadio = v => document.querySelector('input[name="bipMode"][value="' + v + '"]');
   function setBip(v) { const r = bipRadio(v); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } try { localStorage.setItem(BIPKEY, v); } catch (e) {} }
-  function bipToggle() {
-    const b = el('button', 'w_link w_center'); b.type = 'button';
-    const draw = () => { const none = bipRadio('none') && bipRadio('none').checked; b.textContent = none ? 'BIP39 words are left out of new poems. Allow them' : 'New poems may hold BIP39 words. Leave them out'; };
-    b.onclick = () => { setBip(bipRadio('none') && bipRadio('none').checked ? 'allow' : 'none'); draw(); };
-    draw(); return b;
-  }
   window.addEventListener('DOMContentLoaded', () => { try { const v = localStorage.getItem(BIPKEY); if (v === 'none' || v === 'allow') setBip(v); } catch (e) {} });
-  function openUseCase(kind, mode) {
-    const make = kind === 'create';
-    const PHONE = 'On this phone', PUCK = 'On Jonemo', OLD = 'On the old phone';
-    const own = make ? 'tap New phrase for a poem, or write a phrase of your own. You can change the poem as you like; it only needs to be long enough, and the bar under the box shows when it is.'
-      : 'type your phrase into the box, or your 12 or 24 words.';
-    const paper = 'write the phrase on paper, and its 12 words too, in case this page is ever gone.';
-    const steps = {
-      phone: [[PHONE, own]].concat(make ? [[PHONE, paper]] : []).concat([[PHONE, 'your addresses and balances show on the cards. To pay, tap Send on a card.']]),
-      puck: [[PUCK, make ? 'tap New seed: make a poem or spin a seed, and write it on paper.' : 'tap Type your words, or Seed by sound, and bring your seed.'],
-        [PUCK, 'check the fingerprint matches your paper, then pick Use once or Keep on Jonemo.'],
-        [PUCK, 'show the watch key. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it (the phone\u2019s own camera app can\u2019t read it). This phone keeps it, so next time you can skip this.'],
-        [PHONE, 'tap Send on a card: the address, the amount and the fee.'],
-        [PUCK, 'on Sign a payment, tap Listen. ' + PHONE + ', scan its lock and play the payment.'],
-        [PUCK, 'check the payment and hold to sign. ' + PHONE + ', scan the signed payment and send it.'],
-        [PUCK, 'with Use once, wipe it. It is then empty and you can turn it off.']],
-      old: [[OLD, 'reset it, open this page once while it is online, then turn on airplane mode and turn Wi-Fi off.'],
-        [OLD, own.replace('the box', 'its box')]].concat(make ? [[OLD, paper]] : []).concat([
-        [OLD, 'tap the watch key icon on the words card. ' + PHONE + ', tap Scan watch key on the first screen of this app and scan it. This phone keeps it.'],
-        [PHONE, 'tap Send on a card and make the payment. Tap Show it as a QR code.'],
-        [OLD, 'tap Send on the same card, pick On an offline device, scan the payment, check it and sign.'],
-        [PHONE, 'scan the signed payment and send it.'],
-        [OLD, 'reset it, so it holds no keys until the next time.']]),
-    }[mode];
-    const title = { phone: 'This phone only', puck: 'This phone and a Jonemo', old: 'This phone and an old phone' }[mode];
-    sheet(colorsOf($('a_phraseCard')), card => {
-      const first = steps[0][0];
-      where(card, first === PUCK ? 'puck' : first === OLD ? 'old' : 'phone', first === OLD ? 'Start on the old phone, with this page open there too.' : first === PUCK ? 'Start on Jonemo.' : 'Start here.');
-      card.append(el('h2', null, (make ? 'Create a wallet: ' : 'I have a wallet: ') + title));
-      const ol = el('ol', 'w_steps');
-      steps.forEach(([w, t]) => { const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li); });
-      card.append(ol);
-      const box = $('a_txt');
-      if (mode === 'phone' || mode === 'old') {
-        const go = btn(make ? 'Make a poem' : 'Type it in');
-        go.onclick = () => { close(); if (make) { const d = $('a_dice'); if (d) d.click(); } else if (box) box.focus(); };
-        card.append(go);
-        if (make) card.append(bipToggle());
-        if (make) { const hw = btn('Make a hidden wallet', 'w_soft', 'One poem, two wallets: the words as written, and the same words in your own order.'); hw.onclick = () => openHidden(); card.append(hw); }
-        if (mode === 'old') { const sc = btn('Scan the watch key', 'w_soft', 'On this phone, once the old phone shows it'); sc.onclick = () => scanIntoBox(); card.append(sc); }
-      } else { const sc = btn('Scan Jonemo\u2019s watch key'); sc.onclick = () => scanIntoBox(); card.append(sc); }
-      closeBtn(card, 'Back').onclick = () => openStart(kind);
-    });
-  }
   /* v1.0.285: the explainer: any phrase you like, how it makes the seed, and what to keep. */
   const EXPLAIN = window.SHARED_READING.phrase_or_seed.map(q => [q.h, q.p]);   // the words: shared/reading.js, for Jonemo too
-  function openExplainer() {
-    sheet(colorsOf($('a_phraseCard')), card => {
-      card.append(el('h2', null, 'Phrase or seed?'));
-      EXPLAIN.forEach(([h, t]) => card.append(el('p', 'w_text w_whereText', h), el('p', 'w_small', t)));
-      closeBtn(card);
-    });
-  }
-
-  // v1.0.282: the whole routine with a puck, step by step, and where each step happens. It starts on the puck.
-  function openPuckGuide() {
-    sheet(colorsOf($('a_phraseCard')), card => {
-      where(card, 'puck', 'Bring your seed: type your words, make a new seed, or send it by sound. Check the fingerprint matches your paper, then pick Use once or Keep on Jonemo.');
-      card.append(el('h2', null, 'Using a Jonemo'));
-      const ol = el('ol', 'w_steps');
-      [['On Jonemo', 'bring your seed and pick Use once or Keep on Jonemo. Keep on Jonemo holds it in Jonemo\u2019s own memory, with no SD card.'],
-        ['On Jonemo', 'show the watch key. On the phone, tap Scan watch key in this app and scan it; the camera app can\u2019t read it. The phone keeps it, so next time tap The phone has it.'],
-        ['On the phone', 'tap Send on a card: the address, the amount and the fee.'],
-        ['On Jonemo', 'on Sign a payment, tap Listen. On the phone, scan its lock and play the payment.'],
-        ['On Jonemo', 'check the payment and hold to sign.'],
-        ['On the phone', 'scan the signed payment and send it.'],
-        ['On Jonemo', 'with Use once, wipe it. It is then empty and you can turn it off.']].forEach(([w, t]) => {
-        const li = el('li'); li.append(el('b', null, w + ': '), document.createTextNode(t)); ol.append(li);
-      });
-      card.append(ol);
-      const go = btn('Scan Jonemo\u2019s watch key'); go.onclick = () => scanIntoBox(); card.append(go);
-      closeBtn(card, 'Not now');
-    });
-  }
 
   /* ---------- remembering the watch key on the online device ----------
      It is kept in localStorage: it stays on this device until the box is cleared or Forget is tapped,
@@ -919,26 +421,14 @@
     set(v) { try { localStorage.setItem(STORE, v); } catch (e) {} },
     drop() { try { localStorage.removeItem(STORE); } catch (e) {} },
   };
-  function forgetWatchKey() {
-    sheet(colorsOf($('a_phraseCard')), card => {
-      card.append(el('h2', null, 'Forget this watch key?'));
-      card.append(el('p', 'w_text', 'This device stops showing these addresses and balances. Your coins stay where they are, and you can scan the watch key again any time.'));
-      const y = btn('Forget it'); y.onclick = () => {
-        store.drop(); close();
-        const t = $('a_txt'); if (t) { t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); }
-      };
-      card.append(y); closeBtn(card, 'Cancel');
-    });
-  }
+  function forgetWatchKey() { store.drop(); }
   function keepWatchKey() {
     let restored = false, wasView = false;
-    const forget = el('button', 'w_link'); forget.id = 'w_forget'; forget.type = 'button'; forget.hidden = true;
-    forget.innerHTML = SV('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>'); forget.append(el('span', null, 'Forget this watch key'));
-    forget.onclick = e => { e.stopPropagation(); forgetWatchKey(); };
-    // v1.0.273: the link now sits inside the watch key's own text on the first card (index.html), not under the cards.
     setInterval(() => {
       if (!W() || !window.APP_STATE) return;
       const t = $('a_txt'); if (!t) return;
+      if (!t.value.trim() && (pass.text || hidden.order)) { pass.text = ''; hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // a cleared box starts over: no passphrase, no order
+      const c = $('count') ? $('count').value : ''; if (hidden.order && hidden.count && c && c !== hidden.count && OPENS.includes(+c)) { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; }   // another length: its order is no good any more
       if (!restored) {   // once, when the page opens: put a remembered watch key back in the empty box
         restored = true; const saved = store.get();
         if (saved && !t.value.trim()) { t.value = saved; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
@@ -946,7 +436,7 @@
       const view = window.APP_STATE().view;
       if (view) store.set(view.text);
       else if (wasView && !t.value.trim() && !(window.CIRCLE_KEEPS && window.CIRCLE_KEEPS())) store.drop();   // the box holding the watch key was cleared
-      wasView = !!view; forget.hidden = !view;
+      wasView = !!view;
     }, 300);
   }
 
@@ -1005,31 +495,6 @@
       show();
     }
   }
-  function addVerify() {
-    const app = $('a_app'); if (!app || $('w_verify')) return;
-    const d = el('details', 'w_info'); d.id = 'w_verify';
-    d.append(el('summary', null, 'Verify it yourself'));
-    const h = t => d.append(el('h4', null, t)), p = t => { const x = el('p', null, t); d.append(x); return x; };
-    // v1.0.285: each code block has a copy button.
-    const code = t => {
-      const wrap = el('div', 'w_code'), x = el('pre'), cp = el('button', 'w_icon w_codeCopy'); x.textContent = t;
-      cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy';
-      cp.onclick = e => { e.preventDefault(); e.stopPropagation(); copyText(t, cp); };
-      wrap.append(x, cp); d.append(wrap);
-    };
-    let list = null;
-    VERIFY.forEach(q => {
-      if (q.h) h(q.h); if (q.p) p(q.p); if (q.code) code(q.code);
-      if (q.vector) {
-        if (!list) { list = el('div', 'w_vectors'); d.append(list); }
-        const v = q.vector, box = el('div', 'w_vector'); box.append(el('b', null, v.what)); vectorLines(v).forEach(t => box.append(el('div', / m\//.test(t) ? 'w_mono' : null, t)));
-        const r = el('div', 'w_result'); box.append(r); v.out = r; r.textContent = v.res || ''; r.classList.toggle('w_bad', !!v.bad); list.append(box);
-      }
-    });
-    d.addEventListener('toggle', () => { if (d.open) checkVectors(); });
-    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
-    if (foot) app.insertBefore(d, foot); else app.append(d);
-  }
 
   /* ---------- Hidden wallet ----------
      One poem, two wallets. Its words as written are the apparent wallet; the same words in the order you
@@ -1078,24 +543,7 @@
     }
     const key = seed + '|' + (hidden.order || []).join(' ');
     if (key !== hidden.cacheKey) { hidden.cacheKey = key; hidden.valid = !!(hidden.order && window.HIU && fits(seed, hidden.order)); }
-    drawSwitch();
     return hidden.valid && hidden.show === 'hidden' ? rearrange(seed, hidden.order) : seed;
-  }
-  // Apparent wallet | Actual wallet, under the mnemonic card, while the words fit the order.
-  function drawSwitch() {
-    const card = $('a_seedCard'); if (!card) return;
-    let bar = $('w_hiddenSwitch');
-    if (!bar) {
-      bar = el('div'); bar.id = 'w_hiddenSwitch'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Which wallet to show');
-      for (const [k, t] of [['decoy', 'Apparent wallet'], ['hidden', 'Actual wallet']]) {
-        const b = el('button', null, t); b.type = 'button'; b.dataset.k = k;
-        b.onclick = e => { e.stopPropagation(); HIDDEN.show(k); };
-        bar.append(b);
-      }
-      card.after(bar);
-    }
-    bar.hidden = !(hidden.valid && $('a_app') && $('a_app').classList.contains('has'));
-    [...bar.children].forEach(b => b.classList.toggle('on', b.dataset.k === hidden.show));
   }
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
@@ -1106,7 +554,7 @@
     note: () => HIDDEN.has() ? 'This makes a new wallet in place of the open one, so make sure that one is written down.' : '',
     order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
     has: () => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && OPENS.includes(hidden.apparent.split(' ').length)),   // a phrase is open
-    show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } drawSwitch(); },
+    show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } },
     // one that is put aside, and put back (js/circle-many.js)
     keep: () => ({ order: hidden.order && hidden.order.slice(), count: hidden.count, words: hidden.order && hidden.show === 'hidden' ? hidden.apparent : '' }),
     put(s) { HIDDEN.drop(); if (!s || !s.order) return; hidden.order = s.order.slice(); hidden.count = s.count; hidden.expect = s.words; hidden.last = ''; if (s.count) $('count').value = s.count; },
@@ -1142,170 +590,9 @@
     },
   };
   const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase
-  // The pop-up
-  function openHidden() {
-    if (!window.HIU || !window.APP_MAKE_POEM) return;
-    sheet(colorsOf($('a_phraseCard')), card => {
-      card.append(el('h2', null, 'Hidden wallet'));
-      card.append(el('p', 'w_text', HIDDEN.ABOUT)); if (HIDDEN.note()) card.append(el('p', 'w_text', HIDDEN.note()));
-      card.append(el('p', 'w_small', 'Your order: which word comes first, second and so on. The last number is the actual wallet\u2019s checksum word. It starts as a random order, which is much harder to guess than a pattern; you can type your own.'));
-      const field = el('textarea', 'w_field w_mono w_order'); field.rows = 3; field.spellcheck = false; field.oninput = () => { const [t, i] = tidyOrder(field.value, field.selectionStart); if (t !== field.value) { field.value = t; field.setSelectionRange(i, i); } }; field.autocapitalize = 'off'; card.append(field);
-      const shuffle = btn('Another random order', 'w_soft'); card.append(shuffle);
-      const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write the order on its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.')); card.append(w);
-      const err = el('div', 'w_err'); card.append(err);
-      const prog = el('div', 'w_prog'); prog.hidden = true; const fill = el('i'); prog.append(fill); const progText = el('div', 'w_small'); progText.hidden = true; card.append(prog, progText);
-      const gen = btn('Generate a hidden wallet', null, 'Tries poems until one fits your order: about ' + HIDDEN.average + ' on average'); card.append(gen);
-      const useBox = btn('Check the phrase in the box', 'w_soft'); card.append(useBox);
-      const cancel = closeBtn(card, 'Cancel');
-      field.value = tabbed(HIDDEN.start()); useBox.hidden = !HIDDEN.has(); shuffle.onclick = () => { field.value = tabbed(HIDDEN.random()); };
-      let stop = false;
-      useBox.onclick = () => { try { err.textContent = ''; HIDDEN.use(field.value); close(); } catch (e) { err.textContent = e.message; } };
-      gen.onclick = async () => {
-        const avg = HIDDEN.average;
-        try { err.textContent = ''; HIDDEN.check(field.value); } catch (e) { err.textContent = e.message; return; }
-        gen.disabled = true; useBox.hidden = true; shuffle.disabled = true; field.disabled = true; prog.hidden = false; progText.hidden = false;
-        cancel.firstChild.textContent = 'Stop';
-        cancel.onclick = () => { stop = true; };
-        try {
-          await HIDDEN.search(field.value, (tries, secs) => {
-            fill.style.width = Math.min(100, tries / avg * 70) + '%';   // a rough guide: avg tries is the average
-            progText.textContent = 'Tried ' + tries + (tries === 1 ? ' poem' : ' poems') + ', ' + secs + ' s';
-          }, () => stop || !$('w_sheet'));   // Stop, or the pop-up was closed
-          close();
-        } catch (e) { err.textContent = e.message; gen.disabled = false; field.disabled = false; shuffle.disabled = false; }
-      };
-      return () => { stop = true; };
-    });
-  }
-  // Picking another length on the mnemonic card while a hidden wallet is showing: the order no longer fits,
-  // so the pop-up opens, ready to make a new one.
-  function watchLength() {
-    const c = $('count') ? $('count').value : '';
-    if (hidden.order && hidden.count && c && c !== hidden.count && OPENS.includes(+c) && !$('w_sheet')) {
-      hidden.order = null; hidden.count = ''; hidden.cacheKey = '';
-      openHidden();
-    }
-  }
 
-  /* ---------- the order card and the passphrase card, under the mnemonic card ----------
-     Each is one solid palette color with plain line icons in its text color: X takes it away,
-     the pencil opens its pop-up, copy copies it. Neither the order nor the passphrase is ever stored. */
-  const PENCIL = SV('<path d="M4.5 19.5l1-4L15.8 5.2a2 2 0 0 1 2.9 0l.1.1a2 2 0 0 1 0 2.9L8.5 18.5z"/><path d="M13.8 7.2l3 3"/>');
-  const XICON = SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
   const pass = { text: '' };
-  function infoCard(id, title, colors, light, onX, onEdit, copyText_) {
-    let c = $(id); if (c) return c;
-    c = el('div', 'w_card2 ' + (light ? 'w_light' : 'w_dark')); c.id = id;
-    c.style.background = colors[0]; c.style.color = colors[1];
-    const head = el('div', 'w_head');
-    const x = el('button', 'w_cicon'); x.type = 'button'; x.innerHTML = XICON; x.setAttribute('aria-label', 'Remove'); x.title = 'Remove'; x.onclick = e => { e.stopPropagation(); onX(); };
-    const right = el('span', 'w_right');
-    const ed = el('button', 'w_cicon'); ed.type = 'button'; ed.innerHTML = PENCIL; ed.setAttribute('aria-label', 'Change'); ed.title = 'Change'; ed.onclick = e => { e.stopPropagation(); onEdit(); };
-    const cp = el('button', 'w_cicon'); cp.type = 'button'; cp.innerHTML = ICON.copy; cp.setAttribute('aria-label', 'Copy'); cp.title = 'Copy'; cp.onclick = e => { e.stopPropagation(); copyText(copyText_(), cp); };
-    right.append(ed, cp);
-    head.append(x, el('span', 'w_title', title), right);
-    c.append(head, el('div', 'w_body'));
-    return c;
-  }
-  function drawInfoCards() {
-    const seedCard = $('a_seedCard'); if (!seedCard) return;
-    const st = window.APP_STATE ? window.APP_STATE() : {}, on = !!(st.master && $('a_app') && $('a_app').classList.contains('has'));
-    // Word order: Sage, light
-    const oc = infoCard('w_orderCard', 'Word order', ['#DBEAC8', '#31401C'], true, () => HIDDEN.drop(), () => openHidden(), () => (hidden.order || []).join(' '));
-    // Passphrase: Lavender, dark
-    const pc = infoCard('w_passCard', 'Passphrase', ['#2C1C40', '#D7C8EA'], false, () => PASS.set(''), openPassphrase, () => pass.text);
-    const sw = $('w_hiddenSwitch');
-    if (!oc.isConnected) seedCard.after(oc);
-    if (!pc.isConnected) oc.after(pc);
-    if (sw && sw.previousElementSibling !== pc) pc.after(sw);
-    oc.hidden = !(on && hidden.valid);
-    pc.hidden = !(on && pass.text);
-    const ok = (hidden.order || []).join(' ');
-    if (oc.dataset.k !== ok) {
-      oc.dataset.k = ok; const b = oc.querySelector('.w_body'); b.replaceChildren();
-      const grid = el('pre', 'w_orderGrid', tabbed(ok));
-      b.append(grid, el('p', 'w_note2', 'The words of the poem in this order open the actual wallet. Keep this on its own paper, apart from the poem.'));
-    }
-    if (pc.dataset.k !== pass.text) {
-      pc.dataset.k = pass.text; const b = pc.querySelector('.w_body'); b.replaceChildren();
-      b.append(el('div', 'w_passText', pass.text), el('p', 'w_note2', 'Added to the words, this opens a different wallet from the words alone. Keep it on paper too.'));
-    }
-  }
-  function openPassphrase() {
-    sheet(colorsOf($('a_seedCard')), card => {
-      card.append(el('h2', null, 'Passphrase'));
-      card.append(el('p', 'w_text', 'An optional extra word or sentence added to your words, sometimes called the 25th word. Every passphrase opens a different wallet, and no passphrase gives the usual wallet of these words. It works with any number of words, and with the actual wallet too.'));
-      const f = el('input', 'w_field'); f.type = 'text'; f.autocomplete = 'off'; f.spellcheck = false; f.autocapitalize = 'off'; f.placeholder = 'Passphrase'; f.value = pass.text; card.append(f);
-      const w = el('div', 'w_warn'); w.innerHTML = ICON.warn; w.append(el('span', null, 'Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can\u2019t be opened, and this page doesn\u2019t keep it.')); card.append(w);
-      const go = btn(pass.text ? 'Use this passphrase' : 'Add passphrase'); card.append(go);
-      go.onclick = () => { PASS.set(f.value); close(); };
-      if (pass.text) { const rm = btn('Remove passphrase', 'w_soft'); rm.onclick = () => { PASS.set(''); close(); }; card.append(rm); }
-      closeBtn(card, 'Cancel');
-      setTimeout(() => f.focus(), 50);
-    });
-  }
 
-
-  /* ---------- sound to the puck (js/sound.js) ---------- */
-  // A small camera inside the sheet, for the puck's key QR, so the sheet stays open. Returns stop().
-  function keyCamera(box, onText) {
-    const view = cameraView(box, onText, 'ultra');
-    return () => { view.stop(); box.replaceChildren(); };
-  }
-  // A button that plays a text to the puck in a loop, shows which part is playing, and turns into Stop.
-  // First it scans the secret key that the puck shows as a QR, and the sound goes encrypted with it.
-  // "Play without a key" is there for a puck that shows no key. The key is kept only while this sheet is open.
-  function soundButton(card, text, label, note, opts) {
-    opts = opts || {};
-    const b = btn(label, opts.main ? null : 'w_soft', note), status = el('div', 'w_small w_center'); status.hidden = true;
-    const camBox = el('div'), plain = el('button', 'w_link w_center'); plain.type = 'button'; plain.textContent = 'Play without a key'; plain.hidden = true;
-    card.append(b, camBox, plain, status);
-    let player = null, starting = false, key = null, camStop = null, out = null;
-    const closeCam = () => { if (camStop) { camStop(); camStop = null; } plain.hidden = true; };
-    const dropOut = () => { if (out && !player) { try { out.close(); } catch (e) {} } out = null; };
-    const stop = () => { closeCam(); if (player) { player.stop(); player = null; } dropOut(); b.firstChild.textContent = label; status.hidden = true; };
-    const start = async useKey => {
-      closeCam(); starting = true; b.firstChild.textContent = 'Starting\u2026';
-      const ctx = out; out = null;
-      try {
-        // v1.0.278: it plays ROUNDS times and stops by itself, showing which round is playing.
-        const R = window.PUCK_SOUND.ROUNDS;
-        player = await window.PUCK_SOUND.play(typeof text === 'function' ? text() : text, (i, n, round) => {
-          status.hidden = false;
-          status.textContent = (useKey ? 'Encrypted with Jonemo\u2019s key. ' : 'Not encrypted. ') + 'Playing ' + round + ' of ' + R + ' times' + (n > 1 ? ', part ' + (i + 1) + ' of ' + n : '') + '.';
-        }, useKey, ctx, () => {
-          player = null; b.firstChild.textContent = 'Play again';
-          status.hidden = false; status.textContent = 'Played ' + R + ' times. Jonemo shows the payment once it has heard all of it and its check matches. If it didn\u2019t, play again.';
-          if (opts.onDone) opts.onDone();
-        });
-        b.firstChild.textContent = 'Stop the sound';
-      } catch (e) {
-        status.hidden = false; b.firstChild.textContent = label;
-        // The phone only lets sound start inside a tap. The key is kept, so one more tap plays it.
-        status.textContent = e.needsTap ? (useKey ? 'Got Jonemo\u2019s key. Tap ' + label + ' to start the sound.' : 'Tap ' + label + ' again to start the sound.')
-          : 'Can\u2019t play sound here: ' + e.message;
-      }
-      starting = false;
-    };
-    b.onclick = () => {
-      if (player || camStop) return stop();
-      if (starting || !window.PUCK_SOUND) return;
-      out = window.PUCK_SOUND.unlock();            // inside this tap, so the phone lets the sound out later
-      if (key) return start(key);
-      b.firstChild.textContent = 'Cancel';
-      status.hidden = false; status.textContent = 'Point this camera at the key QR on Jonemo\u2019s screen.';
-      plain.hidden = false;
-      camStop = keyCamera(camBox, (t, msg) => {
-        const k = window.PUCK_SOUND.readKey(t);
-        if (!k) { msg.textContent = 'That QR isn\u2019t a Jonemo key.'; return; }
-        if (key) return;
-        key = k;
-        setTimeout(() => { closeCam(); start(key); }, 700);   // a moment to see the square; the camera is off before the sound
-      });
-    };
-    plain.onclick = e => { e.stopPropagation(); dropOut(); out = window.PUCK_SOUND.unlock(); start(null); };
-    return { stop, key: () => key };
-  }
   /* Type live (v1.0.277), for the sheet here and the circle's Sound test (js/circle-sound.js): what is typed goes to the puck
      as it is typed, after a short pause, encrypted when the puck's key is known. Deleting letters sends nothing.
      v1.0.285: only the new letters go, with the one byte before them and a check (PUCK_SOUND.typeFrame). */
@@ -1344,147 +631,18 @@
     const bytes = new TextEncoder().encode(text).length, m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(text), new Uint8Array(32));
     return bytes + (bytes === 1 ? ' byte' : ' bytes') + ' of text, ' + m.bytes + ' bytes in sound with the label, check and encryption, in ' + m.frames + (m.frames === 1 ? ' part' : ' parts') + '. One round plays in ' + m.seconds.toFixed(1) + ' s.';
   }
-  // Sound test: type anything and play it to the puck with the same frames as a payment.
-  function openSoundTest() {
-    sheet(['#C8D3EA', '#1C2840'], card => {
-      card.append(el('h2', null, 'Sound test'));
-      card.append(el('p', 'w_text', 'Type anything and play it to Jonemo, the way a payment goes. On Jonemo, open its sound test to see what it heard and how long it took.'));
-      const f = el('textarea', 'w_field'); f.rows = 3; f.value = 'Hello Jonemo'; f.spellcheck = false; card.append(f);
-      const stats = el('div', 'w_strength'); card.append(stats);
-      const ctl = soundButton(card, () => window.PUCK_SOUND.testText(f.value), 'Play to Jonemo', 'Plays it 5 times, then stops');
-      /* Type live (v1.0.277): with it on, what you type goes to the puck as you type. After a short pause the new
-         letters play once as a short chirp, and the puck (v0.0.11 or later, in its Sound test) adds them to its screen.
-         It uses the puck's key if one was scanned above, otherwise it plays plain. Deleting letters sends nothing. */
-      const liveB = el('button', 'w_link w_center'); liveB.type = 'button'; liveB.textContent = 'Type live: off';
-      const liveS = el('div', 'w_small w_center'); liveS.hidden = true;
-      card.append(liveB, liveS);
-      const live = liveTyper(() => f.value, () => ctl.key(), t => { liveS.textContent = t; });
-      liveB.onclick = e => {
-        e.stopPropagation(); if (!live.on()) ctl.stop();
-        const on = live.toggle(); liveB.textContent = 'Type live: ' + (on ? 'on' : 'off'); liveS.hidden = !on; if (on) f.focus();
-      };
-      closeBtn(card);
-      let t = null, n = 0;
-      const update = () => {
-        clearTimeout(t); ctl.stop();
-        const mine = ++n, bytes = new TextEncoder().encode(f.value).length;
-        stats.textContent = bytes + ' bytes of text\u2026';
-        t = setTimeout(async () => {
-          try {
-            const line = await soundSize(f.value); if (mine === n) stats.textContent = line;
-          } catch (e) { stats.textContent = 'Can\u2019t work out the sound here: ' + e.message; }
-        }, 300);
-      };
-      f.oninput = () => { if (live.on()) live.changed(); else update(); };
-      update();
-      return () => { ctl.stop(); live.stop(); };
-    });
-  }
-  function addSoundTest() {
-    if ($('w_soundTest')) return;
-    const b = el('button', 'w_link'); b.id = 'w_soundTest'; b.type = 'button';
-    b.innerHTML = SV('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>');
-    b.append(el('span', null, 'Sound test for Jonemo'));
-    b.onclick = e => { e.stopPropagation(); openSoundTest(); };
-    const v = $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
-  }
 
-  /* ---------- v1.0.285: Phrase or seed, and Download for offline use, under the cards ---------- */
-  function addExplain() {
-    const app = $('a_app'); if (!app || $('w_explain')) return;
-    const d = el('details', 'w_info'); d.id = 'w_explain';
-    d.append(el('summary', null, 'Phrase or seed?'));
-    EXPLAIN.forEach(([h, t]) => d.append(el('h4', null, h), el('p', null, t)));
-    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
-    if (foot) app.insertBefore(d, foot); else app.append(d);
-  }
   const ZIP = 'https://github.com/ODOTAN/cards/archive/refs/heads/main.zip';
-  function addDownload() {
-    if ($('w_download')) return;
-    const b = el('button', 'w_link'); b.id = 'w_download'; b.type = 'button';
-    b.innerHTML = SV('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>');
-    b.append(el('span', null, 'Download for offline use'));
-    b.onclick = e => { e.stopPropagation(); openDownload(); };
-    const v = $('w_soundTest') || $('w_verify'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
-  }
   const OFFLINE = { intro: 'Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.',
     steps: ['Download the zip from GitHub and unzip it on a computer.',
         'Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.',
         'Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.',
         'Keep the zip with your paper, on a USB stick or a second computer.'],
     note: 'Browsers won\u2019t run the page straight from a file, so step 3 serves the folder on your own computer only.' };
-  function openDownload() {
-    sheet(['#C8D3EA', '#1C2840'], card => {
-      card.append(el('h2', null, 'Download for offline use'));
-      card.append(el('p', 'w_text', OFFLINE.intro));
-      const ol = el('ol', 'w_steps');
-      OFFLINE.steps.forEach(t => ol.append(el('li', null, t)));
-      card.append(ol);
-      const a = el('a', 'w_btn', 'Download the zip from GitHub'); a.href = ZIP; a.rel = 'noopener'; card.append(a);
-      card.append(el('p', 'w_small', OFFLINE.note + ' Verify it yourself has more on checking the files.'));
-      closeBtn(card);
-    });
-  }
 
-  /* ---------- v1.0.293: Colors: change the palette, add colors, or make one from well-known color sets ----------
-     The palette is a list of [card color, writing color] pairs, kept on this device by window.APP_PALETTE (index.html).
-     Make a palette takes a light and a dark shade of the same hue from Open Color 1.9.1 or the Tailwind CSS 3.4.17
-     colors (external/, MIT, see SOURCES.md), so every pair is one hue, like the default ones. */
-  function addColorsLink() {
-    if ($('w_colors') || !window.APP_PALETTE) return;
-    const b = el('button', 'w_link'); b.id = 'w_colors'; b.type = 'button';
-    b.innerHTML = SV('<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="8.5" cy="14" r="1.3"/><path d="M14 20.3c-1-1.4-.5-3.3 1.2-3.8 1.4-.4 3.3.1 4.7-.8"/>');
-    b.append(el('span', null, 'Colors'));
-    b.onclick = e => { e.stopPropagation(); openColors(); };
-    const v = $('w_download') || $('w_soundTest'); if (v) v.after(b); else if ($('a_app')) $('a_app').append(b);
-  }
   const hex2 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   const lum = c => { const [r, g, b] = hex2(c); return .2126 * r + .7152 * g + .0722 * b; };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-  function swatch(q, label) {
-    const b = el('button', 'w_swatch'); b.type = 'button'; b.style.background = q[0]; b.style.color = q[1];
-    b.textContent = label || 'Aa'; b.setAttribute('aria-label', 'Card ' + q[0] + ', writing ' + q[1]); return b;
-  }
-  let colorWork = null;
-  function openColors() {
-    if (!colorWork) colorWork = window.APP_PALETTE.list();
-    sheet(colorsOf($('a_phraseCard')), card => {
-      card.append(el('h2', null, 'Colors'));
-      card.append(el('p', 'w_text', 'The cards take their colors from this palette. Each one is a card color with its writing color. Tap one to change it.'));
-      const grid = el('div', 'w_swatches');
-      colorWork.forEach((q, i) => { const b = swatch(q); b.onclick = () => editColor(i); grid.append(b); });
-      card.append(grid);
-      const add = btn('Add a color', 'w_soft');
-      add.onclick = () => { const q = colorWork[colorWork.length - 1]; colorWork.push([q[0], q[1]]); editColor(colorWork.length - 1); };
-      const make = btn('Make a palette', 'w_soft', 'From the well-known Open Color and Tailwind color sets');
-      make.onclick = () => openMakePalette();
-      const save = btn('Use these colors');
-      save.onclick = () => { if (window.APP_PALETTE.save(colorWork)) { colorWork = null; location.reload(); } };
-      const def = el('button', 'w_link w_center'); def.type = 'button'; def.textContent = 'Back to the default colors';
-      def.onclick = () => { colorWork = window.APP_PALETTE.defaults(); openColors(); };
-      card.append(save, add, make, def);
-      closeBtn(card, 'Cancel').onclick = () => { colorWork = null; close(); };
-    });
-  }
-  function editColor(i) {
-    const q = colorWork[i];
-    sheet([q[0], q[1]].reverse(), card => {
-      card.append(el('h2', null, 'Color ' + (i + 1)));
-      const prev = el('div', 'w_colorPrev'); prev.append(el('b', null, 'A card in these colors'), el('span', null, 'bc1q\u2026 0.0042 BTC'));
-      const paintPrev = () => { prev.style.background = q[0]; prev.style.color = q[1]; };
-      const row = (label, k) => {
-        const l = el('label', 'w_colorRow'), inp = el('input'); inp.type = 'color'; inp.value = q[k];
-        inp.oninput = () => { q[k] = inp.value.toLowerCase(); paintPrev(); check(); };
-        l.append(el('span', null, label), inp); return l;
-      };
-      const warn = el('div', 'w_small');
-      const check = () => { const c = contrast(q[0], q[1]); warn.textContent = c < 7 ? 'The writing is close to the card color (contrast ' + c.toFixed(1) + ' to 1). QR codes on the cards need a strong difference, about 7 to 1 or more.' : 'Good contrast (' + c.toFixed(1) + ' to 1), so QR codes on these cards scan well.'; };
-      card.append(prev, row('Card color', 0), row('Writing color', 1), warn);
-      paintPrev(); check();
-      const done = btn('Done'); done.onclick = () => openColors(); card.append(done);
-      if (colorWork.length > 2) { const rm = btn('Remove this color', 'w_soft'); rm.onclick = () => { colorWork.splice(i, 1); openColors(); }; card.append(rm); }
-    });
-  }
   const colorSets = {};
   async function loadSet(name) {
     if (colorSets[name]) return colorSets[name];
@@ -1507,55 +665,10 @@
   // v1.0.295: when no dark shade of the set reaches 7 to 1 on the light one (QR codes on the cards need it), the darkest
   // shade is taken a little darker, keeping its hue, until it does.
   const deeper = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .92).toString(16).padStart(2, '0')).join('');
-  function openMakePalette() {
-    let source = 'Open Color', made = null;
-    sheet(colorsOf($('a_phraseCard')), card => {
-      card.append(el('h2', null, 'Make a palette'));
-      card.append(el('p', 'w_text', 'Seven pairs, each a light and a dark shade of one hue, from a well-known open color set.'));
-      const seg = el('div', 'w_seg');
-      ['Open Color', 'Tailwind'].forEach(n => { const b = el('button', n === source ? 'on' : '', n); b.type = 'button'; b.onclick = () => { source = n; [...seg.children].forEach(x => x.classList.toggle('on', x === b)); roll(); }; seg.append(b); });
-      const grid = el('div', 'w_swatches'), note = el('div', 'w_small w_center');
-      card.append(seg, grid, note);
-      const roll = async () => {
-        note.textContent = 'Loading\u2026';
-        try {
-          const hues = (await loadSet(source)).slice(), pick = [];
-          while (pick.length < 7 && hues.length) pick.push(hues.splice(Math.floor(Math.random() * hues.length), 1)[0]);
-          made = pick.map(h => { const p = h.light[Math.random() < .5 ? 0 : 1]; let k = h.dark.find(d => contrast(p, d) >= 7) || h.dark[0]; for (let n = 0; contrast(p, k) < 7 && n < 20; n++) k = deeper(k); return [p, k]; });
-          grid.innerHTML = ''; made.forEach(q => grid.append(swatch(q)));
-          note.textContent = source + ': ' + pick.map(h => h.name).join(', ');
-        } catch (e) { note.textContent = 'Couldn\u2019t load the color set: ' + e.message; }
-      };
-      const again = btn('Another one', 'w_soft'); again.onclick = roll;
-      const use = btn('Use this palette'); use.onclick = () => { if (made) { colorWork = made.map(q => q.slice()); openColors(); } };
-      card.append(use, again);
-      closeBtn(card, 'Back').onclick = () => openColors();
-      roll();
-    });
-  }
 
   /* ---------- why it is safe, under the cards ---------- */
   const WHY = window.SHARED_READING.why_safe.map(q => [q.h, q.p]);
-  function addWhy() {
-    const app = $('a_app'); if (!app || $('w_why')) return;
-    const d = el('details', 'w_info'); d.id = 'w_why';
-    d.append(el('summary', null, 'Why this is the safest wallet'));
-    WHY.forEach(([h, t]) => d.append(el('p', null, t)));
-    const foot = $('a_title') && $('a_title').classList.contains('a_foot') ? $('a_title') : null;
-    if (foot) app.insertBefore(d, foot); else app.append(d);
-  }
-  // The sections under the cards are added by this file, so they are checked again every half second and put
-  // back, in order, if anything on the page has taken one away (v1.0.259: the sound test link went missing).
-  function keepSections() {
-    addExplain(); addWhy(); addVerify(); addSoundTest(); addDownload(); addColorsLink();
-    const why = $('w_why'), ver = $('w_verify'), snd = $('w_soundTest'), fg = $('w_forget'), ex = $('w_explain'), dl = $('w_download');
-    if (ex && why && ex.nextElementSibling !== why) ex.after(why);
-    if (snd && dl && snd.nextElementSibling !== dl) snd.after(dl);
-    if (why && ver && why.nextElementSibling !== ver) why.after(ver);
-    if (ver && snd && ver.nextElementSibling !== snd) ver.after(snd);
-    if (why && fg && fg.nextElementSibling !== why) why.before(fg);
-  }
-  window.addEventListener('DOMContentLoaded', () => setTimeout(() => { keepSections(); addBoxIcons(); keepWatchKey(); setInterval(keepSections, 500); }, 300));
+  window.addEventListener('DOMContentLoaded', () => setTimeout(keepWatchKey, 300));
   // v1.1.406: the same words for the circle's pages (js/circle-pages.js), one page each: { h, p, code, lines, vector }
   const pages = () => ({
     phrase_or_seed: EXPLAIN.map(([h, p]) => ({ h, p })), why_safe: WHY.map(([h, p]) => ({ h, p })),
@@ -1563,5 +676,5 @@
     offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: 'Step ' + (i + 1) + ' of ' + OFFLINE.steps.length, p })), { h: 'Why a server', p: OFFLINE.note }],
   });
   const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
-  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, decorate, scanIntoBox, openColors, openStart, openExplainer, openDownload, openHidden, walletWords, openPassphrase, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
+  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, walletWords, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
 })();

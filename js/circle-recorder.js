@@ -14,9 +14,10 @@ window.CIRCLE_RECORDER = function (api) {
   const A0 = window.SHARED_STYLES.sign_at;
   const main = (label, r, look, act, more) => ({ label, rf: r, fix: [0, LOW - .044 - r], px: px(20), look, act, ...more });   // the page's one round button, on the arc
   function side(label, left, look, more) { const D = 1 - SD.peek + SD.r, x = Math.sqrt(D * D - SD.low * SD.low); return { label, rf: SD.r, fix: [left ? -x : x, SD.low], rim: true, peeks: true, look, ...more }; }
+  const WV = window.SHARED_STYLES.wave, fit = v => { const top = Math.max(WV.floor, ...v); return v.map(q => 255 * (q / top) ** WV.curve); };   // how loud, 0 to 32767, as how high: the loudest in view fills it. As wave_fit in esp32/main/ui.c
   function bars(g, cx, cy, R, v, step, y, h, lit) {   // lit: how many are in full, the rest are fainter
-    const a0 = g.globalAlpha; g.strokeStyle = api.theme().ink; g.lineWidth = RS.bar * R; g.lineCap = 'round';
-    v.forEach((q, i) => { const X = cx + (i - (v.length - 1) / 2) * step * R, H = Math.max(.004, q / 255 * h) * R; g.globalAlpha = a0 * (i < lit ? 1 : RS.whole.rest); g.beginPath(); g.moveTo(X, cy + y * R - H); g.lineTo(X, cy + y * R + H); g.stroke(); }); g.globalAlpha = a0;
+    const a0 = g.globalAlpha; g.strokeStyle = api.theme().ink; g.lineWidth = WV.bar * R; g.lineCap = 'round';
+    v.forEach((q, i) => { const X = cx + (i - (v.length - 1) / 2) * step * R, u = (i - (v.length - 1) / 2) * step, room = Math.sqrt(Math.max(0, WV.glass ** 2 - u * u)) - Math.abs(y), H = Math.max(.004, q / 255 * Math.min(h, Math.max(0, room))) * R; g.globalAlpha = a0 * (i < lit ? 1 : RS.whole.rest); g.beginPath(); g.moveTo(X, cy + y * R - H); g.lineTo(X, cy + y * R + H); g.stroke(); }); g.globalAlpha = a0;
   }
   const put = (g, t, X, Y, f, ink) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = f; g.fillStyle = ink || api.theme().ink; g.fillText(t, X, Y); };
   const says = (t, ms) => { at.line = t; at.lineT = performance.now() + (ms || RS.said_ms); if (t) api.said(t); };
@@ -38,7 +39,7 @@ window.CIRCLE_RECORDER = function (api) {
     const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? T.nearly + ': ' + (left >= 60 ? Math.floor(left / 60) + ' min left' : left + ' s left') : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
     const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(T.recording).width;
     g.globalAlpha = a0 * (api.calm() ? 1 : .35 + .65 * (.5 + .5 * Math.cos(performance.now() / 1000 / RS.beat_s * 2 * Math.PI))); g.fillStyle = ink; g.beginPath(); g.arc(X - w / 2 - px(18) * api.k(), Y, px(8) * api.k(), 0, Math.PI * 2); g.fill(); g.globalAlpha = a0;
-    digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); at.wave = E.live(L.bars).map(q => Math.min(255, q / RS.loud)); }
+    digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); at.wave = fit(E.live(L.bars)); }
     bars(g, cx, cy, R, at.wave || Array(L.bars).fill(0), L.step, mix(L.y, L.ask_y), mix(L.h, L.ask_h), L.bars); if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', 14));
   }
 

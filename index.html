@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.504';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.505';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -616,8 +616,8 @@
     /* v1.0.195: more space between the phrase's lines */
     /* v1.1.399: Settings > Display > Flat look, set by js/circle.js: every card one plain colour, no sheen or shadow */
     html.flat, html.flat body, html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard,
-    html.flat #a_go, html.flat #w_sheet .w_card, html.flat #a_app .w_card2, html.flat #w_explain, html.flat #w_why, html.flat #w_verify { background-image: none !important; }
-    html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard, html.flat #w_sheet .w_card, html.flat #a_app .w_card2 { box-shadow: none !important; }
+    html.flat #a_go { background-image: none !important; }
+    html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard { box-shadow: none !important; }
     #a_app #a_poemView { line-height: var(--poem-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js poem, the file the puck reads too */
     #a_app #a_poemView > div { margin-bottom: var(--poem-gap, .85em) !important; }
     #a_poemView > div { text-wrap: balance; }  /* v1.0.327: a line that wraps splits into parts of about equal length */
@@ -1341,7 +1341,6 @@
           eye.innerHTML = EYE_ICON;
           eye.onclick = function (e) { e.stopPropagation(); flipCard(c, row, shown, eye); };
           const bar = document.createElement('div'); bar.className = 'a_cardbar'; bar.append(cp, b, eye);
-          if (window.WALLET_UI) window.WALLET_UI.decorate(c, bar, cp, { coin: coin, index: shown, address: a, colors: p });   // Receive and Send  // the eye sits in the card's top-left corner, like the X on the cards above
           const ic = document.createElement('span'); ic.className = 'a_coinIcon'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = coinIcon(coin.id); bar.append(ic);
           // the coin picker sits at the top of each card; changing it on any card changes every card
           const sel = document.createElement('select'); sel.className = 'a_cardCoin'; sel.setAttribute('aria-label', 'Coin and address type');
@@ -1515,9 +1514,6 @@
           if (!kn) { kn = document.createElement('div'); kn.id = 'a_keyNote'; $('a_phraseCard').appendChild(kn); }
           // v1.0.273: shorter, with Forget this watch key as an underlined link inside the text.
           kn.textContent = 'This is a watch key. This device sees your addresses and balances and makes payments for your offline device to sign, but it can never spend. It stays on this device until you clear the box or ';
-          const fk = document.createElement('a'); fk.href = '#'; fk.id = 'a_forgetKey'; fk.textContent = 'forget this watch key';
-          fk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (window.WALLET_UI && window.WALLET_UI.forgetWatchKey) window.WALLET_UI.forgetWatchKey(); };
-          kn.append(fk, document.createTextNode('. A private window forgets it when it closes. To pay, tap Send on a card.'));
           ROWS.forEach(fillRow); fitTxt();
           return;
         }
@@ -1638,8 +1634,6 @@
           sel.onchange = function () {
             sel.blur();  // v1.0.107
             // v1.0.200: no confirm and nothing removed: the phrase above stays exactly as it is, only the mnemonic (and its addresses) is worked out again at the new length
-            if (sel.value === 'hidden') { sel.value = prevCount; if (window.WALLET_UI) window.WALLET_UI.openHidden(); return; }
-            if (sel.value === 'pass') { sel.value = prevCount; if (window.WALLET_UI) window.WALLET_UI.openPassphrase(); return; }   // v1.0.253: not a length, it opens the hidden wallet pop-up
             if (pastedSeed()) { sel.value = prevCount; return; }   // a pasted mnemonic keeps its own number of words
             prevCount = sel.value; window.RECOLOR = true; applyCount();
           };

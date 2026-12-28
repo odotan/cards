@@ -122,11 +122,15 @@ window.SHARED_STYLES = {
   "note": "The one progress bar, on every screen that shows how far something is: the app's own, from the step where a poem's strength is worked out. Round ends, the empty part track of the ink, the words word_px high gap under it. Lengths are parts of a circle 360 across. Over a code that fills the glass his eyes, the bar and its words take the place of the line there: eyes_y, y, from the middle; he is eyes_px a radius, or smaller, with a face on, so that all of him is eyes_room high. No ring anywhere"
  },
  "film": { "fps": 30, "bitrate": 1200000, "sizes": [1080, 720], "live_s": 180, "most_px": 620, "frame_px": 540, "wait_s": 30, "finger": { "r": 20, "press": 4, "line": 1.7, "fill": "#C8D3EA66", "color": "#C8D3EA" }, "stages": [0, 20, 39, 60, 75, 94, 111, 138, 161, 176, 195, 245], "note": "Make a video, on the web only (js/circle-film.js, js/film-studio.js). sizes: how many pixels the square video has, the second where a phone can't do the first; live_s: the longest that What I do films; most_px: the round screen while a video is made; frame_px: the size the show is drawn for; finger: where a touch is, on a screen 360 across; stages: when each part of his show starts, in seconds, only for how far the bar is" },
+ "wave": {
+  "floor": 650, "curve": 0.55, "bar": 0.022, "listen": { "bars": 38, "step": 0.03, "y": -0.755, "h": 0.17 }, "mic": { "bars": 38, "step": 0.036, "y": -0.22, "h": 0.13 }, "glass": 0.955,
+  "note": "Every wave there is, one drawing: a bar for each short while, the newest at the right. How high they stand follows the ear and what was heard just now: the loudest one in view fills the height (h to either side), the others by the curve, so a whisper moves it as well as a shout; only what is quieter than floor, of 32767, stays lower. None goes past the glass's own edge (glass). listen: at the top of a page that listens, over its code; mic: picking the microphone. Lengths are parts of the glass's radius from its middle, down being more"
+ },
  "recorder": {
-  "live": { "bars": 38, "step": 0.042, "y": -0.05, "h": 0.15, "ask_y": -0.108, "ask_h": 0.085 }, "whole": { "step": 0.0359, "y": -0.2, "h": 0.19, "rest": 0.38, "reach": 0.25 }, "bar": 0.022,
-  "word_y": -0.545, "time_y": -0.325, "ask_text_y": 0.045, "stop_r": 0.265, "name_y": -0.6, "line_y": -0.475, "times_y": 0.085, "play_sign": 0.21, "sure_r": 0.37, "beat_s": 1, "loud": 0.25, "said_ms": 2400, "tell_s": 3600,
+  "live": { "bars": 38, "step": 0.042, "y": -0.05, "h": 0.15, "ask_y": -0.108, "ask_h": 0.085 }, "whole": { "step": 0.0359, "y": -0.2, "h": 0.19, "rest": 0.38, "reach": 0.25 },
+  "word_y": -0.545, "time_y": -0.325, "ask_text_y": 0.045, "stop_r": 0.265, "name_y": -0.6, "line_y": -0.475, "times_y": 0.085, "play_sign": 0.21, "sure_r": 0.37, "beat_s": 1, "said_ms": 2400, "tell_s": 3600,
   "least": 0.18, "more": 0.08, "from_s": 5, "times": 20, "a_page": 8,
-  "note": "The voice recorder. Lengths are parts of the glass's radius from its middle, down being more. live: the wave while it records, a bar for each 80 ms, lower while it asks for the time. whole: a recording's wave, 40 bars, what is still to be played as faint as rest; a finger as near as reach goes to that place. loud: so much of the most a sample can be fills the height. least, more, from_s, times: a recording's circle grows with the logarithm of its length, from 5 seconds to 100. tell_s: with less room than that left, it says how much"
+  "note": "The voice recorder. Lengths are parts of the glass's radius from its middle, down being more. live: the wave while it records, a bar for each 80 ms, lower while it asks for the time. whole: a recording's wave, 40 bars, what is still to be played as faint as rest; a finger as near as reach goes to that place. least, more, from_s, times: a recording's circle grows with the logarithm of its length, from 5 seconds to 100. tell_s: with less room than that left, it says how much"
  },
  "side": {
   "r": 0.42, "peek": 0.3, "small": 0.24, "y": -0.02, "low": 0.46,
@@ -281,6 +285,7 @@ window.SHARED_STYLES = {
  "map": {
   "sizes": { "small": [0.4, 0.267], "medium": [0.48, 0.36], "large": [0.58, 0.46] },
   "least": 0.267,
+  "words_least": 0.22,
   "fall": { "time": 0.5, "bounce": 0.25, "gap": 0.014, "apart": 0.08, "enter": 0.62, "calm": [1, 3], "calm_at": 0.8, "most": 3, "steps": 240, "rounds": 12 },
   "way": { "ms": 1280, "turn": 0.12, "round": 0.46, "flat": 0.82, "leave": 0.5, "edge": 0.5, "drop": 0.38, "go": 2.6, "cover": 0.62 },
   "again_ms": 320,

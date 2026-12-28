@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.505",
+   "board": "big",
+   "file": "jonemo-big-v1.1.505.bin",
+   "sha256": "52eb8f827b43cb5d3c1bee2f1cd0df3afce9d7654ff3be00f789c8f39abcf7c0",
+   "date": "2026-12-28",
+   "what": "Every circle holds its words, every code says how to scan it, and one livelier wave everywhere"
+ },
+ {
    "version": "1.1.504",
    "board": "big",
    "file": "jonemo-big-v1.1.504.bin",

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: ae58850255915369814a5ecfd868a25c968ee445ead7ca746aa73782dce71e58 */
+/* SHA-256 of shared/menu.js: f155064d86aa38865c862108de1b98371ac2d4bfbdad309be9ee5892913e96fc */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -39,9 +39,9 @@ static const menu_look MENU_I_security[] = { { "export_sd", "Export to the SD ca
 static const menu_look MENU_I_update[] = { { "update_mode", "Update by itself?", 0, 0, .pick = { "Yes", "Ask", "No" }, .pick_n = 3, .r = 65, .says = { "At every start", "It asks you first", "Only with Look now" }, .acts = true }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Look now", 4, 1 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "Make your own", 1, 1 } };
 static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 1, 0, { "Off", "On" }, .acts = true }, { "hand", "Left hand", 0, 0, { "Off", "On" }, .acts = true }, { "sign_now", "Icon as now", 0, 0, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "screensaver", "Screensaver", 0, 1 }, { "circle_size", "Edge circles", 0, 0 }, { "dome", "Dome", 0, 0, .pick = { "Off", "1", "2", "3" }, .pick_n = 4, .r = 61, .why = "Not with Flat look", .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "shading", "Shading", 4, 0 }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "interaction", "Interaction", 3, 1 }, { "sliders", "Sliders", 0, 1, .away = true } };
-static const menu_look MENU_I_extras[] = { { "avatar", "Create avatar", 2, 0 }, { "face", "Face", 3, 0 }, { "swap", "Swap tray", 2, 0 }, { "practice", "Word list practice", 0, 0 }, { "line", "Line stories", 2, 1 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "recorder", "Voice recorder", 6, 0 }, { "video", "Make a video", 3, 0, .away = true }, { "clock", "Clock", 4, 1 }, { "advanced", "Advanced", 7, 1 }, { "about", "About", 5, 0 }, { "classic", "Classic view", 4, 1, .away = true } };
+static const menu_look MENU_I_extras[] = { { "avatar", "Create avatar", 2, 0 }, { "face", "Face", 3, 0 }, { "swap", "Swap tray", 2, 0 }, { "practice", "Word list practice", 0, 0 }, { "line", "Line stories", 2, 1 }, { "game", "Game", 1, 1 }, { "sing", "Sing", 4, 0, .edge = 0.90f }, { "ipod", "iPod", 3, 1, .edge = 0.74f }, { "recorder", "Voice recorder", 6, 0 }, { "video", "Make a video", 3, 0, .away = true }, { "clock", "Clock", 4, 1 }, { "advanced", "Advanced", 7, 1 }, { "about", "About", 5, 0 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 0.90f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, { 0.320f, 0.650f, 0.360f } }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallet_name", "NAME", 0, NULL }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 4, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 10, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "palettes", "COLORS", 2, MENU_I_palettes }, { "advanced", "Advanced", 12, MENU_I_advanced }, { "extras", "Extras", 14, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "edges", "Edge circles", 0, NULL }, { "sliders", "Sliders", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL }, { "shading", "Shading", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, { 0.320f, 0.650f, 0.360f } }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallet_name", "NAME", 0, NULL }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 11, MENU_I_settings }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 4, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 10, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "palettes", "COLORS", 2, MENU_I_palettes }, { "advanced", "Advanced", 12, MENU_I_advanced }, { "extras", "Extras", 13, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "edges", "Edge circles", 0, NULL }, { "sliders", "Sliders", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL }, { "shading", "Shading", 0, NULL } };
 #define MENU_SCREENS_N 26
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
@@ -142,10 +142,37 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_SETTINGS_INSIDE 1.00f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
-#define MENU_PHONE_SCAN "Scan this to make it on your phone"
+#define MENU_PHONE_SCAN "Scan with your phone's camera"
 #define MENU_PHONE_BRING "Write it down, then bring it here"
 #define MENU_PHONE_SOUND "Seed by sound"
 #define MENU_PHONE_TYPE "Type the words"
+#define MENU_CODE_WIFI "Scan with your phone's camera\nand join. Then its page opens"
+#define MENU_CODE_WIFI_BIG "Scan with your phone's camera\nto join Jonemo"
+#define MENU_CODE_PAGE "Pick your Wi-Fi on the phone"
+#define MENU_CODE_PAGE_LOW "No page there? Scan with the camera"
+#define MENU_CODE_PAGE_BIG "Now scan this with the camera"
+#define MENU_CODE_PAGE_BIG_LOW "or type 192.168.4.1"
+#define MENU_CODE_AGAIN "Scan with the camera to try again"
+#define MENU_CODE_WIFI_AGAIN "Try again there, or scan with the camera"
+#define MENU_CODE_IN_APP "That is Jonemo's Wi-Fi. Scan it with your phone's camera."
+#define MENU_CODE_WATCH "Open Jonemo on your phone\nand select Scan watch key"
+#define MENU_CODE_WATCH_LOW "It's in I have a wallet"
+#define MENU_CODE_SIGNED "In Jonemo on your phone\nselect Scan signed transaction"
+#define MENU_CODE_SIGNED_LOW "Then tap Send it"
+#define MENU_CODE_LISTEN "In Jonemo: Scan its lock, then play"
+#define MENU_CODE_SOUND_TEST "In Jonemo: Scan its key, then play"
+#define MENU_CHECK_OPEN "It came unlocked: others may have heard it"
+#define MENU_CHECK_BIG_FEE "The fee is over a tenth of the amount"
+#define MENU_CHECK_ALL_BACK "All of it comes back to you"
+#define MENU_CHECK_UNKNOWN "It also pays an address I can't read"
+#define MENU_WIPE_SEED "The seed is deleted from Jonemo. Keep your words on paper."
+#define MENU_WIPE_CARD "Everything on it is erased, the seed%s too. Keep your words on paper."
+#define MENU_WIPE_RESET_KEEP "Settings go back. The seed and the SD card stay."
+#define MENU_WIPE_RESET_SEED "Settings go back and the seed is deleted. Keep your words on paper."
+#define MENU_WIPE_RESET_ALL "Settings go back. The seed%s and the SD card are erased. Keep your words on paper."
+#define MENU_WIPE_REC ", %d recordings"
+#define MENU_WIPE_REC_ONE ", 1 recording"
+#define MENU_WIPE_HOLD "Hold for 3 seconds"
 #define MENU_SWAP_SAMPLES "Sample coins only. Nothing real moves."
 #define MENU_SWAP_NEW_WHEEL "New tray"
 #define MENU_SWAP_ADD_PEOPLE "Add people"

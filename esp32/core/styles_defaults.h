@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6867b2d9782e37e3223d945d3f0a734b9dd2030c658812849bdbc43415a663e6 */
+/* SHA-256 of shared/styles.js: ae474a4813f05ead30067fa8f58d39fae3261f2c97bb44d2c6eb53fcd98c5878 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -230,6 +230,7 @@
 #define STY_CAR_FASTEST 45.00f
 #define STY_CAR_R 50   /* 0.2778 of the circle's radius */
 #define STY_MAP_LEAST 0.2670f
+#define STY_MAP_WORDS_LEAST 0.2200f
 #define STY_ARC_R 1.3900f
 #define STY_ARC_TOP 0.7200f
 #define STY_MAP_BOUNCE 0.2500f
@@ -376,6 +377,19 @@
 #define STY_METER_MS 200
 #define STY_METER_EYES_PX 11
 #define STY_METER_EYES_ROOM 22
+/* every wave: shared/styles.js wave */
+#define STY_WAVE_FLOOR 650.0f
+#define STY_WAVE_CURVE 0.5500f
+#define STY_WAVE_BAR 0.0220f
+#define STY_WAVE_GLASS 0.9550f
+#define STY_WAVE_LISTEN_BARS 38
+#define STY_WAVE_LISTEN_STEP 0.0300f
+#define STY_WAVE_LISTEN_Y -0.7550f
+#define STY_WAVE_LISTEN_H 0.1700f
+#define STY_WAVE_MIC_BARS 38
+#define STY_WAVE_MIC_STEP 0.0360f
+#define STY_WAVE_MIC_Y -0.2200f
+#define STY_WAVE_MIC_H 0.1300f
 /* the voice recorder: shared/styles.js recorder */
 #define STY_REC_LIVE_BARS 38
 #define STY_REC_A_PAGE 8
@@ -391,7 +405,6 @@
 #define STY_REC_WHOLE_H 0.1900f
 #define STY_REC_WHOLE_REST 0.3800f
 #define STY_REC_WHOLE_REACH 0.2500f
-#define STY_REC_BAR 0.0220f
 #define STY_REC_WORD_Y -0.5450f
 #define STY_REC_TIME_Y -0.3250f
 #define STY_REC_ASK_TEXT_Y 0.0450f
@@ -402,7 +415,6 @@
 #define STY_REC_PLAY_SIGN 0.2100f
 #define STY_REC_SURE_R 0.3700f
 #define STY_REC_BEAT_S 1.0000f
-#define STY_REC_LOUD 0.2500f
 #define STY_REC_LEAST 0.1800f
 #define STY_REC_MORE 0.0800f
 #define STY_REC_FROM_S 5.0000f

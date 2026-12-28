@@ -2,13 +2,11 @@
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
-   Back goes back exactly one screen. The cards page underneath is the same as before: Use this poem, Use these words,
-   a scan and Classic view all lead to it, and the bottom arc at its bottom (v1.1.397) comes back here.
+   Back goes back exactly one screen. Nothing of the old square page is ever seen: its controls lie unseen under this one.
    Plain script, no library. It works through the page's own controls (#a_go, #a_txt, #a_clear) and window.WALLET_UI. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const VIEW_KEY = 'phraseToSeed.view';          // 'classic' once someone chooses Classic view; anything else means the circle
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // v1.0.368: the two base colours come from shared/settings.js, fixed there; these are the same values
   // v1.0.370: every palette has a base pair, a dark and a light shade of one colour that suit each other. The
@@ -22,7 +20,7 @@
   let BACK_C, NAVY, day = false; const turned = q => day ? [q[1], q[0]] : q;
   function useBase(raw) {
     const q = turned(raw); BACK_C = q[0]; NAVY = q[1];
-    try { document.documentElement.style.setProperty('--cz_ink', NAVY); document.documentElement.style.setProperty('--cz_back', BACK_C); const bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = BACK_C; if (root) root.style.background = FRAMED ? 'none' : BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } if (back) { back.style.background = NAVY; back.style.color = BACK_C; } } catch (e) {}   // not made yet on the first call
+    try { document.documentElement.style.setProperty('--cz_ink', NAVY); document.documentElement.style.setProperty('--cz_back', BACK_C); const bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = BACK_C; if (root) root.style.background = FRAMED ? 'none' : BACK_C; if (verEl) { verEl.style.color = NAVY; verEl.style.background = BACK_C; verEl.style.borderColor = NAVY + '33'; } } catch (e) {}   // not made yet on the first call
   }
   function saveBase(q) { try { if (q[0] === DEFAULT_BASE[0] && q[1] === DEFAULT_BASE[1]) localStorage.removeItem(BASE_KEY); else localStorage.setItem(BASE_KEY, JSON.stringify(q)); } catch (e) {} useBase(q); }
   try { day = +(localStorage.getItem('phraseToSeed.set.light') || ((window.SHARED_SETTINGS || {}).light || {}).default || 0) === 1; useBase(curBase()); } catch (e) { useBase(['#C8D3EA', '#1C2840']); }
@@ -97,13 +95,13 @@
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
   // v1.0.353: the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
   // Any touch wakes them, and that touch only wakes.
-  const onCode = () => !!(cur && cur.code) || !!document.querySelector('.w_qr') || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
+  const onCode = () => !!(cur && cur.code) || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
   /* v1.1.429:
      the screensaver is his show, js/circle-show.js, over the screen that is up, which stays as it is under it. A tap on his eyes on Home starts it where he puts his
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
   let play = null;
   const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !document.querySelector('#w_sheet') && !balls.some(b => b.g);
+  const showCan = () => window.CIRCLE_SHOW && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !balls.some(b => b.g);
   /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front, but for his show, when the phone goes by its own time. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
   function stayLit() {
@@ -416,7 +414,7 @@
   let turnPic = null, turnT = 0;
   function setLight(on) {
     if (on === day) return; if (cv && cv.width && !calm && visible()) { turnPic = canvas(); turnPic.width = cv.width; turnPic.height = cv.height; turnPic.getContext('2d').drawImage(cv, 0, 0); turnT = 0; }
-    day = on; putSet('light', on ? 1 : 0); useBase(curBase()); recolor(); returnSize();
+    day = on; putSet('light', on ? 1 : 0); useBase(curBase()); recolor();
     if (play) { play.day = lightPage(pairOf(tints[stack.length - 1])); play.ground = null; play.turn(play.day); }
   }
   function drawTurn() {   // over all of the window
@@ -486,7 +484,7 @@
       colors: { go: 'palettes' }, sound: { go: 'sound_test' }, security: { go: 'security' }, extras: { go: 'extras' }, home_screen: AD.item }) }),
     // v1.1.473: Security and Extras, as on Jonemo
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, factory_reset: { go: 'reset' }, why_safe: { go: 'why_safe' }, phrase_or_seed: { go: 'phrase_or_seed' }, verify: { go: 'verify' }, offline: { go: 'offline' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, face: { go: 'face' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' }, classic: { act: classic } }) }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { avatar: { go: 'avatar' }, face: { go: 'face' }, advanced: { go: 'advanced' }, swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map((id) => [id, { go: id, pre: () => EX.enter(id) }])), about: { go: 'about' }, video: { go: 'video' },  }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), sub: MENU.screens.advanced.sub, balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, screensaver: { go: 'saver' },
       shading: { go: 'shading' }, interaction: { go: 'interaction' }, sliders: { go: 'sliders' }, circle_size: { go: 'edges' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: MENU.screens.advanced.items.find(i => i.id === 'view_size').label.toUpperCase(), size: true, paint: paintSize, balls: [] }),
@@ -512,6 +510,7 @@
       { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
+    newer: () => ({ zoom: 1.35, title: 'UPDATE JONEMO?', sub: newer.v + ' is ready, and you have ' + mine() + '. Updating closes the wallet that is open, so have your words on paper.', balls: [{ label: 'Update', r: 58, c: 0, act: () => newer.go() }] }),
     replace: () => ({ zoom: 1.35, title: 'START ANOTHER WALLET?', mood: 'care', sub: 'This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.', balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ map: true, title: menuTitle('have'), sub: 'Your phrase, poem or BIP39 words', balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
@@ -604,7 +603,7 @@
   let camView = null, camBox = null, camJoin = null, camMsg = '', camPart = null;   // camPart: how many parts of a long code it has, and of how many
   function scan() {
     const U = window.WALLET_UI;
-    if (!(U && U.camera)) { if (U && U.scanIntoBox) { pendingScan = txt(); U.scanIntoBox(); } return; }
+    if (!(U && U.camera)) return;
     scanPre(); go('scan');
   }
   let scanTo = null;   // v1.1.403: Send scans the address to pay; anything else goes into the phrase box
@@ -619,6 +618,7 @@
       if (done || !text || text === last) return; last = text;
       const r = camJoin.add(text);
       if (!r.done) { camMsg = ''; camPart = [r.have, r.total]; redraw(); return; }
+      if (/^WIFI:/i.test(String(r.text))) { camJoin = U.camera.joiner(); camMsg = MENU.codes.in_app; camPart = null; redraw(); return; }   // a page can't join a Wi-Fi
       done = true; const to = scanTo; scanTo = null;
       setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
     });
@@ -630,14 +630,14 @@
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
     camBox.hidden = !!film || zt < 1;   // v1.1.384: the camera stays on while you pinch
   }
-  function ui(name) { const U = window.WALLET_UI; if (U && U[name]) U[name](); }
-  function classic() { try { localStorage.setItem(VIEW_KEY, 'classic'); } catch (e) {} showCards(); }
-  function colors() { const U = window.WALLET_UI; if (U && U.openColors) U.openColors(); }
   function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', 'Use these words'); }
 
   /* ---------- the stage ---------- */
-  let root, cv, x, pen, ed, hits, below, back, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
+  let root, cv, x, pen, ed, hits, below, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
   let lastDt = 0, circGrad = null, eyeSleep = 0, verEl = null;
+  /* A new version that would close what is open (js/update.js): the number in the corner says so, and a tap on it asks */
+  let newer = null; const mine = () => (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
+  function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = newer.v + ' is ready'; verEl.classList.add('cz_new'); } }
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
@@ -657,7 +657,7 @@
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
     // v1.1.408: and it is back, on the web only: the number of PAGE_VERSION, in the base pair. The puck shows it only in About
-    verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
+    verEl = document.createElement('div'); verEl.id = 'cz_ver'; verEl.textContent = mine(); verEl.onclick = () => { if (newer && !film && !arr && intro >= 1 && stack[stack.length - 1] !== 'newer') go('newer'); };
     document.documentElement.classList.toggle('cz_framed', FRAMED); root.append(cv, hits, ed, below, verEl); makeSizer(); MV.make(root); document.body.append(root);
     useBase(curBase());   // v1.0.370: the page and the label take the palette's base pair
     // v1.1.378: the picker and the version label take their looks from shared/styles.js
@@ -673,14 +673,6 @@
         '.w_flip{background:' + (off.background || 'transparent') + I + ';color:' + (off.colour || '#fff') + I + '}.w_flip.w_sel{background:' + (on.background || '#5A5F6ACC') + I + ';color:' + (on.colour || '#fff') + I + '}' +
         '#cz_ver{right:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-right,0px));bottom:calc(' + (vl.inset || 10) + 'px + env(safe-area-inset-bottom,0px));font-size:' + (vl.font_px || 12) + 'px;border-radius:' + (vl.radius || 9) + 'px}';
       document.head.append(css); } catch (e) {}
-    back = document.createElement('button'); back.id = 'cz_return'; back.type = 'button'; back.setAttribute('aria-label', 'Back to the circle'); back.title = 'Back to the circle';
-    back.append(document.createElement('span')); back.firstChild.textContent = MENU.bottom_arc.pages.home;   // as on the arc that leads to Home
-    back.style.background = NAVY; back.style.color = BACK_C;
-    returnSize(); addEventListener('resize', returnSize);
-    back.onclick = () => { if (visible()) return; try { localStorage.removeItem(VIEW_KEY); } catch (e) {} open(); };
-    let backY = null; back.style.touchAction = 'none'; back.addEventListener('pointerdown', e => { backY = e.clientY; back.setPointerCapture?.(e.pointerId); });
-    back.addEventListener('pointerup', e => { if (backY !== null && backY - e.clientY > 24 && !visible()) back.onclick(); backY = null; });   // swiped up
-    document.body.append(back);
     const track = (e, down) => { look.ptr = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', down, t: performance.now() }; };
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || (look.ptr && look.ptr.down)) track(e, e.pointerType !== 'mouse' || e.buttons > 0); });
     for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, poke, true); for (const ev of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(ev, pokeOn, true); for (const ev of ['mousedown', 'click']) addEventListener(ev, e => { if (waking && e.isTrusted !== false) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(e); }, true);
@@ -689,7 +681,7 @@
     for (const t of ['touchstart', 'mousedown']) cv.addEventListener(t, e => { if (typing()) e.preventDefault(); }, { passive: false });   // a tap on a circle leaves the keyboard up until the circle has been pressed, so nothing moves under the finger
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); if (pull) pullEnd(0, 0, true); pinch = null; drag = down = null; if (custom) { const q = custom; custom = null; q.up(0, 0, true); } });
     cv.addEventListener('wheel', e => { if (!e.ctrlKey && cur && !film && cur.lines && RO.max) { e.preventDefault(); RO.wheel(e.deltaY); return; } if (!e.ctrlKey && cur && !film && AW.shows(ofArc()) && AW.notch(e.deltaX / (D / 2), e.deltaY / (D / 2))) { e.preventDefault(); return; } if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
-    addEventListener('resize', size); addEventListener('keydown', e => { if (opening) openEnd(); if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && !$('w_sheet') && document.activeElement !== ed) goBack(); });
+    addEventListener('resize', size); addEventListener('keydown', e => { if (opening) openEnd(); if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && document.activeElement !== ed) goBack(); });
   }
   const visible = () => root && !root.classList.contains('cz_off');
   document.addEventListener('visibilitychange', () => stayLit()); addEventListener('pointerdown', () => stayLit(), true);
@@ -697,10 +689,6 @@
   const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default, high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
     ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
-  function returnSize() {
-    const u = Math.min(innerWidth, 480, innerHeight * .62), R = u / 2, q = u / 390, st = document.documentElement.style;
-    st.setProperty('--arc-r', ARC.r * R + 'px'); st.setProperty('--arc-h', (1 - ARC.top) * R + 'px'); back.firstChild.style.font = font('600', ARC.word_px * q);
-  }
   // v1.0.346: a pixel ratio of 2 is sharp on any phone, and a third less to draw than 3. v1.1.416: a screen with a QR code has all of
   // the screen's own pixels, once it is there, or the squares of the code would be stretched. The canvas is always a whole number of them
   function fit(anew) {
@@ -1054,7 +1042,7 @@
   function layFor(id, s, list) {
     const title = s.eyes || !s.title ? '' : s.name || MENU.bottom_arc.pages[id], foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
     const key = JSON.stringify([id, mapR(), k(), getSet('edge_size'), getSet('edge_gap'), getSet('hand'), capsOn(), title, foot, dots, s.eyes && [h, worn], list.map(q => [q.label, q.acts ? '' : q.note, q.edge, q.size, q.above, q.side, q.acts])]); if (lays.has(key)) return lays.get(key);
-    const signs = list.filter(q => q.acts), rests = signs.length ? list.filter(q => !q.acts) : list, coins = list.filter(q => q.coin), items = rests.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, coin: q.own, least: insideWords(q).least, most: MAX_R * e });
+    const signs = list.filter(q => q.acts), rests = signs.length ? list.filter(q => !q.acts) : list, coins = list.filter(q => q.coin), items = rests.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, coin: q.own, least: Math.max(insideWords(q).least, ST.map.words_least), most: MAX_R * e });
     const him = at => {   // in the middle of Home, as big as the circles leave room for, with all of him
       const F = ST.face, up = HE.up(h, worn), low = HE.down(h, worn);
       for (let r = Math.min(MAP.M.eyes, worn.length ? F.eye_px * e : 1); r >= .05; r -= .006) { const a = up * r, b = low * r, q = MAP.room(at, 2 * HE.out(worn) * r, a + b, .05); if (q) return { x: q[0], y: q[1] + (a - b) / 2, e: r }; }
@@ -1665,7 +1653,7 @@
       if (fields.length && fields[0].el.hidden !== (!!film || zt < 1)) layFields();
       age += dt; if (!film) for (const b of balls) if (b.pop !== undefined && b.pop < 1) { b.pop += raw / .3; if (b.pop >= 1) delete b.pop; }
       dropStep(raw); if (cur.tick && !film) cur.tick(raw); step(dt); bounceStep(raw); tidy(); guideStep(raw); QK.step(raw); MW.step();
-      if (pendingScan !== false && !$('w_sheet')) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
+      if (pendingScan !== false) { const was = pendingScan; pendingScan = false; if (txt() && txt() !== was) go('wallet'); }
     }
     placeCam();
     draw();
@@ -1778,11 +1766,6 @@
   /* ---------- in and out ---------- */
   // v1.0.319: while the circle is open, the cards page under it can't be reached by Tab or a screen reader
   function setInert(on) { const a = $('a_app'); if (a) { a.inert = on; if (on) a.setAttribute('aria-hidden', 'true'); else a.removeAttribute('aria-hidden'); } }
-  function showCards() {
-    if (!root) return; root.classList.add('cz_off'); document.documentElement.classList.remove('cz_on'); back.hidden = false; setInert(false);
-    if (document.activeElement === ed) ed.blur();
-    window.scrollTo(0, 0);
-  }
   /* The opening (v1.1.443, js/circle-opening.js), once in a new tab: a reload in the same one goes straight to Home, and so does less motion. While it runs Home is already laid out
      under it, and then he comes in: js/circle-first.js */
   let opening = null, ringOut = null, first = null, toOpen = false;   // toOpen: the opening comes when the circle has dropped in
@@ -1812,23 +1795,21 @@
   }
   function open(start) {
     if (!root) build();
-    root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); back.hidden = true; setInert(true);
+    root.classList.remove('cz_off'); document.documentElement.classList.add('cz_on'); setInert(true);
     stack = ['home']; tints = [null]; saved = []; film = arr = null; cur = S.home(); balls = []; intro = calm ? 1 : 0; D = 0; opening = ringOut = first = null; smi.high = false; smi.up = 0; size();
     const now = start === true && fresh();
     if (start === true && byLink()) {} else { toOpen = now; if (calm) show(); else MV.drop(); }
     if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   }
-  // v1.0.372: if the circle view ever fails to start, it says so, in the console and in a line at the top
-  // of the page, instead of quietly leaving the old page showing
+  // v1.0.372: if the circle view ever fails to start, it says so, in the console and over the whole page
   function failed(where, e) {
     try { console.error('Circle view failed (' + where + ')', e); } catch (er) {}
-    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:900;padding:8px 10px;border-radius:10px;background:#EAC8CF;color:#411A23;font:600 13px system-ui,sans-serif'; n.textContent = 'The circle view hit an error (' + where + ': ' + ((e && e.message) || e) + '). Reload to try again.'; document.body.append(n); } } catch (er) {}
+    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:12vw;text-align:center;background:#1C2840;color:#C8D3EA;font:500 18px/1.5 system-ui,sans-serif'; n.textContent = 'Jonemo could not start (' + where + ': ' + ((e && e.message) || e) + '). Reload to try again.'; document.body.append(n); } } catch (er) {}
   }
   function start() {
     if (!$('a_go') || !$('a_txt')) return;
-    let classic = false; try { classic = localStorage.getItem(VIEW_KEY) === 'classic'; } catch (e) {}
-    try { build(); if (classic) { root.classList.add('cz_off'); back.hidden = false; } else open(true); } catch (e) { failed('start', e); }
+    try { build(); open(true); } catch (e) { failed('start', e); }
   }
-  window.CIRCLE_UI = { open, showCards, wordAt, probe: { extras: EX.probe, globe: GB, tray: SW.probe, avatar: AV.probe, sliders: SD.probe, quick: QK.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), first: () => first, smile: () => smi, still: () => !opening && !first && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
+  window.CIRCLE_UI = { open, wordAt, newer: offerNewer, probe: { extras: EX.probe, globe: GB, tray: SW.probe, avatar: AV.probe, sliders: SD.probe, quick: QK.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), first: () => first, smile: () => smi, still: () => !opening && !first && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, tight: () => { const R = D / 2, on = b => insideWords(b).least > b.sr / R + .004; return balls.filter(b => b.label && !b.back && !b.above && !b.edge && !b.rim && !b.acts && !b.coin && !b.dial && !b.icon && b.sr && on(b)).map(b => b.label + ' ' + (b.sr / R).toFixed(3) + ' < ' + insideWords(b).least.toFixed(3)); }, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

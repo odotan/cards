@@ -8,13 +8,12 @@ bool sound_start(void *queue) { return false; }
 int  sound_start_fail(void) { return 1; }
 void sound_stop(void) { }
 void sound_partial(bool on) { }
-int  sound_wave(int16_t *out, int n) { return 0; }
+int  sound_levels(uint16_t *out, int n) { return 0; }
 bool mic_monitor_open(int kind) { return false; }
 void mic_monitor_close(void) { }
 int  mic_probe(int kind) { return 0; }
 int  mic_auto(void) { return 0; }
-int  mic_monitor_read(int16_t *out, int n) { return 0; }
-int  mic_last_wave(int16_t *out, int n) { return 0; }
+int  mic_monitor_read(void) { return -1; }
 void mic_pitch_start(int mic) { }
 int  mic_pitch_now(int *hz) { *hz = 0; return 0; }
 void mic_pitch_stop(void) { }

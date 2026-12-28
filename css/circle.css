@@ -24,13 +24,7 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_below { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; }
 #cz_below[hidden] { display: none; }
 #cz_below button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--cz_ink, #1C2840); font: 500 13px Inter, -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-/* v1.1.397: the way back to the circle from the cards is the bottom arc too, never a small circle: the top of a
-   big circle at the bottom of the window, in the base dark colour, with a left arrow in the middle of the part you see */
-#cz_return { position: fixed; left: 50%; width: calc(2 * var(--arc-r)); height: calc(2 * var(--arc-r)); bottom: calc(var(--arc-h) + env(safe-area-inset-bottom) - 2 * var(--arc-r)); transform: translateX(-50%); z-index: 700; border: 0; border-radius: 50%; background: #1C2840; color: #C8D3EA; box-shadow: 0 -2px 14px #0a101e66; cursor: pointer; padding: 0; }
-#cz_return span { position: absolute; left: 50%; top: calc(var(--arc-h) / 2); transform: translate(-50%, -50%); }
-html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(safe-area-inset-bottom)); }
-#cz_return[hidden] { display: none; }
-@media print { #cz_app, #cz_return { display: none !important; } }
+@media print { #cz_app { display: none !important; } }
 
 /* v1.0.354: the camera inside the circle, a round window; the same camera parts as the old scan sheet */
 #cz_cam { position: absolute; z-index: 3; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #C8D3EA55; }
@@ -69,6 +63,7 @@ html:not(.cz_on) body { padding-bottom: calc(var(--arc-h, 52px) + 16px + env(saf
 
 /* v1.0.363: the version in the bottom right corner, inside the safe area, readable on any colour */
 #cz_ver { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; pointer-events: none; font: 600 12px/1 Inter, -apple-system, system-ui, sans-serif; color: #1C2840; background: #C8D3EA; border: 1px solid #1C284033; border-radius: 9px; padding: 4px 7px; letter-spacing: .02em; }
+#cz_ver.cz_new { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* v1.1.377: the scan window is only the round camera view: no square, no text, no buttons over it.
    The outline still lights up round a code when it is found. */
 #cz_cam .w_aim, #cz_cam .w_small, #cz_cam .w_err, #cz_cam .w_steps { display: none !important; }

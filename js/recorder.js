@@ -44,7 +44,7 @@
   const EAR = "registerProcessor('jonemo-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}})";
   const held = v => { const a = Math.abs(v); return a <= .7 ? v : Math.sign(v) * (.7 + .3 * Math.tanh((a - .7) / .3)); };   // up to .7 of the most a sample goes in as it is, above that it bends towards 1 and never breaks off
   function stepDone(q, most) {
-    const v = Math.min(255, most >> 7); q.live.push(v); if (q.live.length > 64) q.live.shift(); q.steps++; if (v > q.partMost) q.partMost = v; if (++q.part < q.per) return;
+    const v = Math.min(255, most >> 7); q.live.push(Math.min(32767, most)); if (q.live.length > 64) q.live.shift(); q.steps++; if (v > q.partMost) q.partMost = v; if (++q.part < q.per) return;
     if (q.bin.length === BINS) { q.bin = q.bin.filter((_, i) => i % 2 === 0).map((_, i) => Math.max(q.bin[2 * i], q.bin[2 * i + 1])); q.per *= 2; if (q.part < q.per) return; }
     q.bin.push(q.partMost); q.part = q.partMost = 0;
   }

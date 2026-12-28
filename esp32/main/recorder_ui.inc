@@ -19,13 +19,6 @@ static lv_obj_t *rec_round(lv_obj_t *s, float r, const char *t, const uint32_t c
     const int R = (int)lrintf(r * LCD_R), y = DOME_TOP - RB_GAP - 2 * R; lv_obj_t *b = act_base(s, R, cb, LV_EVENT_CLICKED, false); const arc_to to = { t, lv_color_hex(c[0]), lv_color_hex(c[1]) }; dome_colours(b, &to); lv_obj_set_pos(b, LCD_R - R, y);
     lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, to.ink, 0); lv_obj_center(l); return b;
 }
-static void rec_bars(lv_event_t *e, const uint8_t *v, int n, float step, float y, float h, int lit) {   /* lit: how many are in full; the rest are fainter */
-    lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d); d.color = lv_obj_get_style_text_color(lv_event_get_target_obj(e), 0); d.width = LV_MAX(2, (int)lrintf(STY_REC_BAR * LCD_R)); d.round_start = d.round_end = 1; lv_layer_t *l = lv_event_get_layer(e); const lv_area_t *c = &l->_clip_area;
-    for (int i = 0; i < n; i++) {
-        const float x = LCD_R + (i - (n - 1) / 2.0f) * step * LCD_R, q = LV_MAX(.004f, v[i] / 255.0f * h) * LCD_R; if (x + d.width < c->x1 || x - d.width > c->x2) continue;
-        d.opa = i < lit ? LV_OPA_COVER : (lv_opa_t)(255 * STY_REC_WHOLE_REST); d.p1.x = d.p2.x = x; d.p1.y = LCD_R + y * LCD_R - q; d.p2.y = LCD_R + y * LCD_R + q; lv_draw_line(l, &d);
-    }
-}
 static lv_obj_t *rec_area(lv_obj_t *s, float x, float y1, float y2, lv_event_cb_t draw) { lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_style_text_color(o, LIGHT, 0); lv_obj_set_pos(o, RP(-x), RP(y1)); lv_obj_set_size(o, RP(x) - RP(-x), RP(y2) - RP(y1)); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); return o; }
 
 static void screen_recorder(lv_event_t *e); static void screen_recordings(lv_event_t *e); static void rec_open(const char *name); static void rc_page(void); static void rv_back(lv_event_t *e);
@@ -46,8 +39,8 @@ static void rc_time(void) {
 }
 static void rc_draw(lv_event_t *e) {                        /* its height is kept with it: it is drawn on, as it is, while its page goes away */
     const float room = (intptr_t)lv_obj_get_user_data(lv_event_get_target_obj(e)) / 1000.0f;
-    uint8_t v[STY_REC_LIVE_BARS]; rec_live(v, STY_REC_LIVE_BARS); for (int i = 0; i < STY_REC_LIVE_BARS; i++) v[i] = (uint8_t)LV_MIN(255, (int)(v[i] / STY_REC_LOUD));
-    rec_bars(e, v, STY_REC_LIVE_BARS, STY_REC_LIVE_STEP, mixf(STY_REC_LIVE_Y, STY_REC_LIVE_ASK_Y, room), mixf(STY_REC_LIVE_H, STY_REC_LIVE_ASK_H, room), STY_REC_LIVE_BARS);
+    uint16_t q[STY_REC_LIVE_BARS]; uint8_t v[STY_REC_LIVE_BARS]; rec_live(q, STY_REC_LIVE_BARS); wave_fit(q, v, STY_REC_LIVE_BARS);
+    wave_bars(e, v, STY_REC_LIVE_BARS, STY_REC_LIVE_STEP, mixf(STY_REC_LIVE_Y, STY_REC_LIVE_ASK_Y, room), mixf(STY_REC_LIVE_H, STY_REC_LIVE_ASK_H, room), STY_REC_LIVE_BARS);
 }
 static bool rec_worth(void) { return rec_last() && rec_seconds() >= .3f; }
 static void rc_over(void) {                                 /* it ended by itself: why, and what there is of it */
@@ -68,7 +61,7 @@ static void rc_tick(lv_timer_t *t) {
     const int left = rec_left(); const bool says = rc.said && lv_tick_elaps(rc.said) < STY_REC_SAID_MS; if (rc.said && !says) rc.said = 0; const bool near = !says && !rc.ask && left >= 0 && left < STY_REC_TELL_S;
     if (near) { char b[60]; if (left >= 60) snprintf(b, sizeof b, "%s: %d min left", MENU_REC_NEARLY, left / 60); else snprintf(b, sizeof b, "%s: %d s left", MENU_REC_NEARLY, left); rc_line(b); } else if (!says && !rc.ask) rc_line("");
     const float to = says || rc.ask || near ? 1 : 0, was = rc.room; rc.room += LV_CLAMP(-.12f, to - rc.room, .12f);
-    uint8_t v; const int n = rec_live(&v, 1); if (n != rc.steps || was != rc.room) { rc.steps = n; rc_room(); }
+    uint16_t v; const int n = rec_live(&v, 1); if (n != rc.steps || was != rc.room) { rc.steps = n; rc_room(); }
 }
 static void rc_gone(lv_event_t *e) { if (lv_event_get_target(e) != rc.scr) return; if (rc.t) lv_timer_delete(rc.t); memset(&rc, 0, sizeof rc); }
 static void rc_back(lv_event_t *e) { if (rec_on()) { rec_stop(); if (rec_worth()) { char b[12]; rec_long(b, sizeof b, (uint32_t)rec_seconds()); snprintf(rec_saved, sizeof rec_saved, "%s, %s", MENU_REC_SAVED, b); } } screen_recorder(NULL); }
@@ -141,7 +134,7 @@ static void screen_recordings(lv_event_t *e) {
 
 /* ---- one recording ---- */
 static int rv_lit(void) { return rv.at ? (int)ceilf(rv.at / (float)rv.r.samples * REC_BARS) : REC_BARS; }   /* before it is played all of it is in full */
-static void rv_draw(lv_event_t *e) { rec_bars(e, rv.r.shape, REC_BARS, STY_REC_WHOLE_STEP, STY_REC_WHOLE_Y, STY_REC_WHOLE_H, rv.lit); }
+static void rv_draw(lv_event_t *e) { wave_bars(e, rv.r.shape, REC_BARS, STY_REC_WHOLE_STEP, STY_REC_WHOLE_Y, STY_REC_WHOLE_H, rv.lit); }
 static void rv_paint(void) {
     char b[12]; rec_long(b, sizeof b, rv.at / REC_RATE); if (!says_now(rv.now, b)) lv_label_set_text(rv.now, b);
     const int l = rv_lit(); if (l != rv.lit) { rv.lit = l; lv_obj_invalidate(rv.wave); }
@@ -187,4 +180,4 @@ static bool rec_leads(lv_event_cb_t back, uint32_t c[2]) {   /* the arc's colour
 }
 static const char *back_recording(void) { return rv.title; }
 /* What else asks before it empties the card: how many recordings would go with it */
-static const char *rec_too(const char *w, const char *end) { static char b[60]; const int n = sd_check() ? rec_index() : 0; b[0] = 0; if (n) snprintf(b, sizeof b, "%s your %d recording%s%s", w, n, n == 1 ? "" : "s", end); return b; }
+static const char *rec_too(void) { static char b[40]; const int n = sd_check() ? rec_index() : 0; b[0] = 0; if (n == 1) snprintf(b, sizeof b, "%s", MENU_WIPE_REC_ONE); else if (n) snprintf(b, sizeof b, MENU_WIPE_REC, n); return b; }
