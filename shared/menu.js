@@ -96,7 +96,7 @@ window.SHARED_MENU = {
     "on": [
      "puck"
     ],
-    "why": "The screens of a new version: a tap anywhere is the way out, and says so"
+    "why": "The screen of a new version: Not now is the way out, and so is a swipe up"
    },
    {
     "id": "home",
@@ -1343,7 +1343,7 @@ window.SHARED_MENU = {
   "update": {
    "title": "Update software",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update available", "in": "Updates in", "loading": "Downloading", "installs": "Installing %s in", "later": "Don't\nupdate now", "skip": "Skip this\nversion", "take": "Update", "stop": "Cancel" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "later": "Not now", "home": "Not now,\ngo Home", "skip": "Skip this\nversion", "take": "Update" },
    "items": [
     {
      "id": "update_mode",

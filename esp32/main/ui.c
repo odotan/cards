@@ -1863,60 +1863,54 @@ static void screen_net(lv_event_t *e) {
 }
 /* A restart would clear a wallet that isn't kept, so nothing changes over then */
 static bool upd_would_lose(void) { return have_seed && seed_once; }
-/* A new version, in three screens. The offer: tap nothing and it goes on by itself after some seconds, or with Ask it waits for Update. The download, which is checked before it is said to be there.
-   And the last seconds before it installs and starts again. A tap anywhere calls it off until the next start; only one on or close to Skip passes this version over for good */
+/* A new version, on one screen. It downloads at once, which is checked before it is said to be there, and then counts down, installs and starts again. With Ask it is offered first and nothing comes before Update.
+   All the while Not now, or a swipe up, leaves it until the next start, and Skip passes this version over for good. A tap beside them does nothing */
 static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
-#define OFFER_S 10
-#define LAST_S 5
+#define LAST_S 10
 enum { NV_OFFER, NV_LOAD, NV_LAST };
-static struct { lv_obj_t *s, *ring, *num, *skip, *take; lv_timer_t *t; int page, shown; bool counts, over; uint32_t t0; lv_event_cb_t back; } nv;
-static void nv_page(int page);
-static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.num = nv.skip = nv.take = NULL; }
-static void nv_tap(lv_event_t *e) {
-    if (nv.over || lv_event_get_target(e) != nv.s) return; lv_point_t p = { -99, -99 }; if (lv_indev_active()) lv_indev_get_point(lv_indev_active(), &p);
-    if (nv.take && sign_near(nv.take, p, 4)) { nv_page(NV_LOAD); return; } nv.over = true;
-    if (nv.skip && sign_near(nv.skip, p, 4)) setting_save_int("upd_skip", (int)release_number(newer()->version));
-    if (nv.page == NV_LOAD) newer_stop(); nv.back(NULL);
+static struct { lv_obj_t *s, *ring, *title, *what, *num, *later, *skip, *take; lv_timer_t *t; int page, shown; bool over; uint32_t t0; lv_event_cb_t back; lv_point_t from; } nv;
+static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); memset(&nv, 0, sizeof nv); }
+static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
+static void nv_at(int page) {
+    nv.page = page; nv.shown = -1; nv.t0 = lv_tick_get(); nv_says(nv.title, page == NV_LAST ? MENU_UPD_LOADED : MENU_UPD_OFFER); if (page == NV_LOAD && newer()->state != NEWER_READY) newer_start(NEWER_TAKE);
+    nv_says(nv.what, page == NV_LAST ? MENU_UPD_INSTALLS : MENU_UPD_LOADING); lv_obj_t *const both[] = { nv.what, nv.num, nv.ring }; for (int i = 0; i < 3; i++) lv_obj_update_flag(both[i], LV_OBJ_FLAG_HIDDEN, page == NV_OFFER); lv_obj_update_flag(nv.take, LV_OBJ_FLAG_HIDDEN, page != NV_OFFER);
+}
+static void nv_touch(lv_event_t *e) {
+    if (nv.over || !lv_indev_active()) return; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); if (lv_event_get_code(e) == LV_EVENT_PRESSED) { nv.from = p; return; }
+    const int up = nv.from.y - p.y; const bool swipe = up > 50 && up > LV_ABS(p.x - nv.from.x), tap = LV_ABS(up) < 20 && LV_ABS(p.x - nv.from.x) < 20;
+    if (tap && nv.page == NV_OFFER && sign_near(nv.take, p, 4)) { nv_at(NV_LOAD); return; } const bool skip = tap && sign_near(nv.skip, p, 0); if (!swipe && !skip && !(tap && sign_near(nv.later, p, 4))) return;
+    nv.over = true; if (skip) setting_save_int("upd_skip", (int)release_number(newer()->version)); if (nv.page == NV_LOAD) newer_stop(); nv.back(NULL);
 }
 static void nv_tick(lv_timer_t *t) {
-    if (nv.over || film_runs() || lv_screen_active() != nv.s) { nv.t0 = lv_tick_get(); return; } const newer_t *n = newer(); const float el = lv_tick_elaps(nv.t0) / 1000.0f, all = nv.page == NV_LAST ? LAST_S : OFFER_S; char b[12];
+    if (nv.over || film_runs() || lv_screen_active() != nv.s) { nv.t0 = lv_tick_get(); return; } const newer_t *n = newer(); char b[12];
     if (nv.page == NV_LOAD) {
-        const bool busy = newer_busy(); if (n->state == NEWER_READY) { nv_page(NV_LAST); return; }
+        const bool busy = newer_busy(); if (n->state == NEWER_READY) { nv_at(NV_LAST); return; }
         if (!busy) { nv.over = true; if (n->state == NEWER_LATEST) screen_note(MOOD_GOOD, "All up to date", MENU_UPD_HAVE " " PUCK_VERSION ".", nv.back); else screen_note(MOOD_CARE, "Not this time", n->msg[0] ? n->msg : "The new version did not come.", nv.back); return; }
-        const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); if (strcmp(lv_label_get_text(nv.num), b)) lv_label_set_text(nv.num, b); return;
+        const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); return;
     }
-    if (!nv.counts) return; const int left = LV_MAX(0, (int)ceilf(all - el)); lv_arc_set_value(nv.ring, (int)(1000 * LV_MAX(0.0f, 1 - el / all)));
-    if (left != nv.shown && left > 0) { nv.shown = left; lv_label_set_text_fmt(nv.num, "%d", left); } if (left > 0) return;
-    if (nv.page == NV_OFFER) { nv_page(NV_LOAD); return; } nv.over = true; newer_switch(); screen_note(MOOD_CARE, "Not this time", "Jonemo could not change over.", nv.back);   /* here only if it didn't */
+    if (nv.page != NV_LAST) return; const float el = lv_tick_elaps(nv.t0) / 1000.0f; const int left = LV_MAX(0, (int)ceilf(LAST_S - el)); lv_arc_set_value(nv.ring, (int)(1000 * LV_MAX(0.0f, 1 - el / LAST_S)));
+    if (left > 0) { if (left != nv.shown) { nv.shown = left; lv_label_set_text_fmt(nv.num, "%d", left); } return; }
+    nv.over = true; newer_switch(); screen_note(MOOD_CARE, "Not this time", "Jonemo could not change over.", nv.back);   /* here only if it didn't */
 }
 static lv_obj_t *nv_line(const char *t, const lv_font_t *f, float y) { lv_obj_t *l = text(nv.s, t, f, 300); lv_obj_align(l, LV_ALIGN_CENTER, 0, (int)lrintf(y * STY_GLASS)); lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE | EVEN_ROWS); return l; }
 static lv_obj_t *nv_sign(const char *t, sign_icon w, float x, float y) { const sign_what q = { .label = t, .icon = w, .big = true }; lv_obj_t *o = sign_make(nv.s, &q, LCD_R + x * STY_GLASS, LCD_R + y * STY_GLASS, LIGHT, NAVY, false); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE); return o; }
-static void nv_page(int page) {
-    const newer_t *n = newer(); char v[24], b[48]; snprintf(v, sizeof v, "%s", n->version); const lv_event_cb_t back = nv.back; const bool counts = page == NV_LAST || (page == NV_OFFER && nv.counts); if (nv.t) lv_timer_delete(nv.t);
-    if (page == NV_LOAD && n->state != NEWER_READY) newer_start(NEWER_TAKE);
-    lv_obj_t *s = new_screen(); keep_awake = true; no_back(s, "update"); memset(&nv, 0, sizeof nv); nv.s = s; nv.page = page; nv.back = back; nv.counts = counts; nv.shown = -1;
-    if (page != NV_OFFER || counts) {
-        lv_obj_t *a = nv.ring = lv_arc_create(s); lv_obj_set_size(a, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(a); lv_arc_set_rotation(a, 270); lv_arc_set_bg_angles(a, 0, 360); lv_arc_set_range(a, 0, 1000); lv_arc_set_value(a, page == NV_LOAD ? 0 : 1000);
-        lv_obj_remove_style(a, NULL, LV_PART_KNOB); lv_obj_set_style_arc_opa(a, LV_OPA_TRANSP, LV_PART_MAIN); lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_MAIN); lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
+static void upd_offer(lv_event_cb_t back, bool goes) {     /* a new version is there; goes: it downloads at once */
+    if (upd_would_lose() || !release_key_there()) {
+        char b[40]; lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); text(c, MENU_UPD_OFFER, &lv_font_montserrat_20, 240); text(c, upd_have(b, newer()->version), &lv_font_montserrat_16, 240);
+        text(c, upd_would_lose() ? "Finish with your wallet first: it isn't kept on Jonemo, and a restart clears it." : "This Jonemo takes it from a file: Settings, Update software, From a file.", &lv_font_montserrat_14, 236); add_back(s, back); show(s); return;
     }
-    if (page == NV_OFFER) {
-        nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, -132); nv_line(v, &lv_font_montserrat_28, -94); nv_line(MENU_UPD_HAVE " " PUCK_VERSION, &lv_font_montserrat_14, -64);
-        nv_sign(MENU_UPD_LATER, SIGN_LATER, -94, -10); nv.skip = nv_sign(MENU_UPD_SKIP, SIGN_SKIP, 94, -10);
-        if (counts) { nv_line(MENU_UPD_IN, &lv_font_montserrat_14, 90); nv.num = nv_line("10", &lv_font_montserrat_48, 126); } else nv.take = nv_sign(MENU_UPD_TAKE, SIGN_YES, 0, 98);
-    } else {
-        if (page == NV_LAST) snprintf(b, sizeof b, MENU_UPD_INSTALLS, v); else snprintf(b, sizeof b, MENU_UPD_LOADING " %s", v);
-        nv_line(b, &lv_font_montserrat_20, -96); nv.num = nv_line(page == NV_LAST ? "5" : "0%", &lv_font_montserrat_48, -30); nv_sign(MENU_UPD_STOP, SIGN_NO, 0, 62);
-    }
-    lv_obj_add_event_cb(s, nv_gone, LV_EVENT_DELETE, NULL); lv_obj_add_event_cb(s, nv_tap, LV_EVENT_CLICKED, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); nv.t0 = lv_tick_get(); nv.t = lv_timer_create(nv_tick, 50, NULL); show(s);
+    lv_obj_t *s = new_screen(); keep_awake = true; no_back(s, "update"); memset(&nv, 0, sizeof nv); nv.s = s; nv.back = back;
+    lv_obj_t *a = nv.ring = lv_arc_create(s); lv_obj_set_size(a, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(a); lv_arc_set_rotation(a, 270); lv_arc_set_bg_angles(a, 0, 360); lv_arc_set_range(a, 0, 1000); lv_arc_set_value(a, 0);
+    lv_obj_remove_style(a, NULL, LV_PART_KNOB); lv_obj_set_style_arc_opa(a, LV_OPA_TRANSP, LV_PART_MAIN); lv_obj_set_style_arc_color(a, LIGHT, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_INDICATOR); lv_obj_set_style_arc_width(a, 7, LV_PART_MAIN); lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
+    nv.title = nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, -132); nv_line(newer()->version, &lv_font_montserrat_28, -94); nv_line(MENU_UPD_HAVE " " PUCK_VERSION, &lv_font_montserrat_14, -64);
+    nv.later = nv_sign(back == done_cb ? MENU_UPD_HOME : MENU_UPD_LATER, SIGN_LATER, -94, -10); nv.skip = nv_sign(MENU_UPD_SKIP, SIGN_SKIP, 94, -10); nv.take = nv_sign(MENU_UPD_TAKE, SIGN_YES, 0, 98);
+    nv.what = nv_line("", &lv_font_montserrat_14, 90); nv.num = nv_line("0%", &lv_font_montserrat_48, 126); nv_at(goes ? NV_LOAD : NV_OFFER);
+    lv_obj_add_event_cb(s, nv_gone, LV_EVENT_DELETE, NULL); lv_obj_add_event_cb(s, nv_touch, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(s, nv_touch, LV_EVENT_RELEASED, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); nv.t = lv_timer_create(nv_tick, 50, NULL); show(s);
 }
-static void upd_offer(lv_event_cb_t back, bool counts) {    /* a new version is there; counts: it goes on by itself unless somebody says no */
-    if (!upd_would_lose() && release_key_there()) { nv.back = back; nv.counts = counts; nv_page(NV_OFFER); return; }
-    char b[40]; lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); text(c, MENU_UPD_OFFER, &lv_font_montserrat_20, 240); text(c, upd_have(b, newer()->version), &lv_font_montserrat_16, 240);
-    text(c, upd_would_lose() ? "Finish with your wallet first: it isn't kept on Jonemo, and a restart clears it." : "This Jonemo takes it from a file: Settings, Update software, From a file.", &lv_font_montserrat_14, 236); add_back(s, back); show(s);
-}
+static int upd_mode_at(void); static bool upd_goes(void) { return upd_mode_at() == UPD_AUTO && !newer_left(newer()->version); }
 static void look_tick(lv_timer_t *t) {
     const newer_t *n = newer(); char b[100], b0[40]; if (newer_busy()) return; if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "%s, " MENU_UPD_NEWEST ".", upd_have(b0, NULL)); screen_note(MOOD_GOOD, "All up to date", b, screen_upd); }
-    else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, false); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, "Not this time", n->msg, screen_upd);
+    else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, upd_goes()); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, "Not this time", n->msg, screen_upd);
 }
 static void look_stop(lv_event_t *e) { newer_stop(); screen_upd(NULL); }
 static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } upd_page("Looking for a new version", look_stop, false); upd_shown = -1; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
@@ -7301,7 +7295,7 @@ void ui_setup(void) {
 #define UPD_FIRST_MS 60000                                  /* the first look after the power came on */
 #endif
 static uint32_t upd_next = UPD_FIRST_MS; static bool upd_self;   /* upd_self: the look that goes on now was begun here */
-/* At every start: it lives without a battery, so it is seldom on for long. Once Home is there it looks, and if there is a new version it offers it: on Yes with a countdown, on Ask without one.
+/* At every start: it lives without a battery, so it is seldom on for long. Once Home is there it looks, and if there is a new version it shows it: on Yes it downloads at once, on Ask it waits for Update.
    Someone who has gone on to do something isn't stopped: it waits until Home is back. The version that runs stays whole until the new one is written and checked, so the power may go at any moment (newer.c) */
 #ifndef UPD_UP_MS
 #define UPD_UP_MS 9000                                      /* not before main.c has kept this version: until then no other can be written */
@@ -7309,7 +7303,7 @@ static uint32_t upd_next = UPD_FIRST_MS; static bool upd_self;   /* upd_self: th
 static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t;   /* upd_fresh: another version than last time */
 static bool upd_there(int stage) {                          /* one was found: it is offered once, unless it was to be skipped */
     const newer_t *n = newer(); if (setting_int("upd_skip", 0) == (int)release_number(n->version)) return false; if (!on_home() || fm.on || stage) return true;
-    upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + 360 * 60000u; upd_offer(done_cb, upd_mode_at() == UPD_AUTO && !newer_left(n->version)); return true;
+    upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + 360 * 60000u; upd_offer(done_cb, upd_goes()); return true;
 }
 static bool upd_start(int stage) {                          /* true: it is at it, and the looking at rest waits */
     const newer_t *n = newer(); const bool home = on_home() && !fm.on; const uint32_t now = lv_tick_get();

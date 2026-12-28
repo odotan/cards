@@ -3,6 +3,16 @@
 Numbering starts again at v0.0.1, the first version. The earlier v0.1.0 and v0.2.0 builds were test
 builds and are not versions. Every save after this bumps the last number (v0.0.2, v0.0.3...).
 
+## v1.1.491 (2026-12-28)
+
+One screen for a new version, and no waiting before it downloads.
+
+- **New update**: at the start it shows the new version and the one you have, and downloads at once, with how far it is.
+- **Downloaded, installing in 10**: once it is there and checked it counts down, installs and starts again.
+- **Not now, go Home** is there all the while, and so is a swipe up: nothing changes, and it is there again at the next start. **Skip this version** never brings that one again, only the next. A tap beside them does nothing.
+- With **Update by itself** on Ask, Update comes first and nothing downloads before you tap it.
+- Look now in Settings > Update software shows the same screen.
+
 ## v1.1.490 (2026-12-28)
 
 A new version says so when Jonemo starts, and goes on by itself unless you say no.

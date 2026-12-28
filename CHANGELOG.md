@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.491 (2026-12-28)
+
+On the big Jonemo a new version downloads at once. In full in esp32/CHANGELOG.md. The web app itself is as it was.
+
 ## v1.1.490 (2026-12-28)
 
 New versions announce themselves on the big Jonemo, and circles and signs are there too.

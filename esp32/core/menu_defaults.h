@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: ac854a63e9f5ab9ef4191050a4d906c32480b2c5d4324f40b23ccf37c7b415a9 */
+/* SHA-256 of shared/menu.js: 7bb9855cc38d3438400de4d95562ae25759ae1f966e073813c87ff2e14b56c41 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -33,7 +33,7 @@ static const menu_look MENU_I_colors[] = { { "palettes", "Palettes", 3, 1, .edge
 static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, { 0.320f, 0.650f, 0.360f } }, { "wallet_name", "NAME", 0, NULL }, { "address", "", 1, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 9, MENU_I_settings }, { "display", "Display", 7, MENU_I_display }, { "clock", "Clock", 0, NULL }, { "interaction", "Interaction", 4, MENU_I_interaction }, { "screensaver", "Screensaver", 0, NULL }, { "factory_reset", "Factory reset", 3, MENU_I_factory_reset }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 7, MENU_I_security }, { "update", "Update software", 4, MENU_I_update }, { "advanced", "Advanced", 5, MENU_I_advanced }, { "extras", "Extras", 10, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "colors", "Colors", 3, MENU_I_colors }, { "edges", "Edge circles", 0, NULL }, { "sliders", "Sliders", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL }, { "shading", "Shading", 0, NULL } };
 #define MENU_SCREENS_N 22
 /* the screens without Back in the bottom arc and why: */
-/*   update: The screens of a new version: a tap anywhere is the way out, and says so */
+/*   update: The screen of a new version: Not now is the way out, and so is a swipe up */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
 /*   splash: The opening: it goes on to Home by itself */
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
@@ -217,14 +217,14 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_CAN_GET "You can get"
 #define MENU_UPD_NEWEST "the newest"
 #define MENU_UPD_UPDATED "New version updated"
-#define MENU_UPD_OFFER "New update available"
-#define MENU_UPD_IN "Updates in"
+#define MENU_UPD_OFFER "New update"
 #define MENU_UPD_LOADING "Downloading"
-#define MENU_UPD_INSTALLS "Installing %s in"
-#define MENU_UPD_LATER "Don't\nupdate now"
+#define MENU_UPD_LOADED "Downloaded"
+#define MENU_UPD_INSTALLS "Installing in"
+#define MENU_UPD_LATER "Not now"
+#define MENU_UPD_HOME "Not now,\ngo Home"
 #define MENU_UPD_SKIP "Skip this\nversion"
 #define MENU_UPD_TAKE "Update"
-#define MENU_UPD_STOP "Cancel"
 #define MENU_LINE_NEXT "Tap for another story"
 #define MENU_SING_HOW "Hum high to rise, low to sink"
 #define MENU_POD_MENU "MENU"

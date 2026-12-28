@@ -23,7 +23,7 @@ static void words(lv_layer_t *l, const char *t, const lv_font_t *f, float x, flo
     const lv_area_t a = { (int)lrintf(x) - wide / 2, (int)lrintf(y - h / 2.0f), (int)lrintf(x) + wide / 2, (int)lrintf(y + h / 2.0f) }; lv_draw_label(l, &d, &a);
 }
 static void icon(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa) {   /* lines on a square of 24, as the web app's icons */
-    static const float at[5][4][4] = { [SIGN_LATER] = { { 12, 7.8f, 12, 12.2f }, { 12, 12.2f, 15, 14 } }, [SIGN_SKIP] = { { 6.5f, 6, 6.5f, 18 }, { 6.5f, 18, 15, 12 }, { 15, 12, 6.5f, 6 }, { 17.7f, 6, 17.7f, 18 } }, [SIGN_NO] = { { 6.5f, 6.5f, 17.5f, 17.5f }, { 17.5f, 6.5f, 6.5f, 17.5f } }, [SIGN_YES] = { { 5, 12.8f, 9.6f, 17.4f }, { 9.6f, 17.4f, 19, 7.6f } } };
+    static const float at[4][4][4] = { [SIGN_LATER] = { { 12, 7.8f, 12, 12.2f }, { 12, 12.2f, 15, 14 } }, [SIGN_SKIP] = { { 6.5f, 6, 6.5f, 18 }, { 6.5f, 18, 15, 12 }, { 15, 12, 6.5f, 6 }, { 17.7f, 6, 17.7f, 18 } }, [SIGN_YES] = { { 5, 12.8f, 9.6f, 17.4f }, { 9.6f, 17.4f, 19, 7.6f } } };
     lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d); d.color = c; d.opa = opa; d.width = LV_MAX(2, (int)lrintf(1.7f * k)); d.round_start = d.round_end = 1;
     for (int i = 0; i < 4 && at[w][i][0] > 0; i++) { d.p1.x = x + (at[w][i][0] - 12) * k; d.p1.y = y + (at[w][i][1] - 12) * k; d.p2.x = x + (at[w][i][2] - 12) * k; d.p2.y = y + (at[w][i][3] - 12) * k; lv_draw_line(l, &d); }
     if (w == SIGN_LATER) { lv_draw_arc_dsc_t a; lv_draw_arc_dsc_init(&a); a.color = c; a.opa = opa; a.width = d.width; a.center.x = (int)lrintf(x); a.center.y = (int)lrintf(y); a.radius = (uint16_t)lrintf(8 * k + d.width / 2.0f); a.start_angle = 0; a.end_angle = 360; lv_draw_arc(l, &a); }
