@@ -7,6 +7,7 @@
 static struct { float k, v; } all;                          /* how far down the sheet is, 1 where it stops by itself */
 static float always;                                        /* how far the carousel has turned from its last number to Never */
 static struct { bool on, slide, moved, off, was, twice, high, pulls; float x, y, v0, v, from, at, top; uint32_t t0; } held;   /* off: a tap or a push that sends it away; was: it was there when the finger came, on its way back up too; twice: the finger was there a moment ago, and brought it; high, pulls: it came down in the upper half, and has the sheet's edge; from, at: that edge and the finger when it took it; top: the furthest down it was */
+static bool again;                                           /* and that finger was a swipe already */
 static uint32_t came;                                       /* when a finger brought it up over his show, 0: not lately */
 static float side;                                          /* how far to the side it hangs */
 static float at, size;                                      /* where the arc's knob is drawn, and how big */
@@ -21,7 +22,7 @@ static const show_light *whose;                              /* who has them */
 void ask_close(const show_light *l) { if (whose != l) return; whose = NULL; all.k = all.v = 0; held.on = held.slide = hung = base = over = false; side = 0; }
 bool ask_mine(const show_light *l) { return whose == l; }
 bool ask_free(void) { return !whose; }
-void ask_open(const show_light *l, ask_place where) { whose = l; base = where == ASK_FOOT; over = where == ASK_SHOW; came = 0; all.v = 0; all.k = base; held.on = held.slide = hung = false; at = -1; size = STY_ASK_KNOB; side = 0; }
+void ask_open(const show_light *l, ask_place where) { whose = l; base = where == ASK_FOOT; over = where == ASK_SHOW; came = 0; again = false; all.v = 0; all.k = base; held.on = held.slide = hung = false; at = -1; size = STY_ASK_KNOB; side = 0; }
 bool ask_held(void) { return held.on; }
 bool ask_slid(void) { return held.on && held.slide; }
 float ask_bright(void) { const int v = (int)lrintf(held.v * 100); return bright_caught(v) ? bright_near(v) / 100.0f : held.v; }   /* the knob stays at the middle too, until the finger is past it */
@@ -40,7 +41,7 @@ ask_event ask_down(show_light *l, float x, float y, float bright) {
     if (!ask_mine(l)) return ASK_NONE;
     const float Y = y - ask_off(); const bool was = l->offer || (over && all.k > .1f), slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
     if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return ASK_END; }
-    held.on = true; held.slide = slide; held.moved = held.pulls = false; held.was = was; held.t0 = lv_tick_get(); held.twice = over && came && held.t0 - came < STY_ASK_TWICE_MS; came = over && !was ? LV_MAX(held.t0, 1u) : 0;
+    held.on = true; held.slide = slide; held.moved = held.pulls = false; held.was = was; held.t0 = lv_tick_get(); held.twice = over && came && held.t0 - came < STY_ASK_TWICE_MS; came = over && !was ? LV_MAX(held.t0, 1u) : 0; if (!was) again = false;
     held.off = was && !base && y + 180 > LV_MIN(ask_edge(), ASK_EDGE); held.high = over && y < STY_SHEET_FROM * 180; held.x = x; held.y = y; held.v0 = held.v = bright; return ASK_NONE;
 }
 void ask_beside(void) { held.slide = held.off = false; }
@@ -51,7 +52,7 @@ static ask_event over_moves(float x, float y, float far) {  /* over his show the
         if (y > STY_ASK_FAR) { ask_hang(-1); held.on = false; return ASK_END; } return ASK_NONE;
     }
     if (far <= STY_ASK_STILL || fabsf(dy) <= STY_SHEET_SLANT * far) return ASK_NONE;
-    if (held.was) { if (fabsf(dy) < STY_ASK_SWIPE) return ASK_NONE; held.on = false; return ASK_END; }
+    if (held.was) { if (fabsf(dy) < STY_ASK_SWIPE) return ASK_NONE; held.on = false; return ASK_END; } again = true;
     if (held.high && dy > 0) { held.pulls = true; held.from = ask_edge(); held.at = held.top = y; } return ASK_NONE;
 }
 ask_event ask_move(show_light *l, float x, float y) {
@@ -70,6 +71,7 @@ ask_event ask_up(show_light *l, float x, float y, bool lost) {
     if (held.off && !lost) { l->offer = false; l->left = 0; } return ASK_NONE;
 }
 bool ask_twice(void) { return over && came && lv_tick_elaps(came) < STY_ASK_TWICE_MS; }
+bool ask_again(void) { return again; }
 bool ask_step(show_light *l, float dt, float bright) {
     if (!ask_mine(l)) return false;
     const float was[] = { all.k, at, size, held.on && held.slide }; static float turned; const bool turns = turned != always; turned = always;

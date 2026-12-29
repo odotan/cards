@@ -631,6 +631,10 @@ window.SHARED_STYLES = {
  "signs": { "icon": 25, "line": 1.7, "title_y": -0.81, "title_px": 20, "top": -0.56, "row": 0.35, "across": 3, "x2": 0.8, "x3": 0.6, "wide": 0.72, "under": 0.21, "r": 0.15, "name_y": 0.145, "name_px": 15.5, "switch": [44, 25], "pick_r": 12.5, "step_px": 19, "sign": 1.35, "big": 2.4, "big_y": 41, "gives": 0.28, "off": 0.3, "tap": [0.28, 0.17, 0.05], "spring_ms": 420,
   "note": "What does its one thing right there, beside the circles, which open a screen (shared/menu.js kinds): icon, line: how high one of sign_icons is, and its line on a square of 24; a sign, a switch, a pick or a step, in rows of up to across under the screen's name. title_y, top, row, x2, x3 (from one to the next in a row of two or of three), wide, under (how far below a row the circles stay), r (where a finger counts), name_y: in radii of the screen from its middle; the rest px in a circle of 376; big, big_y: a sign that is to be hit in a hurry, and how far under it its name stands; off: how much of a pick is seen that does nothing just now; gives, spring_ms: how much smaller it is under a finger, and how long it takes to spring back"
  },
+ "bar": {
+  "h": 42, "radius": 13, "least": 132, "pad": 22, "px": 20,
+  "note": "What a page is about, where it acts at once and must not be overlooked: a filled bar with rounded ends and its words in it, as the space bar of the keyboard. A circle opens a page, a sign or a switch is one of several; this is the one, and a second one under it is the quiet way out. Only on Jonemo so far: the countdown of an update and the question before it (main/ui.c bar_act). h, radius, least (how wide at least), pad (beside the words) and px (its letters) are px of the 360 glass"
+ },
  "wallets": {
   "looks": ["Burgundy", "Sage", "Lavender", "Glacier", "Silver", "Citrus"], "r": 58, "name_most": 18,
   "note": "Settings > Security > Wallets, while there is more than one. looks: the color of each wallet's circle, in turn, light with dark writing for the one that is open and the other way round for the rest; r: its size, px in a circle of 360; name_most: letters in a name"

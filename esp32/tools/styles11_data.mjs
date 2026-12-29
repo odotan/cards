@@ -192,6 +192,7 @@ o.push(`#define STY_STORY_GAP_EM ${num(Q.gap_puck, 'story.gap_puck').toFixed(3)}
   for (const k of ['gap', 'step', 'least', 'tries']) o.push(`#define STY_CLEAR_${k.toUpperCase()} ${num(C[k], 'clear.' + k)}`);
   for (const k of ['hold_ms', 'move_px', 'tap_ms', 'through', 'dim', 'dim_speed', 'wide_speed']) o.push(`#define STY_SWAP_${k.toUpperCase()} ${num(W[k], 'story.swap.' + k)}`);
 }
+{ const B = S.bar; for (const k of ['h', 'radius', 'least', 'pad']) o.push(`#define STY_BAR_ACT_${k.toUpperCase()} ${Math.round(num(B[k], 'bar.' + k))}`); o.push(`#define STY_BAR_ACT_FONT (&lv_font_montserrat_${num(B.px, 'bar.px')})`); }
 { const Y = S.typing, L = Object.values(Y.layers), Q = Y.pop, n = (k, v) => num(v, 'typing.' + k), f = (k, v) => o.push(`#define STY_TYPING_${k.toUpperCase()} ${n(k, v).toFixed(2)}f`), row = l => `{ ${l.map(v => n('row', v).toFixed(2) + 'f').join(', ')} }`;   // the keyboard, main/keyboard.c
   const have = [10, 12, 14, 16, 18, 20, 22, 24, 28, 40], font = (k, px) => o.push(`#define STY_TYPING_${k}FONT (&lv_font_montserrat_${have.reduce((a, b) => Math.abs(b - px * 1.03) < Math.abs(a - px * 1.03) ? b : a)})`);   // the nearest one, as high as the web app's letters
   if (Object.keys(Y.layers).join() !== 'letters,numbers,signs' || L.some(l => l.map(r => r.length).join() !== '10,9,7')) throw new Error('typing.layers: letters, numbers, signs, each of 10, 9 and 7');

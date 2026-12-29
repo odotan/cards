@@ -3,6 +3,7 @@ LANG.words({
 "Dim screen": "画面を暗くする",
 "Screen off": "画面を消す",
 "Press to cancel reset": "押すとリセットを中止",
+"Swipe up to unlock": "上にスワイプして解除",
 "Swipe up again to unlock": "もう一度上にスワイプして解除",
 "PIN code": "PINコード",
 "Require PIN": "PINを要求",

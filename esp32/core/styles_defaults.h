@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 2164dfd6d2dc000da64f35fcbb38905f5aa590754e2ba749bd53bcbb028b6798 */
+/* SHA-256 of shared/styles.js: 54183fcbc6881074b207b54747b2cd3f2a9f8003ecc4aa4b3544f30a94140487 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -890,6 +890,11 @@
 #define STY_SWAP_DIM 0.8
 #define STY_SWAP_DIM_SPEED 16
 #define STY_SWAP_WIDE_SPEED 12
+#define STY_BAR_ACT_H 42
+#define STY_BAR_ACT_RADIUS 13
+#define STY_BAR_ACT_LEAST 132
+#define STY_BAR_ACT_PAD 22
+#define STY_BAR_ACT_FONT (&lv_font_montserrat_20)
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
 #define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }

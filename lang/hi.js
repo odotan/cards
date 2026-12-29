@@ -3,6 +3,7 @@ LANG.words({
 "Dim screen": "स्क्रीन धीमी",
 "Screen off": "स्क्रीन बंद",
 "Press to cancel reset": "रीसेट रोकने के लिए दबाएँ",
+"Swipe up to unlock": "खोलने के लिए ऊपर स्वाइप करें",
 "Swipe up again to unlock": "खोलने के लिए फिर ऊपर स्वाइप करें",
 "PIN code": "PIN कोड",
 "Require PIN": "PIN माँगें",

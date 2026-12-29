@@ -405,9 +405,8 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 or none being 
     play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
       L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.offer && (L.left -= dt) <= 0) L.offer = false;
-      const was = L.level, off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
+      const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
-      if (!was && L.level === 1 && L.playing) { L.offer = true; L.left = T.stay_s || 5; }   // it starts to dim: all of js/circle-wake.js comes up by itself, and goes again
     } };
   return L;
 };

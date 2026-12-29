@@ -130,10 +130,11 @@ window.SHARED_MENU = {
   "down": "Swipe down from\nthe top for settings", "up": "Swipe up from the\nbottom to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once a tap has brought all this; wake_again: the same once a first swipe has. No word of it comes without a finger. The web app has only these two: the phone has its own light",
   "never": "Never",
   "bright": "Brightness %d%%",
-  "wake": "Swipe up again to unlock"
+  "wake": "Swipe up to unlock",
+  "wake_again": "Swipe up again to unlock"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -956,7 +957,7 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Software update",
-   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two signs where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
+   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
    "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "install": "Install", "closes": "It closes your open wallet" },
    "items": [
     {

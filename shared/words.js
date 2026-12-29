@@ -635,6 +635,7 @@ window.TEXT = {
   update: {
     updated_to: "Updated to {version}",
     updated_from: "from {version}",
+    whats_new: "What's new",
     jonemo_could_not_change_over: "Jonemo could not change over.",
     all_up_date: "All up to date",
     new_version_did_not_come: "The new version did not come.",

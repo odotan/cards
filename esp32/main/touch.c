@@ -27,9 +27,8 @@ static touch_path path;
 static void touch_task(void *arg) {
     for (;;) {
         uint8_t reg = 0x02, b[5]; uint32_t v = 0;
-        if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK && (b[0] & 0x0f))
-            v = 1u << 31 | (uint32_t)((b[1] & 0x0f) << 8 | b[2]) << 12 | (uint32_t)((b[3] & 0x0f) << 8 | b[4]);
-        touch_path_put(&path, v);
+        if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK) v = touch_read(b, board->w, board->h);
+        touch_path_put(&path, touch_sure(&path, v, display_sleeping()));
         vTaskDelay(pdMS_TO_TICKS(8));
     }
 }

@@ -3,6 +3,7 @@ LANG.words({
 "Dim screen": "Escurecer tela",
 "Screen off": "Desligar tela",
 "Press to cancel reset": "Toque para cancelar",
+"Swipe up to unlock": "Deslize para cima para desbloquear",
 "Swipe up again to unlock": "Deslize para cima de novo para desbloquear",
 "PIN code": "Código PIN",
 "Require PIN": "Pedir PIN",

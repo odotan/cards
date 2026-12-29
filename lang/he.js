@@ -3,6 +3,7 @@ LANG.words({
 "Dim screen": "עמעום המסך",
 "Screen off": "כיבוי המסך",
 "Press to cancel reset": "לחצו לביטול האיפוס",
+"Swipe up to unlock": "החליקו למעלה לפתיחה",
 "Swipe up again to unlock": "החליקו שוב למעלה לפתיחה",
 "PIN code": "קוד PIN",
 "Require PIN": "דרישת PIN",

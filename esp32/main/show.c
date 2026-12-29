@@ -769,6 +769,5 @@ void light_ended(show_light *l) { l->shows++; if (l->kept && !l->mine && light_d
 void light_play(show_light *l) { l->up = 0; l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
     l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->offer && (l->left -= dt) <= 0) l->offer = false;
-    const int was = l->level; const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
-    if (!was && l->level == 1 && light_playing(l)) { l->offer = true; l->left = STY_ASK_STAY_S; }   /* it starts to dim: all of ask.c comes up by itself, and goes again */
+    const bool gone = l->off_s > 0 && l->idle >= l->off_s, dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
 }

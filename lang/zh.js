@@ -3,6 +3,7 @@ LANG.words({
 "Dim screen": "调暗屏幕",
 "Screen off": "关闭屏幕",
 "Press to cancel reset": "按下可取消重置",
+"Swipe up to unlock": "上滑解锁",
 "Swipe up again to unlock": "再次上滑解锁",
 "PIN code": "PIN 码",
 "Require PIN": "要求 PIN",

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: c337533f3f0d7a2fe610b7e613ec243d39d3a7c370dfc6fb1ea89c748590c3f3 */
+/* SHA-256 of shared/menu.js: a6addab788cf74b9de6c727e580b6a01ba491aebc4b773999c922bc9908c68b8 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -79,7 +79,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_UNIT "seconds"
 #define MENU_SHOW_NEVER "Never"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
-#define MENU_SHOW_WAKE "Swipe up again to unlock"   /* over his show: what the light does, and how to wake him */
+#define MENU_SHOW_WAKE "Swipe up to unlock"
+#define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"
 #define PAGE_CREATE "Create a wallet"

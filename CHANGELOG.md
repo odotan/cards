@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.545 (2026-12-29)
+
+The screensaver keeps to itself until a finger is there, and Update now is a button.
+
+- **Nothing comes up by itself while nobody touches the puck**: the lights used to come down from the top at the moment the screen dimmed, over the screensaver and on the first screen, and with them a line that said "Swipe up again to unlock" although nobody had swiped. That rule is gone, in main/show.c, main/quick.c and js/circle-show.js. The lights come with a finger, and go again after five seconds.
+- **The line says what the next finger has to do**: "Swipe up to unlock" after a tap, "Swipe up again to unlock" after a first swipe, in the web app too and in all its languages. A first swipe on a dimmed screen counts as one now; it used to only bring the light back.
+- **One wrong reading of the glass brings nothing up**: while the light is down a finger counts from the second time in a row it is seen, 8 ms later, and an answer of 15 fingers or of a place beside the glass is none (main/touch_path.h).
+- **Update now is a filled bar with its words in it**, well apart from "Swipe up to cancel", and so are Install and Not now where an update asks first. One part for all of them: bar_act in main/ui.c, bar in shared/styles.js.
+- **What's new** stands over the list of changes on the page after an update, and its lines say what is different for whoever holds the puck.
+
 ## v1.1.544 (2026-12-29)
 
 One name for each thing, on every page: Jonemo is the character, the program, the app and the whole platform. The device it runs on is the puck, a big one or a small one.

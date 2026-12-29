@@ -22,6 +22,7 @@ void ask_room(float *y, float *k);                          /* where he stands m
 bool ask_shows(void); float ask_side(void); void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page);   /* all but the sheet and the words, between him_begin and him_finish; ink, page: the two colours of the sheet itself, its writing first */
 typedef struct { float x, y, opa; bool mid; } ask_word;     /* where a word begins, or with mid its middle; its middle down; and how much of it shows */
 ask_word ask_wake(void);                                    /* over his show, under the sheet: how to wake him */
+bool ask_again(void);                                       /* a first swipe brought it: the next one wakes him */
 void ask_beside(void);                                      /* the finger that just came is the carousel's: up or down it is still a swipe */
 ask_word ask_dims(void), ask_unit(void), ask_part(void);   /* the words before and after the seconds, the second one gone beside Never; the brightness in per cent, under a finger, in place of them all */
 void ask_always(float much);                                /* how far the carousel has turned from the last number to Never */

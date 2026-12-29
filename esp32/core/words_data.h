@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: d53c641122317f995ceb17ac22fab79285b77aa9ec48b5be9639a9ba44d4b83b */
+/* SHA-256 of shared/words.js: 44bf86943da59bd18b294bd554aa34c6c95ac0795b239bbd55e0e2f6c48c9bc3 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -582,6 +582,7 @@
 #define W_WIFI_PASSWORD "Its password"
 #define W_UPDATE_UPDATED_TO "Updated to %s"
 #define W_UPDATE_UPDATED_FROM "from %s"
+#define W_UPDATE_WHATS_NEW "What's new"
 #define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER "Jonemo could not change over."
 #define W_UPDATE_ALL_UP_DATE "All up to date"
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME "The new version did not come."
