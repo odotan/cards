@@ -33,14 +33,14 @@ void clock_start(void) {
     off = setting_int("clock_off", OFF_MISSING); if (off == OFF_MISSING) { off = kept > 0 ? OFF_BEFORE : OFF_NONE; setting_save_int("clock_off", off); }
 }
 void clock_now(struct tm *t) { const time_t s = (time_t)(secs() + shows()); gmtime_r(&s, t); }
+int clock_first(void) { struct tm t; const time_t b = (time_t)built(); gmtime_r(&b, &t); return t.tm_year + 1900; }
 bool clock_utc(void) { return off == OFF_NONE && !by_hand; }
 bool clock_known(void) { return known; }
 int64_t clock_moved(void) { return moved; }
 void clock_keep(bool now) { const int64_t s = secs(); if (s - kept < (now ? 60 : KEEP_S)) return; kept = s; setting_save_int("clock", (int)s); }
 static void set_off(int64_t far) { const int q = 900; off = (int)((far + (far < 0 ? -q : q) / 2) / q * q); if (off > 14 * 3600 || off < -12 * 3600) off = OFF_NONE; setting_save_int("clock_off", off); }   /* zones stand on quarters of an hour */
 void clock_set(const struct tm *want) {
-    const int64_t b = built(); struct tm n; clock_now(&n); struct tm t = *want; t.tm_year = n.tm_year; t.tm_sec = 0; t.tm_isdst = -1;
-    struct tm q = t; int64_t s = (int64_t)mktime(&q); if (s < b - 86400) { t.tm_year++; q = t; s = (int64_t)mktime(&q); } else if (s > b + 360 * 86400LL && t.tm_year > 126) { q = t; q.tm_year--; const int64_t p = (int64_t)mktime(&q); if (p >= b) s = p; }
+    struct tm t = *want; t.tm_sec = 0; t.tm_isdst = -1; const int64_t s = (int64_t)mktime(&t);
     const int64_t was = secs() + shows(); if (sure) set_off(s - secs()); else { by_hand = true; is_now(s - shows()); } moved += secs() + shows() - was; known = true; kept = 0; clock_keep(true);
 }
 void clock_set_http(const char *d) {

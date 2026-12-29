@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.539 (2026-12-29)
+
+Waking up, the first setup and Reset say what to do, and do it the first time.
+
+- **Two swipes always wake Jonemo up**, however slow or quick they are and however long he waits between them, as long as the lights still show. A quick swipe reached the page as a first and a last point only, and was not looked at again when the finger was gone; and a sheet on its way back up didn't count as there. A swipe that starts on the row of seconds counts too. Under the sheet it now says Swipe up again to unlock, in the web app as well. main/ask.c, js/circle-wake.js.
+- **Require PIN counts from the start of the screensaver**, and from the dark where there is none. He plays on while it locks, and the second swipe leads to the PIN. A show that was started by a tap locks nothing.
+- **A longer time needs the PIN**: OK comes at the side, and it counts once the PIN was right. A shorter one counts at once. The page says that the PIN is always asked for before signing.
+- **Reset counts down from 20 seconds** in place of 5, and says meanwhile what is lost: you will need your original words, or you will not be able to restore your coins. The button is Press to cancel reset. The same in the web app. shared/styles.js erase.
+- **The first page of the setup**: Can you see this? lay on the line under it.
+- **After the setup a page shows the two swipes**: down from the top for settings, up from the bottom to go back.
+- **The clock has a year**, over the month. It was guessed from the date before. main/clock.c.
+
 ## v1.1.538 (2026-12-29)
 
 The PIN pages of big Jonemo say what they wait for, what they do and what comes next.

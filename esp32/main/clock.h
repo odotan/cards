@@ -8,7 +8,9 @@
 void clock_start(void);                                     /* after settings_load() */
 void clock_now(struct tm *t);                               /* as it shows: UTC, and what it was set from that by hand */
 bool clock_utc(void);                                       /* nobody has set it: it shows UTC, and the page says so */
-void clock_set(const struct tm *t);                         /* by hand; the year follows by itself */
+void clock_set(const struct tm *t);                         /* by hand */
+int clock_first(void);                                      /* the year this software was made: no clock is earlier */
+#define CLOCK_LAST 2037                                     /* the last whole year that fits where the time is saved */
 bool clock_known(void);
 int64_t clock_moved(void);                                  /* by how many seconds all settings of it since the power came on moved it, for what was named by it before (main/recorder.c) */
 void clock_set_http(const char *date);                      /* from a web server's answer: "Sat, 26 Dec 2026 15:20:11 GMT" */

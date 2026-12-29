@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.539",
+   "board": "big",
+   "file": "jonemo-big-v1.1.539.bin",
+   "sha256": "2b3ce9cec3d35c4860997ab395315b5e92d3fa7f17431484d888b90ef864cef6",
+   "date": "2026-12-29",
+   "what": "Two swipes always wake it up, the PIN counts from the screensaver, Reset counts down from 20 with a warning, a clearer first setup"
+ },
+ {
    "version": "1.1.538",
    "board": "big",
    "file": "jonemo-big-v1.1.538.bin",

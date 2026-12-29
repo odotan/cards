@@ -125,11 +125,15 @@ window.SHARED_MENU = {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
   "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
+ "swipes": {
+  "about": "The page after the first setup of Jonemo: what comes from the top, and the way back. Each stands beside its edge, with its bar and an arrow that goes that way; OK or the swipe up goes on. The guide says both again where they are used first (shared/guide.js pull, back)",
+  "down": "Swipe down from\nthe top for settings", "up": "Swipe up from the\nbottom to go back"
+ },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
   "never": "Never",
   "bright": "Brightness %d%%",
-  "wake": "Swipe up or down to wake"
+  "wake": "Swipe up again to unlock"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -774,7 +778,7 @@ window.SHARED_MENU = {
   },
   "pin": {
    "title": "PIN code",
-   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screen goes dark it is asked for again, in seconds, for the setting pin_wait. {n}: a number, {t}: a time, {name}: a wallet. least: under the dots of a new one, whose OK is gray until there are so many; from then on more stands there. hardens, checks: what the ring stands for, with three moving dots after it, as after card_wait",
+   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screensaver starts, or after the screen goes dark where there is none, it is asked for again, in seconds, for the setting pin_wait; a longer one than before needs the PIN first. {n}: a number, {t}: a time, {name}: a wallet. least: under the dots of a new one, whose OK is gray until there are so many; from then on more stands there. hardens, checks: what the ring stands for, with three moving dots after it, as after card_wait",
    "items": [
     {"id": "pin_wait", "label": "Require PIN", "look": ["Glacier", false], "r": 64, "on": ["puck"]},
     {"id": "pin_change", "label": "Change it", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
@@ -782,7 +786,7 @@ window.SHARED_MENU = {
    ],
    "waits": [[0, "Immediately"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"]],
    "words": {
-    "on": "On", "off": "Off", "wait": "after the screen goes dark", "always": "Before signing it is always asked for",
+    "on": "On", "off": "Off", "wait": "after the screensaver starts", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
     "why": "It keeps out anyone who picks Jonemo up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
@@ -816,7 +820,7 @@ window.SHARED_MENU = {
   },
   "reset": {
    "title": "Reset",
-   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Cancel, the ring running back; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
+   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
     { "id": "memory", "label": "Erase device memory", "ask": "Erase device memory?", "says": "This deletes your seed and all your settings. Without your phrase written down, your coins are lost.", "more": "This deletes every seed and all your settings. Without your phrases written down, your coins are lost.", "bare": "All your settings go back to how they came. There is no seed on it.", "on": ["puck"] },
     { "id": "card", "label": "Erase SD card", "none": "No SD card in", "ask": "Erase SD card?", "says": "Everything on it is deleted: your recordings{rec}, and the backup with your seed, if there is one.", "on": ["puck"] },
@@ -824,7 +828,7 @@ window.SHARED_MENU = {
    ],
    "both": { "ask": "Erase both?", "says": "Your seed, your settings and all of the SD card are deleted. No copy is left here. Without your phrase written down, your coins are lost.", "more": "Every seed, your settings and all of the SD card are deleted. No copy is left here. Without your phrases written down, your coins are lost.", "bare": "Your settings go back to how they came, and all of the SD card is deleted. No seed is on Jonemo, but one may be on the card." },
    "seed": { "ask": "Delete {name}?", "says": "Its seed is deleted from Jonemo. Without your phrase written down, its coins are lost." },
-   "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Cancel", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
+   "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card goes too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
    "title": "Face",
@@ -841,8 +845,9 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, on the page of Screensaver: four rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back. The year follows by itself",
+   "about": "The puck's time of day, on the page of Screensaver: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
    "rows": [
+    { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
     { "id": "day", "label": ["Day"] },
     { "id": "hour", "label": ["Hour"] },

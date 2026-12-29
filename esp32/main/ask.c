@@ -6,7 +6,7 @@
 #define PI 3.14159265f
 static struct { float k, v; } all;                          /* how far down the sheet is, 1 where it stops by itself */
 static float always;                                        /* how far the carousel has turned from its last number to Never */
-static struct { bool on, slide, moved, off, was, twice, high, pulls; float x, y, v0, v, from, at, top; uint32_t t0; } held;   /* off: a tap or a push that sends it away; was: it was there when the finger came; twice: the finger was there a moment ago, and brought it; high, pulls: it came down in the upper half, and has the sheet's edge; from, at: that edge and the finger when it took it; top: the furthest down it was */
+static struct { bool on, slide, moved, off, was, twice, high, pulls; float x, y, v0, v, from, at, top; uint32_t t0; } held;   /* off: a tap or a push that sends it away; was: it was there when the finger came, on its way back up too; twice: the finger was there a moment ago, and brought it; high, pulls: it came down in the upper half, and has the sheet's edge; from, at: that edge and the finger when it took it; top: the furthest down it was */
 static uint32_t came;                                       /* when a finger brought it up over his show, 0: not lately */
 static float side;                                          /* how far to the side it hangs */
 static float at, size;                                      /* where the arc's knob is drawn, and how big */
@@ -38,11 +38,12 @@ void ask_always(float much) { always = cl(much); }
 float ask_wheel(void) { return there(); }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
     if (!ask_mine(l)) return ASK_NONE;
-    const float Y = y - ask_off(); const bool was = l->offer, slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
+    const float Y = y - ask_off(); const bool was = l->offer || (over && all.k > .1f), slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
     if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return ASK_END; }
     held.on = true; held.slide = slide; held.moved = held.pulls = false; held.was = was; held.t0 = lv_tick_get(); held.twice = over && came && held.t0 - came < STY_ASK_TWICE_MS; came = over && !was ? LV_MAX(held.t0, 1u) : 0;
     held.off = was && !base && y + 180 > LV_MIN(ask_edge(), ASK_EDGE); held.high = over && y < STY_SHEET_FROM * 180; held.x = x; held.y = y; held.v0 = held.v = bright; return ASK_NONE;
 }
+void ask_beside(void) { held.slide = held.off = false; }
 static ask_event over_moves(float x, float y, float far) {  /* over his show the first finger that goes up or down only brings all this, from above right under it, and it stays; the next one wakes him, and so does a long pull */
     const float dy = y - held.y; if (far > STY_ASK_STILL) held.off = false;
     if (held.pulls) {
@@ -61,7 +62,8 @@ ask_event ask_move(show_light *l, float x, float y) {
     if (far > STY_ASK_STILL) held.off = !base && held.y - y > .7f * far && there(); return ASK_NONE;   /* pushed up again, like a finger under it: it goes */
 }
 ask_event ask_up(show_light *l, float x, float y, bool lost) {
-    if (!held.on || !ask_mine(l)) return ASK_NONE; held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u); const bool tap = ms < 500 && hypotf(x - held.x, y - held.y) <= STY_ASK_STILL;
+    if (!held.on || !ask_mine(l)) return ASK_NONE; if (over && ask_move(l, x, y) == ASK_END) return ASK_END;   /* a quick swipe is only a first and a last point */
+    held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u); const bool tap = ms < 500 && hypotf(x - held.x, y - held.y) <= STY_ASK_STILL;
     if (held.pulls) { ask_hang(-1); held.off = held.top - y > STY_ASK_SWIPE; }   /* pushed back up */
     else if (held.twice && tap && !lost && !held.moved) return ASK_END;
     else if (held.slide) { if (!lost && !held.moved && ms < 500) held.v = arc_v(held.x, held.y - ask_off() - ARC_Y); return ASK_BRIGHT; }
@@ -79,6 +81,7 @@ static float row_at(void) { return STY_ASK_ROW_Y + ask_off(); }
 static float row_ink(void) { return there() && !(held.on && held.slide) ? 1 : 0; }
 ask_word ask_dims(void) { return (ask_word){ side + STY_ASK_SAY_X, row_at(), row_ink(), true }; }
 ask_word ask_unit(void) { return (ask_word){ side + STY_ASK_UNIT_X, row_at(), row_ink() * (1 - always) * STY_CAR_UNIT_INK }; }
+ask_word ask_wake(void) { return (ask_word){ 0, STY_ASK_WAKE_Y, over ? cl(2 * all.k - 1) : 0, true }; }
 ask_word ask_part(void) { return (ask_word){ side, row_at(), there() && held.on && held.slide, true }; }
 static void sun(him_pic *p, float x, float y, float z, int c) {    /* on the knob, z times its size */
     static const float S[4] = STY_ASK_SUN; float o[17][2]; for (int i = 0; i < 17; i++) { o[i][0] = x + z * S[0] * cosf(PI * i / 8); o[i][1] = y + z * S[0] * sinf(PI * i / 8); } him_line(p, o, 17, z * S[3], c);

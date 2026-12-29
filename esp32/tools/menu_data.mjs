@@ -64,6 +64,7 @@ o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => 
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 { const K = M.screens.keyboard, [n, inv] = STYLES.typing.ok_look, i = order.indexOf(n); if (i < 0) throw new Error('typing.ok_look: ' + n); o.push(`#define MENU_KEYBOARD_HINT ${q(K.words.hint)}`, `#define MENU_KEYBOARD_SPACE ${q(K.words.space)}`, `#define MENU_KEYBOARD_OK { ${i}, ${inv ? 1 : 0} }   /* the check's place in the palette, and which way round */`); }
 { const W = M.screens.sim, want = 'gravity,bounce,glide,attract,reach,gap,size,edge_size,edge_deep,edge_gap'; if (W.rows.map(r => r.id).join() !== want) throw new Error('simulator: rows the device does not know'); o.push('enum { ' + W.rows.map(r => 'MENU_SIM_' + r.id.toUpperCase()).join(', ') + ', MENU_SIM_N };', `static const char *const MENU_SIM_NAMES[] = { ${W.rows.map(r => q(r.label)).join(', ')} };`, `#define MENU_SIM_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_SIM_LEAST ${W.least.toFixed(3)}f`, `#define MENU_SIM_RESET ${q(W.reset)}`); }
+o.push(`#define MENU_SWIPES_DOWN ${q(M.swipes.down)}\n#define MENU_SWIPES_UP ${q(M.swipes.up)}`);
 o.push(`#define MENU_SHOW_DIM ${q(M.screens.screensaver.rows.find(r => r.id === 'dim').label.join(' '))}\n#define MENU_SHOW_UNIT ${q(M.screens.screensaver.unit)}\n#define MENU_SHOW_NEVER ${q(M.show.never)}\n#define MENU_SHOW_BRIGHT ${q(M.show.bright)}\n#define MENU_SHOW_WAKE ${q(M.show.wake)}   /* over his show: what the light does, and how to wake him */`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
@@ -100,7 +101,7 @@ if (SV && Array.isArray(SV.rows)) {
   const want = ['sleep_s/dim_on', 'dim_s/', 'off_s/off_on', 'qr_s/qr_on'];   // the puck's four drums and what each saves
   const got = SV.rows.map(r => r.key + '/' + (r.on_key || ''));
   if (got.join() !== want.join()) throw new Error('the Screensaver rows are not the puck\'s: ' + got.join(', '));
-  { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'month,day,hour,minute' || C[0].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[4] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[0].names.map(q).join(', ') + ' };'); }
+  { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'year,month,day,hour,minute' || C[1].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[5] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[1].names.map(q).join(', ') + ' };'); }
   o.push('static const char *const MENU_SAVER_WORDS[4] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
   o.push('static const char *const MENU_SAVER_KEYS[4] = { ' + SV.rows.map(r => q(r.key)).join(', ') + ' };   /* checked against the puck\'s rows */');
 }

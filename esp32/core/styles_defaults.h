@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: a2cf66e67d2e908b3cb70dfa31491164af691e49df0aaf61a9cc4d107cff54c8 */
+/* SHA-256 of shared/styles.js: 25b417808cdc678ffb664afbf92f86f8c8f124633601a79459641e3f54656277 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -225,6 +225,8 @@
 #define STY_ROWS_WORDS_X -52
 #define STY_ROWS_FIRST_Y -100
 #define STY_ROWS_STEP_Y 58
+#define STY_ROWS_FIVE_Y -102
+#define STY_ROWS_FIVE_STEP 46
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
 #define STY_CAR_SEAM_W 1.98f
@@ -658,9 +660,15 @@
 #define STY_PIN_ACT_X 0.1950f
 #define STY_PIN_ACT_Y 0.7120f
 #define STY_PIN_ACT_PX 38.0f
+/* the page of the two swipes after the first setup */
+#define STY_SWIPES_WORDS_Y -0.3600f
+#define STY_SWIPES_ARROW_Y0 -0.7670f
+#define STY_SWIPES_ARROW_Y1 -0.6500f
+#define STY_SWIPES_OK_R 0.2000f
+#define STY_SWIPES_FONT (&lv_font_montserrat_20)
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
-#define STY_ERASE_COUNT_S 5.0000f
+#define STY_ERASE_COUNT_S 20.0000f
 #define STY_ERASE_EMPTY_S 0.3500f
 #define STY_ERASE_ROWS_X0 -0.6800f
 #define STY_ERASE_ROWS_X1 0.5800f
@@ -676,11 +684,12 @@
 #define STY_ERASE_RING_OUT 0.0610f
 #define STY_ERASE_RING_W 0.0390f
 #define STY_ERASE_RING_TRACK 0.2200f
-#define STY_ERASE_COUNT_WORDS_Y -0.3700f
-#define STY_ERASE_COUNT_Y -0.1100f
+#define STY_ERASE_COUNT_Y -0.4500f
+#define STY_ERASE_COUNT_LOSE_Y -0.2400f
+#define STY_ERASE_COUNT_LOSE_W 1.7200f
 #define STY_ERASE_ROWS_FONT (&lv_font_montserrat_16)
-#define STY_ERASE_COUNT_WORDS_FONT (&lv_font_montserrat_20)
-#define STY_ERASE_COUNT_FONT (&lv_font_montserrat_48)
+#define STY_ERASE_COUNT_FONT (&lv_font_montserrat_28)
+#define STY_ERASE_COUNT_LOSE_FONT (&lv_font_montserrat_18)
 #define STY_CHECK_BOX 16
 #define STY_CHECK_RADIUS 5
 #define STY_CHECK_LINE 2
@@ -692,8 +701,9 @@
 #define STY_SHOW_BACK_MS 800
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_SMALL 0.4200f
-#define STY_ASK_Y 92.0000f
+#define STY_ASK_SMALL 0.3600f
+#define STY_ASK_Y 106.0000f
+#define STY_ASK_WAKE_Y 17.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
 #define STY_ASK_LOW -6.0000f
@@ -710,10 +720,11 @@
 #define STY_ASK_UNIT_X 54.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_STILL 9.0000f
-#define STY_ASK_SWIPE 34.0000f
+#define STY_ASK_SWIPE 26.0000f
 #define STY_ASK_FAR 72.0000f
 #define STY_ASK_TWICE_MS 400.0000f
 #define STY_ASK_ROW_FONT (&lv_font_montserrat_12)
+#define STY_ASK_WAKE_FONT (&lv_font_montserrat_18)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f

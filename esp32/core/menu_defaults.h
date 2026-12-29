@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: edf67fb100ed36cc3ce798c5e1e7b2289488fd12a238ccd0392879043471f875 */
+/* SHA-256 of shared/menu.js: 748ccbe22b4b7818c81a302941504551c6d64ec502ea21cfb992575cb1994785 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -73,11 +73,13 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
+#define MENU_SWIPES_DOWN "Swipe down from\nthe top for settings"
+#define MENU_SWIPES_UP "Swipe up from the\nbottom to go back"
 #define MENU_SHOW_DIM "Dim screen"
 #define MENU_SHOW_UNIT "seconds"
 #define MENU_SHOW_NEVER "Never"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
-#define MENU_SHOW_WAKE "Swipe up or down to wake"   /* over his show: what the light does, and how to wake him */
+#define MENU_SHOW_WAKE "Swipe up again to unlock"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"
 #define PAGE_CREATE "Create a wallet"
@@ -184,7 +186,10 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_IN "Resetting in"
 #define MENU_RESET_NOW "Resetting"
-#define MENU_RESET_CANCEL "Cancel"
+#define MENU_RESET_CANCEL "Press to cancel reset"
+#define MENU_RESET_LOSE "You will need your original words, or you will not be able to restore your coins."
+#define MENU_RESET_LOSE_MORE "You will need the original words of every wallet, or you will not be able to restore your coins."
+#define MENU_RESET_LOSE_CARD "The backup on the card goes too. Without another copy of your words, you will not be able to restore your coins."
 #define MENU_RESET_DONE "Erased"
 #define MENU_RESET_RESTARTS "Restarting"
 #define MENU_RESET_FAILED "Not erased"
@@ -194,8 +199,10 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 /* Settings > Security > PIN code, and the pages that ask for it */
 #define MENU_PIN_ON "On"
 #define MENU_PIN_OFF "Off"
-#define MENU_PIN_WAIT "after the screen goes dark"
-#define MENU_PIN_ALWAYS "Before signing it is always asked for"
+#define MENU_PIN_WAIT "after the screensaver starts"
+#define MENU_PIN_WAIT_DARK "after the screen goes dark"
+#define MENU_PIN_ALWAYS "The PIN is always asked for before signing"
+#define MENU_PIN_LONGER "A longer time needs your PIN"
 #define MENU_PIN_WHY "It keeps out anyone who picks Jonemo up. Someone with a computer can still get in."
 #define MENU_PIN_SET "Set a PIN"
 #define MENU_PIN_NONE_KEPT "Forget on restart is on, so no seed is kept here and there is nothing to lock."
@@ -418,7 +425,7 @@ static const pod_row POD_MUSIC[] = { { "Playlists", -1 }, { "Artists", -1 }, { "
 static const pod_row POD_EXTRAS[] = { { "Clock", -1 }, { "Notes", -1 }, { "Stopwatch", -1 } };
 static const pod_row POD_SETTINGS[] = { { "Clicker", -1 }, { "Brightness", -1 }, { "About", -1 } };
 static const pod_list POD_LISTS[] = { { "Jonemo", 6, POD_TOP, NULL }, { "Music", 5, POD_MUSIC, NULL }, { "Songs", 60, NULL, "Song" }, { "Extras", 3, POD_EXTRAS, NULL }, { "Settings", 3, POD_SETTINGS, NULL } };
-static const char *const MENU_CLOCK_WORDS[4] = { "Month", "Day", "Hour", "Minute" };
+static const char *const MENU_CLOCK_WORDS[5] = { "Year", "Month", "Day", "Hour", "Minute" };
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
 static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */

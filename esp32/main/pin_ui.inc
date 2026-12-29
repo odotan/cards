@@ -1,8 +1,8 @@
 /* pin_ui.inc - the pages of the PIN code, part of ui.c: the pad it is typed on, the lock, the wait after a wrong one, setting, changing and turning it off, and the look at the copy before that.
    pinstore.c keeps the lock and the count, pinwork.c does the slow part beside the screen. Words: shared/menu.js pin and pin_copy, numbers: shared/styles.js pin. Only on Jonemo: the web app keeps no seed.
 
-   With a PIN on, the open wallet's seed is here only for the one act that the PIN was typed for (pin_act); in between only what is public of it stays, and once the screen has been dark for a while that goes
-   too, and the PIN has to be typed before anything else (pin_lock_now). */
+   With a PIN on, the open wallet's seed is here only for the one act that the PIN was typed for (pin_act); in between only what is public of it stays, and some time after the screensaver starts, or after the
+   screen goes dark where there is none, that goes too, and the PIN has to be typed before anything else (pin_lock_now). */
 
 /* ---- the pad: one component for every page that a PIN is typed on ----
    The numbers fall, in another order, from other places and in other sizes each time, by the fall that every page has (circles.c); or they stand in rows. A number counts when the finger lets go of it, and
@@ -250,11 +250,19 @@ static void pin_turns_off(lv_event_t *e) {
 /* ---- Settings > Security > PIN code ---- */
 static int pin_wait_at(void) { const int s = setting_int("pin_wait", SET_DEF_PIN_WAIT); int at = 0; for (int i = 0; i < MENU_PIN_WAITS_N; i++) if (MENU_PIN_WAITS[i].s <= s) at = i; return at; }
 static void pin_wait_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", MENU_PIN_WAITS[i].name); }
-static void pin_wait_turned(void *ctx, int i, bool done) { if (done) setting_save_int("pin_wait", MENU_PIN_WAITS[i].s); }
+static struct { lv_obj_t *s, *ok, *says; int to; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one */
+static void pin_wait_gone(lv_event_t *e) { if (lv_event_get_target(e) == waits.s) waits.s = waits.ok = waits.says = NULL; }
+static void screen_pin_wait(lv_event_t *e);
+static void pin_wait_kept(void) { setting_save_int("pin_wait", MENU_PIN_WAITS[waits.to].s); screen_pin_wait(NULL); }
+static void pin_wait_ok(lv_event_t *e) { pin_act(NULL, pin_wait_kept, screen_pin_wait); }
+static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts at once, more only after the PIN */
+    if (!done || !waits.s) return; const bool more = i > pin_wait_at(); waits.to = i; if (!more) setting_save_int("pin_wait", MENU_PIN_WAITS[i].s);
+    lv_obj_update_flag(waits.ok, LV_OBJ_FLAG_HIDDEN, !more); lv_label_set_text(waits.says, more ? MENU_PIN_LONGER : MENU_PIN_ALWAYS);
+}
 static void screen_pin_wait(lv_event_t *e) {
-    lv_obj_t *s = new_screen(); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R - 6, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, MENU_PIN_WAIT, &lv_font_montserrat_14, 240); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_14, 210); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 274);
-    add_back(s, screen_pin); show_here(s, screen_pin_wait); show(s);
+    lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R - 6, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
+    lv_obj_t *t = text(s, set_dim_on && set_sleep_s > 0 ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_16, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_16, 230); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 270);
+    add_back(s, screen_pin); waits.ok = side_next(s, MENU_PIN_OK, pin_wait_ok, false); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
 static bool pin_grid_on(void) { return setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; }
 static void pin_grid_flip(lv_event_t *e) { setting_save_int("pin_grid", !pin_grid_on()); }
@@ -281,16 +289,17 @@ static bool rec_busy(void) {
 #endif
 }
 static bool pin_making(void) { return wal_adding || (pending_text && strncasecmp(pending_text, "CARDS:SIGN1:", 12)) || new_words[0]; }   /* another wallet is being made or typed: it isn't kept yet, and maybe not on paper either */
+static bool show_stays(void), show_rests(void), show_starts(void); static void show_moves(void);
 static void pin_lock_now(void) {
-    show_shut(); ap_wait(); if (listen_status || ring) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL; }
+    const bool stays = show_stays(); if (!stays) show_shut(); ap_wait(); if (listen_status || ring) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL; }
     if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } memzero(new_words, sizeof new_words); memzero(tw_words, sizeof tw_words); memzero(story_text, sizeof story_text); memzero(made_text, sizeof made_text); copy_end(); memzero(np.pin, sizeof np.pin); pd_empty();
-    pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home();
+    pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home(); if (stays) show_moves();
 }
 static void pin_watch(void) {                               /* from ui_poll */
-    static uint32_t t, dark; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
+    static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
-    const bool off = sleep_stage >= 2; if (!off) dark = 0; else if (!dark) dark = now ? now : 1;
+    const bool off = sleep_stage >= 2 || eyes_asleep || show_rests(); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: the screensaver, his eyes shut on a page where he can't play it, or the dark */
     if (!pn.on || pn.locked || pn.busy || !have_seed || fm.on || pull.on || rec_busy()) return; for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return;   /* one that is only here would be gone for good */
     const uint32_t idle = lv_display_get_inactive_time(NULL);
-    if (pin_making() ? idle >= STY_PIN_MAKING_S * 1000u : off ? now - dark >= (uint32_t)setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000 : idle >= STY_PIN_IDLE_S * 1000u) pin_lock_now();
+    if (pin_making() ? idle >= STY_PIN_MAKING_S * 1000u : off ? !show_starts() && now - rest >= (uint32_t)setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000 : idle >= STY_PIN_IDLE_S * 1000u) pin_lock_now();
 }

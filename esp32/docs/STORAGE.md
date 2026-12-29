@@ -36,8 +36,8 @@ kept seed is any different from before, and an update writes nothing to it.
   was to be. tests/pin cuts it at every single one.
 - **What is in the memory**: with a PIN on the seed is there only for the one act that the PIN was typed for: signing, a
   private key, the backup, another wallet. In between only what is public stays (hd_shut and ed_shut, core), so
-  addresses, the watch key and reading a transaction work. Once the screen has been dark for as long as Require PIN says, that
-  goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
+  addresses, the watch key and reading a transaction work. Once the screensaver has played for as long as Require PIN says,
+  or the screen has been dark for so long where there is none, that goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
   last touch.
 - **Wrong ones**: 30 s, 30 s, 5 min, 10 min, 1 h, 4 h, 24 h, 5 days and 10 days to wait, and the tenth erases every kept
   wallet and the PIN. A try and its wait are written before the PIN is looked at, and the wait runs only while there is power,
