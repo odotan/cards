@@ -36,8 +36,9 @@
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
   const SPLIT = window.WORDS, tr = SPLIT.say;   // js/words.js: names are translated only where they are drawn; b.label stays what finds a circle. b.raw: a name somebody gave, never translated; b.name: one with a number in it, said already
-  const menuTitle = id => tr((MENU.screens[id] || {}).title || '').toUpperCase();
-  const nameIs = b => b.raw ? b.label : b.name || tr(b.label), nameOf = b => { const n = nameIs(b); return capsOn() ? n.toUpperCase() : n; };
+  const menuTitle = id => tr((MENU.screens[id] || {}).title || '');
+  const lettered = t => t && capsOn() ? t.toUpperCase() : t;   // a page's title, and the name of a circle
+  const nameIs = b => b.raw ? b.label : b.name || tr(b.label), nameOf = b => lettered(nameIs(b));
   const setDef = k => SH()[k].default;
   const getSet = (k) => { try { const v = localStorage.getItem('phraseToSeed.set.' + k); return v === null ? setDef(k) : +v; } catch (e) { return setDef(k); } };
   const putSet = (k, v) => { try { localStorage.setItem('phraseToSeed.set.' + k, String(v)); } catch (e) {} };
@@ -303,7 +304,7 @@
   const tapStep = () => { const v = getSet('tapzoom'); return STEPS.includes(v) ? v : SH().tapzoom.default; };
   function nextStep() {
     const v = STEPS[(STEPS.indexOf(tapStep()) + 1) % STEPS.length]; putSet('tapzoom', v);
-    const b = balls.find(q => q.label === 'Double-tap zoom'); if (b) b.note = '+' + v + '%';
+    const b = balls.find(q => q.label === TEXT.pages.double_tap_zoom); if (b) b.note = '+' + v + '%';
   }
   // v1.0.346: Colors in the circle. Each palette pair is a marble in its own colours; tap one to change it.
   let cw = null;
@@ -398,7 +399,7 @@
   let lastScheme = -1;
   function anyScheme() {
     const L = MENU.palette.schemes, rnd = n => Math.floor(Math.random() * n); let i; do i = rnd(L.length); while (i === lastScheme); lastScheme = i; const P = L[i].map(q => q.slice()), swap = (a, b) => { [P[a], P[b]] = [P[b], P[a]]; };
-    for (let a = P.length - 1; a > 0; a--) swap(a, rnd(a + 1)); usePalette(P[0].slice(), byPlace(P)); sizePresets(); say('New colors');
+    for (let a = P.length - 1; a > 0; a--) swap(a, rnd(a + 1)); usePalette(P[0].slice(), byPlace(P)); sizePresets(); say(LANG(TEXT.pages.new_colors));
   }
   const sizePresets = () => { for (const b of balls) if (b.preset !== undefined) b.size = presetR(b.preset); mapAgain(); };
   function pickPreset(i) { const p = PRESETS[i]; usePalette(presetBase(p), presetPairs(p)); sizePresets(); }
@@ -407,7 +408,7 @@
   const pairFromHue = h => [hsv(h, .18, .92), hsv(h, .5, .24)];   // a soft light colour and a deep ink of the same hue, as on the puck
   let myc = 0;
   function mycSync() { const big = balls.find(b => b.big); if (big && cw) { big.pair = turned(cw[myc]); } }
-  const mycWords = () => cw ? LANG(myc ? 'Color {n} of {all}' : 'Base color, {n} of {all}', { n: myc + 1, all: cw.length }) : '';
+  const mycWords = () => cw ? LANG(myc ? TEXT.common.color_n_all : TEXT.pages.base_color_n_all, { n: myc + 1, all: cw.length }) : '';
   function mycStep(d) { if (!cw) return; myc = (myc + d + cw.length) % cw.length; mycSync(); }
   function mycAdd() { if (!cw || cw.length >= 13) return; cw.push(pairFromHue((cw.length * 137) % 360)); myc = cw.length - 1; mycSync(); }
   function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
@@ -435,18 +436,18 @@
     });
   }
   const S = {
-    home: () => ({ map: true, title: menuTitle('home'), sub: LANG(txt() ? 'A wallet is open' : 'Your words make the wallet'), eyes: true, balls: txt()
+    home: () => ({ map: true, title: menuTitle('home'), sub: LANG(txt() ? TEXT.pages.wallet_open : TEXT.pages.words_make_wallet), eyes: true, balls: txt()
       ? menuBalls('home_open', { wallet: { go: 'wallet', note: HW.which() || undefined }, addresses: { go: 'addresses' }, settings: { go: 'settings' } })
       : menuBalls('home', { create: { go: 'create' }, have: { go: 'have' }, settings: { go: 'settings' } }) }),
-    palettes: () => ({ map: true, title: LANG('COLORS'), balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: turned(presetBase(p)).slice().reverse() } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
+    palettes: () => ({ map: true, title: LANG(TEXT.pages.colors), balls: [...PRESETS.map((p, i) => ({ label: p.name, r: presetR(i), ...(p.coin ? { icon: CW.icon(p.coin), pair: turned(presetBase(p)).slice().reverse() } : { pair: turned(presetBase(p)) }), preset: i, act: () => pickPreset(i) })),
       ...menuBalls('palettes', { random: { act: anyScheme }, mine: { go: 'mycol', pre: () => { cw = [curBase()].concat(rawPal().map(q => q.slice())); myc = 0; } } })] }),
     // My colors: each color in turn, big in the middle; the big one opens the globe, where it is changed (task 17: until then a ring of 26 hues and the phone's own color box did that)
     // v1.1.397: no Done: the bottom arc is Back, and it keeps the colors as they are. gone: its dots and words are off before its name comes to the arc
     mycol: () => ({ zoom: .98, title: '', gone: true, paint: mycDots, grab: mycGrab, backAct: () => { if (cw) { usePalette(cw[0].slice(), cw.slice(1).map(q => q.slice())); } goBack(); }, balls: [
         { label: 'Aa', big: true, rf: PD.big_r, fix: [0, PD.big_y], pair: turned((cw && cw[myc]) || DEFAULT_BASE), go: 'globe', pre: () => GB.open() },
-        act('Add', 'add', [-PD.buttons[0], PD.buttons[1]], mycAdd), act('Take away', 'take', PD.buttons, mycRemove)] }),
+        act(TEXT.common.add, 'add', [-PD.buttons[0], PD.buttons[1]], mycAdd), act(TEXT.common.take_away, 'take', PD.buttons, mycRemove)] }),
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
-    scan: () => ({ zoom: 1.35, title: LANG('SCAN'), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG('Part {n} of {all}', { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
+    scan: () => ({ zoom: 1.35, title: LANG(TEXT.pages.scan), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG(TEXT.common.part_n_all, { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' }, extras: { go: 'extras' } }) }),
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' } }) }),
@@ -454,29 +455,29 @@
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, screensaver: { go: 'saver' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' }, advanced: { go: 'advanced' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, keyboard: { go: 'keyboard' }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
-    size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label).toUpperCase(), size: true, paint: paintSize, balls: [] }),
+    size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, lower: 1, balls: [] }),
-    about: () => ({ map: true, title: menuTitle('about'), sub: 'Jonemo ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : '') + '. ' + LANG('Open source, every library pinned to its exact version with hashes'), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
-    create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a story or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
-    any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a story, or type your own words'), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    story: () => ({ ...theStory(), title: LANG('YOUR STORY'), tapWord: n => CP.swap.tap(n), foot: LANG('Tap a word for another, roll it up or down, or hold it to see them all. A changed story is a different seed, so write it down as it ends up.'), balls: [
-      { label: 'Use this story', r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
-      act('Another story', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
-    type: () => ({ zoom: 2, title: LANG('YOUR WORDS'), sub: LANG('Any text works. Each change makes a different seed.'), editor: true, balls: [
-      { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
-    mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG('Standard BIP39 words'), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
-    words: () => ({ zoom: 1.75, title: LANG('{n} WORDS', { n: words.split(' ').length }), grid: words.split(' '), foot: LANG('Write the words down in this order.'), balls: [
-      act('New words', 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
-      { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
+    about: () => ({ map: true, title: menuTitle('about'), sub: 'Jonemo ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : '') + '. ' + LANG(TEXT.pages.open_source_every_library), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
+    create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
+    any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.make_story_or_type_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
+    story: () => ({ ...theStory(), title: LANG(TEXT.pages.your_story), tapWord: n => CP.swap.tap(n), foot: LANG(TEXT.pages.tap_word_another_roll_up_or), balls: [
+      { label: TEXT.pages.use_this_story, r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
+      act(TEXT.pages.another_story, 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
+    type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), sub: LANG(TEXT.pages.any_text_works_each_change), editor: true, balls: [
+      { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped }] }),
+    mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
+    words: () => ({ zoom: 1.75, title: LANG(TEXT.common.n_words, { n: words.split(' ').length }), grid: words.split(' '), foot: LANG(TEXT.pages.write_words_down_order), balls: [
+      act(TEXT.pages.new_words, 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
+      { label: TEXT.pages.use_these_words, r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the story card, before anything goes
-    newer: () => ({ zoom: 1.35, title: LANG('UPDATE JONEMO?'), sub: LANG('{newer} is ready, and you have {mine}. Updating closes the wallet that is open, so have your words on paper.', { newer: newer.v, mine: mine() }), balls: [{ label: 'Update', r: 58, c: 0, act: () => newer.go() }] }),
-    replace: () => ({ zoom: 1.35, title: LANG('START ANOTHER WALLET?'), mood: 'care', sub: LANG('This removes the open story, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.'), balls: [
-      { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: menuTitle('have'), sub: LANG('Your phrase, story or BIP39 words'), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
+    newer: () => ({ zoom: 1.35, title: LANG(TEXT.pages.update_jonemo), sub: LANG(TEXT.pages.newer_ready_have_mine_updating, { newer: newer.v, mine: mine() }), balls: [{ label: TEXT.pages.update, r: 58, c: 0, act: () => newer.go() }] }),
+    replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'care', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
+      { label: TEXT.pages.remove_go, r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -499,7 +500,7 @@
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405: changing a word of the story, in js/circle-story.js
-  const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, '{n} line', '{n} lines') }; };   // the story as it is shown wherever it is to be read
+  const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
   const PART = {
     story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
@@ -565,7 +566,7 @@
   const RS = window.CIRCLE_RESET({ ...PART, pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; } }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
-  if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here).toUpperCase(), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
+  if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
 
   /* ---------- what the marbles do ---------- */
   let after = 'create';
@@ -608,14 +609,14 @@
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
     camBox.hidden = !!film || zt < 1;   // v1.1.384: the camera stays on while you pinch
   }
-  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', 'Use these words'); }
+  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', TEXT.pages.use_these_words); }
 
   /* ---------- the stage ---------- */
   let root, cv, x, pen, ed, hits, below, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
   let lastDt = 0, circGrad = null, eyeSleep = 0, verEl = null;
   /* A new version that would close what is open (js/update.js): the number in the corner says so, and a tap on it asks */
   let newer = null; const mine = () => (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
-  function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = LANG('{newer} is ready', { newer: newer.v }); verEl.classList.add('cz_new'); } }
+  function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = LANG(TEXT.pages.newer_is_ready, { newer: newer.v }); verEl.classList.add('cz_new'); } }
   let keys = false;   // true while the person is using a keyboard
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
@@ -630,7 +631,7 @@
     cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
-    ed.placeholder = LANG('Type a phrase, a story or your BIP39 words'); ed.setAttribute('aria-label', LANG('Your words')); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
+    ed.placeholder = LANG(TEXT.pages.type_phrase_story_or_bip39); ed.setAttribute('aria-label', LANG(TEXT.common.your_words)); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
@@ -789,7 +790,7 @@
   const spot = v => Math.log(v / VS.from) / Math.log(VS.to / VS.from), sizeAt = u => { const v = VS.from * Math.pow(VS.to / VS.from, Math.max(0, Math.min(1, u))); return Math.abs(spot(v) - spot(VS.default)) < SL.catch ? VS.default : v < 20 ? Math.round(v) : Math.round(v / 5) * 5; };
   function setSize(v) { v = Math.max(VS.from, Math.min(VS.to, v)); if (v !== getSet('view_size')) { putSet('view_size', v); toRest(); layoutEditor(); } layoutSizer(); }
   function makeSizer() {
-    sizer = document.createElement('div'); sizer.id = 'cz_size'; sizer.hidden = true; knob = document.createElement('div'); knob.tabIndex = 0; knob.setAttribute('role', 'slider'); knob.setAttribute('aria-label', LANG('Size on screen, percent')); knob.setAttribute('aria-valuemin', VS.from); knob.setAttribute('aria-valuemax', VS.to); sizer.append(knob);
+    sizer = document.createElement('div'); sizer.id = 'cz_size'; sizer.hidden = true; knob = document.createElement('div'); knob.tabIndex = 0; knob.setAttribute('role', 'slider'); knob.setAttribute('aria-label', LANG(TEXT.pages.size_screen_percent)); knob.setAttribute('aria-valuemin', VS.from); knob.setAttribute('aria-valuemax', VS.to); sizer.append(knob);
     const at = e => { const q = sizer.getBoundingClientRect(), r = SL.knob_px / 2; setSize(sizeAt(W > high ? (q.bottom - r - e.clientY) / (q.height - 2 * r) : (e.clientX - q.left - r) / (q.width - 2 * r))); }; let on = false;
     sizer.addEventListener('pointerdown', e => { on = true; e.preventDefault(); try { sizer.setPointerCapture(e.pointerId); } catch (er) {} at(e); }); sizer.addEventListener('pointermove', e => { if (on) at(e); }); for (const t of ['pointerup', 'pointercancel']) sizer.addEventListener(t, () => { if (on) size(); on = false; });
     knob.addEventListener('keydown', e => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); setSize(getSet('view_size') + d); } }); root.append(sizer);
@@ -799,7 +800,7 @@
     sizer.style.cssText = 'height:' + (wide ? len : K) + 'px;width:' + (wide ? K : len) + 'px;border-radius:' + K / 2 + 'px;background:' + NAVY + ';box-shadow:0 0 0 2px ' + BACK_C + ';' + (wide ? 'right:calc(' + SL.edge_px + 'px + env(safe-area-inset-right,0px));top:' + (high - len) / 2 + 'px' : 'left:' + (W - len) / 2 + 'px;bottom:calc(' + SL.edge_px * 2.4 + 'px + env(safe-area-inset-bottom,0px))');
     knob.style.cssText = 'width:' + (K - 8) + 'px;height:' + (K - 8) + 'px;line-height:' + (K - 8) + 'px;background:' + BACK_C + ';color:' + NAVY + ';' + (wide ? 'left:4px;bottom:' + (u + 4) + 'px' : 'top:4px;left:' + (u + 4) + 'px'); knob.textContent = v + '%'; knob.setAttribute('aria-valuenow', v);
   }
-  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', 14); balance(LANG('of the shorter side of the window. It opens at this size'), R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * 19 * k())); }
+  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', 14); balance(LANG(TEXT.pages.shorter_side_window_opens_at), R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * 19 * k())); }
 
   const TI = ST.text_input || { px: 19, weight: 600, hint_ink: .55 };
   let fields = [];
@@ -850,7 +851,7 @@
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); b.el = h; hits.append(h); }
     atCheck = 0; if (cur && cur.checks && !HE.off()) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(getSet(c.key) === 1)); h.dataset.check = i; h.textContent = tr(c.label); h.onclick = () => { checkFlip(c); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => checkShow(i); h.onblur = () => { atCheck = 0; }; hits.append(h); });
     if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = tr(q.label); h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
-    if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = LANG('Change {word}', { word: w }); h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
+    if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = LANG(TEXT.pages.change_word, { word: w }); h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
   // v1.0.346: while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
@@ -1014,7 +1015,7 @@
     const rows = Math.ceil(n / SN.across), at = [], fall = out.fall, no = []; let j = 0, k = 0; for (const q of list) { no.push(q.acts ? -1 : j); if (!q.acts) { at.push(out.at[j++]); continue; } const each = Math.ceil(n / rows), row = Math.floor(k / each), m = Math.min(each, n - row * each), c = k - row * each; k++; at.push({ x: (c - (m - 1) / 2) * (m > 2 ? SN.x3 : SN.x2), y: SN.top + row * SN.row, r: SN.r }); } out.at = at; out.fall = (i, t) => no[i] < 0 ? null : fall(no[i], t);
   }
   function layFor(id, s, list) {
-    const title = s.eyes || !s.title ? '' : s.name || tr(MENU.bottom_arc.pages[id]), foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
+    const title = s.eyes || !s.title ? '' : lettered(s.name || tr(MENU.bottom_arc.pages[id])), foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
     const key = JSON.stringify([id, mapR(), k(), ...['edge_size', 'edge_deep', 'edge_gap', 'gap', 'size', 'attract', 'reach', 'hand'].map(getSet), capsOn(), title, foot, dots, s.clear, s.eyes && [h, worn], list.map(q => [q.label, q.acts ? '' : q.note, q.edge, q.size, q.above, q.side, q.acts])]); if (lays.has(key)) return lays.get(key);
     const signs = list.filter(q => q.acts), rests = signs.length ? list.filter(q => !q.acts) : list, coins = list.filter(q => q.coin), items = rests.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, coin: q.own, need: insideWords(q).least, least: (MENU.screens[id] || {}).least || ST.map.words_least, most: MAX_R * e });
     MAP.look(Object.fromEntries(['edge_deep', 'gap', 'size', 'attract', 'reach'].map(q => [q, getSet(q)])));
@@ -1265,7 +1266,7 @@
   function headOf(drop = 0) {
     const RS = ST.rows, R = Dto / 2, id = stack[stack.length - 1], key = [id, cur.title, cur.sub, drop.toFixed(1), Dto, W, H, k(), capsOn()].join('|'), had = heads.get(key); if (had) return had; if (heads.size > 40) heads.clear(); const a0 = x.font, cy = H / 2, was = cy - R + 44 * k() + drop, usual = cur.checks ? cy + CK.title_y * R : cur.code || cur.full ? was : Math.max(was, cy - R + RS.head_y * R + drop);   // full: a page with no room for his eyes, or a code's
      let ty = usual, px = RS.title_px[0];
-    caps(true); if (cur.title) for (px of RS.title_px) { x.font = font('600', px); const w = x.measureText(cur.title).width / 2, r = RS.edge * R; ty = Math.max(usual, cy - Math.sqrt(Math.max(0, r * r - w * w)) + highOf(px)); if (ty <= usual + 6 * k()) break; } caps(false);
+    caps(capsOn()); if (cur.title) for (px of RS.title_px) { x.font = font('600', px); const w = x.measureText(lettered(cur.title)).width / 2, r = RS.edge * R; ty = Math.max(usual, cy - Math.sqrt(Math.max(0, r * r - w * w)) + highOf(px)); if (ty <= usual + 6 * k()) break; } caps(false);
     const q = { ty, px, push: ty - was, rows: [], y: ty + 26 * k(), lh: 0, sub: RS.sub_px[0] }; if (cur.sub) for (const p of RS.sub_px) { q.sub = p; q.lh = p * 1.4 * k(); x.font = font('400', p); q.rows = rowsAt(cur.sub, q.y, q.lh, p, Math.min(W - 40, R * 1.4)); if (q.rows.length <= RS.sub_rows) break; } q.end = q.rows.length ? q.y + (q.rows.length - .4) * q.lh : ty + 12 * k(); x.font = a0; heads.set(key, q); return q;
   }
   const editTop = R => H / 2 - R + 126 * k() + headOf().push;   // the big field for a text
@@ -1334,7 +1335,7 @@
   const checkSeen = q => q.y > H / 2 + (ARC.top + .03) * D / 2 ? 0 : Math.max(0, Math.min(1, 1.6 + (q.y - H / 2 - CK.y * D / 2) / (q.h * .6)));   // a row fades out before it reaches him
   function checkFlip(c) {
     const on = getSet(c.key) !== 1; if (on && c.group) for (const q of cur.checks) if (q !== c && q.group === c.group) putSet(q.key, 0); putSet(c.key, on ? 1 : 0);   // of a group only one at a time
-    faceKeep(); paintHits(); say(LANG(on ? '{name} on' : '{name} off', { name: tr(c.label) }));
+    faceKeep(); paintHits(); say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(c.label) }));
   }
   function rollStep() {   // glides on after a finger, and comes back from past either end
     if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
@@ -1486,7 +1487,7 @@
       if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); const U = X(L.x) + (i % per - (n - 1) / 2) * step, V = Y(L.dotsY) + row * step; [0, 1].forEach(h => { x.beginPath(); x.arc(U, V, d / 2, (h - 1.5) * Math.PI, (h - .5) * Math.PI); x.closePath(); x.fillStyle = q[h]; x.fill(); }); x.beginPath(); x.arc(U, V, d / 2, 0, Math.PI * 2); x.lineWidth = 1.2 * k(); x.strokeStyle = INK; x.stroke(); }); }   // both colors of a pair, half and half (the small circles did not show the real colors of the page)
       x.globalAlpha = a;
     }
-    if (HD) { caps(true); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(cur.title, cx, ty); caps(false); }
+    if (HD) { caps(capsOn()); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(lettered(cur.title), cx, ty); caps(false); }
     let y = ty + 26 * k();
     if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', HD.sub); for (const l of HD.rows) { x.fillText(l, cx, y); y += HD.lh; } }
     if (cur.dots && !cur.map) {   // v1.0.370: the palette as a row of small round swatches, as on the puck
@@ -1527,7 +1528,7 @@
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
   const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
-  const copyWords = list => act('Copy', 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG('Copied')); tick('Copy', CW.sign('check')); });
+  const copyWords = list => act(TEXT.common.copy, 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); });
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
@@ -1768,7 +1769,7 @@
   // v1.0.372: if the circle view ever fails to start, it says so, in the console and over the whole page
   function failed(where, e) {
     try { console.error('Circle view failed (' + where + ')', e); } catch (er) {}
-    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:12vw;text-align:center;background:#1C2840;color:#C8D3EA;font:500 18px/1.5 system-ui,sans-serif'; n.textContent = LANG('Jonemo could not start ({why}). Reload to try again.', { why: where + ': ' + ((e && e.message) || e) }); document.body.append(n); } } catch (er) {}
+    try { if (!$('cz_fail')) { const n = document.createElement('div'); n.id = 'cz_fail'; n.style.cssText = 'position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:12vw;text-align:center;background:#1C2840;color:#C8D3EA;font:500 18px/1.5 system-ui,sans-serif'; n.textContent = LANG(TEXT.pages.jonemo_could_not_start_why, { why: where + ': ' + ((e && e.message) || e) }); document.body.append(n); } } catch (er) {}
   }
   function start() {
     if (!$('a_go') || !$('a_txt')) return;

@@ -17,6 +17,9 @@ function texts(js, i, every) {
   }
   return out;
 }
+// every text of shared/words.js that a script of the web app asks for
+const w = {}; w.window = w; for (const f of ['words', 'menu', 'guide', 'reading']) new Function('window', file('shared/' + f + '.js'))(w);
+for (const f of dir('js').filter(f => f.endsWith('.js'))) for (const [, g, k] of file('js/' + f).matchAll(/\bTEXT\.(\w+)\.(\w+)/g)) { const t = w.TEXT[g]?.[k]; if (t === undefined) throw new Error(`js/${f}: no TEXT.${g}.${k}`); add(t.replace(/\n/g, ' ')); }
 const code = dir('js').filter(f => /^(circle|wallet|sound|update)/.test(f)).map(f => 'js/' + f);
 for (const f of [...code, 'install/index.html', 'lang/lang.js']) {
   const js = file(f).replace(/^\s*\/\/.*$/gm, ''), app = f.startsWith('js/');
@@ -30,7 +33,6 @@ const text = /'((?:[^'\\]|\\.)*)'/g;
 for (const [f, what] of lists) for (const m of file(f).matchAll(what)) for (const s of m[0].replace(/\{ code: [^\n]*/g, '').matchAll(text)) if (/^\{version|^\p{Lu}[\p{Ll} ]|^\p{Ll}+ |^\d\.? /u.test(s[1])) add(plain(s[1]).replace(/^(Tap Other coins)$/, '$1 to add some').replace(/^(You\u2019ve added)$/, '$1 all the coins'));
 for (const t of ['to add some', 'all the coins', 'Mom']) t === 'Mom' ? add(t) : all.delete(t);
 // shared/: only what the web app shows of it
-const w = {}; w.window = w; for (const f of ['menu', 'guide', 'reading']) new Function('window', file('shared/' + f + '.js'))(w);
 const M = w.SHARED_MENU, S = M.screens, G = w.SHARED_GUIDE, web = i => !i.on || i.on.includes('web'), words = (o, ...no) => { for (const [k, v] of Object.entries(o)) if (!no.includes(k)) typeof v === 'string' ? add(v) : words(v, ...no); };
 for (const [id, s] of Object.entries(S)) {
   for (const i of (s.items || []).filter(web)) { if (i.id !== 'site') add(i.label); add(i.note); (i.toggle?.names || []).concat(i.pick?.names || [], i.pick?.why || []).forEach(add); }

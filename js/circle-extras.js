@@ -26,7 +26,7 @@ window.CIRCLE_EXTRAS = function (api) {
     return { move(q, w) { const [x, y] = from(q, w); f.far = Math.max(f.far, Math.abs(x - f.X) + Math.abs(y - f.Y)); on.move(x, y, f); }, up(q, w, lost) { if (held === f) held = null; const [x, y] = from(q, w); on.up(x, y, lost, f, performance.now() - f.t); } };
   }
   const holds = () => { if (held && !held.on.busy(held) && held.far <= HOLD.px && performance.now() - held.t >= HOLD.ms) { held.on.gone && held.on.gone(); leave(); return true; } return false; };
-  const out = () => ({ label: LANG('Back to {page}', { page: tr(M.bottom_arc.pages.extras) }), act: leave });   // for a keyboard or a screen reader
+  const out = () => ({ label: LANG(TEXT.pages.back_to_page, { page: tr(M.bottom_arc.pages.extras) }), act: leave });   // for a keyboard or a screen reader
 
   /* ---------- Game: marbles in a bowl ----------
      Balls in the palette's colors fall at the pull set in the Simulator and bounce by its Bounce. A finger pushes them, a flick throws them; a tap on an empty spot adds one, a tap on a ball takes it away. */
@@ -188,7 +188,7 @@ window.CIRCLE_EXTRAS = function (api) {
       ...one('game', gamePaint, gameFinger, dt => gameStep(cl(dt * 1000, 4, 50))),
       ...one('sing', singPaint, singFinger, dt => { if (ear.state() === 'off') ear.start(); if (ear.state() === 'on') singStep(dt); }),
       ...one('line', LS.paint, LS.finger, LS.step),
-      ...one('ipod', podPaint, podFinger, () => {}, [{ label: 'Choose', act: podChoose }, { label: I.menu, act: podBack }]),
+      ...one('ipod', podPaint, podFinger, () => {}, [{ label: TEXT.common.choose, act: podChoose }, { label: I.menu, act: podBack }]),
     },
     probe: { line: LS.probe, balls: () => gm, rest: () => rest, sing: () => ({ ...V, state: ear.state() }), pod: () => ({ list: here().id, at: here().at, row: row()[0], note: pod.note }), pitch, ear, age: () => age },
   };

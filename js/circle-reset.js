@@ -9,7 +9,7 @@ window.CIRCLE_RESET = api => {
   const some = () => ROWS.some(q => on[q.id]), near = (a, b, pace) => api.calm() ? b : a + (b - a) * Math.min(1, api.dt() * pace);
   const pinFirst = then => then();                           // the place of the PIN code: one that is set is asked for before anything here goes on
   const rowY = (i, cy, R) => cy + (E.rows.y + (i + (2 - ROWS.length) / 2) * E.rows.step) * R;   // one alone stands halfway between where two do
-  function flip(q) { on[q.id] = !on[q.id]; window.CLICK.play(); api.said(LANG(on[q.id] ? '{name} on' : '{name} off', { name: tr(q.label) })); }
+  function flip(q) { on[q.id] = !on[q.id]; window.CLICK.play(); api.said(LANG(on[q.id] ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(q.label) })); }
   function rows(x, cx, cy, R) {
     const k = api.k(), { ink, paper } = api.theme(), to = LANG.rtl ? -1 : 1, room = (E.rows.x[1] - E.rows.x[0]) * R - 34 * E.rows.switch * R / 188;
     dim = near(dim, some() ? 1 : 0, 12); x.textBaseline = 'middle'; x.textAlign = LANG.rtl ? 'right' : 'left';
@@ -43,9 +43,9 @@ window.CIRCLE_RESET = api => {
     x.restore();
   }
   const S = {
-    reset: () => ({ zoom: 1.3, title: tr(M.title).toUpperCase(), paint: rows, grab, keys: () => ROWS.map(q => ({ label: q.label, act: () => flip(q) })),
+    reset: () => ({ zoom: 1.3, title: tr(M.title), paint: rows, grab, keys: () => ROWS.map(q => ({ label: q.label, act: () => flip(q) })),
       balls: [{ label: T.button, rf: E.button.r, fix: [0, E.button.y], still: true, pair: api.pairNow().slice().reverse(), into: api.pairNow(), dim: () => E.button.off + (1 - E.button.off) * dim, act: () => { if (some()) pinFirst(() => { start(); api.open('reset_ask'); }); } }] }),
-    reset_ask: () => { if (!st) start(); const q = ROWS.find(q => on[q.id]) || ROWS[0]; return { zoom: 1.3, get title() { return st && st.left !== null ? '' : tr(q.ask).toUpperCase(); }, get sub() { return st && st.left !== null ? '' : tr(q.says) + api.also(); }, mood: 'care', paint: ask, leave: () => { st = null; },
+    reset_ask: () => { if (!st) start(); const q = ROWS.find(q => on[q.id]) || ROWS[0]; return { zoom: 1.3, get title() { return st && st.left !== null ? '' : tr(q.ask); }, get sub() { return st && st.left !== null ? '' : tr(q.says) + api.also(); }, mood: 'care', paint: ask, leave: () => { st = null; },
       balls: [{ label: T.hold, name: LANG(T.hold, { n: E.hold_s }).replace(/(\d) /, '$1\u00a0'), rf: E.hold.r, fix: [0, E.hold.y], still: true, pair: api.pairNow().slice().reverse(), dial: button, act: key }] }; },
   };
   return { screens: S, fresh: () => { for (const q of ROWS) { on[q.id] = false; seen[q.id] = 0; } dim = 0; }, probe: { at: () => st, on } };

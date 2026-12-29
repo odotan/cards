@@ -58,7 +58,7 @@ static void rc_tick(lv_timer_t *t) {
     rc_time(); if (rc.dot) lv_obj_set_style_opa(rc.dot, (lv_opa_t)(255 * (.35f + .65f * (.5f + .5f * cosf((lv_tick_get() % (uint32_t)(1000 * STY_REC_BEAT_S)) / (1000 * STY_REC_BEAT_S) * 6.28319f)))), 0);
     if (!rc.wave) return;
     const int left = rec_left(); const bool says = rc.said && lv_tick_elaps(rc.said) < STY_REC_SAID_MS; if (rc.said && !says) rc.said = 0; const bool near = !says && !rc.ask && left >= 0 && left < STY_REC_TELL_S;
-    if (near) { char b[60]; if (left >= 60) snprintf(b, sizeof b, "%s: %d min left", MENU_REC_NEARLY, left / 60); else snprintf(b, sizeof b, "%s: %d s left", MENU_REC_NEARLY, left); rc_line(b); } else if (!says && !rc.ask) rc_line("");
+    if (near) { char b[60]; if (left >= 60) snprintf(b, sizeof b, W_RECORDER_WHAT_N_MIN_LEFT, MENU_REC_NEARLY, left / 60); else snprintf(b, sizeof b, W_RECORDER_WHAT_N_S_LEFT, MENU_REC_NEARLY, left); rc_line(b); } else if (!says && !rc.ask) rc_line("");
     const float to = says || rc.ask || near ? 1 : 0, was = rc.room; rc.room += LV_CLAMP(-.12f, to - rc.room, .12f);
     int16_t q[LW_N]; const int n = rec_string(q); if (string_follow(&rc.g, q, n) || was != rc.room) rc_room();
 }

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.540 (2026-12-29)
+
+Every text on the screens stands in one place, and capitals come from their setting alone.
+
+- **One place for every text**: shared/words.js, 609 sentences and names, for the web app and Jonemo. No screen has words of its own in its code any more: js/ names them (TEXT.group.name), and esp32/tools/words_data.mjs makes core/words_data.h of them for Jonemo (W_GROUP_NAME). What both say is written once.
+- **node tools/words.mjs** finds a text that is written into the code, one that nobody uses any more, one that stands there twice and one in capitals, and fails. tools/lang.mjs takes the web app's texts from the same file.
+- **Capitals follow Settings > Extras > Advanced > Capitals**, and nothing else does it: Write on paper, On the phone and On Jonemo had them always, and so had the titles of the web app's pages of words, in every language. With the setting on, the titles have capitals as well as the names of the circles. Sentences stay as they are.
+- **Spin a seed says the right numbers**: a wheel of 32 numbers, 5 bits a spin, 26 spins for 12 words and 52 for 24. It spoke of 16 numbers and 32 or 64 spins; the wheel itself was always right.
+- **The languages know the newest texts**: Dim screen, Screen off, Press to cancel reset, Swipe up again to unlock, New colors.
+
 ## v1.1.539 (2026-12-29)
 
 Waking up, the first setup and Reset say what to do, and do it the first time.

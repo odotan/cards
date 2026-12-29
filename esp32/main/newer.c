@@ -1,4 +1,5 @@
 #include "newer.h"
+#include "words_data.h"
 #include "net.h"
 #include "release.h"
 #include "clock.h"
@@ -77,39 +78,39 @@ static esp_http_client_handle_t get(const char *file, int from) {
 static void end(esp_http_client_handle_t h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
 
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
-    esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) return "GitHub did not answer."; char b[1024]; int n = 0, k; esp_http_client_fetch_headers(h);
+    esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) return W_UPDATE_GITHUB_DID_NOT_ANSWER; char b[1024]; int n = 0, k; esp_http_client_fetch_headers(h);
     if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h); b[n] = 0;
-    return !n ? "GitHub did not answer." : release_read(b, r) ? NULL : "GitHub gave an answer Jonemo does not know.";
+    return !n ? W_UPDATE_GITHUB_DID_NOT_ANSWER : release_read(b, r) ? NULL : W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES;
 }
 static const char *load(const release_t *r) {
     enum { CAP = 4096 }; uint8_t *b = malloc(CAP); const char *bad = NULL; esp_ota_handle_t ota = 0; esp_http_client_handle_t h = NULL; SHA256_CTX sha; sha256_Init(&sha); int at = 0, total = 0, tries = 0; bool open = false;
-    slot = esp_ota_get_next_update_partition(NULL); if (!b || !slot) { free(b); return "There is no room for a new version."; }
+    slot = esp_ota_get_next_update_partition(NULL); if (!b || !slot) { free(b); return W_UPDATE_THERE_NO_ROOM_NEW_VERSION; }
     const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
     if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) { free(b); return NULL; } if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
     while (!bad && (!total || at < total)) {
-        if (stop) { bad = "Stopped."; break; }
+        if (stop) { bad = W_UPDATE_STOPPED; break; }
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= (st.held ? 24 : 6)) { bad = "The connection dropped too often."; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } if (!(h = get(r->file, at))) continue;
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = "The new version is not there yet."; continue; }
-            if (!total) { total = (int)len; if (len <= APP_AT + 0x1000 || len > APP_AT + (int64_t)slot->size) { bad = "The new version has the wrong size."; break; } st.total = total; } else if (at + len != total) { bad = "The new version changed on the way."; break; }
+            if (tries++ >= (st.held ? 24 : 6)) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } if (!(h = get(r->file, at))) continue;
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; continue; }
+            if (!total) { total = (int)len; if (len <= APP_AT + 0x1000 || len > APP_AT + (int64_t)slot->size) { bad = W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; break; } st.total = total; } else if (at + len != total) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; }
         }
         const int page = CAP - at % CAP; int n = 0, k = 1; while (n < page && at + n < total && (k = esp_http_client_read(h, (char *)b + n, page - n)) > 0) n += k;   /* whole pages: the flash is written in those, and the program starts on one */
         if (k <= 0) { end(h); h = NULL; } if (!n) continue; if (n > 0 && k > 0) tries = tries > 1 ? 1 : tries;
         sha256_Update(&sha, b, n); const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0;
         if (n > skip) {
             if (!open) {                                    /* the first piece of the program itself: is it a puck's, and the version that was signed? */
-                const esp_app_desc_t *d = (const esp_app_desc_t *)(b + skip + 32); if (n - skip < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, r->version, sizeof d->version)) { bad = "That is not the version it says."; break; }
+                const esp_app_desc_t *d = (const esp_app_desc_t *)(b + skip + 32); if (n - skip < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, r->version, sizeof d->version)) { bad = W_UPDATE_NOT_VERSION_SAYS; break; }
 #if UPDATER
-                newer_dirt(true); st.held = true; if (stop) { newer_dirt(false); st.held = false; bad = "Stopped."; break; }
+                newer_dirt(true); st.held = true; if (stop) { newer_dirt(false); st.held = false; bad = W_UPDATE_STOPPED; break; }
 #endif
-                if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &ota) != ESP_OK) { bad = "Jonemo could not write it."; break; } open = true;
+                if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &ota) != ESP_OK) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; } open = true;
             }
-            if (esp_ota_write(ota, b + skip, n - skip) != ESP_OK) { bad = "Jonemo could not write it."; break; }
+            if (esp_ota_write(ota, b + skip, n - skip) != ESP_OK) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; }
         }
         at += n; st.got = at; vTaskDelay(1);                /* the screen gets its turn */
     }
-    if (h) end(h); free(b); uint8_t sum[32]; sha256_Final(&sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = "The new version did not arrive whole.";
-    if (bad) { if (open) esp_ota_abort(ota); return bad; } if (esp_ota_end(ota) != ESP_OK) return "The new version failed its check."; setting_save_int("upd_ready", number);
+    if (h) end(h); free(b); uint8_t sum[32]; sha256_Final(&sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE;
+    if (bad) { if (open) esp_ota_abort(ota); return bad; } if (esp_ota_end(ota) != ESP_OK) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number);
 #if UPDATER
     newer_dirt(false);
 #endif
@@ -137,11 +138,11 @@ static void keep_line(const char *version) {
 }
 static void look_up(newer_how how) {
     const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
-    if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? "Your Wi-Fi's password has changed." : j == NET_NO_SUCH ? "Your Wi-Fi is not in reach." : "Your Wi-Fi did not answer.";
+    if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER;
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
         if (release_number(newer_have()) && !release_newer(r.version, newer_have())) to = NEWER_LATEST;   /* 0.0.0: there is none, so any is taken */
-        else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, "It is almost ready. Try again in a minute.", sizeof st.msg); } else if (release_key_there()) bad = "The new version is not signed by us, so Jonemo left it."; else to = NEWER_FOUND; }
+        else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
     }
     if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
@@ -161,7 +162,7 @@ bool newer_start(newer_how how) {
 }
 static void leave(void *arg) {
     const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
-    strlcpy(st.msg, "Jonemo could not change over.", sizeof st.msg); st.state = NEWER_FAILED; vTaskDelete(NULL);
+    strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); st.state = NEWER_FAILED; vTaskDelete(NULL);
 }
 bool newer_switch(void) {
     if (st.state != NEWER_READY || !slot) return false; tried((int)release_number(st.version));

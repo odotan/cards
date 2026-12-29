@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.540",
+   "board": "big",
+   "file": "jonemo-big-v1.1.540.bin",
+   "sha256": "c1f571eff92326f224bc15af490edeee7621a62f882d920d4b06c9906af217b0",
+   "date": "2026-12-29",
+   "what": "Every text of the screens in one place, capitals only by their setting, the right numbers for Spin a seed"
+ },
+ {
    "version": "1.1.539",
    "board": "big",
    "file": "jonemo-big-v1.1.539.bin",

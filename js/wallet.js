@@ -65,9 +65,9 @@ function formatAmount(units, decimals, maxShown = 8) {
 }
 function parseAmount(text, decimals) {
   const t = String(text).trim().replace(/,/g, '');
-  if (!/^\d*\.?\d*$/.test(t) || t === '' || t === '.') throw new Error('Type an amount like 0.0015');
+  if (!/^\d*\.?\d*$/.test(t) || t === '' || t === '.') throw new Error(TEXT.pay.type_amount_like_0_0015);
   const [w, f = ''] = t.split('.');
-  if (f.length > decimals) throw fault('Too many digits after the point (at most {n})', { n: decimals });
+  if (f.length > decimals) throw fault(TEXT.pay.too_many_digits_after_point_at, { n: decimals });
   return BigInt((w || '0') + f.padEnd(decimals, '0'));
 }
 
@@ -96,17 +96,17 @@ function makeViewKey(master) {
 }
 function parseViewKey(text) {
   const p = String(text).trim().toUpperCase().split(':');
-  if (p[0] !== 'CARDS' || p[1] !== 'VIEW1' || !/^[0-9A-F]{8}$/.test(p[2] || '')) throw new Error('This is not a view-only key from Cards');
+  if (p[0] !== 'CARDS' || p[1] !== 'VIEW1' || !/^[0-9A-F]{8}$/.test(p[2] || '')) throw new Error(TEXT.pay.not_view_only_key_from_cards);
   const view = { fingerprint: parseInt(p[2], 16), keys: {}, text: p.join(':') };
   for (const part of p.slice(3)) {
     const [name, data] = part.split('.'); const id = (name || '').toLowerCase();
     if (!COINS[id]) continue;   // a newer page may add coins this page doesn't know yet
     const key = HDKey.fromExtendedKey(b58c.encode(fromB32(data)));
-    if (key.privateKey) throw new Error('This key can spend. Only a view-only key belongs on the online phone.');
-    if (key.depth !== 3) throw fault('The {coin} key is not an account key', { coin: COINS[id].name });
+    if (key.privateKey) throw new Error(TEXT.pay.key_can_spend_only_view_only);
+    if (key.depth !== 3) throw fault(TEXT.pay.coin_key_not_account_key, { coin: COINS[id].name });
     view.keys[id] = key;
   }
-  if (!Object.keys(view.keys).length) throw new Error('No coins found in this view-only key');
+  if (!Object.keys(view.keys).length) throw new Error(TEXT.pay.no_coins_found_view_only_key);
   return view;
 }
 
@@ -144,7 +144,7 @@ async function getJSON(url, opts) {
 async function ethRpc(coin, method, params) {
   const r = await getJSON(coin.rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-  if (r.error) throw new Error(r.error.message || 'Ethereum network error');
+  if (r.error) throw new Error(r.error.message || TEXT.pay.ethereum_network_error);
   return r.result;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -237,16 +237,16 @@ async function broadcast(id, txHex) {
 function checkAddress(id, address) {
   const coin = COINS[id];
   if (coin.kind === 'account') {
-    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) throw new Error('This is not an Ethereum address');
+    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) throw new Error(TEXT.pay.not_ethereum_address);
     // A mixed-case address carries a checksum; check it so a typo is caught.
     if (/[a-f]/.test(address.slice(2)) && /[A-F]/.test(address.slice(2))) {
       const lower = address.slice(2).toLowerCase(), h = hex.encode(keccak_256(enc.encode(lower)));
-      for (let i = 0; i < 40; i++) if ((parseInt(h[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i]) !== address[2 + i]) throw new Error('This Ethereum address has a typo (its checksum is wrong)');
+      for (let i = 0; i < 40; i++) if ((parseInt(h[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i]) !== address[2 + i]) throw new Error(TEXT.pay.ethereum_address_has_typo);
     }
     return address;
   }
   try { return btc.OutScript.encode(btc.Address(coin.network).decode(address)); }
-  catch (e) { throw fault('This is not a {coin} address', { coin: coin.name }); }
+  catch (e) { throw fault(TEXT.pay.not_coin_address, { coin: coin.name }); }
 }
 // Rough size of a payment in virtual bytes, to work out the fee.
 function vsize(coin, inputs, outputs) {
@@ -266,16 +266,16 @@ async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIn
   if (amount === 'max') {
     picked = pool; total = pool.reduce((s, u) => s + u.value, 0n);
     fee = vsize(coin, picked.length, 1) * feeRate; send = total - fee;
-    if (send < coin.dust) throw fault('Not enough {coin} to pay the network fee', { coin: coin.unit });
+    if (send < coin.dust) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: coin.unit });
   } else {
     send = amount;
-    if (send < coin.dust) throw fault('That amount is too small to send on {coin}', { coin: coin.name });
+    if (send < coin.dust) throw fault(TEXT.pay.amount_too_small_send_coin, { coin: coin.name });
     for (const u of pool) {
       picked.push(u); total += u.value;
       fee = vsize(coin, picked.length, 2) * feeRate;
       if (total >= send + fee) break;
     }
-    if (total < send + fee) throw fault('Not enough {coin}: you have {had}, and this needs {needed} with the fee', { coin: coin.unit, had: formatAmount(total, coin.decimals), needed: formatAmount(send + fee, coin.decimals) });
+    if (total < send + fee) throw fault(TEXT.pay.not_enough_coin_have_had_needs, { coin: coin.unit, had: formatAmount(total, coin.decimals), needed: formatAmount(send + fee, coin.decimals) });
     change = total - send - fee;
     if (change < coin.dust) { fee += change; change = 0n; }   // too small to keep: it goes to the fee
   }
@@ -305,8 +305,8 @@ async function buildEthPayment(view, { from, to, amount, speed = 'normal' }) {
   const prio = BigInt(tip) * (speed === 'fast' ? 2n : 1n) + 1n;
   const maxFee = base * 2n + prio, gas = 21000n;
   const value = amount === 'max' ? from.balance - gas * maxFee : amount;
-  if (value <= 0n) throw fault('Not enough {coin} to pay the network fee', { coin: 'ETH' });
-  if (value + gas * maxFee > from.balance) throw fault('Not enough ETH: this needs {needed} at most, with the fee', { needed: formatAmount(value + gas * maxFee, 18) + ' ETH' });
+  if (value <= 0n) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: 'ETH' });
+  if (value + gas * maxFee > from.balance) throw fault(TEXT.pay.not_enough_eth_needs_needed_at, { needed: formatAmount(value + gas * maxFee, 18) + ' ETH' });
   const body = { i: from.index, chainId: coin.chainId, nonce: from.nonce, prio: prio.toString(), maxFee: maxFee.toString(), gas: gas.toString(), to, value: value.toString() };
   return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify(body))), fee: gas * maxFee, amount: value, change: 0n, inputs: 1 };
 }
@@ -330,14 +330,14 @@ function ethFields(b) {
    Each line is worked out from the payment itself, never from anything the online phone says about it. */
 function readPayment(text, master) {
   const p = String(text).trim().toUpperCase().split(':');
-  if (p[0] !== 'CARDS' || p[1] !== 'SIGN1') throw new Error('This is not a payment to sign from Cards');
+  if (p[0] !== 'CARDS' || p[1] !== 'SIGN1') throw new Error(TEXT.pay.not_payment_sign_from_cards);
   const id = (p[2] || '').toLowerCase(), coin = COINS[id];
-  if (!coin) throw fault('This page cannot sign {coin} yet', { coin: p[2] });
+  if (!coin) throw fault(TEXT.pay.page_cannot_sign_coin_yet, { coin: p[2] });
   const data = fromB32(p[3] || '');
   const warnings = [];
   if (coin.kind === 'account') {
     const b = JSON.parse(dec.decode(data));
-    if (b.chainId !== coin.chainId) throw fault('This payment is for another Ethereum network (chain {n})', { n: b.chainId });
+    if (b.chainId !== coin.chainId) throw fault(TEXT.pay.payment_another_ethereum, { n: b.chainId });
     const key = master.derive(fullPath('eth', 0, b.i));
     const value = BigInt(b.value), fee = BigInt(b.gas) * BigInt(b.maxFee);
     checkAddress('eth', b.to);
@@ -349,15 +349,15 @@ function readPayment(text, master) {
   for (let i = 0; i < tx.inputsLength; i++) {
     const inp = tx.getInput(i);
     const mine = (inp.bip32Derivation || []).find(([pub, d]) => d.fingerprint === fp && keyAt(master, d.path, pub, id));
-    if (!mine) throw fault('Coin {n} in this payment does not belong to this seed', { n: i + 1 });
+    if (!mine) throw fault(TEXT.pay.coin_n_payment_does_not_belong, { n: i + 1 });
     let amt;
     if (inp.witnessUtxo) amt = inp.witnessUtxo.amount;
     else if (inp.nonWitnessUtxo) {
       const prev = inp.nonWitnessUtxo;
       const prevId = hex.encode(sha256(sha256(btc.RawTx.encode({ ...prev, segwitFlag: false, witnesses: undefined }))).reverse());
-      if (prevId !== hex.encode(inp.txid)) throw fault('Coin {n} does not match the earlier transaction it comes from', { n: i + 1 });
+      if (prevId !== hex.encode(inp.txid)) throw fault(TEXT.pay.coin_n_does_not_match_earlier, { n: i + 1 });
       amt = prev.outputs[inp.index].amount;
-    } else throw fault('Coin {n} has no amount', { n: i + 1 });
+    } else throw fault(TEXT.pay.coin_n_has_no_amount, { n: i + 1 });
     totalIn += amt;
   }
   const sends = []; let change = 0n, totalOut = 0n;
@@ -365,14 +365,14 @@ function readPayment(text, master) {
     const out = tx.getOutput(i); totalOut += out.amount;
     const own = (out.bip32Derivation || []).find(([pub, d]) => d.fingerprint === fp && keyAt(master, d.path, pub, id) && equal(payment(coin, pub).script, out.script));
     if (own) { change += out.amount; continue; }
-    let address; try { address = btc.Address(coin.network).encode(btc.OutScript.decode(out.script)); } catch (e) { address = 'unknown kind of address'; warnings.push('One output goes to a kind of address this page cannot read.'); }
+    let address; try { address = btc.Address(coin.network).encode(btc.OutScript.decode(out.script)); } catch (e) { address = 'unknown kind of address'; warnings.push(TEXT.pay.one_output_goes_kind_address); }
     sends.push({ address, amount: out.amount });
   }
   const fee = totalIn - totalOut;
-  if (fee < 0n) throw new Error('This payment sends out more than it spends');
+  if (fee < 0n) throw new Error(TEXT.pay.payment_sends_out_more_than);
   const sent = sends.reduce((s, o) => s + o.amount, 0n);
-  if (fee > sent / 10n && fee > 10000n) warnings.push('The network fee is more than a tenth of the amount sent.');
-  if (!sends.length) warnings.push('Everything goes back to your own change address.');
+  if (fee > sent / 10n && fee > 10000n) warnings.push(TEXT.pay.network_fee_more_than_tenth);
+  if (!sends.length) warnings.push(TEXT.pay.everything_goes_back_own);
   return { id, coin, sends, change, fee, total: sent + fee, warnings, tx };
 }
 const equal = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -403,8 +403,8 @@ function signPayment(text, master) {
 // Read a signed payment on the online phone: { id, hex, txid }
 function readSigned(text) {
   const p = String(text).trim().toUpperCase().split(':');
-  if (p[0] !== 'CARDS' || p[1] !== 'TX1') throw new Error('This is not a signed payment from Cards');
-  const id = (p[2] || '').toLowerCase(); if (!COINS[id]) throw fault('Unknown coin {coin}', { coin: p[2] });
+  if (p[0] !== 'CARDS' || p[1] !== 'TX1') throw new Error(TEXT.pay.not_signed_payment_from_cards);
+  const id = (p[2] || '').toLowerCase(); if (!COINS[id]) throw fault(TEXT.pay.unknown_coin_coin, { coin: p[2] });
   const raw = fromB32(p[3] || '');
   if (COINS[id].kind === 'account') return { id, hex: '0x' + hex.encode(raw), txid: '0x' + hex.encode(keccak_256(raw)) };
   const tx = btc.Transaction.fromRaw(raw, { allowUnknownOutputs: true });
@@ -416,7 +416,7 @@ function readSigned(text) {
 // (same coins spent, same outputs), so a mix-up between two payments is caught before sending.
 function checkSigned(unsignedText, signedText) {
   const u = String(unsignedText).toUpperCase().split(':'), sg = String(signedText).toUpperCase().split(':');
-  if (u[2] !== sg[2]) throw new Error('The signed payment is for a different coin');
+  if (u[2] !== sg[2]) throw new Error(TEXT.pay.signed_payment_different_coin);
   const id = u[2].toLowerCase(), coin = COINS[id];
   if (coin.kind === 'account') {
     const b = JSON.parse(dec.decode(fromB32(u[3])));
@@ -424,13 +424,13 @@ function checkSigned(unsignedText, signedText) {
     // The signed list starts with exactly the fields of the unsigned payment, then the signature.
     const body = ethFields(b).map(rlp), want = body.reduce((s, x) => s + hex.encode(x), '');
     const hl = raw[1] >= 0xf8 ? 1 + raw[1] - 0xf7 : 1;
-    if (raw[0] !== 2 || hex.encode(raw.slice(1 + hl, 1 + hl + want.length / 2)) !== want) throw new Error('The signed payment is not the one this phone made');
+    if (raw[0] !== 2 || hex.encode(raw.slice(1 + hl, 1 + hl + want.length / 2)) !== want) throw new Error(TEXT.pay.signed_payment_not_one_phone);
     return true;
   }
   const a = btc.Transaction.fromPSBT(fromB32(u[3])), b = btc.Transaction.fromRaw(fromB32(sg[3]), { allowUnknownOutputs: true });
   const key = t => { const o = []; for (let i = 0; i < t.inputsLength; i++) { const x = t.getInput(i); o.push(hex.encode(x.txid) + ':' + x.index); }
     for (let i = 0; i < t.outputsLength; i++) { const x = t.getOutput(i); o.push(hex.encode(x.script) + '=' + x.amount); } return o.join('|'); };
-  if (key(a) !== key(b)) throw new Error('The signed payment is not the one this phone made');
+  if (key(a) !== key(b)) throw new Error(TEXT.pay.signed_payment_not_one_phone);
   return true;
 }
 

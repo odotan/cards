@@ -583,7 +583,7 @@ window.SHARED_MENU = {
    ]
   },
   "wallet_name": {
-   "title": "NAME",
+   "title": "Name",
    "sub": "Only you see it. It says nothing about the words."
   },
   "another": {
@@ -1033,7 +1033,7 @@ window.SHARED_MENU = {
    ]
   },
   "palettes": {
-   "title": "COLORS",
+   "title": "Colors",
    "about": "Settings > Screen > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
    "items": [
     {

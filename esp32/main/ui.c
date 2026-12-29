@@ -109,6 +109,7 @@
 #include "guide_data.h"
 #include "guide_lv.h"
 #include "menu_defaults.h"                              /* made from the app's shared/menu.js by tools/menu_data.mjs */
+#include "words_data.h"
 static uint32_t pal_c[PAL_MAX][2] = MENU_PAL_INIT;          /* the app's palette from shared/menu.js, the base pair first */
 static int pal_n = MENU_PAL_N;
 static const uint32_t pal_def[MENU_PAL_N][2] = MENU_PAL_INIT;   /* the default palette, for when one runs out */
@@ -554,7 +555,7 @@ static void show(lv_obj_t *s) {
 /* A row: its label and what a tap does; optionally a logo and its own colours (bg 0: the usual light row).
    A row labelled Back is always the quiet dark one, so it never looks like a choice. */
 typedef struct { const char *label; void (*go)(lv_event_t *); int arg; const lv_image_dsc_t *icon; uint32_t bg, ink; uint8_t look, inv; bool here; uint8_t r; bool (*on)(void), (*asks)(void); int (*at)(void); const char *const *pick; uint8_t pick_n; const char *why, *const *says; float edge; uint8_t arc; const char *id; bool drops; uint8_t sign; const menu_screen *of; } menu_item;   /* of: the menu it is from */   /* drops: it can be let go into the arc */   /* arc: 1, it lies in the bottom arc; 2, it is the circle above, which shows as an arc at the top */   /* edge: it peeks in from the edge of the glass, with this weight (shared/menu.js edge) */   /* pick: a picker in the marble; at: which one is on, -1 while it can't be chosen, and then why says so; says: a line for what each choice does */   /* on: a toggle (shared/menu.js): a tap flips it here, and its state's word stands under its name; asks: whether this tap needs its question first */   /* r: a size of its own, 0 for the screen's; here: a tap acts on this screen, no zoom into another */   /* look: 1 + the colour's place in shared/menu.js, 0 for none */
-static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, "Back"); }
+static bool row_is_back(const menu_item *it) { return it && !strcmp(it->label, W_COMMON_BACK); }
 static bool is_sign(const menu_item *it) { return it->here && (it->on || it->pick_n || it->sign); }   /* it does its one thing right there: a switch, a pick or a sign, in rows under the page's name with no circle round it (signs.c) */
 static bool in_arc(const menu_item *it) { return row_is_back(it) || (it && it->arc == 1); }   /* it lies in the bottom arc, not among the circles: Back, or on Home Settings (shared/menu.js arc) */
 /* The bottom dome: the wide marble that rises from below at the foot of a screen. It holds a
@@ -703,6 +704,10 @@ static lv_obj_t *text(lv_obj_t *parent, const char *t, const lv_font_t *f, int w
     lv_label_set_text(l, t);
     return l;
 }
+static int set_caps;                                       /* set further down, with the other display settings */
+static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }   /* a title or a name, in capitals when Settings > Extras > Advanced > Capitals is on */
+static const char *lettered(const char *t) { static EXT_RAM_BSS_ATTR char kept[4][96]; static int k; if (!set_caps || !t) return t; char *const b = kept[k++ & 3]; name_caps(b, sizeof kept[0], t); return b; }
+static lv_obj_t *headline(lv_obj_t *parent, const char *t, const lv_font_t *f, int width) { return text(parent, lettered(t), f, width); }   /* the title of a page of words */
 /* No text is ever cut short with "...": a line too long for its room gets a smaller font, and only if
    it still doesn't fit does it wrap onto a second line. */
 static const lv_font_t *const FIT_FONTS[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
@@ -1004,7 +1009,7 @@ static struct { lv_obj_t *box, *title, *bar, *l; } held;
 static void held_gone(lv_event_t *e) { if (lv_event_get_target(e) == held.box) held.box = NULL; }
 static void held_title(lv_obj_t *c, const char *t, const lv_font_t *f) {
     lv_obj_t *b = held.box = lv_obj_create(c); lv_obj_remove_style_all(b); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(b, LV_OBJ_FLAG_EVENT_BUBBLE);
-    held.title = text(b, t, f, 240); lv_obj_update_layout(held.title); const int h = LV_MAX(lv_obj_get_height(held.title), STY_METER_H + STY_METER_GAP + 15); lv_obj_set_size(b, 240, h); lv_obj_center(held.title);
+    held.title = headline(b, t, f, 240); lv_obj_update_layout(held.title); const int h = LV_MAX(lv_obj_get_height(held.title), STY_METER_H + STY_METER_GAP + 15); lv_obj_set_size(b, 240, h); lv_obj_center(held.title);
     held.bar = meter(b); lv_obj_align(held.bar, LV_ALIGN_TOP_MID, 0, (h - STY_METER_H - STY_METER_GAP - 15) / 2); held.l = meter_words(b, ""); lv_obj_align_to(held.l, held.bar, LV_ALIGN_OUT_BOTTOM_MID, 0, STY_METER_GAP);
     lv_obj_add_flag(held.bar, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(held.l, LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(b, held_gone, LV_EVENT_DELETE, NULL);
 }
@@ -1304,12 +1309,12 @@ static void screen_qr(const char *title, const char *whole, const char *foot) {
     if (!qr_big) qr_big = heap_caps_malloc(QR_MAXN * QR_CAP, OUTSIDE_MEM);
     qr_n = qr_parts && qr_big ? qr_split(whole) : 0; if (!ROOMY) { heap_caps_free(qr_parts); qr_parts = NULL; }
     qr_i = 0;
-    if (qr_n <= 0) { code_page_end(); qr_back = done_cb; qr_next = NULL; screen_error("Too long", "This text is too long to show as QR codes."); return; }
+    if (qr_n <= 0) { code_page_end(); qr_back = done_cb; qr_next = NULL; screen_error(W_CODE_TOO_LONG, W_CODE_TEXT_TOO_LONG_SHOW_AS_QR_CODES); return; }
     snprintf(qr_title, sizeof qr_title, "%s", title);
     qr_canvas = code_make(s, &qr_code);
     qr_label = top_line(s, title);                        /* above the code, never on it */
     bright_arc(s);
-    arc_make(s, qr_back, true); if (qr_next) side_next(s, "Next", qr_next, true);
+    arc_make(s, qr_back, true); if (qr_next) side_next(s, W_COMMON_NEXT, qr_next, true);
     qr_back = done_cb; qr_next = NULL;
     draw_qr(qr_big[0]);
     fit_top(qr_label); qr_foot = foot; qr_low = foot || qr_n > 1 ? low_line(s, foot ? foot : "") : NULL; qr_part(); if (qr_n > 1) qr_timer = lv_timer_create(qr_tick, 800, NULL);
@@ -1382,10 +1387,10 @@ static void test_add(char *t, int id) {
         const char *last = strrchr(t, ':');
         int kl = last ? (int)(last - t) : 0;
         msg = malloc(80);
-        if (msg) snprintf(msg, 80, " [%.*s, %u characters] ", kl > 30 ? 30 : kl, t, (unsigned)strlen(t));
+        if (msg) snprintf(msg, 80, " [%.*s, " W_LISTEN_N_CHARACTERS "] ", kl > 30 ? 30 : kl, t, (int)strlen(t));
     }
     memzero(t, strlen(t)); free(t);
-    if (!msg) { test_bad++; listen_says("That one was damaged, keep playing"); return; }
+    if (!msg) { test_bad++; listen_says(W_LISTEN_ONE_WAS_DAMAGED_KEEP_PLAYING); return; }
     if (id == test_last_id && test_last && !strcmp(msg, test_last)) { free(msg); test_show(NULL); return; }   /* a repeat */
     size_t m = strlen(msg);
     if (m >= sizeof test_acc) { free(msg); return; }
@@ -1401,8 +1406,8 @@ static void test_add(char *t, int id) {
     if (listen_status) {
         float secs = test_t1 > test_t0 ? (test_t1 - test_t0) / 1e6f : 0;
         char b[64];
-        int l = snprintf(b, sizeof b, "%d heard, %s", test_heard, !test_open ? "locked" : !test_locked ? "unlocked" : "some unlocked");
-        if (secs > 0.5f) snprintf(b + l, sizeof b - l, ", %.0f a second", m / secs);
+        int l = snprintf(b, sizeof b, W_LISTEN_N_HEARD_HOW, test_heard, !test_open ? W_LISTEN_LOCKED : !test_locked ? W_LISTEN_UNLOCKED : W_LISTEN_SOME_UNLOCKED);
+        if (secs > 0.5f) snprintf(b + l, sizeof b - l, W_LISTEN_N_A_SECOND, (int)lrintf(m / secs));
         listen_says(b);
     }
     if (ring) { lv_obj_add_flag(ring, LV_OBJ_FLAG_HIDDEN); if (lw.o) lv_obj_remove_flag(lw.o, LV_OBJ_FLAG_HIDDEN); }
@@ -1411,8 +1416,8 @@ static void test_add(char *t, int id) {
 /* the listening did not start: why, in its own words (1.1.343-11), so a second try isn't told to set up a microphone
    that works */
 static void mic_failed(void) {
-    if (sound_start_fail() == 2) screen_note(MOOD_CARE, "Not enough memory", "Jonemo could not start listening. Restart it and try again.", cancel_listen);
-    else screen_note(MOOD_CARE, "No microphone", "The microphone did not start. Hold BOOT for 3 seconds to set it up again.", cancel_listen);
+    if (sound_start_fail() == 2) screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_LISTEN_JONEMO_COULD_NOT_START, cancel_listen);
+    else screen_note(MOOD_CARE, W_LISTEN_NO_MICROPHONE, W_LISTEN_MICROPHONE_DID_NOT_START_HOLD, cancel_listen);
 }
 static void listen_on(void) {                              /* listening comes first: whatever is on the Wi-Fi by itself lets go of it, and nothing goes there until Home is back (upd_alone) */
     if (newer_online()) newer_stop(); if (sound_start(sound_q)) return;
@@ -1477,8 +1482,8 @@ static void sign_now(void) {
     if (!pending_text) return;
     bool ok = payment_sign(pending_text, &master, out, sizeof out, txid, err, sizeof err);
     free(pending_text); pending_text = NULL;
-    if (!ok) { screen_note(MOOD_CARE, "Not signed", err, flow_ready); return; }
-    him_tell("Transaction signed", MOOD_GOOD);                  /* he says it when Home opens next */
+    if (!ok) { screen_note(MOOD_CARE, W_SIGN_NOT_SIGNED, err, flow_ready); return; }
+    him_tell(W_SIGN_TRANSACTION_SIGNED, MOOD_GOOD);                  /* he says it when Home opens next */
     (void)txid;
     qr_back = flow_ready; qr_next = seed_once ? flow_after_sign : NULL;   /* a kept seed: Back is Sign a payment, where Next would go too */
     qr_line = GD_S_SCREEN_QR_SIGNED; screen_qr(MENU_CODE_SIGNED, out, MENU_CODE_SIGNED_LOW);
@@ -1491,12 +1496,12 @@ static void sign_cb(lv_event_t *e) { pin_act(act_open, sign_now, dont_sign_cb); 
 static uint32_t hold_t0; static bool hold_full;
 static void hold_tick(lv_timer_t *t) {
     if (hold_full) { lv_timer_delete(hold_timer); hold_timer = NULL; hold_full = false; sign_cb(NULL); return; }   /* it said so in the picture before this one */
-    const float part = (float)lv_tick_elaps(hold_t0) / HOLD_MS; hold_full = part >= 1; held_at(part, hold_full ? "Signing" : "Keep holding");
+    const float part = (float)lv_tick_elaps(hold_t0) / HOLD_MS; hold_full = part >= 1; held_at(part, hold_full ? W_SIGN_SIGNING : W_SIGN_KEEP_HOLDING);
 }
 static void guide_let_go(void);
 static void hold_cb(lv_event_t *e) {
     lv_event_code_t c = lv_event_get_code(e);
-    if (c == LV_EVENT_PRESSED && !hold_timer) { hold_t0 = lv_tick_get(); hold_full = false; held_at(0, "Keep holding"); hold_timer = lv_timer_create(hold_tick, 30, NULL); }
+    if (c == LV_EVENT_PRESSED && !hold_timer) { hold_t0 = lv_tick_get(); hold_full = false; held_at(0, W_SIGN_KEEP_HOLDING); hold_timer = lv_timer_create(hold_tick, 30, NULL); }
     if ((c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) && hold_timer && !hold_full) {
         lv_timer_delete(hold_timer); hold_timer = NULL; held_at(-1, NULL); guide_let_go();
     }
@@ -1505,27 +1510,27 @@ static void hold_cb(lv_event_t *e) {
 static void screen_check(const pay_summary *p) {
     lv_obj_t *s = new_screen(), *c = body_with(s, DOME_TOP - 2, MOOD_CARE); sheet_none(s);   /* the amount and the whole address in sight: Hold to sign is on the arc, not over them */ lv_obj_set_style_pad_row(c, 3, 0);
     char a[64], b[160];
-    held_title(c, "Check before you sign", &lv_font_montserrat_20);
+    held_title(c, W_SIGN_CHECK_BEFORE_SIGN, &lv_font_montserrat_20);
     const coin_info *coin = p->coin; const bool eth = coin->kind == KIND_ACCOUNT;   /* what is wrong with it comes first, and all that decides is in view */
     if (!heard_locked) text(c, MENU_CHECK_OPEN, &lv_font_montserrat_14, 260);
     if (!eth && p->warn_big_fee) text(c, MENU_CHECK_BIG_FEE, &lv_font_montserrat_14, 260);
     if (!eth && p->warn_all_change) text(c, MENU_CHECK_ALL_BACK, &lv_font_montserrat_14, 260);
     if (!eth && p->warn_unknown_output) text(c, MENU_CHECK_UNKNOWN, &lv_font_montserrat_14, 260);
     if (eth) {
-        snprintf(b, sizeof b, "%s ETH", p->eth_value); text(c, b, &lv_font_montserrat_28, 260);
-        snprintf(b, sizeof b, "Fee at most %s ETH", p->eth_fee_max); text(c, b, &lv_font_montserrat_14, 260);
-        snprintf(b, sizeof b, "From your address %u to", (unsigned)p->eth_index + 1); text(c, b, &lv_font_montserrat_14, 230); address_rows(c, p->eth_to);
+        snprintf(b, sizeof b, W_SIGN_AMOUNT_ETH, p->eth_value); text(c, b, &lv_font_montserrat_28, 260);
+        snprintf(b, sizeof b, W_SIGN_FEE_AT_MOST_FEE_ETH, p->eth_fee_max); text(c, b, &lv_font_montserrat_14, 260);
+        snprintf(b, sizeof b, W_SIGN_FROM_ADDRESS_N, (unsigned)p->eth_index + 1); text(c, b, &lv_font_montserrat_14, 230); address_rows(c, p->eth_to);
     } else {
         for (int i = 0; i < p->n_sends; i++) {
             format_units(p->sends[i].amount, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_28, 260);
-            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "Fee %s %s", a, coin->unit); text(c, b, &lv_font_montserrat_14, 260); }
-            text(c, "To", &lv_font_montserrat_14, 220); address_rows(c, p->sends[i].address);
+            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_14, 260); }
+            text(c, W_COMMON_TO, &lv_font_montserrat_14, 220); address_rows(c, p->sends[i].address);
         }
-        if (p->n_sends != 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "Fee %s %s", a, coin->unit); text(c, b, &lv_font_montserrat_14, 240); }
+        if (p->n_sends != 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_14, 240); }
     }
-    lv_obj_t *h = arc_action(s, "Hold to sign", LIGHT, NAVY, dont_sign_cb); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(h, hold_cb, when[i], NULL);   /* a short tap signs nothing: only holding counts */
+    lv_obj_t *h = arc_action(s, W_SIGN_HOLD_TO_SIGN, LIGHT, NAVY, dont_sign_cb); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(h, hold_cb, when[i], NULL);   /* a short tap signs nothing: only holding counts */
     lv_obj_add_flag(h, LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(h, LV_OBJ_FLAG_PRESS_LOCK);
-    side_out(s, "Don't sign", dont_sign_cb);                 /* there is always a way to refuse */
+    side_out(s, W_SIGN_DONT_SIGN, dont_sign_cb);                 /* there is always a way to refuse */
     guide_here(GD_S_SCREEN_CHECK); show(s);
 }
 
@@ -1545,8 +1550,8 @@ static void take_in(bool keep) {
     free(pending_text); pending_text = NULL;
 }
 static void take_out(bool keep) {
-    memzero(made_text, sizeof made_text); if (!tk.ok || (keep && !tk.saved)) { screen_error(tk.ok ? "Not saved" : "Not a seed", tk.ok ? "The seed could not be kept inside Jonemo. It is in memory for now." : "Those words are not a valid BIP-39 seed."); return; }
-    him_tell("Wallet ready", MOOD_GOOD);
+    memzero(made_text, sizeof made_text); if (!tk.ok || (keep && !tk.saved)) { screen_error(tk.ok ? W_SEED_NOT_SAVED : W_SEED_NOT_A_SEED, tk.ok ? W_SEED_SEED_COULD_NOT_KEPT_INSIDE : W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
+    him_tell(W_SEED_WALLET_READY, MOOD_GOOD);
     flow_watch_ask();
 }
 static void confirm_again(lv_event_t *e);
@@ -1574,24 +1579,24 @@ static void confirm_seed(char *words, const char *title) {
     bool ok = seed_from_words(w, pass, seed);
     memzero(w, sizeof w);
     if (nl) *nl = '\n';
-    if (!ok) { memzero(words, strlen(words)); free(words); screen_error("Not a seed", "Those words are not a valid BIP-39 seed."); return; }
+    if (!ok) { memzero(words, strlen(words)); free(words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
     hd_node m; hd_from_seed(&m, seed, 64); memzero(seed, 64);
     uint32_t fp = hd_fingerprint(&m); hd_wipe(&m);
     pending_text = words; seed_title = title;
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD);
     char b[120];
-    text(c, title, &lv_font_montserrat_28, 240);
+    headline(c, title, &lv_font_montserrat_28, 240);
     /* No Keep or Use once choice here. The seed starts in memory only, wiped at the end; Keep on the puck
        is offered later, in Settings > Security. A seed made here has no paper yet, so the fingerprint goes on it. */
-    bool made = seed_made = !strcmp(title, "New seed") || !strcmp(title, "Story seed");
+    bool made = seed_made = !strcmp(title, W_SEED_NEW_SEED) || !strcmp(title, W_COMMON_STORY_SEED);
     snprintf(b, sizeof b, "%08X", (unsigned)fp);           /* Much bigger, much shorter */
     text(c, b, &lv_font_montserrat_40, 260);
-    text(c, made ? "Write it by your words" : "Check it on your paper", &lv_font_montserrat_20, 270);
+    text(c, made ? W_SEED_WRITE_BY_WORDS : W_SEED_CHECK_PAPER, &lv_font_montserrat_20, 270);
     /* Kept on the puck by default, so a seed is not lost by unplugging after money was sent to it.
        Settings > Security > Forget on restart makes it memory only. */
     bool forget = setting_int("forget", 0);
-    if (forget) text(c, "Never saved", &lv_font_montserrat_16, 220);   /* kept is the usual: no words for it */
-    add_back(s, seed_drop); side_next(s, "Next", forget ? use_seed_once : save_heard_seed, false);   /* Back drops the seed, nothing kept */
+    if (forget) text(c, W_SEED_NEVER_SAVED, &lv_font_montserrat_16, 220);   /* kept is the usual: no words for it */
+    add_back(s, seed_drop); side_next(s, W_COMMON_NEXT, forget ? use_seed_once : save_heard_seed, false);   /* Back drops the seed, nothing kept */
     guide_here(GD_S_SCREEN_WORDS_ITS_NUMBER); show(s);
 }
 
@@ -1602,31 +1607,31 @@ static void heard(char *t) {
     seal_forget();
     if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
     if (listen_mode == LISTEN_PAYMENT) {
-        if (strncasecmp(t, "CARDS:SIGN1:", 12)) { free(t); screen_note(MOOD_HUH, "Not a transaction", "That sound wasn't a transaction to sign.", cancel_listen); return; }
+        if (strncasecmp(t, "CARDS:SIGN1:", 12)) { free(t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
         static pay_summary p; char err[160];
-        if (!payment_read(t, &master, &p, err, sizeof err)) { free(t); screen_note(MOOD_CARE, "Can't sign this", err, cancel_listen); return; }
+        if (!payment_read(t, &master, &p, err, sizeof err)) { free(t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
         pending_text = t;
         screen_check(&p);
         return;
     }
     /* CARDS:SEED1:BIP39:<words, optional newline and passphrase>; the words arrive as base32 */
     const char *pre = "CARDS:SEED1:BIP39:";
-    if (strncasecmp(t, pre, strlen(pre))) { memzero(t, strlen(t)); free(t); screen_note(MOOD_HUH, "Not a seed", "That sound wasn't a seed.", cancel_listen); return; }
+    if (strncasecmp(t, pre, strlen(pre))) { memzero(t, strlen(t)); free(t); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SOUND_WASNT_SEED, cancel_listen); return; }
     char *words = malloc(400);
     int n = b32_decode(t + strlen(pre), strlen(t + strlen(pre)), (uint8_t *)words, 399);
     memzero(t, strlen(t)); free(t);
-    if (n <= 0) { free(words); screen_note(MOOD_HUH, "Not a seed", "The seed sound was damaged.", cancel_listen); return; }
+    if (n <= 0) { free(words); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SEED_SOUND_WAS_DAMAGED, cancel_listen); return; }
     words[n] = 0;
     char w[300] = { 0 }; const char *pass = "";
     char *nl = strchr(words, '\n');
     if (nl) { *nl = 0; pass = nl + 1; }
     snprintf(w, sizeof w, "%s", words);
     uint8_t seed[64];
-    if (!seed_from_words(w, pass, seed)) { memzero(words, 400); free(words); screen_error("Not a seed", "Those words are not a valid BIP-39 seed."); return; }
+    if (!seed_from_words(w, pass, seed)) { memzero(words, 400); free(words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
     memzero(seed, 64);
     memzero(w, sizeof w);
     if (nl) *nl = '\n';
-    confirm_seed(words, "Seed heard");
+    confirm_seed(words, W_SEED_SEED_HEARD);
 }
 
 /* ---------------- new seed made on the puck ---------------- */
@@ -1642,7 +1647,7 @@ static void words_saved(lv_event_t *e) {          /* written down: now Use once 
     if (!w) return;
     snprintf(w, 400, "%s", new_words);
     memzero(new_words, sizeof new_words);
-    confirm_seed(w, "New seed");
+    confirm_seed(w, W_SEED_NEW_SEED);
 }
 static int count_mode;                                   /* 0 type your words, 1 new seed, 2 spin a seed */
 static void words_cancel(lv_event_t *e) { memzero(new_words, sizeof new_words); if (count_mode == 2) screen_spin(NULL); else screen_new(NULL); }
@@ -1665,8 +1670,8 @@ static void wl_scrolled(lv_event_t *e) {
 }
 static void screen_words(void) {
     lv_obj_t *s = new_screen(); pad_room();
-    lv_obj_t *t = text(s, "WRITE ON PAPER", &lv_font_montserrat_12, 220);
-    lv_obj_set_style_text_letter_space(t, 2, 0); lv_obj_set_style_text_color(t, SOFT, 0);
+    lv_obj_t *t = headline(s, W_SEED_WRITE_ON_PAPER, &lv_font_montserrat_12, 220);
+    lv_obj_set_style_text_letter_space(t, set_caps ? 2 : 0, 0); lv_obj_set_style_text_color(t, SOFT, 0);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 42);
     lv_obj_t *l = lv_obj_create(s);
     lv_obj_remove_style_all(l);
@@ -1691,9 +1696,9 @@ static void screen_words(void) {
     }
     memzero(tmp, sizeof tmp); if (words_back && words_pass && *words_pass) { lv_obj_t *pl = text(l, words_pass, &lv_font_montserrat_20, 180); lv_obj_set_style_pad_top(pl, 8, 0); lv_obj_add_event_cb(pl, wipe_label, LV_EVENT_DELETE, NULL); }
     lv_obj_add_event_cb(l, wl_scrolled, LV_EVENT_SCROLL, NULL); arc_turns(1, l, aw_list, aw_list_to);
-    lv_obj_t *n = text(s, "Anyone who sees these words can spend.", &lv_font_montserrat_12, 260);
+    lv_obj_t *n = text(s, W_SEED_ANYONE_WHO_SEES_THESE_WORDS, &lv_font_montserrat_12, 260);
     lv_obj_set_style_text_color(n, MUTED, 0); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, DOME_TOP - 38); pad_lift(n, PAD_LIFT);   /* between the list and the arc */
-    add_back(s, words_back ? words_back : words_cancel); side_next(s, "Next", words_back ? words_on : words_saved, false);   /* as on the other seed screens: no Cancel */
+    add_back(s, words_back ? words_back : words_cancel); side_next(s, W_COMMON_NEXT, words_back ? words_on : words_saved, false);   /* as on the other seed screens: no Cancel */
     guide_here(GD_S_SCREEN_WORDS); show(s);
     lv_obj_update_layout(l); wl_fade(l);
 }
@@ -1712,8 +1717,8 @@ static void make_words(int count) {
     new_count = count; new_page = 0;
     screen_words();
 }
-/* ---------------- spin a seed: a wheel of 16 numbers, flicked like a prize wheel ---------------- */
-/* Each spin stops on one of 16 numbers, 4 bits: 32 spins for 12 words, 64 for 24. Every spin, its speed, the
+/* ---------------- spin a seed: a wheel of 32 numbers, flicked like a prize wheel ---------------- */
+/* Each spin stops on one of 32 numbers, 5 bits: 26 spins for 12 words, 52 for 24. Every spin, its speed, the
    exact moment it was let go and the finger's path go into one SHA-256, and at the end the chip's own noise
    goes in too, so a weak or lazy spin can never make the seed weaker than the chip alone. */
 #define SP_N 32
@@ -1755,7 +1760,7 @@ static void sp_paint(void) {
         lv_obj_set_style_text_color(sp_lab[i], under ? NAVY : LIGHT, 0);
         lv_obj_set_style_text_opa(sp_lab[i], under ? LV_OPA_COVER : o, 0);
     }
-    lv_label_set_text_fmt(sp_status, "Spin %d of %d", LV_MIN(sp_done + 1, sp_need), sp_need);
+    lv_label_set_text_fmt(sp_status, W_SPIN_SPIN_N_ALL, LV_MIN(sp_done + 1, sp_need), sp_need);
     lv_label_set_text(sp_last_l, sp_trail[0] ? sp_trail : "");
 }
 static void sp_finish(void) {
@@ -1781,7 +1786,7 @@ static void sp_stopped(void) {
     snprintf(sp_trail + l, sizeof sp_trail - l, "%s%d", l ? " " : "", v + 1);
     click_play();
     if (sp_done >= sp_need) { lv_timer_delete(sp_timer); sp_timer = NULL; sp_finish(); return; }
-    lv_label_set_text(sp_hint, "Swipe again");             /* the wheel is free for the next swipe at once */
+    lv_label_set_text(sp_hint, W_SPIN_SWIPE_AGAIN);             /* the wheel is free for the next swipe at once */
     sp_paint();
 }
 /* The whole screen turns the wheel, like a hand on a real wheel: a swipe pushes it the way the swipe goes
@@ -1904,16 +1909,16 @@ static void spin_start(int count) {
         lv_label_set_text_fmt(sp_lab[i], "%d", i + 1);
         lv_obj_remove_flag(sp_lab[i], LV_OBJ_FLAG_CLICKABLE);
     }
-    lv_obj_t *t = text(s, "Spin a seed", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, W_SPIN_SPIN_A_SEED, &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 62);
     sp_status = text(s, "", &lv_font_montserrat_28, 200);
     lv_obj_align(sp_status, LV_ALIGN_TOP_MID, 0, 92);
     sp_last_l = text(s, "", &lv_font_montserrat_14, 200);
     lv_obj_set_style_text_color(sp_last_l, SOFT, 0);
     lv_obj_align(sp_last_l, LV_ALIGN_TOP_MID, 0, 136);
-    sp_hint = text(s, "Swipe round to spin it", &lv_font_montserrat_14, 190);
+    sp_hint = text(s, W_SPIN_SWIPE_ROUND_SPIN, &lv_font_montserrat_14, 190);
     lv_obj_align(sp_hint, LV_ALIGN_TOP_MID, 0, 176);
-    lv_obj_t *n = text(s, "Hold still to stop it. Each stop adds 5 bits, mixed with the chip's own noise.", &lv_font_montserrat_12, 190);
+    lv_obj_t *n = text(s, W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS, &lv_font_montserrat_12, 190);
     lv_obj_set_style_text_color(n, MUTED, 0);
     lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 202);
     add_back(s, sp_cancel);                                 /* Leaving is the bottom arc, no small round X */
@@ -1930,14 +1935,14 @@ static void listen_seed(lv_event_t *e) { listen_from_phone = false; screen_liste
 static void listen_seed_phone(lv_event_t *e) { listen_from_phone = true; screen_listen(true); }
 static void watch_key(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR char vk[1200];
-    if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
+    if (!view_key(&master, vk, sizeof vk)) { screen_error(W_COMMON_WATCH_KEY, W_COMMON_COULD_NOT_MAKE_WATCH_KEY); return; }
     qr_line = GD_S_WATCH_KEY; screen_qr(MENU_CODE_WATCH, vk, MENU_CODE_WATCH_LOW);
 }
 
 /* A screen of words with nothing to choose: what happened, and Back in the bottom arc to where it began. */
 static void screen_note(int mood, const char *title, const char *msg, lv_event_cb_t back) {
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, mood);
-    text(c, title, &lv_font_montserrat_28, 240);
+    headline(c, title, &lv_font_montserrat_28, 240);
     text(c, msg, &lv_font_montserrat_16, 240);
     add_back(s, back);
     show(s);
@@ -1947,7 +1952,7 @@ static void screen_error(const char *title, const char *msg) { screen_note(MOOD_
 #define OK_R 49                                             /* before it comes to rest, as round_main's 66 */
 #define BODY_OK (DOME_TOP - (int)(2 * OK_R * .78f) - 2 * RB_GAP)
 static void note_ok(int mood, const char *title, const char *msg, lv_event_cb_t go) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_OK, mood); lv_obj_set_style_pad_row(c, 5, 0); lv_obj_set_style_pad_bottom(c, 0, 0); text(c, title, &lv_font_montserrat_24, 240); text(c, msg, &lv_font_montserrat_16, 250);
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_OK, mood); lv_obj_set_style_pad_row(c, 5, 0); lv_obj_set_style_pad_bottom(c, 0, 0); headline(c, title, &lv_font_montserrat_24, 240); text(c, msg, &lv_font_montserrat_16, 250);
     round_of(s, MENU_PIN_OK, go, LV_EVENT_CLICKED, OK_R); add_back(s, go); show(s);
 }
 
@@ -1976,14 +1981,14 @@ static void upd_carry(void) {                               /* until 1.1.531 it 
 static bool upd_goes(void) { return upd_auto_on() && !newer_left(newer()->version); }
 static bool upd_waits(lv_event_cb_t back) {                /* true: it can't come now, and a page says why */
     if (!upd_would_lose() && release_key_there()) return false;
-    char b[40]; lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); text(c, MENU_UPD_OFFER, &lv_font_montserrat_20, 240); text(c, upd_have(b, newer()->version), &lv_font_montserrat_16, 240);
-    text(c, upd_would_lose() ? "Finish with your wallet first: it isn't kept on Jonemo, and a restart clears it." : "This Jonemo takes it from a file: Settings, General, Software update, From a file.", &lv_font_montserrat_14, 236); add_back(s, back); show(s); return true;
+    char b[40]; lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, MENU_UPD_OFFER, &lv_font_montserrat_20, 240); text(c, upd_have(b, newer()->version), &lv_font_montserrat_16, 240);
+    text(c, upd_would_lose() ? W_WIFI_FINISH_WALLET_FIRST_ISNT_KEPT : W_WIFI_JONEMO_TAKES_FROM_FILE, &lv_font_montserrat_14, 236); add_back(s, back); show(s); return true;
 }
-static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, "Forgotten", "Jonemo joins no Wi-Fi any more.", screen_upd); }
+static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, W_WIFI_FORGOTTEN, W_WIFI_JONEMO_JOINS_NO_WI_FI_ANY_MORE, screen_upd); }
 static void screen_net(lv_event_t *e) {
     char n[33]; if (!net_known(n, sizeof n)) { screen_net_new(NULL); return; }
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); text(c, "Your Wi-Fi", &lv_font_montserrat_28, 240); lv_label_set_long_mode(text(c, n, &lv_font_montserrat_16, 230), LV_LABEL_LONG_DOT); text(c, "Only for new versions and what is on your addresses.", &lv_font_montserrat_14, 230);
-    round_choice(button(s, "Forget", net_drop, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, "Change", screen_net_new, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_upd); show(s);
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); headline(c, W_WIFI_YOUR_WI_FI, &lv_font_montserrat_28, 240); lv_label_set_long_mode(text(c, n, &lv_font_montserrat_16, 230), LV_LABEL_LONG_DOT); text(c, W_WIFI_ONLY_NEW_VERSIONS_WHAT, &lv_font_montserrat_14, 230);
+    round_choice(button(s, W_WIFI_FORGET, net_drop, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_WIFI_CHANGE, screen_net_new, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_upd); show(s);
 }
 #endif
 
@@ -2012,20 +2017,20 @@ static void upd_tick(lv_timer_t *t) {
     if (film_runs()) return; const update_status_t *u = update_status(); char b[160], b0[80]; const bool fresh = (int)u->state != upd_shown; if (!fresh && u->state != UPD_RECEIVING && u->state != UPD_DONE) return; upd_shown = u->state;
     snprintf(b0, sizeof b0, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);   /* the puck's own network, as a phone's camera joins it */
     switch (u->state) {
-    case UPD_WAIT_JOIN: { char f[64]; snprintf(f, sizeof f, "%s   password %.4s %.4s", u->ssid, u->pass, u->pass + 4);   /* 4827 1593: type it without the space */
+    case UPD_WAIT_JOIN: { char f[64]; char pw4[12]; snprintf(pw4, sizeof pw4, "%.4s %.4s", u->pass, u->pass + 4); snprintf(f, sizeof f, W_WIFI_NAME_PASSWORD_WORD, u->ssid, pw4);   /* 4827 1593: type it without the space */
         upd_code(b0, upd_wifi ? MENU_CODE_WIFI : MENU_CODE_WIFI_BIG, f); break; }
     case UPD_JOINED: upd_code(UPDATE_URL, upd_wifi ? MENU_CODE_PAGE : MENU_CODE_PAGE_BIG, upd_wifi ? MENU_CODE_PAGE_LOW : MENU_CODE_PAGE_BIG_LOW); break;
     case UPD_FAILED: upd_code(UPDATE_URL, u->msg, MENU_CODE_AGAIN); break;
     case UPD_NET_BAD: upd_code(b0, u->msg, MENU_CODE_WIFI_AGAIN); break;
-    case UPD_RECEIVING: snprintf(b, sizeof b, "Receiving Jonemo %s\n%d%%", u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0); upd_says(b, upd_have(b0, NULL), u->total ? (float)u->got / u->total : 0); break;
-    case UPD_TRYING: snprintf(b, sizeof b, "Joining %s", u->net); upd_says(b, "", -1); break;
-    case UPD_NET_OK: update_stop(); him_tell("Wi-Fi is set", MOOD_GOOD);
+    case UPD_RECEIVING: snprintf(b, sizeof b, W_WIFI_RECEIVING_JONEMO_VERSION_N, u->new_version, u->total ? (int)((int64_t)u->got * 100 / u->total) : 0); upd_says(b, upd_have(b0, NULL), u->total ? (float)u->got / u->total : 0); break;
+    case UPD_TRYING: snprintf(b, sizeof b, W_WIFI_JOINING_NAME, u->net); upd_says(b, "", -1); break;
+    case UPD_NET_OK: update_stop(); him_tell(W_WIFI_WI_FI_SET, MOOD_GOOD);
 #if UPDATER
         if (newer()->held) { lv_timer_pause(t); while (update_status()->state != UPD_OFF) vTaskDelay(1); upd_offer(upd_over, true); break; }
 #endif
-        screen_note(MOOD_GOOD, "It's on your Wi-Fi", "Only for new versions and what is on your addresses.", upd_home); break;
+        screen_note(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); break;
     case UPD_DONE:
-        if (fresh) { snprintf(b, sizeof b, "Updated to Jonemo %s\nRestarting", u->new_version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); }
+        if (fresh) { snprintf(b, sizeof b, W_WIFI_UPDATED_JONEMO_VERSION, u->new_version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); }
         else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
         break;
     default: break;
@@ -2038,9 +2043,9 @@ static lv_obj_t *upd_page(const char *say, lv_event_cb_t back, bool codes) {   /
     if (codes) { bright_arc(s); upd_arc[1] = lv_obj_get_child_count(s); } upd_says(say, "", -1); add_back(s, back); show(s); if (codes) code_page_end(); return s;
 }
 static void upd_open(bool wifi) {
-    if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, "One moment", "Jonemo is on your Wi-Fi right now. Try again in a few seconds.", upd_home); return; }
-    upd_wifi = wifi; upd_page("Starting Wi-Fi", upd_cancel, true); upd_shown = -1;
-    if (!update_start(wifi)) { update_stop(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_CARE); text(c, "Wi-Fi did not start", &lv_font_montserrat_20, 240); text(c, "Unplug Jonemo, plug it in again and try once more.", &lv_font_montserrat_16, 240); if (net_fault()) lv_obj_set_style_text_color(text(c, net_fault(), &lv_font_montserrat_12, 230), SOFT, 0); add_back(s, upd_home); show(s); return; }
+    if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_JONEMO_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
+    upd_wifi = wifi; upd_page(W_WIFI_STARTING_WI_FI, upd_cancel, true); upd_shown = -1;
+    if (!update_start(wifi)) { update_stop(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_CARE); headline(c, W_WIFI_WI_FI_DID_NOT_START, &lv_font_montserrat_20, 240); text(c, W_WIFI_UNPLUG_JONEMO_PLUG_AGAIN_TRY, &lv_font_montserrat_16, 240); if (net_fault()) lv_obj_set_style_text_color(text(c, net_fault(), &lv_font_montserrat_12, 230), SOFT, 0); add_back(s, upd_home); show(s); return; }
     upd_timer = lv_timer_create(upd_tick, 200, NULL);
 }
 static void screen_update(lv_event_t *e) { upd_open(false); }
@@ -2092,7 +2097,7 @@ static void nv_leaves(void) { nv_touched(); newer_stop(); nv.over = true; nv.bac
 static void nv_not(lv_event_t *e) { if (nv.over || nv.page != NV_OFFER) return; click_play(); nv_leaves(); }
 static void nv_keep(lv_event_t *e) { nv_open(); }
 static void nv_ask(lv_event_t *e); static lv_obj_t *nv_line(const char *t, const lv_font_t *f, float y);
-static void nv_stays(void) { lv_indev_enable(NULL, true); nv.over = true; nv_no("Jonemo could not change over."); }
+static void nv_stays(void) { lv_indev_enable(NULL, true); nv.over = true; nv_no(W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER); }
 static void nv_goes(void) {                                /* Restarting */
     if (!newer_switch()) { nv_stays(); return; } lv_indev_enable(NULL, false); nv.page = NV_GO; nv.left = 0; lv_obj_t *const off[] = { nv.what, nv.num, nv.ring, nv.hint, nv.got, nv.size, nv.time }; for (int i = 0; i < 7; i++) lv_obj_add_flag(off[i], LV_OBJ_FLAG_HIDDEN);
     lv_obj_align(waits_line(nv.s, MENU_UPD_RESTARTS, &lv_font_montserrat_28, 300), LV_ALIGN_CENTER, 0, (int)lrintf(6 * STY_GLASS));
@@ -2104,7 +2109,7 @@ static void nv_tick(lv_timer_t *t) {
     const float dt = lv_tick_elaps(nv.last) / 1000.0f; nv.last = lv_tick_get(); if (nv.over || film_runs() || lv_screen_active() != nv.s) return; const newer_t *n = newer(); char b[12]; nv_version(); nv_lit(n);
     if (nv.page == NV_LOAD) {
         const bool busy = newer_busy(); if (n->state == NEWER_READY) { nv_at(!UPDATER && (!upd_goes() || upd_would_lose()) ? NV_OFFER : NV_LAST); return; }
-        if (!busy) { nv.over = true; if (n->state == NEWER_LATEST && !nv.alone) { char h[44], b0[40]; snprintf(h, sizeof h, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, "All up to date", h, nv.back); } else nv_no(n->state != NEWER_SOON && n->msg[0] ? n->msg : "The new version did not come."); return; }
+        if (!busy) { nv.over = true; if (n->state == NEWER_LATEST && !nv.alone) { char h[44], b0[40]; snprintf(h, sizeof h, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, W_UPDATE_ALL_UP_DATE, h, nv.back); } else nv_no(n->state != NEWER_SOON && n->msg[0] ? n->msg : W_UPDATE_NEW_VERSION_DID_NOT_COME); return; }
         const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); if (n->state == NEWER_LOADING && n->total) nv_pace(n->got); nv_size(n->got, n->state == NEWER_LOADING ? n->total : 0); nv_held(); return;
     }
     if (nv.page == NV_GO) {                                 /* it checks the new one and restarts by itself: the dots come one by one, go and come again, until the screen is dark */
@@ -2127,15 +2132,15 @@ static void nv_open(void) {
 /* The main program is only half there, or doesn't start. There is no going back, so the page has the ways on: once more, another Wi-Fi, or a file from a phone */
 static void held_again(lv_event_t *e) { esp_restart(); }
 static void held_page(const char *msg) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); text(c, "Not there yet", &lv_font_montserrat_24, 240); text(c, msg, &lv_font_montserrat_14, 230); text(c, "Jonemo needs a new version to start. Back tries again.", &lv_font_montserrat_14, 230);
-    round_choice(button(s, "Wi-Fi", screen_net_new, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, "File", screen_update, LV_EVENT_CLICKED, false), true, false); add_back(s, held_again); show(s);
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, W_UPDATE_NOT_THERE_YET, &lv_font_montserrat_24, 240); text(c, msg, &lv_font_montserrat_14, 230); text(c, W_UPDATE_JONEMO_NEEDS_NEW_VERSION_START, &lv_font_montserrat_14, 230);
+    round_choice(button(s, W_COMMON_WI_FI, screen_net_new, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_UPDATE_FILE, screen_update, LV_EVENT_CLICKED, false), true, false); add_back(s, held_again); show(s);
 }
 #endif
 static void nv_no(const char *msg) {                       /* it didn't come; nobody asked, nobody is told */
 #if UPDATER
     if (newer()->held) { held_page(msg); return; }
 #endif
-    if (nv.alone) { nv_touched(); upd_failed(); nv.back(NULL); } else screen_note(MOOD_CARE, "Not this time", msg, nv.back);
+    if (nv.alone) { nv_touched(); upd_failed(); nv.back(NULL); } else screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, msg, nv.back);
 }
 static void nv_begin(lv_event_cb_t back, bool itself, bool loads) {
     strlcpy(nv.known, newer()->version, sizeof nv.known); nv.back = back; nv.over = false; nv.itself = nv.alone = itself; nv.page = loads ? NV_LOAD : NV_OFFER; nv.left = LAST_S; nv.from_t = nv.seen_t = 0; nv.pace_n = nv.step = 0; nv.slow = 0; if (loads && newer()->state != NEWER_READY) newer_start(NEWER_TAKE); nv_open();
@@ -2145,21 +2150,21 @@ static int look_soons;
 static void look_tick(lv_timer_t *t) {
     static uint32_t since; const newer_t *n = newer(); char b[100], b0[40]; if (newer_busy() || hand_busy()) return;
     if (n->state == NEWER_SOON) {                           /* not signed yet: it says so, and looks again by itself */
-        if (upd_shown != NEWER_SOON) { if (look_soons++ >= NEWER_AGAINS) { screen_note(MOOD_CARE, "Not this time", "The new version isn't ready yet. Jonemo looks again later.", screen_upd); return; } upd_shown = NEWER_SOON; since = lv_tick_get(); snprintf(b, sizeof b, MENU_UPD_SOON, n->version); upd_says(b, MENU_UPD_AGAIN, -1); }
+        if (upd_shown != NEWER_SOON) { if (look_soons++ >= NEWER_AGAINS) { screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, W_UPDATE_NEW_VERSION_ISNT_READY_YET, screen_upd); return; } upd_shown = NEWER_SOON; since = lv_tick_get(); snprintf(b, sizeof b, MENU_UPD_SOON, n->version); upd_says(b, MENU_UPD_AGAIN, -1); }
         else if (lv_tick_elaps(since) >= NEWER_AGAIN_MS) { upd_shown = -1; newer_start(NEWER_LOOK); }
         return;
     }
-    if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "%s, " MENU_UPD_NEWEST ".", upd_have(b0, NULL)); screen_note(MOOD_GOOD, "All up to date", b, screen_upd); }
-    else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, upd_goes()); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, "Not this time", n->msg, screen_upd);
+    if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "%s, " MENU_UPD_NEWEST ".", upd_have(b0, NULL)); screen_note(MOOD_GOOD, W_UPDATE_ALL_UP_DATE, b, screen_upd); }
+    else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, upd_goes()); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, n->msg, screen_upd);
 }
 static void look_stop(lv_event_t *e) { newer_stop(); screen_upd(NULL); }
-static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } upd_page("Looking for a new version", look_stop, false); upd_shown = -1; look_soons = 0; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
+static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } upd_page(W_UPDATE_LOOKING_NEW_VERSION, look_stop, false); upd_shown = -1; look_soons = 0; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
 #endif
 #if CONFIG_PUCK_AWAY
 /* On the small Jonemo all of that is in the updater, so this one only goes there */
 static void upd_away(int what, lv_event_cb_t back) {
     if (upd_would_lose()) { upd_waits(back); return; } lv_refr_now(NULL); display_backlight(0); if (newer_away(what)) return;
-    display_backlight(setting_brightness()); screen_note(MOOD_CARE, "Not this time", "Put the newest version on over the cable once, at jonemo.com/install.", back);
+    display_backlight(setting_brightness()); screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE, back);
 }
 static void upd_offer(lv_event_cb_t back, bool goes) { upd_away(goes ? AWAY_TAKE : AWAY_ASK, back); }
 static void screen_update(lv_event_t *e) { upd_away(AWAY_FILE, screen_upd); }
@@ -2265,7 +2270,7 @@ static void tw_refresh(void) {
         const char *w[1];
         tw_ok[i] = tw_matches(t, w, 1) > 0;
     }
-    lv_label_set_text_fmt(tw_word, "Word %d of %d", tw_n + 1, tw_count);
+    lv_label_set_text_fmt(tw_word, W_TYPING_WORD_N_ALL, tw_n + 1, tw_count);
     lv_label_set_text(tw_pre_l, tw_pre[0] ? tw_pre : "_");
     int l = (int)strlen(tw_pre);                          /* every word that fits the letters so far, under the window */
     size_t o = 0; int n = 0;
@@ -2278,7 +2283,7 @@ static void tw_refresh(void) {
         if (n) carousel_fill(tw_troll, tw_ropts, 0);
         if (n) lv_obj_remove_flag(tw_troll, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(tw_troll, LV_OBJ_FLAG_HIDDEN);
         if (tw_hint) { if (n) lv_obj_add_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); }
-        if (tw_mid_l) lv_label_set_text(tw_mid_l, n ? "Use" : "List");   /* the middle button takes the word in the window */
+        if (tw_mid_l) lv_label_set_text(tw_mid_l, n ? W_COMMON_USE : W_TYPING_LIST);   /* the middle button takes the word in the window */
     }
     tw_paint();
 }
@@ -2387,10 +2392,10 @@ static void screen_type(void) {
     lv_obj_add_event_cb(tw_pre_l, tw_open_list, LV_EVENT_CLICKED, NULL);
     tw_troll = carousel_make(s, LCD_R, TT_Y, &(carousel){ .up = true, .runs = true, .wide = 210, .lines = "", .ink = LIGHT }, 0);   /* the words that fit */
     lv_obj_add_event_cb(tw_troll, tw_troll_gone, LV_EVENT_DELETE, NULL);
-    tw_hint = text(s, "Tap a letter on the right, or slide them for more", &lv_font_montserrat_14, 170);
+    tw_hint = text(s, W_TYPING_TAP_LETTER_RIGHT_OR_SLIDE_THEM, &lv_font_montserrat_14, 170);
     lv_obj_set_style_text_color(tw_hint, MUTED, 0);
     lv_obj_align(tw_hint, LV_ALIGN_TOP_MID, 0, TT_Y - 14);
-    static const char *const bl[2] = { LV_SYMBOL_BACKSPACE, "List" };
+    static const char *const bl[2] = { LV_SYMBOL_BACKSPACE, W_TYPING_LIST };
     lv_event_cb_t bc[2] = { tw_back, tw_use_or_list };
     for (int i = 0; i < 2; i++) {                         /* back one letter (or word), and the word list: resting on the bottom arc, which leaves */
         lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i != 1);
@@ -2547,13 +2552,13 @@ static void tw_build_list(void) {
     lv_obj_t *h = tw_head = text(s, up, &lv_font_montserrat_28, 200);    /* the column's letter, as a heading */
     lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 54);                 /* in one row with the side columns' headings */
     lv_obj_t *t = text(s, "", &lv_font_montserrat_12, 200);
-    lv_label_set_text_fmt(t, "Word %d of %d", tw_n + 1, tw_count);
+    lv_label_set_text_fmt(t, W_TYPING_WORD_N_ALL, tw_n + 1, tw_count);
     lv_obj_set_style_text_color(t, SOFT, 0);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 37);
     tw_roller = carousel_make(s, LCD_R, TW_WIN_Y, &(carousel){ .up = true, .five = true, .runs = true, .wide = 210, .ink = LIGHT, .lines = "" }, 0);
     carousel_fill(tw_roller, tw_list, 0);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(tw_roller, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
-    arc_turns(0, tw_head, aw_col, aw_col_to); arc_turns(1, tw_roller, aw_car, aw_car_to); add_back(s, tw_list_back); side_circle(s, false, false, STY_SIDE_LOW, "Use", LIGHT, NAVY, tw_list_use);   /* below the next column's words */   /* Back to the letters, or use this word */
+    arc_turns(0, tw_head, aw_col, aw_col_to); arc_turns(1, tw_roller, aw_car, aw_car_to); add_back(s, tw_list_back); side_circle(s, false, false, STY_SIDE_LOW, W_COMMON_USE, LIGHT, NAVY, tw_list_use);   /* below the next column's words */   /* Back to the letters, or use this word */
     show(s);
     for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) {   /* flat buttons too, for now */
         lv_obj_t *b = lv_obj_get_child(s, i);
@@ -2569,8 +2574,8 @@ static void tw_finish(void) {
         bool ok = mnemonic_check(tw_words);
         memzero(tw_words, sizeof tw_words);
         lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, ok ? MOOD_GOOD : MOOD_CARE);
-        text(c, "Practice done", &lv_font_montserrat_28, 240);
-        text(c, ok ? "Those words make a valid seed. Nothing was saved." : "Those words don't make a valid seed: the last word is a check on the others. Nothing was saved.", &lv_font_montserrat_16, 240);
+        headline(c, W_TYPING_PRACTICE_DONE, &lv_font_montserrat_28, 240);
+        text(c, ok ? W_COMMON_THOSE_WORDS_MAKE_VALID_SEED : W_COMMON_THOSE_WORDS_DONT_MAKE_VALID, &lv_font_montserrat_16, 240);
         add_back(s, practice_done);
         show(s);
         return;
@@ -2581,10 +2586,10 @@ static void tw_finish(void) {
     memzero(tw_words, sizeof tw_words);
     if (!mnemonic_check(w)) {
         memzero(w, 400); free(w);
-        screen_note(MOOD_CARE, "Check the words", "Those words don't make a valid seed: the last word is a check on the others. Compare each word with your paper.", screen_type_count);
+        screen_note(MOOD_CARE, W_TYPING_CHECK_THE_WORDS, W_TYPING_THOSE_WORDS_DONT_MAKE_VALID, screen_type_count);
         return;
     }
-    confirm_seed(w, "Seed typed");
+    confirm_seed(w, W_TYPING_SEED_TYPED);
 }
 
 /* ---------------- menus: a list you swipe anywhere ---------------- */
@@ -3200,7 +3205,6 @@ static void mm_tick(lv_timer_t *t) {
     if (mm_glide_ms) { if ((int32_t)(lv_tick_get() - mm_glide_t) >= mm_glide_ms + 20) { mm_glide_ms = 0; for (int i = 0; i < mm_n; i++) { mm[i].gx = mm[i].sx; mm[i].gy = mm[i].sy; mm[i].gr = mm[i].sr; } if (mm_gliding) { mm_gliding = false; mm_remember(); mm_stop(); } } return; }
     if (!holding && (mm_still > 20 || (lay && !ever && age > 8 * LV_MAX(1000.0f, longer)))) { mm_e0 = NAN; mm_remember(); mm_stop(); }   /* settled */
 }
-static int set_caps;                                    /* set further down, with the other display settings */
 static void face_load(void);
 static lv_obj_t *mm_scr_now(void) { return mm_scr; }
 /* Every marble falls again: a touch had stopped them where they were, or one was carried off the pile and let go. */
@@ -3412,7 +3416,7 @@ static const char *menu_title(const char *key) {           /* the screen's title
 #define MENU_N(a) ((int)(sizeof (a) / sizeof (a)[0]))
 #define MENU_TITLE_Y 34                                     /* a menu title's middle line, from the top of the glass */
 static lv_obj_t *menu_heading(lv_obj_t *s, const char *title, int y) {   /* every screen's title, one look (bigger, for bad eyesight) */
-    lv_obj_t *t = text(s, title, &lv_font_montserrat_20, 240);
+    title = lettered(title); lv_obj_t *t = headline(s, title, &lv_font_montserrat_20, 240);
     lv_obj_set_style_text_letter_space(t, 2, 0);
     static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };
     for (int k = 0; k < 4; k++) {                           /* in one line, inside the round glass at its own height */
@@ -3424,7 +3428,7 @@ static lv_obj_t *menu_heading(lv_obj_t *s, const char *title, int y) {   /* ever
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y - 6);
     return t;
 }
-static menu_item menu_back(void (*go)(lv_event_t *)) { return (menu_item){ "Back", go, 0 }; }   /* the dome, as a left arrow */
+static menu_item menu_back(void (*go)(lv_event_t *)) { return (menu_item){ W_COMMON_BACK, go, 0 }; }   /* the dome, as a left arrow */
 static bool mm_taken(uint32_t c) { for (int u = 0; u < mm_nused; u++) if (colour_dist(c, mm_used[u]) < STY_COLOUR_SAME) return true; return false; }
 static const uint32_t *mm_place(int ci) { ci %= pal_n; return pal_c[pal_n == MENU_PAIRS ? MENU_PAIR_PLACE[ci] : pal_n >= MENU_PAL_N && ci < MENU_PAL_N ? MENU_DEF_PLACE[ci] : ci]; }   /* the app's place, on the puck's palette, where the base pair comes first */
 static void mm_look(int ci, bool inv, uint32_t out[2]) {   /* the app's tintBalls (v1.1.395), word for word: the file's look, or the rule in shared/menu.js */
@@ -3469,7 +3473,6 @@ static float name_in(words_t *q, const char *name, const lv_font_t *f, float r) 
     }
     return best;
 }
-static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }
 #define COIN_LEAST 24.6f                                    /* its ticker, in the smallest letters there are, clear of its edge */
 static float mm_tight = 1;                                  /* how much smaller than usual the smallest may be, on a screen with more circles than fit (map_lay) */
 static int mm_least(const menu_item *it) {                  /* big enough for all of its name at 12 pt, and never tiny */
@@ -3607,6 +3610,7 @@ static bool map_try(const menu_item *items, int n, const char *title, const char
     return false;
 }
 static void map_lay(const menu_item *items, int n, const char *title, const char *foot, bool eyes) {
+    title = lettered(title);
     for (look_ease = 100; ; look_ease /= 2) { look_now(); if (map_try(items, n, title, foot, eyes)) return; if (look_ease < 10 || (cs.gap <= SET_DEF_GAP && !cs.edge_gap)) break; }
     #ifdef MAP_FULL
     MAP_FULL(title);                                        /* no room for it all: the test wants none of these */
@@ -3814,7 +3818,7 @@ static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *item
     lv_obj_add_event_cb(c, rim_ev, LV_EVENT_RELEASED, NULL);
     lv_obj_add_event_cb(c, rim_ev, LV_EVENT_PRESS_LOST, NULL);
     if (title) {
-        lv_obj_t *t = text(c, title, &lv_font_montserrat_14, 220);
+        lv_obj_t *t = headline(c, title, &lv_font_montserrat_14, 220);
         lv_obj_set_style_text_letter_space(t, 2, 0);
         lv_obj_set_style_text_color(t, SOFT, 0);
     }
@@ -3885,8 +3889,8 @@ static void screen_count(int mode, const char *title, const char *foot) {
     lv_obj_t *s = new_screen(); marble_menu(s, title, it, n, foot);
     guide_here(mode ? GD_S_SCREEN_NEW : GD_S_SCREEN_TYPE_COUNT); show(s);
 }
-static void screen_new(lv_event_t *e) { screen_count(1, PAGE_COUNT, "Made from the chip's own noise, for you to write on paper"); }
-static void screen_spin(lv_event_t *e) { screen_count(2, PAGE_COUNT, "A wheel of 16 numbers, 4 bits a spin: 32 spins for 12 words, 64 for 24"); }
+static void screen_new(lv_event_t *e) { screen_count(1, PAGE_COUNT, W_MAKING_MADE_FROM_CHIPS_OWN_NOISE); }
+static void screen_spin(lv_event_t *e) { screen_count(2, PAGE_COUNT, W_MAKING_WHEEL); }
 static void screen_any_text(lv_event_t *e);
 static void screen_story(lv_event_t *e) { screen_any_text(e); }   /* No word count to pick */
 
@@ -3919,7 +3923,7 @@ static void story_tick(lv_timer_t *t) {                      /* the stretch, a l
     char *w = malloc(400);
     if (w) snprintf(w, 400, "%s", m);
     mnemonic_clear(); memzero(k, sizeof k); if (pn.on) snprintf(made_text, sizeof made_text, "%s", story_text); memzero(story_text, sizeof story_text);
-    if (w) confirm_seed(w, ft_typed_have ? "Seed from your text" : "Story seed"); else screen_home();
+    if (w) confirm_seed(w, ft_typed_have ? W_MAKING_SEED_FROM_TEXT : W_COMMON_STORY_SEED); else screen_home();
 }
 static void story_stop_making(lv_event_t *e) {             /* Back while the seed is made: stop, and back to the text */
     if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; }
@@ -3932,11 +3936,11 @@ static void story_written(lv_event_t *e) {
     phrase_stretch_begin(&story_st, n);
     memzero(n, sizeof n);
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK);
-    text(c, "Making the seed", &lv_font_montserrat_28, 240);
+    headline(c, W_MAKING_MAKING_THE_SEED, &lv_font_montserrat_28, 240);
     story_pct = text(c, "0%", &percent_48, 200);
     ring = meter(c);
     /* Bigger and fewer words: why it takes time */
-    text(c, "Slow on purpose, so every guess at your text is slow too", &lv_font_montserrat_20, 240);
+    text(c, W_MAKING_SLOW_PURPOSE_EVERY_GUESS_AT, &lv_font_montserrat_20, 240);
     add_back(s, story_stop_making);
     show(s);
     story_timer = lv_timer_create(story_tick, 10, NULL);
@@ -3990,7 +3994,7 @@ static void pe_open(void) {
     lv_obj_t *s = new_screen(); pad_room(); int sel; pe_n = pe_options(&sel);
     pe_ln = text(s, pe_line, &lv_font_montserrat_12, 260); lv_obj_set_style_text_color(pe_ln, SOFT, 0); lv_obj_align(pe_ln, LV_ALIGN_TOP_MID, 0, 52); lv_obj_add_event_cb(pe_ln, lw_null_cb, LV_EVENT_DELETE, &pe_ln);
     pe_roll = carousel_make(s, LCD_R, 192, &(carousel){ .up = true, .tall = true, .runs = true, .wide = 220, .ink = LIGHT, .lines = "", .turned = pe_turned }, 0); carousel_fill(pe_roll, pe_opts, sel);
-    add_back(s, pe_keep); side_next(s, "Use", pe_use, false); if (pe_n > 1) act_sign(s, "Another", SIGN_AGAIN, pe_random, 46, 184, 0);   /* Back keeps the word as it was */
+    add_back(s, pe_keep); side_next(s, W_COMMON_USE, pe_use, false); if (pe_n > 1) act_sign(s, W_MAKING_ANOTHER, SIGN_AGAIN, pe_random, 46, 184, 0);   /* Back keeps the word as it was */
     arc_turns(1, pe_roll, aw_car, aw_car_to); pe_reads(); show(s);
 }
 
@@ -4092,7 +4096,7 @@ static bool pe_word_at(lv_obj_t *l, lv_point_t p, int *at, int *len, char *w, si
 static void pw_touch(lv_event_t *e) {
     lv_obj_t *l = lv_event_get_target(e); const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     if (c == LV_EVENT_PRESSED) {
-        int at, len; char w[40]; if (!pe_word_at(l, p, &at, &len, w, sizeof w)) { if (pw.o) pw_end(); if (pe_hint) lv_label_set_text(pe_hint, "Tap another word"); return; }
+        int at, len; char w[40]; if (!pe_word_at(l, p, &at, &len, w, sizeof w)) { if (pw.o) pw_end(); if (pe_hint) lv_label_set_text(pe_hint, W_MAKING_TAP_ANOTHER_WORD); return; }
         lv_obj_remove_flag(story_box, LV_OBJ_FLAG_SCROLLABLE);   /* this finger is the word's */
         if (pw.o && !pw.tap && pw.l == l && at == pw.at) { pw.held = pw.pressed = true; pw.rolls = true; pw.k0 = pw.k; pw.y0 = pw.last_y = p.y; pw.last_t = lv_tick_get(); pw.v = 0; return; }
         if (pw.o) { pw_end(); if (!pe_word_at(l, p, &at, &len, w, sizeof w)) return; }
@@ -4172,14 +4176,14 @@ static void story_show(void) {
     if (!fits) { pad_room(); lv_obj_set_style_pad_top(story_box, 0, 0); lv_obj_set_y(story_box, 54); lv_obj_set_height(story_box, DOME_TOP - 130); }   /* from under his eyes to over its two circles, which stand higher over the taller arc */
     lv_obj_set_style_pad_bottom(story_box, fits ? 0 : 30, 0);
     {   /* another one is a sign, since it stays on this page; Written down leads on, so it is a circle, in the other corner of the bottom arc */
-        int cx, cy; arc_corner(STY_STORY_USE_R, false, &cx, &cy); pad_lift(act_sign(s, "New story", SIGN_AGAIN, story_again, cx + 4, cy - 6, 0), PAD_LIFT);
-        arc_corner(STY_STORY_USE_R, true, &cx, &cy); lv_obj_t *b = small_round(s, "Written down", story_written, 0, cx, cy, STY_STORY_USE_R); pad_lift(b, PAD_LIFT);
+        int cx, cy; arc_corner(STY_STORY_USE_R, false, &cx, &cy); pad_lift(act_sign(s, W_MAKING_NEW_STORY, SIGN_AGAIN, story_again, cx + 4, cy - 6, 0), PAD_LIFT);
+        arc_corner(STY_STORY_USE_R, true, &cx, &cy); lv_obj_t *b = small_round(s, W_MAKING_WRITTEN_DOWN, story_written, 0, cx, cy, STY_STORY_USE_R); pad_lift(b, PAD_LIFT);
         lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0); lv_obj_set_width(lv_obj_get_child(b, 0), 2 * STY_STORY_USE_R - 12);
         lv_obj_set_style_text_align(lv_obj_get_child(b, 0), LV_TEXT_ALIGN_CENTER, 0); lv_obj_center(lv_obj_get_child(b, 0));   /* its two words in the middle of it */
         lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
     }
     if (!fits) { more_make(s, story_box); lv_obj_add_event_cb(story_box, story_fade, LV_EVENT_SCROLL, NULL); }
-    pe_hint = text(s, "Tap a word\nto change it", &lv_font_montserrat_12, 120);   /* Make it clear the story can be changed */
+    pe_hint = text(s, W_MAKING_TAP_WORD_CHANGE, &lv_font_montserrat_12, 120);   /* Make it clear the story can be changed */
     lv_obj_set_style_text_color(pe_hint, MUTED, 0); lv_obj_update_layout(pe_hint); lv_obj_align(pe_hint, LV_ALIGN_TOP_MID, 0, (lv_obj_get_y(story_box) + lv_obj_get_height(story_box) + DOME_TOP - lv_obj_get_height(pe_hint)) / 2); pad_lift(pe_hint, PAD_LIFT / 2);   /* between the two circles, always whole */
     lv_obj_add_event_cb(pe_hint, lw_null_cb, LV_EVENT_DELETE, &pe_hint);
     add_back(s, story_back);                                 /* Back: the bottom arc */
@@ -4199,7 +4203,7 @@ static void ft_paint(void) {
     const char *t = n > 70 ? story_text + n - 70 : story_text;   /* the end of it, as much as fits */
     lv_label_set_text_fmt(ft_text, "%s%s_", n > 70 ? "..." : "", t);
     int words = 0; bool in = false; for (const char *q = story_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
-    lv_label_set_text_fmt(ft_count, words == 1 ? "%d word" : "%d words", words);
+    lv_label_set_text_fmt(ft_count, words == 1 ? W_MAKING_N_WORD : W_COMMON_N_WORDS, words);
 }
 /* The same left-edge arc as the word typing: slide the letters, tap one; "space" after z. */
 static float ft_scroll = 3.0f, ft_s0, ft_a0; static bool ft_drag, ft_down;
@@ -4274,7 +4278,7 @@ static void screen_free_text(lv_event_t *e) {
     lv_obj_set_style_text_color(ft_count, SOFT, 0); lv_obj_align(ft_count, LV_ALIGN_CENTER, 0, 30);
     lv_obj_t *b;
     b = act_sign(s, "", SIGN_ERASE, ft_back, LCD_R - 62, LCD_R + 78, 0);
-    pad_lift(b, PAD_LIFT); b = small_round(s, "Next", ft_done, 0, LCD_R + 4, LCD_R + 74, 32); pad_lift(b, PAD_LIFT); pad_lift(ft_count, PAD_LIFT); lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
+    pad_lift(b, PAD_LIFT); b = small_round(s, W_COMMON_NEXT, ft_done, 0, LCD_R + 4, LCD_R + 74, 32); pad_lift(b, PAD_LIFT); pad_lift(ft_count, PAD_LIFT); lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
     arc_turns(1, ft_lab[0], ft_type, ft_type_to); add_back(s, ft_leave);                                  /* Back: the bottom arc */
     ft_paint();
     guide_here(GD_S_SCREEN_FREE_TEXT); show(s);
@@ -4283,7 +4287,7 @@ static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }
 static void screen_any_text(lv_event_t *e) {                 /* Create a wallet > On this puck > Any text */
     static const menu_do does[] = { { "story", any_story }, { "type", screen_free_text } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("any", does, MENU_N(does), it, 2); it[n++] = menu_back(screen_create_puck);
     lv_obj_t *s = new_screen(); page_is(s, screen_any_text);
-    marble_menu(s, menu_title("any"), it, n, "Gives a 12-word seed, the same as the app");
+    marble_menu(s, menu_title("any"), it, n, W_MAKING_GIVES_12_WORD_SEED_SAME_AS_APP);
     guide_here(GD_S_SCREEN_ANY_TEXT); show(s);
 }
 static void story_start(int words) {
@@ -4291,12 +4295,12 @@ static void story_start(int words) {
     bootloader_random_enable();                             /* the chip's true noise for every pick */
     double bits = story_make(words, story_rnd, story_text, sizeof story_text);
     bootloader_random_disable();
-    if (bits < 0) { screen_note(MOOD_HUH, "No story", "The story did not fit. Try again.", screen_any_text); return; }
+    if (bits < 0) { screen_note(MOOD_HUH, W_MAKING_NO_STORY, W_MAKING_STORY_DID_NOT_FIT_TRY_AGAIN, screen_any_text); return; }
     story_show();
 }
 static void screen_type_count(lv_event_t *e) {
     screen_count(0, tw_practice ? PAGE_PRACTICE : PAGE_COUNT,
-                 tw_practice ? "Try the letter ring and the word list. Nothing is saved." : "How many words are in your seed?");
+                 tw_practice ? W_MAKING_TRY_LETTER_RING_WORD_LIST : W_MAKING_HOW_MANY_WORDS_ARE_SEED);
 }
 static void screen_practice(lv_event_t *e) { tw_practice = true; screen_type_count(NULL); }
 static void type_have(lv_event_t *e) { tw_practice = type_from_phone = false; screen_type_count(NULL); }
@@ -4540,7 +4544,7 @@ static void ap_row_draw(lv_event_t *e) {
 static float ap_beside(void *x) { return ap_half; }
 static bool ap_arc_step(float dt) {                         /* its two rows; dt: 0 puts all of it there at once. True while something is on its way */
     const int f = (int)floorf(ap_at[0] + 1e-4f), i = ap_nth(f), j = ap_nth(f + 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - f, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v;
-    const int c = ap_coins[t > .5f ? j : i], n = t > .002f ? ap_index[c] : i0 + (v > .5f); char b[24]; snprintf(b, sizeof b, "address %d", LV_CLAMP(0, n, ap_last(c)) + 1); if (strcmp(lv_label_get_text(ap_line), b)) lv_label_set_text(ap_line, b);
+    const int c = ap_coins[t > .5f ? j : i], n = t > .002f ? ap_index[c] : i0 + (v > .5f); char b[24]; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, LV_CLAMP(0, n, ap_last(c)) + 1); if (strcmp(lv_label_get_text(ap_line), b)) lv_label_set_text(ap_line, b);
     const lv_opa_t o = (lv_opa_t)(255 * LV_CLAMP(0.0f, fabsf(1 - 2 * s), 1.0f)); if (lv_obj_get_style_text_opa(ap_line, 0) != o) lv_obj_set_style_text_opa(ap_line, o, 0);   /* on the way from one to the next, the one goes out and the other comes in */
     return ap_row_step(dt <= 0 ? 1 : dt);
 }
@@ -4664,7 +4668,7 @@ static void key_show_now(void) {
     lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0);  lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* one plain colour, so its code has no square round it */
     if (!app_secret(&master, &edm, addr_coin, (uint32_t)addr_index, k, sizeof k, &kind)) snprintf(k, sizeof k, "?");
     app_path_text(addr_coin, (uint32_t)addr_index, path, sizeof path);
-    snprintf(b, sizeof b, "%s #%d private key", APP_COINS[addr_coin].name, addr_index + 1); { const size_t at = strlen(path); snprintf(path + at, sizeof path - at, ", %s", kind); }
+    snprintf(b, sizeof b, W_ADDRESSES_COIN_N_PRIVATE_KEY, APP_COINS[addr_coin].name, addr_index + 1); { const size_t at = strlen(path); snprintf(path + at, sizeof path - at, ", %s", kind); }
     lv_obj_t *t = text(s, b, &lv_font_montserrat_14, 230);
     lv_obj_set_style_text_color(t, lv_color_hex(ink), 0); fit_line(t, 162);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 59);
@@ -4682,9 +4686,9 @@ static void key_show_now(void) {
 static void key_show(lv_event_t *e) { pin_act(act_open, key_show_now, key_hide); }
 static void key_warning(lv_event_t *e) {
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);
-    text(c, "Show the private key?", &lv_font_montserrat_20, 240);
-    text(c, "Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.", &lv_font_montserrat_14, 236);
-    round_main(s, "Show key", key_show, LV_EVENT_CLICKED);
+    headline(c, W_COMMON_SHOW_PRIVATE_KEY, &lv_font_montserrat_20, 240);
+    text(c, W_COMMON_ANYONE_WHO_SEES_KEY_CAN_TAKE, &lv_font_montserrat_14, 236);
+    round_main(s, W_COMMON_SHOW_KEY, key_show, LV_EVENT_CLICKED);
     add_back(s, key_hide);
     show(s);
 }
@@ -4718,7 +4722,7 @@ static int addresses_rows(menu_item *to);
 static void coins_soon(void) { static EXT_RAM_BSS_ATTR menu_item it[AC_COUNT + 2]; map_soon(it, addresses_rows(it), 1); }   /* another set of coins: where they stand is worked out before anyone goes there */
 static bool coin_away(int c) {                             /* dropped into Other coins: off this screen, and there to add again */
     addr_pick &= ~(1u << c); setting_save_int("coins", (int32_t)addr_pick); click_play(); coins_soon();
-    if (!addr_pick) { if (head_scr == mm_scr && head_l) lv_obj_add_flag(head_l, LV_OBJ_FLAG_HIDDEN); coins_say(mm_scr, "Tap Other coins\nto add some"); }
+    if (!addr_pick) { if (head_scr == mm_scr && head_l) lv_obj_add_flag(head_l, LV_OBJ_FLAG_HIDDEN); coins_say(mm_scr, W_ADDRESSES_TAP_OTHER_COINS_ADD_SOME); }
     return true;
 }
 static int addresses_rows(menu_item *to) {
@@ -4730,8 +4734,8 @@ static int addresses_rows(menu_item *to) {
         snprintf(tick[i], sizeof tick[i], "%s", APP_COINS[i].id); for (char *q = tick[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
         to[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1) };
     }
-    to[n++] = (menu_item){ "Other coins", screen_pick_coins, 0, .arc = 2 };   /* the circle above */
-    to[n++] = (menu_item){ "Back", done_cb, 0 };
+    to[n++] = (menu_item){ W_COMMON_OTHER_COINS, screen_pick_coins, 0, .arc = 2 };   /* the circle above */
+    to[n++] = (menu_item){ W_COMMON_BACK, done_cb, 0 };
     return n;
 }
 static void addresses_soon(lv_timer_t *t) {                 /* Home has come to rest: where the coins stand is worked out now, so that Addresses opens at once */
@@ -4741,9 +4745,9 @@ static void addresses_soon(lv_timer_t *t) {                 /* Home has come to 
 static void screen_addresses(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_addresses); const int n = addresses_rows(addr_items), coins = n - 2;
     if (!coins) mm_called = PAGE_ADDRESSES;
-    marble_menu(s, coins ? "Addresses" : NULL, addr_items, n, coins && wal_several() ? wal_name(wal_at) : NULL); if (!coins) coins_say(s, "Tap Other coins\nto add some");
+    marble_menu(s, coins ? W_COMMON_ADDRESSES : NULL, addr_items, n, coins && wal_several() ? wal_name(wal_at) : NULL); if (!coins) coins_say(s, W_ADDRESSES_TAP_OTHER_COINS_ADD_SOME);
     mm_dress_logos(addr_items, n);
-    mm_tunnel = mm[n - 2].b; mm_tunnel_takes = coin_away; mm_drop_word = "Drop to remove"; lv_obj_move_background(mm_tunnel);   /* coins pass in front of it, and fall in */
+    mm_tunnel = mm[n - 2].b; mm_tunnel_takes = coin_away; mm_drop_word = W_COMMON_DROP_TO_REMOVE; lv_obj_move_background(mm_tunnel);   /* coins pass in front of it, and fall in */
     guide_here(GD_S_SCREEN_ADDRESSES); show(s);
 }
 /* Other coins, the circle above: every coin that isn't under Addresses. A tap on one adds it: its colours turn round and it goes down through the arc, to the others
@@ -4759,7 +4763,7 @@ static void pick_home(lv_timer_t *t) {                      /* it has been read:
 }
 static void pick_all(void) {                                /* all of them are added */
     if (pick_line) lv_obj_add_flag(pick_line, LV_OBJ_FLAG_HIDDEN);
-    coins_say(mm_scr, "You've added\nall the coins"); if (!pick_back) pick_back = lv_timer_create(pick_home, STY_COINS_READ_MS, NULL);
+    coins_say(mm_scr, W_ADDRESSES_YOUVE_ADDED_ALL_COINS); if (!pick_back) pick_back = lv_timer_create(pick_home, STY_COINS_READ_MS, NULL);
 }
 static void pick_landed(lv_anim_t *a) { lv_obj_delete_async(a->var); }
 static void pick_fall(void *o, int32_t v) { const float t = v / 1000.0f, y0 = (float)(intptr_t)lv_obj_get_user_data(o); lv_obj_set_y(o, (int)lrintf(y0 + 144 * t + mo_gravity() * t * t / 2)); }   /* it falls as everything here does */
@@ -4780,10 +4784,10 @@ static void screen_pick_coins(lv_event_t *e) {
         for (char *q = pick_text[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
         pick_items[n++] = (menu_item){ pick_text[i], pick_tap, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1), .here = true };
     }
-    pick_items[n++] = (menu_item){ "Back", pick_leave, 0 };
-    mm_called = "Other coins"; marble_menu(s, NULL, pick_items, n, NULL); lv_obj_add_event_cb(s, pick_gone, LV_EVENT_DELETE, s);
-    pick_line = text(s, "Tap a coin to add it", &lv_font_montserrat_16, 260); lv_obj_align(pick_line, LV_ALIGN_CENTER, 0, (int)(STY_COINS_LINE_Y * LCD_R));
-    mm_dress_logos(pick_items, n); mm_drop_word = "Drop to add"; mm_drops = pick_drop;
+    pick_items[n++] = (menu_item){ W_COMMON_BACK, pick_leave, 0 };
+    mm_called = W_COMMON_OTHER_COINS; marble_menu(s, NULL, pick_items, n, NULL); lv_obj_add_event_cb(s, pick_gone, LV_EVENT_DELETE, s);
+    pick_line = text(s, W_COMMON_TAP_COIN_ADD, &lv_font_montserrat_16, 260); lv_obj_align(pick_line, LV_ALIGN_CENTER, 0, (int)(STY_COINS_LINE_Y * LCD_R));
+    mm_dress_logos(pick_items, n); mm_drop_word = W_COMMON_DROP_TO_ADD; mm_drops = pick_drop;
     if (n < 2) pick_all();
     show(s);
 }
@@ -4921,7 +4925,7 @@ static void screen_angle(lv_event_t *e) {
     lv_obj_set_style_bg_color(knob, LIGHT, 0); lv_obj_set_style_border_width(knob, 0, 0);
     lv_obj_remove_flag(knob, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_pos(knob, LCD_R - 14, LCD_R - 152 - 14);
-    lv_obj_t *t = text(s, "Rotation", &lv_font_montserrat_16, 200);
+    lv_obj_t *t = text(s, W_PAGES_ROTATION, &lv_font_montserrat_16, 200);
     lv_obj_align(t, LV_ALIGN_CENTER, 0, -90);
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s, angle_turn, LV_EVENT_PRESSED, NULL);
@@ -4957,7 +4961,7 @@ static void card_tick(lv_timer_t *t) {
 }
 static void card_page(bool in, int mood, const char *title, const char *msg, const char *waits, void (*then)(void), lv_event_cb_t back) {
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, mood); keep_awake = true; if (cw.t) lv_timer_delete(cw.t); cw.s = s; cw.in = in; cw.seen = 0; cw.then = then; cw.says[0] = title; cw.says[1] = msg;
-    cw.title = text(c, title, &lv_font_montserrat_24, 240); cw.msg = text(c, msg, &lv_font_montserrat_16, 240); if (in && sd_strange()) card_says(true); else cw.odd = false;
+    cw.title = headline(c, title, &lv_font_montserrat_24, 240); cw.msg = text(c, msg, &lv_font_montserrat_16, 240); if (in && sd_strange()) card_says(true); else cw.odd = false;
     lv_obj_set_style_margin_top(waits_line(c, waits, &lv_font_montserrat_16, 270), 14, 0); add_back(s, back); cw.t = lv_timer_create(card_tick, 700, NULL); lv_obj_add_event_cb(s, card_gone, LV_EVENT_DELETE, NULL); show(s);
 }
 static void card_in_page(const char *msg, void (*then)(void), lv_event_cb_t back) { card_page(true, MOOD_HUH, MENU_COPY_CARD_NONE, msg, MENU_COPY_CARD_WAIT_IN, then, back); }
@@ -4965,31 +4969,31 @@ static void card_in_page(const char *msg, void (*then)(void), lv_event_cb_t back
    becomes a second copy to keep as safe as the paper. */
 static void export_go(void) {
     bool ok = sd_check() && have_seed && seed_file_write(seed_words, seed_pass);
-    screen_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? "Exported" : "Not exported", ok ? "The words are on the SD card in JONEMO/SEED.TXT. Take the card out and keep it as safe as your paper." :
-                "The SD card could not be written. Check it is in properly and try again.", screen_set_seed);
+    screen_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? W_CARD_EXPORTED : W_CARD_NOT_EXPORTED, ok ? W_CARD_WORDS_ARE_SD_CARD_JONEMO_SEED :
+                W_CARD_SD_CARD_COULD_NOT_WRITTEN, screen_set_seed);
 }
 static void export_now(lv_event_t *e) { pin_act(act_open, export_go, screen_set_seed); }
 static void screen_export(lv_event_t *e);
 static void export_card(void) { screen_export(NULL); }
 static void screen_export(lv_event_t *e) {
-    if (!have_seed) { screen_note(MOOD_HUH, "No seed", "Bring your seed to Jonemo first.", screen_set_seed); return; }
+    if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_JONEMO_FIRST, screen_set_seed); return; }
     if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, export_card, screen_set_seed); return; }
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);
-    text(c, "Export to the SD card?", &lv_font_montserrat_20, 240);
-    text(c, seed_file_exists() ? "This writes your words on the SD card as plain text, over the copy already there. Anyone with the card has your coins." :
-                                 "This writes your words on the SD card as plain text. Anyone with the card has your coins, so keep it as safe as your paper.", &lv_font_montserrat_14, 236);
-    round_main(s, "Export", export_now, LV_EVENT_CLICKED);
+    headline(c, W_CARD_EXPORT_SD_CARD, &lv_font_montserrat_20, 240);
+    text(c, seed_file_exists() ? W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN :
+                                 W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN_2, &lv_font_montserrat_14, 236);
+    round_main(s, W_CARD_EXPORT, export_now, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
 }
 /* Load from the SD card: a copy exported earlier, read only when the user asks. */
 static void load_from_card(lv_event_t *e) {
     char words[300], pass[260];
-    if (!seed_file_read(words, sizeof words, pass, sizeof pass)) { screen_note(MOOD_HUH, "No seed", "There is no seed on this SD card.", screen_have); return; }
+    if (!seed_file_read(words, sizeof words, pass, sizeof pass)) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_THERE_NO_SEED_SD_CARD, screen_have); return; }
     char *w = malloc(600);
     if (w) snprintf(w, 600, pass[0] ? "%s\n%s" : "%s", words, pass);
     memzero(words, sizeof words); memzero(pass, sizeof pass);
-    if (w) confirm_seed(w, "From the SD card");
+    if (w) confirm_seed(w, W_CARD_FROM_SD_CARD);
 }
 
 /* ---------------- Settings > Screen > Colors: the palette ----------------
@@ -5072,8 +5076,8 @@ static void myc_dots_draw(lv_event_t *e) {                  /* every colour of t
 static void myc_paint(void) {                              /* two texts: one format took the wrong number ("Color 1 of 1") */
     lv_obj_set_style_bg_color(myc_big, lv_color_hex(PAL(myc_i, 0)), 0);
     lv_obj_set_style_text_color(myc_big, lv_color_hex(PAL(myc_i, 1)), 0); lv_obj_set_style_text_color(myc_big_l, lv_color_hex(PAL(myc_i, 1)), 0);   /* on the circle too: his eyes on it are in its pair */
-    if (myc_i == 0) lv_label_set_text_fmt(myc_lab, "Base color, 1 of %d", pal_n);
-    else lv_label_set_text_fmt(myc_lab, "Color %d of %d", myc_i + 1, pal_n);
+    if (myc_i == 0) lv_label_set_text_fmt(myc_lab, W_PAGES_BASE_COLOR_N_ALL, 1, pal_n);
+    else lv_label_set_text_fmt(myc_lab, W_COMMON_COLOR_N_ALL, myc_i + 1, pal_n);
     lv_obj_invalidate(myc_dots);
 }
 static void screen_my_colours(lv_event_t *e); static void hv_again(lv_obj_t *s);
@@ -5206,7 +5210,7 @@ static void screen_my_colours(lv_event_t *e) {
     lv_obj_set_style_text_font(myc_big_l, &lv_font_montserrat_28, 0); lv_obj_center(myc_big_l);
     myc_dots = lv_obj_create(s); lv_obj_remove_style_all(myc_dots); lv_obj_set_size(myc_dots, 240, 2 * (int)STY_PDOT_ON + 4); lv_obj_align(myc_dots, LV_ALIGN_CENTER, 0, STY_PDOT_Y); lv_obj_remove_flag(myc_dots, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(myc_dots, myc_dots_draw, LV_EVENT_DRAW_MAIN, NULL);
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(s, myc_touch, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(s, myc_touch, LV_EVENT_RELEASED, NULL);
-    act_sign(s, "Add", SIGN_ADD, myc_add, LCD_R - STY_PDOT_BUTTONS_X, LCD_R + STY_PDOT_BUTTONS_Y, 0); act_sign(s, "Take away", SIGN_TAKE, myc_remove, LCD_R + STY_PDOT_BUTTONS_X, LCD_R + STY_PDOT_BUTTONS_Y, 0);
+    act_sign(s, W_COMMON_ADD, SIGN_ADD, myc_add, LCD_R - STY_PDOT_BUTTONS_X, LCD_R + STY_PDOT_BUTTONS_Y, 0); act_sign(s, W_COMMON_TAKE_AWAY, SIGN_TAKE, myc_remove, LCD_R + STY_PDOT_BUTTONS_X, LCD_R + STY_PDOT_BUTTONS_Y, 0);
     add_back(s, myc_done);                                  /* the colors stay as you left them */
     myc_paint();
     show(s);
@@ -5576,7 +5580,7 @@ static void forget_set(bool on) {
     } else for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) { const bool open = have_seed && k == wal_at; const bool one = kept_save(k, open ? seed_words : wal[k].words, open ? seed_pass : wal[k].pass); wal[k].kept = one; ok &= one; }
     for (int k = 0; k < SEEDS; k++) if (wal[k].kept) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); }
     seed_once = have_seed && !wal[wal_at].kept;
-    if (!ok) { screen_note(MOOD_CARE, "Not changed", on ? "The kept seed could not be deleted from Jonemo." : "The seed could not be kept inside Jonemo.", screen_set_seed); return; }
+    if (!ok) { screen_note(MOOD_CARE, W_SEED_NOT_CHANGED, on ? W_SEED_KEPT_SEED_COULD_NOT_DELETED : W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2, screen_set_seed); return; }
     setting_save_int("forget", on);
 }
 static void forget_go(void) { forget_set(true); if (forget_on()) screen_set_seed(NULL); }
@@ -5584,9 +5588,9 @@ static void forget_yes(lv_event_t *e) { pin_act(have_seed ? act_open : NULL, for
 static void forget_flip(lv_event_t *e) {
     if (!forget_asks()) { forget_set(!forget_on()); return; }
     lv_obj_t *s = new_screen(), *c = body(s, BODY_MAIN);
-    text(c, "Forget on restart?", &lv_font_montserrat_20, 240);
-    text(c, wal_several() ? MENU_WIPE_FORGET_MORE : "This deletes the seed kept on Jonemo. It works until Jonemo restarts or is unplugged. After that, your paper is the only copy.", &lv_font_montserrat_14, 236); if (pn.on) { lv_obj_set_style_pad_row(c, 2, 0); text(c, MENU_PIN_FORGET_TOO, &lv_font_montserrat_14, 236); }
-    round_main(s, "Turn on", forget_yes, LV_EVENT_CLICKED);
+    headline(c, W_SEED_FORGET_ON_RESTART, &lv_font_montserrat_20, 240);
+    text(c, wal_several() ? MENU_WIPE_FORGET_MORE : W_SEED_DELETES_SEED_KEPT_JONEMO_WORKS, &lv_font_montserrat_14, 236); if (pn.on) { lv_obj_set_style_pad_row(c, 2, 0); text(c, MENU_PIN_FORGET_TOO, &lv_font_montserrat_14, 236); }
+    round_main(s, W_SEED_TURN_ON, forget_yes, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
 }
@@ -5654,7 +5658,7 @@ static void screen_read(lv_event_t *e) {
 /* Wallets, with two or more: each is a circle, and a tap opens it. Another wallet: the same two ways in as Home */
 static void screen_wallets(lv_event_t *e); static void screen_create(lv_event_t *e), wal_delete(lv_event_t *e);
 static int wal_to; static bool wal_goes(void) { return wal_open(wal_to); }
-static void wal_gone(void) { if (!pn.on) wal_goes(); if (wal_at != wal_to) { screen_note(MOOD_CARE, "Not opened", "That wallet could not be read. The one before is still open.", screen_wallets); return; } him_tell(wal_name(wal_at), MOOD_GOOD); screen_wallets(NULL); }
+static void wal_gone(void) { if (!pn.on) wal_goes(); if (wal_at != wal_to) { screen_note(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_wallets); return; } him_tell(wal_name(wal_at), MOOD_GOOD); screen_wallets(NULL); }
 static void wal_tap(lv_event_t *e) { const int k = menu_arg; if (k == wal_at) { screen_addresses(NULL); return; } wal_to = k; pin_act(wal_goes, wal_gone, screen_wallets); }
 static void wal_create(lv_event_t *e) { wal_adding = true; screen_create(NULL); }
 static void wal_have(lv_event_t *e) { wal_adding = true; screen_have(NULL); }
@@ -5686,11 +5690,11 @@ static uint64_t flash_unused(uint64_t *all) {               /* the part of the f
     for (; it; it = esp_partition_next(it)) { const esp_partition_t *p = esp_partition_get(it); end = LV_MAX(end, p->address + p->size); } *all = size; return size > end ? size - end : 0;
 }
 static void screen_about(lv_event_t *e) {                   /* the version, what is free, and what there is to read */
-    static char b[300]; int o = snprintf(b, sizeof b, MENU_ABOUT_VERSION " " PUCK_VERSION "%s", PUCK_BUILD[0] ? "" : ", no Wi-Fi"); uint64_t all, left;
+    static char b[300]; int o = snprintf(b, sizeof b, MENU_ABOUT_VERSION " " PUCK_VERSION "%s", PUCK_BUILD[0] ? "" : W_PAGES_NO_WI_FI); uint64_t all, left;
     o += about_free(b + o, sizeof b - (size_t)o, MENU_ABOUT_MEMORY, heap_caps_get_free_size(MALLOC_CAP_DEFAULT), heap_caps_get_total_size(MALLOC_CAP_DEFAULT)); left = flash_unused(&all); o += about_free(b + o, sizeof b - (size_t)o, MENU_ABOUT_STORAGE, left, all);
     char w[100]; if (board_asks()) o += snprintf(b + o, sizeof b - (size_t)o, "\n%s", board_about(w, sizeof w));
-    static const char *const kind[MOTION_KINDS] = { NULL, "Menus", "Game", "Sing" };   /* how smooth the newest motion was, while the frame rate shows */
-    for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us && o < (int)sizeof b) o += snprintf(b + o, sizeof b - (size_t)o, "\n%s: %u fps, %u ms, slowest %u ms", kind[k], (unsigned)(1000000 / m.frame_us), (unsigned)(m.frame_us + 500) / 1000, (unsigned)(m.worst_us + 500) / 1000); }
+    static const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
+    for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us && o < (int)sizeof b) o += snprintf(b + o, sizeof b - (size_t)o, "\n" W_ABOUT_KIND_FPS_MS_MOST, kind[k], (int)(1000000 / m.frame_us), (int)((m.frame_us + 500) / 1000), (int)((m.worst_us + 500) / 1000)); }
     if (crash_last() && o < (int)sizeof b) o += snprintf(b + o, sizeof b - (size_t)o, "\n%s", crash_last());
 #if CONFIG_PUCK_DEV_UPDATE
     if (net_fault() && o < (int)sizeof b) snprintf(b + o, sizeof b - (size_t)o, "\n%s", net_fault());
@@ -5731,7 +5735,7 @@ static void ls_tap(lv_event_t *e) { ls.alone = 0; click_play(); ls_start(); }
 static void ls_leave(lv_event_t *e) { if (ls.t) { lv_timer_delete(ls.t); ls.t = NULL; } game_exit(); }
 static void screen_line(lv_event_t *e) {
     swp_page(false); lv_obj_t *s = new_screen(); sheet_none(s); if (ls.scr) { if (ls.t) lv_timer_delete(ls.t); memset(&ls, 0, sizeof ls); line_close(); }
-    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", screen_set_extras); return; }
+    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, screen_set_extras); return; }
     ls.scr = s; no_back(s, "line"); lv_obj_add_event_cb(s, ls_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);   /* he has eyes of his own */
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_event_cb(s, ls_leave, LV_EVENT_LONG_PRESSED, NULL); lv_obj_add_event_cb(s, ls_tap, LV_EVENT_SHORT_CLICKED, NULL);
     lv_obj_t *o = ls.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, ls_draw, LV_EVENT_DRAW_MAIN, NULL);
@@ -5749,7 +5753,7 @@ static void jp_draw(lv_event_t *e) {
 static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
 static void jp_tick(lv_timer_t *t) {
     if (display_sleeping()) return; if (jp_look()) lv_obj_invalidate(jp.o); if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
-    if ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full()) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", jp.back); }
+    if ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full()) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, jp.back); }
 }
 static void jp_finger(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
@@ -5758,7 +5762,7 @@ static void jp_finger(lv_event_t *e) {
 static void jp_gone(lv_event_t *e) { if (lv_event_get_target(e) != jp.scr) return; lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
 static void jp_open(const char *file, const char *page, bool light, void (*back)(lv_event_t *)) {
     swp_page(light); lv_obj_t *s = new_screen(); sheet_none(s); if (jp.scr) { lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
-    if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, "Not enough memory", "Restart Jonemo and try again.", back); return; }
+    if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, back); return; }
     jp.scr = s; jp.back = back; lv_obj_add_event_cb(s, jp_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = jp.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);   /* a swipe up from low down is Back all the same (low_ev) */
     lv_obj_add_event_cb(o, jp_draw, LV_EVENT_DRAW_MAIN, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, jp_finger, when[i], NULL);
@@ -5813,7 +5817,7 @@ static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX]; static int set_n;
 static lv_obj_t *fps_label; static lv_timer_t *fps_timer; static uint32_t fps_last, fps_busy;   /* the ms: drawing and sending one frame */
 static void fps_tick(lv_timer_t *t) {
     uint32_t f = display_frames(), b = display_busy_us(), n = f - fps_last;
-    if (fps_label) { if (n) lv_label_set_text_fmt(fps_label, "%u fps, %u ms", (unsigned)n, (unsigned)((b - fps_busy) / n + 500) / 1000); else lv_label_set_text(fps_label, "0 fps"); }
+    if (fps_label) { if (n) lv_label_set_text_fmt(fps_label, W_ABOUT_FPS_MS, (int)n, (int)(((b - fps_busy) / n + 500) / 1000)); else lv_label_set_text_fmt(fps_label, W_ABOUT_FPS, 0); }
     fps_last = f; fps_busy = b;
 }
 static void fps_toggle(lv_event_t *e) {
@@ -5821,7 +5825,7 @@ static void fps_toggle(lv_event_t *e) {
     fps_label = lv_label_create(lv_layer_top());
     lv_obj_set_style_text_font(fps_label, &lv_font_montserrat_16, 0);   /* like the app's other numbers: no box, the base blues */
     lv_obj_set_style_text_color(fps_label, lv_color_mix(LIGHT, NAVY, 150), 0);   /* a mid blue that reads on the navy and on the light disc */
-    lv_label_set_text(fps_label, "-- fps");
+    lv_label_set_text_fmt(fps_label, W_ABOUT_FPS, 0);
     lv_obj_align(fps_label, LV_ALIGN_TOP_MID, 0, 8);
     lv_obj_remove_flag(fps_label, LV_OBJ_FLAG_CLICKABLE);
     fps_last = display_frames(); fps_busy = display_busy_us();
@@ -5938,7 +5942,7 @@ static void clock_page(void (*next)(void), lv_event_cb_t back, const char *word,
     if (next) { if (back) add_back(s, back); else no_back(s, "clock_setup"); side_next(s, word, ck_next, false); } else { add_back(s, screen_set_extras); show_here(s, screen_clock); }
     show(s);
 }
-static void clock_ask(void (*next)(void)) { clock_page(next, NULL, "Next", NULL); }
+static void clock_ask(void (*next)(void)) { clock_page(next, NULL, W_COMMON_NEXT, NULL); }
 static void screen_clock(lv_event_t *e) { clock_page(NULL, NULL, NULL, NULL); }
 /* Settings > Face: one page with a check box for each part, and he is at the top wearing what is checked, so each change shows on him at once
 . He starts with eyebrows and a mouth. The boxes and their words are shared/menu.js face. */
@@ -6075,14 +6079,14 @@ static void rs_back(lv_event_t *e) { if (rs.pin) asks_again(NULL); else if (rs.w
 static void rs_erase(void) {                                /* the countdown is over */
     const int what = rs.what; amounts_forget(); lv_obj_add_flag(rs.lose, LV_OBJ_FLAG_HIDDEN); lv_label_set_text(rs.in, MENU_RESET_NOW); lv_obj_add_flag(rs.btn, LV_OBJ_FLAG_HIDDEN); lv_refr_now(NULL);
     if (what == RS_SEED) {
-        if (!wal_forget()) { screen_note(MOOD_CARE, MENU_RESET_FAILED, "The seed could not be deleted from Jonemo. Try again.", screen_wallets); return; }
-        char b[60] = "The keys are gone from Jonemo."; if (have_seed) snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, wal_several() ? screen_wallets : screen_set_seed); return;
+        if (!wal_forget()) { screen_note(MOOD_CARE, MENU_RESET_FAILED, W_PAGES_SEED_COULD_NOT_DELETED_FROM, screen_wallets); return; }
+        char b[60] = W_PAGES_KEYS_ARE_GONE_FROM_JONEMO; if (have_seed) snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, wal_several() ? screen_wallets : screen_set_seed); return;
     }
     if (what & RS_CARD && !(sd_check() && sd_format())) { screen_note(MOOD_CARE, MENU_RESET_FAILED, MENU_RESET_FAILED_CARD, screen_reset); return; }   /* the card first: if it can't be done, all is as it was */
     if (!(what & RS_MEMORY)) { rs.what = 0; screen_note(MOOD_GOOD, MENU_RESET_DONE, MENU_RESET_CARD_DONE, screen_reset); return; }
     if (!puck_settings_reset()) { screen_note(MOOD_CARE, MENU_RESET_FAILED, MENU_RESET_FAILED_MEMORY, screen_reset); return; }
     forget_keys(); for (int k = 0; k < SEEDS; k++) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); }
-    lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK); text(c, MENU_RESET_DONE, &lv_font_montserrat_28, 240); text(c, MENU_RESET_RESTARTS, &lv_font_montserrat_16, 240);
+    lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK); headline(c, MENU_RESET_DONE, &lv_font_montserrat_28, 240); text(c, MENU_RESET_RESTARTS, &lv_font_montserrat_16, 240);
     no_back(s, "restarting"); show(s); lv_refr_now(NULL); vTaskDelay(pdMS_TO_TICKS(1200)); esp_restart();
 }
 static const char *rs_lose(void) {                          /* what is lost for good without another copy */
@@ -6381,11 +6385,11 @@ static void screen_splash(void) {
 }
 
 /* ---------------- the guided flow (docs/FLOW.md) ----------------
-   Each step says at the top where the next thing happens, ON THE PUCK or ON THE PHONE, then the one thing to
+   Each step says at the top where the next thing happens, on Jonemo or on the phone, then the one thing to
    do, with one main button. */
 static lv_obj_t *step_label(lv_obj_t *s, const char *where) {
-    lv_obj_t *l = text(s, where, &lv_font_montserrat_12, 200);
-    lv_obj_set_style_text_letter_space(l, 2, 0);
+    lv_obj_t *l = headline(s, where, &lv_font_montserrat_12, 200);
+    lv_obj_set_style_text_letter_space(l, set_caps ? 2 : 0, 0);
     lv_obj_set_style_text_color(l, SOFT, 0);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 54);              /* his eyes stand over it, below the shine at the edge */
     foot_l = l; foot_scr = s;                              /* it makes way while he speaks, as the line under a name does */
@@ -6396,7 +6400,7 @@ static lv_obj_t *step_screen(const char *where, const char *title, const char *l
     step_label(s, where);
     lv_obj_t *c = body(s, PILL_Y - 6);
     lv_obj_set_style_pad_top(c, 27, 0);
-    text(c, title, &lv_font_montserrat_28, 240);
+    headline(c, title, &lv_font_montserrat_28, 240);
     text(c, line, &lv_font_montserrat_16, 272);
     return s;
 }
@@ -6405,34 +6409,34 @@ static void flow_wipe_ask(lv_event_t *e);
 static void flow_watch_back(lv_event_t *e) { flow_watch_ask(); }
 static void flow_show_watch(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR char vk[1200];
-    if (!view_key(&master, vk, sizeof vk)) { screen_error("Watch key", "Could not make the watch key."); return; }
+    if (!view_key(&master, vk, sizeof vk)) { screen_error(W_COMMON_WATCH_KEY, W_COMMON_COULD_NOT_MAKE_WATCH_KEY); return; }
     qr_back = flow_watch_back; qr_next = flow_ready;
     qr_line = GD_S_WATCH_KEY; screen_qr(MENU_CODE_WATCH, vk, MENU_CODE_WATCH_LOW);
 }
 static void flow_watch_ask(void) {
-    lv_obj_t *s = step_screen("ON THE PHONE", "Watch key", "Does Jonemo on your phone have this watch key yet?");
-    pill(s, "The phone has it", flow_ready, LV_EVENT_CLICKED);
-    round_main(s, "Show the watch key", flow_show_watch, LV_EVENT_CLICKED);
+    lv_obj_t *s = step_screen(W_SIGNING_ON_THE_PHONE, W_COMMON_WATCH_KEY, W_SIGNING_DOES_JONEMO_PHONE_HAVE_WATCH);
+    pill(s, W_SIGNING_PHONE_HAS, flow_ready, LV_EVENT_CLICKED);
+    round_main(s, W_SIGNING_SHOW_WATCH_KEY, flow_show_watch, LV_EVENT_CLICKED);
     add_back(s, done_cb);
     show(s);
 }
 static void flow_ready(lv_event_t *e) {
-    lv_obj_t *s = step_screen("ON THE PHONE", "Sign a transaction", "In Jonemo on your phone, create it and tap Play to Jonemo. Then tap Listen.");
-    if (seed_once) pill(s, "Wipe Jonemo", flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
-    round_main(s, "Listen", listen_pay, LV_EVENT_CLICKED);
+    lv_obj_t *s = step_screen(W_SIGNING_ON_THE_PHONE, W_SIGNING_SIGN_A_TRANSACTION, W_SIGNING_JONEMO_PHONE_CREATE_TAP_PLAY);
+    if (seed_once) pill(s, W_SIGNING_WIPE_JONEMO, flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
+    round_main(s, W_SIGNING_LISTEN, listen_pay, LV_EVENT_CLICKED);
     add_back(s, done_cb);                                   /* A way back, to Home */
     guide_here(GD_S_FLOW_READY); show(s);
 }
 static void flow_empty(void) {
-    lv_obj_t *s = step_screen("ON JONEMO", "Jonemo is empty", "The seed is wiped from Jonemo. You can turn it off, or bring your seed again for another transaction.");
+    lv_obj_t *s = step_screen(W_COMMON_ON_JONEMO, W_SIGNING_JONEMO_IS_EMPTY, W_SIGNING_SEED_WIPED_FROM_JONEMO_CAN);
     add_back(s, done_cb);                                   /* the wipe is done: Back is Home, to start again */
     show(s);
 }
 static void flow_wipe(lv_event_t *e) { wal_forget(); if (!have_seed) { flow_empty(); return; } char b[60]; snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, done_cb); }
 static void (*wipe_ask_back)(lv_event_t *) = NULL;      /* one screen back: Sign a payment, or Home when it was asked from there */
 static void wipe_ask(void) {
-    lv_obj_t *s = step_screen("ON JONEMO", "Wipe Jonemo?", "This wipes the seed from Jonemo's memory. Your words on paper bring it back next time.");
-    round_main(s, "Wipe Jonemo", flow_wipe, LV_EVENT_CLICKED);
+    lv_obj_t *s = step_screen(W_COMMON_ON_JONEMO, W_SIGNING_WIPE_JONEMO_2, W_SIGNING_WIPES_SEED_FROM_JONEMOS_MEMORY);
+    round_main(s, W_SIGNING_WIPE_JONEMO, flow_wipe, LV_EVENT_CLICKED);
     add_back(s, wipe_ask_back);
     show(s);
 }
@@ -6440,9 +6444,9 @@ static void flow_wipe_ask(lv_event_t *e) { wipe_ask_back = flow_ready; wipe_ask(
 static void home_wipe_ask(lv_event_t *e) { wipe_ask_back = done_cb; wipe_ask(); }
 static void flow_after_sign(lv_event_t *e) {
     if (seed_once) {
-        lv_obj_t *s = step_screen("ON THE PHONE", "Sent?", "Once the app has sent the transaction, wipe Jonemo, or sign another transaction first.");
-        pill(s, "Another transaction", flow_ready, LV_EVENT_CLICKED);
-        round_main(s, "Wipe Jonemo", flow_wipe, LV_EVENT_CLICKED);
+        lv_obj_t *s = step_screen(W_SIGNING_ON_THE_PHONE, W_SIGNING_SENT, W_SIGNING_ONCE_APP_HAS_SENT_TRANSACTION);
+        pill(s, W_SIGNING_ANOTHER_TRANSACTION, flow_ready, LV_EVENT_CLICKED);
+        round_main(s, W_SIGNING_WIPE_JONEMO, flow_wipe, LV_EVENT_CLICKED);
         add_back(s, flow_ready);
         guide_here(GD_S_SENT_); show(s);
     } else flow_ready(NULL);
@@ -6458,13 +6462,13 @@ static void screen_create_phone(lv_event_t *e);
 static void screen_create(lv_event_t *e) {                /* Create a wallet: where the seed is made */
     static const menu_do does[] = { { "on_puck", screen_create_puck }, { "on_phone", screen_create_phone } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("create", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_create);
-    marble_menu(s, menu_title("create"), it, n, "Where should the seed be made?");
+    marble_menu(s, menu_title("create"), it, n, W_MAKING_WHERE_SHOULD_SEED_MADE);
     guide_here(GD_S_SCREEN_CREATE); show(s);
 }
 static void screen_create_puck(lv_event_t *e) {
     static const menu_do does[] = { { "any", screen_any_text }, { "spin", screen_spin }, { "mnem", screen_new } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("ways", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_create);
     lv_obj_t *s = new_screen(); page_is(s, screen_create_puck);
-    marble_menu(s, "On Jonemo", it, n, "How should it be made? You write it on paper");
+    marble_menu(s, W_COMMON_ON_JONEMO, it, n, W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER);
     guide_here(GD_S_SCREEN_CREATE_PUCK); show(s);
 }
 #define PHONE_QR 150                                        /* six points to a square: no room is lost round it, the page is one plain color */
@@ -6486,7 +6490,7 @@ static void screen_have(lv_event_t *e) {                  /* I have a wallet: br
     const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_check() && seed_file_exists() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
     static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_have);
-    marble_menu(s, menu_title("have"), it, n, "Bring its seed from your paper");
+    marble_menu(s, menu_title("have"), it, n, W_MAKING_BRING_SEED_FROM_PAPER);
     guide_here(GD_S_SCREEN_HAVE); show(s);
 }
 /* The puck's mark: the start-up ring with its ball on top, in the same proportions (ring 70 px to the middle of a
@@ -7202,7 +7206,7 @@ static void screen_tick(lv_timer_t *t) {
     if (lv_tick_elaps(count_t0) >= TRY_MS) {
         try_screen = try_screen == 1 ? 2 : 1;            /* the other start-up settings */
         display_panel_init(try_screen); count_t0 = lv_tick_get(); countdown = 0;
-        lv_label_set_text_fmt(version_label, "Screen setting %d of 2", try_screen);
+        lv_label_set_text_fmt(version_label, W_SETUP_SCREEN_SETTING_N_2, try_screen);
     }
     const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); const int left = (int)(TRY_MS - gone + 999) / 1000;
     lv_arc_set_value(count_ring, (int)gone); if (left != countdown) lv_label_set_text_fmt(count_label, "%d", countdown = left);
@@ -7222,12 +7226,12 @@ static void screen_setup(void) {
     count_ring = lv_arc_create(s); lv_obj_set_size(count_ring, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(count_ring); lv_arc_set_rotation(count_ring, 270); lv_arc_set_bg_angles(count_ring, 0, 360); lv_arc_set_range(count_ring, 0, TRY_MS); lv_arc_set_value(count_ring, 0);
     lv_obj_remove_style(count_ring, NULL, LV_PART_KNOB); lv_obj_remove_flag(count_ring, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < 2; k++) { const lv_part_t p = k ? LV_PART_INDICATOR : LV_PART_MAIN; lv_obj_set_style_arc_width(count_ring, STY_METER_H + 2, p); lv_obj_set_style_arc_color(count_ring, LIGHT, p); lv_obj_set_style_arc_opa(count_ring, k ? LV_OPA_COVER : (lv_opa_t)(255 * STY_METER_TRACK), p); }   /* the progress bar's look, bent round */
-    lv_obj_t *t = text(s, "Can you see this?", &lv_font_montserrat_20, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, him_y0 - him_r0 - 74);
+    lv_obj_t *t = headline(s, W_SETUP_CAN_SEE, &lv_font_montserrat_20, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, him_y0 - him_r0 - 74);
     version_label = text(s, "", &lv_font_montserrat_14, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, him_y0 - him_r0 - 44);
     lv_obj_t *b = act_base(s, 60, screen_chosen, LV_EVENT_CLICKED, false), *l = lv_label_create(b); lv_obj_set_pos(b, LCD_R - 60, him_y0 + him_r0 + 18);
-    lv_obj_set_style_text_color(l, NAVY, 0); lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_label_set_text(l, "Tap here"); lv_obj_align(l, LV_ALIGN_CENTER, 0, -15);
+    lv_obj_set_style_text_color(l, NAVY, 0); lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_label_set_text(l, W_SETUP_TAP_HERE); lv_obj_align(l, LV_ALIGN_CENTER, 0, -15);
     count_label = lv_label_create(b); lv_obj_set_style_text_color(count_label, NAVY, 0); lv_obj_set_style_text_font(count_label, &lv_font_montserrat_28, 0); lv_obj_align(count_label, LV_ALIGN_CENTER, 0, 17);
-    countdown = 0; count_t0 = lv_tick_get(); lv_label_set_text_fmt(version_label, "Screen setting %d of 2", try_screen);
+    countdown = 0; count_t0 = lv_tick_get(); lv_label_set_text_fmt(version_label, W_SETUP_SCREEN_SETTING_N_2, try_screen);
     show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
 }
 
@@ -7278,7 +7282,7 @@ static void mic_leave(lv_event_t *e) { stop_setup_timer(); mic_monitor_close(); 
 static void screen_mic_setup(void) {
     lv_obj_t *s = new_screen(); sheet_none(s);
     const int top = him_over(s, MOOD_HEAR);                 /* his eyes over the words, as on every page with a title, and clear of them */
-    lv_obj_t *t = text(s, "Talk, and keep the one that shows your voice", &lv_font_montserrat_16, 240);
+    lv_obj_t *t = text(s, W_SETUP_TALK_KEEP_ONE_SHOWS_VOICE, &lv_font_montserrat_16, 240);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, top + 2);
     live_wave(s, LIGHT, mic_string, STY_WAVE_MIC_W, STY_WAVE_MIC_Y, STY_WAVE_MIC_H);
     lv_obj_t *pill = lv_obj_create(s);                       /* an invisible strip to swipe on: no frame */
@@ -7298,8 +7302,8 @@ static void screen_mic_setup(void) {
         lv_obj_add_flag(mic_btn[i], LV_OBJ_FLAG_EVENT_BUBBLE);
         lv_obj_add_event_cb(mic_btn[i], mic_pick, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
     }
-    if (mic_from_settings) { add_back(s, mic_leave); side_next(s, "Use", mic_chosen, false); }
-    else { no_back(s, "mic_setup"); round_main(s, "This one hears me", mic_chosen, LV_EVENT_CLICKED); }
+    if (mic_from_settings) { add_back(s, mic_leave); side_next(s, W_COMMON_USE, mic_chosen, false); }
+    else { no_back(s, "mic_setup"); round_main(s, W_SETUP_ONE_HEARS_ME, mic_chosen, LV_EVENT_CLICKED); }
     try_mic = setting_mic() ? setting_mic() : 1;
     mic_monitor_open(try_mic);
     paint_mic_buttons();
@@ -7452,7 +7456,7 @@ bool ui_lights(void) { return false; }
 bool ui_dark(void) { const int what = setting_int("away", 0); return (what == AWAY_GLANCE || what == AWAY_SUMS) && !newer_dirty(); }
 void ui_start(void) {
     settings_read(); const int what = setting_int("away", 0); setting_save_int("away", AWAY_NOTHING);   /* once: after a power cut the main one comes back */ if (!setting_int("away_sums", 0)) setting_save_int("away_sums", 1);
-    if (newer_dirty()) { if (net_known(NULL, 0)) upd_offer(upd_over, true); else held_page("The new version did not come whole."); return; } if (!newer_whole()) { held_page("The new version did not start."); return; }
+    if (newer_dirty()) { if (net_known(NULL, 0)) upd_offer(upd_over, true); else held_page(W_UPDATE_NEW_VERSION_DID_NOT_COME_WHOLE); return; } if (!newer_whole()) { held_page(W_UPDATE_NEW_VERSION_DID_NOT_START); return; }
     switch (what) {
     case AWAY_FILE: screen_update(NULL); break; case AWAY_WIFI: screen_net_new(NULL); break; case AWAY_LOOK: screen_look(NULL); break; case AWAY_ASK: upd_offer(upd_over, false); break; case AWAY_TAKE: upd_offer(upd_over, true); break;
     case AWAY_GLANCE: case AWAY_SUMS: peeks = newer_start(what == AWAY_SUMS ? NEWER_SUMS : NEWER_LOOK); peek_t = lv_tick_get(); if (peeks) break; /* fall through */
@@ -7486,7 +7490,7 @@ void ui_start(void) {
     {   /* only a seed the user chose to keep inside the puck; an SD card is read only on Load from the SD card */
         const pin_start was = pin_begin(&PIN_HOST); pn.on = pin_is_on(NULL); pn.unread = was == START_UNREAD; said = true;
         if (was == START_GONE) note_ok(MOOD_CARE, MENU_PIN_GONE, MENU_PIN_GONE_SAYS, done_cb); else if (pn.unread) note_ok(MOOD_CARE, MENU_PIN_UNREAD, MENU_PIN_UNREAD_SAYS, done_cb);
-        else if (!wal_begin()) { screen_error("Kept seed", "The seed kept inside Jonemo is not a valid BIP-39 seed. Reset Jonemo in Settings, General."); return; } else said = false;
+        else if (!wal_begin()) { screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_JONEMO_NOT); return; } else said = false;
     }
     if (said) ; else if (ui_dark()) { home_ready(); screen_home(); sleep_stage = 2; display_sleep(2); } else if (fresh) screen_swipes(); else screen_splash();
 #if UPDATES
@@ -7702,18 +7706,18 @@ void ui_poll(void) {
         } else if (e.kind == SOUND_BAD && listen_mode == LISTEN_TEST) test_bad++;
         if (e.kind == SOUND_PROGRESS && listen_status && !(listen_mode == LISTEN_TEST && e.id == test_last_id)) {
             if (ring) { lv_obj_remove_flag(ring, LV_OBJ_FLAG_HIDDEN); if (lw.o) lv_obj_add_flag(lw.o, LV_OBJ_FLAG_HIDDEN); meter_at(ring, e.count ? (float)e.have / e.count : 0); }
-            char part[24]; snprintf(part, sizeof part, "Part %d of %d", e.have, e.count);
-            if (listen_mode == LISTEN_TEST) { lv_label_set_text_fmt(listen_status, "%d of %d, not checked", e.have, e.count); fit_low(listen_status); }
+            char part[24]; snprintf(part, sizeof part, W_COMMON_PART_N_ALL, e.have, e.count);
+            if (listen_mode == LISTEN_TEST) { lv_label_set_text_fmt(listen_status, W_LISTEN_N_ALL_NOT_CHECKED, e.have, e.count); fit_low(listen_status); }
             else { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), part, MOOD_HEAR, e.count ? (float)e.have / e.count : 0); }   /* in the place of the line and the wave */
         }
         if (e.kind == SOUND_PROGRESS && e.text) free(e.text); else if (e.kind == SOUND_BAD && listen_status) {
-            if (listen_mode != LISTEN_TEST && gd_event(GD_EV_MISSED)) ; else if (listen_mode != LISTEN_TEST) { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), "Play it again", MOOD_HUH, -1); }   /* a part was missed */
-            else listen_says("A part was missed, keep playing");
+            if (listen_mode != LISTEN_TEST && gd_event(GD_EV_MISSED)) ; else if (listen_mode != LISTEN_TEST) { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), W_COMMON_PLAY_IT_AGAIN, MOOD_HUH, -1); }   /* a part was missed */
+            else listen_says(W_LISTEN_PART_WAS_MISSED_KEEP_PLAYING);
         } else if (e.kind == SOUND_OTHER_KEY && listen_mode == LISTEN_TEST) {
-            listen_says("Locked with another key: scan again");
+            listen_says(W_LISTEN_LOCKED_ANOTHER_KEY_SCAN_AGAIN);
         } else if (e.kind == SOUND_OTHER_KEY) {
             sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL;
-            screen_note(MOOD_HUH, "Can't open it", "That sound was locked with another key. Scan the lock on Jonemo again, then play it.", cancel_listen);
+            screen_note(MOOD_HUH, W_LISTEN_CANT_OPEN_IT, W_LISTEN_SOUND_WAS_LOCKED_ANOTHER_KEY, cancel_listen);
         } else if (e.kind == SOUND_DONE && listen_mode == LISTEN_TEST) {   /* keep listening: add it and wait for the next */
             int64_t now = esp_timer_get_time();
             if (e.id != test_cur_id) { test_cur_id = e.id; test_t0 = now; }
@@ -7776,7 +7780,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     { uint32_t c[2]; if (rec_leads(back, c)) { a.bg = lv_color_hex(c[0]); a.ink = lv_color_hex(c[1]); } }
 #endif
     if (back == globe_back) { uint32_t b = gl.page[0], i = gl.page[1]; pal_put(MM_SEEN, &b, &i); a.bg = lv_color_hex(b); a.ink = lv_color_hex(i); }   /* My colors, whose own colour may be the one that is changing */
-    for (int i = 0; i < over_n; i++) if (back == over_back[i]) { a.bg = lv_color_hex(over[i].bg); a.ink = lv_color_hex(over[i].ink); a.name = "Back"; }
+    for (int i = 0; i < over_n; i++) if (back == over_back[i]) { a.bg = lv_color_hex(over[i].bg); a.ink = lv_color_hex(over[i].ink); a.name = W_COMMON_BACK; }
     if (back == screen_swap) { a.bg = lv_color_hex(PAL(0, 1)); a.ink = lv_color_hex(PAL(0, 0)); }   /* the wheel's page is always the base pair's dark one */
 #endif
     if (arc_hides(&a, own)) { lv_color_t t = a.bg; a.bg = a.ink; a.ink = t; }

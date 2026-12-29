@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "esp_attr.h"
+#include "words_data.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "esp_task_wdt.h"
@@ -42,7 +43,7 @@ static uint32_t stands_at(TaskHandle_t t) {                  /* where a task tha
 static void look(void *arg) {
     if (away || esp_timer_get_time() - beat < STUCK_S * 1000000LL) return;
     const uint32_t pc = stands_at(main_task);
-    note.mark = NOTE; note.pc = pc; note.kind = PANIC_EXCEPTION_ABORT; note.secs = (uint32_t)(esp_timer_get_time() / 1000000); crash_stop("main loop");
+    note.mark = NOTE; note.pc = pc; note.kind = PANIC_EXCEPTION_ABORT; note.secs = (uint32_t)(esp_timer_get_time() / 1000000); crash_stop(W_ABOUT_MAIN_LOOP);
 }
 /* the chip's own last step before it starts again: any crash, the watchdog's included */
 void __real_esp_panic_handler(panic_info_t *info);
@@ -52,13 +53,13 @@ void IRAM_ATTR __wrap_esp_panic_handler(panic_info_t *info) {
 }
 void crash_start(void) {
     const esp_reset_reason_t r = esp_reset_reason(); nvs_handle_t h; if (nvs_open("crash", NVS_READWRITE, &h) != ESP_OK) h = 0;
-    const char *why = r == ESP_RST_BROWNOUT ? "power dipped" : r == ESP_RST_TASK_WDT || r == ESP_RST_INT_WDT || r == ESP_RST_WDT ? "stuck" : r == ESP_RST_PANIC ? "error" : NULL;
+    const char *why = r == ESP_RST_BROWNOUT ? W_ABOUT_POWER_DIPPED : r == ESP_RST_TASK_WDT || r == ESP_RST_INT_WDT || r == ESP_RST_WDT ? W_ABOUT_STUCK : r == ESP_RST_PANIC ? W_ABOUT_ERROR : NULL;
     if (why) {
         const bool have = note.mark == NOTE; note.what[sizeof note.what - 1] = 0; if (!have) note.what[0] = 0;
-        if (have && note.kind == PANIC_EXCEPTION_TWDT) why = "stuck";
+        if (have && note.kind == PANIC_EXCEPTION_TWDT) why = W_ABOUT_STUCK;
         if (note.what[0]) why = note.what;
-        snprintf(last, sizeof last, "Last crash: %s", why);
-        if (have) snprintf(last + strlen(last), sizeof last - strlen(last), ", after %u s\n" PUCK_VERSION " %08X %08X", (unsigned)note.secs, (unsigned)note.pc, (unsigned)note.place);
+        snprintf(last, sizeof last, W_ABOUT_LAST_CRASH_WHY, why);
+        if (have) snprintf(last + strlen(last), sizeof last - strlen(last), W_ABOUT_AFTER_N_S PUCK_VERSION " %08X %08X", (unsigned)note.secs, (unsigned)note.pc, (unsigned)note.place);
         if (h) { nvs_set_str(h, "last", last); nvs_commit(h); } ESP_LOGW("crash", "%s", last);
     } else if (h) { size_t n = sizeof last; if (nvs_get_str(h, "last", last, &n) != ESP_OK) last[0] = 0; }
     if (h) nvs_close(h);

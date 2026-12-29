@@ -1,4 +1,5 @@
 #include "net.h"
+#include "words_data.h"
 #include <string.h>
 #include <stdlib.h>
 #include "freertos/FreeRTOS.h"
@@ -26,7 +27,7 @@ static char fault[96];
 const char *net_fault(void) { return fault[0] ? fault : NULL; }
 bool net_step(const char *what, esp_err_t e) {
     if (e == ESP_OK) return true;
-    snprintf(fault, sizeof fault, "%s: %s, %u KB free, %u in one piece", what, esp_err_to_name(e) + (strncmp(esp_err_to_name(e), "ESP_", 4) ? 0 : 4), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024), (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024));
+    snprintf(fault, sizeof fault, W_WIFI_FAULT, what, esp_err_to_name(e) + (strncmp(esp_err_to_name(e), "ESP_", 4) ? 0 : 4), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024), (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024));
     ESP_LOGE(TAG, "%s", fault); return false;
 }
 
@@ -39,13 +40,13 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
 }
 static bool start(wifi_mode_t mode) {
     if (!once) {
-        if (!net_step("Network", esp_netif_init())) return false; const esp_err_t e = esp_event_loop_create_default(); if (e != ESP_ERR_INVALID_STATE && !net_step("Events", e)) return false;
-        if (!(ev = xEventGroupCreate())) return net_step("Events", ESP_ERR_NO_MEM); esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, NULL); esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_wifi, NULL); once = true;
+        if (!net_step(W_WIFI_NETWORK, esp_netif_init())) return false; const esp_err_t e = esp_event_loop_create_default(); if (e != ESP_ERR_INVALID_STATE && !net_step(W_WIFI_EVENTS, e)) return false;
+        if (!(ev = xEventGroupCreate())) return net_step(W_WIFI_EVENTS, ESP_ERR_NO_MEM); esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, NULL); esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_wifi, NULL); once = true;
     }
     if (up) return true;
-    wifi_init_config_t c = WIFI_INIT_CONFIG_DEFAULT(); c.nvs_enable = false; if (!net_step("Wi-Fi", esp_wifi_init(&c))) { esp_wifi_deinit(); return false; } up = true;
+    wifi_init_config_t c = WIFI_INIT_CONFIG_DEFAULT(); c.nvs_enable = false; if (!net_step(W_COMMON_WI_FI, esp_wifi_init(&c))) { esp_wifi_deinit(); return false; } up = true;
     home = esp_netif_create_default_wifi_sta(); if (mode != WIFI_MODE_STA) own = esp_netif_create_default_wifi_ap();
-    return net_step("Storage", esp_wifi_set_storage(WIFI_STORAGE_RAM)) && net_step("Mode", esp_wifi_set_mode(mode));
+    return net_step(W_WIFI_STORAGE, esp_wifi_set_storage(WIFI_STORAGE_RAM)) && net_step(W_WIFI_MODE, esp_wifi_set_mode(mode));
 }
 void net_off(void) {
     if (!up) return; joining = false; esp_wifi_stop(); if (own) esp_netif_destroy_default_wifi(own); if (home) esp_netif_destroy_default_wifi(home); own = home = NULL;
@@ -55,7 +56,7 @@ bool net_own(const char *name, const char *pass) {
     net_off(); if (!start(WIFI_MODE_APSTA)) { net_off(); return false; }
     wifi_config_t c = { 0 }; c.ap.ssid_len = strlcpy((char *)c.ap.ssid, name, sizeof c.ap.ssid); strlcpy((char *)c.ap.password, pass, sizeof c.ap.password);
     c.ap.channel = 6; c.ap.max_connection = 1; c.ap.authmode = WIFI_AUTH_WPA2_PSK; c.ap.pmf_cfg.required = false;
-    if (!net_step("Own network", esp_wifi_set_config(WIFI_IF_AP, &c)) || !net_step("Radio", esp_wifi_start())) { net_off(); return false; } fault[0] = 0; ESP_LOGI(TAG, "own network on: %s", name); return true;
+    if (!net_step(W_WIFI_OWN_NETWORK, esp_wifi_set_config(WIFI_IF_AP, &c)) || !net_step(W_WIFI_RADIO, esp_wifi_start())) { net_off(); return false; } fault[0] = 0; ESP_LOGI(TAG, "own network on: %s", name); return true;
 }
 int net_look(net_seen_t *out, int max) {
     if (!up || esp_wifi_scan_start(NULL, true) != ESP_OK) return 0; uint16_t n = 24; wifi_ap_record_t *r = calloc(n, sizeof *r); if (!r) { esp_wifi_clear_ap_list(); return 0; }

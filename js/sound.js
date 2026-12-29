@@ -48,7 +48,7 @@
   }
   const keyId = key => HIU.sha256(key).slice(0, 4);
   async function seal(all, key, nonce) {
-    if (!(window.crypto && crypto.subtle)) throw new Error('This browser can\u2019t encrypt here (it needs a secure https page).');
+    if (!(window.crypto && crypto.subtle)) throw new Error(TEXT.sound.browser_cant_encrypt_here);
     nonce = nonce || crypto.getRandomValues(new Uint8Array(12));
     const head = new Uint8Array([0xE1, ...keyId(key)]);
     const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
@@ -84,7 +84,7 @@
       const go = () => window.ggwave_factory().then(ok, fail);
       if (window.ggwave_factory) return go();
       const s = document.createElement('script'); s.src = 'external/ggwave-0.4.2/ggwave.js';
-      s.onload = go; s.onerror = () => { lib = null; fail(new Error('The sound library could not load.')); };
+      s.onload = go; s.onerror = () => { lib = null; fail(new Error(TEXT.sound.sound_library_could_not_load)); };
       document.head.append(s);
     });
     return lib;
@@ -124,7 +124,7 @@
     const ctx = given || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state !== 'running') {
       await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
-      if (ctx.state !== 'running') { try { ctx.close(); } catch (e) {} const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+      if (ctx.state !== 'running') { try { ctx.close(); } catch (e) {} const err = new Error(TEXT.sound.phone_held_sound_back); err.needsTap = true; throw err; }
     }
     const f = await frames(text, key), enc = await encoder(ctx.sampleRate);
     const buffers = f.frames.map(x => { const s = enc.encode(x); const b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.copyToChannel(s, 0); return b; });
@@ -169,7 +169,7 @@
       f.set(head, 0); f.set(body, head.length); f.set(HIU.sha256(f.subarray(0, head.length + body.length)).slice(0, 2), head.length + body.length);
       return f;
     }
-    if (!(window.crypto && crypto.subtle)) throw new Error('This browser can\u2019t encrypt here (it needs a secure https page).');
+    if (!(window.crypto && crypto.subtle)) throw new Error(TEXT.sound.browser_cant_encrypt_here);
     const head = new Uint8Array([0xC7, ...keyId(key).slice(0, 2), ...session, ...two(seq), ...two(pos)]);
     const nonce = new Uint8Array(12); nonce.set(head.subarray(3, 11), 0);
     const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
@@ -181,7 +181,7 @@
   // One short part played once, for Type live.
   async function playFrame(frame, ctx) {
     if (ctx.state !== 'running') { await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]); }
-    if (ctx.state !== 'running') { const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+    if (ctx.state !== 'running') { const err = new Error(TEXT.sound.phone_held_sound_back); err.needsTap = true; throw err; }
     if (!onceEnc || onceRate !== ctx.sampleRate) { if (onceEnc) onceEnc.free(); onceEnc = await encoder(ctx.sampleRate); onceRate = ctx.sampleRate; }
     const smp = onceEnc.encode(frame), b = ctx.createBuffer(1, smp.length, ctx.sampleRate); b.copyToChannel(smp, 0);
     const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
@@ -191,7 +191,7 @@
   }
   async function playOnce(text, key, ctx) {
     if (ctx.state !== 'running') { await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]); }
-    if (ctx.state !== 'running') { const err = new Error('the phone held the sound back'); err.needsTap = true; throw err; }
+    if (ctx.state !== 'running') { const err = new Error(TEXT.sound.phone_held_sound_back); err.needsTap = true; throw err; }
     if (!onceEnc || onceRate !== ctx.sampleRate) { if (onceEnc) onceEnc.free(); onceEnc = await encoder(ctx.sampleRate); onceRate = ctx.sampleRate; }
     const f = await frames(text, key);
     for (const x of f.frames) {

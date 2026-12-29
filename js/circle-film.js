@@ -53,6 +53,6 @@ window.CIRCLE_FILM = function (api) {
     if (d.film === 'ready') { clearTimeout(q.late); if (q.kind === 'live') ready(); else q.state = 'making'; } else if (d.film === 'progress') { if (q.state === 'opening') q.state = 'making'; clearTimeout(q.late); say(T.making, d.part); } else if (d.film === 'started') started(); else if (d.film === 'full') ending(); else if (d.film === 'done' && d.bytes instanceof ArrayBuffer) done(d); else if (d.film === 'failed') { if (d.said) console.warn('film', d.said); failed(d.why); }
   });
   addEventListener('resize', place);
-  const S = { video: () => ({ map: true, title: tr(T.title).toUpperCase(), sub: tr(T.sub), balls: api.menuBalls('video', Object.fromEntries(window.SHARED_MENU.screens.video.items.map(i => [i.id, { note: i.note, act: () => open(i.id) }]))) }) };
+  const S = { video: () => ({ map: true, title: tr(T.title), sub: tr(T.sub), balls: api.menuBalls('video', Object.fromEntries(window.SHARED_MENU.screens.video.items.map(i => [i.id, { note: i.note, act: () => open(i.id) }]))) }) };
   return { screens: S, busy: () => !!up, state: () => up && up.state };
 };

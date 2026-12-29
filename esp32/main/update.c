@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "freertos/FreeRTOS.h"
+#include "words_data.h"
 #include "freertos/task.h"
 #include "net.h"
 #include "lwip/sockets.h"
@@ -124,9 +125,9 @@ static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, const char *why) {
    away. Nothing switches over unless the whole file arrived, passed its check and nobody cancelled. */
 static volatile bool cancelling;
 #if UPDATER
-#define KEPT ". Send it again: Jonemo needs it to start."   /* the version before is gone (newer.h) */
+#define KEPT W_WIFI_SEND_AGAIN   /* the version before is gone (newer.h) */
 #else
-#define KEPT ", so nothing changed."
+#define KEPT W_WIFI_NOTHING_CHANGED
 #endif
 
 /* "0.0.11" -> 11 + 0 * 1000 + 0 * 1000000; anything unreadable counts as 0 */
@@ -140,45 +141,45 @@ static esp_err_t update_post(httpd_req_t *r) {
     static EXT_RAM_BSS_ATTR char buf[4096];
     esp_ota_handle_t h = 0;
     const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
-    if (!slot) return fail(r, 0, "This Jonemo has no second place for software. Flash it once by USB.");
-    if (r->content_len < 0x1000 || r->content_len > slot->size) return fail(r, 0, "The file is the wrong size.");
+    if (!slot) return fail(r, 0, W_WIFI_JONEMO_HAS_NO_SECOND_PLACE);
+    if (r->content_len < 0x1000 || r->content_len > slot->size) return fail(r, 0, W_WIFI_FILE_WRONG_SIZE);
     st.total = r->content_len; st.got = 0; st.state = UPD_RECEIVING; st.new_version[0] = 0;
     int left = r->content_len, waits = 0;
     bool first = true;
     cancelling = false;
     while (left > 0) {
-        if (cancelling) return fail(r, h, "Cancelled on Jonemo" KEPT);
+        if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_JONEMO KEPT);
         int n = httpd_req_recv(r, buf, left < (int)sizeof buf ? left : (int)sizeof buf);
-        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, "The upload stopped part way" KEPT); continue; }
+        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, W_WIFI_UPLOAD_STOPPED_PART_WAY KEPT); continue; }
         waits = 0;
-        if (n <= 0) return fail(r, h, "The upload stopped part way" KEPT);
+        if (n <= 0) return fail(r, h, W_WIFI_UPLOAD_STOPPED_PART_WAY KEPT);
         if (first) {
             /* image header (24) + first segment header (8), then the app description */
             const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + 32);
             if (n < 32 + (int)sizeof(esp_app_desc_t) || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", 32) || ((const esp_image_header_t *)buf)->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID)   /* ours, and for this chip: the other board's file would never start */
-                return fail(r, 0, "That is not a file for Jonemo.");
+                return fail(r, 0, W_WIFI_NOT_FILE_JONEMO);
             snprintf(st.new_version, sizeof st.new_version, "%.32s", d->version);
             if (version_number(st.new_version) < version_number(newer_have())) {   /* the wrong file, most likely */
                 char why[96];
-                snprintf(why, sizeof why, "That file is %s, older than this Jonemo's %s, so nothing changed.", st.new_version, newer_have());
+                snprintf(why, sizeof why, W_WIFI_FILE_VERSION_OLDER_THAN, st.new_version, newer_have());
                 return fail(r, 0, why);
             }
 #if UPDATER
             newer_dirt(true);
 #endif
-            if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) return fail(r, 0, "Could not start writing.");
+            if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_START_WRITING);
             first = false;
         }
-        if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, "Could not write the new version.");
+        if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, W_WIFI_COULD_NOT_WRITE_NEW_VERSION);
         left -= n; st.got += n;
     }
-    if (cancelling) return fail(r, h, "Cancelled on Jonemo" KEPT);
-    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, "The file failed its check" KEPT);
+    if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_JONEMO KEPT);
+    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, W_WIFI_FILE_FAILED_CHECK KEPT);
 #if UPDATER
     newer_dirt(false);
 #endif
-    if (cancelling) return fail(r, 0, "Cancelled on Jonemo" KEPT);
-    if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, "Could not switch to the new version.");
+    if (cancelling) return fail(r, 0, W_WIFI_CANCELLED_ON_JONEMO KEPT);
+    if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_SWITCH_NEW_VERSION);
     httpd_resp_sendstr(r, "ok");
     st.state = UPD_DONE;                                  /* the screen shows it and restarts the puck */
     ESP_LOGI(TAG, "new version %s written to %s", st.new_version, slot->label);
@@ -228,7 +229,7 @@ static bool unhex(const char *h, size_t n, char *out, size_t cap) {
 static void try_task(void *arg) {
     vTaskDelay(pdMS_TO_TICKS(600));                         /* the phone gets its answer first */
     const net_result j = net_join(try_name, try_pass, 25000); const bool ok = j == NET_JOINED && net_save(try_name, try_pass); memset(try_pass, 0, sizeof try_pass);
-    if (!ok) snprintf(st.msg, sizeof st.msg, "%s", j == NET_WRONG_PASSWORD ? "The password was not right." : j == NET_NO_SUCH ? "That network is not in reach." : "The network did not answer.");
+    if (!ok) snprintf(st.msg, sizeof st.msg, "%s", j == NET_WRONG_PASSWORD ? W_WIFI_PASSWORD_WAS_NOT_RIGHT : j == NET_NO_SUCH ? W_WIFI_NETWORK_NOT_REACH : W_WIFI_NETWORK_DID_NOT_ANSWER);
     if (st.state == UPD_TRYING) st.state = ok ? UPD_NET_OK : UPD_NET_BAD; vTaskDelete(NULL);
 }
 static esp_err_t net_post(httpd_req_t *r) {
@@ -236,7 +237,7 @@ static esp_err_t net_post(httpd_req_t *r) {
     while (n < (int)r->content_len && (k = httpd_req_recv(r, b + n, r->content_len - n)) > 0) n += k; b[n] = 0; const char *mid = strchr(b, '\n');
     const bool good = mid && unhex(b, mid - b, try_name, sizeof try_name) && try_name[0] && unhex(mid + 1, b + n - mid - 1, try_pass, sizeof try_pass); memset(b, 0, sizeof b);
     if (!good) { httpd_resp_set_status(r, "400 Bad Request"); return httpd_resp_sendstr(r, "no"); }
-    strlcpy(st.net, try_name, sizeof st.net); st.state = UPD_TRYING; if (xTaskCreate(try_task, "net_try", 4096, NULL, 3, NULL) != pdPASS) { st.state = UPD_NET_BAD; strlcpy(st.msg, "Jonemo is busy. Try again.", sizeof st.msg); }
+    strlcpy(st.net, try_name, sizeof st.net); st.state = UPD_TRYING; if (xTaskCreate(try_task, "net_try", 4096, NULL, 3, NULL) != pdPASS) { st.state = UPD_NET_BAD; strlcpy(st.msg, W_WIFI_JONEMO_BUSY_TRY_AGAIN, sizeof st.msg); }
     return httpd_resp_sendstr(r, "ok");
 }
 /* A phone that joins a network asks a page of its own whether there is internet. Every name leads here and every page to ours, so the phone opens it by itself */

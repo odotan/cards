@@ -6,7 +6,7 @@
      Today, 10:28     one of them: its wave, where a finger goes to a place in it, Play, Delete at one side, which asks first, and Save file at the other: a phone has no card to take out */
 window.CIRCLE_RECORDER = function (api) {
   'use strict';
-  const M = window.SHARED_MENU, SC = M.screens.recorder, T = { ...SC.words, ...SC.words_web }, ST = window.SHARED_STYLES, RS = ST.recorder, SD = ST.side, LOW = ST.bottom_arc.top, E = window.RECORDER, tr = window.WORDS.say, MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const M = window.SHARED_MENU, SC = M.screens.recorder, T = { ...SC.words, ...SC.words_web }, ST = window.SHARED_STYLES, RS = ST.recorder, SD = ST.side, LOW = ST.bottom_arc.top, E = window.RECORDER, tr = window.WORDS.say, MONTHS = M.screens.clock.rows.find(r => r.id === 'month').names;
   const px = v => v * 390 / 360, font = (w, v) => api.font(w, px(v)), two = v => String(v).padStart(2, '0'), long = s => { s = Math.floor(s); return s < 3600 ? Math.floor(s / 60) + ':' + two(s % 60) : Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); };
   const time = w => { const t = new Date(w); return t.getHours() + ':' + two(t.getMinutes()); }, day = w => { const t = new Date(w); return t.toDateString() === new Date().toDateString() ? tr(T.today) : LANG.now === 'en' ? MONTHS[t.getMonth()] + ' ' + t.getDate() : t.toLocaleDateString(LANG.local + '-u-nu-latn', { month: 'short', day: 'numeric' }); };
   const at = { saved: '', open: null, line: '', lineT: 0, room: 0, note: ['', '', ''], shown: false };   // open: the recording whose page is up; line: what is said for a moment in place of what stands there
@@ -45,7 +45,7 @@ window.CIRCLE_RECORDER = function (api) {
   }
   function digits(g, t, cx, y, v) { g.font = font('500', v); const w = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)) * 1.02, c = g.measureText(':').width * 1.35, all = [...t].reduce((s, q) => s + (q === ':' ? c : w), 0); let X = cx - all / 2; for (const q of t) { const u = q === ':' ? c : w; put(g, q, X + u / 2, y, g.font); X += u; } }   // every number in a place of its own, so that nothing shivers
   function paintLive(g, cx, cy, R) {
-    const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? tr(T.nearly) + ': ' + (left >= 60 ? LANG('{n} min left', { n: Math.floor(left / 60) }) : LANG('{n} s left', { n: left })) : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
+    const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? tr(T.nearly) + ': ' + (left >= 60 ? LANG(TEXT.recorder.n_min_left, { n: Math.floor(left / 60) }) : LANG(TEXT.recorder.n_s_left, { n: left })) : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
     const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(tr(T.recording)).width;
     g.globalAlpha = a0 * (api.calm() ? 1 : .35 + .65 * (.5 + .5 * Math.cos(performance.now() / 1000 / RS.beat_s * 2 * Math.PI))); g.fillStyle = ink; g.beginPath(); g.arc(X - w / 2 - px(18) * api.k(), Y, px(8) * api.k(), 0, Math.PI * 2); g.fill(); g.globalAlpha = a0;
     digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); follow(at.string || (at.string = quiet()), E.string(), E.pieces()); }
@@ -55,7 +55,7 @@ window.CIRCLE_RECORDER = function (api) {
   // ---------- Recordings: a page of them is a screen of its own, so that Back from the older ones comes to the newer ones ----------
   const pageId = p => p ? 'recordings_' + p : 'recordings', pageLook = p => () => api.look(p & 1 ? 'Lavender' : 'Glacier', true), some = p => E.list().slice(p * RS.a_page, (p + 1) * RS.a_page), sure = p => { const id = pageId(p); if (!S[id]) { S[id] = listed(p); M.bottom_arc.pages[id] = M.bottom_arc.pages.recordings; } api.add(S); return id; };
   const listed = p => () => {
-    const L = some(p); if (!L.length) return { zoom: 1.35, title: tr(T.empty).toUpperCase(), sub: tr(T.empty_say), mood: 'good', balls: [], live: E.version };
+    const L = some(p); if (!L.length) return { zoom: 1.35, title: tr(T.empty), sub: tr(T.empty_say), mood: 'good', balls: [], live: E.version };
     const balls = [], names = new Set(); if (E.list().length > (p + 1) * RS.a_page) balls.push({ label: T.older, edge: .8, r: 40, look: pageLook(p + 1), go: sure(p + 1) });
     for (const r of L) {
       let label = time(r.when); while (names.has(label)) label += '\u200b'; names.add(label);   // two of the same minute: the same to read, and still two
@@ -96,7 +96,7 @@ window.CIRCLE_RECORDER = function (api) {
         balls: [api.act(word(), E.playing() ? 'pause' : 'play', A0.record[0], toggle, { rf: RS.play_sign }), side(T.delete, false, () => api.look(red(r), true), { go: 'rec_sure' }), api.act(T.save_file, 'save', A0.record[1], save)] };
     },
     rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', 14)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
-    rec_note: () => ({ zoom: 1.35, title: tr(at.note[1]).toUpperCase(), sub: tr(at.note[2]), mood: at.note[0], balls: [] }),
+    rec_note: () => ({ zoom: 1.35, title: tr(at.note[1]), sub: tr(at.note[2]), mood: at.note[0], balls: [] }),
   };
   return { screens: S, load: () => { E.load(); }, busy: () => E.on() || E.playing(), count: () => E.list().length, wipe: () => E.wipe(), at,
     too: () => { const n = E.list().length; return n ? ' ' + (n === 1 ? tr(T.too_one) : tr(T.too).replace('N', n)) : ''; } };

@@ -72,7 +72,7 @@ window.CIRCLE_SWAP = api => {
   }
 
   // ---------- the trays, and the one that is open ----------
-  const trays = [M.make(1, 3, [['You'], ['Dad', 'Mom'], ['Maya']], [[0, 3], [2, 7], [1, 4]]), M.make(2, 2, [['You'], ['Dad']], [[2, 6], [1, 5]])]; let w = trays[0], open = 0, lastA = 3;
+  const trays = [M.make(1, 3, [[TEXT.tray.you], [TEXT.tray.dad, TEXT.tray.mom], ['Maya']], [[0, 3], [2, 7], [1, 4]]), M.make(2, 2, [[TEXT.tray.you], [TEXT.tray.dad]], [[2, 6], [1, 5]])]; let w = trays[0], open = 0, lastA = 3;
   /* What goes on. '': people and coins are being put in place. 'ask': shall it spin? 'spin': it turns. 'done': who got what stands there until somebody says Done. Only in '' can anything be changed */
   let mode = '', asked = null, spin = null, home = null, result = null, held = null, hold = 0, hover = -1, press = 0, turning = false, demo = null;
   const RING = W.r - W.ring, INNER = RING - W.tray, PEOPLE = W.r - W.ring / 2, COINS = RING - W.tray / 2, step1 = () => TAU / w.nf, say = m => { mode = m; api.later(() => api.sync()); };
@@ -148,7 +148,7 @@ window.CIRCLE_SWAP = api => {
     button(paper, ink); if (!mode && !demo) { const [x, y] = W.help; round(x, y, W.help_r, ink); word('?', x, y + .004, W.help_r * 1.25, paper); }
   }
   function button(paper, ink) {   // the middle: what a tap on it does, or what goes on. In 'ask' it is the question, and the answers are the circles at the sides
-    const r = W.hub_r * (1 - .05 * press), n = clicks(w), much = n ? WORDS.many(n, '{n} click', '{n} clicks') : T.any_clicks, [say1, note] = mode === 'ask' ? [T.ask, much] : mode === 'spin' ? ['', ''] : mode === 'done' ? [T.done, ''] : [T.spin, T.spin_note], flat = mode === 'ask' || mode === 'spin', col = flat ? paper : press > .5 ? mix(ink, paper, .4) : ink, pen = flat ? ink : paper;
+    const r = W.hub_r * (1 - .05 * press), n = clicks(w), much = n ? WORDS.many(n, TEXT.tray.n_click, TEXT.tray.n_clicks) : T.any_clicks, [say1, note] = mode === 'ask' ? [T.ask, much] : mode === 'spin' ? ['', ''] : mode === 'done' ? [T.done, ''] : [T.spin, T.spin_note], flat = mode === 'ask' || mode === 'spin', col = flat ? paper : press > .5 ? mix(ink, paper, .4) : ink, pen = flat ? ink : paper;
     round(0, 0, r, col); if (say1) fit(say1, 0, note ? -r * .14 : 0, r * .56, r * 1.5, pen); if (note) fit(note, 0, r * .36, r * .33, r * 1.4, pen);
   }
   const draw = f => (x, cx, cy, R) => { g = x; S = R; g.translate(cx, cy); g.textAlign = 'center'; g.textBaseline = 'middle'; f(); };
@@ -235,7 +235,7 @@ window.CIRCLE_SWAP = api => {
   const clicksDial = dial(1, { n: () => w.n, at: () => clicks(w), item: i => ({ text: i ? String(i) : tr(T.any) }), turned: i => { w.clicks = i; } }, () => words(clicks(w), T.click, T.clicks));
 
   // ---------- the screens ----------
-  const base = () => { const [p, i] = api.theme(); return [i, p]; }, line = l => l.length < 5 ? window.WORDS.list(l.map(tr)) : LANG('{n} people', { n: l.length });
+  const base = () => { const [p, i] = api.theme(); return [i, p]; }, line = l => l.length < 5 ? window.WORDS.list(l.map(tr)) : LANG(TEXT.tray.n_people, { n: l.length });
   const thing = () => w.things[open], middle = (y, t, px, a = 1) => (x, cx, cy, R) => { x.save(); x.globalAlpha *= a; x.fillStyle = api.theme()[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 ' + px * R + 'px ' + family; x.fillText(tr(t()), cx, cy + y * R); x.restore(); };
   const pics = {}, picOf = id => pics[id] || (pics[id] = (x, W1, H1, pen) => api.logo(x, id, W1 / 2, H1 / 2, H1 * .96, pen));   // a coin's logo on the carousel, as beside an open coin's address
   // Coin and amount go round and round, with a line where they start again and a stronger stop there; None is the first of the coins
@@ -245,13 +245,13 @@ window.CIRCLE_SWAP = api => {
   const fresh = () => { let id = 1; while (trays.some(q => q.id === id)) id++; const q = M.make(id, 3); trays.push(q); trays.sort((a, b) => a.id - b.id); to(q); }, still = () => !spin && !result && !held && !home && !mode && Math.abs(w.nf - w.n) < .01;
   const screens = {
     // One dragged up into the circle above, or thrown at it, is deleted, as a coin is from Addresses
-    swaps: () => ({ map: true, title: api.title('swap'), sub: tr(T.samples), hole: { up: true, word: T.delete_tray, take: id => { const i = trays.findIndex(q => 'Tray ' + q.id === id); if (i >= 0) { if (w === trays[i]) reset(); trays.splice(i, 1); } } }, balls: trays.map(q => { const n = seated(q).length, label = 'Tray ' + q.id; return { label, name: LANG('Tray {n}', { n: q.id }), coin: label, alike: true, note: WORDS.many(n, '{slots} slots, {n} person', '{slots} slots, {n} people').replace('{slots}', q.n), r: 62, pair: base(), go: 'swap', pre: () => to(q) }; })
+    swaps: () => ({ map: true, title: api.title('swap'), sub: tr(T.samples), hole: { up: true, word: T.delete_tray, take: id => { const i = trays.findIndex(q => 'Tray ' + q.id === id); if (i >= 0) { if (w === trays[i]) reset(); trays.splice(i, 1); } } }, balls: trays.map(q => { const n = seated(q).length, label = 'Tray ' + q.id; return { label, name: LANG(TEXT.tray.tray_n, { n: q.id }), coin: label, alike: true, note: WORDS.many(n, TEXT.tray.slots_slots_n_person, TEXT.tray.slots_slots_n_people).replace('{slots}', q.n), r: 62, pair: base(), go: 'swap', pre: () => to(q) }; })
       .concat([trays.length < W.wheels ? { label: T.new_wheel, above: true, r: 0, pair: base(), go: 'swap', pre: fresh } : { label: T.full, above: true, r: 0, pair: base(), act() {} }]) }),
     swap: () => ({ map: true, title: '', no_eyes: true, paint: draw(paint), over: draw(() => { if (held) person(held.x, held.y, held.r, BODY.get(held.p).tint[1], BODY.get(held.p).tint[0], held.p.name); if (demo) showHelp(); }), grab: (a, c) => { const { cx, cy, R } = api.circle(); return grab(a, c, cx, cy, R); }, tick: step, leave: reset,
       hole: { up: true, word: T.remove, held: () => !!held, take() {} }, balls: mode === 'ask' ? [{ label: T.no, edge: 1, side: 'left', pair: base(), act: () => { if (mode === 'ask') { asked = null; say(''); } } }, { label: T.yes, edge: 1, side: 'right', pair: base(), act: () => { if (mode === 'ask') go(); } }] : mode ? [] : [
         { label: seated(w).length ? T.people : T.add_people, above: true, r: 0, go: 'swap_people', pair: base() }, { label: T.slots, edge: 1, side: 'left', pair: base(), dial: slotsDial, act: () => slotsDial.car.turn(1) }, { label: T.clicks, edge: 1, side: 'right', pair: base(), dial: clicksDial, act: () => clicksDial.car.turn(1) }] }),
     swap_people: () => { const l = waiting(w).slice(0, W.waiting); return { map: true, title: '', hole: { up: false, word: T.add_people, take: name => { M.seat(w, w.people.find(p => p.name === name), M.emptiest(w)); api.later(() => api.sync()); } }, paint: middle(l.length ? ST.coins.line_y : 0, () => l.length ? T.tap : T.all_on, ST.coins.line_px), balls: l.map(p => ({ label: p.name, coin: p.name, r: 40, pair: base(), act: b => api.coinOut(b) })) }; },
-    swap_slot: () => { const l = inSlot(w, open).map(p => p.name); return { zoom: 1.3, title: tr(T.put_in), sub: !l.length ? tr(T.empty) : l.length === 1 ? LANG('{name} gets all that lands here', { name: tr(l[0]) }) : LANG('{names} split what lands here', { names: line(l) }), wheels: [coinRow, amountRow], balls: [] }; },
+    swap_slot: () => { const l = inSlot(w, open).map(p => p.name); return { zoom: 1.3, title: tr(T.put_in), sub: !l.length ? tr(T.empty) : l.length === 1 ? LANG(TEXT.tray.name_gets_all_lands_here, { name: tr(l[0]) }) : LANG(TEXT.tray.names_split_what_lands_here, { names: line(l) }), wheels: [coinRow, amountRow], balls: [] }; },
   };
   return { screens, probe: { get w() { return w; }, wheels: trays, spots, get mode() { return mode; }, get spin() { return spin; }, get result() { return result; }, get held() { return held; }, get demo() { return demo; }, get quiet() { return quiet; }, BODY, still, help: v => { demo = v ? { i: v - 1, t: .1 } : null; } } };
 };

@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include "line_in.h"
+#include "words_data.h"
 #include "line_data.h"
 
 line_val line_pick(line_val l) { const real r = (real)(line_random(0) >> 8) / 16777216; const int n = vm_len(l), i = (int)FLOOR(r * (real)n); return vm_at(l, i < n ? i : n - 1); }
@@ -20,7 +21,7 @@ static void capital(char *s) { if (*s == '\'' || *s == '"') s++; if (*s >= 'a' &
 #define ROW 400                                             /* a couplet while its names go in */
 static bool put_text(char *o, const char *s) { const size_t n = strlen(o), m = strlen(s); if (n + m >= ROW) { line_break("couplet"); return false; } memcpy(o + n, s, m + 1); return true; }
 static bool fill(char *o, const char *s) {                  /* {x}: the name; {a x}: with a or an; a capital in the brackets gives a capital */
-    static const char *const weather[] = { "sun", "It's sunny", "rain", "It's raining", "snow", "It's snowing", "moon", "It's night-time", "stars", "It's starry", "cloud", "It's cloudy", "wind", "It's windy", "rainbow", "It's lovely" };
+    static const char *const weather[] = { "sun", W_LINE_ITS_SUNNY, "rain", W_LINE_ITS_RAINING, "snow", W_LINE_ITS_SNOWING, "moon", W_LINE_ITS_NIGHT_TIME, "stars", W_LINE_ITS_STARRY, "cloud", W_LINE_ITS_CLOUDY, "wind", W_LINE_ITS_WINDY, "rainbow", W_LINE_ITS_LOVELY };
     *o = 0; while (*s) {
         if (*s != '{') { char c[2] = { *s++, 0 }; if (!put_text(o, c)) return false; continue; }
         const bool an = (s[1] == 'a' || s[1] == 'A') && s[2] == ' ', big = s[1] == 'A' && an; const char *k = s + (an ? 3 : 1), *e = strchr(k, '}'); if (!e) return false; const int n = (int)(e - k); s = e + 1;

@@ -10,7 +10,7 @@ window.CIRCLE_PAGES = function (api) {
   const has = i => i >= 0 && i < at.list.length, page = () => at.list[at.i] || {};
 
   function turned(deg, R) { const W = api.carousel, a = deg * Math.PI / 180, z = W.size(a); return { off: T.turn * R * Math.sin(a), across: z * Math.max(0, Math.cos(a)), along: z, a, z }; }   // a page turned deg from the front: the carousel's own rule
-  function say() { const p = page(); api.said(LANG('{n} of {all}', { n: at.i + 1, all: at.list.length }) + '. ' + [p.h, p.p, p.code, ...(p.lines || []), p.vector && p.vector.res].filter(Boolean).join('. ')); }
+  function say() { const p = page(); api.said(LANG(TEXT.pages.n_of_all, { n: at.i + 1, all: at.list.length }) + '. ' + [p.h, p.p, p.code, ...(p.lines || []), p.vector && p.vector.res].filter(Boolean).join('. ')); }
   function step() {
     const g = at.go; if (!g) return; const t = Math.min(1, (performance.now() - g.t) / SETTLE), e = 1 - Math.pow(1 - t, 3); at.dx = g.from + (g.to - g.from) * e;
     if (t >= 1) land();
@@ -69,9 +69,9 @@ window.CIRCLE_PAGES = function (api) {
   for (const id of ['phrase_or_seed', 'why_safe', 'verify', 'offline']) S[id] = () => {
     if (at.id !== id) { at.id = id; at.i = 0; at.dx = 0; at.go = null; at.list = UI().pages()[id]; laid.clear(); if (id === 'verify') UI().checkVectors(); setTimeout(say, 500); }
     const p = page(), balls = [];
-    if (p.code) balls.push(api.act('Copy', 'copy', at0.page, async () => { await UI().copyText(p.code); api.said(LANG('Copied')); api.tick('Copy', api.sign('check')); }));
-    if (id === 'offline') balls.push(api.act('Download from GitHub', 'save', at0.page, () => UI().download()));
-    return { zoom: 1.7, full: true, title: api.menuLabel(id).toUpperCase(), paint, grab, balls, live: () => at.i, leave: () => { at.id = ''; } };
+    if (p.code) balls.push(api.act(TEXT.common.copy, 'copy', at0.page, async () => { await UI().copyText(p.code); api.said(LANG(TEXT.common.copied)); api.tick(TEXT.common.copy, api.sign('check')); }));
+    if (id === 'offline') balls.push(api.act(TEXT.pages.download_from_github, 'save', at0.page, () => UI().download()));
+    return { zoom: 1.7, full: true, title: api.menuLabel(id), paint, grab, balls, live: () => at.i, leave: () => { at.id = ''; } };
   };
   return { screens: S, at };
 };

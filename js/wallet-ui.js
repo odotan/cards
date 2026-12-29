@@ -45,7 +45,7 @@
       };
       if (window.ZXingWASM) return go();
       const sc = document.createElement('script'); sc.src = 'external/zxing-wasm-3.1.9/zxing-reader.js';
-      sc.onload = go; sc.onerror = () => fail(new Error('The QR reader could not load.')); document.head.append(sc);
+      sc.onload = go; sc.onerror = () => fail(new Error(TEXT.panel.qr_reader_could_not_load)); document.head.append(sc);
     });
     zxing.catch(() => { zxing = null; });
     return zxing;
@@ -209,7 +209,7 @@
     /* v1.0.272: the lenses look like the iPhone Camera app's: small round buttons at the bottom with 0.5 and 1, the one
        in use larger with an x (1x). A switch button at the bottom right turns to the front camera and back. */
     const pick = el('div', 'w_cams'); pick.hidden = true;
-    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', LANG('Front camera'));
+    const flip = el('button', 'w_flip'); flip.type = 'button'; flip.hidden = true; flip.setAttribute('aria-label', LANG(TEXT.panel.front_camera));
     flip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
       + '<path d="M8.5 7.5l1.2-2h4.6l1.2 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/>'
       + '<path d="M9 12.2a3 3 0 0 1 5.4-1.4M15 13.8a3 3 0 0 1-5.4 1.4"/><path d="M14.6 9.6v1.4h-1.4M9.4 16.4V15h1.4"/></svg>';
@@ -318,12 +318,12 @@
     }
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       open(null).then(() => { if (!stopped) { tick(); listCameras().catch(() => {}); } })
-        .catch(() => { cam.hidden = true; msg.textContent = 'The camera is not available here. Allow the camera for this page.'; });
-    } else { cam.hidden = true; msg.textContent = 'This browser can\u2019t use the camera here.'; }
+        .catch(() => { cam.hidden = true; msg.textContent = TEXT.panel.camera_not_available_here; });
+    } else { cam.hidden = true; msg.textContent = TEXT.panel.browser_cant_use_camera_here; }
     return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
   }
 
-  const { fault, why, list } = window.WORDS, netError = e => W().isOffline(e) ? LANG('Can\u2019t reach the network. This device is offline, or something here blocks this page from the network.') : why(e);
+  const { fault, why, list } = window.WORDS, netError = e => W().isOffline(e) ? LANG(TEXT.panel.cant_reach_network_device) : why(e);
 
   // Makes the payment, unsigned, from this one address; the change comes back to it. 
   async function buildPayment(info, target, amt, speed) {
@@ -334,7 +334,7 @@
       return W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
     }
     const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
-    if (!list.length) throw fault('This address has no {coin} to send yet.', { coin: coin.unit });
+    if (!list.length) throw fault(TEXT.panel.address_has_no_coin_send_yet, { coin: coin.unit });
     const coins = list.map(u => ({ ...u, chain: 0, index: info.index }));
     return W().buildUtxoPayment(coin.id, view, { coins, to: target, amount: amt, feeRate: rates[speed], changeIndex: info.index, changeChain: 0 });   // change comes back to this same card
   }
@@ -374,20 +374,20 @@
   // What the payment does, read from the payment itself (not from what the form asked for).
   function summaryRows(r) {
     const rows = [];
-    r.sends.forEach((s, i) => { rows.push(['Pay', fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? LANG('To ({n})', { n: i + 1 }) : 'To', s.address, true]); });
-    if (r.change > 0n) rows.push(['Back to this address', fmt(r.coin, r.change)]);
-    rows.push([r.feeIsMax ? 'Network fee, at most' : 'Network fee', fmt(r.coin, r.fee)]);
-    rows.push(['Total leaving', fmt(r.coin, r.total)]);
+    r.sends.forEach((s, i) => { rows.push([TEXT.panel.pay, fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? LANG(TEXT.panel.to_n, { n: i + 1 }) : TEXT.common.to, s.address, true]); });
+    if (r.change > 0n) rows.push([TEXT.panel.back_address, fmt(r.coin, r.change)]);
+    rows.push([r.feeIsMax ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(r.coin, r.fee)]);
+    rows.push([TEXT.panel.total_leaving, fmt(r.coin, r.total)]);
     return rows;
   }
 
   // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
   function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
-    let s; try { s = W().readSigned(text); } catch (e) { throw /^(This|Unknown)/.test(e.message) ? e : new Error('That isn\u2019t a whole signed payment. Scan it again.'); }
-    if (s.id !== id) throw fault('This signed payment is for {coin}, not {other}.', { coin: W().COINS[s.id].name, other: W().COINS[id].name });
+    let s; try { s = W().readSigned(text); } catch (e) { throw /^(This|Unknown)/.test(e.message) ? e : new Error(TEXT.panel.isnt_whole_signed_payment_scan); }
+    if (s.id !== id) throw fault(TEXT.panel.signed_payment_coin_not_other, { coin: W().COINS[s.id].name, other: W().COINS[id].name });
     W().checkSigned(built.text, text); return s;
   }
-  const unsignedRows = (coin, built, target) => [['Pay', fmt(coin, built.amount)], ['To', target, true], [coin.kind === 'account' ? 'Network fee, at most' : 'Network fee', fmt(coin, built.fee)]].concat(built.change ? [['Back to this address', fmt(coin, built.change)]] : []);
+  const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, fmt(coin, built.amount)], [TEXT.common.to, target, true], [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(coin, built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
 
   /* ---------- the balance on each card (v1.0.274) ----------
      Nothing shows until the balance has been seen once. While online it is checked when the card appears and every
@@ -437,11 +437,11 @@
   /* ---------- Verify it yourself ----------
      Two test vectors the page works out live, so anyone can compare them with other tools. */
   const VECTORS = [
-    { what: 'A phrase', input: 'Correct horse battery staple', words: 'unfold old fever jump sword pass quit tooth few sort purity green',
+    { what: TEXT.panel.a_phrase, input: 'Correct horse battery staple', words: 'unfold old fever jump sword pass quit tooth few sort purity green',
       btc: 'bc1qm9a459rznlsny4hrvgc50cdf7xss3ad35pt58r', eth: '0x239407Fd44FF059D7613F12424963281d4ac9E8d' },
-    { what: 'The standard BIP39 test mnemonic', words: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+    { what: TEXT.panel.standard_bip39_test_mnemonic, words: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
       btc: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', eth: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94' },
-    { what: 'Apparent and actual wallets (24 words)', input: 'Hidden wallet test 5', order: '1 2 3 4 24 23 22 21 5 6 7 8 20 19 18 17 9 10 11 12 16 15 14 13',
+    { what: TEXT.panel.apparent_actual_wallets_24, input: 'Hidden wallet test 5', order: '1 2 3 4 24 23 22 21 5 6 7 8 20 19 18 17 9 10 11 12 16 15 14 13',
       words: 'abstract ivory step lounge rib also another release sauce fall fluid impose buffalo history code smoke lift process can edge solid aerobic soft dynamic',
       hiddenWords: 'abstract ivory step lounge dynamic soft aerobic solid rib also another release edge can process lift sauce fall fluid impose smoke code history buffalo',
       btc: 'bc1qctrfrp5lpx02yp05mdkgnw9pf75uyrhrw29r3w', hbtc: 'bc1qp3sm7ttpksfvyvk0p90yhhext6z9uzv3tjpp7z' },
@@ -459,33 +459,33 @@
   }
   // What Verify it says: { h: a heading, p: a paragraph, code: something to run or read, vector: a check the page runs itself }
   const VERIFY = [
-    { h: '1. Same answers as other tools', p: 'Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:' },
+    { h: TEXT.panel.n_1_same_answers_as_other_tools, p: TEXT.panel.type_these_into_page_or_into },
     ...VECTORS.map(vector => ({ vector })),
-    { title: 'The phrase step in Python', p: 'To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):' },
+    { title: TEXT.panel.phrase_step_python, p: TEXT.panel.check_phrase_step_without_page },
     { code: "import hashlib, unicodedata\nfrom mnemonic import Mnemonic\nphrase = 'Correct horse battery staple'\np = ' '.join(unicodedata.normalize('NFKD', phrase).lower().split())\nkey = hashlib.pbkdf2_hmac('sha256', p.encode(), b'hiu-phrase-v1', 200000, 32)\nprint(Mnemonic('english').to_mnemonic(key[:16]))" },
-    { title: 'The addresses', p: 'For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet.' },
-    { h: '2. Honest randomness', p: 'New phrases come only from your browser\u2019s own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:' },
+    { title: TEXT.panel.the_addresses, p: TEXT.panel.addresses_paste_12_words_into },
+    { h: TEXT.panel.n_2_honest_randomness, p: TEXT.panel.new_phrases_come_only_from },
     { code: 'do { crypto.getRandomValues(buf); } while (buf[0] >= limit);\nreturn buf[0] % n;' },
-    { h: '3. Your keys stay on this page', p: 'The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, insight.dash.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.' },
-    { h: '4. Check that the files are the published ones', p: 'Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:' },
+    { h: TEXT.panel.n_3_keys_stay_page, p: TEXT.panel.page_goes_online_only_look_up },
+    { h: TEXT.panel.n_4_check_files_are_published, p: TEXT.panel.every_release_lists_sha_256 },
     { code: 'sha256sum -c RELEASE.sha256\npython3 -m http.server 8000' },
-    { title: 'Then run your own copy', p: 'Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won\u2019t run the page straight from a file, so the second line serves the folder on your own computer only.)' },
+    { title: TEXT.panel.then_run_own_copy, p: TEXT.panel.every_line_should_say_ok_then },
   ];
-  const vectorLines = v => [...(v.input ? [LANG('Phrase') + ': ' + v.input] : []), ...(v.order
-    ? [LANG('Apparent, 24 words as written') + ': ' + v.words, LANG('Apparent Bitcoin') + ' m/84\'/0\'/0\'/0/0: ' + v.btc, LANG('Order') + ': ' + v.order, LANG('Actual, the same words in that order') + ': ' + v.hiddenWords, LANG('Actual Bitcoin') + ' m/84\'/0\'/0\'/0/0: ' + v.hbtc]
-    : [LANG('12 words') + ': ' + v.words, 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth])];
+  const vectorLines = v => [...(v.input ? [LANG(TEXT.panel.phrase) + ': ' + v.input] : []), ...(v.order
+    ? [LANG(TEXT.panel.apparent_24_words_as_written) + ': ' + v.words, LANG(TEXT.panel.apparent_bitcoin) + ' m/84\'/0\'/0\'/0/0: ' + v.btc, LANG(TEXT.panel.order) + ': ' + v.order, LANG(TEXT.panel.actual_same_words_order) + ': ' + v.hiddenWords, LANG(TEXT.panel.actual_bitcoin) + ' m/84\'/0\'/0\'/0/0: ' + v.hbtc]
+    : [LANG(TEXT.panel.n_12_words) + ': ' + v.words, 'Bitcoin m/84\'/0\'/0\'/0/0: ' + v.btc, 'Ethereum m/44\'/60\'/0\'/0/0: ' + v.eth])];
   let ran = false;
   async function checkVectors() {   // each vector's result goes to v.res, and v.bad when it differs
     if (ran || !window.HIU || !window.APP_COIN_ADDRESS) return; ran = true; const show = () => { for (const v of VECTORS) if (v.out) { v.out.textContent = v.res || ''; v.out.classList.toggle('w_bad', !!v.bad); } };
     for (const v of VECTORS) {
-      v.res = LANG('checking\u2026'); show();
+      v.res = LANG(TEXT.panel.checking); show();
       try {
         const words = v.input ? await phraseWords(v.input, v.order ? 32 : 16) : v.words;
         let ok;
         if (v.order) { const hw = rearrange(words, v.order.split(' ').map(Number)); ok = words === v.words && hw === v.hiddenWords && HIU.validateMnemonic(hw, HIU.wordlist) && cardAddress('btc', words) === v.btc && cardAddress('btc', hw) === v.hbtc; }
         else ok = words === v.words && cardAddress('btc', words) === v.btc && cardAddress('eth', words) === v.eth;
-        v.res = LANG(ok ? '\u2713 This page gets the same words and addresses.' : '\u2717 This page gets something different. Don\u2019t use it.'); v.bad = !ok;
-      } catch (e) { v.res = LANG('Couldn\u2019t check: {why}', { why: why(e) }); }
+        v.res = LANG(ok ? TEXT.panel.page_gets_same_words_addresses : TEXT.panel.page_gets_something_different); v.bad = !ok;
+      } catch (e) { v.res = LANG(TEXT.panel.couldnt_check_why, { why: why(e) }); }
       show();
     }
   }
@@ -520,14 +520,14 @@
   }
   function parseOrder(text, n) {   // what is wrong with it is said by its numbers: which are there twice, which are missing
     const given = numbersIn(text), o = given.map(Number), bad = given.filter((q, i) => !Number.isInteger(o[i])), out = o.filter(q => Number.isInteger(q) && (q < 1 || q > n));
-    if (bad.length) throw fault('Only numbers go here, and \u201C{typed}\u201D isn\u2019t one.', { typed: bad[0].slice(0, 12) });
-    if (out.length) throw fault('There is no {number}: the numbers go from 1 to {n}.', { number: out[0], n });
-    const twice = [...new Set(o.filter((q, i) => o.indexOf(q) !== i))], gone = Array.from({ length: n }, (q, i) => i + 1).filter(q => !o.includes(q)), some = (a, L) => a.length > 6 ? L('{words} and {n} more', { words: a.slice(0, 5).join(', '), n: a.length - 5 }) : list(a, L);
+    if (bad.length) throw fault(TEXT.panel.only_numbers_go_here_typed, { typed: bad[0].slice(0, 12) });
+    if (out.length) throw fault(TEXT.panel.there_no_number_numbers_go, { number: out[0], n });
+    const twice = [...new Set(o.filter((q, i) => o.indexOf(q) !== i))], gone = Array.from({ length: n }, (q, i) => i + 1).filter(q => !o.includes(q)), some = (a, L) => a.length > 6 ? L(TEXT.common.words_n_more, { words: a.slice(0, 5).join(', '), n: a.length - 5 }) : list(a, L);
     if (twice.length || gone.length) throw fault(L => {   // L: in which language
-      const t = [twice.length ? L(twice.length > 1 ? '{numbers} are there twice' : '{numbers} is there twice', { numbers: some(twice, L) }) : '', gone.length ? L(gone.length > 1 ? '{numbers} are missing' : '{numbers} is missing', { numbers: some(gone, L) }) : ''].filter(Boolean);
-      return L(t.length > 1 ? '{one}, and {other}. Each number from 1 to {n} goes in once.' : '{one}. Each number from 1 to {n} goes in once.', { one: t[0], other: t[1], n });
+      const t = [twice.length ? L(twice.length > 1 ? TEXT.panel.numbers_are_there_twice : TEXT.panel.numbers_there_twice, { numbers: some(twice, L) }) : '', gone.length ? L(gone.length > 1 ? TEXT.panel.numbers_are_missing : TEXT.panel.numbers_is_missing, { numbers: some(gone, L) }) : ''].filter(Boolean);
+      return L(t.length > 1 ? TEXT.panel.one_other_each_number_from_1_n : TEXT.panel.one_each_number_from_1_n_goes, { one: t[0], other: t[1], n });
     });
-    if (o.every((x, i) => x === i + 1)) throw new Error('This order is the words as written, so the actual wallet would be the apparent one. Pick another order.');
+    if (o.every((x, i) => x === i + 1)) throw new Error(TEXT.panel.order_words_as_written_actual);
     return o;
   }
   const rearrange = (words, order) => { const w = words.trim().split(/\s+/); return order.map(k => w[k - 1]).join(' '); };
@@ -544,11 +544,11 @@
   }
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
-    about: () => LANG('One story, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the story sees only the apparent wallet. To keep this secure, a hidden wallet always has {n} words.', { n: MADE }),
+    about: () => LANG(TEXT.panel.one_story_two_wallets_words_as, { n: MADE }),
     MADE, tabbed, tidy: tidyOrder, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
     start: () => hidden.order ? hidden.order.join(' ') : HIDDEN.random(),   // what Your order opens with: the order in use, or a new one
     // a phrase of fewer words is open, or is what the page is set to make: said before a new one is made
-    note: () => HIDDEN.has() ? 'This makes a new wallet in place of the open one, so make sure that one is written down.' : '',
+    note: () => HIDDEN.has() ? TEXT.panel.makes_new_wallet_place_open : '',
     order: () => hidden.order ? hidden.order.slice() : null, on: () => hidden.valid, showing: () => hidden.show,
     has: () => !!($('a_txt') && $('a_txt').value.trim() && hidden.apparent && OPENS.includes(hidden.apparent.split(' ').length)),   // a phrase is open
     show(k) { if (hidden.show !== k) { hidden.show = k; hidden.cacheKey = ''; window.RECOLOR = true; } },
@@ -560,17 +560,17 @@
     async open(phrase, text) {
       const given = numbersIn(text).length, n = OPENS.includes(given) ? given : OPENS.find(q => q >= given) || MADE, o = parseOrder(text, n);
       const own = String(phrase).normalize('NFKD').toLowerCase().trim().split(/\s+/), typed = OPENS.includes(own.length) && own.every(q => HIU.wordlist.includes(q));
-      if (typed && own.length !== n) throw fault('There are {words} words and {n} numbers. Each word needs its number.', { words: own.length, n });
+      if (typed && own.length !== n) throw fault(TEXT.panel.there_are_words_words_n, { words: own.length, n });
       const words = typed ? own.join(' ') : await window.APP_PHRASE_WORDS(phrase, n);
-      if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error('This story and this order don\u2019t belong together. Check the spelling of the story first, then each number.');
+      if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error(TEXT.panel.story_order_dont_belong);
       hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; hidden.last = ''; $('count').value = String(n); window.RECOLOR = true;
     },
     // the phrase that is open, in this order, whatever its length: throws what is wrong with it
     use(text) {
       const n = hidden.apparent.split(' ').length, given = String(text).trim().split(/[\s,]+/).filter(Boolean).length;
-      if (n < MADE && given === MADE) throw fault('Your phrase has {n} words, and a new hidden wallet always has {all}. To open one you already have, type its {n} numbers here.', { n, all: MADE });
+      if (n < MADE && given === MADE) throw fault(TEXT.panel.phrase_has_n_words_new_hidden, { n, all: MADE });
       const o = parseOrder(text, n);
-      if (!fits(hidden.apparent, o)) throw fault(n < MADE ? 'The words of this phrase don\u2019t make a valid mnemonic in this order. Check the order on your paper.' : 'The words of this phrase don\u2019t make a valid mnemonic in this order. About one phrase in {n} fits; change a word, or tap Generate a hidden wallet.', { n: HIDDEN.average });
+      if (!fits(hidden.apparent, o)) throw fault(n < MADE ? TEXT.panel.words_phrase_dont_make_valid : TEXT.panel.words_phrase_dont_make_valid_2, { n: HIDDEN.average });
       hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
     },
     check: text => parseOrder(text, MADE),   // the order for a new one
@@ -583,7 +583,7 @@
         tell(tries, Math.round((Date.now() - t0) / 1000)); if (stopped()) return false;
         if (words && fits(words, o)) { hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n); window.APP_SHOW_GENERATED(g); return true; }
       }
-      throw fault('No story fitted after {n} tries. Try again, or try another order.', { n: avg * 16 });
+      throw fault(TEXT.panel.no_story_fitted_after_n_tries, { n: avg * 16 });
     },
   };
   const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase
@@ -602,8 +602,8 @@
       try {
         const fr = await window.PUCK_SOUND.typeFrame(before, piece, seq++ & 0xFFFF, k, session);
         const secs = await window.PUCK_SOUND.playFrame(fr, ctx);
-        tell(LANG(k ? 'Sent \u201c{text}\u201d in {n} bytes, {s} s, encrypted with Jonemo\u2019s key.' : 'Sent \u201c{text}\u201d in {n} bytes, {s} s, not encrypted.', { text: piece, n: fr.length, s: secs.toFixed(1) }) + (queue.length ? ' ' + LANG('More waiting\u2026') : ''));
-      } catch (e) { tell(e.needsTap ? LANG('Tap Type live again to let the sound out.') : LANG('Can\u2019t play sound here: {why}', { why: why(e) })); }
+        tell(LANG(k ? TEXT.panel.sent_text_n_bytes_s_s : TEXT.panel.sent_text_n_bytes_s_s_not, { text: piece, n: fr.length, s: secs.toFixed(1) }) + (queue.length ? ' ' + LANG(TEXT.panel.more_waiting) : ''));
+      } catch (e) { tell(e.needsTap ? LANG(TEXT.panel.tap_type_live_again_let_sound) : LANG(TEXT.common.cant_play_sound_here_why, { why: why(e) })); }
       playing = false; pump();
     };
     const sendNew = () => {
@@ -620,22 +620,22 @@
         if (live) { stop(); return false; }
         live = true; close(); ctx = window.PUCK_SOUND.unlock();   // inside this tap, so the phone lets the sound out
         base = value(); sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
-        tell(LANG('On Jonemo, open its Sound test. Then type here; each pause sends the new letters.')); return true;
+        tell(LANG(TEXT.panel.jonemo_open_sound_test_then)); return true;
       },
     };
   }
   async function soundSize(text) {   // how a text goes as sound, in a sentence
     const bytes = new TextEncoder().encode(text).length, m = await window.PUCK_SOUND.measure(window.PUCK_SOUND.testText(text), new Uint8Array(32));
-    return LANG(m.frames === 1 ? '{text}, {n} bytes in sound with the label, check and encryption, in 1 part. One round plays in {s} s.' : '{text}, {n} bytes in sound with the label, check and encryption, in {parts} parts. One round plays in {s} s.', { text: LANG(bytes === 1 ? '{n} byte of text' : '{n} bytes of text', { n: bytes }), n: m.bytes, parts: m.frames, s: m.seconds.toFixed(1) });
+    return LANG(m.frames === 1 ? TEXT.panel.text_n_bytes_sound_label_check : TEXT.panel.text_n_bytes_sound_label_check_2, { text: LANG(bytes === 1 ? TEXT.panel.n_byte_text : TEXT.panel.n_bytes_text, { n: bytes }), n: m.bytes, parts: m.frames, s: m.seconds.toFixed(1) });
   }
 
   const ZIP = 'https://github.com/ODOTAN/cards/archive/refs/heads/main.zip';
-  const OFFLINE = { intro: 'Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.',
-    steps: ['Download the zip from GitHub and unzip it on a computer.',
-        'Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.',
-        'Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.',
-        'Keep the zip with your paper, on a USB stick or a second computer.'],
-    note: 'Browsers won\u2019t run the page straight from a file, so step 3 serves the folder on your own computer only.' };
+  const OFFLINE = { intro: TEXT.panel.keep_own_copy_page_works_even,
+    steps: [TEXT.panel.download_zip_from_github_unzip,
+        TEXT.panel.check_files_folder_run,
+        TEXT.panel.run_python3_m_http_server_8000,
+        TEXT.panel.keep_zip_paper_usb_stick_or],
+    note: TEXT.panel.browsers_wont_run_page };
 
   const hex2 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   const lum = c => { const [r, g, b] = hex2(c); return .2126 * r + .7152 * g + .0722 * b; };
@@ -671,7 +671,7 @@
   const pages = () => Object.fromEntries(Object.entries(({
     phrase_or_seed: EXPLAIN.map(([h, p]) => ({ h, p })), why_safe: WHY.map(([h, p]) => ({ h, p })),
     verify: VERIFY.reduce((l, q) => { if (q.code) l[l.length - 1].code = q.code; else l.push(q.vector ? { h: q.vector.what, lines: vectorLines(q.vector), vector: q.vector } : { h: q.title || q.h, p: q.p }); return l; }, []),   // code stands under what is said about it
-    offline: [{ h: 'Your own copy', p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: LANG('Step {n} of {all}', { n: i + 1, all: OFFLINE.steps.length }), p })), { h: 'Why a server', p: OFFLINE.note }],
+    offline: [{ h: TEXT.panel.your_own_copy, p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: LANG(TEXT.panel.step_n_all, { n: i + 1, all: OFFLINE.steps.length }), p })), { h: TEXT.panel.why_a_server, p: OFFLINE.note }],
   })).map(([id, l]) => [id, inWords(l)]));
   const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
   window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, walletWords, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };

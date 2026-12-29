@@ -108,7 +108,7 @@ static void pin_held_gone(lv_event_t *e) { if (lv_event_get_target(e) == pn.scr)
 static void pin_holds(lv_obj_t *s) { if (!pn.on || !pn.held) return; pn.scr = s; lv_obj_add_event_cb(s, pin_held_gone, LV_EVENT_DELETE, NULL); }   /* the key stays as long as that page does */
 static bool act_open(void) { return !wal[wal_at].kept || wal_open(wal_at); }   /* the open wallet, with its keys */
 static bool lock_opens(void) { bool ok = wal_open(wal_at); for (int k = 0; k < SEEDS && !ok; k++) ok = wal[k].on && wal_open(k); return ok && keys_away(); }
-static void lock_then(void) { pn.locked = false; pn.page = NULL; if (have_seed) screen_home(); else screen_error("Kept seed", "The seed kept inside Jonemo is not a valid BIP-39 seed. Reset Jonemo in Settings, General."); }
+static void lock_then(void) { pn.locked = false; pn.page = NULL; if (have_seed) screen_home(); else screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_JONEMO_NOT); }
 static void job_ask(void *x) { job.a = pin_ask(job.pin, pn.key); memzero(job.pin, sizeof job.pin); if (job.a == PIN_YES) { pn.held = true; job.ok = !job.does || job.does(); } }
 static bool job_start(pin_job what, float seconds, const char *says) {   /* the page's ring fills meanwhile */
     if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ui_spare(); if (!pin_work_start(what, NULL)) { pn.busy = false; return false; } pd_works(seconds, says); return true;
@@ -129,7 +129,7 @@ static void ask_page(const char *title) {
 /* A wrong one: how long until the next try, and how many are left */
 static void wait_says(char *b, size_t n, uint32_t s) {
     char t[32]; const uint32_t m = (s + 59) / 60, h = m / 60, d = h / 24;
-    if (s < 3600) snprintf(t, sizeof t, "%u:%02u", (unsigned)(s / 60), (unsigned)(s % 60)); else if (h < 48) snprintf(t, sizeof t, m % 60 ? "%u h %u min" : "%u h", (unsigned)h, (unsigned)(m % 60)); else snprintf(t, sizeof t, h % 24 ? "%u days %u h" : "%u days", (unsigned)d, (unsigned)(h % 24));
+    if (s < 3600) snprintf(t, sizeof t, "%u:%02u", (unsigned)(s / 60), (unsigned)(s % 60)); else if (h < 48) snprintf(t, sizeof t, m % 60 ? W_SEED_H_H_MIN_MIN : "%u h", (unsigned)h, (unsigned)(m % 60)); else snprintf(t, sizeof t, h % 24 ? W_SEED_DAYS_DAYS_H_H : W_SEED_DAYS_DAYS, (unsigned)d, (unsigned)(h % 24));
     snprintf(b, n, MENU_PIN_NEXT, t);
 }
 static void wait_gone(lv_event_t *e) { if (lv_event_get_target(e) != wp.s) return; if (wp.t) lv_timer_delete(wp.t); memset(&wp, 0, sizeof wp); }
@@ -138,7 +138,7 @@ static void wait_tick(lv_timer_t *t) {
 }
 static void wait_page(void) {
     scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); if (wp.t) lv_timer_delete(wp.t); wp.s = s; lv_obj_t *c = body_with(s, PILL_Y + 24, MOOD_CARE); const int n = pin_tries_left(); const uint32_t left = pin_wait_s(); char b[60]; lv_obj_set_style_pad_row(c, 5, 0);
-    text(c, MENU_PIN_WRONG, &lv_font_montserrat_24, 240); wait_says(b, sizeof b, wp.shown = left); wp.l = text(c, b, &lv_font_montserrat_20, 250);
+    headline(c, MENU_PIN_WRONG, &lv_font_montserrat_24, 240); wait_says(b, sizeof b, wp.shown = left); wp.l = text(c, b, &lv_font_montserrat_20, 250);
     snprintf(b, sizeof b, MENU_PIN_LEFT, n); text(c, n == 1 ? MENU_PIN_LEFT_ONE : b, &lv_font_montserrat_16, 240); if (n <= 3) text(c, MENU_PIN_LAST, &lv_font_montserrat_14, 250); if (left > 600) text(c, MENU_PIN_PLUGGED, &lv_font_montserrat_14, 250);
     lv_obj_align(low_words(s, MENU_PIN_FORGOT_LONG, &lv_font_montserrat_16, pin_forgot), LV_ALIGN_TOP_MID, 0, PILL_Y + 46); asks_way(s); wp.t = lv_timer_create(wait_tick, 200, NULL); lv_obj_add_event_cb(s, wait_gone, LV_EVENT_DELETE, NULL); show(s);
 }
@@ -153,9 +153,9 @@ static void pin_came(void) {                                /* the work beside t
     if (job.a == PIN_GONE) { pin_end(); pin_erased(); return; }
     if (!here || late) { pin_end(); return; }
     switch (job.a) {
-    case PIN_YES: if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, "Not opened", "That wallet could not be read.", asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end(); return;
+    case PIN_YES: if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end(); return;
     case PIN_JUST_NOW: pd_again(MENU_PIN_SAME); return;
-    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); text(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_14, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
+    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_14, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
     case PIN_FAULT: note_ok(MOOD_CARE, MENU_PIN_FAULT, MENU_PIN_FAULT_SAYS, asks_again); return;
     default: wait_page(); return;
     }
@@ -204,7 +204,7 @@ static void copy_page(void) {
 }
 static void copy_next(void) {                               /* the next of the kept wallets, or on */
     while (cp.k < SEEDS && !wal[cp.k].kept) cp.k++; if (cp.k >= SEEDS) { void (*const then)(void) = cp.then; copy_end(); then(); return; }
-    if (!puck_seed_read(cp.k, cp.words, sizeof cp.words, cp.pass, sizeof cp.pass)) { const lv_event_cb_t to = cp.back; copy_end(); note_ok(MOOD_CARE, MENU_PIN_FAILED, "A kept seed could not be read.", to); return; } copy_page();
+    if (!puck_seed_read(cp.k, cp.words, sizeof cp.words, cp.pass, sizeof cp.pass)) { const lv_event_cb_t to = cp.back; copy_end(); note_ok(MOOD_CARE, MENU_PIN_FAILED, W_SEED_KEPT_SEED_COULD_NOT_READ, to); return; } copy_page();
 }
 static void copy_all(void (*then)(void), lv_event_cb_t back) { copy_end(); cp.all = true; cp.then = then; cp.back = back; copy_next(); }
 static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet that waits in pending_text */
@@ -231,7 +231,7 @@ static void easy_yes(lv_event_t *e) { again_page(); }
 static void easy_no(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 static void new_typed(void) {
     snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_plain(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
-    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); text(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_16, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
+    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_16, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
     round_main(s, MENU_PIN_EASY_NO, easy_no, LV_EVENT_CLICKED); add_back(s, new_leave); pin_holds(s); show(s);
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.more = MENU_PIN_MORE; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
@@ -244,7 +244,7 @@ static void off_done(void) { hd_watch_forget(); ed_watch_forget(); note_ok(MOOD_
 static bool off_empty(void) { const bool ok = pin_turn_off(pn.key); pn.on = pin_is_on(NULL); return ok && !pn.on; }   /* no wallet is kept behind it */
 static void pin_off_yes(lv_event_t *e) { pin_act(have_seed && wal[wal_at].kept ? off_does : off_empty, off_done, screen_pin); }
 static void pin_turns_off(lv_event_t *e) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); text(c, MENU_PIN_TURN_OFF, &lv_font_montserrat_20, 240); text(c, MENU_PIN_TURN_OFF_SAYS, &lv_font_montserrat_14, 236); round_main(s, MENU_PIN_TURN_OFF_BUTTON, pin_off_yes, LV_EVENT_CLICKED); add_back(s, screen_pin); show(s);
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_TURN_OFF, &lv_font_montserrat_20, 240); text(c, MENU_PIN_TURN_OFF_SAYS, &lv_font_montserrat_14, 236); round_main(s, MENU_PIN_TURN_OFF_BUTTON, pin_off_yes, LV_EVENT_CLICKED); add_back(s, screen_pin); show(s);
 }
 
 /* ---- Settings > Security > PIN code ---- */
@@ -277,7 +277,7 @@ static void screen_pin(lv_event_t *e) {
 static void first_no(lv_event_t *e) { np.first = false; screen_splash(); }
 static void first_yes(lv_event_t *e) { np.first = true; new_starts(); }
 static void first_ask(void) {                               /* once, at the very first start. There is no wallet yet, so its copy is looked at before the first one is kept */
-    lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); text(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); no_back(s, "pin_first"); show(s);
+    lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); headline(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); no_back(s, "pin_first"); show(s);
 }
 
 /* ---- the lock ---- */
