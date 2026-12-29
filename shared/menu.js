@@ -1083,7 +1083,8 @@ window.SHARED_MENU = {
     {"id": "keys_move", "label": "Moving keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the key that is likelier next is easier to hit. Off: only the place where it can be pressed grows. On: the key itself gets wider"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"}
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
+    {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speech recognition, to try: a program of its own that comes over Wi-Fi (esp32/speech). Only the big puck has it"}
    ]
   },
   "extras": {

@@ -102,6 +102,9 @@
 #define PAL_MAX 10
 #include "slider.h"
 #include "keyboard.h"
+#if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
+#include "speech_get.h"
+#endif
 #include "signs.h"
 #include "quick.h"
 #define QUICK_ON 1
@@ -5570,6 +5573,9 @@ static void jp_open(const char *file, const char *page, bool light, void (*back)
 }
 static void screen_avatar(lv_event_t *e) { jp_open("CIRCLE_AVATAR", "avatar", true, screen_face); }
 #endif
+#if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
+static void screen_speech(lv_event_t *e);
+#endif
 static void screen_set_extras(lv_event_t *e) {
     static const menu_do does[] = {
 #if ROOMY
@@ -5807,10 +5813,35 @@ static void screen_face(lv_event_t *e) {
 static void key_ball(lv_layer_t *l, const lv_area_t *a, lv_color_t c, lv_opa_t opa) {
     if (balls_dome()) { ball_paint(l, a, lv_area_get_width(a), c, opa); return; } lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = c; d.bg_opa = opa; lv_draw_rect(l, &d, a);
 }
+#if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
+/* Extras > Advanced > Speech test: brings the speech test, a program of its own (speech_get.h), and starts it */
+static void screen_advanced(lv_event_t *e);
+static void speech_back(lv_event_t *e) { if (speech_now()->state == SPEECH_LOADS) newer_stop(); screen_advanced(NULL); }
+static void speech_tick(lv_timer_t *t) {
+    static int was = -1; const speech_get *g = speech_now(); if (film_runs() || lv_screen_active() != lv_obj_get_screen(upd_title)) return;
+    if (g->state == SPEECH_LOADS) { char b[48]; const int part = g->total ? (int)((int64_t)g->got * 100 / g->total) : 0; if (part == was) return; was = part; snprintf(b, sizeof b, W_SPEECH_N_PERCENT, part, (g->total + 500000) / 1000000); upd_says(W_SPEECH_GETTING_IT, b, part / 100.0f); return; }
+    was = -1; if (g->state == SPEECH_FAILED) screen_note(MOOD_CARE, W_SPEECH_SPEECH, g->msg, screen_advanced); else if (g->state != SPEECH_LOOKS && g->state != SPEECH_GOES) screen_speech(NULL);
+}
+static void speech_wait(const char *say) { upd_page(say, speech_back, false); upd_timer = lv_timer_create(speech_tick, 100, NULL); }
+static void speech_starts(lv_event_t *e) { if (!speech_go()) { screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY, screen_advanced); return; } keys_away(); speech_wait(W_SPEECH_STARTING); }
+static void speech_gets(lv_event_t *e) {
+    if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } if (newer()->state == NEWER_READY) { screen_note(MOOD_CARE, W_SPEECH_SPEECH, W_SPEECH_VERSION_WAITS, screen_advanced); return; }
+    if (!speech_load()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY, screen_advanced); return; } speech_wait(W_SPEECH_GETTING_IT);
+}
+static void screen_speech(lv_event_t *e) {                  /* e: from the menu, so it looks what is there */
+    const speech_get *g = speech_now(); if (e || g->state == SPEECH_IDLE) { speech_look(); speech_wait(W_WIFI_ONE_MOMENT); return; }
+    const bool there = g->state == SPEECH_THERE; char b[120]; snprintf(b, sizeof b, W_SPEECH_IS_AWAY, 10); lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); headline(c, W_SPEECH_SPEECH, &lv_font_montserrat_28, 240); text(c, there ? W_SPEECH_IS_THERE : b, &lv_font_montserrat_18, 270);
+    if (there && upd_would_lose()) text(c, MENU_UPD_CLOSES, &lv_font_montserrat_18, 270); round_main(s, there ? W_SPEECH_START : W_SPEECH_GET_IT, there ? speech_starts : speech_gets, LV_EVENT_CLICKED); add_back(s, screen_advanced); show(s);
+}
+#endif
 /* What is there to try things out, and nobody needs: Extras > Advanced */
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 },
+#if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
+        { "speech", screen_speech, 0 },
+#endif
+    };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
@@ -7458,7 +7489,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     quick_away(); guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.rest = how == SHOW_BEGIN; sw.still = sw.waking; sw.out = 0;
     sw.own = him_on(s) && !him_light; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page(); sw.sheet = lv_color_hex(PAL(0, 0)); sw.on_it = lv_color_hex(PAL(0, 1)); if ((sw.foot = heap_caps_malloc(2 * FILM_W * FOOT, MALLOC_CAP_SPIRAM))) sheet_foot(sw.foot - (FILM_W - FOOT) * FILM_W, FILM_W - FOOT);
-    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? off_after() : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(&sw.light, ASK_SHOW); sw.off0 = set_off_s; for (int i = 0; i < SAYS; i++) show_says(i); sw.part = -1; sw.again = false; ask_always(dims_always(dims_at()));
+    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? off_after() : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_ASK_WAKE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(&sw.light, ASK_SHOW); sw.off0 = set_off_s; for (int i = 0; i < SAYS; i++) show_says(i); sw.part = -1; sw.again = false; ask_always(dims_always(dims_at()));
     show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
     show_open((show_parts){ { true, true, true, true }, true, HIM_TIE | HIM_HAT | HIM_HAIR | HIM_PHONES | (face_set[F_EARS] ? HIM_EARS : 0) }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;

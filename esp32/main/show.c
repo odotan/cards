@@ -756,15 +756,15 @@ void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if
 int show_rounds(void) { return rounds; }
 
 /* ---------------- the light ---------------- */
-void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (show_light){ .sleep_s = sleep_s, .dim_s = dim_s, .off_s = off_s }; }
+void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (show_light){ .sleep_s = sleep_s, .dim_s = dim_s, .off_s = off_s, .stay_s = STY_ASK_STAY_S }; }
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
 int light_touch(show_light *l) {                            /* a touch brings the light back and all of ask.c up, and he carries on, however dark it was; in the show's first sure_s it ends it */
     if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level == 0 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
-    if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->kept = l->mine; l->woken = l->offer = true; l->left = STY_ASK_STAY_S; return SHOW_TOUCH_OFFER;
+    if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->kept = l->mine; l->woken = l->offer = true; l->left = l->stay_s; return SHOW_TOUCH_OFFER;
 }
-void light_stay(show_light *l) { l->idle = 0; l->left = STY_ASK_STAY_S; }   /* a finger is on it */
-void light_keep(show_light *l, bool yes) { l->kept = l->mine = yes; l->idle = 0; l->level = 0; l->woken = true; l->left = STY_ASK_STAY_S; }
+void light_stay(show_light *l) { l->idle = 0; l->left = l->stay_s; }   /* a finger is on it */
+void light_keep(show_light *l, bool yes) { l->kept = l->mine = yes; l->idle = 0; l->level = 0; l->woken = true; l->left = l->stay_s; }
 void light_ended(show_light *l) { l->shows++; if (l->kept && !l->mine && light_dims(l)) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
 void light_play(show_light *l) { l->up = 0; l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {

@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.546",
+   "board": "big",
+   "file": "jonemo-big-v1.1.546.bin",
+   "sha256": "c9f534bd771874feb961c99ad7a20291e59c89793ddfe1740850c57efc83b794",
+   "date": "2026-12-29",
+   "what": "Speech test, under Extras, Advanced: the puck writes down what you say. The line that says how to wake it stays longer"
+ },
+ {
    "version": "1.1.545",
    "board": "big",
    "file": "jonemo-big-v1.1.545.bin",

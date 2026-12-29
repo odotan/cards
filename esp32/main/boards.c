@@ -47,7 +47,7 @@ bool board_asks(void) { return !board_has(HAS_VERSIONS) || !fits || touch_id < 0
 static const struct { const char *id; uint32_t needs; } NEEDS[] = {
     { "sign", HAS_MIC }, { "phone_sound", HAS_MIC }, { "sing", HAS_MIC }, { "recorder", HAS_MIC | HAS_CARD }, { "sound", HAS_MIC }, { "microphone", HAS_MIC }, { "sound_test_puck", HAS_MIC }, { "setup_again", HAS_VERSIONS },
     { "backup", HAS_CARD }, { "load_sd", HAS_CARD }, { "copy_card", HAS_CARD }, { "pin", HAS_OUTSIDE },
-    { "ipod", HAS_EARPHONES }, { "saver", HAS_OUTSIDE },
+    { "speech", HAS_MIC | HAS_OUTSIDE }, { "ipod", HAS_EARPHONES }, { "saver", HAS_OUTSIDE },
 };
 bool board_can(const char *id) {
     for (size_t i = 0; i < sizeof NEEDS / sizeof NEEDS[0]; i++) if (!strcmp(NEEDS[i].id, id)) return board_has(NEEDS[i].needs);

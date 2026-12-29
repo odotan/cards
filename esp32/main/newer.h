@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 #include "sdkconfig.h"
 /* newer.c: looks for a new version of the software on GitHub, over the Wi-Fi at home, and loads it beside the one that runs. Only a version signed with our key
    (core/release.c) is loaded, and only one with a higher number. The puck changes over when newer_switch() is called; one that doesn't start is left again by itself. */
@@ -18,7 +19,8 @@ bool newer_online(void);                                    /* or for the addres
 #ifndef NEWER_ON
 #define NEWER_ON 1                                          /* 0: Software update takes a file only, and nothing looks for a new version */
 #endif
-typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h) */
+typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS, NEWER_SPEECH } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h), or the files of the speech test (speech_get.h) */
+const char *newer_fetch(const char *file, int size, int piece, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg);   /* on that line: a file of release/ of exactly that size, piece by piece. NULL: all of it came; else why not */
 bool newer_left(const char *version);                       /* it was changed over to twice and is not the one that runs: it isn't put on by itself again */
 bool newer_start(newer_how how);                            /* on a task of its own */
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */

@@ -18,6 +18,9 @@
 #include "esp_log.h"
 #include "sha2.h"
 #include "amounts.h"
+#if CONFIG_IDF_TARGET_ESP32S3
+#include "speech_get.h"
+#endif
 #define TAG "newer"
 #ifndef NEWER_AT
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
@@ -116,6 +119,19 @@ static const char *load(const release_t *r) {
 #endif
     return NULL;
 }
+const char *newer_fetch(const char *file, int size, int piece, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg) {
+    uint8_t *b = malloc(piece); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = 0, have = 0, tries = 0;
+    while (!bad && at < size) {
+        if (stop) { bad = W_UPDATE_STOPPED; break; }
+        if (!h) {                                           /* from the start, or on from where the line broke */
+            if (tries++ >= 8) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (!(h = get(file, at + have))) continue;
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at + have ? 206 : 200) || len + at + have != size) { end(h); h = NULL; if (code == 404 || code == 200 || code == 206) bad = W_SPEECH_NOT_THERE; continue; }
+        }
+        const int want = size - at < piece ? size - at : piece, k = esp_http_client_read(h, (char *)b + have, want - have); if (k <= 0) { end(h); h = NULL; continue; } have += k; if (have < want) continue;
+        if (!take(b, at, have, arg)) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; } at += have; have = 0; tries = 1; vTaskDelay(1);
+    }
+    if (h) end(h); free(b); return bad;
+}
 /* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
@@ -148,17 +164,21 @@ static void look_up(newer_how how) {
     if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
 }
 static void task(void *arg) {
-    newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); } else look_up(how);
+    newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }
+#if CONFIG_IDF_TARGET_ESP32S3
+    else if (how == NEWER_SPEECH) { if (net_join(NULL, NULL, 20000) == NET_JOINED) speech_line(&stop); else speech_no_line(W_UPDATE_WI_FI_NOT_REACH); net_off(); }
+#endif
+    else look_up(how);
     portENTER_CRITICAL(&mux); const int n = next; next = 0; sums = false; if (!n) busy = false; else stop = false; portEXIT_CRITICAL(&mux); if (n) { look_up((newer_how)(n - 1)); busy = false; } vTaskDelete(NULL);
 }
 static void fresh(void) {                                   /* the screen goes on naming the version while it is looked up once more */
     char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); const bool held = st.held; memset(&st, 0, sizeof st); st.held = held; strlcpy(st.version, known, sizeof st.version); st.state = NEWER_LOOKING;
 }
 bool newer_start(newer_how how) {
-    if (how == NEWER_SUMS) { if (busy) return sums; sums = true; } else if (busy) { portENTER_CRITICAL(&mux); const bool after = busy && sums; if (after) { next = how + 1; stop = true; } portEXIT_CRITICAL(&mux); if (after) fresh(); return after; }   /* what goes on for the addresses ends first */
-    else if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } if (how != NEWER_SUMS) fresh();
+    if (how >= NEWER_SUMS) { if (busy) return how == NEWER_SUMS && sums; sums = true; } else if (busy) { portENTER_CRITICAL(&mux); const bool after = busy && sums; if (after) { next = how + 1; stop = true; } portEXIT_CRITICAL(&mux); if (after) fresh(); return after; }   /* what goes on for the addresses ends first */
+    else if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } if (how < NEWER_SUMS) fresh();
     stop = false; busy = true;
-    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = sums = false; if (how != NEWER_SUMS) st.state = NEWER_IDLE; return false;
+    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = sums = false; if (how < NEWER_SUMS) st.state = NEWER_IDLE; return false;
 }
 static void leave(void *arg) {
     const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }

@@ -51,7 +51,7 @@ static ask_event over_moves(float x, float y, float far) {  /* over his show the
         const float d = y - held.at, e = LV_MAX(0.0f, d > 0 ? held.from + d + (LV_MAX(held.from + d, y + 180) - held.from - d) * cl(d / (STY_SHEET_CATCH * 180)) : held.from + d); held.top = LV_MAX(held.top, y); ask_hang(LV_MIN(e, ASK_EDGE + .12f * LV_MAX(0.0f, e - ASK_EDGE)));
         if (y > STY_ASK_FAR) { ask_hang(-1); held.on = false; return ASK_END; } return ASK_NONE;
     }
-    if (far <= STY_ASK_STILL || fabsf(dy) <= STY_SHEET_SLANT * far) return ASK_NONE;
+    if (far <= STY_ASK_STILL || fabsf(dy) <= (held.was ? STY_ASK_SLANT : STY_SHEET_SLANT) * far) return ASK_NONE;
     if (held.was) { if (fabsf(dy) < STY_ASK_SWIPE) return ASK_NONE; held.on = false; return ASK_END; } again = true;
     if (held.high && dy > 0) { held.pulls = true; held.from = ask_edge(); held.at = held.top = y; } return ASK_NONE;
 }

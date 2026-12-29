@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.546 (2026-12-29)
+
+Speech recognition to try out, on the puck itself.
+
+- **Speech test**, under Settings > Extras > Advanced, on the big puck only: you speak for up to 20 seconds, the puck writes down what it heard, and a word that is wrong is tapped and typed again, or held to erase it. It listens for any words, for the words of a mnemonic, or for the words of a story. Nothing is kept or sent, and no wallet is made of it.
+- **It is a program of its own**, esp32/speech, under the GPL-3.0 of its recognizer, Oido 2.0.0, which is copied unchanged. The puck gets it over Wi-Fi when it is asked for (10 MB), checks the SHA-256 of each file against the one built in (main/speech_files.h), and restarts into it. A swipe up, a crash or a power cut all lead back. It has no Wi-Fi in it, and it writes neither to the settings nor to a kept seed.
+- **The line that says how to wake the puck stays for eight seconds** instead of five, and a second swipe counts when it is slanted, too. In the web app as well.
+
 ## v1.1.545 (2026-12-29)
 
 The screensaver keeps to itself until a finger is there, and Update now is a button.

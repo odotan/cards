@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 54183fcbc6881074b207b54747b2cd3f2a9f8003ecc4aa4b3544f30a94140487 */
+/* SHA-256 of shared/styles.js: cab4a3dd3e148f4f01be7126fe5be9a50b31a44cdaf2553b57daec77b800079a */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -707,6 +707,7 @@
 #define STY_ASK_WAKE_Y 17.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
+#define STY_ASK_WAKE_S 8.0000f
 #define STY_ASK_LOW -6.0000f
 #define STY_ASK_ARC_R 1.6667f
 #define STY_ASK_ARC_Y 192.0000f
@@ -722,6 +723,7 @@
 #define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 26.0000f
+#define STY_ASK_SLANT 0.4500f
 #define STY_ASK_FAR 72.0000f
 #define STY_ASK_TWICE_MS 400.0000f
 #define STY_ASK_ROW_FONT (&lv_font_montserrat_16)

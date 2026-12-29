@@ -221,3 +221,13 @@ The Tailwind CSS default color palette: 22 hues with 11 shades each. Only the pa
 - Files (SHA-256):
   - 09cca1e232d859d80e7e0e80c2c844810e576a8673b1025a65acaee61e9815a1  lib/public/colors.js
   - 60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985  LICENSE
+
+## Oido 2.0.0, the recognizer of the speech test (added in v1.1.546)
+Speech recognition on the puck. It lies with the program it belongs to, in esp32/speech, and the web page has nothing of it. What was copied, how well it hears and how to build it: esp32/speech/README.md.
+
+- Folders: esp32/speech/components/tinyasr/ (the code, unchanged), esp32/release/speech/ (the program that is built from it, the two model files and their NOTICE.txt)
+- Original repository: https://github.com/lokutor-ai/oido
+- Release tag: v2.0.0
+- Commit: bb53245b1376af080497c6270a62afc68a738640
+- License: GPL-3.0 (LICENSE and NOTICE in the folder); the model CC-BY-SA-4.0, made from NVIDIA's stt_en_conformer_ctc_small (CC-BY-4.0), the language model CC-BY-4.0
+- Files (SHA-256): the code in esp32/speech/HASHES.sha256; the model files in esp32/main/speech_files.h

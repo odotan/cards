@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.546", { "Speech test: Extras, Advanced", "The unlock line stays longer" } },
     { "1.1.545", { "Lights open only when you touch", "Update now is a clear button" } },
     { "1.1.544", { "New name for the device: puck" } },
     { "1.1.543", { "Bigger letters on every page", "Update now skips the countdown", "What is new stands as a list" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.538", { "A PIN has six digits or more", "The SD card is seen right away" } },
     { "1.1.537", { "A PIN code, under Security" } },
     { "1.1.536", { "Settings in five circles", "Reset asks what to erase", "Show face, on or off" } },
-    { "1.1.535", { "One page for every update", "Circles grow into their page" } },
 };

@@ -12,7 +12,7 @@ window.CIRCLE_WAKE = api => {
     get room() { const m = cl(all.k); return [0, A.web[0] * m, 1 - (1 - A.web[1]) * m]; },
     down(x, y) { const was = L.offer || all.k > .1, t = performance.now(); if (L.touch() === 'home') { end(); return; } held = { x, y, was, twice: t - came < A.twice_ms, high: y < S.from * 180, t, far: 0 }; came = was ? -1e9 : t; if (!was) again = false; },
     move(x, y) {
-      if (!held) return; L.stay(); const h = held, d = y - h.y, far = Math.hypot(x - h.x, d); h.far = Math.max(h.far, far); if (far <= A.still || Math.abs(d) <= S.slant * far) return; if (!h.was) again = true;
+      if (!held) return; L.stay(); const h = held, d = y - h.y, far = Math.hypot(x - h.x, d); h.far = Math.max(h.far, far); if (far <= A.still || Math.abs(d) <= (h.was ? A.slant : S.slant) * far) return; if (!h.was) again = true;
       if (h.was ? Math.abs(d) >= A.swipe : h.high && d > 0 && y > A.far) end();
     },
     up(x, y, a, c, lost) { this.move(x, y); const h = held; held = null; if (!h || lost || h.far > A.still || performance.now() - h.t >= 500) return; if (h.twice) end(); else if (h.was) L.offer = false; },
