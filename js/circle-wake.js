@@ -1,18 +1,21 @@
 /* circle-wake.js: what a touch brings up over his show: at the top, where the page is pulled down, how to wake him. He goes on a little smaller under it, so nothing of it lies on him.
-   Only a pull down from above ends the show: he is awake, and what a pull always brings comes with the finger. Any other touch brings the words up, and the next one sends them away again. The web app has no lights and no brightness: the phone has its own, and nothing here dims.
-   Jonemo has both over the same show, main/ask.c.
-   CIRCLE_WAKE(api): light, his show's (LIGHT in js/circle-show.js); words, shared/menu.js show; end(), it is over; pull(x0, y0, x, y), a finger that came down at x0, y0 pulls, and is the page's from then on. All places are on a screen 360 across, from its middle: shared/styles.js show.ask. Plain script, no library. */
+   The first finger, a tap or a swipe, only brings the words up, and they stay for a while. With them there a swipe up or down wakes him, and another tap sends them away again. Two quick taps wake him too, and so does one long pull down from above.
+   The web app has no lights and no brightness: the phone has its own, and nothing here dims. Jonemo has both over the same show, by the same rules: main/ask.c.
+   CIRCLE_WAKE(api): light, his show's (LIGHT in js/circle-show.js); words, shared/menu.js show; end(), it is over. All places are on a screen 360 across, from its middle: shared/styles.js show.ask. Plain script, no library. */
 window.CIRCLE_WAKE = api => {
   'use strict';
-  const A = window.SHARED_STYLES.show.ask, S = window.SHARED_STYLES.sheet, L = api.light, all = { k: 0, v: 0 }; let held = null;   // all: how much of it is there
-  const go = (s, to, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * A.pace * A.pace - 2 * A.pace * s.v) * dt / 4; s.k += s.v * dt / 4; } }, cl = v => Math.max(0, Math.min(1, v));
+  const A = window.SHARED_STYLES.show.ask, S = window.SHARED_STYLES.sheet, L = api.light, all = { k: 0, v: 0 }; let held = null, came = -1e9;   // all: how much of it is there; came: when a finger brought it up
+  const go = (s, to, dt) => { for (let i = 0; i < 4; i++) { s.v += ((to - s.k) * A.pace * A.pace - 2 * A.pace * s.v) * dt / 4; s.k += s.v * dt / 4; } }, cl = v => Math.max(0, Math.min(1, v)), end = () => { held = null; api.end(); };
   return {
     get much() { return cl(all.k); }, probe: { held: () => held },
     // where he stands while the words are up: [x, y, how big]
     get room() { const m = cl(all.k); return [0, A.web[0] * m, 1 - (1 - A.web[1]) * m]; },
-    down(x, y) { const was = L.offer; if (L.touch() === 'home') { held = null; api.end(); return; } held = { x, y, was, high: y < S.from * 180, t: performance.now() }; },
-    move(x, y) { if (!held) return; L.stay(); const h = held, L1 = Math.hypot(x - h.x, y - h.y); if (h.high && L1 > A.still) { h.high = y - h.y > S.slant * L1; if (h.high && L1 > window.SHARED_STYLES.map.finger.start * 180 + 1) { held = null; api.pull(h.x, h.y, x, y); } } },
-    up(x, y, a, c, lost) { const h = held; held = null; if (h && h.was && !lost) L.offer = false; },
+    down(x, y) { const was = L.offer, t = performance.now(); if (L.touch() === 'home') { end(); return; } held = { x, y, was, twice: t - came < A.twice_ms, high: y < S.from * 180, t, far: 0 }; came = was ? -1e9 : t; },
+    move(x, y) {
+      if (!held) return; L.stay(); const h = held, d = y - h.y, far = Math.hypot(x - h.x, d); h.far = Math.max(h.far, far); if (far <= A.still || Math.abs(d) <= S.slant * far) return;
+      if (h.was ? Math.abs(d) >= A.swipe : h.high && d > 0 && y > A.far) end();
+    },
+    up(x, y, a, c, lost) { const h = held; held = null; if (!h || lost || h.far > A.still || performance.now() - h.t >= 500) return; if (h.twice) end(); else if (h.was) L.offer = false; },
     step(dt) { if (held) L.stay(); go(all, L.offer ? 1 : 0, dt); },
     draw(x, cx, cy, R, ink, font) {   // font(weight, px)
       const a0 = x.globalAlpha, a = cl(all.k); if (a < .02) return;

@@ -768,17 +768,15 @@ void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
 int light_touch(show_light *l) {                            /* a touch brings the light back and all of ask.c up, and he carries on, however dark it was; in the show's first sure_s it ends it */
-    if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level == 0 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; l->wait = 0; if (!was) return SHOW_TOUCH_NONE;
-    if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->fresh = l->woken = l->offer = true; l->quiet = false; l->left = STY_ASK_STAY_S; return SHOW_TOUCH_OFFER;
+    if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level == 0 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
+    if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->kept = l->mine; l->woken = l->offer = true; l->left = STY_ASK_STAY_S; return SHOW_TOUCH_OFFER;
 }
 void light_stay(show_light *l) { l->idle = 0; l->left = STY_ASK_STAY_S; }   /* a finger is on it */
-void light_keep(show_light *l, bool yes) { l->kept = l->mine = yes; l->fresh = false; l->idle = 0; l->level = 0; l->woken = true; l->left = STY_ASK_STAY_S; l->wait = 0; }
-/* the show begins with the light on, and says so once: the bulb fades in, lit, and goes again */
-void light_hello(show_light *l, float wait, float stay) { l->kept = true; l->wait = wait; l->stay = stay; }
+void light_keep(show_light *l, bool yes) { l->kept = l->mine = yes; l->idle = 0; l->level = 0; l->woken = true; l->left = STY_ASK_STAY_S; }
 void light_ended(show_light *l) { l->shows++; if (l->kept && !l->mine && light_dims(l)) { l->kept = false; l->idle = 0; l->woken = true; } }   /* the show has come to its end: the usual times again */
 void light_play(show_light *l) { l->up = 0; l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
-    l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->wait > 0 && (l->wait -= dt) <= 0) { l->offer = l->quiet = l->fresh = true; l->left = l->stay; } if (l->offer && (l->left -= dt) <= 0) l->offer = false;
+    l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->offer && (l->left -= dt) <= 0) l->offer = false;
     const int was = l->level; const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
-    if (!was && l->level == 1 && light_playing(l)) { l->offer = l->fresh = true; l->quiet = false; l->left = STY_ASK_STAY_S; }   /* it starts to dim: all of ask.c comes up by itself, and goes again */
+    if (!was && l->level == 1 && light_playing(l)) { l->offer = true; l->left = STY_ASK_STAY_S; }   /* it starts to dim: all of ask.c comes up by itself, and goes again */
 }

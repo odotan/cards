@@ -131,16 +131,17 @@ window.SHARED_MENU = {
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "size", "practice", "carry"]
+  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry"]
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the bulb stands what the light does: on, it stays; dim, when it dims, with the seconds of Settings > Screensaver after it, and never, if that is Off; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
-  "on": "The lights stay on",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness dim and unit stand before and after the seconds until it dims; on: past the last number the light stays on, beside is that one while it stands next to the last number, and never is it on Settings > Screensaver; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
+  "on": "Always on",
+  "beside": "On",
   "dim": "Dims in",
   "unit": "sec",
-  "never": "Dims",
+  "never": "Never",
   "bright": "Brightness %d%%",
-  "wake": "Pull down to wake"
+  "wake": "Swipe up or down to wake"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -258,6 +259,7 @@ window.SHARED_MENU = {
    "swap_slot": "Slot",
    "shading": "Shading",
    "sim": "Simulator",
+   "keyboard": "Keyboard",
    "sound": "Sound",
    "security": "Security",
    "extras": "Extras",
@@ -1545,6 +1547,14 @@ window.SHARED_MENU = {
      }
     },
     {
+     "id": "keyboard",
+     "label": "Keyboard",
+     "look": ["Deep Blue", true],
+     "r": 56,
+     "on": ["web", "puck"],
+     "about": "To try the letter keyboard for the round screen; nothing typed there is kept"
+    },
+    {
      "id": "simulator",
      "label": "Simulator",
      "look": [
@@ -1873,6 +1883,12 @@ window.SHARED_MENU = {
     "extras": { "title": "Extras", "items": [["Clock"], ["Notes"], ["Stopwatch"]] },
     "settings": { "title": "Settings", "items": [["Clicker"], ["Brightness"], ["About"]] }
    }
+  },
+  "keyboard": {
+   "title": "Keyboard",
+   "words": { "hint": "Type here", "space": "space", "shift": "Capitals", "erase": "Erase", "ok": "Done", "typed": "Typed: {text}" },
+   "on": ["web", "puck"],
+   "about": "Extras > Advanced > Keyboard: the keyboard for the round screen (shared/styles.js typing), to try it. Done ticks the line, and the next letter begins a new one. Nothing that is typed here is kept, counted or sent"
   },
   "sim": { "title": "Simulator", "items": [], "least": 0.12, "demo": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"], "reset": "Defaults",
    "rows": [

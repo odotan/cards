@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.531 (2026-12-29)
+
+A letter keyboard to try, lights with one control for the time, and an easier way to wake him.
+
+- **The letter keyboard, to try**: Settings > Extras > Advanced > Keyboard. A round keyboard for a round screen: a to l stand in the widest row at the middle, and q and p over w and o, so every key gets a little more room. A letter rises over the finger, a finger that slides changes it, and it is taken when the finger lifts. Capitals, numbers, signs, space and erase are there. Nothing that is typed is kept. shared/styles.js typing, js/circle-keyboard.js, main/keyboard.c.
+- **The lights without their bulb** (big Jonemo): after the last number of "Dims in" the light simply stays on. The times are 10, 20, 30, 60 and 120 seconds, then Always on; a step back brings the numbers again. A time that was set before and is none of these becomes the next longer one. A light that was left on by the old bulb no longer stays on unseen: the time that was set counts again. Dim screen on Settings > Screensaver is the same list. shared/settings.js dim_s, main/ask.c.
+- **Waking him**, over the screensaver: the first swipe, up from below or down from the top, brings the lights (in the web app the words) and they stay, as after a tap. The second one, up or down, wakes him. So do two quick taps and one long pull from the top. He is then back on the page he fell asleep on, and nothing hangs there. A tap beside the lights sends them away, and touches on them only set them. shared/styles.js show.ask, main/ask.c, js/circle-wake.js.
+- **Sharper on a phone** (web app): it draws with every dot the screen has, where it used two thirds of them on phones with three to a point. Letters and edges are clearer. If a phone is too slow for that, it draws with fewer while things move and with all of them again as soon as they rest. shared/styles.js sharp, js/circle.js sharpStep.
+- **It dims when it says so.** The screensaver used to keep the light on until its first show was over, whatever the times were. Now it dims and goes dark at the seconds that are set, and stays lit only with Always on. The lights no longer come up by themselves when it starts.
+
 ## v1.1.530 (2026-12-29)
 
 A fix for the big Jonemo: Settings and the sheet with the lights no longer stay on the screen together.

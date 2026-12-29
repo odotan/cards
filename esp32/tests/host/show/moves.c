@@ -31,12 +31,12 @@ static void events(int i) {                                 /* the same list as 
     switch (n % 13) { case 1: show_glance(80, -60); break; case 2: show_nod(); break; case 3: show_sleep(true); break; case 4: show_sleep(false); break; case 5: show_wake(false, (him_has){ 0 }); break; case 6: show_begin(); break;
         case 7: show_goto(n / 13 * 5 % 10); break; case 8: show_day(!style.day, false); break; case 9: show_goto(1 + (n / 13 * 5 + 3) % 9); break; case 10: show_glance(-50, 40); break; case 11: show_wake(true, (him_has){ 0 }); break; case 12: show_begin(); break; }
 }
-static void lights(int seconds, float dim_s, float off_s) {   /* the light, touched now and then; also as in show_test.mjs. Now and then the show begins anew and says that the light is on */
+static void lights(int seconds, float dim_s, float off_s) {   /* the light, touched now and then; also as in show_test.mjs. Now and then the show begins anew with the light on */
     show_light l; light_init(&l, 20, dim_s, off_s); l.sure_s = 1;
     for (int i = 1; i <= seconds * 60; i++) {
         light_tick(&l, .0167f); if (i % 1900 == 0) light_ended(&l); int t = -1; if (i % 1000 == 0 || i % 1310 == 0 || i % 9000 == 30) t = light_touch(&l); if (i % 3000 == 100) light_keep(&l, !l.kept); if (i % 1700 == 0) light_stay(&l);
-        if (i % 20000 == 0) { light_play(&l); light_hello(&l, 2.2f, 5); }
-        fprintf(P.f, "light %d %d %d %d %d %d %d %d %d %d %.5g %.5g %.5g\n", l.level, l.kept, l.mine, l.offer, l.quiet, l.fresh, l.woken, l.shows, light_playing(&l), t, l.idle, l.dark, l.slept);
+        if (i % 20000 == 0) { light_play(&l); l.kept = true; }
+        fprintf(P.f, "light %d %d %d %d %d %d %d %d %.5g %.5g %.5g\n", l.level, l.kept, l.mine, l.offer, l.woken, l.shows, light_playing(&l), t, l.idle, l.dark, l.slept);
     }
 }
 static float any(uint32_t *s) { *s = *s * 1664525u + 1013904223u; return (float)(*s >> 8) / 16777216.0f; }

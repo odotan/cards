@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 16b173fec454f32286ed59f4776c9bb3b25625a5640f1e3c429072df52eb9d87 */
+/* SHA-256 of shared/styles.js: ee4804d9ca6ca31037175bc5d32b186e3c75c921a4baf328388659f4f866fd46 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -622,7 +622,6 @@
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
-#define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
 #define STY_ASK_SMALL 0.4200f
 #define STY_ASK_Y 92.0000f
@@ -630,20 +629,24 @@
 #define STY_ASK_STAY_S 5.0000f
 #define STY_ASK_LOW -6.0000f
 #define STY_ASK_ARC_R 1.6667f
-#define STY_ASK_ARC_Y 172.0000f
+#define STY_ASK_ARC_Y 192.0000f
 #define STY_ASK_ARC_FROM 253.3400f
 #define STY_ASK_ARC_TO 286.6600f
 #define STY_ASK_ARC_REACH 0.1400f
 #define STY_ASK_KNOB 0.0806f
 #define STY_ASK_KNOB_HELD 0.1000f
-#define STY_ASK_ROW_Y -50.0000f
-#define STY_ASK_BULB_X 0.0000f
-#define STY_ASK_BULB_Y -88.0000f
+#define STY_ASK_ROW_Y -56.0000f
 #define STY_ASK_SAY_X -84.0000f
 #define STY_ASK_WHEEL_X 0.0000f
 #define STY_ASK_UNIT_X 60.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
+#define STY_ASK_PAST_X -74.0000f
+#define STY_ASK_PAST_INK 0.4000f
 #define STY_ASK_STILL 9.0000f
+#define STY_ASK_SWIPE 34.0000f
+#define STY_ASK_FAR 72.0000f
+#define STY_ASK_TWICE_MS 400.0000f
+#define STY_ASK_ON_FONT (&lv_font_montserrat_20)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f
@@ -785,12 +788,6 @@
 #define STY_MODE_LINE 1.50f
 #define STY_MODE_IN_MS 200
 #define STY_MODE_OUT_MS 250
-#define STY_SWITCH_X 27.00f
-#define STY_SWITCH_Y -138.00f
-#define STY_SWITCH_TAP 30.00f
-#define STY_SWITCH_LINE 2.00f
-#define STY_SWITCH_CLEAR 2.00f
-#define STY_SWITCH_ICON 1.18f
 #define STY_READ_TURN 1.2222f
 #define STY_READ_DOT_R 3.0f
 #define STY_READ_DOT_GAP 13.0f
@@ -814,3 +811,50 @@
 #define STY_SWAP_DIM 0.8
 #define STY_SWAP_DIM_SPEED 16
 #define STY_SWAP_WIDE_SPEED 12
+/* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
+#define STY_TYPING_LAYERS { "qpwertyuioasdfghjklzxcvbnm", "1023456789-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
+#define STY_TYPING_MARKS { "abc", "123", "#+=" }
+#define STY_TYPING_ROWS { 8, 9, 7 }
+#define STY_TYPING_W 38.00f
+#define STY_TYPING_H 44.00f
+#define STY_TYPING_RADIUS 9.00f
+#define STY_TYPING_ROW_Y -44.00f
+#define STY_TYPING_SIDE_X 148.00f
+#define STY_TYPING_SIDE_PX 23.00f
+#define STY_TYPING_SIDE_W 26.00f
+#define STY_TYPING_FOOT_Y 85.00f
+#define STY_TYPING_MORE_X -78.00f
+#define STY_TYPING_MORE_W 40.00f
+#define STY_TYPING_OK_PX 21.00f
+#define STY_TYPING_TITLE_Y -139.00f
+#define STY_TYPING_TEXT_Y -114.00f
+#define STY_TYPING_TEXT_W 150.00f
+#define STY_TYPING_HINT 0.55f
+#define STY_TYPING_NEAR 26.00f
+#define STY_TYPING_HELD 0.45f
+#define STY_TYPING_GAP_X 3.40f
+#define STY_TYPING_GAP_Y 4.60f
+#define STY_TYPING_POP_W 52.00f
+#define STY_TYPING_POP_H 48.00f
+#define STY_TYPING_POP_UP 40.00f
+#define STY_TYPING_POP_RADIUS 13.00f
+#define STY_TYPING_POP_LINE 3.00f
+#define STY_TYPING_POP_RIM 172.00f
+#define STY_TYPING_POP_TOP 124.00f
+#define STY_TYPING_POP_SIDE 64.00f
+#define STY_TYPING_TOP { 105.00f, -88.00f }
+#define STY_TYPING_SPACE { 100.00f, 32.00f, 10.00f }
+#define STY_TYPING_OK { 0.00f, 127.00f, 21.00f }
+#define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
+#define STY_TYPING_BLINK_MS 530
+#define STY_TYPING_TWICE_MS 350
+#define STY_TYPING_MOST 200
+#define STY_TYPING_AGAIN { 450, 90 }
+#define STY_TYPING_FONT (&lv_font_montserrat_24)
+#define STY_TYPING_SPACE_FONT (&lv_font_montserrat_16)
+#define STY_TYPING_MORE_FONT (&lv_font_montserrat_16)
+#define STY_TYPING_MARK_FONT (&lv_font_montserrat_14)
+#define STY_TYPING_TITLE_FONT (&lv_font_montserrat_14)
+#define STY_TYPING_TEXT_FONT (&lv_font_montserrat_22)
+#define STY_TYPING_HINT_FONT (&lv_font_montserrat_18)
+#define STY_TYPING_POP_FONT (&lv_font_montserrat_40)

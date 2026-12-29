@@ -30,14 +30,14 @@ static void words(lv_layer_t *l, const char *t, const lv_font_t *f, float x, flo
     lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.font = f; d.color = c; d.opa = opa; d.align = LV_TEXT_ALIGN_CENTER; d.text = t; d.text_local = 1; const int h = lv_font_get_line_height(f) * (strchr(t, '\n') ? 2 : 1); d.flag = LV_TEXT_FLAG_EXPAND;
     const lv_area_t a = { (int)lrintf(x) - wide / 2, (int)lrintf(y - h / 2.0f), (int)lrintf(x) + wide / 2, (int)lrintf(y + h / 2.0f) }; lv_draw_label(l, &d, &a);
 }
-static void icon(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa) {   /* lines on a square of 24, as the web app's */
+void sign_draw(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa) {   /* lines on a square of 24, as the web app's */
     lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d); d.color = c; d.opa = opa; d.width = LV_MAX(2, (int)lrintf(STY_SIGNS_LINE * k)); d.round_start = d.round_end = 1;
     for (const uint8_t *q = SIGN_AT[w]; *q != 255; q++) for (; q[2] != 255 || (q += 2, false); q += 2) { d.p1.x = x + (q[0] / 10.0f - 12) * k; d.p1.y = y + (q[1] / 10.0f - 12) * k; d.p2.x = x + (q[2] / 10.0f - 12) * k; d.p2.y = y + (q[3] / 10.0f - 12) * k; lv_draw_line(l, &d); }
 }
 static void draw(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); const sign_t *s = lv_obj_get_user_data(o); lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(o, &a); const lv_opa_t opa = lv_obj_get_style_opa_recursive(o, 0);
     const float x = a.x1 + s->x, y = a.y1 + s->y, p = 1 - s->give; const int wide = lv_area_get_width(&a);
-    if (s->w.icon) icon(l, s->w.icon, x, y, K(s->w.big ? STY_SIGNS_BIG : STY_SIGNS_ICON / 24 * SIZE(s)) * p, s->ink, opa);
+    if (s->w.icon) sign_draw(l, s->w.icon, x, y, K(s->w.big ? STY_SIGNS_BIG : STY_SIGNS_ICON / 24 * SIZE(s)) * p, s->ink, opa);
     else if (s->w.at) {
         const bool off = now_at(s) < 0; const float st = STY_PICK_STEP, r = K(STY_SIGNS_PICK_R) * p, mid = (s->w.n - 1) / 2.0f; const lv_opa_t o1 = off ? (lv_opa_t)(opa * STY_SIGNS_OFF) : opa;
         round_box(l, x + (s->seen - mid) * st * p, y, 2 * r, 2 * r, s->ink, o1);

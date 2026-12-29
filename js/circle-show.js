@@ -394,27 +394,25 @@ window.SHOW = (FACE, may, got) => {
 /* The screen's light while the screensaver plays. One set of rules for the
    puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
-  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, slept: 0, offer: false, quiet: false, mine: false, fresh: false, shows: 0,   // kept: the lights stay on; without that it dims and goes off at its own seconds, also in the middle of the show; mine: that was his tap, so it lasts until he wakes; dark: how long the screen has been off
-    // offer: what a touch brings up is there (js/circle-wake.js); quiet: only the bulb, by itself; fresh: there was another touch since the bulb was last pressed; slept: how long it was dark before the last touch in the dark
-    left: 0, wait: 0, up: 0,   // up: how long the show has been on; left: how long all that stays up; wait: until the bulb shows itself for the first time
+  const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, slept: 0, offer: false, mine: false, shows: 0,   // kept: the lights stay on; without that it dims and goes off at its own seconds, also in the middle of the show; mine: that is what the person set, and the first touch goes by it; a show that was asked for is kept to its end; dark: how long the screen has been off
+    // offer: what a touch brings up is there (js/circle-wake.js); slept: how long it was dark before the last touch in the dark
+    left: 0, up: 0,   // up: how long the show has been on; left: how long all that stays up
     get playing() { return T.sleep_s > 0 && L.idle >= T.sleep_s || L.woken; }, woken: false,
     // a touch: 'offer' brings the light back and all that up, and he carries on, however bright it was; in the first sure_s of the show it is 'home', back to the page; '' is a touch outside the show
     touch() {
-      if (L.level === 2) L.slept = L.dark; const was = L.playing || L.level === 2, early = L.level === 0 && !L.offer && L.up < (T.sure_s || 0); L.idle = 0; L.level = 0; L.shows = 0; L.wait = 0; if (!was) return '';
-      if (early) { L.woken = L.offer = L.kept = false; return 'home'; } L.fresh = L.woken = L.offer = true; L.quiet = false; L.left = T.stay_s || 5; return 'offer';
+      if (L.level === 2) L.slept = L.dark; const was = L.playing || L.level === 2, early = L.level === 0 && !L.offer && L.up < (T.sure_s || 0); L.idle = 0; L.level = 0; L.shows = 0; if (!was) return '';
+      if (early) { L.woken = L.offer = L.kept = false; return 'home'; } L.kept = L.mine; L.woken = L.offer = true; L.left = T.stay_s || 5; return 'offer';
     },
     stay() { L.idle = 0; L.left = T.stay_s || 5; },   // a finger is on it
-    // the show begins with the light on, and says so once: the bulb fades in, lit, and goes again. wait, stay: seconds
-    hello(wait, stay) { L.kept = true; L.wait = wait; L.hi = stay; },
-    keep(on) { L.kept = L.mine = on; L.fresh = false; L.idle = 0; L.level = 0; L.woken = true; L.left = T.stay_s || 5; L.wait = 0; },
+    keep(on) { L.kept = L.mine = on; L.idle = 0; L.level = 0; L.woken = true; L.left = T.stay_s || 5; },
     ended() { L.shows++; if (L.kept && !L.mine && L.dims) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
-    sleep(s) { L.wait = 0; L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },
+    sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },
     play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
-      L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = L.quiet = L.fresh = true; L.left = L.hi; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
+      L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.offer && (L.left -= dt) <= 0) L.offer = false;
       const was = L.level, off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
-      if (!was && L.level === 1 && L.playing) { L.offer = L.fresh = true; L.quiet = false; L.left = T.stay_s || 5; }   // it starts to dim: all of js/circle-wake.js comes up by itself, and goes again
+      if (!was && L.level === 1 && L.playing) { L.offer = true; L.left = T.stay_s || 5; }   // it starts to dim: all of js/circle-wake.js comes up by itself, and goes again
     } };
   return L;
 };

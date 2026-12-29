@@ -14,7 +14,7 @@
 #define FOOT_MID (2 * R - STY_ASK_LOW + STY_ASK_ARC_Y)      /* on Settings: the middle of the brightness' circle */
 #define FOOT_Y ((int)(FOOT_MID - (STY_ASK_ARC_R + STY_ASK_KNOB_HELD) * R) - 2)   /* from over the brightness to over the home bar */
 #define FOOT_H ((int)((1 + STY_BAR_R - STY_BAR_LINE) * R) - 4 - FOOT_Y)
-static struct { lv_obj_t *o, *hold, *wheel; lv_timer_t *t; const quick_api *api; lv_color_t bg, ink; bool lies, pass, open, hung, moved, falls, down, tap, dims; lv_point_t p0; uint32_t last; show_light l; ask_word says[3]; him_pic *pic; int turned, wheel_x, wheel_y, seen; bool plays; float at; sheet_way w; } q;   /* plays: it shows itself, for at seconds now; pass: on another page, where only a finger that pulls it brings it, and nothing of it is there else; o: what is seen, down to row seen; hold: what the finger is on; wheel: the seconds, at wheel_y where it stops, turned: which of them was in front; hung: a finger has it, moved: and has moved it; falls: all the way down; tap: this finger may still open it; says: where its words stand */
+static struct { lv_obj_t *o, *hold, *wheel; lv_timer_t *t; const quick_api *api; lv_color_t bg, ink; bool lies, pass, open, hung, moved, falls, down, tap, dims; lv_point_t p0; uint32_t last; show_light l; ask_word says[SAYS]; him_pic *pic; int turned, wheel_x, wheel_y, seen; bool plays; float at; sheet_way w; } q;   /* plays: it shows itself, for at seconds now; pass: on another page, where only a finger that pulls it brings it, and nothing of it is there else; o: what is seen, down to row seen; hold: what the finger is on; wheel: the seconds, at wheel_y where it stops, turned: which of them was in front; hung: a finger has it, moved: and has moved it; falls: all the way down; tap: this finger may still open it; says: where its words stand */
 /* On Settings the finger is theirs only on their own round foot: beside it stand its circles */
 static void foot_hit(lv_event_t *e) { lv_hit_test_info_t *const h = lv_event_get_hit_test_info(e); const float x = h->point->x - R, y = h->point->y - FOOT_MID, r = (STY_ASK_ARC_R + STY_ASK_KNOB) * R + 4; if (x * x + y * y > r * r) h->res = false; }
 static void grow_hold(void) {                                /* down, any touch is its own; up, only one at the top */
@@ -23,19 +23,19 @@ static void grow_hold(void) {                                /* down, any touch 
 static void shut(void) { if (!q.wheel) return; if (ask_mine(&q.l)) ask_hang(-1); q.open = q.dims = q.hung = q.l.offer = false; lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE); grow_hold(); }
 static void lose(void) { him_free(q.pic); q.pic = NULL; if (q.wheel) lv_obj_delete(q.wheel); q.wheel = NULL; q.seen = 0; lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); ask_close(&q.l); }
 static bool open(void) {
-    if (!q.pic && !(q.pic = him_new_short(POINTS))) return false; if (!q.lies) q.api->page(); q.api->opens(&q.l); ask_open(&q.l, q.lies); const int y = R + (int)STY_ASK_ROW_Y + (q.lies ? (int)ask_off() : 0);
+    if (!q.pic && !(q.pic = him_new_short(POINTS))) return false; if (!q.lies) q.api->page(); q.api->opens(&q.l); ask_open(&q.l, q.lies ? ASK_FOOT : ASK_PAGE); const int y = R + (int)STY_ASK_ROW_Y + (q.lies ? (int)ask_off() : 0);
     if (!q.wheel) { q.wheel = q.api->wheel(lv_obj_get_parent(q.o), y, q.bg); lv_obj_update_layout(q.wheel); q.wheel_x = lv_obj_get_x(q.wheel); q.wheel_y = lv_obj_get_y(q.wheel); } q.turned = carousel_at(q.wheel); if (!q.lies) { lv_obj_add_flag(q.wheel, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE); }
     q.open = true; q.hung = q.falls = q.plays = false; grow_hold(); return true;
 }
 static void draw(lv_event_t *e) {
     if (!q.pic) return; if (!q.lies) q.api->ground(e, (int)lrintf(ask_side()), ask_dy(), LV_MIN(1.0f, ask_edge() / 30)); q.api->into(e, q.pic); lv_layer_t *l = lv_event_get_layer(e); const ask_word *const w = q.says;
-    for (int i = 0; i < 3; i++) if (w[i].opa > .02f && (i < 2 || q.api->unit())) {
-        char b[48] = MENU_SHOW_UNIT; if (i < 2) q.api->says(b, sizeof b, i ? NULL : &q.l); lv_draw_label_dsc_t t; lv_draw_label_dsc_init(&t); t.text = b; t.text_local = 1; t.font = &lv_font_montserrat_14; t.color = q.bg; t.opa = (lv_opa_t)(255 * w[i].opa * (i == 2 ? STY_CAR_UNIT_INK : 1));
+    for (int i = 0; i < SAYS; i++) if (w[i].opa > .02f) {
+        lv_draw_label_dsc_t t; lv_draw_label_dsc_init(&t); t.text = q.api->says(i); t.text_local = 1; t.font = i == SAY_ON ? STY_ASK_ON_FONT : &lv_font_montserrat_14; t.color = q.bg; t.opa = (lv_opa_t)(255 * LV_MIN(1.0f, w[i].opa));
         const int m = R + (int)lrintf(w[i].y), h = lv_font_get_line_height(t.font); const int x = R + (int)w[i].x - (w[i].mid ? 110 : 0); const lv_area_t at = { x, m - h / 2, x + 220, m - h / 2 + h }; t.align = w[i].mid ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_LEFT; lv_draw_label(l, &t, &at);
     }
 }
 static void redraw(void) {                                   /* what is there now, and what was there before */
-    if (q.pic) { him_begin(q.pic, q.bg, q.ink); ask_draw(q.pic, q.bg, q.ink); him_finish(q.pic); } q.says[0] = ask_said(q.l.kept); q.says[1] = ask_part(); q.says[2] = ask_unit();
+    if (q.pic) { him_begin(q.pic, q.bg, q.ink); ask_draw(q.pic, q.bg, q.ink); him_finish(q.pic); } q.says[SAY_DIMS] = ask_dims(); q.says[SAY_UNIT] = ask_unit(); q.says[SAY_ON] = ask_on(); q.says[SAY_PAST] = ask_past(); q.says[SAY_PART] = ask_part();
     if (q.lies) { lv_obj_invalidate(q.o); return; }
     const int now = q.pic ? LV_CLAMP(0, (int)ceilf(ask_edge()) + SHADOW, 2 * R) : 0, low = LV_MAX(now, q.seen); if (now) lv_obj_remove_flag(q.o, LV_OBJ_FLAG_HIDDEN); const lv_area_t a = { 0, 0, 2 * R - 1, low - 1 }; if (low) lv_obj_invalidate_area(q.o, &a); q.seen = now;
     if (q.wheel) lv_obj_set_pos(q.wheel, q.wheel_x + (int)lrintf(ask_side()), q.wheel_y + (int)lrintf(ask_off()));
@@ -48,9 +48,9 @@ static void tick(lv_timer_t *t) {
         q.at += dt; const float u = LV_CLAMP(0.0f, q.at / STY_TOP_HANG_IN_S, 1.0f), t = LV_MAX(0.0f, q.at - STY_TOP_HANG_IN_S); ask_hang(u * u * (3 - 2 * u) * STY_TOP_HANG_EDGE); ask_sway(STY_TOP_SWAY * sinf(t * STY_TOP_SWAY_PACE) * expf(-t * STY_TOP_SWAY_CALMS)); new = true;
         if (t >= STY_TOP_HANG_STAY_S) { q.plays = false; shut(); }
     }
-    light_tick(&q.l, dt); if (q.open && (q.lies || q.hung || q.falls || carousel_turns(q.wheel))) { q.l.offer = true; q.l.quiet = false; light_stay(&q.l); } if (!q.l.offer && q.open) shut();
-    for (float left = dt; left > .0005f; left -= .02f) new |= ask_step(&q.l, LV_MIN(left, .02f), ask_held() ? ask_bright() : q.api->bright()); const int at = carousel_at(q.wheel); if (at != q.turned) { q.turned = at; new = true; }
-    const float w = ask_wheel(); lv_obj_update_flag(q.wheel, LV_OBJ_FLAG_HIDDEN, w < .02f || ask_slid()); lv_obj_update_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE, q.open && !q.hung && (w > .6f || carousel_turns(q.wheel))); if (w >= .02f) carousel_ink(q.wheel, lv_color_mix(q.bg, q.ink, (lv_opa_t)(255 * w)));
+    light_tick(&q.l, dt); if (q.open && (q.lies || q.hung || q.falls || carousel_turns(q.wheel))) { q.l.offer = true; light_stay(&q.l); } if (!q.l.offer && q.open) shut();
+    ask_always(q.api->always(q.wheel)); for (float left = dt; left > .0005f; left -= .02f) new |= ask_step(&q.l, LV_MIN(left, .02f), ask_held() ? ask_bright() : q.api->bright()); const int at = carousel_at(q.wheel); if (at != q.turned) { q.turned = at; new = true; }
+    const float w = ask_wheel(); lv_obj_update_flag(q.wheel, LV_OBJ_FLAG_HIDDEN, !ask_shows() || ask_slid()); lv_obj_update_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE, q.open && !q.hung); lv_obj_set_style_opa(q.wheel, (lv_opa_t)(255 * w), 0);
     if (q.open && !q.dims && !q.lies) lv_display_trigger_activity(NULL); else if (!q.open && !ask_shows()) { lose(); new = false; lv_obj_invalidate(lv_obj_get_parent(q.o)); }
     if (new) redraw();
 }
@@ -75,7 +75,7 @@ void quick_let(bool stays) { if (!q.hung) return; q.hung = false; ask_hang(-1); 
 void quick_falls(float v) { if (!q.hung) return; q.hung = false; q.falls = true; q.w = (sheet_way){ .p = ask_edge() / (2 * R) }; sheet_run(&q.w, true, v); }
 void quick_at(float edge) { if (!q.o || q.lies || !open()) return; ask_hang(edge); ask_hang(-1); redraw(); lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_HIDDEN); }
 void quick_away(void) { if (!q.o || q.lies) return; q.falls = q.plays = false; shut(); lose(); }
-void quick_again(void) { if (!q.o || !q.lies || ask_mine(&q.l) || !open()) return; carousel_set(q.wheel, q.api->turn()); ask_step(&q.l, .001f, q.api->bright()); redraw(); }
+void quick_again(void) { if (!q.o || !q.lies || ask_mine(&q.l) || !open()) return; carousel_set(q.wheel, q.api->turn()); ask_always(q.api->always(q.wheel)); ask_step(&q.l, .001f, q.api->bright()); redraw(); }
 void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *api, bool lies, bool pass) {
     if (q.t) lv_timer_delete(q.t); if (q.o) lv_obj_remove_event_cb(q.o, gone); him_free(q.pic); ask_close(&q.l); memset(&q, 0, sizeof q); q.api = api; q.bg = bg; q.ink = ink; q.lies = lies; q.pass = pass;
     q.o = lv_obj_create(on); lv_obj_remove_style_all(q.o); lv_obj_add_flag(q.o, LV_OBJ_FLAG_FLOATING); lv_obj_remove_flag(q.o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_pos(q.o, 0, lies ? FOOT_Y : 0); lv_obj_set_size(q.o, 2 * R, lies ? FOOT_H : 2 * R); if (!lies) lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(q.o, draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(q.o, gone, LV_EVENT_DELETE, NULL);

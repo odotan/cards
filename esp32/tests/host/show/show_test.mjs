@@ -78,8 +78,8 @@ for (const [dim, off] of [[60, 120], [0, 90], [30, 0]]) {
   shapes = []; const o = { pair: PAIR, fall_s: .5, times: { sleep_s: 20, dim_s: dim, off_s: off, sure_s: 1, stay_s: w.SHARED_STYLES.show.ask.stay_s } }; w.MAY = () => true; const { light: l } = w.CIRCLE_SHOW(o), S = 700;
   for (let i = 1; i <= S * 60; i++) {
     l.tick(.0167); if (i % 1900 === 0) l.ended(); let t = -1; if (i % 1000 === 0 || i % 1310 === 0 || i % 9000 === 30) t = ['', 'offer', 'home'].indexOf(l.touch()); if (i % 3000 === 100) l.keep(!l.kept); if (i % 1700 === 0) l.stay();
-    if (i % 20000 === 0) { l.play(); l.hello(2.2, 5); }
-    shapes.push(['light', l.level, +l.kept, +l.mine, +l.offer, +l.quiet, +l.fresh, +l.woken, l.shows, +l.playing, t, l.idle, l.dark, l.slept]);
+    if (i % 20000 === 0) { l.play(); l.kept = true; }
+    shapes.push(['light', l.level, +l.kept, +l.mine, +l.offer, +l.woken, l.shows, +l.playing, t, l.idle, l.dark, l.slept]);
   }
   run(T + 'dbl/run', [T + 'lamp.txt', S, dim, off].map(String)); const c = read(T + 'lamp.txt').trim().split('\n').map(l => l.split(' ').map((q, i) => i ? +q : q)), i = shapes.findIndex((p, k) => !same(p, c[k])); if (i >= 0 || c.length !== shapes.length) bad++;
   console.log(`light, dims after ${dim}, off after ${off}: ${shapes.length} lines, ` + (i < 0 ? 'the same' : `DIFFERENT at ${i}: ${JSON.stringify([shapes[i], c[i]]).slice(0, 600)}`));
