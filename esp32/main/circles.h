@@ -18,5 +18,5 @@ float circles_gap(void);                                    /* between any two, 
 float circles_drawn(float apart);                           /* how fast two of them so far apart, surface to surface, speed towards each other, in radii a second squared; 0: not at all */
 float circles_open(circle_at *c, int n);                    /* how much of the glass the ones at the edge leave open, 0 to 1 */
 void circles_settle(circle_at *c, int n, circle_fall *f);   /* f: may be NULL; f->xy stays its own: read it, don't free it */
-void circles_deal(circle_at *c, int n, const float *in, circle_fall *f);   /* once only, and never kept: each comes in at in[i], in radians from the top; free f->xy with heap_caps_free */
+void circles_deal(circle_at *c, int n, const float *in, const circle_at *stand, int m, circle_fall *f);   /* once only, and never kept: each comes in at in[i], in radians from the top, and falls onto the m that stand at their x, y; free f->xy with heap_caps_free */
 bool circles_soon(const circle_at *c, int n);               /* false: not now, it is still at the one before. The same, ahead of time and beside everything else: circles_settle then has it at once */

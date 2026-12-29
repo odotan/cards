@@ -387,8 +387,8 @@ window.SHOW = (FACE, may, got) => {
 
 /* ---- the light ---- */
 /* The screen's light while the screensaver plays. One set of rules for the
-   puck and the web app; it draws nothing. Every time counts from the last touch, as in Settings > Screen > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
-window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
+   puck and the web app; it draws nothing. The web app has no dim_s and no off_s (shared/settings.js), so there it only gets dark for a film (js/film-studio.js). Every time counts from the last touch, as in Settings > Screen > Screensaver. level: 0 lit, 1 dimmed, 2 off. */
+window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 or none being never
   const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, slept: 0, offer: false, mine: false, shows: 0,   // kept: the lights stay on; without that it dims and goes off at its own seconds, also in the middle of the show; mine: that is what the person set, and the first touch goes by it; a show that was asked for is kept to its end; dark: how long the screen has been off
     // offer: what a touch brings up is there (js/circle-wake.js); slept: how long it was dark before the last touch in the dark
     left: 0, up: 0,   // up: how long the show has been on; left: how long all that stays up
@@ -401,7 +401,7 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     stay() { L.idle = 0; L.left = T.stay_s || 5; },   // a finger is on it
     keep(on) { L.kept = L.mine = on; L.idle = 0; L.level = 0; L.woken = true; L.left = T.stay_s || 5; },
     ended() { L.shows++; if (L.kept && !L.mine && L.dims) { L.kept = false; L.idle = 0; L.woken = true; } },   // the show has come to its end: the usual times again
-    sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s); L.offer = L.kept = false; },
+    sleep(s) { L.level = 2; L.dark = s; L.idle = Math.max(L.idle, T.off_s || 0); L.offer = L.kept = false; },
     play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
       L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.offer && (L.left -= dt) <= 0) L.offer = false;

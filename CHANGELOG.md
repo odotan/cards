@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.538 (2026-12-29)
+
+The PIN pages of big Jonemo say what they wait for, what they do and what comes next.
+
+- **Pages that wait for the SD card go on by themselves.** Now take the card out and No SD card have a line with three moving dots, and as soon as the card is out or in, the next page comes. Putting one in on No SD card did nothing before. The same page is used by Backup and the voice recorder, and it says when a card can't be read or holds another wallet. main/ui.c card_page, waits_line.
+- **One page for a new PIN**, in place of Six digits and Another length: At least 6 digits, and once there are six, More digits, more secure. OK is gray until then. A PIN of exactly six is checked with the sixth digit wherever it is asked for, a longer one with OK, and the page doesn't say how long it is. Four or five digits can't be set any more; one that was set with 1.1.537 goes on opening.
+- **Every digit has its dot**, closer together when there are many, with their number beside them. They stopped at eight before.
+- **OK and the backspace are two circles that always stand in the same place**, low in the middle, OK left and backspace right, in the color of the keyboard's OK. The numbers fall onto them and never under them. The backspace, a tiny sign before, is gray while there is nothing to take back. In Number grid the 0 is between the two. main/pin_ui.inc, circles_deal.
+- **While the ring runs it says what is done**: Hardening your PIN when one is set, Checking your PIN when it is asked for. The numbers are gone meanwhile.
+- **Your PIN is on says what forgetting it means**: Jonemo can then only be reset, and only the copy of the words brings the wallet back.
+- **OK on every page that ends something**: Your PIN is on, New PIN set, The PIN is off, Erased and the others round the PIN. A swipe up does the same.
+- **Looking for a new version, Joining and Starting Wi-Fi** have the moving dots too.
+- **Who has a setting stands in one place** (shared/settings.js on): the web app no longer reads the ones for lights and dimming, which only Jonemo has. Nothing looks different.
+
 ## v1.1.537 (2026-12-29)
 
 A PIN code for big Jonemo. It is off until it is turned on, and nothing kept is touched before that.

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ef705312ca1ef14151a9d34355fd774537742a83f49583f5dd48029d28c89a19 */
+/* SHA-256 of shared/styles.js: a2cf66e67d2e908b3cb70dfa31491164af691e49df0aaf61a9cc4d107cff54c8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -624,37 +624,40 @@
 #define STY_CHECK_MS 180
 /* the PIN: parts of the glass from its middle */
 #define STY_PIN_LEAST 0.1722f
-#define STY_PIN_MOST 0.2389f
-#define STY_PIN_MOST_OK 0.2167f
+#define STY_PIN_MOST 0.2167f
+#define STY_PIN_MOST_OK 0.2050f
+#define STY_PIN_ACT_R 0.1800f
 #define STY_PIN_IN 0.6200f
-#define STY_PIN_HEAD_X 0.4500f
+#define STY_PIN_HEAD_X 0.4800f
 #define STY_PIN_HEAD_Y -0.5300f
 #define STY_PIN_FAST 1.6000f
-#define STY_PIN_DOTS 8
 #define STY_PIN_DEALS 8
 #define STY_PIN_HELD 0.8600f
 #define STY_PIN_TITLE_Y -0.8440f
 #define STY_PIN_DOTS_Y -0.7170f
 #define STY_PIN_DOT_R 0.0256f
 #define STY_PIN_DOT_GAP 0.0944f
-#define STY_PIN_ERASE_X 0.4500f
+#define STY_PIN_DOTS_W 0.4200f
 #define STY_PIN_LOW_Y -0.5780f
+#define STY_PIN_DOES_Y 0.0000f
 #define STY_PIN_IDLE_S 300
 #define STY_PIN_MAKING_S 1800
 #define STY_PIN_ASKS 3
 #define STY_PIN_WORDS 6
 #define STY_PIN_WORD_R 0.2400f
-#define STY_PIN_GRID_X 0.3890f
-#define STY_PIN_GRID_Y -0.4330f
-#define STY_PIN_GRID_STEP 0.3890f
-#define STY_PIN_GRID_R 0.1720f
-#define STY_PIN_GRID_DOTS_Y -0.7000f
-#define STY_PIN_GRID_LOW_X 0.4220f
-#define STY_PIN_GRID_OK_X 0.3600f
+#define STY_PIN_GRID_X 0.3650f
+#define STY_PIN_GRID_Y -0.3250f
+#define STY_PIN_GRID_STEP 0.3560f
+#define STY_PIN_GRID_R 0.1600f
 #define STY_PIN_RING_W 0.0390f
 #define STY_PIN_RING_IN 0.0300f
 #define STY_PIN_TITLE_FONT (&lv_font_montserrat_16)
 #define STY_PIN_LOW_FONT (&lv_font_montserrat_14)
+#define STY_PIN_DOES_FONT (&lv_font_montserrat_18)
+#define STY_PIN_COUNT_FONT (&lv_font_montserrat_14)
+#define STY_PIN_ACT_X 0.1950f
+#define STY_PIN_ACT_Y 0.7120f
+#define STY_PIN_ACT_PX 38.0f
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 5.0000f

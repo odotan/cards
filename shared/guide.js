@@ -72,7 +72,7 @@ window.SHARED_GUIDE = {
   "no_mic":   { "say": ["My microphone is off.", "Set it up again."], "when": "No microphone", "mood": "care" },
   "wrong_words": { "say": ["Something doesn't match.", "Look at your paper."], "when": "Check the words: the last word doesn't fit the others", "mood": "care" },
   "words_ok": { "say": ["All the words fit.", "Well done."], "when": "Check the words: they fit", "mood": "glad" },
-  "no_card":  { "say": ["Put an SD card in,", "then try again."], "when": "No SD card", "mood": "huh" },
+  "no_card":  { "say": ["Put an SD card in,", "and I will go on."], "when": "No SD card", "mood": "huh" },
   "let_go":   { "say": ["Hold it a bit longer", "to sign."], "when": "Hold to sign let go before the bar was full, twice", "mood": "huh" }
  },
  "tips": {

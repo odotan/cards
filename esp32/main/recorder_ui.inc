@@ -88,8 +88,9 @@ static void rc_page(void) {
     }
     rc_room(); add_back(s, rc_back); show(s);
 }
+static void rc_card(void) { screen_recorder(NULL); }
 static void rc_press(lv_event_t *e) {                       /* Record: the only thing that starts it */
-    if (!sd_check()) { screen_note(MOOD_HUH, sd_strange() ? MENU_REC_STRANGE : MENU_REC_NO_CARD, sd_strange() ? MENU_REC_STRANGE_SAY : MENU_REC_NO_CARD_SAY, screen_recorder); return; }
+    if (!sd_check()) { card_in_page(MENU_REC_NO_CARD_SAY, rc_card, screen_recorder); return; }   /* once it is in, back to where Record is: it never starts by itself */
     rec_clock(); if (!rec_last()) rec_tint_next();
     if (!rec_start(setting_mic() ? setting_mic() : 1)) { const rec_why w = rec_ended(); screen_note(MOOD_CARE, w == REC_NO_MIC ? MENU_REC_NO_MIC : MENU_REC_NOT_MADE, w == REC_NO_MIC ? MENU_REC_NO_MIC_SAY : MENU_REC_NOT_MADE_SAY, screen_recorder); return; }
     memset(&rc, 0, sizeof rc); rc.ask = !clock_known() && !rc_asked; rc_page();
@@ -126,8 +127,9 @@ static void rl_page(int page) {
     it[n++] = menu_back(rl_back); lv_obj_t *s = new_screen(); marble_menu(s, MENU_REC_LIST, it, n, NULL); { const int q = mm_seen_find(it, n); if (q >= 0 && open >= 0) mm_seen[q].opened = (int8_t)open; }   /* Back from one that was just made goes into its circle here */
     show(s);
 }
+static void rl_card(void) { screen_recordings(NULL); }
 static void screen_recordings(lv_event_t *e) {
-    if (!sd_check()) { uint32_t c[2]; rl_pair(0, c); scr_bg = c[0]; scr_ink = c[1]; screen_note(MOOD_HUH, sd_strange() ? MENU_REC_STRANGE : MENU_REC_NO_CARD, sd_strange() ? MENU_REC_STRANGE_SAY : MENU_REC_NO_CARD_SAY, screen_recorder); return; }
+    if (!sd_check()) { uint32_t c[2]; rl_pair(0, c); scr_bg = c[0]; scr_ink = c[1]; card_in_page(MENU_COPY_CARD_NONE_SAYS, rl_card, screen_recorder); return; }
     rv.r.name[0] = 0; rl_page(0);
 }
 

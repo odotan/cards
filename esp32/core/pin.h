@@ -8,7 +8,8 @@
    The way from the PIN to its key is made slow by scrypt, and by the chip's own secret where one was put into it (PIN_CHIP). */
 
 /* ---- what may be typed ---- */
-#define PIN_LEAST 4
+#define PIN_LEAST 6                                         /* of a new one */
+#define PIN_LEAST_OLD 4                                    /* up to 1.1.537 four were enough: such a PIN opens as before */
 #define PIN_MOST 64
 typedef enum { PIN_SIX, PIN_DIGITS, PIN_LETTERS } pin_kind;   /* six digits, checked with the last one; digits, or letters and digits, of a length that isn't shown, checked with OK */
 bool pin_may(const char *pin, pin_kind kind);
@@ -63,10 +64,11 @@ void tries_wrong(pin_tries *t, const char *pin);
 void tries_pass(pin_tries *t, const pin_store *s, uint32_t seconds);     /* seconds that went by on the chip's own clock, never by the time of day */
 
 /* ---- the numbers that fall ---- */
-#define PIN_KEYS 11
-#define PIN_OK 10
-typedef struct { int n; uint8_t number[PIN_KEYS]; float r[PIN_KEYS], in[PIN_KEYS]; } pin_deal;   /* n: ten numbers, and an OK where the PIN isn't six digits. In the order they fall: which one, how big (parts
+#define PIN_KEYS 12
+#define PIN_ERASE 10                                       /* takes the last digit back */
+#define PIN_OK 11
+typedef struct { int n; uint8_t number[PIN_KEYS]; float r[PIN_KEYS], in[PIN_KEYS]; } pin_deal;   /* n: the ten numbers. In the order they fall: which one, how big (parts
                                                                of the glass's radius), and where it comes in, in radians from the top. The fall is shown STY_PIN_FAST times as fast as it was worked out */
 uint32_t pin_below(uint32_t n);                             /* a fair one of n, drawn by chance */
-void pin_deal_new(pin_deal *d, bool ok);
+void pin_deal_new(pin_deal *d, bool ok);                    /* ok: there is an OK too, so there is a little less room */
 bool pin_pile_good(const float *x, const float *y, const float *r, int n);

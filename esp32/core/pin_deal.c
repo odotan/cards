@@ -8,8 +8,8 @@ static uint32_t any(void) { uint32_t v; random_buffer((uint8_t *)&v, sizeof v); 
 uint32_t pin_below(uint32_t n) { const uint32_t most = UINT32_MAX - UINT32_MAX % n; uint32_t v; do v = any(); while (v >= most); return v % n; }
 static float between(float a, float b) { return a + (b - a) * (float)(any() >> 8) / 16777215.0f; }
 void pin_deal_new(pin_deal *d, bool ok) {
-    d->n = ok ? PIN_KEYS : PIN_KEYS - 1; for (int i = 0; i < d->n; i++) d->number[i] = (uint8_t)i;
-    for (int i = d->n - 1; i > 0; i--) { const uint32_t j = pin_below((uint32_t)i + 1); const uint8_t n = d->number[i]; d->number[i] = d->number[j]; d->number[j] = n; }
+    d->n = PIN_ERASE; for (int i = 0; i < d->n; i++) d->number[i] = (uint8_t)i;
+    for (int i = PIN_ERASE - 1; i > 0; i--) { const uint32_t j = pin_below((uint32_t)i + 1); const uint8_t n = d->number[i]; d->number[i] = d->number[j]; d->number[j] = n; }
     for (int i = 0; i < d->n; i++) { d->r[i] = between(STY_PIN_LEAST, ok ? STY_PIN_MOST_OK : STY_PIN_MOST); d->in[i] = between(-STY_PIN_IN, STY_PIN_IN); }
 }
 /* Whole inside the glass, none on another, and none on the title, the dots or "Forgot?" */

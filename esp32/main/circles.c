@@ -134,8 +134,8 @@ static int rims(circle_at *c, int n, fixed *s) {
     }
     for (int i = 0; i < k; i++) { circle_at *o = &c[at[i]]; const circle_at *p = &seen[q].out[i]; o->r = p->r; o->d = p->d; o->x = p->x; o->y = p->y; s[ns++] = (fixed){ p->x, p->y, p->r }; } return ns;
 }
-static void settle_all(circle_at *c, int n, const float *in, circle_fall *f) {
-    fixed s[CIRCLES_MAX + 1]; const int ns = rims(c, n, s); circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0;
+static void settle_all(circle_at *c, int n, const float *in, const circle_at *stand, int m, circle_fall *f) {
+    fixed s[2 * CIRCLES_MAX + 1]; int ns = rims(c, n, s); for (int i = 0; i < m; i++) s[ns++] = (fixed){ look.turned ? -stand[i].x : stand[i].x, stand[i].y, stand[i].r }; circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0;
     for (int i = 0; i < n; i++) if (!(c[i].edge > 0) && !c[i].above) { t[k] = c[i]; at[k++] = i; }
     if (f) memset(f, 0, sizeof *f);
     settle(t, k, s, ns, in, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
@@ -172,21 +172,21 @@ static kept_t *all;
 static void find(circle_at *c, int n, circle_fall *f) {
     if (f && ready(c, n, f)) return;
     static uint32_t clock; if (!all) all = heap_caps_calloc(KEPT, sizeof *all, OUTSIDE_MEM);
-    if (!all || !f) { settle_all(c, n, NULL, f); return; }
+    if (!all || !f) { settle_all(c, n, NULL, NULL, 0, f); return; }
     kept_t *old = all; for (kept_t *k = all; k < all + KEPT; k++) {
         if (k->used && k->n == n && !memcmp(k->in, c, n * sizeof *c)) { memcpy(c, k->out, n * sizeof *c); *f = k->f; k->used = ++clock; return; }
         if (k->used < old->used) old = k;
     }
-    heap_caps_free(old->f.xy); heap_caps_free(old->in); memset(old, 0, sizeof *old); old->in = heap_caps_malloc(2 * n * sizeof *c, OUTSIDE_MEM); if (!old->in) { settle_all(c, n, NULL, f); return; }
+    heap_caps_free(old->f.xy); heap_caps_free(old->in); memset(old, 0, sizeof *old); old->in = heap_caps_malloc(2 * n * sizeof *c, OUTSIDE_MEM); if (!old->in) { settle_all(c, n, NULL, NULL, 0, f); return; }
     old->n = n; old->out = old->in + n; memcpy(old->in, c, n * sizeof *c);
-    settle_all(c, n, NULL, f); memcpy(old->out, c, n * sizeof *c); old->f = *f; old->used = ++clock;
+    settle_all(c, n, NULL, NULL, 0, f); memcpy(old->out, c, n * sizeof *c); old->f = *f; old->used = ++clock;
 }
 void circles_look(const circles_set *v) {
     circles_set w; memset(&w, 0, sizeof w); w.size = v->size; w.deep = v->deep; w.edge_gap = v->edge_gap; w.gap = v->gap; w.attract = v->attract; w.reach = v->reach; w.turned = v->turned; if (!memcmp(&w, &look, sizeof w)) return;
     TAKE(); memcpy(&look, &w, sizeof w); GAP = circles_gap(); for (int k = 0; all && k < KEPT; k++) { heap_caps_free(all[k].f.xy); heap_caps_free(all[k].in); memset(&all[k], 0, sizeof all[k]); } GIVE();
 }
 void circles_settle(circle_at *c, int n, circle_fall *f) { TAKE(); find(c, n, f); GIVE(); }
-void circles_deal(circle_at *c, int n, const float *in, circle_fall *f) { TAKE(); settle_all(c, n, in, f); GIVE(); }
+void circles_deal(circle_at *c, int n, const float *in, const circle_at *stand, int m, circle_fall *f) { TAKE(); settle_all(c, n, in, stand, m, f); GIVE(); }
 /* The next screen's, worked out while nothing moves, by the other half of the chip: many circles take a quarter of a second */
 #ifdef ESP_PLATFORM
 static struct { circle_at c[CIRCLES_MAX]; int n; volatile bool on; } soon;

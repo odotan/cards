@@ -12,6 +12,7 @@
 #include <sanitizer/lsan_interface.h>
 #include "crypto_scrypt_smix.h"
 #include "pbkdf2.h"
+#include "old_short.h"
 void random_buffer(uint8_t *b, size_t n) { static int f; if (!f) f = open("/dev/urandom", O_RDONLY); if (read(f, b, n) != (ssize_t)n) abort(); }
 uint32_t random32(void) { uint32_t v; random_buffer((uint8_t *)&v, 4); return v; }
 static int bad, all; static void ok(bool v, const char *what) { all++; if (!v) { bad++; printf("WRONG: %s\n", what); } }
@@ -79,7 +80,7 @@ int main(int c, char **a) {
     most = 32u << 20; rfc("pleaseletmein", "SodiumChloride", 14, 8, 1, "7023bdcb3afd7348461c06cd81fd38ebfda8fbba904f8e3ea9b543f6545da1f2d5432955613f0fcf62d49705242a9af9e61e85dc0d651e40dfcf017b45575887"); most = 1u << 20;
 
     ok(pin_may("000000", PIN_SIX) && !pin_may("00000", PIN_SIX) && !pin_may("0000000", PIN_SIX) && !pin_may("12345a", PIN_SIX), "six digits");
-    ok(!pin_may("123", PIN_DIGITS) && pin_may("1234", PIN_DIGITS) && pin_may("31415926535897932384", PIN_DIGITS) && !pin_may("12a4", PIN_DIGITS) && !pin_may("abc", PIN_LETTERS) && pin_may("ab1!", PIN_LETTERS) && !pin_may("ab 1", PIN_LETTERS), "other lengths");
+    ok(!pin_may("12345", PIN_DIGITS) && pin_may("123456", PIN_DIGITS) && pin_may("31415926535897932384", PIN_DIGITS) && !pin_may("1234a6", PIN_DIGITS) && !pin_may("abcde", PIN_LETTERS) && pin_may("abcd1!", PIN_LETTERS) && !pin_may("abcd 1", PIN_LETTERS), "other lengths");
     char longest[80]; memset(longest, '7', 80); longest[64] = 0; ok(pin_may(longest, PIN_DIGITS), "64"); longest[64] = '7'; longest[65] = 0; ok(!pin_may(longest, PIN_DIGITS), "65");
     ok(pin_plain("111111") && pin_plain("123456") && pin_plain("987654") && !pin_plain("582913") && !pin_plain("112233"), "plain ones");
 
@@ -116,6 +117,8 @@ int main(int c, char **a) {
     nine(); ok(opens("582913") && pin_tries_left() == 10, "the tenth, and right: nothing is erased, and it starts anew");
     two_on(); ok(pin_ask("111111", key) == PIN_NO && (wait_out(), pin_ask("111111", key)) == PIN_JUST_NOW && pin_tries_left() == 9 && !pin_wait_s() && pin_ask("111112", key) == PIN_NO && pin_tries_left() == 8, "the same wrong one twice counts once");
     two_on(); broken = 1; ok(pin_ask("111111", key) == PIN_FAULT, "what can't be counted isn't looked at"); broken = 0; most = 1000; ok(pin_ask("582913", key) == PIN_AGAIN && pin_tries_left() == 10 && !pin_wait_s(), "no memory: not counted"); most = 2u << 20; ok(opens("582913"), "then it opens");
+    flash_clear(); nvs_set_blob(1, "lock", OLD_LOCK, sizeof OLD_LOCK); nvs_set_blob(1, "s0", OLD_SAFE, sizeof OLD_SAFE); ok(pin_begin(&pc) == START_PIN && pin_is_on(&kind) && kind == PIN_DIGITS && pin_ask("8302", key) == PIN_YES && pin_read(key, 0, w, 300, p, 260) && !strncmp(w, "abandon", 7), "four digits, set with 1.1.537, still open");
+    ok(!pin_change(key, "1234", PIN_DIGITS) && pin_ask("8302", key) == PIN_YES && pin_change(key, "123457", PIN_SIX) && pin_ask("123457", key) == PIN_YES, "but a new one has six or more");
     two_on(); flash_flip("lock"); ok(pin_begin(&pc) == START_UNREAD && pin_has(0) && pin_ask("582913", key) == PIN_FAULT && !pin_turn_on("222222", PIN_SIX) && pin_has(3), "a lock that can't be read keeps its safes"); flash_flip("lock"); ok(pin_begin(&pc) == START_PIN && opens("582913"), "and opens once it can");
 
     most = 1u << 20;

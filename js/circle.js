@@ -31,7 +31,7 @@
   // v1.0.340: marble names are in normal case by default; Extras > Advanced > Capitals puts them in capitals, saved on this device
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20, steps: [20], from: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 20, from: 20 }, dim_on: { default: 1 }, dim_s: { default: 20, from: 20 }, off_on: { default: 1 }, off_s: { default: 20, from: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
+  const SH = () => window.SHARED_SETTINGS, ours = k => !SH()[k].on || SH()[k].on.includes('web');   // ours: the web app has it
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
@@ -85,7 +85,7 @@
   // v1.1.403: Elasticity, 0 to 1 in tenths: the share of its height a bounce gives back, on the puck too
   const elastic = () => Math.max(0, Math.min(10, getSet('elastic'))) / 10;
   const hopV = f => D / 2 * Math.sqrt(2 * gravity() * (MO.nudge || .2) * f);   // the speed that rises f times shared/styles.js motion.nudge
-  // v1.0.353: the eyes fall asleep like the puck's: shut while the screensaver runs or the screen is dimmed.
+  // v1.0.353: the eyes fall asleep like the puck's: shut while the screensaver runs.
   // Any touch wakes them, and that touch only wakes.
   const onCode = () => !!(cur && cur.code) || stack[stack.length - 1] === 'scan';   // a QR code is on the screen, a circle's or a sheet's, or the camera looks for one
   /* v1.1.429:
@@ -106,7 +106,7 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => k !== 'ears' || getSet('ears') === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: 0, off_s: 0, sure_s: IN.sure_s, stay_s: IN.ask.stay_s } }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => k !== 'ears' || getSet('ears') === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.ask.stay_s } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, day: sun, own, over: !!over, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
@@ -148,8 +148,7 @@
   }
   const onHim = (a, c) => { if (!cur.eyes || HE.off()) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
-  // v1.1.411: on a screensaver gone dim or dark, the first tap only brings the light back, and the next one ends it; a mouse
-  // moved brings the light back but never ends a screensaver held like that. Any other wake is one tap, and no waking tap presses anything
+  // Any wake is one tap, and no waking tap presses anything
   function poke(e) {
     const press = !e || e.type === 'pointerdown' || (e.type === 'keydown' && !e.repeat); if (play && !play.out) {
       const what = e ? e.type : ''; if (what === 'pointerdown') waking = true; if (press) wokeAt = performance.now(); if (what === 'keydown') { e.stopPropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) e.preventDefault(); }
@@ -173,27 +172,25 @@
   // v1.1.376: no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
-  // v1.1.394: the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
-  // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
-  // up to 10, then 5 s up to 20, then 10 s up to 10 minutes, with Off below 1 s.
-  const SV = MENU.screens.screensaver || { rows: [], unit: 'seconds', off: 'Off' };
+  // The Screensaver screen is the puck's: rows, each a label on two lines and a number wheel in the middle of the circle, swiped sideways (or a side number tapped) to change it.
+  // The menu names them all, and a row whose setting the web app hasn't got is not there
+  const SV = MENU.screens.screensaver, SV_ROWS = SV.rows.map((r, i) => ({ ...r, i })).filter(r => ours(r.key));   // i: its place among all of them
   const SECS = SH().sleep_s.steps, from = k => SECS.filter(v => v >= SH()[k].from), fitting = (k, v) => v > 0 ? from(k).find(q => q >= v) || SECS[SECS.length - 1] : 0;   // the seconds of each row: one list, each from its own lowest one; a time that is none of them is the next longer one
-  const SAVER_ROWS = SV.rows.map(r => ({ label: r.label, list: [0, ...from(r.key)],
+  const SAVER_ROWS = SV_ROWS.map(r => ({ label: r.label, list: [0, ...from(r.key)],
     get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
     set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
   // v1.1.411: times saved while each counted from the one before are carried over, once: the old default becomes the new one, a changed
   // time the sum it stood for (shared/settings.js sleep_v)
   function saverCarry() {
     const K = 'phraseToSeed.set.', V = SH().sleep_v; let had; try { had = k => localStorage.getItem(K + k); if (+had('sleep_v') >= V.default) return; } catch (e) { return; }
-    if (+had('sleep_v') === 5) SV.rows.forEach((r, i) => { if (had(r.key) === String(V.was_5[i])) localStorage.removeItem(K + r.key); });
-    else if (['sleep_s', 'dim_s', 'off_s', 'qr_s', 'dim_on', 'off_on', 'qr_on'].some(k => had(k) !== null)) {
-      const old = (k, i, on) => on && getSet(on) !== 1 ? 0 : Math.max(0, had(k) === null ? V.was[i] : +had(k) || 0), [nap, dim, off, qr] = [old('sleep_s', 0, 'dim_on'), old('dim_s', 1), old('off_s', 2, 'off_on'), old('qr_s', 3, 'qr_on')];
-      const near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
-      [[nap, nap], [dim, nap + dim], [off, nap + dim + off], [qr, nap + qr]].forEach(([was, sum], i) => SAVER_ROWS[i].set(!was ? 0 : was === V.was[i] ? setDef(SV.rows[i].key) : near(sum)));
+    if (+had('sleep_v') === 5) SV_ROWS.forEach(r => { if (had(r.key) === String(V.was_5[r.i])) localStorage.removeItem(K + r.key); });
+    else if (SV_ROWS.some(r => had(r.key) !== null || had(r.on_key) !== null)) {
+      const old = r => getSet(r.on_key) !== 1 ? 0 : Math.max(0, had(r.key) === null ? V.was[r.i] : +had(r.key) || 0), nap = old(SV_ROWS[0]), near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
+      SV_ROWS.map(r => [old(r), r]).forEach(([was, r], n) => SAVER_ROWS[n].set(!was ? 0 : was === V.was[r.i] ? setDef(r.key) : near(n ? nap + was : was)));   // the first is the screensaver, which the others were counted from
     }
     putSet('sleep_v', V.default);
   }
-  saverCarry(); for (const r of SV.rows) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
+  saverCarry(); for (const r of SV_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
   // Gravity is saved as the time a fall takes, in hundredths of a second, and shown as the pull that means: 1 is the default
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
@@ -461,7 +458,7 @@
     face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
-    saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS.filter((r, i) => !SV.rows[i].on || SV.rows[i].on.includes('web')), lower: 1, balls: [] }),
+    saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, lower: 1, balls: [] }),
     about: () => ({ map: true, title: menuTitle('about'), sub: 'Jonemo ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : '') + '. ' + LANG('Open source, every library pinned to its exact version with hashes'), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a story or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a story, or type your own words'), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
@@ -1447,7 +1444,7 @@
   const BACK_IN = () => pairOf(tints[stack.length - 1])[1];
   const font = (wt, px) => wt + ' ' + Math.round(px * k()) + 'px Inter, -apple-system, system-ui, sans-serif';
   const caps = on => { if ('letterSpacing' in x) x.letterSpacing = on && !SPLIT.joined ? (0.04 * 16 * k()).toFixed(1) + 'px' : '0px'; };
-  // What lies over the round screen: the dark when it dims, only on the screen itself, the switch of the show, and the case round it all (shared/styles.js case)
+  // What lies over the round screen: what a touch brings up over his show, and the case round it all (shared/styles.js case)
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);

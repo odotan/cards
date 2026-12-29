@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.538",
+   "board": "big",
+   "file": "jonemo-big-v1.1.538.bin",
+   "sha256": "af1d96d65cb94226962ac6cbbc225e5c18487a4df57d96644c60b1aaeecb4915",
+   "date": "2026-12-29",
+   "what": "PIN pages that say what they wait for, what they do and what comes next"
+ },
+ {
    "version": "1.1.537",
    "board": "big",
    "file": "jonemo-big-v1.1.537.bin",

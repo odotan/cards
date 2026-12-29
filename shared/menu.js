@@ -774,7 +774,7 @@ window.SHARED_MENU = {
   },
   "pin": {
    "title": "PIN code",
-   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screen goes dark it is asked for again, in seconds, for the setting pin_wait. {n}: a number, {t}: a time, {name}: a wallet",
+   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screen goes dark it is asked for again, in seconds, for the setting pin_wait. {n}: a number, {t}: a time, {name}: a wallet. least: under the dots of a new one, whose OK is gray until there are so many; from then on more stands there. hardens, checks: what the ring stands for, with three moving dots after it, as after card_wait",
    "items": [
     {"id": "pin_wait", "label": "Require PIN", "look": ["Glacier", false], "r": 64, "on": ["puck"]},
     {"id": "pin_change", "label": "Change it", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
@@ -786,14 +786,14 @@ window.SHARED_MENU = {
     "why": "It keeps out anyone who picks Jonemo up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "other": "Another length", "six": "Six digits", "ok": "OK", "least": "At least {n} digits",
+    "yours": "Your PIN", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "At least {n} digits", "more": "More digits, more secure", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
-    "done": "Your PIN is on", "done_says": "Nobody can look it up. If it is ever lost, your copy brings the wallet back.", "changed": "New PIN set", "changed_says": "The old one opens nothing any more.",
+    "done": "Your PIN is on", "done_says": "Nobody can look it up. If you forget it, Jonemo can only be reset. Then only the copy of your words brings the wallet back. Without it, all of it is lost.", "changed": "New PIN set", "changed_says": "The old one opens nothing any more. If you forget this one, Jonemo can only be reset, and only the copy of your words brings the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
     "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the wallet kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
     "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
-    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet and the PIN are gone from Jonemo. Your copy brings the wallet back.",
+    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet and the PIN are gone from Jonemo. Only the copy of your words brings the wallet back.",
     "unread": "The lock can't be read", "unread_says": "A PIN is set, but this version can't read it. Nothing was erased. Get the newest version, or reset Jonemo in Settings, General.",
     "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies in Jonemo unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
     "forget_too": "This turns the PIN off too."
@@ -810,7 +810,7 @@ window.SHARED_MENU = {
    "words": {
     "sub": "Ten wrong PINs erase the wallet. Where is your copy?", "sub_of": "Ten wrong PINs erase the wallets. Where is the copy of {name}?", "asks": "Word {n}?", "asks_text": "Word {n} of your text?", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good",
-    "card_none": "No SD card", "card_none_says": "Put an SD card in, then try again.", "card_other": "Another wallet is on it", "card_other_says": "This SD card holds the copy of another wallet. Use another card.",
+    "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "Not this card", "card_other_says": "It holds the copy of another wallet. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
   },
@@ -851,6 +851,7 @@ window.SHARED_MENU = {
   },
   "screensaver": {
    "title": "Screensaver",
+   "about": "Its rows; who has each says its setting (shared/settings.js on)",
    "rows": [
     {
      "id": "sleep",
@@ -863,7 +864,6 @@ window.SHARED_MENU = {
     },
     {
      "id": "dim",
-     "on": ["puck"],
      "label": [
       "Dim",
       "screen"
@@ -872,7 +872,6 @@ window.SHARED_MENU = {
     },
     {
      "id": "off",
-     "on": ["puck"],
      "label": [
       "Screen",
       "off"

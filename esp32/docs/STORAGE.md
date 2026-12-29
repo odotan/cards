@@ -42,6 +42,8 @@ kept seed is any different from before, and an update writes nothing to it.
 - **Wrong ones**: 30 s, 30 s, 5 min, 10 min, 1 h, 4 h, 24 h, 5 days and 10 days to wait, and the tenth erases every kept
   wallet and the PIN. A try and its wait are written before the PIN is looked at, and the wait runs only while there is power,
   by the chip's own clock. The same wrong one twice in a row counts once.
+- **How long it is**: six digits or more (core/pin.h PIN_LEAST). Up to 1.1.537 four were enough, and such a PIN goes on opening
+  until it is changed. The lock says whether it is six, so that the sixth can be the last; of any other length it says nothing.
 - **So a PIN needs a copy first**: three words of the paper are asked for, or a copy goes on an SD card, is read back, and the
   card has to come out. The same before another wallet is kept behind it.
 - **Forgot PIN** is Reset with Erase device memory on, without the PIN. The SD card is left alone.
