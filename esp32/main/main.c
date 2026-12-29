@@ -55,7 +55,7 @@ void app_main(void) {
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);
     display_set_angle(rotation());
-    display_backlight(ui_dark() ? 0 : setting_brightness());   /* the light chosen last time */
+    display_backlight(setting_brightness()); if (ui_dark()) display_sleep(2);   /* the light chosen last time; a start in the dark is asleep, so that a touch brings that light */
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();
     sd_mount();

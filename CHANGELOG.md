@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.532 (2026-12-29)
+
+New versions come while Jonemo is in use, with a sheet that says so, and a start in the dark finds its light again.
+
+- **Check for updates and Auto update** (big Jonemo), two switches on Settings > Software update, in place of the choice of three. Check for updates, on for a new one: he looks at the start and about every minute, also while he is used, between two touches, and loads what is new. Auto update, off for a new one: it goes on by itself too. Auto update turns the first one on, and goes off with it. A choice made before stays what it was: Yes is both, Ask the first alone, No neither. The button is called Check now. shared/settings.js upd_look, upd_auto.
+- **A sheet comes down over the page** when there is a new version, as the lights do: its number and how far it is loaded, then "Installing in" and 30 seconds, and a swipe up calls it off. Without Auto update, or where something would be lost, it says Install and Not now instead, and waits as long as it takes. Never over listening, signing, typing or a code: there it waits out of sight. After Not now the same version stays away for some hours. main/ui.c pop.
+- **No updates in the dark any more.** The screen comes on, with all of its light, as soon as a new version is found, and after the restart it says which version it is and goes dark at its usual times.
+- **A dark start had no light.** After an update in the dark a touch woke the screen with the light at zero, so it looked dead until it was unplugged. The brightness that is set is now there from the start. main/main.c.
+- **The small Home on his cap and on Invert colors** has its arc on top, where Home has it. shared/styles.js, js/avatar-draw.js, js/circle.js.
+
 ## v1.1.531 (2026-12-29)
 
 A letter keyboard to try, lights with one control for the time, and an easier way to wake him.

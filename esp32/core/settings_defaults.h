@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 0fd0b5182c907357f463ead50871efffb63e64c0bcfa04b6c7bb1ba4786bf34c */
+/* SHA-256 of shared/settings.js: 1b804f9f1ad7c267f509dfd672df9b02b5ba0ec3db655b373a5b556a714f48a4 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -57,6 +57,9 @@
 #define SET_DEF_SLEEP_S 20
 #define SET_DEF_DIM_S 30
 #define SET_DIM_S_STEPS { 10.00f, 20.00f, 30.00f, 60.00f, 120.00f }
+#define SET_DEF_UPD_LOOK 1
+#define SET_DEF_UPD_AUTO 0
+#define SET_DEF_UPD_COUNT 30
 #define SET_DEF_OFF_ON 1
 #define SET_DEF_OFF_S 40
 #define SET_DEF_QR_ON 1

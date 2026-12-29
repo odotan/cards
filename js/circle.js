@@ -67,10 +67,10 @@
   const MI = window.SHARED_STYLES.mode_icon; let modeTurn = null;
   function modeFlip(t, label) { if (calm) { flip(t, label); return; } const to = 1 - (modeTurn && !modeTurn.done ? modeTurn.to : getSet(t.key)); modeTurn = { t: 0, to, toggle: t, label, done: false }; }
   function modeStep(raw) { const m = modeTurn; if (!m) return; m.t += raw * 1000; const [at, all] = MI.is === 'bulb' ? [window.BULB.turn, window.BULB.all] : [MI.flip_ms[0], MI.flip_ms[0] + MI.flip_ms[1]]; if (m.t >= at && !m.done) { m.done = true; if (getSet(m.toggle.key) !== m.to) flip(m.toggle, m.label); } if (m.t >= all) modeTurn = null; }
-  function modeSign(X, Y, ink, a) {   // Home, tiny, as a tap makes it, or as it is now (sign_now): the round screen, its bottom arc in the other color, and a line round it
+  function modeSign(X, Y, ink, a) {   // Home, tiny, as a tap makes it, or as it is now (sign_now): the round screen, an arc over its top edge in the other color, and a line round it
     if (MI.is === 'bulb') { const B = MI.bulb, z = B.size * k() * (modeTurn ? window.BULB.size(modeTurn.t) : 1); x.save(); x.globalAlpha *= a; x.translate(X, Y + B.down_px * k()); x.scale(z, z); x.strokeStyle = ink; window.BULB.draw(x, getSet('light') === 1, B.line); x.restore(); return; }
     const m = modeTurn, [t0, t1] = MI.flip_ms, q = !m ? 0 : m.t < t0 ? (m.t / t0) ** 2 : (1 - Math.min(1, (m.t - t0) / t1)) ** 2, w = Math.max(.02, Math.cos(q * Math.PI / 2)), z = k() * MI.r, b = MI.body, [top, r] = MI.arc, pair = pairOf(null), [arc, own] = getSet('sign_now') === 1 ? [pair[1], pair[0]] : pair;
-    x.save(); x.globalAlpha *= a; x.translate(X, Y + MI.down_px * k()); x.scale(z * w, z); x.save(); x.beginPath(); x.arc(0, 0, b, 0, 7); x.clip(); x.fillStyle = own; x.fillRect(-1, -1, 2, 2); x.beginPath(); x.arc(0, (top + r) * b, r * b, 0, 7); x.fillStyle = arc; x.fill(); x.restore();
+    x.save(); x.globalAlpha *= a; x.translate(X, Y + MI.down_px * k()); x.scale(z * w, z); x.save(); x.beginPath(); x.arc(0, 0, b, 0, 7); x.clip(); x.fillStyle = own; x.fillRect(-1, -1, 2, 2); x.beginPath(); x.arc(0, -(top + r) * b, r * b, 0, 7); x.fillStyle = arc; x.fill(); x.restore();
     x.lineWidth = MI.line / MI.r; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.stroke(); x.restore();
   }
   // v1.1.419: a setting with a few strengths has its picker in its marble (shared/menu.js pick, shared/styles.js picker.in_marble):

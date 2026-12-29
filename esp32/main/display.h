@@ -21,6 +21,6 @@ uint32_t display_frames(void);     /* frames sent to the panel so far */
 /* How smooth motion is: say what kind of motion is starting, and read back the times of the newest run of it. */
 enum { MOTION_OTHER, MOTION_MENU, MOTION_GAME, MOTION_SING, MOTION_KINDS };
 typedef struct { uint32_t frame_us, worst_us, busy_us; } frame_times;   /* one frame to the next, the longest one, the part spent drawing */
-void display_motion(int kind);
+void display_motion(int kind); int display_moves(void);
 bool display_motion_times(int kind, frame_times *t);
 uint32_t display_busy_us(void);   /* time spent drawing so far, for the Frame rate count */

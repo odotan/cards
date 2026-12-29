@@ -16,6 +16,7 @@ static volatile uint32_t frames;                           /* frames sent, for t
 uint32_t display_frames(void) { return frames; }
 static void run_end(void) { if (run_kind && run_now.n >= 40) run_kept[run_kind] = run_now; memset(&run_now, 0, sizeof run_now); frame_last = 0; }
 void display_motion(int kind) { if (kind != run_kind) { run_end(); run_kind = kind; } }
+int display_moves(void) { return run_kind; }
 bool display_motion_times(int kind, frame_times *t) {
     run_end(); const run_t *k = &run_kept[kind]; if (!k->n) return false;
     t->frame_us = k->sum / k->n; t->worst_us = k->worst; t->busy_us = k->busy / k->n; return true;

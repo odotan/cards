@@ -1298,34 +1298,48 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Software update",
-   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). resting: when the small one looks, in place of At every start, since it restarts to look; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "plugged": "Keep it plugged in", "resting": "While it rests", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel", "later": "Later", "skip": "Skip this version" },
+   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). new, ready, install, closes, ends: on the sheet that comes down over any page when there is one (main/ui.c pop); words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "new": "New version %s", "ready": "%s is ready", "install": "Install", "closes": "It closes your open wallet", "ends": "It ends what you do here" },
    "items": [
     {
-     "id": "update_mode",
-     "label": "Update by itself?",
+     "id": "upd_look",
+     "label": "Check for updates",
      "look": [
       "Glacier",
       false
      ],
-     "r": 70,
+     "r": 54,
      "on": [
       "puck"
      ],
-     "pick": {
-      "key": "upd_mode",
+     "toggle": {
+      "key": "upd_look",
       "names": [
-       "Yes",
-       "Ask",
-       "No"
-      ],
-      "says": [
-       "At every start",
-       "It asks you first",
-       "Only with Check now"
+       "Off",
+       "On"
       ]
      },
-     "about": "Yes: a new version is taken while the puck rests. Ask: it says so and waits. No: only when Check now is tapped"
+     "about": "On: he looks at the start and about every minute, also while he is used, loads a new version and asks before it goes on. Off: only Check now looks"
+    },
+    {
+     "id": "upd_auto",
+     "label": "Auto update",
+     "look": [
+      "Citrus",
+      true
+     ],
+     "r": 54,
+     "on": [
+      "puck"
+     ],
+     "toggle": {
+      "key": "upd_auto",
+      "names": [
+       "Off",
+       "On"
+      ]
+     },
+     "about": "On: a new version goes on by itself after a countdown that a swipe up calls off, and he asks only where something would be lost. It turns the other one on, and goes off with it"
     },
     {
      "id": "wifi",
@@ -1344,10 +1358,10 @@ window.SHARED_MENU = {
      "id": "look_now",
      "label": "Check now",
      "look": [
-      "Sage",
-      true
+      "Glacier",
+      false
      ],
-     "r": 52,
+     "r": 68,
      "on": [
       "puck"
      ]
