@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: cab4a3dd3e148f4f01be7126fe5be9a50b31a44cdaf2553b57daec77b800079a */
+/* SHA-256 of shared/styles.js: ea1709f6fe29f82888fe5c19e085da70c9e9bc14506ba24a49c3216f2bf41e1d */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -702,12 +702,8 @@
 #define STY_SHOW_BACK_MS 800
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_SMALL 0.3600f
-#define STY_ASK_Y 106.0000f
-#define STY_ASK_WAKE_Y 17.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_WAKE_S 8.0000f
 #define STY_ASK_LOW -6.0000f
 #define STY_ASK_ARC_R 1.6667f
 #define STY_ASK_ARC_Y 192.0000f
@@ -722,13 +718,19 @@
 #define STY_ASK_UNIT_X 44.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_STILL 9.0000f
-#define STY_ASK_SWIPE 26.0000f
-#define STY_ASK_SLANT 0.4500f
-#define STY_ASK_FAR 72.0000f
-#define STY_ASK_TWICE_MS 400.0000f
 #define STY_ASK_ROW_FONT (&lv_font_montserrat_16)
-#define STY_ASK_WAKE_FONT (&lv_font_montserrat_18)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
+/* the line that says how to wake him, main/wake.c */
+#define STY_WAKE_WORDS_Y 117.0000f
+#define STY_WAKE_ROOM 105.0000f
+#define STY_WAKE_PACE 11.0000f
+#define STY_WAKE_STAY_S 8.0000f
+#define STY_WAKE_STILL 9.0000f
+#define STY_WAKE_SWIPE 26.0000f
+#define STY_WAKE_SLANT 0.4500f
+#define STY_WAKE_FAR 72.0000f
+#define STY_WAKE_TWICE_MS 400.0000f
+#define STY_WAKE_FONT (&lv_font_montserrat_18)
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f
 #define STY_BAR_HALF 0.2500f
@@ -892,6 +894,18 @@
 #define STY_SWAP_DIM 0.8
 #define STY_SWAP_DIM_SPEED 16
 #define STY_SWAP_WIDE_SPEED 12
+#define STY_BULB_Y -132.0000f
+#define STY_BULB_SIZE 40.0000f
+#define STY_BULB_CLEAR 1.6000f
+#define STY_BULB_WORDS_Y -96.0000f
+#define STY_BULB_TAP 44.0000f
+#define STY_BULB_STAY_S 4.0000f
+#define STY_BULB_FADE_S 0.3500f
+#define STY_BULB_IN_S 0.0900f
+#define STY_BULB_OUT_S 0.1700f
+#define STY_BULB_ROOM0 -110.0000f
+#define STY_BULB_ROOM1 -84.0000f
+#define STY_BULB_FONT (&lv_font_montserrat_18)
 #define STY_BAR_ACT_H 42
 #define STY_BAR_ACT_RADIUS 13
 #define STY_BAR_ACT_LEAST 132

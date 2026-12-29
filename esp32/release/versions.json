@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.547",
+   "board": "big",
+   "file": "jonemo-big-v1.1.547.bin",
+   "sha256": "31f53532d5949c9ab9a7d19a50e35a33d3a0d1808e659997d410f4810776fe37",
+   "date": "2026-12-29",
+   "what": "A bulb at the top as the screen dims, a tap keeps the light on; the unlock line near the bottom; five seconds to sign"
+ },
+ {
    "version": "1.1.546",
    "board": "big",
    "file": "jonemo-big-v1.1.546.bin",

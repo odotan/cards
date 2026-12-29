@@ -75,7 +75,7 @@ for (const [name, parts] of Object.entries(sets)) for (const [sd, ev] of [[1, 0]
 }
 /* the light */
 for (const [dim, off] of [[60, 120], [0, 90], [30, 0]]) {
-  shapes = []; const o = { pair: PAIR, fall_s: .5, times: { sleep_s: 20, dim_s: dim, off_s: off, sure_s: 1, stay_s: w.SHARED_STYLES.show.ask.stay_s } }; w.MAY = () => true; const { light: l } = w.CIRCLE_SHOW(o), S = 700;
+  shapes = []; const o = { pair: PAIR, fall_s: .5, times: { sleep_s: 20, dim_s: dim, off_s: off, sure_s: 1, stay_s: w.SHARED_STYLES.show.wake.stay_s } }; w.MAY = () => true; const { light: l } = w.CIRCLE_SHOW(o), S = 700;
   for (let i = 1; i <= S * 60; i++) {
     l.tick(.0167); if (i % 1900 === 0) l.ended(); let t = -1; if (i % 1000 === 0 || i % 1310 === 0 || i % 9000 === 30) t = ['', 'offer', 'home'].indexOf(l.touch()); if (i % 3000 === 100) l.keep(!l.kept); if (i % 1700 === 0) l.stay();
     if (i % 20000 === 0) { l.play(); l.kept = true; }

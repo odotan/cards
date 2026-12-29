@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: b624355597f73e792f52c6782fe468044a60738c623a2765bfc1083bb233bf30 */
+/* SHA-256 of shared/menu.js: 9656e226e2aff37fdb83a9129f5d78a2adb86c7245f5661f4c0cf0e5243e8fdf */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -80,6 +80,9 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_NEVER "Never"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
+#define MENU_SHOW_DIMS "Dimming the lights"
+#define MENU_SHOW_STARTS "Screensaver starting"
+#define MENU_SHOW_KEEPS "Keeping the lights on"
 #define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"

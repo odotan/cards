@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.547 (2026-12-29)
+
+A bulb in place of the lights' drawer when the screen dims, and one line near the bottom that says how to wake the puck.
+
+- **When the screen starts to dim, a bulb comes up at the top** for four seconds, over the screensaver and over any page, with "Dimming the lights", or "Screensaver starting" where that is still to come. A tap on it lights it: "Keeping the lights on". The screen then stays bright, through the screensaver too, until the bulb is tapped again, which it can be each time the light would have gone down. The time after which a PIN is asked for runs on all the same. Only on the puck: main/bulb.c.
+- **A touch on the screensaver brings two things**: the bulb at the top, and "Swipe up to unlock" near the bottom, where the finger starts, or "Swipe up again to unlock" after a first swipe. Both go by themselves after eight seconds. The drawer with the brightness and the seconds no longer comes there: it is at the top of every page, and under Settings. He goes on between the two, as big as fits, so nothing lies on him. The web app has the line in the same place, and no bulb: the phone has its own light.
+- **main/wake.c** has the rules of that touch, the twin of js/circle-wake.js; main/ask.c is only the lights now.
+- **Every hold that confirms something takes five seconds**, one value for all (erase.hold_s in shared/styles.js). Changed: Hold to sign on the puck, which took one and a half. Reset, and deleting a wallet, had five already. Holds that open or edit something, like the one on a word, are as short as they were.
+
 ## v1.1.546 (2026-12-29)
 
 Speech recognition to try out, on the puck itself.

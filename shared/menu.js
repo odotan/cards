@@ -130,11 +130,12 @@ window.SHARED_MENU = {
   "down": "Swipe down from\nthe top for settings", "up": "Swipe up from the\nbottom to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once a tap has brought all this; wake_again: the same once a first swipe has. No word of it comes without a finger. The web app has only these two: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. dims, starts, keeps: under the bulb that comes when the screen starts to dim (main/bulb.c): his show is there already, or is still to come, or a tap on the bulb keeps the light on. The web app has only wake and wake_again: the phone has its own light",
   "never": "Never",
   "bright": "Brightness %d%%",
   "wake": "Swipe up to unlock",
-  "wake_again": "Swipe up again to unlock"
+  "wake_again": "Swipe up again to unlock",
+  "dims": "Dimming the lights", "starts": "Screensaver starting", "keeps": "Keeping the lights on"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
