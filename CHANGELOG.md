@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.527 (2026-12-29)
+
+Dash has its amount, the coins go round, and no page of words has to be scrolled.
+
+- **Dash shows what is on an address.** The service that was asked is behind for Dash and knew only some of an address's payments. Dash's own, insight.dash.org, is asked now, by the web app and the devices, also for the coins to spend and to send a payment. It has no answer on fees, so those are 1, 2 or 5 of the smallest unit a byte; 1 is the least that Dash passes on.
+- **The coins on an open address go round**: after the last comes the first, on the top arc and on the code. The place where they start again can be seen and felt: more room there with a small line in it, a finger has to pull harder, and a flick stops.
+- **So does every row that is turned sideways**, the seconds of the screensaver and of the lights, the shading and the swap tray, from four items on (shared/styles.js carousel.seam). The time and the way Jonemo hangs go round without an end, as before.
+- **Your Wi-Fi** says in one short sentence what Jonemo uses it for, so nothing on that page moves or shows a bar any more. A check now goes over every page of words on the devices, with each text it can get: all of it is in sight.
+- **Looking for a new version by itself**: when a download that nobody asked for broke off, the next look came only six hours later. It comes after a few minutes now.
+
 ## v1.1.526 (2026-12-29)
 
 The first screen has nothing at the bottom, his head moves as one, and what hangs at the top is what comes down.

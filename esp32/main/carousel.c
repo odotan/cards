@@ -19,7 +19,7 @@ typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px;
 #endif
 } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said, z; int r, finger; float step; int at, off, last, moved, side; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run;
+typedef struct { carousel c; float said, z; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run;
 #if WHOLE
     uint16_t *row; uint8_t *half; uint32_t room;            /* up: where each row starts in px, and half of how wide it is; room: how much there is */
 #endif
@@ -84,6 +84,18 @@ static void lay(wheel *q, const face *f, float deg) {       /* one item on it, t
     }
 }
 #endif
+/* A round one with an end. apart: how far the room there moves item i, which may be before 0 or past the last; tight: whether by pixels more go back over the first or on past the last */
+static bool goes(const wheel *q) { return q->c.seam && q->c.loop && q->c.n; }
+static float apart(const wheel *q, int i) {
+    if (!goes(q)) return 0; const int n = q->c.n; const float p = q->at - q->off / (float)q->finger; float a = 0;
+    for (int b = (int)floorf((p - 4) / n) * n; b <= p + 4; b += n) a += i >= b ? LV_CLAMP(0.0f, b - p, 1.0f) : -LV_CLAMP(0.0f, p - b + 1, 1.0f);
+    return a * STY_CAR_SEAM_DEG;
+}
+static bool tight(const wheel *q, int by) { const int o = q->off + by; return goes(q) && LV_ABS(o) > LV_ABS(q->off) && q->at == (o > 0 ? 0 : q->c.n - 1); }
+static const lv_image_dsc_t *line_pic(void) {                /* the line, as a picture */
+    enum { W = 2, H = STY_CAR_PIC }; static uint8_t d[W * H]; static const lv_image_dsc_t p = { .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_A8, .w = W, .h = H, .stride = W }, .data_size = sizeof d, .data = d };
+    if (!d[W * H / 2]) for (int y = (H - STY_CAR_SEAM_H) / 2; y < (H + STY_CAR_SEAM_H) / 2; y++) memset(d + y * W, (int)(255 * STY_CAR_SEAM_INK), W); return &p;
+}
 static int step(const wheel *q, int i, int d) { i += d; if (q->c.loop) return (i % q->c.n + q->c.n) % q->c.n; return LV_CLAMP(0, i, q->c.n - 1); }
 static void line_of(const char *s, int i, char *b, size_t size) {
     while (i-- > 0 && s) { s = strchr(s, '\n'); if (s) s++; }
@@ -92,19 +104,28 @@ static void line_of(const char *s, int i, char *b, size_t size) {
 static void paint(wheel *q) {
     if (q->c.rolls && q->said != q->at - q->off / (float)q->finger) { q->said = q->at - q->off / (float)q->finger; q->c.rolls(q->c.ctx, q->said); }
     #if WHOLE
-    laid t[9]; int n = 0; if (!q->cv || !turn_of(q->r)) return;
+    laid t[12]; int n = 0; if (!q->cv || !turn_of(q->r)) return;
     #else
     if (!q->px) return;
     memset(q->px, 0, q->w * q->h);                          /* how much ink is on each pixel; the canvas gives it its colour */
     #endif
     for (int k = -4; k <= 4 && q->c.n; k++) {
         if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
-        const float deg = (k + q->off / (float)q->finger) * q->step; if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
+        const float deg = (k + q->off / (float)q->finger) * q->step + apart(q, q->at + k);
+        if (goes(q) && !step(q, q->at, k)) {                /* before the first one */
+            const float m = (deg + (k - 1 + q->off / (float)q->finger) * q->step + apart(q, q->at + k - 1)) / 2; const face *l = fabsf(m) < STY_CAR_SEEN_DEG ? face_of("", line_pic()) : NULL;
+            #if WHOLE
+            if (l && n < 12 && lay_at(q, l, m, &t[n])) n++;
+            #else
+            if (l) lay(q, l, m);
+            #endif
+        }
+        if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
         char b[40] = ""; const lv_image_dsc_t *pic = NULL; const int i = step(q, q->at, k);
         if (q->c.lines) line_of(q->c.lines, i, b, sizeof b); else q->c.item(q->c.ctx, i, b, sizeof b, &pic);
         const face *f = pic || b[0] ? face_of(b, pic) : NULL;
         #if WHOLE
-        if (f && lay_at(q, f, deg, &t[n])) n++;
+        if (f && n < 12 && lay_at(q, f, deg, &t[n])) n++;
     }
     if (q->half) { if (!rows_for(q, t, n)) return; } else if (!q->px) return; else memset(q->px, 0, q->w * q->h);
     for (int k = 0; k < n; k++) lay_down(q, &t[k]);
@@ -122,7 +143,7 @@ static void pull(wheel *q, int by) {                        /* by pixels: each w
 static void stop(wheel *q) { if (q->run) { lv_timer_delete(q->run); q->run = NULL; } q->v = 0; }
 static void run(lv_timer_t *t) {                            /* let go, a long list runs on, then eases onto an item */
     wheel *q = lv_timer_get_user_data(t); const float dt = LV_CLAMP(1, lv_tick_elaps(q->t), 50) / 1000.0f; q->t = lv_tick_get();
-    if (fabsf(q->v) > STY_CAR_SNAP_SPEED) { q->pos += q->v * dt * q->finger; const int by = (int)q->pos; q->pos -= by; q->v *= expf(-STY_CAR_DRAG * dt); pull(q, by); paint(q); return; }
+    if (fabsf(q->v) > STY_CAR_SNAP_SPEED) { q->pos += q->v * dt * q->finger; const int by = (int)q->pos; q->pos -= by; if (tight(q, by)) { q->v = 0; paint(q); return; } q->v *= expf(-STY_CAR_DRAG * dt); pull(q, by); paint(q); return; }
     const float to = q->off * (1 - LV_MIN(1.0f, dt * STY_CAR_SETTLE)); q->off = q->off > 0 ? (int)floorf(to) : (int)ceilf(to);
     if (!q->off) { stop(q); if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); }
     paint(q);
@@ -132,9 +153,10 @@ static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
     q->held = c == LV_EVENT_PRESSED || c == LV_EVENT_PRESSING;
     if (c == LV_EVENT_PRESSED) { q->lost = q->run != NULL; stop(q); q->last = at; q->side = p.x; q->moved = 0; if (!q->c.runs) q->off = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it, so it is no tap */
     if (c == LV_EVENT_PRESSING) {
-        const int by = at - q->last; if (q->c.up && q->moved < STY_CAR_TAP && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) return;   /* a word's list is also swiped sideways, by its screen */
+        int by = at - q->last; if (q->c.up && q->moved < STY_CAR_TAP && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) return;   /* a word's list is also swiped sideways, by its screen */
         q->last = at; q->moved += LV_ABS(by);
         const uint32_t ms = lv_tick_elaps(q->t); if (q->c.runs && ms >= 8) { q->v = 0.5f * q->v + 0.5f * by * 1000.0f / ms / q->finger; q->t = lv_tick_get(); }
+        if (by && tight(q, by)) { q->rest += by * STY_CAR_SEAM_PULL; by = (int)q->rest; q->rest -= by; } else q->rest = 0;
         pull(q, by); paint(q); return;
     }
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
@@ -192,7 +214,7 @@ void carousel_fill(lv_obj_t *o, const char *lines, int at) {
     wheel *q = lv_obj_get_user_data(o); stop(q); q->off = 0; q->c.lines = lines; q->c.n = lines[0] ? 1 : 0; for (const char *s = lines; *s; s++) q->c.n += *s == '\n'; q->at = LV_CLAMP(0, at, LV_MAX(0, q->c.n - 1)); paint(q);
 }
 void carousel_go(lv_obj_t *o, float at) {
-    wheel *q = lv_obj_get_user_data(o); stop(q); at = LV_CLAMP(-.45f, at, q->c.n - .55f); q->at = LV_CLAMP(0, (int)lrintf(at), q->c.n - 1); q->off = (int)lrintf((q->at - at) * q->finger); paint(q);
+    wheel *q = lv_obj_get_user_data(o); stop(q); if (q->c.loop) { at = fmodf(at, q->c.n); if (at < -.5f) at += q->c.n; if (at >= q->c.n - .5f) at -= q->c.n; } else at = LV_CLAMP(-.45f, at, q->c.n - .55f); q->at = LV_CLAMP(0, (int)lrintf(at), q->c.n - 1); q->off = (int)lrintf((q->at - at) * q->finger); paint(q);
 }
 void carousel_roll(lv_obj_t *o, float at, bool done) {
     wheel *q = lv_obj_get_user_data(o); stop(q); if (!q->c.n) return; const int was = q->at;
@@ -225,14 +247,15 @@ void carousel_line(lv_obj_t *o, char *b, size_t size) { wheel *q = lv_obj_get_us
 
 /* ---------- whole pages, one at a time ---------- */
 static float leaf_end(const leaf_t *q, int s) { const float p = q->base + s; return p < q->lo || p > q->hi ? q->base : p; }
+static float leaf_tight(const leaf_t *q, float way) { const int n = q->round, b = (int)lrintf(q->base) + (way > 0); return n > 0 && way != 0 && b % n == 0 ? STY_LEAF_SEAM : 1; }   /* from the last to the first a finger has to pull harder */
 static float leaf_soft(float d) { return STY_LEAF_GIVE * (1 - expf(-d / STY_LEAF_GIVE / 2)); }
 void leaf_grab(leaf_t *q, float i, uint32_t ms) { if (!q->on) q->at = q->goal = i; q->from = q->at; q->base = q->goal; q->by = q->v = 0; q->on = q->held = true; q->n = 1; q->h[0][0] = ms; q->h[0][1] = 0; }
 void leaf_drag(leaf_t *q, float by, uint32_t ms) {
-    const float lo = leaf_end(q, -1), hi = leaf_end(q, 1), p = q->from + by; q->by = by; if (q->n == 8) { memmove(q->h, q->h + 1, 7 * sizeof q->h[0]); q->n--; } q->h[q->n][0] = ms; q->h[q->n++][1] = by;
+    const float lo = leaf_end(q, -1), hi = leaf_end(q, 1), o = q->from + by - q->base, p = q->base + o * leaf_tight(q, o); q->by = by; if (q->n == 8) { memmove(q->h, q->h + 1, 7 * sizeof q->h[0]); q->n--; } q->h[q->n][0] = ms; q->h[q->n++][1] = by;
     while (q->n > 2 && ms - q->h[0][0] > 90) { memmove(q->h, q->h + 1, (q->n - 1) * sizeof q->h[0]); q->n--; } q->at = p > hi ? hi + leaf_soft(p - hi) : p < lo ? lo - leaf_soft(lo - p) : p;
 }
 void leaf_let_go(leaf_t *q, bool lost, uint32_t ms) {
-    if (!q->held) return; q->held = false; const float *l = q->h[q->n - 1], o = q->at - q->base; const float v = lost || ms - l[0] > 80 ? 0 : (l[1] - q->h[0][1]) / LV_MAX(.016f, (l[0] - q->h[0][0]) / 1000); int s = fabsf(o) > STY_LEAF_TURN_AT && o * q->by > 0 ? (o > 0 ? 1 : -1) : 0;
+    if (!q->held) return; q->held = false; const float *l = q->h[q->n - 1], o = q->at - q->base; float v = lost || ms - l[0] > 80 ? 0 : (l[1] - q->h[0][1]) / LV_MAX(.016f, (l[0] - q->h[0][0]) / 1000); v *= leaf_tight(q, v); int s = fabsf(o) > STY_LEAF_TURN_AT && o * q->by > 0 ? (o > 0 ? 1 : -1) : 0;
     if (fabsf(v) > STY_LEAF_FLICK) s = v * o >= 0 || v * q->by > 0 ? (v > 0 ? 1 : -1) : 0; if (lost) s = 0; q->goal = s ? leaf_end(q, s) : q->base; const float way = q->goal - q->at, most = STY_LEAF_SPRING * fabsf(way); q->v = v * way > 0 ? LV_CLAMP(-most, v, most) : 0;
 }
 bool leaf_step(leaf_t *q, float dt) {

@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.527",
+   "board": "small",
+   "file": "jonemo-small-v1.1.527.bin",
+   "sha256": "0bf8b0eda1c5a8ee86aef1c569b2265e30d15fdd60b9572a5993bcbf701f8c9a",
+   "date": "2026-12-29",
+   "what": "Dash shows its amount, the coins go round, and no page of words has to be scrolled"
+ },
+ {
+   "version": "1.1.527",
+   "board": "big",
+   "file": "jonemo-big-v1.1.527.bin",
+   "sha256": "2aa9aaba39b501de502ceebbd25308ee00aa9fe6888ea9d937da3169b17725b0",
+   "date": "2026-12-29",
+   "what": "Dash shows its amount, the coins go round, and no page of words has to be scrolled"
+ },
+ {
    "version": "1.1.526",
    "board": "small",
    "file": "jonemo-small-v1.1.526.bin",

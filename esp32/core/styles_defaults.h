@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 638e61930e2e7164913925c2448e12f252ddf3bbb605e444432ea293547b914f */
+/* SHA-256 of shared/styles.js: 30779c783a23cb28a45e97962aeec7e5c1300034e5350881b3dee191ee3ebe06 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -197,6 +197,7 @@
 #define STY_ADR_ROW_SIDE 18.00f
 #define STY_ADR_ROW_APART 16.20f
 #define STY_ADR_ROW_RIM 3.60f
+#define STY_ADR_ROW_SEAM 13.50f
 #define STY_ADR_ROW_LEAVE 12.60f
 #define STY_ADR_ROW_FAINT 0.42f
 #define STY_ADR_ROW_OLD 0.55f
@@ -206,6 +207,7 @@
 #define STY_LEAF_TURN_AT 0.330f
 #define STY_LEAF_SPRING 12.000f
 #define STY_LEAF_GIVE 0.250f
+#define STY_LEAF_SEAM 0.650f
 #define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
 #define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
 #define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
@@ -223,6 +225,12 @@
 #define STY_ROWS_STEP_Y 58
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
+#define STY_CAR_SEAM_W 1.98f
+#define STY_CAR_SEAM_H 24
+#define STY_CAR_SEAM_INK 0.700f
+#define STY_CAR_SEAM_PULL 0.450f
+#define STY_CAR_SEAM_DEG 9.000f
+#define STY_CAR_SEAM_FROM 4
 #define STY_CAR_FINGER 50
 #define STY_CAR_TAP 8
 #define STY_CAR_TALL_STEP_DEG 22.500f

@@ -46,7 +46,7 @@ const COINS = {
   doge: { id: 'doge', name: 'Dogecoin', unit: 'DOGE', kind: 'utxo', script: 'p2pkh', account: "m/44'/3'/0'",
     network: { bech32: 'doge', pubKeyHash: 0x1e, scriptHash: 0x16, wif: 0x9e }, txLink: 'https://live.blockcypher.com/doge/tx/', addrLink: 'https://live.blockcypher.com/doge/address/', dust: 1000000n, version: 1 },
   dash: { id: 'dash', name: 'Dash', unit: 'DASH', kind: 'utxo', script: 'p2pkh', account: "m/44'/5'/0'",
-    network: { bech32: 'dash', pubKeyHash: 0x4c, scriptHash: 0x10, wif: 0xcc }, txLink: 'https://live.blockcypher.com/dash/tx/', addrLink: 'https://live.blockcypher.com/dash/address/', dust: 5460n, version: 1 },
+    network: { bech32: 'dash', pubKeyHash: 0x4c, scriptHash: 0x10, wif: 0xcc }, txLink: 'https://insight.dash.org/insight/tx/', addrLink: 'https://insight.dash.org/insight/address/', dust: 5460n, version: 1 },
   eth: { id: 'eth', name: 'Ethereum', unit: 'ETH', kind: 'account', account: "m/44'/60'/0'", chainId: 1,
     txLink: 'https://etherscan.io/tx/', addrLink: 'https://etherscan.io/address/' },
 };
@@ -166,6 +166,10 @@ async function addressInfo(id, address) {
     const a = await getJSON(coin.base + '/addrs/' + address + '/balance');
     return { balance: BigInt(a.final_balance), pending: BigInt(a.unconfirmed_balance || 0), used: a.final_n_tx > 0 };
   }
+  if (coin.api === 'insight') {
+    const a = await getJSON(coin.base + '/addr/' + address + '?noTxList=1'), wait = BigInt(a.unconfirmedBalanceSat || 0);
+    return { balance: BigInt(a.balanceSat) + wait, pending: wait, used: a.txAppearances + (a.unconfirmedTxAppearances || 0) > 0 };
+  }
   // Ethereum
   const [bal, nonce] = await Promise.all([ethRpc(coin, 'eth_getBalance', [address, 'latest']), ethRpc(coin, 'eth_getTransactionCount', [address, 'latest'])]);
   return { balance: BigInt(bal), pending: 0n, used: BigInt(bal) > 0n || BigInt(nonce) > 0n, nonce: Number(BigInt(nonce)) };
@@ -193,12 +197,14 @@ async function unspent(id, address) {
     const list = await getJSON(coin.base + '/address/' + address + '/utxo');
     return list.map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: !!(u.status && u.status.confirmed) }));
   }
+  if (coin.api === 'insight') return (await getJSON(coin.base + '/addr/' + address + '/utxo')).map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.satoshis), confirmed: u.confirmations > 0 }));
   const a = await getJSON(coin.base + '/addrs/' + address + '?unspentOnly=true&includeScript=true&limit=200');
   return [...(a.txrefs || []), ...(a.unconfirmed_txrefs || [])].map(u => ({ txid: u.tx_hash, vout: u.tx_output_n, value: BigInt(u.value), confirmed: u.confirmations > 0 }));
 }
 async function rawTx(id, txid) {
   const coin = COINS[id];
   if (coin.api === 'mempool') return hex.decode((await getJSON(coin.base + '/tx/' + txid + '/hex')).trim());
+  if (coin.api === 'insight') return hex.decode((await getJSON(coin.base + '/rawtx/' + txid)).rawtx);
   return hex.decode((await getJSON(coin.base + '/txs/' + txid + '?includeHex=true&limit=1')).hex);
 }
 // Fee rate in small units per virtual byte: { fast, normal, slow }
@@ -208,6 +214,7 @@ async function feeRates(id) {
     const f = await getJSON(coin.base + '/v1/fees/recommended');
     return { fast: BigInt(f.fastestFee), normal: BigInt(f.halfHourFee), slow: BigInt(Math.max(f.hourFee, f.minimumFee || 1)) };
   }
+  if (coin.api === 'insight') return { fast: 5n, normal: 2n, slow: 1n };   // it has no answer to this; 1 a byte is the least that Dash passes on, and its blocks have room
   const f = await getJSON(coin.base);
   const per = kb => BigInt(Math.max(1, Math.ceil(kb / 1000)));
   return { fast: per(f.high_fee_per_kb), normal: per(f.medium_fee_per_kb), slow: per(f.low_fee_per_kb) };
@@ -217,6 +224,7 @@ async function broadcast(id, txHex) {
   let txid;
   if (coin.kind === 'account') txid = await ethRpc(coin, 'eth_sendRawTransaction', [txHex]);
   else if (coin.api === 'mempool') txid = String(await getJSON(coin.base + '/tx', { method: 'POST', body: txHex })).trim();
+  else if (coin.api === 'insight') txid = (await getJSON(coin.base + '/tx/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rawtx: txHex }) })).txid;
   else txid = (await getJSON(coin.base + '/txs/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tx: txHex }) })).tx.hash;
   return { txid, link: coin.txLink + txid };
 }
