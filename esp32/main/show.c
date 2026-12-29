@@ -37,11 +37,11 @@ static union { struct { spring lid, lidR, px, py, pr, tilt, mx, wave, bl, br, mw
 static union { struct { spring e, eye, neck, tie, oy, nod, lean, low, ox, shake, tx, ty, flap, turn, hair; }; spring all[B_N]; } B;   /* ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round; hair: how much of it is there */
 
 /* ---------------- what there is ---------------- */
-enum { P_EYES, P_BROW, P_MOUTH, P_LASH, P_NOSE, P_HAIR, P_HAND, P_TIE, P_BUDS, P_HAT, P_PHONES, P_END, P_NONE };
-enum { RISE, BROWS_IN, MOUTH_IN, LASH_IN, NOSE_IN, HAIR_IN, HANDS_IN, TIE_IN, BUDS_IN, HAT_ON, PHONES_ON, FINISH, REST, WAKE_SHORT, WAKE_LONG,
+enum { P_EYES, P_BROW, P_MOUTH, P_LASH, P_NOSE, P_HAIR, P_HAND, P_TIE, P_EARS, P_HAT, P_PHONES, P_END, P_NONE };
+enum { RISE, BROWS_IN, MOUTH_IN, LASH_IN, NOSE_IN, HAIR_IN, HANDS_IN, TIE_IN, HAT_ON, PHONES_ON, FINISH, REST, WAKE_SHORT, WAKE_LONG,
     ROLL, PEEK, CLOSE, DROWSE, MARBLE, WIGGLE, ANGRY, SURPRISE, CHAT, GUM, YAWN, SNEEZE, HELLO, PEEKABOO, JUGGLE, MIME, KNOCK, TIE, PROPEL, LIFT, TOSS, MAGIC, MUSIC, DANCE, ACTS_N };
 static struct { uint8_t part, act, beats; } STAGES[] = { { P_EYES, RISE, 2 }, { P_BROW, BROWS_IN, 2 }, { P_MOUTH, MOUTH_IN, 2 }, { P_LASH, LASH_IN, 1 }, { P_NOSE, NOSE_IN, 2 }, { P_HAIR, HAIR_IN, 2 }, { P_HAND, HANDS_IN, 3 },
-    { P_TIE, TIE_IN, 3 }, { P_BUDS, BUDS_IN, 2 }, { P_HAT, HAT_ON, 3 }, { P_PHONES, PHONES_ON, 4 }, { P_END, FINISH, 0 } };   /* the part, its entrance, how many bits he then plays */
+    { P_TIE, TIE_IN, 3 }, { P_HAT, HAT_ON, 3 }, { P_PHONES, PHONES_ON, 4 }, { P_END, FINISH, 0 } };   /* the part, its entrance, how many bits he then plays */
 #define LAST ((int)(sizeof STAGES / sizeof STAGES[0]) - 1)
 /* the bits, and what he needs on for each; until: not any more once he has that, since a sleepy bit would slow the end down */
 static const struct { uint8_t act, needs, until; } BITS[] = { { ROLL, P_EYES, P_HAT }, { PEEK, P_EYES, P_NONE }, { CLOSE, P_EYES, P_TIE }, { DROWSE, P_EYES, P_MOUTH }, { MARBLE, P_EYES, P_NONE },
@@ -233,12 +233,12 @@ static void reach(hand *H) {
     const float q = soft((tm - arms.t) / ARM_S), k = arms.up ? q : 1 - q, a = ARM_DOWN + (ARM_UP - (ARM_DOWN)) * k, w = arms.up ? 1.4f * q * sinf(tm * 46 + H->side) : 0, e = B.e.x; H->sx = H->side * ARM_X * e; H->sy = ARM_Y * e + ARM_RISE * (1 - soft(k * 1.6f));
     H->x.x = H->sx + H->side * cosf(a) * ARM_LONG * e + w; H->y.x = H->sy - sinf(a) * ARM_LONG * e + w; H->x.v = H->y.v = 0; H->r.x = H->side * (PI / 2 - a); H->r.v = 0; H->curl.x = H->curl.to = 1; H->point.x = 0;
 }
-static void clean(void) { got = 0; hat.is = H_GONE; hat.by = NULL; phones = PH_GONE; EACH_HAND(H) { H->at = (aim){ 0 }; below(H); } }
+static void clean(void) { got = can(P_EARS) ? 1u << P_EARS : 0; hat.is = H_GONE; hat.by = NULL; phones = PH_GONE; EACH_HAND(H) { H->at = (aim){ 0 }; below(H); } }
 static void startled(void) { F.bl.to = F.br.to = .95f; F.tilt.to = .1f; F.pr.to = .32f; F.mw.to = .34f; F.mc.to = 0; F.mo.to = .46f; }
 static void marble_in(void) { const float x = rnd(-14, 14); const int c = pick(COLOURS); ball.on = true; ball.x = x; ball.y = -230; ball.vx = 0; ball.vy = 60; ball.r = 17; ball.c = c; ball.n = 0; }
 static void burst(void) {   /* a marble for everything he has, thrown out from where it was */
     static const struct { uint8_t part; float u, v; } from[] = { { P_BROW, -1.2f, -1.6f }, { P_BROW, 1.2f, -1.6f }, { P_NOSE, 0, 1.06f }, { P_MOUTH, 0, 1.9f },
-        { P_PHONES, -2.95f, 0 }, { P_PHONES, 2.95f, 0 }, { P_BUDS, -3, 0 }, { P_BUDS, 3, 0 }, { P_TIE, 0, 3.4f }, { P_HAT, 0, -3 }, { P_HAIR, 0, -3.6f } };
+        { P_PHONES, -2.95f, 0 }, { P_PHONES, 2.95f, 0 }, { P_TIE, 0, 3.4f }, { P_HAT, 0, -3 }, { P_HAIR, 0, -3.6f } };
     const float e = B.e.x, y = eyeY(); float at[16][2]; int n = 0;
     for (size_t i = 0; i < sizeof from / sizeof from[0]; i++) if (on(from[i].part)) turn(from[i].u * e, y + from[i].v * e, at[n++]);
     if (on(P_HAND)) EACH_HAND(H) { at[n][0] = H->x.x; at[n++][1] = H->y.x; }
@@ -434,17 +434,10 @@ ACT(a_chat) {
 }
 ACT(a_phones_on) {                                          /* both hands bring the headphones up from below, over his head, and down onto it */
     BEGIN
-    if (on(P_BUDS)) { see(A(t_hand, 1, 0)); F.br.to = .4f; EACH_HAND(H) { H->x.x = H->side * 118; H->y.x = 285; H->x.v = H->y.v = 0; send(H, A(t_at, H->side * 3.35f, .35f), .05f, .1f, 0); } Y(.75f); lids(1); EACH_HAND(H) H->curl.to = 1; Y(.16f); have(P_BUDS, false); B.nod.v -= 90; lids(0); away(&R); away(&L); Y(.6f); }   /* his ear buds come out first: never both */
     have(P_PHONES, true); if (hat.is == H_HEAD) { see_to(0, -400); B.nod.to = 12; Y(.3f); B.nod.to = 0; B.nod.v = -500; hat.is = H_AIR; hat_v(0, -1180, TAU / 2.4f); Y(.25f); }   /* his cap goes up high, he puts them on meanwhile, and it comes down on top */
     see_to(0, 200); F.br.to = .35f; Y(.35f); EACH_HAND(H) { H->x.x = H->side * 122; H->y.x = 300; H->x.v = H->y.v = 0; } phones = PH_HAND; EACH_HAND(H) send(H, A(t_grip, H->side, -1.15f), .1f, 1, 0);
     see(A(t_phones, 0, 0)); brows(.5f); F.mc.to = F.mw.to = 1; Y(.95f); EACH_HAND(H) send(H, A(t_grip, H->side, 0), .1f, 1, 0); Y(.42f); phones = PH_ON; B.nod.v += 150; lids(1); Y(.16f); EACH_HAND(H) H->curl.to = 0; Y(.1f); lids(0); brows(.2f); see_you(); Y(.35f); away(&R); away(&L);
     if (hat.is == H_AIR) { see(A(t_hat, 0, 0)); while (hat.is == H_AIR) Y(.02f); BLINK(1, .11f) see_you(); F.mc.to = 1; F.mw.to = 1.1f; brows(.4f); } Y(.8f); calm();
-    END;
-}
-ACT(a_buds_in) {                                            /* a hand over each side of his head, a push, and there are his ears with the ear buds in; he tries them out */
-    BEGIN
-    see(A(t_hand, 1, 0)); F.br.to = .4f; EACH_HAND(H) { H->x.x = H->side * 118; H->y.x = 285; H->x.v = H->y.v = 0; send(H, A(t_at, H->side * 3.35f, .35f), .05f, .1f, 0); } Y(.75f); have(P_BUDS, true); lids(1); F.mw.to = .5f; F.mc.to = .2f; EACH_HAND(H) H->k.v -= 6; B.nod.v += 130; Y(.3f); lids(0); brows(.5f); see_you(); away(&R); away(&L); Y(.5f);
-    F.mc.to = 1; F.mw.to = 1.05f; brows(.2f); beatLen = .46f; beat = true; Y(2.6f); beat = false; beatLen = .52f; B.lean.to = 0; B.nod.to = 0; Y(.5f); calm();
     END;
 }
 ACT(a_hat_on) {
@@ -556,7 +549,7 @@ ACT(a_rest) {                                               /* a breath between 
     END;
     #undef k
 }
-static float (*const ACTS[ACTS_N])(void) = { [RISE] = a_rise, [BROWS_IN] = a_brows_in, [MOUTH_IN] = a_mouth_in, [LASH_IN] = a_lash_in, [NOSE_IN] = a_nose_in, [HAIR_IN] = a_hair_in, [HANDS_IN] = a_hands_in, [TIE_IN] = a_tie_in, [BUDS_IN] = a_buds_in, [HAT_ON] = a_hat_on, [PHONES_ON] = a_phones_on, [FINISH] = a_finish, [REST] = a_rest,
+static float (*const ACTS[ACTS_N])(void) = { [RISE] = a_rise, [BROWS_IN] = a_brows_in, [MOUTH_IN] = a_mouth_in, [LASH_IN] = a_lash_in, [NOSE_IN] = a_nose_in, [HAIR_IN] = a_hair_in, [HANDS_IN] = a_hands_in, [TIE_IN] = a_tie_in, [HAT_ON] = a_hat_on, [PHONES_ON] = a_phones_on, [FINISH] = a_finish, [REST] = a_rest,
     [WAKE_SHORT] = a_wake_short, [WAKE_LONG] = a_wake_long, [ROLL] = a_roll, [PEEK] = a_peek, [CLOSE] = a_close, [DROWSE] = a_drowse, [MARBLE] = a_marble, [WIGGLE] = a_wiggle, [ANGRY] = a_angry, [SURPRISE] = a_surprise, [CHAT] = a_chat, [GUM] = a_gum, [YAWN] = a_yawn,
     [SNEEZE] = a_sneeze, [HELLO] = a_hello, [PEEKABOO] = a_peekaboo, [JUGGLE] = a_juggle, [MIME] = a_mime, [KNOCK] = a_knock, [TIE] = a_tie, [PROPEL] = a_propel, [LIFT] = a_lift, [TOSS] = a_toss, [MAGIC] = a_magic, [MUSIC] = a_music, [DANCE] = a_dance };
 
@@ -575,16 +568,15 @@ static int choose(void) {                                   /* the first bit aft
     const uint8_t *from = f ? fresh : all; int n = f ? f : a; if (m && (beats == STAGES[stage].beats || style.random() < .4f)) { from = mine; n = m; }
     const int act = from[pick(n)]; if (recents == 4) memmove(recent, recent + 1, 3 * sizeof recent[0]); else recents++; recent[recents - 1] = act; return act;
 }
-/* all six looks over three shows (cap or no cap, each with headphones, ear buds or neither): first the ear buds, the cap and the headphones, then
+/* his looks over three shows: first the cap and the headphones, then
    the headphones before the cap, then the cap with nothing on his ears */
-static bool budless(int i) { int k = 0; while (STAGES[k].part != P_PHONES) k++; return can(P_PHONES) && (outfit > 0 || i > k); }   /* he has no ear buds in: they are out for the headphones by then */
 static void dress_up(void) { int a = 0; outfit = (outfit + 1) % 3; while (STAGES[a].part != P_HAT && STAGES[a].part != P_PHONES) a++; if ((STAGES[a].part == P_PHONES) != (outfit == 1)) { __typeof__(STAGES[0]) t = STAGES[a]; STAGES[a] = STAGES[a + 1]; STAGES[a + 1] = t; }; }
 static void next(void) {
     if (stage == LAST) { rounds++; dress_up(); clean(); stage = 0; beats = STAGES[0].beats; start(REST); return; }
-    for (int i = 1; i <= stage; i++) if (STAGES[i].part != P_LASH && !(STAGES[i].part == P_BUDS && budless(stage + 1)) && can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
+    for (int i = 1; i <= stage; i++) if (STAGES[i].part != P_LASH && can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
     if (now != REST && beats) { start(REST); return; }
-    if (beats) { const int n = choose(); beats--; if (stage > 8 && n != MARBLE && n != JUGGLE && n != PROPEL && n != MAGIC && n != TOSS && style.random() < .45f) marble_in(); start(n); return; }   /* near the end a marble comes down on him in the middle of it all */
-    do stage++; while (stage < LAST && (!can(STAGES[stage].part) || on(STAGES[stage].part) || (STAGES[stage].part == P_BUDS && budless(stage)))); beats = STAGES[stage].beats; start(STAGES[stage].act);
+    if (beats) { const int n = choose(); beats--; if (stage > 7 && n != MARBLE && n != JUGGLE && n != PROPEL && n != MAGIC && n != TOSS && style.random() < .45f) marble_in(); start(n); return; }   /* near the end a marble comes down on him in the middle of it all */
+    do stage++; while (stage < LAST && (!can(STAGES[stage].part) || on(STAGES[stage].part))); beats = STAGES[stage].beats; start(STAGES[stage].act);
 }
 static void drop(void) {                                    /* whatever he does ends now */
     awake(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
@@ -710,7 +702,7 @@ void show_draw(him_pic *p, bool placed, float x, float y, float k) {
     #define LEAN him_push(p); him_shift(p, ox, pivot()); him_turn(p, B.lean.x); him_shift(p, 0, -pivot())
     LEAN; if (on(P_HAIR)) him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x);
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_BESIDE_HAT); LEAN; }
-    if (on(P_BUDS)) him_dress(p, 0, n, c, HIM_BUDS, ey, e, h(), 0, 1);
+    if (on(P_EARS)) him_dress(p, 0, n, c, HIM_EARS, ey, e, h(), 0, 1);
     if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1);
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_UNDER_HAT); LEAN; }
     #undef LEAN
@@ -731,7 +723,7 @@ static void to_rest(void) {                                 /* only his eyes, as
 }
 void show_open(show_parts parts, const show_look *l) {
     awake(); style = *l; got = 0; may = 1u << P_EYES | (parts.face.brow ? 1u << P_BROW : 0) | (parts.face.mouth ? 1u << P_MOUTH : 0) | (parts.face.lash ? 1u << P_LASH : 0) | (parts.face.nose ? 1u << P_NOSE : 0) | (parts.hand ? 1u << P_HAND : 0)
-        | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_HAIR ? 1u << P_HAIR : 0) | (parts.wear & HIM_BUDS ? 1u << P_BUDS : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
+        | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_HAIR ? 1u << P_HAIR : 0) | (parts.wear & HIM_EARS ? 1u << P_EARS : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
     set(&F.lid, 0, 26, 1); set(&F.lidR, 0, 26, 1); set(&F.px, 0, 17, .72f); set(&F.py, 0, 17, .72f); set(&F.pr, STY_FACE_PUPIL, 15, .72f); set(&F.tilt, 0, 15, .72f); set(&F.mx, 0, 15, .72f); set(&F.wave, 0, 15, .72f);
     set(&F.bl, STY_FACE_REST_BL, 15, .55f); set(&F.br, STY_FACE_REST_BR, 15, .55f); set(&F.mw, STY_FACE_REST_MW, 15, .72f); set(&F.mc, STY_FACE_REST_MC, 15, .72f); set(&F.mo, STY_FACE_REST_MO, 15, .72f); set(&F.lk, 1, 16, .45f); set(&F.nk, 1, 18, .32f);   /* lk, nk: how much of his lashes and his nose is there */
     set(&B.e, 30, 9, .8f); set(&B.eye, -8, 9, .8f); set(&B.neck, 70, 9, .8f); set(&B.tie, 90, 9, .8f); set(&B.oy, 330, 8, .62f); set(&B.nod, 0, 15, .42f); set(&B.lean, 0, 9, .5f); set(&B.low, 0, 14, .6f);
@@ -744,10 +736,10 @@ void show_open(show_parts parts, const show_look *l) {
 }
 void show_begin(void) { if (!home) return; dress_up(); home = asleep = false; stage = 0; beats = STAGES[0].beats; start(REST); }
 void show_goto(int i) {                                     /* he has all that comes before it, and its part comes in now */
-    i = LV_CLAMP(0, i, LAST); home = asleep = false; drop(); clean(); balls = 0; ball.on = false; touched = -99; recents = 0; for (int k = 1; k < i; k++) if (STAGES[k].part != P_LASH && !(STAGES[k].part == P_BUDS && budless(i + 1)) && can(STAGES[k].part)) have(STAGES[k].part, true); phones = on(P_PHONES) ? PH_ON : PH_GONE; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still();
+    i = LV_CLAMP(0, i, LAST); home = asleep = false; drop(); clean(); balls = 0; ball.on = false; touched = -99; recents = 0; for (int k = 1; k < i; k++) if (STAGES[k].part != P_LASH && can(STAGES[k].part)) have(STAGES[k].part, true); phones = on(P_PHONES) ? PH_ON : PH_GONE; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still();
     beats = STAGES[i].beats; if (i && i < LAST && !can(STAGES[i].part)) { beats = 0; start(REST); } else start(STAGES[i].act);
 }
-int show_stage(const char *part) { static const char *const names[] = { "eyes", "brow", "mouth", "lash", "nose", "hair", "hand", "tie", "buds", "hat", "headphones", "end" }; for (int i = 0; i <= LAST; i++) if (!strcmp(part, names[STAGES[i].part])) return i; return 0; }
+int show_stage(const char *part) { static const char *const names[] = { "eyes", "brow", "mouth", "lash", "nose", "hair", "hand", "tie", "ears", "hat", "headphones", "end" }; for (int i = 0; i <= LAST; i++) if (!strcmp(part, names[STAGES[i].part])) return i; return 0; }
 void show_take(const him_pose *p) {
     const float v[F_N] = { p->lid, p->lidR, p->px, p->py, p->pr, p->tilt, p->mx, p->wave, p->bl, p->br, p->mw, p->mc, p->mo, p->lk, p->nk }; for (int i = 0; i < F_N; i++) { F.all[i].x = v[i]; F.all[i].v = 0; }
 }

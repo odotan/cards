@@ -41,7 +41,7 @@ static void lights(int seconds, float dim_s, float off_s) {   /* the light, touc
 }
 static float any(uint32_t *s) { *s = *s * 1664525u + 1013904223u; return (float)(*s >> 8) / 16777216.0f; }
 static int hands(int shows, uint32_t s) {                   /* shows cut off at any moment, by all that a touch, the light and the next show can do: his hands are gone when nothing holds them, in their own size, and only his waking up has the arms */
-    const show_look k = { .fall_s = .5f, .random = chance }; const show_parts all = { { true, true, true, true }, true, HIM_HAIR | HIM_TIE | HIM_BUDS | HIM_HAT | HIM_PHONES }; int bad = 0; seed = s;
+    const show_look k = { .fall_s = .5f, .random = chance }; const show_parts all = { { true, true, true, true }, true, HIM_HAIR | HIM_TIE | HIM_EARS | HIM_HAT | HIM_PHONES }; int bad = 0; seed = s;
     for (int n = 0; n < abs(shows); n++) {   /* below 0: so many left alone, twenty minutes each */
         show_open(all, &k); show_begin(); if (any(&s) < .5f) show_goto((int)(any(&s) * LAST)); float free[2] = { 0, 0 }, out = 0; int what = -1;
         for (int cuts = shows < 0 ? 1 : 2 + (int)(any(&s) * 12); cuts > 0; cuts--) {
@@ -61,7 +61,7 @@ int main(int argc, char **v) {
     const int parts = atoi(v[2]), steps = atoi(v[4]), ev = atoi(v[5]); seed = (uint32_t)atoi(v[3]); FILE *o = fopen(v[1], "wb"); P.f = argc > 6 ? fopen(v[6], "w") : NULL;
     const show_look k = { .fall_s = 0.5f, .marbles = { 1, 2, 3, 4, 5 }, .deep = { 11, 12, 13, 14, 15 }, .random = chance };
     #define PART(p) (parts >> (p) & 1)                        /* by their place in show.c's list */
-    show_open((show_parts){ { PART(P_BROW), PART(P_LASH), PART(P_NOSE), PART(P_MOUTH) }, PART(P_HAND), (PART(P_HAIR) ? HIM_HAIR : 0) | (PART(P_TIE) ? HIM_TIE : 0) | (PART(P_BUDS) ? HIM_BUDS : 0) | (PART(P_HAT) ? HIM_HAT : 0) | (PART(P_PHONES) ? HIM_PHONES : 0) }, &k); show_begin();
+    show_open((show_parts){ { PART(P_BROW), PART(P_LASH), PART(P_NOSE), PART(P_MOUTH) }, PART(P_HAND), (PART(P_HAIR) ? HIM_HAIR : 0) | (PART(P_TIE) ? HIM_TIE : 0) | (PART(P_EARS) ? HIM_EARS : 0) | (PART(P_HAT) ? HIM_HAT : 0) | (PART(P_PHONES) ? HIM_PHONES : 0) }, &k); show_begin();
     for (int i = 1; i <= steps; i++) {
         if (ev) events(i); show_step(.0167f); double r[200] = { 0 }; int n = 0;
         #define OUT(x) r[n++] = (double)(x)

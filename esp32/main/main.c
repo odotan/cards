@@ -37,7 +37,7 @@ void tc_fault_handler(const char *msg) { ESP_LOGE("puck", "crypto fault: %s", ms
 
 static uint32_t ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
-/* The panel's angle, from his choice under Settings > Display > Rotation. The small one's first files, to 1.1.460, kept it as "rot", from the panel's own way
+/* The panel's angle, from his choice under Settings > Screen > Rotation. The small one's first files, to 1.1.460, kept it as "rot", from the panel's own way
    up: that is taken over once, so that the picture stays the way he had it. */
 static int rotation(void) {
     int chosen = setting_int(board->turn_key, -1), before;

@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.536",
+   "board": "big",
+   "file": "jonemo-big-v1.1.536.bin",
+   "sha256": "a3db4fe5fd9698ecf6eb6efd1ecceb4a35e257a558332ad12c9f57fc38549689",
+   "date": "2026-12-29",
+   "what": "The menu in order, with five circles in Settings, a page for Reset with a hold and a countdown, and switches for his face and for the tips"
+ },
+ {
    "version": "1.1.535",
    "board": "big",
    "file": "jonemo-big-v1.1.535.bin",

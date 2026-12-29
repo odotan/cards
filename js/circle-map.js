@@ -6,7 +6,7 @@
   'use strict';
   const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc, BAR = window.SHARED_STYLES.home_bar;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
-  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Extras > Advanced > Edge circles, 0 to 100
+  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Extras > Advanced > Simulator, 0 to 100
   const ES = window.SHARED_STYLES.edges, PL = window.SHARED_STYLES.pull, edge = (mul, size, deep = size) => ({ r: lerp(...ES.size, size / 100) * mul, d: Math.max(M.least, lerp(...ES.deep, deep / 100) * mul) });
   /* What Extras > Advanced > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come */
   const LOOK = { gap: F.gap, pull: 0, reach: .3, fill: 1, deep: 80 };
@@ -103,7 +103,7 @@
   function lay(list, size, head, full, apart = 0, ...more) {   // set wider apart than there is room for on this screen, they stand closer here: gap says how far apart, for how they move too
     const wide = LOOK.gap; let out; for (let f = 1; ; f /= 2) { LOOK.gap = wide * f; out = layAt(list, size, head, full, apart * f, ...more); out.gap = LOOK.gap; if (out.fits || f < .1 || (wide <= F.gap && !apart)) break; } LOOK.gap = wide; return out;
   }
-  function layAt(list, size, head, full, apart = 0, turned = false, bare = false) {   // bare: a page with no bottom arc, Home; turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+  function layAt(list, size, head, full, apart = 0, turned = false, bare = false) {   // bare: a page with no bottom arc, Home; turned: left and right the other way round, for a left hand (Settings > Screen > Mirror); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
     if (turned) { const o = layAt(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, bare), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
     const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = bare ? [] : [bar()], stand = top ? [...rest, top] : rest, E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
     let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another

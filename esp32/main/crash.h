@@ -1,4 +1,4 @@
-/* crash.h - when the puck had to start again by itself: why, and where in the code, for Settings > Extras > About. Never what was on the
+/* crash.h - when the puck had to start again by itself: why, and where in the code, for Settings > General > About. Never what was on the
    screen: that can be a word of the phrase. */
 #pragma once
 #include <stdbool.h>

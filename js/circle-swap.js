@@ -42,7 +42,7 @@ window.SWAP = (() => {
   function at(s) { const u = Math.min(1, s.t / s.T), d = s.p1 - s.p0; return u >= 1 ? s.p1 : s.p0 + d * (s.free ? FREE(u) : Math.abs(d) <= 1.01 ? u * u * (3 - 2 * u) : RUN(u)); }   // s: { p0, p1, t, T, free }: where it is, in clicks
   return { COINS, NAMES, mod, text, make, sits, inSlot, waiting, seated, setSlots, clicks, seat, emptiest, cameFrom, got, landed, amount, share, chance, any, swiped, time, freeTime, at };
 })();
-/* The pages. api: theme() the page's pair; pal() the palette's pairs; turned(pair) for light mode; dome() how strong Extras > Advanced > Dome is; title(id); circle(); logo(g, coin, x, y, px, ink); coinPair(coin); carousel the one carousel;
+/* The pages. api: theme() the page's pair; pal() the palette's pairs; turned(pair) for light mode; dome() how domed the circles look; title(id); circle(); logo(g, coin, x, y, px, ink); coinPair(coin); carousel the one carousel;
    gravity(), elastic(), eased(v), rest_drag: what the marbles on every page go by; open(page, pair), sync() the circles again, later(f), awake(), calm(), coinOut(ball), said(text) */
 window.CIRCLE_SWAP = api => {
   'use strict';

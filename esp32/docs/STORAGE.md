@@ -14,12 +14,13 @@ asks it to.
 - **More than one wallet** (Settings > Security): up to six, each with a place of its own in the namespace `seed`
   (`w` and `p` for the first, as when there was only one, then `w1` and `p1` to `w5` and `p5`). A new one always
   goes to a place that is free, and is written before anything else changes, so none is ever written over.
-- **Delete the seed** (Settings) deletes the copy of the open wallet; the others are not touched. NVS only marks
+- **Delete the open one** (Wallets) deletes the copy of the open wallet; the others are not touched. NVS only marks
   what it deletes, so the bytes of every deleted entry are then written over with zeros where they lie in the
   flash (`scrub()` in main/seedstore.c), and it reads them back to be sure. A copy on an SD card stays;
-  **Erase the SD card** removes that.
-- **Factory reset** asks: keep the seeds, delete them, or delete them and erase the SD card. Seeds that stay are not
-  read or moved: only the settings beside them are erased.
+  **Reset** removes that.
+- **Reset** (Settings > General) erases what is switched on, the device memory, the SD card or both. The device memory is
+  the whole NVS partition, erased and written anew: every wallet, setting, palette and the Wi-Fi network. The card is
+  formatted first, and if that fails nothing else is touched.
 
 ## How safe the copy inside the puck is
 

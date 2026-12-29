@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.536 (2026-12-29)
+
+The menu is put in order, and Reset has a page of its own. The same on the web and on big Jonemo.
+
+- **Settings has five circles**: General, Security, Face, Screen and Extras, and the lights below them on big Jonemo. General holds About, Software update and Reset. Screen holds Colors, Screensaver, Rotation, Flat look, Invert colors and Mirror. Extras holds Word list, Sound and Advanced too, and Advanced now has Capitals, Frame rate, the Simulator and the Keyboard. shared/menu.js.
+- **Reset** (Settings > General): two switches, Erase device memory and Erase SD card, both off whenever the page is opened, and one button that works as soon as one of them is on. Then it says what goes. Hold the button for five seconds while the ring fills; a finger that lifts too early empties it. After that it counts down from 5 with Cancel in its place, and nothing is erased before 0. The card is erased first, and if that fails the memory stays. It takes the place of Factory reset, Delete the seed and Erase the SD card. On the web there is one switch. js/circle-reset.js, main/ui.c rs.
+- **One wallet can be deleted by itself** on the Wallets page (big Jonemo), with the same five seconds and the same countdown.
+- **Face has Show face and Show tips.** Without a face his eyes are gone everywhere and his show doesn't start; the tips go on in words.
+- **About** (big Jonemo) shows the version, free memory and free storage, and the frame times while Frame rate is on.
+- **Gone**: Dome and its page Shading, whose look is now fixed, and the ear buds. What was set before in the menu is carried over.
+- **Texts and tips** that named an old place name the new one, in all ten languages.
+
 ## v1.1.535 (2026-12-29)
 
 One page for every update, and a tapped circle grows until it is the page.

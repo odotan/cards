@@ -91,7 +91,7 @@ window.SHARED_MENU = {
     { "name": "Dogecoin", "coin": "doge", "from": "media.io/color-palette/gold-color-palette: Gilded Ivory, Antique Brass, Sunlit Marigold, Slate Gold Corporate, Coastal Gold and Blue, Olive and Gold Accent", "was": ["#F6C177", "#26233A"], "pairs": [["#F5F0E6", "#3B2F2F"], ["#E0D2B2", "#6B4F3A"], ["#F7D67B", "#2D2A26"], ["#CAD2C5", "#2F3E46"], ["#E3F2FD", "#1D4E89"], ["#F1E7C8", "#3D4A2F"]] },
     { "name": "Stellar", "coin": "xlm", "from": "media.io/color-palette/black-yellow-color-palette: Taxi Stripe, Lemon Graphite, Honeyed Charcoal, Desert Bee, Cosmic Gold, Retro Arcade", "was": ["#EEE8D5", "#002B36"], "pairs": [["#FFF1A8", "#2B2B2B"], ["#E5E9F0", "#3C4048"], ["#CFA300", "#34363C"], ["#FFF3D6", "#4A3B2B"], ["#9AA3FF", "#1A1B22"], ["#FF4FD8", "#050508"]] }
   ],
-  "sets_note": "Settings > Colors. Every scheme is seven pairs, each a color and its inverse, listed by their numbers. A number is a place, the same in every scheme: 1 is Home and the space around it, and places says which number each color of order takes (Silver and Starlight take 2 and 3). Jonemo is the default one, with all nine. In a coin's, pairs holds 2 to 7, from the palettes named in from; 1 is the coin's own and stands in one place only, shared/styles.js coin_colours address, which its circle on Colors, its scheme and its address page all read; the circles of 2 to 7 are light or dark in turn. was: the pair the coin's palette began with when it had nine. were: the first of its seven pairs before they changed. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names",
+  "sets_note": "Settings > Screen > Colors. Every scheme is seven pairs, each a color and its inverse, listed by their numbers. A number is a place, the same in every scheme: 1 is Home and the space around it, and places says which number each color of order takes (Silver and Starlight take 2 and 3). Jonemo is the default one, with all nine. In a coin's, pairs holds 2 to 7, from the palettes named in from; 1 is the coin's own and stands in one place only, shared/styles.js coin_colours address, which its circle on Colors, its scheme and its address page all read; the circles of 2 to 7 are light or dark in turn. was: the pair the coin's palette began with when it had nine. were: the first of its seven pairs before they changed. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -113,28 +113,20 @@ window.SHARED_MENU = {
   "open": "It came unlocked: others may have heard it", "big_fee": "The fee is over a tenth of the amount", "all_back": "All of it comes back to you", "unknown": "It also pays an address I can't read"
  },
  "wipe": {
-  "about": "Before something is deleted: all of it in view, in two or three short lines. {rec} is what the voice recorder keeps, or nothing",
-  "seed": "The seed is deleted from Jonemo. Keep your words on paper.",
-  "card": "Everything on it is erased, the seed{rec} too. Keep your words on paper.",
-  "reset_keep": "Settings go back. The seed and the SD card stay.",
-  "reset_seed": "Settings go back and the seed is deleted. Keep your words on paper.",
-  "reset_keep_more": "Settings go back. The seeds and the SD card stay.",
-  "reset_seed_more": "Settings go back and every seed is deleted. Keep your words on paper.",
-  "reset_all_more": "Settings go back. Every seed{rec} and the SD card are erased. Keep your words on paper.",
+  "about": "Forget on restart, with more than one seed kept",
   "forget_more": "This deletes every seed kept on Jonemo. They work until Jonemo restarts or is unplugged. After that, your paper is the only copy.",
-  "reset_all": "Settings go back. The seed{rec} and the SD card are erased. Keep your words on paper.",
-  "rec": ", {n} recordings", "rec_one": ", 1 recording", "hold": "Hold for 3 seconds"
+  "rec": " ({n} of them)", "rec_one": " (1)"
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "reset", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry"]
+  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
   "never": "Never",
   "bright": "Brightness %d%%",
   "wake": "Swipe up or down to wake"
@@ -174,7 +166,7 @@ window.SHARED_MENU = {
     "on": [
      "puck"
     ],
-    "why": "First start: picking the microphone, with no screen before it. From Settings > Sound it has Back"
+    "why": "First start: picking the microphone, with no screen before it. From Extras > Sound it has Back"
    },
    {
     "id": "clock_setup",
@@ -188,7 +180,7 @@ window.SHARED_MENU = {
     "on": [
      "puck"
     ],
-    "why": "After a factory reset: the puck is restarting"
+    "why": "After a reset: the puck is restarting"
    },
    {
     "id": "game",
@@ -253,23 +245,26 @@ window.SHARED_MENU = {
    "swap_slots": "Slots",
    "swap_clicks": "Clicks",
    "swap_slot": "Slot",
-   "shading": "Shading",
    "sim": "Simulator",
    "keyboard": "Keyboard",
    "sound": "Sound",
    "security": "Security",
+   "general": "General",
+   "screen": "Screen",
+   "about": "About",
    "extras": "Extras",
    "update": "Software update",
-   "factory_reset": "Factory reset",
+   "reset": "Reset",
+   "reset_ask": "Reset",
    "home_screen": "Add to Home Screen",
    "offline": "Offline copy",
    "sound_test": "Sound test",
    "phrase_or_seed": "Phrase or seed?",
    "why_safe": "Why it is safe",
    "verify": "Verify it",
-   "practice": "Word list practice",
+   "practice": "Word list",
    "recorder": "Voice recorder",
-   "video": "Make a video",
+   "video": "Video",
    "recordings": "Recordings",
    "recording": "Recording",
    "any": "Any text",
@@ -555,6 +550,7 @@ window.SHARED_MENU = {
    "title": "Wallets",
    "about": "Only with two or more; before the circle here comes one for each wallet (js/circle-many.js; the device has six at most)",
    "items": [
+    {"id": "delete_wallet", "label": "Delete the open one", "look": ["Burgundy", true], "r": 48, "on": ["puck"], "about": "The same page as Reset, for this one seed"},
     {
      "id": "add_wallet",
      "label": "Add another wallet",
@@ -714,226 +710,73 @@ window.SHARED_MENU = {
   },
   "settings": {
    "title": "Settings",
-   "inside": 0.92,
+   "inside": 0.42,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
+   "about": "Five circles, and on Jonemo the lights below them. What only one of the two has stands on its own page: on",
    "items": [
-    {
-     "id": "flat",
-     "label": "Flat look",
-     "look": [
-      "Silver",
-      true
-     ],
-     "r": 52,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "flat",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "light",
-     "label": "Invert colors",
-     "look": [
-      "Citrus",
-      true
-     ],
-     "r": 46,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "icon": "mode",
-      "key": "light",
-      "names": [
-       "On",
-       "Off"
-      ]
-     },
-     "about": "Dark mode is on to start with. Off, the two colors of every circle change places. It saves light in shared/settings.js: 0 is dark, 1 is light, so the first name is the one for dark"
-    },
-    {
-     "id": "guide",
-     "label": "Tips",
-     "look": [
-      "Indigo",
-      false
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "guide",
-      "names": [
-       "Off",
-       "On"
-      ]
-     },
-     "about": "His eyes come up and say what to do on each screen"
-    },
-    {
-     "id": "colors",
-     "label": "Colors",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 64,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "rotation",
-     "label": "Rotation",
-     "look": [
-      "Starlight",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "sound",
-     "label": "Sound",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 52,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "screensaver",
-     "label": "Screensaver",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 46,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "security",
-     "label": "Security",
-     "look": [
-      "Silver",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "update",
-     "label": "Software update",
-     "look": [
-      "Silver",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "extras",
-     "label": "Extras",
-     "look": [
-      "Starlight",
-      true
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "home_screen",
-     "label": "Add to Home Screen",
-     "look": [
-      "Lavender",
-      false
-     ],
-     "r": 48,
-     "on": [
-      "web"
-     ],
-     "when": "can_add",
-     "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"
-    }
+    {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
+    {"id": "face", "label": "Face", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
+    {"id": "screen", "label": "Screen", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
+    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
    ]
   },
+  "general": {
+   "title": "General",
+   "items": [
+    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "on": ["puck"]},
+    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
+    {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"}
+   ]
+  },
+  "screen": {
+   "title": "Screen",
+   "about": "Everything about how it looks",
+   "items": [
+    {"id": "flat", "label": "Flat look", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "flat", "names": ["Off", "On"]}},
+    {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
+    {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
+    {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
+    {"id": "screensaver", "label": "Screensaver", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
+   ]
+  },
+  "about": {
+   "title": "About",
+   "words": {"version": "Version", "memory": "Memory", "storage": "Storage", "free": "%s of %s free"},
+   "about": "Its name, the version, and what is free: a line each under the name. The two pages about the phrase, and on the web how to verify it and an offline copy",
+   "items": [
+    {"id": "phrase_or_seed", "label": "Phrase or seed?", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "why_safe", "label": "Why it is safe", "look": ["Silver", true], "r": 58, "on": ["web", "puck"]},
+    {"id": "verify", "label": "Verify it", "look": ["Deep Blue", true], "r": 50, "on": ["web"]},
+    {"id": "offline", "label": "Offline copy", "look": ["Lavender", false], "r": 52, "on": ["web"]},
+    {"id": "site", "label": "aftpeople.net", "look": ["Burgundy", false], "r": 50, "on": ["web"], "when": "alone", "about": "Opened by itself, it has a way back to the site it is on"}
+   ]
+  },
+  "reset": {
+   "title": "Reset",
+   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Cancel, the ring running back; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
+   "rows": [
+    { "id": "memory", "label": "Erase device memory", "ask": "Erase device memory?", "says": "This deletes your seed and all your settings. Without your phrase written down, your coins are lost.", "more": "This deletes every seed and all your settings. Without your phrases written down, your coins are lost.", "bare": "All your settings go back to how they came. There is no seed on it.", "on": ["puck"] },
+    { "id": "card", "label": "Erase SD card", "none": "No SD card in", "ask": "Erase SD card?", "says": "Everything on it is deleted: your recordings{rec}, and the backup with your seed, if there is one.", "on": ["puck"] },
+    { "id": "app", "label": "Erase Jonemo", "ask": "Erase Jonemo?", "says": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
+   ],
+   "both": { "ask": "Erase both?", "says": "Your seed, your settings and all of the SD card are deleted. No copy is left here. Without your phrase written down, your coins are lost.", "more": "Every seed, your settings and all of the SD card are deleted. No copy is left here. Without your phrases written down, your coins are lost.", "bare": "Your settings go back to how they came, and all of the SD card is deleted. No seed is on Jonemo, but one may be on the card." },
+   "seed": { "ask": "Delete {name}?", "says": "Its seed is deleted from Jonemo. Without your phrase written down, its coins are lost." },
+   "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Cancel", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
+  },
   "face": {
-   "title": "",
-   "about": "Extras > Face: a page of check boxes with him at the top, so each change shows on him. Row by row in two columns; more rows than fit scroll under him. Of a group only one is on at a time: headphones or ear buds.",
+   "title": "Face",
+   "about": "Settings > Face: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show face is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "items": [
+    { "id": "show_face", "label": "Show face", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
+    { "id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen" },
+    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
+   ],
    "checks": [
-    {
-     "key": "brow",
-     "label": "Eyebrows"
-    },
-    {
-     "key": "lash",
-     "label": "Eyelashes"
-    },
-    {
-     "key": "nose",
-     "label": "Nose"
-    },
-    {
-     "key": "mouth",
-     "label": "Mouth"
-    },
-    {
-     "key": "hair",
-     "label": "Hair"
-    },
-    {
-     "key": "tie",
-     "label": "Bow tie"
-    },
-    {
-     "key": "hat",
-     "label": "Cap"
-    },
-    {
-     "key": "buds",
-     "label": "Ear buds",
-     "group": "ears"
-    },
-    {
-     "key": "headphones",
-     "label": "Headphones",
-     "group": "ears"
-    },
-    {
-     "key": "show_buds",
-     "label": "Show: ears"
-    },
-    {
-     "key": "show_headphones",
-     "label": "Show: phones"
-    }
+    { "key": "brow", "label": "Eyebrows" }, { "key": "lash", "label": "Eyelashes" }, { "key": "nose", "label": "Nose" }, { "key": "mouth", "label": "Mouth" }, { "key": "hair", "label": "Hair" }, { "key": "tie", "label": "Bow tie" },
+    { "key": "hat", "label": "Cap" }, { "key": "ears", "label": "Ears" }, { "key": "headphones", "label": "Headphones" }
    ]
   },
   "clock": {
@@ -990,57 +833,6 @@ window.SHARED_MENU = {
    "unit": "seconds",
    "off": "Off"
   },
-  "factory_reset": {
-   "title": "Factory reset",
-   "items": [
-    {
-     "id": "reset_all",
-     "label": "Reset everything",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 60,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "keep_seed",
-     "label": "Keep the seed",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "delete_seed",
-     "label": "Delete the seed",
-     "look": [
-      "Sage",
-      true
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "delete_all",
-     "label": "Delete seed and card",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    }
-   ],
-   "sub_web": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet."
-  },
   "sound": {
    "title": "Sound",
    "about": "Puck only: in the web app Sound opens the Sound test itself, the only thing there",
@@ -1082,138 +874,11 @@ window.SHARED_MENU = {
   },
   "security": {
    "title": "Security",
-   "about": "What keeps the wallet safe, and the two pages about it",
+   "about": "What keeps the wallet safe. A PIN code, and how its numbers stand, belong here too",
    "items": [
-    {
-     "id": "export_sd",
-     "label": "Export to the SD card",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "delete_seed_now",
-     "label": "Delete the seed",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "erase_sd",
-     "label": "Erase the SD card",
-     "look": [
-      "Sage",
-      true
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "forget",
-     "label": "Forget on restart",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "on": [
-      "puck"
-     ],
-     "toggle": {
-      "key": "forget",
-      "names": [
-       "Off",
-       "On"
-      ],
-      "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"
-     }
-    },
-    {
-     "id": "add_wallet",
-     "label": "Add another wallet",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 56,
-     "when": "open",
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"
-    },
-    {
-     "id": "factory_reset",
-     "label": "Factory reset",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 46,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "why_safe",
-     "label": "Why it is safe",
-     "look": [
-      "Silver",
-      false
-     ],
-     "r": 66,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "phrase_or_seed",
-     "label": "Phrase or seed?",
-     "look": [
-      "Starlight",
-      false
-     ],
-     "r": 62,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "verify",
-     "label": "Verify it",
-     "look": [
-      "Deep Blue",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "offline",
-     "label": "Offline copy",
-     "look": [
-      "Indigo",
-      true
-     ],
-     "r": 58,
-     "on": [
-      "web"
-     ]
-    }
+    {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "An export of the seed to the SD card"},
+    {"id": "forget", "label": "Forget on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
+    {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
    ]
   },
   "update": {
@@ -1303,7 +968,7 @@ window.SHARED_MENU = {
   },
   "palettes": {
    "title": "COLORS",
-   "about": "Settings > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
+   "about": "Settings > Screen > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
    "items": [
     {
      "id": "random",
@@ -1337,346 +1002,36 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings that nobody needs, for trying things out: Extras > Advanced",
+   "about": "Settings that nobody needs, for trying things out: Settings > Extras > Advanced",
    "items": [
-    {
-     "id": "letters",
-     "label": "Capitals",
-     "look": [
-      "Burgundy",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "caps",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "hand",
-     "label": "Left hand",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 60,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "hand",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "sign_now",
-     "label": "Icon as now",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "toggle": {
-      "key": "sign_now",
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "tapzoom",
-     "kind": "step",
-     "label": "Double-tap zoom",
-     "look": [
-      "Citrus",
-      true
-     ],
-     "r": 52,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "dome",
-     "label": "Dome",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 66,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "pick": {
-      "key": "dome",
-      "names": [
-       "Off",
-       "1",
-       "2",
-       "3"
-      ],
-      "not_with": "flat",
-      "why": "Not with Flat look"
-     }
-    },
-    {
-     "id": "view_size",
-     "label": "Size on screen",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 54,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "shading",
-     "label": "Shading",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "when": "shaded",
-     "about": "Not there with Flat look on, which has no shading, nor on the small Jonemo, which draws none"
-    },
-    {
-     "id": "fps",
-     "label": "Frame rate",
-     "look": [
-      "Silver",
-      false
-     ],
-     "on": [
-      "puck"
-     ],
-     "toggle": {
-      "names": [
-       "Off",
-       "On"
-      ]
-     }
-    },
-    {
-     "id": "keyboard",
-     "label": "Keyboard",
-     "look": ["Deep Blue", true],
-     "r": 56,
-     "on": ["web", "puck"],
-     "about": "To try the letter keyboard for the round screen; nothing typed there is kept"
-    },
-    {
-     "id": "simulator",
-     "label": "Simulator",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "Every setting of how the circles move and lie, on one screen"
-    }
+    {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}},
+    {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
+    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
+    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
+    {"id": "keyboard", "label": "Keyboard", "look": ["Citrus", false], "r": 56, "on": ["web", "puck"], "about": "The letter keyboard, to try"}
    ]
   },
   "extras": {
    "title": "Extras",
+   "about": "What is there to play with and to try out",
    "items": [
-    {
-     "id": "avatar",
-     "label": "Create avatar",
-     "look": [
-      "Deep Blue",
-      false
-     ],
-     "r": 76,
-     "on": [
-      "puck",
-      "web"
-     ],
-     "about": "An avatar out of 19 parts, with moves"
-    },
-    {
-     "id": "face",
-     "label": "Face",
-     "look": [
-      "Lavender",
-      false
-     ],
-     "r": 50,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "swap",
-     "label": "Swap tray",
-     "look": [
-      "Deep Blue",
-      false
-     ],
-     "r": 76,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "Sample coins only (task 20)"
-    },
-    {
-     "id": "practice",
-     "label": "Word list practice",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "r": 72,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "line",
-     "label": "Line stories",
-     "look": [
-      "Deep Blue",
-      true
-     ],
-     "r": 68,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "about": "The fellow who is one line acts out poems made on the spot"
-    },
-    {
-     "id": "game",
-     "label": "Game",
-     "look": [
-      "Burgundy",
-      true
-     ],
-     "r": 66,
-     "on": [
-      "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "sing",
-     "label": "Sing",
-     "look": [
-      "Sage",
-      false
-     ],
-     "r": 58,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 0.9
-    },
-    {
-     "id": "ipod",
-     "label": "iPod",
-     "look": [
-      "Lavender",
-      true
-     ],
-     "r": 52,
-     "on": [
-      "web",
-      "puck"
-     ],
-     "edge": 0.74
-    },
-    {
-     "id": "recorder",
-     "label": "Voice recorder",
-     "look": [
-      "Indigo",
-      false
-     ],
-     "r": 56,
-     "on": [
-      "puck",
-      "web"
-     ]
-    },
-    {
-     "id": "video",
-     "label": "Make a video",
-     "look": [
-      "Lavender",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web"
-     ]
-    },
-    {
-     "id": "clock",
-     "label": "Clock",
-     "look": [
-      "Sage",
-      true
-     ],
-     "on": [
-      "puck"
-     ]
-    },
-    {
-     "id": "advanced",
-     "label": "Advanced",
-     "look": ["Silver", true],
-     "r": 46,
-     "on": ["web", "puck"]
-    },
-    {
-     "id": "about",
-     "label": "About",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 54,
-     "on": [
-      "web",
-      "puck"
-     ]
-    }
+    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
+    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
+    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
+    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
+    {"id": "clock", "label": "Clock", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
+    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
+    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
+    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]},
+    {"id": "advanced", "label": "Advanced", "look": ["Deep Blue", true], "r": 56, "on": ["web", "puck"]}
    ]
   },
   "video": {
-   "title": "Make a video",
-   "about": "Extras > Make a video, on the web only. Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
+   "title": "Video",
+   "about": "Extras > Video, on the web only. Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
    "items": [
     {
      "id": "show",
@@ -1719,7 +1074,7 @@ window.SHARED_MENU = {
     }
    ],
    "words": {
-    "title": "Make a video",
+    "title": "Video",
     "sub": "Your words, keys and addresses are never in it",
     "opening": "Getting Jonemo ready",
     "making": "Making the video. Keep this page open.",
@@ -1808,7 +1163,7 @@ window.SHARED_MENU = {
    "next": "Tap for another story"
   },
   "ipod": {
-   "title": "", "about": "Extras > iPod: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",
+   "title": "", "about": "Extras > Music: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",
    "menu": "MENU", "how": "Tap to choose", "only": "{} is just a menu here",
    "lists": {
     "top": { "title": "Jonemo", "items": [["Music", "music"], ["Photos"], ["Extras", "extras"], ["Settings", "settings"], ["Shuffle"], ["Now playing"]] },
@@ -1835,7 +1190,7 @@ window.SHARED_MENU = {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Extras > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Face > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",
@@ -1880,46 +1235,8 @@ window.SHARED_MENU = {
     "help_3": "Swipe up or down for more slots or clicks",
     "help_4": "Swipe it round, or press Spin. It asks first"
    }
-  },
-  "shading": {
-   "title": "Shading",
-   "about": "How strong the shading is: the same page as Screensaver, with three rows, and the page itself shows each change. Light is the light edge at the top left, Dark the dark one at the bottom right, Fade how a page goes from light at its top to dark at its foot. In per cent of the shading as it was; the steps are in shared/settings.js",
-   "rows": [
-    {
-     "id": "light",
-     "label": [
-      "Light"
-     ],
-     "key": "shade_light"
-    },
-    {
-     "id": "dark",
-     "label": [
-      "Dark"
-     ],
-     "key": "shade_dark"
-    },
-    {
-     "id": "fade",
-     "label": [
-      "Fade"
-     ],
-     "key": "shade_fade"
-    }
-   ],
-   "ways": [
-    {
-     "id": "curve",
-     "label": [
-      "Curve"
-     ],
-     "key": "shade_curve",
-     "names": ["Out", "In", "Mixed"]
-    }
-   ],
-   "unit": "%"
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Extras > Advanced > Edge circles. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Extras > Advanced > Simulator. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

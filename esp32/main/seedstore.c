@@ -67,16 +67,4 @@ bool puck_seed_wipe(int k) {
     return scrub() && ok && !puck_seed_exists(k);
 }
 
-bool puck_settings_reset(bool keep_seed) {
-    if (!keep_seed) { nvs_flash_deinit(); const bool ok = nvs_flash_erase() == ESP_OK; nvs_flash_init(); return ok; }
-    char name[8][16]; bool ok = true;
-    for (;;) {                                                /* every other namespace, a few at a time */
-        int n = 0; nvs_iterator_t it = NULL; for (esp_err_t e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NULL, NVS_TYPE_ANY, &it); e == ESP_OK && n < 8; e = nvs_entry_next(&it)) {
-            nvs_entry_info_t q; nvs_entry_info(it, &q); bool known = !strcmp(q.namespace_name, "seed"); for (int i = 0; i < n; i++) known |= !strcmp(name[i], q.namespace_name); if (!known) snprintf(name[n++], sizeof *name, "%s", q.namespace_name);
-        }
-        nvs_release_iterator(it); if (!n) break;
-        for (int i = 0; i < n; i++) { nvs_handle_t h; if (nvs_open(name[i], NVS_READWRITE, &h) != ESP_OK || nvs_erase_all(h) != ESP_OK || nvs_commit(h) != ESP_OK) ok = false; else nvs_close(h); }
-        if (!ok) break;
-    }
-    return scrub() && ok;
-}
+bool puck_settings_reset(void) { nvs_flash_deinit(); const bool ok = nvs_flash_erase() == ESP_OK; nvs_flash_init(); return ok; }

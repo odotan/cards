@@ -9,7 +9,7 @@
 #define HIM_PAGE (-2)
 typedef struct { float lid, lidR, px, py, pr, tilt, mx, wave, tm, bl, br, mw, mc, mo, lk, nk; } him_pose;   /* as REST in js/circle-face.js; lk, nk: how much of his lashes and his nose is there, 1 all */
 typedef struct { bool brow, lash, nose, mouth; } him_has;   /* what he has on his face */
-enum { HIM_TIE = 1, HIM_PHONES = 2, HIM_HAT = 4, HIM_HAIR = 8, HIM_BUDS = 16, HIM_UNDER_HAT = 32, HIM_BESIDE_HAT = 64 };   /* what he wears, by the order of clothes.parts; then what hides his hair and the band under a cap, which him_dress adds by itself */
+enum { HIM_TIE = 1, HIM_PHONES = 2, HIM_HAT = 4, HIM_HAIR = 8, HIM_EARS = 16, HIM_UNDER_HAT = 32, HIM_BESIDE_HAT = 64 };   /* what he wears, by the order of clothes.parts; then what hides his hair and the band under a cap, which him_dress adds by itself */
 typedef struct him_pic him_pic;
 him_pic *him_new(bool quick); void him_free(him_pic *p); him_pic *him_new_short(int points);     /* NULL without memory. quick: in the fast memory where there is room, for as long as he moves all over the glass; there is too little of it to keep one there */
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page);   /* empty; ink, page: the two colours of the page he is on */

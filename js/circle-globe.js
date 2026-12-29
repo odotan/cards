@@ -1,4 +1,4 @@
-/* circle-globe.js: the color globe, Settings > Colors > My colors > the big color. Every color the screen has is somewhere in it:
+/* circle-globe.js: the color globe, Settings > Screen > Colors > My colors > the big color. Every color the screen has is somewhere in it:
      round the equator  the most vivid colors, each step along it looking about equally big
      north and south    toward white and toward black
      inward             the slider at the edge: at its top the surface, at its foot the gray core; a color keeps how light it looks on the way
@@ -62,7 +62,7 @@ window.GLOBE = (() => {
   return { lab, unlin, grayOf, colorAt, placeOf, surface, table, HALF, TAU };
 })();
 /* The globe on its page. api: own() the color it starts from; give(color, writing) each new one; pen() the writing's color; calm(), awake(); px() pixels of the screen in one of the
-   canvas; much() how strong Extras > Advanced > Dome is, 0 to 1; screen(), up() which page is up, for the keys */
+   canvas; much() how domed the circles look, 0 to 1; screen(), up() which page is up, for the keys */
 window.CIRCLE_GLOBE = api => {
   'use strict';
   const G = window.GLOBE, DM = window.CIRCLE_DOME, GL = window.SHARED_STYLES.globe, S = GL.slide, RAD = Math.PI / 180, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), toHex = c => '#' + c.map(v => Math.round(cl(v, 0, 255)).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -83,7 +83,7 @@ window.CIRCLE_GLOBE = api => {
   }
   const cv = document.createElement('canvas'); let I = null, was = '';
   function picture(N, R) {   // N across, the globe of radius R in its middle, turned so that lon, lat faces you
-    const key = [N, R, at.lon, at.lat, at.vivid, api.much(), DM.much.light, DM.much.dark].join(); if (key === was) return; was = key; if (cv.width !== N || !I) { cv.width = cv.height = N; I = cv.getContext('2d').createImageData(N, N); }
+    const key = [N, R, at.lon, at.lat, at.vivid, api.much()].join(); if (key === was) return; was = key; if (cv.width !== N || !I) { cv.width = cv.height = N; I = cv.getContext('2d').createImageData(N, N); }
     const { T, px } = table(), H = T / 2, d = I.data, sl = Math.sin(at.lon), cL = Math.cos(at.lon), sa = Math.sin(at.lat), ca = Math.cos(at.lat), s = at.vivid, s1 = 1 - s, c = N / 2, L = rimOf(), most = L.from * L.from, up = api.much() * DM.much.light, down = api.much() * DM.much.dark, F = L.N / (1 - L.from); d.fill(0);
     for (let y = 0; y < N; y++) {
       const Y = -(y + .5 - c) / R, h = (R + .5) ** 2 - (Y * R) ** 2; if (h <= 0) continue; const w = Math.sqrt(h), x1 = Math.min(N - 1, Math.ceil(c + w));

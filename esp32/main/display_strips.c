@@ -160,8 +160,6 @@ void display_paint(display_painter f) {                     /* a picture past LV
     }
     frame_end(); lit_now();
 }
-bool display_dome_keep(int y1, int y2) { return true; }
-void display_dome_rows(int y1, int y2, bool last) { }
 static void round_area(lv_event_t *e) {
     lv_area_t *a = lv_event_get_param(e); a->x1 -= a->x1 % (2 * FROM); a->y1 -= a->y1 % FROM; a->x2 += 2 * FROM - 1 - a->x2 % (2 * FROM);   /* an even width: its rows are read two dots at once */
     a->y2 += FROM - 1 - a->y2 % FROM;

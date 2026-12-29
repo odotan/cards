@@ -1,7 +1,7 @@
 /*
  * update.c - the puck's own small Wi-Fi network and the pages on it (not in the offline build: CONFIG_PUCK_DEV_UPDATE).
  *
- * It is on only while one of its two screens is open on the puck: Settings > Software update > Wi-Fi, where a phone says which
+ * It is on only while one of its two screens is open on the puck: Settings > General > Software update > Wi-Fi, where a phone says which
  * network the puck joins to look for new versions (main/newer.c), and > From a file, where a phone hands it one. The network is
  * named puck-XXXX and has a new password each time, shown as a QR code to join. The pages are at http://192.168.4.1/.
  *

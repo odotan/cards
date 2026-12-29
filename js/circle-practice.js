@@ -1,4 +1,4 @@
-/* v1.1.473: Word list practice, as on Jonemo (Settings > Extras): type words and see whether they are on the BIP39 list, and whether together they'd make a seed.
+/* v1.1.473: Word list, as on Jonemo (Settings > Extras): type words and see whether they are on the BIP39 list, and whether together they'd make a seed.
    Nothing is read from the open wallet, kept or saved. js/circle.js calls window.CIRCLE_PRACTICE(api) once and takes this screen in with its own. */
 window.CIRCLE_PRACTICE = function (api) {
   'use strict';

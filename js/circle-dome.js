@@ -1,4 +1,4 @@
-// circle-dome.js - Extras > Advanced > Dome: circles that look curved, like a pin badge: the round screen round its rim, and
+// circle-dome.js: circles that look curved, like a pin badge: the round screen round its rim, and
 // each marble and coin. A point turned toward the light goes toward its own color's light tone, one turned away toward its deep
 // tone, never toward black or white, which looked hollow on light screens. Numbers: shared/styles.js dome; the puck has the same
 // in main/dome.c. Pictures are worked out once for each color and strength and kept.
@@ -43,9 +43,7 @@
     const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
   // ---------- the pictures ----------
-  const much = { light: 1, dark: 1, curve: 0 };   // Extras > Advanced > Shading: the light side and the dark side, 1 as drawn here; curve: 0 every circle comes out towards you, 1 every one goes in, 2 the dark ones go in
-  // One that goes in is the same picture turned half round: its light edge is at the bottom right (to try them going in, the dark ones one way and the light ones the other)
-  const goesIn = c => much.curve === 1 || much.curve === 2 && kind(c) === 'dark', lie = (g, p, X, Y, R, c) => { if (!goesIn(c)) { g.drawImage(p, X - R, Y - R, 2 * R, 2 * R); return; } g.save(); g.translate(X, Y); g.rotate(Math.PI); g.drawImage(p, -R, -R, 2 * R, 2 * R); g.restore(); };
+  const lie = (g, p, X, Y, R) => g.drawImage(p, X - R, Y - R, 2 * R, 2 * R);
   const made = new Map(), curves = new Map(); let kept = 0;   // kept: how many pixels all the pictures have; the oldest go past KEEP
   function field(W, G) {   // G: a shape. A coin's edge can be a dot or two wide: each dot is then the middle of nine spots in it, or the highlight would break up
     const key = W + ' ' + G.key; let f = curves.get(key); if (f) return f; f = new Float32Array(W * W); const m = G.spots;
@@ -56,20 +54,20 @@
   // live: a color that is another one in every frame (the color globe's page) has one picture, drawn over again, and keeps nothing
   let one = null; const spots = f => f.at = f.at || Uint32Array.from(f.keys()).filter(i => f[i]);
   function picture(W, color, k, G, live) {
-    const key = [W, color, k, G.key, much.light, much.dark].join(); if (live && !made.has(key)) return liveOne(W, color, k, G, key); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
+    const key = [W, color, k, G.key].join(); if (live && !made.has(key)) return liveOne(W, color, k, G, key); let c = made.get(key); if (c) { made.delete(key); made.set(key, c); return c; }
     c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), I = g.createImageData(W, W), d = I.data, f = field(W, G), own = hex(color), T = [tone(own, false), tone(own, true, G.up)], s = D.strengths[k];
-    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const v = f[y * W + x], q = v * s * (v > 0 ? much.light : much.dark); if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i += 4) { const v = f[y * W + x], q = v * s; if (!q) continue; const t = T[q > 0 ? 1 : 0]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor(255 * Math.abs(q) + dots(x & 7, y & 7)); }
     g.putImageData(I, 0, 0); made.set(key, c); kept += W * W; for (const [n, o] of made) { if (kept <= KEEP) break; made.delete(n); kept -= o.width * o.height; o.width = o.height = 0; } return c;
   }
   function liveOne(W, color, k, G, key) {
     if (!one || one.W !== W) { const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'); one = { W, c, g, I: g.createImageData(W, W), key: '' }; } if (one.key === key) return one.c;
-    const f = field(W, G), at = spots(f), d = one.I.data, own = hex(color), low = tone(own, false), high = tone(own, true, G.up), up = 255 * D.strengths[k] * much.light, down = 255 * D.strengths[k] * much.dark; if (one.f !== f) { d.fill(0); one.f = f; }
+    const f = field(W, G), at = spots(f), d = one.I.data, own = hex(color), low = tone(own, false), high = tone(own, true, G.up), up = 255 * D.strengths[k], down = 255 * D.strengths[k]; if (one.f !== f) { d.fill(0); one.f = f; }
     for (let j = 0; j < at.length; j++) { const p = at[j], v = f[p], t = v > 0 ? high : low, i = p * 4; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = Math.floor((v > 0 ? v * up : -v * down) + DOTS[(p / W & 7) << 3 | p % W & 7]); }
     one.key = key; one.g.putImageData(one.I, 0, 0); return one.c;
   }
   const DOTS = Float32Array.from({ length: 64 }, (q, i) => dots(i & 7, i >> 3));
   window.CIRCLE_DOME = {
-    curve, tone, shape, kind, much, lab, unlab,
+    curve, tone, shape, kind, lab, unlab,
     // a round screen's own ground, its middle at X, Y, of radius R and color c, once it is filled and before anything is drawn on it. q: a code that is on it, or
     // nothing: its left, top, right and bottom in radii from the middle
     lay(g, X, Y, R, c, k, q, live) {

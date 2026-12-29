@@ -41,16 +41,20 @@ tapped marble's colour.
 - Addresses: a marble per coin in its own colours, Add coins (the coins not here: tap some, then Add), then one address as a QR.
 
 ## Settings
-- Display: Brightness, Rotation (dial), Letters (Aa or AA on marbles), Flat look, Frame rate.
-- Interaction: Inertia 1-5, Gravity 1-5.
-- Screensaver: Fall asleep, Dim, Go dark, With a code (tap to step the time), Sleep sounds (Off/On and five kinds,
-  9 s preview, headphones only).
-- Colors: Palettes (Pastels, Nord, Catppuccin, Solarized, Dracula), Make one, My colors.
-- Sound: Microphone, Sound test, Set up again.
-- Security: Kept on the puck (shows the state), Export to the SD card (only on the user's tap), Delete the seed,
-  Erase the SD card, Forget on restart on/off, Factory reset (Keep the seed / Delete the seed / Delete seed and card).
-- Extras: Word list practice, Game, Sing (microphone pitch game), iPod (click wheel), About (version).
-- Update software (development build only, over Wi-Fi).
+The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
+
+- General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
+- Security (with a wallet open on the web): Backup, Add another wallet, Forget on restart.
+- Face: Show face, Show tips, what he wears, Create avatar.
+- Screen: Colors, Screensaver, Rotation, Flat look, Invert colors, Mirror.
+- Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
+  Frame rate, Simulator, Keyboard).
+- The lights below: brightness and Dim screen.
+
+**Reset**: two switches, Erase device memory and Erase SD card, both off each time the page is opened, and one button.
+Then what goes, and Hold for 5 sec: the ring fills under the finger, and empties if it lifts too early. A full ring starts
+"Resetting in 5" with Cancel, and nothing is erased before it reaches 0. The card goes first; if that fails, the memory
+stays. After the memory Jonemo starts again as new.
 
 ## Always on the puck, outside the menus
 - Eyes that follow the finger and fall asleep after Fall asleep; sleep sounds in headphones once asleep.

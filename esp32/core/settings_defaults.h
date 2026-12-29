@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 23d29c2a7d2003953b44701357ffdc2f67ee64f86191bf5a22eb0590ac51f1cf */
+/* SHA-256 of shared/settings.js: a54e06b1b63773dac0ad5e77ea5367142ba2c82de33f532c91092ae34d2b5da0 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -14,15 +14,9 @@
 #define SET_DEF_VIEW_SIZE 95
 #define SET_LO_VIEW_SIZE 10
 #define SET_DEF_LIGHT 0
-#define SET_DEF_DOME 3
-#define SET_DEF_SHADE_LIGHT 100
-#define SET_DEF_SHADE_DARK 100
-#define SET_DEF_SHADE_FADE 100
 #define SET_DEF_EDGE_SIZE 80
 #define SET_LO_EDGE_SIZE 0
-#define SET_DEF_SIGN_NOW 0
 #define SET_DEF_HAND 0
-#define SET_DEF_SHADE_CURVE 0
 #define SET_DEF_EDGE_GAP 0
 #define SET_LO_EDGE_GAP 0
 #define SET_DEF_EDGE_DEEP 80
@@ -44,9 +38,8 @@
 #define SET_DEF_HAIR 0
 #define SET_DEF_HAT 0
 #define SET_DEF_HEADPHONES 0
-#define SET_DEF_BUDS 0
-#define SET_DEF_SHOW_BUDS 0
-#define SET_DEF_SHOW_HEADPHONES 1
+#define SET_DEF_EARS 0
+#define SET_DEF_SHOW_FACE 1
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50

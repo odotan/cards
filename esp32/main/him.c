@@ -271,7 +271,7 @@ float him_seat(him_has h, unsigned on) { return on & HIM_HAIR ? STY_CLOTHES_HAT_
 float him_up(him_has h, unsigned on) { return on & HIM_HAT ? him_seat(h, on) + STY_CLOTHES_HAT_HIGH : LV_MAX(him_top(h), LV_MAX(on & HIM_PHONES ? STY_CLOTHES_BAND : 0, on & HIM_HAIR ? STY_CLOTHES_HAIR : 0)); }
 float him_neck(him_has h) { return h.mouth ? STY_CLOTHES_NECK_MOUTH + (h.nose ? STY_CLOTHES_NECK_BOTH : 0) : h.nose ? STY_CLOTHES_NECK_NOSE : STY_CLOTHES_NECK_EYE; }
 float him_down(him_has h, unsigned on) { return on & HIM_TIE ? him_neck(h) + STY_CLOTHES_TIE_HIGH * STY_CLOTHES_PX / 15 : him_bottom(h); }
-float him_out(unsigned on) { float o = STY_FACE_APART + 1; if (on & HIM_PHONES) o = LV_MAX(o, STY_CLOTHES_OUT_HEADPHONES); if (on & HIM_HAT) o = LV_MAX(o, STY_CLOTHES_OUT_HAT); if (on & HIM_HAIR) o = LV_MAX(o, STY_CLOTHES_OUT_HAIR); if (on & HIM_BUDS) o = LV_MAX(o, STY_CLOTHES_OUT_BUDS); return o; }
+float him_out(unsigned on) { float o = STY_FACE_APART + 1; if (on & HIM_PHONES) o = LV_MAX(o, STY_CLOTHES_OUT_HEADPHONES); if (on & HIM_HAT) o = LV_MAX(o, STY_CLOTHES_OUT_HAT); if (on & HIM_HAIR) o = LV_MAX(o, STY_CLOTHES_OUT_HAIR); if (on & HIM_EARS) o = LV_MAX(o, STY_CLOTHES_OUT_EARS); return o; }
 void him_place(him_has h, unsigned on, float *e, float *y) { const float a = him_up(h, on), b = him_down(h, on); *e = LV_MIN(STY_FACE_EYE_PX, (on ? STY_CLOTHES_ROOM : STY_FACE_ROOM) / (a + b)); *y = LV_MAX(STY_FACE_EYE_Y, STY_FACE_TOP_GAP + a * *e); }
 
 /* ---------- his face ---------- */
