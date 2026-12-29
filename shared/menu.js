@@ -119,7 +119,7 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "reset", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "pin_new", "reset", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
@@ -174,6 +174,20 @@ window.SHARED_MENU = {
      "puck"
     ],
     "why": "First start: the time of day, after the microphone; Next goes on. From Extras it has Back"
+   },
+   {
+    "id": "lock",
+    "on": [
+     "puck"
+    ],
+    "why": "The page that asks for the PIN at a start and after a pause: nothing is behind it before the right one"
+   },
+   {
+    "id": "pin_first",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: whether to set a PIN, asked once. Not now goes on"
    },
    {
     "id": "restarting",
@@ -249,6 +263,10 @@ window.SHARED_MENU = {
    "keyboard": "Keyboard",
    "sound": "Sound",
    "security": "Security",
+   "pin": "PIN code",
+   "pin_wait": "Require PIN",
+   "pin_copy": "Your copy",
+   "pin_new": "New PIN",
    "general": "General",
    "screen": "Screen",
    "about": "About",
@@ -754,6 +772,48 @@ window.SHARED_MENU = {
     {"id": "site", "label": "aftpeople.net", "look": ["Burgundy", false], "r": 50, "on": ["web"], "when": "alone", "about": "Opened by itself, it has a way back to the site it is on"}
    ]
   },
+  "pin": {
+   "title": "PIN code",
+   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screen goes dark it is asked for again, in seconds, for the setting pin_wait. {n}: a number, {t}: a time, {name}: a wallet",
+   "items": [
+    {"id": "pin_wait", "label": "Require PIN", "look": ["Glacier", false], "r": 64, "on": ["puck"]},
+    {"id": "pin_change", "label": "Change it", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
+    {"id": "pin_off", "label": "Turn it off", "look": ["Burgundy", false], "r": 56, "on": ["puck"]}
+   ],
+   "waits": [[0, "Immediately"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"]],
+   "words": {
+    "on": "On", "off": "Off", "wait": "after the screen goes dark", "always": "Before signing it is always asked for",
+    "why": "It keeps out anyone who picks Jonemo up. Someone with a computer can still get in.", "set": "Set a PIN",
+    "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
+    "first": "Would you like to set up a PIN code?", "first_no": "Not now",
+    "yours": "Your PIN", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "other": "Another length", "six": "Six digits", "ok": "OK", "least": "At least {n} digits",
+    "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
+    "done": "Your PIN is on", "done_says": "Nobody can look it up. If it is ever lost, your copy brings the wallet back.", "changed": "New PIN set", "changed_says": "The old one opens nothing any more.",
+    "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
+    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the wallet kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
+    "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
+    "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
+    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet and the PIN are gone from Jonemo. Your copy brings the wallet back.",
+    "unread": "The lock can't be read", "unread_says": "A PIN is set, but this version can't read it. Nothing was erased. Get the newest version, or reset Jonemo in Settings, General.",
+    "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies in Jonemo unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
+    "forget_too": "This turns the PIN off too."
+   }
+  },
+  "pin_copy": {
+   "title": "Your copy",
+   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each has to be on paper or on an SD card first",
+   "items": [
+    {"id": "copy_paper", "label": "My paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
+    {"id": "copy_card", "label": "SD card", "look": ["Sage", false], "r": 58, "on": ["puck"]},
+    {"id": "copy_show", "label": "Show my words", "look": ["Burgundy", true], "r": 58, "on": ["puck"]}
+   ],
+   "words": {
+    "sub": "Ten wrong PINs erase the wallet. Where is your copy?", "sub_of": "Ten wrong PINs erase the wallets. Where is the copy of {name}?", "asks": "Word {n}?", "asks_text": "Word {n} of your text?", "with_pass": "Its passphrase has to be there too.",
+    "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good",
+    "card_none": "No SD card", "card_none_says": "Put an SD card in, then try again.", "card_other": "Another wallet is on it", "card_other_says": "This SD card holds the copy of another wallet. Use another card.",
+    "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
+   }
+  },
   "reset": {
    "title": "Reset",
    "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Cancel, the ring running back; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
@@ -874,8 +934,10 @@ window.SHARED_MENU = {
   },
   "security": {
    "title": "Security",
-   "about": "What keeps the wallet safe. A PIN code, and how its numbers stand, belong here too",
+   "about": "What keeps the wallet safe. The PIN code is only on Jonemo: the web app keeps no seed, so there is nothing for it to lock. pin says On or Off under its name; pin_grid is there only with a PIN on",
    "items": [
+    {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
+    {"id": "pin_grid", "label": "Number grid", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "pin_grid", "names": ["Off", "On"]}, "about": "The numbers of the PIN stand still in rows, as on a phone, in place of falling"},
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "An export of the seed to the SD card"},
     {"id": "forget", "label": "Forget on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}

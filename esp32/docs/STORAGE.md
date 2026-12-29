@@ -22,11 +22,37 @@ asks it to.
   the whole NVS partition, erased and written anew: every wallet, setting, palette and the Wi-Fi network. The card is
   formatted first, and if that fails nothing else is touched.
 
+## The PIN code (big Jonemo, from 1.1.537)
+
+Off until the user sets one in Settings > Security > PIN code, or at the very first start. Without one nothing about a
+kept seed is any different from before, and an update writes nothing to it.
+
+- **What lies in the flash with a PIN on** (namespace `seed`): `s0` to `s5`, a safe for each kept wallet, always as long;
+  `lock`, the one random key that opens them, locked itself by the PIN; and `tries`, the count of wrong ones and what is
+  left of the wait. The way from the PIN to its key is scrypt with up to 2 MB, as many rounds as fill about 2 seconds on that
+  device, then AES-256-GCM (core/pin.c). The open `w` and `p` are deleted and written over with zeros.
+- **The order things are written in** (main/pinstore.c): the safes, then the lock, and only then do the open seeds go; the
+  other way round when it is turned off. The power may go at any write: the next start finds all of it as it was or as it
+  was to be. tests/pin cuts it at every single one.
+- **What is in the memory**: with a PIN on the seed is there only for the one act that the PIN was typed for: signing, a
+  private key, the backup, another wallet. In between only what is public stays (hd_shut and ed_shut, core), so
+  addresses, the watch key and reading a transaction work. Once the screen has been dark for as long as Require PIN says, that
+  goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
+  last touch.
+- **Wrong ones**: 30 s, 30 s, 5 min, 10 min, 1 h, 4 h, 24 h, 5 days and 10 days to wait, and the tenth erases every kept
+  wallet and the PIN. A try and its wait are written before the PIN is looked at, and the wait runs only while there is power,
+  by the chip's own clock. The same wrong one twice in a row counts once.
+- **So a PIN needs a copy first**: three words of the paper are asked for, or a copy goes on an SD card, is read back, and the
+  card has to come out. The same before another wallet is kept behind it.
+- **Forgot PIN** is Reset with Erase device memory on, without the PIN. The SD card is left alone.
+- **What it is good for**: it keeps out whoever picks Jonemo up. Someone who connects a computer copies the locked seed and
+  tries every PIN there: six digits last minutes. Nothing is burned into the chip.
+
 ## How safe the copy inside the puck is
 
-The flash chip is not encrypted in this development build. Anyone who holds the puck and connects it by USB
-can read the whole flash with esptool and find the words. Keep a puck with a kept seed as safe as the paper,
-or use Use once.
+The flash chip is not encrypted in this development build. Without a PIN anyone who holds the puck and connects it by USB
+can read the whole flash with esptool and find the words; with one they find the locked ones (above). Keep a puck with a kept
+seed as safe as the paper, or use Use once.
 
 The ESP32-S3 can fix this with **flash encryption** (AES-XTS, with a key that only the chip knows, burned
 into its eFuses) together with **NVS encryption**. Then a USB read gives only scrambled bytes. The plan is

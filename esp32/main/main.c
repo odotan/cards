@@ -10,8 +10,10 @@
 #include <stdlib.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "esp_timer.h"
 #include "esp_random.h"
+#include "bootloader_random.h"
 #include "esp_log.h"
 #include "lvgl.h"
 #include "display.h"
@@ -30,7 +32,16 @@
 #endif
 
 /* trezor-crypto asks the platform for random bytes (signing itself is deterministic, RFC 6979). */
-void random_buffer(uint8_t *buf, size_t len) { esp_fill_random(buf, len); }
+/* With the radio off the chip has no noise of its own to draw from, so its noise source is on meanwhile; two may ask at once, the screen and what works beside it. */
+void random_buffer(uint8_t *buf, size_t len) {
+    static StaticSemaphore_t room; static SemaphoreHandle_t one; if (!one) one = xSemaphoreCreateMutexStatic(&room); xSemaphoreTake(one, portMAX_DELAY);
+#if CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY
+    const bool quiet = !newer_online();
+#else
+    const bool quiet = true;
+#endif
+    if (quiet) bootloader_random_enable(); esp_fill_random(buf, len); if (quiet) bootloader_random_disable(); xSemaphoreGive(one);
+}
 
 /* trezor-crypto calls this if it detects a fault (for example a glitch during a check): stop at once. */
 void tc_fault_handler(const char *msg) { ESP_LOGE("puck", "crypto fault: %s", msg); abort(); }

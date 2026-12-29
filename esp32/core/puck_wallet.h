@@ -61,6 +61,11 @@ bool hd_path(const hd_node *master, const uint32_t *path, size_t n, hd_node *out
 uint32_t hd_fingerprint(const hd_node *n);           /* first 4 bytes of hash160(pub), as a number */
 void hd_xpub78(const hd_node *n, uint8_t out[78]);    /* xpub serialisation, without checksum */
 void hd_wipe(hd_node *n);
+/* A wallet with its keys put away: what is public of every account it shows stays in one table here, and the master keeps only its public key. hd_path then goes on from that table, so addresses, the watch key and
+   reading a payment work as before, and nothing can be signed: that takes the master itself again. One wallet at a time */
+bool hd_shut(hd_node *master);                       /* true: the keys are gone from *master, and the table is that wallet's. false: nothing has changed */
+bool hd_is_shut(const hd_node *master);
+void hd_watch_forget(void);
 
 /* BIP-39: words (checked) and optional passphrase to the 64-byte seed. */
 bool seed_from_words(const char *words, const char *passphrase, uint8_t seed[64]);

@@ -1,6 +1,7 @@
 /* Addresses and private keys for every coin the phone app shows, made exactly as js/page.js makes them. */
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "coins.h"
 #include "sha2.h"
 #include "sha3.h"
@@ -99,10 +100,24 @@ static void eth_like(const uint8_t pub33[33], char *out) {      /* 0x + EIP-55 c
     eth_address_of(pub33, out);
 }
 
+static struct { bool on; uint32_t fp; uint8_t pub[AC_COUNT][ED_WATCHED][32]; } *ed_watch;   /* outside while nobody needs it */
+static bool ed_is_shut(const ed_node *ed) { uint8_t any = 0; for (int i = 0; i < 32; i++) any |= ed->key[i]; return !any; }
+void ed_watch_forget(void) { if (ed_watch) { memzero(ed_watch, sizeof *ed_watch); free(ed_watch); ed_watch = NULL; } }
+void ed_shut(ed_node *ed, uint32_t fp) {
+    if (!ed_watch) ed_watch = calloc(1, sizeof *ed_watch);
+    if (ed_watch && !ed_is_shut(ed) && (!ed_watch->on || ed_watch->fp != fp)) {
+        for (int c = 0; c < AC_COUNT; c++) if (APP_COINS[c].ed25519) for (uint32_t i = 0; i < ED_WATCHED; i++) { uint32_t p[5]; const int n = path_of(c, i, p); uint8_t key[32]; ed_path(ed, p, n, key); ed25519_publickey(key, ed_watch->pub[c][i]); memzero(key, sizeof key); }
+        ed_watch->fp = fp; ed_watch->on = true;
+    }
+    memzero(ed, sizeof *ed);
+}
+uint32_t app_addresses(int c, bool shut) { return shut && APP_COINS[c].ed25519 ? ED_WATCHED : 10000; }
+
 static bool key_of(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key[32], uint8_t pub[33]) {
     uint32_t p[5]; int n = path_of(c, i, p);
     if (APP_COINS[c].ed25519) {
         if (!ed) return false;
+        if (ed_is_shut(ed)) { if (i >= ED_WATCHED || !ed_watch || !ed_watch->on || ed_watch->fp != hd_fingerprint(m)) return false; memzero(key, 32); memcpy(pub, ed_watch->pub[c][i], 32); return true; }
         ed_path(ed, p, n, key);
         ed25519_publickey(key, pub);                          /* 32 bytes */
         return true;
@@ -140,7 +155,7 @@ bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *o
 
 bool app_secret(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap, const char **kind) {
     uint8_t key[32], pub[33], b[64];
-    if (c < 0 || c >= AC_COUNT || cap < 130 || !key_of(m, ed, c, i, key, pub)) return false;
+    if (c < 0 || c >= AC_COUNT || cap < 130 || hd_is_shut(m) || !key_of(m, ed, c, i, key, pub)) return false;
     bool ok = true;
     int wif = c == AC_BTC || c == AC_ZEC ? 0x80 : c == AC_LTC ? 0xb0 : c == AC_DOGE ? 0x9e : c == AC_DASH ? 0xcc : -1;
     if (wif >= 0) { b[0] = wif; memcpy(b + 1, key, 32); b[33] = 1; ok = b58chk(b, 34, out, cap); *kind = "WIF"; }

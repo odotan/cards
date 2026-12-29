@@ -109,8 +109,8 @@ and reads it only when you tap Load from the SD card on Home. Seeds come in by:
 - **Type your words**, or **Seed by sound**: the app plays the seed. Sound carries the seed through the
   air, so only in a quiet room with nobody else around.
 
-An exported card holds the words as plain text, as does a kept seed in the puck's flash until flash
-encryption is on in the final build (docs/STORAGE.md).
+An exported card holds the words as plain text, as does a kept seed in the puck's flash without a PIN code
+(docs/STORAGE.md).
 
 ## Sign a payment
 

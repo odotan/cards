@@ -635,6 +635,7 @@ static bool sign_eth(const eth_pay *e, const hd_node *key, char *out, size_t cap
 bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap, char txid[67], char *err, size_t errlen) {
     const coin_info *c; size_t n; bool ok = false;
     pay_summary s; memset(&s, 0, sizeof s);
+    if (hd_is_shut(master)) { snprintf(err, errlen, "The keys are locked."); return false; }
     uint8_t *d = split_text(text, "SIGN1", &c, &n, err, errlen);
     if (!d) return false;
     if (c->kind == KIND_ACCOUNT) {

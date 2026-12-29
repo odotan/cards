@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.537 (2026-12-29)
+
+A PIN code for big Jonemo. It is off until it is turned on, and nothing kept is touched before that.
+
+- **PIN code** (Settings > Security, big Jonemo): six digits to start with, or Another length: four or more, ended with OK, and the length isn't shown. The numbers fall onto the page like marbles, in another place and another size each time, so that a finger's way over the glass tells nothing. With Number grid they stand in rows instead, 1 to 9 and 0, always in the same places. main/pin_ui.inc, core/pin_deal.c.
+- **It can only be turned on once the 12 or 24 words are written down**: three of them are asked for, or the copy on an SD card is read back.
+- **Where it is asked for**: at each start, after the screen has been dark for as long as Require PIN says (at once to five minutes, 30 seconds to start with), and always before signing, showing or copying keys, and changing wallets. Between those, addresses and amounts are shown without the keys, which are put away again right after each use.
+- **Wrong ones**: after each there is a wait, 30 seconds at first and ten days before the last try, which goes on over a restart. The tenth erases what is kept. Forgot PIN leads to the same erase at any time, with the five seconds and the countdown of Reset. The wallet is then made again from its words.
+- **How it is kept**: one random key locks every wallet (AES-256-GCM), and the PIN, worked through 2 MB of memory for about two seconds (scrypt), locks that key. Nothing is burned into the chip. The power may go at any moment while a PIN is turned on, changed or turned off: tried at every single write, and the wallet was always there. docs/STORAGE.md, main/pinstore.c, tests/pin.
+- **Random numbers** are drawn with the chip's own noise source switched on when Wi-Fi is off. main/main.c.
+
 ## v1.1.536 (2026-12-29)
 
 The menu is put in order, and Reset has a page of its own. The same on the web and on big Jonemo.

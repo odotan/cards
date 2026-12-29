@@ -43,9 +43,15 @@ bool puck_seed_exists(int k) {
     return ok;
 }
 
+bool puck_seed_left(int k) {
+    nvs_handle_t h; size_t n; if (nvs_open("seed", NVS_READONLY, &h) != ESP_OK) return false; bool any = false;
+    for (int i = 0; i < 2; i++) { char b[3]; key_of(b, i ? 'p' : 'w', k); n = 0; any |= nvs_get_str(h, b, NULL, &n) == ESP_OK; }
+    nvs_close(h); return any;
+}
+
 /* NVS only marks what it erases, and the bytes stay in the flash until it needs the room. So they are written over with zeros, which flash takes without an erase; nothing that is still in use is touched.
    A page of 4096 bytes: 32 for its head, 32 that say of each entry in two bits whether it is free (3), in use (2) or erased (0), then 126 entries of 32 bytes. */
-static bool scrub(void) {
+bool puck_seed_scrub(void) {
     const esp_partition_t *const t = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS, NVS_DEFAULT_PART_NAME); if (!t) return false;
     static const uint8_t none[32]; bool ok = true; uint8_t head[64], e[32];
     for (size_t at = 0; at + 4096 <= t->size; at += 4096) {
@@ -64,7 +70,7 @@ bool puck_seed_wipe(int k) {
     if (k < 0) ok = nvs_erase_all(h) == ESP_OK;
     else for (int i = 0; i < 2; i++) { char b[3]; key_of(b, i ? 'p' : 'w', k); const esp_err_t e = nvs_erase_key(h, b); ok &= e == ESP_OK || e == ESP_ERR_NVS_NOT_FOUND; }
     ok &= nvs_commit(h) == ESP_OK; nvs_close(h);
-    return scrub() && ok && !puck_seed_exists(k);
+    return puck_seed_scrub() && ok && !puck_seed_exists(k);
 }
 
 bool puck_settings_reset(void) { nvs_flash_deinit(); const bool ok = nvs_flash_erase() == ESP_OK; nvs_flash_init(); return ok; }

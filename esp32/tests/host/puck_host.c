@@ -12,14 +12,15 @@ int main(int argc, char **argv) {
     if (!seed_from_words(argv[1], getenv("PASSPHRASE"), seed)) { printf("ERR bad words\n"); return 1; }
     hd_from_seed(&m, seed, 64);
     const char *cmd = argv[2], *text = argc > 3 ? argv[3] : "";
-    static char out[16384]; char err[200], txid[67];
+    static char out[16384]; char err[200], txid[67]; ed_node ed; ed_from_seed(&ed, seed); const bool shut = getenv("SHUT") != NULL;
+    if (shut) { const uint32_t fp = hd_fingerprint(&m); if (!hd_shut(&m) || !hd_shut(&m)) return 1; ed_shut(&ed, fp); }   /* the keys put away, as behind a PIN */
     if (!strcmp(cmd, "view")) { if (!view_key(&m, out, sizeof out)) return 1; puts(out); return 0; }
     if (!strcmp(cmd, "all")) {   /* every coin of the app, addresses 0 and 1, with path and private key */
-        ed_node ed; ed_from_seed(&ed, seed); const char *kind;
-        for (int c = 0; c < AC_COUNT; c++) for (uint32_t i = 0; i < 2; i++) {
+        const char *kind = "-";
+        for (int c = 0; c < AC_COUNT; c++) for (uint32_t i = 0; i < 12; i += i < 2 ? 1 : 7) {
             char a[200], k[200], p[64];
-            if (!app_address(&m, &ed, c, i, a, sizeof a) || !app_secret(&m, &ed, c, i, k, sizeof k, &kind)) { printf("%s %u ERR\n", APP_COINS[c].id, i); continue; }
-            app_path_text(c, i, p, sizeof p);
+            if (!app_address(&m, &ed, c, i, a, sizeof a) || (app_secret(&m, &ed, c, i, k, sizeof k, &kind) == shut)) { printf("%s %u ERR\n", APP_COINS[c].id, i); continue; }
+            app_path_text(c, i, p, sizeof p); if (shut) snprintf(k, sizeof k, "locked");
             printf("%s %u %s %s %s %s\n", APP_COINS[c].id, i, a, p, kind, k);
         }
         return 0;

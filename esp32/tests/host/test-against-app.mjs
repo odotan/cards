@@ -11,6 +11,7 @@ const { sha256 } = await import('@noble/hashes/sha256');
 const { base32nopad } = await import('@scure/base');
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.log('FAIL', m); fails++; } else console.log('ok  ', m); };
+const shut = (words, ...args) => { process.env.SHUT = '1'; const t = puck(words, ...args); delete process.env.SHUT; return t; };   // the same with the keys put away, as behind a PIN: all but signing
 const puck = (words, ...args) => { try { return execFileSync(process.env.PUCK, [words, ...args], { encoding: 'utf8' }).trim(); } catch (e) { return String(e.stdout || e.message).trim(); } };
 
 for (const words of ['abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
@@ -22,7 +23,11 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
   const addrs = puck(words, 'addr').split('\n').map(l => l.split(' '));
   for (const [t, a] of addrs) ok(a === W.addressAt(t.toLowerCase(), view.keys[t.toLowerCase()], 0, 0), tag + ': ' + t + ' address 0 ' + a);
 
+  ok(shut(words, 'view') === puck(words, 'view') && shut(words, 'addr') === puck(words, 'addr'), tag + ': the same watch key and addresses with the keys put away');
+  { const cut = t => t.split('\n').map(l => l.split(' ').slice(0, 4).join(' ')).join('\n'); const a = puck(words, 'all'), b = shut(words, 'all'); ok(!a.includes('ERR') && !b.includes('ERR') && a.split('\n').length >= 48 && cut(a) === cut(b) && b.split('\n').every(l => l.endsWith(' locked')), tag + ': every coin\'s addresses too, and no private key'); }
+
   const same = (name, text) => {
+    ok(shut(words, 'read', text) === puck(words, 'read', text) && /^ERR The keys are locked/.test(shut(words, 'sign', text)), tag + ': ' + name + ' is read with the keys put away, and not signed');
     const js = W.signPayment(text, master);
     const out = puck(words, 'sign', text).split('\n');
     ok(out[0] === js.text, tag + ': ' + name + ' signed payment is byte-for-byte the app\'s' + (out[0] === js.text ? '' : '\n   puck: ' + out[0].slice(0, 160) + '\n   app:  ' + js.text.slice(0, 160)));

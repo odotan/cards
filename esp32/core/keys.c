@@ -85,7 +85,37 @@ bool hd_child(const hd_node *p, uint32_t index, hd_node *out) {
     return ok;
 }
 
+/* The accounts that core/coins.c and COINS have, three steps down and all of them hardened: from there on a public key is enough (BIP-32, public parent to public child) */
+static const uint32_t WATCHED[][2] = { { 84, 0 }, { 44, 60 }, { 44, 144 }, { 44, 195 }, { 44, 3 }, { 44, 133 }, { 44, 2 }, { 44, 118 }, { 44, 111111 }, { 44, 818 }, { 44, 5 }, { 44, 931 } };
+#define WATCHED_N (sizeof WATCHED / sizeof WATCHED[0])
+static struct { uint32_t fp; bool on; hd_node of[WATCHED_N]; } watch;
+static bool no_key(const uint8_t k[32]) { uint8_t any = 0; for (int i = 0; i < 32; i++) any |= k[i]; return !any; }
+static bool child_pub(const hd_node *p, uint32_t index, hd_node *out) {
+    if (index & 0x80000000u) return false;
+    uint8_t data[37], I[64]; memcpy(data, p->pub, 33); data[33] = index >> 24; data[34] = index >> 16; data[35] = index >> 8; data[36] = index; hmac_sha512(p->chain, 32, data, 37, I);
+    bignum256 il; curve_point a, b; bn_read_be(I, &il); if (!bn_is_less(&il, &secp256k1.order) || bn_is_zero(&il) || !ecdsa_read_pubkey(&secp256k1, p->pub, &a)) return false;
+    if (scalar_multiply(&secp256k1, &il, &b) != 0) return false; point_add(&secp256k1, &a, &b); if (point_is_infinity(&b)) return false;
+    hd_node n; memset(&n, 0, sizeof n); compress_coords(&b, n.pub); memcpy(n.chain, I + 32, 32); n.depth = p->depth + 1; n.parent_fp = hd_fingerprint(p); n.child = index; *out = n; return true;
+}
+bool hd_is_shut(const hd_node *m) { return no_key(m->key); }
+void hd_watch_forget(void) { memzero(&watch, sizeof watch); }
+bool hd_shut(hd_node *m) {
+    const uint32_t fp = hd_fingerprint(m);
+    if (!watch.on || watch.fp != fp) {
+        if (hd_is_shut(m)) return false; watch.on = false;
+        for (size_t i = 0; i < WATCHED_N; i++) { const uint32_t p[3] = { HARD(WATCHED[i][0]), HARD(WATCHED[i][1]), HARD(0) }; if (!hd_path(m, p, 3, &watch.of[i])) { hd_watch_forget(); return false; } memzero(watch.of[i].key, 32); }
+        watch.fp = fp; watch.on = true;
+    }
+    memzero(m->key, 32); memzero(m->chain, 32); return true;
+}
+static bool path_shut(const hd_node *m, const uint32_t *p, size_t n, hd_node *out) {
+    if (!watch.on || n < 3 || p[2] != HARD(0) || watch.fp != hd_fingerprint(m)) return false;
+    for (size_t i = 0; i < WATCHED_N; i++) if (p[0] == HARD(WATCHED[i][0]) && p[1] == HARD(WATCHED[i][1])) { hd_node cur = watch.of[i]; for (size_t k = 3; k < n; k++) { hd_node next; if (!child_pub(&cur, p[k], &next)) return false; cur = next; } *out = cur; return true; }
+    return false;
+}
+
 bool hd_path(const hd_node *master, const uint32_t *path, size_t n, hd_node *out) {
+    if (n && hd_is_shut(master)) return path_shut(master, path, n, out);
     hd_node cur = *master;
     for (size_t i = 0; i < n; i++) {
         hd_node next;

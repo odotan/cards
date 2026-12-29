@@ -1,2 +1,2 @@
-idf_component_register(SRCS keys.c payment.c parts.c seal.c live.c coins.c phrase.c story.c release.c INCLUDE_DIRS "." REQUIRES trezor_crypto mbedtls)
-target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-format-truncation)
+idf_component_register(SRCS keys.c pin.c pin_tries.c pin_deal.c payment.c parts.c seal.c live.c coins.c phrase.c story.c release.c INCLUDE_DIRS "." REQUIRES trezor_crypto mbedtls scrypt)
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-format-truncation -Wno-misleading-indentation)

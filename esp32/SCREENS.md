@@ -44,7 +44,7 @@ tapped marble's colour.
 The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
 
 - General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
-- Security (with a wallet open on the web): Backup, Add another wallet, Forget on restart.
+- Security (with a wallet open on the web): PIN code and, with one on, Number grid (big Jonemo only), Backup, Add another wallet, Forget on restart.
 - Face: Show face, Show tips, what he wears, Create avatar.
 - Screen: Colors, Screensaver, Rotation, Flat look, Invert colors, Mirror.
 - Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
