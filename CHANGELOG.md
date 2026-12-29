@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.534 (2026-12-29)
+
+After a new version Jonemo stays lit.
+
+- **The screen stays on after an update** (big Jonemo). He started lit and said which version it is, but then his usual times ran, so with nobody touching him he was dark again a minute later, which looked as if he had not come back. Now he stays on until somebody touches him, or for ten minutes, and his times count from there. main/ui.c upd_lit.
+
 ## v1.1.533 (2026-12-29)
 
 Fewer and rounder times on Settings > Screensaver, and one name for the same setting.

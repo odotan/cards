@@ -7243,6 +7243,7 @@ void ui_setup(void) {
 #if UPDATES
 /* While the puck rests: asked by sleep_check(), which knows how long nobody touched it. stage: 0 awake, 1 dim, 2 dark */
 #ifndef UPD_FIRST_MS
+#define UPD_LIT_MS 600000                                   /* after a new version the screen stays on until a touch, or for so long */
 #define UPD_NOTE_MS 6000                                    /* how long "New version updated" stays, unless it is tapped away */
 #define UPD_FIRST_MS 60000                                  /* the first look after the power came on */
 #endif
@@ -7269,7 +7270,7 @@ static bool upd_alone(void) {
 #ifndef UPD_UP_MS
 #define UPD_UP_MS 9000                                      /* not before main.c has kept this version: until then no other can be written */
 #endif
-static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t;   /* upd_fresh: another version than last time */
+static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t; static bool upd_lit;   /* upd_fresh: another version than last time; upd_lit: and nobody has touched it since */
 #if CONFIG_PUCK_DEV_UPDATE
 static void nv_do(lv_event_t *e) {                          /* what the question was answered with: 0 go on, 1 not now, 2 never this one */
     if (newer()->held) { nv_open(); return; }               /* too late meanwhile */
@@ -7339,7 +7340,7 @@ static void upd_begin(void) {
     if (ui_dark()) amounts_drop(); upd_up = UP_OVER; upd_self = ui_dark() || newer()->state == NEWER_FOUND;   /* it was just looked for, or is still to be offered. No look at the start: that would be a restart under somebody's finger */
 #endif
     const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); if (was == now) return;
-    setting_save_int("ver_seen", now); if (was) upd_fresh = true;
+    setting_save_int("ver_seen", now); if (was) { upd_fresh = true; upd_lit = !ui_dark(); }
 }
 #endif
 #if UPDATER
@@ -7611,15 +7612,19 @@ static bool sleep_due(bool on, int s, uint32_t idle) {
     return on && s > 0 && idle > (uint32_t)LV_MAX(s, keep_awake && set_qr_on ? set_qr_s : 0) * 1000;
 }
 static void sleep_check(void) {
-    static uint32_t dark_t;                                 /* since when it is dark */
+    static uint32_t dark_t; bool touched = false;           /* since when it is dark */
     /* A finger held still on the screen counts as using it, so the screensaver never starts under it */
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
-        if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
+        if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) { lv_display_trigger_activity(NULL); touched = true; }
 #if UPDATES
+    if (upd_lit && (touched || lv_tick_get() > UPD_LIT_MS)) { upd_lit = false; lv_display_trigger_activity(NULL); }   /* his times count from here */
     if (NEWER_ON) upd_rest(sleep_stage);
     static bool lit; if (ui_dark() && !lit && !(lit = lv_display_get_inactive_time(NULL) + 1000 < lv_tick_get())) return;
 #endif
     if (sw.on) { eyes_asleep = false; if (sleep_stage < 2) dark_t = lv_tick_get(); return; }
+#if UPDATES
+    if (upd_lit) return;
+#endif
     const uint32_t idle = lv_display_get_inactive_time(NULL); const bool nap = sleep_due(set_dim_on, set_sleep_s, idle);
     const int target = set_kept ? 0 : sleep_due(set_off_on, off_after(), idle) ? 2 : sleep_due(true, set_dim_s, idle) ? 1 : 0;
     if (wake_due && idle < 100 && lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED) wake_due = false;   /* a finger is there before he has woken up: his eyes are open at once */
