@@ -256,7 +256,7 @@ window.SHARED_MENU = {
    "sound": "Sound",
    "security": "Security",
    "extras": "Extras",
-   "update": "Update software",
+   "update": "Software update",
    "factory_reset": "Factory reset",
    "home_screen": "Add to Home Screen",
    "offline": "Offline copy",
@@ -297,8 +297,6 @@ window.SHARED_MENU = {
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
- "quick": { "say": ["Tap here to invert the colors,", "or hold for more."], "items": [ { "id": "palettes", "words": ["Colors"] }, { "id": "invert", "words": ["Invert"] } ],
-  "about": "The quick button at the top of Home, on the web. No light switch there: on the web the light never dims" },
  "screens": {
   "home": {
    "title": "Jonemo",
@@ -713,7 +711,7 @@ window.SHARED_MENU = {
   },
   "settings": {
    "title": "Settings",
-   "inside": 1.0,
+   "inside": 0.92,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
    "items": [
     {
@@ -830,6 +828,19 @@ window.SHARED_MENU = {
      ]
     },
     {
+     "id": "screensaver",
+     "label": "Screensaver",
+     "look": [
+      "Glacier",
+      true
+     ],
+     "r": 46,
+     "on": [
+      "web",
+      "puck"
+     ]
+    },
+    {
      "id": "security",
      "label": "Security",
      "look": [
@@ -844,7 +855,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "update",
-     "label": "Update software",
+     "label": "Software update",
      "look": [
       "Silver",
       false
@@ -1291,9 +1302,9 @@ window.SHARED_MENU = {
    ]
   },
   "update": {
-   "title": "Update software",
+   "title": "Software update",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). resting: when the small one looks, in place of At every start, since it restarts to look; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "%d KB/s", "time": "estimating time remaining", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "plugged": "Keep it plugged in", "resting": "While it rests", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel", "later": "Later", "skip": "Skip this version" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the newest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "plugged": "Keep it plugged in", "resting": "While it rests", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel", "later": "Later", "skip": "Skip this version" },
    "items": [
     {
      "id": "update_mode",
@@ -1316,10 +1327,10 @@ window.SHARED_MENU = {
       "says": [
        "At every start",
        "It asks you first",
-       "Only with Look now"
+       "Only with Check now"
       ]
      },
-     "about": "Yes: a new version is taken while the puck rests. Ask: it says so and waits. No: only when Look now is tapped"
+     "about": "Yes: a new version is taken while the puck rests. Ask: it says so and waits. No: only when Check now is tapped"
     },
     {
      "id": "wifi",
@@ -1336,7 +1347,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "look_now",
-     "label": "Look now",
+     "label": "Check now",
      "look": [
       "Sage",
       true
@@ -1470,19 +1481,6 @@ window.SHARED_MENU = {
      "r": 52,
      "on": [
       "web"
-     ]
-    },
-    {
-     "id": "screensaver",
-     "label": "Screensaver",
-     "look": [
-      "Glacier",
-      true
-     ],
-     "r": 46,
-     "on": [
-      "web",
-      "puck"
      ]
     },
     {

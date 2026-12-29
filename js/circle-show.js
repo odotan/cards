@@ -110,7 +110,7 @@ window.SHOW = (FACE, may, got) => {
   const blink = function* (n = 1, t = .11) { for (let i = 0; i < n; i++) { face({ lid: 1, lidR: 1 }); yield t; face({ lid: 0, lidR: 0 }); yield t; } };
   const lids = function* (a, b, t, only) { for (let i = 1; i <= 8; i++) { const v = a + (b - a) * i / 8; face(only ? { [only]: v } : { lid: v, lidR: v }); yield t / 8; } };   // slowly
   let waking = false, lent = {}; const armsAway = () => { if (!arms) return; arms = null; got.hand = lent.hand; for (const H of [R, L]) { away(H); H.y.x = H.y.to = 290; H.y.v = 0; } };
-  const awake = () => { if (!waking) return; waking = false; armsAway(); got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
+  const awake = () => { armsAway(); if (!waking) return; waking = false; got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
   const roll = (n = 1, r = 200) => { const t0 = tm; see(() => { const a = -Math.PI / 2 + (tm - t0) * 7.5 * n; return [B.ox.x + r * Math.cos(a), eyeY() + r * Math.sin(a)]; }); };
   const jump = (k, v) => { const d = v - B[k].x; B[k].x = v; if (hat.is === 'head') hat[k === 'ox' ? 'x' : 'y'] += d; };   // to another edge while he is out of sight
   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
@@ -376,7 +376,7 @@ window.SHOW = (FACE, may, got) => {
     step(dt) { if (!paused) for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n); }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); return [x, y, B.e.x]; }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
     // out of the show: only his eyes, as on Home; and into it from there, with his eyes already up
-    rest() { if (home) return; drop(); clean(); balls = []; ball = null; queue = null; stage = 0; recent = []; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; if (!held) { see(null); calm(); } },
+    rest() { awake(); if (home) return; drop(); clean(); balls = []; ball = null; queue = null; stage = 0; recent = []; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; if (!held) { see(null); calm(); } },
     begin() { if (!home) return; dressUp(); home = asleep = false; stage = 0; beats = STAGES[0][2]; start('rest'); }, get home() { return home; }, get rounds() { return rounds; },
     sleep(on) { if (on === asleep) return; asleep = on; if (on) { drop(); calm(); } else { F.lid.to = F.lidR.to = 0; if (!home) { beats = Math.max(beats, 1); } } },
     // from sleep to only his eyes on Home; long: he has really slept
@@ -413,8 +413,9 @@ window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 being never
     play() { L.up = 0; L.idle = 0; L.level = 0; L.woken = true; L.offer = false; L.shows = 0; },
     tick(dt) {
       L.up = L.playing ? L.up + dt : 0; if (L.level < 2) { L.idle += dt; L.dark = 0; } else L.dark += dt; if (L.wait > 0 && (L.wait -= dt) <= 0) { L.offer = L.quiet = L.fresh = true; L.left = L.hi; } if (L.offer && (L.left -= dt) <= 0) L.offer = false;
-      const off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
+      const was = L.level, off = T.off_s > 0 && L.idle >= T.off_s, dim = T.dim_s > 0 && L.idle >= T.dim_s;
       L.level = L.kept ? 0 : off || L.level === 2 ? 2 : dim ? 1 : 0;
+      if (!was && L.level === 1 && L.playing) { L.offer = L.fresh = true; L.quiet = false; L.left = T.stay_s || 5; }   // it starts to dim: all of js/circle-wake.js comes up by itself, and goes again
     } };
   return L;
 };

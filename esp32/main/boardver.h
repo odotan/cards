@@ -13,6 +13,7 @@ void setting_save_screen(int v);
 void setting_save_mic(int v);
 int  setting_brightness(void);   /* screen light, 5..100 percent; kept across restarts and setup */
 void setting_save_brightness(int v);
+int  bright_near(int v);          /* the step it stands on: 5, 10 ... 100, wherever its slider is */
 int  setting_int(const char *key, int def);   /* "angle" (0..355), "dim_on", "dim_s", "off_on", "off_s" */
 void setting_save_int(const char *key, int v);
 void setting_erase(const char *key);

@@ -14,6 +14,7 @@
 #include "touch.h"
 #include "display.h"
 #include "touch_path.h"
+#include "ui.h"
 #include <math.h>
 
 static i2c_master_dev_handle_t dev;
@@ -42,7 +43,8 @@ static void read_cb(lv_indev_t *indev, lv_indev_data_t *d) {
             x = (int)lrintf(180 + dx * c + dy * s);
             y = (int)lrintf(180 - dx * s + dy * c);
         }
-        if (display_wake()) swallow = true;              /* a touch on a dark screen only wakes it: */
+        const bool lights = ui_lights();
+        if (display_wake() && !lights) swallow = true;   /* a touch on a dark screen only wakes it: */
         if (swallow) { d->state = LV_INDEV_STATE_RELEASED; return; }   /* nothing is pressed until the finger lifts */
         d->point.x = x; d->point.y = y;
         d->state = LV_INDEV_STATE_PRESSED;

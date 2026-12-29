@@ -548,7 +548,6 @@ LANG.words({
 "Start another": "En ouvrir un autre",
 "On Jonemo": "Sur Jonemo",
 "On my phone": "Sur mon téléphone",
-"Tap here to invert the colors, or hold for more.": "Touche ici pour inverser les couleurs, ou maintiens pour plus de choix.",
 "Invert": "Inverser",
 "Your words, keys and addresses are never in it": "Tes mots, tes clés et tes adresses n’y sont jamais",
 "Getting Jonemo ready": "Jonemo se prépare",

@@ -39,7 +39,24 @@ static void lights(int seconds, float dim_s, float off_s) {   /* the light, touc
         fprintf(P.f, "light %d %d %d %d %d %d %d %d %d %d %.5g %.5g %.5g\n", l.level, l.kept, l.mine, l.offer, l.quiet, l.fresh, l.woken, l.shows, light_playing(&l), t, l.idle, l.dark, l.slept);
     }
 }
+static float any(uint32_t *s) { *s = *s * 1664525u + 1013904223u; return (float)(*s >> 8) / 16777216.0f; }
+static int hands(int shows, uint32_t s) {                   /* shows cut off at any moment, by all that a touch, the light and the next show can do: his hands are gone when nothing holds them, in their own size, and only his waking up has the arms */
+    const show_look k = { .fall_s = .5f, .random = chance }; const show_parts all = { { true, true, true, true }, true, HIM_HAIR | HIM_TIE | HIM_BUDS | HIM_HAT | HIM_PHONES }; int bad = 0; seed = s;
+    for (int n = 0; n < abs(shows); n++) {   /* below 0: so many left alone, twenty minutes each */
+        show_open(all, &k); show_begin(); if (any(&s) < .5f) show_goto((int)(any(&s) * LAST)); float free[2] = { 0, 0 }, out = 0; int what = -1;
+        for (int cuts = shows < 0 ? 1 : 2 + (int)(any(&s) * 12); cuts > 0; cuts--) {
+            for (int i = shows < 0 ? 72000 : (int)(powf(any(&s), 2) * 60 * 14); i > 0; i--) {
+                show_step(.0167f); int j = 0; out = home && !waking ? out + .0167f : 0;
+                EACH_HAND(H) { free[j] = H->at.f || arms.on ? 0 : free[j] + .0167f; if ((free[j] > 2.5f && H->y.x <= 262) || (arms.on && !waking) || (out > 1 && on(P_HAND))) { if (bad++ < 5) printf("BAD show %d after %d in act %d: hand %d at %g %g, size %g, arms %d waking %d home %d\n", n, what, now, H->side, H->x.x, H->y.x, H->k.x, arms.on, waking, home); return bad; } j++; }
+            }
+            switch (what = (int)(any(&s) * 11)) { case 0: show_glance(80, -60); break; case 1: case 2: show_nod(); break; case 3: show_sleep(true); break; case 4: show_sleep(false); break; case 5: show_wake(false, (him_has){ 0 }); break; case 6: case 7: show_wake(true, (him_has){ .mouth = true }); break;
+                case 8: show_begin(); break; case 9: show_goto((int)(any(&s) * (LAST + 1))); break; case 10: show_mouthless(); break; }
+        }
+    }
+    return bad;
+}
 int main(int argc, char **v) {
+    if (argc == 3) { const int bad = hands(atoi(v[1]), (uint32_t)atoi(v[2])); printf("%d BAD\n", bad); return bad > 0; }
     if (argc == 5) { P.f = fopen(v[1], "w"); lights(atoi(v[2]), (float)atoi(v[3]), (float)atoi(v[4])); fclose(P.f); return 0; }
     const int parts = atoi(v[2]), steps = atoi(v[4]), ev = atoi(v[5]); seed = (uint32_t)atoi(v[3]); FILE *o = fopen(v[1], "wb"); P.f = argc > 6 ? fopen(v[6], "w") : NULL;
     const show_look k = { .fall_s = 0.5f, .marbles = { 1, 2, 3, 4, 5 }, .deep = { 11, 12, 13, 14, 15 }, .random = chance };

@@ -1,7 +1,7 @@
 /*
  * update.c - the puck's own small Wi-Fi network and the pages on it (not in the offline build: CONFIG_PUCK_DEV_UPDATE).
  *
- * It is on only while one of its two screens is open on the puck: Settings > Update software > Wi-Fi, where a phone says which
+ * It is on only while one of its two screens is open on the puck: Settings > Software update > Wi-Fi, where a phone says which
  * network the puck joins to look for new versions (main/newer.c), and > From a file, where a phone hands it one. The network is
  * named puck-XXXX and has a new password each time, shown as a QR code to join. The pages are at http://192.168.4.1/.
  *
@@ -39,7 +39,7 @@ static httpd_handle_t server;
 
 static const char PAGE[] =
 "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-"<title>Jonemo: Update software</title><style>"
+"<title>Jonemo: Software update</title><style>"
 "body{margin:0;background:#C8D3EA;font:16px system-ui,sans-serif;color:#1C2840}"
 "main{max-width:420px;margin:0 auto;padding:24px}"
 ".card{background:#1C2840;color:#C8D3EA;border-radius:22px;padding:22px;margin-bottom:16px}"
@@ -48,7 +48,7 @@ static const char PAGE[] =
 "text-align:center;background:#C8D3EA;color:#1C2840;margin-top:12px;cursor:pointer}"
 "button:disabled{opacity:.5}input{display:none}progress{width:100%;height:14px;margin-top:12px}"
 "</style></head><body><main>"
-"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Update software</h1><p>This Jonemo runs <b id=cur>v?</b>.</p>"
+"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Software update</h1><p>This Jonemo runs <b id=cur>v?</b>.</p>"
 "<p>Choose the new <b>jonemo-" RELEASE_BOARD "-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"
@@ -89,7 +89,7 @@ static esp_err_t home_get(httpd_req_t *r) {
         "<tr><td>Screen setting</td><td>%d</td></tr><tr><td>Microphone</td><td>%s</td></tr>"
         "<tr><td>SD card</td><td>%s</td></tr><tr><td>Free memory</td><td>%u KB + %u KB PSRAM</td></tr>"
         "<tr><td>On for</td><td>%dm %02ds</td></tr></table>"
-        "<a class=b href='/update'>Update software</a></div></main></body></html>",
+        "<a class=b href='/update'>Software update</a></div></main></body></html>",
         newer_have(), run ? run->label : "?", setting_screen(), setting_mic() == 2 ? "2 (PDM)" : "1 (I2S)",
         sd_ok() ? "in" : "not found",
         (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),

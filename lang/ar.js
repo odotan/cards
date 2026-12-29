@@ -548,7 +548,6 @@ LANG.words({
 "Start another": "بدء محفظة أخرى",
 "On Jonemo": "على Jonemo",
 "On my phone": "على هاتفي",
-"Tap here to invert the colors, or hold for more.": "اضغطوا هنا لعكس الألوان، أو مطولًا للمزيد.",
 "Invert": "عكس",
 "Your words, keys and addresses are never in it": "لا تظهر فيه كلماتكم أو مفاتيحكم أو عناوينكم أبدًا",
 "Getting Jonemo ready": "جارٍ تجهيز Jonemo",

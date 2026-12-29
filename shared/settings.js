@@ -3,7 +3,8 @@
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
-  "brightness": { "default": 50, "note": "per cent, 5 to 100; The default brightness should be 50%. Only on Jonemo: in the web app the phone has its own", "screen": "Settings > Brightness" },
+  "brightness": { "default": 50, "from": 5, "to": 100, "step": 5, "note": "per cent, 5 to 100; The default brightness should be 50%. Only on Jonemo: in the web app the phone has its own", "screen": "Settings > Brightness" },
+  "kept": { "default": 0, "values": [0, 1], "screen": "the bulb, over his show and at the top of Home", "note": "1: the lights stay on, and nothing dims, until the bulb is pressed again. Only on Jonemo" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Capitals" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Settings > Flat look", "note": "Give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },
   "guide": { "default": 1, "values": [0, 1], "screen": "Settings > Guide", "note": "What he says and when: shared/guide.js" },
@@ -41,7 +42,7 @@ window.SHARED_SETTINGS = {
   "elastic": { "default": 5, "values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "screen": "Extras > Advanced > Simulator", "note": "in tenths. 5 It was 4, and 6 for a minute. The share of the height that comes back, so the speed after a bounce is its square root; 1 is by definition 100%: the same height every time. He picked 0.4 to start with" },
   "coins": { "default": 65535, "screen": "Addresses > More coins", "note": "The coins under Addresses to start with, a bit for each in market cap order: Bitcoin 1, Ethereum 2, XRP 4 and on. All of them since 1.1.427 (all coins always shown, and one spot above for the ones taken out); a choice already made stays" },
   "tapzoom": { "default": 100, "values": [10, 20, 30, 50, 100, 200], "screen": "Extras > Advanced > Double-tap zoom" },
-  "dim_on": { "default": 1, "values": [0, 1], "screen": "Extras > Advanced > Screensaver > Start screensaver (0 = off)" },
+  "dim_on": { "default": 1, "values": [0, 1], "screen": "Settings > Screensaver > Start screensaver (0 = off)" },
   "sleep_s": { "default": 20, "note": "Start screensaver: seconds after the last touch. Sleep_s, dim_s and off_s each count on their own and may come in any order; once the screen is off nothing more shows until a touch. On a screensaver gone dim or dark the first tap brings the light back and the second ends it; any other wake takes one tap, and a waking tap presses nothing. Defaults: start 20, dim 30, dark 40, with a QR code 50 (before, '5, 10, 20, 30 are the defaults')" },
   "dim_s": { "default": 30, "note": "Dim screen: seconds after the last touch; 0 is Off. The same in the web app since 1.1.471 (asked whether it should dim at 30 and go dark at 40 there too)" },
   "off_on": { "default": 1, "values": [0, 1] },

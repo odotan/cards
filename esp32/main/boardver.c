@@ -35,7 +35,7 @@ void settings_load(void) {
     screen = get("screen"); mic = get("mic");
     { nvs_handle_t h; uint8_t v = 0;
       if (nvs_open("puck", NVS_READONLY, &h) == ESP_OK) { nvs_get_u8(h, "bright", &v); nvs_close(h); }
-      bright = (v >= 5 && v <= 100) ? v : 0; }
+      bright = v ? bright_near(v) : 0; }
     ESP_LOGI(TAG, "screen setting %d, microphone %d (0 = not chosen yet)", screen, mic);
 }
 int setting_screen(void) { return screen; }
@@ -43,9 +43,9 @@ int setting_mic(void) { return mic; }
 void setting_save_screen(int v) { screen = (uint8_t)v; put("screen", screen); }
 void setting_save_mic(int v) { mic = (uint8_t)v; put("mic", mic); }
 int setting_brightness(void) { return bright ? bright : SET_DEF_BRIGHTNESS; }   /* 50% to start, from shared/settings.js; a factory reset goes back to it */
+int bright_near(int v) { v = (v + SET_STEP_BRIGHTNESS / 2) / SET_STEP_BRIGHTNESS * SET_STEP_BRIGHTNESS; return v < SET_LO_BRIGHTNESS ? SET_LO_BRIGHTNESS : v > 100 ? 100 : v; }
 void setting_save_brightness(int v) {
-    if (v < 5) v = 5;
-    if (v > 100) v = 100;
+    v = bright_near(v); if (v == setting_brightness()) return;
     bright = (uint8_t)v;
     nvs_handle_t h;
     if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_u8(h, "bright", bright); nvs_commit(h); nvs_close(h); }

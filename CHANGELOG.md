@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.520 (2026-12-29)
+
+His hands let go again, the lights are at the top of Home, his eyes have the page's colors, and an update downloads faster.
+
+- **His hands are never left hanging.** When his waking up was cut off while he stretched, his arms were never put away: they stood there and trembled in every show after that, whatever he did. Now they go whenever he stops waking up, however that comes, and a new show begins without them (main/show.c, js/circle-show.js). A test cuts thousands of shows off at any moment, lets others run for hours, and looks at his hands at every step.
+- **One place for the lights, on Home and over his show**, on the devices: a tap at the top of Home, or a touch on his show, and an arc grows out of the top edge, the bottom arc turned over, with the brightness, the bulb and the seconds until it dims on it. It is the same part in both (main/ask.c), and the brightness is narrower now, so that it lies on the arc. It stays while a finger slides or turns something, and shrinks back up after a touch under it or five seconds. It also comes up by itself when the screen starts to dim, on Home and over his show: untouched, it goes again and the screen goes off as set; a touch on it brings the light back and does what it does at once. The button that stood on Home, with Invert colors and Colors on it, is gone, on the web app too; both are in Settings.
+- **His eyes are in the page's own two colors, in every palette**, on the web app and both devices: the ball is the light one, the pupil the dark one. Until now the balls were almost white everywhere. The link picture follows.
+- **The bulb stays as it was left.** Pressed, the lights stay on until it is pressed again, on every screen.
+- **Brightness goes in steps of 5%**, wherever its slider is. The knob goes with the finger; the light and the number go in steps.
+- **The update page has two lines under the per cent**: how much is here, of how much, and how fast it comes; and how long it still takes, which is empty until that is known. While it downloads the light stays on and his show doesn't start, unless nothing has come for a minute.
+- **A download from GitHub is several times faster on the big one**: the Wi-Fi no longer naps between two packets, and more is under way at once. The small one no longer naps either.
+- **Screensaver is on the first page of Settings again**, Update software is called Software update, and Look now on it is Check now.
+- **The circles of Settings are a little smaller**, so that all of them have room.
+
 ## v1.1.519 (2026-12-28)
 
 - **The words he says are as big as before.** In 1.1.518 of the web app they came out tiny.

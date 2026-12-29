@@ -15,7 +15,7 @@ o.push('#pragma once');
 for (const [k, v] of Object.entries(S)) {
   if (!/^[a-z_]{1,24}$/.test(k) || !Number.isFinite(v.default)) throw new Error('bad setting ' + k);
   o.push(`#define SET_DEF_${k.toUpperCase()} ${v.default}`);
-  if (Number.isFinite(v.from)) o.push(`#define SET_LO_${k.toUpperCase()} ${v.from}`);
+  if (Number.isFinite(v.from)) o.push(`#define SET_LO_${k.toUpperCase()} ${v.from}`); if (Number.isFinite(v.step)) o.push(`#define SET_STEP_${k.toUpperCase()} ${v.step}`);
   for (const [a, arr] of Object.entries(v)) if (Array.isArray(arr) && arr.every(Number.isFinite) && a !== 'values')
     o.push(`#define SET_${k.toUpperCase()}_${a.toUpperCase()} { ${arr.map(x => x.toFixed(2) + 'f').join(', ')} }`);
 }

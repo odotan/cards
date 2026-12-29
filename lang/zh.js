@@ -548,7 +548,6 @@ LANG.words({
 "Start another": "再建一个",
 "On Jonemo": "在 Jonemo 上",
 "On my phone": "在我的手机上",
-"Tap here to invert the colors, or hold for more.": "点这里反转颜色，按住看更多。",
 "Invert": "反转",
 "Your words, keys and addresses are never in it": "里面绝不会有你的恢复词、密钥和地址",
 "Getting Jonemo ready": "正在准备 Jonemo",

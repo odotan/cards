@@ -1,6 +1,7 @@
 /* him.c: see him.h. */
 #include <math.h>
 #include <string.h>
+#include <stddef.h>
 #include "him.h"
 #include "dome.h"
 #include "esp_heap_caps.h"
@@ -33,8 +34,9 @@ typedef struct { float cx, cy, r, ax, bx, px, py, pr, mid, bend, half, all, show
 #define EYE_PTS ((int)((sizeof(EYE_KEPT) + sizeof(point) - 1) / sizeof(point)))
 typedef struct { float a, b, c, d, x, y; } place;           /* where a point goes: a u + c v + x, b u + d v + y */
 struct him_pic {
-    shape op[OPS]; point pt[PTS]; int16_t far[PTS / CHUNK + 1][2]; uint32_t on[STRIPS][WORDS]; int ops, pts;
+    shape op[OPS]; int16_t far[PTS / CHUNK + 1][2]; uint32_t on[STRIPS][WORDS]; int ops, pts, room;   /* room: so many points it has a place for */
     spot q[MOST]; place m, saved[6]; int depth; float alpha; uint16_t ink, page, ball; bool day, any_page;
+    point pt[PTS];                                          /* the last thing in it: a short list ends sooner */
 };
 const him_pose HIM_REST = { .pr = STY_FACE_PUPIL, .bl = STY_FACE_REST_BL, .br = STY_FACE_REST_BR, .mw = STY_FACE_REST_MW, .mc = STY_FACE_REST_MC, .mo = STY_FACE_REST_MO, .lk = 1, .nk = 1 };
 static inline float one(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -46,18 +48,13 @@ static inline uint16_t blend(uint16_t a, uint16_t b, uint32_t w32) { const uint3
 void him_free(him_pic *p) { heap_caps_free(p); }
 him_pic *him_new(bool quick) {
     him_pic *p = quick && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) > sizeof *p + 8192 ? heap_caps_malloc(sizeof *p, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL; if (!p) p = heap_caps_malloc(sizeof *p, OUTSIDE_MEM);
-    if (p) him_begin(p, lv_color_white(), lv_color_black());
+    if (p) { p->room = PTS; him_begin(p, lv_color_white(), lv_color_black()); }
     return p;
 }
-/* The white of his eyes: one rule for every palette, all but white with a breath of the light color, and none of it where that would look yellow. The web app's is ball() in js/circle-face.js */
-lv_color_t eye_white(lv_color_t light) {
-    const float c[3] = { light.red, light.green, light.blue }, y = .3f * c[0] + .59f * c[1] + .11f * c[2]; float most = 0; for (int i = 0; i < 3; i++) most = LV_MAX(most, fabsf(c[i] - y)); const float z = c[2] < y || most <= 0 ? 0 : LV_MIN(1.0f, STY_FACE_WHITE_TINT / most);
-    #define EYE_C(i) (uint8_t)LV_MIN(255, lrintf(STY_FACE_WHITE + (c[i] - y) * z))
-    return lv_color_make(EYE_C(0), EYE_C(1), EYE_C(2));
-}
+him_pic *him_new_short(int points) { him_pic *p = heap_caps_malloc(offsetof(him_pic, pt) + points * sizeof(point), OUTSIDE_MEM); if (p) { p->room = points; him_begin(p, lv_color_white(), lv_color_black()); } return p; }
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page) {
     p->ops = p->pts = p->depth = 0; p->m = (place){ 1, 0, 0, 1, 0, 0 }; p->alpha = 1; p->any_page = false; p->ink = lv_color_to_u16(ink); p->page = lv_color_to_u16(page);
-    p->day = lv_color_brightness(page) > lv_color_brightness(ink); p->ball = lv_color_to_u16(eye_white(p->day ? page : ink));
+    p->day = lv_color_brightness(page) > lv_color_brightness(ink); p->ball = lv_color_to_u16(p->day ? page : ink);
 }
 void him_push(him_pic *p) { if (p->depth < 6) p->saved[p->depth] = p->m; p->depth++; }
 void him_pop(him_pic *p) { if (p->depth > 0 && --p->depth < 6) p->m = p->saved[p->depth]; }
@@ -94,7 +91,7 @@ static int points(him_pic *p, const float (*at)[2], int n, bool closed, float ne
     if (held) q[k++] = hold[held - 1];
     return k;
 }
-static bool dot(him_pic *p, shape *s, int *k, spot c, float r) { if (*k + 2 > PTS) return false; p->pt[(*k)++] = pack(c.x, c.y); p->pt[*k] = pack(r, c.y); (*k)++; s->dots++; return true; }
+static bool dot(him_pic *p, shape *s, int *k, spot c, float r) { if (*k + 2 > p->room) return false; p->pt[(*k)++] = pack(c.x, c.y); p->pt[*k] = pack(r, c.y); (*k)++; s->dots++; return true; }
 /* A line: as long as it bends gently, its two sides; where it turns more sharply than it is wide one outline ends, a dot rounds the corner, and the next begins */
 static void stroke(him_pic *p, const float (*at)[2], int n, float w1, float w2, int colour, bool closed) {
     shape *s = add(p, FILL, colour); if (!s) return; const float g = grows(&p->m) / 2, r1 = w1 * g, r2 = w2 * g, most = LV_MAX(r1, r2); if (most < .02f) return;
@@ -106,7 +103,7 @@ static void stroke(him_pic *p, const float (*at)[2], int n, float w1, float w2, 
         if (stop) end[ends++] = (uint8_t)i;
     }
     for (int o = 0; o < ends - 1; o++) {
-        const int a = end[o], b = end[o + 1], first = k; if (k + 2 * (b - a + 1) + 2 > PTS) return;
+        const int a = end[o], b = end[o + 1], first = k; if (k + 2 * (b - a + 1) + 2 > p->room) return;
         for (int way = 1; way >= -1; way -= 2) for (int i = way > 0 ? a : b; way > 0 ? i <= b : i >= a; i += way) {
             float nx = 0, ny = 0, c = 1; if (i > a) { const float l = len[i] - len[i - 1]; nx = (q[i - 1].y - q[i].y) / l; ny = (q[i].x - q[i - 1].x) / l; }
             if (i < b) { const float l = len[i + 1] - len[i], x = (q[i].y - q[i + 1].y) / l, y = (q[i + 1].x - q[i].x) / l; if (i > a) c = 1 + nx * x + ny * y; nx += x; ny += y; }
@@ -120,7 +117,7 @@ static void stroke(him_pic *p, const float (*at)[2], int n, float w1, float w2, 
 void him_line(him_pic *p, const float (*at)[2], int n, float w, int colour) { stroke(p, at, n, w, w, colour, false); }
 void him_brush(him_pic *p, const float (*at)[2], int n, float w1, float w2, int colour) { stroke(p, at, n, w1, w2, colour, false); }
 void him_fill(him_pic *p, const float (*at)[2], int n, int colour) {
-    shape *s = add(p, FILL, colour); const int m = s && n > 2 ? points(p, at, n, true, .06f) : 0; if (m < 3 || s->at + m > PTS) return;
+    shape *s = add(p, FILL, colour); const int m = s && n > 2 ? points(p, at, n, true, .06f) : 0; if (m < 3 || s->at + m > p->room) return;
     for (int i = 0; i < m; i++) { p->pt[s->at + i] = pack(p->q[i].x, p->q[i].y); reach(s, p->q[i].x, p->q[i].y); }
     s->n = (uint16_t)m; keep(p, s, 0);
 }
@@ -290,7 +287,7 @@ static void lashes(him_pic *p, float ex, float cy, float e, int u, float shut, f
     }
 }
 static void one_eye(him_pic *p, float ex, float cy, float e, const him_pose *q, float t, float shut, float side, float mid) {
-    shape *s = add(p, EYE, HIM_INK); if (!s || p->pts + EYE_PTS > PTS) return;
+    shape *s = add(p, EYE, HIM_INK); if (!s || p->pts + EYE_PTS > p->room) return;
 #if WHOLE
     eye all, *const o = &all;
 #else

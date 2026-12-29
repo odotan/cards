@@ -63,7 +63,6 @@ o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 { const W = M.screens.sim, want = 'gravity,bounce,glide,attract,reach,gap,size,edge_size,edge_deep,edge_gap'; if (W.rows.map(r => r.id).join() !== want) throw new Error('simulator: rows the device does not know'); o.push('enum { ' + W.rows.map(r => 'MENU_SIM_' + r.id.toUpperCase()).join(', ') + ', MENU_SIM_N };', `static const char *const MENU_SIM_NAMES[] = { ${W.rows.map(r => q(r.label)).join(', ')} };`, `#define MENU_SIM_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_SIM_LEAST ${W.least.toFixed(3)}f`, `#define MENU_SIM_RESET ${q(W.reset)}`); }
-{ const Q = M.quick; o.push(`#define MENU_QUICK_SAY { ${Q.say.map(q).join(', ')} }`, `static const struct { const char *id; const char *words[2]; } MENU_QUICK[] = { ${Q.items.filter(i => (i.on || ['puck']).includes('puck')).map(i => `{ ${q(i.id)}, { ${i.words.map(q).join(', ')} } }`).join(', ')} };`); }
 o.push(`#define MENU_SHOW_OFF ${q(M.show.off)}\n#define MENU_SHOW_DIM ${q(M.show.dim)}\n#define MENU_SHOW_ON ${q(M.show.on)}\n#define MENU_SHOW_BRIGHT ${q(M.show.bright)}\n#define MENU_SHOW_WAKE ${q(M.show.wake)}   /* over his show: what the light does, and how to wake him */`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');

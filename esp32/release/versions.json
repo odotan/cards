@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.520",
+   "board": "small",
+   "file": "jonemo-small-v1.1.520.bin",
+   "sha256": "07d11a95ac6f84a8647d1b7bddfa74bbd87a582d3a3eab1eb59745eefed9a8fa",
+   "date": "2026-12-29",
+   "what": "His hands no longer get stuck, the lights are on an arc at the top of Home and come up when the screen dims, and his eyes have the page's colors"
+ },
+ {
+   "version": "1.1.520",
+   "board": "big",
+   "file": "jonemo-big-v1.1.520.bin",
+   "sha256": "4900b5f57bc22bfe3d318712622c4e68df5acb721d419a4c5215d6d933784adb",
+   "date": "2026-12-29",
+   "what": "His hands no longer get stuck, the lights are on an arc at the top of Home and of his show and come up when the screen dims, his eyes have the page's colors, and an update downloads faster"
+ },
+ {
    "version": "1.1.518",
    "board": "small",
    "file": "jonemo-small-v1.1.518.bin",

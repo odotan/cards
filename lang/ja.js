@@ -548,7 +548,6 @@ LANG.words({
 "Start another": "別のを始める",
 "On Jonemo": "Jonemoで",
 "On my phone": "スマホで",
-"Tap here to invert the colors, or hold for more.": "ここをタップで色を反転、長押しでほかの色。",
 "Invert": "反転",
 "Your words, keys and addresses are never in it": "単語、鍵、アドレスは決して映りません",
 "Getting Jonemo ready": "Jonemoを準備しています",

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 76718c93bdf19fd2e847ee7e22a97210d7650414b00cb754f36ef22067a11019 */
+/* SHA-256 of shared/styles.js: e5711fcbd45f6481d52c4fd63a35b1c99c268d363c75f879797bed858f06f462 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -462,8 +462,6 @@
 #define STY_FACE_EDGE 0.0667f
 #define STY_FACE_PUPIL 0.4500f
 #define STY_FACE_LOOK 0.4200f
-#define STY_FACE_WHITE 246.0000f
-#define STY_FACE_WHITE_TINT 8.0000f
 #define STY_FACE_ON_LIGHT_LINE 0.1000f
 #define STY_FACE_ON_LIGHT_MIN 1.3000f
 #define STY_FACE_SMALL_R 0.6200f
@@ -594,27 +592,26 @@
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 #define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_SMALL 0.5200f
-#define STY_ASK_Y 20.0000f
+#define STY_ASK_SMALL 0.4700f
+#define STY_ASK_Y 40.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
+#define STY_ASK_LOW -54.0000f
 #define STY_ASK_ARC_R 0.8800f
-#define STY_ASK_ARC_FROM 215.0000f
-#define STY_ASK_ARC_TO 325.0000f
+#define STY_ASK_ARC_FROM 228.0000f
+#define STY_ASK_ARC_TO 312.0000f
 #define STY_ASK_ARC_REACH 0.1400f
-#define STY_ASK_BULB_Y -113.0000f
-#define STY_ASK_SAY_Y -84.0000f
+#define STY_ASK_BULB_Y -122.0000f
+#define STY_ASK_SAY_Y -100.0000f
 #define STY_ASK_HINT_Y 142.0000f
-#define STY_ASK_WHEEL_Y -55.0000f
-#define STY_ASK_WHEEL_PX 28.0000f
-#define STY_ASK_WHEEL_SMALL 0.4400f
-#define STY_ASK_WHEEL_AT 45.0000f
+#define STY_ASK_WHEEL_Y -76.0000f
+#define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_FROM 78.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 46.0000f
 #define STY_ASK_FLICK 0.4500f
 #define STY_ASK_LIFT 24.0000f
-#define STY_ASK_SUN { 207.00f, 3.10f, 5.60f, 8.40f, 1.50f }
+#define STY_ASK_SUN { 219.00f, 3.10f, 5.60f, 8.40f, 1.50f }
 /* his smile, main/ui.c smi */
 #define STY_SMILE_ARC_Y 0.9400f
 #define STY_SMILE_ARC_W 0.1650f
@@ -715,27 +712,6 @@
 #define STY_SIGNS_SWITCH_H 25
 #define STY_FINE_LEAST 4.50f   /* the least contrast of small writing */
 /* the quick button at Home's top */
-#define STY_QUICK_Y -0.8000f
-#define STY_QUICK_SIGN 1.3500f
-#define STY_QUICK_PX 14.0000f
-#define STY_QUICK_WORDS_Y -0.6400f
-#define STY_QUICK_LINE 0.0950f
-#define STY_QUICK_SHOW_S 6.0000f
-#define STY_QUICK_AGAIN_S 5.0000f
-#define STY_QUICK_AFTER_S 1.6000f
-#define STY_QUICK_FADE 7.0000f
-#define STY_QUICK_GROW 9.0000f
-#define STY_QUICK_HOLD_MS 380.0000f
-#define STY_QUICK_STILL 0.0600f
-#define STY_QUICK_CLOSED -1.0400f
-#define STY_QUICK_LOW -0.3000f
-#define STY_QUICK_APART 0.5000f
-#define STY_QUICK_ITEMS_Y -0.5500f
-#define STY_QUICK_SAG -0.1200f
-#define STY_QUICK_ITEM_R 0.2050f
-#define STY_QUICK_ITEM_PX 12.0000f
-#define STY_QUICK_SIGN_Y -0.0500f
-#define STY_QUICK_NAME_Y 0.0950f
 #define STY_QUICK_TOUCH { 0.3400f, -0.5500f }
 /* his hand, main/show.c show_hand: one outline in three poses, and the two small lines between his fingers */
 #define STY_HAND_LINE 0.1150f

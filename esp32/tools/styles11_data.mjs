@@ -128,7 +128,7 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
 { const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye
   const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
   o.push('/* his face: shared/styles.js face says what each is */');
-  for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['WHITE', F.white.light], ['WHITE_TINT', F.white.tint], ['ON_LIGHT_LINE', F.on_light.line], ['ON_LIGHT_MIN', F.on_light.line_min], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
+  for (const [n, v] of [['EYE_PX', F.eye_px], ['EYE_Y', F.eye_y], ['TOP_GAP', F.top_gap], ['ROOM', F.room], ['APART', F.apart], ['EDGE', F.edge], ['PUPIL', F.pupil], ['LOOK', F.look], ['ON_LIGHT_LINE', F.on_light.line], ['ON_LIGHT_MIN', F.on_light.line_min], ['SMALL_R', F.small.r], ['SMALL_X', F.small.look[0]], ['SMALL_Y', F.small.look[1]]]) d(n, v);
   for (const g of ['tops', 'bottoms', 'brow', 'nose', 'mouth', 'rest', 'asleep']) for (const [k, v] of Object.entries(F[g])) d((g + '_' + k).toUpperCase(), v);
   // his moods, each the resting face with its own numbers over it, in the order of face_pose in main/ui.c
   const K = ['px', 'py', 'pr', 'bl', 'br', 'tilt', 'mw', 'mc', 'mo', 'mx', 'wave'], rest = { px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, ...F.rest };

@@ -72,7 +72,7 @@ net_result net_join(const char *name, const char *pass, int ms) {
     else { nvs_handle_t h; if (nvs_open("net", NVS_READONLY, &h) == ESP_OK) { size_t a = sizeof n, b = sizeof p; if (nvs_get_str(h, "ssid", n, &a) != ESP_OK) n[0] = 0; if (nvs_get_str(h, "pass", p, &b) != ESP_OK) p[0] = 0; nvs_close(h); } }
     const bool alone = !up; net_result res = NET_NO_ANSWER; if (!n[0]) return NET_NO_SUCH; if (!start(WIFI_MODE_STA)) { net_off(); return NET_NO_ANSWER; }
     wifi_config_t c = { 0 }; memcpy(c.sta.ssid, n, strnlen(n, 32)); memcpy(c.sta.password, p, strnlen(p, 64)); c.sta.threshold.authmode = p[0] ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN; c.sta.scan_method = WIFI_ALL_CHANNEL_SCAN; c.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL; c.sta.pmf_cfg.capable = true;
-    memset(p, 0, sizeof p); esp_wifi_disconnect(); xEventGroupClearBits(ev, HAVE_IP | GONE); if (esp_wifi_set_config(WIFI_IF_STA, &c) != ESP_OK || (alone && esp_wifi_start() != ESP_OK)) goto out;
+    memset(p, 0, sizeof p); esp_wifi_disconnect(); xEventGroupClearBits(ev, HAVE_IP | GONE); if (esp_wifi_set_config(WIFI_IF_STA, &c) != ESP_OK || (alone && esp_wifi_start() != ESP_OK)) goto out; esp_wifi_set_ps(WIFI_PS_NONE);   /* it is on only while something is fetched, and napping between two packets made that several times slower */
     joining = true; if (esp_wifi_connect() != ESP_OK) goto out; const TickType_t t0 = xTaskGetTickCount(); int wrong = 0;
     for (;;) {
         const TickType_t gone = xTaskGetTickCount() - t0; if (gone >= pdMS_TO_TICKS(ms)) break; const EventBits_t b = xEventGroupWaitBits(ev, HAVE_IP | GONE, pdTRUE, pdFALSE, pdMS_TO_TICKS(ms) - gone);

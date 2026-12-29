@@ -1,9 +1,14 @@
 #pragma once
 #include "lvgl.h"
 #include <stdbool.h>
-/* quick.c: the quick button at the top of Home, a part for things you want at hand. Once in a visit it comes by itself, when he has spoken and his smile has gone down; after that a touch at the top of
-   Home brings it. A tap on the sign inverts the colours. Held, a circle comes down from the top, as the bottom arc turned over, with the other choices on it: slide to one and let go, or let go
-   and tap one. Left alone it goes. js/circle-quick.js is the web app's; shared/styles.js quick has the sizes and times, shared/menu.js quick the words and choices. */
-typedef struct { bool (*rest)(void); void (*go)(const char *id); const lv_image_dsc_t *(*sign)(lv_color_t ink, float z); } quick_api;   /* rest: nothing moves on Home, and he is quiet; go: a choice; sign: the sign of Invert colours as it is now, for writing in that ink */
+#include "ask.h"
+/* quick.c: the lights at the top of Home. A tap there brings up what a touch brings up over his show, the same part in the same places (ask.c): the brightness, the bulb and the seconds until it dims.
+   It stays while a finger slides or turns something there; a touch under it, a swipe up or a few seconds without a touch, and it goes. shared/styles.js quick has its numbers. The web app has nothing there. */
+typedef struct {
+    bool (*rest)(void);                                     /* nothing moves on Home, and he is quiet */
+    void (*opens)(show_light *l); void (*does)(ask_event what, bool done, show_light *l); void (*says)(char *b, size_t n, const show_light *l);   /* the light as it is now; what came of a touch; the line under the bulb, or with NULL how bright it is */
+    lv_obj_t *(*wheel)(lv_obj_t *on, lv_color_t ink); void (*into)(lv_event_t *e, const him_pic *p); float (*bright)(void);   /* the seconds until it dims; the picture into what LVGL draws; 0 to 1 */
+} quick_api;
 void quick_make(lv_obj_t *home, lv_color_t bg, lv_color_t ink, const quick_api *api);   /* on Home, when that is made; it goes with it */
-void quick_visit(void);                                     /* a new visit: it comes by itself once more */
+void quick_dims(void);    /* the screen starts to dim: it opens by itself, which counts as no touch */
+bool quick_open(void);                                      /* it is up */

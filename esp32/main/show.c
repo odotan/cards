@@ -215,7 +215,7 @@ static bool there(const marble *b) { for (int i = 0; i < balls; i++) if (&slot[o
 static void nose_back(void) { if (!can(P_NOSE)) return; have(P_NOSE, true); F.nk.x = 2.3f; F.nk.v = 0; F.nk.to = 1; B.nod.v += 120; }
 static void arms_away(void) { if (!arms.on) return; arms.on = false; have(P_HAND, lent_hand); EACH_HAND(H) { away(H); below(H); } }
 static void awake(void) {
-    if (!waking) return; waking = false; arms_away(); have(P_MOUTH, lent_mouth); have(P_HAND, lent_hand); EACH_HAND(H) { away(H); if (!on(P_HAND)) below(H); } B.nod.to = 0;
+    arms_away(); if (!waking) return; waking = false; have(P_MOUTH, lent_mouth); have(P_HAND, lent_hand); EACH_HAND(H) { away(H); if (!on(P_HAND)) below(H); } B.nod.to = 0;
 }
 /* his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there, and then they drop. An arm has the hand's own line and lies behind it, from the shoulder (draw_hand). ARM_X, ARM_Y: the shoulder, in radii of an eye from the
    middle of his eyes; ARM_LONG: from there to the middle of the hand; ARM_W: half as thick; ARM_UP, ARM_DOWN: how far over straight out it ends and starts, in radians; ARM_RISE: how far below it comes from, px;
@@ -727,10 +727,10 @@ void show_draw(him_pic *p, bool placed, float x, float y, float k) {
 /* ---------------- told from outside ---------------- */
 static void new_hand(hand *H, int s) { memset(H, 0, sizeof *H); H->side = s; set(&H->x, s * 110, 10.5f, .74f); set(&H->y, 290, 10.5f, .74f); set(&H->r, 0, 12, .6f); set(&H->curl, .2f, 18, .9f); set(&H->point, 0, 18, .9f); set(&H->k, 1, 15, .55f); }
 static void to_rest(void) {                                 /* only his eyes, as on Home */
-    if (home) return; drop(); clean(); balls = 0; ball.on = false; stage = 0; recents = 0; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; see_free(); calm();
+    awake(); if (home) return; drop(); clean(); balls = 0; ball.on = false; stage = 0; recents = 0; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; see_free(); calm();
 }
 void show_open(show_parts parts, const show_look *l) {
-    style = *l; got = 0; may = 1u << P_EYES | (parts.face.brow ? 1u << P_BROW : 0) | (parts.face.mouth ? 1u << P_MOUTH : 0) | (parts.face.lash ? 1u << P_LASH : 0) | (parts.face.nose ? 1u << P_NOSE : 0) | (parts.hand ? 1u << P_HAND : 0)
+    awake(); style = *l; got = 0; may = 1u << P_EYES | (parts.face.brow ? 1u << P_BROW : 0) | (parts.face.mouth ? 1u << P_MOUTH : 0) | (parts.face.lash ? 1u << P_LASH : 0) | (parts.face.nose ? 1u << P_NOSE : 0) | (parts.hand ? 1u << P_HAND : 0)
         | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_HAIR ? 1u << P_HAIR : 0) | (parts.wear & HIM_BUDS ? 1u << P_BUDS : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
     set(&F.lid, 0, 26, 1); set(&F.lidR, 0, 26, 1); set(&F.px, 0, 17, .72f); set(&F.py, 0, 17, .72f); set(&F.pr, STY_FACE_PUPIL, 15, .72f); set(&F.tilt, 0, 15, .72f); set(&F.mx, 0, 15, .72f); set(&F.wave, 0, 15, .72f);
     set(&F.bl, STY_FACE_REST_BL, 15, .55f); set(&F.br, STY_FACE_REST_BR, 15, .55f); set(&F.mw, STY_FACE_REST_MW, 15, .72f); set(&F.mc, STY_FACE_REST_MC, 15, .72f); set(&F.mo, STY_FACE_REST_MO, 15, .72f); set(&F.lk, 1, 16, .45f); set(&F.nk, 1, 18, .32f);   /* lk, nk: how much of his lashes and his nose is there */
@@ -780,5 +780,6 @@ void light_ended(show_light *l) { l->shows++; if (l->kept && !l->mine && light_d
 void light_play(show_light *l) { l->up = 0; l->idle = 0; l->level = 0; l->woken = true; l->offer = false; l->shows = 0; }
 void light_tick(show_light *l, float dt) {
     l->up = light_playing(l) ? l->up + dt : 0; if (l->level < 2) { l->idle += dt; l->dark = 0; } else l->dark += dt; if (l->wait > 0 && (l->wait -= dt) <= 0) { l->offer = l->quiet = l->fresh = true; l->left = l->stay; } if (l->offer && (l->left -= dt) <= 0) l->offer = false;
-    const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
+    const int was = l->level; const bool gone = l->off_s > 0 && l->idle >= l->off_s , dim = l->dim_s > 0 && l->idle >= l->dim_s; l->level = l->kept ? 0 : gone || l->level == 2 ? 2 : dim ? 1 : 0;
+    if (!was && l->level == 1 && light_playing(l)) { l->offer = l->fresh = true; l->quiet = false; l->left = STY_ASK_STAY_S; }   /* it starts to dim: all of ask.c comes up by itself, and goes again */
 }
