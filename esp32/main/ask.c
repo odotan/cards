@@ -5,7 +5,7 @@
 #include "styles_defaults.h"
 #define PI 3.14159265f
 static struct { float k, v; } all;                          /* how far down the sheet is, 1 where it stops by itself */
-static float always;                                        /* how far the carousel has turned from its last number to the light staying on */
+static float always;                                        /* how far the carousel has turned from its last number to Never */
 static struct { bool on, slide, moved, off, was, twice, high, pulls; float x, y, v0, v, from, at, top; uint32_t t0; } held;   /* off: a tap or a push that sends it away; was: it was there when the finger came; twice: the finger was there a moment ago, and brought it; high, pulls: it came down in the upper half, and has the sheet's edge; from, at: that edge and the finger when it took it; top: the furthest down it was */
 static uint32_t came;                                       /* when a finger brought it up over his show, 0: not lately */
 static float side;                                          /* how far to the side it hangs */
@@ -34,10 +34,8 @@ float ask_off(void) { return base ? 180 - STY_ASK_LOW : (all.k - 1) * ASK_EDGE; 
 int ask_dy(void) { return base ? 0 : LV_CLAMP(-360, (int)lrintf(ask_edge()) - 360, 0); }
 void ask_room(float *y, float *k) { const float m = cl(all.k); *y = STY_ASK_Y * m; *k = 1 - (1 - STY_ASK_SMALL) * m; }
 static bool there(void) { return all.k > .004f; }
-static float before(void) { return cl(1 - 2 * always); }     /* the seconds go in the first half of the way, and that it stays on comes in the second */
-static float after(void) { return cl(2 * always - 1); }
 void ask_always(float much) { always = cl(much); }
-float ask_wheel(void) { return there() ? before() : 0; }
+float ask_wheel(void) { return there(); }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
     if (!ask_mine(l)) return ASK_NONE;
     const float Y = y - ask_off(); const bool was = l->offer, slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
@@ -79,10 +77,8 @@ bool ask_step(show_light *l, float dt, float bright) {
 }
 static float row_at(void) { return STY_ASK_ROW_Y + ask_off(); }
 static float row_ink(void) { return there() && !(held.on && held.slide) ? 1 : 0; }
-ask_word ask_dims(void) { return (ask_word){ side + STY_ASK_SAY_X, row_at(), row_ink() * before(), true }; }
-ask_word ask_unit(void) { return (ask_word){ side + STY_ASK_UNIT_X, row_at(), row_ink() * before() * STY_CAR_UNIT_INK }; }
-ask_word ask_on(void) { return (ask_word){ side + (1 - always) * STY_ASK_WHEEL_PX, row_at(), row_ink() * after(), true }; }
-ask_word ask_past(void) { return (ask_word){ side + STY_ASK_PAST_X, row_at(), row_ink() * after() * STY_ASK_PAST_INK, true }; }
+ask_word ask_dims(void) { return (ask_word){ side + STY_ASK_SAY_X, row_at(), row_ink(), true }; }
+ask_word ask_unit(void) { return (ask_word){ side + STY_ASK_UNIT_X, row_at(), row_ink() * (1 - always) * STY_CAR_UNIT_INK }; }
 ask_word ask_part(void) { return (ask_word){ side, row_at(), there() && held.on && held.slide, true }; }
 static void sun(him_pic *p, float x, float y, float z, int c) {    /* on the knob, z times its size */
     static const float S[4] = STY_ASK_SUN; float o[17][2]; for (int i = 0; i < 17; i++) { o[i][0] = x + z * S[0] * cosf(PI * i / 8); o[i][1] = y + z * S[0] * sinf(PI * i / 8); } him_line(p, o, 17, z * S[3], c);

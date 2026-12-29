@@ -1152,6 +1152,7 @@
     on(f.A, () => { mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 }; });
     on(f.B, () => { mark(); f.RB = Dto / 2; });
     const place = () => hvOwn() ? null : hvPlace(null); if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
+    const n = f.ids[f.up ? 0 : f.ids.length - 1]; if (!f.stiff && !GROW.none.includes(n)) { const q = f.up ? spotOf(f.B, n) : f.at; if (q) { f.grow = { x: q.x, y: q.y, r: Math.max(q.r, .04) }; f.ball = q.b || f.door; if (f.ball && !f.ink) f.ink = shownColour(f.ball); } }
     if (!f.up) doors[f.ids[f.ids.length - 1]] = { ...f.at };
   }
   function goIn(b) { const f = startFilm(0, { A: STATE(), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); aim(f); filmRun(1); }
@@ -1159,6 +1160,7 @@
     if (calm || film) { go(name, c); return; } const p = look.ptr ? toWorld(look.ptr.x, look.ptr.y) : [W / 2, H / 2], X = (p[0] - W / 2) / (D / 2), Y = (p[1] - H / 2) / (D / 2), m = Math.min(1, .8 / (Math.hypot(X, Y) || 1)); doors[name] = { x: X * m, y: Y * m, r: .1 };
     const f = startFilm(0, { A: STATE(), ids: [name] }); film = f; go(name, c); aim(f); filmRun(1);
   }
+  const GROW = ST.grow, grows = f => f.grow, spotOf = (q, n) => on(q, () => { const b = balls.find(o => !isBack(o) && !o.away && isDoor(o, n)), R = Dto / 2; return b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R, b } : doors[n]; });   // where the circle is that a page came out of, on the page under it
   const sheetAt = f => f.up ? 1 - f.z : f.z;   // how far down the sheet is: 0 out of sight, 1 all of it
   // a sheet on its way by itself: down it falls and gives once, up it is pulled away. v: its pace, ways a second; p: how far down it is
   function sheetRun(down, v, p) { const t = (down ? SHEET.drop_ms : SHEET.lift_ms) / 1000; return { down, g: 2 / (t * t), v: down ? Math.max(0, v) : Math.min(0, v), gives: down && p < .7, there: false }; }
@@ -1166,11 +1168,11 @@
     for (let i = 0; i < 4 && !r.there; i++) { const h = dt / 4; r.v += (r.down ? r.g : -r.g) * h; p += r.v * h; if (p >= 1) { p = 1; if (r.gives) { const T = SHEET.give_ms / 1000; r.gives = false; r.g = 8 * SHEET.give / (T * T); r.v = -4 * SHEET.give / T; } else if (r.v >= 0) r.there = true; } if (!r.down && p <= 0) { p = 0; r.there = true; } } return p;
   }
   function filmRun(to, v) {   // on from where it is; v: the finger's pace as it let go
-    v = v || film.v || 0; film.from = film.z; film.run = { ...sheetRun(film.up ? to === 0 : to === 1, film.up ? -v : v, sheetAt(film)), to, rate: 1 };
+    v = v || film.v || 0; film.from = film.z; if (grows(film)) { film.run = { grow: true, from: film.z, t: 0, T: (film.up === (to === 1) ? GROW.back_ms : GROW.in_ms) / 1000 * Math.max(.35, Math.abs(to - film.z)), v: Math.abs(v), to, rate: 1 }; return; } film.run = { ...sheetRun(film.up ? to === 0 : to === 1, film.up ? -v : v, sheetAt(film)), to, rate: 1 };
   }
   function filmStep(raw) {
     const f = film, r = f && f.run; if (!r) return; if (look.ptr) look.ptr.t += raw * 1000; if (early) r.rate += (1.8 - r.rate) * Math.min(1, raw * 8);   // another tap waits: it hurries softly
-    const dt = raw * r.rate, p = sheetStep(r, sheetAt(f), dt), falls = falling(f); f.z = f.up ? 1 - p : p; if (falls && p >= SHEET.falls) f.fall = (f.fall || 0) + dt; if (r.there && !(falls && f.fall < DROP_S)) { f.z = r.to; filmEnd(); }
+    const dt = raw * r.rate, falls = falling(f); let p; if (r.grow) { r.t = Math.min(r.T, r.t + dt); const u = r.t / r.T; f.z = r.from + (r.to - r.from) * (r.v > .2 ? 1 - (1 - u) ** 3 : u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2); r.there = u >= 1; p = sheetAt(f); } else { p = sheetStep(r, sheetAt(f), dt); f.z = f.up ? 1 - p : p; } if (falls && p >= (r.grow ? GROW.drops : SHEET.falls)) f.fall = (f.fall || 0) + dt; if (r.there && !(falls && f.fall < DROP_S)) { f.z = r.to; filmEnd(); }
   }
   const falling = f => !!cur.map && !f.up && !f.stiff && !f.B;   // the circles of a page that a tap opened fall onto it, as gravity has them
   let early = null;   // a tap on the way counts once the screen it leads to is there
@@ -1192,22 +1194,31 @@
     }
     x.restore();
   }
-  let onSheet = false;   // the page being drawn is one of two on their way, drawn as if it were there
+  /* A page that grows out of its circle, or goes back into it. at: that circle, in radii from the middle; p: how far it has grown; own: its color; mark: what stands on it, drawn round 0, 0 with the radius given */
+  function growing(cx, cy, G, p, at, own, mark, low, top, arcs) {
+    const e = Math.max(0, Math.min(1, p)), r = (at.r + (1 - at.r) * e) * G, X = cx + at.x * G * (1 - e), Y = cy + at.y * G * (1 - e), k = r / G, much = MAP.soft((e - GROW.page[0]) / (GROW.page[1] - GROW.page[0])); x.save(); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); if (e < 1) { low(); arcs(0); }
+    if (e < 1) { const [far, dark] = SHEET.shade, g = x.createRadialGradient(X, Y, r, X, Y, r + far * G); for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, '#0a101e' + hex2(255 * dark * (1 - i / 4) ** 2 * Math.min(1, 8 * e))); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r + far * G, 0, Math.PI * 2); x.arc(X, Y, Math.max(1, r - 1), 0, Math.PI * 2, true); x.fill(); }
+    x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); x.clip(); if (much > 0) { x.save(); x.translate(X, Y); x.scale(k, k); x.translate(-cx, -cy); top(); arcs(1); x.restore(); }
+    if (much < 1) { x.save(); x.translate(X, Y); if (mark) mark(r, 1 - much); else { x.globalAlpha = 1 - much; x.fillStyle = own; x.fillRect(-r, -r, 2 * r, 2 * r); } x.restore(); } x.restore();
+  }
+  let onSheet = false,   // the page being drawn is one of two on their way, drawn as if it were there
+    grown = null;   // the circle that grows into a page: its own page shows its empty place
   function pageShot(bare) {   // the screen of now with what doesn't move on it: neither its arc nor his eyes; bare: without the circles that are falling
     const c = canvas(), q = Math.min(DPR * uz, 2000 / D), was = x, g0 = circGrad, glass = GLASS; c.width = c.height = Math.ceil(D * q); x = c.getContext('2d'); onSheet = true;
-    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); const own = pairOf(tints[stack.length - 1])[0]; circGrad = pageFill(W / 2, H / 2, D / 2, own); x.fillStyle = circGrad; x.beginPath(); x.arc(W / 2, H / 2, D / 2 + 2, 0, Math.PI * 2); x.fill(); if (cur.fills) GLASS = false; else ground(W / 2, H / 2, D / 2, own, cur.codeBox); drawInside(W / 2, H / 2, D / 2, 1, bare ? [] : balls.filter(b => b.rim).concat(balls.filter(b => !b.back && !b.rim))); } finally { x = was; circGrad = g0; GLASS = glass; onSheet = false; } return c;
+    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); const own = pairOf(tints[stack.length - 1])[0]; circGrad = pageFill(W / 2, H / 2, D / 2, own); x.fillStyle = circGrad; x.beginPath(); x.arc(W / 2, H / 2, D / 2 + 2, 0, Math.PI * 2); x.fill(); if (cur.fills) GLASS = false; else ground(W / 2, H / 2, D / 2, own, cur.codeBox); drawInside(W / 2, H / 2, D / 2, 1, bare ? [] : balls.filter(b => b.rim && b !== grown).concat(balls.filter(b => !b.back && !b.rim && b !== grown))); } finally { x = was; circGrad = g0; GLASS = glass; onSheet = false; } return c;
   }
   function onPage(cx, cy, G, shot, eyes, drops) {   // the screen of now on its sheet; drops: how long its circles have been falling
     x.drawImage(shot, cx - G, cy - G, 2 * G, 2 * G); onSheet = true;
     try {
-      if (drops !== undefined) { const e1 = drops / EDGE_S, e2 = drops / DROP_S, L = balls.filter(b => !b.back); L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - MAP.soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2) || [(b.sx - cx) / G, (b.sy - cy) / G]; b.x = cx + p[0] * G; b.y = cy + p[1] * G; } }); if (drops > 0) drawBalls(cx, cy, G, L); }
+      if (drops !== undefined) { const e1 = drops / EDGE_S, e2 = drops / DROP_S, L = balls.filter(b => !b.back && b !== grown); L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - MAP.soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2) || [(b.sx - cx) / G, (b.sy - cy) / G]; b.x = cx + p[0] * G; b.y = cy + p[1] * G; } }); if (drops > 0) drawBalls(cx, cy, G, L); }
       drawLast(cx, cy, G, 1); if (eyes) hvDraw(cx, cy, G, eyes.x, eyes.y, eyes.r, 1, eyes.pair || pairOf(tints[stack.length - 1]));
     } finally { onSheet = false; }
   }
   const pageArc = (cx, cy, G) => { const b = balls.find(q => q.back); if (!b) return; b.rise = 1; arcPlace(b, cx, cy, G); onSheet = true; try { drawArc(b, cx, cy, G); } finally { onSheet = false; } };
   function drawFilm(cx, cy) {
-    const f = film, G = f.RA, shots = f.shots = f.shots || {}, page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
+    const f = film, G = f.RA; grown = f.grow ? f.ball : null; const shots = f.shots = f.shots || {}, page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
     if (play) { const was = play, under = two[0], over = two[1]; two[0] = () => { under(); on(f.A, () => showDraw(cx, cy, G)); }; two[1] = () => { play = null; try { over(); } finally { play = was; } }; }   // he goes back into the screen under it
+    if (grows(f)) { const b = f.ball, own = (f.ink || lastPress || pairOf(null)), own0 = Array.isArray(own) ? own[0] : pairOf(own)[0]; growing(cx, cy, G, sheetAt(f), f.grow, own0, b && ((r, seen) => { const k0 = r / b.r * 1.01, { x: X, y: Y, pop } = b; x.scale(k0, k0); x.translate(-X, -Y); b.pop = undefined; b.tells = 1 - MAP.soft(sheetAt(f) / GROW.word); on(f.up ? f.B : f.A, () => drawBalls(cx, cy, G, [b], seen)); b.pop = pop; b.tells = undefined; }), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G))); return; }
     sheet(cx, cy, G, Math.max(0, Math.min(1, sheetAt(f))), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G)), f.hang ? f.hang.side * G / 180 : 0);
   }
   // ---------- the finger pulls the next screen in ----------
@@ -1573,17 +1584,17 @@
       if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.acts) { drawSign(b, seen); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.plain || b.bare) { x.globalAlpha = seen * (b.bare && cur.signs ? cur.signs() : 1); CW.drawIcon(x, b.icon, b.x, b.y, ST.plain_icon.px * unit / 390 * givesWay(b), cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1]); x.globalAlpha = 1; if (popT) x.restore(); continue; }
-      const ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
+      const rim = b.rim && b.tells === undefined, ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
       const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401: of a choice, the ones not on have their writing grayed; no ring round the one on
-      if (b.rim && !b.g) {   // one that peeks in from the edge: it goes on past it, and has an arc's rounded edge
+      if (rim && !b.g) {   // one that peeks in from the edge: it goes on past it, and has an arc's rounded edge
         x.save(); toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; } x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = domeOf() ? paper : ballFill(x, b.x, b.y, b.r, paper); x.fill(); x.shadowColor = 'transparent';
         if (domeOf()) window.CIRCLE_DOME.edge(x, b.x, b.y, b.r, paper, domeOf(), 0, false, R); label(b, b.r, ink); x.restore(); if (popT) x.restore(); continue;
       }
-      x.save(); if (b.rim) toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
+      x.save(); if (rim) toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(b.x, b.y, r, 0, Math.PI * 2);
       if (b.dot && b.fix) { x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); } else fillBall(b.x, b.y, r, paper); x.restore();
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
-      if (b.icon) face(b, r, ink); else { if (b.rim) { x.save(); toRim(cx, cy, R); } label(b, r, ink); if (b.rim) x.restore(); }
+      if (b.tells !== undefined) x.globalAlpha = seen * b.tells; if (b.icon) face(b, r, ink); else { if (rim) { x.save(); toRim(cx, cy, R); } label(b, r, ink); if (rim) x.restore(); }
       if (b.eaten) x.restore(); if (popT) x.restore();
     }
     if (dropping) x.restore();

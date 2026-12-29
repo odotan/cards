@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 1dda3b8095e6dea9159d1d20d5c0047332fe6c279b2e8536e140a7bcfe23be1e */
+/* SHA-256 of shared/menu.js: becdef3452d2fcde2c32593dcbc1fc489b5a36da9ade1d9b3185fe5936cffb3e */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -69,8 +69,6 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_DIM "Dim screen"
 #define MENU_SHOW_UNIT "seconds"
 #define MENU_SHOW_NEVER "Never"
-#define MENU_SHOW_ON "Always on"
-#define MENU_SHOW_BESIDE "On"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
 #define MENU_SHOW_WAKE "Swipe up or down to wake"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
@@ -288,9 +286,7 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_SECONDS "seconds"
 #define MENU_UPD_SOON "%s is almost ready"
 #define MENU_UPD_AGAIN "Jonemo looks again by himself in a minute"
-#define MENU_UPD_TAKE "Update"
 #define MENU_UPD_SWIPE "Swipe up to cancel"
-#define MENU_UPD_SWIPE_OFFER "Swipe up for Home"
 #define MENU_UPD_PLUGGED "Keep it plugged in"
 #define MENU_UPD_STOP "Cancel the update?"
 #define MENU_UPD_STOP_OFFER "Update later?"
@@ -299,11 +295,8 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_CANCEL "Not now"
 #define MENU_UPD_LATER "Later"
 #define MENU_UPD_SKIP "Skip this version"
-#define MENU_UPD_NEW "New version %s"
-#define MENU_UPD_READY "%s is ready"
 #define MENU_UPD_INSTALL "Install"
 #define MENU_UPD_CLOSES "It closes your open wallet"
-#define MENU_UPD_ENDS "It ends what you do here"
 #define MENU_LINE_NEXT "Tap for another story"
 #define MENU_SING_HOW "Hum high to rise, low to sink"
 #define MENU_POD_MENU "MENU"

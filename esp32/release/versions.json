@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.535",
+   "board": "big",
+   "file": "jonemo-big-v1.1.535.bin",
+   "sha256": "1babc4f401ebed48db3351001797fe7fdec5ed584815f99be25c3bc3a45ab052",
+   "date": "2026-12-29",
+   "what": "One page for every update; tapped circles grow into their pages"
+ },
+ {
    "version": "1.1.534",
    "board": "big",
    "file": "jonemo-big-v1.1.534.bin",

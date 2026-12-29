@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.535 (2026-12-29)
+
+One page for every update, and a tapped circle grows until it is the page.
+
+- **One update page** (big Jonemo), whoever finds the new version: a press on Check now, or Jonemo himself, at a start, in use or from the dark. It comes down from the top until it covers the screen, with the ring round the download and round the countdown. The sheet that came down half way is gone. Without Auto update, or with a wallet open that the restart would close, it says Install and Not now in place of the countdown. A swipe up asks whether to cancel, and then the page from before is back. While somebody signs, listens, types, makes a wallet or shows a code it waits out of sight. The countdown is 30 seconds when he found it himself, 10 after Check now. main/ui.c nv, upd_fits.
+- **Tapped circles grow** (web app and big Jonemo): the circle gets bigger until it covers the screen and is the page, and going back it shrinks into its place again, under the finger if a finger does it. What is pulled still slides: Settings from the top, both ways. shared/styles.js grow, js/circle.js growing, main/film.c grow_row.
+- **Dim screen ends in Never** in the lights too, as on Settings > Screensaver, in place of Always on.
+
 ## v1.1.534 (2026-12-29)
 
 After a new version Jonemo stays lit.

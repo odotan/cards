@@ -9,11 +9,11 @@ typedef struct {
     bool (*rest)(void);                                     /* nothing moves on Home, and he is quiet */
     void (*opens)(show_light *l); void (*does)(ask_event what, bool done, show_light *l); const char *(*says)(int i);   /* the light as it is now; what came of a touch; the words of the row, as quick_word has them */
     lv_obj_t *(*wheel)(lv_obj_t *on, int y, lv_color_t ink); void (*into)(lv_event_t *e, const him_pic *p); float (*bright)(void);   /* the seconds until it dims, its middle at y; the picture into what LVGL draws; 0 to 1 */
-    int (*turn)(void); float (*always)(lv_obj_t *wheel);     /* where the wheel with the seconds belongs; how far it has turned from the last of them to the light staying on */
+    int (*turn)(void); float (*always)(lv_obj_t *wheel);     /* where the wheel with the seconds belongs; how far it has turned from the last of them to Never */
     void (*page)(void); void (*ground)(lv_event_t *e, int dx, int dy, float shade); void (*all)(void);   /* the sheet's own page gets ready, and is drawn, see film_sheet; all of it is down */
 } quick_api;
-enum { SAY_DIMS, SAY_UNIT, SAY_ON, SAY_PAST, SAY_PART, SAYS };   /* the words of ask.c */
-#define says_font(i) ((i) == SAY_ON ? STY_ASK_ON_FONT : (i) == SAY_DIMS || (i) == SAY_UNIT ? STY_ASK_ROW_FONT : &lv_font_montserrat_14)
+enum { SAY_DIMS, SAY_UNIT, SAY_PART, SAYS };   /* the words of ask.c */
+#define says_font(i) ((i) == SAY_DIMS || (i) == SAY_UNIT ? STY_ASK_ROW_FONT : &lv_font_montserrat_14)
 void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *api, bool lies, bool pass);   /* when that screen is made; it goes with it. ink: the sheet's colour, bg: its writing; lies: on Settings; pass: neither there nor on Home, so only quick_pull and quick_at bring it */
 void quick_dims(void);    /* the screen starts to dim: it comes down by itself, which counts as no touch */
 bool quick_on(const lv_obj_t *s);                            /* it is made for this page */

@@ -35,7 +35,7 @@ static void draw(lv_event_t *e) {
     }
 }
 static void redraw(void) {                                   /* what is there now, and what was there before */
-    if (q.pic) { him_begin(q.pic, q.bg, q.ink); ask_draw(q.pic, q.bg, q.ink); him_finish(q.pic); } q.says[SAY_DIMS] = ask_dims(); q.says[SAY_UNIT] = ask_unit(); q.says[SAY_ON] = ask_on(); q.says[SAY_PAST] = ask_past(); q.says[SAY_PART] = ask_part();
+    if (q.pic) { him_begin(q.pic, q.bg, q.ink); ask_draw(q.pic, q.bg, q.ink); him_finish(q.pic); } q.says[SAY_DIMS] = ask_dims(); q.says[SAY_UNIT] = ask_unit(); q.says[SAY_PART] = ask_part();
     if (q.lies) { lv_obj_invalidate(q.o); return; }
     const int now = q.pic ? LV_CLAMP(0, (int)ceilf(ask_edge()) + SHADOW, 2 * R) : 0, low = LV_MAX(now, q.seen); if (now) lv_obj_remove_flag(q.o, LV_OBJ_FLAG_HIDDEN); const lv_area_t a = { 0, 0, 2 * R - 1, low - 1 }; if (low) lv_obj_invalidate_area(q.o, &a); q.seen = now;
     if (q.wheel) lv_obj_set_pos(q.wheel, q.wheel_x + (int)lrintf(ask_side()), q.wheel_y + (int)lrintf(ask_off()));

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: aa992b2180a8b188deac397ead857d50c7f0e68ed0f875c3aedda5d41eb3106f */
+/* SHA-256 of shared/styles.js: 70e1d4065751593638cb346cbf22775d9c106fc5ce70e214147da5c4b62c21bc */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -640,13 +640,10 @@
 #define STY_ASK_WHEEL_X 0.0000f
 #define STY_ASK_UNIT_X 54.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
-#define STY_ASK_PAST_X -74.0000f
-#define STY_ASK_PAST_INK 0.4000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 34.0000f
 #define STY_ASK_FAR 72.0000f
 #define STY_ASK_TWICE_MS 400.0000f
-#define STY_ASK_ON_FONT (&lv_font_montserrat_20)
 #define STY_ASK_ROW_FONT (&lv_font_montserrat_12)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
@@ -682,6 +679,13 @@
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */
 #define STY_FIRST_CIRCLES 1350
+/* a page that grows out of the circle that opened it, and goes back into it (main/film.c) */
+#define STY_GROW_IN_MS 420
+#define STY_GROW_BACK_MS 340
+#define STY_GROW_WORD 0.2400f
+#define STY_GROW_PAGE_FROM 0.1800f
+#define STY_GROW_PAGE_TO 0.5000f
+#define STY_GROW_DROPS 0.8000f
 /* every move from one screen to another: a sheet that drops in over the one that is there, and is lifted off it again (main/film.c) */
 #define STY_SHEET_DROP_MS 440
 #define STY_SHEET_LIFT_MS 340

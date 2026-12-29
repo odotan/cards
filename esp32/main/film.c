@@ -76,6 +76,28 @@ static void FAST_CODE sheet_row(const film_sheet *q, const film_t *f, const uint
     if (f) { for (uint32_t on = f->balls_on[y]; on; on &= on - 1) { const film_ball *b = &f->ball[__builtin_ctz(on)]; ball_row(b, b->dy + q->dy, px, s.l, s.r, y); } if (f->arc.px) ball_row(&f->arc, 0, px, s.l, s.r, y); }
     if (q->dy) soft_edge(&s, was, px, cx, cy, R, y);
 }
+/* A page on a disc that is smaller than the glass, from its picture: between four of its dots, or the words would crawl as it grows */
+static inline uint32_t half_of(uint32_t p, uint32_t q, uint32_t w32) { return ((p * (32 - w32) + q * w32 + (16u | 16u << 11 | 16u << 21)) >> 5) & 0x07E0F81F; }   /* rounded, not cut off: a page would get darker by it */
+static inline uint16_t FAST_CODE between(const uint16_t *p, float x, float y) {
+    const int X = LV_CLAMP(0, (int)(x * 32), 32 * (FILM_W - 1) - 1), Y = LV_CLAMP(0, (int)(y * 32), 32 * (FILM_W - 1) - 1), u = X & 31, v = Y & 31; p += (Y >> 5) * FILM_W + (X >> 5);
+    const uint16_t a = p[0], b = p[1], c = p[FILM_W], d = p[FILM_W + 1]; if (a == b && c == d && a == c) return a; const uint32_t m = half_of(half_of(wide(a), wide(b), (uint32_t)u), half_of(wide(c), wide(d), (uint32_t)u), (uint32_t)v); return (uint16_t)(m | m >> 16);
+}
+static void FAST_CODE grow_row(const film_t *f, uint16_t *px, int l, int r, int y) {
+    const film_grow *g = &f->grow; const float Y = y + .5f - g->y, R = FILM_W / 2.0f, far = STY_SHEET_SHADE * R, out = g->r + far, o2 = out * out - Y * Y; const span s = across(g->x, g->y, g->r, l, r, y); uint16_t was[FILM_W];
+    if (g->shade > 0 && o2 > 0) {
+        const float o = sqrtf(o2), dark = STY_SHEET_DARK * g->shade * 32; const int e = LV_MIN(r, (int)(g->x + o));
+        for (int x = LV_MAX(l, (int)(g->x - o)); x <= e; x++) { if (x == s.a && s.a <= s.b) { x = s.b; continue; } const float X = x + .5f - g->x, d = LV_MIN(1.0f, 1 - (sqrtf(X * X + Y * Y) - g->r) / far); if (d > 0) px[x] = blend(px[x], NIGHT, (uint32_t)(dark * d * d)); }
+    }
+    if (s.l > s.r) return; for (int x = s.l; x < s.a; x++) was[x] = px[x]; for (int x = LV_MAX(s.l, s.b + 1); x <= s.r; x++) was[x] = px[x];
+    const uint32_t much = (uint32_t)(LV_CLAMP(0.0f, g->much, 1.0f) * 32 + .5f), gone = (uint32_t)((1 - LV_CLAMP(0.0f, g->word, 1.0f)) * 32 + .5f); const float k = R / g->r, b = g->br / g->r, py = R + Y * k - .5f, by = g->by + Y * b - .5f; const span w = across(g->x, g->y, .84f * g->r, l, r, y);
+    for (int x = s.l; x <= s.r; x++) {
+        const float X = x + .5f - g->x; uint16_t c = 0; if (much) c = between(f->top.px, R + X * k - .5f, py);
+        if (much < 32) { uint16_t q = g->own; if (g->ball && !(gone == 32 && x >= w.a && x <= w.b)) { q = between(g->ball, g->bx + X * b - .5f, by); if (x >= w.a && x <= w.b) q = blend(q, g->own, gone); } c = much ? blend(q, c, much) : q; }
+        px[x] = c;
+    }
+    for (uint32_t on = f->balls_on[y]; on; on &= on - 1) { const film_ball *q = &f->ball[__builtin_ctz(on)]; ball_row(q, q->dy, px, s.l, s.r, y); }
+    soft_edge(&s, was, px, g->x, g->y, g->r, y);
+}
 void film_sheet_rows(const film_sheet *q, uint16_t *out, int stride, int x1, int y1, int x2, int y2) { for (int y = y1; y <= y2; y++, out += stride) sheet_row(q, NULL, NULL, out - x1, x1, x2, y); }
 void film_lifted_rows(const film_sheet *q, const film_sheet *under, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     uint16_t line[FILM_W]; for (int y = y1; y <= y2; y++, out += stride) { memcpy(line + x1, out, 2 * (size_t)(x2 - x1 + 1)); sheet_row(under, NULL, NULL, out - x1, x1, x2, y); sheet_row(q, NULL, line, out - x1, x1, x2, y); }
@@ -83,8 +105,8 @@ void film_lifted_rows(const film_sheet *q, const film_sheet *under, uint16_t *ou
 void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     for (int y = y1; y <= y2; y++, out += stride) {
         uint16_t *const px = out - x1;
-        if (f->top.dy) { if (f->under) memcpy(out, f->under + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); else ground(px, f->tile, f->own, y, x1, x2); }
-        if (f->top.dy > -FILM_W) sheet_row(&f->top, f, NULL, px, x1, x2, y);
+        if (f->grow.on || f->top.dy) { if (f->under) memcpy(out, f->under + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); else ground(px, f->tile, f->own, y, x1, x2); }
+        if (f->grow.on) grow_row(f, px, x1, x2, y); else if (f->top.dy > -FILM_W) sheet_row(&f->top, f, NULL, px, x1, x2, y);
     }
 }
 /* His eyes, the same as on Home (eye_lids in ui.c, shared/styles.js face and eyelids): two discs, the pupils where he looks, and one low lid each */

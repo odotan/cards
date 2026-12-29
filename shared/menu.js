@@ -134,9 +134,7 @@ window.SHARED_MENU = {
   "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry"]
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screensaver stand before and after the seconds until it dims, as they do there; on: past the last number the light stays on, beside is that one while it stands next to the last number, and never is it on Settings > Screensaver; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
-  "on": "Always on",
-  "beside": "On",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once all this is there. The web app has only wake: the phone has its own light",
   "never": "Never",
   "bright": "Brightness %d%%",
   "wake": "Swipe up or down to wake"
@@ -1220,8 +1218,8 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Software update",
-   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). new, ready, install, closes, ends: on the sheet that comes down over any page when there is one (main/ui.c pop); words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "take": "Update", "swipe": "Swipe up to cancel", "swipe_offer": "Swipe up for Home", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "new": "New version %s", "ready": "%s is ready", "install": "Install", "closes": "It closes your open wallet", "ends": "It ends what you do here" },
+   "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two signs where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "install": "Install", "closes": "It closes your open wallet" },
    "items": [
     {
      "id": "upd_look",
