@@ -76,7 +76,7 @@ void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page) {
     if (there()) {
         him_push(p); him_shift(p, 0, ask_off()); float o[41][2]; const float w = STY_SLIDER_LINE * 180, v = cl(at), a = arc_a(v); const int n = 1 + (int)(v * 39);
         for (int i = 0; i < 41; i++) { const float b = arc_a(i / 40.0f); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_R * sinf(b); } him_alpha(p, STY_SLIDER_FAINT); him_line(p, o, 41, w, on);
-        if (!base) him_line(p, (const float[2][2]){ { -STY_ASK_GRIP_W / 2, STY_ASK_GRIP_Y }, { STY_ASK_GRIP_W / 2, STY_ASK_GRIP_Y } }, 2, STY_ASK_GRIP_LINE, on);
+        if (!base) { enum { N = 12 }; float q[N + 1][2]; for (int i = 0; i <= N; i++) { const float t = STY_BAR_HALF * (2.0f * i / N - 1); q[i][0] = 180 * STY_BAR_R * sinf(t); q[i][1] = STY_ASK_LOW - 180 + 180 * STY_BAR_R * cosf(t); } him_line(p, q, N + 1, 180 * STY_BAR_LINE, lv_color_to_u16(lv_color_mix(ink, page, (lv_opa_t)(255 * STY_BAR_INK)))); }   /* the home bar of the page it is the foot of */
         him_alpha(p, 1); sun(p, on);
         for (int i = 0; i <= n; i++) { const float b = arc_a(v * i / n); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_R * sinf(b); } him_line(p, o, n + 1, w, on); him_disc(p, ARC_R * cosf(a), ARC_R * sinf(a), size * 180, on); him_pop(p);
     }

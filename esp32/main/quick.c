@@ -19,7 +19,7 @@ static void foot_hit(lv_event_t *e) { lv_hit_test_info_t *const h = lv_event_get
 static void grow_hold(void) {                                /* down, any touch is its own; up, only one at the top */
     static const float T[2] = STY_QUICK_TOUCH; if (q.lies) return; if (q.open) { lv_obj_set_pos(q.hold, 0, 0); lv_obj_set_size(q.hold, 2 * R, 2 * R); lv_obj_move_foreground(q.o); lv_obj_move_foreground(q.hold); lv_obj_move_foreground(q.wheel); } else { lv_obj_set_pos(q.hold, (int)(R - T[0] * R), 0); lv_obj_set_size(q.hold, (int)(2 * T[0] * R), (int)(R + T[1] * R)); }
 }
-static void shut(void) { q.open = q.dims = q.hung = q.l.offer = false; lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE); grow_hold(); }
+static void shut(void) { if (!q.wheel) return; ask_hang(-1); q.open = q.dims = q.hung = q.l.offer = false; lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_CLICKABLE); grow_hold(); }
 static void lose(void) { him_free(q.pic); q.pic = NULL; if (q.wheel) lv_obj_delete(q.wheel); q.wheel = NULL; q.seen = 0; lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); }
 static bool open(void) {
     if (!q.pic && !(q.pic = him_new_short(POINTS))) return false; if (!q.lies) q.api->page(); q.api->opens(&q.l); ask_open(&q.l, q.lies); const int y = R + (int)STY_ASK_ROW_Y + (q.lies ? (int)ask_off() : 0);
@@ -59,10 +59,10 @@ static void gone(lv_event_t *e) { if (lv_event_get_target(e) != q.o) return; if 
 bool quick_open(void) { return q.open && !q.lies; }
 void quick_dims(void) { if (q.open || !q.o || !q.api->rest()) return; q.dims = open(); }
 bool quick_pull(void) { if (!q.o || q.lies || q.falls) return false; const float was = ask_shows() && q.pic ? ask_edge() : 0; if (!q.open && !open()) return false; q.hung = true; q.dims = q.down = q.tap = false; ask_hang(was); return true; }
-void quick_hang(float edge) { ask_hang(edge); q.moved = true; }
+void quick_hang(float edge) { if (!q.hung) return; ask_hang(edge); q.moved = true; }
 float quick_edge(void) { return ask_edge(); }
-void quick_let(bool stays) { q.hung = false; ask_hang(-1); if (stays) light_stay(&q.l); else shut(); }
-void quick_falls(float v) { q.hung = false; q.falls = true; q.w = (sheet_way){ .p = ask_edge() / (2 * R) }; sheet_run(&q.w, true, v); }
+void quick_let(bool stays) { if (!q.hung) return; q.hung = false; ask_hang(-1); if (stays) light_stay(&q.l); else shut(); }
+void quick_falls(float v) { if (!q.hung) return; q.hung = false; q.falls = true; q.w = (sheet_way){ .p = ask_edge() / (2 * R) }; sheet_run(&q.w, true, v); }
 void quick_at(float edge) { if (!q.o || q.lies || !open()) return; ask_hang(edge); ask_hang(-1); redraw(); lv_obj_remove_flag(q.wheel, LV_OBJ_FLAG_HIDDEN); }
 void quick_away(void) { if (!q.o || q.lies) return; shut(); lose(); }
 void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *api, bool lies) {

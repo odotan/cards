@@ -7,19 +7,19 @@ typedef struct { float x, v, to, w, z; } spring;
 enum { UP, ROOM, MOUTH, OPEN, NOD, SPRINGS };
 static spring sp[SPRINGS] = { { 0, 0, 0, GD_SPRING_UP }, { 0, 0, 0, GD_SPRING_ROOM }, { 0, 0, 0, GD_SPRING_MOUTH }, { 0, 0, 0, GD_SPRING_OPEN }, { 0, 0, 0, GD_SPRING_NOD } };
 #define QUEUE 16
-static struct { guide_now now; const guide_api *api; int screen; uint32_t t, wait, idle; uint8_t queue[QUEUE]; int at, n; bool home, from_home, low, still, told_back, told_swipe, told_pad; } g = { .now = { .line = -1 }, .screen = -1 };
+static struct { guide_now now; const guide_api *api; int screen; uint32_t t, wait, idle; uint8_t queue[QUEUE]; int at, n; bool home, from_home, low, still, told_back, told_pad; } g = { .now = { .line = -1 }, .screen = -1 };
 #define L GD_LINE[g.now.line]
 
 static void add(int id) { if (g.n < QUEUE) g.queue[g.n++] = (uint8_t)id; }
 static void fill(void) {                                    /* what he says on this screen, in order */
     g.at = g.n = 0; if (g.screen < 0) return;
-    add(GD_SCREEN[g.screen].line); if (!g.home && g.from_home && !g.low) { if (!g.told_back) add(GD_BACK); if (!g.told_swipe) add(GD_SWIPE); }
+    add(GD_SCREEN[g.screen].line); if (!g.home && g.from_home && !g.low && !g.told_back) add(GD_BACK);
     const int k = GD_SCREEN[g.screen].tips; if (k < 0) return;
     for (int i = 0; i < GD_TIPS[k].n; i++) { const int id = GD_TIPS[k].first + i; if (g.api->has && g.api->has(GD_LINE[id].circle)) add(id); }
 }
 static void phase(int p) { g.now.phase = p; g.t = g.now.t = 0; }
 static void say(int id) {
-    g.wait = sp[UP].to > 0 ? GD_AGAIN_MS : GD_UP_MS; g.now.line = id; g.now.shown = 0; g.now.ink = 0; sp[UP].to = sp[ROOM].to = 1; phase(GUIDE_UP); if (id == GD_BACK) g.told_back = true; if (id == GD_SWIPE) g.told_swipe = true; if (id == GD_PAD) g.told_pad = true;
+    g.wait = sp[UP].to > 0 ? GD_AGAIN_MS : GD_UP_MS; g.now.line = id; g.now.shown = 0; g.now.ink = 0; sp[UP].to = sp[ROOM].to = 1; phase(GUIDE_UP); if (id == GD_BACK) g.told_back = true; if (id == GD_PAD) g.told_pad = true;
 }
 static void down(void) { sp[UP].to = sp[ROOM].to = sp[MOUTH].to = sp[OPEN].to = 0; g.at = g.n = 0; phase(GUIDE_DOWN); }
 static void next(void) { if (g.at < g.n) say(g.queue[g.at++]); else down(); }
@@ -82,7 +82,7 @@ int guide_look(int *circle) {
 int guide_mood(void) { return g.now.line >= 0 && g.now.phase != GUIDE_DOWN ? L.mood : GD_MOOD_NONE; }
 int guide_lines(uint8_t *id, int most) {
     int n = 0; if (GD_IS_EVENT(g.now.line) || g.screen < 0) { if (g.now.line >= 0) id[n++] = (uint8_t)g.now.line; return n; }
-    id[n++] = GD_SCREEN[g.screen].line; if (!g.home) { id[n++] = GD_BACK; id[n++] = GD_SWIPE; } if (g.api->pad && g.api->pad()) id[n++] = GD_PAD;
+    id[n++] = GD_SCREEN[g.screen].line; if (!g.home) id[n++] = GD_BACK; if (g.api->pad && g.api->pad()) id[n++] = GD_PAD;
     const int k = GD_SCREEN[g.screen].tips; for (int i = 0; k >= 0 && i < GD_TIPS[k].n && n < most; i++) if (g.api->has && g.api->has(GD_LINE[GD_TIPS[k].first + i].circle)) id[n++] = GD_TIPS[k].first + i;
     return n;
 }

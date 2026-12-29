@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.528 (2026-12-29)
+
+The circle at the bottom is gone from every page, and the big Jonemo no longer gets stuck when a page comes up under a finger.
+
+- **A thin curved bar, the home bar, stands where the bottom circle was**, on every page but the first screen. It lies on its page and moves with it, so nothing appears late when Settings has come all the way down. A push up from the bottom, short or long, is always one page back; a tap on the bar does nothing. The circles come to rest just above it. The circle comes up only while a coin is held that can be dropped there, and on "Hold to sign". shared/styles.js home_bar.
+- **Never stuck.** When a page came up by itself while a finger was moving another one, such as what a look for a new version had found, the way there never ended: a piece of the page stayed in sight and nothing could be pressed until a restart. A finger that moves a page is now followed to its end whatever happens to that page, the new page is then simply there, and no page comes up by itself while a finger is on the glass. A check moves thousands of fingers at random over the first screen, the lights, Settings and the pages near them.
+- **His face is one piece**: a circle taken over him passes in front of all of it. Until now his eyes stayed in front while his cap, headphones and mouth went behind.
+- **The switch Guide is called Tips**, in every language. It stays on or off as it was.
+
 ## v1.1.527 (2026-12-29)
 
 Dash has its amount, the coins go round, and no page of words has to be scrolled.

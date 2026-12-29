@@ -119,7 +119,7 @@ static int rims(circle_at *c, int n, fixed *s) {
     enum { SEEN = 6 };
 #endif
      static EXT_RAM_BSS_ATTR struct { int n; circles_set look; circle_at in[CIRCLES_MAX], out[CIRCLES_MAX]; } seen[SEEN]; static int next;
-    const bool bare = n && c[0].bare; int ns = 0; if (!bare) s[ns++] = (fixed){ 0, STY_ARC_TOP + STY_ARC_R, STY_ARC_R };   /* Back's arc: always at the bottom, and nothing else ever lies there. Home has none */
+    const bool bare = n && c[0].bare; int ns = 0; if (!bare) s[ns++] = (fixed){ 0, STY_BAR_STAND_TOP + STY_BAR_STAND_R, STY_BAR_STAND_R };   /* what they rest against where the home bar lies. Home has none */
     for (int i = 0; i < n; i++) if (c[i].above) { c[i].x = 0; c[i].y = c[i].d > 0 ? c[i].d + c[i].r : -(STY_ARC_TOP + c[i].r); s[ns++] = (fixed){ c[i].x, c[i].y, c[i].r }; }
     circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0; memset(t, 0, sizeof t); for (int i = 0; i < n; i++) if (c[i].edge > 0) { t[k].edge = c[i].edge; t[k].above = ns > !bare; t[k].bare = bare; at[k++] = i; } if (!k) return ns;
     int q = 0; while (q < SEEN && !(seen[q].n == k && !memcmp(&seen[q].look, &look, sizeof look) && !memcmp(seen[q].in, t, k * sizeof *t))) q++;

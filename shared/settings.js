@@ -7,7 +7,7 @@ window.SHARED_SETTINGS = {
   "kept": { "default": 0, "values": [0, 1], "screen": "the bulb, over his show and at the top of Home", "note": "1: the lights stay on, and nothing dims, until the bulb is pressed again. Only on Jonemo" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Capitals" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Settings > Flat look", "note": "Give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },
-  "guide": { "default": 1, "values": [0, 1], "screen": "Settings > Guide", "note": "What he says and when: shared/guide.js" },
+  "guide": { "default": 1, "values": [0, 1], "screen": "Settings > Tips", "note": "What he says and when: shared/guide.js" },
   "view_down": { "default": 0, "from": -100, "to": 100, "web": true, "screen": "the bar under the round screen", "note": "How far the round screen is moved from the middle of the window, in per cent of the room there: 100 as low as it goes, -100 as high. shared/styles.js place" },
   "view_size": { "default": 95, "from": 10, "to": 400, "web": true, "screen": "Extras > Advanced > Size on screen", "note": "How much of the window's shorter side the round screen takes, in per cent; it opens at this and comes back to it. Web only: the puck's glass is its screen" },
   "light": { "default": 0, "values": [0, 1], "screen": "Settings > Invert colors, and the switch in his show", "note": "0: dark, as always. 1: the two colors of every circle change places, in one step, on every page and in every palette, a coin's own too. Only a page with a full-size code stays dark on light, for the camera that reads it" },

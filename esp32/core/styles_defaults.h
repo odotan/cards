@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 30779c783a23cb28a45e97962aeec7e5c1300034e5350881b3dee191ee3ebe06 */
+/* SHA-256 of shared/styles.js: 70863a76205b7ee22b027d3e8c6fc7efc41b620d980a6497f4caa10ece635173 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -638,17 +638,21 @@
 #define STY_ASK_GRIP_LINE 4.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SUN { 233.00f, 3.10f, 5.60f, 8.40f, 1.50f }
-/* his smile, main/ui.c smi */
-#define STY_SMILE_ARC_Y 0.9400f
+/* the sign of a pull down, main/ui.c smh */
 #define STY_SMILE_ARC_W 0.1650f
-#define STY_SMILE_ARC_DEEP 0.0800f
 #define STY_SMILE_LINE 0.0340f
-#define STY_SMILE_WIDER 0.1800f
-#define STY_SMILE_FOLLOW 0.4000f
 #define STY_SMILE_PULL_Y -0.8000f
 #define STY_SMILE_PULL_HIGH 0.0660f
 #define STY_SMILE_PULL_DOWN 0.0400f
 #define STY_SMILE_PULL_S 0.7500f
+/* the home bar, main/plain.h home_bar_rows */
+#define STY_BAR_R 0.9300f
+#define STY_BAR_HALF 0.2500f
+#define STY_BAR_LINE 0.0280f
+#define STY_BAR_INK 0.7500f
+#define STY_BAR_STAND_R 0.6000f
+#define STY_BAR_STAND_TOP 0.8450f
+#define STY_BAR_DROP_FROM 1.0200f
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */
 #define STY_FIRST_CIRCLES 1350

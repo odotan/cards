@@ -759,7 +759,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "guide",
-     "label": "Guide",
+     "label": "Tips",
      "look": [
       "Indigo",
       false

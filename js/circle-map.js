@@ -4,7 +4,7 @@
    screen's circle, from its middle, down being more. Plain script, no library: js/circle.js uses window.CIRCLE_MAP. */
 (() => {
   'use strict';
-  const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc;
+  const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc, BAR = window.SHARED_STYLES.home_bar;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
   // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: Extras > Advanced > Edge circles, 0 to 100
   const ES = window.SHARED_STYLES.edges, PL = window.SHARED_STYLES.pull, edge = (mul, size, deep = size) => ({ r: lerp(...ES.size, size / 100) * mul, d: Math.max(M.least, lerp(...ES.deep, deep / 100) * mul) });
@@ -13,8 +13,9 @@
   const look = v => { const [a, b] = PL.fill; LOOK.gap = PL.gap * v.gap / 100; LOOK.pull = PL.most * v.attract / 100; LOOK.reach = v.reach / 100; LOOK.fill = v.size === 50 ? 1 : lerp(a, b, v.size / 100); LOOK.deep = v.edge_deep; };
   // how fast two of them, apart from surface to surface, speed towards each other: each gets the share the other weighs
   const drawn = apart => apart >= LOOK.reach ? 0 : LOOK.pull * (1 - Math.max(0, apart) / LOOK.reach);
-  // Back's arc: always at the bottom, and nothing else ever lies there, on Home neither. out: 1 while it waits outside the glass
-  const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });
+  const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });   // out: 1 while it waits outside the glass
+  // What circles rest against where the home bar lies. held: 1 while the bottom arc has come up in its place for a coin
+  const bar = (held = 0) => { const S = BAR.stand, r = lerp(S.r, ARC.r, held); return { x: 0, y: lerp(S.top, ARC.top - ARC.nearer, held) + r, r }; };
   // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };
   // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands
@@ -104,7 +105,7 @@
   }
   function layAt(list, size, head, full, apart = 0, turned = false, bare = false) {   // bare: a page with no bottom arc, Home; turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
     if (turned) { const o = layAt(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, bare), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
-    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = bare ? [] : [arc()], stand = top ? [...rest, top] : rest, E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
+    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = bare ? [] : [bar()], stand = top ? [...rest, top] : rest, E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
     let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another
       rims = E.map(q => edge(q.edge, size * (1 - .04 * n), LOOK.deep * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
       if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;
@@ -119,5 +120,5 @@
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, above, line, settle, within, inside, room, lay, shade, holds, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, above, line, settle, within, inside, room, lay, shade, holds, LINE, HIGH, soft, lerp };
 })();
