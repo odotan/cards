@@ -1,6 +1,7 @@
 /* ask.c: see ask.h. */
 #include <math.h>
 #include "ask.h"
+#include "boardver.h"
 #include "styles_defaults.h"
 #define PI 3.14159265f
 static struct { float k, v; } lamp, all, wheel;             /* how much of the bulb is there while it is alone; how far down the sheet is, 1 where it stops by itself; how much of the carousel shows */
@@ -16,10 +17,14 @@ static float cl(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
 static float arc_a(float v) { return (STY_ASK_ARC_FROM + (STY_ASK_ARC_TO - STY_ASK_ARC_FROM) * v) * PI / 180; }   /* the brightness is a flat arch */
 static float arc_v(float x, float y) { float a = atan2f(y, x) * 180 / PI; if (a < 90) a += 360; return cl((a - STY_ASK_ARC_FROM) / (STY_ASK_ARC_TO - STY_ASK_ARC_FROM)); }
 static bool shows(const show_light *l) { return l->offer && !l->quiet; }
-void ask_open(const show_light *l, bool lies) { base = lies; lamp.k = lamp.v = all.v = wheel.v = 0; all.k = lies; wheel.k = !l->kept; is.lit = is.to = l->kept; is.t = 9; held.on = held.slide = hung = alone = false; at = -1; size = STY_ASK_KNOB; side = 0; }
+static const show_light *whose;                              /* who has them */
+void ask_close(const show_light *l) { if (whose != l) return; whose = NULL; lamp.k = lamp.v = all.k = all.v = wheel.k = wheel.v = 0; held.on = held.slide = hung = base = alone = false; side = 0; }
+bool ask_mine(const show_light *l) { return whose == l; }
+bool ask_free(void) { return !whose; }
+void ask_open(const show_light *l, bool lies) { whose = l; base = lies; lamp.k = lamp.v = all.v = wheel.v = 0; all.k = lies; wheel.k = !l->kept; is.lit = is.to = l->kept; is.t = 9; held.on = held.slide = hung = alone = false; at = -1; size = STY_ASK_KNOB; side = 0; }
 bool ask_held(void) { return held.on; }
 bool ask_slid(void) { return held.on && held.slide; }
-float ask_bright(void) { return held.v; }
+float ask_bright(void) { const int v = (int)lrintf(held.v * 100); return bright_caught(v) ? bright_near(v) / 100.0f : held.v; }   /* the knob stays at the middle too, until the finger is past it */
 bool ask_shows(void) { return lamp.k > .02f || all.k > .004f; }
 void ask_hang(float edge) { hung = edge >= 0; all.v = 0; if (hung) all.k = edge / ASK_EDGE; }
 void ask_sway(float x) { side = x; }
@@ -31,22 +36,24 @@ void ask_room(float *y, float *k) { const float m = cl(all.k); *y = STY_ASK_Y * 
 static bool there(void) { return all.k > .004f; }
 float ask_wheel(void) { return there() ? cl(wheel.k) : 0; }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
+    if (!ask_mine(l)) return ASK_NONE;
     const float Y = y - ask_off(); const bool was = shows(l), lamp_ = was && hypotf(x - STY_ASK_BULB_X, Y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP / 2, slide = was && !lamp_ && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
     if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return ASK_END; }
     held.on = true; held.slide = slide; held.bulb = was && !slide && fabsf(x - STY_ASK_BULB_X) <= STY_SWITCH_TAP && fabsf(Y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP; held.moved = false; held.off = was && !base && y + 180 > ask_edge();
     held.x = x; held.y = y; held.v0 = held.v = bright; held.t0 = lv_tick_get(); return ASK_NONE;
 }
 ask_event ask_move(show_light *l, float x, float y) {
-    if (!held.on) return ASK_NONE; light_stay(l); const float far = hypotf(x - held.x, y - held.y);
+    if (!held.on || !ask_mine(l)) return ASK_NONE; light_stay(l); const float far = hypotf(x - held.x, y - held.y);
     if (held.slide) { if (far > STY_SLIDER_STILL * 180) held.moved = true; if (!held.moved) return ASK_NONE; const float u = LV_CLAMP(ARC_R * cosf(arc_a(0)), ARC_R * cosf(arc_a(held.v0)) + x - held.x, ARC_R * cosf(arc_a(1))), v = arc_v(u, -sqrtf(ARC_R * ARC_R - u * u));   /* the knob stays under the finger */ if (fabsf(v - held.v) < .004f) return ASK_NONE; held.v = v; return ASK_BRIGHT; }
     if (far > STY_ASK_STILL) { held.bulb = false; held.off = !base && held.y - y > .7f * far && there(); } return ASK_NONE;   /* pushed up again, like a finger under it: it goes */
 }
 ask_event ask_up(show_light *l, float x, float y, bool lost) {
-    if (!held.on) return ASK_NONE; held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u);
+    if (!held.on || !ask_mine(l)) return ASK_NONE; held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u);
     if (held.slide) { if (!lost && !held.moved && ms < 500) held.v = arc_v(held.x, held.y - ask_off() - ARC_Y); return ASK_BRIGHT; }
     if (held.off && !lost) { l->offer = false; l->left = 0; return ASK_NONE; } if (lost || !held.bulb) return ASK_NONE; light_keep(l, !l->kept); l->offer = true; return ASK_BULB;
 }
 bool ask_step(show_light *l, float dt, float bright) {
+    if (!ask_mine(l)) return false;
     const float was[] = { lamp.k, all.k, wheel.k, at, size, is.t < .3f, is.lit, held.on && held.slide };
     if (held.on) light_stay(l);
     if (l->kept != is.to) { is.to = l->kept; is.t = 0; } is.t += dt; if (is.t >= .09f) is.lit = is.to;

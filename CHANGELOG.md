@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.530 (2026-12-29)
+
+A fix for the big Jonemo: Settings and the sheet with the lights no longer stay on the screen together.
+
+- **The lights can't be in two places.** Settings has the lights at its foot, and a touch brings the same ones up over the screensaver. When the screensaver came over Settings, both moved them at once: the sheet stayed half way down over Settings and would not close until a restart. The lights now belong to one at a time. The screensaver takes them when it starts and gives them back when it ends, and they are at the foot of Settings again, with what was changed meanwhile. A pull from the top over the screensaver now only wakes him where the page under it is Settings; over any other page it brings the lights as before. main/ask.c, main/quick.c.
+- **The brightness holds at 50%.** It goes in steps of 5% as before, and the middle one keeps the finger for longer than the others, so it is easy to find. shared/settings.js brightness catch.
+
 ## v1.1.529 (2026-12-29)
 
 What comes from above comes on every page, the lights have a new face, and every carousel has the same shading.

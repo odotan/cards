@@ -5,7 +5,8 @@
    down (lies). Over his show there is also a line at the bottom that says how to wake him; nothing of it lies on him: he goes on a little smaller in the middle while it is up. Places are pixels of the 360 glass from its
    middle, bright goes from 0 to 1. shared/styles.js show.ask */
 typedef enum { ASK_NONE, ASK_END, ASK_BULB, ASK_BRIGHT } ask_event;   /* it is over; the lights stay on now, or no longer (light.kept); the brightness is ask_bright() */
-void ask_open(const show_light *l, bool lies);              /* lies: on Settings, where they stay */
+void ask_open(const show_light *l, bool lies);              /* lies: on Settings, where they stay. There is one set of lights: whoever opened it last has it, and to any other l nothing here answers until that one closes it */
+void ask_close(const show_light *l); bool ask_mine(const show_light *l), ask_free(void);
 ask_event ask_down(show_light *l, float x, float y, float bright); ask_event ask_move(show_light *l, float x, float y); ask_event ask_up(show_light *l, float x, float y, bool lost);
 float ask_bright(void); bool ask_held(void), ask_slid(void);                /* what the finger has it at; whether a finger is there, and on the brightness */
 bool ask_step(show_light *l, float dt, float bright);       /* true: it looks different now */

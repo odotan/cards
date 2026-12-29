@@ -43,7 +43,6 @@ int setting_mic(void) { return mic; }
 void setting_save_screen(int v) { screen = (uint8_t)v; put("screen", screen); }
 void setting_save_mic(int v) { mic = (uint8_t)v; put("mic", mic); }
 int setting_brightness(void) { return bright ? bright : SET_DEF_BRIGHTNESS; }   /* 50% to start, from shared/settings.js; a factory reset goes back to it */
-int bright_near(int v) { v = (v + SET_STEP_BRIGHTNESS / 2) / SET_STEP_BRIGHTNESS * SET_STEP_BRIGHTNESS; return v < SET_LO_BRIGHTNESS ? SET_LO_BRIGHTNESS : v > 100 ? 100 : v; }
 void setting_save_brightness(int v) {
     v = bright_near(v); if (v == setting_brightness()) return;
     bright = (uint8_t)v;

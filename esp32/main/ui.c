@@ -6925,6 +6925,7 @@ static void quick_says(char *b, size_t n, const show_light *l) { if (l) strlcpy(
 static void quick_turned(void *ctx, int i, bool done) { lights_dim(i, quick_off0, done); }
 static lv_obj_t *quick_wheel(lv_obj_t *s, int y, lv_color_t ink) { return carousel_make(s, LCD_R + (int)STY_ASK_WHEEL_X, y, &(carousel){ .n = SECS_N, .loop = true, .seam = true, .item = sv_item, .turned = quick_turned, .px = (int)STY_ASK_WHEEL_PX, .ink = ink }, secs_at(set_dim_s)); }
 static bool quick_unit(void) { return set_dim_s > 0; }
+static int quick_turn(void) { return secs_at(set_dim_s); }
 static void quick_ground(lv_event_t *e, int dx, int dy, float shade) {   /* the sheet itself, as Settings' own page is: with its shading where there is the memory for a picture of it (quick_page), else its one colour */
     int stride; lv_area_t c; uint16_t *const px = layer_at(e, &stride, &c); c.x1 = LV_MAX(c.x1, 0); c.x2 = LV_MIN(c.x2, FILM_W - 1); const uint32_t bg = scr_bg, ink = scr_ink; scr_bg = scr_ink = 0;   /* its own two colours, whatever page is under it */
     film_sheet q = flat_of(sheen_of(LIGHT, 0), sheen_of(LIGHT, FILM_W - 1), false, NAVY, 0); q.dy = dy; q.shade = shade; if (!way_plain()) q.px = fm.shot[1].px; const int a = LV_MAX(c.x1 - dx, 0), b = LV_MIN(c.x2 - dx, FILM_W - 1); film_sheet_rows(&q, px + a + dx - c.x1, stride, a, c.y1, b, c.y2); scr_bg = bg; scr_ink = ink; if (!flat) sheen_tile();
@@ -6938,7 +6939,7 @@ static void quick_page(void) { if (!way_plain() && shot_open(&fm.shot[1], NULL))
 static void quick_into(lv_event_t *e, const him_pic *p) { him_into(e, p, LV_OPA_COVER); }
 enum { HANGS_HOME, HANGS_OVER, HANGS_LIES };               /* on Home; over another page; on Settings, as its foot */
 static void quick_here(lv_obj_t *s, int how) {
-    static const quick_api api = { quick_rests, quick_opens, quick_does, quick_says, quick_wheel, quick_into, lights_bright, quick_unit, quick_page, quick_ground, high_all };
+    static const quick_api api = { quick_rests, quick_opens, quick_does, quick_says, quick_wheel, quick_into, lights_bright, quick_unit, quick_turn, quick_page, quick_ground, high_all };
     if (how == HANGS_LIES) quick_make(s, LIGHT, NAVY, &api, true, false);
     else { const uint32_t bg = scr_bg, ink = scr_ink; scr_bg = scr_ink = 0; quick_make(s, NAVY, LIGHT, &api, false, how == HANGS_OVER); scr_bg = bg; scr_ink = ink; }
     if (arc.o && arc.scr == s) lv_obj_move_foreground(arc.o);
@@ -7432,7 +7433,7 @@ static void show_turned(void *ctx, int i, bool done) {
 }
 static void show_shut(void) {                               /* it is over, and LVGL has its screen back */
     if (!sw.on) return;
-    dome_page(lv_color_to_u32(NAVY) & 0xFFFFFF); sw.on = false; if (sw.clock) { lv_timer_delete(sw.clock); sw.clock = NULL; } sw.wheel = NULL; if (sw.net) { lv_obj_delete(sw.net); sw.net = NULL; }
+    dome_page(lv_color_to_u32(NAVY) & 0xFFFFFF); sw.on = false; ask_close(&sw.light); quick_again(); if (sw.clock) { lv_timer_delete(sw.clock); sw.clock = NULL; } sw.wheel = NULL; if (sw.net) { lv_obj_delete(sw.net); sw.net = NULL; }
     lv_display_enable_invalidation(NULL, true); lv_obj_invalidate(lv_screen_active()); lv_obj_invalidate(lv_layer_top()); lv_obj_invalidate(lv_layer_sys());
     sw.pulls = sw.lies = false; for (int i = 0; i < 4; i++) { heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; }
     heap_caps_free(sw.foot); sw.foot = NULL; him_free(sw.pic); sw.pic = NULL; him_new_p = him_new_c = true; if (sleep_stage < 2) lv_display_trigger_activity(NULL);
@@ -7461,7 +7462,7 @@ static void show_does(ask_event what, bool done) {          /* the rules of a to
     if (what == ASK_END) { show_leave(); return; } if (what == ASK_BULB) { show_nod(); lights_keep(sw.light.kept); }
     if (what == ASK_BRIGHT) lights_slide(done);
 }
-/* A pull down from above wakes him, and what hangs there comes on down under the finger: the lights. Behind them the screen he came over is back. They are that page's own from then on, with Settings above them; where a page has none they go up again by themselves */
+/* A pull down from above wakes him, and what hangs there comes on down under the finger: the lights. Behind them the screen he came over is back. They are that page's own from then on, with Settings above them; where a page has none, or has them at its foot as Settings does, it only wakes him */
 static void show_hands(lv_indev_t *in) { const float e = ask_edge(); show_eyes_back(); show_shut(); high_taken(in, e); }   /* in: the finger that still has them */
 static void show_pull(lv_point_t p) {
     const float e = high_edge(p); if (e < 0) return; light_stay(&sw.light); if (e > ASK_EDGE + 1 && sheet_here() && sheet_goes()) { show_hands(lv_indev_active()); return; } ask_hang(high_gives(e));
@@ -7476,7 +7477,7 @@ static void show_touched(lv_event_t *e) {
     if (c == LV_EVENT_PRESSED) { sw.high = y < STY_SHEET_FROM * LCD_R; pull.p0 = p; pull.t0 = lv_tick_get(); show_does(ask_down(&sw.light, x, y, lights_bright()), false); return; }
     if (c == LV_EVENT_PRESSING) {
         const float dx = p.x - pull.p0.x, dy = p.y - pull.p0.y, L = hypotf(dx, dy); if (sw.pulls) { show_pull(p); return; }
-        if (sw.high && L > STY_ASK_STILL) { sw.high = false; if (dy > STY_SHEET_SLANT * L && !ask_slid()) { ask_up(&sw.light, x, y, true); high_from(p); ask_hang(ask_edge()); sw.pulls = sw.lies = true; sw.light.offer = true; sw.light.quiet = false; if (!sw.out) show_back(); return; } }
+        if (sw.high && L > STY_ASK_STILL) { sw.high = false; if (dy > STY_SHEET_SLANT * L && !ask_slid()) { ask_up(&sw.light, x, y, true); if (!sheet_here()) { show_over(); return; } high_from(p); ask_hang(ask_edge()); sw.pulls = sw.lies = true; sw.light.offer = true; sw.light.quiet = false; if (!sw.out) show_back(); return; } }
         show_does(ask_move(&sw.light, x, y), false); return;
     }
     if (sw.pulls) show_let(p, lost); else show_does(ask_up(&sw.light, x, y, lost), true);
@@ -7503,7 +7504,7 @@ static void show_tick(lv_timer_t *t) {
 }
 static void show_start(int how, bool slept) {               /* slept: he really has, so waking up takes him longer */
     lv_obj_t *const s = lv_screen_active(); if (!show_can(how == SHOW_WAKE || how >= 0)) return;
-    guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.still = sw.waking; sw.out = 0;
+    quick_away(); guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.still = sw.waking; sw.out = 0;
     sw.own = him_on(s) && !him_light; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page(); sw.sheet = lv_color_hex(PAL(0, 0)); sw.on_it = lv_color_hex(PAL(0, 1)); if ((sw.foot = heap_caps_malloc(2 * FILM_W * FOOT, MALLOC_CAP_SPIRAM))) sheet_foot(sw.foot - (FILM_W - FOOT) * FILM_W, FILM_W - FOOT);
     light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? set_off_s : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; sw.pulls = sw.lies = sw.high = false; ask_open(&sw.light, false); sw.off0 = set_off_s; show_says(); { const char *const say[4] = { NULL, MENU_SHOW_ON, NULL, MENU_SHOW_UNIT }; for (int i = 1; i < 4; i++) if (say[i]) film_mask(&sw.tip[i], say[i], (int)strlen(say[i]), &lv_font_montserrat_14); sw.part = -1; }

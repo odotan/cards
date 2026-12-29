@@ -3,7 +3,7 @@
 // default here changes both. Keys match the puck's saved settings.
 /* SHARED-SETTINGS-JSON */
 window.SHARED_SETTINGS = {
-  "brightness": { "default": 50, "from": 5, "to": 100, "step": 5, "note": "per cent, 5 to 100; The default brightness should be 50%. Only on Jonemo: in the web app the phone has its own", "screen": "Settings > Brightness" },
+  "brightness": { "default": 50, "from": 5, "to": 100, "step": 5, "catch": [50, 4], "note": "per cent, 5 to 100; catch: it holds a finger at that one for so much more on both sides, so the middle is easy to find; The default brightness should be 50%. Only on Jonemo: in the web app the phone has its own", "screen": "Settings > Brightness" },
   "kept": { "default": 0, "values": [0, 1], "screen": "the bulb, over his show and at the top of Home", "note": "1: the lights stay on, and nothing dims, until the bulb is pressed again. Only on Jonemo" },
   "caps": { "default": 0, "values": [0, 1], "screen": "Extras > Advanced > Capitals" },
   "flat": { "default": 0, "values": [0, 1], "screen": "Settings > Flat look", "note": "Give the flat option under settings. 1: screens, marbles and the bottom arc are one plain palette colour each, with no sheen, shading or shadow" },

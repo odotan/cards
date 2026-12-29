@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include "settings_defaults.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -13,7 +14,11 @@ void setting_save_screen(int v);
 void setting_save_mic(int v);
 int  setting_brightness(void);   /* screen light, 5..100 percent; kept across restarts and setup */
 void setting_save_brightness(int v);
-int  bright_near(int v);          /* the step it stands on: 5, 10 ... 100, wherever its slider is */
+static inline bool bright_caught(int v) { const float at[2] = SET_BRIGHTNESS_CATCH; return v >= at[0] - at[1] && v <= at[0] + at[1]; }   /* the middle holds a finger for longer than the other steps: shared/settings.js brightness.catch */
+static inline int bright_near(int v) {   /* the step it stands on: 5, 10 ... 100, wherever its slider is */
+    if (bright_caught(v)) { const float at[2] = SET_BRIGHTNESS_CATCH; return (int)at[0]; }
+    v = (v + SET_STEP_BRIGHTNESS / 2) / SET_STEP_BRIGHTNESS * SET_STEP_BRIGHTNESS; return v < SET_LO_BRIGHTNESS ? SET_LO_BRIGHTNESS : v > 100 ? 100 : v;
+}
 int  setting_int(const char *key, int def);   /* "angle" (0..355), "dim_on", "dim_s", "off_on", "off_s" */
 void setting_save_int(const char *key, int v);
 void setting_erase(const char *key);
