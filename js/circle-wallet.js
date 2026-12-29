@@ -214,8 +214,8 @@ window.CIRCLE_WALLET = function (api) {
       play: TEXT.wallet.got_lock_hold_jonemo_near, check: TEXT.wallet.jonemo_now_shows_eight_letters })[this.step]); },
   };
   function paintSeedOut(x, cx, cy, R) {
-    let y = lines(x, seedOut.what(), cx, cy - .6 * R, Math.min(2 * cx - 48, R * 1.3), 14, api.soft(), '500'); const now = seedOut.pl && seedOut.pl.on() && seedOut.bar;
-    y = lines(x, seedOut.says(), cx, y + 12 * k(), Math.min(2 * cx - 48, R * 1.4), 15, api.theme().ink, '500'); if (now) { api.says(y + api.meterHigh() / 2 + 6 * k() - cy, now.text, 'work', now.part); return; }
+    let y = lines(x, seedOut.what(), cx, Math.max(cy - .6 * R, api.headEnd() + ST.texts.say_px * .7 * k()), Math.min(2 * cx - 48, R * 1.3), ST.texts.say_px, api.soft(), '500'); const now = seedOut.pl && seedOut.pl.on() && seedOut.bar;
+    y = lines(x, seedOut.says(), cx, y + 12 * k(), Math.min(2 * cx - 48, R * 1.4), ST.texts.say_px, api.theme().ink, '500'); if (now) { api.says(y + api.meterHigh() / 2 + 6 * k() - cy, now.text, 'work', now.part); return; }
     if (seedOut.step === 'check' && !seedOut.status) { x.font = '600 ' + 30 * k() + 'px Inter, -apple-system, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.theme().ink; x.fillText(seedOut.mark(), cx, y + 26 * k()); }
   }
   async function sendSigned() {
@@ -231,7 +231,7 @@ window.CIRCLE_WALLET = function (api) {
   function paintPayQr(x, cx, cy, R) {                      // a longer payment is several codes in turn, as many a second as before
     if (!form.made) return; const l = form.parts || (form.parts = UI().pay.parts(form.made)), i = Math.floor(performance.now() / 280) % l.length, box = 1.2 * R;
     qr(x, l[i], cx - box / 2, cy - .6 * R, box, api.theme().ink, 'L');
-    if (l.length > 1) lines(x, LANG(TEXT.common.part_n_all, { n: i + 1, all: l.length }), cx, cy + .66 * R, R, 14, api.soft());
+    if (l.length > 1) lines(x, LANG(TEXT.common.part_n_all, { n: i + 1, all: l.length }), cx, cy + .66 * R, R, ST.texts.say_px, api.soft());
   }
   // The picker, as the camera's lens picker (shared/styles.js picker): plain words, the one on in a grey round shape.
   const SPEED = { slow: TEXT.wallet.slow, normal: TEXT.wallet.normal, fast: TEXT.wallet.fast };
@@ -239,17 +239,17 @@ window.CIRCLE_WALLET = function (api) {
   function paintSend(x, cx, cy, R) {
     const ink = api.theme().ink, soft = api.soft(); x.textAlign = 'center'; x.textBaseline = 'middle';
     if (form.busy && api.says(.15 * R, form.note, 'work')) return;   // in the fee's place: it can't be changed now
-    x.font = font('500', 13); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + .09 * R);
+    if (form.note) { lines(x, form.note, cx, cy + .1 * R, R * 1.4, ST.texts.note_px[0], ink); return; }   // in the fee's place too, until a tap on it or a letter typed takes it away
+    x.font = font('500', ST.texts.note_px[1]); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + .07 * R);
     for (const q of pickerAt()) { const on = form.speed === q.s; if (on) { x.fillStyle = PK.on.background; x.beginPath(); x.roundRect(q.x - q.w / 2 + 3, q.y - q.h / 2, q.w - 6, q.h, q.h / 2); x.fill(); }
-      x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 15 : 14); { const t = tr(SPEED[q.s]), wide = x.measureText(t).width; if (LANG.now !== 'en' && wide > q.w - 12) x.font = font(on ? '600' : '500', 14 * (q.w - 12) / wide); x.fillText(t, q.x, q.y); } }
-    if (form.note) lines(x, form.note, cx, cy + .34 * R, R * 1.4, 14, ink);
+      x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 17 : 16); { const t = tr(SPEED[q.s]), wide = x.measureText(t).width; if (LANG.now !== 'en' && wide > q.w - 12) x.font = font(on ? '600' : '500', 16 * (q.w - 12) / wide); x.fillText(t, q.x, q.y); } }
   }
   function lines(x, text, cx, y, w, px, colour, wt) { x.font = font(wt || '500', px); x.fillStyle = colour; x.textAlign = 'center'; const L = api.rows(text, y, px * 1.3 * k(), px, w); L.forEach((l, i) => x.fillText(l, cx, y + i * px * 1.3 * k())); return y + L.length * px * 1.3 * k(); }
   const TO_PX = 20;                                        // an address's letters where a payment is checked: bigger than all else there, since it is what to compare
   function payRows(x, list, cx, y, R) {                     // what a payment does, a name over each part; the next free height
     const ink = api.theme().ink, soft = api.soft(); x.textBaseline = 'middle';
     for (const [name, v, mono] of list) {
-      x.textAlign = 'center'; x.font = font('500', 12.5); x.fillStyle = soft; x.fillText(tr(name), cx, y); y += 17 * k();
+      x.textAlign = 'center'; x.font = font('500', ST.texts.note_px[0]); x.fillStyle = soft; x.fillText(tr(name), cx, y); y += 20 * k();
       if (mono) { const q = AA.fit(v, AD.rows, TO_PX * k(), AD.room * 195 * k()), h = AA.line(q.px); AA.draw(x, q, cx, y + 2 * k(), h, ink); y += h * q.text.length + 9 * k(); }
       else { x.font = font('600', 16); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(v, cx, y); y += 26 * k(); }
     }
@@ -257,9 +257,9 @@ window.CIRCLE_WALLET = function (api) {
   }
   function paintCheck(x, cx, cy, R, drop) {
     const p = form.made, ink = api.theme().ink, soft = api.soft(); if (!p) return; let y = payRows(x, p.rows, cx, cy - .66 * R + drop, R);
-    y += 2 * k(); for (const w of p.warnings) y = lines(x, tr(w), cx, y, R * 1.5, 13, ink) + 4 * k();
+    y += 2 * k(); for (const w of p.warnings) y = lines(x, tr(w), cx, y, R * 1.5, ST.texts.note_px[0], ink) + 4 * k();
     if (form.busy && api.says(y + 16 * k() - cy, form.note, 'work')) return;
-    lines(x, form.note || LANG(TEXT.wallet.once_sent_cant_taken_back), cx, y, R * 1.45, 13.5, form.note ? ink : soft, form.note ? '600' : '500');
+    lines(x, form.note || LANG(TEXT.wallet.once_sent_cant_taken_back), cx, y, R * 1.45, ST.texts.note_px[0], form.note ? ink : soft, form.note ? '600' : '500');
   }
 
   /* ---------- the private key and the watch key ---------- */
@@ -267,7 +267,7 @@ window.CIRCLE_WALLET = function (api) {
   function paintKey(x, cx, cy, R) {
     const ink = api.theme().ink, soft = api.soft(); if (!secret) return; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = font('600', 15); x.fillStyle = ink; x.fillText(LANG(TEXT.wallet.coin_n_private_key_kind, { coin: coinOf(now.coin).name, n: now.i + 1, kind: secret.kind }), cx, cy - .72 * R);
-    x.font = font('500', 13); x.fillStyle = soft; x.fillText(secret.path, cx, cy - .62 * R);
+    x.font = font('500', ST.texts.note_px[0]); x.fillStyle = soft; x.fillText(secret.path, cx, cy - .62 * R);
     const box = .92 * R; qr(x, secret.text, cx - box / 2, cy - .56 * R, box, ink, 'L');
     rows(x, secret.text, secret.text.length > 66 ? 4 : 3, cx, cy + .38 * R, .28 * R, R * 1.35, .085 * R, ink);
     if (performance.now() > hideAt) { hideAt = Infinity; closeKey(); }
@@ -316,12 +316,12 @@ window.CIRCLE_WALLET = function (api) {
     send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: unit }), sub: LANG(TEXT.wallet.from_n, { n: form.from.i + 1 }) + '  ' + short(addr(form.from), 7) + (UI().balances.seen(addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(addr(form.from))) : ''), paint: paintSend,
       fields: [{ id: 'to', y: -.5, h: .3, w: 1.42, rows: 2, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => { form.to = v.replace(/\s+/g, ''); form.note = ''; } },
         { id: 'amount', y: -.14, h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
-      grab: (wx, wy) => { const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
+      grab: (wx, wy) => { if (form.note && !form.busy) { const { cy, R } = api.circle(); return wy > cy && wy < cy + .45 * R ? { move() {}, up(a, b, lost) { if (!lost) { form.note = ''; api.redraw(); } } } : null; } const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
       balls: [{ label: TEXT.wallet.check_it, r: 50, c: 0, act: check }, { label: TEXT.wallet.scan_address, r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); form.to = p.address; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
         api.act(TEXT.wallet.all_of_it, null, ST.sign_at.send, () => { form.max = !form.max; api.redraw(true); }, { on: () => form.max })] }; },
     sendcheck: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.check_before_send), mood: 'care', paint: paintCheck, balls: [{ label: TEXT.wallet.send_it, r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = label => api.act(label, 'play', ST.sign_at.play, () => puck.player().play()), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = why(e); } }) }),
-        asQr = { label: TEXT.wallet.as_qr_code, note: TEXT.wallet.for_a_phone, r: 42, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
+        asQr = { label: TEXT.wallet.as_qr_code, note: TEXT.wallet.for_a_phone, r: 53, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
         lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error(TEXT.wallet.qr_isnt_jonemos_lock); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
       return { zoom: 1.7, title: LANG(st === 'send' ? TEXT.wallet.ready_to_send : TEXT.wallet.sign_jonemo), paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
         balls: st === 'lock' ? [scan(TEXT.wallet.scan_its_lock, 58, 0, lock), play(TEXT.wallet.play_without_it), asQr] : st === 'play' ? [play(PLAY), asQr]

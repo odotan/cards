@@ -7,7 +7,7 @@
 #define CIRCLES 18
 #define GLASS 180
 #define EDGE 173.7f                                          /* the words stay inside this, from the middle */
-static const lv_font_t *const FONT[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14 };
+static const lv_font_t *const FONT[] = { &lv_font_montserrat_22, &lv_font_montserrat_20, &lv_font_montserrat_18 };
 static struct { lv_obj_t *scr, *word[WORDS_MAX], *mouth; int line, shown; float ink; lv_color_t on, page; guide_circle c[CIRCLES]; int n; const lv_font_t *font; int dy, dx, gap; float a, m; bool other, stays; guide_lips lips; float eye[3]; } w = { .line = -1 };
 
 static const float *zone(bool face) { static const float Z[2][2][3] = { { { GD_HAND_WORDS }, { GD_HAND_FACE } }, { { GD_HAND_HOME_WORDS }, { GD_HAND_HOME_FACE } } }; return Z[w.stays][face]; }   /* where his hand keeps clear of his words, and of him */

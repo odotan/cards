@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.543 (2026-12-29)
+
+Bigger letters on every page, on the puck and in the web app. Update now skips the countdown, and what is new after an update stands as a list.
+
+- **Nothing to read is smaller than 18 px on the puck**, and 16 px is the least in a circle, under a sign and beside a code. 12 and 14 px are gone. The web app's small writing has the same share of its round screen: shared/styles.js texts.
+- **Where that needed room, the page changed**: shorter sentences for the PIN, the private key, wiping and signing; About has memory and storage on one line each; a story and Phrase or seed? are cut into what fits, the story scrolls; a logo alone has a smaller circle on Colors; a circle at the edge comes further in when its name needs it (main/ui.c map_edges).
+- **Update now**: a sign on the countdown after a download, one tap. Swipe up still cancels, and what an update would lose is still asked about first. main/ui.c nv_now.
+- **What is new is a list**, with a dot before each point. main/ui.c news_page.
+- **Fixed in the web app, on Send**: what went wrong was written over the fee and the circles. It stands in the fee's place now, until a tap or a letter. All of it stands beside the amount.
+- **About with the frame rate on** shows that instead of memory and storage. There was no room for both.
+- **The install counter lists the last ten installs**, each with its version, puck, way and time in UTC, and GitHub sends it to its server by itself: .github/workflows/send-counter.yml, once its two secrets are there. install-counter/README.md.
+
 ## v1.1.542 (2026-12-29)
 
 Updates and Wi-Fi: turning them on leads to it, the setup asks about it, and after an update Jonemo says what is new. On the keyboard the likelier keys are easier to hit.

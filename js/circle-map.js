@@ -88,11 +88,12 @@
     return best;
   }
   // a name inside a circle of this size: the biggest letters, with a second, smaller line under it for what it is set to. least: how big the circle has to be for it
+  const noteOf = px => { const [big, small] = window.SHARED_STYLES.texts.note_px; return px > 15 ? big : small; };
   function inside(name, note, steps, em, wide) {
     const at = (px, npx, r) => { let best = null; for (const rows of breaks(name)) { const N = note ? note.rows(npx) : [], h = (LINE * (rows.length - 1) + HIGH) * px * em, H = h + (N.length ? N.length * npx * em * 1.25 : 0);
       const all = [...rows.map((t, i) => [wide(t, px), -H / 2 + (i * LINE + HIGH / 2) * px * em, px * HIGH]), ...N.map((t, i) => [note.wide(t, npx), -H / 2 + h + (i + .6) * npx * em * 1.25, npx * HIGH])], far = holds(Math.max(...all.map(([w, y, k]) => corner(0, y, w, k * em))));
       if (!best || far < best.r) best = { r: far, px, rows, notes: N, y: all.map(q => q[1]) }; if (r && best.r <= r) break; } return best; };   // as few lines as fit
-    return { least: at(steps[steps.length - 1], 11).r, fit: r => { let q; for (const px of steps) { q = at(px, px > 14 ? 12 : 11, r); if (q.r <= r) break; } return q; } };
+    return { least: at(steps[steps.length - 1], noteOf(0)).r, fit: r => { let q; for (const px of steps) { q = at(px, noteOf(px), r); if (q.r <= r) break; } return q; } };
   }
   const SPOTS = []; for (let i = -14; i <= 14; i++) for (let j = -20; j <= 20; j++) SPOTS.push([i * .04, j * .04 - .02]); SPOTS.sort((a, b) => Math.hypot(a[0] * 1.6, a[1]) - Math.hypot(b[0] * 1.6, b[1]));
   // room for a block w wide and h high: the spot nearest the middle that is clear of every circle, or nothing
@@ -120,5 +121,5 @@
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, above, line, settle, within, inside, room, lay, shade, holds, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, above, line, settle, within, inside, noteOf, room, lay, shade, holds, LINE, HIGH, soft, lerp };
 })();

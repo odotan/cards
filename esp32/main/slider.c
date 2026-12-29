@@ -34,7 +34,7 @@ static void touch(lv_event_t *e) {
     w->s.set(w->s.ctx, v, true); says(w); go(o, w);
 }
 void slider_again(lv_obj_t *o) { own *w = lv_obj_get_user_data(o); if (w->held) return; says(w); go(o, w); }
-static lv_obj_t *word(lv_obj_t *parent, const char *t, lv_color_t ink, int x, int y) { lv_obj_t *l = lv_label_create(parent); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_width(l, 90); lv_obj_set_pos(l, x - 45, y - lv_font_get_line_height(&lv_font_montserrat_14) / 2); return l; }
+static lv_obj_t *word(lv_obj_t *parent, const char *t, lv_color_t ink, int x, int y) { lv_obj_t *l = lv_label_create(parent); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_width(l, 90); lv_obj_set_pos(l, x - 45, y - lv_font_get_line_height(&lv_font_montserrat_16) / 2); return l; }
 lv_obj_t *slider_make(lv_obj_t *parent, int x, int y, int len, const slider *s) {
     own *w = lv_malloc_zeroed(sizeof *w); if (!w) return NULL; w->s = *s; w->len = len; w->shown = clamp(s->get(s->ctx)); w->size = STY_SLIDER_KNOB;
     lv_obj_t *o = lv_obj_create(parent); lv_obj_remove_style_all(o); lv_obj_set_user_data(o, w); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);

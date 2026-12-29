@@ -13,9 +13,10 @@ window.CIRCLE_PRACTICE = function (api) {
     return H().validateMnemonic(L.join(' '), list) ? LANG(TEXT.common.those_words_make_valid_seed) : LANG(TEXT.common.those_words_dont_make_valid);   // Jonemo's own words
   }
   function finish() { const L = words(), last = L[L.length - 1], s = last && /[a-z]$/i.test(typed) ? starts(last) : []; if (!s.length) return; typed = typed.slice(0, typed.length - last.length) + s[0] + ' '; api.redraw(); api.focus(true); }   // Enter: the first word that starts so
+  const TS = window.SHARED_STYLES.texts;
   function paint(x, cx, cy, R) {
-    const t = says(), y = cy + .08 * R; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', 15);
-    api.rows(t, y, 21 * k(), 15, Math.min(2 * cx - 56, R * 1.3)).forEach((l, i) => x.fillText(l, cx, y + i * 21 * k()));
+    const t = says(), y = cy + .08 * R; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.soft(); x.font = font('500', TS.say_px);
+    api.rows(t, y, TS.say_px * TS.row * k(), TS.say_px, Math.min(2 * cx - 56, R * 1.3)).forEach((l, i) => x.fillText(l, cx, y + i * TS.say_px * TS.row * k()));
   }
   const S = {
     practice: () => ({ zoom: 1.6, title: api.menuLabel('practice'), sub: LANG(TEXT.practice.try_word_list_any_words), focus: true, paint, leave: () => { typed = ''; },

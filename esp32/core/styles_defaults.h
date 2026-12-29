@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 400904bd13a5bdaee7109d32394985faa351dc384c3b2a74e5049a1f382ad55e */
+/* SHA-256 of shared/styles.js: a1c04ec34fd681df5ddc0eb8edab86ea655028f1157a1d6e549aafaa9dcf35ca */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -86,6 +86,7 @@
 #define STY_CURVE_DOWN_L 0.2400f
 #define STY_CURVE_STRENGTHS { 0.0000f, 0.3333f, 0.6667f, 1.0000f }
 #define STY_PALETTE_R { 35, 46 }   /* Colors: a ready palette, and the one that is on */
+#define STY_PALETTE_COIN 7
 #define STY_PDOT_Y -106   /* My colors: the palette's dots */
 #define STY_PDOT_R 5.40f
 #define STY_PDOT_ON 8.28f
@@ -94,7 +95,7 @@
 #define STY_PDOT_BIG_R 74
 #define STY_PDOT_BIG_Y -16
 #define STY_PDOT_WORDS_Y -131
-#define STY_PDOT_BUTTONS_X 32
+#define STY_PDOT_BUTTONS_X 49
 #define STY_PDOT_BUTTONS_Y 76
 #define STY_TRAY_R 0.6900f
 #define STY_TRAY_RING 0.2700f
@@ -221,8 +222,8 @@
 #define STY_CAR_SHADE_PIC 2.300f
 #define STY_CAR_DEEP 0.500f
 #define STY_CAR_UNIT_INK 0.800f
-#define STY_ROWS_WHEEL_X 0
-#define STY_ROWS_WORDS_X -52
+#define STY_ROWS_WHEEL_X 16
+#define STY_ROWS_WORDS_X -36
 #define STY_ROWS_FIRST_Y -100
 #define STY_ROWS_STEP_Y 58
 #define STY_ROWS_FIVE_Y -102
@@ -612,7 +613,7 @@
 #define STY_CLOTHES_LAYERS { { 0, 0, 1, 0, 0, 61, 0.170f }, { 0, 0, 1, 0, 61, 61, 0.170f }, { 0, 0, 1, 0, 122, 50, 0.170f }, { 3, 0, 0, -1, 172, 204, 0.170f }, { 6, 0, 1, -1, 376, 4, 0.170f }, { 6, 0, 1, -1, 380, 4, 0.170f }, { 1, 1, 1, -1, 384, 33, 0.700f }, { 1, 1, 0, -1, 417, 33, 0.375f }, { 5, 0, 1, -1, 450, 19, 0.170f }, { 4, 1, 0, -1, 469, 22, 0.210f }, { 4, 1, 0, -1, 491, 22, 0.210f }, { 1, 0, 1, -1, 513, 28, 0.170f }, { 1, 0, 1, -1, 541, 28, 0.170f }, { 1, 0, 0, -1, 569, 28, 0.170f }, { 1, 0, 0, -1, 597, 28, 0.170f }, { 1, 0, 0, -1, 625, 20, 0.170f }, { 1, 0, 0, -1, 645, 20, 0.170f }, { 2, 0, 0, -1, 665, 27, 0.170f }, { 2, 1, 0, -1, 692, 27, 0.250f }, { 2, 0, 0, -1, 719, 14, 0.170f }, { 2, 0, 1, -1, 733, 32, 0.170f }, { 2, 0, 0, -1, 765, 32, 0.170f }, { 2, 0, 1, -1, 797, 32, 0.170f }, { 2, 0, 0, -1, 829, 24, 0.170f }, { 2, 1, 1, -1, 853, 37, 0.460f }, { 2, 0, 1, -1, 890, 36, 0.170f }, { 2, 0, 2, -1, 926, 45, 0.170f } }
 #define STY_CHECK_SHOW 5
 #define STY_CHECK_COLS 2
-#define STY_CHECK_X { -119, 11 }
+#define STY_CHECK_X { -130, 18 }
 #define STY_CHECK_Y -25
 #define STY_CHECK_ROW 28.440f
 #define STY_CHECK_TITLE_Y -145.800f   /* Settings > Face, from the middle of the glass */
@@ -622,7 +623,7 @@
 #define STY_CHECK_HIM_WIDE 66.000f
 #define STY_CHECK_SWITCH { { -0.580f, -0.440f }, { 0.580f, -0.440f } }   /* the two switches beside him, and Create avatar with its radius, in parts of the glass */
 #define STY_CHECK_CIRCLE { 0.500f, 0.570f, 0.208f }
-#define STY_CHECK_FONT (&lv_font_montserrat_14)
+#define STY_CHECK_FONT (&lv_font_montserrat_16)
 #define STY_CHECK_MS 180
 /* the PIN: parts of the glass from its middle */
 #define STY_PIN_LEAST 0.1722f
@@ -714,16 +715,16 @@
 #define STY_ASK_ARC_REACH 0.1400f
 #define STY_ASK_KNOB 0.0806f
 #define STY_ASK_KNOB_HELD 0.1000f
-#define STY_ASK_ROW_Y -56.0000f
+#define STY_ASK_ROW_Y -62.0000f
 #define STY_ASK_SAY_X -78.0000f
-#define STY_ASK_WHEEL_X 0.0000f
-#define STY_ASK_UNIT_X 54.0000f
+#define STY_ASK_WHEEL_X -4.0000f
+#define STY_ASK_UNIT_X 44.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 26.0000f
 #define STY_ASK_FAR 72.0000f
 #define STY_ASK_TWICE_MS 400.0000f
-#define STY_ASK_ROW_FONT (&lv_font_montserrat_12)
+#define STY_ASK_ROW_FONT (&lv_font_montserrat_16)
 #define STY_ASK_WAKE_FONT (&lv_font_montserrat_18)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
@@ -816,12 +817,12 @@
 #define STY_SIM_TOSS 0.8000f
 #define STY_SIM_TOSS_LEAST 0.1200f
 #define STY_SIM_PUSH 2.2000f
-#define STY_SIGN_AT_WORDS { { -0.3600f, 0.5000f }, { 0.0000f, 0.5000f } }
+#define STY_SIGN_AT_WORDS { { -0.4000f, 0.5000f }, { 0.0800f, 0.5000f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
-#define STY_SIGN_AT_PLAY { 0.0000f, 0.4000f }
+#define STY_SIGN_AT_PLAY { 0.0000f, 0.1400f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
-#define STY_SIGN_AT_SEND { 0.0000f, 0.4200f }
+#define STY_SIGN_AT_SEND { 0.6600f, -0.1300f }
 #define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
 #define STY_SIGN_AT_RECORD { { 0.0000f, 0.3600f }, { 0.5000f, 0.3600f } }
 /* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
@@ -834,12 +835,12 @@
 #define STY_SIGNS_ROW 0.3500f
 #define STY_SIGNS_ACROSS 3.0000f
 #define STY_SIGNS_X2 0.8000f
-#define STY_SIGNS_X3 0.4900f
+#define STY_SIGNS_X3 0.6000f
 #define STY_SIGNS_WIDE 0.7200f
 #define STY_SIGNS_UNDER 0.2100f
 #define STY_SIGNS_R 0.1500f
 #define STY_SIGNS_NAME_Y 0.1450f
-#define STY_SIGNS_NAME_PX 11.5000f
+#define STY_SIGNS_NAME_PX 15.5000f
 #define STY_SIGNS_PICK_R 12.5000f
 #define STY_SIGNS_STEP_PX 19.0000f
 #define STY_SIGNS_SIGN 1.3500f

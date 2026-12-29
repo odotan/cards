@@ -76,7 +76,7 @@
   function drawPick(b, r, paper, ink) {   // its name, and the choices side by side, the one on in the picker's grey circle
     const M = PK.in_marble, p = b.pick, u = b.r / (b.r0 || b.r), lum = c => { const q = hx(c); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; };
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink; caps(capsOn()); const name = nameOf(b), wide = 2 * r * Math.sqrt(1 - M.name_y ** 2) * .86; let px = 16; do x.font = font('600', px * u); while (x.measureText(name).width > wide && (px -= .5) > 9); x.fillText(name, b.x, b.y + M.name_y * r); caps(false);
-    if (pickOff(p)) { x.font = font('400', 12 * u); const a = x.globalAlpha; { const [c, q] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a * q; } wrap(tr(p.why), r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * 14 * k())); x.globalAlpha = a; return; }
+    if (pickOff(p)) { x.font = font('400', ST.texts.note_px[0] * u); const a = x.globalAlpha; { const [c, q] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a * q; } wrap(tr(p.why), r * 1.2).forEach((t, i, l) => x.fillText(t, b.x, b.y + M.why_y * r + (i - (l.length - 1) / 2) * ST.texts.note_px[0] * ST.texts.row * k())); x.globalAlpha = a; return; }
     const now = getSet(p.key), step = M.step * k() * u, y = b.y + M.y * r; x.font = font('600', M.font_px * u);
     p.names.forEach((t, i) => { const X = b.x + (i - (p.names.length - 1) / 2) * step, on = i === now; if (on) { x.beginPath(); x.arc(X, y, M.size / 2 * k() * u, 0, Math.PI * 2); x.fillStyle = PK.on.background; x.fill(); } x.fillStyle = on ? (lum(paper) > lum(ink) ? paper : ink) : ink; x.fillText(on ? pickWord(p, i) : tr(t), X, y); });
   }
@@ -196,7 +196,7 @@
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
-  const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
+  const WH = { label_px: 18, label_lh: 21, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + (i + (cur.lower || 0)) * WH.row) * k();   // lower: how many rows further down the first one stands
   const wheelX = w => W / 2 + (w.label.length ? SIDE * WE.rows.wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
@@ -394,7 +394,7 @@
   // the preset on now, by its colours, so it is marked from the first look (it was marked only after a tap)
   const samePairs = (a, b) => a.length === b.length && a.every((q, i) => q[0].toUpperCase() === b[i][0].toUpperCase() && q[1].toUpperCase() === b[i][1].toUpperCase());
   const presetOn = () => PRESETS.findIndex(p => samePairs(presetPairs(p), rawPal()));
-  const presetR = i => ST.palette_dots.pick_r[presetOn() === i ? 1 : 0];   // the one that is on is bigger
+  const presetR = i => ST.palette_dots.pick_r[presetOn() === i ? 1 : 0] - (PRESETS[i].coin ? ST.palette_dots.pick_coin : 0);   // the one that is on is bigger, and a logo alone needs less room than a name
   // Random: another one of the schemes (shared/menu.js palette.schemes), with another of its colors as the base one and the rest in another order, so that nearly every tap is new
   let lastScheme = -1;
   function anyScheme() {
@@ -414,7 +414,7 @@
   function mycRemove() { if (!cw || cw.length <= 3 || myc === 0) return; cw.splice(myc, 1); if (myc >= cw.length) myc = cw.length - 1; mycSync(); }
   // v1.1.421 (no arrows): the whole palette as dots over the big color, the one shown bigger (shared/styles.js palette_dots). Swipe sideways, or tap a dot
   const PD = ST.palette_dots, mycGap = () => Math.min(PD.gap, PD.room / cw.length), SWIPE = 24;
-  function mycDots(g, cx, cy, R) { if (!cw) return; const p = pairOf(tints[stack.length - 1]); g.fillStyle = mix(hx(p[0]), hx(p[1]), .78); g.font = font('500', 14); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mycWords(), cx, cy + PD.words_y * R); cw.map(turned).forEach((q, i) => { g.beginPath(); g.arc(cx + (i - (cw.length - 1) / 2) * mycGap() * R, cy + PD.y * R, (i === myc ? PD.on : PD.r) * R, 0, Math.PI * 2); g.fillStyle = q[0]; g.fill(); g.lineWidth = k(); g.strokeStyle = q[1]; g.stroke(); }); }
+  function mycDots(g, cx, cy, R) { if (!cw) return; const p = pairOf(tints[stack.length - 1]); g.fillStyle = mix(hx(p[0]), hx(p[1]), .78); g.font = font('500', ST.texts.say_px); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mycWords(), cx, cy + PD.words_y * R); cw.map(turned).forEach((q, i) => { g.beginPath(); g.arc(cx + (i - (cw.length - 1) / 2) * mycGap() * R, cy + PD.y * R, (i === myc ? PD.on : PD.r) * R, 0, Math.PI * 2); g.fillStyle = q[0]; g.fill(); g.lineWidth = k(); g.strokeStyle = q[1]; g.stroke(); }); }
   function mycSwipe(dx, dy) { if (Math.abs(dx) <= SWIPE * k() || Math.abs(dx) < Math.abs(dy)) return false; mycStep(dx < 0 ? 1 : -1); return true; }
   function mycGrab(a, b) {
     const R = D / 2; if (!cw || Math.hypot(a - W / 2, b - H / 2) > .78 * R) return null;
@@ -460,7 +460,7 @@
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
     saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, lower: 1, balls: [] }),
-    about: () => ({ map: true, title: menuTitle('about'), sub: 'Jonemo ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : '') + '. ' + LANG(TEXT.pages.open_source_every_library), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
+    about: () => ({ map: true, title: menuTitle('about'), sub: tr(MENU.screens.about.words.version) + ' ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : ''), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.make_story_or_type_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
     story: () => ({ ...theStory(), title: LANG(TEXT.pages.your_story), tapWord: n => CP.swap.tap(n), foot: LANG(TEXT.pages.tap_word_another_roll_up_or), balls: [
@@ -489,7 +489,7 @@
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { scanPre(); scanTo = f; },
     home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
     ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c) => topArc(cx, cy, R, low, c),
-    coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
+    coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), headEnd: () => headOf().end, free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
@@ -501,7 +501,7 @@
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405: changing a word of the story, in js/circle-story.js
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
-  const PART = {
+  const PART = { headEnd: () => headOf().end,
     story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
@@ -799,7 +799,7 @@
     sizer.style.cssText = 'height:' + (wide ? len : K) + 'px;width:' + (wide ? K : len) + 'px;border-radius:' + K / 2 + 'px;background:' + NAVY + ';box-shadow:0 0 0 2px ' + BACK_C + ';' + (wide ? 'right:calc(' + SL.edge_px + 'px + env(safe-area-inset-right,0px));top:' + (high - len) / 2 + 'px' : 'left:' + (W - len) / 2 + 'px;bottom:calc(' + SL.edge_px * 2.4 + 'px + env(safe-area-inset-bottom,0px))');
     knob.style.cssText = 'width:' + (K - 8) + 'px;height:' + (K - 8) + 'px;line-height:' + (K - 8) + 'px;background:' + BACK_C + ';color:' + NAVY + ';' + (wide ? 'left:4px;bottom:' + (u + 4) + 'px' : 'top:4px;left:' + (u + 4) + 'px'); knob.textContent = v + '%'; knob.setAttribute('aria-valuenow', v);
   }
-  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', 14); balance(LANG(TEXT.pages.shorter_side_window_opens_at), R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * 19 * k())); }
+  function paintSize(g, cx, cy, R) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = theme().ink; g.font = font('600', 46); g.fillText(getSet('view_size') + '%', cx, cy - .06 * R); g.font = font('500', ST.texts.say_px); balance(LANG(TEXT.pages.shorter_side_window_opens_at), R * 1.3).forEach((l, i) => g.fillText(l, cx, cy + .2 * R + i * sayRow())); }
 
   const TI = ST.text_input || { px: 19, weight: 600, hint_ink: .55 };
   let fields = [];
@@ -1005,7 +1005,7 @@
     const w = SPLIT.of(t); if (plain(t, px) <= max || w.length < 2) return [t]; const row = m => { const out = []; let c = ''; for (const q of w) { const n = c ? SPLIT.add(c, q) : q; if (c && plain(n, px) > m) { out.push(c); c = q; } else c = n; } out.push(c); return out; };
     const n = row(max).length; let m = max; while (m > .1 && row(m * .96).length === n) m *= .96; return row(m);
   }
-  const insideWords = b => MAP.inside(nameOf(b), b.note ? { wide: plain, rows: px => linesIn(tr(b.note), px, 92 * em()) } : null, [18, 16, 14, 13, 12], em(), boldName);
+  const insideWords = b => MAP.inside(nameOf(b), b.note ? { wide: plain, rows: px => linesIn(tr(b.note), px, 92 * em()) } : null, ST.texts.name_px, em(), boldName);
   let lay = null; const lays = new Map();   // lay: how the screen up now is laid out; lays: every one worked out so far
   const coinR = (i, n) => Math.min(CO.base, Math.sqrt(CO.share / n)) * (1 + (CO.biggest - 1) * (n > 1 ? 1 - i / (n - 1) : 1));   // as much of the circle together, however many; the first the biggest
   const asLaid = (q, i) => ({ label: q.label, raw: q.raw, name: q.name, note: q.note, edge: q.edge, above: q.above, side: q.side, coin: !!q.coin && !q.alike, pick: q.pick, own: q.own, acts: q.acts, size: q.size === undefined ? Math.min(q.r, MAX_R) : q.size });
@@ -1028,22 +1028,22 @@
     };
     const words = at => {   // the screen's name, a line under it and the palette's dots, together as near the middle and as big as there is room for
       if (!title && !foot && !dots) return { x: 0, y: 0 };
-      for (const px of title ? [28, 22, 18, 16, 14] : [0]) for (const rows of title ? MAP.breaks(title).slice(0, 4) : [[]]) for (const w of foot ? [1.28, .89, .67] : [0]) {
+      const FP = ST.texts.foot_px; for (const fp of foot ? FP : [0]) for (const px of !title ? [0] : foot && fp !== FP[FP.length - 1] ? [28, 24, 20] : [28, 24, 20, 18, 16, 14]) for (const rows of title ? MAP.breaks(title).slice(0, 4) : [[]]) for (const w of foot ? [1.28, .89, .67] : [0]) {
         let best = null; for (const d of dots ? [1, 2, 3] : [0]) {   // the dots in as many rows as bring them nearest to the middle
-          const F = foot ? linesIn(foot, 13, w) : [], n = d && Math.ceil(dots / d), th = title ? (MAP.LINE * (rows.length - 1) + MAP.HIGH) * px * e : 0, fh = F.length * 17 * e, dh = d ? (d * 24 + (d - 1) * 6) * e : 0, g1 = title && foot ? 8 * e : 0, g2 = d && (title || foot) ? 10 * e : 0, H = th + g1 + fh + g2 + dh;
-          const q = MAP.room(at, Math.max(...rows.map(t => bold(t, px)), ...F.map(t => plain(t, 13)), d ? (n * 24 + (n - 1) * 6) * e : 0), H, .05), far = q && Math.hypot(q[0] * 1.6, q[1]); if (!q || (best && far > best.far - .08)) continue;
-          best = { far, x: q[0], y: q[1], title: title && { px, rows, x: q[0], y: q[1] - H / 2 + th / 2 }, foot: F, footY: q[1] - H / 2 + th + g1 + 8.5 * e, dots: d, dotsY: q[1] + H / 2 - dh + 12 * e };
+          const F = foot ? linesIn(foot, fp, w) : [], n = d && Math.ceil(dots / d), th = title ? (MAP.LINE * (rows.length - 1) + MAP.HIGH) * px * e : 0, fh = F.length * fp * ST.texts.row * e, dh = d ? (d * 24 + (d - 1) * 6) * e : 0, g1 = title && foot ? 8 * e : 0, g2 = d && (title || foot) ? 10 * e : 0, H = th + g1 + fh + g2 + dh;
+          const q = MAP.room(at, Math.max(...rows.map(t => bold(t, px)), ...F.map(t => plain(t, fp)), d ? (n * 24 + (n - 1) * 6) * e : 0), H, .05), far = q && Math.hypot(q[0] * 1.6, q[1]); if (!q || (best && far > best.far - .08)) continue;
+          best = { far, x: q[0], y: q[1], title: title && { px, rows, x: q[0], y: q[1] - H / 2 + th / 2 }, foot: F, footY: q[1] - H / 2 + th + g1 + fp * ST.texts.row / 2 * e, footPx: fp, dots: d, dotsY: q[1] + H / 2 - dh + 12 * e };
         }
         if (best) return best;
       }
       return null;
     };
-    const short = (q, c) => MAP.within(nameOf(q), [11], e, boldName, c.x, c.y, c.r).room < -.012;   // a circle that peeks in comes further in where its name has no room beside the shaded edges, as a long one in another language
+    const short = (q, c) => MAP.within(nameOf(q), [ST.texts.name_px.at(-1)], e, boldName, c.x, c.y, c.r).room < -.012;   // a circle that peeks in comes further in where its name has no room beside the shaded edges, as a long one in another language
     const set = () => MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : words, s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, !!s.eyes);
     let out = set(); for (let n = 0; n < 6; n++) { const more = rests.map((q, i) => q.edge && !q.side && short(q, out.at[i]) ? items[i] : null).filter(Boolean); if (!more.length) break; for (const q of more) q.edge *= 1.07; out = set(); }
     if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (!q.side) return; for (let peek = ST.side.peek; ; peek += .02) { const c = out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - peek + ST.side.r), y: 0, r: ST.side.r }; if (peek > ST.side.peek + .12 || !short(q, c)) break; } });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : signs.length ? over([]) : words([]); out.key = key;
-    out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [tr(q.label)], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), [17, 15, 13, 12, 11], e, boldName, c.x, c.y, c.r); const n = q.note ? 13 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [tr(q.note)] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
+    out.words = list.map((q, i) => { if (q.above) return { px: ARC.word_px, rows: [tr(q.label)], x: 0, y: ARC.r - (1 - ARC.top) / 2 }; if (!q.edge) return null; const c = out.at[i], w = MAP.within(nameOf(q), ST.texts.name_px.slice(1), e, boldName, c.x, c.y, c.r); const n = q.note ? ST.texts.note_px[0] * 1.1 * e : 0, Y = w.y - c.y - n / 2; return { px: w.px, rows: w.rows, x: w.x - c.x, y: Y, notes: q.note ? [tr(q.note)] : [], noteY: [Y + ((w.rows.length - 1) / 2 * MAP.LINE + MAP.HIGH / 2) * w.px * e + n * .75] }; });
     if (lays.size > 60) lays.delete(lays.keys().next().value); lays.set(key, out); return out;
   }
   function layPut() {   // where each circle of the screen up now belongs: b.sx, b.sy, b.sr
@@ -1101,7 +1101,7 @@
     const q = saysOf(b), s = b.r / q.of, R = D / 2, bend = Math.abs(s - 1) > .004, a0 = x.globalAlpha; if (bend) { x.save(); x.translate(b.x, b.y); x.scale(s, s); x.translate(-b.x, -b.y); }
     setRows(q, b.x, b.y, R, ink, true); if (q.notes && q.notes.length) noteOn(q, b.x, b.y, R, ink, 1, (b.pair || b.shown || pairOf(b.ci || 0))[0]); if (bend) x.restore(); x.globalAlpha = a0;
   }
-  function noteOn(q, X, Y, R, ink, a, paper) { const a0 = x.globalAlpha, [c, much] = fine(ink, paper, STM.state_ink); x.globalAlpha = a0 * a * much; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', q.px > 14 ? 12 : 11); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
+  function noteOn(q, X, Y, R, ink, a, paper) { const a0 = x.globalAlpha, [c, much] = fine(ink, paper, STM.state_ink); x.globalAlpha = a0 * a * much; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('400', MAP.noteOf(q.px)); q.notes.forEach((t, i) => x.fillText(t, X + (q.x || 0) * R, Y + q.noteY[i] * R)); x.globalAlpha = a0; }
   // ---------- they arrive on a screen that nothing leads to, as when the app opens ----------
   function arriveStep(raw) {
     if (!arr || film || D !== Dto) return; if (!arr.waits) arr.t += raw; const R = D / 2, cx = W / 2, cy = H / 2, e = MAP.soft(arr.t / EDGE_S); let i = 0;
@@ -1266,9 +1266,9 @@
     const RS = ST.rows, R = Dto / 2, id = stack[stack.length - 1], key = [id, cur.title, cur.sub, drop.toFixed(1), Dto, W, H, k(), capsOn()].join('|'), had = heads.get(key); if (had) return had; if (heads.size > 40) heads.clear(); const a0 = x.font, cy = H / 2, was = cy - R + 44 * k() + drop, usual = cur.checks ? cy + CK.title_y * R : cur.code || cur.full ? was : Math.max(was, cy - R + RS.head_y * R + drop);   // full: a page with no room for his eyes, or a code's
      let ty = usual, px = RS.title_px[0];
     caps(capsOn()); if (cur.title) for (px of RS.title_px) { x.font = font('600', px); const w = x.measureText(lettered(cur.title)).width / 2, r = RS.edge * R; ty = Math.max(usual, cy - Math.sqrt(Math.max(0, r * r - w * w)) + highOf(px)); if (ty <= usual + 6 * k()) break; } caps(false);
-    const q = { ty, px, push: ty - was, rows: [], y: ty + 26 * k(), lh: 0, sub: RS.sub_px[0] }; if (cur.sub) for (const p of RS.sub_px) { q.sub = p; q.lh = p * 1.4 * k(); x.font = font('400', p); q.rows = rowsAt(cur.sub, q.y, q.lh, p, Math.min(W - 40, R * 1.4)); if (q.rows.length <= RS.sub_rows) break; } q.end = q.rows.length ? q.y + (q.rows.length - .4) * q.lh : ty + 12 * k(); x.font = a0; heads.set(key, q); return q;
+    const q = { ty, px, push: ty - was, rows: [], y: ty + 26 * k(), lh: 0, sub: RS.sub_px[0] }; if (cur.sub) for (const [n, p] of RS.sub_px.entries()) { q.sub = p; q.lh = p * 1.4 * k(); x.font = font('400', p); q.rows = rowsAt(cur.sub, q.y, q.lh, p, Math.min(W - 40, R * 1.4)); if (q.rows.length <= RS.sub_rows[n]) break; } q.end = q.rows.length ? q.y + (q.rows.length - .4) * q.lh : ty + 12 * k(); x.font = a0; heads.set(key, q); return q;
   }
-  const editTop = R => H / 2 - R + 126 * k() + headOf().push;   // the big field for a text
+  const editTop = R => Math.max(H / 2 - R + 126 * k() + headOf().push, headOf().end + 9 * k());   // the big field for a text
   const fieldTop = f => { const y = H / 2 + f.y * Dto / 2; return f.y < 0 ? Math.max(y, headOf().end + 9 * k()) : y; };   // a box to type in stands under the text over it
   function balance(t, max) {
     if (x.measureText(t).width <= max) return [t];
@@ -1319,6 +1319,7 @@
     if (look.nextBlink <= 0) { look.blink = 1; look.nextBlink = (LK.blink_ms[0] + Math.random() * (LK.blink_ms[1] - LK.blink_ms[0])) / 1000; }
     if (look.blink > 0) look.blink = Math.max(0, look.blink - dt * 1000 / (LID.blink_down_ms + LID.blink_up_ms));
   }
+  const sayRow = () => ST.texts.say_px * ST.texts.row * k();
   const him_k = () => cur.checks ? D / 360 : k();   // on the Face page he is as big as on the puck, for the circle's size
   const him_at = h => cur.checks ? HE.between(h, him_k(), CK.him) : HE.place(h, him_k(), stack.length === 1);   // he wears his things on the first screen and on the Face page
   function him_spot(cx, top, h) { if (cur.map && lay && lay.head) { const [X, Y, r] = lifted(lay.head.x * 180, lay.head.y * 180, lay.head.e * 180), q = D / 360; return { x: cx + X * q, y: top + D / 2 + Y * q, e: r * q }; } const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
@@ -1482,7 +1483,7 @@
     const above = !!cur.eyes || cur.map, L = cur.map && lay ? lay.head : null;
     if (L && !cur.eyes && him.wide < .98) {   // among circles: the name, the line under it and the dots, where they leave room for them
       const X = q => cx + q * R, Y = q => cy + q * R; x.globalAlpha = a * (1 - him.wide) * Math.max(0, 1 - 3 * upNow()) * (L.title && L.title.much !== undefined ? L.title.much : 1); if (L.title && !bare) setRows(L.title, cx, cy, R, INK);
-      if (L.foot) { x.fillStyle = SOFT; x.font = font('400', 13); L.foot.forEach((t, i) => x.fillText(t, X(L.x), Y(L.footY) + i * 17 * k())); }
+      if (L.foot) { x.fillStyle = SOFT; x.font = font('400', L.footPx); L.foot.forEach((t, i) => x.fillText(t, X(L.x), Y(L.footY) + i * L.footPx * ST.texts.row * k())); }
       if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); const U = X(L.x) + (i % per - (n - 1) / 2) * step, V = Y(L.dotsY) + row * step; [0, 1].forEach(h => { x.beginPath(); x.arc(U, V, d / 2, (h - 1.5) * Math.PI, (h - .5) * Math.PI); x.closePath(); x.fillStyle = q[h]; x.fill(); }); x.beginPath(); x.arc(U, V, d / 2, 0, Math.PI * 2); x.lineWidth = 1.2 * k(); x.strokeStyle = INK; x.stroke(); }); }   // both colors of a pair, half and half (the small circles did not show the real colors of the page)
       x.globalAlpha = a;
     }
@@ -1495,7 +1496,7 @@
     }
     if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT);
     if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); SR.mark(x, cx, y - 5 * k(), SOFT); y += 10 * k(); }
-    if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', 14); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, 19 * k(), 14, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += 19 * k(); } }
+    if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', ST.texts.say_px); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, sayRow(), ST.texts.say_px, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += sayRow(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
@@ -1511,17 +1512,17 @@
   /* The story, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
      how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines. */
   function drawLines(cx, cy, R, top, ink, soft) {
-    x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
+    x.fillStyle = soft; x.font = font('500', ST.texts.say_px); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
     const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
-      h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', 14); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * 19 * k()]); h += Math.max(0, foot.length - 1) * 19 * k() + 12 * k(); return mark; };
+      h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', ST.texts.say_px); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * sayRow()]); h += Math.max(0, foot.length - 1) * sayRow() + 12 * k(); return mark; };
     let mark, B = low; const from = SW && SW.px() || PM.px[0], fits = ok => { for (let p = from; p >= PM.px[1] - .01; p -= .5) { mark = laid(p); if (ok()) return true; } return false; };   // as big as leaves room for all of it; if not, as big as shows all its rows, with only the lines about it further down
     if (!fits(() => h <= B - T) && !fits(() => rows[rows.length - 1][1] <= B - T - ST.scroll.fade * k())) { mark = laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
     const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
     x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
     if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }
-    x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', 14); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0;
+    x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', ST.texts.say_px); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0;
   }
   // v1.1.432: the words alone, one space between them, wherever they are listed
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
@@ -1593,11 +1594,12 @@
   function label(b, r, ink) {   // a circle's name, and under it what it is set to
     if (b.pick) { drawPick(b, r, (b.pair || b.shown || pairOf(b.ci || 0))[0], ink); return; }
     if (cur.map) { sayOn(b, ink); return; }
-    if (b.peeks) { const R = D / 2, X = (b.x - W / 2) / R, Y = (b.y - H / 2) / R, key = b.label + r; if (!b.peekSays || b.peekSays.key !== key) { const w = MAP.within(nameOf(b), [15, 14, 13, 12, 11], em(), boldName, X, Y, b.r / R); b.peekSays = { ...w, key, x: w.x - X, y: w.y - Y }; } setRows(b.peekSays, b.x, b.y, R, ink, true); return; }   // one that peeks in beside a page's own things: its words are in the part of it that shows
-    const px = b.px ? b.px : b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 16 : b.r >= 47 * k() ? 14 : 13; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('600', px); caps(capsOn());
-    const L = wrap(nameOf(b), r * 1.5), lh = px * 1.2 * k(), lab = x.font; x.font = font('400', 12); const note = tr(b.note), N = !note ? [] : x.measureText(note).width > r * 1.7 ? wrap(note, r * 1.6) : [note], nh = 14 * k(), a0 = x.globalAlpha; x.font = lab;   /* a note too wide for its marble takes more lines */ const y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
+    if (b.peeks) { const R = D / 2, X = (b.x - W / 2) / R, Y = (b.y - H / 2) / R, key = b.label + r; if (!b.peekSays || b.peekSays.key !== key) { const w = MAP.within(nameOf(b), ST.texts.name_px.slice(2), em(), boldName, X, Y, b.r / R); b.peekSays = { ...w, key, x: w.x - X, y: w.y - Y }; } setRows(b.peekSays, b.x, b.y, R, ink, true); return; }   // one that peeks in beside a page's own things: its words are in the part of it that shows
+    let px = b.px ? b.px : b.r >= 95 * k() ? Math.min(64, 22 * b.r / (95 * k())) : b.r >= 85 * k() ? 22 : b.r >= 65 * k() ? 18 : b.r >= 55 * k() ? 17 : b.r >= 47 * k() ? 16 : 15; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('600', px); caps(capsOn());
+    let L = wrap(nameOf(b), r * 1.5); for (; !b.px && px > 12 && Math.max(...L.map(t => x.measureText(t).width)) > r * 1.66; L = wrap(nameOf(b), r * 1.5)) x.font = font('600', --px);   // a long word gets smaller, clear of the circle's edge
+    const lh = px * 1.2 * k(), lab = x.font; x.font = font('400', ST.texts.note_px[0]); const note = tr(b.note), N = !note ? [] : x.measureText(note).width > r * 1.7 ? wrap(note, r * 1.6) : [note], nh = ST.texts.note_px[0] * ST.texts.row * k(), a0 = x.globalAlpha; x.font = lab;   /* a note too wide for its marble takes more lines */ const y0 = b.y - lh * (L.length - 1) / 2 - (b.note ? lh * .45 + nh * (N.length - 1) / 2 : 0);
     x.fillStyle = ink; L.forEach((l, i) => x.fillText(l, b.x, y0 + i * lh)); caps(false);
-    if (b.note) { x.font = font('400', 12); const [c, much] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a0 * much; N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); x.globalAlpha = a0; }
+    if (b.note) { x.font = font('400', ST.texts.note_px[0]); const [c, much] = fine(x.fillStyle, (b.pair || b.shown || pairOf(b.ci || 0))[0], STM.state_ink); x.fillStyle = c; x.globalAlpha = a0 * much; N.forEach((t, i) => x.fillText(t, b.x, y0 + L.length * lh + 2 + i * nh)); x.globalAlpha = a0; }
   }
   function loop(t) { try { frame(t); } catch (e) { running = false; failed('drawing', e); } }
   function frame(t) {

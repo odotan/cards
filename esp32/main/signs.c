@@ -45,11 +45,11 @@ static void draw(lv_event_t *e) {
     else if (s->w.at) {
         const bool off = now_at(s) < 0; const float st = STY_PICK_STEP, r = K(STY_SIGNS_PICK_R) * p, mid = (s->w.n - 1) / 2.0f; const lv_opa_t o1 = off ? (lv_opa_t)(opa * STY_SIGNS_OFF) : opa;
         round_box(l, x + (s->seen - mid) * st * p, y, 2 * r, 2 * r, s->ink, o1);
-        for (int i = 0; i < s->w.n; i++) words(l, s->w.names[i], strlen(s->w.names[i]) > 2 ? &lv_font_montserrat_12 : &lv_font_montserrat_14, x + (i - mid) * st * p, y, (int)st + 6, fabsf(i - s->seen) < .5f ? s->paper : s->ink, o1);
+        for (int i = 0; i < s->w.n; i++) words(l, s->w.names[i], strlen(s->w.names[i]) > 2 ? &lv_font_montserrat_16 : &lv_font_montserrat_16, x + (i - mid) * st * p, y, (int)st + 6, fabsf(i - s->seen) < .5f ? s->paper : s->ink, o1);
     } else switch_draw(l, x, y, p, s->seen, s->ink, s->paper, opa);
     if (s->w.big) { words(l, s->name, &lv_font_montserrat_16, x, y + K(STY_SIGNS_BIG_Y) + (strchr(s->name, '\n') ? 9 : 0), wide, s->ink, opa); return; }
-    const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f); words(l, s->name, SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_12, x, ny, wide, fine_ink(s->ink, s->paper, 255), opa);
-    const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, s->w.says[at], &lv_font_montserrat_12, x, ny + 15, wide, fine_ink(s->ink, s->paper, 178), opa);
+    const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f); words(l, s->name, SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_16, x, ny, wide, fine_ink(s->ink, s->paper, 255), opa);
+    const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, s->w.says[at], &lv_font_montserrat_16, x, ny + 15, wide, fine_ink(s->ink, s->paper, 178), opa);
 }
 static void touch(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); sign_t *s = lv_obj_get_user_data(o); const lv_event_code_t c = lv_event_get_code(e);
@@ -60,7 +60,7 @@ static void name_it(sign_t *s, bool caps) { s->w.caps = caps; snprintf(s->name, 
 lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, lv_color_t ink, lv_color_t paper) {
     sign_t *s = lv_malloc_zeroed(sizeof *s); s->w = *what; s->ink = ink; s->paper = paper; name_it(s, what->caps); s->seen = LV_MAX(0, now_at(s));
     lv_obj_t *o = lv_obj_create(parent); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_user_data(o, s);
-    static const float tap[3] = STY_SIGNS_TAP; const float R = lv_display_get_horizontal_resolution(NULL) / 2.0f; int w = LV_MAX((int)lrintf(2 * tap[0] * R), what->n * STY_PICK_STEP + 8), h = (int)lrintf(2 * tap[1] * R) + (what->says ? 16 : 0) + (what->big || SIZE(s) > 1.2f ? 40 : 0); lv_point_t z; lv_text_get_size(&z, s->name, what->big || SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w = LV_MAX(w, z.x + 6);
+    static const float tap[3] = STY_SIGNS_TAP; const float R = lv_display_get_horizontal_resolution(NULL) / 2.0f; int w = LV_MAX((int)lrintf(2 * tap[0] * R), what->n * STY_PICK_STEP + 8), h = (int)lrintf(2 * tap[1] * R) + (what->says ? 16 : 0) + (what->big || SIZE(s) > 1.2f ? 40 : 0); lv_point_t z; lv_text_get_size(&z, s->name, what->big || SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_16, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w = LV_MAX(w, z.x + 6);
     s->x = w / 2.0f; s->y = (tap[1] - tap[2]) * R; lv_obj_set_size(o, w, h); lv_obj_set_pos(o, (int)lrintf(x - s->x), (int)lrintf(y - s->y));
     lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_DELETE }[k], NULL);
     return o;

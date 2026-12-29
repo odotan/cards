@@ -15,7 +15,7 @@ window.TEXT = {
     those_words_dont_make_valid: "Those words don’t make a valid seed: the last word is a check on the others. Nothing was saved.",
     n_words: "{n} words",
     show_private_key: "Show the private key?",
-    anyone_who_sees_key_can_take: "Anyone who sees this key can take everything at this address. Show it only where no one, and no camera, can see the screen.",
+    anyone_who_sees_key_can_take: "Whoever sees it can take all coins at this address. Be alone, no camera.",
     show_key: "Show key",
     other_coins: "Other coins",
     addresses: "Addresses",
@@ -63,7 +63,6 @@ window.TEXT = {
     words_make_wallet: "Your words make the wallet",
     colors: "Colors",
     scan: "Scan",
-    open_source_every_library: "Open source, every library pinned to its exact version with hashes",
     on_this_phone: "On this phone",
     story_or_own_words: "a story or your own words",
     make_story_or_type_own_words: "Make a story, or type your own words",
@@ -112,8 +111,8 @@ window.TEXT = {
     change_it: "Change it"
   },
   making: {
-    made_from_chips_own_noise: "Made from the chip’s own noise, for you to write on paper",
-    wheel: "A wheel of 32 numbers, 5 bits a spin: 26 spins for 12 words, 52 for 24",
+    made_from_chips_own_noise: "Made from the chip’s own noise",
+    wheel: "26 spins for 12 words,\n52 for 24",
     seed_from_text: "Seed from your text",
     making_the_seed: "Making the seed",
     slow_purpose_every_guess_at: "Slow on purpose, so every guess at your text is slow too",
@@ -121,11 +120,11 @@ window.TEXT = {
     tap_another_word: "Tap another word",
     new_story: "New story",
     written_down: "Written down",
-    tap_word_change: "Tap a word\nto change it",
+    tap_word_change: "Tap words\nto change",
     gives_12_word_seed_same_as_app: "Gives a 12-word seed, the same as the app",
     no_story: "No story",
     story_did_not_fit_try_again: "The story did not fit. Try again.",
-    try_letter_ring_word_list: "Try the letter ring and the word list. Nothing is saved.",
+    try_letter_ring_word_list: "Try the keyboard and the word list. Nothing is saved.",
     how_many_words_are_seed: "How many words are in your seed?",
     where_should_seed_made: "Where should the seed be made?",
     how_should_made_write_paper: "How should it be made? You write it on paper",
@@ -194,7 +193,7 @@ window.TEXT = {
     swipe_again: "Swipe again",
     spin_a_seed: "Spin a seed",
     swipe_round_spin: "Swipe round to spin it",
-    hold_still_stop_each_stop_adds: "Hold still to stop it. Each stop adds 5 bits, mixed with the chip’s own noise."
+    hold_still_stop_each_stop_adds: "Hold still to stop it"
   },
   practice: {
     type_word_or_start_one_nothing: "Type a word, or the start of one. Nothing is saved.",
@@ -285,7 +284,7 @@ window.TEXT = {
     sound_was_locked_another_key: "That sound was locked with another key. Scan the lock on Jonemo again, then play it."
   },
   addresses: {
-    coin_n_private_key: "{coin} #{n} private key",
+    coin_n_private_key: "{coin} #{n}, private",
     tap_other_coins_add_some: "Tap Other coins\nto add some",
     youve_added_all_coins: "You’ve added\nall the coins"
   },
@@ -489,10 +488,10 @@ window.TEXT = {
     jonemo_is_empty: "Jonemo is empty",
     seed_wiped_from_jonemo_can: "The seed is wiped from Jonemo. You can turn it off, or bring your seed again for another transaction.",
     wipe_jonemo_2: "Wipe Jonemo?",
-    wipes_seed_from_jonemos_memory: "This wipes the seed from Jonemo’s memory. Your words on paper bring it back next time.",
+    wipes_seed_from_jonemos_memory: "This wipes the seed from Jonemo. Your words on paper bring it back.",
     sent: "Sent?",
     once_app_has_sent_transaction: "Once the app has sent the transaction, wipe Jonemo, or sign another transaction first.",
-    another_transaction: "Another transaction"
+    another_transaction: "Sign another"
   },
   payment: {
     another_network: "This transaction is for another Ethereum network (chain {n}).",
@@ -677,7 +676,7 @@ window.TEXT = {
     main_loop: "main loop",
     fps: "{n} fps",
     fps_ms: "{n} fps, {all} ms",
-    kind_fps_ms_most: "{name}: {n} fps, {all} ms, slowest {most} ms",
+    kind_fps_ms_most: "{name} {n} fps, {all}-{most} ms",
     esp32_2424s012: "Esp32-2424s012",
     guition_jc3636w518: "Guition JC3636W518",
     memory_another_size: "\nIts memory is of another size",

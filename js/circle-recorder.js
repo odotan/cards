@@ -49,7 +49,7 @@ window.CIRCLE_RECORDER = function (api) {
     const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(tr(T.recording)).width;
     g.globalAlpha = a0 * (api.calm() ? 1 : .35 + .65 * (.5 + .5 * Math.cos(performance.now() / 1000 / RS.beat_s * 2 * Math.PI))); g.fillStyle = ink; g.beginPath(); g.arc(X - w / 2 - px(18) * api.k(), Y, px(8) * api.k(), 0, Math.PI * 2); g.fill(); g.globalAlpha = a0;
     digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); follow(at.string || (at.string = quiet()), E.string(), E.pieces()); }
-    { const q = at.string || quiet(); string(g, cx, cy, R, q.s, q.amp, L.w, mix(L.y, L.ask_y), mix(L.h, L.ask_h), true, 1); } if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', 14));
+    { const q = at.string || quiet(); string(g, cx, cy, R, q.s, q.amp, L.w, mix(L.y, L.ask_y), mix(L.h, L.ask_h), true, 1); } if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', window.SHARED_STYLES.texts.say_px));
   }
 
   // ---------- Recordings: a page of them is a screen of its own, so that Back from the older ones comes to the newer ones ----------
@@ -68,7 +68,7 @@ window.CIRCLE_RECORDER = function (api) {
   // ---------- one of them ----------
   function paintOne(g, cx, cy, R) {
     const r = at.open; if (!r) return; const W = RS.whole, p = E.at(), t = performance.now() < at.lineT && at.line || (r.flags & E.CUT ? T.cut : r.flags & E.FULL ? T.full : r.flags & E.LONG ? T.long : T.plays), y = cy + RS.times_y * R, w = (r.shape.length - 1) * W.step / 2 * R, f = font('400', 16), a0 = g.globalAlpha;
-    put(g, titleOf(r), cx, cy + RS.name_y * R, font('600', 20)); put(g, t, cx, cy + RS.line_y * R, font('400', 14)); string(g, cx, cy, R, Array.from(r.shape, (q, i) => (i % 2 ? 1 : -1) * q / 255), 1, (r.shape.length - 1) * W.step, W.y, W.h, false, p ? p / r.samples : 1);   // before it is played all of it is in full
+    put(g, titleOf(r), cx, cy + RS.name_y * R, font('600', 20)); put(g, t, cx, cy + RS.line_y * R, font('400', window.SHARED_STYLES.texts.say_px)); string(g, cx, cy, R, Array.from(r.shape, (q, i) => (i % 2 ? 1 : -1) * q / 255), 1, (r.shape.length - 1) * W.step, W.y, W.h, false, p ? p / r.samples : 1);   // before it is played all of it is in full
     g.font = f; g.fillStyle = api.theme().ink; g.textAlign = 'left'; g.fillText(long(p / E.RATE), cx - w, y); g.globalAlpha = a0 * .75; g.textAlign = 'right'; g.fillText(long(r.samples / E.RATE), cx + w, y); g.globalAlpha = a0;
   }
   const titleOf = r => day(r.when) + ', ' + time(r.when), word = () => E.playing() ? T.pause : T.play;
@@ -95,7 +95,7 @@ window.CIRCLE_RECORDER = function (api) {
       return { zoom: 1, title: '', full: true, paint: paintOne, grab, tick: () => { name(); if (E.playing()) api.awake(); }, leave: () => { if (E.playing()) E.pause(); },
         balls: [api.act(word(), E.playing() ? 'pause' : 'play', A0.record[0], toggle, { rf: RS.play_sign }), side(T.delete, false, () => api.look(red(r), true), { go: 'rec_sure' }), api.act(T.save_file, 'save', A0.record[1], save)] };
     },
-    rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', 14)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
+    rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', window.SHARED_STYLES.texts.say_px)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
     rec_note: () => ({ zoom: 1.35, title: tr(at.note[1]), sub: tr(at.note[2]), mood: at.note[0], balls: [] }),
   };
   return { screens: S, load: () => { E.load(); }, busy: () => E.on() || E.playing(), count: () => E.list().length, wipe: () => E.wipe(), at,

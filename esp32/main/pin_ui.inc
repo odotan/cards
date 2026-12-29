@@ -139,7 +139,7 @@ static void wait_tick(lv_timer_t *t) {
 static void wait_page(void) {
     scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); if (wp.t) lv_timer_delete(wp.t); wp.s = s; lv_obj_t *c = body_with(s, PILL_Y + 24, MOOD_CARE); const int n = pin_tries_left(); const uint32_t left = pin_wait_s(); char b[60]; lv_obj_set_style_pad_row(c, 5, 0);
     headline(c, MENU_PIN_WRONG, &lv_font_montserrat_24, 240); wait_says(b, sizeof b, wp.shown = left); wp.l = text(c, b, &lv_font_montserrat_20, 250);
-    snprintf(b, sizeof b, MENU_PIN_LEFT, n); text(c, n == 1 ? MENU_PIN_LEFT_ONE : b, &lv_font_montserrat_16, 240); if (n <= 3) text(c, MENU_PIN_LAST, &lv_font_montserrat_14, 250); if (left > 600) text(c, MENU_PIN_PLUGGED, &lv_font_montserrat_14, 250);
+    snprintf(b, sizeof b, MENU_PIN_LEFT, n); text(c, n == 1 ? MENU_PIN_LEFT_ONE : b, &lv_font_montserrat_18, 240); if (n <= 3) text(c, MENU_PIN_LAST, &lv_font_montserrat_18, 250); if (left > 600) text(c, MENU_PIN_PLUGGED, &lv_font_montserrat_18, 250);
     lv_obj_align(low_words(s, MENU_PIN_FORGOT_LONG, &lv_font_montserrat_16, pin_forgot), LV_ALIGN_TOP_MID, 0, PILL_Y + 46); asks_way(s); wp.t = lv_timer_create(wait_tick, 200, NULL); lv_obj_add_event_cb(s, wait_gone, LV_EVENT_DELETE, NULL); show(s);
 }
 static void pin_erased(void) {                              /* that was the tenth: nothing of it is left in the flash, and nothing may be left here */
@@ -155,7 +155,7 @@ static void pin_came(void) {                                /* the work beside t
     switch (job.a) {
     case PIN_YES: if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end(); return;
     case PIN_JUST_NOW: pd_again(MENU_PIN_SAME); return;
-    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_14, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
+    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
     case PIN_FAULT: note_ok(MOOD_CARE, MENU_PIN_FAULT, MENU_PIN_FAULT_SAYS, asks_again); return;
     default: wait_page(); return;
     }
@@ -231,7 +231,7 @@ static void easy_yes(lv_event_t *e) { again_page(); }
 static void easy_no(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 static void new_typed(void) {
     snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_plain(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
-    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_16, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
+    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
     round_main(s, MENU_PIN_EASY_NO, easy_no, LV_EVENT_CLICKED); add_back(s, new_leave); pin_holds(s); show(s);
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.more = MENU_PIN_MORE; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
@@ -244,7 +244,7 @@ static void off_done(void) { hd_watch_forget(); ed_watch_forget(); note_ok(MOOD_
 static bool off_empty(void) { const bool ok = pin_turn_off(pn.key); pn.on = pin_is_on(NULL); return ok && !pn.on; }   /* no wallet is kept behind it */
 static void pin_off_yes(lv_event_t *e) { pin_act(have_seed && wal[wal_at].kept ? off_does : off_empty, off_done, screen_pin); }
 static void pin_turns_off(lv_event_t *e) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_TURN_OFF, &lv_font_montserrat_20, 240); text(c, MENU_PIN_TURN_OFF_SAYS, &lv_font_montserrat_14, 236); round_main(s, MENU_PIN_TURN_OFF_BUTTON, pin_off_yes, LV_EVENT_CLICKED); add_back(s, screen_pin); show(s);
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, MENU_PIN_TURN_OFF, &lv_font_montserrat_20, 240); text(c, MENU_PIN_TURN_OFF_SAYS, &lv_font_montserrat_18, 236); round_main(s, MENU_PIN_TURN_OFF_BUTTON, pin_off_yes, LV_EVENT_CLICKED); add_back(s, screen_pin); show(s);
 }
 
 /* ---- Settings > Security > PIN code ---- */
@@ -261,7 +261,7 @@ static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts
 }
 static void screen_pin_wait(lv_event_t *e) {
     lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R - 6, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, set_dim_on && set_sleep_s > 0 ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_16, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_16, 230); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 270);
+    lv_obj_t *t = text(s, set_dim_on && set_sleep_s > 0 ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 230); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 270);
     add_back(s, screen_pin); waits.ok = side_next(s, MENU_PIN_OK, pin_wait_ok, false); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
 static bool pin_grid_on(void) { return setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; }
@@ -269,7 +269,7 @@ static void pin_grid_flip(lv_event_t *e) { setting_save_int("pin_grid", !pin_gri
 static void screen_pin(lv_event_t *e) {
     if (pn.unread) { note_ok(MOOD_CARE, MENU_PIN_UNREAD, MENU_PIN_UNREAD_SAYS, screen_set_seed); return; } if (forget_on()) { note_ok(MOOD_HUH, menu_title("pin"), MENU_PIN_NONE_KEPT, screen_set_seed); return; }
     if (!pn.on) {
-        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); page_is(s, screen_pin); text(c, menu_title("pin"), &lv_font_montserrat_24, 240); text(c, MENU_PIN_WHY, &lv_font_montserrat_16, 250); round_main(s, MENU_PIN_SET, pin_set, LV_EVENT_CLICKED); add_back(s, screen_set_seed); show(s); return;
+        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); page_is(s, screen_pin); text(c, menu_title("pin"), &lv_font_montserrat_24, 240); text(c, MENU_PIN_WHY, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_SET, pin_set, LV_EVENT_CLICKED); add_back(s, screen_set_seed); show(s); return;
     }
     static const menu_do does[] = { { "pin_wait", screen_pin_wait, 0 }, { "pin_change", pin_changes, 0 }, { "pin_off", pin_turns_off, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("pin", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_set_seed);
     lv_obj_t *s = new_screen(); page_is(s, screen_pin); marble_menu(s, menu_title("pin"), it, n, NULL); mm_note(0, MENU_PIN_WAITS[pin_wait_at()].name); show(s);

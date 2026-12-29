@@ -8,7 +8,7 @@ window.CIRCLE_HIDDEN = api => {
   const open = () => { at.note = ''; at.text = H().tabbed(H().start()); }, openOld = () => { at.note = at.text = at.phrase = ''; };
   const tr = window.WORDS.say, why = e => window.WORDS.why(e);
 
-  function say(x, t, cx, y, R, c) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('500', 14); x.fillStyle = c; for (const l of api.rows(t, y, 19 * k(), 14, Math.min(2 * cx - 48, R * 1.45))) { x.fillText(l, cx, y); y += 19 * k(); } return y; }
+  function say(x, t, cx, y, R, c) { x.textAlign = 'center'; x.textBaseline = 'middle'; const [px] = window.SHARED_STYLES.texts.note_px, h = px * window.SHARED_STYLES.texts.row * k(); y = Math.max(y, api.headEnd() + h); x.font = font('500', px); x.fillStyle = c; for (const l of api.rows(t, y, h, px, Math.min(2 * cx - 48, R * 1.45))) { x.fillText(l, cx, y); y += h; } return y; }
   async function generate() {
     if (at.busy) return; at.busy = true; at.stop = false; at.bar = null; at.note = ''; api.redraw();
     try {
@@ -49,7 +49,7 @@ window.CIRCLE_HIDDEN = api => {
     hidopen: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.the_order), sub: LANG(TEXT.hidden.numbers_from_other_paper_12_24), focus: true, paint: under, fields: [field(false)], balls: [
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, act: openIt }] }),
     passphrase: () => { const had = P().get(); return { zoom: 1.6, title: LANG(TEXT.hidden.passphrase), sub: LANG(TEXT.hidden.extra_word_or_sentence_also), focus: true,
-      paint: (x, cx, cy, R) => say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, cy + .02 * R, R, api.soft()),
+      paint: (x, cx, cy, R) => say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, Math.max(cy + .02 * R, api.headEnd() + .18 * R + 21 * k()), R, api.soft()),
       fields: [{ id: 'pass', y: -.24, h: .18, w: 1.3, hint: TEXT.hidden.passphrase, get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
       balls: [{ label: had ? TEXT.hidden.use_this_passphrase : TEXT.hidden.add_passphrase, r: 64, c: 0, act: usePass }].concat(had ? [{ label: TEXT.hidden.remove_passphrase, r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },
   };

@@ -1,0 +1,41 @@
+# Puts install-counter/worker.js on Cloudflare, as the Worker behind count.jonemo.com, each time it changes on main. Only its code: the database and the address it has there stay as they are.
+# Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and has no rights in this repository.
+# Its two secrets are in the environment "counter", which only this job names and only main may use: CLOUDFLARE_TOKEN, which can change this one Worker and nothing else, and CLOUDFLARE_ACCOUNT, the account's ID.
+name: Send the install counter to Cloudflare
+on:
+  push:
+    branches: [main]
+    paths: ['install-counter/worker.js', '.github/workflows/send-counter.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: send-counter
+jobs:
+  send:
+    if: github.repository == 'ODOTAN/cards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: counter
+    steps:
+      - name: Get main and check the code
+        run: |
+          git init -q . && git fetch -q --depth=1 https://github.com/ODOTAN/cards.git main && git checkout -q FETCH_HEAD -- install-counter/worker.js
+          cp install-counter/worker.js worker.mjs && node --check worker.mjs
+          V=$(sed -n '1s/^const VERSION = \([0-9]*\);.*/\1/p' worker.mjs) && test -n "$V" && echo "V=$V" >> "$GITHUB_ENV" && echo "Counter version $V"
+      - name: Send it
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT }}
+          API: https://api.cloudflare.com/client/v4
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then echo "::notice::Not sent: the secrets aren't there yet"; exit 0; fi
+          printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --max-time 60 -X PUT "$API/accounts/$ACCOUNT/workers/scripts/jonemo-count/content" -H @- -F 'metadata={"main_module":"worker.js"};type=application/json' -F 'worker.js=@install-counter/worker.js;filename=worker.js;type=application/javascript+module' -o answer.json
+          jq -e '.success' answer.json > /dev/null || { jq -c '.errors' answer.json; exit 1; }
+          echo "SENT=yes" >> "$GITHUB_ENV"
+      - name: See that the page says so
+        if: env.SENT == 'yes'
+        env:
+          PAGE: https://count.jonemo.com/
+        run: |
+          for i in $(seq 20); do sleep 5; curl -sS --max-time 10 "$PAGE" | grep -q "Counter version $V\." && { echo "count.jonemo.com has version $V"; exit 0; }; done
+          echo "::error::Sent, but count.jonemo.com doesn't say version $V yet"; exit 1

@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.543",
+   "board": "big",
+   "file": "jonemo-big-v1.1.543.bin",
+   "sha256": "d242d2fdd73266e98f2712607cd0770a8acb6fbf0e690220bf821a54f2c3715b",
+   "date": "2026-12-29",
+   "what": "Bigger letters on every page, Update now on the countdown, and what is new as a list"
+ },
+ {
    "version": "1.1.542",
    "board": "big",
    "file": "jonemo-big-v1.1.542.bin",

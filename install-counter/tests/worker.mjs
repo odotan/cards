@@ -14,25 +14,41 @@ r = await post(big); say('an install of the big one', [r.status, r.headers.get('
 r = await mf.dispatchFetch(AT); say('it shows at once', (await r.text()).includes('<div class="all">1</div>'), true);
 say('one more, and the small one', [await st(big), await st({ version: '1.1.479', board: 'small' })], [204, 204]);
 const day = new Date().toISOString().slice(0, 10);
-say('what is kept is this and nothing else', await all(), [{ day, ...big, n: 2 }, { day, version: '1.1.479', board: 'small', n: 1 }]);
+const latest = async () => (await db.prepare('SELECT * FROM latest ORDER BY id').all()).results, minute = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+say('what is kept is this', await all(), [{ day, ...big, n: 2 }, { day, version: '1.1.479', board: 'small', n: 1 }]);
+say('and of the last ones this, and nothing else', (await latest()).map(e => ({ ...e, at: minute.test(e.at) && Math.abs(Date.parse(e.at + 'Z') - Date.now()) < 120000 })), [[1, 'big'], [2, 'big'], [3, 'small']].map(([id, board]) => ({ id, at: true, version: '1.1.479', board, way: 'cable' })));
+say('no other table', (await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_cf%' ESCAPE '\\' ORDER BY name").all()).results.map(e => e.name), ['installs', 'latest', 'updates']);
 
 const a0 = asked; say('from another page', [await st(big, { origin: 'https://evil.example' }), await st(big, {}), await st(big, { origin: 'null' }), await st(big, { origin: 'http://jonemo.com' })], [403, 403, 403, 403]);
 for (const [what, b] of [['not JSON', 'x'], ['nothing', ''], ['a list', []], ['null', 'null'], ['a number', '5'], ['one thing more', { ...big, who: 'me' }], ['no board', { version: '1.1.479' }], ['another board', { version: '1.1.479', board: 'huge' }], ['a word that every object has', { version: '1.1.479', board: 'constructor' }], ['a version that is code', { version: '<b>1</b>', board: 'big' }], ['SQL', { version: "1.1.479'; DROP TABLE installs; --", board: 'big' }], ['a line end', { version: '1.1.479\n', board: 'big' }], ['a number for a version', { version: 1.1, board: 'big' }], ['too long', ' '.repeat(5000) + JSON.stringify(big)]]) say('refused: ' + what, await st(b), 400);
 say('and none of those asked jonemo.com for anything', asked - a0, 0);
 say('a version that never was, one that is old, one not out for the small one', [await st({ version: '9.9.9', board: 'big' }), await st({ version: '1.1.474', board: 'big' }), await st({ version: '1.1.478', board: 'small' })], [422, 422, 422]);
 say('the last version before the newest', await st({ version: '1.1.478', board: 'big' }), 204);
-web = 'down'; say('jonemo.com doesn\'t answer', await st(big), 503); web = 'ok';
+const l0 = (await latest()).length; web = 'down'; say('jonemo.com doesn\'t answer', await st(big), 503); web = 'ok';
+say('what was refused is not listed', [l0, (await latest()).length], [4, 4]);
 say('other ways in', [(await mf.dispatchFetch(AT + 'installed')).status, (await mf.dispatchFetch(AT + 'installed', { method: 'OPTIONS' })).status, (await mf.dispatchFetch(AT + 'x')).status, await st(big, undefined, '')], [405, 405, 404, 405]);
 
 /* over Wi-Fi: the words of port/device.patch, from something that names no page */
 const wifi = (b, h = {}) => st(b, h, 'updated'), sent = '{"version":"1.1.479","board":"big"}';
 say('an update over Wi-Fi, and once more', [await wifi(sent), await wifi(sent, { 'user-agent': 'Jonemo' })], [204, 204]);
 say('the small one too', await wifi('{"version":"1.1.479","board":"small"}'), 204); say('they are kept apart', (await db.prepare('SELECT * FROM updates ORDER BY board').all()).results, [{ day, ...big, n: 2 }, { day, version: '1.1.479', board: 'small', n: 1 }]); say('and the installs by cable are as they were', (await all()).find(e => e.version === '1.1.479' && e.board === 'big').n, 2);
+say('they are listed as Wi-Fi, in the order they came', (await latest()).slice(4).map(e => e.board + ' ' + e.way), ['big Wi-Fi', 'big Wi-Fi', 'small Wi-Fi']);
 say('refused there: a page of ours, another page, a third board, not JSON, a version that never was', [await wifi(sent, { origin: SITE }), await wifi(sent, { origin: 'https://evil.example' }), await wifi({ version: '1.1.479', board: 'huge' }), await wifi('x'), await wifi({ version: '9.9.9', board: 'big' })], [403, 403, 400, 400, 422]);
 await db.prepare('UPDATE installs SET n = 290 WHERE version = ? AND board = ?').bind('1.1.479', 'big').run();
 const flood = await Promise.all(Array.from({ length: 40 }, () => st(big))); say('forty at once near the most: ten count', [flood.filter(s => s === 204).length, flood.filter(s => s === 429).length], [10, 30]);
+say('the ten are listed, the others not', (await latest()).length, 17);
 say('and it stops at 300', (await all()).find(e => e.version === '1.1.479' && e.board === 'big').n, 300);
-r = await mf.dispatchFetch(AT); const html = await r.text(); say('the page shows one sum', [html.includes('<div class="all">305</div>'), /The last one was on \w+ \d+ \(UTC\)\./.test(html), html.includes('1.1.'), /Counter version \d+\./.test(html)], [true, true, false, true]); await mf.dispose();
+r = await mf.dispatchFetch(AT); const html = await r.text(); say('the page shows one sum', [html.includes('<div class="all">305</div>'), /The last one was on \w+ \d+ \(UTC\)\./.test(html), /Counter version \d+\./.test(html)], [true, true, true]);
+const rows = h => [...h.matchAll(/<tr><td><b>(.*?)<\/b><\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1));
+say('and the last ten', [rows(html).length, rows(html).every(e => e[0] === '1.1.479' && e[1] === 'big, cable' && /^[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d$/.test(e[2]))], [10, true]);
+await wifi({ version: '1.1.478', board: 'big' }); r = await mf.dispatchFetch(AT); say('the newest is on top at once', rows(await r.text())[0].slice(0, 2), ['1.1.478', 'big, Wi-Fi']);
+await db.prepare('UPDATE latest SET at = ? WHERE id = (SELECT MAX(id) FROM latest)').bind('2026-12-29T21:05').run(); await wifi({ version: '1.1.477', board: 'big' }); r = await mf.dispatchFetch(AT); say('a time reads like this', rows(await r.text())[1], ['1.1.478', 'big, Wi-Fi', 'Dec 29, 21:05']);
+for (let i = 0; i < 45; i++) await wifi({ version: i % 2 ? '1.1.478' : '1.1.477', board: 'big' }); const kept = await latest(); say('only the newest 50 are kept', [kept.length, kept[0].id, kept.at(-1).id, kept.at(-1).version], [50, 15, 64, '1.1.477']);
+say('and the count goes on', (await (await mf.dispatchFetch(AT)).text()).includes('<div class="all">352</div>'), true); await mf.dispose();
+/* the change from the counter before: its counts stay, and the list starts empty */
+const m3 = start(), d3 = await m3.getD1Database('DB'); for (const t of ['installs', 'updates']) { await d3.prepare('CREATE TABLE ' + t + ' (day TEXT NOT NULL, version TEXT NOT NULL, board TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, version, board)) WITHOUT ROWID').run(); await d3.prepare('INSERT INTO ' + t + " VALUES ('2026-12-28', '1.1.470', 'big', 12)").run(); }
+r = await m3.dispatchFetch(AT); const h3 = await r.text(); say('counts from before, nothing listed yet', [h3.includes('<div class="all">24</div>'), h3.includes('From now on'), rows(h3).length], [true, true, 0]);
+await m3.dispatchFetch(AT + 'updated', { method: 'POST', body: sent }); r = await m3.dispatchFetch(AT); const h4 = await r.text(); say('and the first one after it', [h4.includes('<div class="all">25</div>'), h4.includes('From now on'), rows(h4).length], [true, false, 1]); await m3.dispose();
 const m2 = start({ d1Databases: [] }); r = await m2.dispatchFetch(AT); say('the database not connected yet', [r.status, (await r.text()).includes('name DB')], [503, true]); const p2 = await m2.dispatchFetch(AT + 'installed', { method: 'POST', body: JSON.stringify(big), headers: { origin: SITE } }); say('and a report then', p2.status, 503); await m2.dispose();
 const reads = [...code.matchAll(/headers\.get\('([^']+)'\)|request\.cf|console\./g)].map(m => m[1] || m[0]); say('of a request it reads only where it comes from', reads, ['origin']);
 console.log(bad + ' BAD'); process.exit(bad ? 1 : 0);
