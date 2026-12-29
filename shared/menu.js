@@ -130,12 +130,13 @@ window.SHARED_MENU = {
   "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): the line under the bulb says what the light does: on, it stays; off, when Jonemo's goes off, and dim, when it dims, with the seconds of Settings > Screensaver; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: beside the bulb stands what the light does: on, it stays; dim, when it dims, with the seconds of Settings > Screensaver after it, and never, if that is 0; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
   "on": "Keeping the lights on",
-  "off": "Lights off in %d seconds",
-  "dim": "Dimming in %d seconds",
+  "dim": "Dimming in",
+  "unit": "seconds",
+  "never": "No dimming",
   "bright": "Brightness %d%%",
-  "wake": "Swipe up to wake"
+  "wake": "Pull down to wake"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -787,18 +788,6 @@ window.SHARED_MENU = {
      "r": 64,
      "on": [
       "web",
-      "puck"
-     ]
-    },
-    {
-     "id": "brightness",
-     "label": "Brightness",
-     "look": [
-      "Indigo",
-      false
-     ],
-     "r": 54,
-     "on": [
       "puck"
      ]
     },

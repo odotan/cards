@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.523",
+   "board": "small",
+   "file": "jonemo-small-v1.1.523.bin",
+   "sha256": "3ff00c0fa29e1f3696cccfb320cf84a5b004b8bf29b6f892406ce39384edb487",
+   "date": "2026-12-29",
+   "what": "Pages come down from the top; Settings hangs over Home with the lights as its lower edge"
+ },
+ {
+   "version": "1.1.523",
+   "board": "big",
+   "file": "jonemo-big-v1.1.523.bin",
+   "sha256": "9b0f91d6f623e3b04379febecf10e15c556c0a2ec2acd4725ccfefa14e9eec1b",
+   "date": "2026-12-29",
+   "what": "Pages come down from the top; Settings hangs over Home with the lights as its lower edge"
+ },
+ {
    "version": "1.1.522",
    "board": "small",
    "file": "jonemo-small-v1.1.522.bin",

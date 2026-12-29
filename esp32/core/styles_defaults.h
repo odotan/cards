@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 9f6fdb9553e850506d2a4a3e2b0aa66f66f4062e32d8c7355e028c58f93bf47b */
+/* SHA-256 of shared/styles.js: 1d15ae0d3036d60b590cbacd448089beaa61af84be5769b128bba4d1fc840c91 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -596,26 +596,29 @@
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 #define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_SMALL 0.4700f
-#define STY_ASK_Y 40.0000f
+#define STY_ASK_SMALL 0.4500f
+#define STY_ASK_Y 46.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_LOW -54.0000f
+#define STY_ASK_LOW -38.0000f
 #define STY_ASK_ARC_R 0.8800f
-#define STY_ASK_ARC_FROM 228.0000f
-#define STY_ASK_ARC_TO 312.0000f
+#define STY_ASK_ARC_FROM 242.0000f
+#define STY_ASK_ARC_TO 298.0000f
 #define STY_ASK_ARC_REACH 0.1400f
-#define STY_ASK_BULB_Y -122.0000f
-#define STY_ASK_SAY_Y -100.0000f
-#define STY_ASK_HINT_Y 142.0000f
-#define STY_ASK_WHEEL_Y -76.0000f
+#define STY_ASK_ROW_Y -106.0000f
+#define STY_ASK_BULB_X 95.0000f
+#define STY_ASK_BULB_Y -126.0000f
+#define STY_ASK_SAY_X -119.0000f
+#define STY_ASK_WHEEL_X 11.0000f
+#define STY_ASK_UNIT_X 60.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
-#define STY_ASK_FROM 78.0000f
+#define STY_ASK_HINT_Y 142.0000f
+#define STY_ASK_GRIP_Y -60.0000f
+#define STY_ASK_GRIP_W 36.0000f
+#define STY_ASK_GRIP_LINE 4.0000f
 #define STY_ASK_STILL 9.0000f
 #define STY_ASK_SWIPE 46.0000f
-#define STY_ASK_FLICK 0.4500f
-#define STY_ASK_LIFT 24.0000f
-#define STY_ASK_SUN { 219.00f, 3.10f, 5.60f, 8.40f, 1.50f }
+#define STY_ASK_SUN { 233.00f, 3.10f, 5.60f, 8.40f, 1.50f }
 /* his smile, main/ui.c smi */
 #define STY_SMILE_ARC_Y 0.9400f
 #define STY_SMILE_ARC_W 0.1650f
@@ -625,24 +628,30 @@
 #define STY_SMILE_TALKS 0.1000f
 #define STY_SMILE_OPEN 0.0500f
 #define STY_SMILE_FOLLOW 0.4000f
-#define STY_SMILE_HOP 0.0500f
-#define STY_SMILE_HOP_S 0.2400f
-#define STY_SMILE_SWIPE_Y 0.6000f
-#define STY_SMILE_SWIPE_HIGH 0.0660f
-#define STY_SMILE_SWIPE_UP 0.0400f
-#define STY_SMILE_SWIPE_S 0.7500f
+#define STY_SMILE_PULL_Y -0.8000f
+#define STY_SMILE_PULL_HIGH 0.0660f
+#define STY_SMILE_PULL_DOWN 0.0400f
+#define STY_SMILE_PULL_S 0.7500f
 #define STY_SMILE_TAKE { 9.0000f, 0.8000f }
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f }, { 1050.0000f, 1350.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils, his mouth */
 #define STY_FIRST_SLIDE 1650   /* and then it goes down to the arc */
 #define STY_FIRST_CIRCLES 1950
-/* every move from one screen to another: the circle that is left goes up and behind, and comes back from below as the bottom arc (main/film.c) */
-#define STY_WHEEL_UP 1.1500f
-#define STY_WHEEL_FAR 0.8200f
-#define STY_WHEEL_DIM 0.3000f
-#define STY_WHEEL_SPACE 0.4500f
-#define STY_WHEEL_ARC 0.6200f
-#define STY_WHEEL_ARC_OUT 0.3500f
+/* every move from one screen to another: a sheet that drops in over the one that is there, and is lifted off it again (main/film.c) */
+#define STY_SHEET_DROP_MS 440
+#define STY_SHEET_LIFT_MS 340
+#define STY_SHEET_GIVE_MS 260
+#define STY_SHEET_GIVE 0.0280f
+#define STY_SHEET_FALLS 0.5000f
+#define STY_SHEET_CATCH 0.4000f
+#define STY_SHEET_FROM 0.3500f
+#define STY_SHEET_GO 0.4000f
+#define STY_SHEET_BACK 0.1000f
+#define STY_SHEET_FLICK 0.8000f
+#define STY_SHEET_FLICK_BACK 0.3000f
+#define STY_SHEET_SLANT 0.7000f
+#define STY_SHEET_SHADE 0.1300f
+#define STY_SHEET_DARK 0.5500f
 /* a slider on the round screen, the circles at the edge, and the Simulator */
 #define STY_SLIDER_LINE 0.0300f
 #define STY_SLIDER_KNOB 0.0660f
@@ -716,6 +725,8 @@
 #define STY_SIGNS_SWITCH_H 25
 #define STY_FINE_LEAST 4.50f   /* the least contrast of small writing */
 /* the quick button at Home's top */
+#define STY_QUICK_SURE 0.0800f
+#define STY_QUICK_HALF 0.4500f
 #define STY_QUICK_TOUCH { 0.3400f, -0.5500f }
 /* his hand, main/show.c show_hand: one outline in three poses, and the two small lines between his fingers */
 #define STY_HAND_LINE 0.1150f

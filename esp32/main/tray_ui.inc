@@ -274,7 +274,7 @@ static void swp_finger(lv_event_t *e) {
         if (fabsf(v) > STY_TRAY_FLICK || (n && fabsf(at) > .5f)) swp_ask(part, (fabsf(v) > STY_TRAY_FLICK ? v : at) < 0 ? -1 : 1, LV_CLAMP(STY_TRAY_FLICK, fabsf(v), STY_TRAY_FASTEST)); return;
     }
     if (how == FG_WAIT && !lost && swp->slot >= 0 && now - swp->t0 < 600) {   /* a tap on a slot: what is put in there */
-        swp_slot = swp->slot; const came_t c = { .how = CAME_IN, .x = p.x, .y = p.y, .r = .1f * LCD_F, .bg = lv_color_hex(swp->pair[swp_slot][0]), .ink = lv_color_hex(swp->pair[swp_slot][1]) }; came_by(&c); swp_reset(); scr_bg = swp->pair[swp_slot][0]; scr_ink = swp->pair[swp_slot][1]; click_play(); screen_swap_slot(NULL);
+        swp_slot = swp->slot; const came_t c = { .how = CAME_IN, .bg = lv_color_hex(swp->pair[swp_slot][0]), .ink = lv_color_hex(swp->pair[swp_slot][1]) }; came_by(&c); swp_reset(); scr_bg = swp->pair[swp_slot][0]; scr_ink = swp->pair[swp_slot][1]; click_play(); screen_swap_slot(NULL);
     }
 }
 /* ---------- the pages ---------- */

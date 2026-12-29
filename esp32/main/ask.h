@@ -1,14 +1,21 @@
 #pragma once
 #include "show.h"
-/* ask.c: what a touch brings up over his show, the web app's js/circle-wake.js with the same rules, and a tap at the top of Home (quick.c): on an arc that grows out of the top edge, the brightness along that edge, the bulb under it with a line that says what the light does, while the bulb is off the one carousel with the seconds until it dims (its screen has it: ui.c), and at the bottom how to wake him.
-   Nothing of it lies on him: he goes on a little smaller in the middle while it is up. Only a swipe up from the bottom ends the show. Places are pixels of the 360 glass from its middle, bright goes from 0 to 1. */
+/* ask.c: the lights, at the lower edge of the sheet that comes down from the top of the glass: along that edge the brightness, under it one row: the bulb, what the light does and, while the bulb is off, the one
+   carousel with the seconds until it dims (its screen has it: ui.c). A touch brings them up over his show, a tap or a pull at the top of Home (quick.c), and they are the foot of Settings, which is that sheet all the way
+   down (lies). Over his show there is also a line at the bottom that says how to wake him; nothing of it lies on him: he goes on a little smaller in the middle while it is up. Places are pixels of the 360 glass from its
+   middle, bright goes from 0 to 1. shared/styles.js show.ask */
 typedef enum { ASK_NONE, ASK_END, ASK_BULB, ASK_BRIGHT } ask_event;   /* it is over; the lights stay on now, or no longer (light.kept); the brightness is ask_bright() */
-void ask_open(void);
+void ask_open(const show_light *l, bool lies);              /* lies: on Settings, where they stay */
 ask_event ask_down(show_light *l, float x, float y, float bright); ask_event ask_move(show_light *l, float x, float y); ask_event ask_up(show_light *l, float x, float y, bool lost);
-float ask_bright(void); bool ask_held(void), ask_slid(void);                /* what the finger has it at; whether a finger is there */
-bool ask_step(show_light *l, float dt, float bright);   /* true: it looks different now */
- float ask_wheel(void);   /* how much of the carousel shows */
+float ask_bright(void); bool ask_held(void), ask_slid(void);                /* what the finger has it at; whether a finger is there, and on the brightness */
+bool ask_step(show_light *l, float dt, float bright);       /* true: it looks different now */
+void ask_hang(float edge);                                  /* a finger has the sheet: its lower edge is so far under the top of the glass. Less than 0: it goes by itself again, from there */
+float ask_edge(void);                                       /* and where that is now */
+#define ASK_EDGE (STY_ASK_LOW + 180)                        /* where it stops by itself */
+int ask_dy(void);                                           /* how far the sheet is from where it lies, for film_sheet */
+float ask_off(void);                                        /* how far all that is on it is from where it stands when it has stopped there */
 void ask_room(float *y, float *k);                          /* where he stands meanwhile: so much lower, and how big */
-bool ask_shows(void); void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page, float much);   /* all but its words, between him_begin and him_finish; ink, page: the two colours of what it comes over, and the arc it lies on has them the other way round, so its words are in page; much: how much of it, as the page fades */
-typedef struct { float x, y, opa; } ask_word;               /* a word's middle, and how much of it shows */
-ask_word ask_said(void), ask_wake(void), ask_part(void);    /* what the light does; how to wake him; the brightness in per cent, under a finger, where the first one was */
+bool ask_shows(void); void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page);   /* all but the sheet and the words, between him_begin and him_finish; ink, page: the two colours of the sheet itself, its writing first */
+typedef struct { float x, y, opa; bool mid; } ask_word;     /* where a word begins, or with mid its middle; its middle down; and how much of it shows */
+ask_word ask_said(bool kept), ask_unit(void), ask_part(void), ask_wake(void);   /* what the light does; the word after the seconds; the brightness in per cent, under a finger, where the first one was; how to wake him */
+float ask_wheel(void);                                      /* how much of the carousel shows */

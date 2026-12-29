@@ -118,18 +118,22 @@
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
     const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => { const s = { buds: 'show_buds', headphones: 'show_headphones' }[k]; return !s || getSet(s) !== 0; }, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), dim_s: 0, off_s: 0, sure_s: IN.sure_s, stay_s: IN.ask.stay_s } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
-    play = { ...P, day: sun, own, home: smiles(), at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
+    play = { ...P, day: sun, own, home: smiles(), at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave, pull: showPull, let: showLet }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
     S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : look.x, py: mine ? him.p.py : look.y, pr: v.pr });
   }
   const showEnd = () => { if (play && !play.out) { play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; if (play.home) { play.lips = { ...play.show.pose }; play.had = play.show.mouthless(); smiHigh(); } } idle = asleep = 0; };
   const showAt = e => { const [a, c] = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : [W / 2, H / 2], u = 360 / D; return [(a - W / 2) * u, (c - H / 2) * u, a, c]; };
-  // Only a swipe up from the bottom ends his show, or Escape: js/circle-wake.js has the rules. On Home he wakes up when it had been dark, tired after a long time, as on Jonemo
+  // Waking him: the page he came over is a sheet too, and comes down over him under the finger (js/circle-wake.js). y: in the 360 of that; d: how far the finger has come since it pulls
+  function showPull(y, d) { if (play.out || play.f < 1 || calm) return; const q = play.sheet = play.sheet || { p: 0, v: 0, t: performance.now() }, n = performance.now(), p = Math.max(0, Math.min(.999, (y / 180 + 1) / 2 * MAP.soft(d / 180 / SHEET.catch))); q.v += ((p - q.p) / Math.max(.004, (n - q.t) / 1000) - q.v) * .6; q.t = n; q.p = p; q.run = null; }
+  function showLet(quick, lost) { const q = play.sheet, held = q && performance.now() - q.t > 90, fast = held ? 0 : Math.max(q ? q.v : 0, quick * 1000 / 360), yes = !lost && (fast > SHEET.flick || !!q && q.p > SHEET.go && fast > -.25); if (!q) { if (yes) showLeave(); return; } q.run = sheetRun(yes, held ? 0 : q.v, q.p); }
+  // Only a pull down from above ends his show, or Escape: js/circle-wake.js has the rules. On Home he wakes up when it had been dark, tired after a long time, as on Jonemo
   function showLeave() { const { show, light } = play; if (!play.waking && light.slept && stack.length === 1) { play.waking = true; light.offer = false; show.wake(light.slept >= 60, play.home); } else showEnd(); }
   function showStep(raw) {
     const { show, light, ask } = play; if (film || !visible() || !cur) { play = null; return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; return; } }
     else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
+    if (play.sheet && play.sheet.run) { const q = play.sheet; q.p = sheetStep(q.run, q.p, raw); if (q.run.there) { if (!q.run.down) play.sheet = null; else { play = null; idle = asleep = 0; return; } } }
     light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } if (!play.out) ask.step(Math.min(.05, raw));
     if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = 0;
   }
@@ -156,8 +160,11 @@
     if (u < 1 || play.f < 1) { const q = R / 180; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, cx + (X * ak + ax) * q, cy + (Y * ak + ay) * q, e * ak * q, { ...HE.REST, ...S.pose }, {}, blend(here[1], ink, play.f), blend(here[0], dark, play.f), circGrad); if (play.home && play.out) showLips(cx + (X * ak + ax) * q, cy + (Y * ak + ay) * q, e * ak * q, blend(here[1], ink, play.f), circGrad, inOut(play.out / (IN.back_ms / 1000) / .7)); }   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
     x.globalAlpha = a0;
   }
+  function showSheet(cx, cy, R) {   // the page he came over, on its way down over him
+    const q = play.sheet, was = play; play = null; try { q.shot = q.shot || pageShot(); sheet(cx, cy, R, q.p, () => {}, () => onPage(cx, cy, R, q.shot, hvOwn() ? null : hv.at), i => { if (i) pageArc(cx, cy, R); }); } finally { play = was; }
+  }
   function askDraw(cx, cy, R) {   // over all else: what a touch brought up
-    if (!play) return; const a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, showPair()[1], (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
+    if (!play) return; const a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f * (play.sheet ? Math.max(0, 1 - 6 * play.sheet.p) : 1); play.ask.draw(x, cx, cy, R, showPair()[1], (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
   }
   const onHim = (a, c) => { if (!cur.eyes) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
   let idle = 0, asleep = 0, wokeAt = 0, waking = false;   // waking: the press going on now only wakes
@@ -281,17 +288,16 @@
   function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; t = tr(t); snug(t, 'word_px' in ARC ? ARC.word_px : 14, arcRoom(D / 2)); x.fillText(t, cx, y); x.globalAlpha = a0; }
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
-  /* His smile lies on the bottom arc of every screen, Home too, where the arc leads on to Settings: a tap on it or a swipe up from the bottom opens it. He has one mouth, never two. As the guide he speaks with it there, and it
-     hops when he names it. When the app opens, and when his show gives Home back, it is a small mouth close under his eyes, and from there it goes down onto the arc as the arc comes up to it. The numbers: shared/styles.js home_smile.
+  /* His smile lies on the bottom arc of every screen, Home too, where the arc leads on to Settings: a tap on it opens it. He has one mouth, never two. As the guide he speaks with it there. When the app opens, and when his show gives Home back, it is a small mouth close under his eyes, and from there it goes down onto the arc as the arc comes up to it. The numbers: shared/styles.js home_smile.
      smi.high: it waits up there; comes: it is on its way; up: 1 under his eyes, 0 on the arc */
   const SMI = ST.home_smile, smi = { x: 0, v: 0, m: 0, mv: 0, at: 0, to: 0, t: 0, up: 0, uv: 0, high: false, comes: false }, smiles = () => !!(cur && cur.eyes && onward());
   const faceHere = () => { const h = HE.has(); return smiles() && h.mouth ? { ...h, mouth: false } : h; };   // on Home the smile on the arc is his mouth
   const smiHigh = () => { if (calm) return; smi.high = smi.comes = true; smi.up = 1; smi.uv = 0; };
   function smileHigh() { if (smi.high && (!first || first.slides) && !play && !film) smi.high = false; }
-  // A swipe up: a wide chevron that goes up a little and back, in his smile's line and as wide as it is; t: seconds since it came, y: where it stands, if not under his smile
-  function swipeSign(cx, cy, R, ink, t, much, y = SMI.swipe.y) {
-    const S = SMI.swipe, up = calm ? 0 : S.up * Math.sin(Math.PI * (t % S.s) / S.s) ** 2, a0 = x.globalAlpha; x.save(); x.globalAlpha = a0 * much; x.lineCap = x.lineJoin = 'round'; x.lineWidth = SMI.line * R; x.strokeStyle = ink;
-    x.beginPath(); x.moveTo(cx - SMI.arc_w * R, cy + (y + S.high - up) * R); x.lineTo(cx, cy + (y - up) * R); x.lineTo(cx + SMI.arc_w * R, cy + (y + S.high - up) * R); x.stroke(); x.restore();
+  // A pull down: a wide chevron at the top that comes down a little and goes back, in his smile's line and as wide as it is; t: seconds since it came
+  function pullSign(cx, cy, R, ink, t, much) {
+    const S = SMI.pull, y = S.y + (calm ? 0 : S.down * Math.sin(Math.PI * (t % S.s) / S.s) ** 2), a0 = x.globalAlpha; x.save(); x.globalAlpha = a0 * much; x.lineCap = x.lineJoin = 'round'; x.lineWidth = SMI.line * R; x.strokeStyle = ink;
+    x.beginPath(); x.moveTo(cx - SMI.arc_w * R, cy + (y - S.high) * R); x.lineTo(cx, cy + y * R); x.lineTo(cx + SMI.arc_w * R, cy + (y - S.high) * R); x.stroke(); x.restore();
   }
   function smileStep(b) {   // under a finger it opens and goes along; the same on every screen
     const now = performance.now(), dt = Math.min(.05, (now - smi.at) / 1000), S = SMI, held = drag && drag.b === b || pull && pull.b === b; smi.at = now; if (!held) smi.to = 0;
@@ -305,15 +311,15 @@
   const smiUp = () => smi.comes ? Math.max(0, Math.min(1, smi.up)) : 0;
   function homeSmile(b, cx, cy, R) {   // where Home's is now, in radii, and how it is as the guide speaks with it
     const S = SMI, dt = smileStep(b), says = gdHere() && GD.says && !['off', 'idle', 'down'].includes(GD.phase), named = says && /\.settings$/.test(GD.says); smi.t = named ? smi.t + dt : 0; smi.hint = Math.max(0, Math.min(1, (smi.hint || 0) + (named ? dt : -dt) * 5));
-    const hop = calm ? 0 : Math.abs(Math.sin(Math.min(smi.t, S.hop_s * Math.floor(smi.t / S.hop_s) + S.hop_s) * Math.PI / S.hop_s)) * (smi.t % (4 * S.hop_s) < 2 * S.hop_s ? S.hop : 0), talk = says ? GD.opening : 0;
+    const talk = says ? GD.opening : 0;
     const u = smi.comes ? Math.max(-.05, Math.min(1.05, smi.up)) : 0, M = window.SHARED_GUIDE.how.mouth, h = him_spot(cx, cy - R, HE.has()), e = h.e / R, mix = (A, B) => A + (B - A) * u, big = first ? first.smile : 1, out = smi.comes ? 0 : (b.y - cy) / R - ARC.top - ARC.r;
-    return { x: mix(0, (h.x - cx) / R) + S.follow * smi.x / 180, y: mix(S.arc_y + out - hop - S.open * talk, (h.y - cy) / R + (M.y + M.curve / 4) * e), w: mix(S.arc_w * (1 + S.wider * smi.m + S.talks * talk), (M.w[0] + M.w[1] * talk) * e) * big, d: mix(S.arc_deep, M.curve / 2 * e) * big, open: mix(S.open, M.open * e) * talk, line: mix(S.line, M.line * e), big };
+    return { x: mix(0, (h.x - cx) / R) + S.follow * smi.x / 180, y: mix(S.arc_y + out - S.open * talk, (h.y - cy) / R + (M.y + M.curve / 4) * e), w: mix(S.arc_w * (1 + S.wider * smi.m + S.talks * talk), (M.w[0] + M.w[1] * talk) * e) * big, d: mix(S.arc_deep, M.curve / 2 * e) * big, open: mix(S.open, M.open * e) * talk, line: mix(S.line, M.line * e), big };
   }
   const smileAt = (q, cx, cy, R, ink) => { if (q.big > .02) HE.smile(x, cx + q.x * R, cy + q.y * R, q.w * R, q.d * R, q.open * R, q.line * R, ink); };
   function drawArc(b, cx, cy, R) {
     const home = !!b.go && !!cur.eyes; if (home && play && smi.comes) return; if (home && smi.comes && !film) { b.rise = 1 - smiUp(); arcPlace(b, cx, cy, R); } if (b.rise <= 0 && !(home && smi.comes)) return;
     const [fill, on] = arcPair(), his = home && homeSmile(b, cx, cy, R);
-    same = true; x.save(); toRim(cx, cy, R); if (his) { const ink = pairOf(tints[stack.length - 1])[1]; if (smiUp() > .002) smileAt(his, cx, cy, R, ink); if (smi.hint > .01 && smiUp() < .3) swipeSign(cx, cy, R, ink, smi.t, smi.hint); if (b.rise <= 0) { x.restore(); same = false; return; } }   // what of his mouth is still on the page; the arc lies over the rest
+    same = true; x.save(); toRim(cx, cy, R); if (his) { const ink = pairOf(tints[stack.length - 1])[1]; if (smiUp() > .002) smileAt(his, cx, cy, R, ink); if (smi.hint > .01 && smiUp() < .3) pullSign(cx, cy, R, ink, smi.t, smi.hint); if (b.rise <= 0) { x.restore(); same = false; return; } }   // what of his mouth is still on the page; the arc lies over the rest
     if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
     x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = arcFill(b.x, b.y, b.r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(b.x, b.y, b.r, fill);
     const o = AW.shows(ofArc()), low = arcName(o), my = b.y - ARC.r * R + (low.y - ARC.top) * R; x.strokeStyle = x.fillStyle = on;
@@ -726,9 +732,9 @@
   function goBack(fromZoom) {   // the way back starts from the view as it is now, also zoomed or moved
     if (stack.length < 2 || (film && film.run)) return;
     if (document.activeElement === ed) ed.blur();
-    const f = calm ? null : film || startFilm(0, { up: true }); if (f) restBalls(); const was = f && leaving(); if (f) { restBalls(); f.ids = dropped.concat(stack.slice(-1)); } dropped = [];
+    const f = calm ? null : film || startFilm(0, { up: true }); if (f) restBalls(); const was = f && STATE(); if (f) f.ids = dropped.concat(stack.slice(-1)); dropped = [];
     stack.pop(); tints.length = stack.length; toRest(); film = f; show(true); layoutEditor(); homeAt = performance.now();
-    if (!f) return; if (f.up) { f.A = was; f.B = null; f.door = was.balls.find(q => q.back); opened(f); filmRun(1); } else { f.B = was; f.A = f.door = null; opened(f); filmRun(0); }   // opened: a finger that pulled it here had the picture of the page that is left
+    if (!f) return; if (f.up) { f.A = was; f.B = null; f.door = was.balls.find(q => q.back); aim(f); filmRun(1); } else { f.B = was; f.A = f.door = null; aim(f); filmRun(0); }
    
     if (stack.length === 1) look.ptr = { x: W / 2 + f.at.x * D / 2, y: H / 2 + f.at.y * D / 2, mouse: false, down: false, t: performance.now() };   // back on Home he looks at the circle you come out of
   }
@@ -880,7 +886,7 @@
   }
   // v1.0.346: while the view zooms or you pinch, no soft shadows are drawn (they cost the most on a big
   // circle) and the hidden keyboard buttons don't move, so each frame is light
-  const busy = () => !!(film || pinch);
+  const busy = () => !!(film && !onSheet || pinch);
   let film = null, arr = null;   // the way from one screen to the next, and then its circles arriving (v1.1.426, further down)
   // v1.1.388: one rule for a screen's colour: it is the colour of the marble you pressed to get there, because
   // the zoom goes into that marble. A screen never picks a colour of its own; one opened by the app itself (after a
@@ -1022,7 +1028,7 @@
   /* ---------- the map of circles (the puck has had it since 1.1.424) ----------
      Every screen is a circle, and a tapped one slides in and grows until it covers the whole screen; Back is where the circle you came from really is; the arc
      and the circles at the edge come only once the new screen is all the way in. js/circle-map.js says where they stand; shared/styles.js map has the numbers. */
-  const EDGE_S = MAP.M.again_ms / 1000, DROP_S = MAP.M.drop_ms / 1000, FADE_S = MAP.M.fade_ms / 1000, MOVE_S = MAP.M.way.ms / 1000, SANS = 'px Inter, -apple-system, system-ui, sans-serif';
+  const EDGE_S = MAP.M.again_ms / 1000, DROP_S = MAP.M.drop_ms / 1000, FADE_S = MAP.M.fade_ms / 1000, SANS = 'px Inter, -apple-system, system-ui, sans-serif';
   const mapR = () => sizeOf({ map: true }) / 2, em = () => k() / mapR();   // a letter size in px, in radii of the circle
   // measured at the very size it is drawn at: a system's letters stand closer together the bigger they are, so a big one measured and made smaller comes out too narrow
   const wideIn = wt => (t, px) => { caps(false); x.font = font(wt, px); return x.measureText(t).width / mapR(); }, bold = wideIn('600'), plain = wideIn('400');
@@ -1087,6 +1093,11 @@
   /* Should a circle that was thrown come to rest on the screen's name, the name goes to where there is room for it, smaller if it must be, and with no room at all it goes out until there is.
      The circles stay where they fell: up to 1.1.478 they all went back to their places, through each other */
   let moved = false;
+  // each word's middle, from the middle of its circle, in letters' sizes; px: the letters, in radii of a circle of radius R; x, y: the middle of them all
+  function eachWord(q, R) {
+    const S = Math.round(q.px * k()), sp = (x.font = '600 ' + S + SANS, x.measureText('a a').width - 2 * x.measureText('a').width) / S, out = []; q.rows.forEach((t, i) => { const ws = SPLIT.cut(t), l = ws.map(w => x.measureText(w).width / S), gap = ws.map((w, j) => j && SPLIT.spaced(w) ? sp : 0), all = l.reduce((a, b) => a + b, 0) + gap.reduce((a, b) => a + b, 0), at = []; let X = -all / 2; SPLIT.order(ws).forEach((j, n) => { if (n) X += SPLIT.nospace ? gap[j] : sp; at[j] = [ws[j], X + l[j] / 2, (i - (q.rows.length - 1) / 2) * MAP.LINE]; X += l[j]; }); out.push(...at); });
+    return { px: q.px * k() / R, x: q.x, y: q.y, at: out };
+  }
   function nameAway(T, R) {
     const at = balls.filter(b => !b.eaten).map(b => ({ x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R })), home = (lay.of || lay).head.title; let to = null;
     for (const s of [1, .85, .7, .6]) { const px = home.px * s, w = Math.max(...home.rows.map(t => bold(t, px))), h = (MAP.LINE * (home.rows.length - 1) + MAP.HIGH) * px * em(), q = MAP.room(at, w, h, .03); if (q) { to = { x: q[0], y: q[1], px }; break; } }
@@ -1136,119 +1147,83 @@
   function arriveEnd() { for (const b of balls) if (b.back) b.rise = 1; else if (cur.map && (b.rim || arr.falling)) { b.x = b.sx; b.y = b.sy; if (b.rim) b.r = b.sr; b.vx = b.vy = 0; b.in = b.sleep = true; } arr = null; settled = 0; }
   function catchBall(b) { if (!arr || !arr.falling || b.rim || b.back) return; arr.falling = false; for (const q of balls) if (!q.back && !q.rim) { q.in = Math.hypot(q.x - W / 2, q.y - H / 2) + q.r < D / 2; q.sleep = false; } settled = 0; }   // a finger on one that is still falling sets them all free, with the pace they have
   // ---------- the way from one screen to the next ----------
-  /* One move, from the screen A, z 0, to the
-     screen B that one of A's circles leads to, z 1; going back is the same the other way round. B comes from exactly where its circle shows and grows, on top; A
-     gives way, shrinks and curves along the rim to its arc at the bottom. The two always touch along one line, so nothing ever shows between them: it starts as the
-     edge of B's circle, straightens as that grows past the glass, and ends as the edge of A's arc. All the rest goes at the same time: A's other circles leave, B's
-     come in, and all of it comes to rest in the same frame. The puck does the same in main/film.c; the numbers are shared/styles.js map.way */
-  const WAY = MAP.M.way, STATE = () => ({ stack: stack.slice(), tints: tints.slice(), cur, balls, lay, D, Dto, top: ARC.top });
+  /* ---------- the way from one screen to the next ----------
+     Two screens at once, A and B, each as it stands or would stand, and between them one move for all: the sheet that drawFilm draws, shared/styles.js sheet. Jonemo does the same in main/film.c */
+  const SHEET = ST.sheet, STATE = () => ({ stack: stack.slice(), tints: tints.slice(), cur, balls, lay, D, Dto, top: ARC.top });
   const be = q => { ({ stack, tints, cur, balls, lay, D, Dto, top: ARC.top } = q); };
   function on(q, f) { if (!q) return f(); const was = STATE(); be(q); try { return f(); } finally { be(was); } }   // f, with the screen q for the one up now; nothing: the one up now
-  // film: z; A, B: the two screens, the one that is up now left out; ids: B, and any screens passed by between them; door: the circle on A that leads to B, at where it
-  // is in radii; uz, pan: how the view was zoomed and moved, which comes straight on the way; pull: the finger has it; run: it goes by itself
+  // film: z; A, B: the two screens, the one that is up now left out; ids: B, and any screens passed by between them; up: the way back, where A is the sheet and goes up; door: the circle on A that leads to B, at where
+  // it is in radii; uz, pan: how the view was zoomed and moved, which comes straight on the way; stiff: a finger pulled it in, so its circles lie on it already; fall: how long they have been falling; run: it goes by itself
   const doors = {};   // where the circle was that a screen came out of, for the ones that have none on the screen they go back to
   const startFilm = (z, q) => ({ z, start: z, uz, pan: [panX, panY], from: z, ...q });
-  function leaving(door) { const q = STATE(), f = film; film = null; q.pic = cur.map ? null : picture(door); film = f; return q; }
-  function picture(door) {   // what is on a page, without its ground, its arc and the circle that is on its way
-    const c = document.createElement('canvas'), q = Math.min(DPR, 2000 / D), was = x; c.width = c.height = Math.ceil(D * q); x = c.getContext('2d');
-    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); circGrad = pageFill(W / 2, H / 2, D / 2, pairOf(tints[stack.length - 1])[0]); GLASS = false; drawInside(W / 2, H / 2, D / 2, 1, balls.filter(b => !b.back && !b.rim && b !== door)); drawLast(W / 2, H / 2, D / 2, 1); } finally { x = was; } return c;
-  }
-  function peek(st, tn, restore, out) {   // out: the screen that came out of it
-     // a screen as it would open, without opening it: the finger only pulls at it
-    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); arcAt(); D = Dto = sizeOf(cur); putBalls(restore); const q = STATE(); film = null; q.pic = cur.map || !restore ? null : picture(out && balls.find(b => isDoor(b, out))); return q; } finally { film = f; be(was); }
+  function peek(st, tn, restore) {   // a screen as it would open, without opening it: the finger only pulls at it
+    const was = STATE(), f = film; try { stack = st; tints = tn; cur = S[st[st.length - 1]](); arcAt(); D = Dto = sizeOf(cur); putBalls(restore); return STATE(); } finally { film = f; be(was); }
   }
   const restBalls = () => { for (const b of balls) if (b.fx !== undefined) { b.x = b.fx; b.y = b.fy; b.fx = undefined; if (b.back) { b.rise = 1; arcPlace(b, W / 2, H / 2, D / 2); } } };
-  function aim(f) {   // what goes from where to where, once both screens are known
-    f.ends = null; const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
-    on(f.A, () => {
-      mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.below = !!f.up || !!(b && b.back); f.topA = ARC.top; f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 };
-      f.from0 = f.below ? { x: 0, y: f.topA + ARC.r, r: ARC.r } : f.at; f.pairA = pairOf(tints[stack.length - 1]); f.pairB0 = f.up ? arcPair() : b ? b.pair || b.shown || pairOf(b.ci || 0) : null; f.home = !!(cur.map && cur.eyes); f.title = cur.map ? cur.eyes ? lay.head : lay.head.title || null : null; f.says = b && cur.map && !b.icon && !b.pick && !b.back && !b.above ? saysOf(b) : null; f.arcA = balls.find(q => q.back);
-    });
-    on(f.B, () => {
-      mark(); f.RB = Dto / 2; f.pairB = pairOf(tints[stack.length - 1]); f.pairB0 = f.pairB0 || f.pairB; f.titleB = cur.map ? lay.head.title || null : null; const name = leads().name, R = f.RB, y = (1 + ARC.top) / 2;
-      let px = 0; for (px of ARC.word_steps) if (bold(name, px) * mapR() <= arcRoom(R)) break; f.arc = { pair: arcPair(), rows: [name], px, x: 0, y };
-    });
-    const place = () => { if (cur.map && cur.eyes) { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()), u = 360 / D; return { x: (q.x - W / 2) * u, y: (q.y - H / 2) * u, r: q.e * u, home: true }; } return hvOwn() ? null : hvPlace(null); }; if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
-    f.glide = !!(f.says && f.titleB && sameName(f.says.rows, f.titleB.rows)); if (!f.up) doors[f.ids[f.ids.length - 1]] = { ...f.at };
+  function aim(f) {   // what the way needs of both, once they are known
+    const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
+    on(f.A, () => { mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 }; });
+    on(f.B, () => { mark(); f.RB = Dto / 2; });
+    const place = () => hvOwn() ? null : hvPlace(null); if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
+    if (!f.up) doors[f.ids[f.ids.length - 1]] = { ...f.at };
   }
-  function goIn(b) { const f = startFilm(0, { A: leaving(b), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); opened(f); filmRun(1); }
-  const opened = f => { aim(f); f.pic = cur.map ? null : leaving(f.door).pic; };
-  function goFrom(name, c) {   // a screen that opens by a tap on something that is no circle, as a word of the story: it grows from the finger
+  function goIn(b) { const f = startFilm(0, { A: STATE(), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); aim(f); filmRun(1); }
+  function goFrom(name, c) {   // a screen that opens by a tap on something that is no circle, as a word of the story
     if (calm || film) { go(name, c); return; } const p = look.ptr ? toWorld(look.ptr.x, look.ptr.y) : [W / 2, H / 2], X = (p[0] - W / 2) / (D / 2), Y = (p[1] - H / 2) / (D / 2), m = Math.min(1, .8 / (Math.hypot(X, Y) || 1)); doors[name] = { x: X * m, y: Y * m, r: .1 };
-    const f = startFilm(0, { A: leaving(), ids: [name] }); film = f; go(name, c); opened(f); filmRun(1);
+    const f = startFilm(0, { A: STATE(), ids: [name] }); film = f; go(name, c); aim(f); filmRun(1);
   }
-  function filmRun(to, v) {   // on from where it is, gently at both ends; v: the finger's pace as it let go
-    v = v || film.v || 0; const d = to - film.z, T = MOVE_S * Math.max(.35, Math.sqrt(Math.abs(d))); film.from = film.z; film.run = { from: film.z, to, d, T, t: 0, rate: 1, v: v * d > 0 ? Math.sign(d) * Math.min(3 * Math.abs(d), Math.abs(v * T)) : 0 };
+  const sheetAt = f => f.up ? 1 - f.z : f.z;   // how far down the sheet is: 0 out of sight, 1 all of it
+  // a sheet on its way by itself: down it falls and gives once, up it is pulled away. v: its pace, ways a second; p: how far down it is
+  function sheetRun(down, v, p) { const t = (down ? SHEET.drop_ms : SHEET.lift_ms) / 1000; return { down, g: 2 / (t * t), v: down ? Math.max(0, v) : Math.min(0, v), gives: down && p < .7, there: false }; }
+  function sheetStep(r, p, dt) {
+    for (let i = 0; i < 4 && !r.there; i++) { const h = dt / 4; r.v += (r.down ? r.g : -r.g) * h; p += r.v * h; if (p >= 1) { p = 1; if (r.gives) { const T = SHEET.give_ms / 1000; r.gives = false; r.g = 8 * SHEET.give / (T * T); r.v = -4 * SHEET.give / T; } else if (r.v >= 0) r.there = true; } if (!r.down && p <= 0) { p = 0; r.there = true; } } return p;
+  }
+  function filmRun(to, v) {   // on from where it is; v: the finger's pace as it let go
+    v = v || film.v || 0; film.from = film.z; film.run = { ...sheetRun(film.up ? to === 0 : to === 1, film.up ? -v : v, sheetAt(film)), to, rate: 1 };
   }
   function filmStep(raw) {
-    const r = film && film.run; if (!r) return; if (look.ptr) look.ptr.t += raw * 1000; if (early) r.rate += (1.8 - r.rate) * Math.min(1, raw * 8);   // another tap waits: it hurries softly
-    r.t += raw * r.rate / r.T; if (r.t >= 1) { film.z = r.to; filmEnd(); return; } film.z = r.from + r.d * r.t * r.t * (3 - 2 * r.t) + r.v * r.t * (1 - r.t) * (1 - r.t);
+    const f = film, r = f && f.run; if (!r) return; if (look.ptr) look.ptr.t += raw * 1000; if (early) r.rate += (1.8 - r.rate) * Math.min(1, raw * 8);   // another tap waits: it hurries softly
+    const dt = raw * r.rate, p = sheetStep(r, sheetAt(f), dt), falls = falling(f); f.z = f.up ? 1 - p : p; if (falls && p >= SHEET.falls) f.fall = (f.fall || 0) + dt; if (r.there && !(falls && f.fall < DROP_S)) { f.z = r.to; filmEnd(); }
   }
+  const falling = f => !!cur.map && !f.up && !f.stiff && !f.B;   // the circles of a page that a tap opened fall onto it, as gravity has them
   let early = null;   // a tap on the way counts once the screen it leads to is there
   const landed = () => film.run && !(film.run.to ? film.A === null : film.B === null) && (film.run.to ? film.z > .6 : film.z < .4);
   function filmEnd() {
     const tap = early, way = film.run && film.run.to ? film.hvB : film.hvA, last = way && way.home ? null : way; Object.assign(hv, { id: stack[stack.length - 1], t: 0, at: last || null, a: last ? 1 : 0 }); if (last) Object.assign(hv, { x: last.x, y: last.y, r: last.r }); film = early = looks = null; restBalls(); him.p.px = look.x; him.p.py = look.y; if (!tap) return;
     const [a, c] = toWorld(...tap), b = Math.hypot(a - W / 2, c - H / 2) < D / 2 && balls.find(q => Math.hypot(a - q.x, c - q.y) < q.r); if (b) { b.at = a; press(b); }
   }
-  const nameIn = b => SPLIT.row(SPLIT.of(nameIs(b)));   // in one row, in the same pieces as where it has more
-  const sameName = (a, b) => { const all = l => l.join(' ').toLowerCase().replace(/ ?\u200B/g, ''); return all(a) === all(b); };
-  // each word's middle, from the middle of its circle, in letters' sizes; px: the letters, in radii of a circle of radius R; x, y: the middle of them all
-  function eachWord(q, R, up) {
-    const S = Math.round(q.px * k()), sp = (x.font = '600 ' + S + SANS, x.measureText('a a').width - 2 * x.measureText('a').width) / S, out = []; q.rows.forEach((t, i) => { const ws = SPLIT.cut(t).map(w => up ? w.toUpperCase() : w), l = ws.map(w => x.measureText(w).width / S + (up ? w.length * .64 / q.px : 0)), gap = ws.map((w, j) => j && SPLIT.spaced(w) ? sp : 0), all = l.reduce((a, b) => a + b, 0) + gap.reduce((a, b) => a + b, 0), at = []; let X = -all / 2; SPLIT.order(ws).forEach((j, n) => { if (n) X += SPLIT.nospace ? gap[j] : sp; at[j] = [ws[j], X + l[j] / 2, (i - (q.rows.length - 1) / 2) * MAP.LINE]; X += l[j]; }); out.push(...at); });
-    return { px: q.px * k() / R, x: q.x, y: q.y, at: out };
-  }
-  // words from one place, size and set of lines to another; the ones that go to a line of their own go up or down first, the ones that come onto one line go along first, so that they never cross
-  function setWords(P, N, cx, cy, G, X, Y, u, ink) {
-    if (N && N.at.length !== P.at.length) P = N; const { soft, lerp } = MAP, Q = N || P, px = lerp(P.px, Q.px, u) * G, first = soft(u * 2), then = soft(u * 1.6 - .6), joins = P.at[P.at.length - 1][2] > Q.at[Q.at.length - 1][2], along = joins ? first : then, down = joins ? then : first; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; caps(false); x.font = '600 100' + SANS;
-    P.at.forEach(([w, wx, wy], i) => { x.save(); x.translate(cx + X * G + lerp(wx, Q.at[i][1], along) * px, cy + Y * G + lerp(wy, Q.at[i][2], down) * px); x.scale(px / 100, px / 100); x.fillText(w, 0, 0); x.restore(); });
-  }
   const blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : '#' + hx(a).map((v, i) => hex2(v + (hx(b)[i] - v) * t)).join('');
   // a screen's own ground, of radius r; d, u: on its way to that of the color d, so far
   const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS * MUCH.fade)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
   function pageFill(X, Y, r, c, d, u) { const g = x.createRadialGradient(X - r * .25, Y - r * .35, Math.min(10, r * .05), X, Y, r), p = tones(c), q = tones(d || c); p.forEach((v, i) => g.addColorStop(i, u ? blend(v, q[i], u) : v)); return g; }
-  /* Every move from one screen to another, one part for all of them (a swipe up looks the same on every screen). The circles are on a wheel that goes up and away over the top, behind, and comes back from below:
-     the new one comes over the old one from where it was seen, out of its own place or, for the smile and for Back, from below, and gets as big as the glass; the old one goes up and gets a little
-     smaller and darker, being further off, and the space behind them shows; then it comes from below as the bottom arc, in its own color. Back is the same move again, with what is on that circle where it
-     was left. shared/styles.js wheel; map.way has the times */
-  function drawFilm(cx, cy) {
-    const f = film, z = Math.max(0, Math.min(1, f.z)), { soft, lerp } = MAP, G = f.RA, g = soft(z / WAY.cover), WL = ST.wheel, V = domeOf(), DM = window.CIRCLE_DOME, S = f.from0, X = cx + lerp(S.x, 0, g) * G, Y = cy + lerp(S.y, 0, g) * G, r = lerp(S.r, 1.02, g) * G; f.disc = { x: X, y: Y, r, fresh: true };
-    const disc = (a, b, q) => { x.beginPath(); x.arc(a, b, q, 0, Math.PI * 2); }, came = soft((z - WL.arc) / (1 - WL.arc));
-    x.save(); disc(cx, cy, G + 1 / Math.abs(x.getTransform().a)); x.clip();
-    if (g < 1) on(f.A, () => {
-      const far = lerp(1, WL.far, g); if (g > 0) { x.fillStyle = blend(NAVY, BACK_C, WL.space); disc(cx, cy, G * 1.02); x.fill(); }
-      x.save(); x.translate(cx, cy - WL.up * g * G); x.scale(far, far); x.translate(-cx, -cy); if (g > 0) { x.save(); disc(cx, cy, G); if (GLOSS) { x.shadowColor = '#0a101e88'; x.shadowBlur = 18; x.shadowOffsetY = 6; } x.fillStyle = f.pairA[0]; x.fill(); x.restore(); disc(cx, cy, G); x.clip(); }
-      circGrad = pageFill(cx, cy, G, f.pairA[0]); disc(cx, cy, G * 1.02); x.fillStyle = circGrad; x.fill(); ground(cx, cy, G, f.pairA[0], cur.codeBox); const pic = f.A ? f.A.pic : f.pic; for (const b of balls) if (b.fx !== undefined) { b.x = b.fx; b.y = b.fy; }
-      if (pic) { x.drawImage(pic, cx - G, cy - G, 2 * G, 2 * G); drawBalls(cx, cy, G, balls.filter(b => b.rim && b !== f.door)); } else { drawInside(cx, cy, G, 1, balls.filter(b => !b.back && b !== f.door), true); if (cur.map && !cur.eyes && lay.head.title) { x.globalAlpha = 1; setRows(lay.head.title, cx, cy, G, f.pairA[1]); } drawLast(cx, cy, G, 1); }
-      if (g > 0) { x.globalAlpha = WL.dim * g; x.fillStyle = '#0a101e'; disc(cx, cy, G * 1.02); x.fill(); } x.restore(); x.globalAlpha = 1;
-      if (f.arcA && !f.up && !(f.door && f.door.back) && z < WL.arc_out) { f.arcA.rise = 1 - soft(z / WL.arc_out); arcPlace(f.arcA, cx, cy, G); drawArc(f.arcA, cx, cy, G); }   // the one that peeks in from below goes further down
-    });
-    on(f.B, () => {
-      const [c, ink] = f.pairB0.map((q, i) => blend(q, f.pairB[i], g)), T = f.titleB, S0 = f.says, pic = f.B ? f.B.pic : f.pic; circGrad = pageFill(cx, cy, G, c); GLASS = !!V;
-      if (GLOSS && g > 0 && g < 1) { x.save(); disc(X, Y, r); x.shadowColor = '#0a101e88'; x.shadowBlur = 20; x.fillStyle = c; x.fill(); x.restore(); }
-      x.save(); disc(X, Y, r); x.clip(); x.fillStyle = f.below ? arcFill(X, Y, r, c) : V ? c : ballFill(x, X, Y, r, c); x.fill(); x.save(); x.globalAlpha = soft(2 * g - .6); x.fillStyle = circGrad; x.fill(); x.restore();
-      if (V) for (const [a, u, y, q, own] of [[1 - soft(2 * g - 1), X, Y, r, 0], [soft(2 * g - 1), cx, cy, G, 1]]) if (a > 0) { x.save(); x.globalAlpha = a; DM.edge(x, u, y, q, c, V, 0, !!own, G); x.restore(); }
-      const L = balls.filter(b => !b.back);
-      if (f.up) {   // back: all that was on it comes along with it
-        const q = r / (1.02 * G); for (const b of L) if (b.fx !== undefined) { b.x = b.fx; b.y = b.fy; } x.save(); x.translate(X, Y); x.scale(q, q); x.translate(-cx, -cy);
-        if (pic) x.drawImage(pic, cx - G, cy - G, 2 * G, 2 * G); else { drawInside(cx, cy, G, 1, [], true); if (T && !cur.eyes) { x.globalAlpha = 1; setRows(T, cx, cy, G, ink); } } x.globalAlpha = 1; drawBalls(cx, cy, G, pic ? L.filter(b => b.rim) : L); x.restore();
-      } else {
-        const bx = lerp(S.x, 0, g), by = lerp(S.y, 0, g), gone = 1 - soft(g / .7), show = soft((z - WAY.edge) / (1 - WAY.edge)), e2 = (z - WAY.drop) / (1 - WAY.drop);
-        if (f.below) { if (T) setWords(eachWord({ px: ARC.word_px, rows: [f.door ? nameIn(f.door) : T.rows.join(' ')], x: 0, y: 0 }, G), eachWord(T, G), cx, cy, G, lerp(0, T.x, g), lerp(f.topA + (1 - ST.bottom_arc.top) / 2, T.y, g), g, ink); }
-        else if (f.glide) { setWords(eachWord(S0, G, capsOn()), eachWord(T, G), cx, cy, G, bx + lerp(S0.x, T.x, g), by + lerp(S0.y, T.y, g), g, ink); if (S0.notes && S0.notes.length && gone > 0) noteOn(S0, cx + bx * G, cy + by * G, G, ink, gone); }
-        else if (f.door && gone > 0) { const b = f.door; on(f.A, () => { const h = lerp(1, 1.35, g), [u, w] = [b.fx === undefined ? b.x : b.fx, b.fy === undefined ? b.y : b.fy]; x.save(); x.globalAlpha *= gone; x.translate(cx + bx * G, cy + by * G); x.scale(h, h); x.translate(-u, -w); b.x = u; b.y = w; if (b.icon) face(b, b.r, ink); else label(b, b.r, ink); x.restore(); }); }
-        if (!cur.map) { if (pic && show > 0) { x.save(); x.globalAlpha *= f.late === undefined ? show : soft((z - f.late) / (1 - f.late)); x.drawImage(pic, cx - G, cy - G, 2 * G, 2 * G); drawBalls(cx, cy, G, L.filter(b => b.rim), x.globalAlpha); x.restore(); } }
-        else {   // the circles on it: the ones at the edge come in over it, the others fall
-          const e1 = (z - WAY.edge) / (1 - WAY.edge); L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2) || [(b.sx - cx) / (D / 2), (b.sy - cy) / (D / 2)]; b.x = cx + p[0] * G; b.y = cy + p[1] * G; } });
-          if (show > 0) { drawInside(cx, cy, G, show, [], true); if (T && !f.below && !f.glide && !cur.eyes) { x.globalAlpha = show; setRows(T, cx, cy, G, ink); } x.globalAlpha = 1; } drawBalls(cx, cy, G, L.filter(b => b.rim ? e1 > 0 : e2 > 0));
-        }
-      }
-      x.restore(); x.globalAlpha = 1; const arc = balls.find(q => q.back); if (came > 0 && arc) { arc.rise = came; arcPlace(arc, cx, cy, G); drawArc(arc, cx, cy, G); }   // the one that went away over the top comes from below
-    });
+  /* One sheet over another. p: how far down the upper one is; low, top: draw the two, all but their arcs; arcs(which): the arc on the glass as that one has it, 0 the lower one's */
+  function sheet(cx, cy, G, p, low, top, arcs) {
+    const disc = y => { x.beginPath(); x.arc(cx, y, G, 0, Math.PI * 2); }, y = cy + (p - 1) * 2 * G; x.save(); disc(cy); x.clip(); if (p < 1) { low(); arcs(0); }
+    if (p > 0) {
+      if (p < 1) { const [far, dark] = SHEET.shade, g = x.createRadialGradient(cx, y, G, cx, y, (1 + far) * G); for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, '#0a101e' + hex2(255 * dark * (1 - i / 4) ** 2 * Math.min(1, 12 * p))); x.fillStyle = g; x.beginPath(); x.arc(cx, y, (1 + far) * G, 0, Math.PI * 2); x.arc(cx, y, G - 1, 0, Math.PI * 2, true); x.fill(); }
+      x.save(); disc(y); x.clip(); x.save(); x.translate(0, y - cy); top(); x.restore(); arcs(1); x.restore();
+    }
     x.restore();
   }
+  let onSheet = false;   // the page being drawn is one of two on their way, drawn as if it were there
+  function pageShot(bare) {   // the screen of now with what doesn't move on it: neither its arc nor his eyes; bare: without the circles that are falling
+    const c = canvas(), q = Math.min(DPR * uz, 2000 / D), was = x, g0 = circGrad, glass = GLASS; c.width = c.height = Math.ceil(D * q); x = c.getContext('2d'); onSheet = true;
+    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); const own = pairOf(tints[stack.length - 1])[0]; circGrad = pageFill(W / 2, H / 2, D / 2, own); x.fillStyle = circGrad; x.beginPath(); x.arc(W / 2, H / 2, D / 2 + 2, 0, Math.PI * 2); x.fill(); if (cur.fills) GLASS = false; else ground(W / 2, H / 2, D / 2, own, cur.codeBox); drawInside(W / 2, H / 2, D / 2, 1, bare ? [] : balls.filter(b => b.rim).concat(balls.filter(b => !b.back && !b.rim))); } finally { x = was; circGrad = g0; GLASS = glass; onSheet = false; } return c;
+  }
+  function onPage(cx, cy, G, shot, eyes, drops) {   // the screen of now on its sheet; drops: how long its circles have been falling
+    x.drawImage(shot, cx - G, cy - G, 2 * G, 2 * G); onSheet = true;
+    try {
+      if (drops !== undefined) { const e1 = drops / EDGE_S, e2 = drops / DROP_S, L = balls.filter(b => !b.back); L.forEach((b, n) => { if (b.rim) { const p = b.sx - cx, w = b.sy - cy, m = Math.hypot(p, w), u = (m + ((1 + MAP.M.out) * G + b.r - m) * (1 - MAP.soft(e1))) / m; b.x = cx + p * u; b.y = cy + w * u; } else { const p = lay.fall(n, e2) || [(b.sx - cx) / G, (b.sy - cy) / G]; b.x = cx + p[0] * G; b.y = cy + p[1] * G; } }); if (drops > 0) drawBalls(cx, cy, G, L); }
+      drawLast(cx, cy, G, 1); if (eyes) hvDraw(cx, cy, G, eyes.x, eyes.y, eyes.r, 1, eyes.pair || pairOf(tints[stack.length - 1]));
+    } finally { onSheet = false; }
+  }
+  const pageArc = (cx, cy, G) => { const b = balls.find(q => q.back); if (!b) return; b.rise = 1; arcPlace(b, cx, cy, G); onSheet = true; try { drawArc(b, cx, cy, G); } finally { onSheet = false; } };
+  function drawFilm(cx, cy) {
+    const f = film, G = f.RA, shots = f.shots = f.shots || {}, page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
+    sheet(cx, cy, G, Math.max(0, Math.min(1, sheetAt(f))), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G)));
+  }
   // ---------- the finger pulls the next screen in ----------
-  // A drag that starts on a circle at the edge brings that one in; one up, from anywhere on the page, brings Back in; so does one towards the middle from an edge
-  // circle's side. Past a third of the way, or a quarter for Back, or with a flick, it goes on by itself; else it goes back
+  // One up, from anywhere on a page, pushes that page up: Back. One down from the upper half of Home pulls Settings in. Past a part of the way, or with a flick, it goes on by itself; else it goes back
   /* A swipe up that starts in the lower part of the circle, or under it, is Back wherever it starts there: on the arc, on a circle or on what the page shows. It may be as slanted as a thumb makes
      it, and a short one is enough. shared/styles.js map.finger low, low_page, slant */
   /* A finger low on a page that has a use for fingers of its own (the avatar maker, the swap tray, a game): up from there is Back, as everywhere, and anything else, a tap too, is the page's */
@@ -1257,31 +1232,26 @@
     up: (a, c, lost, ...more) => { if (g || !lost && own()) g.up(a, c, lost, ...more); } }; };
   const FG = MAP.M.finger, lowAt = (y, own) => y > H / 2 + (own ? FG.low_page : FG.low) * D / 2; let pull = null;   // p: how far it is pulled; v: its pace, pv: the finger's own
   function pullFrom(b, x0, y0, a, c) {   // true once the finger has one
-    const dx = a - x0, dy = c - y0, L = Math.hypot(dx, dy), R = D / 2, rim = b && (b.back || b.rim), low = lowAt(y0, cur.lines || cur.grab); if (film || L < (b && b.back || low ? Math.min(FG.start * R, FG.arc_px / uz) : FG.start * R) || !rim && big() || zt < 1 || D !== Dto) return false;   // a view that is zoomed or moved: only from a circle at the edge, any other finger moves it
-    const ux = dx / L, uy = dy / L, arc = balls.find(q => q.back && q.rise > .5 && (q === b || !tooSoon(q))), home = arc ? -uy : -1; let most = low ? FG.slant : .88, got = null;
-    if (b && b.back) { if (arc && home > .1) got = arc; }
-    else {
-      if (home > most) { most = home; got = arc; }
-      for (const q of balls) if (q.rim && q.go) { const X = W / 2 - q.x, Y = H / 2 - q.y, d = (ux * X + uy * Y) / Math.hypot(X, Y); if (q === b && d > .35) { if (got !== arc || !arc || home <= d) { got = q; break; } } else if (d > most) { most = d; got = q; } }
-    }
-    if (!got) return false; if (calm) { drag = down = blank = null; press(got); return true; }
-    const X = got.back ? 0 : W / 2 - got.x, Y = got.back ? -1 : H / 2 - got.y, l = Math.hypot(X, Y); if (arr) arriveEnd();
-    let f; if (isBack(got)) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }); f.pic = cur.map ? null : leaving().pic; }
-    else { const c2 = opens(got); f = startFilm(0, { A: null, B: peek(stack.concat(got.go), tints.concat([c2 === undefined ? null : c2]), false), ids: [got.go], door: got }); looks = { id: got.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; f.pic = cur.map ? null : leaving(got).pic; }
-    film = f; aim(f); pull = { b: got, w: [X / l, Y / l], len: got.back ? MAP.arc().y * R : Math.max(.7 * R, l), x0: a, y0: c, sx: x0, sy: y0, arc: !!(b && b.back) || low && !!got.back, p: 0, v: 0, pv: 0, t: performance.now(), t0: (drag || blank || {}).t || performance.now() }; drag = down = blank = null; return true;
+    const dx = a - x0, dy = c - y0, L = Math.hypot(dx, dy), R = D / 2, arc = b && b.back, low = lowAt(y0, cur.lines || cur.grab); if (film || L < (arc || low ? Math.min(FG.start * R, FG.arc_px / uz) : FG.start * R) || !arc && big() || zt < 1 || D !== Dto) return false;   // a view that is zoomed or moved: only from the arc, any other finger moves it
+    let got = null; if (-dy / L > (arc ? .1 : low ? FG.slant : .88)) got = balls.find(q => isBack(q) && q.rise > .5); else if (!b && dy / L > SHEET.slant && y0 < H / 2 + SHEET.from * R) got = balls.find(q => q.back && q.go);
+    if (!got) return false; if (calm) { drag = down = blank = null; press(got); return true; } if (arr) arriveEnd(); const back = isBack(got); let f;
+    if (back) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }); }
+    else { const c2 = opens(got); f = startFilm(0, { A: null, B: peek(stack.concat(got.go), tints.concat([c2 === undefined ? null : c2]), false), ids: [got.go], door: got, stiff: true }); looks = { id: got.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; }
+    film = f; aim(f); pull = { b: got, back, y0: c, sy: y0, arc: !!arc || low && back, p: 0, v: 0, pv: 0, t: performance.now(), t0: (drag || blank || {}).t || performance.now() }; drag = down = blank = null; return true;
   }
-  const toEnd = b => isBack(b) && !film.up, pulled = () => toEnd(pull.b) ? 1 - film.z : film.z;   // toEnd: the way is played backwards
+  function pullTo(c) {   // how far the finger has brought it: up, as far as it went; down, its edge comes under the finger, softly at first
+    const q = pull, G = D; if (q.back) return (q.y0 - c) / G; const s = MAP.soft((c - q.y0) / (SHEET.catch * G / 2)); return (c - (H / 2 - G / 2)) / G * s;
+  }
   function pullMove(a, c) {
-    const q = pull, n = performance.now(), dt = Math.max(.004, (n - q.t) / 1000), p = Math.max(0, Math.min(1, ((a - q.x0) * q.w[0] + (c - q.y0) * q.w[1]) / q.len)), s = Math.min(p, .999); if (!film) return;
-    q.v += ((s - pulled()) / dt - q.v) * .6; q.pv += ((p - q.p) / dt - q.pv) * .6; q.t = n; q.p = p; film.z = toEnd(q.b) ? 1 - s : s;
+    if (!film) return; const q = pull, n = performance.now(), dt = Math.max(.004, (n - q.t) / 1000), p = Math.max(0, Math.min(1, pullTo(c))), s = Math.min(p, .999); q.v += ((s - film.z) / dt - q.v) * .6; q.pv += ((p - q.p) / dt - q.pv) * .6; q.t = n; q.p = p; film.z = s;
   }
   function pullEnd(a, c, lost) {
-    if (!film) { pull = null; return; } const q = pull, n = performance.now(), held = n - q.t > 90, all = n - q.t0, back = isBack(q.b), over = toEnd(q.b), f = film; pull = null; let flick = held ? 0 : q.pv; if (!held && all < 250) flick = Math.max(flick, ((a - q.sx) * q.w[0] + (c - q.sy) * q.w[1]) / q.len * 1000 / Math.max(20, all));   // a quick one is over before its pace is known: then the whole of it counts
-    const yes = !lost && (flick > (back ? FG.flick_back : FG.flick) || (q.p > (back ? FG.back : FG.go) && flick > -.5) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.5));   // from the bottom arc a short way up is enough, as on the puck
-    f.v = (held ? 0 : Math.max(-6, Math.min(6, Math.max(q.v, yes ? flick : -6)))) * (over ? -1 : 1);
-    if (yes && back) (cur.backAct || goBack)();
-    else if (yes) { const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = leaving(b); f.B = null; go(b.go, c2); f.door = b; opened(f); if (!cur.map) f.late = Math.min(.9, Math.max(WAY.edge, f.z)); filmRun(1); }
-    if (film && !film.run) filmRun(over ? 1 : 0);
+    if (!film) { pull = null; return; } const q = pull, n = performance.now(), held = n - q.t > 90, all = n - q.t0, f = film; pull = null; let flick = held ? 0 : q.pv; if (!held && all < 250) flick = Math.max(flick, (q.back ? q.sy - c : c - q.sy) / D * 1000 / Math.max(20, all));   // a quick one is over before its pace is known: then the whole of it counts
+    const yes = !lost && (flick > (q.back ? SHEET.flick_back : SHEET.flick) || (q.p > (q.back ? SHEET.back : SHEET.go) && flick > -.25) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.25));   // from the bottom arc a short way up is enough, as on the puck
+    f.v = held ? 0 : Math.max(-4, Math.min(4, Math.max(q.v, yes ? flick : -4)));
+    if (yes && q.back) (cur.backAct || goBack)();
+    else if (yes) { const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = STATE(); f.B = null; go(b.go, c2); f.door = b; aim(f); filmRun(1); }
+    if (film && !film.run) filmRun(0);
   }
 
   /* ---------- drawing ---------- */
@@ -1396,10 +1366,6 @@
       up(d, e, lost) { roll.held = false; if (!on) { if (!lost && !moving && i >= 0) checkFlip(cur.checks[i]); return; } roll.v = rollMax() ? -(e - h[0][1]) / Math.max(16, performance.now() - h[0][0]) * 1000 : 0; } };
   };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
-  function wholeHim(X, Y, e, a, s, front) {   // all of him that isn't in an arc, his clothes behind his eyes and the rest on them, while his eyes go there or come from there. s: this circle's size to the one it is measured in
-    const h = HE.has(), worn = HE.wears(), [dark, ink] = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha; x.globalAlpha = a0 * a;
-    if (front) { const t = Math.max(eyeSleep, blinkNow()), p = pose('rest', t); p.px = look.x; p.py = look.y; HE.draw(x, X, Y, e, p, h, ink, dark, circGrad); } else if (worn.length) HE.dressed(x, X, Y, e, worn, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
-  }
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
     napStep(); const t = Math.max(eyeSleep, blinkNow());
@@ -1434,15 +1400,6 @@
     [px, py, r] = lifted(px, py, r); if (a < .01 || r < .5) return; const q = R / 180, X = cx + px * q, Y = cy + py * q; if (!calm && !again) { lookStep(lastDt, X, Y); napStep(); } const lid = Math.max(eyeSleep, blinkNow()), [page, own] = pair || pairOf(tints[stack.length - 1]), ink = own, a0 = x.globalAlpha; x.globalAlpha = a0 * a;
     HE.draw(x, X, Y, r * q, { ...HE.REST, px: look.x, py: look.y, lid, lidR: lid }, {}, ink, page, pair ? null : circGrad); if (upNow()) gdLips(X, Y, r * q, ink, page); x.globalAlpha = a0;
   }
-  function hvFilm(f, cx, cy, G, z) {   // on the way to another screen they go from their place on the one to their place on the other, one pair, on each screen in its own colors as the edge between the two passes; where he has a face of his own they come or go. On Home he is himself: what else he has on goes with them
-    const A = f.hvA, B = f.hvB, soft = MAP.soft, s = soft(z), l = (p, q) => MAP.lerp(p, q, s), p = A && B ? [l(A.x, B.x), l(A.y, B.y), l(A.r, B.r), 1] : A ? [A.x, A.y, A.r, 1 - soft(z / .4)] : B ? [B.x, B.y, B.r, soft((z - .6) / .4)] : null; if (!p) return;
-    const d = f.disc, u = G / 180; let again = false;
-    for (const [Q, q, own, a] of [[f.A, A, f.pairA, 1 - soft(z / .3)], [f.B, B, f.pairB, soft((z - .7) / .3)]]) {
-      const inside = (Q === f.B) === d.fresh; x.save(); x.beginPath(); if (!inside) x.rect(cx - 2 * G, cy - 2 * G, 4 * G, 4 * G); x.arc(d.x, d.y, d.r, 0, Math.PI * 2); x.clip('evenodd');
-      const whole = front => { if (q && q.home && a > 0) on(Q, () => wholeHim(cx + p[0] * u, cy + p[1] * u, p[2] * u, a, 1, front)); };
-      whole(false); hvDraw(cx, cy, G, ...p, q && q.pair || own, again); again = true; whole(true); x.restore();
-    }
-  }
   /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
      what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
   const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => say(GD.line(id).say.join(' ')),
@@ -1451,8 +1408,7 @@
   const stays = () => !!(cur && cur.eyes) && HE.up(HE.has(), HE.wears()) < 1.7;   // on Home his eyes stay in the middle and the words stand over them; with a hat or hair on he goes up as elsewhere
   const lifted = (X, Y, r) => { const u = upNow(), H0 = window.SHARED_GUIDE.how; if (!u) return [X, Y, r]; if (stays()) return [X, Y + GD.nod * .5, r]; return [X * (1 - u), Y + (H0.eyes_y - Y) * u + GD.nod, r + (gd.e - r) * u]; };
   const gdCircles = () => { const u = 360 / D; return balls.filter(b => !b.eaten).map(b => b.back ? { x: 0, y: (AW.rest(ofArc(), !!cur.turns) + ARC.r) * 180, r: ARC.r * 180 } : { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }); };
-  const gdSpot = id => { const b = gdBall(id), u = 360 / D, HD = window.SHARED_GUIDE.how.hand, [X, Y, r] = HD.smile; if (!b) return null; if (!b.back) return { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u }; if (!smiles()) return null;   // where his hand points: for his smile, beside it on the arc, on the side with more room
-    const free = k => Math.min(999, ...balls.filter(q => !q.back).map(q => Math.hypot((q.sx - W / 2) * u - k * X, (q.sy - H / 2) * u - HD.under) - q.sr * u)); return { x: free(1) > free(-1) + 1 ? X : -X, y: Y, r }; };
+  const gdSpot = id => { const b = gdBall(id), u = 360 / D; return b && !b.back ? { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u } : null; };   // where his hand points; for Settings, which hangs over the top, the sign there shows it
   function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
     const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
     if (gd.id === null && cur.map && !film && !arr && !opening && !first && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at)) {
@@ -1510,7 +1466,7 @@
     const Z = rest(), gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === Z && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Z * Math.pow(film.uz / Z, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
     viewT = [DPR * q, 0, 0, DPR * q, DPR * (cx * (1 - q) + px), DPR * (cy * (1 - q) + py)]; x.setTransform(...viewT);
     drawOuter(film ? MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z))) : R, q);
-    if (film) { x.save(); toRim(cx, cy, MAP.lerp(film.RA, film.RB, Math.max(0, Math.min(1, film.z)))); drawFilm(cx, cy); { const z = Math.max(0, Math.min(1, film.z)); circGrad = null; hvFilm(film, cx, cy, film.RA, z); } x.restore(); return; }
+    if (film) { drawFilm(cx, cy); return; }
     drawScreen(cx, cy, R);
   }
   let shadow = 1;   // under the circle; it comes back softly after a move
@@ -1520,7 +1476,7 @@
     x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
     const own = pairOf(tints[stack.length - 1])[0], g = pageFill(cx, cy, R, own); circGrad = g; x.fillStyle = g; x.fill(); x.shadowColor = 'transparent'; if (cur.fills) GLASS = false; else ground(cx, cy, R, own, cur.codeBox); x.restore();
     if (intro < 1) return; if (opening) { openDraw(cx, cy, R); return; } if (ringOut) ringDraw(cx, cy, R, ringOut.ring, ringOut.turn);
-    x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (cur.over && !film) { x.save(); cur.over(x, cx, cy, R); x.restore(); } if (play) showDraw(cx, cy, R); x.restore(); if (cur.besides && !film) cur.besides(x, cx, cy, R);   // the mask: nothing shows outside the round screen, as on the puck
+    x.save(); toRim(cx, cy, R); const a = Math.min(1, zt * 1.5); if (play && play.f >= 1) { showDraw(cx, cy, R); x.restore(); if (play.sheet) showSheet(cx, cy, R); return; } drawInside(cx, cy, R, a, cur.map ? [...balls.filter(b => b.back), ...balls.filter(b => b.rim), ...balls.filter(b => !b.back && !b.rim)] : balls); drawLast(cx, cy, R, a); if (cur.over && !film) { x.save(); cur.over(x, cx, cy, R); x.restore(); } if (play) showDraw(cx, cy, R); x.restore(); if (cur.besides && !film) cur.besides(x, cx, cy, R);   // the mask: nothing shows outside the round screen, as on the puck
   }
   const above0 = () => !!cur.eyes || cur.map;
   function drawInside(cx, cy, R, a, list, bare) {   // what is on it, and the circles in this list; bare: without its name or his eyes, which are on their way
@@ -1632,7 +1588,7 @@
     if (first) firstDraw(cx, cy, R);
     // v1.1.393: the eyes sit on top, as on the puck, so a marble slides under them, and their thin outline
     // keeps their edge in sight over a marble of a similar colour
-    if ((cur.eyes && !film || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
+    if ((cur.eyes && (!film || onSheet) || cur.mood) && !(play && !HE.wears().length && HE.top(HE.has()) === ST.face.tops.eye)) {   // while the show comes or goes, his eyes are the show's
       x.globalAlpha = a; eyes(cx, top); x.globalAlpha = 1;
     } else if (!film && x === pen) { hvStep(); if (hv.at && !play) hvDraw(cx, cy, R, hv.x, hv.y, hv.r, hv.a * a, hv.at.pair); }
   }
@@ -1763,7 +1719,7 @@
     if (blank) { const q = blank; blank = null; if (q.pan) return; if (!gd.quiet && gdHere() && !cur.eyes && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && gdAsked(...pt(e)) && GD.again()) return; if (typing()) { stopTyping(); return; } if (performance.now() - q.t < 300 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && !(onHim(...pt(e)) && showCan() && (showStart('headphones'), true)) && !(cur.tapWord && (n => n >= 0 && (cur.tapWord(n), true))(wordAt(...pt(e))))) tapped(e.clientX, e.clientY); return; }
     if (drag && drag.wheel) { const how = AW.leave(when(e)), b = drag.b; if (how !== 'up') { drag = down = null; if (how === 'tap') { lastTap = 0; press(b); } return; } }   // turned, or tapped, as an arc without one
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || b.rim || b.acts, quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
-    if (b.back && !quick && drag.sy - c > .35 * Math.hypot(a - drag.sx, c - drag.sy)) { drag = down = null; press(b); return; }   // up from the arc, over before it had come far
+    if (isBack(b) && !quick && drag.sy - c > .35 * Math.hypot(a - drag.sx, c - drag.sy)) { drag = down = null; press(b); return; }   // up from the arc, over before it had come far
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
     if (!quick && !fixed) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = when(e), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.03, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);

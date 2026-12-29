@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.523 (2026-12-29)
+
+Everything comes from the top, on the web app and both devices.
+
+- **A page is one stiff sheet.** It comes down from the top edge over the page that is there, gives a little as it lands, and Back lifts it off again, with the page under it as it was left. That goes for every page, by a tap or by a finger.
+- **Settings hangs over the top of Home.** A pull from the top half of the glass brings it down with the finger. A push up anywhere on a page, or a tap on the bottom arc, sends it back.
+- **On the devices the lights are its lower edge.** The first part of the pull shows the brightness, the bulb and the seconds: let go there and it stays, so that they can be set. Pull further and the rest of Settings follows, on the same sheet, with the lights at its foot. The brightness circle is gone from Settings; the web app still has no lights.
+- **One bulb and one line of words** say what the light does: Keeping the lights on, or Dimming in 30 seconds. The number is a wheel there and then.
+- **The same pull ends the show**: the page comes down over him.
+- **The guide** says it in one line, Pull down from the top for settings, under a wide sign at the top that moves down now and then until it has been done.
+- The bottom arc and his smile lie on the glass and stay in their place; they take the colors of the sheet as its edge goes past.
+- **One source**: shared/styles.js sheet has every number of it. The page draws it in js/circle.js, the devices in main/film.c and main/quick.c; the wipe with words, circles and wheels in it is gone from both.
+- The small Jonemo has the circles of Settings ready, so that they fall as on the big one.
+
 ## v1.1.522 (2026-12-29)
 
 A new wallet starts from a silly story instead of a poem, on the web app and both devices.
