@@ -26,7 +26,7 @@ typedef struct { carousel c; float said, z; int r, finger; float step; int at, o
 } wheel;
 
 static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
-static float ink_at(float a) { float f = LV_CLAMP(0.0f, (STY_CAR_INK_NONE_DEG - fabsf(a) * 57.29578f) / (STY_CAR_INK_NONE_DEG - STY_CAR_INK_FULL_DEG), 1.0f); return f * f * (3 - 2 * f); }
+static float ink_at(float a, bool pic) { return powf(LV_MAX(0.0f, cosf(a)), pic ? STY_CAR_SHADE_PIC : STY_CAR_SHADE); }   /* less and less from the middle on */
 #if WHOLE
 #include "carousel_whole.inc"
 #endif
@@ -66,10 +66,10 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
 static void lay(wheel *q, const face *f, float deg) {       /* one item on it, turned deg from the front. Along the drum it is squeezed by the turn, across it only by its size there */
     const bool up = q->c.up; const int r = q->r, len = up ? f->h : f->w, wid = up ? f->w : f->h, A = 2 * r, X = up ? q->w : q->h; const float a0 = deg * 0.0174533f;
     float fit = LV_MIN(q->z, (r * q->step * 0.0174533f - 5 * q->z) * 1.1f / (len * f->full)); if (up) fit = LV_MIN(fit, q->c.wide / (wid * f->full)); fit *= f->full;
-    const float small = fit * size_at(a0), reach = len / 2.0f * small / r, end = LV_MIN(STY_CAR_SEEN_DEG, STY_CAR_INK_NONE_DEG) * 0.0174533f, from = LV_MAX(-end, a0 - reach), to = LV_MIN(end, a0 + reach); if (from >= to) return;
+    const float small = fit * size_at(a0), reach = len / 2.0f * small / r, end = STY_CAR_SEEN_DEG * 0.0174533f, from = LV_MAX(-end, a0 - reach), to = LV_MIN(end, a0 + reach); if (from >= to) return;
     const int e = LV_MIN(A, (int)ceilf(r + r * sinf(to)));
     for (int p = LV_MAX(0, (int)floorf(r + r * sinf(from))); p < e; p++) {
-        const float a = asinf((p + 0.5f) / r - 1), z = fit * size_at(a), dark = ink_at(a);
+        const float a = asinf((p + 0.5f) / r - 1), z = fit * size_at(a), dark = ink_at(a, f->pic != NULL);
         float c0 = (asinf(LV_MAX(-1.0f, p / (float)r - 1)) - a0) * r / small + len / 2.0f, c1 = (asinf(LV_MIN(1.0f, (p + 1) / (float)r - 1)) - a0) * r / small + len / 2.0f; c0 = LV_MAX(0.0f, c0); c1 = LV_MIN((float)len, c1); if (c1 - c0 < 0.05f) continue;
         const int half = LV_MIN(X / 2, (int)(wid / 2 * z) + 2), n0 = (int)c0; float line[340], all = 0; memset(line, 0, wid * sizeof line[0]);   /* the part of the flat item under this row, all of it at once: what is under one pixel is then a part of that */
         for (int n = n0; n < c1; n++) {
@@ -127,8 +127,7 @@ static void run(lv_timer_t *t) {                            /* let go, a long li
     if (!q->off) { stop(q); if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); }
     paint(q);
 }
-static void touch(lv_event_t *e) {
-    wheel *q = lv_event_get_user_data(e); const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
+static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
     const int at = q->c.along ? (int)lrintf(q->c.along(q->c.ctx, c == LV_EVENT_PRESSED)) : q->c.up ? p.y : p.x;
     q->held = c == LV_EVENT_PRESSED || c == LV_EVENT_PRESSING;
     if (c == LV_EVENT_PRESSED) { q->lost = q->run != NULL; stop(q); q->last = at; q->side = p.x; q->moved = 0; if (!q->c.runs) q->off = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it, so it is no tap */
@@ -139,7 +138,7 @@ static void touch(lv_event_t *e) {
         pull(q, by); paint(q); return;
     }
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
-        lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
+        lv_area_t a; lv_obj_get_coords(o, &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
         q->at = step(q, q->at, LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
         if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
         if (q->at != was && q->c.runs) q->off = LV_CLAMP(-2, q->at - was, 2) * q->finger;
@@ -152,6 +151,8 @@ static void touch(lv_event_t *e) {
     }
     q->off = 0; if (q->c.turned) q->c.turned(q->c.ctx, q->at, true); paint(q);
 }
+static void touch(lv_event_t *e) { lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); touched(lv_event_get_target(e), lv_event_get_user_data(e), lv_event_get_code(e), p); }
+void carousel_touch(lv_obj_t *o, lv_event_code_t c, lv_point_t p) { touched(o, lv_obj_get_user_data(o), c, p); }
 static int wheels;                                          /* how many there are now */
 static void gone(lv_event_t *e) {
     wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px);

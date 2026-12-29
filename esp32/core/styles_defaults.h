@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: e5711fcbd45f6481d52c4fd63a35b1c99c268d363c75f879797bed858f06f462 */
+/* SHA-256 of shared/styles.js: 9945abe56cbb5f0b2d6467d13205cb9fa1e3d8675f2915b3d68503c0755d3e92 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -62,7 +62,6 @@
 #define STY_PAD_DOWN 0.6400f
 #define STY_PAD_FADE_MS 220.0000f
 #define STY_PAD_TOP_PX 288
-#define STY_PAD_HELD_NUMBERS 11   /* how far the address numbers go up while a finger moves on the pad */
 #define STY_EDGE 0.0750f   /* every rounded edge, of its own circle's width */
 #define STY_EDGE_LOOKS { { 0.8200f, 0.9200f, 0.0350f, 0.0000f, 5 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 } }
 #define STY_CURVE_DARK_BELOW 0.5000f
@@ -182,17 +181,17 @@
 #define STY_GLOBE_STILL 0.0220f
 #define STY_GLOBE_FASTEST 10.0000f
 #define STY_GLOBE_TURN_MS 550.0000f
-#define STY_ADR_COINS_Y -148   /* -0.82 of the circle's radius */
-#define STY_ADR_NUMBERS_Y 92   /* 0.51 of the circle's radius */
+#define STY_ADR_COINS_Y -153   /* -0.852 of the circle's radius */
 #define STY_ADR_CODE_TOP -73   /* -0.405 of the circle's radius */
 #define STY_ADR_CODE_BOTTOM 73   /* 0.405 of the circle's radius */
 #define STY_ADR_PAGE 256   /* 1.42 of the circle's radius */
-#define STY_ADR_PAGE_DOWN 193   /* 1.07 of the circle's radius */
+#define STY_ADR_PAGE_DOWN 234   /* 1.3 of the circle's radius */
 #define STY_ADR_KEY_X 310
 #define STY_ADR_KEY_Y 238
 #define STY_ADR_MARBLE_R 19
-#define STY_ADR_PAGE_GAP 18
-#define STY_ADR_BAND { 43, 50, 256, 263 }   /* in the glass's own rows */
+#define STY_ADR_LOW { 77, 99 }   /* how far down the top arc comes, with one line and with two, and their middles, in the glass's own rows */
+#define STY_ADR_LINES { 58, 80 }
+#define STY_ADR_EASE 14.00f
 #define STY_LEAF_START 5   /* the touch chip's own trembling is one more */
 #define STY_LEAF_FLICK 1.000f
 #define STY_LEAF_TURN_AT 0.330f
@@ -206,8 +205,8 @@
 #define STY_CAR_SEEN_DEG 80.000f
 #define STY_CAR_END_SIZE 0.500f
 #define STY_CAR_SIZE_CURVE 1.600f
-#define STY_CAR_INK_FULL_DEG 40.000f
-#define STY_CAR_INK_NONE_DEG 70.000f
+#define STY_CAR_SHADE 3.400f
+#define STY_CAR_SHADE_PIC 2.300f
 #define STY_CAR_UNIT_INK 0.800f
 #define STY_ROWS_WHEEL_X 0
 #define STY_ROWS_WORDS_X -52
@@ -436,9 +435,14 @@
 #define STY_ADDRESS_ROWS_CODE 2
 #define STY_ADDRESS_ROOM 1.3333f
 #define STY_ADDRESS_LINE 0.9300f
-#define STY_ADDRESS_CODE_Y -0.5620f
+#define STY_ADDRESS_CODE_Y 0.4700f
 #define STY_ADDRESS_CODE_GAP 0.0840f
-#define STY_ADDRESS_CODE_EDGE 0.0550f
+#define STY_ADDRESS_CODE_ROOM 1.1000f
+#define STY_ADDRESS_LONG 48   /* so many letters or more: a row more, in smaller ones */
+#define STY_ADDRESS_LONG_ROWS 3
+#define STY_ADDRESS_LONG_PX 12.2f
+#define STY_ADDRESS_LONG_Y 0.4560f
+#define STY_ADDRESS_LONG_GAP 0.0720f
 #define STY_ARC_NEARER 0.1400f   /* a coin held: the circle it can go into comes this much nearer, of the glass's radius */
 #define STY_COINS_READ_MS 1400
 #define STY_COINS_TURN_MS 220

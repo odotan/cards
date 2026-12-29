@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.521",
+   "board": "small",
+   "file": "jonemo-small-v1.1.521.bin",
+   "sha256": "3fea71552401c13b5e6f93570f0266016e1cfcb25fbd886dd24a8f23b91d0750",
+   "date": "2026-12-29",
+   "what": "Addresses at the top, a swipe for the next one or the next coin; wheels that get darker to their edges; and he looks for a new version by himself in the dark, once an hour"
+ },
+ {
+   "version": "1.1.521",
+   "board": "big",
+   "file": "jonemo-big-v1.1.521.bin",
+   "sha256": "bb8891ef419c6d34e792a55d1a3f6878a36c9a3d381c47fba613a75e1a66f371",
+   "date": "2026-12-29",
+   "what": "Addresses at the top, a swipe for the next one or the next coin; wheels that get darker to their edges; and he looks for a new version by himself while nobody uses him, about once a minute"
+ },
+ {
    "version": "1.1.520",
    "board": "small",
    "file": "jonemo-small-v1.1.520.bin",

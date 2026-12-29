@@ -20,6 +20,7 @@ typedef struct {
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
 void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */
 void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
+void carousel_touch(lv_obj_t *o, lv_event_code_t c, lv_point_t p);   /* a finger that is on its screen, not on itself, turns it all the same */
 void carousel_go(lv_obj_t *o, float at);                     /* turned by its screen: there at once, between two items as well */
 void carousel_roll(lv_obj_t *o, float at, bool done);        /* turned by the wheel in the bottom arc, as by a finger: item at comes to the front, between two as well, and .turned hears of it */
 float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finger(lv_obj_t *o); bool carousel_loops(lv_obj_t *o);   /* where it stands; how many items; how far a finger goes from one to the next, pixels */

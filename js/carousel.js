@@ -5,7 +5,7 @@ window.CAROUSEL = function (api) {
   'use strict';
   const C = window.SHARED_STYLES.carousel, RAD = Math.PI / 180, { k, font } = api;   // lengths in parts of the radius are of a circle 390 wide, 195, times k()
   const size = a => 1 - (1 - C.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / C.seen_deg), C.size_curve);
-  const ink = a => { const f = Math.max(0, Math.min(1, (C.ink_none_deg - Math.abs(a) / RAD) / (C.ink_none_deg - C.ink_full_deg))); return f * f * (3 - 2 * f); };
+  const ink = (a, pic) => Math.pow(Math.max(0, Math.cos(a)), pic ? C.shade_pic : C.shade);   // less and less from the middle on
   const kind = s => s.tall ? C.tall : s.five ? C.five : C, radius = s => kind(s).radius * 195 * k();
 
   const LINE = { ratio: C.seam.w / C.pic, pic: (g, w, h, pen) => { g.fillStyle = pen; g.globalAlpha = C.seam.ink; g.fillRect(0, (h - h * C.seam.h / C.pic) / 2, w, h * C.seam.h / C.pic); } };   // where a round one starts again
@@ -15,7 +15,7 @@ window.CAROUSEL = function (api) {
     const dpr = api.dpr(); if (q.pic && !markOf.has(q.pic)) markOf.set(q.pic, ++marks);
     const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, wt, pen, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    if (q.pic) { const h = C.pic * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); faces.set(key, c); return c; }
+    if (q.pic) { const h = C.pic * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
     const px = C.px * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(q.text).width;
     c.width = Math.max(1, Math.ceil(w) + 4); c.wide = w; c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
   }
@@ -43,12 +43,12 @@ window.CAROUSEL = function (api) {
       }
       const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2])].join('|');
       if (key !== drawn || items.some((q, i) => q[0] !== was[i])) {
-        drawn = key; was = items.map(q => q[0]); cv.width = 2 * (up ? hh : rr); cv.height = 2 * (up ? rr : hh); const g = cv.getContext('2d'), end = Math.min(C.seen_deg, C.ink_none_deg) * RAD; g.clearRect(0, 0, cv.width, cv.height);
+        drawn = key; was = items.map(q => q[0]); cv.width = 2 * (up ? hh : rr); cv.height = 2 * (up ? rr : hh); const g = cv.getContext('2d'), end = C.seen_deg * RAD; g.clearRect(0, 0, cv.width, cv.height);
         for (const [f, deg, fit] of items) {
           const len = up ? f.height : f.width, a0 = deg * RAD, small = size(a0) * fit, reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
           const at = p => Math.max(0, Math.min(len, (Math.asin(Math.max(-1, Math.min(1, p / rr - 1))) - a0) * rr / small + len / 2));
           for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a);
+            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a, f.pic);
             if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
           }
         }
@@ -93,6 +93,7 @@ window.CAROUSEL = function (api) {
       if (!q.on || q.held) return false; const w = L.spring, d = q.at - q.goal, c = q.v + w * d, e = Math.exp(-w * dt); q.at = q.goal + (d + c * dt) * e; q.v = (q.v - w * c * dt) * e;
       if (Math.abs(q.at - q.goal) > .002 || Math.abs(q.v) > .05) return false; q.at = q.goal; q.v = 0; q.on = false; return true;
     };
+    q.put = (i, done) => { q.at = i; base = q.goal = Math.round(i); q.v = 0; q.on = q.held = !done; };   // moved by something else, to i
     q.stop = () => { q.on = q.held = false; q.v = 0; }; return q;
   }
   return { make, leaf, size, ink, radius };

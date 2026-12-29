@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.521 (2026-12-29)
+
+A simpler page of addresses, wheels that turn away into the shade, and new versions that come by themselves while nobody uses Jonemo.
+
+- **The page of addresses has everything at its top**, on the web app and both devices: the coin with its neighbors beside it, and "address 1" under it, on an arc that is the bottom arc turned over. The code is in the middle and its address is written under it. A swipe on the page up or down goes to the next address, and one to the side goes to the next coin. The number wheel at the bottom is gone. On the web app the amount stands there as a line of its own, and with none known the arc is a little shorter. A long address is written in three rows.
+- **The wheels are shaded from the middle to the edges**, on all three: the one in front begins to get darker at its own sides, the ones beside it can be seen but are not in the way, and there are fewer of them (shared/styles.js carousel shade). It is one wheel, so it is the same on every page.
+- **Jonemo looks for a new version while he is on**, about once a minute, when nobody has touched him for two minutes; before, he looked when he started. When there is one he takes it by himself: over his show, or in the dark without a light, and he stays dark after it. A touch stops it. He never does it in the middle of something, or while a phrase is not kept yet. Without a connection he asks less and less often, up to an hour. The Wi-Fi is off in between. The small one has to start again to look, so it does that once an hour, in the dark.
+- **Escape on Home, inside another page, asks that page to make Jonemo small again.** Everywhere else it goes back, as before.
+- **About has a link to aftpeople.net** when Jonemo is opened on a page of his own.
+
 ## v1.1.520 (2026-12-29)
 
 His hands let go again, the lights are at the top of Home, his eyes have the page's colors, and an update downloads faster.

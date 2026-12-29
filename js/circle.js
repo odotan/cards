@@ -265,6 +265,9 @@
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS * MUCH.light)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS * MUCH.dark)); return g;
   }
+  function topArc(cx, cy, R, low, c) {   // the bottom arc turned over, down to low in radii from the middle, in the color c
+    const r = ARC.r * R, y = cy + low * R - r; x.save(); toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = 2; } x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = domeOf() ? c : arcFill(cx, y, r, c); x.fill(); x.shadowColor = 'transparent'; overArc(cx, y, r, c); x.restore();
+  }
   // v1.1.414: the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
   const onward = () => stack.length < 2 && balls.find(b => b.back && b.go);
@@ -489,7 +492,7 @@
     // v1.1.394: a factory reset, for the cleanest start: it removes everything this page keeps on this phone
     // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
     reset: () => ({ map: true, name: LANG('Factory reset'), title: menuTitle('factory_reset'), sub: tr(MENU.screens.factory_reset.sub_web) + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
-    about: () => ({ zoom: 1.3, title: LANG('ABOUT'), lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), LANG('Open source, every library pinned to its exact version with hashes')], balls: [] }),
+    about: () => ({ zoom: 1.3, title: LANG('ABOUT'), lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), LANG('Open source, every library pinned to its exact version with hashes')], balls: window.parent === window ? [act('aftpeople.net', 'web', ST.sign_at.low, () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; })] : [] }),   // opened by itself it has a way back to the site it is on
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a poem or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a poem, or type your own words'), balls: menuBalls('any', { poem: { go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
     poem: () => ({ ...thePoem(), title: LANG('YOUR POEM'), tapWord: n => CP.swap.tap(n), foot: LANG('Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.'), balls: [
@@ -517,7 +520,7 @@
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { scanPre(); scanTo = f; },
     home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
-    ground: (...a) => pageGround(...a),
+    ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c) => topArc(cx, cy, R, low, c),
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
@@ -687,7 +690,7 @@
     for (const t of ['touchstart', 'mousedown']) cv.addEventListener(t, e => { if (typing()) e.preventDefault(); }, { passive: false });   // a tap on a circle leaves the keyboard up until the circle has been pressed, so nothing moves under the finger
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); if (pull) pullEnd(0, 0, true); pinch = null; drag = down = null; if (custom) { const q = custom; custom = null; q.up(0, 0, true); } });
     cv.addEventListener('wheel', e => { if (!e.ctrlKey && cur && !film && cur.lines && RO.max) { e.preventDefault(); RO.wheel(e.deltaY); return; } if (!e.ctrlKey && cur && !film && AW.shows(ofArc()) && AW.notch(e.deltaX / (D / 2), e.deltaY / (D / 2))) { e.preventDefault(); return; } if (!e.ctrlKey) return; e.preventDefault(); setZoom(uz * Math.exp(-e.deltaY / 200)); }, { passive: false });
-    addEventListener('resize', size); addEventListener('keydown', e => { if (opening) openEnd(); if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && visible() && document.activeElement !== ed) goBack(); });
+    addEventListener('resize', size); addEventListener('keydown', e => { if (opening) { openEnd(); ended = e; } if (e.key === 'Tab' || e.key === 'Enter') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true); addEventListener('keydown', e => { if (e.key !== 'Escape' || !visible() || document.activeElement === ed) return; if (stack.length > 1) goBack(); else if (window.parent !== window && e !== ended && !e.defaultPrevented && !film) window.parent.postMessage({ smaller: true }, '*'); });   // with nothing here to close, the page around it can make it small again
   }
   const visible = () => root && !root.classList.contains('cz_off');
   document.addEventListener('visibilitychange', () => stayLit()); addEventListener('pointerdown', () => stayLit(), true);
@@ -1607,7 +1610,7 @@
       if (b.el && !busy()) { const sx = Math.round(cx + (b.x - b.r - cx) * uz + panX), sy = Math.round(cy + (b.y - b.r - cy) * uz + panY), sw = Math.round(2 * b.r * uz); if (sx !== b.hx || sy !== b.hy || sw !== b.hw) { b.hx = sx; b.hy = sy; b.hw = sw; b.el.style.left = sx + 'px'; b.el.style.top = sy + 'px'; b.el.style.width = b.el.style.height = sw + 'px'; } }
       if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.acts) { drawSign(b, seen); x.globalAlpha = 1; if (popT) x.restore(); continue; }
-      if (b.plain || b.bare) { x.globalAlpha = seen; CW.drawIcon(x, b.icon, b.x, b.y, ST.plain_icon.px * unit / 390 * givesWay(b), cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1]); x.globalAlpha = 1; if (popT) x.restore(); continue; }
+      if (b.plain || b.bare) { x.globalAlpha = seen * (b.bare && cur.signs ? cur.signs() : 1); CW.drawIcon(x, b.icon, b.x, b.y, ST.plain_icon.px * unit / 390 * givesWay(b), cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1]); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       const ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
       const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401: of a choice, the ones not on have their writing grayed; no ring round the one on
@@ -1776,6 +1779,7 @@
   let opening = null, ringOut = null, first = null, toOpen = false;   // toOpen: the opening comes when the circle has dropped in
   function fresh() { let q = true; try { q = !sessionStorage.getItem('phraseToSeed.opened'); sessionStorage.setItem('phraseToSeed.opened', '1'); } catch (e) {} return q && !calm && !!window.CIRCLE_OPENING; }
   const openStep = raw => { opening.run(Math.min(.05, raw)); if (opening.over) openEnd(); };   // a picture that comes late slows it down, and never skips a part of it
+  let ended = null;   // the key that ended the opening: it does nothing else
   function openEnd() {
     const m = opening, q = D / 360, cx = W / 2, cy = H / 2, r = m.main.r, out = Math.hypot(m.main.x, m.main.y) > 180 + r; opening = null; idle = 0; eyeSleep = 1; ringOut = { ring: m.ring, turn: m.turn, from: m.ring, t: 0, ms: m.over ? 250 : 450 };
     eyeSleep = 0; for (const b of balls) if (b.back) b.rise = 1; else b.r = b.sr;

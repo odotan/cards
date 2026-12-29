@@ -1938,7 +1938,7 @@ static void upd_tick(lv_timer_t *t) {
 #if UPDATER
         if (newer()->held) { lv_timer_pause(t); while (update_status()->state != UPD_OFF) vTaskDelay(1); upd_offer(upd_over, true); break; }
 #endif
-        screen_note(MOOD_GOOD, "It's on your Wi-Fi", UPDATER ? "Jonemo looks for a new version now and then while its screen is dark. It joins your Wi-Fi only for that." : "Jonemo looks for a new version every time it starts. It joins your Wi-Fi only for that.", upd_home); break;
+        screen_note(MOOD_GOOD, "It's on your Wi-Fi", UPDATER ? "Jonemo looks for a new version now and then while its screen is dark. It joins your Wi-Fi only for that." : "Jonemo looks for a new version when it starts, and while nobody uses it. It joins your Wi-Fi only for that.", upd_home); break;
     case UPD_DONE:
         if (fresh) { snprintf(b, sizeof b, "Updated to Jonemo %s\nRestarting", u->new_version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); }
         else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
@@ -1966,7 +1966,7 @@ static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
 #define LAST_S (newer()->held ? 3 : 10)                     /* nothing to call off any more: only so that it can be read */
 #define DOT_MS 400                                         /* from one dot of Restarting... to the next */
 enum { NV_OFFER, NV_LOAD, NV_LAST, NV_GO };
-static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *time, *hint, *take, *dots; lv_timer_t *t; int page, shown; bool over; float left, pace, slow; uint32_t last, pace_t, from_t; int pace_got, from_got, pace_n, step, says, seen; uint32_t seen_t; lv_event_cb_t back; } nv;   /* left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
+static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *time, *hint, *take, *dots; lv_timer_t *t; int page, shown; bool over, alone; float left, pace, slow; uint32_t last, pace_t, from_t; int pace_got, from_got, pace_n, step, says, seen; uint32_t seen_t; lv_event_cb_t back; } nv;   /* alone: it came by itself with nobody there; left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
 static void nv_open(void); static void nv_no(const char *msg);
 static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.what = nv.num = nv.got = nv.size = nv.time = nv.hint = nv.take = nv.dots = NULL; }
 static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
@@ -2017,7 +2017,7 @@ static void nv_tick(lv_timer_t *t) {
     const float dt = lv_tick_elaps(nv.last) / 1000.0f; nv.last = lv_tick_get(); if (nv.over || film_runs() || lv_screen_active() != nv.s) return; const newer_t *n = newer(); char b[12]; nv_version(); nv_lit(n);
     if (nv.page == NV_LOAD) {
         const bool busy = newer_busy(); if (n->state == NEWER_READY) { nv_at(NV_LAST); return; }
-        if (!busy) { nv.over = true; if (n->state == NEWER_LATEST) { char h[44], b0[40]; snprintf(h, sizeof h, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, "All up to date", h, nv.back); } else nv_no(n->state != NEWER_SOON && n->msg[0] ? n->msg : "The new version did not come."); return; }
+        if (!busy) { nv.over = true; if (n->state == NEWER_LATEST && !nv.alone) { char h[44], b0[40]; snprintf(h, sizeof h, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, "All up to date", h, nv.back); } else nv_no(n->state != NEWER_SOON && n->msg[0] ? n->msg : "The new version did not come."); return; }
         const float part = n->state == NEWER_LOADING && n->total ? (float)n->got / n->total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); if (n->state == NEWER_LOADING && n->total) nv_pace(n->got); nv_size(n->got, n->state == NEWER_LOADING ? n->total : 0); nv_held(); return;
     }
     if (nv.page == NV_GO) {                                 /* it checks the new one and restarts by itself: the dots come one by one, go and come again, until the screen is dark */
@@ -2045,15 +2045,15 @@ static void held_page(const char *msg) {
     round_choice(button(s, "Wi-Fi", screen_net_new, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, "File", screen_update, LV_EVENT_CLICKED, false), true, false); add_back(s, held_again); show(s);
 }
 #endif
-static void nv_no(const char *msg) {                       /* it didn't come */
+static void nv_no(const char *msg) {                       /* it didn't come; nobody asked, nobody is told */
 #if UPDATER
     if (newer()->held) { held_page(msg); return; }
 #endif
-    screen_note(MOOD_CARE, "Not this time", msg, nv.back);
+    if (nv.alone) nv.back(NULL); else screen_note(MOOD_CARE, "Not this time", msg, nv.back);
 }
 static void upd_offer(lv_event_cb_t back, bool goes) {     /* a new version is there; goes: it downloads at once */
     if (upd_waits(back)) return;
-    nv.back = back; nv.over = false; nv.page = goes ? NV_LOAD : NV_OFFER; nv.left = LAST_S; nv.from_t = nv.seen_t = 0; nv.pace_n = nv.step = 0; nv.slow = 0; if (goes && newer()->state != NEWER_READY) newer_start(NEWER_TAKE); nv_open();
+    nv.back = back; nv.over = nv.alone = false; nv.page = goes ? NV_LOAD : NV_OFFER; nv.left = LAST_S; nv.from_t = nv.seen_t = 0; nv.pace_n = nv.step = 0; nv.slow = 0; if (goes && newer()->state != NEWER_READY) newer_start(NEWER_TAKE); nv_open();
 }
 static int look_soons;
 static void look_tick(lv_timer_t *t) {
@@ -4412,15 +4412,14 @@ static uint32_t addr_pick = SET_DEF_COINS;
 static EXT_RAM_BSS_ATTR menu_item addr_items[AC_COUNT + 2];
 static bool coin_shown(int i) { return addr_pick >> i & 1; }
 static void key_warning(lv_event_t *e);
-/* An open coin : the code and the whole address straight on the coin's own colour, the coins on a carousel
-   at the top and its addresses on one at the bottom. The coins turn sideways, their colours going over into each other; the addresses turn sideways with their
-   carousel, or up and down with a finger anywhere else on the page. Sizes: shared/styles.js addresses and address. */
-#define AP_W 312                                            /* a page: its code and its address, as wide as the widest row */
-#define AP_CODE (LCD_R + STY_ADR_CODE_TOP)                  /* the code is in the middle of the glass, its address over it */
-#define AP_ROW0 ((int)(LCD_R + STY_ADDRESS_CODE_Y * LCD_R - STY_ADDRESS_CODE_GAP * LCD_R / 2) - 4)
-#define AP_ROWS ((int)(STY_ADDRESS_ROWS_CODE * STY_ADDRESS_CODE_GAP * LCD_R) + 8)
-#define AP_TOP LV_MIN(AP_ROW0, AP_CODE)
-#define AP_H (LV_MAX(AP_ROW0 + AP_ROWS, LCD_R + STY_ADR_CODE_BOTTOM) - AP_TOP)
+/* An open coin: the code in the middle and the whole address under it, straight on the coin's own colour, and over them a top arc in the same two colours the other way round: the
+   coins on a carousel, the address's number, and what is on it once that is known. A finger on the page moves it, up and down to another address, sideways to another coin, their
+   colours going over into each other; on the arc, sideways turns the coins. Sizes: shared/styles.js addresses and address. */
+#define AP_W ((int)(STY_ADDRESS_CODE_ROOM * LCD_R) + 6)     /* a page: its code and its address, as wide as the widest row */
+#define AP_TOP (LCD_R + STY_ADR_CODE_TOP)                   /* the code is in the middle of the glass, its address under it */
+#define AP_BOX (STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP)
+#define AP_ROWS ((int)((STY_ADDRESS_LONG_Y + (STY_ADDRESS_LONG_ROWS - .4f) * STY_ADDRESS_LONG_GAP) * LCD_R) + 4 - STY_ADR_CODE_BOTTOM)   /* the letters' part, where they take the most */
+#define AP_H (AP_BOX + AP_ROWS)
 #define AP_N 8                                              /* the pages kept drawn: this one and the ones it can turn to */
 #define AP_LAST 9999
 enum { AP_ASKED = 1, AP_CODED, AP_READY };                  /* asked for; its code is there, not its letters yet; all of it */
@@ -4430,8 +4429,8 @@ typedef struct { uint8_t *px; int coin, index; uint32_t used; volatile uint8_t s
 static ap_page ap[AP_N]; static uint32_t ap_use; static uint16_t *ap_ink; static lv_timer_t *ap_timer;
 static int ap_index[AC_COUNT];                              /* each coin keeps the address it was left on */
 static int ap_coins[AC_COUNT], ap_coins_n;                  /* the coins it turns through: those under Addresses, in their order */
-static lv_obj_t *ap_pad, *ap_wheel[2];                      /* the page itself; the coins, and the addresses */
-static float ap_at[2]; static leaf_t ap_leaf; static bool ap_across, ap_turns; static uint32_t ap_tm;   /* ap_at: where each stands, between two as well; ap_leaf: the address under a finger; ap_across: the addresses turn sideways; ap_turns: a carousel is being turned by the page, not by a finger */
+static lv_obj_t *ap_pad, *ap_wheel, *ap_arc, *ap_line[2];     /* the page itself; the coins, on the top arc, and its two lines */
+static float ap_at[2], ap_low, ap_past; static leaf_t ap_leaf, ap_side; static bool ap_turns; static uint32_t ap_tm;   /* ap_at: where the coins and the addresses stand, between two as well; ap_low: how far down the arc comes now; ap_past: how far past the first or the last coin; ap_leaf, ap_side: the address and the coin under a finger; ap_turns: the carousel is being turned by the page, not by a finger */
 static int ap_coin_at(int c) { for (int i = 0; i < ap_coins_n; i++) if (ap_coins[i] == c) return i; return 0; }
 static ap_page *ap_find(int coin, int index) { for (int i = 0; i < AP_N; i++) if (ap[i].px && ap[i].used && ap[i].coin == coin && ap[i].index == index) return &ap[i]; return NULL; }
 /* What takes long, working out the address and its code, is done by the other half of the chip, beside all that moves: at 0.1 seconds an address it was felt in every turn. It
@@ -4441,8 +4440,8 @@ static void ap_code(ap_page *p) {
     memset(p->px, 0, ROOMY ? AP_W * AP_H : AP_SMALL); const size_t len = qrcodegen_BUFFER_LEN_FOR_VERSION(10); uint8_t *b = heap_caps_malloc(2 * len, OUTSIDE_MEM);
     if (b && qrcodegen_encodeText(p->text, b, b + len, strlen(p->text) > 42 ? qrcodegen_Ecc_LOW : qrcodegen_Ecc_MEDIUM, 1, 10, qrcodegen_Mask_AUTO, true)) {
         if (!ROOMY) memcpy(p->px, b + len, len); else {
-        const int box = STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP, n = qrcodegen_getSize(b + len), one = LV_MAX(2, box / n), at = (box - one * n) / 2;
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(b + len, x, y)) for (int j = 0; j < one; j++) memset(p->px + (AP_CODE - AP_TOP + at + y * one + j) * AP_W + (AP_W - box) / 2 + at + x * one, 255, one);
+        const int n = qrcodegen_getSize(b + len), one = LV_MAX(2, AP_BOX / n), at = (AP_BOX - one * n) / 2;
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(b + len, x, y)) for (int j = 0; j < one; j++) memset(p->px + (at + y * one + j) * AP_W + (AP_W - AP_BOX) / 2 + at + x * one, 255, one);
         }
     }
     heap_caps_free(b);
@@ -4474,16 +4473,18 @@ static ap_page *ap_ask(int coin, int index) {               /* that page, at wha
     if (!p->px) return NULL;
     p->coin = coin; p->index = index; p->used = ++ap_use; p->state = AP_ASKED; ap_give(p); return p;
 }
+typedef struct { int rows; float y, gap, px; } ap_rows;       /* how its address stands under a code */
+static ap_rows ap_rows_of(const ap_page *p) { return strlen(p->text) >= STY_ADDRESS_LONG ? (ap_rows){ STY_ADDRESS_LONG_ROWS, STY_ADDRESS_LONG_Y * LCD_R, STY_ADDRESS_LONG_GAP * LCD_R, STY_ADDRESS_LONG_PX } : (ap_rows){ STY_ADDRESS_ROWS_CODE, STY_ADDRESS_CODE_Y * LCD_R, STY_ADDRESS_CODE_GAP * LCD_R, STY_ADDRESS_CODE_PX }; }
 static void ap_letters(ap_page *p) {                        /* the letters are LVGL's to draw, so here */
     if (p->state != AP_CODED) return;
-    float room[ADDRESS_ROWS]; for (int i = 0; i < ADDRESS_ROWS; i++) { const float y = STY_ADDRESS_CODE_Y + (i + .35f) * STY_ADDRESS_CODE_GAP, in = 1 - STY_ADDRESS_CODE_EDGE; room[i] = 2 * LCD_R * sqrtf(LV_MAX(0.0f, in * in - y * y)); }   /* the rim is nearest at a row's foot */
-    address_fit(&p->cut, p->text, STY_ADDRESS_ROWS_CODE, STY_ADDRESS_CODE_PX, room); if (!ROOMY) { p->state = AP_READY; return; }
-    const int y0 = AP_ROW0 - AP_TOP, h = AP_ROWS;
+    const float r = STY_ADDRESS_CODE_ROOM * LCD_R, room[ADDRESS_ROWS] = { r, r, r }; const ap_rows q = ap_rows_of(p);
+    address_fit(&p->cut, p->text, q.rows, q.px, room); if (!ROOMY) { p->state = AP_READY; return; }
+    const int y0 = AP_BOX, h = AP_ROWS;
     if (!ap_ink) ap_ink = heap_caps_malloc(AP_W * AP_ROWS * 2, OUTSIDE_MEM);
     if (!ap_ink) return;
     memset(ap_ink, 0, AP_W * h * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, AP_W, h, LV_COLOR_FORMAT_RGB565, AP_W * 2, ap_ink, AP_W * h * 2); lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db); lv_layer_t la; lv_canvas_init_layer(cv, &la);
-    address_draw(&la, &p->cut, p->text, AP_W / 2.0f, LCD_R + STY_ADDRESS_CODE_Y * LCD_R - AP_TOP - y0, STY_ADDRESS_CODE_GAP * LCD_R, lv_color_white()); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+    address_draw(&la, &p->cut, p->text, AP_W / 2.0f, q.y - STY_ADR_CODE_BOTTOM, q.gap, lv_color_white()); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
     uint8_t *o = p->px + y0 * AP_W; for (int i = 0; i < AP_W * h; i++) { const uint8_t v = (uint8_t)((ap_ink[i] >> 5 & 63) * 255 / 63); if (v) o[i] = v; }
     p->state = AP_READY;
 }
@@ -4500,36 +4501,45 @@ static void ap_pair(lv_color_t *bg, lv_color_t *ink) {      /* the colours now: 
     const int i = LV_CLAMP(0, (int)floorf(ap_at[0] + 1e-4f), ap_coins_n - 1), j = LV_MIN(i + 1, ap_coins_n - 1); const float t = roundf(LV_CLAMP(0.0f, ap_at[0] - i, 1.0f) * 16) / 16;
     *bg = mixc(lv_color_hex(coin_adr(ap_coins[i], 0)), lv_color_hex(coin_adr(ap_coins[j], 0)), t); *ink = mixc(lv_color_hex(coin_adr(ap_coins[i], 1)), lv_color_hex(coin_adr(ap_coins[j], 1)), t);
 }
-/* letters, code: how far to the side its letters and its code are; dy: how far it is up or down, and then it shows only between the two carousels, with soft ends */
-static void ap_blit(lv_layer_t *l, const ap_page *p, int letters, int code, int dy, lv_color_t ink) {
-    static const int BAND[4] = STY_ADR_BAND; if (!p || l->color_format != LV_COLOR_FORMAT_RGB565 || LV_MIN(LV_ABS(letters), LV_ABS(code)) > LCD_R + AP_W / 2) return;
+static void ap_blit(lv_layer_t *l, const ap_page *p, int dx, int dy, lv_color_t ink) {   /* dx, dy: how far it is from its place */
+    if (!p || l->color_format != LV_COLOR_FORMAT_RGB565 || LV_ABS(dx) > LCD_R + AP_W / 2 || LV_ABS(dy) > 2 * LCD_R) return;
     if (!ROOMY) {
-        const int box = STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP, n = qrcodegen_getSize(p->px), side2 = code_side(box, n); const lv_area_t was = l->_clip_area; if (dy) { l->_clip_area.y1 = LV_MAX(was.y1, BAND[1]); l->_clip_area.y2 = LV_MIN(was.y2, BAND[2]); }
-        if (l->_clip_area.y1 <= l->_clip_area.y2) { address_draw(l, &p->cut, p->text, LCD_R + letters, LCD_R + STY_ADDRESS_CODE_Y * LCD_R + dy, STY_ADDRESS_CODE_GAP * LCD_R, ink); squares(l, p->px, code_at(LCD_R + code, side2, n), code_at(LCD_R + (STY_ADR_CODE_TOP + STY_ADR_CODE_BOTTOM) / 2 + dy, side2, n), side2, lv_color_to_u16(ink)); }
-        l->_clip_area = was; return;
+        const ap_rows q = ap_rows_of(p); const int n = qrcodegen_getSize(p->px), side2 = code_side(AP_BOX, n);
+        address_draw(l, &p->cut, p->text, LCD_R + dx, LCD_R + q.y + dy, q.gap, ink); squares(l, p->px, code_at(LCD_R + dx, side2, n), code_at(AP_TOP + AP_BOX / 2 + dy, side2, n), side2, lv_color_to_u16(ink)); return;
     }
-    const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; const int Y = AP_TOP + dy, y1 = LV_MAX3(c->y1, Y, dy ? BAND[0] : 0), y2 = LV_MIN3(c->y2, Y + AP_H - 1, dy ? BAND[3] : 2 * LCD_R - 1), w = l->draw_buf->header.stride / 2; const uint16_t k = lv_color_to_u16(ink);
+    const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; const int X = LCD_R - AP_W / 2 + dx, Y = AP_TOP + dy, x1 = LV_MAX(c->x1, X), x2 = LV_MIN(c->x2, X + AP_W - 1), y1 = LV_MAX(c->y1, Y), y2 = LV_MIN(c->y2, Y + AP_H - 1), w = l->draw_buf->header.stride / 2; const uint16_t k = lv_color_to_u16(ink);
     for (int y = y1; y <= y2; y++) {
-        const int X = LCD_R - AP_W / 2 + (y - dy < AP_CODE - 2 ? letters : code), x1 = LV_MAX(c->x1, X), x2 = LV_MIN(c->x2, X + AP_W - 1); uint16_t *const o = (uint16_t *)l->draw_buf->data + (y - b->y1) * w - b->x1; const uint8_t *const a = p->px + (y - Y) * AP_W - X;
-        const uint32_t opa = !dy || (y >= BAND[1] && y <= BAND[2]) ? 256 : y < BAND[1] ? 256 * (y - BAND[0]) / (BAND[1] - BAND[0]) : 256 * (BAND[3] - y) / (BAND[3] - BAND[2]);
-        for (int x = x1; x <= x2; x++) { if (a[x] < 8) continue; const uint32_t v = a[x] * opa >> 8; o[x] = v > 247 ? k : lv_color_16_16_mix(k, o[x], (uint8_t)v); }
+        uint16_t *const o = (uint16_t *)l->draw_buf->data + (y - b->y1) * w - b->x1; const uint8_t *const a = p->px + (y - Y) * AP_W - X;
+        for (int x = x1; x <= x2; x++) if (a[x] >= 8) o[x] = a[x] > 247 ? k : lv_color_16_16_mix(k, o[x], a[x]);
     }
 }
 static void ap_two(lv_layer_t *l, const ap_page *a, const ap_page *b, float t, bool across, lv_color_t ink) {   /* from a to b, t of the way */
-    if (!across) { ap_blit(l, a, 0, 0, (int)lrintf(-t * STY_ADR_PAGE_DOWN), ink); ap_blit(l, b, 0, 0, (int)lrintf((1 - t) * STY_ADR_PAGE_DOWN), ink); return; }
-    const float wa = a ? a->cut.wide / 2 : 0, wb = b ? b->cut.wide / 2 : wa, far = LV_MAX((float)STY_ADR_PAGE, (a ? wa : wb) + wb + STY_ADR_PAGE_GAP);   /* the letters are wider than the code: they stand a little further apart, and arrive together */
-    ap_blit(l, a, (int)lrintf(-t * far), (int)lrintf(-t * STY_ADR_PAGE), 0, ink); ap_blit(l, b, (int)lrintf((1 - t) * far), (int)lrintf((1 - t) * STY_ADR_PAGE), 0, ink);
+    const float far = across ? STY_ADR_PAGE : STY_ADR_PAGE_DOWN; const int da = (int)lrintf(-t * far), db = (int)lrintf((1 - t) * far); ap_blit(l, a, across ? da : 0, across ? 0 : da, ink); ap_blit(l, b, across ? db : 0, across ? 0 : db, ink);
 }
 static const ap_page *ap_there(int coin, int i) { return i < 0 || i > AP_LAST ? NULL : ap_of(coin, i); }
 static void ap_paint(lv_event_t *e) {
     lv_layer_t *l = lv_event_get_layer(e); lv_color_t bg, ink; ap_pair(&bg, &ink); const int i = LV_CLAMP(0, (int)floorf(ap_at[0] + 1e-4f), ap_coins_n - 1); const float t = ap_at[0] - i;
     if (fabsf(t) > .002f) { const int p = ap_coins[i], q = i + 1 < ap_coins_n ? ap_coins[i + 1] : -1; ap_two(l, ap_of(p, ap_index[p]), q < 0 ? NULL : ap_of(q, ap_index[q]), t, true, ink); return; }
-    const int p = (int)floorf(ap_at[1] + .002f); const float s = LV_MAX(0.0f, ap_at[1] - p); ap_two(l, ap_there(addr_coin, p), s > .002f ? ap_there(addr_coin, p + 1) : NULL, s, ap_across, ink);
+    if (ap_past) { ap_blit(l, ap_of(addr_coin, ap_index[addr_coin]), (int)lrintf(-ap_past * STY_ADR_PAGE), 0, ink); return; }   /* before the first coin and after the last it gives a little */
+    const int p = (int)floorf(ap_at[1] + .002f); const float s = LV_MAX(0.0f, ap_at[1] - p); ap_two(l, ap_there(addr_coin, p), s > .002f ? ap_there(addr_coin, p + 1) : NULL, s, false, ink);
+}
+/* What is on an address, once someone can tell. Until then the arc has one line and is a little shorter: never a zero, and never an empty line */
+static bool ap_amount(int coin, int index, char *b, size_t n) { b[0] = 0; return false; }
+static void ap_put(const char *t, int k, float opa) {
+    lv_obj_t *l = ap_line[k]; if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); const lv_opa_t o = (lv_opa_t)(255 * LV_CLAMP(0.0f, opa, 1.0f)); if (lv_obj_get_style_text_opa(l, 0) != o) lv_obj_set_style_text_opa(l, o, 0);
+}
+static bool ap_arc_step(float dt) {                         /* its lines, and how far down it comes; dt: 0 puts it there at once. True while it is on its way */
+    static const int LOW[2] = STY_ADR_LOW, LINES[2] = STY_ADR_LINES; const int i = LV_CLAMP(0, (int)floorf(ap_at[0] + 1e-4f), ap_coins_n - 1), j = LV_MIN(i + 1, ap_coins_n - 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - i, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v;
+    char b[2][40]; float low[2]; for (int k = 0; k < 2; k++) { const int c = ap_coins[k ? j : i]; low[k] = LOW[ap_amount(c, ap_index[c], b[0], sizeof b[0])]; } const float to = low[0] + (low[1] - low[0]) * t;
+    const int c = ap_coins[t > .5f ? j : i], n = t > .002f ? ap_index[c] : i0 + (v > .5f); snprintf(b[0], sizeof b[0], "address %d", LV_CLAMP(0, n, AP_LAST) + 1); ap_amount(c, n, b[1], sizeof b[1]); for (int k = 0; k < 2; k++) ap_put(b[k], k, fabsf(1 - 2 * s));   /* on the way from one to the next, the one goes out and the other comes in */
+    const float was = ap_low; ap_low = dt <= 0 || t > .002f || fabsf(to - ap_low) < .5f ? to : ap_low + (to - ap_low) * LV_MIN(1.0f, dt * STY_ADR_EASE); const int y = (int)lrintf(ap_low) - 2 * DOME_R;
+    if (lv_obj_get_y_aligned(ap_arc) != y || was != ap_low || dt <= 0) { lv_obj_set_y(ap_arc, y); for (int k = 0; k < 2; k++) lv_obj_align(ap_line[k], LV_ALIGN_TOP_MID, 0, LINES[k] - y - lv_font_get_line_height(&lv_font_montserrat_18) / 2); }
+    return ap_low != to;
 }
 static void ap_look(void) {                                 /* the screen in the colours it has now */
     static uint32_t was; lv_color_t bg, ink; ap_pair(&bg, &ink); const uint32_t k = lv_color_to_u32(bg); if (!ap_scr) { was = 0; return; }
-    if (k != was || !lv_color_eq(lv_obj_get_style_bg_color(ap_scr, 0), bg)) { was = k; lv_obj_set_style_bg_color(ap_scr, bg, 0); for (int i = 0; i < 2; i++) if (ap_wheel[i]) carousel_ink(ap_wheel[i], ink); }
-    static const int BAND[4] = STY_ADR_BAND; const lv_area_t a = { 0, LV_MIN(BAND[0], AP_TOP), 2 * LCD_R - 1, BAND[3] }; lv_obj_invalidate_area(ap_pad, &a);   /* the pages' own part of the glass; the carousels see to theirs */
+    if (k != was || !lv_color_eq(lv_obj_get_style_bg_color(ap_scr, 0), bg)) { was = k; lv_obj_set_style_bg_color(ap_scr, bg, 0); lv_obj_set_style_bg_color(ap_arc, ink, 0); carousel_ink(ap_wheel, bg); for (int i = 0; i < 2; i++) lv_obj_set_style_text_color(ap_line[i], bg, 0); }
+    const bool across = ap_past || ap_at[0] != (int)ap_at[0]; const lv_area_t a = { across ? 0 : LCD_R - AP_W / 2, across ? AP_TOP : 0, across ? 2 * LCD_R - 1 : LCD_R + AP_W / 2, across ? AP_TOP + AP_H : (int)((1 + STY_ARC_TOP + .07f) * LCD_R) }; lv_obj_invalidate_area(ap_pad, &a);   /* the pages' own part of the glass, down to where the bottom arc covers it; the top arc sees to its own */
 }
 static void ap_settled(void) {                              /* the coin and the address in front are the ones open now */
     addr_index = ap_index[addr_coin]; const uint32_t bg = coin_adr(addr_coin, 0), ink = coin_adr(addr_coin, 1); scr_bg = mm_cur_bg = bg; scr_ink = mm_cur_ink = ink;
@@ -4537,35 +4547,47 @@ static void ap_settled(void) {                              /* the coin and the 
     if (ap_timer) lv_timer_resume(ap_timer);                /* and the ones next to it are made ready */
 }
 static void ap_coin_item(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { *pic = COIN_LOGO[ap_coins[i]]; }
-static void ap_number_item(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d", i + 1); }
-static void ap_turned(void *x, int i, bool done) {
-    if (x) { if (addr_coin != ap_coins[i]) { addr_coin = ap_coins[i]; ap_turns = true; carousel_go(ap_wheel[1], ap_index[addr_coin]); ap_turns = false; ap_at[1] = ap_index[addr_coin]; } } else ap_index[addr_coin] = i;
-    if (!done) click_play();
-    ap_settled();
+static void ap_coin_in(int i) {                              /* coin i came to the front */
+    if (addr_coin == ap_coins[i]) return; addr_coin = ap_coins[i]; ap_at[1] = addr_index = ap_index[addr_coin];
 }
-static void ap_rolls(void *x, float at) { if (!ap_turns) { leaf_stop(&ap_leaf); if (!x) ap_across = true; } ap_at[x ? 0 : 1] = at; ap_look(); }
+static void ap_turned(void *x, int i, bool done) { ap_coin_in(i); if (!done) click_play(); ap_settled(); }
+static void ap_rolls(void *x, float at) { if (!ap_turns) { leaf_stop(&ap_leaf); leaf_stop(&ap_side); ap_past = 0; ap_at[1] = ap_index[addr_coin]; } ap_at[0] = at; ap_look(); if (ap_timer) lv_timer_resume(ap_timer); }
 static void ap_go(float at) {                               /* the address moves, and its number with it; the one nearest the middle is in front */
-    ap_turns = true; ap_at[1] = at; carousel_go(ap_wheel[1], at); ap_turns = false; const int i = LV_CLAMP(0, (int)lrintf(at), AP_LAST); if (i != ap_index[addr_coin]) { ap_index[addr_coin] = addr_index = i; click_play(); } ap_look();
+    ap_at[1] = at; const int i = LV_CLAMP(0, (int)lrintf(at), AP_LAST); if (i != ap_index[addr_coin]) { ap_index[addr_coin] = addr_index = i; click_play(); } ap_look();
 }
+static void ap_go_side(float at) {                          /* the coin moves, and the carousel with it */
+    const float in = LV_CLAMP(0.0f, at, (float)(ap_coins_n - 1)); ap_past = at - in; const int i = (int)lrintf(in); if (ap_coins[i] != addr_coin) { ap_coin_in(i); click_play(); } ap_turns = true; carousel_go(ap_wheel, in); ap_at[0] = in; ap_turns = false; ap_look();
+}
+static void ap_still(void) {                                /* whatever still moves is there at once */
+    if (ap_leaf.on) { leaf_stop(&ap_leaf); ap_go(ap_index[addr_coin]); } if (ap_side.on) { leaf_stop(&ap_side); ap_go_side(ap_coin_at(addr_coin)); }
+}
+static void aw_adr(lv_obj_t *o, turns_t *q) { const float each = STY_CAR_FINGER / LCD_F; *q = (turns_t){ ap_at[1] * each, 0, AP_LAST * each, each }; }   /* the pad in the bottom arc: up and down the addresses */
+static void aw_adr_to(lv_obj_t *o, float at, bool done) { leaf_stop(&ap_leaf); at /= STY_CAR_FINGER / LCD_F; ap_go(done ? roundf(at) : LV_CLAMP(-.45f, at, AP_LAST + .45f)); if (done) ap_settled(); if (ap_timer) lv_timer_resume(ap_timer); }
 static void ap_tick(lv_timer_t *tm) {                       /* moves on after a finger let go, then draws the ones next to it, one a step */
     if (fm.on) return;                                      /* nothing beside a move between screens: it needs the whole chip */
     const float dt = LV_MIN(lv_tick_elaps(ap_tm), 50u) / 1000.0f; ap_tm = lv_tick_get(); if (ap_leaf.on && !ap_leaf.held) { const bool over = leaf_step(&ap_leaf, dt); ap_go(ap_leaf.at); if (over) ap_settled(); }
+    if (ap_side.on && !ap_side.held) { const bool over = leaf_step(&ap_side, dt); ap_go_side(ap_side.at); if (over) ap_settled(); } const bool moves = ap_arc_step(LV_MAX(dt, .001f));
     const int k = ap_coin_at(addr_coin), n = ap_index[addr_coin]; const int want[7][2] = { { addr_coin, n }, { addr_coin, n + 1 }, { addr_coin, n - 1 }, { k + 1 < ap_coins_n ? ap_coins[k + 1] : -1, 0 }, { k > 0 ? ap_coins[k - 1] : -1, 0 }, { addr_coin, n + 2 }, { addr_coin, n - 2 } };
     for (int i = 0; i < AP_N; i++) if (ap[i].used && ap[i].state == AP_CODED) { ap_letters(&ap[i]); lv_obj_invalidate(ap_pad); return; }
     for (int i = 0; i < 7; i++) { const int c = want[i][0], q = i < 3 || i > 4 ? want[i][1] : c < 0 ? 0 : ap_index[c]; if (c < 0 || q < 0 || q > AP_LAST) continue; const ap_page *p = ap_ask(c, q); if (!p || p->state != AP_READY) return; }
-    if (ap_leaf.on || fm.on || carousel_turns(ap_wheel[0]) || carousel_turns(ap_wheel[1])) return;
+    if (moves || ap_leaf.on || ap_side.on || fm.on || carousel_turns(ap_wheel)) return;
     lv_timer_pause(ap_timer);                               /* all drawn and still: nothing more to do until a touch */
 }
-static void ap_touch(lv_event_t *e) {                       /* anywhere but on a carousel, up and down or left and right */
-    static lv_point_t p0; static bool told; const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const uint32_t ms = lv_tick_get();
-    if (c == LV_EVENT_PRESSED) { p0 = p; ap_leaf.lo = 0; ap_leaf.hi = AP_LAST; if ((told = ap_leaf.on)) leaf_grab(&ap_leaf, ap_at[1], ms); return; }   /* one that still moves stops under the finger, and goes on the way it went */
-    if (c == LV_EVENT_PRESSING) {
-        const int X = LV_ABS(p.x - p0.x), Y = LV_ABS(p.y - p0.y); if (!told) { if (LV_MAX(X, Y) < STY_LEAF_START) return; told = true; ap_across = X > Y; leaf_grab(&ap_leaf, ap_index[addr_coin], ms); }
-        if (!ap_leaf.held) return; const float was = ap_leaf.at; leaf_drag(&ap_leaf, ap_across ? (p0.x - p.x) / (float)STY_ADR_PAGE : (p0.y - p.y) / (float)STY_ADR_PAGE_DOWN, ms); if (ap_leaf.at != was) ap_go(ap_leaf.at); return;
+static void ap_touch(lv_event_t *e) {                       /* on the page up and down to another address, sideways to another coin; on the top arc sideways turns the coins on it */
+    static lv_point_t p0; static bool told, wheel, side; const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const uint32_t ms = lv_tick_get(); if (ap_timer) lv_timer_resume(ap_timer);
+    if (c == LV_EVENT_PRESSED) {
+        p0 = p; ap_leaf.lo = ap_side.lo = 0; ap_leaf.hi = AP_LAST; ap_side.hi = ap_coins_n - 1; wheel = hypotf(p.x - LCD_R, p.y - ap_low + DOME_R) < DOME_R;
+        if (wheel) { ap_still(); told = false; carousel_touch(ap_wheel, c, p); return; } told = ap_leaf.on || ap_side.on; if (ap_leaf.on) { side = false; leaf_grab(&ap_leaf, ap_at[1], ms); } else if (ap_side.on) { side = true; leaf_grab(&ap_side, ap_at[0], ms); } return;   /* one that still moves stops under the finger, and goes on the way it went */
     }
-    if (!ap_leaf.held) return; leaf_let_go(&ap_leaf, c != LV_EVENT_RELEASED, ms); ap_tm = ms; if (ap_timer) lv_timer_resume(ap_timer);
+    leaf_t *q = side ? &ap_side : &ap_leaf;
+    if (c == LV_EVENT_PRESSING) {
+        const int X = LV_ABS(p.x - p0.x), Y = LV_ABS(p.y - p0.y);
+        if (!told) { if (LV_MAX(X, Y) < STY_LEAF_START) return; told = true; side = X > Y; q = side ? &ap_side : &ap_leaf; if (wheel && !side) { wheel = false; carousel_touch(ap_wheel, LV_EVENT_PRESS_LOST, p0); carousel_go(ap_wheel, ap_coin_at(addr_coin)); } if (!wheel) { ap_still(); leaf_grab(q, side ? ap_coin_at(addr_coin) : ap_index[addr_coin], ms); } }
+        if (wheel) { carousel_touch(ap_wheel, c, p); return; } if (!q->held) return; const float was = q->at; leaf_drag(q, side ? (p0.x - p.x) / (float)STY_ADR_PAGE : (p0.y - p.y) / (float)STY_ADR_PAGE_DOWN, ms); if (q->at != was) (side ? ap_go_side : ap_go)(q->at); return;
+    }
+    if (wheel) { wheel = false; carousel_touch(ap_wheel, c, p); return; } if (!q->held) return; leaf_let_go(q, c != LV_EVENT_RELEASED, ms); ap_tm = ms;
 }
-static void ap_gone(lv_event_t *e) { if (lv_event_get_target(e) != ap_scr) return; ap_scr = ap_pad = ap_wheel[0] = ap_wheel[1] = NULL; if (ap_timer) { lv_timer_delete(ap_timer); ap_timer = NULL; } ap_hands(false); }
+static void ap_gone(lv_event_t *e) { if (lv_event_get_target(e) != ap_scr) return; ap_scr = ap_pad = ap_wheel = ap_arc = NULL; if (ap_timer) { lv_timer_delete(ap_timer); ap_timer = NULL; } ap_hands(false); }
 static void address_show(void) {
     const uint32_t bg = coin_adr(addr_coin, 0), ink = coin_adr(addr_coin, 1); scr_bg = bg; scr_ink = ink;
     static EXT_RAM_BSS_ATTR menu_item items[2]; const menu_do does[] = { { "key", key_warning, 0 } };   /* shared/menu.js address: on the puck only the private key's marble */
@@ -4573,7 +4595,7 @@ static void address_show(void) {
     int k = mm_seen_find(items, 2); if (k >= 0) { mm_seen[k].bg = bg; mm_seen[k].ink = ink; }   /* another coin's since */
     lv_obj_t *s = new_screen(), *old = ap_scr; pad_room(); keep_awake = true;   /* a code on the screen */
     if (old) { lv_obj_remove_event_cb(old, ap_gone); lv_timer_delete(ap_timer); ap_timer = NULL; }
-    ap_scr = s; ap_across = ap_turns = false; leaf_stop(&ap_leaf); ap_forget(); ap_hands(true);   /* drawn anew: another seed may be open since */
+    ap_scr = s; ap_turns = false; ap_past = 0; leaf_stop(&ap_leaf); leaf_stop(&ap_side); ap_forget(); ap_hands(true);   /* drawn anew: another seed may be open since */
     ap_coins_n = 0; for (int i = 0; i < AC_COUNT; i++) if (coin_shown(i) || i == addr_coin) ap_coins[ap_coins_n++] = i;
     ap_at[0] = ap_coin_at(addr_coin); ap_at[1] = ap_index[addr_coin];
     lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);   /* plain, as the pages move over it */
@@ -4581,13 +4603,16 @@ static void address_show(void) {
     lv_obj_t *pad = ap_pad = lv_obj_create(s); lv_obj_remove_style_all(pad); lv_obj_set_size(pad, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(pad, LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(pad, ap_paint, LV_EVENT_DRAW_MAIN, NULL);
     static const lv_event_code_t on[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
     for (int i = 0; i < 4; i++) lv_obj_add_event_cb(pad, ap_touch, on[i], NULL);
-    const carousel coins = { .n = ap_coins_n, .runs = true, .item = ap_coin_item, .turned = ap_turned, .rolls = ap_rolls, .ctx = ap, .ink = lv_color_hex(ink) }, numbers = { .n = AP_LAST + 1, .runs = true, .item = ap_number_item, .turned = ap_turned, .rolls = ap_rolls, .ink = lv_color_hex(ink) };
-    ap_wheel[0] = carousel_make(s, LCD_R, LCD_R + STY_ADR_COINS_Y, &coins, ap_coin_at(addr_coin)); ap_wheel[1] = carousel_make(s, LCD_R, LCD_R + STY_ADR_NUMBERS_Y, &numbers, ap_index[addr_coin]);
+    lv_obj_t *top = ap_arc = lv_obj_create(s); lv_obj_remove_style_all(top); lv_obj_remove_flag(top, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(top, 2 * DOME_R, 2 * DOME_R); lv_obj_set_pos(top, LCD_R - DOME_R, 0); lv_obj_set_style_radius(top, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_opa(top, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(top, lv_color_hex(ink), 0); lv_obj_add_flag(top, IS_ARC); lv_obj_add_event_cb(top, arc_shade, LV_EVENT_DRAW_MAIN, NULL);
+    for (int i = 0; i < 2; i++) { lv_obj_t *l = ap_line[i] = lv_label_create(top); lv_label_set_text(l, ""); lv_obj_set_style_text_font(l, &lv_font_montserrat_18, 0); lv_obj_set_style_text_color(l, lv_color_hex(bg), 0); }
+    const carousel coins = { .n = ap_coins_n, .runs = true, .item = ap_coin_item, .turned = ap_turned, .rolls = ap_rolls, .ink = lv_color_hex(bg) };
+    ap_wheel = carousel_make(s, LCD_R, LCD_R + STY_ADR_COINS_Y, &coins, ap_coin_at(addr_coin)); lv_obj_remove_flag(ap_wheel, LV_OBJ_FLAG_CLICKABLE);   /* the page's own finger turns it */
     mm_called = PAGE_ADDRESS; marble_menu(s, NULL, items, 2, NULL);
     lv_obj_remove_event_cb(s, pull_ev); for (int i = 0; i < 4; i++) lv_obj_add_event_cb(s, ap_touch, on[i], NULL);   /* while his guide speaks the codes wait, and a finger lands on the page itself: it turns them just the same */
     lv_obj_t *eye = lv_obj_get_child(mm[0].b, 0); lv_label_set_text(eye, LV_SYMBOL_EYE_OPEN); lv_obj_set_style_text_font(eye, &lv_font_montserrat_20, 0); lv_obj_center(eye);
-    ap_now(addr_coin, addr_index); ap_timer = lv_timer_create(ap_tick, 16, NULL); ap_settled(); ap_look();
-    arc_turns(0, ap_wheel[1], aw_car, aw_car_to); arc_turns(1, ap_wheel[0], aw_car, aw_car_to); pad_lift(ap_wheel[1], STY_PAD_HELD_NUMBERS);   /* sideways the addresses, up and down the coins */ guide_here(GD_S_SCREEN_ADDRESS); show(s);
+    ap_now(addr_coin, addr_index); ap_timer = lv_timer_create(ap_tick, 16, NULL); ap_arc_step(0); ap_settled(); ap_look();
+    arc_turns(0, ap_wheel, aw_car, aw_car_to); arc_turns(1, ap_pad, aw_adr, aw_adr_to);   /* sideways the coins, up and down the addresses */
+    guide_here(GD_S_SCREEN_ADDRESS); show(s);
     lv_obj_set_style_bg_color(mm[0].b, lv_color_hex(mm[0].bg), 0);
 }
 static void screen_address(lv_event_t *e) {
@@ -6733,7 +6758,7 @@ static void hv_put(lv_obj_t *s) {                            /* a screen is made
         for (uint32_t k = 0; !b->home && k < lv_obj_get_child_count(b->b); k++) { lv_obj_t *l = lv_obj_get_child(b->b, (int32_t)k); lv_area_t a, p; lv_obj_get_coords(b->b, &p); lv_obj_get_coords(l, &a); const float dx = x - r - p.x1, dy = y - r - p.y1; hv_add(a.x1 + dx, a.y1 + dy, a.x2 + dx + 1, a.y2 + dy + 1); }
     }
     for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) { lv_obj_t *o = lv_obj_get_child(s, (int32_t)i); bool ball = false; for (int k = 0; s == mm_scr && k < mm_n; k++) ball |= mm[k].b == o; if (ball || o == arc.o || o == him_o || o == him_c) continue; hv_look(o, &all, 0); }
-    if (s == ap_scr) { const float code = STY_ADR_CODE_BOTTOM - STY_ADR_CODE_TOP; hv_add(LCD_R - code / 2, AP_CODE, LCD_R + code / 2, AP_CODE + code); hv_add(LCD_R - AP_W / 2, AP_ROW0, LCD_R + AP_W / 2, AP_ROW0 + AP_ROWS); }   /* the pages that glide by there */
+    if (s == ap_scr) { hv_add(LCD_R - AP_BOX / 2, AP_TOP, LCD_R + AP_BOX / 2, AP_TOP + AP_BOX); hv_add(LCD_R - AP_W / 2, AP_TOP + AP_BOX, LCD_R + AP_W / 2, AP_TOP + AP_H); hv_add(LCD_R - 120, 0, LCD_R + 120, AP_TOP); }   /* the pages that glide by there */
     float x, y, r; int on; him_off(); him_unclothe();
     if (!hv_find(&x, &y, &r, &on)) {
         #ifdef MM_REPORT
@@ -7202,13 +7227,28 @@ void ui_setup(void) {
 #define UPD_NOTE_MS 6000                                    /* how long "New version updated" stays, unless it is tapped away */
 #define UPD_FIRST_MS 60000                                  /* the first look after the power came on */
 #endif
-static uint32_t upd_next = UPD_FIRST_MS; static bool upd_self;   /* upd_self: the look that goes on now was begun here */
+#if CONFIG_PUCK_AWAY
+#define UPD_EACH_MS 3600000u                                /* from one look to the next: there each one is a restart */
+#else
+#define UPD_EACH_MS 60000u
+#endif
+#define UPD_IDLE_MS 120000                                  /* nobody uses it: no touch for so long */
+#define UPD_LATER_MS (360 * 60000u)                         /* after Not now */
+static uint32_t upd_next = UPD_FIRST_MS; static bool upd_self, upd_dark; static int upd_fails, upd_soons;   /* upd_self: the look that goes on now was begun here; upd_dark: a new version comes while the screen is dark, and nothing shows it */
+static uint32_t upd_after(newer_state s) {                  /* how long until the next look: longer each time one fails, up to an hour */
+    if (s == NEWER_SOON && upd_soons++ < NEWER_AGAINS) return NEWER_AGAIN_MS; if (s != NEWER_SOON) upd_soons = 0;
+    if (s == NEWER_FAILED) { upd_fails = LV_MIN(upd_fails + 1, 5); return LV_MAX(UPD_EACH_MS, LV_MIN(3600000u, 150000u << upd_fails)); } upd_fails = 0; return UPD_EACH_MS + lv_rand(0, 5000);
+}
+/* Nobody uses it, and nothing is lost if it starts again: on Home, or on a page whose way back is Home or Settings, so never in the middle of a phrase, a payment, a recording or a game, nor over a code */
+static bool upd_alone(void) {
+    return lv_display_get_inactive_time(NULL) >= UPD_IDLE_MS && !keep_awake && !fm.on && (on_home() || (arc.o && !arc.own && arc.scr == lv_screen_active() && (arc.cb == done_cb || arc.cb == settings_back)));
+}
 /* At every start: it lives without a battery, so it is seldom on for long. Once Home is there it looks, and if there is a new version it shows it: on Yes it downloads at once, on Ask it waits for Update.
    Someone who has gone on to do something isn't stopped: it waits until Home is back. The version that runs stays whole until the new one is written and checked, so the power may go at any moment (newer.c) */
 #ifndef UPD_UP_MS
 #define UPD_UP_MS 9000                                      /* not before main.c has kept this version: until then no other can be written */
 #endif
-static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries, upd_soons; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t;   /* upd_fresh: another version than last time */
+static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t;   /* upd_fresh: another version than last time */
 #if CONFIG_PUCK_DEV_UPDATE
 static void nv_do(lv_event_t *e) {                          /* what the question was answered with: 0 go on, 1 not now, 2 never this one */
     if (newer()->held) { nv_open(); return; }               /* too late meanwhile */
@@ -7216,15 +7256,35 @@ static void nv_do(lv_event_t *e) {                          /* what the question
     if (menu_arg == 2) setting_save_int("upd_skip", (int)release_number(newer()->version)); newer_stop(); nv.over = true; nv.back(NULL);   /* and the Wi-Fi goes off; one that is here already stays ready */
 }
 static void nv_ask(lv_event_t *e) {
-    static EXT_RAM_BSS_ATTR menu_item it[4]; const bool offer = nv.page == NV_OFFER; const uint32_t bg = PAL(0, 1), ink = PAL(0, 0); scr_bg = ink; scr_ink = bg;
+    nv.alone = false; static EXT_RAM_BSS_ATTR menu_item it[4]; const bool offer = nv.page == NV_OFFER; const uint32_t bg = PAL(0, 1), ink = PAL(0, 0); scr_bg = ink; scr_ink = bg;
     it[0] = (menu_item){ offer ? MENU_UPD_NOW : MENU_UPD_KEEP, nv_do, 0, .bg = bg, .ink = ink, .r = 54 }; it[1] = (menu_item){ offer ? MENU_UPD_LATER : MENU_UPD_CANCEL, nv_do, 1, .bg = bg, .ink = ink, .r = 42 }; it[2] = (menu_item){ MENU_UPD_SKIP, nv_do, 2, .bg = bg, .ink = ink, .r = 42 }; it[3] = menu_back(nv_keep);
     lv_obj_t *s = new_screen(); keep_awake = true; mm_called = PAGE_UPDATE; marble_menu(s, offer ? MENU_UPD_STOP_OFFER : MENU_UPD_STOP, it, 4, NULL); show(s);
 }
 #endif
-static bool upd_there(int stage) {                          /* one was found: it is offered once, unless it was to be skipped */
-    const newer_t *n = newer(); if (setting_int("upd_skip", 0) == (int)release_number(n->version)) return false; if (!on_home() || fm.on || stage) return true;
-    upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + 360 * 60000u; upd_offer(done_cb, upd_goes()); return true;
+#define UPD_ITSELF (CONFIG_PUCK_DEV_UPDATE && !UPDATER)      /* it can take a new version with nobody there; for the small Jonemo its updater does */
+#if UPD_ITSELF
+static void show_shut(void);
+#endif
+static bool upd_there(int stage) {                          /* one was found. With Yes and nobody there it comes at once, in the dark without a light; else it is offered once somebody is on Home. Never one that was to be skipped */
+    const newer_t *n = newer(); if (setting_int("upd_skip", 0) == (int)release_number(n->version)) return false;
+#if UPD_ITSELF
+    if (upd_goes() && (upd_self || upd_alone())) {
+        if (!upd_alone() || upd_would_lose()) return true; upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + UPD_LATER_MS; if (stage >= 2) { if (!(upd_dark = newer_start(NEWER_TAKE))) upd_next = lv_tick_get() + upd_after(NEWER_FAILED); return true; }
+        show_shut(); upd_offer(done_cb, true); nv.alone = true; return true;
+    }
+#endif
+    if (!on_home() || fm.on || stage || show_on()) return true;
+    upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + UPD_LATER_MS; upd_offer(done_cb, upd_goes()); return true;
 }
+#if UPD_ITSELF
+static bool upd_in_dark(int stage) {                        /* it comes with the screen dark, and stays dark over the restart. A touch stops it: somebody wants to use it */
+    static bool goes; const newer_t *n = newer(); if (!upd_dark) return false;
+    if (goes) { if (stage < 2) setting_save_int("away_dark", 0); if (n->state == NEWER_FAILED) goes = upd_dark = false; return true; }   /* it is changing over */
+    if (stage < 2) { newer_stop(); upd_dark = false; upd_next = lv_tick_get() + UPD_IDLE_MS; return false; }
+    if (n->state == NEWER_READY) { setting_save_int("away_dark", 1); if ((goes = newer_switch())) return true; setting_save_int("away_dark", 0); } else if (newer_busy()) return true;
+    upd_dark = false; upd_next = lv_tick_get() + upd_after(NEWER_FAILED); return true;
+}
+#endif
 static bool upd_start(int stage) {                          /* true: it is at it, and the looking at rest waits */
     const newer_t *n = newer(); const bool home = on_home() && !fm.on; const uint32_t now = lv_tick_get();
     if (upd_note_t && !fm.on) {                             /* the page that says so is up, and goes by itself */
@@ -7239,13 +7299,19 @@ static bool upd_start(int stage) {                          /* true: it is at it
     if (newer_busy()) return true; if (n->state == NEWER_FOUND && upd_there(stage)) return true;
     if (n->state == NEWER_SOON && upd_soons++ < NEWER_AGAINS) { upd_up = UP_DUE; upd_up_next = now + NEWER_AGAIN_MS; return true; }   /* it is being signed: in a minute */
     if (n->state == NEWER_FAILED && ++upd_up_tries < 3) { upd_up = UP_DUE; upd_up_next = now + 30000; return true; }
-    upd_up = UP_OVER; upd_soons = 0; if (n->state != NEWER_FAILED) upd_next = now + (n->state == NEWER_SOON ? 60 : 360) * 60000u; return false;
+    upd_up = UP_OVER; upd_soons = 0; upd_next = now + upd_after(n->state); return false;
 }
-static void upd_rest(int stage) {                           /* and while nobody touched it for long, some hours later: only a look, and what it finds is offered once somebody is there */
+static void upd_rest(int stage) {                           /* and from then on again and again while nobody uses it. The Wi-Fi is off in between, and nothing is written for a look */
+#if UPD_ITSELF
+    if (upd_in_dark(stage)) return;
+#endif
     if (upd_start(stage) || newer_busy()) return; const newer_t *n = newer(); const uint32_t now = lv_tick_get();
-    if (upd_self) { if (n->state == NEWER_FOUND && upd_there(stage)) return; upd_self = false; upd_next = now + (n->state == NEWER_SOON && upd_soons++ < NEWER_AGAINS ? NEWER_AGAIN_MS : (n->state == NEWER_FAILED || n->state == NEWER_SOON ? 60 : 360) * 60000u); if (n->state != NEWER_SOON) upd_soons = 0; }
-    if (stage < (set_off_on ? 2 : 1) || !on_home() || keep_awake || (int32_t)(now - upd_next) < 0) return;
-    if (upd_would_lose() || upd_mode_at() == UPD_NEVER || !net_known(NULL, 0) || !(upd_self = newer_start(NEWER_LOOK))) upd_next = now + 600000;
+    if (upd_self) { if (n->state == NEWER_FOUND && upd_there(stage)) return; upd_self = false; upd_next = now + upd_after(n->state); }
+    if ((int32_t)(now - upd_next) < 0 || !upd_alone()) return;
+#if CONFIG_PUCK_AWAY
+    if (stage < (set_off_on ? 2 : 1) || !on_home()) return;
+#endif
+    if (upd_would_lose() || upd_mode_at() == UPD_NEVER || !net_known(NULL, 0)) { upd_next = now + 60000; return; } if (!(upd_self = newer_start(NEWER_LOOK))) upd_next = now + upd_after(NEWER_FAILED);
 }
 /* The first start of another version: it says so */
 static void upd_begin(void) {
@@ -7257,7 +7323,7 @@ static void upd_begin(void) {
 }
 #endif
 #if UPDATER
-static bool peeks; static uint32_t peek_t;                  /* it looks with the screen dark */
+static bool peeks; static uint32_t peek_t, peek_bad;        /* it looks with the screen dark, and takes what it finds; peek_bad: since when it is stuck halfway */
 static void away_home(void) { newer_home(false); }
 bool ui_lights(void) { return false; }
 bool ui_dark(void) { return setting_int("away", 0) == AWAY_GLANCE && !newer_dirty(); }
@@ -7271,7 +7337,13 @@ void ui_start(void) {
     }
 }
 void ui_poll(void) {
-    clock_keep(false); if (!peeks) return; const bool woken = lv_display_get_inactive_time(NULL) + 300 < lv_tick_elaps(peek_t); if (woken) newer_stop(); if (woken || !newer_busy()) newer_home(!woken);
+    clock_keep(false); if (!peeks) return; const bool woken = lv_display_get_inactive_time(NULL) + 300 < lv_tick_elaps(peek_t); const newer_t *n = newer();
+    if (n->held) {                                          /* the old program is gone: there is only the way on */
+        if (woken) { peeks = false; display_backlight(setting_brightness()); upd_offer(upd_over, true); return; }
+        if (n->state != NEWER_READY && !newer_busy()) { if (!peek_bad) peek_bad = lv_tick_get() | 1; else if (lv_tick_elaps(peek_bad) > 60000) { peek_bad = 0; newer_start(NEWER_TAKE); } return; }
+    } else if (woken) { newer_stop(); newer_home(false); return; }
+    if (n->state == NEWER_READY) { peeks = false; setting_save_int("away_dark", 1); if (!newer_switch()) newer_home(true); return; } if (newer_busy()) return;
+    if (n->state == NEWER_FOUND && upd_goes() && setting_int("upd_skip", 0) != (int)release_number(n->version) && newer_start(NEWER_TAKE)) return; newer_home(true);
 }
 static bool show_on(void) { return false; }
 static void show_here(lv_obj_t *s, lv_event_cb_t go) { }
@@ -7443,8 +7515,8 @@ static bool him_tapped(lv_point_t p) {                      /* a tap on his eyes
    plays its own rules hold (show_light in show.c). A screen where he can't play has his eyes shut meanwhile. */
 static bool screen_dark(void) { return sleep_stage >= 2; }
 bool ui_lights(void) { return sleep_stage == 1 && (sw.on ? sw.light.offer && !sw.light.quiet && !sw.waking && !sw.out : quick_open()); }
-#if CONFIG_PUCK_AWAY
-bool ui_dark(void) { static int8_t was = -1; if (was < 0 && (was = setting_int("away_dark", 0) ? 1 : 0)) setting_save_int("away_dark", 0); return was; }   /* back from a look in the dark: the screen stays so until somebody touches it */
+#if UPDATES
+bool ui_dark(void) { static int8_t was = -1; if (was < 0 && (was = setting_int("away_dark", 0) ? 1 : 0)) setting_save_int("away_dark", 0); return was; }   /* back from a look in the dark, or another version since: the screen stays so until somebody touches it */
 #else
 bool ui_dark(void) { return false; }
 #endif
@@ -7458,8 +7530,6 @@ static void sleep_check(void) {
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) lv_display_trigger_activity(NULL);
 #if UPDATES
     if (NEWER_ON) upd_rest(sleep_stage);
-#endif
-#if CONFIG_PUCK_AWAY
     static bool lit; if (ui_dark() && !lit && !(lit = lv_display_get_inactive_time(NULL) + 1000 < lv_tick_get())) return;
 #endif
     if (sw.on) { eyes_asleep = false; if (sleep_stage < 2) dark_t = lv_tick_get(); return; }
