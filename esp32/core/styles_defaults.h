@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 1d15ae0d3036d60b590cbacd448089beaa61af84be5769b128bba4d1fc840c91 */
+/* SHA-256 of shared/styles.js: 41d40849a11bf47f5f85bceff45b9a1529c90fba121d335caec6bba3b8deb918 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -181,7 +181,6 @@
 #define STY_GLOBE_STILL 0.0220f
 #define STY_GLOBE_FASTEST 10.0000f
 #define STY_GLOBE_TURN_MS 550.0000f
-#define STY_ADR_COINS_Y -153   /* -0.852 of the circle's radius */
 #define STY_ADR_CODE_TOP -73   /* -0.405 of the circle's radius */
 #define STY_ADR_CODE_BOTTOM 73   /* 0.405 of the circle's radius */
 #define STY_ADR_PAGE 256   /* 1.42 of the circle's radius */
@@ -189,9 +188,19 @@
 #define STY_ADR_KEY_X 310
 #define STY_ADR_KEY_Y 238
 #define STY_ADR_MARBLE_R 19
-#define STY_ADR_LOW { 77, 99 }   /* how far down the top arc comes, with one line and with two, and their middles, in the glass's own rows */
-#define STY_ADR_LINES { 58, 80 }
-#define STY_ADR_EASE 14.00f
+#define STY_ADR_LOW 86   /* how far down the top arc comes, and the middles of its two rows, in the glass's own rows */
+#define STY_ADR_LINE_Y 69
+#define STY_ADR_ROW_Y 42
+#define STY_ADR_ROW_LOGO 27.90f
+#define STY_ADR_ROW_GAP 8.10f
+#define STY_ADR_ROW_ROOM 190.80f
+#define STY_ADR_ROW_SIDE 18.00f
+#define STY_ADR_ROW_APART 16.20f
+#define STY_ADR_ROW_RIM 3.60f
+#define STY_ADR_ROW_LEAVE 12.60f
+#define STY_ADR_ROW_FAINT 0.42f
+#define STY_ADR_ROW_OLD 0.55f
+#define STY_ADR_ROW_EASE 12.00f
 #define STY_LEAF_START 5   /* the touch chip's own trembling is one more */
 #define STY_LEAF_FLICK 1.000f
 #define STY_LEAF_TURN_AT 0.330f

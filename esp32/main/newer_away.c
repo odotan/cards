@@ -17,6 +17,7 @@ bool newer_away(int what) {
     if (!p || esp_ota_set_boot_partition(p) != ESP_OK) return false; esp_restart(); return true;
 }
 bool newer_busy(void) { return false; }
+bool newer_online(void) { return false; }
 void newer_stop(void) {}
-bool newer_start(newer_how how) { return newer_away(AWAY_GLANCE); }
+bool newer_start(newer_how how) { return newer_away(how == NEWER_SUMS ? AWAY_SUMS : AWAY_GLANCE); }
 bool newer_switch(void) { return false; }

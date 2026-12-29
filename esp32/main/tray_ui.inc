@@ -95,48 +95,38 @@ static void swp_fall(float dt) {
 static void swp_end_flight(void) { for (int p = 0; p < SWAP_PEOPLE; p++) { swp_body *const b = &swp->body[p]; if (b->has && b->free) { b->free = b->gone = false; b->vx = b->vy = 0; swap_seat(swp->w, p, swp_lands(b)); } } }   /* whoever is still on the way when it is to spin sits where they are */
 static void swp_look(void) { const float a = swp_turn(); for (int p = 0; p < SWAP_PEOPLE; p++) { swp_body *const b = &swp->body[p]; if (!b->has) { if (swp->spot[p].r > 0) swp->busy = true; swp->spot[p].r = 0; continue; } swp_spot s = { .r = b->r }; swp_spun(b->x, b->y, a, &s.x, &s.y); if (fabsf(s.x - swp->spot[p].x) + fabsf(s.y - swp->spot[p].y) + fabsf(s.r - swp->spot[p].r) > .0015f) { swp->spot[p] = s; swp->busy = true; } } }
 /* ---------- drawn into LVGL's picture, a few rows at a time and all of it straight, so that what comes later lies on top ---------- */
-typedef struct { uint16_t *px; int stride, x1, y1, x2, y2; } swp_pic;   /* px: where pixel 0, 0 of the glass is or would be */
-static bool swp_pic_of(lv_event_t *e, swp_pic *q) { lv_layer_t *const la = lv_event_get_layer(e); if (!swp || la->color_format != LV_COLOR_FORMAT_RGB565) return false; const lv_area_t *c = &la->_clip_area, *b = &la->buf_area; const int s = la->draw_buf->header.stride / 2; *q = (swp_pic){ (uint16_t *)la->draw_buf->data - b->y1 * s - b->x1, s, c->x1, c->y1, c->x2, c->y2 }; return true; }
+static bool glass_pic_of(lv_event_t *e, glass_pic *q) { lv_layer_t *const la = lv_event_get_layer(e); if (!swp || la->color_format != LV_COLOR_FORMAT_RGB565) return false; const lv_area_t *c = &la->_clip_area, *b = &la->buf_area; const int s = la->draw_buf->header.stride / 2; *q = (glass_pic){ (uint16_t *)la->draw_buf->data - b->y1 * s - b->x1, s, c->x1, c->y1, c->x2, c->y2 }; return true; }
 static uint32_t swp_mix(uint32_t a, uint32_t b, float t) { return lv_color_to_u32(mixc(lv_color_hex(a), lv_color_hex(b), t)) & 0xFFFFFF; }
-static bool swp_seen(const swp_pic *q, float x, float y, float r) { const float X = LCD_R + x * LCD_F, Y = LCD_R + y * LCD_F, R = r * LCD_F + 1; return X + R >= q->x1 && X - R <= q->x2 && Y + R >= q->y1 && Y - R <= q->y2; }
-static void swp_mask(const swp_pic *q, const uint8_t *a, int w, int h, float x, float y, float s, uint32_t c, float opa) {   /* a mask, its middle at x, y, s times its size, never more than 1: each pixel is the mean of what lies under it */
-    const int W = LV_MIN(120, (int)lrintf(w * s)), H = (int)lrintf(h * s), X0 = (int)lrintf(LCD_R + x * LCD_F - W / 2.0f), Y0 = (int)lrintf(LCD_R + y * LCD_F - H / 2.0f), o = (int)(LV_CLAMP(0.0f, opa, 1.0f) * 256); if (W < 1 || H < 1 || !o || Y0 > q->y2 || Y0 + H <= q->y1 || X0 > q->x2 || X0 + W <= q->x1) return;
-    const uint32_t kx = (uint32_t)w * 256 / W, ky = (uint32_t)h * 256 / H, all = kx * ky >> 8; const uint16_t ink = lv_color_to_u16(lv_color_hex(c)); const uint32_t I = (ink | (uint32_t)ink << 16) & 0x07E0F81Fu; uint32_t line[120];
-    for (int r = LV_MAX(0, q->y1 - Y0); r < H && Y0 + r <= q->y2; r++) {
-        memset(line, 0, (size_t)W * sizeof *line); const uint32_t v0 = (uint32_t)r * ky, v1 = v0 + ky;
-        for (uint32_t v = v0 >> 8; v < (uint32_t)h && v << 8 < v1; v++) { const uint32_t wy = LV_MIN(v1, (v + 1) << 8) - LV_MAX(v0, v << 8); const uint8_t *g = a + v * (uint32_t)w; uint32_t u0 = 0; for (int k = 0; k < W; k++, u0 += kx) for (uint32_t u = u0 >> 8; u < (uint32_t)w && u << 8 < u0 + kx; u++) if (g[u]) line[k] += g[u] * ((LV_MIN(u0 + kx, (u + 1) << 8) - LV_MAX(u0, u << 8)) * wy >> 8); }
-        uint16_t *const p = q->px + (Y0 + r) * q->stride + X0; for (int k = LV_MAX(0, q->x1 - X0); k < W && X0 + k <= q->x2; k++) if (line[k]) { const uint32_t t = LV_MIN(32u, (line[k] / all * (uint32_t)o + 1024) >> 11); if (!t) continue; uint32_t d = p[k]; d = (d | d << 16) & 0x07E0F81Fu; d = (d * (32 - t) + I * t) >> 5 & 0x07E0F81Fu; p[k] = (uint16_t)(d | d >> 16); }
-    }
-}
+static bool swp_seen(const glass_pic *q, float x, float y, float r) { const float X = LCD_R + x * LCD_F, Y = LCD_R + y * LCD_F, R = r * LCD_F + 1; return X + R >= q->x1 && X - R <= q->x2 && Y + R >= q->y1 && Y - R <= q->y2; }
 static EXT_RAM_BSS_ATTR struct { film_word w; const lv_font_t *f; char t[36]; uint32_t used; } swp_words[ROOMY ? 40 : 16]; static uint32_t swp_uses;   /* each word is made once, and kept while it is in use */
 static void swp_words_free(void) { for (int i = 0; i < (int)(sizeof swp_words / sizeof *swp_words); i++) { heap_caps_free(swp_words[i].w.a); memset(&swp_words[i], 0, sizeof swp_words[i]); } }
-static void swp_word(const swp_pic *q, const char *t, float x, float y, float px, float most, uint32_t c, float opa) {   /* px: its letters' size; most: as wide as it may be, and then it is smaller */
+static void swp_word(const glass_pic *q, const char *t, float x, float y, float px, float most, uint32_t c, float opa) {   /* px: its letters' size; most: as wide as it may be, and then it is smaller */
     static const lv_font_t *const F[] = { &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20 }; static const uint8_t S[] = { 12, 14, 16, 18, 20 }; if (!t || !t[0] || LCD_R + (y + px) * LCD_F < q->y1 || LCD_R + (y - px) * LCD_F > q->y2) return;
     float s = px * LCD_F; const float wide = text_w(t, F[0]); if (wide * s / 12 > most * LCD_F) s = most * LCD_F * 12 / wide; int k = 0; while (k < 4 && S[k] < s - .5f) k++;
     int at = 0; const int n = sizeof swp_words / sizeof *swp_words; for (int i = 0; i < n; i++) { if (swp_words[i].f == F[k] && !strcmp(swp_words[i].t, t)) { at = i; break; } if (swp_words[i].used < swp_words[at].used) at = i; }
     if (swp_words[at].f != F[k] || strcmp(swp_words[at].t, t)) { heap_caps_free(swp_words[at].w.a); memset(&swp_words[at], 0, sizeof swp_words[at]); if (!film_mask(&swp_words[at].w, t, (int)strlen(t), F[k])) return; swp_words[at].f = F[k]; snprintf(swp_words[at].t, sizeof swp_words[at].t, "%s", t); }
-    swp_words[at].used = ++swp_uses; swp_mask(q, swp_words[at].w.a, swp_words[at].w.w, swp_words[at].w.h, x, y, LV_MIN(1.0f, s / S[k]), c, opa);
+    swp_words[at].used = ++swp_uses; mask_on(q, swp_words[at].w.a, swp_words[at].w.w, swp_words[at].w.h, x, y, LV_MIN(1.0f, s / S[k]), c, opa);
 }
-static void swp_ball(const swp_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c) {
+static void swp_ball(const glass_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c) {
     if (r <= 0 || !swp_seen(q, x, y, r)) return; const int w = LV_MAX(2, (int)lrintf(2 * r * LCD_F)), X = (int)lrintf(LCD_R + (x - r) * LCD_F), Y = (int)lrintf(LCD_R + (y - r) * LCD_F); const lv_area_t a = { X, Y, X + w - 1, Y + w - 1 };
     if (balls_dome() && w >= 8) { ball_paint(la, &a, w, lv_color_hex(c), LV_OPA_COVER); return; } const uint16_t v = lv_color_to_u16(lv_color_hex(c)); for (int i = LV_MAX(q->y1, Y - 1); i <= LV_MIN(q->y2, Y + w); i++) swap_disc_row(LCD_R + x * LCD_F, LCD_R + y * LCD_F, r * LCD_F, q->px + i * q->stride, q->x1, q->x2, i, v);
 }
-static void swp_logo(const swp_pic *q, int c, float x, float y, float size, uint32_t ink) { const lv_image_dsc_t *const p = COIN_LOGO[c]; if ((int)p->header.stride == (int)p->header.w) swp_mask(q, p->data, p->header.w, p->header.h, x, y, LV_MIN(1.0f, size * LCD_F / p->header.h), ink, 1); }
-static void swp_coin(const swp_pic *q, lv_layer_t *la, float x, float y, float r, int coin, int step) {
+static void swp_logo(const glass_pic *q, int c, float x, float y, float size, uint32_t ink) { const lv_image_dsc_t *const p = COIN_LOGO[c]; if ((int)p->header.stride == (int)p->header.w) mask_on(q, p->data, p->header.w, p->header.h, x, y, LV_MIN(1.0f, size * LCD_F / p->header.h), ink, 1); }
+static void swp_coin(const glass_pic *q, lv_layer_t *la, float x, float y, float r, int coin, int step) {
     if (!swp_seen(q, x, y, r)) return; const int c = swap_coin(coin); swp_ball(q, la, x, y, r, coin_own(c, 0)); if (r < .085f) { swp_logo(q, c, x, y, r * 1.2f, coin_own(c, 1)); return; }
     char b[12]; swap_amount(coin, step, 1, b, sizeof b); swp_logo(q, c, x, y - r * .27f, r * .86f, coin_own(c, 1)); swp_word(q, b, x, y + r * .45f, r * .56f, r * 1.4f, coin_own(c, 1), 1);
 }
-static void swp_person(const swp_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c, uint32_t ink, const char *name, const char *under, float much) {   /* much: how far their part has come in, under their name */
+static void swp_person(const glass_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c, uint32_t ink, const char *name, const char *under, float much) {   /* much: how far their part has come in, under their name */
     if (!swp_seen(q, x, y, r)) return; swp_ball(q, la, x, y, r, c); if (r < STY_TRAY_NAME_LEAST) return; if (much < 1) swp_word(q, name, x, y + r * .03f, r * .74f, r * 1.6f, ink, 1 - much); if (much <= 0) return;
     swp_word(q, name, x, y - r * .16f, r * .72f, r * 1.5f, ink, much); swp_word(q, under, x, y + r * .43f, r * .44f, r * 1.3f, ink, much);
 }
-static void swp_button(const swp_pic *q, lv_layer_t *la, uint32_t paper, uint32_t ink) {   /* the middle: what a tap on it does, or what goes on. In SW_ASK it is the question, and the answers are the circles at the sides */
+static void swp_button(const glass_pic *q, lv_layer_t *la, uint32_t paper, uint32_t ink) {   /* the middle: what a tap on it does, or what goes on. In SW_ASK it is the question, and the answers are the circles at the sides */
     const float r = STY_TRAY_HUB_R * (1 - .05f * swp->press); const int n = swap_clicks(swp->w); char much[24]; if (n) snprintf(much, sizeof much, "%d %s", n, n == 1 ? MENU_SWAP_CLICK : MENU_SWAP_CLICKS); else snprintf(much, sizeof much, "%s", MENU_SWAP_ANY_CLICKS);
     const bool flat = swp->mode == SW_ASK || swp->mode == SW_SPIN; const char *const say = swp->mode == SW_ASK ? MENU_SWAP_ASK : swp->mode == SW_SPIN ? "" : swp->mode == SW_DONE ? MENU_SWAP_DONE : MENU_SWAP_SPIN, *const note = swp->mode == SW_ASK ? much : swp->mode == SW_SET ? MENU_SWAP_SPIN_NOTE : "";
     const uint32_t pen = flat ? ink : paper; swp_ball(q, la, 0, 0, r, flat ? paper : swp->press > .5f ? swp_mix(ink, paper, .4f) : ink); swp_word(q, say, 0, note[0] ? -r * .14f : 0, r * .56f, r * 1.5f, pen, 1); swp_word(q, note, 0, r * .36f, r * .33f, r * 1.4f, pen, 1);
 }
 static void swp_draw(lv_event_t *e) {
-    swp_pic q; if (!swp_pic_of(e, &q)) return; lv_layer_t *const la = lv_event_get_layer(e); swap_wheel *const w = swp->w; const int n = w->n, all = (int)ceilf(swp->nf), dome = balls_dome(); const float L = LCD_F, st = swp_st();
+    glass_pic q; if (!glass_pic_of(e, &q)) return; lv_layer_t *const la = lv_event_get_layer(e); swap_wheel *const w = swp->w; const int n = w->n, all = (int)ceilf(swp->nf), dome = balls_dome(); const float L = LCD_F, st = swp_st();
     const uint32_t paper = lv_color_to_u32(NAVY) & 0xFFFFFF, ink = lv_color_to_u32(LIGHT) & 0xFFFFFF; const uint16_t ground = lv_color_to_u16(lv_color_hex(swp_mix(paper, 0, .28f))), own = lv_color_to_u16(NAVY); const int over = swp->how == FG_HOLD ? swp->hover : -1;
     for (int k = 0; k < all && k <= SWAP_SLOTS; k++) { const int i = k % n; const lv_color_t c = lv_color_hex(swp->pair[i][0]); swp->c[k] = lv_color_to_u16(i == over ? mixc(c, lv_color_hex(swp->pair[i][1]), .28f) : c); swp->tray[k] = lv_color_to_u16(swp->fade > 0 && swp->shift ? mixc(c, lv_color_hex(swp->pair[swap_from(n, i, -swp->shift)][0]), ease_soft(swp->fade)) : c); }
     swap_ring ring[2]; swap_ring_set(&ring[0], L, L, SWP_RING * L, STY_TRAY_R * L, swp->nf, swp->look + swp->part[0] * st, swp->c, swp->ray, dome); swap_ring_set(&ring[1], L, L, SWP_INNER * L, (SWP_RING - STY_TRAY_GAP) * L, swp->nf, swp->look + swp->part[1] * st, swp->tray, swp->ray + SWAP_RAYS(SWAP_SLOTS), dome);
@@ -157,7 +147,7 @@ static void swp_draw(lv_event_t *e) {
 /* A few words on how it works, on the tray itself: by itself the first time, and from the ? */
 #define SWP_HELPS 4
 static float swp_ease(float v) { return ease_soft(LV_CLAMP(0.0f, v, 1.0f)); }
-static void swp_help(lv_event_t *e, const swp_pic *q) {
+static void swp_help(lv_event_t *e, const glass_pic *q) {
     lv_layer_t *const la = lv_event_get_layer(e); static const char *const say[SWP_HELPS] = { MENU_SWAP_HELP_1, MENU_SWAP_HELP_2, MENU_SWAP_HELP_3, MENU_SWAP_HELP_4 }; const uint32_t paper = lv_color_to_u32(NAVY) & 0xFFFFFF, ink = lv_color_to_u32(LIGHT) & 0xFFFFFF;
     const float u = swp->demo_t / STY_TRAY_HELP_S, k2 = fmodf(u * 2, 1), px = STY_TRAY_HELP_PX, most = 2 * SWP_RING * .82f * LCD_F * 12 / (px * LCD_F); swp_ball(q, la, 0, 0, SWP_RING - STY_TRAY_GAP, paper);
     char row[6][36]; int rows = 0; row[0][0] = 0; for (const char *s = say[swp->demo_i]; *s && rows < 6;) { const int n = (int)strcspn(s, " "); char b[36]; snprintf(b, sizeof b, "%s%s%.*s", row[rows], row[rows][0] ? " " : "", n, s); if (row[rows][0] && text_w(b, &lv_font_montserrat_12) > most) { if (++rows == 6) break; snprintf(row[rows], sizeof *row, "%.*s", n, s); } else snprintf(row[rows], sizeof *row, "%s", b); s += n; while (*s == ' ') s++; } rows = LV_MIN(6, rows + 1);
@@ -169,7 +159,7 @@ static void swp_help(lv_event_t *e, const swp_pic *q) {
     hand_put(e, LCD_R + (x + STY_TRAY_HAND * .17f) * LCD_F, LCD_R + (y + low + STY_TRAY_HAND * (on ? 1.2f : 1.4f)) * LCD_F, 0, 1, STY_TRAY_HAND * LCD_F, ink, paper);
 }
 static void swp_over(lv_event_t *e) {                        /* the one under the finger, over everything */
-    swp_pic q; if (!swp_pic_of(e, &q)) return; if (swp->how == FG_HOLD) { const swp_body *const b = &swp->body[swp->held]; swp_person(&q, lv_event_get_layer(e), swp->hx, swp->hy, swp->hr, b->to[1], b->to[0], swap_name(swp->held), NULL, 0); } if (swp->demo) swp_help(e, &q);
+    glass_pic q; if (!glass_pic_of(e, &q)) return; if (swp->how == FG_HOLD) { const swp_body *const b = &swp->body[swp->held]; swp_person(&q, lv_event_get_layer(e), swp->hx, swp->hy, swp->hr, b->to[1], b->to[0], swap_name(swp->held), NULL, 0); } if (swp->demo) swp_help(e, &q);
 }
 static void swp_dirty(bool all) { if (all) { lv_obj_invalidate(swp->scr); return; } const int r = (int)ceilf((STY_TRAY_R + .01f) * LCD_F) + 2; const lv_area_t a = { LCD_R - r, LCD_R - r, LCD_R + r, LCD_R + r }; lv_obj_invalidate_area(swp->o, &a); }
 /* ---------- it spins. Every spin asks first ---------- */

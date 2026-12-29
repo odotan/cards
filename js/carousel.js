@@ -21,7 +21,7 @@ window.CAROUSEL = function (api) {
   }
 
   /* spec: n() how many items; item(i) one of them, { text } or { pic, ratio }; at() the one in front; turned(i, done) another came to the front, done when a
-     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; loop: after the last comes the first; seam: a line stands between the two, a flick stops there, and a finger has to pull harder to go past it; runs: a flick runs on (long lists); wide(): the room for a
+     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; seam: a line stands between the two, a flick stops there, and a finger has to pull harder to go past it; runs: a flick runs on (long lists); wide(): the room for a
      word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
@@ -33,8 +33,11 @@ window.CAROUSEL = function (api) {
       off += by; for (let q; off <= -.5 && (q = step(spec.at(), 1)) !== spec.at();) { spec.turned(q, false); off += 1; } for (let q; off >= .5 && (q = step(spec.at(), -1)) !== spec.at();) { spec.turned(q, false); off -= 1; }
       if (Math.abs(off) > .45 && step(spec.at(), off < 0 ? 1 : -1) === spec.at()) { off = Math.sign(off) * Math.min(.45, Math.abs(off)); v = 0; }   // at either end it stops
     }
+    function step_() {                                     // let go, it runs on, then eases onto an item
+      if (!held) { const dt = Math.min(.05, api.dt()); if (Math.abs(v) > C.runs.snap_speed) { pull(v * dt); v *= Math.exp(-C.runs.drag * dt); } else { v = 0; off *= 1 - Math.min(1, dt * C.runs.settle); } }
+    }
     function draw(x, cx, cy) {
-      if (!held) { const dt = Math.min(.05, api.dt()); if (Math.abs(v) > C.runs.snap_speed) { pull(v * dt); v *= Math.exp(-C.runs.drag * dt); } else { v = 0; off *= 1 - Math.min(1, dt * C.runs.settle); } }   // let go, it runs on, then eases onto an item
+      step_();
       const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * .7 * k()) * dpr), arc = (r * D.step_deg * RAD - 6 * k()) * dpr * 1.1, items = [];
       for (let d = -3; d <= 3; d++) {
         const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const deg = (d + off) * D.step_deg; if (Math.abs(deg) > C.seen_deg) continue;
@@ -64,13 +67,13 @@ window.CAROUSEL = function (api) {
         move(qx, qy) { const p = up ? qy : qx, n = performance.now(); h.push([n, p]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); moved = Math.max(moved, Math.abs(p - p0)); pull((p - last) / finger()); last = p; },
         up(lost) {
           held = false; if (lost) return; const n = performance.now();
-          if (moved < C.tap * k() && !ran) { if (!spec.swipe && Math.abs(p0) > finger() * .5) turn(up ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : Math.sign(p0)); return; }   // a tap on one at the side brings that one in front
+          if (moved < C.tap * k() && !ran) { if (!spec.swipe && Math.abs(p0) > (spec.side ? spec.side() : finger() * .5)) turn(up ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : Math.sign(p0)); return; }   // a tap on one at the side brings that one in front
           if (spec.runs && n - h[h.length - 1][0] <= 80) v = Math.max(-C.runs.fastest, Math.min(C.runs.fastest, (last - h[0][1]) / finger() / Math.max(.016, (n - h[0][0]) / 1000)));
           spec.turned(spec.at(), true);
         },
       };
     }
-    const this_ = { draw, near, grab, turn, at: () => spec.at() - off, roll: (p, done) => {   // turned by the wheel in the bottom arc to p, in items; done: it stands still there
+    const this_ = { draw, step: step_, near, grab, turn, at: () => spec.at() - off, roll: (p, done) => {   // turned by the wheel in the bottom arc to p, in items; done: it stands still there
       const n = spec.n(), i = spec.loop ? Math.round(p) : Math.max(0, Math.min(n - 1, Math.round(p))), to = spec.loop ? (i % n + n) % n : i; v = 0; held = !done; off = done ? 0 : Math.max(-.6, Math.min(.6, i - p)); if (to !== spec.at() || done) spec.turned(to, !!done); },
       wheel: R => { const n = spec.n(), each = finger() / R; return n > 1 ? { at: (spec.at() - off) * each, lo: spec.loop ? -Infinity : 0, hi: spec.loop ? Infinity : (n - 1) * each, each, round: spec.loop ? n * each : 0, to: (a, done) => this_.roll(a / each, done) } : null; },   // what the wheel in the arc turns (js/circle-roll.js)
       lean: d => { v = 0; off = d; held = d !== 0; }, turns: () => held || !!v || Math.abs(off) > .002, still: () => { off = v = 0; held = false; } }; return this_;

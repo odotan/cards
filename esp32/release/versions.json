@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.524",
+   "board": "small",
+   "file": "jonemo-small-v1.1.524.bin",
+   "sha256": "d1805a75c8b2be2e1c5854ab19e9fbb57dd08b7cfd0b95731a5fee3c99ac4e3e",
+   "date": "2026-12-29",
+   "what": "The addresses page says what is on an address, beside the coin's logo; the devices look it up over Wi-Fi"
+ },
+ {
+   "version": "1.1.524",
+   "board": "big",
+   "file": "jonemo-big-v1.1.524.bin",
+   "sha256": "270768f1a561d0e8fc0e6fb3604af952fbee0ca39b3eee7d8f83c3e6670f7221",
+   "date": "2026-12-29",
+   "what": "The addresses page says what is on an address, beside the coin's logo; the devices look it up over Wi-Fi"
+ },
+ {
    "version": "1.1.523",
    "board": "small",
    "file": "jonemo-small-v1.1.523.bin",

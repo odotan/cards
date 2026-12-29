@@ -38,6 +38,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-story.js` | Changing a word of the story inside the circle |
 | `js/circle-wallet.js` | The open wallet inside the circle: addresses, keys, words and Send, on the wallet code in the files above |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
+| `shared/amounts.js` | Where the amount on an address is looked up, for the page (`js/wallet.js`) and for Jonemo (`esp32/main/amounts.c`) |
 | `shared/story.js` | The story's sentences and words, for the page and for Jonemo (`esp32/core/story.c`) |
 
 The story lists only shape the stories the page suggests. They play

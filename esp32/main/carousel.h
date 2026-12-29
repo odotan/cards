@@ -5,6 +5,8 @@
 typedef struct {
     int n;                                                  /* how many items */
     bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
+    bool bare;                                              /* only its turning: its screen draws the items, where rolls says it stands */
+    float (*side)(void *ctx);                               /* bare: how far from the middle a tap has to be to bring the one beside it, pixels */
     bool taps;                                              /* a tap on the one in front brings the next */
     bool five, tall;                                        /* five in view, for a long list of words to look through; tall: five or six, on a wheel over twice as high; three otherwise */
     int px;                                                 /* the writing's height where it stands in a text, and all of the wheel with it; 0: the usual */

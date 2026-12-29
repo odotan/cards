@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.524 (2026-12-29)
+
+The addresses page says what is on an address in one row with the coin's logo, and the devices know it too.
+
+- **The amount, then the logo**: 0.1 and the coin's logo in place of its letters, centered as one, with "address 1" under them. Two rows in place of three, and the arc over the code is always the same height. When the amount isn't known the logo stands there alone; nothing says that it is being checked or that it couldn't be.
+- **The coins beside it** stand next to the row, faint, and move with a finger from their place beside into the row. For a long amount they make room, and near the edge of the glass they go. A very long amount gets smaller letters first, then fewer digits after the point; it is never rounded up.
+- An amount that was seen a while ago, and couldn't be asked about since, is paler.
+- **Both devices look the amounts up** over the Wi-Fi they were told, at the same sites as the web app: mempool.space, litecoinspace.org, publicnode.com and blockcypher.com, for Bitcoin, Litecoin, Ethereum, Dogecoin and Dash. Only the public address is sent. With no Wi-Fi there is no amount, and everything else is as it was. What was found is kept in memory alone, never in the flash.
+- The big Jonemo asks while the page is up. The small one has no Wi-Fi in its main program, so its updater asks once the screen is dark, and the amount is there the next time. That needs the updater of this version, which only a cable can put on (jonemo.com/install).
+- **One source**: shared/amounts.js says where each coin is looked up, for js/wallet.js and for main/amounts.c.
+- The page about why Jonemo is safe says what the Wi-Fi is for now.
+
 ## v1.1.523 (2026-12-29)
 
 Everything comes from the top, on the web app and both devices.

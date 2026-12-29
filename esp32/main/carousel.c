@@ -139,7 +139,7 @@ static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
     }
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(o, &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
-        q->at = step(q, q->at, LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
+        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
         if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
         if (q->at != was && q->c.runs) q->off = LV_CLAMP(-2, q->at - was, 2) * q->finger;
         if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false);
@@ -166,9 +166,9 @@ lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int
     wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
     #if WHOLE
-    if (c->up) { q->row = heap_caps_calloc(q->h, 3, OUTSIDE_MEM); q->half = q->row ? (uint8_t *)(q->row + q->h) : NULL; } else
+    if (c->bare) {} else if (c->up) { q->row = heap_caps_calloc(q->h, 3, OUTSIDE_MEM); q->half = q->row ? (uint8_t *)(q->row + q->h) : NULL; } else
     #endif
-    q->px = heap_caps_malloc(q->w * q->h, OUTSIDE_MEM);
+    if (!c->bare) q->px = heap_caps_malloc(q->w * q->h, OUTSIDE_MEM);
     lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */
     lv_obj_remove_style_all(o); lv_obj_set_size(o, q->w + 2 * more, q->h); lv_obj_set_pos(o, cx - q->w / 2 - more, cy - q->h / 2);
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 2);

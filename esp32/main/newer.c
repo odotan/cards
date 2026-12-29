@@ -16,6 +16,7 @@
 #include "esp_system.h"
 #include "esp_log.h"
 #include "sha2.h"
+#include "amounts.h"
 #define TAG "newer"
 #ifndef NEWER_AT
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
@@ -34,7 +35,12 @@
 #define CORE (portNUM_PROCESSORS - 1)
 
 static newer_t st;
-static volatile bool stop, busy;
+static volatile bool stop, busy, sums; static volatile int next; static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;   /* sums: it is there for the addresses; next: what comes right after that, 1 more than newer_how */
+#if UPDATER
+#define SUMS_WAIT_MS 0
+#else
+#define SUMS_WAIT_MS 15000                                  /* so long the line stays for one more address */
+#endif
 static const esp_partition_t *slot;
 #if UPDATER
 const newer_t *newer(void) {                                /* it begins with what the main program knew */
@@ -43,7 +49,8 @@ const newer_t *newer(void) {                                /* it begins with wh
 #else
 const newer_t *newer(void) { return &st; }
 #endif
-bool newer_busy(void) { return busy; }
+bool newer_busy(void) { return busy && (!sums || next); }
+bool newer_online(void) { return busy; }
 static void tried(int n) { setting_save_int("upd_times", setting_int("upd_tried", 0) == n ? setting_int("upd_times", 0) + 1 : 1); setting_save_int("upd_tried", n); }
 #if UPDATER
 static const esp_partition_t *main_at(void) { return esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL); }
@@ -58,7 +65,7 @@ void newer_home(bool dark) {
 #else
 const char *newer_have(void) { return PUCK_VERSION; }
 #endif
-void newer_stop(void) { if (!st.held) stop = true; }
+void newer_stop(void) { if (st.held) return; next = 0; stop = true; }
 
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
 static esp_http_client_handle_t get(const char *file, int from) {
@@ -109,7 +116,7 @@ static const char *load(const release_t *r) {
     return NULL;
 }
 /* One more on the count of updates: the version's number and big or small, nothing about this Jonemo or whose it is. Told right before the restart into it, when it is written, checked and next to start,
-   since a Jonemo that holds a wallet stays off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
+   since a Jonemo that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
 static bool told(const char *version, int ms) {             /* false: surely not counted */
     char says[64]; const int len = snprintf(says, sizeof says, "{\"version\":\"%s\",\"board\":\"" RELEASE_BOARD "\"}", version); int code = 0; bool away = false;
@@ -128,8 +135,8 @@ static void keep_line(const char *version) {
     const int n = (int)release_number(version); if (setting_int("upd_said", 0) == n) return; line = LINE_KEPT; st.state = NEWER_READY; for (int i = 0; i < KEPT_S * 20 && line == LINE_KEPT && !stop; i++) vTaskDelay(pdMS_TO_TICKS(50));
     if (line == LINE_TELL) { setting_save_int("upd_said", n); if (!told(version, 2500)) setting_save_int("upd_said", 0); } line = LINE_OFF;
 }
-static void task(void *arg) {
-    const newer_how how = (newer_how)(intptr_t)arg; const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
+static void look_up(newer_how how) {
+    const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
     if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? "Your Wi-Fi's password has changed." : j == NET_NO_SUCH ? "Your Wi-Fi is not in reach." : "Your Wi-Fi did not answer.";
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
@@ -137,12 +144,20 @@ static void task(void *arg) {
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, "It is almost ready. Try again in a minute.", sizeof st.msg); } else if (release_key_there()) bad = "The new version is not signed by us, so Jonemo left it."; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
     }
-    if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to; busy = false; vTaskDelete(NULL);
+    if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
+}
+static void task(void *arg) {
+    newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); } else look_up(how);
+    portENTER_CRITICAL(&mux); const int n = next; next = 0; sums = false; if (!n) busy = false; else stop = false; portEXIT_CRITICAL(&mux); if (n) { look_up((newer_how)(n - 1)); busy = false; } vTaskDelete(NULL);
+}
+static void fresh(void) {                                   /* the screen goes on naming the version while it is looked up once more */
+    char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); const bool held = st.held; memset(&st, 0, sizeof st); st.held = held; strlcpy(st.version, known, sizeof st.version); st.state = NEWER_LOOKING;
 }
 bool newer_start(newer_how how) {
-    if (busy) return false; if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } char known[sizeof st.version]; strlcpy(known, st.version, sizeof known); const bool held = st.held; memset(&st, 0, sizeof st); st.held = held; strlcpy(st.version, known, sizeof st.version);   /* the screen goes on naming it while it is looked up once more */
-    stop = false; busy = true; st.state = NEWER_LOOKING;
-    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = false; st.state = NEWER_IDLE; return false;
+    if (how == NEWER_SUMS) { if (busy) return sums; sums = true; } else if (busy) { portENTER_CRITICAL(&mux); const bool after = busy && sums; if (after) { next = how + 1; stop = true; } portEXIT_CRITICAL(&mux); if (after) fresh(); return after; }   /* what goes on for the addresses ends first */
+    else if (st.state == NEWER_READY) { if (how != NEWER_LOOK) return true; } if (how != NEWER_SUMS) fresh();
+    stop = false; busy = true;
+    if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = sums = false; if (how != NEWER_SUMS) st.state = NEWER_IDLE; return false;
 }
 static void leave(void *arg) {
     const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }

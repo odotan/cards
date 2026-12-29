@@ -13,11 +13,12 @@ typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADI
 #define NEWER_AGAINS 15
 typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; volatile bool held; } newer_t;   /* held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
-bool newer_busy(void);                                      /* it is on the network or writing now */
+bool newer_busy(void);                                      /* it is on the network or writing now, for a new version */
+bool newer_online(void);                                    /* or for the addresses */
 #ifndef NEWER_ON
 #define NEWER_ON 1                                          /* 0: Software update takes a file only, and nothing looks for a new version */
 #endif
-typedef enum { NEWER_LOOK, NEWER_TAKE } newer_how;         /* only look; take it if there is one */
+typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h) */
 bool newer_left(const char *version);                       /* it was changed over to twice and is not the one that runs: it isn't put on by itself again */
 bool newer_start(newer_how how);                            /* on a task of its own */
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */
@@ -28,7 +29,7 @@ bool newer_proven(void);                                    /* it did so before 
 /* The small Jonemo has 4 MB, too little for two whole versions beside each other. So it holds two programs (partitions.4mb.csv): the main one, with no Wi-Fi in it, and the updater (updater/), small and with
    nothing but this. Whatever needs Wi-Fi, the main one notes and restarts into the updater; the updater does it, writes the new main program in the place of the old one, and restarts back.
    The power may go at any moment: "upd_dirty" is noted before the first byte is written and taken back once all of it is there and checked, and the updater starts first until then */
-enum { AWAY_NOTHING, AWAY_FILE, AWAY_WIFI, AWAY_LOOK, AWAY_GLANCE, AWAY_ASK, AWAY_TAKE };   /* what it goes there for: a file from a phone; which Wi-Fi; to look; the same with the screen dark, and back at once; to offer the one that was found; to take it */
+enum { AWAY_NOTHING, AWAY_FILE, AWAY_WIFI, AWAY_LOOK, AWAY_GLANCE, AWAY_ASK, AWAY_TAKE, AWAY_SUMS };   /* what it goes there for: a file from a phone; which Wi-Fi; to look; the same with the screen dark, and back at once; to offer the one that was found; to take it; what is on the addresses, with the screen dark, and back at once. An updater of before 1.1.524, which only a cable can replace, doesn't know that one: "away_sums" is noted by one that does */
 bool newer_away(int what);                                  /* the main program: false: there is no updater */
 const char *newer_have(void);                               /* the version of the main program */
 #if UPDATER

@@ -360,7 +360,7 @@
   const balances = {
     can: id => !!(W() && W().COINS[id]),
     seen: a => balGet(a),
-    text: (id, v) => fmt(W().COINS[id], BigInt(v.b)),
+    text: (id, v) => fmt(W().COINS[id], BigInt(v.b)), sum: (id, v) => W().formatAmount(BigInt(v.b), W().COINS[id].decimals),   // sum: without the coin's letters
     async check(id, a) { const r = await W().addressInfo(id, a), v = { b: String(r.balance), t: Date.now(), live: true }; balPut(a, v); return v; },
     missed(a) { const v = balGet(a); if (v) balPut(a, Object.assign({}, v, { live: false })); },
   };

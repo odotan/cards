@@ -20,7 +20,8 @@ offline device of the Phrase to seed wallet.
 - **Watch key as a QR code,** for the phone's phrase box, so the phone can see balances and make payments
   but never spend.
 - **Never online.** The offline build has no Wi-Fi or Bluetooth code at all. While we develop, the
-  development build adds Update software over the puck's own Wi-Fi, on only while that screen is open.
+  development build joins your Wi-Fi, if you tell it one, for new software (`main/newer.c`) and for the amounts on the
+  addresses page (`main/amounts.c`, from the same sites as the web app: `shared/amounts.js`). Only public addresses are sent.
 
 Coins: Bitcoin (native segwit), Ethereum, Dogecoin, Litecoin, Dash, with the same paths as the app.
 The puck makes byte-for-byte the same signed payment as the app does from the same seed (see Tests).

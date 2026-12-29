@@ -36,23 +36,21 @@ const enc = new TextEncoder(), dec = new TextDecoder();
    1. COINS
    ------------------------------------------------------- */
 // kind 'utxo': Bitcoin-style coins that spend unspent outputs. kind 'account': Ethereum.
-// script: how an address is made from a public key. api: which block explorer the online phone asks.
+// script: how an address is made from a public key. api: which block explorer the online phone asks, from shared/amounts.js.
 const COINS = {
-  btc: { id: 'btc', name: 'Bitcoin', unit: 'BTC', decimals: 8, kind: 'utxo', script: 'p2wpkh', account: "m/84'/0'/0'",
-    network: btc.NETWORK, api: 'mempool', base: 'https://mempool.space/api', txLink: 'https://mempool.space/tx/', addrLink: 'https://mempool.space/address/',
+  btc: { id: 'btc', name: 'Bitcoin', unit: 'BTC', kind: 'utxo', script: 'p2wpkh', account: "m/84'/0'/0'",
+    network: btc.NETWORK, txLink: 'https://mempool.space/tx/', addrLink: 'https://mempool.space/address/',
     dust: 546n, version: 2 },
-  ltc: { id: 'ltc', name: 'Litecoin', unit: 'LTC', decimals: 8, kind: 'utxo', script: 'p2pkh', account: "m/44'/2'/0'",
-    network: { bech32: 'ltc', pubKeyHash: 0x30, scriptHash: 0x32, wif: 0xb0 }, api: 'mempool', base: 'https://litecoinspace.org/api',
-    txLink: 'https://litecoinspace.org/tx/', addrLink: 'https://litecoinspace.org/address/', dust: 5460n, version: 2 },
-  doge: { id: 'doge', name: 'Dogecoin', unit: 'DOGE', decimals: 8, kind: 'utxo', script: 'p2pkh', account: "m/44'/3'/0'",
-    network: { bech32: 'doge', pubKeyHash: 0x1e, scriptHash: 0x16, wif: 0x9e }, api: 'blockcypher', base: 'https://api.blockcypher.com/v1/doge/main',
-    txLink: 'https://live.blockcypher.com/doge/tx/', addrLink: 'https://live.blockcypher.com/doge/address/', dust: 1000000n, version: 1 },
-  dash: { id: 'dash', name: 'Dash', unit: 'DASH', decimals: 8, kind: 'utxo', script: 'p2pkh', account: "m/44'/5'/0'",
-    network: { bech32: 'dash', pubKeyHash: 0x4c, scriptHash: 0x10, wif: 0xcc }, api: 'blockcypher', base: 'https://api.blockcypher.com/v1/dash/main',
-    txLink: 'https://live.blockcypher.com/dash/tx/', addrLink: 'https://live.blockcypher.com/dash/address/', dust: 5460n, version: 1 },
-  eth: { id: 'eth', name: 'Ethereum', unit: 'ETH', decimals: 18, kind: 'account', account: "m/44'/60'/0'", chainId: 1,
-    rpc: 'https://ethereum-rpc.publicnode.com', txLink: 'https://etherscan.io/tx/', addrLink: 'https://etherscan.io/address/' },
+  ltc: { id: 'ltc', name: 'Litecoin', unit: 'LTC', kind: 'utxo', script: 'p2pkh', account: "m/44'/2'/0'",
+    network: { bech32: 'ltc', pubKeyHash: 0x30, scriptHash: 0x32, wif: 0xb0 }, txLink: 'https://litecoinspace.org/tx/', addrLink: 'https://litecoinspace.org/address/', dust: 5460n, version: 2 },
+  doge: { id: 'doge', name: 'Dogecoin', unit: 'DOGE', kind: 'utxo', script: 'p2pkh', account: "m/44'/3'/0'",
+    network: { bech32: 'doge', pubKeyHash: 0x1e, scriptHash: 0x16, wif: 0x9e }, txLink: 'https://live.blockcypher.com/doge/tx/', addrLink: 'https://live.blockcypher.com/doge/address/', dust: 1000000n, version: 1 },
+  dash: { id: 'dash', name: 'Dash', unit: 'DASH', kind: 'utxo', script: 'p2pkh', account: "m/44'/5'/0'",
+    network: { bech32: 'dash', pubKeyHash: 0x4c, scriptHash: 0x10, wif: 0xcc }, txLink: 'https://live.blockcypher.com/dash/tx/', addrLink: 'https://live.blockcypher.com/dash/address/', dust: 5460n, version: 1 },
+  eth: { id: 'eth', name: 'Ethereum', unit: 'ETH', kind: 'account', account: "m/44'/60'/0'", chainId: 1,
+    txLink: 'https://etherscan.io/tx/', addrLink: 'https://etherscan.io/address/' },
 };
+for (const id in COINS) { const q = ((globalThis.window || globalThis).SHARED_AMOUNTS || {})[id]; if (q) Object.assign(COINS[id], { api: q.how, base: q.at, rpc: q.at, decimals: q.decimals }); }   // shared/amounts.js, the devices' too
 const COIN_ORDER = ['btc', 'eth', 'doge', 'ltc', 'dash'];   // the same order as the coin list in index.html (market cap)
 
 /* -------------------------------------------------------

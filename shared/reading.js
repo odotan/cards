@@ -55,7 +55,7 @@ window.SHARED_READING = {
    "p": "Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.",
    "puck": {
     "h": "Jonemo is the cold wallet",
-    "p": "It makes your phrase, works out your keys and shows your addresses by itself, with no phone or computer. If you join it to your Wi-Fi, that is only for new software: nothing about your wallet goes over it."
+    "p": "It makes your phrase, works out your keys and shows your addresses by itself, with no phone or computer. If you join it to your Wi-Fi, that is for new software and for what is on your addresses. The sites it asks see those addresses, never your phrase or your keys. With no Wi-Fi it leaves the amounts out."
    }
   },
   {

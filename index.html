@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.523';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.524';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -907,7 +907,7 @@
        the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
   <script>
     loadOwn(['shared/story.js', 'js/story.js',
-      'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'shared/reading.js', 'js/page.js', 'module:js/libraries.js',
+      'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'shared/reading.js', 'shared/amounts.js', 'js/page.js', 'module:js/libraries.js',
       'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-wake.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-first.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-globe.js', 'js/circle-swap.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-roll.js', 'js/circle-story.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle-practice.js', 'js/circle-add.js', 'js/circle-language.js', 'js/click.js', 'shared/line-things.js', 'shared/line-words.js', 'shared/line-story.js', 'js/line.js', 'js/line-poem.js', 'js/circle-line.js', 'js/circle-place.js', 'js/circle-framed.js', 'js/circle-extras.js', 'js/avatar-parts.js', 'js/avatar-moves.js', 'js/avatar-body.js', 'js/avatar-draw.js', 'js/avatar-round.js', 'js/circle-avatar.js', 'js/circle-slider.js', 'js/circle-sim.js', 'js/circle-many.js', 'js/recorder.js', 'js/circle-recorder.js', 'js/circle-film.js', 'js/circle.js']);
   </script>
   <script>
