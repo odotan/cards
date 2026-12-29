@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.526 (2026-12-29)
+
+The first screen has nothing at the bottom, his head moves as one, and what hangs at the top is what comes down.
+
+- **The first screen** is only him and the circles. The piece of circle at the bottom and its smile are gone, since there is nothing to go back to. The circles come to rest on the rim of the glass itself.
+- **Every circle can be tapped again**: on Settings the lights took the touches of the circles beside them, Colors and Rotation above all. They have only their own round foot now. A check goes over the whole area of every circle on every screen.
+- **He moves as one**: when he makes room, points or goes into the screensaver, his cap, hair, headphones and tie go with his eyes, in place of fading or staying behind. The cups of the headphones are no longer cut off flat by the cap.
+- **The lights over the screensaver** go away again: by a tap beside them, a swipe up, or by themselves.
+- **Pulled down while he plays**, they come on down under the finger, the same sheet with the same shading, whatever page is behind it. Until now the last page came in their place. He is awake at once; on the first screen, further down is Settings. Elsewhere they go up again and the page is there. In the web app, which has no lights, Settings comes at once.
+- "Pull down to wake" no longer stands at the bottom. On the devices the edge of the sheet says it; in the web app the words are at the top, beside the edge.
+- **The wave is a string again**, a line from side to side, wherever sound is heard or shown: the pages that listen, picking the microphone, the voice recorder and its recordings, on the web app and the devices. It lies still in a quiet room. How loud the room and the microphone are by themselves is measured all the time, and only what is louder than that moves it, in the shape of the sound itself (shared/styles.js wave). What Jonemo hears a message with is unchanged.
+
 ## v1.1.525 (2026-12-29)
 
 The big Jonemo can listen again when a payment is to be signed.

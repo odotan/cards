@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "quick.h"
+#include "src/core/lv_obj_event_private.h"
 #include "film.h"
 #include "boards.h"
 #include "styles_defaults.h"
@@ -13,6 +14,8 @@
 #define FOOT_Y (2 * R - (int)ASK_EDGE + 1)                  /* on Settings: from over the brightness to the arc */
 #define FOOT_H 96
 static struct { lv_obj_t *o, *hold, *wheel; lv_timer_t *t; const quick_api *api; lv_color_t bg, ink; bool lies, open, hung, moved, falls, down, tap, dims; lv_point_t p0; uint32_t last; show_light l; him_pic *pic; int turned, wheel_y, seen; sheet_way w; } q;   /* o: what is seen, down to row seen; hold: what the finger is on; wheel: the seconds, at wheel_y where it stops, turned: which of them was in front; hung: a finger has it, moved: and has moved it; falls: all the way down; tap: this finger may still open it */
+/* On Settings the finger is theirs only on their own round foot: beside it stand its circles */
+static void foot_hit(lv_event_t *e) { lv_hit_test_info_t *const h = lv_event_get_hit_test_info(e); const float x = h->point->x - R, y = h->point->y - (2 * R - STY_ASK_LOW), r = (STY_ASK_ARC_R + STY_SLIDER_KNOB) * R + 4; if (x * x + y * y > r * r) h->res = false; }
 static void grow_hold(void) {                                /* down, any touch is its own; up, only one at the top */
     static const float T[2] = STY_QUICK_TOUCH; if (q.lies) return; if (q.open) { lv_obj_set_pos(q.hold, 0, 0); lv_obj_set_size(q.hold, 2 * R, 2 * R); lv_obj_move_foreground(q.o); lv_obj_move_foreground(q.hold); lv_obj_move_foreground(q.wheel); } else { lv_obj_set_pos(q.hold, (int)(R - T[0] * R), 0); lv_obj_set_size(q.hold, (int)(2 * T[0] * R), (int)(R + T[1] * R)); }
 }
@@ -66,5 +69,5 @@ void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *ap
     if (q.t) lv_timer_delete(q.t); if (q.o) lv_obj_remove_event_cb(q.o, gone); him_free(q.pic); memset(&q, 0, sizeof q); q.api = api; q.bg = bg; q.ink = ink; q.lies = lies;
     q.o = lv_obj_create(on); lv_obj_remove_style_all(q.o); lv_obj_remove_flag(q.o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_pos(q.o, 0, lies ? FOOT_Y : 0); lv_obj_set_size(q.o, 2 * R, lies ? FOOT_H : 2 * R); if (!lies) lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(q.o, draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(q.o, gone, LV_EVENT_DELETE, NULL);
     q.hold = lv_obj_create(on); lv_obj_remove_style_all(q.hold); lv_obj_remove_flag(q.hold, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(q.hold, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(q.hold, touch, when[i], NULL);
-    if (lies) { lv_obj_set_pos(q.hold, 0, FOOT_Y); lv_obj_set_size(q.hold, 2 * R, FOOT_H); open(); ask_step(&q.l, .001f, api->bright()); redraw(); } else grow_hold(); q.last = lv_tick_get(); q.t = lv_timer_create(tick, 20, NULL);
+    if (lies) { lv_obj_set_pos(q.hold, 0, FOOT_Y); lv_obj_set_size(q.hold, 2 * R, FOOT_H); lv_obj_add_flag(q.hold, LV_OBJ_FLAG_ADV_HITTEST); lv_obj_add_event_cb(q.hold, foot_hit, LV_EVENT_HIT_TEST, NULL); open(); ask_step(&q.l, .001f, api->bright()); redraw(); } else grow_hold(); q.last = lv_tick_get(); q.t = lv_timer_create(tick, 20, NULL);
 }

@@ -8,7 +8,7 @@
 #define GLASS 180
 #define EDGE 173.7f                                          /* the words stay inside this, from the middle */
 static const lv_font_t *const FONT[] = { &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14 };
-static struct { lv_obj_t *scr, *word[WORDS_MAX], *mouth; int line, shown; float ink; lv_color_t on, page; guide_circle c[CIRCLES]; int n; const lv_font_t *font; int dy, dx, gap; float a, m; bool other, stays; guide_lips lips; } w = { .line = -1 };
+static struct { lv_obj_t *scr, *word[WORDS_MAX], *mouth; int line, shown; float ink; lv_color_t on, page; guide_circle c[CIRCLES]; int n; const lv_font_t *font; int dy, dx, gap; float a, m; bool other, stays; guide_lips lips; float eye[3]; } w = { .line = -1 };
 
 static const float *zone(bool face) { static const float Z[2][2][3] = { { { GD_HAND_WORDS }, { GD_HAND_FACE } }, { { GD_HAND_HOME_WORDS }, { GD_HAND_HOME_FACE } } }; return Z[w.stays][face]; }   /* where his hand keeps clear of his words, and of him */
 #define LINE_Y0 (w.stays ? (int)GD_HOME_Y0 : GD_LINE_Y0)
@@ -37,7 +37,7 @@ static void place(void) {
 }
 static void ring(lv_event_t *e) {                           /* his mouth: a small smile, open with every syllable; ui.c draws it, as every mouth of his. lips() in js/circle-guide.js */
     const guide_now *g = guide_is(); const float a = fminf(1.1f, g->mouth), o = fmaxf(0, g->open); lv_area_t b; lv_obj_get_coords(lv_event_get_target(e), &b);
-    w.lips(e, GLASS, GLASS + GD_EYES_Y + GD_MOUTH_Y * GD_EYE_PX + roundf(g->nod), (GD_MOUTH_W0 + GD_MOUTH_W1 * o) * a, GD_MOUTH_CURVE * a, GD_MOUTH_OPEN * o * a);
+    w.lips(e, w.eye[0], w.eye[1] + GD_MOUTH_Y * w.eye[2] + roundf(g->nod), w.eye[2], (GD_MOUTH_W0 + GD_MOUTH_W1 * o) * a, GD_MOUTH_CURVE * a, GD_MOUTH_OPEN * o * a);
 }
 static void gone(lv_event_t *e) {                           /* a word, his mouth, or the whole screen was deleted */
     const lv_obj_t *o = lv_event_get_target(e); if (o == w.mouth) w.mouth = NULL; for (int i = 0; i < WORDS_MAX; i++) if (o == w.word[i]) w.word[i] = NULL;
@@ -45,8 +45,8 @@ static void gone(lv_event_t *e) {                           /* a word, his mouth
 }
 static lv_obj_t *plain(lv_obj_t *in, int x, int y, int wd, int ht) { lv_obj_t *o = lv_obj_create(in); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_pos(o, x, y); lv_obj_set_size(o, wd, ht); return o; }
 static void clear(void) { for (int i = 0; i < WORDS_MAX; i++) if (w.word[i]) lv_obj_delete(w.word[i]); if (w.mouth) lv_obj_delete(w.mouth); }
-void guide_lv_open(lv_obj_t *scr, lv_color_t ink, lv_color_t page, const guide_circle *c, int n, guide_lips lips, bool stays) {
-    clear(); w.lips = lips; w.stays = stays; if (w.scr != scr) { if (w.scr) lv_obj_remove_event_cb(w.scr, gone); lv_obj_add_event_cb(scr, gone, LV_EVENT_DELETE, NULL); }
+void guide_lv_open(lv_obj_t *scr, lv_color_t ink, lv_color_t page, const guide_circle *c, int n, guide_lips lips, bool stays, const float eye[3]) {
+    clear(); w.lips = lips; w.stays = stays; memcpy(w.eye, eye, sizeof w.eye); if (w.scr != scr) { if (w.scr) lv_obj_remove_event_cb(w.scr, gone); lv_obj_add_event_cb(scr, gone, LV_EVENT_DELETE, NULL); }
     w.scr = scr; w.on = ink; w.page = page; w.n = LV_MIN(n, CIRCLES); memcpy(w.c, c, w.n * sizeof *c); w.line = -1; w.shown = 0; w.a = 0; w.font = NULL; w.other = false;
 }
 static void words(void) {                                   /* the labels of a new line, unseen yet */
@@ -64,8 +64,8 @@ bool guide_lv_draw(void) {
     if (g->line != w.line) { w.line = g->line; words(); }
     for (; w.shown < g->shown && w.shown < WORDS_MAX; w.shown++) if (w.word[w.shown]) lv_obj_remove_flag(w.word[w.shown], LV_OBJ_FLAG_HIDDEN);
     if (g->ink != w.ink && g->shown) { w.ink = g->ink; for (int i = 0; i < w.shown; i++) if (w.word[i]) lv_obj_set_style_text_opa(w.word[i], (lv_opa_t)lrintf(255 * w.ink), 0); }
-    const int bw = 2 * (int)ceilf((GD_MOUTH_W0 + GD_MOUTH_W1 * 0.6f) * 1.1f * GD_EYE_PX + 2), bh = 2 * (int)ceilf((GD_MOUTH_OPEN * 0.6f + GD_MOUTH_CURVE * 0.31f) * 1.1f * GD_EYE_PX + 3), y = GLASS + GD_EYES_Y + (int)lrintf(GD_MOUTH_Y * GD_EYE_PX + g->nod) - bh / 2;
-    if (w.lips && g->mouth >= 0.05f && !w.mouth) { w.mouth = plain(w.scr, GLASS - bw / 2, y, bw, bh); lv_obj_add_event_cb(w.mouth, ring, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(w.mouth, gone, LV_EVENT_DELETE, NULL); w.a = -1; }
+    const float E = w.eye[2]; const int bw = 2 * (int)ceilf((GD_MOUTH_W0 + GD_MOUTH_W1 * 0.6f) * 1.1f * E + 2), bh = 2 * (int)ceilf((GD_MOUTH_OPEN * 0.6f + GD_MOUTH_CURVE * 0.31f) * 1.1f * E + 3), y = (int)lrintf(w.eye[1] + GD_MOUTH_Y * E + g->nod) - bh / 2;
+    if (w.lips && g->mouth >= 0.05f && !w.mouth) { w.mouth = plain(w.scr, (int)lrintf(w.eye[0]) - bw / 2, y, bw, bh); lv_obj_add_event_cb(w.mouth, ring, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(w.mouth, gone, LV_EVENT_DELETE, NULL); w.a = -1; }
     else if (g->mouth < 0.05f && w.mouth) lv_obj_delete(w.mouth);
     if (w.mouth) { const float a = roundf(g->mouth * 24) + 100 * roundf(g->open * 40); if (a != w.a) { w.a = a; lv_obj_invalidate(w.mouth); } if (lv_obj_get_style_y(w.mouth, 0) != y) lv_obj_set_y(w.mouth, y); }   /* drawn again only when it is half a pixel different */
     return w.line >= 0 && w.m < 0;
@@ -75,11 +75,11 @@ typedef struct { float x, v, to; } hand_spring;
 static struct { lv_obj_t *o; const guide_hand *by; hand_spring x, y, r, k; float ox, oy, U, drawn[4]; int side, line; } hd = { .line = -1, .side = 1 };
 static float gap_to(float X, float Y, const float z[3]) { return hypotf(fmaxf(0, fabsf(X) - z[0]), fmaxf(0, fmaxf(z[1] - Y, Y - z[2]))); }
 static bool aim(const guide_circle *c, float at[3], float out[2], int *side, float *size) {   /* round the circle, wherever the hand is clearest of the words, of him and of the other circles, and hangs most as a hand does */
-    static const float SIZE[GD_HAND_SIZES] = GD_HAND_SIZE, BODY[3][3] = { { -.17f, -.7f, .16f }, { 0, .15f, .52f }, { .02f, .75f, .34f } }; float best = -1e9f, best_free = -1e9f; static const float SMILE[3] = { GD_HAND_HOME_SMILE };
+    static const float SIZE[GD_HAND_SIZES] = GD_HAND_SIZE, BODY[3][3] = { { -.17f, -.7f, .16f }, { 0, .15f, .52f }, { .02f, .75f, .34f } }; float best = -1e9f, best_free = -1e9f;
     for (int low = w.stays; low >= 0 && best_free < GD_HAND_OVER; low--) for (int z = 0; z < GD_HAND_SIZES && best_free < 2; z++) for (int i = 0; i < 36; i++) for (int s = 1; s >= -1; s -= 2) {
         const float U = SIZE[z], a = i * 3.14159265f / 18, nx = cosf(a), ny = sinf(a), r = atan2f(-nx, ny), co = cosf(r), si = sinf(r), tu = -.17f * s, tv = -1.26f, mx = c->x + nx * (c->r + GD_HAND_OFF) - (tu * co - tv * si) * U, my = c->y + ny * (c->r + GD_HAND_OFF) - (tu * si + tv * co) * U;
         float room = 9; for (int b = 0; b < 3; b++) {
-            const float u = BODY[b][0] * s, v = BODY[b][1], X = (u * co - v * si) * U + mx, Y = (u * si + v * co) * U + my, W = BODY[b][2] * U; room = fminf(room, fminf(176 - hypotf(X, Y), fminf(gap_to(X, Y, zone(false)), gap_to(X, Y, zone(true)))) - W); if (low) room = fminf(room, Y - GD_HAND_UNDER + 9); if (w.stays) room = fminf(room, gap_to(X, Y, SMILE) - W);
+            const float u = BODY[b][0] * s, v = BODY[b][1], X = (u * co - v * si) * U + mx, Y = (u * si + v * co) * U + my, W = BODY[b][2] * U; room = fminf(room, fminf(176 - hypotf(X, Y), fminf(gap_to(X, Y, zone(false)), gap_to(X, Y, zone(true)))) - W); if (low) room = fminf(room, Y - GD_HAND_UNDER + 9);
             for (int k = 0; k < w.n; k++) if (hypotf(w.c[k].x - c->x, w.c[k].y - c->y) >= w.c[k].r) room = fminf(room, hypotf(X - w.c[k].x, Y - w.c[k].y) - w.c[k].r - W);
         }
         const float score = fminf(room, 4) * 10 - fabsf(atan2f(si, co)) * 3 - hypotf(mx, my - 20) / 12; if (score <= best + 1e-4f) continue; best = score; best_free = room; at[0] = mx; at[1] = my; at[2] = r; out[0] = nx; out[1] = ny; *side = s; *size = U;

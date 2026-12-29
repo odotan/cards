@@ -380,8 +380,7 @@ window.SHOW = (FACE, may, got) => {
     begin() { if (!home) return; dressUp(); home = asleep = false; stage = 0; beats = STAGES[0][2]; start('rest'); }, get home() { return home; }, get rounds() { return rounds; },
     sleep(on) { if (on === asleep) return; asleep = on; if (on) { drop(); calm(); } else { F.lid.to = F.lidR.to = 0; if (!home) { beats = Math.max(beats, 1); } } },
     // from sleep to only his eyes on Home; long: he has really slept
-    mouthless() { const had = got.mouth; got.mouth = false; return had; },   // takes his mouth off him, for the screen that draws it itself on his way back; true: he had one
-    wake(long, mouth) { this.rest(); if (mouth) got.mouth = true; asleep = false; F.lid.x = F.lidR.x = F.lid.to = F.lidR.to = 1; lent = { mouth: got.mouth, hand: got.hand }; waking = true; touched = -99; held = false; start(long ? 'wakeLong' : 'wakeShort'); }, get waking() { return waking; },
+    wake(long) { this.rest(); asleep = false; F.lid.x = F.lidR.x = F.lid.to = F.lidR.to = 1; lent = { mouth: got.mouth, hand: got.hand }; waking = true; touched = -99; held = false; start(long ? 'wakeLong' : 'wakeShort'); }, get waking() { return waking; },
     light(on, now) { dayTo = on ? 1 : 0; if (now) day = dayTo + (on ? -1e-6 : 1e-6); }, glance(x, y) { if (stage === LAST) return; drop(); touched = tm - 1.5; see(() => [x, y]); }, nod() { B.nod.v += 170; blinkAt = tm; },
     showBit(n, i) { goTo(i); drop(); if (i) got[STAGES[i][0]] = 1; start(n); },   // one bit at once, with all he has at that stage
     play(n) { drop(); touched = -99; held = false; start(n); },

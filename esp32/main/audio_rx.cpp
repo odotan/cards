@@ -23,6 +23,7 @@
 #include "esp_log.h"
 #include <new>
 #include "ggwave/ggwave.h"
+#include "string_wave.h"
 #include "puck.h"
 #include "board.h"
 #include "audio_rx.h"
@@ -127,12 +128,12 @@ extern "C" int mic_auto(void) {
     return 0;
 }
 
-/* How loud the loudest sample of one frame (about 21 ms) is, 0 to 32767; -1 when there is none */
-static int loudest(const int32_t *raw, int n) { int32_t top = 0; for (int i = 0; i < n; i++) { int32_t v = pdm_mode ? ((const int16_t *)raw)[i] : raw[i] >> 14; if (v < 0) v = -v; if (v > top) top = v; } return top > 32767 ? 32767 : (int)top; }
-extern "C" int mic_monitor_read(void) {
+/* The newest frame, about 21 ms, as a string (string_wave.h); answers -1 when there is none */
+extern "C" int mic_monitor_read(int16_t *string) {
     static EXT_RAM_BSS_ATTR int32_t buf[FRAME]; size_t got = 0;
     if (!rx || i2s_channel_read(rx, buf, pdm_mode ? FRAME * 2 : FRAME * 4, &got, pdMS_TO_TICKS(40)) != ESP_OK || !got) return -1;
-    return loudest(buf, (int)(got / (pdm_mode ? 2 : 4)));
+    const int k = (int)(got / (pdm_mode ? 2 : 4)); if (pdm_mode) { STRING_PICK((int16_t *)buf, k, string); } else { for (int i = 0; i < k; i++) buf[i] >>= 14; STRING_PICK(buf, k, string); }
+    return k;
 }
 
 /* The singing game: how loud, and the pitch of a hum or a sung note. Reads one frame (about 21 ms)
@@ -194,10 +195,9 @@ extern "C" void mic_pitch_stop(void) {
     mic_monitor_close();
 }
 
-/* How loud it was in each of the last n steps of about 43 ms, the newest last, 0 to 32767, for the wave of a page that listens; answers how many steps there were in all */
-#define LIVE_N 64
-static uint16_t live_v[LIVE_N]; static volatile uint32_t live_steps;
-extern "C" int sound_levels(uint16_t *o, int n) { const uint32_t s = live_steps; for (int i = 0; i < n; i++) { const int64_t k = (int64_t)s - n + i; o[i] = k < 0 || n > LIVE_N ? 0 : live_v[k % LIVE_N]; } return (int)s; }
+/* The newest frame as a string (string_wave.h), for a page that listens; answers how many frames there were in all */
+static int16_t live_string[STRING_POINTS]; static volatile uint32_t live_steps;
+extern "C" int sound_string(int16_t *o) { memcpy(o, live_string, sizeof live_string); return (int)live_steps; }
 /* Sound test: the text so far, from the parts that have come in order from the first, as UTF-8 that
    stops before any character cut in half. Not checked yet: the check is on the whole message. */
 static volatile bool partial_on;
@@ -267,7 +267,7 @@ static void listen(void *) {
                 pcm[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : (int16_t)v;
             }
         }
-        { static int half, before; const int top = loudest(raw, k); if ((half ^= 1)) before = top; else { live_v[live_steps % LIVE_N] = (uint16_t)(top > before ? top : before); live_steps = live_steps + 1; } }
+        STRING_PICK(pcm, k, live_string); live_steps = live_steps + 1;
         sound_hear(*gg, pcm, k);
         int len = gg->rxTakeData(got);
         if (len > 0) {

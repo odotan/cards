@@ -17,5 +17,5 @@ float ask_off(void);                                        /* how far all that 
 void ask_room(float *y, float *k);                          /* where he stands meanwhile: so much lower, and how big */
 bool ask_shows(void); void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page);   /* all but the sheet and the words, between him_begin and him_finish; ink, page: the two colours of the sheet itself, its writing first */
 typedef struct { float x, y, opa; bool mid; } ask_word;     /* where a word begins, or with mid its middle; its middle down; and how much of it shows */
-ask_word ask_said(bool kept), ask_unit(void), ask_part(void), ask_wake(void);   /* what the light does; the word after the seconds; the brightness in per cent, under a finger, where the first one was; how to wake him */
+ask_word ask_said(bool kept), ask_unit(void), ask_part(void);   /* what the light does; the word after the seconds; the brightness in per cent, under a finger, where the first one was */
 float ask_wheel(void);                                      /* how much of the carousel shows */

@@ -95,17 +95,16 @@
   }
   const SPOTS = []; for (let i = -14; i <= 14; i++) for (let j = -20; j <= 20; j++) SPOTS.push([i * .04, j * .04 - .02]); SPOTS.sort((a, b) => Math.hypot(a[0] * 1.6, a[1]) - Math.hypot(b[0] * 1.6, b[1]));
   // room for a block w wide and h high: the spot nearest the middle that is clear of every circle, or nothing
-  const room = (circles, w, h, air) => SPOTS.find(([x, y]) => .93 - corner(x, y, w, h) >= air && circles.every(c => Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air));
+  const room = (circles, w, h, air, top = -1) => SPOTS.find(([x, y]) => y - h / 2 >= top && .93 - corner(x, y, w, h) >= air && circles.every(c => Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air));
 
   /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get, need: and where there is no room for them all, down to what its name takes; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
   function lay(list, size, head, full, apart = 0, ...more) {   // set wider apart than there is room for on this screen, they stand closer here: gap says how far apart, for how they move too
     const wide = LOOK.gap; let out; for (let f = 1; ; f /= 2) { LOOK.gap = wide * f; out = layAt(list, size, head, full, apart * f, ...more); out.gap = LOOK.gap; if (out.fits || f < .1 || (wide <= F.gap && !apart)) break; } LOOK.gap = wide; return out;
   }
-  function layAt(list, size, head, full, apart = 0, turned = false) {   // turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
-   
-    if (turned) { const o = layAt(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
-    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = arc(), stand = top ? [rest, top] : [rest], E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
+  function layAt(list, size, head, full, apart = 0, turned = false, bare = false) {   // bare: a page with no bottom arc, Home; turned: left and right the other way round, for a left hand (Extras > Advanced > Left hand); full: how much of the glass the ones inside take together, where it isn't map.inside (shared/menu.js inside)
+    if (turned) { const o = layAt(list, size, c => { const h = head(c.map(q => ({ ...q, x: -q.x }))); return h && { ...h, turned: true }; }, full, apart, false, bare), other = q => ({ ...q, x: -q.x }); return { ...o, at: o.at.map(other), fall: (i, t) => { const f = o.fall(i, t); return f && [-f[0], f[1], -f[2], f[3]]; } }; }
+    const share = list.reduce((s, q) => s + (q.edge || q.above ? 0 : q.r ** 2), 0), F1 = LOOK.fill, top = list.some(q => q.above) ? above() : null, rest = bare ? [] : [arc()], stand = top ? [...rest, top] : rest, E = list.filter(q => q.edge), I = list.filter(q => !q.edge && !q.above); let out;
     let rims; for (let n = 0; n < 12; n++) {   // big and far apart there may be no room for all of them: then a little closer and smaller, until each peeks in and none lies on another
       rims = E.map(q => edge(q.edge, size * (1 - .04 * n), LOOK.deep * (1 - .04 * n))); const A = settle(rims, stand, apart * Math.max(0, 1 - .15 * n)), end = A[A.length - 1]; rims.forEach((q, i) => { q.x = end[i][0]; q.y = end[i][1]; });
       if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;
@@ -115,7 +114,7 @@
     for (let n = 0, small = 1, tight = 1, had = -1; n < (full ? 24 : 14) + (F1 > 1 ? 8 : 0); n++, small *= .95) {
       const sizes = () => I.map(q => ({ r: q.own ? q.r : Math.max(q.need || 0, (q.least || 0) * (q.need ? tight : 1) * Math.min(1, F1), Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * F1 * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
       had = sum(ins); const path = settle(ins, [...stand, ...rims]), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
-      const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, arc()]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
+      const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, ...rest]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
       if (out.fits = h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
     }
     return out;

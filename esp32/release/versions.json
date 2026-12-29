@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.526",
+   "board": "small",
+   "file": "jonemo-small-v1.1.526.bin",
+   "sha256": "84c88f10afa1b9203e5514f6107e73bf55e61311dff95e72f0f3529dec2002b9",
+   "date": "2026-12-29",
+   "what": "the first screen has nothing at the bottom, and the lights come down as one sheet"
+ },
+ {
+   "version": "1.1.526",
+   "board": "big",
+   "file": "jonemo-big-v1.1.526.bin",
+   "sha256": "560174f0ae1dbc830d487690aa9b976a9a79cd5be5b260a9fdc9acedafba3faf",
+   "date": "2026-12-29",
+   "what": "the first screen has nothing at the bottom, and the lights come down as one sheet"
+ },
+ {
    "version": "1.1.525",
    "board": "small",
    "file": "jonemo-small-v1.1.525.bin",

@@ -4,7 +4,7 @@
    there is no line in this file, or in the pages, that sends any of it anywhere. It is written down every 5 seconds, so that a page that is closed in the middle costs no more than that. */
 (() => {
   'use strict';
-  const RATE = 24000, STEP = RATE * 8 / 100, BINS = 80, BARS = 40, PIECE = 5 * RATE, HEAD = 512, KEEP_FREE = 20e6, CUT = 1, FULL = 2, LONG = 4, LONGEST = 12 * 3600 * RATE;   // STEP: 80 ms, one bar of the live wave
+  const RATE = 24000, STEP = RATE * 8 / 100, BINS = 80, BARS = 40, PIECE = 5 * RATE, HEAD = 512, KEEP_FREE = 20e6, CUT = 1, FULL = 2, LONG = 4, LONGEST = 12 * 3600 * RATE;   // STEP: 80 ms
 
   // ---------- keeping them ----------
   let base = null; const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
@@ -44,11 +44,15 @@
   const EAR = "registerProcessor('jonemo-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}})";
   const held = v => { const a = Math.abs(v); return a <= .7 ? v : Math.sign(v) * (.7 + .3 * Math.tanh((a - .7) / .3)); };   // up to .7 of the most a sample goes in as it is, above that it bends towards 1 and never breaks off
   function stepDone(q, most) {
-    const v = Math.min(255, most >> 7); q.live.push(Math.min(32767, most)); if (q.live.length > 64) q.live.shift(); q.steps++; if (v > q.partMost) q.partMost = v; if (++q.part < q.per) return;
+    const v = Math.min(255, most >> 7); if (v > q.partMost) q.partMost = v; if (++q.part < q.per) return;
     if (q.bin.length === BINS) { q.bin = q.bin.filter((_, i) => i % 2 === 0).map((_, i) => Math.max(q.bin[2 * i], q.bin[2 * i + 1])); q.per *= 2; if (q.part < q.per) return; }
     q.bin.push(q.partMost); q.part = q.partMost = 0;
   }
   function shapeOf(q) { const b = q.part || !q.bin.length ? q.bin.concat(q.partMost || q.most >> 7) : q.bin, top = Math.max(1, ...b); return Array.from({ length: BARS }, (_, k) => { const a = Math.floor(k * b.length / BARS), z = Math.max(a + 1, Math.floor((k + 1) * b.length / BARS)); return Math.floor(Math.max(...b.slice(a, z)) * 255 / top); }); }
+  const STRING = window.SHARED_STYLES.wave.points;
+  function stringOf(a) {   // a piece of sound as the string that is drawn for it: in each place the sample that is furthest out. As STRING_PICK in esp32/main/string_wave.h
+    const each = Math.floor(a.length / STRING), mid = a.reduce((s, v) => s + v, 0) / a.length; return Array.from({ length: STRING }, (_, i) => { let far = 0; for (let j = 0; j < each; j++) { const v = a[i * each + j] - mid; if (Math.abs(v) > Math.abs(far)) far = v; } return far * 32767; });
+  }
   function feed(raw) {                                         // raw: -1 to 1, at the microphone's own pace
     const q = R; if (!q) return; const a = q.slow(raw), b0 = .985298, a1 = -1.970381, a2 = .970814;
     for (let i = 0; i < a.length; i++) {
@@ -56,6 +60,7 @@
       const s = Math.round(held(y) * 32767); q.piece[q.n++] = s; const m = Math.abs(s); if (m > q.most) q.most = m; if (m > q.rec.peak) q.rec.peak = m;
       if (++q.inStep === STEP) { stepDone(q, q.most); q.inStep = q.most = 0; } if (q.n === PIECE) write(q);
     }
+    if (a.length >= STRING) { q.string = stringOf(a); q.steps++; }
     q.all += a.length; if (q.all >= LONGEST) { q.rec.flags |= LONG; ended('long'); } else if (q.room !== null && q.room - 2 * q.all < KEEP_FREE) { q.rec.flags |= FULL; ended('full'); }
   }
   function write(q) {                                          // the piece there is goes into the browser's own store, with all that is known of the recording so far
@@ -77,7 +82,7 @@
       else { ear = ctx.createScriptProcessor(2048, 1, 1); ear.onaudioprocess = e => { if (R && R.ear === ear) feed(e.inputBuffer.getChannelData(0).slice()); }; }
       src.connect(ear); ear.connect(ctx.destination); } catch (e) { off('no_mic'); }   // it gives out silence: joined up only so that it runs
     if (starting !== mine || !(o.still ? o.still() : true)) { try { off('gone'); } catch (e) {} return null; }
-    const when = Date.now(), q = R = { rec: { id: nameOf(when), when, samples: 0, peak: 0, tint: list.length ? list[0].tint + 1 & 255 : 0, flags: 0, shape: [], parts: 0 }, slow: slower(ctx.sampleRate), ctx, stream, ear, onend: o.onend, z1: 0, z2: 0, piece: new Int16Array(PIECE), n: 0, all: 0, most: 0, inStep: 0, live: [], steps: 0, bin: [], per: 1, part: 0, partMost: 0, room: null, lock: null };
+    const when = Date.now(), q = R = { rec: { id: nameOf(when), when, samples: 0, peak: 0, tint: list.length ? list[0].tint + 1 & 255 : 0, flags: 0, shape: [], parts: 0 }, slow: slower(ctx.sampleRate), ctx, stream, ear, onend: o.onend, z1: 0, z2: 0, piece: new Int16Array(PIECE), n: 0, all: 0, most: 0, inStep: 0, string: null, steps: 0, bin: [], per: 1, part: 0, partMost: 0, room: null, lock: null };
     starting = 0; stream.getTracks().forEach(t => t.addEventListener('ended', () => { if (R === q) ended('no_mic'); }));   // the microphone was taken away: what there is is kept
     const st = navigator.storage; if (st && st.persist) st.persist().catch(() => {}); if (st && st.estimate) st.estimate().then(e => { q.room = e.quota - e.usage; }).catch(() => {});   // asks the browser not to clear them away
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (R === q) q.lock = l; else l.release(); }).catch(() => {}); } catch (e) {}   // the screen stays lit: it is always plain to see that it records
@@ -114,7 +119,7 @@
 
   window.RECORDER = {
     RATE, CUT, FULL, LONG, load, list: () => list, version: () => version, remove, wipe, file, start, stop, on: () => !!R, starting: () => !!starting, why: () => why, now: () => R && R.rec,
-    seconds: () => R ? R.all / RATE : 0, live: n => { const l = R ? R.live.slice(-n) : []; return Array(n - l.length).fill(0).concat(l); }, left: () => R && R.room !== null ? Math.max(0, Math.floor((R.room - KEEP_FREE - 2 * R.all) / 2 / RATE)) : null,
+    seconds: () => R ? R.all / RATE : 0, string: () => R && R.string, pieces: () => R ? R.steps : 0, left: () => R && R.room !== null ? Math.max(0, Math.floor((R.room - KEEP_FREE - 2 * R.all) / 2 / RATE)) : null,
     ready, play, pause, seek, shut, at, playing: () => !!(P && P.on), save, test: { slower, feed, head },
   };
 })();

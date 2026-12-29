@@ -41,7 +41,7 @@ int64_t card_room(void);                                    /* the tests' own ca
 #ifndef REC_LONGEST
 #define REC_LONGEST (12u * 3600 * REC_RATE)
 #endif
-#define STEP (REC_RATE * 8 / 100)                           /* 80 ms: one bar of the live wave */
+#define STEP (REC_RATE * 8 / 100)                           /* 80 ms */
 static int16_t *ring; static uint32_t in, out;              /* how many samples ever went in and came out; one task writes each */
 #define GET(v) __atomic_load_n(&(v), __ATOMIC_ACQUIRE)
 #define SET(v, x) __atomic_store_n(&(v), (x), __ATOMIC_RELEASE)
@@ -52,11 +52,10 @@ static bool task_go(TaskFunction_t f, const char *name, int stack, int prio, int
 #endif
 
 /* ---------------- recording ---------------- */
-#define LIVE 64
 #define BINS 80
 static struct {
     volatile bool on, stop, deaf; rec_info r; FILE *f; uint32_t written, safe, lost; int64_t left, moved; uint32_t left_at;   /* deaf: the microphone is closed; left: the card's room when left_at samples were written; moved: clock_moved() when it began */
-    float z1, z2; int skip, n, most; uint16_t live[LIVE]; volatile uint32_t steps;
+    float z1, z2; int skip, n, most; int16_t string[STRING_POINTS]; volatile uint32_t steps;
     uint8_t bin[BINS]; int bins, per, part; uint8_t part_most;   /* the wave so far, whatever its length: per steps make a bin, and two bins become one when there are too many */
     char last[REC_NAME]; bool any; rec_why why; } R;
 static struct { char name[REC_NAME]; int64_t moved; } made[40]; static int made_n;   /* those of an unsure time since the power came on */
@@ -66,14 +65,14 @@ static uint8_t tint;
 static inline float clear(float x) { const float b0 = .985298f, a1 = -1.970381f, a2 = .970814f, y = b0 * x + R.z1; R.z1 = -2 * b0 * x - a1 * y + R.z2; R.z2 = b0 * x - a2 * y; return y; }
 static inline float held(float x) { const float a = fabsf(x); return a <= .7f ? x : copysignf(.7f + .3f * tanhf((a - .7f) / .3f), x); }
 static void step_done(int most) {
-    const uint8_t v = (uint8_t)(most >> 7); R.live[R.steps % LIVE] = (uint16_t)(most > 32767 ? 32767 : most); R.steps = R.steps + 1;
+    const uint8_t v = (uint8_t)(most >> 7);
     if (v > R.part_most) R.part_most = v;
     if (++R.part < R.per) return;
     if (R.bins == BINS) { for (int i = 0; i < BINS / 2; i++) R.bin[i] = R.bin[2 * i] > R.bin[2 * i + 1] ? R.bin[2 * i] : R.bin[2 * i + 1]; R.bins /= 2; R.per *= 2; if (R.part < R.per) return; }
     R.bin[R.bins++] = R.part_most; R.part = 0; R.part_most = 0;
 }
 void rec_feed(const int32_t *raw, int n) {                  /* raw: 16 bits and a little more, as the microphone gives them */
-    uint32_t w = in; const uint32_t r = GET(out);
+    uint32_t w = in; const uint32_t r = GET(out); if (R.skip <= 0) { STRING_PICK(raw, n, R.string); R.steps = R.steps + 1; }
     for (int i = 0; i < n; i++) {
         const float y = clear(raw[i] / 32768.0f); if (R.skip > 0) { R.skip--; continue; }   /* it settles first */
         const int s = (int)lrintf(held(y) * 32767); if (w - r < ROOM) { ring[w % ROOM] = (int16_t)s; w++; } else R.lost++;
@@ -151,7 +150,7 @@ rec_why rec_ended(void) { return R.why; }
 const char *rec_last(void) { return R.any ? R.last : NULL; }
 float rec_seconds(void) { return GET(in) / (float)REC_RATE; }
 int rec_left(void) { if (R.left < 0 || R.left_at == UINT32_MAX) return -1; const int64_t s = (R.left - KEEP_FREE - 2 * ROOM - 2 * (int64_t)(GET(in) - R.left_at)) / (2 * REC_RATE); return s < 0 ? 0 : s > 1000000 ? 1000000 : (int)s; }
-int rec_live(uint16_t *o, int n) { const uint32_t s = R.steps; for (int i = 0; i < n; i++) { const int64_t k = (int64_t)s - n + i; o[i] = k < 0 || n > LIVE ? 0 : R.live[k % LIVE]; } return (int)s; }
+int rec_string(int16_t *o) { memcpy(o, R.string, sizeof R.string); return (int)R.steps; }
 uint8_t rec_tint(void) { return R.on ? R.r.tint : tint; }
 void rec_tint_next(void) { static EXT_RAM_BSS_ATTR rec_info q; if (rec_index() && rec_read(rec_at(0), &q)) tint = q.tint + 1; }
 void rec_clock(void) {

@@ -5,7 +5,7 @@
 #define PI 3.14159265f
 static struct { float k, v; } lamp, all, wheel;             /* how much of the bulb is there while it is alone; how far down the sheet is, 1 where it stops by itself; how much of the carousel shows */
 static struct { bool lit, to; float t; } is;                /* the bulb, and the seconds since it was pressed */
-static struct { bool on, slide, bulb, moved; float x, y, v0, v; uint32_t t0; } held;
+static struct { bool on, slide, bulb, moved, off; float x, y, v0, v; uint32_t t0; } held;
 static float at, size;                                      /* where the arc's knob is drawn, and how big */
 static bool hung, base, alone;                              /* a finger has the sheet; it lies there, as Settings; the bulb was there before it, by itself in the middle */
 static float cl(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
@@ -29,18 +29,18 @@ float ask_wheel(void) { return there() ? cl(wheel.k) : 0; }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
     const float Y = y - ask_off(); const bool was = shows(l), lamp_ = was && hypotf(x - STY_ASK_BULB_X, Y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP / 2, slide = was && !lamp_ && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y))), Y - ARC_R * sinf(arc_a(arc_v(x, Y)))) < STY_ASK_ARC_REACH * 180;
     if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return ASK_END; }
-    held.on = true; held.slide = slide; held.bulb = was && !slide && fabsf(x - STY_ASK_BULB_X) <= STY_SWITCH_TAP && fabsf(Y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP; held.moved = false;
+    held.on = true; held.slide = slide; held.bulb = was && !slide && fabsf(x - STY_ASK_BULB_X) <= STY_SWITCH_TAP && fabsf(Y - STY_ASK_BULB_Y) <= STY_SWITCH_TAP; held.moved = false; held.off = was && !base && y + 180 > ask_edge();
     held.x = x; held.y = y; held.v0 = held.v = bright; held.t0 = lv_tick_get(); return ASK_NONE;
 }
 ask_event ask_move(show_light *l, float x, float y) {
     if (!held.on) return ASK_NONE; light_stay(l); const float far = hypotf(x - held.x, y - held.y);
     if (held.slide) { if (far > STY_SLIDER_STILL * 180) held.moved = true; if (!held.moved) return ASK_NONE; const float u = LV_CLAMP(ARC_R * cosf(arc_a(0)), ARC_R * cosf(arc_a(held.v0)) + x - held.x, ARC_R * cosf(arc_a(1))), v = arc_v(u, -sqrtf(ARC_R * ARC_R - u * u));   /* the knob stays under the finger */ if (fabsf(v - held.v) < .004f) return ASK_NONE; held.v = v; return ASK_BRIGHT; }
-    if (far > STY_ASK_STILL) held.bulb = false; return ASK_NONE;
+    if (far > STY_ASK_STILL) { held.bulb = false; held.off = !base && held.y - y > .7f * far && there(); } return ASK_NONE;   /* pushed up again, like a finger under it: it goes */
 }
 ask_event ask_up(show_light *l, float x, float y, bool lost) {
     if (!held.on) return ASK_NONE; held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u);
     if (held.slide) { if (!lost && !held.moved && ms < 500) held.v = arc_v(held.x, held.y - ask_off()); return ASK_BRIGHT; }
-    if (lost || !held.bulb) return ASK_NONE; light_keep(l, !l->kept); l->offer = true; return ASK_BULB;
+    if (held.off && !lost) { l->offer = false; l->left = 0; return ASK_NONE; } if (lost || !held.bulb) return ASK_NONE; light_keep(l, !l->kept); l->offer = true; return ASK_BULB;
 }
 bool ask_step(show_light *l, float dt, float bright) {
     const float was[] = { lamp.k, all.k, wheel.k, at, size, is.t < .3f, is.lit, held.on && held.slide };
@@ -54,7 +54,6 @@ bool ask_step(show_light *l, float dt, float bright) {
 ask_word ask_said(bool kept) { return (ask_word){ kept ? 0 : STY_ASK_SAY_X, STY_ASK_ROW_Y + ask_off(), there() && !(held.on && held.slide), kept }; }
 ask_word ask_part(void) { return (ask_word){ 0, STY_ASK_ROW_Y + ask_off(), there() && held.on && held.slide, true }; }
 ask_word ask_unit(void) { return (ask_word){ STY_ASK_UNIT_X, STY_ASK_ROW_Y + ask_off(), held.on && held.slide ? 0 : ask_wheel() }; }
-ask_word ask_wake(void) { return (ask_word){ 0, STY_ASK_HINT_Y, cl(all.k), true }; }
 /* the bulb's lines, more wider in colour c; lit: with five short rays round it, and nothing in it */
 static void bulb(him_pic *p, float more, int c) {
     const float w = (STY_SWITCH_LINE / STY_SWITCH_ICON + more) / .8f;

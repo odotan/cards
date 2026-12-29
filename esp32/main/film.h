@@ -25,7 +25,6 @@ void sheet_moves(sheet_way *w, float dt);
 int sheet_dy(float p); float sheet_shade(float p);          /* for film_sheet */
 void film_ready(film_t *f);                /* before a picture is drawn, once; then film_rows can draw parts of it on both cores */
 void film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* out: the pixel x1, y1; stride in pixels */
-void film_over(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* the same without the page under it: over what is there */
 void film_sheet_rows(const film_sheet *q, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* the sheet alone, over what is there */
 void film_lifted_rows(const film_sheet *q, const film_sheet *under, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* what is there is the sheet q, and stays as it is; under its edge the one below shows */
 /* His eyes are never flipped: a light ball and a dark pupil on every ground. On a light one

@@ -14,10 +14,19 @@ window.CIRCLE_RECORDER = function (api) {
   const A0 = window.SHARED_STYLES.sign_at;
   const main = (label, r, look, act, more) => ({ label, rf: r, fix: [0, LOW - .044 - r], px: px(20), look, act, ...more });   // the page's one round button, on the arc
   function side(label, left, look, more) { const D = 1 - SD.peek + SD.r, x = Math.sqrt(D * D - SD.low * SD.low); return { label, rf: SD.r, fix: [left ? -x : x, SD.low], rim: true, peeks: true, look, ...more }; }
-  const WV = window.SHARED_STYLES.wave, fit = v => { const top = Math.max(WV.floor, ...v); return v.map(q => 255 * (q / top) ** WV.curve); };   // how loud, 0 to 32767, as how high: the loudest in view fills it. As wave_fit in esp32/main/ui.c
-  function bars(g, cx, cy, R, v, step, y, h, lit) {   // lit: how many are in full, the rest are fainter
-    const a0 = g.globalAlpha; g.strokeStyle = api.theme().ink; g.lineWidth = WV.bar * R; g.lineCap = 'round';
-    v.forEach((q, i) => { const X = cx + (i - (v.length - 1) / 2) * step * R, u = (i - (v.length - 1) / 2) * step, room = Math.sqrt(Math.max(0, WV.glass ** 2 - u * u)) - Math.abs(y), H = Math.max(.004, q / 255 * Math.min(h, Math.max(0, room))) * R; g.globalAlpha = a0 * (i < lit ? 1 : RS.whole.rest); g.beginPath(); g.moveTo(X, cy + y * R - H); g.lineTo(X, cy + y * R + H); g.stroke(); }); g.globalAlpha = a0;
+  // A wave is a string from side to side, shared/styles.js wave. As string_follow and string_draw in esp32/main/ui.c
+  const WV = window.SHARED_STYLES.wave, between = (a, v, b) => Math.max(a, Math.min(b, v)), quiet = () => ({ floor: 0, amp: 0, s: Array(WV.points).fill(0), at: 0, heard: 0, steps: 0 });
+  function follow(g, v, steps) {   // v: the newest piece of sound
+    const now = performance.now(); g.amp *= Math.exp(-between(1, now - g.at, 200) / WV.fall_ms); if (g.amp < .004) g.amp = 0; g.at = now; if (!v || steps === g.steps) return;
+    const since = g.heard ? between(1, now - g.heard, 200) : 0, peak = Math.max(1, ...v.map(Math.abs)); g.heard = now; g.steps = steps; g.floor = between(WV.least, g.floor ? g.floor + (peak - g.floor) * (1 - Math.exp(-since / (peak < g.floor ? WV.drop_ms : WV.rise_ms))) : peak, WV.most);
+    const least = g.floor * WV.gate; if (peak > least) { g.amp = Math.max(g.amp, Math.min(1, Math.log(peak / least) / Math.log(WV.loud / least)) ** WV.curve); g.s = v.map(q => q / peak); }
+  }
+  function string(g, cx, cy, R, s, amp, w, y, h, held, lit) {   // held: at both its ends; lit: how much of it is in full, 0 to 1; the rest is fainter
+    const n = s.length, more = amp ? 4 : 1, all = (n - 1) * more, a0 = g.globalAlpha, at = Array.from({ length: all + 1 }, (_, k) => {
+      const i = Math.min(Math.floor(k / more), n - 2), t = (k - i * more) / more, u = k / all, X = (u - .5) * w, a = s[Math.max(i - 1, 0)], b = s[i], p = s[i + 1], q = s[Math.min(i + 2, n - 1)], v = b + .5 * t * (p - a + t * (2 * a - 5 * b + 4 * p - q + t * (3 * (b - p) + q - a)));
+      return [cx + X * R, cy + (y + between(-1, v, 1) * amp * Math.min(h, Math.max(0, Math.sqrt(Math.max(0, WV.glass ** 2 - X * X)) - Math.abs(y))) * (held ? Math.max(0, Math.sin(u * Math.PI)) ** .6 : 1)) * R]; });
+    g.strokeStyle = api.theme().ink; g.lineWidth = WV.line * R; g.lineCap = g.lineJoin = 'round'; const to = Math.round(between(0, lit, 1) * all);
+    for (const [a, z, o] of [[to, all, RS.whole.rest], [0, to, 1]]) if (z > a) { g.globalAlpha = a0 * o; g.beginPath(); for (let k = a; k <= z; k++) g.lineTo(...at[k]); g.stroke(); } g.globalAlpha = a0;
   }
   const put = (g, t, X, Y, f, ink) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = f; g.fillStyle = ink || api.theme().ink; g.fillText(tr(t), X, Y); };
   const says = (t, ms) => { at.line = t; at.lineT = performance.now() + (ms || RS.said_ms); if (t) api.said(tr(t)); };
@@ -27,7 +36,7 @@ window.CIRCLE_RECORDER = function (api) {
   async function record() {
     if (E.on() || E.starting()) return; at.saved = ''; let r = null;
     try { r = await E.start({ onend: over, still: () => api.screen() === 'recorder' }); } catch (e) { if (api.screen() !== 'recorder') return; note(e.message); api.into('rec_note', SC.items[0].label); return; }
-    if (!r) return; at.room = 0; api.into('recording', SC.items[0].label); if (api.screen() !== 'recording') E.stop(); else api.said(tr(T.recording));
+    if (!r) return; at.room = 0; at.string = null; api.into('recording', SC.items[0].label); if (api.screen() !== 'recording') E.stop(); else api.said(tr(T.recording));
   }
   function openAfter(r) { at.open = r; at.shown = false; E.ready(r); api.into('rec_one', T.stop); }
   function halt() { const r = E.stop(); if (r) openAfter(r); else api.back(); }
@@ -39,8 +48,8 @@ window.CIRCLE_RECORDER = function (api) {
     const ink = api.theme().ink, left = E.left(), near = left !== null && left < RS.tell_s, t = near ? tr(T.nearly) + ': ' + (left >= 60 ? LANG('{n} min left', { n: Math.floor(left / 60) }) : LANG('{n} s left', { n: left })) : '', a0 = g.globalAlpha, L = RS.live, mix = (a, b) => a + (b - a) * at.room; at.room += Math.max(-.12, Math.min(.12, (near ? 1 : 0) - at.room));
     const f = font('500', 20), X = cx + px(13) * api.k(), Y = cy + RS.word_y * R; put(g, T.recording, X, Y, f); const w = g.measureText(tr(T.recording)).width;
     g.globalAlpha = a0 * (api.calm() ? 1 : .35 + .65 * (.5 + .5 * Math.cos(performance.now() / 1000 / RS.beat_s * 2 * Math.PI))); g.fillStyle = ink; g.beginPath(); g.arc(X - w / 2 - px(18) * api.k(), Y, px(8) * api.k(), 0, Math.PI * 2); g.fill(); g.globalAlpha = a0;
-    digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); at.wave = fit(E.live(L.bars)); }
-    bars(g, cx, cy, R, at.wave || Array(L.bars).fill(0), L.step, mix(L.y, L.ask_y), mix(L.h, L.ask_h), L.bars); if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', 14));
+    digits(g, long(E.on() ? E.seconds() : at.was || 0), cx, cy + RS.time_y * R, 40); if (E.on()) { at.was = E.seconds(); follow(at.string || (at.string = quiet()), E.string(), E.pieces()); }
+    { const q = at.string || quiet(); string(g, cx, cy, R, q.s, q.amp, L.w, mix(L.y, L.ask_y), mix(L.h, L.ask_h), true, 1); } if (t) put(g, t, cx, cy + RS.ask_text_y * R, font('400', 14));
   }
 
   // ---------- Recordings: a page of them is a screen of its own, so that Back from the older ones comes to the newer ones ----------
@@ -59,7 +68,7 @@ window.CIRCLE_RECORDER = function (api) {
   // ---------- one of them ----------
   function paintOne(g, cx, cy, R) {
     const r = at.open; if (!r) return; const W = RS.whole, p = E.at(), t = performance.now() < at.lineT && at.line || (r.flags & E.CUT ? T.cut : r.flags & E.FULL ? T.full : r.flags & E.LONG ? T.long : T.plays), y = cy + RS.times_y * R, w = (r.shape.length - 1) * W.step / 2 * R, f = font('400', 16), a0 = g.globalAlpha;
-    put(g, titleOf(r), cx, cy + RS.name_y * R, font('600', 20)); put(g, t, cx, cy + RS.line_y * R, font('400', 14)); bars(g, cx, cy, R, r.shape, W.step, W.y, W.h, p ? Math.ceil(p / r.samples * r.shape.length) : r.shape.length);   // before it is played all of it is in full
+    put(g, titleOf(r), cx, cy + RS.name_y * R, font('600', 20)); put(g, t, cx, cy + RS.line_y * R, font('400', 14)); string(g, cx, cy, R, Array.from(r.shape, (q, i) => (i % 2 ? 1 : -1) * q / 255), 1, (r.shape.length - 1) * W.step, W.y, W.h, false, p ? p / r.samples : 1);   // before it is played all of it is in full
     g.font = f; g.fillStyle = api.theme().ink; g.textAlign = 'left'; g.fillText(long(p / E.RATE), cx - w, y); g.globalAlpha = a0 * .75; g.textAlign = 'right'; g.fillText(long(r.samples / E.RATE), cx + w, y); g.globalAlpha = a0;
   }
   const titleOf = r => day(r.when) + ', ' + time(r.when), word = () => E.playing() ? T.pause : T.play;

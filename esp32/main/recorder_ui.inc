@@ -26,7 +26,7 @@ static void clock_page(void (*next)(void), lv_event_cb_t back, const char *word,
 
 /* ---- Recording ---- */
 #define RC_DIGITS 8
-static struct { lv_obj_t *scr, *clock, *dot, *at[RC_DIGITS], *wave, *line, *side[2]; lv_timer_t *t; char shown[12]; const lv_font_t *font; float y; int steps; float room; uint32_t said; bool ask; } rc;   /* clock: the page where the time is set, over it; at: the digits, each in a place of its own, so that they don't tremble; line: the words under the wave; room: how far the wave has made way for them; said: since when it says what time it is */
+static struct { lv_obj_t *scr, *clock, *dot, *at[RC_DIGITS], *wave, *line, *side[2]; lv_timer_t *t; char shown[12]; const lv_font_t *font; float y; string_t g; float room; uint32_t said; bool ask; } rc;   /* clock: the page where the time is set, over it; at: the digits, each in a place of its own, so that they don't tremble; line: the words under the wave; room: how far the wave has made way for them; said: since when it says what time it is */
 static bool rc_asked;                                       /* Not now was the answer; the next power cut asks again */
 static char rec_saved[24];                                  /* the recorder's page says so once */
 static void rc_digits(lv_obj_t *s, float x, float y, const lv_font_t *f) { rc.font = f; rc.y = y; rc.shown[0] = 0; for (int i = 0; i < RC_DIGITS; i++) { rc.at[i] = lv_label_create(s); lv_label_set_text(rc.at[i], ""); lv_obj_set_style_text_font(rc.at[i], f, 0); lv_obj_set_style_text_color(rc.at[i], LIGHT, 0); lv_obj_set_style_text_align(rc.at[i], LV_TEXT_ALIGN_CENTER, 0); } }
@@ -39,8 +39,7 @@ static void rc_time(void) {
 }
 static void rc_draw(lv_event_t *e) {                        /* its height is kept with it: it is drawn on, as it is, while its page goes away */
     const float room = (intptr_t)lv_obj_get_user_data(lv_event_get_target_obj(e)) / 1000.0f;
-    uint16_t q[STY_REC_LIVE_BARS]; uint8_t v[STY_REC_LIVE_BARS]; rec_live(q, STY_REC_LIVE_BARS); wave_fit(q, v, STY_REC_LIVE_BARS);
-    wave_bars(e, v, STY_REC_LIVE_BARS, STY_REC_LIVE_STEP, mixf(STY_REC_LIVE_Y, STY_REC_LIVE_ASK_Y, room), mixf(STY_REC_LIVE_H, STY_REC_LIVE_ASK_H, room), STY_REC_LIVE_BARS);
+    string_draw(e, rc.g.s, LW_N, rc.g.amp, STY_REC_LIVE_W, mixf(STY_REC_LIVE_Y, STY_REC_LIVE_ASK_Y, room), mixf(STY_REC_LIVE_H, STY_REC_LIVE_ASK_H, room), true, 1);
 }
 static bool rec_worth(void) { return rec_last() && rec_seconds() >= .3f; }
 static void rc_over(void) {                                 /* it ended by itself: why, and what there is of it */
@@ -61,7 +60,7 @@ static void rc_tick(lv_timer_t *t) {
     const int left = rec_left(); const bool says = rc.said && lv_tick_elaps(rc.said) < STY_REC_SAID_MS; if (rc.said && !says) rc.said = 0; const bool near = !says && !rc.ask && left >= 0 && left < STY_REC_TELL_S;
     if (near) { char b[60]; if (left >= 60) snprintf(b, sizeof b, "%s: %d min left", MENU_REC_NEARLY, left / 60); else snprintf(b, sizeof b, "%s: %d s left", MENU_REC_NEARLY, left); rc_line(b); } else if (!says && !rc.ask) rc_line("");
     const float to = says || rc.ask || near ? 1 : 0, was = rc.room; rc.room += LV_CLAMP(-.12f, to - rc.room, .12f);
-    uint16_t v; const int n = rec_live(&v, 1); if (n != rc.steps || was != rc.room) { rc.steps = n; rc_room(); }
+    int16_t q[LW_N]; const int n = rec_string(q); if (string_follow(&rc.g, q, n) || was != rc.room) rc_room();
 }
 static void rc_gone(lv_event_t *e) { if (lv_event_get_target(e) != rc.scr) return; if (rc.t) lv_timer_delete(rc.t); memset(&rc, 0, sizeof rc); }
 static void rc_back(lv_event_t *e) { if (rec_on()) { rec_stop(); if (rec_worth()) { char b[12]; rec_long(b, sizeof b, (uint32_t)rec_seconds()); snprintf(rec_saved, sizeof rec_saved, "%s, %s", MENU_REC_SAVED, b); } } screen_recorder(NULL); }
@@ -134,7 +133,7 @@ static void screen_recordings(lv_event_t *e) {
 
 /* ---- one recording ---- */
 static int rv_lit(void) { return rv.at ? (int)ceilf(rv.at / (float)rv.r.samples * REC_BARS) : REC_BARS; }   /* before it is played all of it is in full */
-static void rv_draw(lv_event_t *e) { wave_bars(e, rv.r.shape, REC_BARS, STY_REC_WHOLE_STEP, STY_REC_WHOLE_Y, STY_REC_WHOLE_H, rv.lit); }
+static void rv_draw(lv_event_t *e) { float s[REC_BARS]; for (int i = 0; i < REC_BARS; i++) s[i] = (i & 1 ? 1 : -1) * rv.r.shape[i] / 255.0f; string_draw(e, s, REC_BARS, 1, (REC_BARS - 1) * STY_REC_WHOLE_STEP, STY_REC_WHOLE_Y, STY_REC_WHOLE_H, false, rv.lit / (float)REC_BARS); }
 static void rv_paint(void) {
     char b[12]; rec_long(b, sizeof b, rv.at / REC_RATE); if (!says_now(rv.now, b)) lv_label_set_text(rv.now, b);
     const int l = rv_lit(); if (l != rv.lit) { rv.lit = l; lv_obj_invalidate(rv.wave); }

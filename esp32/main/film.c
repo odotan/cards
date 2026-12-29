@@ -80,7 +80,6 @@ void film_sheet_rows(const film_sheet *q, uint16_t *out, int stride, int x1, int
 void film_lifted_rows(const film_sheet *q, const film_sheet *under, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     uint16_t line[FILM_W]; for (int y = y1; y <= y2; y++, out += stride) { memcpy(line + x1, out, 2 * (size_t)(x2 - x1 + 1)); sheet_row(under, NULL, NULL, out - x1, x1, x2, y); sheet_row(q, NULL, line, out - x1, x1, x2, y); }
 }
-void film_over(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) { if (f->top.dy > -FILM_W) for (int y = y1; y <= y2; y++, out += stride) sheet_row(&f->top, f, NULL, out - x1, x1, x2, y); }
 void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     for (int y = y1; y <= y2; y++, out += stride) {
         uint16_t *const px = out - x1;

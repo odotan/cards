@@ -1,4 +1,5 @@
 #pragma once
+#include "string_wave.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include "recfile.h"
@@ -11,7 +12,7 @@ rec_why rec_ended(void);                                    /* why it isn't reco
 const char *rec_last(void);                                 /* the name of the one made last, NULL if there is none */
 float rec_seconds(void);
 int rec_left(void);                                         /* how many seconds the card has room for; -1 while it isn't known */
-int rec_live(uint16_t *out, int n);                         /* how loud it was, 0 to 32767, in each of the last n steps of 80 ms, the newest last; answers how many steps there were so far */
+int rec_string(int16_t *out);                               /* the newest sound as a string (string_wave.h); answers how many pieces there were so far */
 uint8_t rec_tint(void);                                     /* the colour that the one being made has: a count */
 void rec_tint_next(void);                                   /* looks up the newest one's colour, for the next */
 void rec_clock(void);                                       /* the clock may have been set: those made since the power came on get their true time */

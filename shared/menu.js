@@ -303,7 +303,7 @@ window.SHARED_MENU = {
    "title": "Jonemo",
    "alike": true,
    "inside": 0.205,
-   "alike_note": "Its circles are all the same size, on the devices too: beside his smile they look like cheeks. They fall like every other screen's, until they lie on the bottom arc. inside: how much of the glass the two take together, so that his smile has room between them",
+   "alike_note": "Its circles are all the same size, on the devices too: They fall like every other screen's, until they lie at the foot of the glass: Home has no bottom arc, since nothing can be pulled up there. inside: how much of the glass the two take together",
    "items": [
     {
      "id": "create",

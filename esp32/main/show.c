@@ -760,7 +760,6 @@ void show_nod(void) { B.nod.v += 170; blinkAt = tm; }
 void show_sleep(bool yes) { if (yes == asleep) return; asleep = yes; if (yes) { drop(); calm(); } else { lids(0); if (!home) beats = LV_MAX(beats, 1); } }
 void show_wake(bool slept, him_has face) { to_rest(); asleep = false; have(P_BROW, face.brow); have(P_MOUTH, face.mouth); have(P_LASH, face.lash); have(P_NOSE, face.nose); put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept; face: what the screen he wakes up on has him with */
 bool show_waking(void) { return waking; }
-bool show_mouthless(void) { const bool had = on(P_MOUTH); have(P_MOUTH, false); return had; }
 void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if (at_once) day = dayTo; }
 int show_rounds(void) { return rounds; }
 

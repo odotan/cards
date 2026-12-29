@@ -50,7 +50,7 @@ static int hands(int shows, uint32_t s) {                   /* shows cut off at 
                 EACH_HAND(H) { free[j] = H->at.f || arms.on ? 0 : free[j] + .0167f; if ((free[j] > 2.5f && H->y.x <= 262) || (arms.on && !waking) || (out > 1 && on(P_HAND))) { if (bad++ < 5) printf("BAD show %d after %d in act %d: hand %d at %g %g, size %g, arms %d waking %d home %d\n", n, what, now, H->side, H->x.x, H->y.x, H->k.x, arms.on, waking, home); return bad; } j++; }
             }
             switch (what = (int)(any(&s) * 11)) { case 0: show_glance(80, -60); break; case 1: case 2: show_nod(); break; case 3: show_sleep(true); break; case 4: show_sleep(false); break; case 5: show_wake(false, (him_has){ 0 }); break; case 6: case 7: show_wake(true, (him_has){ .mouth = true }); break;
-                case 8: show_begin(); break; case 9: show_goto((int)(any(&s) * (LAST + 1))); break; case 10: show_mouthless(); break; }
+                case 8: show_begin(); break; case 9: show_goto((int)(any(&s) * (LAST + 1))); break; case 10: show_begin(); break; }
         }
     }
     return bad;
