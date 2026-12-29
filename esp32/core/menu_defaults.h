@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 777b44b88a2fd90917082548735c902d27bb68c517feb86c75d7738a2e3bf6de */
+/* SHA-256 of shared/menu.js: 2b1ba3ec167932331f1325de2e1bb643ac2c72241650c69d70356be2ee64b5e5 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -44,10 +44,10 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "pin_grid", "Number grid", 7, 1, { "Off", "On" }, .acts = true }, { "backup", "Backup", 0, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "wifi", "Wi-Fi", 5, 0 }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "Make your own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 } };
+static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "keys_move", "Moving keys", 7, 1, { "Off", "On" }, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "clock", "Clock", 3, 1 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 }, { "advanced", "Advanced", 2, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 2, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "about", "About", 5, MENU_I_about }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 3, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "screensaver", "Screensaver", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 5, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 5, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 2, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "about", "About", 5, MENU_I_about }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 3, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "screensaver", "Screensaver", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 5, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 6, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 32
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
@@ -55,6 +55,7 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
 /*   mic_setup: First start: picking the microphone, with no screen before it. From Extras > Sound it has Back */
 /*   clock_setup: First start: the time of day, after the microphone; Next goes on. From Extras it has Back */
+/*   net_offer: First start: whether to use Wi-Fi, after the time of day. Not now and Yes both go on */
 /*   lock: The page that asks for the PIN at a start and after a pause: nothing is behind it before the right one */
 /*   pin_first: First start: whether to set a PIN, asked once. Not now goes on */
 /*   restarting: After a reset: the puck is restarting */
@@ -62,8 +63,8 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
 /*   ipod: The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too */
 /*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says */
-#define MENU_NO_BACK_N 12
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "lock", "pin_first", "restarting", "game", "sing", "ipod", "line" };
+#define MENU_NO_BACK_N 13
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "net_offer", "lock", "pin_first", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_GAME_POPUP "Long press to exit"
 #define MENU_KEYBOARD_SPACE "space"
 #define MENU_KEYBOARD_OK { 4, 0 }   /* the check's place in the palette, and which way round */
@@ -385,7 +386,6 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_HAVE "You have"
 #define MENU_UPD_CAN_GET "You can get"
 #define MENU_UPD_NEWEST "the latest"
-#define MENU_UPD_UPDATED "New version updated"
 #define MENU_UPD_OFFER "New update"
 #define MENU_UPD_VERSION "Version"
 #define MENU_UPD_LOADING "Downloading"

@@ -500,7 +500,6 @@ LANG.words({
 "Open": "打开",
 "Wallet {n}": "钱包 {n}",
 "Tap for another story": "点一下，换个故事",
-"New version updated": "已更新到新版本",
 "Defaults": "默认值",
 "One": "一",
 "Two": "二",

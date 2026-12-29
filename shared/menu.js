@@ -180,6 +180,13 @@ window.SHARED_MENU = {
     "why": "First start: the time of day, after the microphone; Next goes on. From Extras it has Back"
    },
    {
+    "id": "net_offer",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: whether to use Wi-Fi, after the time of day. Not now and Yes both go on"
+   },
+   {
     "id": "lock",
     "on": [
      "puck"
@@ -950,7 +957,7 @@ window.SHARED_MENU = {
   "update": {
    "title": "Software update",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two signs where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "updated": "New version updated", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "install": "Install", "closes": "It closes your open wallet" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Installing in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Not now", "later": "Later", "skip": "Skip this version", "install": "Install", "closes": "It closes your open wallet" },
    "items": [
     {
      "id": "upd_look",
@@ -1072,6 +1079,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
+    {"id": "keys_move", "label": "Moving keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the key that is likelier next is easier to hit. Off: only the place where it can be pressed grows. On: the key itself gets wider"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"}

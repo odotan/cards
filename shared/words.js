@@ -592,6 +592,11 @@ window.TEXT = {
     forgotten: "Forgotten",
     jonemo_joins_no_wi_fi_any_more: "Jonemo joins no Wi-Fi any more.",
     your_wi_fi: "Your Wi-Fi",
+    updates_off: "Updates are off",
+    updates_need_wi_fi: "They come over Wi-Fi, and Jonemo isn’t on one yet.",
+    ask: "Use Wi-Fi?",
+    ask_what: "It brings new versions and amounts. Jonemo works without it too.",
+    ask_yes: "Yes",
     only_new_versions_what: "Only for new versions and what is on your addresses.",
     forget: "Forget",
     change: "Change",
@@ -629,6 +634,8 @@ window.TEXT = {
     password: "Its password"
   },
   update: {
+    updated_to: "Updated to {version}",
+    updated_from: "from {version}",
     jonemo_could_not_change_over: "Jonemo could not change over.",
     all_up_date: "All up to date",
     new_version_did_not_come: "The new version did not come.",

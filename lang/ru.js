@@ -500,7 +500,6 @@ LANG.words({
 "Open": "Открыто",
 "Wallet {n}": "Кошелёк {n}",
 "Tap for another story": "Нажми, и будет другая история",
-"New version updated": "Вышла новая версия",
 "Defaults": "По умолчанию",
 "One": "Один",
 "Two": "Два",

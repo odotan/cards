@@ -500,7 +500,6 @@ LANG.words({
 "Open": "مفتوحة",
 "Wallet {n}": "المحفظة {n}",
 "Tap for another story": "اضغطوا لقصة أخرى",
-"New version updated": "تم التحديث إلى إصدار جديد",
 "Defaults": "الافتراضية",
 "One": "واحد",
 "Two": "اثنان",

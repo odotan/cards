@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.542",
+   "board": "big",
+   "file": "jonemo-big-v1.1.542.bin",
+   "sha256": "552d40337e4c8f18ca9f8d5b0ae7d6d84d19ee5bd12f05235934ddea6c1573c9",
+   "date": "2026-12-29",
+   "what": "Updates lead to your Wi-Fi, the setup asks about it, a page after each update says what is new, ten keys in one row and likelier keys easier to hit"
+ },
+ {
    "version": "1.1.541",
    "board": "big",
    "file": "jonemo-big-v1.1.541.bin",

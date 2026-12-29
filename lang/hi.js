@@ -500,7 +500,6 @@ LANG.words({
 "Open": "खुला",
 "Wallet {n}": "वॉलेट {n}",
 "Tap for another story": "दूसरी कहानी के लिए टैप कीजिए",
-"New version updated": "नया वर्शन आ गया",
 "Defaults": "डिफ़ॉल्ट",
 "One": "एक",
 "Two": "दो",

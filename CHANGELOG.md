@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.542 (2026-12-29)
+
+Updates and Wi-Fi: turning them on leads to it, the setup asks about it, and after an update Jonemo says what is new. On the keyboard the likelier keys are easier to hit.
+
+- **Turning on Check for updates or Auto update without a Wi-Fi leads into connecting**: the networks round it, then the password. The switch goes on once Jonemo is connected. Until then both show as off, and leaving halfway says why: updates come over Wi-Fi. Check for updates showed as on before, with nothing to look over. main/ui.c net_wants.
+- **The first setup asks about Wi-Fi**, after the clock: it brings new versions and amounts, and Jonemo works without it too. Not now and Yes are equally big. main/ui.c net_offer.
+- **After every update a page says so**: the new version, the one before and up to three things that are new, with OK. It comes after an update by itself, by a press and from a file alike, and stays until somebody has seen it; the line that stood there before was gone after six seconds. The lines are in shared/news.js, one to three for each version, and a version without them can't be made (tools/news_data.mjs).
+- **Ten keys in the first row of the keyboard**, q to p, each a little narrower, in place of q and p in a row of their own. What is typed has more room beside it for that: rows a quarter wider.
+- **The key that is likelier next is easier to hit**: where one key's place ends and the next one's begins moves with every letter, while the keys stand still, and a press on the middle of a key always gives that key. For the words of a seed it goes by the words that still fit, and a letter that leads to none gives its place away. In one's own text it goes by a small table of which letter follows which, counted in the words this project has itself (shared/letters.js, made by tools/letters.mjs). A passphrase and a Wi-Fi password have plain, equal places. Nothing that is typed is kept or learned from.
+- **Moving keys** (Extras > Advanced): with it on, the keys themselves get wider and narrower, to compare. Off to start with. main/keyboard.c aim, shared/styles.js typing.aim.
+
 ## v1.1.541 (2026-12-29)
 
 One keyboard for everything that is typed on Jonemo. The web app keeps the phone's.

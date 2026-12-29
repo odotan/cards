@@ -110,6 +110,7 @@
 #include "guide_lv.h"
 #include "menu_defaults.h"                              /* made from the app's shared/menu.js by tools/menu_data.mjs */
 #include "words_data.h"
+#include "news_data.h"
 static uint32_t pal_c[PAL_MAX][2] = MENU_PAL_INIT;          /* the app's palette from shared/menu.js, the base pair first */
 static int pal_n = MENU_PAL_N;
 static const uint32_t pal_def[MENU_PAL_N][2] = MENU_PAL_INIT;   /* the default palette, for when one runs out */
@@ -873,9 +874,9 @@ static void round_words(lv_obj_t *l, int r) {
     static const lv_font_t *const step[] = { &lv_font_montserrat_28, &lv_font_montserrat_20, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 }; char t[64]; snprintf(t, sizeof t, "%s", lv_label_get_text(l)); for (char *q = t; *q; q++) if (*q == '\n') *q = ' ';
     words_t q = { 0 }; int k = strlen(t) > 12 || r < 56 ? 1 : 0; while (k < 5 && name_in(&q, t, step[k], r) > r) k++; lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_width(l, LV_SIZE_CONTENT);
 }
-static void round_choice(lv_obj_t *b, bool right, bool quiet) {
-    /* sized by importance: the main choice (right) bigger than the quiet one, both inside the rim, 8 px apart */
-    int r = right ? RB_R + 6 : RB_R - 8, ro = right ? RB_R - 8 : RB_R + 6;
+static void round_two(lv_obj_t *b, bool right, bool quiet, int more) {
+    /* side by side inside the rim, 8 px apart, the right one so much bigger and the left one so much smaller */
+    int r = right ? RB_R + more : RB_R - more, ro = right ? RB_R - more : RB_R + more;
     float half_w = (r + ro + RB_GAP) / 2.0f, D = LCD_R - r - RB_EDGE;
     float off = right ? half_w + (r - ro) / 2.0f : -(half_w + (r - ro) / 2.0f);
     float cx = LCD_R + off, cy = LCD_R + sqrtf(LV_MAX(0.0f, D * D - off * off));
@@ -893,6 +894,7 @@ static void round_choice(lv_obj_t *b, bool right, bool quiet) {
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(l);
 }
+static void round_choice(lv_obj_t *b, bool right, bool quiet) { round_two(b, right, quiet, 7); }   /* sized by importance: the main choice is the right one */
 static lv_obj_t *act_base(lv_obj_t *s, int r, lv_event_cb_t cb, lv_event_code_t when, bool quiet) {   /* what the arc and the round main button share */
     lv_obj_t *b = lv_button_create(s);
     lv_obj_set_size(b, 2 * r, 2 * r);
@@ -1980,7 +1982,14 @@ static void away_home(void); static void upd_over(lv_event_t *e) { away_home(); 
 static void screen_upd(lv_event_t *e);
 #endif
 static void screen_settings(lv_event_t *e); static void screen_net(lv_event_t *e); static void screen_net_new(lv_event_t *e); static void screen_update(lv_event_t *e); static void screen_look(lv_event_t *e); static bool on_home(void); static void upd_offer(lv_event_cb_t back, bool goes);
-static void upd_home(lv_event_t *e) { if (NEWER_ON) screen_upd(NULL); else screen_general(NULL); }   /* where all of it leads back to: a menu that isn't in use yet never shows */
+/* What needs a Wi-Fi leads into connecting to one, and everything about it ends in upd_home. net_wants: the switch that was turned on without one, which only goes on once there is one; net_then: where the first setup goes on */
+static enum { WANTS_NONE, WANTS_LOOK, WANTS_AUTO } net_wants; static void (*net_then)(void);
+static bool net_there(void) { return net_known(NULL, 0); }
+static void upd_home(lv_event_t *e) {
+    if (net_then) { void (*const then)(void) = net_then; net_then = NULL; then(); return; }
+    const int wants = net_wants; net_wants = WANTS_NONE; if (wants && !net_there()) { note_ok(MOOD_CARE, W_WIFI_UPDATES_OFF, W_WIFI_UPDATES_NEED_WI_FI, upd_home); return; }
+    if (wants) { setting_save_int("upd_look", 1); if (wants == WANTS_AUTO) setting_save_int("upd_auto", 1); } if (NEWER_ON) screen_upd(NULL); else screen_general(NULL);   /* a menu that isn't in use yet never shows */
+}
 static const char *upd_have(char b[40], const char *new_) { const char *v = newer_have(); if (!strcmp(v, "0.0.0")) v = ""; snprintf(b, 40, "%s%s%s%s%s", *v ? MENU_UPD_HAVE " " : "", v, *v && new_ ? "\n" : "", new_ ? MENU_UPD_CAN_GET " " : "", new_ ? new_ : ""); return b; }   /* the version that runs, and under it the one there is: said the same way everywhere */
 /* A restart would clear a wallet that isn't kept, so nothing changes over then */
 static bool upd_would_lose(void) { for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return true; return have_seed && seed_once; }
@@ -1997,7 +2006,7 @@ static bool upd_waits(lv_event_cb_t back) {                /* true: it can't com
 }
 static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, W_WIFI_FORGOTTEN, W_WIFI_JONEMO_JOINS_NO_WI_FI_ANY_MORE, screen_upd); }
 static void screen_net(lv_event_t *e) {
-    char n[33]; if (!net_known(n, sizeof n)) { screen_net_new(NULL); return; }
+    net_wants = WANTS_NONE; char n[33]; if (!net_known(n, sizeof n)) { screen_net_new(NULL); return; }
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); headline(c, W_WIFI_YOUR_WI_FI, &lv_font_montserrat_28, 240); lv_label_set_long_mode(text(c, n, &lv_font_montserrat_16, 230), LV_LABEL_LONG_DOT); text(c, W_WIFI_ONLY_NEW_VERSIONS_WHAT, &lv_font_montserrat_14, 230);
     round_choice(button(s, W_WIFI_FORGET, net_drop, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_WIFI_CHANGE, screen_net_new, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_upd); show(s);
 }
@@ -2039,7 +2048,7 @@ static void upd_tick(lv_timer_t *t) {
 #if UPDATER
         if (newer()->held) { lv_timer_pause(t); while (update_status()->state != UPD_OFF) vTaskDelay(1); upd_offer(upd_over, true); break; }
 #endif
-        screen_note(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); break;
+        note_ok(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); break;
     case UPD_DONE:
         if (fresh) { snprintf(b, sizeof b, W_WIFI_UPDATED_JONEMO_VERSION, u->new_version); upd_says(b, "", 1); upd_done_at = esp_timer_get_time(); }
         else if (esp_timer_get_time() - upd_done_at > 1500000) { update_stop(); esp_restart(); }
@@ -2091,7 +2100,7 @@ static void nw_list(void) {
 static void nw_tick(lv_timer_t *t) {
     if (film_runs() || net_asked() == NET_ASK_BUSY) return; const net_ask_state a = net_asked();
     if (a == NET_ASK_SEEN) { nw.n = net_ask_seen(nw.seen, 20); nw_list(); }
-    else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); him_tell(W_WIFI_WI_FI_SET, MOOD_GOOD); screen_note(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); }
+    else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); him_tell(W_WIFI_WI_FI_SET, MOOD_GOOD); note_ok(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); }
     else if (a == NET_ASK_WRONG) nw_failed(nw.name, W_WIFI_PASSWORD_WAS_NOT_RIGHT, nw_retype); else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
     else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_JONEMO_PLUG_AGAIN_TRY, upd_home);
 }
@@ -2233,9 +2242,10 @@ static void screen_clock(lv_event_t *e);
 static const uint32_t *mm_place(int k); static void key_ball(lv_layer_t *l, const lv_area_t *a, lv_color_t c, lv_opa_t opa); static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
 /* A page where something is typed: k says what, the page's look comes from here. Leaving is the home bar, as everywhere */
 static lv_obj_t *page_eyeless(void) { lv_obj_t *s = new_screen(); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); return s; }   /* without his eyes: it needs the room */
+static bool keys_move_on(void) { return setting_int("keys_move", SET_DEF_KEYS_MOVE) != 0; }
 static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
     static const uint8_t look[2] = MENU_KEYBOARD_OK; const uint32_t *c = mm_place(look[0] % pal_n); lv_obj_t *s = page_eyeless(); sheet_none(s);
-    k.ink = LIGHT; k.paper = NAVY; k.ok[0] = lv_color_hex(c[look[1]]); k.ok[1] = lv_color_hex(c[!look[1]]); k.ball = key_ball; lv_obj_t *o = keyboard_make(s, &k); add_back(s, back); return o;
+    k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; k.ok[0] = lv_color_hex(c[look[1]]); k.ok[1] = lv_color_hex(c[!look[1]]); k.ball = key_ball; lv_obj_t *o = keyboard_make(s, &k); add_back(s, back); return o;
 }
 /* What was typed, whole, to hold beside the paper: a tap on a word leads back to it. title over it, low under it; next is NULL where it can't go on like this */
 static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t back, lv_event_cb_t next, lv_obj_t **in) {
@@ -2248,10 +2258,10 @@ static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t ba
 static int tw_count, tw_n, tw_fix = -1;                      /* tw_fix: that word alone is typed anew, from the page that shows them all */
 static char tw_words[300], tw_pre[12]; static lv_obj_t *tw_kb;
 static void screen_type(void); static void tw_open_list(void); static void tw_finish(void); static void tw_check(lv_event_t *e);
-static int tw_fits(const char *pre, uint32_t *letters, const char *words[3]) {
-    const size_t l = strlen(pre); int n = 0; for (int i = 0; i < BIP39_WORD_COUNT; i++) { const char *w = mnemonic_get_word(i); if (strncmp(w, pre, l)) continue; if (w[l]) *letters |= 1u << (w[l] - 'a'); if (n < 3) words[n] = w; n++; } return n;
+static int tw_fits(const char *pre, uint16_t next[26], const char *words[3]) {
+    const size_t l = strlen(pre); int n = 0; for (int i = 0; i < BIP39_WORD_COUNT; i++) { const char *w = mnemonic_get_word(i); if (strncmp(w, pre, l)) continue; if (w[l]) next[w[l] - 'a']++; if (n < 3) words[n] = w; n++; } return n;
 }
-static bool tw_any(char c) { uint32_t l = 0; const char *w[3]; const char t[2] = { c, 0 }; return tw_fits(t, &l, w) > 0; }
+static bool tw_any(char c) { uint16_t l[26]; const char *w[3]; const char t[2] = { c, 0 }; return tw_fits(t, l, w) > 0; }
 static const char *tw_word(int k, char *b, size_t size) {    /* the word at k, or NULL */
     const char *p = tw_words; while (k-- > 0 && p) { p = strchr(p, ' '); if (p) p++; } if (!p || !*p) return NULL; const size_t n = strcspn(p, " "); snprintf(b, size, "%.*s", (int)n, p); return b;
 }
@@ -4049,7 +4059,7 @@ static void ft_check(void) {                                 /* all of it at onc
     lv_obj_t *l, *s = typed_page(ft_from ? W_TYPING_COMPARE : W_TYPING_WRITE_EXACTLY, W_TYPING_TAP_CHANGE, ft_again, ft_go, &l), *t = lv_label_create(l); lv_obj_set_width(t, 236); lv_label_set_long_mode(t, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_font(t, &lv_font_montserrat_22, 0); lv_obj_set_style_text_line_space(t, 4, 0); lv_obj_set_style_text_color(t, LIGHT, 0);
     (lv_label_set_text)(t, story_text); lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE | EVEN_ROWS); lv_obj_add_event_cb(t, ft_tap, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(t, wipe_label, LV_EVENT_DELETE, NULL); lv_obj_update_layout(l); const int free = lv_obj_get_height(l) - lv_obj_get_height(t); lv_obj_set_style_pad_top(l, free > 0 ? free / 2 : 4, 0); arc_turns(1, l, aw_list, aw_list_to); show(s);
 }
-static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .done = ft_check }, ft_leave); }
+static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .plain = true, .done = ft_check }, ft_leave); }
 static void screen_free_text(lv_event_t *e) { ft_from = menu_arg; memzero(story_text, sizeof story_text); lv_obj_t *o = ft_page(); guide_here(GD_S_SCREEN_FREE_TEXT); show(lv_obj_get_screen(o)); }
 static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }
 static void screen_any_text(lv_event_t *e) {                 /* Create a wallet > On this puck > Any text */
@@ -5551,11 +5561,14 @@ static void screen_set_saver(lv_event_t *e);
 static void screen_sim(lv_event_t *e);
 #if UPDATES
 static void upd_both(bool look, bool goes) { setting_save_int("upd_look", look); setting_save_int("upd_auto", goes); for (int i = 0; i < mm_n; i++) if (mm[i].sign) sign_again(mm[i].b, set_caps != 0); }
-static void upd_look_flip(lv_event_t *e) { const bool on = !upd_look_on(); upd_both(on, on && upd_auto_on()); }
-static void upd_auto_flip(lv_event_t *e) { const bool on = !upd_auto_on(); upd_both(on || upd_look_on(), on); }
 #if !UPDATER
+/* Without a Wi-Fi both show as off, whatever is set, and turning one on leads to the Wi-Fi first */
+static bool upd_looks(void) { return net_there() && upd_look_on(); }
+static bool upd_autos(void) { return net_there() && upd_auto_on(); }
+static void upd_look_flip(lv_event_t *e) { if (!net_there()) { net_wants = WANTS_LOOK; screen_net_new(NULL); return; } const bool on = !upd_look_on(); upd_both(on, on && upd_auto_on()); }
+static void upd_auto_flip(lv_event_t *e) { if (!net_there()) { net_wants = WANTS_AUTO; screen_net_new(NULL); return; } const bool on = !upd_auto_on(); upd_both(on || upd_look_on(), on); }
 static void screen_upd(lv_event_t *e) {
-    static const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_look_on }, { "upd_auto", upd_auto_flip, 0, upd_auto_on }, { "wifi", screen_net, 0 }, { "look_now", screen_look, 0 }, { "from_file", screen_update, 0 } };
+    static const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_looks }, { "upd_auto", upd_auto_flip, 0, upd_autos }, { "wifi", screen_net, 0 }, { "look_now", screen_look, 0 }, { "from_file", screen_update, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("update", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(screen_general);
     lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[80]; char b[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION);
@@ -5773,8 +5786,9 @@ static void key_ball(lv_layer_t *l, const lv_area_t *a, lv_color_t c, lv_opa_t o
     if (balls_dome()) { ball_paint(l, a, lv_area_get_width(a), c, opa); return; } lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = c; d.bg_opa = opa; lv_draw_rect(l, &d, a);
 }
 /* What is there to try things out, and nobody needs: Extras > Advanced */
+static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
@@ -6962,6 +6976,19 @@ static lv_timer_t *setup_timer;
 static int try_screen = 1, countdown, try_mic = 1;
 
 static bool fresh; static void first_start(void) { fresh = true; ui_start(); }   /* fresh: nothing was ever set on it */
+static void first_go(lv_event_t *e) { first_start(); }
+/* The last thing the setup asks: a Wi-Fi or none, one as good as the other */
+static void net_offer(void);
+static void net_yes(lv_event_t *e) { net_then = net_offer; screen_net_new(NULL); }
+static void net_offer(void) {
+#if CONFIG_PUCK_DEV_UPDATE && !UPDATER
+    if (!net_there()) {
+        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); no_back(s, "net_offer"); headline(c, W_WIFI_ASK, &lv_font_montserrat_28, 240); text(c, W_WIFI_ASK_WHAT, &lv_font_montserrat_18, 250);
+        for (int k = 0; k < 2; k++) round_two(button(s, k ? W_WIFI_ASK_YES : MENU_UPD_CANCEL, k ? net_yes : first_go, LV_EVENT_CLICKED, false), k, false, 0); show(s); return;
+    }
+#endif
+    first_start();
+}
 static void stop_setup_timer(void) { if (setup_timer) { lv_timer_delete(setup_timer); setup_timer = NULL; } }
 static void screen_mic_setup(void);
 
@@ -6979,7 +7006,7 @@ static void screen_chosen(lv_event_t *e) {
     stop_setup_timer();
     setting_save_screen(try_screen);
     int m = mic_auto();                                  /* the puck can hear which input has a microphone */
-    if (m) { setting_save_mic(m); clock_ask(first_start); return; }  /* clear: no question. Then the time of day */
+    if (m) { setting_save_mic(m); clock_ask(net_offer); return; }  /* clear: no question. Then the time of day */
     screen_mic_setup();                                   /* not clear: you pick, by the waveform */
 }
 /* The first screen of all:  which is where Home has them, and "something
@@ -7040,7 +7067,7 @@ static void mic_chosen(lv_event_t *e) {
     stop_setup_timer();
     mic_monitor_close();
     setting_save_mic(try_mic);
-    if (mic_from_settings) { mic_from_settings = false; screen_set_sound(NULL); } else clock_ask(first_start);
+    if (mic_from_settings) { mic_from_settings = false; screen_set_sound(NULL); } else clock_ask(net_offer);
 }
 static void mic_leave(lv_event_t *e) { stop_setup_timer(); mic_monitor_close(); mic_from_settings = false; screen_set_sound(NULL); }   /* the microphone stays as it was */
 static void screen_mic_setup(void) {
@@ -7110,7 +7137,6 @@ static void screen_swipes(void) {
 /* While the puck rests: asked by sleep_check(), which knows how long nobody touched it. stage: 0 awake, 1 dim, 2 dark */
 #ifndef UPD_FIRST_MS
 #define UPD_LIT_MS 600000                                   /* after a new version the screen stays on until a touch, or for so long */
-#define UPD_NOTE_MS 6000                                    /* how long "New version updated" stays, unless it is tapped away */
 #define UPD_FIRST_MS 60000                                  /* the first look after the power came on */
 #endif
 #if CONFIG_PUCK_AWAY
@@ -7136,7 +7162,7 @@ static bool upd_alone(void) {
 #ifndef UPD_UP_MS
 #define UPD_UP_MS 9000                                      /* not before main.c has kept this version: until then no other can be written */
 #endif
-static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static lv_obj_t *upd_note; static uint32_t upd_note_t; static bool upd_lit;   /* upd_fresh: another version than last time; upd_lit: and nobody has touched it since */
+static enum { UP_DUE, UP_ON, UP_OVER } upd_up; static uint32_t upd_up_next = UPD_UP_MS; static int upd_up_tries; static bool upd_fresh; static bool upd_lit; static int upd_was;   /* upd_fresh: another version than upd_was, the last one that was seen here; upd_lit: and nobody has touched it since */
 #if CONFIG_PUCK_DEV_UPDATE
 static void nv_do(lv_event_t *e) {                          /* what the question was answered with: 0 go on, 1 not now, 2 never this one */
     if (newer()->held) { nv_open(); return; }               /* too late meanwhile */
@@ -7157,11 +7183,12 @@ static void nv_ask(lv_event_t *e) {
 #if UPD_ITSELF
 static void show_shut(void);
 #endif
+static lv_obj_t *news_s; static void news_gone(lv_event_t *e) { if (lv_event_get_target(e) == news_s) news_s = NULL; }
 static bool upd_found(void) { const newer_state n = newer()->state; return n == NEWER_FOUND || n == NEWER_READY; }
 #if UPD_ITSELF
 /* Where it may come over the page that is there: over one that can be made anew, which it goes back to. Where someone signs, listens, types, shows a code or is in the middle of something it waits out of sight */
 static bool upd_fits(void) {
-    lv_obj_t *const s = lv_screen_active(); if (!s || keep_awake || lv_obj_has_flag(s, CODE_FILLS) || fm.on || mm_dragging || pull.on || quick_open() || hand_busy()) return false; if (on_home()) return true; if (pn.busy) return false; if (pn.page == s) return !pd.n; if (sheet_on.s != s && !(s == mm_scr && mm_items == set_items)) return false;
+    lv_obj_t *const s = lv_screen_active(); if (!s || keep_awake || lv_obj_has_flag(s, CODE_FILLS) || fm.on || mm_dragging || pull.on || quick_open() || hand_busy()) return false; if (on_home() || s == news_s) return true; if (pn.busy) return false; if (pn.page == s) return !pd.n; if (sheet_on.s != s && !(s == mm_scr && mm_items == set_items)) return false;
     if (s == mm_scr) for (int i = 0; i < MENU_MIDDLE_N; i++) if (!strcasecmp(mm_name, MENU_MIDDLE[i])) return false; return true;
 }
 #endif
@@ -7175,13 +7202,19 @@ static bool upd_there(int stage) {                          /* one was found, an
     upd_up = UP_OVER; upd_self = false; upd_next = lv_tick_get() + UPD_LATER_MS; upd_offer(done_cb, upd_goes()); return true;
 #endif
 }
+/* After an update, however it came: the version, the one before, and up to three things that are new. A line of each version first, the newest before the others. It stays until somebody has seen it, over a restart too */
+static void news_seen(lv_event_t *e) { setting_save_int("ver_seen", (int)release_number(PUCK_VERSION)); done_cb(NULL); }
+static void news_page(void) {
+    char from[16], b[48]; release_words(upd_was, from, sizeof from); lv_obj_t *s = news_s = page_eyeless(), *l; lv_obj_add_event_cb(s, news_gone, LV_EVENT_DELETE, NULL); const char *say[3]; int n = 0;
+    for (int k = 0; k < 3; k++) for (int i = 0; i < (int)(sizeof NEWS / sizeof *NEWS) && n < 3; i++) if (NEWS[i].line[k] && release_newer(NEWS[i].v, from) && !release_newer(NEWS[i].v, PUCK_VERSION)) say[n++] = NEWS[i].line[k];
+    snprintf(b, sizeof b, W_UPDATE_UPDATED_TO, PUCK_VERSION); lv_obj_align(headline(s, b, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, 58); snprintf(b, sizeof b, W_UPDATE_UPDATED_FROM, from); l = text(s, b, &lv_font_montserrat_18, 240); lv_obj_set_style_text_color(l, SOFT, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 84);
+    for (int k = 0; k < n; k++) lv_obj_align(text(s, say[k], &lv_font_montserrat_18, 310), LV_ALIGN_TOP_MID, 0, 120 + 32 * k + 16 * (3 - n));
+    round_of(s, MENU_PIN_OK, news_seen, LV_EVENT_CLICKED, OK_R); add_back(s, news_seen); show(s);
+}
 static bool upd_quiet(void) { return lv_display_get_inactive_time(NULL) >= UPD_QUIET_MS && !keep_awake && !hand_busy() && display_moves() != MOTION_GAME && display_moves() != MOTION_SING; }   /* the Wi-Fi comes on between two touches, never under a finger, nor while he listens, a code is up, or Game or Sing goes on, where a stutter would show */
 static bool upd_start(int stage) {                          /* true: it is at it, and the looking at rest waits */
     const newer_t *n = newer(); const bool home = on_home() && !hand_busy(); const uint32_t now = lv_tick_get();
-    if (upd_note_t && !hand_busy()) {                             /* the page that says so is up, and goes by itself */
-        if (home || (upd_note && upd_note != lv_screen_active())) { upd_note = NULL; upd_note_t = 0; } else { upd_note = lv_screen_active(); if (now - upd_note_t > UPD_NOTE_MS) { upd_note = NULL; upd_note_t = 0; done_cb(NULL); return true; } }
-    }
-    if (upd_fresh && home && !stage) { char b[40]; upd_fresh = false; screen_note(MOOD_GOOD, MENU_UPD_UPDATED, upd_have(b, NULL), done_cb); upd_note_t = now | 1; return true; }
+    if (upd_fresh && home && !stage) { upd_fresh = false; news_page(); return true; }
     if (upd_up == UP_OVER) return false;
     if (upd_up == UP_DUE) {
         if ((int32_t)(now - upd_up_next) < 0) return true; if (stage || !upd_look_on() || !net_known(NULL, 0)) { upd_up = UP_OVER; upd_next = now; return false; }   /* nobody there any more: that is for the looking at rest */
@@ -7210,7 +7243,7 @@ static void upd_begin(void) {
     if (ui_dark()) amounts_drop(); upd_up = UP_OVER; upd_self = ui_dark() || newer()->state == NEWER_FOUND;   /* it was just looked for, or is still to be offered. No look at the start: that would be a restart under somebody's finger */
 #endif
     const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); if (was == now) return;
-    setting_save_int("ver_seen", now); if (was) { upd_fresh = true; upd_lit = !ui_dark(); }
+    if (was) { upd_was = was; upd_fresh = true; upd_lit = !ui_dark(); } else setting_save_int("ver_seen", now);
 }
 #endif
 #if UPDATER
@@ -7516,7 +7549,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #endif
         { settings_back, PAGE_SETTINGS },
 #if CONFIG_PUCK_DEV_UPDATE
-        { nv_ask, PAGE_HOME }, { nv_keep, PAGE_UPDATE },
+        { nv_ask, PAGE_HOME }, { news_seen, PAGE_HOME }, { nv_keep, PAGE_UPDATE },
 #if !UPDATER
         { nw_leave, NEWER_ON ? PAGE_UPDATE : PAGE_GENERAL }, { nw_to_list, W_WIFI_YOUR_WI_FI }, { nw_retype, W_WIFI_PASSWORD },
 #endif

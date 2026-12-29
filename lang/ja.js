@@ -500,7 +500,6 @@ LANG.words({
 "Open": "開いている",
 "Wallet {n}": "ウォレット{n}",
 "Tap for another story": "タップすると別のお話",
-"New version updated": "新しい版に更新しました",
 "Defaults": "初期設定",
 "One": "1",
 "Two": "2",

@@ -11,7 +11,9 @@ typedef struct {
     int least;                                               /* letters before the check does something; 0: none at all will do too */
     bool hides;                                              /* it has the eye that hides what is typed */
     void (*done)(void);                                      /* the check was tapped */
-    int (*fits)(const char *typed, uint32_t *letters, const char *words[3]);   /* how many words fit; letters: the ones that can come next, a is bit 0; words: the first three, one that is typed whole before the others */
+    bool plain;                                              /* words of a language: the letter that is likelier next is easier to hit. Never for a password */
+    bool moves;                                              /* and the keys themselves get wider and narrower */
+    int (*fits)(const char *typed, uint16_t next[26], const char *words[3]);   /* how many words fit; next: how many of them go on with that letter; words: the first three, one that is typed whole before the others */
     void (*take)(const char *word); void (*list)(void); void (*undo)(void);    /* with fits: a word was picked; all of them are asked for; erase, with nothing typed */
     const char *before;                                      /* with fits: the word before, pale beside it */
 } keyboard;

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b2412e952d0e8056a8b3401003ce3d874588caccefb09f978f35d6674b7eb61b */
+/* SHA-256 of shared/styles.js: 400904bd13a5bdaee7109d32394985faa351dc384c3b2a74e5049a1f382ad55e */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -890,10 +890,17 @@
 #define STY_SWAP_DIM_SPEED 16
 #define STY_SWAP_WIDE_SPEED 12
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
-#define STY_TYPING_LAYERS { "qpwertyuioasdfghjklzxcvbnm", "1023456789-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
+#define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }
-#define STY_TYPING_ROWS { 8, 9, 7 }
-#define STY_TYPING_W 38.00f
+#define STY_TYPING_ROWS { 10, 9, 7 }
+#define STY_TYPING_AIM_SURE 8.00f
+#define STY_TYPING_AIM_LEAN 1.40f
+#define STY_TYPING_AIM_THIN 0.55f
+#define STY_TYPING_AIM_LEAST 0.75f
+#define STY_TYPING_AIM_MOST 1.50f
+#define STY_TYPING_AIM_PER 0.09f
+#define STY_TYPING_AIM_MS 140
+#define STY_TYPING_THIN_FONT (&lv_font_montserrat_16)
 #define STY_TYPING_H 44.00f
 #define STY_TYPING_RADIUS 9.00f
 #define STY_TYPING_ROW_Y -44.00f
@@ -905,15 +912,15 @@
 #define STY_TYPING_MORE_W 40.00f
 #define STY_TYPING_LOOK_X 78.00f
 #define STY_TYPING_OK_PX 21.00f
-#define STY_TYPING_TITLE_W 170.00f
-#define STY_TYPING_TEXT_W 150.00f
-#define STY_TYPING_ROWS_W 164.00f
+#define STY_TYPING_TITLE_W 200.00f
+#define STY_TYPING_TEXT_W 214.00f
+#define STY_TYPING_ROWS_W 208.00f
 #define STY_TYPING_HINT 0.55f
 #define STY_TYPING_NEAR 26.00f
 #define STY_TYPING_HELD 0.45f
 #define STY_TYPING_OFF 0.20f
 #define STY_TYPING_OFF_INK 0.45f
-#define STY_TYPING_TOUCH 88.00f
+#define STY_TYPING_TOUCH 112.00f
 #define STY_TYPING_CHIP_H 32.00f
 #define STY_TYPING_CHIP_PAD 10.00f
 #define STY_TYPING_CHIP_GAP 5.00f
@@ -929,12 +936,12 @@
 #define STY_TYPING_POP_RIM 172.00f
 #define STY_TYPING_POP_TOP 124.00f
 #define STY_TYPING_POP_SIDE 64.00f
-#define STY_TYPING_TOP { 105.00f, -88.00f }
+#define STY_TYPING_W { 33.00f, 38.00f, 38.00f }
 #define STY_TYPING_SPACE { 100.00f, 32.00f, 10.00f }
 #define STY_TYPING_OK { 0.00f, 127.00f, 21.00f }
 #define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
 #define STY_TYPING_ARROW { 40.00f, 3.50f, 2.00f }
-#define STY_TYPING_ROWS_Y { -138.00f, -113.00f, -88.00f }
+#define STY_TYPING_ROWS_Y { -128.00f, -104.00f, -80.00f }
 #define STY_TYPING_SLIDE { 8.00f, 7.50f }
 #define STY_TYPING_BLINK_MS 530
 #define STY_TYPING_TWICE_MS 350

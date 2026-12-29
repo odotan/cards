@@ -500,7 +500,6 @@ LANG.words({
 "Open": "פתוח",
 "Wallet {n}": "ארנק {n}",
 "Tap for another story": "הקישו לעוד סיפור",
-"New version updated": "עודכנה גרסה חדשה",
 "Defaults": "ברירות מחדל",
 "One": "אחת",
 "Two": "שתיים",

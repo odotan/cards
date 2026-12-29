@@ -500,7 +500,6 @@ LANG.words({
 "Open": "Aberta",
 "Wallet {n}": "Carteira {n}",
 "Tap for another story": "Toque para outra história",
-"New version updated": "Nova versão instalada",
 "Defaults": "Padrões",
 "One": "Um",
 "Two": "Dois",

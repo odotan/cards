@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 5312f31ef10d715af5ec7e311acc78e2052fd2d17fabac8e55a671910f45c33d */
+/* SHA-256 of shared/words.js: 32be2c37d2500af741e3b588655496a953aeb7871478f6747e4bde68cd9e3d57 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -541,6 +541,11 @@
 #define W_WIFI_FORGOTTEN "Forgotten"
 #define W_WIFI_JONEMO_JOINS_NO_WI_FI_ANY_MORE "Jonemo joins no Wi-Fi any more."
 #define W_WIFI_YOUR_WI_FI "Your Wi-Fi"
+#define W_WIFI_UPDATES_OFF "Updates are off"
+#define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and Jonemo isn't on one yet."
+#define W_WIFI_ASK "Use Wi-Fi?"
+#define W_WIFI_ASK_WHAT "It brings new versions and amounts. Jonemo works without it too."
+#define W_WIFI_ASK_YES "Yes"
 #define W_WIFI_ONLY_NEW_VERSIONS_WHAT "Only for new versions and what is on your addresses."
 #define W_WIFI_FORGET "Forget"
 #define W_WIFI_CHANGE "Change"
@@ -576,6 +581,8 @@
 #define W_WIFI_ON_MY_PHONE "Set it on my phone"
 #define W_WIFI_ITS_NAME "Its name"
 #define W_WIFI_PASSWORD "Its password"
+#define W_UPDATE_UPDATED_TO "Updated to %s"
+#define W_UPDATE_UPDATED_FROM "from %s"
 #define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER "Jonemo could not change over."
 #define W_UPDATE_ALL_UP_DATE "All up to date"
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME "The new version did not come."

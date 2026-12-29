@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: a9fdb3c5a9ef5ed1fdd91066c83a681181420ef16bd1452eb49ecd0fbb37b598 */
+/* SHA-256 of shared/reading.js: 189102cbe42ee146b68cc5d8394908eb97227914e9cf6f4044393291e9d22d08 */
 #pragma once
 typedef struct { const char *h, *p; int needs; } reading_page;      /* needs: what the board must have for it (main/boards.h), 0 for any */
 static const reading_page READING_PHRASE_OR_SEED[] = {
@@ -22,7 +22,7 @@ static const reading_page READING_WHY_SAFE[] = {
     { "You trust every update too",
       "That trust has to cover every future version too: an update can change what a device does with your keys. Jonemo's own software is signed, and over Wi-Fi it takes only software with that signature.", 0 },
     { "Jonemo is the cold wallet",
-      "It makes your phrase, works out your keys and shows your addresses by itself, with no phone or computer. If you join it to your Wi-Fi, that is only for new software: nothing about your wallet goes over it.", 0 },
+      "It makes your phrase, works out your keys and shows your addresses by itself, with no phone or computer. If you join it to your Wi-Fi, that is for new software and for what is on your addresses. The sites it asks see those addresses, never your phrase or your keys. With no Wi-Fi it leaves the amounts out.", 0 },
     { "Payments cross as sound and QR codes",
       "Your phone makes the payment and plays it to Jonemo as sound. Jonemo shows what it pays and to whom, signs it when you say so, and shows it as a QR code for the phone to send. The keys never leave Jonemo.", HAS_MIC },
     { "Paper is the backup",
