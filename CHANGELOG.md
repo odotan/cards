@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.533 (2026-12-29)
+
+Fewer and rounder times on Settings > Screensaver, and one name for the same setting.
+
+- **One list of seconds for all four rows**: 5, 10, 15, 20, 30, 60, 90 and 120. Start screensaver has all of them, Dim screen starts at 10, Screen off at 20 and Show QR at 30. A time that was set before and is none of these becomes the next longer one. Where Screen off and Dim screen are the same it dims first, and goes off ten seconds later. Screen off and Show QR start at 60 on a new one. shared/settings.js sleep_s.
+- **Dims in is called Dim screen** in the lights (big Jonemo), as on Settings > Screensaver: it is the same setting, with the same seconds and the same words.
+
 ## v1.1.532 (2026-12-29)
 
 New versions come while Jonemo is in use, with a sheet that says so, and a start in the dark finds its light again.

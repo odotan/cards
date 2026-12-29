@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.533",
+   "board": "big",
+   "file": "jonemo-big-v1.1.533.bin",
+   "sha256": "347a823afca54a5bfc9129164ee5e1cc1c1beb2813b4d44d25e00b24ff1a6f26",
+   "date": "2026-12-29",
+   "what": "One list of seconds for the Screensaver page, Dim screen in the lights"
+ },
+ {
    "version": "1.1.532",
    "board": "big",
    "file": "jonemo-big-v1.1.532.bin",

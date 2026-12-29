@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 1b804f9f1ad7c267f509dfd672df9b02b5ba0ec3db655b373a5b556a714f48a4 */
+/* SHA-256 of shared/settings.js: 23d29c2a7d2003953b44701357ffdc2f67ee64f86191bf5a22eb0590ac51f1cf */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -55,15 +55,22 @@
 #define SET_DEF_TAPZOOM 100
 #define SET_DEF_DIM_ON 1
 #define SET_DEF_SLEEP_S 20
+#define SET_LO_SLEEP_S 5
+#define SET_SLEEP_S_STEPS { 5.00f, 10.00f, 15.00f, 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_DIM_S 30
-#define SET_DIM_S_STEPS { 10.00f, 20.00f, 30.00f, 60.00f, 120.00f }
+#define SET_LO_DIM_S 10
+#define SET_DIM_S_STEPS { 10.00f, 15.00f, 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_UPD_LOOK 1
 #define SET_DEF_UPD_AUTO 0
 #define SET_DEF_UPD_COUNT 30
 #define SET_DEF_OFF_ON 1
-#define SET_DEF_OFF_S 40
+#define SET_DEF_OFF_S 60
+#define SET_LO_OFF_S 20
+#define SET_OFF_S_STEPS { 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_QR_ON 1
-#define SET_DEF_QR_S 50
+#define SET_DEF_QR_S 60
+#define SET_LO_QR_S 30
+#define SET_QR_S_STEPS { 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_SLEEP_V 6
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }

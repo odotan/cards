@@ -31,7 +31,7 @@
   // v1.0.340: marble names are in normal case by default; Settings > Capitals puts them in capitals, saved on this device
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
-  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 30 }, dim_on: { default: 1 }, dim_s: { default: 10 }, off_on: { default: 1 }, off_s: { default: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
+  const SH = () => window.SHARED_SETTINGS || { caps: { default: 0 }, inertia: { default: 1, drag: [7, 5, 3.2, 2.1, 1.3] }, tapzoom: { default: 30, values: [10, 20, 30, 50, 100, 200] }, sleep_s: { default: 20, steps: [20], from: 20 }, fall_time: { default: 50, values: Array.from({ length: 31 }, (q, i) => 10 + 5 * i) }, elastic: { default: 5, values: Array.from({ length: 11 }, (q, i) => i) }, flat: { default: 0 }, qr_on: { default: 1 }, qr_s: { default: 20, from: 20 }, dim_on: { default: 1 }, dim_s: { default: 20, from: 20 }, off_on: { default: 1 }, off_s: { default: 20, from: 20 }, sleep_v: { default: 5, was: [30, 30, 60, 60] } };
   // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
@@ -186,9 +186,9 @@
   // v1.1.394: the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
   // up to 10, then 5 s up to 20, then 10 s up to 10 minutes, with Off below 1 s.
-  const SV = MENU.screens.screensaver || { rows: [], steps: { list: [0] }, unit: 'seconds', off: 'Off' };
-  const SECS = SV.steps.list;
-  const SAVER_ROWS = SV.rows.map(r => ({ label: r.label,
+  const SV = MENU.screens.screensaver || { rows: [], unit: 'seconds', off: 'Off' };
+  const SECS = SH().sleep_s.steps, from = k => SECS.filter(v => v >= SH()[k].from), fitting = (k, v) => v > 0 ? from(k).find(q => q >= v) || SECS[SECS.length - 1] : 0;   // the seconds of each row: one list, each from its own lowest one; a time that is none of them is the next longer one
+  const SAVER_ROWS = SV.rows.map(r => ({ label: r.label, list: [0, ...from(r.key)],
     get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
     set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
   // v1.1.411: times saved while each counted from the one before are carried over, once: the old default becomes the new one, a changed
@@ -203,14 +203,14 @@
     }
     putSet('sleep_v', V.default);
   }
-  saverCarry();
+  saverCarry(); for (const r of SV.rows) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
   // Gravity is saved as the time a fall takes, in hundredths of a second, and shown as the pull that means: 1 is the default
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   const SHADE_ROWS = MENU.screens.shading.rows.map((q, i) => ({ row: i + .3, label: q.label, unit: MENU.screens.shading.unit, list: SH()[q.key].values, get: () => getSet(q.key), set: v => { putSet(q.key, v); setShade(); circGrad = null; } })).concat(MENU.screens.shading.ways.map(q => ({ row: 3.3, label: q.label, unit: '', list: SH()[q.key].values, get: () => getSet(q.key), show: v => q.names[v], set: v => { putSet(q.key, v); setShade(); } })));
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
   const WH = { label_px: 15, label_lh: 18, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
-  const wList = w => w.list || SECS, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
+  const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i) => top + (WH.top + (i + (cur.lower || 0)) * WH.row) * k();   // lower: how many rows further down the first one stands
   const wheelX = w => W / 2 + (w.label.length ? SIDE * WE.rows.wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
   const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, swipe: w.swipe, get loop() { return w.loop || wList(w).length >= ST.carousel.seam.from; }, get seam() { return !w.loop || w.seam; }, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : SV.off) }; } });

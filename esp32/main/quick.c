@@ -30,7 +30,7 @@ static bool open(void) {
 static void draw(lv_event_t *e) {
     if (!q.pic) return; if (!q.lies) q.api->ground(e, (int)lrintf(ask_side()), ask_dy(), LV_MIN(1.0f, ask_edge() / 30)); q.api->into(e, q.pic); lv_layer_t *l = lv_event_get_layer(e); const ask_word *const w = q.says;
     for (int i = 0; i < SAYS; i++) if (w[i].opa > .02f) {
-        lv_draw_label_dsc_t t; lv_draw_label_dsc_init(&t); t.text = q.api->says(i); t.text_local = 1; t.font = i == SAY_ON ? STY_ASK_ON_FONT : &lv_font_montserrat_14; t.color = q.bg; t.opa = (lv_opa_t)(255 * LV_MIN(1.0f, w[i].opa));
+        lv_draw_label_dsc_t t; lv_draw_label_dsc_init(&t); t.text = q.api->says(i); t.text_local = 1; t.font = says_font(i); t.color = q.bg; t.opa = (lv_opa_t)(255 * LV_MIN(1.0f, w[i].opa));
         const int m = R + (int)lrintf(w[i].y), h = lv_font_get_line_height(t.font); const int x = R + (int)w[i].x - (w[i].mid ? 110 : 0); const lv_area_t at = { x, m - h / 2, x + 220, m - h / 2 + h }; t.align = w[i].mid ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_LEFT; lv_draw_label(l, &t, &at);
     }
 }

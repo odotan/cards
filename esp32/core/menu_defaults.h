@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 4859b57d077680d1eecdcfb573f4f6d1ca222668dca391a2b443984c0b2b33c4 */
+/* SHA-256 of shared/menu.js: 1dda3b8095e6dea9159d1d20d5c0047332fe6c279b2e8536e140a7bcfe23be1e */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -66,8 +66,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
-#define MENU_SHOW_DIM "Dims in"
-#define MENU_SHOW_UNIT "sec"
+#define MENU_SHOW_DIM "Dim screen"
+#define MENU_SHOW_UNIT "seconds"
 #define MENU_SHOW_NEVER "Never"
 #define MENU_SHOW_ON "Always on"
 #define MENU_SHOW_BESIDE "On"

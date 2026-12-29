@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 0b6634def4dbe9026f3aeb6723445ddfef69b3f09beabf205f0e0c5b789f1e82 */
+/* SHA-256 of shared/styles.js: aa992b2180a8b188deac397ead857d50c7f0e68ed0f875c3aedda5d41eb3106f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -636,9 +636,9 @@
 #define STY_ASK_KNOB 0.0806f
 #define STY_ASK_KNOB_HELD 0.1000f
 #define STY_ASK_ROW_Y -56.0000f
-#define STY_ASK_SAY_X -84.0000f
+#define STY_ASK_SAY_X -78.0000f
 #define STY_ASK_WHEEL_X 0.0000f
-#define STY_ASK_UNIT_X 60.0000f
+#define STY_ASK_UNIT_X 54.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
 #define STY_ASK_PAST_X -74.0000f
 #define STY_ASK_PAST_INK 0.4000f
@@ -647,6 +647,7 @@
 #define STY_ASK_FAR 72.0000f
 #define STY_ASK_TWICE_MS 400.0000f
 #define STY_ASK_ON_FONT (&lv_font_montserrat_20)
+#define STY_ASK_ROW_FONT (&lv_font_montserrat_12)
 #define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f

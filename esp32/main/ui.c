@@ -4747,17 +4747,22 @@ static void screen_pick_coins(lv_event_t *e) {
 /* ---------------- settings ---------------- */
 /* Settings > Screensaver, seconds after the last touch, each on its own: Start screensaver (dim_on, sleep_s), Dim screen (dim_s, one of DIMS),
    Screen off (off_on, off_s), and Show QR (qr_on, qr_s), before which none of them happens on a screen with a code. 0 is Off */
-static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_off_on, set_off_s, set_qr_on, set_qr_s; static bool set_kept;   /* set_kept: the step after the last number of Dims in: the light stays on */
+static int set_sleep_s = SET_DEF_SLEEP_S, set_dim_on, set_dim_s, set_off_on, set_off_s, set_qr_on, set_qr_s; static bool set_kept;   /* set_kept: the step after the last number of Dim screen: the light stays on */
 static int secs_near(int v) { return v <= 10 ? v : v < 23 ? (v + 2) / 5 * 5 : LV_MIN(600, (v + 5) / 10 * 10); }   /* the nearest step on the wheel */
 /* Times saved while each counted from the one before are carried over, once (shared/settings.js sleep_v): one still at its old default
    takes the new one, a changed one becomes the sum it stood for, and a row that was Off stays Off and adds nothing. Older ones than that take the defaults, as they would have.
    From 1.1.469 or before (5): a time still at its default of then takes the new one, and one he chose stays */
-static const float DIMS[] = SET_DIM_S_STEPS;                 /* after how many seconds it dims; one step past the last it stays on */
+static const float NAPS[] = SET_SLEEP_S_STEPS, DIMS[] = SET_DIM_S_STEPS, OFFS[] = SET_OFF_S_STEPS, CODES[] = SET_QR_S_STEPS;   /* the seconds of each row, one list from its own lowest on. DIMS: one step past the last the light stays on */
+#define SECS_ROW(l) { l, (int)(sizeof l / sizeof *l) }
 #define DIMS_N ((int)(sizeof DIMS / sizeof *DIMS))
+static const struct { const float *s; int n; } SECS[4] = { SECS_ROW(NAPS), SECS_ROW(DIMS), SECS_ROW(OFFS), SECS_ROW(CODES) };
+static int secs_of(int k, int i) { return i <= 0 ? 0 : (int)SECS[k].s[LV_MIN(i, SECS[k].n) - 1]; }   /* row k's step i: 0 is Off */
+static int secs_at(int k, int v) { int i = 0; if (v > 0) while (++i < SECS[k].n && SECS[k].s[i - 1] < v) { } return i; }   /* the step of v seconds, or the next longer one */
+static int off_after(void) { return set_off_s + (!set_kept && set_off_s == set_dim_s ? 10 : 0); }   /* when it goes off: where that is when it dims, it dims first */
 static int dims_at(void) { int i = 0; while (i < DIMS_N - 1 && DIMS[i] < set_dim_s) i++; return set_kept ? DIMS_N : i; }
 static void dims_carry(void) {                              /* a time that is none of them is the next longer one, and Off or one past the last is the step where it stays on */
     const int was = set_dim_s; if (was <= 0 || was > DIMS[DIMS_N - 1]) { set_kept = true; set_dim_s = (int)DIMS[DIMS_N - 1]; } else { const bool kept = set_kept; set_kept = false; set_dim_s = (int)DIMS[dims_at()]; set_kept = kept; }
-    if (set_dim_s > was && was > 0 && set_off_s > was && set_off_s <= set_dim_s) set_off_s = set_dim_s + 10;   /* it still goes off after it dims */
+    if (set_dim_s > was && was > 0 && set_off_s > was && set_off_s <= set_dim_s) set_off_s = set_dim_s + 1;   /* it still goes off after it dims */
 }
 static void saver_carry(void) {
     const int v = setting_int("sleep_v", 0); if (v >= SET_DEF_SLEEP_V) return;
@@ -4797,13 +4802,13 @@ static void settings_read(void) {
      flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_curve = LV_CLAMP(0, setting_int("shade_curve", SET_DEF_SHADE_CURVE), 2); set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_can("dome") ? LV_CLAMP(0, setting_int("dome", SET_DEF_DOME), 3) : 0; for (int i = 0; i < 3; i++) set_shade[i] = LV_CLAMP(0, setting_int(SHADE_KEY[i], set_shade[i]), SHADE_MOST); shade_on(); for (int i = 0; i < 3; i++) { static const char *const gone[3] = { "screen_edge", "coin_edge", "arc_edge" }; if (setting_int(gone[i], 0)) setting_erase(gone[i]); } set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_sleep_s = setting_int("sleep_s", SET_DEF_SLEEP_S); set_kept = setting_int("lit", SET_DEF_KEPT) != 0;   /* until 1.1.530 it was "kept", which could stay on unseen: that one is not read any more */
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_dim_s = setting_int("dim_s", SET_DEF_DIM_S);
-    set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S); dims_carry(); upd_carry();
+    set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = setting_int("off_s", SET_DEF_OFF_S); dims_carry(); set_sleep_s = secs_of(0, secs_at(0, set_sleep_s)); set_off_s = secs_of(2, secs_at(2, set_off_s)); upd_carry();
     if (setting_int("paln", 0) >= 2) {                     /* a palette chosen in Settings > Colours */
         pal_n = setting_int("paln", 7); if (pal_n > PAL_MAX) pal_n = PAL_MAX;
         for (int i = 0; i < pal_n; i++) { char k[8]; snprintf(k, sizeof k, "pl%d", 2 * i); pal_c[i][0] = (uint32_t)setting_int(k, 0xC8D3EA); snprintf(k, sizeof k, "pl%d", 2 * i + 1); pal_c[i][1] = (uint32_t)setting_int(k, 0x1C2840); }
         pal_coin();
     }
-    set_qr_on = setting_int("qr_on", SET_DEF_QR_ON); set_qr_s = setting_int("qr_s", SET_DEF_QR_S);
+    set_qr_on = setting_int("qr_on", SET_DEF_QR_ON); set_qr_s = secs_of(3, secs_at(3, setting_int("qr_s", SET_DEF_QR_S)));
 }
 static void screen_settings(lv_event_t *e);
 
@@ -4884,10 +4889,6 @@ static void screen_angle(lv_event_t *e) {
     add_back(s, angle_done);   /* the dome, in the dial's gap at the bottom */
     show(s);
 }
-/* The Screensaver's seconds: 1 apart up to 10, 5 up to 20, then 10 up to 600; slide a step to 0 to turn it off */
-#define SECS_N 71
-static int secs_of(int i) { return i <= 10 ? i : i <= 12 ? 5 * i - 40 : 10 * i - 100; }
-static int secs_at(int v) { return v <= 10 ? LV_MAX(0, v) : v < 23 ? (LV_MIN(20, v) + 42) / 5 : LV_MIN(SECS_N - 1, (v + 105) / 10); }
 static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_mic(0); esp_restart(); }
 static void stop_setup_timer(void);
 static void screen_mic_setup(void);
@@ -5465,8 +5466,8 @@ static lv_obj_t *unit_word(lv_obj_t *s, int x, int y, const char *t) {   /* the 
 static int *const sv_s[4] = { &set_sleep_s, &set_dim_s, &set_off_s, &set_qr_s }, *const sv_on[4] = { &set_dim_on, NULL, &set_off_on, &set_qr_on };   /* each row's seconds, and what 0 turns off */
 static void dims_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { if (i < DIMS_N) snprintf(b, n, "%d", (int)DIMS[i]); else strlcpy(b, ctx ? ctx : MENU_SHOW_BESIDE, n); }   /* ctx: what it is called there past the last number */
 static float dims_always(float at) { return LV_CLAMP(0.0f, at - (DIMS_N - 1), 1.0f); }
-static void sv_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d", secs_of(i)); }
-static void sv_turned(void *ctx, int i, bool done) { const int k = (int)(intptr_t)ctx; *sv_s[k] = secs_of(i); if (done) { if (sv_on[k]) *sv_on[k] = *sv_s[k] > 0; sv_save(k); } }
+static void sv_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%d", secs_of((int)(intptr_t)ctx, i)); }
+static void sv_turned(void *ctx, int i, bool done) { const int k = (int)(intptr_t)ctx; *sv_s[k] = secs_of(k, i); if (done) { if (sv_on[k]) *sv_on[k] = *sv_s[k] > 0; sv_save(k); } }
 /* One row of such a page: its words, its wheel and the unit after it. Screensaver and Interaction are made of these, and nothing else */
 static lv_obj_t *wheel_at(lv_obj_t *s, int y, const char *words, const char *unit, const carousel *c, int at) {
     lv_obj_t *const w = carousel_make(s, SV_X, y, c, at); if (unit) unit_word(s, SV_X, y, unit);
@@ -5484,9 +5485,9 @@ static void sv_dim(void *ctx, int i, bool done) { lights_dim(i, 0, done); }
 static void sv_unit_gone(lv_event_t *e) { if (lv_event_get_target(e) == sv_unit) sv_unit = NULL; }
 static void sv_row_dim(lv_obj_t *s, int i) {
     sv_unit = NULL; wheel_row(s, i, SV_WORDS[i], NULL, &(carousel){ .n = DIMS_N + 1, .item = dims_item, .turned = sv_dim, .rolls = sv_dim_rolls, .ctx = MENU_SHOW_NEVER, .ink = LIGHT }, dims_at());
-    sv_unit = unit_word(s, SV_X, LCD_R + STY_ROWS_FIRST_Y + STY_ROWS_STEP_Y * i, "seconds"); lv_obj_add_event_cb(sv_unit, sv_unit_gone, LV_EVENT_DELETE, NULL); sv_dim_rolls(NULL, dims_at());
+    sv_unit = unit_word(s, SV_X, LCD_R + STY_ROWS_FIRST_Y + STY_ROWS_STEP_Y * i, MENU_SHOW_UNIT); lv_obj_add_event_cb(sv_unit, sv_unit_gone, LV_EVENT_DELETE, NULL); sv_dim_rolls(NULL, dims_at());
 }
-static void sv_row(lv_obj_t *s, int i) { if (i == 1) { sv_row_dim(s, i); return; } wheel_row(s, i, SV_WORDS[i], "seconds", &(carousel){ .n = SECS_N, .loop = true, .seam = true, .item = sv_item, .turned = sv_turned, .ctx = (void *)(intptr_t)i, .ink = LIGHT }, secs_at(*sv_s[i])); }
+static void sv_row(lv_obj_t *s, int i) { if (i == 1) { sv_row_dim(s, i); return; } wheel_row(s, i, SV_WORDS[i], MENU_SHOW_UNIT, &(carousel){ .n = SECS[i].n + 1, .loop = true, .seam = true, .item = sv_item, .turned = sv_turned, .ctx = (void *)(intptr_t)i, .ink = LIGHT }, secs_at(i, *sv_s[i])); }
 static void screen_set_saver(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     menu_heading(s, menu_title("screensaver"), MENU_TITLE_Y);   /* Wanted: the title (the file has it) */
@@ -6939,10 +6940,10 @@ static bool show_on(void);
 static bool quick_rests(void) { const int p = guide_is()->phase; return !fs_t0 && !fm.on && !show_on() && !arr.timer && !mm_glide_ms && !mm_falling && !sleep_stage && !bar_o && !gd_to_come() && (p == GUIDE_OFF || p == GUIDE_IDLE); }
 
 /* What the lights part does, over his show and at the top of Home: ask.c has it, and this is what comes of it. off0: Screen off as it was when that was opened; it stays later than the dimming, and is that again when there is room for it */
-static void lights_dim(int i, int off0, bool done) {        /* step i of Dims in, and Settings > Screensaver > Dim screen, which is the same. off0: the seconds until it goes off, as they were before the finger came, which are never less */
-    set_kept = i >= DIMS_N; if (!set_kept) set_dim_s = (int)DIMS[i]; if (!set_kept && set_off_on && off0 > 0) set_off_s = set_dim_s >= off0 ? set_dim_s + 10 : off0; if (done) { setting_save_int("lit", set_kept); sv_save(1); }
+static void lights_dim(int i, int off0, bool done) {        /* step i of Dim screen, in the lights and on Settings > Screensaver. off0: the seconds until it goes off, as they were before the finger came, which are never less */
+    set_kept = i >= DIMS_N; if (!set_kept) set_dim_s = (int)DIMS[i]; if (!set_kept && set_off_on && off0 > 0) set_off_s = set_dim_s >= off0 ? secs_of(2, secs_at(2, set_dim_s + 1)) : off0; if (done) { setting_save_int("lit", set_kept); sv_save(1); }
 }
-static void lights_of(show_light *l) { l->dim_s = set_dim_s; l->off_s = set_off_on ? set_off_s : 0; }
+static void lights_of(show_light *l) { l->dim_s = set_dim_s; l->off_s = set_off_on ? off_after() : 0; }
 static float lights_bright(void) { return setting_brightness() / 100.0f; }   /* the one of Settings > Brightness */
 static void lights_slide(bool done) { const int v = bright_near((int)lrintf(ask_bright() * 100)); display_backlight(v); if (done) setting_save_brightness(v); }
 static int quick_off0;
@@ -7503,7 +7504,7 @@ static void show_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2)
     for (int i = 0; i < SAYS; i++) if (sw.tip[i].a && sw.tip[i].opa > .02f) film_word_rows(&sw.tip[i], px, stride, x1, y1, x2, y2);
     if (sw.wheel && ask_wheel() > .02f && !ask_slid()) carousel_rows(sw.wheel, lv_color_to_u16(sw.on_it), ask_wheel(), px, stride, x1, y1, x2, y2);
 }
-static void show_says(int i) { const char *const t = lights_say(i); heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; film_mask(&sw.tip[i], t, (int)strlen(t), i == SAY_ON ? STY_ASK_ON_FONT : &lv_font_montserrat_14); }
+static void show_says(int i) { const char *const t = lights_say(i); heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; film_mask(&sw.tip[i], t, (int)strlen(t), says_font(i)); }
 static void show_word(int i, ask_word w) { film_word *const t = &sw.tip[i]; t->x = LCD_R + w.x + (w.mid ? 0 : t->w / 2.0f); t->y = LCD_R + w.y; t->opa = w.opa; t->ink = lv_color_to_u16(sw.on_it); }
 static void show_picture(void) {                            /* over the screen: the page fades in, then he on it */
     float x, y, e; show_eye(&x, &y, &e); const float u = sw.u, E = mixf(sw.e, e, u), X = mixf(sw.x, x, u), Y = mixf(sw.y, y, u), k = E / e;
@@ -7581,7 +7582,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     quick_away(); guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.still = sw.waking; sw.out = 0;
     sw.own = him_on(s) && !him_light; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page(); sw.sheet = lv_color_hex(PAL(0, 0)); sw.on_it = lv_color_hex(PAL(0, 1)); if ((sw.foot = heap_caps_malloc(2 * FILM_W * FOOT, MALLOC_CAP_SPIRAM))) sheet_foot(sw.foot - (FILM_W - FOOT) * FILM_W, FILM_W - FOOT);
-    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? set_off_s : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(&sw.light, ASK_SHOW); sw.off0 = set_off_s; for (int i = 0; i < SAYS; i++) show_says(i); sw.part = -1; ask_always(dims_always(dims_at()));
+    light_init(&sw.light, set_dim_on ? set_sleep_s : 0, set_dim_s, set_off_on ? off_after() : 0); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; ask_open(&sw.light, ASK_SHOW); sw.off0 = set_off_s; for (int i = 0; i < SAYS; i++) show_says(i); sw.part = -1; ask_always(dims_always(dims_at()));
     show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
     show_open((show_parts){ { true, true, true, true }, true, HIM_TIE | HIM_HAT | HIM_HAIR | (face_set[F_SHOW_PHONES] ? HIM_PHONES : 0) | (face_set[F_SHOW_BUDS] ? HIM_BUDS : 0) }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;
@@ -7620,7 +7621,7 @@ static void sleep_check(void) {
 #endif
     if (sw.on) { eyes_asleep = false; if (sleep_stage < 2) dark_t = lv_tick_get(); return; }
     const uint32_t idle = lv_display_get_inactive_time(NULL); const bool nap = sleep_due(set_dim_on, set_sleep_s, idle);
-    const int target = set_kept ? 0 : sleep_due(set_off_on, set_off_s, idle) ? 2 : sleep_due(true, set_dim_s, idle) ? 1 : 0;
+    const int target = set_kept ? 0 : sleep_due(set_off_on, off_after(), idle) ? 2 : sleep_due(true, set_dim_s, idle) ? 1 : 0;
     if (wake_due && idle < 100 && lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED) wake_due = false;   /* a finger is there before he has woken up: his eyes are open at once */
     if (wake_due && on_home()) { if (mm_timer || !show_can(false)) return; wake_due = false; show_start(SHOW_WAKE, true); if (sw.on) return; }   /* once the opening's balls have come to rest as Home's circles */
     if (sleep_stage >= 2 && target < 2 && on_home() && set_dim_on && set_sleep_s > 0) { show_start(SHOW_WAKE, lv_tick_elaps(dark_t) >= 60000); if (sw.on) return; }
