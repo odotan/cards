@@ -189,29 +189,29 @@ window.CIRCLE_WALLET = function (api) {
      payment, the puck hears it, signs it and shows it as a QR code, and this device checks it and sends it. One screen, a step at a time. */
   const puck = { step: 'lock', key: null, status: '', bar: null, signed: null, pl: null,
     open() { Object.assign(puck, { step: 'lock', key: null, status: '', signed: null }); },
-    says: () => puck.status || form.note || tr(({ lock: TEXT.wallet.jonemo_open_sign_transaction,
-      play: TEXT.wallet.got_lock_hold_jonemo_near_play, signed: TEXT.wallet.check_transaction_jonemo_hold, send: TEXT.wallet.jonemo_signed_same_transaction })[puck.step]),
+    says: () => puck.status || form.note || tr(({ lock: TEXT.wallet.puck_open_sign_transaction,
+      play: TEXT.wallet.got_lock_hold_puck_near_play, signed: TEXT.wallet.check_transaction_puck_hold, send: TEXT.wallet.puck_signed_same_transaction })[puck.step]),
     to(step) { puck.step = step; puck.status = ''; puck.bar = null; },
     player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, TEXT.wallet.play_without_it, TEXT.common.play_it_again]) api.note(l, q === 'playing' ? TEXT.common.stop : TEXT.wallet.n_5_times); if (q === 'played') puck.to('signed'); } })) };
-  const PLAY = TEXT.common.play_to_jonemo;
+  const PLAY = TEXT.common.play_to_puck;
   /* v1.1.440: the open wallet to the puck's Seed by sound, with the same player as a payment. The puck shows a lock, and only
      what is sealed with it is ever played, so nobody else can read it from the sound. What goes is the wallet that shows: with a hidden one its words in their order, and a passphrase goes along. */
   const seedOut = { step: 'lock', key: null, status: '', bar: null, pl: null,
     open() { if (this.pl) this.pl.stop(); Object.assign(this, { step: 'lock', key: null, status: '', bar: null }); },
     text() {
       const p = (UI().passphrase() || '').normalize('NFKD'), b = new TextEncoder().encode(A().words().trim().split(/\s+/).join(' ') + (p ? '\n' + p : ''));
-      if (b.length > 399) throw new Error(TEXT.wallet.passphrase_too_long_jonemo); return 'CARDS:SEED1:BIP39:' + HIU.base32nopad.encode(b);
+      if (b.length > 399) throw new Error(TEXT.wallet.passphrase_too_long_puck); return 'CARDS:SEED1:BIP39:' + HIU.base32nopad.encode(b);
     },
-    lock(t) { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error(TEXT.wallet.qr_isnt_jonemos_lock); this.key = q; this.to('play'); },
+    lock(t) { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error(TEXT.wallet.qr_isnt_pucks_lock); this.key = q; this.to('play'); },
     to(step) { this.step = step; this.status = ''; this.bar = null; },
     player() { return this.pl || (this.pl = api.player({ text: () => this.text(), key: () => this.key, tell: (t, bar) => { this.status = t; this.bar = bar; }, here: () => api.screen() === 'puckseed',
       state: q => { for (const l of [PLAY, TEXT.common.play_it_again]) api.note(l, q === 'playing' ? TEXT.common.stop : TEXT.wallet.n_5_times); if (q === 'played') this.to('check'); } })); },
     play() { if (this.key) this.player().play(); },   // never without the lock
     mark: () => { const m = window.APP_STATE && window.APP_STATE().master; return m ? (m.fingerprint >>> 0).toString(16).toUpperCase().padStart(8, '0') : ''; },
     what: () => tr(api.hid().which() || TEXT.wallet.this_wallet) + ': ' + LANG(UI().passphrase() ? TEXT.wallet.n_words_passphrase : TEXT.common.n_words, { n: A().words().trim().split(/\s+/).length }),
-    says() { return this.status || tr(({ lock: TEXT.wallet.jonemo_tap_i_have_wallet_then,
-      play: TEXT.wallet.got_lock_hold_jonemo_near, check: TEXT.wallet.jonemo_now_shows_eight_letters })[this.step]); },
+    says() { return this.status || tr(({ lock: TEXT.wallet.puck_tap_i_have_wallet_then,
+      play: TEXT.wallet.got_lock_hold_puck_near, check: TEXT.wallet.puck_now_shows_eight_letters })[this.step]); },
   };
   function paintSeedOut(x, cx, cy, R) {
     let y = lines(x, seedOut.what(), cx, Math.max(cy - .6 * R, api.headEnd() + ST.texts.say_px * .7 * k()), Math.min(2 * cx - 48, R * 1.3), ST.texts.say_px, api.soft(), '500'); const now = seedOut.pl && seedOut.pl.on() && seedOut.bar;
@@ -322,15 +322,15 @@ window.CIRCLE_WALLET = function (api) {
     sendcheck: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.check_before_send), mood: 'care', paint: paintCheck, balls: [{ label: TEXT.wallet.send_it, r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = label => api.act(label, 'play', ST.sign_at.play, () => puck.player().play()), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = why(e); } }) }),
         asQr = { label: TEXT.wallet.as_qr_code, note: TEXT.wallet.for_a_phone, r: 53, c: 5, go: 'payqr', pre: () => { form.parts = null; } },
-        lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error(TEXT.wallet.qr_isnt_jonemos_lock); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
-      return { zoom: 1.7, title: LANG(st === 'send' ? TEXT.wallet.ready_to_send : TEXT.wallet.sign_jonemo), paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
+        lock = t => { const q = window.PUCK_SOUND.readKey(t); if (!q) throw new Error(TEXT.wallet.qr_isnt_pucks_lock); puck.key = q; puck.to('play'); }, back = t => { puck.signed = UI().pay.signed(info(), form.made, t); puck.to('send'); };
+      return { zoom: 1.7, title: LANG(st === 'send' ? TEXT.wallet.ready_to_send : TEXT.wallet.sign_puck), paint: paintPuck, live: () => puck.step, leave: () => { if (puck.pl) puck.pl.stop(); },
         balls: st === 'lock' ? [scan(TEXT.wallet.scan_its_lock, 58, 0, lock), play(TEXT.wallet.play_without_it), asQr] : st === 'play' ? [play(PLAY), asQr]
           : st === 'signed' ? [scan(TEXT.wallet.scan_signed_transaction, 60, 1, back), play(TEXT.common.play_it_again), asQr] : [{ label: TEXT.wallet.send_it, r: 60, c: 0, act: sendSigned }] }; },
     puckseed: () => { const st = seedOut.step, play = label => api.act(label, 'play', ST.sign_at.play, () => seedOut.play());
-      return { zoom: 1.6, title: LANG(TEXT.wallet.play_my_jonemo), paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
+      return { zoom: 1.6, title: LANG(TEXT.wallet.play_my_puck), paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
         balls: st === 'lock' ? [{ label: TEXT.wallet.scan_its_lock, r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = why(e); } }) }] : st === 'play' ? [play(PLAY)] : [play(TEXT.common.play_it_again)] }; },
     payqr: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.scan_sign), code: true, fills: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to('signed'); }, balls: [] }),
-    sent: () => ({ zoom: 1.2, title: LANG(TEXT.wallet.sent), mood: 'good', sub: LANG(TEXT.wallet.payment_way_takes_few_minutes) + (kind() === 'watch' ? ' ' + LANG(TEXT.wallet.if_chose_use_once_jonemo_wipe) : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
+    sent: () => ({ zoom: 1.2, title: LANG(TEXT.wallet.sent), mood: 'good', sub: LANG(TEXT.wallet.payment_way_takes_few_minutes) + (kind() === 'watch' ? ' ' + LANG(TEXT.wallet.if_chose_use_once_puck_wipe) : ''), lines: [short(form.done ? form.done.txid : '', 10)], backOver: 2, backAct: () => { api.dropUnder(2); api.back(); }, balls: [
       api.act(TEXT.wallet.see_it_online, 'web', ST.sign_at.low, () => { if (form.done) window.open(form.done.link, '_blank', 'noopener'); })] }),
   };
   async function copy() { await UI().copyText(addr(now)); say(LANG(TEXT.common.copied)); api.tick(TEXT.common.copy, ICON('check')); }

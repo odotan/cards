@@ -103,7 +103,7 @@ window.SHARED_MENU = {
  "codes": {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
   "wifi": "Scan with your phone's camera\nand join. Then its page opens", "wifi_big": "Scan with your phone's camera\nto join Jonemo", "page": "Pick your Wi-Fi on the phone", "page_low": "No page there? Scan with the camera", "page_big": "Now scan this with the camera", "page_big_low": "or type 192.168.4.1", "again": "Scan with the camera to try again", "wifi_again": "Try again there, or scan with the camera",
-  "in_app": "That is Jonemo's Wi-Fi. Scan it with your phone's camera.",
+  "in_app": "That is the puck's Wi-Fi. Scan it with your phone's camera.",
   "watch": "In Jonemo:\nScan watch key", "watch_low": "Under I have a wallet",
   "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
   "listen": "Scan its lock, then play", "sound_test": "Scan its key, then play"
@@ -114,7 +114,7 @@ window.SHARED_MENU = {
  },
  "wipe": {
   "about": "Forget on restart, with more than one seed kept",
-  "forget_more": "This deletes every seed kept on Jonemo. They work until Jonemo restarts or is unplugged. After that, your paper is the only copy.",
+  "forget_more": "This deletes every seed kept on the puck. They work until it restarts or is unplugged. After that, your paper is the only copy.",
   "rec": " ({n} of them)", "rec_one": " (1)"
  },
  "middle": {
@@ -310,10 +310,10 @@ window.SHARED_MENU = {
    "hidtype": "The story",
    "hidopen": "The order",
    "sendcheck": "Check it",
-   "puckpay": "Sign on Jonemo",
-   "puckseed": "Play to my Jonemo",
+   "puckpay": "Sign on the puck",
+   "puckseed": "Play to my puck",
    "replace": "Start another",
-   "on_puck": "On Jonemo",
+   "on_puck": "On the puck",
    "on_phone": "On my phone",
    "letters": "Letters",
    "ready": "Sign a transaction",
@@ -486,7 +486,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "play",
-     "label": "Play to my Jonemo",
+     "label": "Play to my puck",
      "look": [
       "Glacier",
       true
@@ -530,7 +530,7 @@ window.SHARED_MENU = {
    "title": "Create a wallet",
    "about": "Jonemo: where the seed is made. On the web it is made right there, so Create a wallet is the screen after this one",
    "items": [
-    { "id": "on_puck", "label": "On Jonemo", "look": ["Deep Blue", false], "on": ["puck"] },
+    { "id": "on_puck", "label": "On the puck", "look": ["Deep Blue", false], "on": ["puck"] },
     { "id": "on_phone", "label": "On my phone", "look": ["Burgundy", true], "on": ["puck"] }
    ]
   },
@@ -714,7 +714,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "wipe",
-     "label": "Wipe Jonemo",
+     "label": "Wipe the puck",
      "look": [
       "Burgundy",
       false
@@ -794,19 +794,19 @@ window.SHARED_MENU = {
    "waits": [[0, "Immediately"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"]],
    "words": {
     "on": "On", "off": "Off", "wait": "after the screensaver starts", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
-    "why": "It keeps out whoever picks Jonemo up. Someone with a computer can still get in.", "set": "Set a PIN",
+    "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
     "yours": "Your PIN", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "At least {n} digits", "more": "More digits, more secure", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
-    "done": "Your PIN is on", "done_says": "If you forget it, Jonemo can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, Jonemo can only be reset, and only your written words bring the wallet back.",
+    "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
     "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the wallet kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
     "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
-    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet is gone from Jonemo. Only your written words bring it back.",
-    "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset Jonemo in Settings, General.",
-    "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies in Jonemo unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
+    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet is gone from the puck. Only your written words bring it back.",
+    "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the puck in Settings, General.",
+    "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies on the puck unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
     "forget_too": "This turns the PIN off too."
    }
   },
@@ -831,10 +831,10 @@ window.SHARED_MENU = {
    "rows": [
     { "id": "memory", "label": "Erase device memory", "ask": "Erase device memory?", "says": "This deletes your seed and all your settings. Without your phrase written down, your coins are lost.", "more": "This deletes every seed and all your settings. Without your phrases written down, your coins are lost.", "bare": "All your settings go back to how they came. There is no seed on it.", "on": ["puck"] },
     { "id": "card", "label": "Erase SD card", "none": "No SD card in", "ask": "Erase SD card?", "says": "Everything on it is deleted: your recordings{rec}, and the backup with your seed, if there is one.", "on": ["puck"] },
-    { "id": "app", "label": "Erase Jonemo", "ask": "Erase Jonemo?", "says": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
+    { "id": "app", "label": "Erase the puck", "ask": "Erase the puck?", "says": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase both?", "says": "Your seed, settings and all of the SD card are deleted. Without your phrase written down, your coins are lost.", "more": "Every seed, your settings and all of the SD card are deleted. Without your phrases written down, your coins are lost.", "bare": "Your settings go back to how they came, and all of the SD card is deleted. No seed is on Jonemo, but one may be on the card." },
-   "seed": { "ask": "Delete {name}?", "says": "Its seed is deleted from Jonemo. Without your phrase written down, its coins are lost." },
+   "both": { "ask": "Erase both?", "says": "Your seed, settings and all of the SD card are deleted. Without your phrase written down, your coins are lost.", "more": "Every seed, your settings and all of the SD card are deleted. Without your phrases written down, your coins are lost.", "bare": "Your settings go back to how they came, and all of the SD card is deleted. No seed is on the puck, but one may be on the card." },
+   "seed": { "ask": "Delete {name}?", "says": "Its seed is deleted from the puck. Without your phrase written down, its coins are lost." },
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card goes too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {

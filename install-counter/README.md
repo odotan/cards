@@ -1,6 +1,6 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small one together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and the last ten installs, each with its version, big or small, cable or Wi-Fi, and its time in UTC. An open page keeps itself new.
+Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and the last ten installs, each with its version, big or small, cable or Wi-Fi, and its time in UTC. An open page keeps itself new.
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
@@ -51,7 +51,7 @@ Made against the files of 1.1.475. Nothing of yours was changed or pushed.
 
 For the change log:
 
-- jonemo.com/install counts each install that worked: only the version, and the big or the small Jonemo. Nothing about who installed it. The page says so. If the counter can't be reached, the install goes on as before.
+- jonemo.com/install counts each install that worked: only the version, and the big or the small puck. Nothing about who installed it. The page says so. If the counter can't be reached, the install goes on as before.
 
 What the patches do: flow.js calls `installed(board, version)` once, after three things: the board's own check of what was written agreed, it restarted, and its software said "firmware v" and the new version over the cable (the first words of main/main.c, so keep those two words there) without falling over in the next 1.5 seconds. If it doesn't say so within 8 seconds, the install is done but not counted, and "What happened" says why. index.html then sends `{ version, board }` once, without cookies or the page's address, and doesn't wait for an answer. It does so only on jonemo.com. The page's security line gets this one address. "What happened" gets a line: Counted, or Not counted and why.
 
@@ -76,7 +76,7 @@ See `port/device.md`.
 - Anyone who opens count.jonemo.com sees the count and the last ten. Search engines are asked to leave it out.
 - The list says what was installed, not on which Jonemo. While only one is in use, its newest line for that board is the version on it, apart from the cases below.
 - Installs from before counter version 8 are in the count but not in the list: their time was never kept.
-- **Not counted:** a file loaded by hand (Update software > From a file) or flashed by another tool, an update on a Jonemo where looking for new versions is set to Never, one whose restart came before the counter answered, and one on a Jonemo that stays off the Wi-Fi afterwards when the counter refused it, as in the first minutes after a release.
+- **Not counted:** a file loaded by hand (Update software > From a file) or flashed by another tool, an update on a puck where looking for new versions is set to Never, one whose restart came before the counter answered, and one on a puck that stays off the Wi-Fi afterwards when the counter refused it, as in the first minutes after a release.
 - **Counted, though it may not run:** an update over Wi-Fi that is on and checked, but doesn't start. Jonemo then goes back to the version before by itself, and that isn't told. An update is never counted twice from the same Jonemo, unless its settings were cleared in between.
 
 ## Checked here

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-/* jspage.cpp: one of the web app's own pages (js/circle-avatar.js) running on a Jonemo, from the C++ that tools/js2cpp.mjs makes of its script. The script and its drawing have a task each, on a core each, so
+/* jspage.cpp: one of the web app's own pages (js/circle-avatar.js) running on a puck, from the C++ that tools/js2cpp.mjs makes of its script. The script and its drawing have a task each, on a core each, so
    the interface never waits for them: it takes the newest finished picture, and tells where the finger is. One page at a time. */
 #ifdef __cplusplus
 extern "C" {

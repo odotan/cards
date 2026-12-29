@@ -1,5 +1,5 @@
 /*
- * plain.c - the two things that every page of the small Jonemo is made of, drawn straight: a round or square patch of one colour or of a fade from its top to its
+ * plain.c - the two things that every page of the small puck is made of, drawn straight: a round or square patch of one colour or of a fade from its top to its
  * foot, and the page's own fade. LVGL's ways to draw them do much more than is asked here, row after row, and read their code from the flash as they go.
  * The dots are the same ones: anything else, half see-through or masked, goes on to LVGL as before. Linked in LVGL's place (CMakeLists.txt, --wrap).
  */

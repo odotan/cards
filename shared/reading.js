@@ -20,7 +20,7 @@ window.SHARED_READING = {
    "h": "Keep both on paper",
    "p": "Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If this page ever goes offline, the words still work in any BIP39 wallet. Keep an offline copy of the page too.",
    "puck": {
-    "p": "Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If Jonemo is ever lost or broken, the words still work in any BIP39 wallet."
+    "p": "Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If the puck is ever lost or broken, the words still work in any BIP39 wallet."
    }
   },
   {
@@ -47,14 +47,14 @@ window.SHARED_READING = {
    "h": "You trust every update too",
    "p": "That trust has to cover every future version too. An update can change what the device does with your keys, as when a hardware wallet maker shipped an update that could take the keys back out of its devices, after saying that couldn’t be done.",
    "puck": {
-    "p": "That trust has to cover every future version too: an update can change what a device does with your keys. Jonemo’s own software is signed, and over Wi-Fi it takes only software with that signature."
+    "p": "That trust has to cover every future version too: an update can change what a device does with your keys. Jonemo’s own software is signed, and over Wi-Fi the puck takes only software with that signature."
    }
   },
   {
    "h": "Any old phone is a cold wallet",
    "p": "Here, any old phone or laptop can be the cold wallet. Reset it, connect it to the internet once, open this page, then turn the internet off. From then on it holds your phrase and signs payments without ever going online again.",
    "puck": {
-    "h": "Jonemo is the cold wallet",
+    "h": "The puck is the cold wallet",
     "p": "It makes your phrase, works out your keys and shows your addresses by itself, with no phone or computer. If you join it to your Wi-Fi, that is for new software and for what is on your addresses. The sites it asks see those addresses, never your phrase or your keys. With no Wi-Fi it leaves the amounts out."
    }
   },
@@ -63,7 +63,7 @@ window.SHARED_READING = {
    "p": "Payments travel between the two devices as QR codes: the online device makes the payment, the offline one checks and signs it, and the online one sends it. The keys never touch a device that is online.",
    "puck": {
     "h": "Payments cross as sound and QR codes",
-    "p": "Your phone makes the payment and plays it to Jonemo as sound. Jonemo shows what it pays and to whom, signs it when you say so, and shows it as a QR code for the phone to send. The keys never leave Jonemo.",
+    "p": "Your phone makes the payment and plays it to the puck as sound. The puck shows what it pays and to whom, signs it when you say so, and shows it as a QR code for the phone to send. The keys never leave the puck.",
     "needs": "mic"
    }
   },
@@ -71,14 +71,14 @@ window.SHARED_READING = {
    "h": "Paper is the backup",
    "p": "Done with a payment? Reset the offline device again. Your phrase, written by hand or printed on paper, is the backup, so the device holds no keys at all until the next time you type it in.",
    "puck": {
-    "p": "Your phrase, written by hand or printed on paper, is the backup. You can delete the seed from Jonemo whenever you like, or let it forget the seed at every restart, and type it in again the next time you need it."
+    "p": "Your phrase, written by hand or printed on paper, is the backup. You can delete the seed from the puck whenever you like, or let it forget the seed at every restart, and type it in again the next time you need it."
    }
   },
   {
    "h": "Open source, checked by anyone",
    "p": "Everything is worked out on this page. The code is open source, and every library is pinned to its exact published version, so anyone can check it.",
    "puck": {
-    "p": "Everything is worked out on Jonemo. The code is open source, and every library is pinned to its exact published version, so anyone can check it."
+    "p": "Everything is worked out on the puck. The code is open source, and every library is pinned to its exact published version, so anyone can check it."
    }
   }
  ]

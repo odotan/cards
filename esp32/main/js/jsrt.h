@@ -1,4 +1,4 @@
-/* jsrt.h: what the web app's own code needs to run on a Jonemo. tools/js2cpp.mjs turns a script of js/ into C++ at build time; the C++ it writes uses only what stands here.
+/* jsrt.h: what the web app's own code needs to run on a puck. tools/js2cpp.mjs turns a script of js/ into C++ at build time; the C++ it writes uses only what stands here.
    So a page made for the web app is on the device too, from the same lines, and nobody writes it a second time.
 
    A value is a number, a word, true or false, nothing, or a thing (a list, an object, a function). New things go into a small place that is emptied after every picture (js_frame): what is still in use then

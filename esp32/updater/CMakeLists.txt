@@ -1,4 +1,4 @@
-# The updater of the small Jonemo: a second, smaller program beside the main one, the only one of the two with Wi-Fi in it. It is built from the same files (main/, core/, components/);
+# The updater of the small puck: a second, smaller program beside the main one, the only one of the two with Wi-Fi in it. It is built from the same files (main/, core/, components/);
 # what differs is asked with UPDATER. README.md says how the two work together.
 cmake_minimum_required(VERSION 3.16)
 set(EXTRA_COMPONENT_DIRS ../core ../components)

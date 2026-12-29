@@ -1,15 +1,15 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.544", { "Jonemo runs on the puck" } },
     { "1.1.543", { "Bigger letters on every page", "Update now skips the countdown", "What is new stands as a list" } },
     { "1.1.542", { "Updates ask for your Wi-Fi first", "Likelier keys are easier to hit", "Each update says what is new" } },
-    { "1.1.541", { "A keyboard for all you type", "Wi-Fi without a phone", "Type a passphrase on Jonemo" } },
+    { "1.1.541", { "A keyboard for all you type", "Wi-Fi without a phone", "Type a passphrase on the puck" } },
     { "1.1.540", { "Spin a seed: the right numbers" } },
-    { "1.1.539", { "Two swipes always wake Jonemo", "Reset counts down 20 seconds", "The clock has a year" } },
+    { "1.1.539", { "Two swipes always wake the puck", "Reset counts down 20 seconds", "The clock has a year" } },
     { "1.1.538", { "A PIN has six digits or more", "The SD card is seen right away" } },
     { "1.1.537", { "A PIN code, under Security" } },
     { "1.1.536", { "Settings in five circles", "Reset asks what to erase", "Show face, on or off" } },
     { "1.1.535", { "One page for every update", "Circles grow into their page" } },
-    { "1.1.534", { "Jonemo stays lit after an update" } },
-    { "1.1.533", { "Rounder screensaver times" } },
+    { "1.1.534", { "Stays lit after an update" } },
 };

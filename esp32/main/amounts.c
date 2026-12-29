@@ -27,7 +27,7 @@ static const site SITES[] = AMOUNTS_SITES;
 static const site *site_of(int coin) { for (size_t i = 0; i < sizeof SITES / sizeof SITES[0]; i++) if (SITES[i].coin == coin) return &SITES[i]; return NULL; }
 bool amounts_can(int coin) { return site_of(coin) != NULL; }
 
-/* The last ones, each with the time it was asked and answered. The small Jonemo's two programs hand it to each other over a restart, so it has to stand at the same place in both, which the build looks after */
+/* The last ones, each with the time it was asked and answered. The small puck's two programs hand it to each other over a restart, so it has to stand at the same place in both, which the build looks after */
 #define ITEMS 12
 #define MARK 0x4A4F4E31u
 typedef struct { uint32_t used, asked, seen; uint8_t coin, want, bad, spare; char address[68], text[24]; } item;

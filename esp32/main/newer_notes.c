@@ -3,7 +3,7 @@
 #include "version.h"
 #include "boardver.h"
 #include "esp_ota_ops.h"
-/* What is noted of a new version from one start to the next. The notes are in the settings, so both programs of the small Jonemo go by the same ones (newer.h) */
+/* What is noted of a new version from one start to the next. The notes are in the settings, so both programs of the small puck go by the same ones (newer.h) */
 /* Taken twice and still not the one that runs: it doesn't start on this puck, so it isn't taken by itself again. The next version is */
 bool newer_left(const char *v) { return setting_int("upd_tried", 0) == (int)release_number(v) && setting_int("upd_times", 0) >= 2; }
 /* It runs well, so it stays. That is written down once, and then known at once at every later start: Jonemo has no battery, and the power may go in the first seconds of any of them */

@@ -1,4 +1,4 @@
-# His yawn: arms out to the sides, for 1.1.471, web app and both Jonemos
+# His yawn: arms out to the sides, for 1.1.471, web app and both pucks
 
 His words: 
 

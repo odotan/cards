@@ -49,7 +49,7 @@ static const char PAGE[] =
 "text-align:center;background:#C8D3EA;color:#1C2840;margin-top:12px;cursor:pointer}"
 "button:disabled{opacity:.5}input{display:none}progress{width:100%;height:14px;margin-top:12px}"
 "</style></head><body><main>"
-"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Software update</h1><p>This Jonemo runs <b id=cur>v?</b>.</p>"
+"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Software update</h1><p>This puck runs <b id=cur>v?</b>.</p>"
 "<p>Choose the new <b>jonemo-" RELEASE_BOARD "-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"
@@ -61,12 +61,12 @@ static const char PAGE[] =
 "function app(u,o){return u[o+32]==0x32&&u[o+33]==0x54&&u[o+34]==0xCD&&u[o+35]==0xAB}"
 "f.onchange=async function(){out.textContent='';var a=new Uint8Array(await f.files[0].arrayBuffer()),o=-1;"
 "[0,0x10000,0x190000].forEach(x=>{if(o<0&&a.length>x+0x40&&app(a,x)&&str(a,x+80)=='puck')o=x});"
-"if(o<0){info.textContent='That is not a file for Jonemo.';go.disabled=true;return}"
+"if(o<0){info.textContent='That is not a file for this puck.';go.disabled=true;return}"
 "buf=a.subarray(o);info.textContent='This file is '+str(a,o+48)+' ('+Math.round(buf.length/1024)+' KB).';go.disabled=false};"
 "go.onclick=function(){go.disabled=true;pr.hidden=false;out.textContent='Sending...';var x=new XMLHttpRequest();"
 "x.open('POST','/update');x.upload.onprogress=e=>{pr.value=e.loaded/e.total};"
-"x.onload=()=>{out.textContent=x.status==200?'Done. Jonemo is restarting with the new version.':'Not updated: '+x.responseText;"
-"if(x.status!=200)go.disabled=false};x.onerror=()=>{out.textContent='The connection to Jonemo dropped. Try again.';go.disabled=false};"
+"x.onload=()=>{out.textContent=x.status==200?'Done. The puck is restarting with the new version.':'Not updated: '+x.responseText;"
+"if(x.status!=200)go.disabled=false};x.onerror=()=>{out.textContent='The connection to the puck dropped. Try again.';go.disabled=false};"
 "x.send(buf)};"
 "</script></body></html>";
 
@@ -85,7 +85,7 @@ static esp_err_t home_get(httpd_req_t *r) {
     const esp_partition_t *run = esp_ota_get_running_partition();
     int64_t up = esp_timer_get_time() / 1000000;
     int n = snprintf(b, sizeof b,
-        "<div class=card><h1>Jonemo %s</h1><p>This network is on only while its screen is open on Jonemo.</p>"
+        "<div class=card><h1>Jonemo %s</h1><p>This network is on only while its screen is open on the puck.</p>"
         "<table><tr><td>Running from</td><td>%s</td></tr>"
         "<tr><td>Screen setting</td><td>%d</td></tr><tr><td>Microphone</td><td>%s</td></tr>"
         "<tr><td>SD card</td><td>%s</td></tr><tr><td>Free memory</td><td>%u KB + %u KB PSRAM</td></tr>"
@@ -141,14 +141,14 @@ static esp_err_t update_post(httpd_req_t *r) {
     static EXT_RAM_BSS_ATTR char buf[4096];
     esp_ota_handle_t h = 0;
     const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
-    if (!slot) return fail(r, 0, W_WIFI_JONEMO_HAS_NO_SECOND_PLACE);
+    if (!slot) return fail(r, 0, W_WIFI_PUCK_HAS_NO_SECOND_PLACE);
     if (r->content_len < 0x1000 || r->content_len > slot->size) return fail(r, 0, W_WIFI_FILE_WRONG_SIZE);
     st.total = r->content_len; st.got = 0; st.state = UPD_RECEIVING; st.new_version[0] = 0;
     int left = r->content_len, waits = 0;
     bool first = true;
     cancelling = false;
     while (left > 0) {
-        if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_JONEMO KEPT);
+        if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_PUCK KEPT);
         int n = httpd_req_recv(r, buf, left < (int)sizeof buf ? left : (int)sizeof buf);
         if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, W_WIFI_UPLOAD_STOPPED_PART_WAY KEPT); continue; }
         waits = 0;
@@ -157,7 +157,7 @@ static esp_err_t update_post(httpd_req_t *r) {
             /* image header (24) + first segment header (8), then the app description */
             const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + 32);
             if (n < 32 + (int)sizeof(esp_app_desc_t) || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", 32) || ((const esp_image_header_t *)buf)->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID)   /* ours, and for this chip: the other board's file would never start */
-                return fail(r, 0, W_WIFI_NOT_FILE_JONEMO);
+                return fail(r, 0, W_WIFI_NOT_FILE_PUCK);
             snprintf(st.new_version, sizeof st.new_version, "%.32s", d->version);
             if (version_number(st.new_version) < version_number(newer_have())) {   /* the wrong file, most likely */
                 char why[96];
@@ -173,12 +173,12 @@ static esp_err_t update_post(httpd_req_t *r) {
         if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, W_WIFI_COULD_NOT_WRITE_NEW_VERSION);
         left -= n; st.got += n;
     }
-    if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_JONEMO KEPT);
+    if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_PUCK KEPT);
     if (esp_ota_end(h) != ESP_OK) return fail(r, 0, W_WIFI_FILE_FAILED_CHECK KEPT);
 #if UPDATER
     newer_dirt(false);
 #endif
-    if (cancelling) return fail(r, 0, W_WIFI_CANCELLED_ON_JONEMO KEPT);
+    if (cancelling) return fail(r, 0, W_WIFI_CANCELLED_ON_PUCK KEPT);
     if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_SWITCH_NEW_VERSION);
     httpd_resp_sendstr(r, "ok");
     st.state = UPD_DONE;                                  /* the screen shows it and restarts the puck */
@@ -196,16 +196,16 @@ static const char NET_PAGE[] =
 "button.go{text-align:center}button.q{background:none;color:#1C2840;text-align:center;font-weight:400}button:disabled{opacity:.5}"
 "input{display:block;width:100%;border:2px solid #1C2840;border-radius:26px;padding:13px 20px;margin-top:10px;font:inherit;background:#C8D3EA;color:#1C2840}[hidden]{display:none}"
 "</style></head><body><main><div id=a><h1>Your Wi-Fi</h1><p id=t>Looking round&hellip;</p><div id=l></div><button class=q id=o>Another network</button><button class=q id=n>Look again</button></div>"
-"<form id=b hidden><h1 id=h></h1><p id=w>Its password, once. It stays on Jonemo.</p><input id=m placeholder='Name of the network' autocapitalize=off autocorrect=off maxlength=32 hidden>"
+"<form id=b hidden><h1 id=h></h1><p id=w>Its password, once. It stays on the puck.</p><input id=m placeholder='Name of the network' autocapitalize=off autocorrect=off maxlength=32 hidden>"
 "<input id=p type=password placeholder=Password autocapitalize=off autocorrect=off autocomplete=off maxlength=63><button class=go id=g>Join</button><button class=q type=button id=s>Show the password</button><button class=q type=button id=k>Another network</button></form>"
-"<div id=c hidden><h1>One moment</h1><p>Jonemo joins your Wi-Fi now, and shows when it's done. If something isn't right, you can type it again here.</p></div></main><script>"
+"<div id=c hidden><h1>One moment</h1><p>The puck joins your Wi-Fi now, and shows when it's done. If something isn't right, you can type it again here.</p></div></main><script>"
 "var hex=s=>Array.from(new TextEncoder().encode(s),x=>x.toString(16).padStart(2,'0')).join(''),un=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)))),name='',own=false;"
 "function see(x){a.hidden=x!=a;b.hidden=x!=b;c.hidden=x!=c}"
-"function pick(q,open){own=q==null;name=q||'';h.textContent=own?'Another network':q;m.hidden=!own;p.hidden=s.hidden=!!open;w.hidden=!!open;w.textContent='Its password, once. It stays on Jonemo.';see(b);(own?m:p).focus()}"
+"function pick(q,open){own=q==null;name=q||'';h.textContent=own?'Another network':q;m.hidden=!own;p.hidden=s.hidden=!!open;w.hidden=!!open;w.textContent='Its password, once. It stays on the puck.';see(b);(own?m:p).focus()}"
 "function wait(){setTimeout(()=>fetch('/how').then(r=>r.text()).then(x=>{if(x=='...')return wait();if(x!='ok'){see(b);w.hidden=false;w.textContent=x+' Try again.';if(!p.hidden)p.focus()}else c.firstChild.textContent='Done'}).catch(wait),1000)}function look(again){t.textContent='Looking round\\u2026';l.textContent='';fetch('/nets'+(again?'?again':'')).then(r=>r.json()).then(j=>{t.textContent=j.length?'Which one should Jonemo join to look for new versions?':'No network found. Look again, or type its name.';"
-"j.forEach(x=>{var e=document.createElement('button');e.textContent=un(x[0]);e.onclick=()=>pick(un(x[0]),x[1]);l.appendChild(e)})}).catch(()=>{t.textContent='Jonemo did not answer. Look again.'})}"
+"j.forEach(x=>{var e=document.createElement('button');e.textContent=un(x[0]);e.onclick=()=>pick(un(x[0]),x[1]);l.appendChild(e)})}).catch(()=>{t.textContent='The puck did not answer. Look again.'})}"
 "o.onclick=()=>pick(null);n.onclick=()=>look(1);k.onclick=()=>see(a);s.onclick=()=>{p.type=p.type=='password'?'text':'password';s.textContent=p.type=='password'?'Show the password':'Hide the password'};"
-"b.onsubmit=e=>{e.preventDefault();var q=own?m.value:name;if(!q)return;g.disabled=true;fetch('/net',{method:'POST',body:hex(q)+'\\n'+hex(p.hidden?'':p.value)}).then(r=>{if(!r.ok)throw 0;p.value='';see(c);wait()}).catch(()=>{w.hidden=false;w.textContent='Jonemo did not answer. Try again.'}).then(()=>{g.disabled=false})};"
+"b.onsubmit=e=>{e.preventDefault();var q=own?m.value:name;if(!q)return;g.disabled=true;fetch('/net',{method:'POST',body:hex(q)+'\\n'+hex(p.hidden?'':p.value)}).then(r=>{if(!r.ok)throw 0;p.value='';see(c);wait()}).catch(()=>{w.hidden=false;w.textContent='The puck did not answer. Try again.'}).then(()=>{g.disabled=false})};"
 "look()</script></body></html>";
 
 static EXT_RAM_BSS_ATTR net_seen_t seen[20]; static volatile int seen_n = -1;   /* -1: not looked yet */

@@ -63,9 +63,9 @@ The seller made two board versions with different screen settings and microphone
 Both choices are saved. To set up again, hold the BOOT button for 3 seconds at any time; it works with a
 black screen too.
 
-## The two programs of the small Jonemo
+## The two programs of the small puck
 
-The small Jonemo (ESP32-2424S012, ESP32-C3) has 4 MB of flash, too little for two whole versions beside each other. So it holds the main
+The small puck (ESP32-2424S012, ESP32-C3) has 4 MB of flash, too little for two whole versions beside each other. So it holds the main
 program and, before it, a small one that only updates (`partitions.4mb.csv`, `updater/`, both built from `main/`). The main one has no Wi-Fi
 in it. For anything that needs it, it notes what is wanted in the settings and restarts into the updater (`main/newer_away.c`); the updater
 does it, writes the new main program over the old one (`main/newer.c`), and restarts back. "upd_dirty" is noted before the first byte is

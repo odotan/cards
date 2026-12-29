@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.544 (2026-12-29)
+
+One name for each thing, on every page: Jonemo is the character, the program, the app and the whole platform. The device it runs on is the puck, a big one or a small one.
+
+- **The puck, where the thing in the hand is meant**: On the puck and Play to my puck at making and opening a wallet, Sign on the puck, Hold the puck near the phone, Wipe the puck, Erase the puck, and what is kept on it or deleted from it. Jonemo stays where the program speaks or acts, and for the app on the phone.
+- **The same in all eleven languages** of the web app, on the install page, on the pages the puck shows a phone over Wi-Fi, and on the counter's page.
+- The names in the code follow: TEXT and W_ names say puck where the text does. Nothing else changed.
+
 ## v1.1.543 (2026-12-29)
 
 Bigger letters on every page, on the puck and in the web app. Update now skips the countdown, and what is new after an update stands as a list.

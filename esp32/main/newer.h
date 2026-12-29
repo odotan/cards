@@ -26,7 +26,7 @@ bool newer_switch(void);                                    /* NEWER_READY: chec
 void newer_started(void);                                   /* this version runs well: it stays. Told once, some seconds after the start */
 bool newer_proven(void);                                    /* it did so before */
 
-/* The small Jonemo has 4 MB, too little for two whole versions beside each other. So it holds two programs (partitions.4mb.csv): the main one, with no Wi-Fi in it, and the updater (updater/), small and with
+/* The small puck has 4 MB, too little for two whole versions beside each other. So it holds two programs (partitions.4mb.csv): the main one, with no Wi-Fi in it, and the updater (updater/), small and with
    nothing but this. Whatever needs Wi-Fi, the main one notes and restarts into the updater; the updater does it, writes the new main program in the place of the old one, and restarts back.
    The power may go at any moment: "upd_dirty" is noted before the first byte is written and taken back once all of it is there and checked, and the updater starts first until then */
 enum { AWAY_NOTHING, AWAY_FILE, AWAY_WIFI, AWAY_LOOK, AWAY_GLANCE, AWAY_ASK, AWAY_TAKE, AWAY_SUMS };   /* what it goes there for: a file from a phone; which Wi-Fi; to look; the same with the screen dark, and back at once; to offer the one that was found; to take it; what is on the addresses, with the screen dark, and back at once. An updater of before 1.1.524, which only a cable can replace, doesn't know that one: "away_sums" is noted by one that does */

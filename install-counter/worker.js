@@ -1,10 +1,10 @@
 const VERSION = 8;                                           /* of this counter: one more with each change; its page says it too */
-/* count.jonemo.com: how many times Jonemo's software was installed, all versions on the big and the small one together. Never who installed it. Two ways lead here:
+/* count.jonemo.com: how many times Jonemo's software was installed, all versions on the big and the small puck together. Never who installed it. Two ways lead here:
    by cable, from jonemo.com/install, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
    A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board, way and day, and of the newest 50 installs the version, board, way and minute (UTC); its page shows the sum and the last ten.
    It never looks at who is asking: no address, no browser, no cookie is read, kept or logged here. */
 
-const SITE = 'https://jonemo.com';                           /* the only page that may report; a Jonemo is no page, and says so by naming none */
+const SITE = 'https://jonemo.com';                           /* the only page that may report; a puck is no page, and says so by naming none */
 const RELEASES = SITE + '/esp32/release/versions.json';      /* what is really out, newest first */
 const BOARDS = ['big', 'small'], NEWEST = 5;                 /* only the newest is ever installed; a few more, for one that comes out in the middle of it */
 const WAYS = { '/installed': { table: 'installs', name: 'cable', from: SITE }, '/updated': { table: 'updates', name: 'Wi-Fi', from: null } };
@@ -66,7 +66,7 @@ h2 { font-size: 17px; margin: 0 0 8px } table { width: 100%; border-collapse: co
 <h1>Jonemo installs</h1><p>${n ? `The last one was on ${spoken(last)} (UTC).` : 'None yet. The first one shows up here.'}</p>
 <div class="all${n > 9999 ? ' long' : ''}">${n}</div>
 ${latest.length ? `<h2>The last ones (UTC)</h2><table>${latest.map(row).join('')}</table>` : n ? '<p>From now on, each install is listed here with its version and time.</p>' : ''}
-<p class="how">The number is every version, on the big and the small Jonemo together, by cable and over Wi-Fi. Only the last ${KEPT} are kept one by one, each with its version, big or small, cable or Wi-Fi, and its time. Nothing is kept about who installed it, so a made-up report can't always be told from a real one. Counter version ${VERSION}.</p>
+<p class="how">The number is every version, on the big and the small puck together, by cable and over Wi-Fi. Only the last ${KEPT} are kept one by one, each with its version, big or small, cable or Wi-Fi, and its time. Nothing is kept about who installed it, so a made-up report can't always be told from a real one. Counter version ${VERSION}.</p>
 </main><script src="/live.js?${VERSION}"></script></body></html>`;
 }
 /* The open page keeps itself new, every 15 seconds and when somebody comes back to it; not while nobody sees it, since each look is one of the free plan's requests */

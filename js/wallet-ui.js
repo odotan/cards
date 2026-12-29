@@ -620,7 +620,7 @@
         if (live) { stop(); return false; }
         live = true; close(); ctx = window.PUCK_SOUND.unlock();   // inside this tap, so the phone lets the sound out
         base = value(); sent = ''; queue = []; seq = 0; session = crypto.getRandomValues(new Uint8Array(4));
-        tell(LANG(TEXT.panel.jonemo_open_sound_test_then)); return true;
+        tell(LANG(TEXT.panel.puck_open_sound_test_then)); return true;
       },
     };
   }

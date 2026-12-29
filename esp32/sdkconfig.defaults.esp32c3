@@ -1,4 +1,4 @@
-# The small Jonemo: ESP32-2424S012, ESP32-C3 with 4 MB flash and no outside memory. On top of sdkconfig.defaults (ESP-IDF reads both).
+# The small puck: ESP32-2424S012, ESP32-C3 with 4 MB flash and no outside memory. On top of sdkconfig.defaults (ESP-IDF reads both).
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.4mb.csv"

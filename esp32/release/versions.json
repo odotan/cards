@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.544",
+   "board": "big",
+   "file": "jonemo-big-v1.1.544.bin",
+   "sha256": "b837a74a5e2446b9b9c191e148024997b65bcc1e897dbf31e08db156bddb02ba",
+   "date": "2026-12-29",
+   "what": "One name for each thing: Jonemo is the character, the program and the app, the puck is the device it runs on"
+ },
+ {
    "version": "1.1.543",
    "board": "big",
    "file": "jonemo-big-v1.1.543.bin",

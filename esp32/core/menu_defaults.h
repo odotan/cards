@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: eeb05b9ca3236c75b317db7f2ddfbacca215435dcb918b400eac0fee52b76667 */
+/* SHA-256 of shared/menu.js: c337533f3f0d7a2fe610b7e613ec243d39d3a7c370dfc6fb1ea89c748590c3f3 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -22,7 +22,7 @@ static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { 1, 2, 0, 3, 4, 5, 6 };
 typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
-static const menu_look MENU_I_create[] = { { "on_puck", "On Jonemo", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
+static const menu_look MENU_I_create[] = { { "on_puck", "On the puck", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
 static const menu_look MENU_I_any[] = { { "story", "Make a story", 0, 0 }, { "type", "Type my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
@@ -30,7 +30,7 @@ static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, 
 static const menu_look MENU_I_wallets[] = { { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a wallet", 1, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0, .away = true }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Private key", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe Jonemo", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Face", 1, 0 }, { "screen", "Screen", 0, 1 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0 }, { "update", "Software update", 2, 1 }, { "reset", "Reset", 1, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
 static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "screensaver", "Screensaver", 0, 0 }, { "rotation", "Rotation", 3, 1 } };
@@ -148,17 +148,17 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_HIDTYPE "The story"
 #define PAGE_HIDOPEN "The order"
 #define PAGE_SENDCHECK "Check it"
-#define PAGE_PUCKPAY "Sign on Jonemo"
-#define PAGE_PUCKSEED "Play to my Jonemo"
+#define PAGE_PUCKPAY "Sign on the puck"
+#define PAGE_PUCKSEED "Play to my puck"
 #define PAGE_REPLACE "Start another"
-#define PAGE_ON_PUCK "On Jonemo"
+#define PAGE_ON_PUCK "On the puck"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
 #define PAGE_READY "Sign a transaction"
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 32
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your story", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "New PIN", "Reset", "Reset" };
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On the puck", "On my phone", "Any text", "Your story", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the puck", "Play to my puck", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "New PIN", "Reset", "Reset" };
 #define MENU_SETTINGS_INSIDE 0.42f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
@@ -179,9 +179,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_RESET_BOTH_ASK "Erase both?"
 #define MENU_RESET_BOTH_SAYS "Your seed, settings and all of the SD card are deleted. Without your phrase written down, your coins are lost."
 #define MENU_RESET_BOTH_MORE "Every seed, your settings and all of the SD card are deleted. Without your phrases written down, your coins are lost."
-#define MENU_RESET_BOTH_BARE "Your settings go back to how they came, and all of the SD card is deleted. No seed is on Jonemo, but one may be on the card."
+#define MENU_RESET_BOTH_BARE "Your settings go back to how they came, and all of the SD card is deleted. No seed is on the puck, but one may be on the card."
 #define MENU_RESET_SEED_ASK "Delete %s?"
-#define MENU_RESET_SEED_SAYS "Its seed is deleted from Jonemo. Without your phrase written down, its coins are lost."
+#define MENU_RESET_SEED_SAYS "Its seed is deleted from the puck. Without your phrase written down, its coins are lost."
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_IN "Resetting in"
@@ -203,7 +203,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_WAIT_DARK "after the screen goes dark"
 #define MENU_PIN_ALWAYS "The PIN is always asked for before signing"
 #define MENU_PIN_LONGER "A longer time needs your PIN"
-#define MENU_PIN_WHY "It keeps out whoever picks Jonemo up. Someone with a computer can still get in."
+#define MENU_PIN_WHY "It keeps out whoever picks the puck up. Someone with a computer can still get in."
 #define MENU_PIN_SET "Set a PIN"
 #define MENU_PIN_NONE_KEPT "Forget on restart is on, so no seed is kept here and there is nothing to lock."
 #define MENU_PIN_FIRST "Would you like to set up a PIN code?"
@@ -223,9 +223,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_EASY_NO "Pick another"
 #define MENU_PIN_EASY_YES "Use it"
 #define MENU_PIN_DONE "Your PIN is on"
-#define MENU_PIN_DONE_SAYS "If you forget it, Jonemo can only be reset, and only your written words bring the wallet back."
+#define MENU_PIN_DONE_SAYS "If you forget it, the puck can only be reset, and only your written words bring the wallet back."
 #define MENU_PIN_CHANGED "New PIN set"
-#define MENU_PIN_CHANGED_SAYS "If you forget it, Jonemo can only be reset, and only your written words bring the wallet back."
+#define MENU_PIN_CHANGED_SAYS "If you forget it, the puck can only be reset, and only your written words bring the wallet back."
 #define MENU_PIN_FAILED "Not changed"
 #define MENU_PIN_FAILED_SAYS "Jonemo could not write it down. Everything is as it was. Try again."
 #define MENU_PIN_WRONG "Not that one"
@@ -242,11 +242,11 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_FAULT "Not checked"
 #define MENU_PIN_FAULT_SAYS "Jonemo could not write the try down, so it did not look. This did not count."
 #define MENU_PIN_GONE "Erased"
-#define MENU_PIN_GONE_SAYS "That was the tenth wrong PIN. The wallet is gone from Jonemo. Only your written words bring it back."
+#define MENU_PIN_GONE_SAYS "That was the tenth wrong PIN. The wallet is gone from the puck. Only your written words bring it back."
 #define MENU_PIN_UNREAD "The lock can't be read"
-#define MENU_PIN_UNREAD_SAYS "Nothing was erased. Get the newest version, or reset Jonemo in Settings, General."
+#define MENU_PIN_UNREAD_SAYS "Nothing was erased. Get the newest version, or reset the puck in Settings, General."
 #define MENU_PIN_TURN_OFF "Turn the PIN off?"
-#define MENU_PIN_TURN_OFF_SAYS "The seed then lies in Jonemo unlocked, as before."
+#define MENU_PIN_TURN_OFF_SAYS "The seed then lies on the puck unlocked, as before."
 #define MENU_PIN_TURN_OFF_BUTTON "Turn off"
 #define MENU_PIN_TURNED_OFF "The PIN is off"
 #define MENU_PIN_FORGET_TOO "This turns the PIN off too."
@@ -283,7 +283,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_CODE_PAGE_BIG_LOW "or type 192.168.4.1"
 #define MENU_CODE_AGAIN "Scan with the camera to try again"
 #define MENU_CODE_WIFI_AGAIN "Try again there, or scan with the camera"
-#define MENU_CODE_IN_APP "That is Jonemo's Wi-Fi. Scan it with your phone's camera."
+#define MENU_CODE_IN_APP "That is the puck's Wi-Fi. Scan it with your phone's camera."
 #define MENU_CODE_WATCH "In Jonemo:\nScan watch key"
 #define MENU_CODE_WATCH_LOW "Under I have a wallet"
 #define MENU_CODE_SIGNED "In Jonemo on your phone\nselect Scan signed transaction"
@@ -294,7 +294,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_CHECK_BIG_FEE "The fee is over a tenth of the amount"
 #define MENU_CHECK_ALL_BACK "All of it comes back to you"
 #define MENU_CHECK_UNKNOWN "It also pays an address I can't read"
-#define MENU_WIPE_FORGET_MORE "This deletes every seed kept on Jonemo. They work until Jonemo restarts or is unplugged. After that, your paper is the only copy."
+#define MENU_WIPE_FORGET_MORE "This deletes every seed kept on the puck. They work until it restarts or is unplugged. After that, your paper is the only copy."
 #define MENU_WIPE_REC " (%d of them)"
 #define MENU_WIPE_REC_ONE " (1)"
 #define MENU_MANY_WALLET "Wallet"

@@ -1,4 +1,4 @@
-# Home's smile in four shapes, on the big Jonemo's own Home picture. smiles.py HOME.ppm HOME-WITHOUT.ppm OUT.png
+# Home's smile in four shapes, on the big puck's own Home picture. smiles.py HOME.ppm HOME-WITHOUT.ppm OUT.png
 import sys, math
 from PIL import Image, ImageDraw, ImageFont
 S = 4; home = Image.open(sys.argv[1]).convert('RGB').resize((360*S, 360*S), Image.LANCZOS); INK = (200, 211, 234); PAGE = (28, 40, 64)

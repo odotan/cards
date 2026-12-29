@@ -5,7 +5,7 @@ window.CIRCLE_SOUND = function (api) {
   'use strict';
   const { font, k } = api, UI = () => window.WALLET_UI || {}, PS = () => window.PUCK_SOUND;
   const at = { text: 'Hello Jonemo', key: null, size: '', status: '', bar: null, n: 0, timer: 0, live: null };
-  const at0 = window.SHARED_STYLES.sign_at, PLAY = TEXT.common.play_to_jonemo, LIVE = TEXT.sound.type_live;
+  const at0 = window.SHARED_STYLES.sign_at, PLAY = TEXT.common.play_to_puck, LIVE = TEXT.sound.type_live;
 
   function size() {                                        // how long this text plays, worked out a moment after the last letter
     clearTimeout(at.timer); const mine = ++at.n; at.timer = setTimeout(async () => { let t; try { t = await UI().soundSize(at.text); } catch (e) { t = LANG(TEXT.sound.cant_work_out_sound_here_why, { why: window.WORDS.why(e) }); } if (mine === at.n) at.size = t; }, 300);
@@ -19,7 +19,7 @@ window.CIRCLE_SOUND = function (api) {
     let p = null, starting = false; const stop = () => { if (p) { p.stop(); p = sounding = null; } o.state('idle'); };
     return { stop, on: () => !!p, async play() {
       if (p) { stop(); o.tell(''); return; } if (starting || !PS()) return;
-      const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = LANG(key ? TEXT.sound.encrypted_jonemos_key : TEXT.sound.not_encrypted);   // unlock inside this tap, so the phone lets the sound out
+      const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = LANG(key ? TEXT.sound.encrypted_pucks_key : TEXT.sound.not_encrypted);   // unlock inside this tap, so the phone lets the sound out
       starting = true; o.tell(LANG(TEXT.sound.starting));
       try {
         p = await PS().play(o.text(), (i, n, round) => o.tell(how, { text: LANG(TEXT.sound.playing_n_all, { n: round, all: R }), part: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
@@ -30,7 +30,7 @@ window.CIRCLE_SOUND = function (api) {
     } };
   }
   const pl = player({ text: () => PS().testText(at.text), key: () => at.key, tell: (t, bar) => { at.status = t; at.bar = bar; }, here: () => api.screen() === 'sound_test',
-    state: q => { api.face(PLAY, q === 'playing' ? 'stop' : 'play'); if (q === 'played') at.status = LANG(TEXT.sound.played_n_times_if_jonemo_didnt, { n: PS().ROUNDS }); } });
+    state: q => { api.face(PLAY, q === 'playing' ? 'stop' : 'play'); if (q === 'played') at.status = LANG(TEXT.sound.played_n_times_if_puck_didnt, { n: PS().ROUNDS }); } });
   const stop = () => { pl.stop(); at.status = ''; };
   function play() { if (live().on()) live().stop(); pl.play(); }
   function paint(x, cx, cy, R) {
@@ -40,11 +40,11 @@ window.CIRCLE_SOUND = function (api) {
   const S = {
     sound_test: () => {
       if (!at.size) size();
-      return { zoom: 1.6, title: api.menuLabel('sound_test'), sub: LANG(TEXT.sound.jonemo_open_sound_test_too), paint, leave: () => { stop(); if (at.live) at.live.stop(); },
+      return { zoom: 1.6, title: api.menuLabel('sound_test'), sub: LANG(TEXT.sound.puck_open_sound_test_too), paint, leave: () => { stop(); if (at.live) at.live.stop(); },
         fields: [{ id: 'text', y: -.48, h: .26, w: 1.2, rows: 2, plain: true, hint: TEXT.sound.type_anything, get: () => at.text, set: v => { at.text = v; if (live().on()) live().changed(); else { stop(); size(); } } }],
         balls: [api.act(PLAY, 'play', at0.pair[0], play),
           api.act(LIVE, null, at0.pair[1], () => { stop(); if (live().toggle()) api.focus(); else at.status = ''; }, { on: () => live().on() }),
-          { label: TEXT.sound.scan_its_key, note: at.key ? TEXT.sound.got_it : TEXT.sound.to_encrypt, r: 52, c: 5, from: 0, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = LANG(q ? TEXT.sound.got_jonemos_key_what_play_now : TEXT.sound.qr_isnt_jonemo_key); }) }] };
+          { label: TEXT.sound.scan_its_key, note: at.key ? TEXT.sound.got_it : TEXT.sound.to_encrypt, r: 52, c: 5, from: 0, go: 'scan', pre: () => api.scanFor(t => { const q = PS().readKey(t); if (q) at.key = q; at.status = LANG(q ? TEXT.sound.got_pucks_key_what_play_now : TEXT.sound.qr_isnt_puck_key); }) }] };
     },
   };
   return { screens: S, at, player, playing: () => !!sounding };

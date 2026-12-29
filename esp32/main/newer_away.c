@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include "esp_ota_ops.h"
 #include "esp_system.h"
-/* newer.h for the small Jonemo's main program: it only knows what the updater noted, and goes there for the rest */
+/* newer.h for the small puck's main program: it only knows what the updater noted, and goes there for the rest */
 const char *newer_have(void) { return PUCK_VERSION; }
 const newer_t *newer(void) {
     static newer_t st; static bool read; if (read) return &st; read = true; st.state = (newer_state)setting_int("away_st", NEWER_IDLE); const int n = setting_int("away_ver", 0);

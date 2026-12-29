@@ -341,7 +341,7 @@
     if (!CODE_PAGES.has(name)) return c; const p = pairOf(c); if (lightPage(p)) return c;
     const q = [p[1], p[0]]; if (Array.isArray(c) ? c.ci !== undefined : typeof c === 'number') { q.ci = Array.isArray(c) ? c.ci : c; q.inv = !!c.inv; } return q;
   }
-  // The choices of a menu that are not here (shared/menu.js on and when) keep their colors too, so that each one that is here has the same color on every kind of Jonemo
+  // The choices of a menu that are not here (shared/menu.js on and when) keep their colors too, so that each one that is here has the same color on every puck
   function withMissing(L) {
     const all = [], at = {};
     for (const b of L) {

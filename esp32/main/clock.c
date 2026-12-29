@@ -8,7 +8,7 @@
 #include <string.h>
 #include <sys/time.h>
 /* Everything is kept in UTC. What shows is that and "clock_off", how many seconds from it the clock was set by hand: until then it shows UTC, and says so.
-   OFF_NONE: not set yet. Until 1.1.488 what showed was two hours past UTC for everyone, so a Jonemo that has a time from then keeps showing what it did */
+   OFF_NONE: not set yet. Until 1.1.488 what showed was two hours past UTC for everyone, so a puck that has a time from then keeps showing what it did */
 #define OFF_NONE 99999
 #define OFF_MISSING 99998
 #define OFF_BEFORE 7200

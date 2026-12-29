@@ -1,4 +1,4 @@
-# What the small Jonemo draws every picture with: read from the chip's own memory, where reading it takes no time; the rest comes from the flash through a small cache.
+# What the small puck draws every picture with: read from the chip's own memory, where reading it takes no time; the rest comes from the flash through a small cache.
 # Made from what a run of its pages used most (small-puck-test/port/speed): the most waits saved for the least memory. 23998 bytes.
 
 [mapping:small_lvgl]

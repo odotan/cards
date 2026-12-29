@@ -116,8 +116,8 @@ static const char *load(const release_t *r) {
 #endif
     return NULL;
 }
-/* One more on the count of updates: the version's number and big or small, nothing about this Jonemo or whose it is. Told right before the restart into it, when it is written, checked and next to start,
-   since a Jonemo that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
+/* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
+   since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
 static bool told(const char *version, int ms) {             /* false: surely not counted */
     char says[64]; const int len = snprintf(says, sizeof says, "{\"version\":\"%s\",\"board\":\"" RELEASE_BOARD "\"}", version); int code = 0; bool away = false;

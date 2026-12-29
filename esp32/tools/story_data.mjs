@@ -1,4 +1,4 @@
-// story_data.mjs - writes core/story_data.h from the app's shared/story.js, so that a Jonemo makes the same stories as the web app.
+// story_data.mjs - writes core/story_data.h from the app's shared/story.js, so that a puck makes the same stories as the web app.
 // Run: node tools/story_data.mjs /path/to/cards > core/story_data.h
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 const box = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(process.argv[2], 'shared', 'story.js'), 'utf8'), box); const S = box.window.SHARED_STORY;

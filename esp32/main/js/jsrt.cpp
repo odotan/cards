@@ -1,4 +1,4 @@
-/* jsrt.cpp: the values, lists, objects and words of the web app's scripts on a Jonemo, and the memory they live in (jsrt.h says how) */
+/* jsrt.cpp: the values, lists, objects and words of the web app's scripts on a puck, and the memory they live in (jsrt.h says how) */
 #include "jsrt.h"
 #include "js_methods.h"
 #include <stdio.h>

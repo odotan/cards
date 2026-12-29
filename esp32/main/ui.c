@@ -82,7 +82,7 @@
 #include "settings_defaults.h"   /* the defaults shared with the app (shared/settings.js, tools/settings_data.mjs) */
 #include "sdkconfig.h"
 #ifndef UPDATER
-#define UPDATER 0                                   /* 1: this is the small Jonemo's updater (newer.h) */
+#define UPDATER 0                                   /* 1: this is the small puck's updater (newer.h) */
 #endif
 #define UPDATES (CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY)   /* new versions over Wi-Fi: by itself, or by the updater beside it (newer.h) */
 #define UPD_LINE (CONFIG_PUCK_DEV_UPDATE && !UPDATER)        /* this program joins the Wi-Fi itself, with a wallet in it */
@@ -2003,9 +2003,9 @@ static bool upd_goes(void) { return upd_auto_on() && !newer_left(newer()->versio
 static bool upd_waits(lv_event_cb_t back) {                /* true: it can't come now, and a page says why */
     if (!upd_would_lose() && release_key_there()) return false;
     char b[40]; lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, MENU_UPD_OFFER, &lv_font_montserrat_20, 240); text(c, upd_have(b, newer()->version), &lv_font_montserrat_18, 240);
-    text(c, upd_would_lose() ? W_WIFI_FINISH_WALLET_FIRST_ISNT_KEPT : W_WIFI_JONEMO_TAKES_FROM_FILE, &lv_font_montserrat_18, 236); add_back(s, back); show(s); return true;
+    text(c, upd_would_lose() ? W_WIFI_FINISH_WALLET_FIRST_ISNT_KEPT : W_WIFI_PUCK_TAKES_FROM_FILE, &lv_font_montserrat_18, 236); add_back(s, back); show(s); return true;
 }
-static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, W_WIFI_FORGOTTEN, W_WIFI_JONEMO_JOINS_NO_WI_FI_ANY_MORE, screen_upd); }
+static void net_drop(lv_event_t *e) { net_forget(); screen_note(MOOD_GOOD, W_WIFI_FORGOTTEN, W_WIFI_PUCK_JOINS_NO_WI_FI_ANY_MORE, screen_upd); }
 static void screen_net(lv_event_t *e) {
     net_wants = WANTS_NONE; char n[33]; if (!net_known(n, sizeof n)) { screen_net_new(NULL); return; }
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_GOOD); headline(c, W_WIFI_YOUR_WI_FI, &lv_font_montserrat_28, 240); lv_label_set_long_mode(text(c, n, &lv_font_montserrat_18, 230), LV_LABEL_LONG_DOT); text(c, W_WIFI_ONLY_NEW_VERSIONS_WHAT, &lv_font_montserrat_18, 230);
@@ -2064,9 +2064,9 @@ static lv_obj_t *upd_page(const char *say, lv_event_cb_t back, bool codes) {   /
     if (codes) { bright_arc(s); upd_arc[1] = lv_obj_get_child_count(s); } upd_says(say, "", -1); add_back(s, back); show(s); if (codes) code_page_end(); return s;
 }
 static void upd_open(bool wifi) {
-    if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_JONEMO_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
+    if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
     upd_wifi = wifi; upd_page(W_WIFI_STARTING_WI_FI, upd_cancel, true); upd_shown = -1;
-    if (!update_start(wifi)) { update_stop(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_CARE); headline(c, W_WIFI_WI_FI_DID_NOT_START, &lv_font_montserrat_20, 240); text(c, W_WIFI_UNPLUG_JONEMO_PLUG_AGAIN_TRY, &lv_font_montserrat_18, 240); if (net_fault()) lv_obj_set_style_text_color(text(c, net_fault(), &lv_font_montserrat_18, 230), SOFT, 0); add_back(s, upd_home); show(s); return; }
+    if (!update_start(wifi)) { update_stop(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_CARE); headline(c, W_WIFI_WI_FI_DID_NOT_START, &lv_font_montserrat_20, 240); text(c, W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY, &lv_font_montserrat_18, 240); if (net_fault()) lv_obj_set_style_text_color(text(c, net_fault(), &lv_font_montserrat_18, 230), SOFT, 0); add_back(s, upd_home); show(s); return; }
     upd_timer = lv_timer_create(upd_tick, 200, NULL);
 }
 static void screen_update(lv_event_t *e) { upd_open(false); }
@@ -2103,11 +2103,11 @@ static void nw_tick(lv_timer_t *t) {
     if (a == NET_ASK_SEEN) { nw.n = net_ask_seen(nw.seen, 20); nw_list(); }
     else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); him_tell(W_WIFI_WI_FI_SET, MOOD_GOOD); note_ok(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); }
     else if (a == NET_ASK_WRONG) nw_failed(nw.name, W_WIFI_PASSWORD_WAS_NOT_RIGHT, nw_retype); else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
-    else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_JONEMO_PLUG_AGAIN_TRY, upd_home);
+    else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY, upd_home);
 }
 static void nw_join(void) { static char say[64]; nw_end(); snprintf(say, sizeof say, W_WIFI_JOINING_NAME, nw.name); nw_waits(say, nw_leave); net_ask_join(nw.name, nw.open ? "" : nw.pass); nw.t = lv_timer_create(nw_tick, 200, NULL); }
 static void nw_open(void) {
-    nw_end(); if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_JONEMO_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
+    nw_end(); if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
     nw_waits(W_WIFI_LOOKING_WI_FI, nw_leave); net_ask_look(); nw.t = lv_timer_create(nw_tick, 200, NULL);
 }
 static void screen_net_new(lv_event_t *e) { nw_open(); }
@@ -2225,7 +2225,7 @@ static void look_stop(lv_event_t *e) { newer_stop(); screen_upd(NULL); }
 static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { screen_net_new(NULL); return; } upd_page(W_UPDATE_LOOKING_NEW_VERSION, look_stop, false); upd_shown = -1; look_soons = 0; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
 #endif
 #if CONFIG_PUCK_AWAY
-/* On the small Jonemo all of that is in the updater, so this one only goes there */
+/* On the small puck all of that is in the updater, so this one only goes there */
 static void upd_away(int what, lv_event_cb_t back) {
     if (upd_would_lose()) { upd_waits(back); return; } lv_refr_now(NULL); display_backlight(0); if (newer_away(what)) return;
     display_backlight(setting_brightness()); screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE, back);
@@ -3298,7 +3298,7 @@ static void mm_look(int ci, bool inv, uint32_t out[2]) {   /* the app's tintBall
     if (mm_nused < 2 * MM_MAX) mm_used[mm_nused++] = out[0];
     if (set_light) { const uint32_t t = out[0]; out[0] = out[1]; out[1] = t; }
 }
-/* The choices of a menu that are not here (only on the web, or no part for it on this board) keep their colors too, so that each one that is here has the same color on every kind of Jonemo */
+/* The choices of a menu that are not here (only on the web, or no part for it on this board) keep their colors too, so that each one that is here has the same color on every puck */
 static void mm_missing(const menu_item *it, const menu_screen **of, int *at) {
     if (!it->of) return;
     if (*of != it->of) { *of = it->of; *at = 0; }
@@ -4340,7 +4340,7 @@ static bool ap_arc_step(float dt) {                         /* its two rows; dt:
     const lv_opa_t o = (lv_opa_t)(255 * LV_CLAMP(0.0f, fabsf(1 - 2 * s), 1.0f)); if (lv_obj_get_style_text_opa(ap_line, 0) != o) lv_obj_set_style_text_opa(ap_line, o, 0);   /* on the way from one to the next, the one goes out and the other comes in */
     return ap_row_step(dt <= 0 ? 1 : dt);
 }
-/* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big Jonemo joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
+/* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
 static lv_timer_t *ap_money; static bool ap_net; static uint32_t ap_quiet;   /* ap_quiet: since when nothing has moved */
 static bool money_on(void) {
 #if UPD_LINE
@@ -4768,7 +4768,7 @@ static void export_now(lv_event_t *e) { pin_act(act_open, export_go, screen_set_
 static void screen_export(lv_event_t *e);
 static void export_card(void) { screen_export(NULL); }
 static void screen_export(lv_event_t *e) {
-    if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_JONEMO_FIRST, screen_set_seed); return; }
+    if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_PUCK_FIRST, screen_set_seed); return; }
     if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, export_card, screen_set_seed); return; }
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);
     headline(c, W_CARD_EXPORT_SD_CARD, &lv_font_montserrat_20, 240);
@@ -5381,7 +5381,7 @@ static void forget_flip(lv_event_t *e) {
     if (!forget_asks()) { forget_set(!forget_on()); return; }
     lv_obj_t *s = new_screen(), *c = body(s, BODY_MAIN);
     headline(c, W_SEED_FORGET_ON_RESTART, &lv_font_montserrat_20, 240);
-    text(c, wal_several() ? MENU_WIPE_FORGET_MORE : W_SEED_DELETES_SEED_KEPT_JONEMO_WORKS, &lv_font_montserrat_18, 236); if (pn.on) { lv_obj_set_style_pad_row(c, 2, 0); text(c, MENU_PIN_FORGET_TOO, &lv_font_montserrat_18, 236); }
+    text(c, wal_several() ? MENU_WIPE_FORGET_MORE : W_SEED_DELETES_SEED_KEPT_PUCK_WORKS, &lv_font_montserrat_18, 236); if (pn.on) { lv_obj_set_style_pad_row(c, 2, 0); text(c, MENU_PIN_FORGET_TOO, &lv_font_montserrat_18, 236); }
     round_main(s, W_SEED_TURN_ON, forget_yes, LV_EVENT_CLICKED);
     add_back(s, screen_set_seed);
     show(s);
@@ -5531,7 +5531,7 @@ static void ls_tap(lv_event_t *e) { ls.alone = 0; click_play(); ls_start(); }
 static void ls_leave(lv_event_t *e) { if (ls.t) { lv_timer_delete(ls.t); ls.t = NULL; } game_exit(); }
 static void screen_line(lv_event_t *e) {
     swp_page(false); lv_obj_t *s = new_screen(); sheet_none(s); if (ls.scr) { if (ls.t) lv_timer_delete(ls.t); memset(&ls, 0, sizeof ls); line_close(); }
-    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, screen_set_extras); return; }
+    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, screen_set_extras); return; }
     ls.scr = s; no_back(s, "line"); lv_obj_add_event_cb(s, ls_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);   /* he has eyes of his own */
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_event_cb(s, ls_leave, LV_EVENT_LONG_PRESSED, NULL); lv_obj_add_event_cb(s, ls_tap, LV_EVENT_SHORT_CLICKED, NULL);
     lv_obj_t *o = ls.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, ls_draw, LV_EVENT_DRAW_MAIN, NULL);
@@ -5549,7 +5549,7 @@ static void jp_draw(lv_event_t *e) {
 static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
 static void jp_tick(lv_timer_t *t) {
     if (display_sleeping()) return; if (jp_look()) lv_obj_invalidate(jp.o); if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
-    if ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full()) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, jp.back); }
+    if ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full()) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, jp.back); }
 }
 static void jp_finger(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
@@ -5558,7 +5558,7 @@ static void jp_finger(lv_event_t *e) {
 static void jp_gone(lv_event_t *e) { if (lv_event_get_target(e) != jp.scr) return; lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
 static void jp_open(const char *file, const char *page, bool light, void (*back)(lv_event_t *)) {
     swp_page(light); lv_obj_t *s = new_screen(); sheet_none(s); if (jp.scr) { lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
-    if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_JONEMO_TRY_AGAIN, back); return; }
+    if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, back); return; }
     jp.scr = s; jp.back = back; lv_obj_add_event_cb(s, jp_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = jp.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);   /* a swipe up from low down is Back all the same (low_ev) */
     lv_obj_add_event_cb(o, jp_draw, LV_EVENT_DRAW_MAIN, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, jp_finger, when[i], NULL);
@@ -5876,7 +5876,7 @@ static void rs_erase(void) {                                /* the countdown is 
     const int what = rs.what; amounts_forget(); lv_obj_add_flag(rs.lose, LV_OBJ_FLAG_HIDDEN); lv_label_set_text(rs.in, MENU_RESET_NOW); lv_obj_add_flag(rs.btn, LV_OBJ_FLAG_HIDDEN); lv_refr_now(NULL);
     if (what == RS_SEED) {
         if (!wal_forget()) { screen_note(MOOD_CARE, MENU_RESET_FAILED, W_PAGES_SEED_COULD_NOT_DELETED_FROM, screen_wallets); return; }
-        char b[60] = W_PAGES_KEYS_ARE_GONE_FROM_JONEMO; if (have_seed) snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, wal_several() ? screen_wallets : screen_set_seed); return;
+        char b[60] = W_PAGES_KEYS_ARE_GONE_FROM_PUCK; if (have_seed) snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, wal_several() ? screen_wallets : screen_set_seed); return;
     }
     if (what & RS_CARD && !(sd_check() && sd_format())) { screen_note(MOOD_CARE, MENU_RESET_FAILED, MENU_RESET_FAILED_CARD, screen_reset); return; }   /* the card first: if it can't be done, all is as it was */
     if (!(what & RS_MEMORY)) { rs.what = 0; screen_note(MOOD_GOOD, MENU_RESET_DONE, MENU_RESET_CARD_DONE, screen_reset); return; }
@@ -6218,21 +6218,21 @@ static void flow_watch_ask(void) {
 }
 static void flow_ready(lv_event_t *e) {
     lv_obj_t *s = step_screen(W_SIGNING_ON_THE_PHONE, W_SIGNING_SIGN_A_TRANSACTION, W_SIGNING_JONEMO_PHONE_CREATE_TAP_PLAY);
-    if (seed_once) pill(s, W_SIGNING_WIPE_JONEMO, flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
+    if (seed_once) pill(s, W_SIGNING_WIPE_PUCK, flow_wipe_ask, LV_EVENT_CLICKED);   /* a kept seed has Listen alone: Back is Home */
     round_main(s, W_SIGNING_LISTEN, listen_pay, LV_EVENT_CLICKED);
     add_back(s, done_cb);                                   /* A way back, to Home */
     guide_here(GD_S_FLOW_READY); show(s);
 }
 static void flow_empty(void) {
-    lv_obj_t *s = step_screen(W_COMMON_ON_JONEMO, W_SIGNING_JONEMO_IS_EMPTY, W_SIGNING_SEED_WIPED_FROM_JONEMO_CAN);
+    lv_obj_t *s = step_screen(W_COMMON_ON_PUCK, W_SIGNING_PUCK_IS_EMPTY, W_SIGNING_SEED_WIPED_FROM_PUCK_CAN);
     add_back(s, done_cb);                                   /* the wipe is done: Back is Home, to start again */
     show(s);
 }
 static void flow_wipe(lv_event_t *e) { wal_forget(); if (!have_seed) { flow_empty(); return; } char b[60]; snprintf(b, sizeof b, MENU_MANY_NOW, wal_name(wal_at)); screen_note(MOOD_GOOD, MENU_MANY_WIPED, b, done_cb); }
 static void (*wipe_ask_back)(lv_event_t *) = NULL;      /* one screen back: Sign a payment, or Home when it was asked from there */
 static void wipe_ask(void) {
-    lv_obj_t *s = step_screen(W_COMMON_ON_JONEMO, W_SIGNING_WIPE_JONEMO_2, W_SIGNING_WIPES_SEED_FROM_JONEMOS_MEMORY);
-    round_main(s, W_SIGNING_WIPE_JONEMO, flow_wipe, LV_EVENT_CLICKED);
+    lv_obj_t *s = step_screen(W_COMMON_ON_PUCK, W_SIGNING_WIPE_PUCK_2, W_SIGNING_WIPES_SEED_FROM_PUCKS_MEMORY);
+    round_main(s, W_SIGNING_WIPE_PUCK, flow_wipe, LV_EVENT_CLICKED);
     add_back(s, wipe_ask_back);
     show(s);
 }
@@ -6242,7 +6242,7 @@ static void flow_after_sign(lv_event_t *e) {
     if (seed_once) {
         lv_obj_t *s = step_screen(W_SIGNING_ON_THE_PHONE, W_SIGNING_SENT, W_SIGNING_ONCE_APP_HAS_SENT_TRANSACTION);
         pill(s, W_SIGNING_ANOTHER_TRANSACTION, flow_ready, LV_EVENT_CLICKED);
-        round_main(s, W_SIGNING_WIPE_JONEMO, flow_wipe, LV_EVENT_CLICKED);
+        round_main(s, W_SIGNING_WIPE_PUCK, flow_wipe, LV_EVENT_CLICKED);
         add_back(s, flow_ready);
         guide_here(GD_S_SENT_); show(s);
     } else flow_ready(NULL);
@@ -6264,7 +6264,7 @@ static void screen_create(lv_event_t *e) {                /* Create a wallet: wh
 static void screen_create_puck(lv_event_t *e) {
     static const menu_do does[] = { { "any", screen_any_text }, { "spin", screen_spin }, { "mnem", screen_new } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("ways", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_create);
     lv_obj_t *s = new_screen(); page_is(s, screen_create_puck);
-    marble_menu(s, W_COMMON_ON_JONEMO, it, n, W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER);
+    marble_menu(s, W_COMMON_ON_PUCK, it, n, W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER);
     guide_here(GD_S_SCREEN_CREATE_PUCK); show(s);
 }
 #define PHONE_QR 150                                        /* six points to a square: no room is lost round it, the page is one plain color */
@@ -7193,7 +7193,7 @@ static void nv_ask(lv_event_t *e) {
     lv_obj_t *s = new_screen(); keep_awake = true; mm_called = PAGE_UPDATE; marble_menu(s, offer ? MENU_UPD_STOP_OFFER : MENU_UPD_STOP, it, 4, NULL); show(s);
 }
 #endif
-#if CONFIG_PUCK_DEV_UPDATE && !UPDATER                       /* it can take a new version with nobody there; for the small Jonemo its updater does */
+#if CONFIG_PUCK_DEV_UPDATE && !UPDATER                       /* it can take a new version with nobody there; for the small puck its updater does */
 #define UPD_ITSELF 1
 #else
 #define UPD_ITSELF 0
@@ -7311,7 +7311,7 @@ void ui_start(void) {
     {   /* only a seed the user chose to keep inside the puck; an SD card is read only on Load from the SD card */
         const pin_start was = pin_begin(&PIN_HOST); pn.on = pin_is_on(NULL); pn.unread = was == START_UNREAD; said = true;
         if (was == START_GONE) note_ok(MOOD_CARE, MENU_PIN_GONE, MENU_PIN_GONE_SAYS, done_cb); else if (pn.unread) note_ok(MOOD_CARE, MENU_PIN_UNREAD, MENU_PIN_UNREAD_SAYS, done_cb);
-        else if (!wal_begin()) { screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_JONEMO_NOT); return; } else said = false;
+        else if (!wal_begin()) { screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_PUCK_NOT); return; } else said = false;
     }
     if (said) ; else if (ui_dark()) { home_ready(); screen_home(); sleep_stage = 2; display_sleep(2); } else if (fresh) screen_swipes(); else screen_splash();
 #if UPDATES

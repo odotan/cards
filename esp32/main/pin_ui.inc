@@ -108,7 +108,7 @@ static void pin_held_gone(lv_event_t *e) { if (lv_event_get_target(e) == pn.scr)
 static void pin_holds(lv_obj_t *s) { if (!pn.on || !pn.held) return; pn.scr = s; lv_obj_add_event_cb(s, pin_held_gone, LV_EVENT_DELETE, NULL); }   /* the key stays as long as that page does */
 static bool act_open(void) { return !wal[wal_at].kept || wal_open(wal_at); }   /* the open wallet, with its keys */
 static bool lock_opens(void) { bool ok = wal_open(wal_at); for (int k = 0; k < SEEDS && !ok; k++) ok = wal[k].on && wal_open(k); return ok && keys_away(); }
-static void lock_then(void) { pn.locked = false; pn.page = NULL; if (have_seed) screen_home(); else screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_JONEMO_NOT); }
+static void lock_then(void) { pn.locked = false; pn.page = NULL; if (have_seed) screen_home(); else screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_PUCK_NOT); }
 static void job_ask(void *x) { job.a = pin_ask(job.pin, pn.key); memzero(job.pin, sizeof job.pin); if (job.a == PIN_YES) { pn.held = true; job.ok = !job.does || job.does(); } }
 static bool job_start(pin_job what, float seconds, const char *says) {   /* the page's ring fills meanwhile */
     if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ui_spare(); if (!pin_work_start(what, NULL)) { pn.busy = false; return false; } pd_works(seconds, says); return true;

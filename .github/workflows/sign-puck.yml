@@ -1,5 +1,5 @@
 # Signs a new version that waits in esp32/release/next-big.json or next-small.json with the key in this repository's secret PUCK_SIGN_KEY, and only then makes it the newest one,
-# latest-big.json or latest-small.json, which every Jonemo looks at over Wi-Fi and the install page too.
+# latest-big.json or latest-small.json, which every puck looks at over Wi-Fi and the install page too.
 # Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and only the step that signs can see the key.
 name: Sign the Jonemo software
 on:
@@ -33,7 +33,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           git diff --quiet -- 'esp32/release/latest-*.json' && { echo "nothing new to sign"; exit 0; }
-          V=$(git diff -U0 -- 'esp32/release/latest-*.json' | sed -n 's/^+.*"board":"\([a-z]*\)","version":"\([0-9.]*\)".*/\2 for the \1 one/p' | paste -sd, -)
+          V=$(git diff -U0 -- 'esp32/release/latest-*.json' | sed -n 's/^+.*"board":"\([a-z]*\)","version":"\([0-9.]*\)".*/\2 for the \1 puck/p' | paste -sd, -)
           git config user.name Ofir && git config user.email 3214133+ODOTAN@users.noreply.github.com
           git add -A esp32/release && git commit -q -m "Jonemo software $V: signed" -m "The signature that a puck asks for before it takes this version over Wi-Fi."
           git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q origin HEAD:main
