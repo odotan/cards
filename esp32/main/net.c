@@ -86,3 +86,27 @@ net_result net_join(const char *name, const char *pass, int ms) {
 out:
     joining = false; memset(&c, 0, sizeof c); if (res != NET_JOINED) { if (alone) net_off(); else esp_wifi_disconnect(); } ESP_LOGI(TAG, "join: %d (%d)", res, why); return res;
 }
+
+/* ---------- asked for by a page ---------- */
+static portMUX_TYPE ask_lock = portMUX_INITIALIZER_UNLOCKED;
+static struct { volatile net_ask_state state; volatile bool works, stopped, again, joins; net_seen_t *seen; int n; char name[33], pass[65]; } ask;   /* works: its task runs; again: one more was asked for meanwhile */
+static void ask_task(void *arg) {
+    for (bool more = true; more;) {
+        ask.again = false; ask.stopped = false; net_ask_state to = NET_ASK_FAULT;
+        if (ask.joins) {
+            char n[33], p[65]; strlcpy(n, ask.name, sizeof n); strlcpy(p, ask.pass, sizeof p); fault[0] = 0; const net_result j = net_join(n, p, 25000);
+            to = j == NET_JOINED ? (ask.stopped || net_save(n, p) ? NET_ASK_JOINED : NET_ASK_FAULT) : j == NET_WRONG_PASSWORD ? NET_ASK_WRONG : j == NET_NO_SUCH ? NET_ASK_NO_SUCH : fault[0] ? NET_ASK_FAULT : NET_ASK_NO_ANSWER; memset(p, 0, sizeof p);
+        } else if (start(WIFI_MODE_STA) && net_step(W_WIFI_RADIO, esp_wifi_start())) { fault[0] = 0; if (!ask.seen) ask.seen = heap_caps_calloc(20, sizeof *ask.seen, MALLOC_CAP_SPIRAM); ask.n = ask.seen ? net_look(ask.seen, 20) : 0; to = NET_ASK_SEEN; }
+        net_off(); taskENTER_CRITICAL(&ask_lock); if (!(more = ask.again)) { ask.state = ask.stopped ? NET_ASK_NONE : to; ask.works = false; memset(ask.pass, 0, sizeof ask.pass); } taskEXIT_CRITICAL(&ask_lock);
+    }
+    vTaskDelete(NULL);
+}
+static void ask_go(bool joins) {
+    taskENTER_CRITICAL(&ask_lock); const bool runs = ask.works; ask.joins = joins; ask.state = NET_ASK_BUSY; ask.again = runs; ask.works = true; taskEXIT_CRITICAL(&ask_lock);
+    if (runs) return; if (xTaskCreate(ask_task, "net_ask", 4608, NULL, 3, NULL) != pdPASS) { ask.works = false; net_step(W_WIFI_RADIO, ESP_ERR_NO_MEM); ask.state = NET_ASK_FAULT; }
+}
+void net_ask_look(void) { ask_go(false); }
+void net_ask_join(const char *name, const char *pass) { strlcpy(ask.name, name, sizeof ask.name); strlcpy(ask.pass, pass, sizeof ask.pass); ask_go(true); }
+net_ask_state net_asked(void) { return ask.state; }
+int net_ask_seen(net_seen_t *out, int max) { const int n = ask.n < max ? ask.n : max; if (ask.seen) memcpy(out, ask.seen, n * sizeof *out); return n; }
+void net_ask_stop(void) { taskENTER_CRITICAL(&ask_lock); if (ask.works) { ask.stopped = true; ask.again = false; } else ask.state = NET_ASK_NONE; taskEXIT_CRITICAL(&ask_lock); }

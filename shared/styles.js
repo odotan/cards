@@ -583,23 +583,26 @@ window.SHARED_STYLES = {
   "save": "M12 3.500V15M8.200 11.200L12 15l3.800-3.800M5 19.500h14", "add": "M12 5.500v13M5.500 12h13", "take": "M5.500 12h13", "remove": "M7 7l10 10M17 7L7 17", "check": "M5 12.500l4.500 4.500L19 7.500", "erase": "M9 6.500h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9L3.500 12zM11.500 9.700l4.600 4.600M16.100 9.700l-4.600 4.600",
   "copy": "M11 8.500h6a2.500 2.500 0 0 1 2.500 2.500v6a2.500 2.500 0 0 1-2.500 2.500h-6a2.500 2.500 0 0 1-2.500-2.500v-6a2.500 2.500 0 0 1 2.500-2.500zM15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2",
   "shift": "M12 4l8 8h-4.500v7h-7v-7H4z",
+  "look": "M2.500 12a12 12 0 0 1 19 0a12 12 0 0 1-19 0zM12 9.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600z", "hide": "M2.500 12a12 12 0 0 1 19 0a12 12 0 0 1-19 0zM12 9.200a2.800 2.800 0 1 1 0 5.600a2.800 2.800 0 0 1 0-5.600zM5 19.500L19 4.500",
   "write": "M4.500 19.500l1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500zM14 7l3 3", "web": "M12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16zM4 12h16M12 4a5 8 0 0 1 0 16a5 8 0 0 1 0-16z",
   "note": "The pictures of the signs, lines on a square of 24, as an SVG path; the web app draws them as they are, tools/sign_icons.mjs makes them lines for the devices"
  },
  "typing": {
   "w": 38, "h": 44, "gap": [3.4, 4.6], "radius": 9, "px": 23,
-  "top": [105, -88], "row_y": -44, "side_x": 148, "side_px": 23, "side_w": 26, "mark_px": 13,
-  "foot_y": 85, "space": [100, 32, 10], "space_px": 15, "more_x": -78, "more_w": 40, "more_px": 16, "ok": [0, 127, 21], "ok_px": 21, "ok_look": ["Sage", false],
-  "title_y": -139, "title_px": 14, "text_y": -114, "text_px": 22, "text_w": 150, "caret": [2, 24, 3], "blink_ms": 530, "hint": 0.55,
+  "top": [105, -88], "row_y": -44, "side_x": 148, "side_px": 23, "side_w": 26, "mark_px": 14,
+  "foot_y": 85, "space": [100, 32, 10], "space_px": 16, "more_x": -78, "more_w": 40, "more_px": 18, "look_x": 78, "ok": [0, 127, 21], "ok_px": 21, "ok_look": ["Sage", false], "arrow": [40, 3.5, 2],
+  "title_px": 18, "title_w": 170, "text_px": 22, "text_w": 150, "rows_y": [-138, -113, -88], "rows_px": 18, "rows_w": 164, "caret": [2, 24, 3], "blink_ms": 530, "hint": 0.55, "hint_px": 18,
+  "chip": { "h": 32, "px": 16, "pad": 10, "gap": 5, "w": 276, "pale": 0.2 }, "off": 0.2, "off_ink": 0.45,
+  "slide": [8, 7.5], "touch": 88,
   "pop": { "w": 52, "h": 48, "up": 40, "px": 38, "radius": 13, "line": 3, "rim": 172, "top": 124, "side": 64 },
-  "near": 26, "held": 0.45, "again_ms": [450, 90], "twice_ms": 350, "most": 200,
+  "near": 26, "held": 0.45, "again_ms": [450, 90], "twice_ms": 350,
   "layers": {
    "letters": ["qp", "wertyuio", "asdfghjkl", "zxcvbnm"],
    "numbers": ["10", "23456789", "-/:;()$&@", "\".,?!'+"],
    "signs": ["[]", "{}#%^*+=", "_\\|~<>`/-", "\".,?!'@"]
   },
   "marks": { "letters": "abc", "numbers": "123", "signs": "#+=" },
-  "note": "The one keyboard for a round screen, on the web app and on Jonemo (js/circle-keyboard.js, main/keyboard.c). Lengths are px of the 360 glass from its middle, down being more. The row a to l lies in the exact middle, where the glass is widest, and q and p stand over w and o, so that every key can be w wide. w, h: from one key to the next, gap: what stays free of that; top: p, and q across from it; side: shift and erase beside the last row; more: the way to the numbers and back. A layer is its two on top and then the three rows, always as many; in numbers and signs shift leads from one to the other, and a space goes back to the letters. pop: under a finger the letter stands big over its key, no corner of it past rim and never higher than top; what it lacks in height there it goes to the side, side at most. A letter counts when the finger is lifted; until then it slides to the next one, and a finger between two takes the nearer one, up to near from it. held: how much of a key shows while it is pressed; again_ms: erase that is held goes on after the first and then every so many; twice_ms: two taps on shift keep it on; most: letters in a line. The line that is typed is no wider than text_w, its end always in sight"
+  "note": "The one keyboard for the round glass, on Jonemo wherever something is typed (main/keyboard.c); the web app has the phone's. Lengths are px of the 360 glass from its middle, down being more. The row a to l lies in the exact middle, where the glass is widest, and q and p stand over w and o, so that every key can be w wide. w, h: from one key to the next, gap: what stays free of that; top: p, and q across from it; side: shift and erase beside the last row; more: the way to the numbers and back; look_x: the eye that hides a password. A layer is its two on top and then the three rows, always as many; in numbers and signs shift leads from one to the other, and a space goes back to the letters. pop: under a finger the letter stands big over its key, no corner of it past rim and never higher than top; what it lacks in height there it goes to the side, side at most. A letter counts when the finger is lifted; until then it slides to the next one, and a finger between two takes the nearer one, up to near from it. held: how much of a key shows while it is pressed; again_ms: erase that is held goes on after the first and then every so many; twice_ms: two taps on shift keep it on. What is typed stands at rows_y: one line of text_px in the middle one while it is no wider than text_w, under the title; after that rows of rows_px, rows_w wide, as many as there are, and from three on the first takes the title's place. slide: on the space bar a finger that has gone the first of it sideways moves the place where the next letter goes, one letter for every second of it (arrow: the points at its two ends that say so: how far from its middle, how big, how thick); a tap or a finger on the text, up to touch from the middle, puts it there. chip: where only words of a list can be typed, the ones that still fit stand in place of the space bar, three at most, w wide in all; pale: how much of the ink is behind the one that says how many fit; off, off_ink: a key that leads to no word, and its letter"
  },
  "pin": {
   "least": 0.1722, "most": 0.2167, "most_ok": 0.205, "act_at": [0.195, 0.712], "act_r": 0.18, "act_px": 38, "in": 0.62, "head_x": 0.48, "head_y": -0.53, "fast": 1.6, "deals": 8, "held": 0.86,

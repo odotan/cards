@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.541 (2026-12-29)
+
+One keyboard for everything that is typed on Jonemo. The web app keeps the phone's.
+
+- **Your own text**: the keyboard in place of a ring of letters along the edge. A long text goes on over three rows, up to about 1,200 letters, with capitals, digits and every sign. A tap on the text, or a finger along the space bar, puts the place of the next letter where it touches.
+- **All of it once more before it goes on**: the whole text on a page to hold beside the paper, and a tap on a word leads back to that place. One other letter is another wallet.
+- **The words of a seed**: only the letters that lead to a word can be pressed, and as soon as three words or fewer fit they stand there to be tapped. Before that a tap on their number, or on All words, opens the list. Erase with nothing typed brings the word before back.
+- **All the words of a seed on one page**, numbered as on the paper. A tap on one types it anew. When the words don't make a valid seed it says so there; until now all of them were lost and had to be typed again.
+- **A passphrase can be typed on Jonemo**: Add passphrase on the page with the number, after a text or words were typed. It shows the new number. The eye hides the letters.
+- **Wi-Fi without a phone**: Jonemo lists the networks round it and takes the password on the keyboard. After a wrong one the letters are still there to be put right. Another network takes a name that isn't in the list, and Set it on my phone leads to the page as before.
+- Extras > Advanced > Keyboard is gone on both, as it was there to try the keyboard. main/keyboard.c, shared/styles.js typing.
+
 ## v1.1.540 (2026-12-29)
 
 Every text on the screens stands in one place, and capitals come from their setting alone.

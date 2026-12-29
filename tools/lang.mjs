@@ -36,7 +36,7 @@ for (const t of ['to add some', 'all the coins', 'Mom']) t === 'Mom' ? add(t) : 
 const M = w.SHARED_MENU, S = M.screens, G = w.SHARED_GUIDE, web = i => !i.on || i.on.includes('web'), words = (o, ...no) => { for (const [k, v] of Object.entries(o)) if (!no.includes(k)) typeof v === 'string' ? add(v) : words(v, ...no); };
 for (const [id, s] of Object.entries(S)) {
   for (const i of (s.items || []).filter(web)) { if (i.id !== 'site') add(i.label); add(i.note); (i.toggle?.names || []).concat(i.pick?.names || [], i.pick?.why || []).forEach(add); }
-  if ((s.items || []).some(web) || ['screensaver', 'wallet_name', 'sim', 'keyboard', 'swap'].includes(id)) add(s.title);
+  if ((s.items || []).some(web) || ['screensaver', 'wallet_name', 'sim', 'swap'].includes(id)) add(s.title);
   for (const r of [...(s.rows || []), ...(s.ways || [])].filter(web)) { if (id !== 'clock') add([].concat(r.label).join(' ')); if (r.names && id !== 'clock') r.names.forEach(add); } (s.checks || []).forEach(c => add(c.label));
 }
 for (const r of S.reset.rows.filter(web)) { add(r.ask); add(r.says); } for (const k of ['button', 'hold', 'in', 'cancel']) add(S.reset.words[k]); add(S.screensaver.unit); add(S.screensaver.off); add(S.another.sub); add(S.wallet_name.sub); add(S.another.words.open); add('Wallet {n}'); add(S.line.next); add(S.update.words.updated); add(S.sim.reset); words(S.keyboard.words); S.sim.demo.forEach(add); add(M.codes.in_app); add(M.show.wake); add(M.bottom_arc.game_popup); add(M.bottom_arc.default.label); Object.entries(M.bottom_arc.pages).filter(([k]) => !/^(on_|update|letters|ready|paper|swap_(slots|clicks)|sound)$/.test(k)).forEach(([, v]) => add(v));

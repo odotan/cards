@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 25b417808cdc678ffb664afbf92f86f8c8f124633601a79459641e3f54656277 */
+/* SHA-256 of shared/styles.js: b2412e952d0e8056a8b3401003ce3d874588caccefb09f978f35d6674b7eb61b */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -903,13 +903,22 @@
 #define STY_TYPING_FOOT_Y 85.00f
 #define STY_TYPING_MORE_X -78.00f
 #define STY_TYPING_MORE_W 40.00f
+#define STY_TYPING_LOOK_X 78.00f
 #define STY_TYPING_OK_PX 21.00f
-#define STY_TYPING_TITLE_Y -139.00f
-#define STY_TYPING_TEXT_Y -114.00f
+#define STY_TYPING_TITLE_W 170.00f
 #define STY_TYPING_TEXT_W 150.00f
+#define STY_TYPING_ROWS_W 164.00f
 #define STY_TYPING_HINT 0.55f
 #define STY_TYPING_NEAR 26.00f
 #define STY_TYPING_HELD 0.45f
+#define STY_TYPING_OFF 0.20f
+#define STY_TYPING_OFF_INK 0.45f
+#define STY_TYPING_TOUCH 88.00f
+#define STY_TYPING_CHIP_H 32.00f
+#define STY_TYPING_CHIP_PAD 10.00f
+#define STY_TYPING_CHIP_GAP 5.00f
+#define STY_TYPING_CHIP_W 276.00f
+#define STY_TYPING_CHIP_PALE 0.20f
 #define STY_TYPING_GAP_X 3.40f
 #define STY_TYPING_GAP_Y 4.60f
 #define STY_TYPING_POP_W 52.00f
@@ -924,15 +933,19 @@
 #define STY_TYPING_SPACE { 100.00f, 32.00f, 10.00f }
 #define STY_TYPING_OK { 0.00f, 127.00f, 21.00f }
 #define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
+#define STY_TYPING_ARROW { 40.00f, 3.50f, 2.00f }
+#define STY_TYPING_ROWS_Y { -138.00f, -113.00f, -88.00f }
+#define STY_TYPING_SLIDE { 8.00f, 7.50f }
 #define STY_TYPING_BLINK_MS 530
 #define STY_TYPING_TWICE_MS 350
-#define STY_TYPING_MOST 200
 #define STY_TYPING_AGAIN { 450, 90 }
 #define STY_TYPING_FONT (&lv_font_montserrat_24)
 #define STY_TYPING_SPACE_FONT (&lv_font_montserrat_16)
-#define STY_TYPING_MORE_FONT (&lv_font_montserrat_16)
+#define STY_TYPING_MORE_FONT (&lv_font_montserrat_18)
 #define STY_TYPING_MARK_FONT (&lv_font_montserrat_14)
-#define STY_TYPING_TITLE_FONT (&lv_font_montserrat_14)
+#define STY_TYPING_TITLE_FONT (&lv_font_montserrat_18)
 #define STY_TYPING_TEXT_FONT (&lv_font_montserrat_22)
 #define STY_TYPING_HINT_FONT (&lv_font_montserrat_18)
+#define STY_TYPING_ROWS_FONT (&lv_font_montserrat_18)
+#define STY_TYPING_CHIP_FONT (&lv_font_montserrat_16)
 #define STY_TYPING_POP_FONT (&lv_font_montserrat_40)

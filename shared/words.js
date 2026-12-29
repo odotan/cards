@@ -122,7 +122,6 @@ window.TEXT = {
     new_story: "New story",
     written_down: "Written down",
     tap_word_change: "Tap a word\nto change it",
-    n_word: "{n} word",
     gives_12_word_seed_same_as_app: "Gives a 12-word seed, the same as the app",
     no_story: "No story",
     story_did_not_fit_try_again: "The story did not fit. Try again.",
@@ -168,11 +167,19 @@ window.TEXT = {
   },
   typing: {
     word_n_all: "Word {n} of {all}",
-    list: "List",
-    tap_letter_right_or_slide_them: "Tap a letter on the right, or slide them for more",
+    first_letters: "Its first letters",
+    all_words: "All words",
+    n_words_fit: "{n} words fit",
+    compare: "Same on paper?",
+    tap_change: "Tap a word to change it",
+    word_wrong: "A word isn’t right",
+    tap_wrong_one: "Tap the one that differs from your paper",
+    write_exactly: "Write it down exactly like this",
+    your_text: "Your text",
+    type_your_text: "Type your text",
+    type_passphrase: "Exactly as you wrote it",
+    change_passphrase: "Change passphrase",
     practice_done: "Practice done",
-    check_the_words: "Check the words",
-    those_words_dont_make_valid: "Those words don’t make a valid seed: the last word is a check on the others. Compare each word with your paper.",
     seed_typed: "Seed typed"
   },
   story: {
@@ -613,7 +620,13 @@ window.TEXT = {
     network_did_not_answer: "The network did not answer.",
     jonemo_busy_try_again: "Jonemo is busy. Try again.",
     own_network: "Own network",
-    radio: "Radio"
+    radio: "Radio",
+    looking_wi_fi: "Looking for Wi-Fi",
+    look_again: "Look again",
+    another_one: "Another network",
+    on_my_phone: "Set it on my phone",
+    its_name: "Its name",
+    password: "Its password"
   },
   update: {
     jonemo_could_not_change_over: "Jonemo could not change over.",

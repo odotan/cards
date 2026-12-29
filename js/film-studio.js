@@ -11,7 +11,7 @@
   'use strict';
   const what = (/[?&]film=(show|dance|live)\b/.exec(location.search) || [])[1]; if (!what || window.parent === window) return;
   let kept = true; try { window.localStorage.length; } catch (e) { kept = false; } if (kept) return;   // not cut off: this is no studio
-  const PAGES = new Set(['home', 'create', 'have', 'settings', 'face', 'sim', 'keyboard', 'saver', 'shading', 'palettes', 'mycol', 'globe', 'sound_page', 'security', 'why_safe', 'phrase_or_seed', 'extras', 'game', 'ipod', 'line', 'swaps', 'swap', 'swap_people', 'swap_slots', 'swap_clicks', 'swap_slot', 'about']);
+  const PAGES = new Set(['home', 'create', 'have', 'settings', 'face', 'sim', 'saver', 'shading', 'palettes', 'mycol', 'globe', 'sound_page', 'security', 'why_safe', 'phrase_or_seed', 'extras', 'game', 'ipod', 'line', 'swaps', 'swap', 'swap_people', 'swap_slots', 'swap_clicks', 'swap_slot', 'about']);
   const WITHOUT = new Set(['video', 'home_screen', 'view_size']), tell = (o, more) => window.parent.postMessage(o, '*', more || []), K = 'phraseToSeed.';
   const put = (o, k, v) => Object.defineProperty(o, k, { value: v, configurable: true, writable: true });
   function memory() { const m = new Map(); return { getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; }

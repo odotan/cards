@@ -27,7 +27,7 @@ tapped marble's colour.
   "Keep on the puck" (internal NVS) or "Forget on restart".
 
 ## Typing (puck-only input)
-- Letter ring in a quarter arc round the edge, and A-B-C word columns that snap; both kept.
+- One keyboard for everything that is typed (main/keyboard.c), and A-B-C word columns that snap.
 - Word list practice uses the same input.
 
 ## Sign a payment (puck-only)

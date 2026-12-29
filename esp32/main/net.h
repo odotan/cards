@@ -17,3 +17,11 @@ extern volatile bool net_phone_here;                        /* a phone is on it 
 int net_look(net_seen_t *out, int max);                     /* the networks round here, the strongest first; waits about 2 s. After net_own() */
 net_result net_join(const char *name, const char *pass, int ms);   /* waits until it has an address, or for ms; name NULL: the saved one */
 void net_off(void);                                         /* everything off, and the memory given back */
+
+/* The same for a page that goes on meanwhile: asked for, and looked at a few times a second. Each turns Wi-Fi on and off again by itself */
+typedef enum { NET_ASK_NONE, NET_ASK_BUSY, NET_ASK_SEEN, NET_ASK_JOINED, NET_ASK_WRONG, NET_ASK_NO_SUCH, NET_ASK_NO_ANSWER, NET_ASK_FAULT } net_ask_state;
+void net_ask_look(void);                                    /* which networks are round here: NET_ASK_SEEN, then net_ask_seen() */
+void net_ask_join(const char *name, const char *pass);      /* joins it once and saves it: NET_ASK_JOINED, or why not */
+net_ask_state net_asked(void);
+int net_ask_seen(net_seen_t *out, int max);
+void net_ask_stop(void);                                    /* nobody waits for it any more */

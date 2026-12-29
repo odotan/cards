@@ -1554,7 +1554,7 @@ static void take_out(bool keep) {
     him_tell(W_SEED_WALLET_READY, MOOD_GOOD);
     flow_watch_ask();
 }
-static void confirm_again(lv_event_t *e);
+static void confirm_again(lv_event_t *e); static lv_obj_t *type_page(keyboard k, lv_event_cb_t back), *page_eyeless(void);
 static void take_seed(bool keep) { if (!pending_text) return; take_in(keep); take_out(keep); }
 static bool take_does(void) { take_in(true); return true; }
 static void take_then(void) { take_out(true); }
@@ -1568,6 +1568,16 @@ static void seed_drop(lv_event_t *e) {
     memzero(made_text, sizeof made_text);
     if (pending_text) { memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = NULL; }
     if (seed_made) screen_create_puck(NULL); else screen_have(NULL);   /* one screen back: where a seed is made, or brought */
+}
+/* A passphrase to words that were typed: another number, another wallet. Every letter and space of it counts, big or small */
+static char pass_text[101]; static bool pass_can(const char *title) { return !strcmp(title, W_TYPING_SEED_TYPED) || !strcmp(title, W_MAKING_SEED_FROM_TEXT); }
+static void pass_leave(lv_event_t *e) { memzero(pass_text, sizeof pass_text); confirm_again(NULL); }
+static void pass_done(void) {
+    char *const w = pending_text ? malloc(400) : NULL; if (!w) { pass_leave(NULL); return; } const int n = (int)strcspn(pending_text, "\n"); snprintf(w, 400, "%.*s%s%s", n, pending_text, pass_text[0] ? "\n" : "", pass_text); memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = w; pass_leave(NULL);
+}
+static void pass_open(lv_event_t *e) {
+    if (!pending_text) return; const char *nl = strchr(pending_text, '\n'); snprintf(pass_text, sizeof pass_text, "%s", nl ? nl + 1 : "");
+    show(lv_obj_get_screen(type_page((keyboard){ .title = W_HIDDEN_PASSPHRASE, .hint = W_TYPING_TYPE_PASSPHRASE, .text = pass_text, .room = sizeof pass_text, .least = nl ? 0 : 1, .hides = true, .done = pass_done }, pass_leave)));
 }
 /* words: malloc'd "words" or "words\npassphrase", already checked. Shows the fingerprint, then saves on a tap. */
 static void confirm_seed(char *words, const char *title) {
@@ -1596,6 +1606,7 @@ static void confirm_seed(char *words, const char *title) {
        Settings > Security > Forget on restart makes it memory only. */
     bool forget = setting_int("forget", 0);
     if (forget) text(c, W_SEED_NEVER_SAVED, &lv_font_montserrat_16, 220);   /* kept is the usual: no words for it */
+    if (pass_can(title)) { lv_obj_t *b = round_of(s, *pass ? W_TYPING_CHANGE_PASSPHRASE : W_HIDDEN_ADD_PASSPHRASE, pass_open, LV_EVENT_CLICKED, 62); lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0); lv_obj_set_style_bg_color(b, QUIET, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), LIGHT, 0); }
     add_back(s, seed_drop); side_next(s, W_COMMON_NEXT, forget ? use_seed_once : save_heard_seed, false);   /* Back drops the seed, nothing kept */
     guide_here(GD_S_SCREEN_WORDS_ITS_NUMBER); show(s);
 }
@@ -2049,7 +2060,48 @@ static void upd_open(bool wifi) {
     upd_timer = lv_timer_create(upd_tick, 200, NULL);
 }
 static void screen_update(lv_event_t *e) { upd_open(false); }
+#if UPDATER
 static void screen_net_new(lv_event_t *e) { upd_open(true); }
+#else
+/* Which Wi-Fi to join: the ones round here in a list, and the password on the keyboard. The phone's page is the last line of the list, for a name that these letters can't write */
+static struct { lv_obj_t *wait, *list; lv_timer_t *t; net_seen_t seen[20]; int n; bool own, open; char name[33], pass[65], shown[20 * 40]; } nw;   /* own: the name was typed too; open: it has no password; shown: the names as the list has them */
+static void nw_open(void), nw_join(void), nw_type_pass(void);
+static void nw_end(void) { if (nw.t) lv_timer_delete(nw.t); nw.t = NULL; nw.wait = nw.list = NULL; }
+static void nw_leave(lv_event_t *e) { nw_end(); net_ask_stop(); memzero(nw.pass, sizeof nw.pass); upd_home(NULL); }
+static void nw_again(lv_event_t *e) { nw_open(); }
+static void nw_retype(lv_event_t *e) { nw_type_pass(); }
+static void nw_to_list(lv_event_t *e) { memzero(nw.pass, sizeof nw.pass); nw_open(); }
+static void nw_phone(void) { nw_end(); net_ask_stop(); upd_open(true); }
+static void nw_waits(const char *say, lv_event_cb_t back) { lv_obj_t *s = new_screen(); keep_awake = true; nw.wait = waits_line(s, say, &lv_font_montserrat_20, 300); lv_obj_center(nw.wait); add_back(s, back); show(s); }
+static void nw_failed(const char *title, const char *why, lv_event_cb_t back) { nw_end(); screen_note(MOOD_CARE, title, why, back); }
+static void nw_named(void) { nw.open = false; nw_type_pass(); }
+static void nw_type_name(void) { show(lv_obj_get_screen(type_page((keyboard){ .title = W_WIFI_YOUR_WI_FI, .hint = W_WIFI_ITS_NAME, .text = nw.name, .room = sizeof nw.name, .least = 1, .done = nw_named }, nw_to_list))); }
+static void nw_type_pass(void) { show(lv_obj_get_screen(type_page((keyboard){ .title = nw.name, .hint = W_WIFI_PASSWORD, .text = nw.pass, .room = 64, .least = nw.own ? 0 : 8, .hides = true, .done = nw_join }, nw_to_list))); }
+static void nw_pick(lv_event_t *e) {
+    const int i = nw.list ? carousel_at(nw.list) : -1; if (i < 0) return; nw_end(); memzero(nw.pass, sizeof nw.pass); nw.own = i == nw.n; if (i > nw.n) { nw_phone(); return; } if (nw.own) { nw.name[0] = 0; nw_type_name(); return; }
+    snprintf(nw.name, sizeof nw.name, "%s", nw.seen[i].name); nw.open = nw.seen[i].open; if (nw.open) nw_join(); else nw_type_pass();
+}
+static void nw_list(void) {
+    nw_end(); size_t o = 0; for (int i = 0; i < nw.n; i++) {   /* these letters are plain ones: another stands as a question mark */
+        for (const char *q = nw.seen[i].name; *q && o < sizeof nw.shown - 80; q++) { if ((*q & 0xC0) == 0x80) continue; nw.shown[o++] = *q < 32 || *q > 126 ? '?' : *q; } nw.shown[o++] = '\n'; }
+    snprintf(nw.shown + o, sizeof nw.shown - o, "%s\n%s", W_WIFI_ANOTHER_ONE, W_WIFI_ON_MY_PHONE);
+    lv_obj_t *s = page_eyeless(); pad_room(); sheet_none(s); lv_obj_align(headline(s, W_WIFI_YOUR_WI_FI, &lv_font_montserrat_20, 220), LV_ALIGN_TOP_MID, 0, 40);
+    nw.list = carousel_make(s, LCD_R, 176, &(carousel){ .up = true, .five = true, .runs = true, .wide = 230, .ink = LIGHT, .lines = "" }, 0); carousel_fill(nw.list, nw.shown, 0); arc_turns(1, nw.list, aw_car, aw_car_to); act_sign(s, W_WIFI_LOOK_AGAIN, SIGN_AGAIN, nw_again, 104, 284, 0); add_back(s, nw_leave); side_circle(s, false, false, STY_SIDE_LOW, W_COMMON_USE, LIGHT, NAVY, nw_pick); show(s);
+}
+static void nw_tick(lv_timer_t *t) {
+    if (film_runs() || net_asked() == NET_ASK_BUSY) return; const net_ask_state a = net_asked();
+    if (a == NET_ASK_SEEN) { nw.n = net_ask_seen(nw.seen, 20); nw_list(); }
+    else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); him_tell(W_WIFI_WI_FI_SET, MOOD_GOOD); screen_note(MOOD_GOOD, W_WIFI_WI_FI, W_WIFI_ONLY_NEW_VERSIONS_WHAT, upd_home); }
+    else if (a == NET_ASK_WRONG) nw_failed(nw.name, W_WIFI_PASSWORD_WAS_NOT_RIGHT, nw_retype); else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
+    else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_JONEMO_PLUG_AGAIN_TRY, upd_home);
+}
+static void nw_join(void) { static char say[64]; nw_end(); snprintf(say, sizeof say, W_WIFI_JOINING_NAME, nw.name); nw_waits(say, nw_leave); net_ask_join(nw.name, nw.open ? "" : nw.pass); nw.t = lv_timer_create(nw_tick, 200, NULL); }
+static void nw_open(void) {
+    nw_end(); if (newer_online()) { newer_stop(); screen_note(MOOD_CARE, W_WIFI_ONE_MOMENT, W_WIFI_JONEMO_WI_FI_RIGHT_NOW_TRY, upd_home); return; }
+    nw_waits(W_WIFI_LOOKING_WI_FI, nw_leave); net_ask_look(); nw.t = lv_timer_create(nw_tick, 200, NULL);
+}
+static void screen_net_new(lv_event_t *e) { nw_open(); }
+#endif
 /* A new version, on one page, whoever or whatever found it: a press on Check now, he himself, at a start, in use or in the dark. It downloads at once, which is checked before it is said to be there, and then counts down, installs and starts again.
    Without Auto update, or where an open wallet would close, it has Install and Not now in place of the countdown. (The small one can't keep a download, so it asks before.)
    Back, the bottom arc, asks what is to happen: go on, not now, or pass this version over for good. The countdown waits meanwhile, the download goes on */
@@ -2177,254 +2229,64 @@ static void screen_settings(lv_event_t *e);
 static void screen_set_saver(lv_event_t *e);
 
 static void screen_clock(lv_event_t *e);
-/* ---------------- type your words, with a letter ring ---------------- */
-/* The 26 letters sit still round the rim, A just left of 12 o'clock and Z just right of it. Touch the rim
-   and the letter under the finger swells, like the Mac's Dock, its neighbours a little; slide along the rim
-   to move it, and lift to write that letter. Only letters that can come next in a BIP-39 word are lit; the
-   rest are grey and do nothing. The words that still fit show in the middle (15 or fewer
-   ones after one letter, all of them after two, scrolling if they don't fit): tap one, or keep typing. Four letters always settle the word, and often
-   fewer: then the word is written for you. */
-#define TW_STEP 15.0f                                  /* degrees between letters on the left-edge arc */
-#define TW_MID (90.0f)                                  /* the arc's middle: 3 o'clock (on the right, like the iPhone's index) */
-#define TW_HALF 62.0f                                   /* the arc reaches this far up and down from its middle */
-#define TW_BAND 44                                       /* the letter ring, from the screen's edge inwards */
-#define TW_R (LCD_R - TW_BAND / 2)                       /* the letters' centre line */
-#define TW_MAXC 30                                     /* the most words shown in the middle; scroll for the rest */
-static int tw_count, tw_n, tw_hover = -1;
-static char tw_words[300], tw_pre[12];
-static bool tw_ok[26];
-static lv_obj_t *tw_lab[26], *tw_word, *tw_pre_l, *tw_bubble, *tw_box, *tw_big, *tw_big_l;
-static const char *tw_cand_w[TW_MAXC];
-static void screen_type(void);
-static void tw_open_list(lv_event_t *e);
-
-static float tw_wrap(float a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
-/* The letters on a quarter arc along the left edge, not the whole ring (the A-B-C columns stay). The
-   letters slide along the arc under a finger, 1:1; a tap on one writes it. tw_scroll is the letter at the middle. */
-static float tw_scroll = 3.0f, tw_s0, tw_a0; static bool tw_drag, tw_down;
-static float tw_base(int i) { return TW_MID + (i - tw_scroll) * TW_STEP; }    /* degrees clockwise from 12 o'clock */
-static bool tw_shown(int i) { return fabsf(tw_base(i) - TW_MID) <= TW_HALF - 4; }
-static int tw_matches(const char *pre, const char **out, int max) {   /* BIP-39 words starting with pre */
-    int n = 0, l = (int)strlen(pre);
-    for (int i = 0; i < BIP39_WORD_COUNT; i++) {
-        const char *w = mnemonic_get_word(i);
-        if (!strncmp(w, pre, l)) { if (n < max) out[n] = w; n++; }
-    }
-    return n;
+/* ---------------- typing, on the one keyboard (main/keyboard.c) ---------------- */
+static const uint32_t *mm_place(int k); static void key_ball(lv_layer_t *l, const lv_area_t *a, lv_color_t c, lv_opa_t opa); static lv_obj_t *hv_none; static void hv_none_gone(lv_event_t *e);
+/* A page where something is typed: k says what, the page's look comes from here. Leaving is the home bar, as everywhere */
+static lv_obj_t *page_eyeless(void) { lv_obj_t *s = new_screen(); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); return s; }   /* without his eyes: it needs the room */
+static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
+    static const uint8_t look[2] = MENU_KEYBOARD_OK; const uint32_t *c = mm_place(look[0] % pal_n); lv_obj_t *s = page_eyeless(); sheet_none(s);
+    k.ink = LIGHT; k.paper = NAVY; k.ok[0] = lv_color_hex(c[look[1]]); k.ok[1] = lv_color_hex(c[!look[1]]); k.ball = key_ball; lv_obj_t *o = keyboard_make(s, &k); add_back(s, back); return o;
 }
-/* How much of a letter on the ring shows, off degrees from the ring's middle. One that doesn't is put away and not moved: all of them moving at once had the whole screen drawn each time */
-static bool ring_shows(lv_obj_t *l, float off) {
-    const lv_opa_t o = off > TW_HALF - 4 ? 0 : off > TW_HALF - 20 ? (lv_opa_t)(255 * (TW_HALF - 4 - off) / 16) : 255; if (!o) { if (!lv_obj_has_flag(l, LV_OBJ_FLAG_HIDDEN)) lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); return false; }
-    if (lv_obj_has_flag(l, LV_OBJ_FLAG_HIDDEN)) lv_obj_remove_flag(l, LV_OBJ_FLAG_HIDDEN); if (lv_obj_get_style_opa(l, 0) != o) lv_obj_set_style_opa(l, o, 0); return true;
+/* What was typed, whole, to hold beside the paper: a tap on a word leads back to it. title over it, low under it; next is NULL where it can't go on like this */
+static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t back, lv_event_cb_t next, lv_obj_t **in) {
+    lv_obj_t *s = page_eyeless(); pad_room(); lv_obj_t *t = headline(s, title, &lv_font_montserrat_18, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 50);
+    lv_obj_t *l = *in = lv_obj_create(s); lv_obj_remove_style_all(l); lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_OFF); lv_obj_set_flex_flow(l, LV_FLEX_FLOW_COLUMN); lv_obj_set_flex_align(l, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_t *n = text(s, low, &lv_font_montserrat_16, 220); lv_obj_set_style_text_color(n, SOFT, 0); lv_obj_update_layout(s); const int top = lv_obj_get_y(t) + lv_obj_get_height(t) + 6, h = lv_obj_get_height(n), end = DOME_TOP - 14 - h;
+    lv_obj_set_size(l, 2 * LCD_R, end - 6 - top); lv_obj_set_pos(l, 0, top); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, end); pad_lift(n, PAD_LIFT); add_back(s, back); if (next) side_next(s, W_COMMON_NEXT, next, false); return s;
 }
-static void tw_paint(void) {
-    for (int i = 0; i < 26; i++) {
-        if (!ring_shows(tw_lab[i], fabsf(tw_base(i) - TW_MID))) continue;   /* letters fade out toward the arc's rounded ends */
-        int d = tw_hover < 0 ? 9 : abs(i - tw_hover);
-        const lv_font_t *f = d == 0 ? &lv_font_montserrat_28 : d == 1 ? &lv_font_montserrat_20 : &lv_font_montserrat_16;
-        float r = d == 0 ? TW_R - 10 : d == 1 ? TW_R - 3 : TW_R, a = tw_base(i) * (float)M_PI / 180.0f;
-        if (lv_obj_get_style_text_font(tw_lab[i], 0) != f) lv_obj_set_style_text_font(tw_lab[i], f, 0);
-        const int top = (36 - lv_font_get_line_height(f)) / 2; if (lv_obj_get_style_pad_top(tw_lab[i], 0) != top) lv_obj_set_style_pad_top(tw_lab[i], top, 0);
-        lv_obj_set_pos(tw_lab[i], (int)lrintf(LCD_R + sinf(a) * r) - 18, (int)lrintf(LCD_R - cosf(a) * r) - 18);
-        const lv_color_t ink = !tw_ok[i] ? lv_color_mix(LIGHT, NAVY, 62) : d == 0 ? NAVY : LIGHT; if (!lv_color_eq(lv_obj_get_style_text_color(tw_lab[i], 0), ink)) lv_obj_set_style_text_color(tw_lab[i], ink, 0);
-    }
-    if (tw_hover < 0) lv_obj_add_flag(tw_bubble, LV_OBJ_FLAG_HIDDEN);
-    else {                                               /* a round light behind the letter under the finger */
-        float a = tw_base(tw_hover) * (float)M_PI / 180.0f, r = TW_R - 10;
-        lv_obj_set_pos(tw_bubble, (int)lrintf(LCD_R + sinf(a) * r) - 25, (int)lrintf(LCD_R - cosf(a) * r) - 25);
-        lv_obj_set_style_bg_color(tw_bubble, tw_ok[tw_hover] ? LIGHT : QUIET, 0);
-        lv_obj_remove_flag(tw_bubble, LV_OBJ_FLAG_HIDDEN);
-    }
-    if (tw_big) {                                        /* the finger hides the letter, so it shows big in the middle too */
-        if (tw_hover < 0) lv_obj_add_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
-        else {
-            char t[2] = { (char)('A' + tw_hover), 0 };
-            lv_label_set_text(tw_big_l, t);
-            lv_obj_set_style_bg_color(tw_big, tw_ok[tw_hover] ? LIGHT : QUIET, 0);
-            lv_obj_set_style_bg_grad_color(tw_big, tw_ok[tw_hover] ? lv_color_darken(LIGHT, 40) : lv_color_darken(QUIET, 40), 0);
-            lv_obj_set_style_text_color(tw_big_l, tw_ok[tw_hover] ? NAVY : lv_color_mix(LIGHT, NAVY, 117), 0);
-            lv_obj_remove_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
-        }
-    }
+/* ---------- a mnemonic phrase: only letters that lead to a word, and the words that still fit ---------- */
+static int tw_count, tw_n, tw_fix = -1;                      /* tw_fix: that word alone is typed anew, from the page that shows them all */
+static char tw_words[300], tw_pre[12]; static lv_obj_t *tw_kb;
+static void screen_type(void); static void tw_open_list(void); static void tw_finish(void); static void tw_check(lv_event_t *e);
+static int tw_fits(const char *pre, uint32_t *letters, const char *words[3]) {
+    const size_t l = strlen(pre); int n = 0; for (int i = 0; i < BIP39_WORD_COUNT; i++) { const char *w = mnemonic_get_word(i); if (strncmp(w, pre, l)) continue; if (w[l]) *letters |= 1u << (w[l] - 'a'); if (n < 3) words[n] = w; n++; } return n;
 }
-#define TT_Y 158                                         /* the middle of the typing screen's word window */
-static void tw_cand_cb(lv_event_t *e);
-static void tw_big_gone(lv_event_t *e) { tw_big = tw_big_l = NULL; }
-static lv_obj_t *tw_troll, *tw_hint, *tw_mid_l;   /* the typing screen's carousel of words; hint; middle button's label */
-static EXT_RAM_BSS_ATTR char tw_ropts[3000];
-static void tw_troll_gone(lv_event_t *e) { tw_troll = tw_hint = tw_mid_l = NULL; }
-static void tw_add_word(const char *w);
-/* The wheel in the arc: the words that fit once there are letters, and before that the letters round the edge */
-#define TW_EACH (TW_STEP * (float)M_PI / 180 * TW_R / LCD_F)
-static void aw_type(lv_obj_t *o, turns_t *q) { if (tw_pre[0]) aw_car(o, q); else *q = (turns_t){ tw_scroll * TW_EACH, 0, 25 * TW_EACH, TW_EACH }; }
-static void aw_type_to(lv_obj_t *o, float at, bool done) { if (tw_pre[0]) aw_car_to(o, at, done); else { tw_scroll = LV_CLAMP(0.0f, at / TW_EACH, 25.0f); tw_hover = -1; tw_paint(); } }
-#define TYPE_BG (scr_bg ? scr_bg : PAL(0, 1))           /* the screen's own colour, as its writing: it was always the base's, so in another pair the words hardly showed */                                 /* one flat shade, so the fades have no edge */
-static void tw_use_or_list(lv_event_t *e) {
-    if (tw_pre[0] && tw_troll) { char w[16]; carousel_line(tw_troll, w, sizeof w); tw_add_word(w); }
-    else tw_open_list(e);
+static bool tw_any(char c) { uint32_t l = 0; const char *w[3]; const char t[2] = { c, 0 }; return tw_fits(t, &l, w) > 0; }
+static const char *tw_word(int k, char *b, size_t size) {    /* the word at k, or NULL */
+    const char *p = tw_words; while (k-- > 0 && p) { p = strchr(p, ' '); if (p) p++; } if (!p || !*p) return NULL; const size_t n = strcspn(p, " "); snprintf(b, size, "%.*s", (int)n, p); return b;
 }
-static void tw_refresh(void) {
-    char t[12];
-    for (int i = 0; i < 26; i++) {
-        snprintf(t, sizeof t, "%s%c", tw_pre, 'a' + i);
-        const char *w[1];
-        tw_ok[i] = tw_matches(t, w, 1) > 0;
-    }
-    lv_label_set_text_fmt(tw_word, W_TYPING_WORD_N_ALL, tw_n + 1, tw_count);
-    lv_label_set_text(tw_pre_l, tw_pre[0] ? tw_pre : "_");
-    int l = (int)strlen(tw_pre);                          /* every word that fits the letters so far, under the window */
-    size_t o = 0; int n = 0;
-    if (l) for (int i = 0; i < BIP39_WORD_COUNT; i++) {
-        const char *w = mnemonic_get_word(i);
-        if (strncmp(w, tw_pre, l)) continue;
-        o += (size_t)snprintf(tw_ropts + o, sizeof tw_ropts - o, "%s%s", o ? "\n" : "", w); n++;
-    }
-    if (tw_troll) {
-        if (n) carousel_fill(tw_troll, tw_ropts, 0);
-        if (n) lv_obj_remove_flag(tw_troll, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(tw_troll, LV_OBJ_FLAG_HIDDEN);
-        if (tw_hint) { if (n) lv_obj_add_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(tw_hint, LV_OBJ_FLAG_HIDDEN); }
-        if (tw_mid_l) lv_label_set_text(tw_mid_l, n ? W_COMMON_USE : W_TYPING_LIST);   /* the middle button takes the word in the window */
-    }
-    tw_paint();
+static const char *tw_title(void) { static char t[24]; snprintf(t, sizeof t, W_TYPING_WORD_N_ALL, (tw_fix >= 0 ? tw_fix : tw_n) + 1, tw_count); return t; }
+static const char *tw_before(void) { static char t[12]; const int at = tw_fix >= 0 ? tw_fix : tw_n; return at ? tw_word(at - 1, t, sizeof t) : NULL; }
+static void tw_put(int k, const char *w) {                   /* another word at k */
+    char all[300] = "", b[12]; size_t n = 0; for (int i = 0; i < tw_count; i++) { const char *q = i == k ? w : tw_word(i, b, sizeof b); if (q) n += (size_t)snprintf(all + n, sizeof all - n, "%s%s", n ? " " : "", q); } memcpy(tw_words, all, sizeof all); memzero(all, sizeof all); memzero(b, sizeof b);
 }
-static void tw_finish(void);
 static void tw_add_word(const char *w) {
-    size_t l = strlen(tw_words);
-    snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", w);
-    tw_n++; tw_pre[0] = 0;
-    click_play();
-    if (tw_n >= tw_count) { tw_finish(); return; }
-    tw_refresh();
+    char keep[12]; snprintf(keep, sizeof keep, "%s", w); tw_pre[0] = 0; click_play(); if (tw_fix >= 0) { tw_put(tw_fix, keep); tw_fix = -1; memzero(keep, sizeof keep); tw_check(NULL); return; }
+    const size_t l = strlen(tw_words); snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", keep); memzero(keep, sizeof keep); if (++tw_n >= tw_count) tw_check(NULL); else if (tw_kb) keyboard_again(tw_kb, tw_title(), tw_before()); else screen_type();
 }
-static void tw_letter(int i) {
-    if (!tw_ok[i]) return;
-    size_t l = strlen(tw_pre);
-    if (l + 1 >= sizeof tw_pre) return;
-    tw_pre[l] = 'a' + i; tw_pre[l + 1] = 0;
-    click_play();                                         /* even when the letters leave one word, it waits for a tap on it */
-    tw_refresh();
+static void tw_undo(void) {                                  /* the word before comes back, to be put right */
+    if (tw_fix >= 0 || !tw_n) return; tw_word(--tw_n, tw_pre, sizeof tw_pre); char *sp = strrchr(tw_words, ' '); if (sp) *sp = 0; else tw_words[0] = 0; keyboard_again(tw_kb, tw_title(), tw_before());
 }
-static void tw_back(lv_event_t *e) {
-    size_t l = strlen(tw_pre);
-    if (l) tw_pre[l - 1] = 0;
-    else if (tw_n) {                                      /* take the last word back */
-        char *sp = strrchr(tw_words, ' ');
-        if (sp) *sp = 0; else tw_words[0] = 0;
-        tw_n--;
-    }
-    tw_refresh();
-}
-static bool tw_practice;                                  /* from Settings: type words to try the ring; nothing is read, kept or saved */
-static void tw_cancel(lv_event_t *e) { memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); screen_type_count(NULL); }   /* one screen back: how many words */
-static void tw_cand_cb(lv_event_t *e) {
-    int k = (int)(intptr_t)lv_event_get_user_data(e);
-    if (k >= 0 && k < TW_MAXC && tw_cand_w[k]) tw_add_word(tw_cand_w[k]);
-}
-static int tw_letter_at(lv_point_t p) {                  /* the letter under a finger on the rim, or -1 */
-    float rx = p.x - LCD_R, ry = p.y - LCD_R;
-    if (rx * rx + ry * ry < (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18)) return -1;
-    float a = atan2f(rx, -ry) * 180.0f / (float)M_PI, bd = 999; int pick = -1;
-    if (fabsf(tw_wrap(a - TW_MID)) > TW_HALF + 6) return -1;   /* only the arc on the left */
-    for (int i = 0; i < 26; i++) { if (!tw_shown(i)) continue; float d = fabsf(tw_wrap(tw_base(i) - a)); if (d < bd) { bd = d; pick = i; } }
-    return bd <= TW_STEP * 0.6f ? pick : -1;
-}
-static void tw_touch(lv_event_t *e) {                    /* the rim: swell the letter under the finger, write it on lifting */
-    lv_event_code_t c = lv_event_get_code(e);
-    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    float rx = p.x - LCD_R, ry = p.y - LCD_R, a = atan2f(rx, -ry) * 180.0f / (float)M_PI;
-    if (c == LV_EVENT_PRESSED) {
-        tw_down = tw_letter_at(p) >= 0 || (rx * rx + ry * ry > (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18) && fabsf(tw_wrap(a - TW_MID)) <= TW_HALF + 6);
-        tw_drag = false; tw_s0 = tw_scroll; tw_a0 = a;
-        tw_hover = tw_letter_at(p); tw_paint(); return;
-    }
-    if (c == LV_EVENT_PRESSING) {
-        if (!tw_down) return;
-        float da = tw_wrap(a - tw_a0);
-        if (!tw_drag && fabsf(da) > 5) { tw_drag = true; tw_hover = -1; }
-        if (tw_drag) {                                    /* the letters move with the finger */
-            tw_scroll = LV_CLAMP(0.0f, tw_s0 - da / TW_STEP, 25.0f);
-            tw_paint();
-        }
-        return;
-    }
-    if (c == LV_EVENT_RELEASED) {
-        if (tw_drag) { tw_scroll = roundf(tw_scroll); tw_drag = false; tw_hover = -1; tw_paint(); return; }   /* settles on a letter */
-        int h = tw_hover; tw_hover = -1; if (h >= 0) tw_letter(h); tw_paint();
-    }
-    else if (c == LV_EVENT_PRESS_LOST) { tw_hover = -1; tw_drag = false; tw_scroll = roundf(tw_scroll); tw_paint(); }
-}
+static bool tw_practice;                                  /* from Settings: type words to try it; nothing is read, kept or saved */
+static void tw_wipe(void) { memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); tw_fix = -1; tw_n = 0; }
+static void tw_cancel(lv_event_t *e) { if (tw_fix >= 0) { tw_fix = -1; tw_pre[0] = 0; tw_check(NULL); return; } tw_wipe(); screen_type_count(NULL); }   /* one screen back: how many words, or all of them */
+static void tw_kb_gone(lv_event_t *e) { if (lv_event_get_target(e) == tw_kb) tw_kb = NULL; }
 static void screen_type(void) {
-    lv_obj_t *s = new_screen(); sheet_none(s); pad_room();
-    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESSED, NULL);
-    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESSING, NULL);
-    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(s, tw_touch, LV_EVENT_PRESS_LOST, NULL);
-    lv_obj_t *band = lv_arc_create(s);                    /* the letter ring, right out to the edge */
-    lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
-    lv_arc_set_bg_angles(band, (uint16_t)(360 - TW_HALF), (uint16_t)TW_HALF);   /* the left quarter, rounded ends */
-    lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
-    lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN);
-    lv_obj_set_style_arc_width(band, TW_BAND, LV_PART_MAIN);
-    lv_obj_set_style_arc_rounded(band, true, LV_PART_MAIN);
-    tw_bubble = lv_obj_create(s);
-    lv_obj_set_size(tw_bubble, 50, 50); lv_obj_set_style_radius(tw_bubble, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_border_width(tw_bubble, 0, 0);
-    lv_obj_remove_flag(tw_bubble, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    for (int i = 0; i < 26; i++) {
-        char t[2] = { (char)('A' + i), 0 };
-        tw_lab[i] = lv_label_create(s);
-        lv_obj_set_size(tw_lab[i], 36, 36);
-        lv_obj_set_style_text_align(tw_lab[i], LV_TEXT_ALIGN_CENTER, 0);
-        lv_label_set_text(tw_lab[i], t);
-        lv_obj_remove_flag(tw_lab[i], LV_OBJ_FLAG_CLICKABLE);
+    tw_kb = type_page((keyboard){ .title = tw_title(), .hint = W_TYPING_FIRST_LETTERS, .text = tw_pre, .room = 9, .fits = tw_fits, .take = tw_add_word, .list = tw_open_list, .undo = tw_undo, .before = tw_before() }, tw_cancel); if (tw_kb) lv_obj_add_event_cb(tw_kb, tw_kb_gone, LV_EVENT_DELETE, NULL);
+    guide_here(GD_S_SCREEN_TYPE); show(lv_obj_get_screen(tw_kb));
+}
+static void tw_again(lv_event_t *e) { tw_fix = (int)(intptr_t)lv_event_get_user_data(e); tw_pre[0] = 0; screen_type(); }
+static void tw_again_last(lv_event_t *e) { tw_word(--tw_n, tw_pre, sizeof tw_pre); char *sp = strrchr(tw_words, ' '); if (sp) *sp = 0; else tw_words[0] = 0; screen_type(); }   /* Back from all of them: the last one */
+static void tw_next(lv_event_t *e) { tw_finish(); }
+static void tw_check(lv_event_t *e) {                        /* all the words, numbered as on the paper; a tap on one types it anew */
+    const bool ok = mnemonic_check(tw_words); lv_obj_t *l, *s = typed_page(ok ? W_TYPING_COMPARE : W_TYPING_WORD_WRONG, ok ? W_TYPING_TAP_CHANGE : W_TYPING_TAP_WRONG_ONE, tw_again_last, ok ? tw_next : NULL, &l); char b[12];
+    lv_obj_set_style_pad_ver(l, 14, 0); lv_obj_set_style_pad_row(l, 2, 0);
+    for (int i = 0; i < tw_count && tw_word(i, b, sizeof b); i++) {
+        lv_obj_t *row = lv_obj_create(l); lv_obj_remove_style_all(row); lv_obj_set_size(row, 180, 36); lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(row, tw_again, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_t *nb = lv_label_create(row); lv_label_set_text_fmt(nb, "%d", i + 1); lv_obj_set_style_text_font(nb, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(nb, lv_color_mix(LIGHT, NAVY, 150), 0); lv_obj_set_width(nb, 30); lv_obj_set_style_text_align(nb, LV_TEXT_ALIGN_RIGHT, 0); lv_obj_align(nb, LV_ALIGN_LEFT_MID, 0, 2);
+        lv_obj_t *wd = lv_label_create(row); lv_label_set_text(wd, b); lv_obj_set_style_text_font(wd, &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(wd, LIGHT, 0); lv_obj_align(wd, LV_ALIGN_LEFT_MID, 40, 0);
     }
-    lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade (no sharp lines) */
-    lv_obj_set_style_bg_color(s, lv_color_hex(TYPE_BG), 0);
-    tw_word = text(s, "", &lv_font_montserrat_12, 160);
-    lv_obj_set_style_text_color(tw_word, SOFT, 0);
-    lv_obj_align(tw_word, LV_ALIGN_TOP_MID, 0, 54);
-    tw_pre_l = text(s, "", &lv_font_montserrat_28, 200);   /* every letter typed for this word, not just the last */
-    lv_obj_align(tw_pre_l, LV_ALIGN_TOP_MID, 0, 64);
-    lv_obj_add_flag(tw_pre_l, LV_OBJ_FLAG_CLICKABLE);    /* tap the letters for the word list */
-    lv_obj_add_event_cb(tw_pre_l, tw_open_list, LV_EVENT_CLICKED, NULL);
-    tw_troll = carousel_make(s, LCD_R, TT_Y, &(carousel){ .up = true, .runs = true, .wide = 210, .lines = "", .ink = LIGHT }, 0);   /* the words that fit */
-    lv_obj_add_event_cb(tw_troll, tw_troll_gone, LV_EVENT_DELETE, NULL);
-    tw_hint = text(s, W_TYPING_TAP_LETTER_RIGHT_OR_SLIDE_THEM, &lv_font_montserrat_14, 170);
-    lv_obj_set_style_text_color(tw_hint, MUTED, 0);
-    lv_obj_align(tw_hint, LV_ALIGN_TOP_MID, 0, TT_Y - 14);
-    static const char *const bl[2] = { LV_SYMBOL_BACKSPACE, W_TYPING_LIST };
-    lv_event_cb_t bc[2] = { tw_back, tw_use_or_list };
-    for (int i = 0; i < 2; i++) {                         /* back one letter (or word), and the word list: resting on the bottom arc, which leaves */
-        lv_obj_t *b = button(s, bl[i], bc[i], LV_EVENT_CLICKED, i != 1);
-        int cx = LCD_R + (i ? 36 : -36), cy = DOME_TOP - RB_GAP - 32;
-        lv_obj_set_size(b, 64, 64); lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
-        lv_obj_set_style_border_width(b, 0, 0);
-        lv_obj_set_style_bg_color(b, i == 1 ? LIGHT : QUIET, 0);
-        lv_obj_set_style_text_color(lv_obj_get_child(b, 0), i == 1 ? NAVY : LIGHT, 0);
-        round_touch(b);
-        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), i == 1 ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0);
-        lv_obj_align(b, LV_ALIGN_TOP_LEFT, cx - 32, cy - 32);
-        lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0);
-        if (i == 1) tw_mid_l = lv_obj_get_child(b, 0);
-        pad_lift(b, PAD_LIFT);
-    }
-    arc_turns(1, tw_troll, aw_type, aw_type_to);
-    add_back(s, tw_cancel);                                /* Leaving is the bottom arc, no small round X */
-    tw_big = lv_obj_create(s);                           /* the letter under the finger, big in the middle, over the words */
-    lv_obj_set_size(tw_big, 120, 120); lv_obj_center(tw_big);
-    lv_obj_set_style_radius(tw_big, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_border_width(tw_big, 0, 0);
-    lv_obj_set_style_bg_grad_dir(tw_big, LV_GRAD_DIR_VER, 0);
-    lv_obj_remove_flag(tw_big, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    tw_big_l = lv_label_create(tw_big);
-    lv_obj_set_style_text_font(tw_big_l, &lv_font_montserrat_48, 0); lv_obj_center(tw_big_l);
-    lv_obj_add_flag(tw_big, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_event_cb(tw_big, tw_big_gone, LV_EVENT_DELETE, NULL);
-    tw_hover = -1;
-    tw_refresh();
-    guide_here(GD_S_SCREEN_TYPE); show(s);
+    memzero(b, sizeof b); lv_obj_add_event_cb(l, wl_scrolled, LV_EVENT_SCROLL, NULL); arc_turns(1, l, aw_list, aw_list_to); show(s); lv_obj_update_layout(l); wl_fade(l);
 }
 /* The word list, in columns: one column for each first letter (or the words that fit the letters typed so
    far). The next columns peek in at the sides with their letters: swipe left or right, or tap a side, for the
@@ -2435,8 +2297,7 @@ static char *tw_list, tw_lpre[12];
 static void tw_build_list(void);
 static void tw_list_use(lv_event_t *e) {
     char w[16]; carousel_line(tw_roller, w, sizeof w);
-    free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL;
-    screen_type();
+    free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; tw_kb = NULL;
     tw_add_word(w);
 }
 static void tw_list_back(lv_event_t *e) { free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; screen_type(); }
@@ -2496,15 +2357,13 @@ static void aw_col_to(lv_obj_t *o, float at, bool done) {
     const int x = -(int)lrintf(at * LCD_R); if (!done || LV_ABS(x) < TW_COL_GAP / 2) { tw_col_x(NULL, done ? 0 : x); return; }
     tw_lpre[0] = tw_next_letter(tw_lpre[0], x < 0 ? 1 : -1); tw_lpre[1] = 0; click_play(); tw_slide_in = 0; show_anim = LV_SCR_LOAD_ANIM_NONE; tw_build_list();
 }
-static void tw_open_list(lv_event_t *e) {
+static void tw_open_list(void) {
     snprintf(tw_lpre, sizeof tw_lpre, "%s", tw_pre[0] ? tw_pre : "a");
     tw_build_list();
 }
 static char tw_next_letter(char c, int step) {           /* the next letter some word starts with */
     for (int k = 0; k < 26; k++) {
-        c = (char)('a' + ((c - 'a' + step) % 26 + 26) % 26);
-        char t[2] = { c, 0 }; const char *w[1];
-        if (tw_matches(t, w, 1)) break;
+        c = (char)('a' + ((c - 'a' + step) % 26 + 26) % 26); if (tw_any(c)) break;
     }
     return c;
 }
@@ -2526,7 +2385,7 @@ static void tw_build_list(void) {
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade on this screen */
-    lv_obj_set_style_bg_color(s, lv_color_hex(TYPE_BG), 0);
+    lv_obj_set_style_bg_color(s, lv_color_hex(scr_bg ? scr_bg : PAL(0, 1)), 0);
     for (int k = 0; k < 2; k++) {                         /* the columns either side, like a spreadsheet: their heading and their first words */
         char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }; static char side[2][48]; size_t o = 0; int n = 0;
         for (int i = 0; i < BIP39_WORD_COUNT && n < 3; i++) {
@@ -2552,7 +2411,7 @@ static void tw_build_list(void) {
     lv_obj_t *h = tw_head = text(s, up, &lv_font_montserrat_28, 200);    /* the column's letter, as a heading */
     lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 54);                 /* in one row with the side columns' headings */
     lv_obj_t *t = text(s, "", &lv_font_montserrat_12, 200);
-    lv_label_set_text_fmt(t, W_TYPING_WORD_N_ALL, tw_n + 1, tw_count);
+    lv_label_set_text(t, tw_title());
     lv_obj_set_style_text_color(t, SOFT, 0);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 37);
     tw_roller = carousel_make(s, LCD_R, TW_WIN_Y, &(carousel){ .up = true, .five = true, .runs = true, .wide = 210, .ink = LIGHT, .lines = "" }, 0);
@@ -2567,29 +2426,13 @@ static void tw_build_list(void) {
     if (tw_slide_in) { int from = tw_slide_in * 160; tw_slide_in = 0; tw_col_x(NULL, from); tw_col_anim(from, 0, 0); }   /* the new column slides in */
 }
 
-static void tw_start(int count) { tw_count = count; tw_n = 0; tw_words[0] = 0; tw_pre[0] = 0; screen_type(); }
+static void tw_start(int count) { tw_wipe(); tw_count = count; screen_type(); }
 static void practice_done(lv_event_t *e) { tw_practice = false; screen_set_extras(NULL); }
-static void tw_finish(void) {
-    if (tw_practice) {                                    /* say whether they'd make a seed, then forget them */
-        bool ok = mnemonic_check(tw_words);
-        memzero(tw_words, sizeof tw_words);
-        lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, ok ? MOOD_GOOD : MOOD_CARE);
-        headline(c, W_TYPING_PRACTICE_DONE, &lv_font_montserrat_28, 240);
-        text(c, ok ? W_COMMON_THOSE_WORDS_MAKE_VALID_SEED : W_COMMON_THOSE_WORDS_DONT_MAKE_VALID, &lv_font_montserrat_16, 240);
-        add_back(s, practice_done);
-        show(s);
-        return;
+static void tw_finish(void) {                                /* they are a seed: tw_check() said so */
+    if (tw_practice) {
+        tw_wipe(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_TYPING_PRACTICE_DONE, &lv_font_montserrat_28, 240); text(c, W_COMMON_THOSE_WORDS_MAKE_VALID_SEED, &lv_font_montserrat_16, 240); add_back(s, practice_done); show(s); return;
     }
-    char *w = malloc(400);
-    if (!w) return;
-    snprintf(w, 400, "%s", tw_words);
-    memzero(tw_words, sizeof tw_words);
-    if (!mnemonic_check(w)) {
-        memzero(w, 400); free(w);
-        screen_note(MOOD_CARE, W_TYPING_CHECK_THE_WORDS, W_TYPING_THOSE_WORDS_DONT_MAKE_VALID, screen_type_count);
-        return;
-    }
-    confirm_seed(w, W_TYPING_SEED_TYPED);
+    char *w = malloc(400); if (!w) return; snprintf(w, 400, "%s", tw_words); tw_wipe(); confirm_seed(w, W_TYPING_SEED_TYPED);
 }
 
 /* ---------------- menus: a list you swipe anywhere ---------------- */
@@ -4191,98 +4034,23 @@ static void story_show(void) {
     if (!fits) story_fade(NULL);
     guide_here(GD_S_SCREEN_STORY); show(s);
 }
-/* Any text: type any words at all, a
-   sentence or a story of your own, on a ring of letters with a space; the seed comes from it the slow way, the same
-   as the app, as a 12-word seed. Tap a letter on the rim; the middle shows the text so far. */
-#define FT_N 27
-static lv_obj_t *ft_lab[FT_N], *ft_text, *ft_count;
+/* Any text: type any words at all, a sentence or a story of your own; the seed comes from it the slow way, the same as the app, as a 12-word seed */
 static int ft_from;                                         /* 0 creating, 1 I have a wallet */
-static const char *ft_key(int i) { static char k[2]; if (i == 26) return "_"; k[0] = (char)('a' + i); k[1] = 0; return k; }
-static void ft_paint(void) {
-    size_t n = strlen(story_text);
-    const char *t = n > 70 ? story_text + n - 70 : story_text;   /* the end of it, as much as fits */
-    lv_label_set_text_fmt(ft_text, "%s%s_", n > 70 ? "..." : "", t);
-    int words = 0; bool in = false; for (const char *q = story_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
-    lv_label_set_text_fmt(ft_count, words == 1 ? W_MAKING_N_WORD : W_COMMON_N_WORDS, words);
+static void ft_leave(lv_event_t *e) { memzero(story_text, sizeof story_text); if (ft_from) screen_have(NULL); else screen_any_text(NULL); }
+static void ft_go(lv_event_t *e) { story_words = 12; ft_typed_have = ft_from == 1; story_written(NULL); }
+static lv_obj_t *ft_page(void);
+static void ft_again(lv_event_t *e) { show(lv_obj_get_screen(ft_page())); }
+static void ft_tap(lv_event_t *e) {                          /* a word on the page that shows all of it: back to the keyboard, behind that word */
+    lv_obj_t *l = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(l, &a); p.x -= a.x1; p.y -= a.y1; int at = (int)lv_label_get_letter_on(l, &p, false); while (story_text[at] && story_text[at] != ' ') at++;
+    lv_obj_t *o = ft_page(); keyboard_at(o, at); show(lv_obj_get_screen(o));
 }
-/* The same left-edge arc as the word typing: slide the letters, tap one; "space" after z. */
-static float ft_scroll = 3.0f, ft_s0, ft_a0; static bool ft_drag, ft_down;
-static float ft_ang(int i) { return TW_MID + (i - ft_scroll) * TW_STEP; }
-static void ft_place(void) {
-    for (int i = 0; i < FT_N; i++) {
-        if (!ft_lab[i]) continue;
-        float d = ft_ang(i), a = d * 0.0174533f; if (!ring_shows(ft_lab[i], fabsf(d - TW_MID))) continue;
-        int w = lv_obj_get_width(ft_lab[i]), h = lv_obj_get_height(ft_lab[i]);
-        lv_obj_set_pos(ft_lab[i], (int)lrintf(LCD_R + sinf(a) * TW_R) - w / 2, (int)lrintf(LCD_R - cosf(a) * TW_R) - h / 2);
-    }
+static void ft_check(void) {                                 /* all of it at once: one other letter is another wallet */
+    size_t n = strlen(story_text); while (n && story_text[n - 1] == ' ') story_text[--n] = 0; if (!n) return;
+    lv_obj_t *l, *s = typed_page(ft_from ? W_TYPING_COMPARE : W_TYPING_WRITE_EXACTLY, W_TYPING_TAP_CHANGE, ft_again, ft_go, &l), *t = lv_label_create(l); lv_obj_set_width(t, 236); lv_label_set_long_mode(t, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_font(t, &lv_font_montserrat_22, 0); lv_obj_set_style_text_line_space(t, 4, 0); lv_obj_set_style_text_color(t, LIGHT, 0);
+    (lv_label_set_text)(t, story_text); lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE | EVEN_ROWS); lv_obj_add_event_cb(t, ft_tap, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(t, wipe_label, LV_EVENT_DELETE, NULL); lv_obj_update_layout(l); const int free = lv_obj_get_height(l) - lv_obj_get_height(t); lv_obj_set_style_pad_top(l, free > 0 ? free / 2 : 4, 0); arc_turns(1, l, aw_list, aw_list_to); show(s);
 }
-static void ft_touch(lv_event_t *e) {
-    lv_event_code_t c = lv_event_get_code(e);
-    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    float rx = p.x - LCD_R, ry = p.y - LCD_R, a = atan2f(rx, -ry) * 57.29578f;
-    bool on_arc = rx * rx + ry * ry > (LCD_R - TW_BAND - 18) * (LCD_R - TW_BAND - 18) && fabsf(tw_wrap(a - TW_MID)) <= TW_HALF + 6;
-    if (c == LV_EVENT_PRESSED) { ft_down = on_arc; ft_drag = false; ft_s0 = ft_scroll; ft_a0 = a; return; }
-    if (!ft_down) return;
-    if (c == LV_EVENT_PRESSING) {
-        float da = tw_wrap(a - ft_a0);
-        if (!ft_drag && fabsf(da) > 5) ft_drag = true;
-        if (ft_drag) { ft_scroll = LV_CLAMP(0.0f, ft_s0 - da / TW_STEP, (float)(FT_N - 1)); ft_place(); }
-        return;
-    }
-    if (c == LV_EVENT_PRESS_LOST || (c == LV_EVENT_RELEASED && ft_drag)) { ft_drag = false; ft_scroll = roundf(ft_scroll); ft_place(); return; }
-    if (c != LV_EVENT_RELEASED) return;
-    int i = -1; float bd = 999;
-    for (int k = 0; k < FT_N; k++) { if (fabsf(ft_ang(k) - TW_MID) > TW_HALF - 4) continue; float d = fabsf(tw_wrap(ft_ang(k) - a)); if (d < bd) { bd = d; i = k; } }
-    if (i < 0 || bd > TW_STEP * 0.6f) return;
-    size_t n = strlen(story_text);
-    if (n + 2 >= sizeof story_text) return;
-    if (i == 26) { if (n && story_text[n - 1] != ' ') { story_text[n] = ' '; story_text[n + 1] = 0; } }
-    else { story_text[n] = (char)('a' + i); story_text[n + 1] = 0; }
-    click_play(); ft_paint();
-}
-static void ft_back(lv_event_t *e) { size_t n = strlen(story_text); if (n) { story_text[n - 1] = 0; click_play(); ft_paint(); } }
-static void ft_leave(lv_event_t *e) {
-    memzero(story_text, sizeof story_text);
-    if (ft_from) screen_have(NULL); else screen_any_text(NULL);
-}
-static void ft_done(lv_event_t *e) {
-    size_t n = strlen(story_text); while (n && story_text[n - 1] == ' ') story_text[--n] = 0;
-    if (!n) return;
-    story_words = 12; ft_typed_have = ft_from == 1; story_written(NULL);
-}
-static void ft_type(lv_obj_t *o, turns_t *q) { *q = (turns_t){ ft_scroll * TW_EACH, 0, (FT_N - 1) * TW_EACH, TW_EACH }; }   /* the wheel in the arc turns the letters */
-static void ft_type_to(lv_obj_t *o, float at, bool done) { ft_scroll = LV_CLAMP(0.0f, at / TW_EACH, (float)(FT_N - 1)); ft_place(); }
-static void screen_free_text(lv_event_t *e) {
-    ft_from = menu_arg; memzero(story_text, sizeof story_text);
-    lv_obj_t *s = new_screen(); sheet_none(s); pad_room();
-    lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
-    for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, ft_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
-    lv_obj_t *band = lv_arc_create(s);                    /* the left quarter, rounded ends, as the word typing */
-    lv_obj_set_size(band, 2 * LCD_R, 2 * LCD_R); lv_obj_center(band);
-    lv_arc_set_bg_angles(band, (uint16_t)(360 - TW_HALF), (uint16_t)TW_HALF);
-    lv_obj_remove_style(band, NULL, LV_PART_KNOB); lv_obj_remove_style(band, NULL, LV_PART_INDICATOR);
-    lv_obj_remove_flag(band, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_color(band, QUIET, LV_PART_MAIN); lv_obj_set_style_arc_width(band, TW_BAND, LV_PART_MAIN);
-    lv_obj_set_style_arc_rounded(band, true, LV_PART_MAIN);
-    for (int i = 0; i < FT_N; i++) {
-        ft_lab[i] = lv_label_create(s); lv_label_set_text(ft_lab[i], i == 26 ? "space" : ft_key(i));
-        lv_obj_set_style_text_font(ft_lab[i], i == 26 ? &lv_font_montserrat_12 : &lv_font_montserrat_20, 0);
-        lv_obj_set_style_text_color(ft_lab[i], LIGHT, 0);
-        lv_obj_update_layout(ft_lab[i]);
-        lv_obj_remove_flag(ft_lab[i], LV_OBJ_FLAG_CLICKABLE);
-    }
-    ft_place();
-    ft_text = text(s, "", &lv_font_montserrat_20, 220);
-    lv_label_set_long_mode(ft_text, LV_LABEL_LONG_WRAP); lv_obj_align(ft_text, LV_ALIGN_CENTER, -18, -36);
-    ft_count = text(s, "", &lv_font_montserrat_14, 200);
-    lv_obj_set_style_text_color(ft_count, SOFT, 0); lv_obj_align(ft_count, LV_ALIGN_CENTER, 0, 30);
-    lv_obj_t *b;
-    b = act_sign(s, "", SIGN_ERASE, ft_back, LCD_R - 62, LCD_R + 78, 0);
-    pad_lift(b, PAD_LIFT); b = small_round(s, W_COMMON_NEXT, ft_done, 0, LCD_R + 4, LCD_R + 74, 32); pad_lift(b, PAD_LIFT); pad_lift(ft_count, PAD_LIFT); lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
-    arc_turns(1, ft_lab[0], ft_type, ft_type_to); add_back(s, ft_leave);                                  /* Back: the bottom arc */
-    ft_paint();
-    guide_here(GD_S_SCREEN_FREE_TEXT); show(s);
-}
+static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .done = ft_check }, ft_leave); }
+static void screen_free_text(lv_event_t *e) { ft_from = menu_arg; memzero(story_text, sizeof story_text); lv_obj_t *o = ft_page(); guide_here(GD_S_SCREEN_FREE_TEXT); show(lv_obj_get_screen(o)); }
 static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }
 static void screen_any_text(lv_event_t *e) {                 /* Create a wallet > On this puck > Any text */
     static const menu_do does[] = { { "story", any_story }, { "type", screen_free_text } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("any", does, MENU_N(does), it, 2); it[n++] = menu_back(screen_create_puck);
@@ -6000,17 +5768,13 @@ static void screen_face(lv_event_t *e) {
     }
     add_back(s, settings_back); face_shows(s); show_here(s, screen_face); show(s);
 }
-/* Extras > Advanced > Keyboard: the keyboard of the round glass, to try it. Nothing that is typed here is kept */
+/* The check of the keyboard, drawn as the circles of a menu */
 static void key_ball(lv_layer_t *l, const lv_area_t *a, lv_color_t c, lv_opa_t opa) {
     if (balls_dome()) { ball_paint(l, a, lv_area_get_width(a), c, opa); return; } lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = c; d.bg_opa = opa; lv_draw_rect(l, &d, a);
 }
-static void screen_keyboard(lv_event_t *e) {
-    static const uint8_t look[2] = MENU_KEYBOARD_OK; const uint32_t *c = mm_place(look[0] % pal_n); lv_obj_t *s = new_screen(); sheet_none(s); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
-    keyboard_make(s, &(keyboard){ .title = menu_title("keyboard"), .hint = MENU_KEYBOARD_HINT, .ink = LIGHT, .paper = NAVY, .ok = { lv_color_hex(c[look[1]]), lv_color_hex(c[!look[1]]) }, .ball = key_ball }); add_back(s, screen_advanced); show(s);
-}
 /* What is there to try things out, and nobody needs: Extras > Advanced */
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 }, { "keyboard", screen_keyboard, 0 } };
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
@@ -7745,7 +7509,7 @@ static const char *back_reset(void) { return rs.pin ? PAGE_PIN : rs.what == RS_S
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     static const struct { lv_event_cb_t back; const char *name; const char *(*says)(void); } to[] = {   /* a Back that isn't here says nothing, and tests/host/render11/walk12.c fails on it */
 #if !UPDATER
-        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { story_stop_making, NULL, back_making },
+        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { tw_again_last, PAGE_LETTERS }, { ft_again, W_TYPING_YOUR_TEXT }, { pass_leave, PAGE_MNEM }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { story_stop_making, NULL, back_making },
         { story_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_STORY }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
         { screen_create, PAGE_CREATE }, { screen_create_puck, PAGE_ON_PUCK }, { screen_create_phone, PAGE_ON_PHONE }, { screen_have, PAGE_HAVE }, { screen_any_text, PAGE_ANY },
         { screen_addresses, PAGE_ADDRESSES }, { pick_leave, PAGE_ADDRESSES }, { key_hide, PAGE_ADDRESS },
@@ -7753,6 +7517,9 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
         { settings_back, PAGE_SETTINGS },
 #if CONFIG_PUCK_DEV_UPDATE
         { nv_ask, PAGE_HOME }, { nv_keep, PAGE_UPDATE },
+#if !UPDATER
+        { nw_leave, NEWER_ON ? PAGE_UPDATE : PAGE_GENERAL }, { nw_to_list, W_WIFI_YOUR_WI_FI }, { nw_retype, W_WIFI_PASSWORD },
+#endif
         { upd_cancel, NEWER_ON ? PAGE_UPDATE : PAGE_GENERAL }, { upd_home, NEWER_ON ? PAGE_UPDATE : PAGE_GENERAL }, { look_stop, PAGE_UPDATE }, { screen_upd, PAGE_UPDATE },
 #endif
 #if !UPDATER

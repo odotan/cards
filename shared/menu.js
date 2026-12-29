@@ -1074,8 +1074,7 @@ window.SHARED_MENU = {
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "keyboard", "label": "Keyboard", "look": ["Citrus", false], "r": 56, "on": ["web", "puck"], "about": "The letter keyboard, to try"}
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"}
    ]
   },
   "extras": {
@@ -1241,9 +1240,9 @@ window.SHARED_MENU = {
   },
   "keyboard": {
    "title": "Keyboard",
-   "words": { "hint": "Type here", "space": "space", "shift": "Capitals", "erase": "Erase", "ok": "Done", "typed": "Typed: {text}" },
-   "on": ["web", "puck"],
-   "about": "Extras > Advanced > Keyboard: the keyboard for the round screen (shared/styles.js typing), to try it. Done ticks the line, and the next letter begins a new one. Nothing that is typed here is kept, counted or sent"
+   "words": { "space": "space" },
+   "on": ["puck"],
+   "about": "The keyboard for the round glass (shared/styles.js typing), wherever something is typed on Jonemo: a text, the words of a seed, a passphrase, the Wi-Fi password. The web app has the phone's"
   },
   "sim": { "title": "Simulator", "items": [], "least": 0.12, "demo": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"], "reset": "Defaults",
    "rows": [
