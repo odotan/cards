@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.529 (2026-12-29)
+
+What comes from above comes on every page, the lights have a new face, and every carousel has the same shading.
+
+- **A pull from the top works on every page**, not only on the first screen. On the big Jonemo it brings the lights and, further down, Settings; in the web app, which has no lights, Settings at once. A push up goes back to the page it was pulled over. In the middle of making a wallet or a payment it stops at the lights, which give a little. Not where a finger types, turns or plays, the camera looks, Jonemo listens or signs, or a code fills the glass. shared/styles.js quick and shared/menu.js sheet.
+- **The first screen shows where that comes from.** After the opening the sheet hangs down a little, sways, and hides behind the top, his eyes on it; a touch ends it at once, and the web app does it once a day at most. Then an arrow with "Swipe down from the top.", at each start until something was pulled down once. Turning Tips on brings it back. shared/styles.js home_top.
+- **A home bar at the top of the first screen**, along the rim, and both home bars rest now: they fade after three seconds, and any touch brings them back. A push up works all the same while the bar can't be seen. shared/styles.js home_bar rests; bottom 0 there keeps the one at the bottom in sight.
+- **The lights**: the sun is the knob of the brightness, and the bulb stands alone in the middle under it, filled while it is on. On, it says "The lights stay on"; off, "Dims in" with the seconds. The words around it are gone.
+- **One shading for every carousel**: the seconds, the letters, the languages, the coins and the words of a story turn and fade alike, with smaller numbers, softer edges and a swipe that carries further. A narrow number beside a wide one, as the 1 beside Off, stands nearer and can be read. The device now settles on a number softly. shared/styles.js carousel.
+- **More coins is called Other coins**, in every language.
+- A finger that pushed Settings up saw a bare page under it until it let go; the page is there from the start again.
+
 ## v1.1.528 (2026-12-29)
 
 The circle at the bottom is gone from every page, and the big Jonemo no longer gets stuck when a page comes up under a finger.

@@ -282,7 +282,7 @@ window.CIRCLE_WALLET = function (api) {
   /* ---------- the screens ---------- */
   const kind = () => A() && A().kind(), menu = api.menuBalls, title = api.menuTitle;
   const coinBall = (c, more) => ({ label: c.id.toUpperCase(), icon: A().icon(c.id), tick: true, r: 40, pair: coinPair(c.id), coin: c.id, arg: c.id, ...more });
-  const others = () => coins().filter(c => !shown().some(q => q.id === c.id));   // the coins in More coins
+  const others = () => coins().filter(c => !shown().some(q => q.id === c.id));   // the coins in Other coins
   const inside = (x, cx, cy, R, l, y, px) => { const t = LANG.now === 'en' ? l : null; x.font = '600 ' + px * R + 'px Inter, -apple-system, system-ui, sans-serif'; x.fillStyle = api.theme().ink; x.textAlign = 'center'; x.textBaseline = 'middle'; (t || api.wrap(tr(l.join(' ')), 1.45 * R)).forEach((q, i, all) => x.fillText(q, cx, cy + (y + (i - (all.length - 1) / 2) * 1.3 * px) * R)); };
   let read = 0;                                            // since when "You've added all the coins" shows
   const walletLive = () => [kind(), api.hid().which(), api.hid().also()].join();
@@ -293,9 +293,9 @@ window.CIRCLE_WALLET = function (api) {
   const S = {
     wallet: () => ({ map: true, title: title('wallet'), name: api.many().several() ? api.many().name() : '', says: () => { if (!kind()) api.says(-.42 * api.circle().R, LANG('Working out your addresses'), 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? LANG('With your passphrase') : '') : '', balls: walletBalls() }),
     // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
-    addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? LANG('ADDRESSES') : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, ['Tap More coins', 'to add some'], 0, CO.words_px),
+    addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? LANG('ADDRESSES') : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, ['Tap Other coins', 'to add some'], 0, CO.words_px),
       hole: more ? { up: true, word: 'Drop to remove', take: id => keep(shown().filter(c => c.id !== id)) } : null,
-      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat(more ? [{ label: 'More coins', r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },
+      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat(more ? [{ label: 'Other coins', r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },
     addcoins: () => ({ map: true, title: '', hole: { up: false, word: 'Drop to add', take: id => keep(shown().concat(coins().filter(c => c.id === id))) },
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, ['Tap a coin to add it'], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, ['You\u2019ve added', 'all the coins'], 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },

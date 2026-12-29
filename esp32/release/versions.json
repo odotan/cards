@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.529",
+   "board": "big",
+   "file": "jonemo-big-v1.1.529.bin",
+   "sha256": "a438c39baa5defbced621889d092dc4030e21664c4aa5a4f74f5363248c58764",
+   "date": "2026-12-29",
+   "what": "A pull from the top on every page, the first screen shows where it comes from, the lights with the sun on the knob, one shading for every carousel"
+ },
+ {
    "version": "1.1.528",
    "board": "small",
    "file": "jonemo-small-v1.1.528.bin",

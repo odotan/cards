@@ -69,7 +69,7 @@ esp_err_t __wrap_esp_vfs_fat_sdmmc_mount(const char *b, const sdmmc_host_t *h, c
 void __real_settings_load(void);
 /* ---------- the walk ---------- */
 #ifndef STEPS
-#define STEPS "w8000", "x", "w3000", "Settings", "w1800", "Display", "w1600", "^", "w1600", "^", "w2600", "Sign a payment", "w1500", "Listen", "w2000", "^", "w1600", "^", "w1600", "Addresses", "w1800", "d150,250,150,20,900", "w2500", "ETH", "w2500", "d200,32,140,32,500", "w1500", "d200,290,120,290,600", "w1500", "d180,220,180,110,500", "w1500", "^", "w2000", "More coins", "w2500", "^", "w2000", "^", "w1600", "Settings", "w1600"
+#define STEPS "w8000", "x", "w3000", "Settings", "w1800", "Display", "w1600", "^", "w1600", "^", "w2600", "Sign a payment", "w1500", "Listen", "w2000", "^", "w1600", "^", "w1600", "Addresses", "w1800", "d150,250,150,20,900", "w2500", "ETH", "w2500", "d200,32,140,32,500", "w1500", "d200,290,120,290,600", "w1500", "d180,220,180,110,500", "w1500", "^", "w2000", "Other coins", "w2500", "^", "w2000", "^", "w1600", "Settings", "w1600"
 #endif
 static const char *const steps[] = { STEPS };
 static volatile int phase; static char now_[40] = "start"; static uint32_t n_fr, worst, sum, over33, hist[8]; static int64_t last_f, seg_t;

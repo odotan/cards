@@ -278,7 +278,7 @@ static lv_obj_t *circle_above(lv_obj_t *s, const char *word, lv_color_t bg, lv_c
 static void swp_light(void (*go)(lv_event_t *)) { if (swp && (swp->mode != SW_SET || swp->how)) return; if (swp) swp_reset(); swp_page(false); go(NULL); }
 static void swap_leave(lv_event_t *e) { if (swp) swp_reset(); screen_swaps(NULL); }
 static void screen_swap(lv_event_t *e) {
-    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); swp_shut(); swp = heap_caps_calloc(1, sizeof *swp, OUTSIDE_MEM); if (!swp) { screen_set_extras(NULL); return; }
+    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); sheet_none(s); swp_shut(); swp = heap_caps_calloc(1, sizeof *swp, OUTSIDE_MEM); if (!swp) { screen_set_extras(NULL); return; }
     swp->scr = s; swp->w = w; swp->nf = w->n; swp->hover = swp->held = -1; swp_colours(); swp_sit(1); for (int i = 0; i < 40; i++) swp_fall(.016f); swp_look();
     lv_obj_t *o = swp->o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_ADV_HITTEST);
     lv_obj_add_event_cb(o, swp_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, swp_hit, LV_EVENT_HIT_TEST, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, swp_finger, when[i], NULL);
@@ -303,7 +303,7 @@ static void screen_swaps(lv_event_t *e) {
     for (int i = 0; i < swp_n; i++) { const int k = swp_seated(&swp_w[i]); char b[40]; snprintf(b, sizeof b, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : "people"); mm_note(i, b); }   /* under its name, how many slots and people */
     show(s);
 }
-/* People: who isn't on the tray. A tap puts one into the slot with the fewest, and so does a drop into the arc: the same as More coins */
+/* People: who isn't on the tray. A tap puts one into the slot with the fewest, and so does a drop into the arc: the same as Other coins */
 static lv_obj_t *swp_line;
 static void swp_line_gone(lv_event_t *e) { if (lv_event_get_target(e) == lv_event_get_user_data(e)) swp_line = NULL; }
 static void swp_all_on(lv_obj_t *s) { coins_say(s, MENU_SWAP_ALL_ON); }
@@ -326,7 +326,7 @@ static void swp_much_item(void *ctx, int i, char *b, size_t n, const lv_image_ds
 static void swp_coin_turned(void *ctx, int i, bool done) { swap_wheel *w = swp_now(); w->coin[swp_slot] = (int8_t)(i - 1); w->step[swp_slot] = swp_step; carousel_set(swp_car, swp_step); swp_code_is(); }
 static void swp_much_turned(void *ctx, int i, bool done) { swp_step = (uint8_t)i; swp_now()->step[swp_slot] = swp_step; }
 static void screen_swap_slot(lv_event_t *e) {
-    swap_wheel *const w = swp_now(); if (w->coin[swp_slot] >= 0) swp_step = w->step[swp_slot]; lv_obj_t *s = new_screen(); menu_heading(s, MENU_SWAP_PUT_IN, MENU_TITLE_Y); char b[80] = ""; const int n = swap_in(w, swp_slot); int k = 0;
+    swap_wheel *const w = swp_now(); if (w->coin[swp_slot] >= 0) swp_step = w->step[swp_slot]; lv_obj_t *s = new_screen(); sheet_none(s); menu_heading(s, MENU_SWAP_PUT_IN, MENU_TITLE_Y); char b[80] = ""; const int n = swap_in(w, swp_slot); int k = 0;
     if (n > 4) snprintf(b, sizeof b, "%d people %s", n, MENU_SWAP_SPLIT); else if (!n) snprintf(b, sizeof b, "%s", MENU_SWAP_EMPTY); else { for (int p = 0; p < SWAP_PEOPLE; p++) if (w->who[p] == swp_slot) { const size_t l = strlen(b); snprintf(b + l, sizeof b - l, "%s%s", !k ? "" : k == n - 1 ? " and " : ", ", swap_name(p)); k++; } const size_t l = strlen(b); if (n > 1) snprintf(b + l, sizeof b - l, " %s", MENU_SWAP_SPLIT); else snprintf(b + l, sizeof b - l, " %c%s", tolower((unsigned char)MENU_SWAP_ALONE[0]), &MENU_SWAP_ALONE[1]); }
     lv_obj_t *l = text(s, b, &lv_font_montserrat_14, 250); lv_obj_set_style_text_color(l, MUTED, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, MENU_TITLE_Y + 28);
     wheel_at(s, LCD_R - 6, MENU_SWAP_COIN, " ", &(carousel){ .n = STY_TRAY_COINS_N + 1, .loop = true, .seam = true, .runs = true, .item = swp_coin_item, .turned = swp_coin_turned, .ink = LIGHT }, w->coin[swp_slot] + 1); swp_code = lv_obj_get_child(s, -2);

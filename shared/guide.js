@@ -20,6 +20,7 @@ window.SHARED_GUIDE = {
  "lines": {
   "home":     { "say": ["Hey there, tap", "a circle to start."], "look": ["circles", "circles"], "then": "circles" },
   "go_on":    { "say": ["Pick any circle", "to go on."], "look": ["circles", "you"], "then": "circles" },
+  "pull":     { "say": ["", "Swipe down from the top."], "look": ["circle", "circle"], "then": "circle", "circle": "settings", "stay": 3, "once": "on the first screen, before anything else he says there, each time the app or Jonemo starts, until something was pulled down from the top once; turning Tips on brings it back. An arrow that moves down goes with it: shared/styles.js home_top. An empty first line: it is one row, the lower one" },
   "back":     { "say": ["You can always push", "a page up to go back."], "look": ["back", "back"], "then": "back", "stay": 3, "once": "on the first screen that is opened from Home, after its own line, until he has said it once" },
   "pad":      { "say": ["Swipe down here", "to move around."], "look": ["back", "back"], "then": "back", "stay": 3, "arc": "Swipe here to move", "arc_s": 5, "once": "on the first screen whose bottom arc has the pad with the arrows, after everything else he says there, until he has said it once. In the web app he says nothing on such pages, so there arc stands in the arc itself for arc_s, in place of the page's name" },
   "create":   { "say": ["Pick where to", "make your words."], "look": ["circles", "you"], "then": "circles" },
@@ -77,9 +78,9 @@ window.SHARED_GUIDE = {
   "let_go":   { "say": ["Hold it a bit longer", "to sign."], "when": "Hold to sign let go before the bar was full, twice", "mood": "huh" }
  },
  "tips": {
-  "home": { "create": ["Tap here to create", "a wallet."], "have": ["Or tap here if you", "already have a wallet."], "settings": ["Pull down from the top", "for settings."] },
-  "home_open": { "wallet": ["Tap here for your wallet,", "its words and its keys."], "addresses": ["Tap here for addresses,", "to receive coins."], "settings": ["Pull down from the top", "for settings."] },
-  "home_kept": { "sign": ["Tap here to sign", "a transaction."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "settings": ["Pull down from the top", "for settings."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
+  "home": { "create": ["Tap here to create", "a wallet."], "have": ["Or tap here if you", "already have a wallet."] },
+  "home_open": { "wallet": ["Tap here for your wallet,", "its words and its keys."], "addresses": ["Tap here for addresses,", "to receive coins."] },
+  "home_kept": { "sign": ["Tap here to sign", "a transaction."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "wipe": ["Tap here to wipe Jonemo", "and clear your words."] },
   "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
   "create": { "on_puck": ["Tap here to make", "them on Jonemo."], "on_phone": ["Tap here to make", "them on your phone."] },
   "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },

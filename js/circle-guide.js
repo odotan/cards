@@ -1,7 +1,7 @@
 /* circle-guide.js: he as the guide (task 11). What he says is shared/guide.js; this file is the order of things: his eyes come up, a small mouth comes in, the words appear one by one with it, the
    mouth goes, the words stand for a moment, and he names the next circle or goes back down. It keeps the time and says what to draw; it draws only his words and his mouth, his eyes are the
    app's own (js/circle-face.js). The puck has the same in main/guide.c, step for step (docs/guide/build/tests/same.cjs compares the two). Plain script, no library.
-   const him = CIRCLE_GUIDE(api);  api.on(): is the guide on; api.seen(screen, add): how often this screen has been opened, add 1 to count one; api.has(circle id): is it on the screen now;
+   const him = CIRCLE_GUIDE(api);  api.on(): is the guide on; api.seen(screen, add): how often this screen has been opened, add 1 to count one; api.has(circle id): is it on the screen now; api.pulls(): he should say how to pull Settings down;
    api.spot(circle id): where it is, { x, y, r }, api.circles(): all of them, for his hand.
    On a screen: him.open('web', 'home', { home: true }); when it is left: him.close(). On every press: him.press(). On a tap on his eyes or on the screen's name: him.again().
    Every frame: if (him.step(dt)) draw again. him.busy: the frames must go on. him.holds: a code or a bar waits, it is his turn. him.look(): { at: 'circle', id } and so on: where his eyes go. */
@@ -14,6 +14,7 @@ window.CIRCLE_GUIDE = api => {
   const W = window.WORDS, cut = l => W ? W.cut(l) : l.split(' ');
   if (W && LANG.now !== 'en') for (const id of Object.keys(LINES)) { const l = LINES[id]; let made = null; LINES[id] = { ...l, get say() { return made = made || halves(l.say); } }; }
   function halves(say) {
+    if (!say[0]) return ['', W.row(W.of(W.say(say[1])))];   // one row
     const w = W.of(W.say(say.join(' '))), long = l => W.row(l).length; let at = 0; for (let i = 1, best = 1e9; i < w.length; i++) { const d = Math.abs(long(w.slice(0, i)) - long(w.slice(i))); if (d < best) { best = d; at = i; } }
     return (at ? [w.slice(0, at), w.slice(at)] : [w]).map(W.row);
   }
@@ -22,14 +23,15 @@ window.CIRCLE_GUIDE = api => {
   const known = new Map();
   function beats(id) {
     if (known.has(id)) return known.get(id); let t = 0; const words = [], syl = [], lines = [];
-    LINES[id].say.forEach((l, line) => { lines.push(t); for (const text of cut(l)) { words.push({ text, line, at: t }); for (const v of parts(text)) { const len = v === 'i' || v === 'u' ? H.syllable[0] : H.syllable[1]; syl.push({ at: t, len, open: H.open[v] }); t = Math.round((t + len) * 1000) / 1000; } t += /[,.]$/.test(text) ? H.comma : H.word_gap; t = Math.round(t * 1000) / 1000; } });
+    LINES[id].say.forEach((l, line) => { lines.push(t); if (l) for (const text of cut(l)) { words.push({ text, line, at: t }); for (const v of parts(text)) { const len = v === 'i' || v === 'u' ? H.syllable[0] : H.syllable[1]; syl.push({ at: t, len, open: H.open[v] }); t = Math.round((t + len) * 1000) / 1000; } t += /[,.]$/.test(text) ? H.comma : H.word_gap; t = Math.round(t * 1000) / 1000; } });
     const b = { words, syl, lines, end: t }; known.set(id, b); return b;
   }
   const opening = (b, t) => { for (const s of b.syl) if (t >= s.at && t < s.at + s.len) return s.open * Math.sin(Math.PI * Math.min(1, (t - s.at) / s.len * 1.06)); return 0; };
   // ---------- what goes on
   const st = { phase: 'off', t: 0, line: null, b: null, shown: 0, ink: 0, queue: [], held: false, screen: null, build: null, home: false, still: false, idle: 0, mine: null, soft: false, toldBack: false, toldPad: false };
   const padDue = () => !st.toldPad && !(st.line in S.events) && !!api.pad && api.pad();   // the first screen with a pad: how it is used, last
-  const list = () => { const q = [], line = S.screens[st.build]?.[st.screen]; if (!line) return q; q.push(line); if (!st.home && st.fromHome && !st.low && !st.toldBack) q.push('back'); const T = S.screens.tips_of[st.build][st.screen]; if (T) for (const c in S.tips[T]) if (api.has(c)) q.push(T + '.' + c); return q; };
+  const pullDue = () => st.home && !!api.pulls && api.pulls();   // nothing was ever pulled down from the top
+  const list = () => { const q = [], line = S.screens[st.build]?.[st.screen]; if (!line) return q; if (pullDue()) q.push('pull'); q.push(line); if (!st.home && st.fromHome && !st.low && !st.toldBack) q.push('back'); const T = S.screens.tips_of[st.build][st.screen]; if (T) for (const c in S.tips[T]) if (api.has(c)) q.push(T + '.' + c); return q; };
   const say = id => { st.line = id; st.b = beats(id); st.t = 0; st.shown = 0; st.ink = 0; const was = up.to; up.to = room.to = 1; st.phase = 'up'; st.wait = was ? .05 : H.up; if (id === 'back') st.toldBack = true; if (id === 'pad') st.toldPad = true; };
   const down = () => { up.to = room.to = mouth.to = open.to = 0; st.phase = 'down'; st.t = 0; st.queue = []; };
   const next = () => { const id = st.queue.shift(); if (id) say(id); else down(); };
@@ -40,7 +42,7 @@ window.CIRCLE_GUIDE = api => {
     else if (st.phase === 'in' && st.t >= H.mouth_in) { st.phase = 'talk'; st.t = 0; st.ink = 1; if (api.speaks) api.speaks(st.line); }
     if (st.phase === 'talk') { const n = st.b.words.filter(w => w.at <= st.t).length; if (n !== st.shown) { st.shown = n; nod.v += P.nod_px_s; } open.to = opening(st.b, st.t); if (st.t >= st.b.end) { st.phase = 'after'; st.t = 0; open.to = 0; } }
     else if (st.phase === 'after' && st.t >= (L.mood === 'glad' ? H.glad : H.after)) { st.phase = 'stand'; st.t = 0; mouth.to = 0; if (!st.queue.length && padDue()) st.queue.push('pad'); }
-    else if (st.phase === 'stand' && st.t >= (st.queue.length ? Math.min(H.tip_stay, L.stay ?? H.tip_stay) : L.stay ?? H.stay)) { if (st.queue.length) { st.phase = 'between'; st.t = 0; } else down(); }
+    else if (st.phase === 'stand' && st.t >= (st.queue.length && st.line !== 'pull' ? Math.min(H.tip_stay, L.stay ?? H.tip_stay) : L.stay ?? H.stay)) { if (st.queue.length) { st.phase = 'between'; st.t = 0; } else down(); }
     else if (st.phase === 'between' && st.t >= H.between) next();
     else if (st.phase === 'down' && st.t >= H.away) { st.phase = 'off'; st.held = false; st.line = null; st.shown = 0; st.idle = 0; }
     else if (st.phase === 'idle' && (st.idle = Math.round((st.idle + dt) * 1e6) / 1e6) >= H.often.idle) { st.phase = 'wait'; st.t = H.wait; st.queue = list(); }
@@ -77,7 +79,7 @@ window.CIRCLE_GUIDE = api => {
   const places = new Map();
   // the size and height of his two lines on this screen: circles: [{ x, y, r }], px of the 360 from the middle; wide(text): its width at 1 px
   function place(wide, circles) {
-    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? null : 'back', api.pad && api.pad() ? 'pad' : null, st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, st.stays, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
+    const ids = [...new Set([S.screens[st.build]?.[st.screen], st.home ? 'pull' : 'back', api.pad && api.pad() ? 'pad' : null, st.line, ...Object.keys(LINES).filter(k => k.startsWith((S.screens.tips_of[st.build]?.[st.screen] || '-') + '.'))])].filter(Boolean), key = [st.build, st.screen, st.stays, ids.length, st.line in S.events ? st.line : '', circles.map(c => [c.x, c.y, c.r].map(Math.round)).join()].join(); if (places.has(key)) return places.get(key); let best = null;
     const all = ids.map(id => LINES[id].say.map(l => wide(l) / 2));
     for (const f of H.font_px) for (const gap of [linesY()[1] - linesY()[0], Math.round(f * H.close)]) for (const dy of H.higher) for (const dx of H.aside) {   // his usual place first, then closer lines, higher, aside
       let m = 9; for (const say of all) say.forEach((v, i) => { const w = v * f, y = linesY()[0] + dy + i * gap, h = f * .42; m = Math.min(m, 173.7 - Math.hypot(w + Math.abs(dx), Math.abs(y) + h)); for (const c of circles) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(c.x - dx) - w), Math.max(0, Math.abs(c.y - y) - h)) - c.r); }); if (!best || m > best.m + .5 && best.m < 6) best = { f, dy, dx, gap, m };
@@ -90,7 +92,7 @@ window.CIRCLE_GUIDE = api => {
   }
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }
-    open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, stays: !!how.stays, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
+    open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, stays: !!how.stays, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else if (pullDue()) { st.queue = ['pull']; st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
     close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; h.id = null; } st.held = false; },
     event(id) { if (!api.on() || !S.events[id]) return false; st.queue = []; say(id); st.held = true; return true; },
     press() { if (st.phase === 'idle') st.idle = 0; else if (!['off', 'down'].includes(st.phase)) { down(); st.held = false; } },

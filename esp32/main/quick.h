@@ -10,10 +10,12 @@ typedef struct {
     void (*opens)(show_light *l); void (*does)(ask_event what, bool done, show_light *l); void (*says)(char *b, size_t n, const show_light *l);   /* the light as it is now; what came of a touch; the words beside the bulb, or with NULL how bright it is */
     lv_obj_t *(*wheel)(lv_obj_t *on, int y, lv_color_t ink); void (*into)(lv_event_t *e, const him_pic *p); float (*bright)(void);   /* the seconds until it dims, its middle at y; the picture into what LVGL draws; 0 to 1 */
     bool (*unit)(void);                                     /* it dims at all */
-    void (*page)(void); void (*ground)(lv_event_t *e, int dy, float shade); void (*all)(void);   /* the sheet's own page gets ready, and is drawn, see film_sheet; all of it is down */
+    void (*page)(void); void (*ground)(lv_event_t *e, int dx, int dy, float shade); void (*all)(void);   /* the sheet's own page gets ready, and is drawn, see film_sheet; all of it is down */
 } quick_api;
-void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *api, bool lies);   /* when that screen is made; it goes with it. ink: the sheet's colour, bg: its writing; lies: on Settings */
+void quick_make(lv_obj_t *on, lv_color_t bg, lv_color_t ink, const quick_api *api, bool lies, bool pass);   /* when that screen is made; it goes with it. ink: the sheet's colour, bg: its writing; lies: on Settings; pass: neither there nor on Home, so only quick_pull and quick_at bring it */
 void quick_dims(void);    /* the screen starts to dim: it comes down by itself, which counts as no touch */
+bool quick_on(const lv_obj_t *s);                            /* it is made for this page */
+void quick_shows(void); bool quick_showing(void);           /* it shows itself: it comes down a little by itself, sways, and goes up again; a touch ends it. And whether it does so now, up to where it goes */
 bool quick_open(void);                                      /* it is down */
 bool quick_pull(void); void quick_hang(float edge); float quick_edge(void);   /* a finger takes it; its lower edge is so far under the top of the glass; and where that is */
 void quick_let(bool stays); void quick_falls(float v); void quick_at(float edge); void quick_away(void);   /* the finger lets it go, and it stays or goes; or it falls all the way down, at first so fast; it is there, so far down, and stays; it is gone at once */

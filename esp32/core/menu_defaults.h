@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3098ae9e55142b3bd8582e1d2a7010f7c907c2d1d873ac2594938409d2d5e44f */
+/* SHA-256 of shared/menu.js: 183a15dffdb322c591bec4341d873c1b26b5c519dcf82d28dc2389e07df31717 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -63,10 +63,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
-#define MENU_SHOW_DIM "Dimming in"
-#define MENU_SHOW_UNIT "seconds"
-#define MENU_SHOW_NEVER "No dimming"
-#define MENU_SHOW_ON "Keeping the lights on"
+#define MENU_SHOW_DIM "Dims in"
+#define MENU_SHOW_UNIT "sec"
+#define MENU_SHOW_NEVER "Dims"
+#define MENU_SHOW_ON "The lights stay on"
 #define MENU_SHOW_BRIGHT "Brightness %d%%"
 #define MENU_SHOW_WAKE "Pull down to wake"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */

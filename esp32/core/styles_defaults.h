@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 70863a76205b7ee22b027d3e8c6fc7efc41b620d980a6497f4caa10ece635173 */
+/* SHA-256 of shared/styles.js: 16b173fec454f32286ed59f4776c9bb3b25625a5640f1e3c429072df52eb9d87 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -212,12 +212,13 @@
 #define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
 #define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
 #define STY_COIN_ADDRESS { { 0xD9730A, 0xFFFFFF }, { 0x627EEA, 0xFFFFFF }, { 0x23292F, 0xFFFFFF }, { 0x9945FF, 0xFFFFFF }, { 0xDC062B, 0xFFFFFF }, { 0xA48C2B, 0xFFFFFF }, { 0xFDDA24, 0x0F0F0F }, { 0xF4B728, 0x231F20 }, { 0x345D9D, 0xFFFFFF }, { 0x00EC97, 0x000000 }, { 0x2E3148, 0xFFFFFF }, { 0x2D2DF1, 0xFFFFFF }, { 0x56998F, 0xFFFFFF }, { 0x1198CD, 0xFFFFFF }, { 0x008DE4, 0xFFFFFF }, { 0x1C2731, 0x33FF99 } }   /* its address screen: fill, ink */
-#define STY_CAR_STEP_DEG 55.000f
+#define STY_CAR_STEP_DEG 48.920f
 #define STY_CAR_SEEN_DEG 80.000f
-#define STY_CAR_END_SIZE 0.500f
-#define STY_CAR_SIZE_CURVE 1.600f
-#define STY_CAR_SHADE 3.400f
+#define STY_CAR_END_SIZE 0.300f
+#define STY_CAR_SIZE_CURVE 3.000f
+#define STY_CAR_SHADE 5.764f
 #define STY_CAR_SHADE_PIC 2.300f
+#define STY_CAR_DEEP 0.500f
 #define STY_CAR_UNIT_INK 0.800f
 #define STY_ROWS_WHEEL_X 0
 #define STY_ROWS_WORDS_X -52
@@ -229,7 +230,7 @@
 #define STY_CAR_SEAM_H 24
 #define STY_CAR_SEAM_INK 0.700f
 #define STY_CAR_SEAM_PULL 0.450f
-#define STY_CAR_SEAM_DEG 9.000f
+#define STY_CAR_SEAM_DEG 10.000f
 #define STY_CAR_SEAM_FROM 4
 #define STY_CAR_FINGER 50
 #define STY_CAR_TAP 8
@@ -241,9 +242,15 @@
 #define STY_CAR_FIVE_FINGER 32
 #define STY_CAR_DRAG 2.20f
 #define STY_CAR_SNAP_SPEED 2.50f
-#define STY_CAR_SETTLE 14.00f
+#define STY_CAR_SETTLE 7.00f
 #define STY_CAR_FASTEST 45.00f
-#define STY_CAR_R 50   /* 0.2778 of the circle's radius */
+#define STY_CAR_ROOM 44.31f
+#define STY_CAR_GAP 4.62f
+#define STY_CAR_EVEN 33.23f
+#define STY_CAR_EVEN_H 20.31f
+#define STY_CAR_FIVE_LIKE 0.720f
+#define STY_CAR_TALL_LIKE 0.870f
+#define STY_CAR_R 51   /* 0.2823 of the circle's radius */
 #define STY_MAP_LEAST 0.2670f
 #define STY_MAP_WORDS_LEAST 0.2200f
 #define STY_ARC_R 1.3900f
@@ -618,33 +625,26 @@
 #define STY_SHOW_HELLO { 3.50f, 5.00f }   /* how long after its start the bulb fades in by itself, and how long it stays */
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
 #define STY_ASK_SMALL 0.4200f
-#define STY_ASK_Y 66.0000f
+#define STY_ASK_Y 92.0000f
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_LOW -38.0000f
-#define STY_ASK_ARC_R 0.8800f
-#define STY_ASK_ARC_FROM 242.0000f
-#define STY_ASK_ARC_TO 298.0000f
+#define STY_ASK_LOW -6.0000f
+#define STY_ASK_ARC_R 1.6667f
+#define STY_ASK_ARC_Y 172.0000f
+#define STY_ASK_ARC_FROM 253.3400f
+#define STY_ASK_ARC_TO 286.6600f
 #define STY_ASK_ARC_REACH 0.1400f
-#define STY_ASK_ROW_Y -106.0000f
-#define STY_ASK_BULB_X 95.0000f
-#define STY_ASK_BULB_Y -126.0000f
-#define STY_ASK_SAY_X -119.0000f
-#define STY_ASK_WHEEL_X 11.0000f
+#define STY_ASK_KNOB 0.0806f
+#define STY_ASK_KNOB_HELD 0.1000f
+#define STY_ASK_ROW_Y -50.0000f
+#define STY_ASK_BULB_X 0.0000f
+#define STY_ASK_BULB_Y -88.0000f
+#define STY_ASK_SAY_X -84.0000f
+#define STY_ASK_WHEEL_X 0.0000f
 #define STY_ASK_UNIT_X 60.0000f
 #define STY_ASK_WHEEL_PX 24.0000f
-#define STY_ASK_GRIP_Y -60.0000f
-#define STY_ASK_GRIP_W 36.0000f
-#define STY_ASK_GRIP_LINE 4.0000f
 #define STY_ASK_STILL 9.0000f
-#define STY_ASK_SUN { 233.00f, 3.10f, 5.60f, 8.40f, 1.50f }
-/* the sign of a pull down, main/ui.c smh */
-#define STY_SMILE_ARC_W 0.1650f
-#define STY_SMILE_LINE 0.0340f
-#define STY_SMILE_PULL_Y -0.8000f
-#define STY_SMILE_PULL_HIGH 0.0660f
-#define STY_SMILE_PULL_DOWN 0.0400f
-#define STY_SMILE_PULL_S 0.7500f
+#define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f
 #define STY_BAR_HALF 0.2500f
@@ -653,6 +653,28 @@
 #define STY_BAR_STAND_R 0.6000f
 #define STY_BAR_STAND_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
+#define STY_BAR_SHOW_S 3.0000f
+#define STY_BAR_FADE_S 0.4000f
+#define STY_BAR_BACK_S 0.1200f
+/* the top of the first screen: the bar that rests, the sheet that shows itself once, and the arrow, main/ui.c */
+#define STY_TOP_HANG_EDGE 106.0000f
+#define STY_TOP_HANG_IN_S 0.4500f
+#define STY_TOP_HANG_STAY_S 1.1000f
+#define STY_TOP_SWAY 9.0000f
+#define STY_TOP_SWAY_PACE 5.2000f
+#define STY_TOP_SWAY_CALMS 0.5000f
+#define STY_TOP_LOOK_X 0.0250f
+#define STY_TOP_LOOK_Y -0.9000f
+#define STY_TOP_ARROW_Y0 -138.0000f
+#define STY_TOP_ARROW_Y1 -112.0000f
+#define STY_TOP_ARROW_SHAFT0 -20.0000f
+#define STY_TOP_ARROW_SHAFT1 6.0000f
+#define STY_TOP_ARROW_HEAD0 11.0000f
+#define STY_TOP_ARROW_HEAD1 -5.0000f
+#define STY_TOP_ARROW_HEAD2 7.0000f
+#define STY_TOP_ARROW_LINE 6.0000f
+#define STY_TOP_ARROW_S 1.3000f
+#define STY_BAR_RESTS 1   /* the one at the bottom fades too */
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */
 #define STY_FIRST_CIRCLES 1350
@@ -746,6 +768,7 @@
 /* the quick button at Home's top */
 #define STY_QUICK_SURE 0.0800f
 #define STY_QUICK_HALF 0.4500f
+#define STY_QUICK_FROM 50.0000f
 #define STY_QUICK_TOUCH { 0.3400f, -0.5500f }
 /* his hand, main/show.c show_hand: one outline in three poses, and the two small lines between his fingers */
 #define STY_HAND_LINE 0.1150f

@@ -129,12 +129,16 @@ window.SHARED_MENU = {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
   "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
+ "sheet": {
+  "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
+  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "size", "practice", "carry"]
+ },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: beside the bulb stands what the light does: on, it stays; dim, when it dims, with the seconds of Settings > Screensaver after it, and never, if that is 0; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
-  "on": "Keeping the lights on",
-  "dim": "Dimming in",
-  "unit": "seconds",
-  "never": "No dimming",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c), and the lights on Settings: under the bulb stands what the light does: on, it stays; dim, when it dims, with the seconds of Settings > Screensaver after it, and never, if that is Off; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
+  "on": "The lights stay on",
+  "dim": "Dims in",
+  "unit": "sec",
+  "never": "Dims",
   "bright": "Brightness %d%%",
   "wake": "Pull down to wake"
  },

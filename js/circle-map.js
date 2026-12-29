@@ -16,7 +16,7 @@
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });   // out: 1 while it waits outside the glass
   // What circles rest against where the home bar lies. held: 1 while the bottom arc has come up in its place for a coin
   const bar = (held = 0) => { const S = BAR.stand, r = lerp(S.r, ARC.r, held); return { x: 0, y: lerp(S.top, ARC.top - ARC.nearer, held) + r, r }; };
-  // The circle above, on the one screen that has one (More coins, over Addresses): the bottom arc turned over
+  // The circle above, on the one screen that has one (Other coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };
   // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands
   // there, d, and how round it is, r: B is a disc of 1/r behind it, or, below 0, A one of -1/r in front of it. It ends as the edge of A's arc

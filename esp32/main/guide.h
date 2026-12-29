@@ -8,6 +8,7 @@ typedef struct {
     bool (*on)(void);                  /* Settings: is the guide on */
     int (*seen)(int screen);           /* one more opening of this screen (GD_S_...): how often now. Kept in RAM is enough; ui.c may keep it in NVS */
     bool (*has)(int circle);           /* is this circle (GD_C_...) on the screen now */
+    bool (*pulls)(void);                                    /* on Home: he says first how to pull Settings down */
     bool (*pad)(void);                                      /* the bottom arc has the pad with the arrows now */
 } guide_api;
 enum { GUIDE_OFF, GUIDE_IDLE, GUIDE_WAIT, GUIDE_UP, GUIDE_IN, GUIDE_TALK, GUIDE_AFTER, GUIDE_STAND, GUIDE_BETWEEN, GUIDE_DOWN };
