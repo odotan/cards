@@ -1,0 +1,33 @@
+/* story-check.mjs - the story of a new wallet and the way from any text to its seed: the web app's code and Jonemo's, held against each other.
+     make story OUT3=/tmp/story_host ; node story-check.mjs /tmp/story_host        (print: also shows one story of 12 and one of 24 words)
+   The page's own js/page.js runs here with an empty stand-in for the page around it. No library is needed. */
+import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const HOST = path.resolve(process.argv[2] || './story_host'), APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), read = f => fs.readFileSync(path.join(APP, f), 'utf8');
+let bad = 0; const ok = (yes, what) => { if (!yes) { bad++; console.log('WRONG', what); } }, host = (mode, input, arg) => execFileSync(HOST, [mode, ...(arg ? [String(arg)] : [])], { input: input || '' }).toString().trimEnd();
+
+const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () {} : k in t ? t[k] : (t[k] = any()), set: (t, k, v) => (t[k] = v, true), apply: () => any(), construct: () => any() });
+const later = [], doc = any(), ids = {}; doc.getElementById = id => ids[id] ||= Object.assign(any(), { checked: id !== 'case', value: '12', hidden: true }); doc.querySelectorAll = () => []; doc.addEventListener = (n, f) => later.push(f); doc.readyState = 'loading';
+const w = { document: doc, crypto: globalThis.crypto, console, TextEncoder, TextDecoder, URL, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, navigator: any(), location: any(), matchMedia: () => any(), addEventListener: (n, f) => later.push(f), HIU: any(), LANG: any(), requestAnimationFrame: () => 0, getComputedStyle: () => any(), Event: class {} };
+w.window = w.self = w; const LIST = read('external/scure-bip39-1.3.0/esm/wordlists/english.js').split('`')[1].trim().split('\n'); w.HIU.wordlist = LIST;
+w.HIU.entropyToMnemonic = e => { const b = [...e].map(x => x.toString(2).padStart(8, '0')).join('') + createHash('sha256').update(e).digest()[0].toString(2).padStart(8, '0').slice(0, e.length / 4); return b.match(/.{11}/g).map(x => LIST[parseInt(x, 2)]).join(' '); };
+const c = vm.createContext(w); for (const f of ['shared/story.js', 'js/story.js', 'js/page.js']) vm.runInContext(read(f), c); for (const f of later) try { f({}); } catch (e) { if (!w.APP_MAKE_STORY) throw e; }
+process.on('unhandledRejection', () => {});   // the page also wants to show addresses, and there is no page
+const S = w.STORY, seed = (t, n) => w.APP_PHRASE_WORDS(t, n), NEED = { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 }, inList = t => t.toLowerCase().split(/[^a-z]+/).filter(x => LIST.includes(x));
+
+// 0. the lists: a choice reads back in one way only, so none stands in its list twice or is the beginning of another one there, and the fewest choices left are still enough
+{ const L = w.SHARED_STORY, kinds = {}; let bits = 0;
+  for (const n of [1, 2]) for (const [id, q] of Object.entries(L.choices)) { const all = q.from.flatMap(f => L.words[f]).map(x => x.toLowerCase()); if (n === 1) { ok(new Set(all).size === all.length, 'a word twice in ' + id); if (all.some(x => x.includes(' '))) for (const x of all) ok(!all.some(y => y !== x && y.startsWith(x + ' ')), id + ': "' + x + '" begins another one'); }
+    const gone = q.once ? kinds[q.once] || 0 : 0; bits += Math.log2(all.length - gone); if (q.once) kinds[q.once] = gone + 1; if (id === Object.keys(L.choices).at(-1)) ok(bits >= n * L.bits, 'the least strength of ' + n + ': ' + bits); } }
+// 1. Jonemo's stories: strong enough, the same seed on the web, and no word of theirs is a seed word
+for (const l of host('make', '', 1).split('\n').map(x => JSON.parse(x))) { ok(l.bits >= NEED[l.length], 'strength ' + l.length + ' ' + l.bits); ok(await seed(l.text, l.length) === l.words, 'seed of ' + l.text); ok(!inList(l.text.replace(/\b(a|an|the|was|it|so|by|and|she|he|in)\b/gi, '')).length, 'a seed word in ' + l.text); if (process.argv[3] && (l.length === 12 || l.length === 24)) console.log('Jonemo', l.length, l.bits.toFixed(1), '\n  ' + l.text.split('  ').join('\n  ')); }
+// 2. the web's stories: the same seed on Jonemo, the same places, the same words for each; another word changes the same text
+for (const n of [12, 24]) {
+  const g = w.APP_MAKE_STORY(n); ok(g.bits >= NEED[n], 'strength ' + g.bits); ok(host('seed', g.text, n) === await seed(g.text, n), 'seed of ' + g.text); if (process.argv[3]) console.log('web', n, g.bits.toFixed(1), '\n  ' + g.text.split('  ').join('\n  '));
+  const at = i => g.parts.slice(0, i).reduce((s, q) => s + q.text.length, 0), slots = g.parts.map((q, i) => q.slot ? i : -1).filter(i => i >= 0), rows = host('fits', g.text).split('\n'); ok(rows.length === slots.length, 'as many places');
+  slots.forEach((i, k) => { const [where, ...words] = rows[k].split('|'); ok(where === at(i) + ' ' + g.parts[i].text.length, 'place ' + k + ': ' + where); ok(words.sort().join() === [...S.fits(g.parts, i)].sort().join(), 'the words of place ' + k); });
+  for (const l of host('put', g.text).split('\n')) { const [where, word, text] = l.split('|'), was = g.parts.map(q => q.text), i = slots.find(i => at(i) === Number(where)); S.put(g.parts, i, word); ok(S.text(g.parts) === text, 'changed to ' + word + '\n  web    ' + S.text(g.parts) + '\n  Jonemo ' + text); g.parts.forEach((q, k) => { q.text = was[k]; }); }
+}
+// 3. a text of any kind, an older poem too, still gives the seed that it always gave
+for (const [t, n, words] of [['In March\n\na purple  Sloth sings, at a red lamp', 12, 'blame sock clutch olive derive admit dust bean edit illegal size myth'], ['don\u2019t ask the sleepy walrus', 24, 'floor hurdle twice debate ranch car issue noise major album rich heart beach salt bar diagram south gospel limit elite clip develop trust truck'],
+  ['At supper with its nanny the walrus hears about rugged adorable tins  While it grooms glistening polished fins  With its grandma it hears salty pews  But it herds timeless cuckoos', 12, 'peanut electric worth okay hover people virtual famous ugly kitten scan misery']]) { const web = await seed(t, n); ok(web === words, 'the seed of an older text: ' + web); if (!/[^\x00-\x7f]/.test(t)) ok(host('seed', t, n) === web, 'on Jonemo: ' + t); }
+console.log(bad ? bad + ' wrong' : 'all good'); process.exit(bad ? 1 : 0);

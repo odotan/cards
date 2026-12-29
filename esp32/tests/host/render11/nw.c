@@ -17,7 +17,7 @@ int main(void) {
     ft_x = 180; ft_y = 335; ft_down = true; run(700); grab("nw-hold"); run(560); grab("nw-hold2"); ft_down = false; run(300); grab("nw-let-go");
     home(); wipe_what = 0; screen_wipe(NULL); run(3600); grab("nw-wipe"); 
     home(); confirm_seed(strdup(TW), "New seed"); run(3600); grab("nw-next");
-    home(); poem_start(12); poem_written(NULL); run(900); grab("nw-making");
+    home(); story_start(12); story_written(NULL); run(900); grab("nw-making");
     home(); screen_setup(); run(3600); grab("nw-setup"); stop_setup_timer();
     home(); screen_sound_test(NULL); run(3600); grab("nw-test"); 
     load_seed(TW, ""); home(); screen_addresses(NULL); run(3600); grab("nw-coins");

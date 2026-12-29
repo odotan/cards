@@ -34,12 +34,13 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/click.js` | The one click: the iPod's wheel, the Game, Sing |
 | `js/circle-pages.js` | The pages to read inside the circle: Phrase or seed, Why it is safe, Verify it, Offline copy |
 | `js/circle-sound.js` | The Sound test inside the circle |
-| `js/circle-poem.js` | Changing a word of the poem inside the circle |
+| `js/story.js` | Makes the story that a new wallet comes from, and says what else can stand in its places |
+| `js/circle-story.js` | Changing a word of the story inside the circle |
 | `js/circle-wallet.js` | The open wallet inside the circle: addresses, keys, words and Send, on the wallet code in the files above |
 | `js/libraries.js` | Gathers the outside libraries and hands them to the page code |
-| `dictionaries/*.js` | Word lists for the random phrases |
+| `shared/story.js` | The story's sentences and words, for the page and for Jonemo (`esp32/core/story.c`) |
 
-The dictionaries only shape the random sentences the page suggests. They play
+The story lists only shape the stories the page suggests. They play
 no part in turning a phrase into a seed, so editing them never changes the
 seed of a phrase you already have.
 
@@ -78,7 +79,7 @@ here every file can be.
 
 ## How the page loads
 
-1. the dictionary files
+1. `shared/story.js` and `js/story.js`
 2. `js/page.js`, which waits until the page has finished loading
 3. `js/libraries.js` and `js/wallet.js`, modules. `js/wallet-ui.js` adds the wallet to the cards. The import map in `index.html` tells the
    browser which file in `external/` each library name means.

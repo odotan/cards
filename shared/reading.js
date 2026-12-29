@@ -14,7 +14,7 @@ window.SHARED_READING = {
   },
   {
    "h": "Why a phrase is better than the seed alone",
-   "p": "You choose it, so it can be a sentence you like, a poem you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other."
+   "p": "You choose it, so it can be a sentence you like, a story you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other."
   },
   {
    "h": "Keep both on paper",
@@ -32,7 +32,7 @@ window.SHARED_READING = {
   },
   {
    "h": "Use a phrase of your own",
-   "p": "The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the poems made here are a good measure of that."
+   "p": "The stories are there for ideas. Change any word, or write your own. It only needs to be long enough, and the stories made here are a good measure of that."
   }
  ],
  "why_safe": [

@@ -11,7 +11,7 @@ const { HDKey } = await import('@scure/bip32'); const B = await import('@scure/b
 const S = await import('@noble/curves/secp256k1'); const E = await import('@noble/curves/ed25519');
 const H = { ...(await import('@noble/hashes/sha256')), ...(await import('@noble/hashes/sha512')), ...(await import('@noble/hashes/ripemd160')), ...(await import('@noble/hashes/sha3')), ...(await import('@noble/hashes/hmac')) };
 w.HIU = { ...bip39, wordlist, HDKey, ...B, secp256k1: S.secp256k1, ed25519: E.ed25519, ...H, qrcode: () => ({ addData() {}, make() {}, getModuleCount: () => 21, isDark: () => false }), decodeQR: () => { throw 0; } };
-for (const f of fs.readdirSync(path.join(SITE, 'dictionaries'))) if (f.endsWith('.js')) try { w.eval(fs.readFileSync(path.join(SITE, 'dictionaries', f), 'utf8')); } catch (e) {}
+for (const f of ['shared/story.js', 'js/story.js']) w.eval(fs.readFileSync(path.join(SITE, f), 'utf8'));
 try { w.eval(fs.readFileSync(path.join(SITE, 'js/page.js'), 'utf8')); } catch (e) { console.error('page.js:', e.message); }
 try { w.dispatchEvent(new w.Event('DOMContentLoaded')); } catch (e) { console.error('load:', e.message); }
 const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';

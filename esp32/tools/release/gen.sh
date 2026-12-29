@@ -5,3 +5,4 @@ node $P/tools/line_data.mjs $A > /tmp/x.h && test -s /tmp/x.h && cp /tmp/x.h $P/
 node $P/tools/bulb_data.mjs $A /tmp/jt > /tmp/x.h && test -s /tmp/x.h && cp /tmp/x.h $P/core/bulb_data.h
 node $P/tools/globe_data.mjs $A > /tmp/x.h && test -s /tmp/x.h && cp /tmp/x.h $P/core/globe_table.h
 node $P/tools/reading_data.mjs $A > /tmp/x.h && test -s /tmp/x.h && cp /tmp/x.h $P/core/reading_data.h
+node $P/tools/story_data.mjs $A > /tmp/x.h && test -s /tmp/x.h && cp /tmp/x.h $P/core/story_data.h

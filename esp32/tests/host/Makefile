@@ -33,11 +33,11 @@ SSRC = seal_test.c ../../core/seal.c ../../core/keys.c ../../core/parts.c \
 seal: $(SSRC)
 	$(CC) $(CFLAGS) -I$(MB)/include -I$(MB)/library -o $(OUT3) $(SSRC)
 
-# The poem: the puck's generator and phrase-to-seed step, for poem-against-app.mjs.
-OUT3 ?= poem_host
-PSRC = poem_host.c ../../core/poem.c ../../core/poem_data.c $(addprefix $(TC)/, sha2.c memzero.c pbkdf2.c hmac.c bip39.c bip39_english.c consteq.c rand.c)
-poem: $(PSRC) ../../core/poem.h
-	$(CC) $(CFLAGS) -o $(OUT3) $(PSRC) -lm
+# The story of a new wallet and the step from any text to the seed, for story-check.mjs.
+OUT3 ?= story_host
+YSRC = story_host.c ../../core/story.c ../../core/phrase.c $(addprefix $(TC)/, sha2.c memzero.c pbkdf2.c hmac.c bip39.c bip39_english.c consteq.c rand.c)
+story: $(YSRC) ../../core/story.h ../../core/story_data.h ../../core/phrase.h
+	$(CC) $(CFLAGS) -o $(OUT3) $(YSRC) -lm
 
 # The web app's own frames, as sound, heard and opened by the puck: phrase-to-seed-tools/puck12/seed-by-sound.mjs
 heard: sound_heard.cpp $(SSRC)

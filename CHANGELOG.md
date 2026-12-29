@@ -2,6 +2,31 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.522 (2026-12-29)
+
+A new wallet starts from a silly story instead of a poem, on the web app and both devices.
+
+- **Make a story**, where Make a poem was: four short sentences about somebody, a thing and an animal, which hang together. 12 words take one story, longer seeds two, one after the other. 20 choices make one, 128.5 bits at the least; two have 256.7. No word of a story is one of the words of a seed, except little ones such as "the" and "was".
+- **Another word follows everywhere.** A tap, a roll or the big wheel on a word works as before. When the animal or the name changes, every place that says it again changes with it, and so do "she" and "he", "a" and "an". A few words that belong together, such as "was married to", turn as one.
+- **Wallets from older poems stay as they are.** The way from a text to its seed is the same: type an older poem and its 12 words come back.
+- **One source**: shared/story.js has the sentences and all words, for the page (js/story.js) and for the devices (core/story.c, core/story_data.h). It takes the place of the dictionaries folder and core/poem_data.c. tests/host/story-check.mjs holds the two against each other. "BIP39 words in the poem" is gone from Settings.
+- **A story is shown whole**: when it is long for the circle, its letters get a little smaller and its rows are broken evenly, before it has to be moved with a finger.
+- The picture that a link to Jonemo shows has a story and the new page of addresses in it.
+- All eleven languages say story.
+
+  Samples, 12 words:
+  1. Lavinia the feisty ambassador polished a hopping monocle in Vietnam. It begged for parachutes and adored a haunted lemur. So she filled it with fluorescent bracelets. By Monday the lemur was a philosophical pirate and Lavinia yelled at a unicycle.
+  2. Ursula the Victorian detective interviewed a philosophical lullaby in Hamburg. It ate goblets and listened to a gorgeous mastiff. So she distracted it with bubbly dirigibles. By Thursday the mastiff was a broody chancellor and Ursula waltzed with a papaya.
+  3. Bridget the caffeinated jockey interviewed a nomadic stethoscope in Montana. It reeked of wrenches and listened to an eccentric mackerel. So she taught it to juggle crunchy sombreros. By Saturday the mackerel was a speechless exterminator and Bridget eloped with a thimble.
+  4. Harriet the playful exterminator serenaded a flamboyant casserole in Melbourne. It smuggled pendulums and belonged to an embarrassed crab. So she distracted it with marinated cellos. By Monday the crab was a mischievous zoologist and Harriet sued a gargoyle.
+  5. Felix the thirsty gladiator befriended a mischievous radiator in Verona. It begged for escalators and was married to a Victorian falcon. So he bartered it for nostalgic sofas. By Wednesday the falcon was an optimistic governor and Felix sued a detector.
+  Samples, 24 words:
+  1. Irene the spooky plumber met a clumsy voucher in Uruguay. It juggled quiches and flirted with a poetic llama. So she distracted it with competitive carafes. By Wednesday the llama was an offended optician and Irene waltzed with a kimono. Andrew the dramatic negotiator married a talkative crayon in Edinburgh. It begged for tiaras and flirted with a diligent porcupine. So he pelted it with minty thermoses. By Tuesday the porcupine was a pessimistic jockey and Andrew napped in a kilt.
+  2. Miranda the ecstatic designer polished a futuristic mitten in Atlanta. It ate meteorites and belonged to a whimsical beetle. So she filled it with celebrated kennels. By Sunday the beetle was a speechless swimmer and Miranda proposed to a periscope. Walter the psychic treasurer tickled a muddy taco in Melbourne. It ate garlands and impersonated an ambitious cheetah. So he bribed it with turquoise macaroons. By Tuesday the cheetah was a prestigious butler and Walter napped in a hinge.
+  3. Cornelius the nostalgic banker invented an amphibious projector in Detroit. It licked fountains and adored a jolly woodpecker. So he taught it to juggle timid cubicles. By Sunday the woodpecker was a sentimental tailor and Cornelius was stuck in a custard. Henrietta the reliable sommelier befriended a golden sprinkler in Bangkok. It was obsessed with trampolines and barked at a pessimistic spaniel. So she taught it to juggle adventurous boomerangs. By Saturday the spaniel was a quirky diplomat and Henrietta eloped with a cravat.
+  4. Timothy the grateful accountant polished an acclaimed futon in Ontario. It begged for cucumbers and belonged to an immortal octopus. So he bartered it for sneaky souvenirs. By Wednesday the octopus was a poetic astronaut and Timothy dated a tango. Eleanor the meticulous editor stole an ambivalent jukebox in Chicago. It ate fajitas and barked at an illustrious halibut. So she pelted it with disappointed comets. By Tuesday the halibut was a misunderstood gladiator and Eleanor waltzed with a marionette.
+  5. Imogen the grinning soprano polished a humming telescope in Phoenix. It licked escalators and listened to a bilingual mastiff. So she filled it with smitten barricades. By Tuesday the mastiff was a sarcastic cobbler and Imogen waltzed with a chisel. Andrew the disappointed pharmacist flattered a psychic pamphlet in Bavaria. It was made of terrariums and listened to a punctual barnacle. So he filled it with diplomatic statues. By Saturday the barnacle was a cunning hermit and Andrew proposed to a kayak.
+
 ## v1.1.521 (2026-12-29)
 
 A simpler page of addresses, wheels that turn away into the shade, and new versions that come by themselves while nobody uses Jonemo.

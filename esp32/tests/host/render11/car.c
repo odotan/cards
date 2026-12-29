@@ -8,6 +8,6 @@ int main(int c,char**v){ const char*T=v[1]; char n[40]; start();
  drg(180,80,330,80,200,true); run(500); drg(100,80,330,80,200,true); run(500); S("saver-zero"); printf("%d\n",set_sleep_s);
  screen_interaction(NULL); run(500); screen_fall(NULL); run(4000); S("fall"); screen_pull(NULL); run(4000); S("pull"); screen_elastic(NULL); run(4000); S("elastic");
  screen_angle(NULL); run(2500); S("angle");
- snprintf(poem_text,sizeof poem_text,"A clever fox in emerald green\nA fox nobody has ever seen"); snprintf(pe_line,sizeof pe_line,"A clever fox in emerald green"); pe_list=pe_find("clever"); if(!pe_list) pe_list=&P_POEM_DESCRIBE; pe_at=2; pe_len=6; pe_open("clever"); run(2500); S("poem");
- drg(180,150,180,120,100,false); S("poem-drag"); ft_down=false; run(1500); S("poem-after");
+ story_start(12); { story st; story_read(story_text, &st); pe_p = st.place[1]; pe_len = pe_p.len; const char *ls = story_text; for (const char *g = strstr(ls, "  "); g && g < story_text + pe_p.at; g = strstr(ls, "  ")) ls = g + 2; const size_t ll = strstr(ls, "  ") ? (size_t)(strstr(ls, "  ") - ls) : strlen(ls); snprintf(pe_line, sizeof pe_line, "%.*s", (int)ll, ls); pe_in = (int)(story_text + pe_p.at - ls); pe_open(); } run(2500); S("story");
+ drg(180,150,180,120,100,false); S("story-drag"); ft_down=false; run(1500); S("story-after");
  return 0; }

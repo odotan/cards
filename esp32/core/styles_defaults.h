@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 9945abe56cbb5f0b2d6467d13205cb9fa1e3d8675f2915b3d68503c0755d3e92 */
+/* SHA-256 of shared/styles.js: 9f6fdb9553e850506d2a4a3e2b0aa66f66f4062e32d8c7355e028c58f93bf47b */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -451,12 +451,12 @@
 #define STY_DOME_ALIKE 26   /* two colours closer than this are the same to the eye: the arc turns its pair round */
 #define STY_ZOOM_OPEN_MS 264   /* a tapped marble grows into its screen */
 #define STY_ZOOM_BACK_MS 448   /* Back: the screen shrinks into its marble, starting and ending gently */
-#define STY_POEM_OWN 1
-#define STY_POEM_PAIR { 0x3FD6C8, 0x06332F }   /* the poem's own two colors: the page, its writing */
-#define STY_POEM_OTHER { 0xF0EDC2, 0x494612 }
-#define STY_POEM_USE_R 43
-#define STY_POEM_OTHER_R 40
-#define STY_POEM_GAP_EM 0.500f   /* between two real lines of the poem, a part of the writing's size */
+#define STY_STORY_OWN 1
+#define STY_STORY_PAIR { 0x3FD6C8, 0x06332F }   /* the story's own two colors: the page, its writing */
+#define STY_STORY_OTHER { 0xF0EDC2, 0x494612 }
+#define STY_STORY_USE_R 43
+#define STY_STORY_OTHER_R 40
+#define STY_STORY_GAP_EM 0.500f   /* between two real lines of the story, a part of the writing's size */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f
 #define STY_FACE_EYE_Y 45.0000f

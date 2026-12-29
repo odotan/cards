@@ -45,7 +45,8 @@
 #include "nvs_flash.h"
 #include "seedstore.h"
 #include "touch.h"
-#include "poem.h"
+#include "phrase.h"
+#include "story.h"
 #include "audio_rx.h"
 #include "sdcard.h"
 #include "ui.h"
@@ -960,7 +961,7 @@ static lv_obj_t *pill(lv_obj_t *s, const char *t, lv_event_cb_t cb, lv_event_cod
     return b;
 }
 /* ---------------- the progress bar ----------------
-   The app's own, as while a poem's strength is worked out: a round-ended bar with a few words under it (shared/styles.js meter). Everything on the puck that
+   The app's own, as while a story's strength is worked out: a round-ended bar with a few words under it (shared/styles.js meter). Everything on the puck that
    shows how far something is uses this one. */
 static lv_obj_t *meter(lv_obj_t *parent) {
     lv_obj_t *a = lv_bar_create(parent); lv_obj_remove_style_all(a); lv_obj_set_size(a, STY_METER_W, STY_METER_H); lv_bar_set_range(a, 0, 1000);
@@ -1119,7 +1120,7 @@ static bool wal_take(const char *words, const char *pass, bool keep, bool *saved
 static void screen_home(void);
 static void screen_new(lv_event_t *e);
 static void screen_spin(lv_event_t *e);
-static void screen_poem(lv_event_t *e);
+static void screen_story(lv_event_t *e);
 static void screen_type_count(lv_event_t *e);
 static void screen_set_extras(lv_event_t *e);
 static void screen_set_seed(lv_event_t *e);
@@ -1516,7 +1517,7 @@ static void confirm_seed(char *words, const char *title) {
     text(c, title, &lv_font_montserrat_28, 240);
     /* No Keep or Use once choice here. The seed starts in memory only, wiped at the end; Keep on the puck
        is offered later, in Settings > Seed and card. A seed made here has no paper yet, so the fingerprint goes on it. */
-    bool made = seed_made = !strcmp(title, "New seed") || !strcmp(title, "Poem seed");
+    bool made = seed_made = !strcmp(title, "New seed") || !strcmp(title, "Story seed");
     snprintf(b, sizeof b, "%08X", (unsigned)fp);           /* Much bigger, much shorter */
     text(c, b, &lv_font_montserrat_40, 260);
     text(c, made ? "Write it by your words" : "Check it on your paper", &lv_font_montserrat_20, 270);
@@ -3904,12 +3905,12 @@ static lv_obj_t *menu_list(lv_obj_t *s, const char *title, const menu_item *item
 /* How many words: every BIP-39 length, 12, 15, 18, 21 or 24, for typing, a new seed or spinning one. */
 static void tw_start(int count);
 static void tw_cancel(lv_event_t *e);
-static void poem_start(int words);
+static void story_start(int words);
 static void count_pick(lv_event_t *e) {
     int n = menu_arg;
-    if (count_mode == 0) tw_start(n); else if (count_mode == 1) make_words(n); else if (count_mode == 2) spin_start(n); else poem_start(n);
+    if (count_mode == 0) tw_start(n); else if (count_mode == 1) make_words(n); else if (count_mode == 2) spin_start(n); else story_start(n);
 }
-static void poem_cancel(lv_event_t *e);
+static void story_cancel(lv_event_t *e);
 static void screen_have(lv_event_t *e);
 static void screen_create_puck(lv_event_t *e);
 static bool type_from_phone;                                /* Type the words began under Create a wallet > On my phone */
@@ -3930,87 +3931,70 @@ static void screen_count(int mode, const char *title, const char *foot) {
 static void screen_new(lv_event_t *e) { screen_count(1, PAGE_COUNT, "Made from the chip's own noise, for you to write on paper"); }
 static void screen_spin(lv_event_t *e) { screen_count(2, PAGE_COUNT, "A wheel of 16 numbers, 4 bits a spin: 32 spins for 12 words, 64 for 24"); }
 static void screen_any_text(lv_event_t *e);
-static void screen_poem(lv_event_t *e) { screen_any_text(e); }   /* No word count to pick */
+static void screen_story(lv_event_t *e) { screen_any_text(e); }   /* No word count to pick */
 
-/* ---------------- make a poem: the app's rhyming poem, and its seed ---------------- */
-/* The puck makes a poem as the app does (core/poem.c, from the app's own word lists), for you to write on
-   paper. The poem is the backup: the seed comes from it by the app's slow stretch (PBKDF2-SHA256, 200,000
-   rounds), so the same poem typed into the app gives the same seed. */
-static char poem_text[2048];
-static int poem_words;
-static phrase_stretch poem_st;
+/* ---------------- make a story, and its seed ---------------- */
+/* The puck makes a story as the app does (core/story.c, out of the app's own shared/story.js), for you to write on
+   paper. The story is the backup: the seed comes from it by the app's slow stretch (PBKDF2-SHA256, 200,000
+   rounds), so the same story typed into the app gives the same seed. */
+static char story_text[2048];
+static int story_words;
+static phrase_stretch story_st;
 static bool ft_typed_have;                                  /* the text was typed under I have a wallet: check, don't write */
-static lv_timer_t *poem_timer;
-static lv_obj_t *poem_pct;
-static uint32_t poem_rnd(void) { return esp_random(); }
-static void poem_cancel(lv_event_t *e) {
-    if (poem_timer) { lv_timer_delete(poem_timer); poem_timer = NULL; }
-    memzero(poem_text, sizeof poem_text); memzero(&poem_st, sizeof poem_st); screen_home();
+static lv_timer_t *story_timer;
+static lv_obj_t *story_pct;
+static uint32_t story_rnd(void) { return esp_random(); }
+static void story_cancel(lv_event_t *e) {
+    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; }
+    memzero(story_text, sizeof story_text); memzero(&story_st, sizeof story_st); screen_home();
 }
-static void poem_show(void);
-static void poem_again(lv_event_t *e) { poem_start(poem_words); }
-static void poem_written(lv_event_t *e);
-static void poem_tick(lv_timer_t *t) {                      /* the stretch, a little at a time, with the bar */
+static void story_show(void);
+static void story_again(lv_event_t *e) { story_start(story_words); }
+static void story_written(lv_event_t *e);
+static void story_tick(lv_timer_t *t) {                      /* the stretch, a little at a time, with the bar */
     uint8_t k[32]; int pct = 0;
-    bool done = phrase_stretch_step(&poem_st, 3000, &pct, k);
+    bool done = phrase_stretch_step(&story_st, 3000, &pct, k);
     meter_at(ring, pct / 100.0f); if (!ROOMY) lv_display_trigger_activity(NULL);   /* a slower chip takes longer than he stays awake */
-    if (poem_pct) lv_label_set_text_fmt(poem_pct, "%d%%", pct);
+    if (story_pct) lv_label_set_text_fmt(story_pct, "%d%%", pct);
     if (!done) return;
-    lv_timer_delete(poem_timer); poem_timer = NULL; ring = NULL; poem_pct = NULL;
-    const char *m = mnemonic_from_data(k, poem_words / 3 * 4);
+    lv_timer_delete(story_timer); story_timer = NULL; ring = NULL; story_pct = NULL;
+    const char *m = mnemonic_from_data(k, story_words / 3 * 4);
     char *w = malloc(400);
     if (w) snprintf(w, 400, "%s", m);
-    mnemonic_clear(); memzero(k, sizeof k); memzero(poem_text, sizeof poem_text);
-    if (w) confirm_seed(w, ft_typed_have ? "Seed from your text" : "Poem seed"); else screen_home();
+    mnemonic_clear(); memzero(k, sizeof k); memzero(story_text, sizeof story_text);
+    if (w) confirm_seed(w, ft_typed_have ? "Seed from your text" : "Story seed"); else screen_home();
 }
-static void poem_stop_making(lv_event_t *e) {             /* Back while the seed is made: stop, and back to the text */
-    if (poem_timer) { lv_timer_delete(poem_timer); poem_timer = NULL; }
-    memzero(&poem_st, sizeof poem_st); ring = NULL; poem_pct = NULL;
-    if (ft_typed_have) { memzero(poem_text, sizeof poem_text); screen_have(NULL); } else if (poem_text[0]) poem_show(); else screen_any_text(NULL);
+static void story_stop_making(lv_event_t *e) {             /* Back while the seed is made: stop, and back to the text */
+    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; }
+    memzero(&story_st, sizeof story_st); ring = NULL; story_pct = NULL;
+    if (ft_typed_have) { memzero(story_text, sizeof story_text); screen_have(NULL); } else if (story_text[0]) story_show(); else screen_any_text(NULL);
 }
-static void poem_written(lv_event_t *e) {
+static void story_written(lv_event_t *e) {
     char n[2048];
-    phrase_normalise(poem_text, n, sizeof n);
-    phrase_stretch_begin(&poem_st, n);
+    phrase_normalise(story_text, n, sizeof n);
+    phrase_stretch_begin(&story_st, n);
     memzero(n, sizeof n);
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK);
     text(c, "Making the seed", &lv_font_montserrat_28, 240);
-    poem_pct = text(c, "0%", &percent_48, 200);
+    story_pct = text(c, "0%", &percent_48, 200);
     ring = meter(c);
     /* Bigger and fewer words: why it takes time */
     text(c, "Slow on purpose, so every guess at your text is slow too", &lv_font_montserrat_20, 240);
-    add_back(s, poem_stop_making);
+    add_back(s, story_stop_making);
     show(s);
-    poem_timer = lv_timer_create(poem_tick, 10, NULL);
+    story_timer = lv_timer_create(story_tick, 10, NULL);
 }
-static lv_obj_t *poem_box;
+static lv_obj_t *story_box;
 static void screen_create_puck(lv_event_t *e);
 static void screen_any_text(lv_event_t *e);
-static void poem_back(lv_event_t *e) { memzero(poem_text, sizeof poem_text); screen_any_text(NULL); }   /* one screen back */   /* A way out, the poem dropped */
+static void story_back(lv_event_t *e) { memzero(story_text, sizeof story_text); screen_any_text(NULL); }   /* one screen back */   /* A way out, the story dropped */
 static void lw_null_cb(lv_event_t *e) { lv_obj_t **pp = lv_event_get_user_data(e); if (pp && *pp == lv_event_get_target(e)) *pp = NULL; }
-/* Change a poem word: tap a
-   describing word or a rhyming word and pick another from the same list, so the poem still reads and rhymes.
-   The seed is made from the poem as it stands when you tap Written down, so the words you write are the seed.
-   Only words from the app's lists with no BIP-39 word in them, and none already in the poem. */
-static const poem_list *pe_list; static int pe_at, pe_len; static EXT_RAM_BSS_ATTR char pe_opts[4096]; static lv_obj_t *pe_roll;
+/* Change a story word: tap a word, or a few that belong together, and another of its kind stands there, wherever the story says it again too, so the story still makes sense.
+   The seed is made from the story as it stands when you tap Written down, so the words you write are the seed. What can stand where is read out of the text by core/story.c. */
+static story_place pe_p; static int pe_len; static EXT_RAM_BSS_ATTR char pe_opts[4096]; static lv_obj_t *pe_roll;
 static char pe_line[300];
-static bool pe_in_poem(const char *w) {                     /* the word already stands somewhere in the poem */
-    size_t n = strlen(w);
-    for (const char *q = poem_text; *q; q++)
-        if (strncasecmp(q, w, n) == 0 && (q == poem_text || !isalpha((unsigned char)q[-1])) && !isalpha((unsigned char)q[n])) return true;
-    return false;
-}
-static const poem_list *pe_find(const char *w) {
-    /* v1.0.334: the big lists first (describing words, colours, actions, rhyming things), then the older ones
-       that a name's opening pair still uses */
-    const poem_list *L[5] = { &P_POEM_DESCRIBE, &P_POEM_SIMPLE_COLORS, &P_POEM_ACTIONS, &P_POEM_FEELINGS, &P_POEM_COLORS };
-    for (int k = 0; k < 5; k++) for (int i = 0; i < L[k]->n; i++) if (!strcasecmp(L[k]->w[i], w)) return L[k];
-    for (int f = 0; f < P_THINGS_COUNT; f++) for (int i = 0; i < P_THINGS[f].n; i++) if (!strcasecmp(P_THINGS[f].w[i], w)) return &P_THINGS[f];
-    for (int f = 0; f < P_RHYME_FAMILY_COUNT; f++) for (int i = 0; i < P_RHYME_FAMILIES[f].n; i++) if (!strcasecmp(P_RHYME_FAMILIES[f].w[i], w)) return &P_RHYME_FAMILIES[f];
-    return NULL;
-}
 static bool pe_vowel(const char *w) { return strncasecmp(w, "uni", 3) && strncasecmp(w, "use", 3) && strncasecmp(w, "eu", 2) && strchr("aeiouAEIOU", w[0]); }
-/* Another word in place of the one at at, len long, in the poem or in one line of it: with "a" or "an" before it by its sound, as the app writes them. Answers how much further along the word is now */
+/* Another word in place of the one at at, len long, in one line of the story as it is shown: with "a" or "an" before it by its sound, as the app writes them. Answers how much further along the word is now */
 static int word_put(char *in, size_t max, int at, int len, const char *w) {
     const size_t nl = strlen(w), n = strlen(in); if (n - len + nl + 2 >= max) return 0;
     memmove(in + at + nl, in + at + len, n - at - len + 1); memcpy(in + at, w, nl);
@@ -4023,58 +4007,67 @@ static int word_put(char *in, size_t max, int at, int len, const char *w) {
     if (!an && an_now) { memmove(in + b, in + b + 1, strlen(in + b + 1) + 1); return -1; }
     return 0;
 }
-static int pe_options(const char *word, int *sel) {          /* the words that fit in its place, one a line in pe_opts, written as it is; answers how many */
-    size_t o = 0; int cnt = 0; *sel = 0; const bool big = isupper((unsigned char)word[0]);
-    for (int i = 0; i < pe_list->n; i++) {
-        const char *c = pe_list->w[i];
-        if ((pe_list->bip && pe_list->bip[i]) || strchr(c, ' ')) continue;   /* the app's default: no BIP-39 words in a poem */
-        const bool same = !strcasecmp(c, word); if (!same && pe_in_poem(c)) continue;
-        const size_t l = strlen(c); if (o + l + 2 >= sizeof pe_opts) break;
-        if (same) *sel = cnt;
+static int pe_options(int *sel) {                            /* all that fits in the place pe_p, one a line in pe_opts, with what stands there now; answers how many */
+    story st; char w[40]; size_t o = 0; int cnt = 0; *sel = 0; pe_opts[0] = 0; if (!story_read(story_text, &st)) return 0;
+    for (int k = 0; k < story_count(&pe_p); k++) {
+        if (!story_word(&st, &pe_p, k, w, sizeof w)) continue;
+        const size_t l = strlen(w); if (o + l + 2 >= sizeof pe_opts) break;
+        if (k == st.pick[pe_p.story][pe_p.choice]) *sel = cnt;
         if (o) pe_opts[o++] = '\n';
-        memcpy(pe_opts + o, c, l); if (big) pe_opts[o] = (char)toupper((unsigned char)pe_opts[o]); o += l; cnt++;
+        memcpy(pe_opts + o, w, l); o += l; cnt++;
     }
-    pe_opts[o] = 0; return cnt;
+    pe_opts[o] = 0; memzero(&st, sizeof st); memzero(w, sizeof w); return cnt;
 }
 static void pe_opt(int i, char *b, size_t size) { const char *q = pe_opts; while (i-- > 0 && q) { q = strchr(q, '\n'); if (q) q++; } const size_t n = q ? LV_MIN(strcspn(q, "\n"), size - 1) : 0; if (n) memcpy(b, q, n); b[n] = 0; }
-static uint32_t rnd_below(uint32_t n) { if (n < 2) return 0; const uint32_t top = UINT32_MAX - UINT32_MAX % n; uint32_t v; do v = poem_rnd(); while (v >= top); return v % n; }   /* every one as likely as the next */
+static uint32_t rnd_below(uint32_t n) { if (n < 2) return 0; const uint32_t top = UINT32_MAX - UINT32_MAX % n; uint32_t v; do v = story_rnd(); while (v >= top); return v % n; }   /* every one as likely as the next */
 static int pe_other(int n, int not_) { if (n < 2) return not_; const int q = (int)rnd_below((uint32_t)n - 1); return q >= not_ ? q + 1 : q; }
 
 /* ---- the big wheel: a finger rests on a word ---- */
 static lv_obj_t *pe_ln; static int pe_in, pe_n;              /* the line it stands in, as it would read; where in that line */
-static void pe_keep(lv_event_t *e) { poem_show(); }
-static void pe_use(lv_event_t *e) { char w[40]; carousel_line(pe_roll, w, sizeof w); word_put(poem_text, sizeof poem_text, pe_at, pe_len, w); memzero(w, sizeof w); click_play(); poem_show(); }
+static void pe_keep(lv_event_t *e) { story_show(); }
+static void pe_use(lv_event_t *e) { char w[40]; carousel_line(pe_roll, w, sizeof w); story_put(story_text, sizeof story_text, &pe_p, w); memzero(w, sizeof w); click_play(); story_show(); }
 static void pe_reads(void) { char l[340], w[40]; snprintf(l, sizeof l, "%s", pe_line); for (char *q = l; *q; q++) if (*q == '\n') *q = ' '; carousel_line(pe_roll, w, sizeof w); word_put(l, sizeof l, pe_in, pe_len, w); lv_label_set_text(pe_ln, l); memzero(l, sizeof l); memzero(w, sizeof w); }
 static void pe_turned(void *ctx, int i, bool done) { if (done && pe_ln) pe_reads(); }
 static void pe_random(lv_event_t *e) { carousel_fill(pe_roll, pe_opts, pe_other(pe_n, carousel_at(pe_roll))); pe_reads(); }
-static void pe_open(const char *word) {
-    lv_obj_t *s = new_screen(); pad_room(); int sel; pe_n = pe_options(word, &sel);
+static void pe_open(void) {
+    lv_obj_t *s = new_screen(); pad_room(); int sel; pe_n = pe_options(&sel);
     pe_ln = text(s, pe_line, &lv_font_montserrat_12, 260); lv_obj_set_style_text_color(pe_ln, SOFT, 0); lv_obj_align(pe_ln, LV_ALIGN_TOP_MID, 0, 52); lv_obj_add_event_cb(pe_ln, lw_null_cb, LV_EVENT_DELETE, &pe_ln);
     pe_roll = carousel_make(s, LCD_R, 192, &(carousel){ .up = true, .tall = true, .runs = true, .wide = 220, .ink = LIGHT, .lines = "", .turned = pe_turned }, 0); carousel_fill(pe_roll, pe_opts, sel);
     add_back(s, pe_keep); side_next(s, "Use", pe_use, false); if (pe_n > 1) act_sign(s, "Another", SIGN_AGAIN, pe_random, 46, 184, 0);   /* Back keeps the word as it was */
     arc_turns(1, pe_roll, aw_car, aw_car_to); pe_reads(); show(s);
 }
 
-/* ---- a word that changes where it stands (the web app's swap in js/circle-poem.js, shared/styles.js poem.swap) ----
-   A tap: another at random rolls in within its row, past a few others. A finger that moves up or down on it rolls through all that fit, on the carousel at the size of the poem, and the rest of
-   the poem goes dim meanwhile. A finger that rests on it: the big wheel. The rows stay broken where they were; the word's room grows and shrinks softly. */
+/* ---- a word that changes where it stands (the web app's swap in js/circle-story.js, shared/styles.js story.swap) ----
+   A tap: another at random rolls in within its row, past a few others. A finger that moves up or down on it rolls through all that fit, on the carousel at the size of the story, and the rest of
+   the story goes dim meanwhile. A finger that rests on it: the big wheel. The rows stay broken where they were; the word's room grows and shrinks softly. */
 static struct {
     lv_obj_t *l, *o, *clip, *wheel; lv_timer_t *t; uint32_t last, t0;
-    int at, len, n, y0, lh, row, px; char was[40], seq[200];
+    int at, len, n, y0, lh, row, px; char was[40], seq[200]; story_place p;
     float k, k0, v, w, dim, near; bool pressed, held, rolls, tap; int last_y; uint32_t last_t;
 } pw;
-static int poem_line_at(int line) { const char *p = poem_text; while (line-- > 0 && *p) { const char *g = strstr(p, "  "); if (!g) return (int)strlen(poem_text); p = g; while (*p == ' ') p++; } return (int)(p - poem_text); }   /* where in the poem its line begins */
+static bool story_whole; static int story_step;             /* all of it is on the page at once; which of STORY_STEPS it took */
+static bool story_lay(int step); static void story_line_even(lv_obj_t *l); static void story_show(void);
+static int story_line_at(int line) { const char *p = story_text; while (line-- > 0 && *p) { const char *g = strstr(p, "  "); if (!g) return (int)strlen(story_text); p = g; while (*p == ' ') p++; } return (int)(p - story_text); }   /* where in the story its line begins */
 static void pw_front(char *b, size_t n) { if (pw.tap) { const char *q = strrchr(pw.seq, '\n'); snprintf(b, n, "%s", q ? q + 1 : pw.seq); } else pe_opt(LV_CLAMP(0, (int)lrintf(pw.k), pw.n - 1), b, n); }
-static void pw_dims(float d) { for (uint32_t i = 0; poem_box && i < lv_obj_get_child_count(poem_box); i++) { lv_obj_t *c = lv_obj_get_child(poem_box, (int32_t)i); if (c != pw.o && c != pw.l) lv_obj_set_style_text_opa(c, (lv_opa_t)(255 * (1 - STY_SWAP_DIM * d)), 0); } }
-static void pw_put(void) {                                   /* what is in front now is the word: in the poem, and in its line */
+static void pw_dims(float d) { for (uint32_t i = 0; story_box && i < lv_obj_get_child_count(story_box); i++) { lv_obj_t *c = lv_obj_get_child(story_box, (int32_t)i); if (c != pw.o && c != pw.l) lv_obj_set_style_text_opa(c, (lv_opa_t)(255 * (1 - STY_SWAP_DIM * d)), 0); } }
+static void pw_put(void) {                                   /* what is in front now is the word: in the story, and in its line */
     char w[40]; pw_front(w, sizeof w); if (!w[0] || !strcmp(w, pw.was)) return;
-    char l[340]; snprintf(l, sizeof l, "%s", lv_label_get_text(pw.l)); const int line = poem_line_at((int)lv_obj_get_index(pw.l)); word_put(poem_text, sizeof poem_text, line + pw.at, pw.len, w); const int by = word_put(l, sizeof l, pw.at, pw.len, w);
+    char l[340]; snprintf(l, sizeof l, "%s", lv_label_get_text(pw.l)); story_put(story_text, sizeof story_text, &pw.p, w); const int by = word_put(l, sizeof l, pw.at, pw.len, w);
     (lv_label_set_text)(pw.l, l); pw.at += by; pw.len = (int)strlen(w); snprintf(pw.was, sizeof pw.was, "%s", w); memzero(l, sizeof l); lv_obj_update_layout(pw.l); if (!pw.tap) click_play();
 }
 static void pw_gone(lv_event_t *e) { if (lv_event_get_target(e) != pw.o) return; if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); }
+static void pw_others(void) {                                /* the lines that say the same word again, or she or he, follow; a line that already reads as the story does keeps its rows */
+    for (uint32_t i = 0; story_box && i < lv_obj_get_child_count(story_box); i++) {
+        const char *p = story_text + story_line_at((int)i); if (!*p) break;   /* what else is in the box is no line of it */
+        lv_obj_t *c = lv_obj_get_child(story_box, (int32_t)i); const char *g = strstr(p, "  "), *t = lv_label_get_text(c); const size_t n = g ? (size_t)(g - p) : strlen(p); size_t k = 0;
+        while (k < n && (t[k] == p[k] || (t[k] == '\n' && p[k] == ' '))) k++;
+        if (k == n && !t[n]) continue;
+        char l[340]; snprintf(l, sizeof l, "%.*s", (int)n, p); (lv_label_set_text)(c, l); memzero(l, sizeof l); if (!story_whole) story_line_even(c);
+    }
+}
 static void pw_end(void) {
     if (!pw.o) return; pw_put(); lv_obj_t *const l = pw.l; pw_dims(0); lv_obj_set_style_text_opa(l, LV_OPA_COVER, 0); lv_obj_delete(pw.o);
-    rows_even(l);                                            /* a longer word may need another row */
+    pw_others(); if (!story_whole) story_line_even(l); else if (!story_lay(story_step)) story_show();   /* a longer word may need another row, and then the lines under it have another place */
 }
 static void pw_parts(char *pre, char *post, size_t size) {   /* its row, before it and after it, with "a" or "an" as what is in front wants it */
     char l[340], w[40]; snprintf(l, sizeof l, "%s", lv_label_get_text(pw.l)); pw_front(w, sizeof w); const int at = pw.at + word_put(l, sizeof l, pw.at, pw.len, w), len = (int)strlen(w);
@@ -4094,7 +4087,7 @@ static void pw_place(void) {                                 /* the wheel stands
     lv_obj_set_x(pw.clip, (int)lrintf(mid - lv_obj_get_width(pw.clip) / 2.0f) - a.x1); lv_obj_invalidate(pw.o);
 }
 static void pw_tick(lv_timer_t *t) {
-    const float dt = LV_CLAMP(1, lv_tick_elaps(pw.last), 50) / 1000.0f; pw.last = lv_tick_get(); if (pw.pressed && !pw.held && !pw.o) { if (lv_tick_elaps(pw.t0) >= STY_SWAP_HOLD_MS) { lv_obj_t *const l = pw.l; char w[40]; snprintf(w, sizeof w, "%s", pw.was); pe_at = poem_line_at((int)lv_obj_get_index(l)) + pw.at; pe_len = pw.len; pe_in = pw.at; snprintf(pe_line, sizeof pe_line, "%s", lv_label_get_text(l)); lv_timer_delete(pw.t); memzero(&pw, sizeof pw); lv_indev_wait_release(lv_indev_active()); pe_open(w); memzero(w, sizeof w); } return; }
+    const float dt = LV_CLAMP(1, lv_tick_elaps(pw.last), 50) / 1000.0f; pw.last = lv_tick_get(); if (pw.pressed && !pw.held && !pw.o) { if (lv_tick_elaps(pw.t0) >= STY_SWAP_HOLD_MS) { lv_obj_t *const l = pw.l; pe_len = pw.len; pe_in = pw.at; snprintf(pe_line, sizeof pe_line, "%s", lv_label_get_text(l)); lv_timer_delete(pw.t); memzero(&pw, sizeof pw); lv_indev_wait_release(lv_indev_active()); pe_open(); } return; }
     if (!pw.o) return;
     const float want = pw.held || (pw.rolls && !pw.tap) ? 1 : 0; pw.dim += (want - pw.dim) * LV_MIN(1.0f, dt * STY_SWAP_DIM_SPEED); pw_dims(pw.dim);
     if (pw.tap) {
@@ -4106,142 +4099,149 @@ static void pw_tick(lv_timer_t *t) {
     char w[40]; pw_front(w, sizeof w); const float to = text_w(w, lv_obj_get_style_text_font(pw.l, 0)); pw.w += (to - pw.w) * LV_MIN(1.0f, dt * STY_SWAP_WIDE_SPEED); pw_place();
     if (!pw.held && !pw.rolls && !pw.tap && pw.dim < .03f && fabsf(to - pw.w) < .6f) pw_end();
 }
+static void pw_one_row(lv_obj_t *l) {                        /* a few words that belong together turn as one: where a row breaks between them, it breaks before or after them instead, as leaves the rows shorter */
+    char t[340]; snprintf(t, sizeof t, "%s", lv_label_get_text(l)); char *const in = memchr(t + pw.at, '\n', (size_t)pw.len); if (!in) return;
+    const int end = pw.at + pw.len; int a = pw.at, b = end; while (a > 0 && t[a - 1] != '\n') a--; while (t[b] && t[b] != '\n') b++;
+    const bool can_a = pw.at > a, can_b = t[end] == ' '; *in = ' '; if (can_a && (!can_b || b - pw.at <= end - a)) t[pw.at - 1] = '\n'; else if (can_b) t[end] = '\n';
+    (lv_label_set_text)(l, t); memzero(t, sizeof t); lv_obj_update_layout(l);
+}
 static void pw_up(bool tap) {                                /* the wheel comes up in the word's place */
-    lv_obj_t *const l = pw.l; const lv_font_t *f = lv_obj_get_style_text_font(l, 0); const char *t = lv_label_get_text(l); pw.lh = lv_font_get_line_height(f) + lv_obj_get_style_text_line_space(l, 0); pw.px = f == &lv_font_montserrat_16 ? 16 : 14; pw.row = 0; for (int i = 0; i < pw.at; i++) pw.row += t[i] == '\n';
-    lv_area_t a, b; lv_obj_get_coords(l, &a); lv_obj_get_content_coords(poem_box, &b); const int sx = lv_obj_get_scroll_left(poem_box), sy = lv_obj_get_scroll_top(poem_box), up = STY_CAR_FIVE_R;
+    lv_obj_t *const l = pw.l; pw_one_row(l); const lv_font_t *f = lv_obj_get_style_text_font(l, 0); const char *t = lv_label_get_text(l); pw.lh = lv_font_get_line_height(f) + lv_obj_get_style_text_line_space(l, 0); pw.px = f == &lv_font_montserrat_16 ? 16 : 14; pw.row = 0; for (int i = 0; i < pw.at; i++) pw.row += t[i] == '\n';
+    lv_area_t a, b; lv_obj_get_coords(l, &a); lv_obj_get_content_coords(story_box, &b); const int sx = lv_obj_get_scroll_left(story_box), sy = lv_obj_get_scroll_top(story_box), up = STY_CAR_FIVE_R;
     pw.tap = tap; pw.w = text_w(pw.was, f); pw.t0 = pw.last = lv_tick_get();
-    lv_obj_t *o = pw.o = lv_obj_create(poem_box); lv_obj_remove_style_all(o); lv_obj_add_flag(o, LV_OBJ_FLAG_IGNORE_LAYOUT); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * LCD_R - 8, a.y2 - a.y1 + 1 + 2 * up); lv_obj_set_pos(o, -b.x1 + 4 + sx, a.y1 - b.y1 + sy - up);
+    lv_obj_t *o = pw.o = lv_obj_create(story_box); lv_obj_remove_style_all(o); lv_obj_add_flag(o, LV_OBJ_FLAG_IGNORE_LAYOUT); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * LCD_R - 8, a.y2 - a.y1 + 1 + 2 * up); lv_obj_set_pos(o, -b.x1 + 4 + sx, a.y1 - b.y1 + sy - up);
     lv_obj_add_event_cb(o, pw_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, pw_gone, LV_EVENT_DELETE, NULL); lv_obj_set_style_text_opa(l, LV_OPA_TRANSP, 0);
     const int R = (int)lrintf(STY_CAR_FIVE_R * pw.px / 28.0f), h = tap ? pw.lh + 2 : 2 * R, W = 200; lv_obj_t *c = pw.clip = lv_obj_create(o); lv_obj_remove_style_all(c); lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(c, W, h); lv_obj_set_y(c, up + pw.row * pw.lh + pw.lh / 2 - h / 2);
     pw.wheel = carousel_make(c, W / 2, h / 2, &(carousel){ .up = true, .five = true, .px = pw.px, .wide = W, .ink = LIGHT, .lines = "" }, 0); lv_obj_remove_flag(pw.wheel, LV_OBJ_FLAG_CLICKABLE); carousel_fill(pw.wheel, tap ? pw.seq : pe_opts, tap ? 0 : (int)pw.k); lv_obj_update_layout(o); pw_place();
     if (!pw.t) pw.t = lv_timer_create(pw_tick, 16, NULL);
 }
 static void pw_random(void) {                                /* a tap: another at random, past a few others */
-    int sel; const int n = pe_options(pw.was, &sel); if (n < 2) { if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); return; }
+    int sel; const int n = pe_options(&sel); if (n < 2) { if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); return; }
     const int to = pe_other(n, sel); size_t o = (size_t)snprintf(pw.seq, sizeof pw.seq, "%s", pw.was); pw.n = 1; char w[40];
     for (int i = STY_SWAP_THROUGH; i >= 0; i--) { const int q = ((to - i) % n + n) % n; if (q == sel || (i && q == to)) continue; pe_opt(q, w, sizeof w); if (o + strlen(w) + 2 < sizeof pw.seq) { o += (size_t)snprintf(pw.seq + o, sizeof pw.seq - o, "\n%s", w); pw.n++; } }
     pw_up(true);
 }
 static lv_obj_t *pe_hint;
-static bool pe_word_at(lv_obj_t *l, lv_point_t p, int *at, int *len, char *w, size_t size) {   /* the word under the finger, or the nearest a finger's width away, that can be another one */
-    lv_area_t a; lv_obj_get_coords(l, &a); const char *t = lv_label_get_text(l); const lv_font_t *f = lv_obj_get_style_text_font(l, 0); const int lh = lv_font_get_line_height(f); float best = 17; bool got = false; const poem_list *in = NULL;
-    for (int i = 0; t[i];) { if (!isalpha((unsigned char)t[i])) { i++; continue; } int e = i; while (isalpha((unsigned char)t[e]) || (t[e] == '\'' && isalpha((unsigned char)t[e + 1]))) e++;
-        lv_point_t q; lv_label_get_letter_pos(l, (uint32_t)i, &q); char v[40]; const int n = e - i; if (n < (int)sizeof v) { memcpy(v, t + i, n); v[n] = 0; const int x1 = a.x1 + q.x, x2 = x1 + text_w(v, f), y1 = a.y1 + q.y, y2 = y1 + lh; const float d = hypotf(LV_MAX(0, LV_MAX(x1 - p.x, p.x - x2)), 1.3f * LV_MAX(0, LV_MAX(y1 - p.y, p.y - y2)));
-            if (d < best) { const poem_list *k = pe_find(v); if (k) { best = d; in = k; got = true; *at = i; *len = n; snprintf(w, size, "%s", v); } } }
-        i = e; }
-    if (got) pe_list = in; return got;
+static bool pe_word_at(lv_obj_t *l, lv_point_t p, int *at, int *len, char *w, size_t size) {   /* the place under the finger, or the nearest a finger's width away, that can be another word */
+    lv_area_t a; lv_obj_get_coords(l, &a); const char *t = lv_label_get_text(l); const lv_font_t *f = lv_obj_get_style_text_font(l, 0); const int lh = lv_font_get_line_height(f), line = story_line_at((int)lv_obj_get_index(l)), all = (int)strlen(t); float best = 17; bool got = false;
+    story st; if (!story_read(story_text, &st)) return false;
+    for (int k = 0; k < st.places; k++) { const int i = st.place[k].at - line, n = st.place[k].len; if (i < 0 || i + n > all || n >= (int)size) continue;
+        for (int b = i; b < i + n;) { int e = b; while (e < i + n && t[e] != '\n') e++;   /* each row it stands on */
+            lv_point_t q; lv_label_get_letter_pos(l, (uint32_t)b, &q); char v[40]; snprintf(v, sizeof v, "%.*s", e - b, t + b); const int x1 = a.x1 + q.x, x2 = x1 + text_w(v, f), y1 = a.y1 + q.y, y2 = y1 + lh; const float d = hypotf(LV_MAX(0, LV_MAX(x1 - p.x, p.x - x2)), 1.3f * LV_MAX(0, LV_MAX(y1 - p.y, p.y - y2)));
+            if (d < best) { best = d; got = true; pe_p = st.place[k]; *at = i; *len = n; snprintf(w, size, "%.*s", n, story_text + st.place[k].at); }
+            b = e + 1; } }
+    memzero(&st, sizeof st); return got;
 }
 static void pw_touch(lv_event_t *e) {
     lv_obj_t *l = lv_event_get_target(e); const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
     if (c == LV_EVENT_PRESSED) {
-        int at, len; char w[40]; const poem_list *was = pe_list; if (!pe_word_at(l, p, &at, &len, w, sizeof w)) { if (pw.o) pw_end(); if (pe_hint) lv_label_set_text(pe_hint, "Tap a describing word, an action or a rhyme"); return; }
-        lv_obj_remove_flag(poem_box, LV_OBJ_FLAG_SCROLLABLE);   /* this finger is the word's */
-        if (pw.o && !pw.tap && pw.l == l && at == pw.at && pe_list == was) { pw.held = pw.pressed = true; pw.rolls = true; pw.k0 = pw.k; pw.y0 = pw.last_y = p.y; pw.last_t = lv_tick_get(); pw.v = 0; return; }
+        int at, len; char w[40]; if (!pe_word_at(l, p, &at, &len, w, sizeof w)) { if (pw.o) pw_end(); if (pe_hint) lv_label_set_text(pe_hint, "Tap another word"); return; }
+        lv_obj_remove_flag(story_box, LV_OBJ_FLAG_SCROLLABLE);   /* this finger is the word's */
+        if (pw.o && !pw.tap && pw.l == l && at == pw.at) { pw.held = pw.pressed = true; pw.rolls = true; pw.k0 = pw.k; pw.y0 = pw.last_y = p.y; pw.last_t = lv_tick_get(); pw.v = 0; return; }
         if (pw.o) { pw_end(); if (!pe_word_at(l, p, &at, &len, w, sizeof w)) return; }
-        if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); pw.l = l; pw.at = at; pw.len = len; snprintf(pw.was, sizeof pw.was, "%s", w); pw.y0 = pw.last_y = p.y; pw.t0 = pw.last = pw.last_t = lv_tick_get(); pw.pressed = true; pw.t = lv_timer_create(pw_tick, 16, NULL); return;
+        if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); pw.l = l; pw.p = pe_p; pw.at = at; pw.len = len; snprintf(pw.was, sizeof pw.was, "%s", w); pw.y0 = pw.last_y = p.y; pw.t0 = pw.last = pw.last_t = lv_tick_get(); pw.pressed = true; pw.t = lv_timer_create(pw_tick, 16, NULL); return;
     }
     if (!pw.pressed || pw.l != l) return;
     if (c == LV_EVENT_PRESSING) {
-        if (!pw.held) { if (LV_ABS(p.y - pw.y0) < STY_SWAP_MOVE_PX) return; int sel; pw.n = pe_options(pw.was, &sel); if (pw.n < 2) { pw.pressed = false; return; } pw.k = pw.k0 = sel; pw.held = pw.rolls = true; pw_up(false); }
+        if (!pw.held) { if (LV_ABS(p.y - pw.y0) < STY_SWAP_MOVE_PX) return; int sel; pw.n = pe_options(&sel); if (pw.n < 2) { pw.pressed = false; return; } pw.k = pw.k0 = sel; pw.held = pw.rolls = true; pw_up(false); }
         const uint32_t ms = lv_tick_elaps(pw.last_t); const float z = STY_CAR_FIVE_FINGER * pw.px / 28.0f; if (ms >= 8) { pw.v = .5f * pw.v - .5f * (p.y - pw.last_y) * 1000.0f / ms / z; pw.last_y = p.y; pw.last_t = lv_tick_get(); }
         pw.k = LV_CLAMP(-.4f, pw.k0 - (p.y - pw.y0) / z, pw.n - .6f); carousel_go(pw.wheel, pw.k); return;
     }
     if (c != LV_EVENT_RELEASED && c != LV_EVENT_PRESS_LOST) return;
-    lv_obj_add_flag(poem_box, LV_OBJ_FLAG_SCROLLABLE); pw.pressed = false; if (pw.held) { pw.held = false; if (lv_tick_elaps(pw.last_t) > 80) pw.v = 0; pw.v = LV_CLAMP(-STY_CAR_FASTEST, pw.v, STY_CAR_FASTEST); return; }
+    lv_obj_add_flag(story_box, LV_OBJ_FLAG_SCROLLABLE); pw.pressed = false; if (pw.held) { pw.held = false; if (lv_tick_elaps(pw.last_t) > 80) pw.v = 0; pw.v = LV_CLAMP(-STY_CAR_FASTEST, pw.v, STY_CAR_FASTEST); return; }
     if (c == LV_EVENT_RELEASED) pw_random(); else { if (pw.t) lv_timer_delete(pw.t); memzero(&pw, sizeof pw); }
 }
-/* A line too long for its row is split into rows of about equal length, not left with a word alone on the last (shared/styles.js poem, as the app's): the narrowest label that still takes as few rows. */
-static void poem_balance(lv_obj_t *l) {
+/* A line too long for its row is split into rows of about equal length, not left with a word alone on the last (shared/styles.js story, as the app's): the narrowest label that still takes as few rows. */
+static void story_balance(lv_obj_t *l) {
     const lv_font_t *f = lv_obj_get_style_text_font(l, 0); const char *t = lv_label_get_text(l); int w = lv_obj_get_width(l), lo = 40, hi = w;
     lv_point_t p; lv_text_get_size(&p, t, f, 0, 0, w, LV_TEXT_FLAG_NONE); int rows = p.y;
     if (rows <= f->line_height) return;                     /* it fits one row */
     while (lo < hi) { int m = (lo + hi) / 2; lv_text_get_size(&p, t, f, 0, 0, m, LV_TEXT_FLAG_NONE); if (p.y <= rows && p.x <= m) hi = m; else lo = m + 1; }
     lv_obj_set_width(l, hi);
 }
-static void poem_fade(lv_event_t *e) {                       /* a line fades as it goes past the edge of its area */
-    lv_area_t b; lv_obj_get_coords(poem_box, &b); for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) { lv_obj_t *c = lv_obj_get_child(poem_box, (int32_t)i); lv_area_t a; lv_obj_get_coords(c, &a); const float h = LV_MIN(lv_area_get_height(&a), 26), in = LV_MIN(a.y2 - b.y1, b.y2 - a.y1) / h;
+#define STORY_LOOSE 268                                     /* how wide a line of one that scrolls may be: the screen's narrowest visible row */
+static const struct { const lv_font_t *f; float gap; } STORY_STEPS[] = { { &lv_font_montserrat_16, 16 * STY_STORY_GAP_EM }, { &lv_font_montserrat_14, 14 * STY_STORY_GAP_EM }, { &lv_font_montserrat_14, 3 } };   /* from the most room to the least */
+#define STORY_LAST ((int)(sizeof STORY_STEPS / sizeof *STORY_STEPS) - 1)
+static void story_unbroken(lv_obj_t *c, int w) {           /* a line as it is before its rows are broken */
+    char l[340]; snprintf(l, sizeof l, "%s", lv_label_get_text(c)); for (char *q = l; *q; q++) if (*q == '\n') *q = ' ';
+    lv_obj_set_width(c, w); (lv_label_set_text)(c, l); memzero(l, sizeof l); lv_obj_update_layout(c);
+}
+static void story_line_even(lv_obj_t *l) { story_unbroken(l, STORY_LOOSE); story_balance(l); rows_even(l); }
+static int story_lines(void) { int n = 0; while (n < (int)lv_obj_get_child_count(story_box) && story_text[story_line_at(n)]) n++; return n; }
+static void story_sized(int step) {
+    for (int i = 0, n = story_lines(); i < n; i++) lv_obj_set_style_text_font(lv_obj_get_child(story_box, i), STORY_STEPS[step].f, 0);
+    lv_obj_set_style_pad_row(story_box, (int)lrintf(STORY_STEPS[step].gap), 0);
+}
+/* Its rows broken as they will stand on the glass, from the top down, in the first of the steps from this one on in which all of it has room. Answers whether there is one */
+static bool story_lay(int step) {
+    lv_obj_scroll_to_y(story_box, 0, LV_ANIM_OFF); const int n = story_lines();
+    for (; step <= STORY_LAST; step++) {
+        story_step = step; story_sized(step); for (int i = 0; i < n; i++) story_unbroken(lv_obj_get_child(story_box, i), 330); for (int i = 0; i < n; i++) rows_even(lv_obj_get_child(story_box, i));
+        lv_obj_update_layout(story_box); if (lv_obj_get_scroll_bottom(story_box) <= 0) return true;
+    }
+    return false;
+}
+static void story_fade(lv_event_t *e) {                       /* a line fades as it goes past the edge of its area */
+    lv_area_t b; lv_obj_get_coords(story_box, &b); for (uint32_t i = 0; i < lv_obj_get_child_count(story_box); i++) { lv_obj_t *c = lv_obj_get_child(story_box, (int32_t)i); lv_area_t a; lv_obj_get_coords(c, &a); const float h = LV_MIN(lv_area_get_height(&a), 26), in = LV_MIN(a.y2 - b.y1, b.y2 - a.y1) / h;
         const lv_opa_t o = (lv_opa_t)(255 * LV_CLAMP(0.0f, in, 1.0f)); if (lv_obj_get_style_opa(c, 0) != o) lv_obj_set_style_opa(c, o, 0); }
 }
-#define POEM_GAP(f) ((int)lrintf(STY_POEM_GAP_EM * (f)))    /* between two real lines; the rows of one line sit tight */
-static void poem_show(void) {
-    static const uint32_t own[2] = STY_POEM_PAIR, other[2] = STY_POEM_OTHER; const bool violet = STY_POEM_OWN && pal_is_default(); if (violet) { scr_bg = own[set_light]; scr_ink = own[!set_light]; }   /* two colors of its own */
+static void story_show(void) {
+    static const uint32_t own[2] = STY_STORY_PAIR, other[2] = STY_STORY_OTHER; const bool violet = STY_STORY_OWN && pal_is_default(); if (violet) { scr_bg = own[set_light]; scr_ink = own[!set_light]; }   /* two colors of its own */
     lv_obj_t *s = new_screen();
-    /* No small heading lines; the poem gets the room */
-    poem_box = lv_obj_create(s);                            /* the poem, scrolling between the heading and the buttons */
-    lv_obj_set_size(poem_box, 2 * LCD_R, 194);   /* down to its two circles */ lv_obj_align(poem_box, LV_ALIGN_TOP_MID, 0, 40);   /* the whole width: lines reach to the rim */
-    lv_obj_set_style_bg_opa(poem_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(poem_box, 0, 0);
-    lv_obj_set_style_pad_all(poem_box, 4, 0); lv_obj_set_style_pad_row(poem_box, 8, 0); lv_obj_set_style_pad_bottom(poem_box, 30, 0);
-    lv_obj_set_style_pad_top(poem_box, 22, 0);              /* the first line starts clear of the top fade */
-    lv_obj_set_flex_flow(poem_box, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(poem_box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_scroll_dir(poem_box, LV_DIR_VER); lv_obj_set_scrollbar_mode(poem_box, LV_SCROLLBAR_MODE_OFF);
-    char line[300]; const char *p = poem_text;
-    while (*p) {                                            /* one line of the poem a row */
+    /* No small heading lines; the story gets the room */
+    story_box = lv_obj_create(s);                            /* the story, scrolling between the heading and the buttons */
+    lv_obj_set_size(story_box, 2 * LCD_R, 194);   /* down to its two circles */ lv_obj_align(story_box, LV_ALIGN_TOP_MID, 0, 40);   /* the whole width: lines reach to the rim */
+    lv_obj_set_style_bg_opa(story_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(story_box, 0, 0);
+    lv_obj_set_style_pad_all(story_box, 4, 0);
+    lv_obj_set_flex_flow(story_box, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(story_box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scroll_dir(story_box, LV_DIR_VER); lv_obj_set_scrollbar_mode(story_box, LV_SCROLLBAR_MODE_OFF);
+    char line[300]; const char *p = story_text;
+    while (*p) {                                            /* one line of the story a row */
         const char *gap = strstr(p, "  ");
         size_t l = gap ? (size_t)(gap - p) : strlen(p);
         if (l >= sizeof line) l = sizeof line - 1;
         memcpy(line, p, l); line[l] = 0;
-        lv_obj_t *t = text(poem_box, line, &lv_font_montserrat_16, 250);
+        lv_obj_t *t = text(story_box, line, &lv_font_montserrat_16, 250);
         lv_obj_set_style_text_color(t, LIGHT, 0);
         lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);         /* tap a word to change it */
         static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 4; k++) lv_obj_add_event_cb(t, pw_touch, on[k], NULL); lv_obj_set_ext_click_area(t, 8);
         p += l; while (*p == ' ') p++;
     }
     memzero(line, sizeof line);
-    /* Each line as wide as the round screen is at its height, less a margin, so lines wrap less and
-       a poem fits on one screen. Laid out twice, as a wider line takes fewer rows and moves the ones below it up.
-       A poem still too long to fit scrolls, at the width of the screen's narrowest visible row. */
-    bool fits = false;
-    lv_obj_set_style_pad_row(poem_box, POEM_GAP(16), 0); lv_obj_set_style_pad_top(poem_box, 8, 0);
-    for (int pass = 0; pass < 6 && !fits; pass++) {
-        if (pass == 3) {                                    /* still too long at 16: one size smaller before it has to scroll */
-            for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) lv_obj_set_style_text_font(lv_obj_get_child(poem_box, (int32_t)i), &lv_font_montserrat_14, 0);
-            lv_obj_set_style_pad_row(poem_box, POEM_GAP(14), 0);
-        }
-        lv_obj_update_layout(poem_box);
-        uint32_t n = lv_obj_get_child_count(poem_box);
-        for (uint32_t i = 0; i < n; i++) {
-            lv_obj_t *t = lv_obj_get_child(poem_box, (int32_t)i); lv_area_t a; lv_obj_get_coords(t, &a);
-            int y0 = a.y1 - LCD_R, y1 = a.y2 - LCD_R; int ym = LV_MAX(LV_ABS(y0), LV_ABS(y1)); if (ym > LCD_R - 4) ym = LCD_R - 4;
-            int w = 2 * (int)sqrtf((float)(LCD_R * LCD_R - ym * ym)) - 28;   /* at the row's narrower end */
-            lv_obj_set_width(t, LV_CLAMP(150, w, 330));
-        }
-        lv_obj_update_layout(poem_box);
-        fits = lv_obj_get_scroll_bottom(poem_box) <= 0;
-    }
-    if (!fits) for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) lv_obj_set_width(lv_obj_get_child(poem_box, (int32_t)i), 268);
-    lv_obj_update_layout(poem_box);
-    for (uint32_t i = 0; i < lv_obj_get_child_count(poem_box); i++) poem_balance(lv_obj_get_child(poem_box, (int32_t)i));
-    if (!fits) { pad_room(); lv_obj_set_style_pad_top(poem_box, 0, 0); lv_obj_set_y(poem_box, 54); lv_obj_set_height(poem_box, DOME_TOP - 130); }   /* from under his eyes to over its two circles, which stand higher over the taller arc */
-    lv_obj_set_style_pad_bottom(poem_box, fits ? 0 : 30, 0);
+    /* One that is still too long to fit scrolls, at the width of the screen's narrowest visible row */
+    lv_obj_set_style_pad_top(story_box, 8, 0); lv_obj_set_style_pad_bottom(story_box, 0, 0); const bool fits = story_whole = story_lay(0);
+    if (!fits) { story_sized(1); for (int i = 0, n = story_lines(); i < n; i++) { lv_obj_t *const l = lv_obj_get_child(story_box, i); story_unbroken(l, STORY_LOOSE); story_balance(l); } }
+    if (!fits) { pad_room(); lv_obj_set_style_pad_top(story_box, 0, 0); lv_obj_set_y(story_box, 54); lv_obj_set_height(story_box, DOME_TOP - 130); }   /* from under his eyes to over its two circles, which stand higher over the taller arc */
+    lv_obj_set_style_pad_bottom(story_box, fits ? 0 : 30, 0);
     {   /* another one is a sign, since it stays on this page; Written down leads on, so it is a circle, in the other corner of the bottom arc */
-        int cx, cy; arc_corner(STY_POEM_USE_R, false, &cx, &cy); pad_lift(act_sign(s, "New poem", SIGN_AGAIN, poem_again, cx + 4, cy - 6, 0), PAD_LIFT);
-        arc_corner(STY_POEM_USE_R, true, &cx, &cy); lv_obj_t *b = small_round(s, "Written down", poem_written, 0, cx, cy, STY_POEM_USE_R); pad_lift(b, PAD_LIFT);
-        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0); lv_obj_set_width(lv_obj_get_child(b, 0), 2 * STY_POEM_USE_R - 12);
+        int cx, cy; arc_corner(STY_STORY_USE_R, false, &cx, &cy); pad_lift(act_sign(s, "New story", SIGN_AGAIN, story_again, cx + 4, cy - 6, 0), PAD_LIFT);
+        arc_corner(STY_STORY_USE_R, true, &cx, &cy); lv_obj_t *b = small_round(s, "Written down", story_written, 0, cx, cy, STY_STORY_USE_R); pad_lift(b, PAD_LIFT);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &lv_font_montserrat_14, 0); lv_obj_set_width(lv_obj_get_child(b, 0), 2 * STY_STORY_USE_R - 12);
         lv_obj_set_style_text_align(lv_obj_get_child(b, 0), LV_TEXT_ALIGN_CENTER, 0); lv_obj_center(lv_obj_get_child(b, 0));   /* its two words in the middle of it */
         lv_obj_set_style_bg_color(b, LIGHT, 0); lv_obj_set_style_text_color(lv_obj_get_child(b, 0), NAVY, 0);
     }
-    if (!fits) { more_make(s, poem_box); lv_obj_add_event_cb(poem_box, poem_fade, LV_EVENT_SCROLL, NULL); }
-    pe_hint = text(s, "Tap a word\nto change it", &lv_font_montserrat_12, 120);   /* Make it clear the poem can be changed */
-    lv_obj_set_style_text_color(pe_hint, MUTED, 0); lv_obj_update_layout(pe_hint); lv_obj_align(pe_hint, LV_ALIGN_TOP_MID, 0, (lv_obj_get_y(poem_box) + lv_obj_get_height(poem_box) + DOME_TOP - lv_obj_get_height(pe_hint)) / 2); pad_lift(pe_hint, PAD_LIFT / 2);   /* between the two circles, always whole */
+    if (!fits) { more_make(s, story_box); lv_obj_add_event_cb(story_box, story_fade, LV_EVENT_SCROLL, NULL); }
+    pe_hint = text(s, "Tap a word\nto change it", &lv_font_montserrat_12, 120);   /* Make it clear the story can be changed */
+    lv_obj_set_style_text_color(pe_hint, MUTED, 0); lv_obj_update_layout(pe_hint); lv_obj_align(pe_hint, LV_ALIGN_TOP_MID, 0, (lv_obj_get_y(story_box) + lv_obj_get_height(story_box) + DOME_TOP - lv_obj_get_height(pe_hint)) / 2); pad_lift(pe_hint, PAD_LIFT / 2);   /* between the two circles, always whole */
     lv_obj_add_event_cb(pe_hint, lw_null_cb, LV_EVENT_DELETE, &pe_hint);
-    add_back(s, poem_back);                                 /* Back: the bottom arc */
+    add_back(s, story_back);                                 /* Back: the bottom arc */
     if (violet) { arc.to.bg = LIGHT; arc.to.ink = NAVY; dome_colours(arc.o, &arc.to); arc_place_words(); }   /* in the page's two colors, the other way round */
-    if (!fits) poem_fade(NULL);
-    guide_here(GD_S_SCREEN_POEM); show(s);
+    if (!fits) story_fade(NULL);
+    guide_here(GD_S_SCREEN_STORY); show(s);
 }
 /* Any text: type any words at all, a
-   sentence or a poem of your own, on a ring of letters with a space; the seed comes from it the slow way, the same
+   sentence or a story of your own, on a ring of letters with a space; the seed comes from it the slow way, the same
    as the app, as a 12-word seed. Tap a letter on the rim; the middle shows the text so far. */
 #define FT_N 27
 static lv_obj_t *ft_lab[FT_N], *ft_text, *ft_count;
 static int ft_from;                                         /* 0 creating, 1 I have a wallet */
 static const char *ft_key(int i) { static char k[2]; if (i == 26) return "_"; k[0] = (char)('a' + i); k[1] = 0; return k; }
 static void ft_paint(void) {
-    size_t n = strlen(poem_text);
-    const char *t = n > 70 ? poem_text + n - 70 : poem_text;   /* the end of it, as much as fits */
+    size_t n = strlen(story_text);
+    const char *t = n > 70 ? story_text + n - 70 : story_text;   /* the end of it, as much as fits */
     lv_label_set_text_fmt(ft_text, "%s%s_", n > 70 ? "..." : "", t);
-    int words = 0; bool in = false; for (const char *q = poem_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
+    int words = 0; bool in = false; for (const char *q = story_text; *q; q++) { if (*q != ' ' && !in) words++; in = *q != ' '; }
     lv_label_set_text_fmt(ft_count, words == 1 ? "%d word" : "%d words", words);
 }
 /* The same left-edge arc as the word typing: slide the letters, tap one; "space" after z. */
@@ -4273,26 +4273,26 @@ static void ft_touch(lv_event_t *e) {
     int i = -1; float bd = 999;
     for (int k = 0; k < FT_N; k++) { if (fabsf(ft_ang(k) - TW_MID) > TW_HALF - 4) continue; float d = fabsf(tw_wrap(ft_ang(k) - a)); if (d < bd) { bd = d; i = k; } }
     if (i < 0 || bd > TW_STEP * 0.6f) return;
-    size_t n = strlen(poem_text);
-    if (n + 2 >= sizeof poem_text) return;
-    if (i == 26) { if (n && poem_text[n - 1] != ' ') { poem_text[n] = ' '; poem_text[n + 1] = 0; } }
-    else { poem_text[n] = (char)('a' + i); poem_text[n + 1] = 0; }
+    size_t n = strlen(story_text);
+    if (n + 2 >= sizeof story_text) return;
+    if (i == 26) { if (n && story_text[n - 1] != ' ') { story_text[n] = ' '; story_text[n + 1] = 0; } }
+    else { story_text[n] = (char)('a' + i); story_text[n + 1] = 0; }
     click_play(); ft_paint();
 }
-static void ft_back(lv_event_t *e) { size_t n = strlen(poem_text); if (n) { poem_text[n - 1] = 0; click_play(); ft_paint(); } }
+static void ft_back(lv_event_t *e) { size_t n = strlen(story_text); if (n) { story_text[n - 1] = 0; click_play(); ft_paint(); } }
 static void ft_leave(lv_event_t *e) {
-    memzero(poem_text, sizeof poem_text);
+    memzero(story_text, sizeof story_text);
     if (ft_from) screen_have(NULL); else screen_any_text(NULL);
 }
 static void ft_done(lv_event_t *e) {
-    size_t n = strlen(poem_text); while (n && poem_text[n - 1] == ' ') poem_text[--n] = 0;
+    size_t n = strlen(story_text); while (n && story_text[n - 1] == ' ') story_text[--n] = 0;
     if (!n) return;
-    poem_words = 12; ft_typed_have = ft_from == 1; poem_written(NULL);
+    story_words = 12; ft_typed_have = ft_from == 1; story_written(NULL);
 }
 static void ft_type(lv_obj_t *o, turns_t *q) { *q = (turns_t){ ft_scroll * TW_EACH, 0, (FT_N - 1) * TW_EACH, TW_EACH }; }   /* the wheel in the arc turns the letters */
 static void ft_type_to(lv_obj_t *o, float at, bool done) { ft_scroll = LV_CLAMP(0.0f, at / TW_EACH, (float)(FT_N - 1)); ft_place(); }
 static void screen_free_text(lv_event_t *e) {
-    ft_from = menu_arg; memzero(poem_text, sizeof poem_text);
+    ft_from = menu_arg; memzero(story_text, sizeof story_text);
     lv_obj_t *s = new_screen(); pad_room();
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(s, ft_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
@@ -4322,20 +4322,20 @@ static void screen_free_text(lv_event_t *e) {
     ft_paint();
     guide_here(GD_S_SCREEN_FREE_TEXT); show(s);
 }
-static void any_poem(lv_event_t *e) { ft_typed_have = false; poem_start(12); }
+static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }
 static void screen_any_text(lv_event_t *e) {                 /* Create a wallet > On this puck > Any text */
-    static const menu_do does[] = { { "poem", any_poem }, { "type", screen_free_text } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("any", does, MENU_N(does), it, 2); it[n++] = menu_back(screen_create_puck);
+    static const menu_do does[] = { { "story", any_story }, { "type", screen_free_text } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("any", does, MENU_N(does), it, 2); it[n++] = menu_back(screen_create_puck);
     lv_obj_t *s = new_screen();
     marble_menu(s, menu_title("any"), it, n, "Gives a 12-word seed, the same as the app");
     guide_here(GD_S_SCREEN_ANY_TEXT); show(s);
 }
-static void poem_start(int words) {
-    poem_words = words;
+static void story_start(int words) {
+    story_words = words;
     bootloader_random_enable();                             /* the chip's true noise for every pick */
-    double bits = poem_make(words, poem_rnd, poem_text, sizeof poem_text);
+    double bits = story_make(words, story_rnd, story_text, sizeof story_text);
     bootloader_random_disable();
-    if (bits < 0) { screen_note(MOOD_HUH, "No poem", "The poem did not fit. Try again.", screen_any_text); return; }
-    poem_show();
+    if (bits < 0) { screen_note(MOOD_HUH, "No story", "The story did not fit. Try again.", screen_any_text); return; }
+    story_show();
 }
 static void screen_type_count(lv_event_t *e) {
     screen_count(0, tw_practice ? "Word list practice" : PAGE_COUNT,
@@ -6786,7 +6786,7 @@ static void hv_step(void) {
 /* ---------------- he guides you ----------------
    Guide.c has the order of things, core/guide_data.h what he says, from the app's shared/guide.js, and guide_lv.c draws his words and his mouth. Here is what they
    need to know of the screens, and his eyes. A screen says with guide_here() which of his lines are its own. On a screen of circles he stands where its name is. What
-   else is on a page waits for him: a code, a wheel or a poem comes once he has spoken; a page of text goes down under him and comes up again.
+   else is on a page waits for him: a code, a wheel or a story comes once he has spoken; a page of text goes down under him and comes up again.
    Off (Settings > Guide): every screen as it was without him. The place near the top is also where his eyes go to sleep. */
 static struct {
     lv_obj_t *scr; int id; bool map, open, done, waits, home, lent; uint32_t page, ink;   /* the screen that was made last and which it is, -1 for one where he is quiet; its own colours */
@@ -7594,7 +7594,7 @@ void ui_poll(void) {
 /* ---------------- where each Back leads ---------------- */
 static const char *back_count(void) { return count_mode ? PAGE_ON_PUCK : tw_practice ? PAGE_EXTRAS : type_from_phone ? PAGE_ON_PHONE : PAGE_HAVE; }
 static const char *back_listen(void) { return listen_mode == LISTEN_TEST ? PAGE_SOUND : listen_mode == LISTEN_SEED ? (listen_from_phone ? PAGE_ON_PHONE : PAGE_HAVE) : PAGE_READY; }
-static const char *back_making(void) { return ft_typed_have ? PAGE_HAVE : poem_text[0] ? PAGE_POEM : PAGE_ANY; }
+static const char *back_making(void) { return ft_typed_have ? PAGE_HAVE : story_text[0] ? PAGE_STORY : PAGE_ANY; }
 static const char *back_text(void) { return ft_from ? PAGE_HAVE : PAGE_ANY; }
 static const char *back_letters(void) { return tw_practice ? PAGE_PRACTICE : PAGE_COUNT; }
 static const char *back_seed(void) { return seed_made ? PAGE_ON_PUCK : PAGE_HAVE; }
@@ -7602,8 +7602,8 @@ static const char *back_wipe(void) { return wipe_what == 2 ? PAGE_FACTORY_RESET 
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     static const struct { lv_event_cb_t back; const char *name; const char *(*says)(void); } to[] = {   /* a Back that isn't here says nothing, and tests/host/render11/walk12.c fails on it */
 #if !UPDATER
-        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { poem_stop_making, NULL, back_making },
-        { poem_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_POEM }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
+        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { story_stop_making, NULL, back_making },
+        { story_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { pe_keep, PAGE_STORY }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
         { screen_create, PAGE_CREATE }, { screen_create_puck, PAGE_ON_PUCK }, { screen_create_phone, PAGE_ON_PHONE }, { screen_have, PAGE_HAVE }, { screen_any_text, PAGE_ANY },
         { screen_addresses, PAGE_ADDRESSES }, { pick_leave, PAGE_ADDRESSES }, { key_hide, PAGE_ADDRESS },
 #endif

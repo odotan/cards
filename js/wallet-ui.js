@@ -402,12 +402,6 @@
     try { const all = JSON.parse(localStorage.getItem(BAL_STORE) || '{}'); all[a] = v; localStorage.setItem(BAL_STORE, JSON.stringify(all)); } catch (e) {}
   };
 
-  /* v1.0.285: new poems may hold BIP39 words, rhymes included. The way to leave them out is one quiet line in
-     Create a wallet, not a setting on the main screen. The choice is kept on this device (it is not a key). */
-  const BIPKEY = 'phraseToSeed.bipWords';
-  const bipRadio = v => document.querySelector('input[name="bipMode"][value="' + v + '"]');
-  function setBip(v) { const r = bipRadio(v); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } try { localStorage.setItem(BIPKEY, v); } catch (e) {} }
-  window.addEventListener('DOMContentLoaded', () => { try { const v = localStorage.getItem(BIPKEY); if (v === 'none' || v === 'allow') setBip(v); } catch (e) {} });
   /* v1.0.285: the explainer: any phrase you like, how it makes the seed, and what to keep. */
   const EXPLAIN = window.SHARED_READING.phrase_or_seed.map(q => [q.h, q.p]);   // the words: shared/reading.js, for Jonemo too
 
@@ -497,12 +491,12 @@
   }
 
   /* ---------- Hidden wallet ----------
-     One poem, two wallets. Its words as written are the apparent wallet; the same words in the order you
+     One story, two wallets. Its words as written are the apparent wallet; the same words in the order you
      chose are the actual wallet. Both are valid BIP39 mnemonics: the last word of each is its own checksum.
      A new one always has 24 words: with 12, someone
-     who has the poem could try every order in under a minute; with 24 there are about 2 to the 71. A shorter one that somebody already has
-     still opens with its poem and its order, but none is made. The checksum has length/3 bits, so one poem in 256 fits at 24 words, and
-     Generate tries poems until one does.
+     who has the story could try every order in under a minute; with 24 there are about 2 to the 71. A shorter one that somebody already has
+     still opens with its story and its order, but none is made. The checksum has length/3 bits, so one story in 256 fits at 24 words, and
+     Generate tries stories until one does.
      The order is kept only while the page is open (never stored): it belongs on its own paper. */
   const MADE = 24, OPENS = [12, 15, 18, 21, 24];
   // A new order is random (the browser's secure random source): a pattern is the first thing someone would try.
@@ -541,7 +535,7 @@
   // Called by index.html each time it works out the seed: returns the words of the wallet to show.
   function walletWords(seed) {
     hidden.apparent = seed;
-    if (seed !== hidden.last) {   // new words: show the apparent wallet, unless they are the poem the hidden wallet search just made
+    if (seed !== hidden.last) {   // new words: show the apparent wallet, unless they are the story the hidden wallet search just made
       hidden.show = seed === hidden.expect ? 'hidden' : 'decoy'; hidden.expect = ''; hidden.last = seed; hidden.cacheKey = '';
     }
     const key = seed + '|' + (hidden.order || []).join(' ');
@@ -550,7 +544,7 @@
   }
   /* What the hidden wallet does, in one place for the pop-up here and the circle's screens (js/circle-hidden.js, v1.1.414). */
   const HIDDEN = {
-    about: () => LANG('One poem, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the poem sees only the apparent wallet. To keep this secure, a hidden wallet always has {n} words.', { n: MADE }),
+    about: () => LANG('One story, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the story sees only the apparent wallet. To keep this secure, a hidden wallet always has {n} words.', { n: MADE }),
     MADE, tabbed, tidy: tidyOrder, random: () => randomOrder(MADE).join(' '), average: 1 << (MADE / 3),
     start: () => hidden.order ? hidden.order.join(' ') : HIDDEN.random(),   // what Your order opens with: the order in use, or a new one
     // a phrase of fewer words is open, or is what the page is set to make: said before a new one is made
@@ -562,13 +556,13 @@
     keep: () => ({ order: hidden.order && hidden.order.slice(), count: hidden.count, words: hidden.order && hidden.show === 'hidden' ? hidden.apparent : '' }),
     put(s) { HIDDEN.drop(); if (!s || !s.order) return; hidden.order = s.order.slice(); hidden.count = s.count; hidden.expect = s.words; hidden.last = ''; if (s.count) $('count').value = s.count; },
     drop() { hidden.order = null; hidden.count = ''; hidden.cacheKey = ''; hidden.show = 'decoy'; window.RECOLOR = true; },
-    // one that somebody already has: its poem, or its words, and its order, as they stand on paper. As many words as the order has numbers, 12 to 24. Throws what is wrong
+    // one that somebody already has: its story, or its words, and its order, as they stand on paper. As many words as the order has numbers, 12 to 24. Throws what is wrong
     async open(phrase, text) {
       const given = numbersIn(text).length, n = OPENS.includes(given) ? given : OPENS.find(q => q >= given) || MADE, o = parseOrder(text, n);
       const own = String(phrase).normalize('NFKD').toLowerCase().trim().split(/\s+/), typed = OPENS.includes(own.length) && own.every(q => HIU.wordlist.includes(q));
       if (typed && own.length !== n) throw fault('There are {words} words and {n} numbers. Each word needs its number.', { words: own.length, n });
       const words = typed ? own.join(' ') : await window.APP_PHRASE_WORDS(phrase, n);
-      if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error('This poem and this order don\u2019t belong together. Check the spelling of the poem first, then each number.');
+      if (!words || (typed && !HIU.validateMnemonic(words, HIU.wordlist)) || !fits(words, o)) throw new Error('This story and this order don\u2019t belong together. Check the spelling of the story first, then each number.');
       hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; hidden.last = ''; $('count').value = String(n); window.RECOLOR = true;
     },
     // the phrase that is open, in this order, whatever its length: throws what is wrong with it
@@ -580,16 +574,16 @@
       hidden.order = o; hidden.count = String(n); hidden.show = 'hidden'; hidden.cacheKey = ''; window.RECOLOR = true;
     },
     check: text => parseOrder(text, MADE),   // the order for a new one
-    // tries poems until one fits the order, and shows that one; tell(tries, seconds) after each. false when stopped() says so
+    // tries stories until one fits the order, and shows that one; tell(tries, seconds) after each. false when stopped() says so
     async search(text, tell, stopped) {
       const n = MADE, o = HIDDEN.check(text), avg = HIDDEN.average, t0 = Date.now();
       for (let tries = 1; tries <= avg * 16; tries++) {
         if (stopped()) return false;
-        const g = window.APP_MAKE_POEM(n), words = await window.APP_PHRASE_WORDS(g.text, n);
+        const g = window.APP_MAKE_STORY(n), words = await window.APP_PHRASE_WORDS(g.text, n);
         tell(tries, Math.round((Date.now() - t0) / 1000)); if (stopped()) return false;
         if (words && fits(words, o)) { hidden.order = o; hidden.count = String(n); hidden.expect = words; hidden.cacheKey = ''; $('count').value = String(n); window.APP_SHOW_GENERATED(g); return true; }
       }
-      throw fault('No poem fitted after {n} tries. Try again, or try another order.', { n: avg * 16 });
+      throw fault('No story fitted after {n} tries. Try again, or try another order.', { n: avg * 16 });
     },
   };
   const PASS = { get: () => pass.text, set(t) { pass.text = t; window.RECOLOR = true; } };   // the same for the passphrase

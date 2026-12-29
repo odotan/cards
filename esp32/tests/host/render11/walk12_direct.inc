@@ -15,8 +15,8 @@
     D("listen for a payment", listen_pay(NULL));
     D("new seed", confirm_seed(strdup(TW), "New seed"));
     D("seed heard", confirm_seed(strdup(TW), "Seed heard"));
-    D("poem, change a word", poem_start(12); run(500); { const char *w = NULL; char b[40]; for (const char *q = poem_text; *q && !w; ) { while (*q && !isalpha((unsigned char)*q)) q++; int n = 0; while (isalpha((unsigned char)q[n]) && n < 39) n++; memcpy(b, q, n); b[n] = 0; if (n && (pe_list = pe_find(b))) { w = b; pe_at = q - poem_text; pe_len = n; } q += n; } snprintf(pe_line, sizeof pe_line, "%s", "the line"); if (w) pe_open(b); });
-    D("poem, making the seed", poem_start(12); poem_written(NULL));
+    D("story, change a word", story_start(12); run(500); { story st; story_read(story_text, &st); pe_p = st.place[1]; pe_len = pe_p.len; const char *ls = story_text; for (const char *g = strstr(ls, "  "); g && g < story_text + pe_p.at; g = strstr(ls, "  ")) ls = g + 2; const size_t ll = strstr(ls, "  ") ? (size_t)(strstr(ls, "  ") - ls) : strlen(ls); snprintf(pe_line, sizeof pe_line, "%.*s", (int)ll, ls); pe_in = (int)(story_text + pe_p.at - ls); pe_open(); });
+    D("story, making the seed", story_start(12); story_written(NULL));
     D("word list", tw_start(12); tw_letter(12); tw_open_list(NULL));
     D("practice done", tw_practice = true; snprintf(tw_words, sizeof tw_words, "%s", TW); tw_finish()); tw_practice = false;
     D("check the words", snprintf(tw_words, sizeof tw_words, "abandon abandon"); tw_finish());

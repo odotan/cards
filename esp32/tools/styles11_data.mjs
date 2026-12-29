@@ -122,10 +122,10 @@ o.push(`#define STY_DOME_ALIKE ${num(D.alike, 'dome.alike')}   /* two colours cl
 const Z = S.zoom; if (Z.back_ease !== 'in-out') throw new Error('styles.js zoom.back_ease is not one the puck knows');
 o.push(`#define STY_ZOOM_OPEN_MS ${Math.round(num(Z.open_ms, 'zoom.open_ms') / S.moves.faster)}   /* a tapped marble grows into its screen */`);
 o.push(`#define STY_ZOOM_BACK_MS ${Math.round(num(Z.back_ms, 'zoom.back_ms') / S.moves.faster)}   /* Back: the screen shrinks into its marble, starting and ending gently */`);
-const Q = S.poem; if (!Q || Q.wrap !== 'balance') throw new Error('no poem in styles.js, or a wrap the puck does not know');
-{ const hex = c => '0x' + c.slice(1), L = (new RegExp(`"${Q.other}": \\[\\s*"(#\\w{6})",\\s*"(#\\w{6})"`).exec(fs.readFileSync(path.join(process.argv[2], 'shared', 'menu.js'), 'utf8')) || []).slice(1); if (!L.length) throw new Error('poem.other is no color of the palette'); o.push(`#define STY_POEM_OWN ${Q.pair ? 1 : 0}`, `#define STY_POEM_PAIR { ${(Q.pair || L).map(hex).join(', ')} }   /* the poem's own two colors: the page, its writing */`, `#define STY_POEM_OTHER { ${L.map(hex).join(', ')} }`); }
-o.push(`#define STY_POEM_USE_R ${Math.round(num(Q.use_r, 'poem.use_r') * 180 / 195)}`, `#define STY_POEM_OTHER_R ${Math.round(num(Q.other_r, 'poem.other_r') * 180 / 195)}`);   /* its two circles, as big as in the web app */
-o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f   /* between two real lines of the poem, a part of the writing's size */`);
+const Q = S.story; if (!Q || Q.wrap !== 'balance') throw new Error('no story in styles.js, or a wrap the puck does not know');
+{ const hex = c => '0x' + c.slice(1), L = (new RegExp(`"${Q.other}": \\[\\s*"(#\\w{6})",\\s*"(#\\w{6})"`).exec(fs.readFileSync(path.join(process.argv[2], 'shared', 'menu.js'), 'utf8')) || []).slice(1); if (!L.length) throw new Error('story.other is no color of the palette'); o.push(`#define STY_STORY_OWN ${Q.pair ? 1 : 0}`, `#define STY_STORY_PAIR { ${(Q.pair || L).map(hex).join(', ')} }   /* the story's own two colors: the page, its writing */`, `#define STY_STORY_OTHER { ${L.map(hex).join(', ')} }`); }
+o.push(`#define STY_STORY_USE_R ${Math.round(num(Q.use_r, 'story.use_r') * 180 / 195)}`, `#define STY_STORY_OTHER_R ${Math.round(num(Q.other_r, 'story.other_r') * 180 / 195)}`);   /* its two circles, as big as in the web app */
+o.push(`#define STY_STORY_GAP_EM ${num(Q.gap_puck, 'story.gap_puck').toFixed(3)}f   /* between two real lines of the story, a part of the writing's size */`);
 { const F = S.face; if (!F) throw new Error('no face in styles.js');   // his face, in radii of an eye
   const f = (v, n) => num(v, 'face.' + n).toFixed(4) + 'f', d = (n, v) => o.push(`#define STY_FACE_${n} ${f(v, n)}`);
   o.push('/* his face: shared/styles.js face says what each is */');
@@ -174,10 +174,10 @@ o.push(`#define STY_POEM_GAP_EM ${num(Q.gap_puck, 'poem.gap_puck').toFixed(3)}f 
   for (const k of ['x', 'y', 'tap', 'line', 'clear', 'icon']) o.push(`#define STY_SWITCH_${k.toUpperCase()} ${num(W[k], 'picker.show.' + k).toFixed(2)}f`);
 }
 { const D = S.reading; o.push(`#define STY_READ_TURN ${num(D.turn, 'reading.turn').toFixed(4)}f`, `#define STY_READ_DOT_R ${num(D.dot_px, 'reading.dot_px').toFixed(1)}f`, `#define STY_READ_DOT_GAP ${num(D.dot_gap, 'reading.dot_gap').toFixed(1)}f`, `#define STY_READ_MS ${num(D.settle_ms, 'reading.settle_ms')}`); }   // the pages to read
-{ const Q = S.rows, C = S.clear, O = S.opening, W = S.poem.swap;   // rows of text (main/rows.c), circles that keep off them, a poem's word that changes where it stands
+{ const Q = S.rows, C = S.clear, O = S.opening, W = S.story.swap;   // rows of text (main/rows.c), circles that keep off them, a story's word that changes where it stands
   o.push(`#define STY_TEXT_EDGE ${num(Q.edge, 'rows.edge').toFixed(3)}f   /* no letter further out than this, in radii: the rounded edge begins at .85 */`, `#define STY_TEXT_EVEN ${num(Q.even, 'rows.even').toFixed(3)}f`, `#define STY_TEXT_MORE ${num(Q.more, 'rows.more')}`);
   for (const k of ['arrow_r', 'arrow_up', 'end_w', 'end_h', 'page']) o.push(`#define STY_SCROLL_${k.toUpperCase()} ${num(S.scroll[k], 'scroll.' + k)}${Number.isInteger(S.scroll[k]) ? '' : 'f'}`);   // a text longer than its area
   for (const k of ['gap', 'step', 'least', 'tries']) o.push(`#define STY_CLEAR_${k.toUpperCase()} ${num(C[k], 'clear.' + k)}`);
-  for (const k of ['hold_ms', 'move_px', 'tap_ms', 'through', 'dim', 'dim_speed', 'wide_speed']) o.push(`#define STY_SWAP_${k.toUpperCase()} ${num(W[k], 'poem.swap.' + k)}`);
+  for (const k of ['hold_ms', 'move_px', 'tap_ms', 'through', 'dim', 'dim_speed', 'wide_speed']) o.push(`#define STY_SWAP_${k.toUpperCase()} ${num(W[k], 'story.swap.' + k)}`);
 }
 console.log(o.join('\n'));

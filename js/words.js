@@ -1,5 +1,5 @@
 /* words.js: what the app needs of lang/lang.js where it draws. The app's data stays English: a menu's name is also what finds it. It is said in the visitor's language only at the moment it is drawn, by say();
-   a poem, a phrase, the words of a seed, an address and an amount never go through it. Then how a sentence is cut into rows: at its spaces, and in Chinese and Japanese, which have none, between its words.
+   a story, a phrase, the words of a seed, an address and an amount never go through it. Then how a sentence is cut into rows: at its spaces, and in Chinese and Japanese, which have none, between its words.
    Without lang/ (a copy of this page alone) all of it is English. Plain script, no library; loaded before the app's other scripts, right after lang/lang.js. */
 if (typeof LANG === 'undefined') window.LANG = Object.assign((t, more = {}) => t.replace(/\{(\w+)\}/g, (all, k) => k in more ? more[k] : all), { now: 'en', rtl: false, local: 'en-US', all: {}, missing: new Set(), many: (n, one, all) => LANG(n === 1 ? one : all, { n }), number: n => String(n), page() {}, change() {} });
 window.WORDS = (() => {

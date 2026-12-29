@@ -127,7 +127,7 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidpoem", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "factory_reset"]
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on Jonemo main/ui.c): the line under the bulb says what the light does: on, it stays; off, when Jonemo's goes off, and dim, when it dims, with the seconds of Settings > Screensaver; bright, while a finger moves the arc; wake is the only way out. The web app has only wake: the phone has its own light",
@@ -270,7 +270,7 @@ window.SHARED_MENU = {
    "recordings": "Recordings",
    "recording": "Recording",
    "any": "Any text",
-   "poem": "Your poem",
+   "story": "Your story",
    "type": "Your own text",
    "word": "Change a word",
    "count": "How many words?",
@@ -278,9 +278,9 @@ window.SHARED_MENU = {
    "mnem": "Mnemonic phrase",
    "address": "Address",
    "hidorder": "Your order",
-   "hidpoem": "The poem",
+   "hidstory": "The story",
    "hidkeep": "The order",
-   "hidtype": "The poem",
+   "hidtype": "The story",
    "hidopen": "The order",
    "sendcheck": "Check it",
    "puckpay": "Sign on Jonemo",
@@ -518,9 +518,9 @@ window.SHARED_MENU = {
   },
   "any": {
    "title": "Any text",
-   "about": "A poem, or words of your own",
+   "about": "A story, or words of your own",
    "items": [
-    { "id": "poem", "label": "Make a poem", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
+    { "id": "story", "label": "Make a story", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
     { "id": "type", "label": "Type my own", "look": ["Lavender", true], "r": 66, "on": ["web", "puck"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 52, "on": ["web"] }
    ]

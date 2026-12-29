@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: cabfc11c2bf4199032a53c46bdaedb4c4b78bcf6574f7b74d8713d7d209b81c9 */
+/* SHA-256 of shared/menu.js: 44c819963f1fe4f70263ceb98f7f367873dddd7c06b0b2136e2196378087987d */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -24,7 +24,7 @@ typedef struct { const char *key, *title; uint8_t n; const menu_look *items; boo
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On Jonemo", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
-static const menu_look MENU_I_any[] = { { "poem", "Make a poem", 0, 0 }, { "type", "Type my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
+static const menu_look MENU_I_any[] = { { "story", "Make a story", 0, 0 }, { "type", "Type my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
 static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Seed by sound", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "add_wallet", "Add another wallet", 0, 1 } };
@@ -115,7 +115,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_RECORDINGS "Recordings"
 #define PAGE_RECORDING "Recording"
 #define PAGE_ANY "Any text"
-#define PAGE_POEM "Your poem"
+#define PAGE_STORY "Your story"
 #define PAGE_TYPE "Your own text"
 #define PAGE_WORD "Change a word"
 #define PAGE_COUNT "How many words?"
@@ -123,9 +123,9 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_MNEM "Mnemonic phrase"
 #define PAGE_ADDRESS "Address"
 #define PAGE_HIDORDER "Your order"
-#define PAGE_HIDPOEM "The poem"
+#define PAGE_HIDSTORY "The story"
 #define PAGE_HIDKEEP "The order"
-#define PAGE_HIDTYPE "The poem"
+#define PAGE_HIDTYPE "The story"
 #define PAGE_HIDOPEN "The order"
 #define PAGE_SENDCHECK "Check it"
 #define PAGE_PUCKPAY "Sign on Jonemo"
@@ -138,7 +138,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 29
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The poem", "The order", "The poem", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a transaction", "Start another", "Remove", "Private key", "Factory reset" };
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On Jonemo", "On my phone", "Any text", "Your story", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on Jonemo", "Play to my Jonemo", "Sign a transaction", "Start another", "Remove", "Private key", "Factory reset" };
 #define MENU_SETTINGS_INSIDE 0.92f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"

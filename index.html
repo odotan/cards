@@ -30,7 +30,7 @@
     css/style.css       colours, layout, sheets and print rules
     js/page.js          the page code
     js/libraries.js     hands the outside libraries to the page code (window.HIU)
-    dictionaries/*.js   word lists for the sentence generator (window.PHRASE_WORDS)
+    shared/story.js     the story a new wallet is made from, for Jonemo too (js/story.js makes it)
     external/           outside libraries, unmodified copies of their npm releases,
                         with their SHA-256 hashes in external/HASHES.sha256
 
@@ -53,7 +53,7 @@
   <meta property="og:image" content="https://jonemo.com/images/preview.png?v=27">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Meet Jonemo: the name and tagline on the left; on the right a round navy screen with Jonemo, a line-drawn face with big round eyes, windblown hair, a smile, a bow tie and two waving hands, and dropped around and over him, coins, a turquoise poem screen and an Ethereum address with its code">
+  <meta property="og:image:alt" content="Meet Jonemo: the name and tagline on the left; on the right a round navy screen with Jonemo, a line-drawn face with big round eyes, windblown hair, a smile, a bow tie and two waving hands, and dropped around and over him, coins, a turquoise story screen and an Ethereum address with its code">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Meet Jonemo">
   <meta name="twitter:description" content="Turn any text into a crypto seed phrase. Sign offline. Open source.">
@@ -68,7 +68,7 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.521';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_VERSION = 'v1.1.522';   /* every save gets the next number and its own entry in CHANGELOG.md */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -173,46 +173,14 @@
     #a_top { min-height: 84vh; min-height: 84dvh; display: flex; flex-direction: column; }
     #a_app.has #a_go { flex: 1; min-height: 160px; font-size: 26px; }
     #a_gogrp { gap: 10px; }
-    #a_bipbar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
-      background: #2458c4; color: #fff; font-size: 17px; font-weight: 600; border-radius: 0 0 16px 16px;
-      border-top: 1px solid #ffffff33; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-    #a_bipbar input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; flex: none;
-      border-radius: 9px; border: 2px solid #ffffffcc; background: #ffffff22; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
-    #a_bipbar input:checked { background: #fff; border-color: #fff; }
-    #a_bipbar input:checked::after { content: ''; width: 7px; height: 13px; border: solid #2458c4; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
-    #a_bipbar input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    /* Allow BIP39 words is a toggle button in the same style as Paste and Copy. */
-    #a_bipbar { min-height: 48px; border-radius: 14px !important; font-size: 17px; font-weight: 600; background: #BDE0FE; color: #1b335f;
-      border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
-    #a_bipbar:has(input:not(:checked)) { background: #2a3242; color: #9aa4b5; }
-    #a_bipbar input { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; background: transparent; }
-    #a_bipbar input:checked { background: #1b335f; border-color: #1b335f; }
-    #a_bipbar input:checked::after { width: 5px; height: 10px; border-color: #fff; border-width: 0 2.5px 2.5px 0; }
-    #a_bipbar:active { opacity: .85; }
-    /* v1.0.21: the Rhyming poem toggle, in the same style as Allow BIP39 words. */
-    #a_rhymebar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
-      background: #2458c4; color: #fff; font-size: 17px; font-weight: 600; border-radius: 0 0 16px 16px;
-      border-top: 1px solid #ffffff33; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-    #a_rhymebar input { appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; flex: none;
-      border-radius: 9px; border: 2px solid #ffffffcc; background: #ffffff22; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
-    #a_rhymebar input:checked { background: #fff; border-color: #fff; }
-    #a_rhymebar input:checked::after { content: ''; width: 7px; height: 13px; border: solid #2458c4; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
-    #a_rhymebar input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    #a_rhymebar { min-height: 48px; border-radius: 14px !important; font-size: 17px; font-weight: 600; background: #BDE0FE; color: #1b335f;
-      border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
-    #a_rhymebar:has(input:not(:checked)) { background: #2a3242; color: #9aa4b5; }
-    #a_rhymebar input { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; background: transparent; }
-    #a_rhymebar input:checked { background: #1b335f; border-color: #1b335f; }
-    #a_rhymebar input:checked::after { width: 5px; height: 10px; border-color: #fff; border-width: 0 2.5px 2.5px 0; }
-    #a_rhymebar:active { opacity: .85; }
     .opt { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 18px; }
     .opt input { width: 24px; height: 24px; }
     #a_status { color: #9aa4b5; font-size: 14px; margin-top: 8px; } #a_status:empty { display: none; }
     /* Apple-style continuous corners (squircle). Browsers that support corner-shape draw the smooth
        curve; others keep the plain rounded corners above. */
     @supports (corner-shape: squircle) {
-      #a_go, #a_bipbar, #a_bipbar input, #a_paste, #a_copy, #a_txt, .a_card, .a_sheet, .pr, #a_coinPick, #a_seed div { corner-shape: squircle; }
-      #a_go { border-radius: 28px; } #a_bipbar, #a_rhymebar { border-radius: 16px !important; } #a_rhymebar, #a_rhymebar input { corner-shape: squircle; } #a_paste, #a_copy { border-radius: 16px; } #a_phraseCard, #a_addrBox { border-radius: 26px; corner-shape: squircle; } #a_phraseCard #a_txt { border-radius: 16px; } .a_card, .a_sheet { border-radius: 24px; }
+      #a_go, #a_paste, #a_copy, #a_txt, .a_card, .a_sheet, .pr, #a_coinPick, #a_seed div { corner-shape: squircle; }
+      #a_go { border-radius: 28px; } #a_paste, #a_copy { border-radius: 16px; } #a_phraseCard, #a_addrBox { border-radius: 26px; corner-shape: squircle; } #a_phraseCard #a_txt { border-radius: 16px; } .a_card, .a_sheet { border-radius: 24px; }
       .pr, #a_coinPick { border-radius: 18px; } #a_seed div { border-radius: 14px; }
     }
     /* The 12-word card: bright green so it stands out from the blue button, and pops in. */
@@ -244,26 +212,14 @@
     #a_seedbar { display: flex; gap: 10px; }
     #a_seedbar button, #a_seedCard #a_seedbar .pr { flex: 1; width: auto; margin: 0; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #1b335f); color: #fff; font-size: 17px; font-weight: 600; }
     #a_seedbar button:active { opacity: .8; }
-    /* Generate and Allow BIP39 words sit together in one pastel blue card, like Paste and Copy in the phrase card. */
+    /* Generate sits in a pastel blue card. */
     #a_gogrp { background: #BDE0FE; --ink: #1b335f; color: #1b335f; padding: 12px; border-radius: 20px; gap: 10px; }
-    #a_gogrp #a_bipbar, #a_gogrp #a_rhymebar { min-height: 48px; border: 0; border-radius: 14px !important; background: var(--ink); color: #fff; }
-    #a_gogrp #a_bipbar:has(input:not(:checked)), #a_gogrp #a_rhymebar:has(input:not(:checked)) { background: #ffffff66; color: var(--ink); }
-    #a_gogrp #a_bipbar input, #a_gogrp #a_rhymebar input { border-color: currentColor; }
-    #a_gogrp #a_bipbar input:checked, #a_gogrp #a_rhymebar input:checked { background: #fff; border-color: #fff; }
-    #a_gogrp #a_bipbar input:checked::after, #a_gogrp #a_rhymebar input:checked::after { border-color: var(--ink); }
     @supports (corner-shape: squircle) { #a_gogrp { border-radius: 26px; corner-shape: squircle; } }
     /* Address cards' Print button: same filled style as Paste and Copy. */
     #a_addrBox .a_card .pr { margin-top: 10px; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #3b2560); color: #fff; font-size: 17px; font-weight: 600; }
     #a_addrBox .a_card .pr:active { opacity: .8; }
     #a_addrBox #a_hint { font-size: 14px; font-weight: 600; opacity: .75; margin: 4px 8px 2px; }
     @supports (corner-shape: squircle) { #a_addrBox .a_card .pr { border-radius: 16px; } #a_seedCard #a_seed, #a_seedbar button { corner-shape: squircle; border-radius: 16px; } #a_seedCard { border-radius: 26px; corner-shape: squircle; } }
-    /* v1.0.22: Allow BIP39 words and Rhyming poem are small checkboxes in a row at the top of the blue card, like the coin picker. */
-    #a_gogrp #a_opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-    #a_gogrp #a_opts label { flex: 1 1 auto; min-height: 0; padding: 9px 12px; gap: 8px; border: 0; border-radius: 12px !important; background: #ffffff8c; color: var(--ink); font-size: 15px; font-weight: 600; justify-content: center; }
-    #a_gogrp #a_opts label:has(input:not(:checked)) { background: #ffffff8c; color: var(--ink); }
-    #a_gogrp #a_opts input { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--ink); background: transparent; }
-    #a_gogrp #a_opts input:checked { background: var(--ink); border-color: var(--ink); }
-    #a_gogrp #a_opts input:checked::after { width: 4px; height: 8px; border-color: #fff; border-width: 0 2px 2px 0; }
     /* Copy and Print or save side by side under each address card. */
     .a_cardbar { display: flex; gap: 10px; margin-top: 10px; }
     #a_addrBox .a_card .a_cardbar .pr, #a_addrBox .a_card .a_cpy { flex: 1; width: auto; margin: 0; min-height: 48px; border: 0; border-radius: 14px; background: var(--ink, #3b2560); color: #fff; font-size: 17px; font-weight: 600; }
@@ -300,8 +256,8 @@
     #a_meterFill { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .2s, background .2s; }
     #a_meterText { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
     @media print { #a_meter { display: none; } }
-    /* v1.0.308: say on the card that the poem can be changed, and that a change makes a different seed */
-    #a_editHint { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 6px 12px 2px 14px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: left; cursor: pointer; }  /* v1.0.311: lined up with the poem, left */
+    /* v1.0.308: say on the card that the story can be changed, and that a change makes a different seed */
+    #a_editHint { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 6px 12px 2px 14px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); opacity: .8; text-align: left; cursor: pointer; }  /* v1.0.311: lined up with the story, left */
     #a_editHint[hidden] { display: none; }
     #a_editHint svg { flex: none; margin-top: 1px; }
     @media print { #a_editHint { display: none !important; } }
@@ -309,7 +265,7 @@
     /* v1.0.31: the start-over icon is a thin circular arrow with no background. */
     #a_reset { background: transparent !important; color: #9aa4b5; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
     #a_reset:active { background: #ffffff14 !important; }
-    /* v1.0.32: the Generate poem button swaps its colours: dark blue block, light blue text. */
+    /* v1.0.32: the Generate story button swaps its colours: dark blue block, light blue text. */
     #a_go { background: #1b335f !important; color: #BDE0FE !important; }
     #a_go:active { background: #24447a !important; }
     /* v1.0.34: only the address cards show; no box, hint or top coin row behind them (the coin picker is on each card). */
@@ -324,7 +280,7 @@
     #a_addrBox .a_card { flex: 0 0 calc(100% - 20px) !important; scroll-snap-align: center !important; }
     /* v1.0.38: card titles are lower case and centred. */
     .a_cardTitle { text-transform: none !important; letter-spacing: 0 !important; text-align: center; font-size: 16px !important; font-weight: 600 !important; margin: 2px 0 0 !important; color: var(--ink) !important; }
-    /* v1.0.41: Generate poem sits inside the phrase card above Paste/Copy. To undo, set GO_IN_CARD = false in the script. */
+    /* v1.0.41: Generate story sits inside the phrase card above Paste/Copy. To undo, set GO_IN_CARD = false in the script. */
     #a_phraseCard #a_go { display:block; width:100% !important; flex:none !important; min-height:160px !important; font-size:26px !important; margin:0 !important; }
     #a_app.goInCard #a_gogrp { display:none !important; }
       /* v1.0.49: Paste/Copy icons inside the phrase box, bottom right */
@@ -334,7 +290,7 @@
     #a_txtWrap #a_pcbar button { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
     #a_txtWrap #a_pcbar button:active { background: #00000014 !important; }
     #a_txtWrap #a_pcbar button:disabled { opacity: .35; }
-      /* v1.0.50: after the first poem the button label sits at its bottom edge, so it stays readable when the page scrolls up */
+      /* v1.0.50: after the first story the button label sits at its bottom edge, so it stays readable when the page scrolls up */
     /* v1.0.51: the label stays where it was; the button keeps its size after the first press */
     #a_app.has #a_go { min-height: 200px !important; font-size: 32px !important; flex: 1; }
     #a_app.has { min-height: calc(100vh + 240px); }
@@ -364,7 +320,7 @@
     #a_addrBox .a_card .a_cardbar .pr, #a_addrBox .a_card .a_cardbar .a_cpy { flex: none !important; width: 40px !important; height: 40px; min-height: 40px !important; padding: 0; border: 0; border-radius: 12px; background: transparent !important; color: var(--ink) !important; display: grid; place-items: center; }
     #a_addrBox .a_card .a_cardbar button:active { background: #00000014 !important; }
     button svg { pointer-events: none; }
-      /* v1.0.59: the Generate poem button is as tall as the empty phrase box (200px -> 110px), the same before and after the first press so the label stays put */
+      /* v1.0.59: the Generate story button is as tall as the empty phrase box (200px -> 110px), the same before and after the first press so the label stays put */
     #a_gogrp, #a_app.has #a_gogrp { min-height: 0 !important; flex: none !important; }
     #a_go, #a_app.has #a_go { min-height: 110px !important; height: 110px; flex: none !important; }
       /* v1.0.61: coin picker in the bottom bar, same colour as the card */
@@ -387,15 +343,15 @@
     /* v1.0.69: hide the address cards' horizontal scroll bar (the page dots show the position). To undo, delete these two lines. */
     .a_addrs { scrollbar-width: none !important; -ms-overflow-style: none; }
     .a_addrs::-webkit-scrollbar { display: none !important; height: 0 !important; }
-    /* v1.0.70: the poem is shown with a hanging indent, so a line that wraps is indented and a real new line starts at the left. Tap it to edit as plain text. */
-    #a_poemView { display: none; box-sizing: border-box; width: 100%; min-height: 200px; padding: 10px 12px 46px 12px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); cursor: text; overflow-wrap: anywhere; }
-    #a_poemView > div { padding-left: 1.4em; text-indent: -1.4em; }
-    #a_txtWrap.view #a_poemView { display: block; }
+    /* v1.0.70: the story is shown with a hanging indent, so a line that wraps is indented and a real new line starts at the left. Tap it to edit as plain text. */
+    #a_storyView { display: none; box-sizing: border-box; width: 100%; min-height: 200px; padding: 10px 12px 46px 12px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); cursor: text; overflow-wrap: anywhere; }
+    #a_storyView > div { padding-left: 1.4em; text-indent: -1.4em; }
+    #a_txtWrap.view #a_storyView { display: block; }
     #a_txtWrap.view #a_txt { display: none; }
     /* v1.0.71: no indent; a wrapped line is tight (line-height 1.12) and real lines have a gap between them, so a wrap reads as one line. */
-    #a_poemView { line-height: 1.12 !important; }
-    #a_poemView > div { padding-left: 0 !important; text-indent: 0 !important; margin-bottom: .55em; } /* v1.0.87: gap was .38em */
-    /* v1.0.76: a label on the same line as the icons, bottom left of the poem box and the seed box. */
+    #a_storyView { line-height: 1.12 !important; }
+    #a_storyView > div { padding-left: 0 !important; text-indent: 0 !important; margin-bottom: .55em; } /* v1.0.87: gap was .38em */
+    /* v1.0.76: a label on the same line as the icons, bottom left of the story box and the seed box. */
     .a_boxLabel { position: absolute; left: 14px; bottom: 6px; line-height: 40px; font-size: 14px; font-weight: 600; color: var(--ink); opacity: .65; pointer-events: none; white-space: nowrap; }
     #a_seedWrap { position: relative; }
     /* v1.0.77: labels centred on the icon line. */
@@ -414,11 +370,11 @@
     #a_seedWrap .a_boxLabel.a_seedLabel { flex-direction: column; gap: 0; line-height: 1.2; bottom: 10px; }
     #a_seedWrap .a_seedLabel .a_cardCoin { padding: 2px 22px 2px 6px; }
     #a_seedCard #a_seed { padding-bottom: 72px !important; }
-    /* v1.0.86: an X at the top right of the poem box clears it */
+    /* v1.0.86: an X at the top right of the story box clears it */
     #a_clear { position: absolute; top: 6px; right: 6px; z-index: 2; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center; opacity: .7; cursor: pointer; }
     #a_clear:active { background: #00000014; }
     #a_clear[hidden] { display: none; }
-    #a_txtWrap.hasClear #a_txt, #a_txtWrap.hasClear #a_poemView { padding-right: 44px !important; }
+    #a_txtWrap.hasClear #a_txt, #a_txtWrap.hasClear #a_storyView { padding-right: 44px !important; }
     .printing #a_clear { display: none; }
     /* v1.0.90: title centred, start-over arrow removed */
     #a_title { justify-content: center; text-align: center; }
@@ -455,12 +411,12 @@
     #a_go { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }  /* v1.0.150: same subtle sheen as the inverted cards, since the button is dark like them */  /* v1.0.121: half as strong */
     /* v1.0.101: dark but not black page background (deep slate blue), light text on it, page dots back to light ink; deeper shadows so the cards lift off it */
     #a_seedWrap .a_seedLabel .a_cardCoin { padding-left: 24px !important; padding-right: 6px !important; }
-    /* v1.0.180: an inverted poem or seed box gets the same sheen, buttons in the card's light color with dark text, and darker wells */
+    /* v1.0.180: an inverted story or seed box gets the same sheen, buttons in the card's light color with dark text, and darker wells */
     #a_phraseCard.a_inv, #a_seedCard.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }
     /* v1.0.184: the seed card is one solid color in both schemes, and its icons always use the card's ink (the light color on an inverted card), so they stand out */
     #a_seedCard #a_seed, #a_seedCard #a_seed div { background: transparent !important; }
     #a_seedCard #a_seedWrap #a_seedbar button, #a_seedCard #a_seedWrap #a_seedbar .pr { color: var(--ink) !important; }
-    /* v1.0.181: on an inverted poem card the text-field tint shows only while empty or being typed in; with a poem in it the card is one solid color, like the light cards */
+    /* v1.0.181: on an inverted story card the text-field tint shows only while empty or being typed in; with a story in it the card is one solid color, like the light cards */
     #a_phraseCard.a_inv #a_txtWrap:not(.hasClear), #a_phraseCard.a_inv #a_txtWrap:has(#a_txt:focus) { background: #ffffff1a; }
     #a_addrBox .a_card.a_inv { background-image: linear-gradient(135deg, #ffffff12 0%, #ffffff00 55%, #00000014 100%) !important; }  /* v1.0.144: inverted cards get a lighter sheen, as on the samples page */
     #a_addrBox .a_card, #a_seedCard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }  /* v1.0.139: hold to save */
@@ -469,7 +425,7 @@
     @keyframes a_flash { 0% { filter: none; } 18% { filter: invert(1) hue-rotate(180deg) brightness(1.15); } 60% { filter: invert(1) hue-rotate(180deg); } 100% { filter: none; } }
     html, body { background: linear-gradient(170deg, #401621 0%, #230B11 100%) fixed #36131C !important; color: #f2f4f8; }  /* v1.0.138: Burgundy night (this rule used to force the slate blue and hid the v1.0.133 and v1.0.135 backgrounds) */
     #a_app { background: transparent !important; color: #f2f4f8; }
-    #a_title { color: #C8D3EA !important; }  /* v1.0.148: light Deep Blue, like the Generate button's writing and the poem box */
+    #a_title { color: #C8D3EA !important; }  /* v1.0.148: light Deep Blue, like the Generate button's writing and the story box */
     #a_title span, #a_status { color: #b3bacb !important; }
     #a_addrBox, #a_addrBox h3, #a_addrBox #a_hint, .a_dot, .a_dotGap { color: #f2f4f8 !important; }
     #a_phraseCard, #a_seedCard, #a_addrBox .a_card, #a_go { box-shadow: 0 2px 4px #0000004d, 0 10px 24px #00000066 !important; }
@@ -485,8 +441,8 @@
     .a_boxLabel, #a_seedWrap .a_boxLabel.a_seedLabel { bottom: auto !important; top: 6px !important; }
     #a_seedWrap .a_boxLabel.a_seedLabel { top: 8px !important; }
     #a_clear, #a_seedClear { right: auto !important; left: 6px !important; top: 8px !important; }
-    #a_txtWrap #a_txt, #a_poemView { padding-bottom: 12px !important; padding-top: 50px !important; }
-    #a_txtWrap.hasClear #a_txt, #a_txtWrap.hasClear #a_poemView { padding-right: 12px !important; }
+    #a_txtWrap #a_txt, #a_storyView { padding-bottom: 12px !important; padding-top: 50px !important; }
+    #a_txtWrap.hasClear #a_txt, #a_txtWrap.hasClear #a_storyView { padding-right: 12px !important; }
     #a_seedCard #a_seed { padding-bottom: 16px !important; padding-top: 58px !important; }
     #a_seedCard #a_seed { display: grid !important; grid-template-columns: repeat(3, max-content); justify-content: space-between; column-gap: 12px; word-spacing: normal; }
     #a_seedCard #a_seed .a_seedRow { display: contents !important; }
@@ -543,31 +499,31 @@
     #a_app .a_dot { height: 20px !important; }
     #a_app .a_coinRow { margin-top: 16px !important; }  /* v1.0.228: the next coin's cards come closer (was 30px) */
     #a_app #a_dots { margin-bottom: 0 !important; }
-    /* The Generate button and the poem box share one screen's height with the title and the gaps around them */
-    /* The title, the Generate button and the poem box fill 90% of the screen, so the next card peeks out below; the button and the poem box split what the title leaves equally */
+    /* The Generate button and the story box share one screen's height with the title and the gaps around them */
+    /* The title, the Generate button and the story box fill 90% of the screen, so the next card peeks out below; the button and the story box split what the title leaves equally */
     #a_top { display: flex !important; flex-direction: column !important; min-height: 90svh; box-sizing: border-box; }
-    #a_app #a_top > #a_gogrp, #a_app #a_top > .row { min-height: 140px !important; }  /* an older rule set the button's group to zero height, so the poem box slid up under the button */
+    #a_app #a_top > #a_gogrp, #a_app #a_top > .row { min-height: 140px !important; }  /* an older rule set the button's group to zero height, so the story box slid up under the button */
     #a_top > #a_gogrp, #a_top > .row { flex: 1 1 0 !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; }
     #a_go, #a_app.has #a_go { flex: 1 1 0 !important; width: 100%; min-height: 140px !important; }
     #a_phraseCard { flex: 1 1 0 !important; min-height: 140px !important; display: flex !important; flex-direction: column !important; width: 100%; box-sizing: border-box; }
     #a_phraseCard #a_txtWrap { flex: 1 1 0 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
-    #a_txtWrap:not(.hasClear) #a_txt, #a_txtWrap:not(.hasClear) #a_poemView, #a_phraseCard > #a_txt { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; overflow-y: auto !important; box-sizing: border-box; }  /* the poem scrolls inside its box, so the box stays the same height as the button */
-    /* The poem box reads as a text field: a lighter inset well with a thin outline inside the card, and a stronger outline while typing */
+    #a_txtWrap:not(.hasClear) #a_txt, #a_txtWrap:not(.hasClear) #a_storyView, #a_phraseCard > #a_txt { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; overflow-y: auto !important; box-sizing: border-box; }  /* the story scrolls inside its box, so the box stays the same height as the button */
+    /* The story box reads as a text field: a lighter inset well with a thin outline inside the card, and a stronger outline while typing */
     #a_phraseCard #a_txtWrap { background: #ffffff59; border: 1.5px solid #1c284047; border: 1.5px solid color-mix(in srgb, var(--ink, #1c2840) 28%, transparent); border-radius: 16px; box-shadow: inset 0 2px 5px #0000002e; cursor: text; transition: border-color .15s, box-shadow .15s; }
     #a_phraseCard #a_txtWrap:has(#a_txt:focus) { border-color: var(--ink, #1c2840); box-shadow: inset 0 2px 5px #0000002e, 0 0 0 3px #1c284026; }
     @supports (corner-shape: squircle) { #a_phraseCard #a_txtWrap { corner-shape: squircle; border-radius: 20px; } }
-    /* Once the box holds a poem it grows to show all of it, and drops the text-field look so the card reads as one solid card (the outline comes back while editing) */
-    #a_app #a_top:has(#a_txtWrap.hasClear) { height: auto; min-height: 0; grid-template-rows: auto minmax(70px, 22svh) auto auto; }  /* after Generate the button drops to about half its height and the poem card takes the height of its poem */
+    /* Once the box holds a story it grows to show all of it, and drops the text-field look so the card reads as one solid card (the outline comes back while editing) */
+    #a_app #a_top:has(#a_txtWrap.hasClear) { height: auto; min-height: 0; grid-template-rows: auto minmax(70px, 22svh) auto auto; }  /* after Generate the button drops to about half its height and the story card takes the height of its story */
     #a_app #a_top:has(#a_txtWrap.hasClear) #a_phraseCard { flex: 1 0 auto !important; }
     #a_app #a_phraseCard #a_txtWrap.hasClear { flex: 1 0 auto !important; }
-    #a_app #a_txtWrap.hasClear #a_txt, #a_app #a_txtWrap.hasClear #a_poemView { overflow-y: visible !important; }
+    #a_app #a_txtWrap.hasClear #a_txt, #a_app #a_txtWrap.hasClear #a_storyView { overflow-y: visible !important; }
     #a_phraseCard #a_txtWrap.hasClear:not(:has(#a_txt:focus)) { background: transparent !important; border-color: transparent; box-shadow: none; }  /* v1.0.193: only typing in the box brings back the field look, not tapping one of its icons */
-    /* The top area is exactly 90% of the screen: title on top, then two rows of equal height for the button and the poem box */
+    /* The top area is exactly 90% of the screen: title on top, then two rows of equal height for the button and the story box */
     #a_app #a_top { display: grid !important; grid-template-rows: auto minmax(140px, 1fr) minmax(140px, 1fr) auto; grid-template-columns: 100%; height: 90svh; min-height: 0; }
     #a_app #a_top > #a_gogrp, #a_app #a_top > .row { height: auto !important; max-height: none !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
     #a_app #a_top #a_go, #a_app #a_top #a_phraseCard { flex: 1 1 0 !important; height: auto !important; max-height: none !important; min-height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
     #a_app #a_top > .row { margin-top: 16px !important; }
-    /* One area: the poem box fills the top area. Empty, it shows a big tap-to-generate block; filled, a refresh icon sits with Paste and Copy */
+    /* One area: the story box fills the top area. Empty, it shows a big tap-to-generate block; filled, a refresh icon sits with Paste and Copy */
     
     #a_start { position: absolute; inset: 54px 10px 10px 10px; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 14px; background: transparent; color: var(--ink, #1c2840); text-align: center; cursor: pointer; box-shadow: none; }
     @supports (corner-shape: squircle) { #a_start { corner-shape: squircle; border-radius: 18px; } }
@@ -575,8 +531,8 @@
     #a_start:active { opacity: .7; }
     #a_startGo { all: unset; font-family: inherit; font-weight: 700; font-size: clamp(22px, 4.5vw, 32px); line-height: 1.2; cursor: pointer; }
     #a_startType { all: unset; font-family: inherit; font-size: 15px; font-weight: 600; opacity: .75; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 10px; }
-    /* Generate: the button shrinks and the poem card grows smoothly, and the poem's lines pop in one after another */
-    #a_poemView.a_poemIn > div { animation: a_lineIn .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--i, 0), 12) * 60ms + 120ms); }
+    /* Generate: the button shrinks and the story card grows smoothly, and the story's lines pop in one after another */
+    #a_storyView.a_storyIn > div { animation: a_lineIn .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(min(var(--i, 0), 12) * 60ms + 120ms); }
     @keyframes a_lineIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
     /* The X icon matches the other icons: same size, same ink */
     #a_clear, #a_seedClear { width: 40px !important; height: 40px !important; top: 6px !important; opacity: 1 !important; color: var(--ink) !important; }
@@ -590,8 +546,8 @@
     #a_confirmPop button:active { opacity: .8; }
     @supports (corner-shape: squircle) { #a_confirmPop, #a_confirmPop button { corner-shape: squircle; } #a_confirmPop { border-radius: 20px; } }
     .printing #a_confirmPop { display: none; }
-    @media (prefers-reduced-motion: reduce) { #a_poemView.a_poemIn > div, #a_confirmPop { animation: none; } }
-    /* v1.0.185: no Generate card. The poem box fills the top area on its own, with a small generate icon among its icons (set GO_ICON = false to bring the card back) */
+    @media (prefers-reduced-motion: reduce) { #a_storyView.a_storyIn > div, #a_confirmPop { animation: none; } }
+    /* v1.0.185: no Generate card. The story box fills the top area on its own, with a small generate icon among its icons (set GO_ICON = false to bring the card back) */
     /* v1.0.189: the page is the base light blue (the Generate button's light color) instead of Burgundy night; text on the page is the base dark blue */
     html, body { background: #C8D3EA !important; color: #1C2840 !important; }
     /* v1.0.223: one plain light blue behind everything: no gradient, no fixed layer, and every page-level container see-through, so the card area and the bottom line share one background */
@@ -604,7 +560,7 @@
     #a_app #a_status { color: #1C2840; opacity: .75; }
     #a_app #a_addrBox, #a_app #a_addrBox h3, #a_app #a_addrBox #a_hint, #a_app .a_dot, #a_app .a_dotGap { color: #1C2840 !important; }
     /* v1.0.190: the name and version move from the top to the very bottom of the page, tiny and faint, for testers */
-    #a_app.goIcon.titleBottom #a_top, #a_app.titleBottom #a_top { grid-template-rows: minmax(140px, 1fr) auto; }  /* v1.0.193: two classes, so this outranks the three-row rule of v1.0.185 that left the poem box short */
+    #a_app.goIcon.titleBottom #a_top, #a_app.titleBottom #a_top { grid-template-rows: minmax(140px, 1fr) auto; }  /* v1.0.193: two classes, so this outranks the three-row rule of v1.0.185 that left the story box short */
     #a_app.goIcon.titleBottom #a_top:has(#a_txtWrap.hasClear), #a_app.titleBottom #a_top:has(#a_txtWrap.hasClear) { grid-template-rows: auto auto; }
     #a_app #a_title.a_foot { font-size: 12.5px; font-weight: 600; text-align: center; margin: 28px 0 12px; color: #1C2840 !important; opacity: 0.85 !important; }  /* v1.0.216: midway between v1.0.204 (12px at 70%) and v1.0.214 (13px at 100%) */
     #a_app #a_title.a_foot span { font-size: 12.5px; font-weight: 600; color: #1C2840 !important; opacity: 1 !important; margin-left: 4px; }
@@ -619,13 +575,13 @@
     html.flat, html.flat body, html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard,
     html.flat #a_go { background-image: none !important; }
     html.flat #a_phraseCard, html.flat #a_seedCard, html.flat #a_addrBox .a_card, html.flat #a_confirm .a_confirmCard, html.flat #a_coinMenu .a_coinMenuCard { box-shadow: none !important; }
-    #a_app #a_poemView { line-height: var(--poem-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js poem, the file the puck reads too */
-    #a_app #a_poemView > div { margin-bottom: var(--poem-gap, .85em) !important; }
-    #a_poemView > div { text-wrap: balance; }  /* v1.0.327: a line that wraps splits into parts of about equal length */
+    #a_app #a_storyView { line-height: var(--story-line, 1.3) !important; }   /* v1.1.398: both from shared/styles.js story, the file the puck reads too */
+    #a_app #a_storyView > div { margin-bottom: var(--story-gap, .85em) !important; }
+    #a_storyView > div { text-wrap: balance; }  /* v1.0.327: a line that wraps splits into parts of about equal length */
     #a_app #a_txt { line-height: 1.6; }
-    /* v1.0.196: the poem box is one solid color at all times, empty, filled or while typing: no tinted field, outline or inner shadow inside the card */
+    /* v1.0.196: the story box is one solid color at all times, empty, filled or while typing: no tinted field, outline or inner shadow inside the card */
     #a_app #a_phraseCard #a_txtWrap, #a_app #a_phraseCard.a_inv #a_txtWrap { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-    #a_app #a_phraseCard #a_txt, #a_app #a_phraseCard #a_poemView { background: transparent !important; }
+    #a_app #a_phraseCard #a_txt, #a_app #a_phraseCard #a_storyView { background: transparent !important; }
     /* v1.0.197: the wide address card picture fills the card's width */
     #a_app #a_addrBox .a_card img.a_wideImg { width: 100% !important; max-width: none !important; height: auto; margin: 0 !important; }
     /* v1.0.199: the big dice in the middle of the empty box, in the card's ink like the other icons */
@@ -642,7 +598,7 @@
       #a_addrBox .a_card .a_back .a_backCopy { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border-radius: 50%; color: inherit; }
       #a_addrBox .a_card .a_back .a_backCopy svg { width: 20px; height: 20px; }
       #a_addrBox .a_card .a_back .a_backCopy:active { background: #00000014; }
-      #a_addrBox .a_card .a_cardbar .a_eye { order: -1; margin-right: auto; margin-left: 0; }  /* the eye sits at the top left, where the X sits on the poem and mnemonic cards */
+      #a_addrBox .a_card .a_cardbar .a_eye { order: -1; margin-right: auto; margin-left: 0; }  /* the eye sits at the top left, where the X sits on the story and mnemonic cards */
           #a_addrBox .a_card.a_flipped .a_wideImg { visibility: hidden; }
       /* v1.0.239: the copy-key warning is the same small pop as Remove and Replace, beside the icon, in the card's inverted colors */
       #a_confirmPop.a_kcPop { position: fixed; z-index: 1000; width: min(240px, calc(100vw - 16px)); max-width: none; padding: 12px; font-family: -apple-system, system-ui, sans-serif; font-size: 15px !important; }
@@ -764,14 +720,8 @@
             <option value="24">24 words, 256 bits</option>
           </select>
         </div>
-        <div>
-          <div class="note" title="The BIP39 word list is the 2,048 words that seed words are made of, such as dog, river or happy.">BIP39 words in the sentence</div>
-          <label class="toggle" title="BIP39 words are picked at random like any other word, but a sentence holds at most one for every 12 seed words: one for 12 words, two for 24."><input type="radio" name="bipMode" value="allow" checked> Allow BIP39 words</label>
-          <label class="toggle" title="The sentence holds no word from the BIP39 word list."><input type="radio" name="bipMode" value="none"> Do not include</label>
-        </div>
-        <label class="toggle" title="A poem of rhyming pairs of lines instead of two sentences. Rhymes carry fewer bits, so a poem has a few more lines."><input type="checkbox" id="rhyme" checked> Rhyming poem</label>
         <button class="ghost" id="genPhrase">Generate random phrase</button>
-        <span class="note">Two short random sentences of small everyday words, a scene and its conclusion, or a rhyming poem. Its length follows the seed length.</span>
+        <span class="note">A short silly story: four sentences for 12 seed words, eight for 24.</span>
       </div>
       <p class="warn" id="lockNote" hidden>
         The seed words were generated directly, so they cannot be turned back into a phrase.
@@ -947,7 +897,7 @@
 
   <!-- ===================================================
        SCRIPTS, in the order they run
-       1. Word lists (each adds to window.PHRASE_WORDS)
+       1. The story: its words and sentences, and what makes it (window.STORY)
        2. Page code (waits for the page to finish loading)
        3. Outside libraries (crypto and QR), gathered by js/libraries.js into window.HIU.
           As a module it runs after the plain scripts and before the page
@@ -956,9 +906,9 @@
   <!-- The page's own files, in this order (each with ?v=<version>, see loadOwn above). js/libraries.js and js/wallet.js are modules:
        the import map above says which file in external/ each library name means. js/wallet-ui.js adds the wallet to the cards. -->
   <script>
-    loadOwn(['dictionaries/adjectives.js', 'dictionaries/nouns.js', 'dictionaries/places-and-times.js', 'dictionaries/story.js',
-      'dictionaries/endings.js', 'dictionaries/grammar.js', 'dictionaries/rhymes.js', 'dictionaries/poem-words.js', 'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'shared/reading.js', 'js/page.js', 'module:js/libraries.js',
-      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-wake.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-first.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-globe.js', 'js/circle-swap.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-roll.js', 'js/circle-poem.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle-practice.js', 'js/circle-add.js', 'js/circle-language.js', 'js/click.js', 'shared/line-things.js', 'shared/line-words.js', 'shared/line-story.js', 'js/line.js', 'js/line-poem.js', 'js/circle-line.js', 'js/circle-place.js', 'js/circle-framed.js', 'js/circle-extras.js', 'js/avatar-parts.js', 'js/avatar-moves.js', 'js/avatar-body.js', 'js/avatar-draw.js', 'js/avatar-round.js', 'js/circle-avatar.js', 'js/circle-slider.js', 'js/circle-sim.js', 'js/circle-many.js', 'js/recorder.js', 'js/circle-recorder.js', 'js/circle-film.js', 'js/circle.js']);
+    loadOwn(['shared/story.js', 'js/story.js',
+      'shared/settings.js', 'shared/styles.js', 'shared/menu.js', 'shared/guide.js', 'shared/reading.js', 'js/page.js', 'module:js/libraries.js',
+      'module:js/wallet.js', 'css/wallet-ui.css', 'js/qr.js', 'js/sound.js', 'js/update.js', 'js/wallet-ui.js', 'css/circle.css', 'js/carousel.js', 'js/circle-face.js', 'js/circle-bulb.js', 'js/circle-show.js', 'js/circle-wake.js', 'js/circle-rows.js', 'js/circle-opening.js', 'js/circle-first.js', 'js/circle-guide.js', 'js/circle-dome.js', 'js/circle-globe.js', 'js/circle-swap.js', 'js/circle-map.js', 'js/circle-hover.js', 'js/circle-address.js', 'js/circle-hidden.js', 'js/circle-wallet.js', 'js/circle-scroll.js', 'js/circle-roll.js', 'js/circle-story.js', 'js/circle-pages.js', 'js/circle-sound.js', 'js/circle-practice.js', 'js/circle-add.js', 'js/circle-language.js', 'js/click.js', 'shared/line-things.js', 'shared/line-words.js', 'shared/line-story.js', 'js/line.js', 'js/line-poem.js', 'js/circle-line.js', 'js/circle-place.js', 'js/circle-framed.js', 'js/circle-extras.js', 'js/avatar-parts.js', 'js/avatar-moves.js', 'js/avatar-body.js', 'js/avatar-draw.js', 'js/avatar-round.js', 'js/circle-avatar.js', 'js/circle-slider.js', 'js/circle-sim.js', 'js/circle-many.js', 'js/recorder.js', 'js/circle-recorder.js', 'js/circle-film.js', 'js/circle.js']);
   </script>
   <script>
     /* app.html screen. The hidden generator from index.html makes the phrase
@@ -1147,7 +1097,7 @@
       // no hex values for its finishes; these were read from the swatches on apple.com/mac/compare on 2026-12-24.
       // v1.0.293: the palette can be changed in Colors (js/wallet-ui.js). It is kept on this device as JSON, a list of
       // [card color, writing color] pairs in localStorage under phraseToSeed.palette; the 9 pairs above are the default.
-      if (window.SHARED_STYLES && SHARED_STYLES.poem) { const pm = SHARED_STYLES.poem, rs = document.documentElement.style; rs.setProperty('--poem-line', pm.line_height); rs.setProperty('--poem-gap', pm.gap + 'em'); }   // v1.1.398
+      if (window.SHARED_STYLES && SHARED_STYLES.story) { const pm = SHARED_STYLES.story, rs = document.documentElement.style; rs.setProperty('--story-line', pm.line_height); rs.setProperty('--story-gap', pm.gap + 'em'); }   // v1.1.398
       const PALETTE_KEY = 'phraseToSeed.palette';
       const okPair = q => Array.isArray(q) && q.length === 2 && q.every(c => /^#[0-9a-f]{6}$/i.test(c));
       let PASTELS = DEFAULT_PASTELS;
@@ -1159,10 +1109,10 @@
         use(list) { if (!window.APP_PALETTE.save(list)) return false; PASTELS = list.map(q => q.slice()); return true; },   // v1.0.370: a palette picked in Colors works at once, with no reload
       };
       let lastPastel = null;
-      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the poem and seed boxes always use the plain pastel; only address cards get inverted
+      function pastel() { let p; do { p = PASTELS[Math.floor(Math.random() * PASTELS.length)]; } while (p === lastPastel); lastPastel = p; return p; }  // v1.0.146: the story and seed boxes always use the plain pastel; only address cards get inverted
       let boxColour = ['none', ''];  // the address box has no colour of its own now; each card has one
       function paint(el, p) { el.style.background = p[0]; el.style.setProperty('--ink', p[1]); el.style.setProperty('--paper', p[0]); el.style.color = p[1]; }
-      // v1.0.180: the poem and seed boxes can be inverted too, like the address cards: about half the time the dark ink is the background and the light color the text
+      // v1.0.180: the story and seed boxes can be inverted too, like the address cards: about half the time the dark ink is the background and the light color the text
       // v1.0.189: on the light blue page, the light blue palette colors (Glacier, Deep Blue, Indigo) would melt into the background, so those cards are always inverted
       const NEAR_PAGE_LIST = ['#C8DDEA', '#C8D3EA', '#C8CCEA'];
       // v1.0.293: a color of your own that is close to the page's light blue gets the same treatment (always inverted)
@@ -1174,9 +1124,9 @@
         let p = pool[Math.floor(Math.random() * pool.length)] || pastel(); el._base = p[0];
         const inv = NEAR_PAGE.includes(p[0]) || Math.random() < 0.5; if (inv) p = [p[1], p[0]]; paint(el, p); el.classList.toggle('a_inv', inv);
       }
-      // v1.0.141: the Generate button and the poem box take palette colors too, from the first load
+      // v1.0.141: the Generate button and the story box take palette colors too, from the first load
       function paintGo() { const g = $('a_go'); if (!g) return; const p = ['#1C2840', '#C8D3EA']; g.style.setProperty('background-color', p[0], 'important');  /* v1.0.142: always Deep Blue (dark), never changes */ g.style.setProperty('color', p[1], 'important'); }
-      setTimeout(function () { paintGo(); const pc = $('a_phraseCard'); if (pc && !pc.style.background) { paint(pc, ['#1C2840', '#C8D3EA']); pc.classList.add('a_inv'); } }, 0);  // v1.0.189: dark Deep Blue, since the page is now its light color  // v1.0.143: the poem box starts as the inverse of the button (light Deep Blue)
+      setTimeout(function () { paintGo(); const pc = $('a_phraseCard'); if (pc && !pc.style.background) { paint(pc, ['#1C2840', '#C8D3EA']); pc.classList.add('a_inv'); } }, 0);  // v1.0.189: dark Deep Blue, since the page is now its light color  // v1.0.143: the story box starts as the inverse of the button (light Deep Blue)
       // v1.0.94: simple one-colour coin symbols (our own drawings), shown in the card's ink colour
       function coinIcon(id) {
         const sv = function (inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' + inner + '</svg>'; };
@@ -1480,7 +1430,7 @@
         return vkParsed;
       }
       function keyHex(k) { return Array.from(k, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
-      // v1.0.81: spot a pasted BIP39 seed phrase (set PASTED_SEED = false to treat everything as a poem)
+      // v1.0.81: spot a pasted BIP39 seed phrase (set PASTED_SEED = false to treat everything as a story)
       var PASTED_SEED = true, BIP_SET = null;
       function pastedSeed() {
         const t = $('a_txt'); if (!t || !window.HIU || !HIU.wordlist) return null;
@@ -1534,7 +1484,7 @@
           return;
         }
         if (window.KEYMODE) { window.KEYMODE = null; shownSeed = null; $('a_app').classList.remove('keyMode'); if ($('a_keyNote')) $('a_keyNote').remove(); }
-        // v1.0.81: a pasted BIP39 seed phrase (12 to 24 words, all from the BIP39 list) is used as the seed itself, not as a poem
+        // v1.0.81: a pasted BIP39 seed phrase (12 to 24 words, all from the BIP39 list) is used as the seed itself, not as a story
         const pasted = PASTED_SEED ? pastedSeed() : null;
         if (pasted) seed = pasted.words;
         // v1.0.253: a hidden wallet: the same 24 words in the order set in the hidden wallet pop-up (js/wallet-ui.js decides which wallet is showing)
@@ -1570,7 +1520,7 @@
       }
       setInterval(syncPage, 150);
       function send(text) { $('phrase').value = text; $('phrase').dispatchEvent(new Event('input')); }
-      // v1.0.41: move Generate poem into the phrase card (set to false to put it back on top)
+      // v1.0.41: move Generate story into the phrase card (set to false to put it back on top)
       var GO_IN_CARD = false;
       if (GO_IN_CARD) { $('a_phraseCard').insertBefore($('a_go'), $('a_pcbar')); $('a_app').classList.add('goInCard'); }
       // v1.0.42: phrase box below Paste/Copy (set to false to put it back above them)
@@ -1605,7 +1555,7 @@
       // v1.0.76: labels beside the icons (set BOX_LABELS = false to remove them)
       var BOX_LABELS = true;
       if (BOX_LABELS) {
-        [['a_txtWrap', 'Phrase'], ['a_seedWrap', 'Your BIP39 mnemonic']]  /* v1.0.194: Phrase, was Your poem */.forEach(function (p) {
+        [['a_txtWrap', 'Phrase'], ['a_seedWrap', 'Your BIP39 mnemonic']]  /* v1.0.194: Phrase, was Your story */.forEach(function (p) {
           const w = $(p[0]); if (!w) return;
           const l = document.createElement('span'); l.className = 'a_boxLabel'; l.textContent = p[1]; w.appendChild(l);
         });
@@ -1643,9 +1593,9 @@
             const t = $('a_txt').value;
             // v1.0.227: a phrase that NEW PHRASE made, still unchanged, is made again at the new length, so it is always strong enough for the chosen number of words.
             // A phrase you typed, pasted or edited is kept as it is, and the strength bar shows at once if it is now too weak.
-            if (t.trim() && lastPoem !== null && t.trim() === String(lastPoem).trim()) {
+            if (t.trim() && lastStory !== null && t.trim() === String(lastStory).trim()) {
               $('genPhrase').click();
-              $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
+              $('a_txt').value = lastStory = storyLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
             } else if ($('phrase').value) $('phrase').dispatchEvent(new Event('input'));  // same words, new length (v1.0.200)
             paintStrength();  // v1.0.211: the strength bar's target follows the new count at once
             setTimeout(paintStrength, 0); setTimeout(paintStrength, 400);  // v1.0.227: and again once the new length has been worked out, no typing needed
@@ -1663,19 +1613,19 @@
         syncLabels(); setInterval(syncLabels, 250);
         if ($('a_txt')) $('a_txt').addEventListener('input', syncLabels);
       }
-      // v1.0.253: show a poem that the hidden wallet search made, exactly as Generate shows its own
-      window.APP_SHOW_GENERATED = function (gen) { window.APP_USE_POEM(gen); paintCard($('a_phraseCard')); window.RECOLOR = true; $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt); };
-      window.APP_POEM_SHOW = function () { $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); };   // v1.1.405: a word was changed in the circle (js/circle-poem.js)
+      // v1.0.253: show a story that the hidden wallet search made, exactly as Generate shows its own
+      window.APP_SHOW_GENERATED = function (gen) { window.APP_USE_STORY(gen); paintCard($('a_phraseCard')); window.RECOLOR = true; $('a_txt').value = lastStory = storyLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt); };
+      window.APP_STORY_SHOW = function () { $('a_txt').value = lastStory = storyLines($('phrase').value); fitTxt(); };   // v1.1.405: a word was changed in the circle (js/circle-story.js)
       $('a_go').onclick = function () {
         const run = function () {
           $('genPhrase').click();
           paintCard($('a_phraseCard')); window.RECOLOR = true;  // v1.0.201: the new color comes in the same frame as the new phrase, not a moment later (v1.0.202: and stays until the text itself changes)
-          $('a_txt').value = lastPoem = poemLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
+          $('a_txt').value = lastStory = storyLines($('phrase').value); fitTxt(); requestAnimationFrame(fitTxt);
           $('a_go').textContent = 'Generate another';
-          const v = $('a_poemView');
-          if (v) { v.classList.remove('a_poemIn'); void v.offsetWidth; v.classList.add('a_poemIn'); clearTimeout(v._popT); v._popT = setTimeout(function () { v.classList.remove('a_poemIn'); }, 1600); }
+          const v = $('a_storyView');
+          if (v) { v.classList.remove('a_storyIn'); void v.offsetWidth; v.classList.add('a_storyIn'); clearTimeout(v._popT); v._popT = setTimeout(function () { v.classList.remove('a_storyIn'); }, 1600); }
         };
-        // the button shrinking and the poem card growing animate smoothly: the real layout is eased from its old size to its new one,
+        // the button shrinking and the story card growing animate smoothly: the real layout is eased from its old size to its new one,
         // not a cross-fade of two pictures (that looked jittery and made the shadows flash)
         const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         // v1.0.183: one motion. The scroll is worked out from the finished layout and runs on the same clock and easing as the
@@ -1733,25 +1683,15 @@
         }, dur + 30);
       }
       var SCROLL_AFTER_GENERATE = true;  // set to false to stop the page scrolling after Generate
-      // Show the poem as a poem: one line per rhyme line, and a blank line between two verses
-      // (split at the rhyming pair nearest the middle). Spaces and new lines are tidied to one space before hashing, so the seed is the same.
-      function poemLines(t) {
-        // v1.0.60: a blank line after every rhyming pair (before, the poem was only split once into two halves)
-        const l = t.split(/ {2,}/), out = [];
-        // v1.0.80: the second line of each pair carries on the sentence, so it starts in lowercase (set RUN_ON_PAIRS = false to undo)
-        if (RUN_ON_PAIRS) for (let i = 1; i < l.length; i += 2) l[i] = l[i].charAt(0).toLowerCase() + l[i].slice(1);
-        for (let i = 0; i < l.length; i += 2) out.push(l.slice(i, i + 2).join('\n'));
-        return out.join(VERSE_GAP ? '\n\n' : '\n'); // v1.0.72: no blank line between rhyming pairs (set VERSE_GAP = true to bring it back)
-      }
-      var VERSE_GAP = false;
-      var RUN_ON_PAIRS = true;
-      // v1.0.70: show the poem with wrapped lines indented (set to false to go back to the plain box)
+      // Show the story one sentence to a line. Spaces and new lines are tidied to one space before hashing, so the seed is the same.
+      function storyLines(t) { return t.split(/ {2,}/).join('\n'); }
+      // v1.0.70: show the story with wrapped lines indented (set to false to go back to the plain box)
       var HANGING_LINES = true;
       function renderView() {
         const w = $('a_txtWrap'), t = $('a_txt'); if (!HANGING_LINES || !w) return;
-        let v = $('a_poemView');
+        let v = $('a_storyView');
         if (!v) {
-          v = document.createElement('div'); v.id = 'a_poemView'; t.before(v);
+          v = document.createElement('div'); v.id = 'a_storyView'; t.before(v);
           v.onclick = function () { w.classList.remove('view'); t.focus(); fitTxt(); };
           t.addEventListener('blur', function () { setTimeout(renderView, 0); });
         }
@@ -1762,23 +1702,23 @@
         w.classList.toggle('view', on);
       }
       function fitTxt() { renderView(); const t = $('a_txt'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; $('a_copy').disabled = !t.value.trim(); if ($('a_start')) $('a_start').hidden = !!t.value; if ($('a_regen')) $('a_regen').hidden = !t.value.trim(); if ($('a_dice')) $('a_dice').hidden = !!t.value.trim(); if ($('a_genIcon')) $('a_genIcon').hidden = !t.value.trim(); if ($('a_clear')) { $('a_clear').hidden = !t.value; $('a_txtWrap').classList.toggle('hasClear', !!t.value); } paintStrength(); paintEditHint(); }
-      // v1.0.308: make it clear that any word of a generated poem can be changed. The seed comes from the text itself
+      // v1.0.308: make it clear that any word of a generated story can be changed. The seed comes from the text itself
       // (lowercase, single spaces), so a change of a word or a sign gives a different seed; capitals and line breaks don't.
       function paintEditHint() {
         const h = $('a_editHint'), t = $('a_txt'); if (!h || !t) return;
         const norm = x => x.toLowerCase().normalize('NFKD').replace(/\s+/g, ' ').trim();
-        if (lastPoem === null || !t.value.trim()) { h.hidden = true; return; }
+        if (lastStory === null || !t.value.trim()) { h.hidden = true; return; }
         h.hidden = false;
-        h.lastChild.textContent = norm(t.value) === norm(lastPoem)
-          ? 'Tap the poem to change any word you like. A changed poem makes a different seed, so write down the poem as it ends up.'
-          : 'You changed the poem, so this is a different seed. Write down the poem as it is now.';
+        h.lastChild.textContent = norm(t.value) === norm(lastStory)
+          ? 'Tap the story to change any word you like. A changed story makes a different seed, so write down the story as it ends up.'
+          : 'You changed the story, so this is a different seed. Write down the story as it is now.';
         if (!h._on) { h._on = 1; h.onclick = () => { const w = $('a_txtWrap'); if (w) w.classList.remove('view'); t.focus(); fitTxt(); }; }
       }
-      // v1.0.30: strength meter. A generated poem has an exact count of its random choices (read from the generator).
+      // v1.0.30: strength meter. A generated story has an exact count of its random choices (read from the generator).
       // A typed phrase gets a deliberately cautious guess, because real sentences are far easier to guess than their length suggests:
       // short words 3 bits, 4-5 letters 6 bits, longer words 9 bits, repeats count once, plus a little for digits and symbols.
       // The 200,000-round stretch adds about 17 bits of work for a guesser; it is counted on top.
-      let lastPoem = null;
+      let lastStory = null;
       function typedBits(t) {
         const words = [...new Set(t.toLowerCase().normalize('NFKD').split(/\s+/).filter(Boolean))];
         let b = 0;
@@ -1790,7 +1730,7 @@
         if (!t.trim()) { m.hidden = true; return; }
         m.hidden = false;
         let bits;
-        if (lastPoem !== null && t === lastPoem) { const e = parseFloat(($('est').textContent || '').split('/')[0]); bits = isNaN(e) ? 128 : e; }
+        if (lastStory !== null && t === lastStory) { const e = parseFloat(($('est').textContent || '').split('/')[0]); bits = isNaN(e) ? 128 : e; }
         else bits = typedBits(t);
         const stretch = $('stretch') && $('stretch').checked ? 17 : 0, total = bits + stretch;
         // v1.0.211: the target follows the chosen number of words: 12 words 128 bits, 15 words 160, 18 words 192, 21 words 224, 24 words 256
@@ -1829,7 +1769,7 @@
         try {
           if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
           const t = await navigator.clipboard.readText();
-          if (lastPoem !== null && t.trim() !== String(lastPoem).trim()) lastPoem = null;  // v1.0.308: pasted text is not an edit of the poem
+          if (lastStory !== null && t.trim() !== String(lastStory).trim()) lastStory = null;  // v1.0.308: pasted text is not an edit of the story
           $('a_txt').value = t; fitTxt(); send(t); $('a_status').textContent = '';
         } catch (e) {
           const x = $('a_txt'); x.focus(); // v1.0.66: no select(), which popped the full edit menu on iPhone
@@ -1837,11 +1777,11 @@
         }
       };
       // v1.0.88: wipe everything, and a card-style "are you sure" before it happens
-      var WIPE_TEXT = 'This removes your poem, your BIP39 mnemonic and its addresses. Make sure you have saved anything you need.';
+      var WIPE_TEXT = 'This removes your story, your BIP39 mnemonic and its addresses. Make sure you have saved anything you need.';
       function hasData() { return !!($('a_txt').value.trim() || $('a_seed').textContent.trim()); }
       window.APP_CLEAR = function () { clearAll(); };  // v1.0.318: the circle screens clear the page the same way, after their own warning
       function clearAll() {
-        $('a_txt').value = ''; lastPoem = null; send(''); fitTxt();
+        $('a_txt').value = ''; lastStory = null; send(''); fitTxt();
         // v1.0.236: clearing also puts the phrase card back to its starting colors, the dark Deep Blue a fresh page load gives, so it looks exactly like a fresh start
         { const pc = $('a_phraseCard'); if (pc) { paint(pc, ['#1C2840', '#C8D3EA']); pc.classList.add('a_inv'); pc._base = '#C8D3EA'; } }
         $('a_go').textContent = 'Generate phrase and BIP39 mnemonic'; $('a_status').textContent = '';
@@ -1894,7 +1834,7 @@
         m.onclick = function (e) { if (e.target === m) close(false); };
         m.hidden = false; m.querySelector('.a_no').focus();
       }
-      // v1.0.86: an X at the top right of the poem box empties it (set CLEAR_BUTTON = false to remove it)
+      // v1.0.86: an X at the top right of the story box empties it (set CLEAR_BUTTON = false to remove it)
       var CLEAR_BUTTON = true;
       // v1.0.178: a plain X, drawn exactly like the Paste and Copy icons (same 22px size, 1.6 line, round ends, same ink)
       var BIN_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
@@ -1916,11 +1856,11 @@
         sx.onclick = function (e) { e.stopPropagation(); askWipe(WIPE_TEXT, function () { smoothResize(clearAll, false); }, null, sx); };
         setInterval(function () { sx.hidden = !$('a_seed').textContent.trim(); }, 250);
       }
-      // The poem box is the Generate button: empty, tapping it makes a poem; filled, a refresh icon makes another
-      var TAP_TO_GENERATE = false;  // off: the separate Generate button is back above the poem box
+      // The story box is the Generate button: empty, tapping it makes a story; filled, a refresh icon makes another
+      var TAP_TO_GENERATE = false;  // off: the separate Generate button is back above the story box
       if (TAP_TO_GENERATE && $('a_txtWrap')) {
         const st = document.createElement('div'); st.id = 'a_start';
-        st.innerHTML = '<button type="button" id="a_startGo">Tap to generate a poem and BIP39 mnemonic</button><button type="button" id="a_startType">or type your own</button>';
+        st.innerHTML = '<button type="button" id="a_startGo">Tap to generate a story and BIP39 mnemonic</button><button type="button" id="a_startType">or type your own</button>';
         $('a_txtWrap').appendChild(st);
         st.onclick = function (e) { e.stopPropagation(); $('a_go').click(); };
         $('a_startType').onclick = function (e) { e.stopPropagation(); $('a_txt').focus(); };
@@ -1931,11 +1871,11 @@
         rb.onclick = function (e) { e.stopPropagation(); $('a_go').click(); };
         fitTxt();
       }
-      // v1.0.185: the Generate card is gone; an icon in the poem box makes a poem, and makes another once one is there (v1.0.192: a circular refresh arrow, was a sparkle)
+      // v1.0.185: the Generate card is gone; an icon in the story box makes a story, and makes another once one is there (v1.0.192: a circular refresh arrow, was a sparkle)
       var GO_ICON = true;
       if (GO_ICON && $('a_pcbar')) {
         $('a_app').classList.add('goIcon');
-        SCROLL_AFTER_GENERATE = false;  // nothing to scroll past: the new cards appear right under the poem box
+        SCROLL_AFTER_GENERATE = false;  // nothing to scroll past: the new cards appear right under the story box
         const gb = document.createElement('button'); gb.id = 'a_genIcon'; gb.type = 'button'; gb.dataset.icon = '1';
         gb.setAttribute('aria-label', 'Generate a phrase'); gb.title = 'Generate a phrase';
         gb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
@@ -1954,7 +1894,7 @@
         gb.onclick = function (e) {
           e.stopPropagation(); gb.blur();
           const t = ($('a_txt').value || '').trim();
-          if (!t || (lastPoem !== null && t === String(lastPoem).trim())) { $('a_go').click(); return; }
+          if (!t || (lastStory !== null && t === String(lastStory).trim())) { $('a_go').click(); return; }
           popWipe(gb, function () { $('a_go').click(); }, null, 'Replace');
         };
         // v1.0.199: while the box is empty, a big button in the middle of it makes the first phrase; the small refresh arrow shows only once there is text (v1.0.200: the word Generate, was a dice)

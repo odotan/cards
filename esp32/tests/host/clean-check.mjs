@@ -7,6 +7,6 @@ for (const p of phrases) {
   const c = clean(p);
   const k = crypto.pbkdf2Sync(Buffer.from(c, 'utf8'), 'hiu-phrase-v1', 200000, 32, 'sha256');
   const app = entropyToMnemonic(k.subarray(0, 16), wordlist);
-  const puck = execFileSync(process.env.POEM_HOST || '/tmp/poem_host', ['seed', '12'], { input: p }).toString().trim();
+  const puck = execFileSync(process.env.STORY_HOST || '/tmp/story_host', ['seed', '12'], { input: p }).toString().trim();
   console.log(JSON.stringify(c), '\n app ', app, '\n puck', puck, app === puck ? 'SAME' : 'DIFFERENT');
 }

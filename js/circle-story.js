@@ -1,16 +1,16 @@
-/* v1.1.405: change a word of the poem inside the circle. Hold a word where it stands; the carousel turns
+/* v1.1.405: change a word of the story inside the circle. Hold a word where it stands; the carousel turns
    up and down through the words that fit there, as on the puck, and the line above shows how it reads. Type my own puts a
-   word of yours there. No text field with a frame, and the poem itself is never a text box.
+   word of yours there. No text field with a frame, and the story itself is never a text box.
    v1.1.445: a tap changes the word in place, at random, and a finger that moves up or down on it rolls it there (swap, below).
-   js/circle.js calls window.CIRCLE_POEM(api) once and takes these screens in with its own. Which words fit, the "a" or "an"
-   before one, and the seed are worked out by the page as before (js/page.js APP_POEM). Sizes: shared/styles.js carousel. */
-window.CIRCLE_POEM = function (api) {
+   js/circle.js calls window.CIRCLE_STORY(api) once and takes these screens in with its own. Which words fit, the "a" or "an"
+   before one, and the seed are worked out by the page as before (js/page.js APP_STORY). Sizes: shared/styles.js carousel. */
+window.CIRCLE_STORY = function (api) {
   'use strict';
-  const C = window.SHARED_STYLES.carousel.word, { font, k } = api, P = () => window.APP_POEM;
-  const at = { n: 0, k: 0, slot: -1, was: '', list: [], line: [], own: '' };   // the word being changed: its place in the poem, the words that fit, and its line
+  const C = window.SHARED_STYLES.carousel.word, { font, k } = api, P = () => window.APP_STORY;
+  const at = { n: 0, k: 0, slot: -1, was: '', list: [], line: [], own: '' };   // the word being changed: its place in the story, the words that fit, and its line
 
   const bare = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  function aim(n) {                                        // the n-th word of the poem, counted from 0: at then holds its place, its line and what fits there
+  function aim(n) {                                        // the n-th word of the story, counted from 0: at then holds its place, its line and what fits there
     const text = api.txt(); let c = 0; at.line = [];
     for (const l of text.split('\n')) { const w = l.split(/\s+/).filter(Boolean); if (n < c + w.length) { at.line = w; at.i = n - c; break; } c += w.length; }
     if (!at.line.length) return false; at.n = n; at.slot = P().slotAt(text, n);
@@ -21,7 +21,7 @@ window.CIRCLE_POEM = function (api) {
   }
   function open(n) { settle(); if (aim(n)) api.open(at.list.length > 1 ? 'word' : 'ownword'); }
   const front = () => at.list[at.k] || at.was;
-  function use(word) {                                     // put it in the poem, and back to the poem
+  function use(word) {                                     // put it in the story, and back to the story
     word = word.replace(/\s+/g, ' ').trim(); if (word && word !== at.was) { if (at.slot >= 0) P().put(at.slot, word); else P().replace(api.txt(), at.n, word); }
     if (api.under() === 'word') api.dropUnder(1); api.back();
   }
@@ -42,12 +42,12 @@ window.CIRCLE_POEM = function (api) {
   }
   addEventListener('keydown', e => { if (api.screen() !== 'word' || !api.up()) return; const d = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key]; if (d) { e.preventDefault(); words.turn(d); } });
 
-  /* ---------- a word that changes where it stands in the poem (shared/styles.js poem.swap) ---------- */
-  const W = window.SHARED_STYLES.poem.swap, CPX = window.SHARED_STYLES.carousel.px, soft = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  /* ---------- a word that changes where it stands in the story (shared/styles.js story.swap) ---------- */
+  const W = window.SHARED_STYLES.story.swap, CPX = window.SHARED_STYLES.carousel.px, soft = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   let on = null, hold = null;   // on: the word that is changing; hold: how the rows were broken, and how large, so that nothing moves to another row when a word is another one
   const drum = api.carousel.make({ up: true, five: true, runs: true, get loop() { return !on || !on.seq ? at.list.length > 7 : false; }, wt: '600', wide: () => 1e3, n: () => on && on.seq ? on.seq.length : at.list.length, at: () => on && on.seq ? on.i : at.k,
     item: i => ({ text: (on && on.seq ? on.seq : at.list)[i] }), turned: i => { if (!on || on.seq) return; at.k = i; } });
-  function start(n) { const v = api.poemView(); if (!v || !aim(n)) return null; drum.still(); on = { slot: at.slot, first: P().first(at.slot), tok: P().tokens(at.was), was: at.was, w: 0, dim: on ? on.dim : 0, seq: null, i: 0, t: 0, held: false }; if (!hold) hold = { px: v.px, split: v.split.map(q => q.slice()) }; return on; }
+  function start(n) { const v = api.storyView(); if (!v || !aim(n)) return null; drum.still(); on = { slot: at.slot, first: P().first(at.slot), tok: P().tokens(at.was), was: at.was, w: 0, dim: on ? on.dim : 0, seq: null, i: 0, t: 0, held: false }; if (!hold) hold = { px: v.px, split: v.split.map(q => q.slice()) }; if (at.slot >= 0) rows(on.tok, on.tok, on.first); return on; }   // a choice of more than one word turns in one row
   function rows(was, now, first) {                         // the word has fewer or more parts now: its row has them all
     let n = 0; for (const l of hold.split) for (let r = 0; r < l.length; r++) { if (first < n + l[r]) { let less = was, i = r, from = first; while (less > 0 && i < l.length) { const q = Math.min(less, n + l[i] - from); l[i] -= q; less -= q; n += l[i] + q; from = n; i++; } l[r] += now; for (let q = l.length - 1; q >= 0; q--) if (!l[q]) l.splice(q, 1); return; } n += l[r]; }
   }
@@ -81,8 +81,8 @@ window.CIRCLE_POEM = function (api) {
       up(b, d, lost) { clearTimeout(t); if (dead) return; if (!g) { if (!lost) tap(n); return; } if (on) on.held = false; if (again && Math.abs(d - y0) < W.move_px * k() && !lost) { g.up(true); tap(n); return; } g.up(lost); },
     };
   }
-  addEventListener('keydown', e => {                       // the same from the keyboard, with a word of the poem in focus: the arrows roll it, Shift and Enter open the big wheel
-    const f = document.activeElement, n = f && f.dataset ? +f.dataset.word : NaN; if (api.screen() !== 'poem' || !(n >= 0)) return; const d = { ArrowUp: -1, ArrowDown: 1 }[e.key], big = e.key === 'Enter' && e.shiftKey; if (!d && !big) return; e.preventDefault(); e.stopPropagation(); if (big) { open(n); return; }
+  addEventListener('keydown', e => {                       // the same from the keyboard, with a word of the story in focus: the arrows roll it, Shift and Enter open the big wheel
+    const f = document.activeElement, n = f && f.dataset ? +f.dataset.word : NaN; if (api.screen() !== 'story' || !(n >= 0)) return; const d = { ArrowUp: -1, ArrowDown: 1 }[e.key], big = e.key === 'Enter' && e.shiftKey; if (!d && !big) return; e.preventDefault(); e.stopPropagation(); if (big) { open(n); return; }
     settle(); const o = start(n); if (!o || at.list.length < 2) { on = null; return; } drum.turn(d); settle();
   }, true);
 

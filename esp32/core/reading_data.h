@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: 9f9dc1c97227af4eb10222a5364acc1c844380dba47d8ee60a0db64dac2dc639 */
+/* SHA-256 of shared/reading.js: a9fdb3c5a9ef5ed1fdd91066c83a681181420ef16bd1452eb49ecd0fbb37b598 */
 #pragma once
 typedef struct { const char *h, *p; int needs; } reading_page;      /* needs: what the board must have for it (main/boards.h), 0 for any */
 static const reading_page READING_PHRASE_OR_SEED[] = {
@@ -8,13 +8,13 @@ static const reading_page READING_PHRASE_OR_SEED[] = {
     { "The phrase makes the seed, never the other way",
       "The same phrase always gives the same 12 or 24 words, on any device and at any time. You can't go back: the 12 or 24 words never tell anyone your phrase.", 0 },
     { "Why a phrase is better than the seed alone",
-      "You choose it, so it can be a sentence you like, a poem you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other.", 0 },
+      "You choose it, so it can be a sentence you like, a story you edited, or anything long enough. If you lose the 12 or 24 words, type the phrase here again and they come back, for this wallet or any other.", 0 },
     { "Keep both on paper",
       "Write down the phrase and its 12 or 24 words, by hand or printed, and keep them safe. If Jonemo is ever lost or broken, the words still work in any BIP39 wallet.", 0 },
     { "A simple function anyone can rebuild",
       "The phrase becomes the seed in three steps: make it lower case with single spaces, run PBKDF2-HMAC-SHA256 with the salt hiu-phrase-v1 and 200,000 rounds, and turn the first 16 bytes (32 for 24 words) into BIP39 words. Verify it, in the web app, has the same steps in a few lines of Python.", 0 },
     { "Use a phrase of your own",
-      "The poems are there for ideas. Change any word, or write your own. It only needs to be long enough, and the poems made here are a good measure of that.", 0 },
+      "The stories are there for ideas. Change any word, or write your own. It only needs to be long enough, and the stories made here are a good measure of that.", 0 },
 };
 static const reading_page READING_WHY_SAFE[] = {
     { "Cold wallets that go online",

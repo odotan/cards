@@ -1,4 +1,4 @@
-/* v1.0.318: the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced poem lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back. v1.0.344: pinch to zoom through circles inside circles. v1.0.345: opening a screen is a camera zoom onto the marble; the rim holds thrown marbles.
+/* v1.0.318: the app in the puck's circle style. v1.0.327: Settings, capitals, eyes, balanced story lines. v1.0.329: the eyes look around. v1.0.332: true circles, a lid blink, and they follow the mouse or a touching finger. v1.0.337: a tapped marble grows into its screen, in its own colour; Back shrinks it back. v1.0.344: pinch to zoom through circles inside circles. v1.0.345: opening a screen is a camera zoom onto the marble; the rim holds thrown marbles.
    One big navy circle, wider than a phone, with only its top and bottom curves showing. Its buttons are marbles that
    drop in, roll and can be dragged; a quick tap presses one. The circle zooms in from the back when the app opens, and
    each screen has its own zoom: about 120% of the screen width for a few choices, up to 200% when a screen needs room.
@@ -184,7 +184,7 @@
     const nap = due('sleep_s', 'dim_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
   }
   // v1.1.376: no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
-  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.poem || { line_height: 1.3, gap: .85 };
+  const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   // v1.1.394: the Screensaver screen is the puck's: four rows, each a label on two lines and a number wheel
   // in the middle of the circle, swiped sideways (or a side number tapped) to change it. The steps are the puck's: 1 s
@@ -358,9 +358,9 @@
   function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
   // A page with a full-size code is dark on light, in dark mode and out of it, as on the puck: a scanner may not read one the other way round. An address has its coin's own colors
   const CODE_PAGES = new Set(['key', 'watchkey', 'payqr']);
-  // The poem has two colors of its own, violet and its inverse (shared/styles.js poem.pair), as long as the palette is the app's
-  const POEM_PAGES = new Set(['poem', 'hidpoem']), ownPair = name => PM.pair && POEM_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
-  const poemBalls = { use: () => { const q = ownPair('poem'); return q && [q[1], q[0]]; }, other: () => ownPair('poem') && MENU.palette.pairs[PM.other] };
+  // The story has two colors of its own, violet and its inverse (shared/styles.js story.pair), as long as the palette is the app's
+  const STORY_PAGES = new Set(['story', 'hidstory']), ownPair = name => PM.pair && STORY_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
+  const storyBalls = { use: () => { const q = ownPair('story'); return q && [q[1], q[0]]; }, other: () => ownPair('story') && MENU.palette.pairs[PM.other] };
   const baseTurned = () => { const q = pairOf(null); return [q[1], q[0]]; };   // Home's own pair the other way round: the color of his eyes and his smile
   function pageTint(name, c) {
     const own = ownPair(name); if (own) return own; if (name === 'settings') return baseTurned();
@@ -493,11 +493,11 @@
     // (every key that starts with phraseToSeed.) and opens the page again, as on its first day
     reset: () => ({ map: true, name: LANG('Factory reset'), title: menuTitle('factory_reset'), sub: tr(MENU.screens.factory_reset.sub_web) + VR.too(), live: () => VR.count(), balls: menuBalls('factory_reset', { reset_all: { act: factoryReset } }) }),
     about: () => ({ zoom: 1.3, title: LANG('ABOUT'), lines: ['Jonemo', (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : ''), LANG('Open source, every library pinned to its exact version with hashes')], balls: window.parent === window ? [act('aftpeople.net', 'web', ST.sign_at.low, () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; })] : [] }),   // opened by itself it has a way back to the site it is on
-    create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a poem or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
-    any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a poem, or type your own words'), balls: menuBalls('any', { poem: { go: 'poem', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    poem: () => ({ ...thePoem(), title: LANG('YOUR POEM'), tapWord: n => CP.swap.tap(n), foot: LANG('Tap a word for another, roll it up or down, or hold it to see them all. A changed poem is a different seed, so write it down as it ends up.'), balls: [
-      { label: 'Use this poem', r: PM.use_r, c: 0, look: poemBalls.use, from: .6, go: 'wallet' },
-      act('Another poem', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
+    create: () => ({ map: true, title: menuTitle('ways'), sub: LANG('On this phone'), balls: menuBalls('ways', { any: { note: 'a story or your own words', go: 'any' }, mnem: { go: 'mnem' } }) }),
+    any: () => ({ map: true, title: menuTitle('any'), sub: LANG('Make a story, or type your own words'), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
+    story: () => ({ ...theStory(), title: LANG('YOUR STORY'), tapWord: n => CP.swap.tap(n), foot: LANG('Tap a word for another, roll it up or down, or hold it to see them all. A changed story is a different seed, so write it down as it ends up.'), balls: [
+      { label: 'Use this story', r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
+      act('Another story', 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
     type: () => ({ zoom: 2, title: LANG('YOUR WORDS'), sub: LANG('Any text works. Each change makes a different seed.'), editor: true, balls: [
       { label: 'Use these words', r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG('Standard BIP39 words'), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
@@ -505,11 +505,11 @@
       act('New words', 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: 'Use these words', r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
-    // A wallet is open and the person starts another: the same warning as the X on the poem card, before anything goes
+    // A wallet is open and the person starts another: the same warning as the X on the story card, before anything goes
     newer: () => ({ zoom: 1.35, title: LANG('UPDATE JONEMO?'), sub: LANG('{newer} is ready, and you have {mine}. Updating closes the wallet that is open, so have your words on paper.', { newer: newer.v, mine: mine() }), balls: [{ label: 'Update', r: 58, c: 0, act: () => newer.go() }] }),
-    replace: () => ({ zoom: 1.35, title: LANG('START ANOTHER WALLET?'), mood: 'care', sub: LANG('This removes the open poem, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.'), balls: [
+    replace: () => ({ zoom: 1.35, title: LANG('START ANOTHER WALLET?'), mood: 'care', sub: LANG('This removes the open story, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.'), balls: [
       { label: 'Remove and go on', r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: menuTitle('have'), sub: LANG('Your phrase, poem or BIP39 words'), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: LANG('Your phrase, story or BIP39 words'), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: 'or any QR code', go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -531,14 +531,14 @@
   function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
-  // v1.1.405: changing a word of the poem, in js/circle-poem.js
-  const thePoem = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, '{n} line', '{n} lines') }; };   // the poem as it is shown wherever it is to be read
+  // v1.1.405: changing a word of the story, in js/circle-story.js
+  const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, '{n} line', '{n} lines') }; };   // the story as it is shown wherever it is to be read
   const PART = {
-    poem: () => thePoem(),
+    story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
-    wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, poemView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
-    lines: () => { if (!cur || !cur.tapWord) return; const q = thePoem(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
+    wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, storyView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
+    lines: () => { if (!cur || !cur.tapWord) return; const q = theStory(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
     wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => tr(MENU.bottom_arc.pages[id]), redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), act: (...a) => act(...a), sign: id => CW.sign(id), face: (l, i) => { const b = balls.find(q => q.label === l); if (b) b.icon = CW.sign(i); }, PM, scanFor: f => { scanPre(); scanTo = f; },
@@ -566,7 +566,7 @@
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const MW = window.CIRCLE_MANY({ ...PART, redraw: all => { if (all) sync(); else redraw(); }, depth: () => stack.length, lookIndex: n => lookIndex(n), menuBalls: (id, d) => menuBalls(id, d), free: () => !film && !arr && !touches.size && zt >= 1 }); Object.assign(S, MW.screens);   // more than one wallet
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
-  const CP = window.CIRCLE_POEM(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
+  const CP = window.CIRCLE_STORY(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list practice, the home screen, and Extras
   Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
   const SD = window.CIRCLE_SLIDER({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), pair: () => pairOf(tints[stack.length - 1]), font: (w, p) => font(w, p), k100: R => 100 * k() * R, dt: () => lastDt, awake: () => { idle = 0; } });   // sliders
@@ -661,7 +661,7 @@
     cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
-    ed.placeholder = LANG('Type a phrase, a poem or your BIP39 words'); ed.setAttribute('aria-label', LANG('Your words')); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
+    ed.placeholder = LANG('Type a phrase, a story or your BIP39 words'); ed.setAttribute('aria-label', LANG('Your words')); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
@@ -1173,7 +1173,7 @@
   }
   function goIn(b) { const f = startFilm(0, { A: leaving(b), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); opened(f); filmRun(1); }
   const opened = f => { aim(f); f.pic = cur.map ? null : leaving(f.door).pic; };
-  function goFrom(name, c) {   // a screen that opens by a tap on something that is no circle, as a word of the poem: it grows from the finger
+  function goFrom(name, c) {   // a screen that opens by a tap on something that is no circle, as a word of the story: it grows from the finger
     if (calm || film) { go(name, c); return; } const p = look.ptr ? toWorld(look.ptr.x, look.ptr.y) : [W / 2, H / 2], X = (p[0] - W / 2) / (D / 2), Y = (p[1] - H / 2) / (D / 2), m = Math.min(1, .8 / (Math.hypot(X, Y) || 1)); doors[name] = { x: X * m, y: Y * m, r: .1 };
     const f = startFilm(0, { A: leaving(), ids: [name] }); film = f; go(name, c); opened(f); filmRun(1);
   }
@@ -1554,7 +1554,7 @@
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; drawBalls(cx, cy, R, list);
   }
-  /* The poem, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
+  /* The story, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
      how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines. */
   function drawLines(cx, cy, R, top, ink, soft) {
     x.fillStyle = soft; x.font = font('500', 13); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
@@ -1562,7 +1562,8 @@
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
       h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', 14); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * 19 * k()]); h += Math.max(0, foot.length - 1) * 19 * k() + 12 * k(); return mark; };
-    let mark, B = low; for (let p = SW && SW.px() || PM.px[0]; ; p -= .5) { mark = laid(p); if (h <= B - T) break; if (p <= PM.px[1]) { mark = laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; break; } }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
+    let mark, B = low; const from = SW && SW.px() || PM.px[0], fits = ok => { for (let p = from; p >= PM.px[1] - .01; p -= .5) { mark = laid(p); if (ok()) return true; } return false; };   // as big as leaves room for all of it; if not, as big as shows all its rows, with only the lines about it further down
+    if (!fits(() => h <= B - T) && !fits(() => rows[rows.length - 1][1] <= B - T - ST.scroll.fade * k())) { mark = laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
     const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
     x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
     if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }

@@ -12,8 +12,8 @@ window.CIRCLE_HIDDEN = api => {
   async function generate() {
     if (at.busy) return; at.busy = true; at.stop = false; at.bar = null; at.note = ''; api.redraw();
     try {
-      const ok = await H().search(at.text, (tries, secs) => { at.bar = { text: LANG(tries === 1 ? 'Tried {n} poem' : 'Tried {n} poems', { n: tries }), part: 1 - Math.exp(-tries / H().average) }; }, () => at.stop || api.screen() !== 'hidorder');
-      at.busy = false; at.note = ''; if (ok) { api.into('hidpoem', 'Stop'); return; }
+      const ok = await H().search(at.text, (tries, secs) => { at.bar = { text: LANG(tries === 1 ? 'Tried {n} story' : 'Tried {n} stories', { n: tries }), part: 1 - Math.exp(-tries / H().average) }; }, () => at.stop || api.screen() !== 'hidorder');
+      at.busy = false; at.note = ''; if (ok) { api.into('hidstory', 'Stop'); return; }
     } catch (e) { at.busy = false; at.note = why(e); }
     if (api.screen() === 'hidorder') api.redraw();
   }
@@ -32,19 +32,19 @@ window.CIRCLE_HIDDEN = api => {
     hidden: () => ({ zoom: 1.6, title: LANG('HIDDEN WALLET'), sub: H().about(), paint: (x, cx, cy, R) => { if (H().note()) say(x, tr(H().note()), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
       balls: [{ label: 'Your order', r: 60, c: 0, go: 'hidorder', pre: () => { at.note = ''; } }]
         .concat(H().on() ? [api.act('Remove the order', 'remove', at0.low, () => { H().drop(); at.text = H().tabbed(H().start()); api.said(LANG('Removed')); api.redraw(); })] : []) }),
-    hidorder: () => ({ zoom: 1.6, full: true, title: LANG('YOUR ORDER'), sub: at.busy ? LANG('Tries poems until one fits your order, about {n} on average', { n: H().average }) : LANG('Which word comes first, second and so on. A random order is much harder to guess than a pattern.'), paint: under, live: () => at.busy, leave: () => { at.stop = true; },
+    hidorder: () => ({ zoom: 1.6, full: true, title: LANG('YOUR ORDER'), sub: at.busy ? LANG('Tries stories until one fits your order, about {n} on average', { n: H().average }) : LANG('Which word comes first, second and so on. A random order is much harder to guess than a pattern.'), paint: under, live: () => at.busy, leave: () => { at.stop = true; },
       fields: [field(at.busy)],
       balls: at.busy ? [{ label: 'Stop', r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
         : [api.act('Another order', 'again', at0.pair[0], () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); }), api.act('Type my own', 'write', at0.pair[1], () => api.focus(true), { types: true }), { label: 'Generate a hidden wallet', r: 56, c: 0, from: 0, act: generate }] }),
-    // the steps after a poem was found, on their way to the open wallet, which is the end
-    hidpoem: () => ({ ...api.poem(), title: LANG('WRITE DOWN THE POEM'), foot: LANG('Your order fits this poem as it is, so don\u2019t change a word. Next comes the order, for a paper of its own.'), backAct: () => api.go('hidleave'), balls: [
+    // the steps after a story was found, on their way to the open wallet, which is the end
+    hidstory: () => ({ ...api.story(), title: LANG('WRITE DOWN THE STORY'), foot: LANG('Your order fits this story as it is, so don\u2019t change a word. Next comes the order, for a paper of its own.'), backAct: () => api.go('hidleave'), balls: [
       { label: 'Next, the order', r: PM.use_r, c: 0, from: .6, go: 'hidkeep' }, api.copyWords(api.txt)] }),
-    hidkeep: () => ({ zoom: 1.6, title: LANG('WRITE DOWN THE ORDER'), sub: LANG('On its own paper, kept apart from the poem. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.'), paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
+    hidkeep: () => ({ zoom: 1.6, title: LANG('WRITE DOWN THE ORDER'), sub: LANG('On its own paper, kept apart from the story. Without it, the actual wallet can\u2019t be found or opened, and this page doesn\u2019t keep it.'), paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
       { label: 'Open the wallet', r: 58, c: 0, go: 'wallet' }] }),
-    hidleave: () => ({ zoom: 1.35, title: LANG('LEAVE THIS WALLET?'), mood: 'care', sub: LANG('It is lost unless both the poem and the order are written down.'), balls: [
+    hidleave: () => ({ zoom: 1.35, title: LANG('LEAVE THIS WALLET?'), mood: 'care', sub: LANG('It is lost unless both the story and the order are written down.'), balls: [
       { label: 'Leave it', r: 64, c: 1, act: () => { api.clear(); api.home(); } }] }),
-    // one that somebody already has: the poem, then the order
-    hidtype: () => ({ zoom: 2, title: LANG('THE POEM'), sub: LANG('The poem of the hidden wallet, or its words, as written on the paper'), editor: true, text: at.phrase, balls: [
+    // one that somebody already has: the story, then the order
+    hidtype: () => ({ zoom: 2, title: LANG('THE STORY'), sub: LANG('The story or poem of the hidden wallet, or its words, as written on the paper'), editor: true, text: at.phrase, balls: [
       { label: 'Next, the order', r: 58, c: 0, act: () => { const v = api.typed().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', 'Next, the order'); } } }] }),
     hidopen: () => ({ zoom: 1.6, title: LANG('THE ORDER'), sub: LANG('The numbers from the other paper, 12 to 24 of them'), focus: true, paint: under, fields: [field(false)], balls: [
       { label: 'Open the wallet', r: 58, c: 0, act: openIt }] }),

@@ -22,7 +22,7 @@ int main(void) {
     was = lv_screen_active(); TAP(180, 324); run(1500); SAY("name: %s\n", lv_screen_active() != was ? "back" : "STAYED");
     make_words(12); run(1500); was = lv_screen_active(); drag(180, 200, 180, 100, 300); run(900); ST("list by finger"); SAY("%s\n", lv_screen_active() != was ? "LEFT" : "here");
 
-    poem_start(12); run(2500); grab("k"); ST("poem");
+    story_start(12); run(2500); grab("k"); ST("story");
     tw_count = 12; tw_n = 0; tw_pre[0] = 0; screen_type(); run(2500); ST("type"); TAP(180, 348); run(900); ST("type down"); ft_x = 180; ft_y = 335; ft_down = 1; run(20); for (int i = 0; i < 12; i++) { ft_y -= 3; run(14); } run(200); grab("l"); ft_down = 0; run(900);
     tw_open_list(NULL); run(2500); ST("list"); grab("m"); TAP(262, 325); run(80); grab("n"); run(900); ST("next letter"); SAY("letter %s\n", tw_lpre); TAP(98, 325); run(900); SAY("letter %s\n", tw_lpre); drag(230, 322, 140, 322, 90); run(1500); SAY("flick %s\n", tw_lpre); TAP(180, 348); run(900); ST("word down"); grab("o");
     screen_free_text(NULL); run(2500); ft_x = 180; ft_y = 335; ft_down = 1; run(20); for (int i = 0; i < 12; i++) { ft_y -= 3; run(14); } run(200); grab("p"); ft_down = 0; run(900); ST("free text");
