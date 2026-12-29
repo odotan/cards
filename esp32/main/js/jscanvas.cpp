@@ -5,12 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#ifdef ESP_PLATFORM
 #include "esp_heap_caps.h"
+#ifdef ESP_PLATFORM
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
 #else
 extern int js_fail_at;
-#define BIG(n) (js_fail_at && !--js_fail_at ? NULL : malloc(n))
+#define BIG(n) (js_fail_at && !--js_fail_at ? NULL : heap_caps_malloc(n, MALLOC_CAP_SPIRAM))
 #endif
 #define PI_ 3.14159265f
 enum { SET_FILL = 240, SET_LINE, SET_ALPHA, SET_WIDTH, SET_CAP, SET_FONT, SET_ALIGN, SET_MIDDLE };   /* what is set, beside the methods (js_methods.h, fewer than these) */

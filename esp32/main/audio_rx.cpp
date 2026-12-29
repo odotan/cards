@@ -21,7 +21,9 @@
 #include "driver/i2s_pdm.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
+#include <new>
 #include "ggwave/ggwave.h"
+#include "puck.h"
 #include "board.h"
 #include "audio_rx.h"
 #include "boardver.h"
@@ -230,8 +232,8 @@ static char *partial(const sound_joiner *j) {
     return out;
 }
 
-#define LISTEN_ROOM 2600000                                /* what ggwave takes, and a little more */
-extern "C" void ui_spare(void);
+/* ggwave, in memory that is nobody else's (components/ggwave/puck.cpp): there is always room to listen, whatever else goes on */
+alignas(GGWave) static uint8_t gg_at[sizeof(GGWave)];
 static void listen(void *) {
     ggwave_setLogFile(NULL);                               /* no ggwave log lines on the console */
     GGWave::Parameters p = GGWave::getDefaultParameters();
@@ -242,10 +244,10 @@ static void listen(void *) {
     p.sampleFormatOut = GGWAVE_SAMPLE_FORMAT_I16;
     p.operatingMode = GGWAVE_OPERATING_MODE_RX;
     GGWave::Protocols::rx().disableAll();
-    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);   /* what the app plays; nothing slower than this, or components/ggwave/puck.cpp needs more room */
+    GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FAST, true);   /* what the app plays; nothing slower than this, or puck.h needs more room */
     GGWave::Protocols::rx().toggle(GGWAVE_PROTOCOL_AUDIBLE_FASTEST, true);
     i2s_chan_handle_t mine = rx;                            /* the microphone this listening opened */
-    GGWave *gg = new GGWave(p);
+    GGWave *gg = new (gg_at) GGWave(p);
     ESP_LOGI(TAG, "listening (%s microphone), ggwave uses %d bytes", pdm_mode ? "PDM" : "I2S", gg->heapSize());
 
     static EXT_RAM_BSS_ATTR sound_joiner joiner;
@@ -266,7 +268,7 @@ static void listen(void *) {
             }
         }
         { static int half, before; const int top = loudest(raw, k); if ((half ^= 1)) before = top; else { live_v[live_steps % LIVE_N] = (uint16_t)(top > before ? top : before); live_steps = live_steps + 1; } }
-        gg->decode(pcm, (uint32_t)(k * sizeof(int16_t)));
+        sound_hear(*gg, pcm, k);
         int len = gg->rxTakeData(got);
         if (len > 0) {
             int id = len > 1 ? got.data()[1] : -1;             /* the message id: the phone repeats a message with the same id */
@@ -290,7 +292,7 @@ static void listen(void *) {
             else send(SOUND_BAD, 0, 0, NULL);
         } else if (len == -1) send(SOUND_BAD, 0, 0, NULL);  /* heard a chirp but couldn't decode it */
     }
-    delete gg;
+    gg->~GGWave();
     if (rx == mine) mic_close();                             /* a newer listening may have opened its own already */
     bool caps = task_caps;
     task = NULL;
@@ -311,8 +313,6 @@ extern "C" bool sound_start(void *queue) {
     bool open = mic_open_as(setting_mic() == 2);
     if (!open) { vTaskDelay(pdMS_TO_TICKS(60)); open = mic_open_as(setting_mic() == 2); }   /* once more, after a moment */
     if (!open) { ESP_LOGE(TAG, "microphone did not start"); start_fail = 1; return false; }
-    if (heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < LISTEN_ROOM) ui_spare();   /* ggwave never asks whether it got its memory */
-    if (heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < LISTEN_ROOM) { ESP_LOGE(TAG, "no room to listen"); mic_close(); start_fail = 2; return false; }
     running = true;
     live_reset();
     task_caps = false;

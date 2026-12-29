@@ -1,5 +1,21 @@
 [
  {
+   "version": "1.1.525",
+   "board": "small",
+   "file": "jonemo-small-v1.1.525.bin",
+   "sha256": "b9cb28cdbf37a3e180b921de0aaab64635e3c59d0cd71d6ad3da8661d7974630",
+   "date": "2026-12-29",
+   "what": "Listening for a payment has memory of its own, so it always starts"
+ },
+ {
+   "version": "1.1.525",
+   "board": "big",
+   "file": "jonemo-big-v1.1.525.bin",
+   "sha256": "ace598a7513a5c2df0d684b6a5e48aad808d381c2407a4f9fa426294ec5b66aa",
+   "date": "2026-12-29",
+   "what": "Listening for a payment has memory of its own, so it always starts"
+ },
+ {
    "version": "1.1.524",
    "board": "small",
    "file": "jonemo-small-v1.1.524.bin",

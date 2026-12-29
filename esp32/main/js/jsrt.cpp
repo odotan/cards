@@ -4,13 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef ESP_PLATFORM
 #include "esp_heap_caps.h"
+#ifdef ESP_PLATFORM
 #include "esp_random.h"
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
 #define dice32() esp_random()
 #else
-int js_fail_at; static void *host_big(size_t n) { return js_fail_at && !--js_fail_at ? NULL : malloc(n); }   /* for the tests: from here on, this many times it goes well, and then once not */
+int js_fail_at; static void *host_big(size_t n) { return js_fail_at && !--js_fail_at ? NULL : heap_caps_malloc(n, MALLOC_CAP_SPIRAM); }   /* for the tests: from here on, this many times it goes well, and then once not */
 #define BIG(n) host_big(n)
 static uint32_t dice32(void) { static uint32_t s = 7; s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
 #endif

@@ -8,19 +8,16 @@ extern "C" {
 #include "lvgl.h"
 #include "film.h"
 }
-#ifdef ESP_PLATFORM
 #include "esp_heap_caps.h"
+#ifdef ESP_PLATFORM
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "nvs.h"
-#define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
-#else
-#include "esp_heap_caps.h"
-#define BIG(n) malloc(n)
 #endif
+#define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
 extern "C" void ui_spare(void);
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
 extern const JsPart js_avatar; static const JsPart *const PARTS[] = { &js_avatar };
@@ -96,9 +93,7 @@ static const char *file_, *name_; static uint32_t since_; static void drawn(void
 static void memory_free(void) { js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
 bool jspage_open(const char *file, const char *name, int s) {
     if (on) jspage_close(); side = s;
-#ifdef ESP_PLATFORM
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
-#endif
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; store_read(name);
 #ifdef ESP_PLATFORM
     if (!idle) { idle = xSemaphoreCreateBinary(); work = xSemaphoreCreateBinary(); } xSemaphoreTake(idle, 0); xSemaphoreTake(work, 0); xSemaphoreGive(idle); quit = false; job = NULL; file_ = file; name_ = name; on_script = on_draw = true; const uint32_t where = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;

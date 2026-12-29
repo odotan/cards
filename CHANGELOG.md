@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.525 (2026-12-29)
+
+The big Jonemo can listen again when a payment is to be signed.
+
+- **What was wrong**: listening asked for 2.6 MB of memory in one piece, each time it started. The pages that come from the top since 1.1.523 keep more pictures, and looking up amounts on the Wi-Fi since 1.1.524 leaves the free memory in smaller pieces, so there was sometimes no such piece left: "Not enough memory".
+- **Listening has memory of its own now**, from the start of the program to the end, so nothing else can take it. It is 0.96 MB: ggwave kept room for messages three times as long as any it can hear (components/ggwave/puck.cpp). ggwave itself is unchanged.
+- A sound whose end goes by unheard is given up after 9 seconds in place of 26, and the next one is heard again.
+- **Signing comes first**: whatever is on the Wi-Fi by itself lets go of it when listening starts, and nothing goes there until the first screen is back.
+- The pages kept for a quick way back give their memory to the avatar maker when it needs it.
+- Every build is now checked on a copy of the board's memory: hundreds of steps through all screens, with listening again and again, and messages of every length played and heard.
+
 ## v1.1.524 (2026-12-29)
 
 The addresses page says what is on an address in one row with the coin's logo, and the devices know it too.

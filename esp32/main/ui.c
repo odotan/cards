@@ -348,7 +348,8 @@ static const lv_image_dsc_t *ball_pic(int w, lv_color_t c) {
     lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = as; pics[old].used = ++pics_at;
     return &pics[old].img;
 }
-void ui_spare(void) { for (int i = 0; i < PICS; i++) { free((void *)pics[i].img.data); pics[i].img.data = NULL; pics[i].used = 0; } }   /* the ready pictures give their memory back; they are made again when needed */
+static void film_spare(void);
+void ui_spare(void) { for (int i = 0; i < PICS; i++) { free((void *)pics[i].img.data); pics[i].img.data = NULL; pics[i].used = 0; } film_spare(); }   /* the ready pictures give their memory back; they are made again when needed */
 static int ball_full(lv_obj_t *o);                          /* how wide it is when it's done growing */
 static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, lv_color_t c, lv_opa_t opa) {   /* the picture of a ball that is full across, to fill a */
     const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c) : NULL; if (!p) return;
@@ -1365,6 +1366,10 @@ static void mic_failed(void) {
     if (sound_start_fail() == 2) screen_note(MOOD_CARE, "Not enough memory", "Jonemo could not start listening. Restart it and try again.", cancel_listen);
     else screen_note(MOOD_CARE, "No microphone", "The microphone did not start. Hold BOOT for 3 seconds to set it up again.", cancel_listen);
 }
+static void listen_on(void) {                              /* listening comes first: whatever is on the Wi-Fi by itself lets go of it, and nothing goes there until Home is back (upd_alone) */
+    if (newer_online()) newer_stop(); if (sound_start(sound_q)) return;
+    for (int i = 0; i < 300 && newer_online(); i++) vTaskDelay(pdMS_TO_TICKS(10)); if (!sound_start(sound_q)) mic_failed();
+}
 static void screen_listen(bool seed_mode) {
     listen_mode = seed_mode ? LISTEN_SEED : LISTEN_PAYMENT;
     sound_partial(false);
@@ -1379,7 +1384,7 @@ static void screen_listen(bool seed_mode) {
     listen_wave(s);
     arc_make(s, cancel_listen, true);
     guide_here(seed_mode ? GD_S_SCREEN_LISTEN_A_SEED : GD_S_SCREEN_LISTEN_A_PAYMENT); show(s); code_page_end();
-    if (!sound_start(sound_q)) mic_failed();
+    listen_on();
 }
 
 
@@ -1413,7 +1418,7 @@ static void screen_sound_test(lv_event_t *e) {
     arc_make(s, cancel_listen, true);          /* it keeps listening until this */
     guide_here(GD_S_SCREEN_SOUND_TEST); show(s); code_page_end();
     sound_partial(true);
-    if (!sound_start(sound_q)) mic_failed();
+    listen_on();
 }
 
 
@@ -2594,6 +2599,7 @@ static void shot_rows(int k, int to) {                       /* that page's pict
     if (first && low && k < 2) rows_of(s, t->px + ARC_ROWS * FILM_W, FILM_W - ARC_ROWS, ARC_ROWS);
     hid[n++] = low; hides(hid, n, true); rows_of(s, t->px, to, t->row - to); t->row = to; hides(hid, n, false);
 }
+static void film_spare(void) { for (int i = 0; i < UNDERS && !(fm.on && (fm.up || fm.pulled)); i++) { heap_caps_free(fm.under[i].px); fm.under[i].px = NULL; } }   /* the pages under it, kept for a finger that pushes a page off them: without one its ground shows until it is made anew */
 static uint16_t *under_find(lv_event_cb_t cb, lv_color_t bg) { for (int i = 0; i < UNDERS; i++) if (fm.under[i].px && fm.under[i].cb == cb && lv_color_eq(fm.under[i].bg, bg)) return fm.under[i].px; return NULL; }
 static void under_keep(void) {                              /* the page that has just been covered, for the way back to it. The buffers change places */
     const scene_t *q = &fm.q[1]; if (!fm.q[0].map || !q->arc || q->own || !fm.shot[0].px) return;
