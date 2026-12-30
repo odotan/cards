@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 98fc604d9d6b6ab9776b3cb972a72d5f33cb8ec382ee02ee615f0cb7418aca91 */
+/* SHA-256 of shared/words.js: 86ece44891f8b716d3c01ae11b6e5f82bb296d4cc599fdc76555b68869751817 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -19,7 +19,7 @@
 #define W_COMMON_KEEP_HOLDING "Keep holding"
 #define W_COMMON_LET_GO_NOW "Let go now"
 #define W_COMMON_OTHER_COINS "Other coins"
-#define W_COMMON_ADDRESSES "Addresses"
+#define W_COMMON_ADDRESSES "Coins"
 #define W_COMMON_DROP_TO_REMOVE "Drop to remove"
 #define W_COMMON_TAP_COIN_ADD "Tap a coin to add it"
 #define W_COMMON_DROP_TO_ADD "Drop to add"
@@ -60,7 +60,11 @@
 #define W_SPEECH_TIME_PARTS "Parts %d, %d, %d\n%d ms for 80 ms"
 #define W_SPEECH_TIME_HELPED "Core %d, fast %d, left %d"
 #define W_SPEECH_TIME_NEAR "Quick %d.%d MB, read %d"
-#define W_SPEECH_TIME_NONE "Speak first, then look here."
+#define W_SPEECH_TIME_NONE "Nothing measured yet. Speak in the Speech test first, then look here."
+#define W_SPEECH_CHECK_GOES "Measuring how fast speech is read"
+#define W_SPEECH_CHECK_ONE "One core %d, %d"
+#define W_SPEECH_CHECK_BOTH "Both %d, %d"
+#define W_SPEECH_CHECK_DRAWS "Drawing %d, %d"
 #define W_SPEECH_VERSION_WAITS "A new version of Jonemo waits to be installed. Take that first."
 #define W_PAGES_NEW_COLORS "New colors"
 #define W_PAGES_ROTATION "Rotation"
@@ -625,6 +629,12 @@
 #define W_UPDATE_UPDATED_TO "Updated to %s"
 #define W_UPDATE_UPDATED_FROM "from %s"
 #define W_UPDATE_WHATS_NEW "What's new"
+#define W_UPDATE_WHY_NO_LOOK "Check for updates is off, so none comes by itself"
+#define W_UPDATE_WHY_NO_WIFI "No Wi-Fi yet, so none comes by itself"
+#define W_UPDATE_WHY_SKIPPED "You skipped the newest one"
+#define W_UPDATE_WHY_PUT_OFF "Put off until %s"
+#define W_UPDATE_WHY_NO_COPY "A wallet has no copy yet, so it asks first"
+#define W_UPDATE_WHY_ASKS "Auto update is off, so it asks first"
 #define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER "Jonemo could not change over."
 #define W_UPDATE_ALL_UP_DATE "All up to date"
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME "The new version did not come."

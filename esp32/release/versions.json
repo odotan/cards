@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.558",
+   "board": "big",
+   "file": "jonemo-big-v1.1.558.bin",
+   "sha256": "3babfe22405e1f30a2c2a9794ab8d43b646a1676a389b20e9938f2e52d9a1687",
+   "date": "2026-12-30",
+   "what": "Circles rest on the line at the bottom, a clock with a time zone, a speed check for speech"
+ },
+ {
    "version": "1.1.557",
    "board": "big",
    "file": "jonemo-big-v1.1.557.bin",
    "sha256": "82c7d432e234f835f594819343476ee5913af6ba9ae6ae06aa79283f08b7f85b",
    "date": "2026-12-30",
+   "signed": "2026-12-30T09:19:55Z",
    "what": "Spoken words come sooner, Advanced says how long the reading takes, there is always memory for looking at a PIN, and About gives the time of signing in UTC."
  },
  {

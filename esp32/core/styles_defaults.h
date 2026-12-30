@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 76004ee60ecf2f46a6088433fb5b006b368cb59622328225e3630e9d20966eb8 */
+/* SHA-256 of shared/styles.js: c6d4ba80f5a764154f23044b37a3501091f82782b67a5fc023dbc3692c1e6ed7 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -786,15 +786,25 @@
 #define STY_BRIGHT_WHEEL_X 0.1000f
 #define STY_BRIGHT_WORDS_X -0.2000f
 #define STY_BRIGHT_UNIT_X 0.2600f
-#define STY_BRIGHT_SAYS_Y 0.4400f
-#define STY_BRIGHT_BULB_R 0.2400f
+#define STY_BRIGHT_SAYS_Y 0.3700f
+#define STY_BRIGHT_BULB_R 0.2200f
 #define STY_BRIGHT_SIGN 1.5000f
+#define STY_CLOCK_TIME_Y -0.3780f
+#define STY_CLOCK_DATE_Y -0.1780f
+#define STY_CLOCK_ZONE_Y 0.0500f
+#define STY_CLOCK_WORDS_X -0.0780f
+#define STY_CLOCK_WHEEL_X 0.2890f
+#define STY_CLOCK_SUMMER_Y 0.2900f
+#define STY_CLOCK_WHEEL_PX 32
+#define STY_CLOCK_TIME_FONT (&lv_font_montserrat_48)
+#define STY_CLOCK_DATE_FONT (&lv_font_montserrat_18)
 /* the first steps after the first setup */
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
 #define STY_SWIPES_ARROW_Y0 -0.7670f
 #define STY_SWIPES_ARROW_Y1 -0.6500f
 #define STY_SWIPES_NEXT_R 0.2800f
+#define STY_SWIPES_QUIET 0.3000f
 #define STY_SWIPES_FONT (&lv_font_montserrat_22)
 #define STY_SWIPES_LOW_FONT (&lv_font_montserrat_18)
 /* Spin a seed: degrees, seconds */
@@ -847,11 +857,11 @@
 #define STY_ERASE_ROWS_STEP 0.2670f
 #define STY_ERASE_ROWS_SWITCH 1.0700f
 #define STY_ERASE_ROWS_OFF 0.4000f
-#define STY_ERASE_BUTTON_Y 0.7120f
+#define STY_ERASE_BUTTON_Y 0.6350f
 #define STY_ERASE_BUTTON_R 0.2670f
 #define STY_ERASE_BUTTON_OFF 0.5000f
-#define STY_ERASE_HOLD_Y 0.6620f
-#define STY_ERASE_HOLD_R 0.2560f
+#define STY_ERASE_HOLD_Y 0.6000f
+#define STY_ERASE_HOLD_R 0.2200f
 #define STY_ERASE_RING_OUT 0.0610f
 #define STY_ERASE_RING_W 0.0390f
 #define STY_ERASE_RING_TRACK 0.2200f
@@ -898,6 +908,8 @@
 #define STY_BAR_SHOW_S 3.0000f
 #define STY_BAR_FADE_S 0.4000f
 #define STY_BAR_BACK_S 0.1200f
+#define STY_BAR_SINKS 0.1000f
+#define STY_BAR_RISE_MS 380.0000f
 /* the top of the first screen: the bar that rests, the sheet that shows itself once, and the arrow, main/ui.c */
 #define STY_TOP_HANG_EDGE 106.0000f
 #define STY_TOP_HANG_IN_S 0.4500f
@@ -920,6 +932,7 @@
 #define STY_TOP_ARROW_HEAD2 7.0000f
 #define STY_TOP_ARROW_LINE 6.0000f
 #define STY_TOP_ARROW_S 1.3000f
+#define STY_BAR_OWN { 0.0500f, 0.0500f }
 #define STY_BAR_RESTS 1   /* the one at the bottom fades too */
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */

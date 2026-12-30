@@ -22,10 +22,14 @@
 #include "crash.h"
 #include "ui.h"
 #include "boardver.h"
+#include "hear.h"
+#include "version.h"
+#include "release.h"
 #include "puck_wallet.h"
 #include "boards.h"
 #include <string.h>
 #include "version.h"
+#include "release.h"
 #include "clock.h"
 #include "esp_ota_ops.h"
 #if CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY
@@ -64,6 +68,7 @@ void app_main(void) {
     settings_load();                                      /* which screen settings and microphone, if chosen */
     clock_start();                                        /* from the time saved last or the hour of this build */
     crash_start();                                        /* why the last run ended, and from here on a watch on this one */
+    if (hear_fell() && crash_fresh()) setting_save_int("hear_one", (int)release_number(PUCK_VERSION));   /* it stopped while both cores were reading what was spoken: in this version only one does from now on */
     lv_init();
     lv_tick_set_cb(ms);
     display_start(setting_screen() ? setting_screen() : 1);

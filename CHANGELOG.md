@@ -2,6 +2,37 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.558 (2026-12-30)
+
+The line at the bottom is something the circles lie on, the clock has a time zone and a switch for summer time, the first steps say how to go on, updates that broke off come again soon, and a speed check shows how quick speech is read.
+
+**Circles and the line at the bottom**, in the web app and on the puck
+
+- **The line is a thing the circles can't go through.** They bump against it, come to rest on it and roll off its ends. When it fades, those that lay on it fall to the foot of the glass; when it comes back, it lifts them gently (js/circle-map.js floor, main/circles.c circles_floor). On the first screen, which has no line, they fall all the way.
+- **A touch that begins on a circle belongs to that circle.** Only a swipe from the line, or from the free edge below the circles, goes back. The line's own place always does, also while a circle lies there; a tap there is the circle's.
+
+**Clock**, on the puck
+
+- Time zone as GMT plus or minus, and **Summer time** as a switch. One zone for the whole puck: About gives the time a version was signed in it, and names it.
+- By hand, for a puck without Wi-Fi, on a page of its own.
+
+**First steps and texts**
+
+- "Circles open a new screen" in place of the text that said circles are actions.
+- Over Settings the first steps now say what this is and how to go on, with an arrow at the line.
+- Reset says in its titles what is erased, and in its texts what will be.
+- The page Addresses is called **Coins**, in every language.
+
+**Updates**
+
+- Six hours of quiet come only after somebody put a new version off. One that broke off is tried again soon, and a version newer than the one put off is offered at once. Software update says in one line why none comes by itself.
+
+**Speech**, on the puck
+
+- **Speed check** in Settings > Extras > Advanced reads the same made-up sound every time, with one core, with both, and with both while the page draws, and says how long each took.
+- The times on Speech speed stay over a restart, and over one where it broke off.
+- 1.1.557 could stop in the middle of the reading and start again. The reason isn't known yet. About now also says what the chip itself gave as the reason, and if it happens while both cores read, only one reads from then on in that version.
+
 ## v1.1.557 (2026-12-30)
 
 Spoken words come sooner again, a page says how long the reading takes, there is always memory for looking at a PIN, and About says in UTC when a version was signed.

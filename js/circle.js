@@ -272,9 +272,15 @@
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of the home bar shows, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1, soft: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of the home bar shows, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
-  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / RB.back_ms : -raw * 1000 / RB.fade_ms))); }
+  /* While the home bar rests it is no floor: the circles that lay on it fall to the foot of the glass, and it lifts them again as it comes back. shared/styles.js home_bar sinks, rise_ms */
+  function barFloor(raw) {
+    const to = hb.much > 0 ? 1 : 0, was = hb.up; if (film || arr) { hb.up = hb.soft = 1; return; } hb.soft += Math.max(-1, Math.min(1, to - hb.soft)) * Math.min(1, raw * 9); if (was === to || !floored()) return;
+    hb.up = to ? Math.min(1, was + raw * 1000 / HB.rise_ms) : 0; for (const b of balls) if (loose(b)) b.sleep = false; settled = 0;
+  }
+  const onStripe = (a, c) => { const x = (a - W / 2) / (D / 2), y = (c - H / 2) / (D / 2), d = Math.hypot(x, y); return y > 0 && d < 1 && d >= HB.r - HB.own[0] && Math.abs(Math.atan2(x, y)) <= HB.half + HB.own[1]; };   // its own place, whatever lies there
+  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / RB.back_ms : -raw * 1000 / RB.fade_ms))); barFloor(raw); }
   const pulledOnce = () => { try { return !!localStorage.getItem('phraseToSeed.pulled'); } catch (e) { return false; } };
   function topBar(cx, cy, R) {
     if (first || opening || top1.due) return; x.save(); toRim(cx, cy, R);
@@ -531,7 +537,7 @@
     if (cur.checks) return { y: { at: roll.y / R, lo: 0, hi: rollMax() / R, page: .4, to: (a, done) => { roll.held = !done; roll.v = 0; roll.y = a * R; } } }; return null;
   }
   const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
-  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixY = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big);   // what has a place of its own over the arc makes room for it
+  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, hb.soft))); };   // what has a place of its own over the arc makes room for it
   const arcRestAt = () => cur.bare ? ARC.gone : AW.rest(ofArc(), !!cur.turns);   // bare: a page with no arc, which needs the whole glass; the arc goes out past the edge
   const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
@@ -957,6 +963,7 @@
     if (rest) { E0 = NaN; layT = layN = 0; for (const b of M) { b.vx = b.vy = 0; b.sleep = true; } }
   }
   function one(h, cx, cy, R, M, tun, g, e, ever, slow, roll, slide) {
+    const onBar = floored(), barGap = cur.map ? lay.gap : MAP.LOOK.gap;
     for (const b of M) {
       if (still(b)) { b.touch = false; continue; }
       let gx = 0, gy = g; const ux = b.x - cx, uy = b.y - cy, lim = Math.max(1, R - b.r - (cur.map ? 1.5 * lay.gap * R : 5 * k())), side = cur.map ? Infinity : W / 2 - b.r - 6;   // side: where the screen's own edge cuts the circle
@@ -979,6 +986,7 @@
       };
       const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
       if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
+      if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, hb.up); if (q) hit(-q.ux, -q.uy, () => { b.x += q.ux * q.deep * R; b.y += q.uy * q.deep * R; }); }   // the home bar is a floor
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
     }
@@ -1244,7 +1252,7 @@
   const sheetFilm = (b, c) => { const f = startFilm(0, { A: null, B: peek(stack.concat(b.go), tints.concat([c === undefined ? null : c]), false), ids: [b.go], door: b, stiff: true }); looks = { id: b.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; return f; };
   function pullFrom(b, x0, y0, a, c) {   // true once the finger has one
     const dx = a - x0, dy = c - y0, L = Math.hypot(dx, dy), R = D / 2, arc = b && b.back, low = lowAt(y0, cur.lines || cur.grab); if (film || L < (arc || low ? Math.min(FG.start * R, FG.arc_px / uz) : FG.start * R) || !arc && big() || zt < 1 || D !== Dto) return false;   // a view that is zoomed or moved: only from the arc, any other finger moves it
-    let got = null; if (-dy / L > (arc ? .1 : low ? FG.slant : .88)) got = balls.find(q => isBack(q) && q.rise > .5); else if (dy / L > SHEET.slant && (!b || b.above)) got = overPage() ? topAt(y0) ? { go: 'settings', into: lookIn('home', 'settings') } : null : y0 < H / 2 + SHEET.from * R ? balls.find(q => q.back && q.go) : null;
+    let got = null; if (-dy / L > (arc ? .1 : low ? FG.slant : cur.map && balls.some(q => loose(q)) ? 1 : .88)) got = balls.find(q => isBack(q) && q.rise > .5); else if (dy / L > SHEET.slant && (!b || b.above)) got = overPage() ? topAt(y0) ? { go: 'settings', into: lookIn('home', 'settings') } : null : y0 < H / 2 + SHEET.from * R ? balls.find(q => q.back && q.go) : null;
     if (!got) return false; if (calm) { drag = down = blank = null; if (got.label || got.back) press(got); else go(got.go, got.into); return true; } if (arr) arriveEnd(); const back = isBack(got); let f;
     if (back) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }); }
     else f = sheetFilm(got, opens(got));
@@ -1679,10 +1687,10 @@
     if (pull) { pullEnd(0, 0, true); return; }
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back && !on.acts ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), b = balls.find(q => (q.acts ? Math.abs(q.x - a) < SN.tap[0] * D / 2 && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)); if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true) && !(overPage() && topAt(c))) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), hit = balls.find(q => (q.acts ? Math.abs(q.x - a) < SN.tap[0] * D / 2 && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)), under = hit && !hit.back && !hit.acts && !hit.dial && floored() && onStripe(a, c) ? hit : null, b = under ? balls.find(q => q.back) : hit; if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true) && !(overPage() && topAt(c))) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b && cur.grab && !cur.lines && zt >= 1) { custom = fromLow(a, c); cv.setPointerCapture(e.pointerId); return; }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
-    cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]] }; if (b.back && AW.shows(ofArc()) && AW.touch((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), n)) drag.wheel = true; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
+    cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]], under }; if (b.back && AW.shows(ofArc()) && AW.touch((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), n)) drag.wheel = true; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;
   }
   function pmove(e) {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1694,14 +1702,15 @@
     }
     if (custom) { const [a, c] = pt(e); custom.move(a, c); return; }
     if (pull) { pullMove(...pt(e)); return; } if (film) return;
-    if (drag && (drag.b.back || drag.b.rim)) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); return; }
+    if (drag && drag.b.rim && !drag.b.above) return;   // a touch that begins on a circle is the circle's, wherever it goes
+    if (drag && (drag.b.back || drag.b.above)) { const [a, c] = pt(e); if (drag.wheel && AW.move((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), when(e)) !== 'up') return; if (!drag.no) pullFrom(drag.b, drag.sx, drag.sy, a, c); return; }
     if (blank && !blank.pan && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const q = cv.getBoundingClientRect(), [a, c] = toWorld(blank.x - q.left, blank.y - q.top); if (pullFrom(null, a, c, ...pt(e))) return; if (!big()) return; }   // all of it is in sight: there is nowhere to move it to
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > (big() ? 10 : 1.5 * FG.start * D / 2)) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (drag && drag.b.acts) { const [a, c] = pt(e); if (!drag.no) pullFrom(null, drag.sx, drag.sy, a, c); return; }   // a sign stays where it is; a swipe that starts on it is Back all the same
-    if (drag && (cur.map || lowAt(drag.sy, true)) && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
-      const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; if (!(drag.b.coin && cur.hole) && pullFrom(null, drag.sx, drag.sy, a, c)) return; drag.free = moved = true;
+    if (drag && (cur.map || lowAt(drag.sy, true)) && !drag.free) {   // it moves the circle once it has gone a little way
+      const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; drag.free = moved = true;
     }
-    if (drag && cur.all_over && drag.b.fix) { const [a, c] = pt(e); if (Math.hypot(a - drag.sx, c - drag.sy) < 9) return; if (lowAt(drag.sy, true) && pullFrom(null, drag.sx, drag.sy, a, c)) return; const g = cur.grab(drag.sx, drag.sy); if (g) { drag = down = null; moved = true; custom = g; g.move(a, c); return; } }   // a swipe that starts on a small circle there is the page's too
+    if (drag && cur.all_over && drag.b.fix) { const [a, c] = pt(e); if (Math.hypot(a - drag.sx, c - drag.sy) < 9) return; const g = cur.grab(drag.sx, drag.sy); if (g) { drag = down = null; moved = true; custom = g; g.move(a, c); return; } }   // a swipe that starts on a small circle there is the page's too
     if (!drag) return; if (!cur.map) moved = true; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
@@ -1760,7 +1769,7 @@
       const n = when(e), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.03, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
     }
     if (b.big && mycSwipe(a - drag.sx, c - drag.sy)) { drag = null; down = null; b.vx = b.vy = 0; return; }   // on the big color of My colors
-    drag = null; down = null; if (b.pick) b.at = a; if (quick) { b.vx = b.vy = 0; if (isBack(b)) return; lastTap = 0; press(b); }   // a tap on the home bar does nothing
+    const under = drag.under; drag = null; down = null; if (b.pick) b.at = a; if (quick) { b.vx = b.vy = 0; if (isBack(b)) { if (under) { lastTap = 0; press(under); } return; } lastTap = 0; press(b); }   // a tap on the home bar does nothing, but for the circle that lies there
   }
 
   /* ---------- in and out ---------- */

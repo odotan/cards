@@ -126,8 +126,8 @@ window.SHARED_MENU = {
   "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "swipes": {
-  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Each goes on by what it teaches: a tap on the circle, the swipe up, and Settings pulled down and put away again. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
-  "circles": "Circles are actions", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor Settings", "try": "Try it"
+  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Each goes on by what it teaches: a tap on the circle, the swipe up, and Settings pulled down. Over Settings the lesson stays, here and on: its circles are quiet until the swipe up, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
+  "circles": "Circles open\na new screen", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go on"
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. The others are under the bulb (main/bulb.c), which comes as he falls asleep and again as the light goes down. Unlit it says what comes next, counted down each second: dims, then off, each with one of its own for the last second; dimmed: nothing comes after that. keeps: the bulb is lit, or neither ever happens. The web app has only wake and wake_again: the phone has its own light",
@@ -255,7 +255,7 @@ window.SHARED_MENU = {
    "have": "I have a wallet",
    "settings": "Settings",
    "wallet": "Your wallet",
-   "addresses": "Addresses",
+   "addresses": "Coins",
    "keyask": "Private key",
    "send": "Send",
    "hidden": "Hidden wallet",
@@ -398,7 +398,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "addresses",
-     "label": "Addresses",
+     "label": "Coins",
      "look": [
       "Citrus",
       false
@@ -428,7 +428,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "addresses",
-     "label": "Addresses",
+     "label": "Coins",
      "look": [
       "Citrus",
       false
@@ -711,7 +711,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "addresses",
-     "label": "Addresses",
+     "label": "Coins",
      "look": [
       "Citrus",
       false
@@ -838,13 +838,13 @@ window.SHARED_MENU = {
    "title": "Reset",
    "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
-    { "id": "memory", "label": "Erase device memory", "ask": "Erase device memory?", "says": "This deletes your seed and all your settings. Without your phrase written down, your coins are lost.", "more": "This deletes every seed and all your settings. Without your phrases written down, your coins are lost.", "bare": "All your settings go back to how they came. There is no seed on it.", "on": ["puck"] },
-    { "id": "card", "label": "Erase SD card", "none": "No SD card in", "ask": "Erase SD card?", "says": "Everything on it is deleted: your recordings{rec}, and the backup with your seed, if there is one.", "on": ["puck"] },
-    { "id": "app", "label": "Erase the puck", "ask": "Erase the puck?", "says": "Removes everything this page keeps on this phone: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
+    { "id": "memory", "label": "The puck's memory", "ask": "Erase the puck's memory", "says": "All your settings will reset, and the phrase will be erased from the puck's memory. The SD card isn't touched.", "more": "All your settings will reset, and every phrase will be erased from the puck's memory. The SD card isn't touched.", "bare": "All your settings will reset. There is no phrase in the puck's memory. The SD card isn't touched.", "on": ["puck"] },
+    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card", "says": "Everything on the SD card will be deleted: your recordings{rec}, and the backup with your seed, if there is one. The puck's memory isn't touched.", "on": ["puck"] },
+    { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory", "says": "Everything this page keeps on this phone will be deleted: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase both?", "says": "Your seed, settings and all of the SD card are deleted. Without your phrase written down, your coins are lost.", "more": "Every seed, your settings and all of the SD card are deleted. Without your phrases written down, your coins are lost.", "bare": "Your settings go back to how they came, and all of the SD card is deleted. No seed is on the puck, but one may be on the card." },
-   "seed": { "ask": "Delete {name}?", "says": "Its seed is deleted from the puck. Without your phrase written down, its coins are lost." },
-   "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card goes too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
+   "both": { "ask": "Erase the puck's memory and the SD card", "says": "Your seed, your settings, and everything on the SD card will be deleted. Without your phrase written down, your coins will be lost.", "more": "Every seed, your settings, and everything on the SD card will be deleted. Without your phrases written down, your coins will be lost.", "bare": "Your settings and everything on the SD card will be deleted. No seed is on the puck, but one may be on the card." },
+   "seed": { "ask": "Delete {name}", "says": "Its seed will be deleted from the puck's memory. Without your phrase written down, its coins will be lost." },
+   "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The puck's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
    "title": "Face",
@@ -861,10 +861,11 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, a page like Brightness: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
+   "about": "The puck's time of day. The time and the date, the time zone, a carousel, and summer time, a switch: an hour more. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back, and the rows come only where there is no Wi-Fi",
+   "zone": "Time zone GMT", "summer": "Summer time", "hand": "Set by hand", "later": "Wi-Fi sets the time",
    "rows": [
     { "id": "year", "label": ["Year"] },
-    { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
+    { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "whole": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },
     { "id": "day", "label": ["Day"] },
     { "id": "hour", "label": ["Hour"] },
     { "id": "minute", "label": ["Minute"] }
@@ -1049,7 +1050,8 @@ window.SHARED_MENU = {
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
     {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c). Only the puck has it"},
-    {"id": "speech_times", "label": "Speech speed", "look": ["Citrus", true], "r": 58, "on": ["puck"], "about": "How long the reading of what was spoken took, the last time"}
+    {"id": "speech_times", "label": "Speech speed", "look": ["Citrus", true], "r": 58, "on": ["puck"], "about": "How long the reading of what was spoken took, the last time"},
+    {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}
    ]
   },
   "extras": {

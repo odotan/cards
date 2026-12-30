@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3964bae2d5cc74111ab644f6f43a740c06b98d6b5d3b13e0da38b1dfc9e99ad4 */
+/* SHA-256 of shared/menu.js: e5a655d28c585a5f8ebc693b0c33c613f96625008770b0a1d78470a5da14f0d4 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -30,7 +30,7 @@ static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, 
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a wallet", 1, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Coins", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Face", 1, 0 }, { "screen", "Screen", 0, 1 }, { "wifi", "Wi-Fi", 5, 0 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0 }, { "update", "Software update", 2, 1 }, { "reset", "Reset", 1, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
 static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "timing", "Brightness", 0, 0 }, { "rotation", "Rotation", 3, 1 } };
@@ -43,10 +43,10 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "pin_grid", "Number grid", 7, 1, { "Off", "On" }, .acts = true }, { "backup", "Backup", 0, 1 }, { "forget", "Forget on restart", 5, 0, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "My own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "keys_move", "Moving keys", 7, 1, { "Off", "On" }, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 }, { "load_times", "Last download", 5, 0 }, { "speech", "Speech test", 7, 1 }, { "speech_times", "Speech speed", 5, 1 } };
+static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "keys_move", "Moving keys", 7, 1, { "Off", "On" }, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 }, { "load_times", "Last download", 5, 0 }, { "speech", "Speech test", 7, 1 }, { "speech_times", "Speech speed", 5, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "clock", "Clock", 3, 1 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 }, { "advanced", "Advanced", 2, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 6, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 9, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 6, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 10, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 31
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
@@ -72,11 +72,13 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
-#define MENU_SWIPES_CIRCLES "Circles are actions"
+#define MENU_SWIPES_CIRCLES "Circles open\na new screen"
 #define MENU_SWIPES_TAP "Tap one to go on"
 #define MENU_SWIPES_UP "Swipe up from the\nbottom to go back"
 #define MENU_SWIPES_DOWN "Swipe down from the top\nfor Settings"
 #define MENU_SWIPES_TRY "Try it"
+#define MENU_SWIPES_HERE "These are your settings"
+#define MENU_SWIPES_ON "Swipe up to go on"
 #define MENU_TIMING_UNIT "seconds"
 #define MENU_TIMING_NEVER "Never"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
@@ -93,7 +95,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_HAVE "I have a wallet"
 #define PAGE_SETTINGS "Settings"
 #define PAGE_WALLET "Your wallet"
-#define PAGE_ADDRESSES "Addresses"
+#define PAGE_ADDRESSES "Coins"
 #define PAGE_KEYASK "Private key"
 #define PAGE_SEND "Send"
 #define PAGE_HIDDEN "Hidden wallet"
@@ -173,21 +175,21 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_SOUND "Seed by sound"
 #define MENU_PHONE_TYPE "Type the words"
 /* Settings > General > Reset, and a wallet's own Delete */
-#define MENU_RESET_MEMORY_LABEL "Erase device memory"
-#define MENU_RESET_MEMORY_ASK "Erase device memory?"
-#define MENU_RESET_MEMORY_SAYS "This deletes your seed and all your settings. Without your phrase written down, your coins are lost."
-#define MENU_RESET_MEMORY_MORE "This deletes every seed and all your settings. Without your phrases written down, your coins are lost."
-#define MENU_RESET_MEMORY_BARE "All your settings go back to how they came. There is no seed on it."
-#define MENU_RESET_CARD_LABEL "Erase SD card"
+#define MENU_RESET_MEMORY_LABEL "The puck's memory"
+#define MENU_RESET_MEMORY_ASK "Erase the puck's memory"
+#define MENU_RESET_MEMORY_SAYS "All your settings will reset, and the phrase will be erased from the puck's memory. The SD card isn't touched."
+#define MENU_RESET_MEMORY_MORE "All your settings will reset, and every phrase will be erased from the puck's memory. The SD card isn't touched."
+#define MENU_RESET_MEMORY_BARE "All your settings will reset. There is no phrase in the puck's memory. The SD card isn't touched."
+#define MENU_RESET_CARD_LABEL "The SD card"
 #define MENU_RESET_CARD_NONE "No SD card in"
-#define MENU_RESET_CARD_ASK "Erase SD card?"
-#define MENU_RESET_CARD_SAYS "Everything on it is deleted: your recordings%s, and the backup with your seed, if there is one."
-#define MENU_RESET_BOTH_ASK "Erase both?"
-#define MENU_RESET_BOTH_SAYS "Your seed, settings and all of the SD card are deleted. Without your phrase written down, your coins are lost."
-#define MENU_RESET_BOTH_MORE "Every seed, your settings and all of the SD card are deleted. Without your phrases written down, your coins are lost."
-#define MENU_RESET_BOTH_BARE "Your settings go back to how they came, and all of the SD card is deleted. No seed is on the puck, but one may be on the card."
-#define MENU_RESET_SEED_ASK "Delete %s?"
-#define MENU_RESET_SEED_SAYS "Its seed is deleted from the puck. Without your phrase written down, its coins are lost."
+#define MENU_RESET_CARD_ASK "Erase the SD card"
+#define MENU_RESET_CARD_SAYS "Everything on the SD card will be deleted: your recordings%s, and the backup with your seed, if there is one. The puck's memory isn't touched."
+#define MENU_RESET_BOTH_ASK "Erase the puck's memory and the SD card"
+#define MENU_RESET_BOTH_SAYS "Your seed, your settings, and everything on the SD card will be deleted. Without your phrase written down, your coins will be lost."
+#define MENU_RESET_BOTH_MORE "Every seed, your settings, and everything on the SD card will be deleted. Without your phrases written down, your coins will be lost."
+#define MENU_RESET_BOTH_BARE "Your settings and everything on the SD card will be deleted. No seed is on the puck, but one may be on the card."
+#define MENU_RESET_SEED_ASK "Delete %s"
+#define MENU_RESET_SEED_SAYS "Its seed will be deleted from the puck's memory. Without your phrase written down, its coins will be lost."
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_IN "Resetting in"
@@ -195,12 +197,12 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_RESET_CANCEL "Press to cancel reset"
 #define MENU_RESET_LOSE "You will need your original words, or you will not be able to restore your coins."
 #define MENU_RESET_LOSE_MORE "You will need the original words of every wallet, or you will not be able to restore your coins."
-#define MENU_RESET_LOSE_CARD "The backup on the card goes too. Without another copy of your words, you will not be able to restore your coins."
+#define MENU_RESET_LOSE_CARD "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins."
 #define MENU_RESET_DONE "Erased"
 #define MENU_RESET_RESTARTS "Restarting"
 #define MENU_RESET_FAILED "Not erased"
 #define MENU_RESET_FAILED_CARD "The SD card could not be erased. Check it is in properly and try again."
-#define MENU_RESET_FAILED_MEMORY "The device memory could not be erased. Try again."
+#define MENU_RESET_FAILED_MEMORY "The puck's memory could not be erased. Try again."
 #define MENU_RESET_CARD_DONE "The SD card is empty now."
 /* Settings > Security > PIN code, and the pages that ask for it */
 #define MENU_PIN_ON "On"
@@ -447,4 +449,9 @@ static const pod_row POD_SETTINGS[] = { { "Clicker", -1 }, { "Brightness", -1 },
 static const pod_list POD_LISTS[] = { { "Jonemo", 6, POD_TOP, NULL }, { "Music", 5, POD_MUSIC, NULL }, { "Songs", 60, NULL, "Song" }, { "Extras", 3, POD_EXTRAS, NULL }, { "Settings", 3, POD_SETTINGS, NULL } };
 static const char *const MENU_CLOCK_WORDS[5] = { "Year", "Month", "Day", "Hour", "Minute" };
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+static const char *const MENU_MONTHS_WHOLE[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+#define MENU_CLOCK_ZONE "Time zone GMT"
+#define MENU_CLOCK_SUMMER "Summer time"
+#define MENU_CLOCK_HAND "Set by hand"
+#define MENU_CLOCK_LATER "Wi-Fi sets the time"
 static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Screen off", "QR on" };

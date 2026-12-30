@@ -37,6 +37,14 @@ static float soft(float t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 
 static const float SIZE[2] = STY_EDGES_SIZE, DEEP[2] = STY_EDGES_DEEP;
 static void edge(circle_at *c, float size, float deep) { c->r = lerp(SIZE[0], SIZE[1], size) * c->edge; c->d = fmaxf(STY_MAP_LEAST, lerp(DEEP[0], DEEP[1], deep) * c->edge); }
 
+float circles_floor(float x, float y, float r, float gap, float up, float *ux, float *uy) {
+    const float far = len(x, y), at = STY_BAR_R + (1 - up) * STY_BAR_SINKS; if (up <= 0 || y <= 0 || far + r + gap < at - STY_BAR_LINE / 2) return -1;
+    static float s0, c0; if (!c0) { s0 = sinf(STY_BAR_HALF); c0 = cosf(STY_BAR_HALF); } const float sn = at * s0, cs = at * c0;
+    const bool over = fabsf(x) * cs <= y * sn; const float dx = x - (over ? x / far * at : x < 0 ? -sn : sn), dy = y - (over ? y / far * at : cs), d = fmaxf(len(dx, dy), 1e-6f); *ux = dx / d; *uy = dy / d; return r + STY_BAR_LINE / 2 + gap - d;
+}
+float circles_rest(float x, float r, bool bar) {
+    const float D = 1 - 1.5f * GAP - r; float y = sqrtf(fmaxf(0, D * D - x * x)), ux, uy, in; for (int i = 0; bar && i < 40 && (in = circles_floor(x, y, r, GAP, 1, &ux, &uy)) > .0005f; i++) y -= in / fmaxf(-uy, .4f); return y;
+}
 static bool stands(const fixed *s, int ns, float x, float y, float r) { for (int i = 0; i < ns; i++) if (len(x - s[i].x, y - s[i].y) < r + s[i].r + GAP * 2) return true; return false; }
 static float enter(const fixed *s, int ns, float sd, float m, float r) {   /* left or right of the top, further round if the arc or an edge circle stands there */
     float a = STY_MAP_ENTER; const float q[3] = { m, (m + 1 + r) / 2, 1.04f + r };
@@ -50,7 +58,7 @@ static void hold(ball *o, float t) {                        /* on its way in it 
     const float L = len(o->x, o->y), m = lerp(1 + o->r + 0.04f, o->m, soft(into)), ux = o->x / L, uy = o->y / L; o->x = ux * m; o->y = uy * m;
     const float v = o->vx * ux + o->vy * uy; o->vx -= v * ux; o->vy -= v * uy;
 }
-static int settle(circle_at *c, int n, const fixed *s, int ns, const float *in, circle_fall *f) {   /* in: NULL, or where each comes in */
+static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const float *in, circle_fall *f) {   /* in: NULL, or where each comes in */
     if (!n) return 0;
     static ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STEPS; float left = 0, right = 0;
     for (int i = 0; i < n; i++) {
@@ -98,6 +106,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, const float *in, 
                 for (; p < nq && sa[p][0] == i; p++) { const int k = sa[p][1]; const float dx = o->x - s[k].x, dy = o->y - s[k].y, m = o->r + s[k].r + GAP, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
                     const float L = sqrtf(d2), ux = dx / L, uy = dy / L; o->x += ux * (m - L); o->y += uy * (m - L); const float v = o->vx * ux + o->vy * uy; if (v < 0) { const float q = bounce(v); o->vx += ux * q; o->vy += uy * q; } }
                 if (o->inside) { const float m = 1 - o->r - GAP * 1.5f, d2 = o->x * o->x + o->y * o->y; if (d2 > m * m) { const float L = sqrtf(d2), ux = o->x / L, uy = o->y / L; o->x -= ux * (L - m); o->y -= uy * (L - m); const float v = o->vx * ux + o->vy * uy; if (v > 0) { const float q = bounce(-v); o->vx -= ux * q; o->vy -= uy * q; } } }
+                float ux, uy, deep; if (bar && o->inside && (deep = circles_floor(o->x, o->y, o->r, GAP, 1, &ux, &uy)) > 0) { o->x += ux * deep; o->y += uy * deep; const float v = o->vx * ux + o->vy * uy; if (v < 0) { const float q = bounce(v); o->vx += ux * q; o->vy += uy * q; } }
                 if (!o->inside) hold(o, t);
             }
         }
@@ -126,7 +135,7 @@ static int rims(circle_at *c, int n, fixed *s) {
     if (q == SEEN) {
         q = next++ % SEEN; seen[q].n = k; seen[q].look = look; memcpy(seen[q].in, t, sizeof t);
         for (int m = 0; m < 12; m++) {
-            for (int i = 0; i < k; i++) edge(&t[i], look.size / 100.0f * (1 - .04f * m), look.deep / 100.0f * (1 - .04f * m)); GAP = circles_gap() + look.edge_gap / 100.0f * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, NULL, NULL); GAP = circles_gap(); bool ok = true;
+            for (int i = 0; i < k; i++) edge(&t[i], look.size / 100.0f * (1 - .04f * m), look.deep / 100.0f * (1 - .04f * m)); GAP = circles_gap() + look.edge_gap / 100.0f * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, !bare, NULL, NULL); GAP = circles_gap(); bool ok = true;
             for (int i = 0; i < k && ok; i++) { ok = fabsf(len(t[i].x, t[i].y) - (1 + t[i].r - t[i].d)) < .02f; for (int j = i + 1; j < k && ok; j++) ok = len(t[i].x - t[j].x, t[i].y - t[j].y) > t[i].r + t[j].r - .02f; }
             if (ok) break;
         }
@@ -138,7 +147,7 @@ static void settle_all(circle_at *c, int n, const float *in, const circle_at *st
     fixed s[2 * CIRCLES_MAX + 1]; int ns = rims(c, n, s); for (int i = 0; i < m; i++) s[ns++] = (fixed){ look.turned ? -stand[i].x : stand[i].x, stand[i].y, stand[i].r }; circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0;
     for (int i = 0; i < n; i++) if (!(c[i].edge > 0) && !c[i].above) { t[k] = c[i]; at[k++] = i; }
     if (f) memset(f, 0, sizeof *f);
-    settle(t, k, s, ns, in, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
+    settle(t, k, s, ns, !(n && c[0].bare), in, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
     if (look.turned) { for (int i = 0; i < n; i++) c[i].x = -c[i].x; if (f && f->xy) for (int i = 0; i < f->steps * f->n; i++) f->xy[2 * i] = -f->xy[2 * i]; }
 }
 float circles_open(circle_at *c, int n) {

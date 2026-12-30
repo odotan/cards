@@ -19,4 +19,6 @@ float circles_drawn(float apart);                           /* how fast two of t
 float circles_open(circle_at *c, int n);                    /* how much of the glass the ones at the edge leave open, 0 to 1 */
 void circles_settle(circle_at *c, int n, circle_fall *f);   /* f: may be NULL; f->xy stays its own: read it, don't free it */
 void circles_deal(circle_at *c, int n, const float *in, const circle_at *stand, int m, circle_fall *f);   /* once only, and never kept: each comes in at in[i], in radians from the top, and falls onto the m that stand at their x, y; free f->xy with heap_caps_free */
+float circles_floor(float x, float y, float r, float gap, float up, float *ux, float *uy);   /* the home bar is a floor (shared/styles.js home_bar): how far a circle there lies in it, 0 or less if it doesn't, and which way is out. up: 1 where it lies, on the way to 0 it sinks out of the glass, as it does while it rests. js/circle-map.js floor() */
+float circles_rest(float x, float r, bool bar);            /* how low the middle of a circle comes to rest, x beside the glass's: at the foot of the glass, or on the home bar where there is one. js/circle-map.js restAt() */
 bool circles_soon(const circle_at *c, int n);               /* false: not now, it is still at the one before. The same, ahead of time and beside everything else: circles_settle then has it at once */

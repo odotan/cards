@@ -15,5 +15,12 @@ void hear_close(void);                                      /* once it is OFF an
 int hear_string(int16_t *out);                              /* the newest sound as a string (string_wave.h); answers how many pieces there were so far */
 /* How long the reading took, the last time: looks at what was said, how long one took on average and at most, how old what is not shown yet gets, how many of a hundred parts went into the sound, the model and the words, and were done by the other core, how much of the model lay in the quicker memory, how fast the flash was read when it was brought there, what the model takes for 80 ms of sound, how many of the two quick memories lay in the chip's own, and how much of that was left */
 typedef struct { int looks, look_ms, most_ms, behind_ms, behind_most_ms, sound, model, words, helped, near_kb, flash_mb_s, frame_ms, fast, inside_kb; } hear_times;
-hear_times hear_measured(void);
+hear_times hear_measured(void);                             /* of the last time that somebody spoke, also over a restart */
+bool hear_fell(void);                                       /* asked once at the start: did the puck stop while both cores were reading? */
+void hear_single(bool on);                                  /* from the next time on only the second core reads */
+/* The same sound every time, with no microphone, to see how quick the reading is: ms for one second of it and for three, by one core, by both, and by both while the page draws. hear_checked answers which it is at, HEAR_CHECKS when it is over; then hear_close */
+#define HEAR_CHECKS 3
+typedef struct { int ms[HEAR_CHECKS][2], near_kb, flash_mb_s, fast; } hear_check_ms;
+bool hear_check(void);
+int hear_checked(hear_check_ms *c);
 #define HEAR_QUIET_S 60                                     /* after so long without a word it is over by itself */
