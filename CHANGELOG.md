@@ -2,6 +2,37 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.555 (2026-12-30)
+
+Text can be spoken in place of typed, one pull from the top opens all of Settings, every button rests at the bottom, and downloads no longer stand in their own way.
+
+**Speak in place of typing**, on the puck
+
+- **A microphone stands beside the text** wherever something is typed. Tap it and speak: the words appear while you speak, paler as long as they may still change. Done brings the keys back, and a wrong word is tapped and corrected there.
+- **It all happens on the puck.** Nothing you say is sent or kept, only the words you go on with. For the words of a mnemonic only its 2,048 words are listened for, and all of them are shown to compare before anything opens.
+- **Its files, 9 MB, come over Wi-Fi once**, by themselves while the puck rests, or at the first tap with a ring round the screen. Each part is checked against the SHA-256 in the signed program. Later versions leave them where they are: they lie at the ends of the two rooms for versions and behind the settings, and the partition table is the same (main/speech_place.h).
+- **The recognizer** is our own code for a free model (esp32/components/ears). The separate speech test program is gone; Speech test in Extras, Advanced is the same keyboard.
+- **One file for the USB cable** can bring Jonemo with all of it, with nothing left to fetch. It ends before the settings and a kept seed; the first start puts the last part in its place (tools/speech_pack.py).
+
+**Downloads**
+
+- While a piece of flash is cleared or written the chip does nothing else, and what arrives over Wi-Fi just then is lost. A new version was cleared 4 KB at a time between two packets, some 800 gaps, and the line slowed down with each. Now half a megabyte comes at full speed into the outside memory, the line falls quiet for an eighth of a second, and only then is it cleared, 64 KB at a time, and written (pour in main/newer.c).
+- More may be under way at once, 56 KB in place of 32.
+- **Last download**, in Extras, Advanced, says how long fetching, clearing and writing took.
+
+**Settings and buttons**
+
+- **One pull from the top** opens all of Settings, and a swipe up closes it. The page of lights halfway down is gone. Brightness and the bulb have a page under Screen, and Wi-Fi has its place in Settings.
+- **Every round button falls to the bottom** of its page, by one rule for all of them (rest_at in main/ui.c, restAt in js/circle-map.js). Where a list or a text fills the page, Next is the arc at its foot. A check now walks every page for buttons that float, buttons that lie on words and text that comes into the shaded edge.
+- **The first steps** go on by what each one teaches: a tap on the circle, the swipe up, the pull from the top. There is no Next beside a swipe any more, and the swipe up no longer leads back to the page before.
+- **Require PIN, New PIN, Your Wi-Fi, the story and a recording**: words that ran under a button, over the edge or into each other have their room.
+
+**His eyes, coins, keyboard**
+
+- **His eyes are one thing now.** From page to page they glide to where they are next, in one move, on the puck and in the web app, and never vanish and come back somewhere else.
+- **Coins** that are thrown bounce off each other in the air too, small ones off big ones.
+- **The band behind the picked network** is lighter on a bright page and darker on a dark one. 123 has more room. The watch key's page has one pair of colors. In the simulator the dots under a value are touched or swiped to get to the next one.
+
 ## v1.1.554 (2026-12-30)
 
 About says when its version was signed, Timing is now Backlight, the bulb counts down to what comes next, and the screensaver starts ten seconds before the light goes down.

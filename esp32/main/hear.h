@@ -1,0 +1,16 @@
+/* hear.h: what is said into the puck's microphone, as words, while it is said. One task takes the sound in, another, the lowest on the second core, reads it (components/ears) again and again as it grows, piece by piece from pause to pause.
+   Nothing of it leaves this memory, and all of it is wiped at the end */
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+typedef enum { HEAR_OFF, HEAR_LISTENS, HEAR_ENDS, HEAR_NO_MIC, HEAR_NO_MEMORY, HEAR_NO_FILES } hear_state;   /* ENDS: the microphone is closed, the last words are still being read; the last three: it did not work */
+bool hear_start(int mic, const char *const *only, int only_n);   /* mic: 1 or 2, boardver.h. only: the words that can have been said, small letters in the order of strcmp; NULL: any. They have to stay. false: hear_now() says why */
+void hear_enough(void);                                     /* the speaking is over: what was said is read to its end, then it is OFF */
+void hear_drop(void);                                       /* over at once, and what isn't sure yet is lost */
+hear_state hear_now(void);
+/* The words that came to stay since the last time, and all of those behind them that may still change. false: nothing new */
+bool hear_take(char *sure, size_t sure_n, char *unsure, size_t unsure_n);
+void hear_close(void);                                      /* once it is OFF and its last words were taken: wipes and gives back its memory */
+int hear_string(int16_t *out);                              /* the newest sound as a string (string_wave.h); answers how many pieces there were so far */
+#define HEAR_QUIET_S 60                                     /* after so long without a word it is over by itself */

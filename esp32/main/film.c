@@ -16,7 +16,7 @@ void sheet_moves(sheet_way *w, float dt) {
     for (int i = 0; i < 4 && !w->there; i++) {
         const float h = dt / 4; w->v += (w->goes ? w->g : -w->g) * h; w->p += w->v * h;
         if (w->p >= 1) { w->p = 1; if (w->gives) { const float T = STY_SHEET_GIVE_MS / 1000.0f; w->gives = false; w->g = 8 * STY_SHEET_GIVE / (T * T); w->v = -4 * STY_SHEET_GIVE / T; } else if (w->v >= 0) w->there = true; }
-        if (!w->goes && w->p <= w->stop) { w->p = w->stop; w->there = true; }
+        if (!w->goes && w->p <= 0) { w->p = 0; w->there = true; }
     }
 }
 int sheet_dy(float p) { return LV_CLAMP(-(int)SHEET_H - 1, (int)lrintf((p - 1) * SHEET_H), 0); }

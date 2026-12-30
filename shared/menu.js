@@ -126,8 +126,8 @@ window.SHARED_MENU = {
   "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "swipes": {
-  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Only a tap on the circle goes on, or, on the last one, trying it; there away stands while the lights are down. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
-  "circles": "Circles are actions", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor light and settings", "try": "Try it", "away": "Swipe up to put it away"
+  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Each goes on by what it teaches: a tap on the circle, the swipe up, and Settings pulled down and put away again. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
+  "circles": "Circles are actions", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor Settings", "try": "Try it"
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. The others are under the bulb (main/bulb.c), which comes as he falls asleep and again as the light goes down. Unlit it says what comes next, counted down each second: dims, then off, each with one of its own for the last second; dimmed: nothing comes after that. keeps: the bulb is lit, or neither ever happens. The web app has only wake and wake_again: the phone has its own light",
@@ -749,12 +749,13 @@ window.SHARED_MENU = {
    "title": "Settings",
    "inside": 0.42,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
-   "about": "Five circles, and on Jonemo the lights below them. What only one of the two has stands on its own page: on",
+   "about": "Five circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
     {"id": "face", "label": "Face", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
     {"id": "screen", "label": "Screen", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
+    {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
    ]
   },
@@ -775,9 +776,15 @@ window.SHARED_MENU = {
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
+    {"id": "bright", "label": "Brightness", "look": ["Silver", true], "r": 58, "on": ["puck"]},
     {"id": "timing", "label": "Backlight", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
    ]
+  },
+  "bright": {
+   "title": "Brightness",
+   "about": "Only on Jonemo: how bright the screen is, and the bulb under it. The bulb's words are show dims, off and keeps",
+   "items": []
   },
   "about": {
    "title": "About",
@@ -803,7 +810,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits", "most_there": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same.\nNew PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits", "most_there": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
@@ -976,19 +983,6 @@ window.SHARED_MENU = {
      "about": "On: a new version goes on by itself after a countdown that a swipe up calls off, and he asks only where something would be lost. It turns the other one on, and goes off with it"
     },
     {
-     "id": "wifi",
-     "label": "Wi-Fi",
-     "look": [
-      "Citrus",
-      false
-     ],
-     "r": 52,
-     "on": [
-      "puck"
-     ],
-     "about": "The network it joins to look, picked on a phone once"
-    },
-    {
      "id": "look_now",
      "label": "Check now",
      "look": [
@@ -1059,7 +1053,8 @@ window.SHARED_MENU = {
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speech recognition, to try: a program of its own that comes over Wi-Fi (esp32/speech). Only the big puck has it"}
+    {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
+    {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c). Only the puck has it"}
    ]
   },
   "extras": {

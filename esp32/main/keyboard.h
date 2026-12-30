@@ -18,9 +18,17 @@ typedef struct {
     bool moves;                                              /* and the keys themselves get wider and narrower */
     int (*fits)(const char *typed, uint16_t next[26], const char *words[3]);   /* how many words fit; next: how many of them go on with that letter; words: the first three, one that is typed whole before the others */
     void (*take)(const char *word); void (*list)(void); void (*undo)(void);    /* with fits: a word was picked; all of them are asked for; erase, with nothing typed */
+    void (*speak)(void);                                     /* the microphone beside the text was tapped; NULL: there is none */
     const char *before;                                      /* with fits: the word before, pale beside it */
 } keyboard;
 lv_obj_t *keyboard_make(lv_obj_t *screen, const keyboard *k);
 void keyboard_go(lv_obj_t *o);                             /* the circle was tapped */
 void keyboard_again(lv_obj_t *o, const char *title, const char *before);   /* the page has changed the text */
+/* Spoken in place of typed: the keys go away and what is heard stands there large, until it is turned off again. false: no memory for it */
+bool keyboard_hears(lv_obj_t *o, const char *title);          /* title: over it; another one while it goes on, or NULL: the keys come back. The words have to stay */
+#define KEYBOARD_TAIL 320
+/* What came since the last time: words that stay, which go into the text where its caret stood, and all of those that may still change, paler behind them. false: the text has no more room */
+bool keyboard_heard(lv_obj_t *o, const char *sure, const char *unsure);
+void keyboard_says(lv_obj_t *o, const char *what);           /* in the title's place for a while; NULL: that no more letters fit */
+int keyboard_where(lv_obj_t *o);                             /* in front of which letter the next one goes */
 void keyboard_at(lv_obj_t *o, int letter);                   /* the next one goes in front of that letter */

@@ -1,4 +1,5 @@
 #include "newer.h"
+#include "speech_place.h"
 #include "words_data.h"
 #include "net.h"
 #include "release.h"
@@ -12,7 +13,11 @@
 #include "freertos/task.h"
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
+#include "esp_heap_caps.h"
+#include "esp_image_format.h"
 #include "esp_ota_ops.h"
+#include "esp_partition.h"
+#include "esp_timer.h"
 #include "esp_app_desc.h"
 #include "esp_system.h"
 #include "esp_log.h"
@@ -33,10 +38,20 @@
 #define SAYS_MS 2000                                        /* that it restarts is on the screen at least so long */
 #if UPDATER
 #define APP_AT RELEASE_APP_SMALL                            /* before it is what only a cable writes */
+#define TRIES 24                                            /* the version before is gone by then */
 #else
+#define TRIES 8
 #define APP_AT RELEASE_APP_BIG
 #endif
 #define CORE (portNUM_PROCESSORS - 1)
+#define BLOCK 0x10000                                       /* what the flash clears in one go, in little more time than a sixteenth of it */
+#define CHUNK 0x80000
+#define QUIET_MS 120
+#if CONFIG_SPIRAM
+#define OUTSIDE(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
+#else
+#define OUTSIDE(n) NULL
+#endif
 
 static newer_t st;
 static volatile bool stop, busy, sums; static volatile int next; static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;   /* sums: it is there for the addresses; next: what comes right after that, 1 more than newer_how */
@@ -74,7 +89,7 @@ void newer_stop(void) { if (st.held) return; next = 0; stop = true; }
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
 static esp_http_client_handle_t get(const char *file, int from) {
     char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
-    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 2048, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
+    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 4096, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
     esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from) { char r[32]; snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
     if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
 }
@@ -94,53 +109,68 @@ static const char *look(release_t *r) {                     /* NULL: it is known
     if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h); b[n] = 0;
     return !n ? W_UPDATE_GITHUB_DID_NOT_ANSWER : release_read(b, r) ? NULL : W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES;
 }
-static const char *load(const release_t *r) {
-    enum { CAP = 4096 }; uint8_t *b = malloc(CAP); const char *bad = NULL; esp_ota_handle_t ota = 0; esp_http_client_handle_t h = NULL; SHA256_CTX sha; sha256_Init(&sha); int at = 0, total = 0, tries = 0; bool open = false;
-    slot = esp_ota_get_next_update_partition(NULL); if (!b || !slot) { free(b); return W_UPDATE_THERE_NO_ROOM_NEW_VERSION; }
-    const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
-    if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) { free(b); return NULL; } if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
-    while (!bad && (!total || at < total)) {
-        if (stop) { bad = W_UPDATE_STOPPED; break; }
+/* How a file comes and goes into the flash. While a piece of flash is cleared or written nothing else runs on the chip, the Wi-Fi neither: whatever arrives just then is lost, and whoever sends it takes that for a bad line and
+   slows down, more each time. Cleared 4 KB at a time between two packets, a new version meant 800 such gaps, and the line came to a crawl. So now the two take turns: half a megabyte into the outside memory with the flash left
+   alone; then a moment in which nothing is read, so that all that is under way has come and the other side waits; then that half megabyte is cleared, in the flash's own blocks of 64 KB, and written, and the line goes on at full speed.
+   Where the time goes is kept for Advanced: waiting for the line, clearing, writing */
+static uint32_t took[NEWER_TIMES]; static int took_kb;
+int64_t newer_spent(newer_time k, int64_t since) { const int64_t t = esp_timer_get_time(); took[k] += (uint32_t)(t - since); return t; }
+static void times_begin(void) { memset(took, 0, sizeof took); took_kb = 0; }
+static void times_keep(void) {
+    static const char *const KEY[NEWER_TIMES] = { "upd_ms_f", "upd_ms_c", "upd_ms_w" }; if (took_kb < 256) return; for (int k = 0; k < NEWER_TIMES; k++) setting_save_int(KEY[k], (int)(took[k] / 1000)); setting_save_int("upd_kb", took_kb);
+    ESP_LOGI(TAG, "%d KB: %u ms fetching, %u clearing, %u writing", took_kb, (unsigned)(took[0] / 1000), (unsigned)(took[1] / 1000), (unsigned)(took[2] / 1000));
+}
+/* Bytes from to to of a file, to 0: all of it, size 0: not known before. take gets them in order, in pieces of a block of the flash (without outside memory, of a page of it), at counted from from. sized: says what is wrong with
+   the size, or NULL. got: how far it is, counted on */
+static const char *pour(const char *file, int size, int from, int to, int most, bool (*take)(const uint8_t *b, int at, int n, void *arg), const char *(*sized)(int64_t size), void *arg, volatile int *got) {
+    int room = CHUNK; uint8_t *b = NULL; while (!b && room >= BLOCK) { if (!(b = OUTSIDE(room))) room /= 2; } if (!b) b = malloc(room = 4096); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY;
+    const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
+    while (!bad && (!to || at < to)) {
+        if (stop) { bad = W_UPDATE_STOPPED; break; } int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= (st.held ? 24 : 6)) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } if (!(h = get(r->file, at))) continue;
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; continue; }
-            if (!total) { total = (int)len; if (len <= APP_AT + 0x1000 || len > APP_AT + (int64_t)slot->size) { bad = W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; break; } st.total = total; } else if (at + len != total) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; }
+            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have; if (!(h = get(file, on))) { newer_spent(NEWER_FETCHING, t0); continue; }
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (on ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
+            if (!size) { if (sized && (bad = sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } if (!to) to = size;
         }
-        const int page = CAP - at % CAP; int n = 0, k = 1; while (n < page && at + n < total && (k = esp_http_client_read(h, (char *)b + n, page - n)) > 0) n += k;   /* whole pages: the flash is written in those, and the program starts on one */
-        if (k <= 0) { end(h); h = NULL; } if (!n) continue; if (n > 0 && k > 0) tries = tries > 1 ? 1 : tries;
-        sha256_Update(&sha, b, n); const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0;
-        if (n > skip) {
-            if (!open) {                                    /* the first piece of the program itself: is it a puck's, and the version that was signed? */
-                const esp_app_desc_t *d = (const esp_app_desc_t *)(b + skip + 32); if (n - skip < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, r->version, sizeof d->version)) { bad = W_UPDATE_NOT_VERSION_SAYS; break; }
-#if UPDATER
-                newer_dirt(true); st.held = true; if (stop) { newer_dirt(false); st.held = false; bad = W_UPDATE_STOPPED; break; }
-#endif
-                if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &ota) != ESP_OK) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; } open = true;
-            }
-            if (esp_ota_write(ota, b + skip, n - skip) != ESP_OK) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; }
-        }
-        at += n; st.got = at; vTaskDelay(1);                /* the screen gets its turn */
+        const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
+        have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
+        if (at + have == to) { end(h); h = NULL; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
+        for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
     }
-    if (h) end(h); free(b); uint8_t sum[32]; sha256_Final(&sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE;
-    if (bad) { if (open) esp_ota_abort(ota); return bad; } if (esp_ota_end(ota) != ESP_OK) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number);
+    if (h) end(h); free(b); return bad;
+}
+/* A new version of Jonemo, into the slot that isn't running */
+static struct { const release_t *r; SHA256_CTX sha; int clear; const char *bad; } into;
+static const char *app_sized(int64_t size) { if (size <= APP_AT + 0x1000 || size > APP_AT + (int64_t)APP_MOST(slot->size)) return W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; st.total = (int)size; return NULL; }
+static bool app_take(const uint8_t *b, int at, int n, void *arg) {
+    sha256_Update(&into.sha, b, n); const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0, to = at + skip - APP_AT; if (n == skip) return true; b += skip; n -= skip;
+    if (!to) {                                              /* the first piece of the program itself: is it a puck's, and the version that was signed? */
+        const esp_app_desc_t *d = (const esp_app_desc_t *)(b + 32); if (n < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, into.r->version, sizeof d->version)) { into.bad = W_UPDATE_NOT_VERSION_SAYS; return false; }
+#if UPDATER
+        newer_dirt(true); st.held = true; if (stop) { newer_dirt(false); st.held = false; into.bad = W_UPDATE_STOPPED; return false; }
+#endif
+    }
+    int64_t t0 = esp_timer_get_time(); while (into.clear < to + n) { const int m = (int)slot->size - into.clear < BLOCK ? (int)slot->size - into.clear : BLOCK; if (m <= 0 || esp_partition_erase_range(slot, into.clear, m) != ESP_OK) return false; into.clear += m; } t0 = newer_spent(NEWER_CLEARING, t0);
+    const bool good = esp_partition_write(slot, to, b, n) == ESP_OK; newer_spent(NEWER_WRITING, t0); return good;
+}
+static bool slot_good(void) { esp_image_metadata_t m; const esp_partition_pos_t p = { slot->address, slot->size }; return esp_image_verify(ESP_IMAGE_VERIFY, &p, &m) == ESP_OK; }
+static const char *load(const release_t *r) {
+    slot = esp_ota_get_next_update_partition(NULL); if (!slot) return W_UPDATE_THERE_NO_ROOM_NEW_VERSION; esp_ota_img_states_t now;
+    const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
+    if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL; if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &now) == ESP_OK && now == ESP_OTA_IMG_PENDING_VERIFY) return W_UPDATE_JONEMO_COULD_NOT_WRITE;   /* this one hasn't shown yet that it runs: the one before it, in that slot, is still needed */
+#if CONFIG_IDF_TARGET_ESP32S3
+    if (speech_packed()) { speech_unpack(&stop); if (stop) return W_UPDATE_STOPPED; }   /* they lie in the room this version needs */
+#endif
+    times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = 0; const char *bad = pour(r->file, 0, 0, 0, TRIES, app_take, app_sized, NULL, &st.got); if (into.bad) bad = into.bad;
+    uint8_t sum[32]; sha256_Final(&into.sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE; if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
     newer_dirt(false);
 #endif
     return NULL;
 }
-const char *newer_fetch(const char *file, int size, int piece, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg) {
-    uint8_t *b = malloc(piece); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = 0, have = 0, tries = 0;
-    while (!bad && at < size) {
-        if (stop) { bad = W_UPDATE_STOPPED; break; }
-        if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= 8) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (!(h = get(file, at + have))) continue;
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (at + have ? 206 : 200) || len + at + have != size) { end(h); h = NULL; if (code == 404 || code == 200 || code == 206) bad = W_SPEECH_NOT_THERE; continue; }
-        }
-        const int want = size - at < piece ? size - at : piece, k = esp_http_client_read(h, (char *)b + have, want - have); if (k <= 0) { end(h); h = NULL; continue; } have += k; if (have < want) continue;
-        if (!take(b, at, have, arg)) { bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; break; } at += have; have = 0; tries = 1; vTaskDelay(1);
-    }
-    if (h) end(h); free(b); return bad;
-}
+const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got) { const char *const bad = pour(file, size, from, to, 8, take, NULL, arg, got); return bad && (!strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) || !strcmp(bad, W_UPDATE_NEW_VERSION_CHANGED_WAY)) ? W_SPEECH_NOT_THERE : bad; }
+void newer_times(bool begin) { if (begin) times_begin(); else times_keep(); }
 /* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
@@ -176,6 +206,7 @@ static void look_up(newer_how how) {
 static void task(void *arg) {
     newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }
 #if CONFIG_IDF_TARGET_ESP32S3
+    else if (how == NEWER_SPEECH && speech_packed()) speech_unpack(&stop);
     else if (how == NEWER_SPEECH) { if (net_join(NULL, NULL, 20000) == NET_JOINED) speech_line(&stop); else speech_no_line(W_UPDATE_WI_FI_NOT_REACH); net_off(); }
 #endif
     else look_up(how);

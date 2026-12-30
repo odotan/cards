@@ -14,13 +14,16 @@ typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADI
 #define NEWER_AGAINS 15
 typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; volatile bool held; } newer_t;   /* held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
+typedef enum { NEWER_FETCHING, NEWER_CLEARING, NEWER_WRITING, NEWER_TIMES } newer_time;   /* where the time of the last download went, a new version or the speech files: the settings upd_ms_f, upd_ms_c and upd_ms_w, ms, for upd_kb */
 bool newer_busy(void);                                      /* it is on the network or writing now, for a new version */
 bool newer_online(void);                                    /* or for the addresses */
 #ifndef NEWER_ON
 #define NEWER_ON 1                                          /* 0: Software update takes a file only, and nothing looks for a new version */
 #endif
-typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS, NEWER_SPEECH } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h), or the files of the speech test (speech_get.h) */
-const char *newer_fetch(const char *file, int size, int piece, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg);   /* on that line: a file of release/ of exactly that size, piece by piece. NULL: all of it came; else why not */
+typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS, NEWER_SPEECH } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h), or the files that speech needs (speech_get.h) */
+const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got);   /* on that line: bytes from to to of a file of release/ of exactly that size, 64 KB by 64 KB, at counted from from; got goes on while it comes. NULL: all of it came; else why not */
+int64_t newer_spent(newer_time k, int64_t since);           /* for who writes them: how long it took, and the time now, us */
+void newer_times(bool begin);                               /* before the first file, and once all are there: keeps where the time went */
 bool newer_left(const char *version);                       /* it was changed over to twice and is not the one that runs: it isn't put on by itself again */
 bool newer_start(newer_how how);                            /* on a task of its own */
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */

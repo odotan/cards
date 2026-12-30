@@ -23,8 +23,8 @@ window.CIRCLE_SIM = api => {
     x.save(); x.textBaseline = 'middle'; x.fillStyle = ink; ROWS.forEach((r, i) => { const Y = B.y(i) - Z.beside_word; const [a, b] = LANG.rtl ? [1, -1] : [-1, 1], side = v => v < 0 ? 'left' : 'right'; say(tr(r.label), B.x + a * B.len / 2, Y, '600', side(a), 1); say(r.text(r.get()), B.x + b * B.len / 2, Y, '500', side(b), .8); }); x.restore(); api.paintIn(ink, () => S.paint(x, cx, cy, R)); const [X, Y] = resetAt(room); defaults(x, cx + X * R, cy + Y * R, R, ink);
   }
   function grab(a, c) {
-    const { cx, cy, R } = api.circle(), Y = (c - cy) / R, [rx, ry] = resetAt(wide()); if (Math.hypot((a - cx) / R - rx, Y - ry) < Z.sign_reach) return { up: (p, q, lost) => { if (!lost && Math.hypot(p - a, q - c) < Z.sign_reach * R) reset(); } }; if (!wide() && Y < (Z.name_y + Z.y) / 2 + .02 && Y > Z.title_y) {
-      drag = { by: 0 }; return { move: p => { drag.by = -(p - a) / R / Z.apart; api.awake(); }, up: (p, q, lost) => { const by = drag ? drag.by : 0; drag = null; if (lost) return; seen += by; at = cl(Math.abs(by) < .06 ? at + (Math.abs((a - cx) / R - Z.x) < Z.apart * .5 ? 0 : Math.sign((a - cx) / R - Z.x)) : Math.round(at + by + Math.sign(by) * .3), 0, N - 1); api.awake(); } }; }
+    const { cx, cy, R } = api.circle(), Y = (c - cy) / R, [rx, ry] = resetAt(wide()); if (Math.hypot((a - cx) / R - rx, Y - ry) < Z.sign_reach) return { up: (p, q, lost) => { if (!lost && Math.hypot(p - a, q - c) < Z.sign_reach * R) reset(); } }; const low = Y > Z.y + Z.reach && Y < Z.dots_y + Z.dots_touch; if (!wide() && (Y < (Z.name_y + Z.y) / 2 + .02 && Y > Z.title_y || low)) {
+      drag = { by: 0 }; return { move: p => { drag.by = -(p - a) / R / Z.apart; api.awake(); }, up: (p, q, lost) => { const by = drag ? drag.by : 0; drag = null; if (lost) return; seen += by; at = cl(Math.abs(by) < .06 ? low ? Math.round(((a - cx) / R - Z.x) / Z.dot + (N - 1) / 2) : at + (Math.abs((a - cx) / R - Z.x) < Z.apart * .5 ? 0 : Math.sign((a - cx) / R - Z.x)) : Math.round(at + by + Math.sign(by) * .3), 0, N - 1); api.awake(); } }; }
     return S.grab(a, c);
   }
   const reset = () => { ROWS.forEach(r => r.back && r.back()); api.awake(); };

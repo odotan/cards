@@ -15,9 +15,9 @@ static void rec_long(char *b, size_t n, uint32_t s) { if (s < 3600) snprintf(b, 
 static lv_obj_t *rec_say(lv_obj_t *s, const char *t, const lv_font_t *f, float y) {   /* a line in the middle; y: its own middle */
     lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, RP(y) - LCD_R); return l;
 }
-static lv_obj_t *rec_round(lv_obj_t *s, float r, const char *t, const uint32_t c[2], lv_event_cb_t cb) {   /* the page's one round button, on the arc */
-    const int R = (int)lrintf(r * LCD_R), y = DOME_TOP - RB_GAP - 2 * R; lv_obj_t *b = act_base(s, R, cb, LV_EVENT_CLICKED, false); const arc_to to = { t, lv_color_hex(c[0]), lv_color_hex(c[1]) }; dome_colours(b, &to); lv_obj_set_pos(b, LCD_R - R, y);
-    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, to.ink, 0); lv_obj_center(l); return b;
+static lv_obj_t *rec_round(lv_obj_t *s, float r, const char *t, const uint32_t c[2], lv_event_cb_t cb) {   /* the page's one round button, at its foot */
+    const int R = (int)lrintf(r * LCD_R); lv_obj_t *b = act_base(s, R, cb, LV_EVENT_CLICKED, false); const arc_to to = { t, lv_color_hex(c[0]), lv_color_hex(c[1]) }; dome_colours(b, &to); round_falls(b, 0, true, 60);
+    lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, r < .25f ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, to.ink, 0); lv_obj_center(l); return b;
 }
 static lv_obj_t *rec_area(lv_obj_t *s, float x, float y1, float y2, lv_event_cb_t draw) { lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_style_text_color(o, LIGHT, 0); lv_obj_set_pos(o, RP(-x), RP(y1)); lv_obj_set_size(o, RP(x) - RP(-x), RP(y2) - RP(y1)); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); return o; }
 
@@ -158,7 +158,7 @@ static void rv_page(lv_event_t *e) {
     rec_say(s, rv.title, &lv_font_montserrat_20, STY_REC_NAME_Y); rec_say(s, rv.r.flags & REC_IS_CUT ? MENU_REC_CUT : rv.r.flags & REC_IS_FULL ? MENU_REC_FULL : rv.r.flags & REC_IS_LONG ? MENU_REC_LONG : rv.r.unsure ? MENU_REC_UNSURE : MENU_REC_PLAYS, &lv_font_montserrat_14, STY_REC_LINE_Y);
     lv_obj_t *w = rv.wave = rec_area(s, .86f, STY_REC_WHOLE_Y - STY_REC_WHOLE_REACH, STY_REC_WHOLE_Y + STY_REC_WHOLE_REACH, rv_draw); lv_obj_add_flag(w, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(w, LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_event_cb(w, rv_finger, LV_EVENT_PRESSED, NULL); lv_obj_add_event_cb(w, rv_finger, LV_EVENT_PRESSING, NULL);
     for (int k = 0; k < 2; k++) { rec_long(b, sizeof b, k ? rv.r.samples / REC_RATE : 0); lv_obj_t *l = rec_say(s, b, &lv_font_montserrat_16, STY_REC_TIMES_Y); const int x = (int)((REC_BARS - 1) * STY_REC_WHOLE_STEP / 2 * LCD_R) - 2, y = RP(STY_REC_TIMES_Y) - 9; if (k) { lv_obj_set_style_text_opa(l, 191, 0); lv_obj_align(l, LV_ALIGN_TOP_RIGHT, x - LCD_R, y); } else { rv.now = l; lv_obj_align(l, LV_ALIGN_TOP_LEFT, LCD_R - x, y); } }
-    static const float at[2][2] = STY_SIGN_AT_RECORD; rv.play = act_sign(s, MENU_REC_PLAY, SIGN_PLAY, rv_play, LCD_R + at[0][0] * LCD_R, LCD_R + at[0][1] * LCD_R, STY_REC_PLAY_SIGN / STY_SIGNS_R); rec_pair(rv_red() ? LOOK_GLACIER : LOOK_BURGUNDY, true, c); side_circle(s, false, false, STY_SIDE_LOW, MENU_REC_DELETE, lv_color_hex(c[0]), lv_color_hex(c[1]), rd_page);
+    static const float at[2][2] = STY_SIGN_AT_RECORD; rv.play = act_sign(s, MENU_REC_PLAY, SIGN_PLAY, rv_play, LCD_R + at[0][0] * LCD_R, LCD_R + at[0][1] * LCD_R, STY_REC_PLAY_SIGN / STY_SIGNS_R); rec_pair(rv_red() ? LOOK_GLACIER : LOOK_BURGUNDY, true, c); rec_round(s, STY_REC_DELETE_R, MENU_REC_DELETE, c, rd_page);
     add_back(s, rv_back); show(s);
 }
 static void rec_open(const char *name) {

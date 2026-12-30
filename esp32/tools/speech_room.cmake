@@ -1,0 +1,13 @@
+# speech_room.cmake - stops the build when the program would reach into the speech files at the end of its slot
+file(READ ${PLACE} P)
+foreach(K SLOT TAIL)
+    string(REGEX MATCH "#define SPEECH_${K} (0x[0-9A-Fa-f]+)" _ "${P}")
+    set(${K} ${CMAKE_MATCH_1})
+endforeach()
+math(EXPR MOST "${SLOT} - ${TAIL}")
+file(SIZE ${BIN} SIZE)
+math(EXPR LEFT "${MOST} - ${SIZE}")
+if(LEFT LESS 0)
+    message(FATAL_ERROR "The program has ${SIZE} bytes, and the speech files leave it ${MOST} (main/speech_place.h)")
+endif()
+message(STATUS "Beside the speech files: ${SIZE} bytes of ${MOST}, ${LEFT} free")

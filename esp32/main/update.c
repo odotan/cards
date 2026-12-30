@@ -24,6 +24,7 @@
 #include "esp_app_format.h"
 #include "esp_log.h"
 #include "update.h"
+#include "speech_place.h"
 #include "version.h"
 #include "boardver.h"
 #include "sdcard.h"
@@ -142,7 +143,7 @@ static esp_err_t update_post(httpd_req_t *r) {
     esp_ota_handle_t h = 0;
     const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
     if (!slot) return fail(r, 0, W_WIFI_PUCK_HAS_NO_SECOND_PLACE);
-    if (r->content_len < 0x1000 || r->content_len > slot->size) return fail(r, 0, W_WIFI_FILE_WRONG_SIZE);
+    if (r->content_len < 0x1000 || r->content_len > APP_MOST(slot->size)) return fail(r, 0, W_WIFI_FILE_WRONG_SIZE);
     st.total = r->content_len; st.got = 0; st.state = UPD_RECEIVING; st.new_version[0] = 0;
     int left = r->content_len, waits = 0;
     bool first = true;

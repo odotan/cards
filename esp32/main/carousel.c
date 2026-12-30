@@ -203,12 +203,12 @@ static void gone(lv_event_t *e) {
     lv_free(q);
     if (!--wheels && !ROOMY) for (int i = 0; i < FACES; i++) { heap_caps_free(faces[i].px); memset(&faces[i], 0, sizeof faces[i]); }   /* with little memory nothing is kept for the next one */
 }
-static void band(lv_event_t *e) {                           /* the shade behind the one in front: strongest in its middle, down to nothing all round, dithered */
+static void band(lv_event_t *e) {                           /* the shade behind the one in front: strongest in its middle, down to nothing all round, dithered. It goes away from the names: darker under light ones, lighter under dark ones */
     lv_layer_t *l = lv_event_get_layer(e); if (l->color_format != LV_COLOR_FORMAT_RGB565) return; lv_area_t a; lv_obj_get_coords(lv_event_get_target(e), &a); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; static const uint8_t D[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-    const float mx = (a.x1 + a.x2 + 1) / 2.0f, my = (a.y1 + a.y2 + 1) / 2.0f, hw = (a.x2 - a.x1 + 1) / 2.0f, hh = (a.y2 - a.y1 + 1) / 2.0f; const int w = l->draw_buf->header.stride / 2;
+    const bool lights = lv_color_brightness(((wheel *)lv_event_get_user_data(e))->c.ink) < 128; const float mx = (a.x1 + a.x2 + 1) / 2.0f, my = (a.y1 + a.y2 + 1) / 2.0f, hw = (a.x2 - a.x1 + 1) / 2.0f, hh = (a.y2 - a.y1 + 1) / 2.0f; const int w = l->draw_buf->header.stride / 2;
     for (int y = LV_MAX(c->y1, a.y1); y <= LV_MIN(c->y2, a.y2); y++) { const float v = fabsf(y + .5f - my) / hh, fy = (1 - v * v) * (1 - v * v) * (1 - v * v); uint16_t *p = (uint16_t *)l->draw_buf->data + (y - b->y1) * w - b->x1;
         for (int x = LV_MAX(c->x1, a.x1); x <= LV_MIN(c->x2, a.x2); x++) { const float u = LV_CLAMP(0.0f, (1 - fabsf(x + .5f - mx) / hw) / .62f, 1.0f), m = fy * u * u * (3 - 2 * u); if (m <= .004f) continue;
-            const float k = .6f * m, d = (D[(y & 3) * 4 + (x & 3)] + .5f) / 16; const uint16_t q = p[x]; float r = q >> 11, g = q >> 5 & 63, z = q & 31; r *= 1 - k; g *= 1 - k; z *= 1 - k;
+            const float k = .6f * m, d = (D[(y & 3) * 4 + (x & 3)] + .5f) / 16; const uint16_t q = p[x]; float r = q >> 11, g = q >> 5 & 63, z = q & 31; if (lights) { r += (31 - r) * k; g += (63 - g) * k; z += (31 - z) * k; } else { r *= 1 - k; g *= 1 - k; z *= 1 - k; }
             p[x] = (uint16_t)((int)(r + d) << 11 | (int)(g + d) << 5 | (int)(z + d)); } }
 }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
@@ -234,7 +234,7 @@ lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST };
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, touch, on[k], q);
     lv_obj_add_event_cb(o, gone, LV_EVENT_DELETE, q); lv_obj_set_user_data(o, q);
-    if (c->band) { const int h = (int)lrintf(STY_JOIN_BAND * lv_display_get_vertical_resolution(NULL) / 2); lv_obj_t *b = lv_obj_create(o); lv_obj_remove_style_all(b); lv_obj_set_size(b, q->w, h); lv_obj_set_pos(b, 0, (q->h - h) / 2); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(b, band, LV_EVENT_DRAW_MAIN, NULL); lv_obj_move_background(b); }
+    if (c->band) { const int h = (int)lrintf(STY_JOIN_BAND * lv_display_get_vertical_resolution(NULL) / 2); lv_obj_t *b = lv_obj_create(o); lv_obj_remove_style_all(b); lv_obj_set_size(b, q->w, h); lv_obj_set_pos(b, 0, (q->h - h) / 2); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(b, band, LV_EVENT_DRAW_MAIN, q); lv_obj_move_background(b); }
     paint(q); return o;
 }
 void carousel_count(lv_obj_t *o, int n, int at) { wheel *q = lv_obj_get_user_data(o); q->c.n = n; if (q->at >= n) { stop(q); q->off = 0; } q->at = LV_CLAMP(0, q->run ? q->at : at, n - 1); paint(q); }

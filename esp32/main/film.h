@@ -23,8 +23,8 @@ typedef struct {
     film_turn turn; film_grow grow;                                         /* on: it is no sheet, but grows out of a circle */
     film_ball ball[FILM_BALLS]; int balls; uint32_t balls_on[FILM_W];   /* circles that fall onto the sheet, the later ones on top; balls_on: which lie on a row, by film_ready */
 } film_t;
-/* How a sheet moves by itself: down it falls, quicker and quicker, and gives once as it lands; up it is pulled away. p: how far down it is, 0 to 1; v, g: its pace, and how that grows, ways a second; stop: up to where it goes; goes: down, not up; there: it has arrived */
-typedef struct { float p, v, g, stop; bool goes, gives, there; } sheet_way;
+/* How a sheet moves by itself: down it falls, quicker and quicker, and gives once as it lands; up it is pulled away. p: how far down it is, 0 to 1; v, g: its pace, and how that grows, ways a second; goes: down, not up; there: it has arrived */
+typedef struct { float p, v, g; bool goes, gives, there; } sheet_way;
 void sheet_run(sheet_way *w, bool down, float v);           /* on from where it is; v: its pace as the finger let go */
 void sheet_moves(sheet_way *w, float dt);
 int sheet_dy(float p); float sheet_shade(float p);          /* for film_sheet */

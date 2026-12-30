@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: e7fee100601eddac954f2a68152127ec80e9598ebb19af192e3d40078fabf33f */
+/* SHA-256 of shared/styles.js: deb5b5edadde35a559d139cf524fb384df139f3f4dbfccdaecfeb19d47940478 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -511,6 +511,7 @@
 #define STY_REC_TIME_Y -0.3250f
 #define STY_REC_ASK_TEXT_Y 0.0450f
 #define STY_REC_STOP_R 0.2650f
+#define STY_REC_DELETE_R 0.1900f
 #define STY_REC_NAME_Y -0.6000f
 #define STY_REC_LINE_Y -0.4750f
 #define STY_REC_TIMES_Y 0.0850f
@@ -642,6 +643,7 @@
 #define STY_FACE_LASH_TURN { 0.7200f, 1.0000f }
 #define STY_FACE_LASH_LINE 0.1000f
 /* where his eyes go on a screen without a face of its own: shared/styles.js hover */
+#define STY_HOVER_GLIDE_MS 340
 #define STY_HOVER_RIM 152
 #define STY_HOVER_TRIES { { 14, 7, 0, -90 }, { 12, 9, 1, -30 } }
 /* what he wears: shared/styles.js clothes says what each number is. A layer is part, kind (0 fill, 1 line), tone (0 ink, 1 page, 2 ink at STY_CLOTHES_HALF), edge (-1 none), first point, points, and its line's or edge's width in radii of an eye; a point is across, down, and from where: 0 the middle of his eyes and 2 the rest of his hat, in radii of an eye, 1 his neck, in units of his bow tie */
@@ -687,15 +689,15 @@
 #define STY_CHECK_SHOW 5
 #define STY_CHECK_COLS 2
 #define STY_CHECK_X { -130, 18 }
-#define STY_CHECK_Y -25
-#define STY_CHECK_ROW 28.440f
+#define STY_CHECK_Y -32
+#define STY_CHECK_ROW 26.460f
 #define STY_CHECK_TITLE_Y -145.800f   /* Settings > Face, from the middle of the glass */
 #define STY_CHECK_HIM_Y0 -133.200f
 #define STY_CHECK_HIM_Y1 -41.400f
 #define STY_CHECK_HIM_E 17.000f
 #define STY_CHECK_HIM_WIDE 66.000f
-#define STY_CHECK_SWITCH { { -0.580f, -0.440f }, { 0.580f, -0.440f } }   /* the two switches beside him, and Create avatar with its radius, in parts of the glass */
-#define STY_CHECK_CIRCLE { 0.500f, 0.570f, 0.208f }
+#define STY_CHECK_SWITCH { { -0.580f, -0.470f }, { 0.580f, -0.470f } }   /* the two switches beside him, and Create avatar with its radius, in parts of the glass */
+#define STY_CHECK_CIRCLE { 0.000f, 0.645f, 0.200f }
 #define STY_CHECK_FONT (&lv_font_montserrat_16)
 #define STY_CHECK_MS 180
 /* the PIN: parts of the glass from its middle */
@@ -711,6 +713,8 @@
 #define STY_PIN_DEALS 16
 #define STY_PIN_HELD 0.8600f
 #define STY_PIN_TITLE_Y -0.6800f
+#define STY_PIN_TWO_Y -0.7150f
+#define STY_PIN_WAIT_SAYS_Y 214
 #define STY_PIN_DOTS_Y -0.5000f
 #define STY_PIN_LOW_Y -0.2950f
 #define STY_PIN_DOES_Y 0.0000f
@@ -726,6 +730,7 @@
 #define STY_PIN_RING_W 0.0390f
 #define STY_PIN_RING_IN 0.0300f
 #define STY_PIN_TITLE_FONT (&lv_font_montserrat_22)
+#define STY_PIN_TWO_FONT (&lv_font_montserrat_18)
 #define STY_PIN_LOW_FONT (&lv_font_montserrat_22)
 #define STY_PIN_DOES_FONT (&lv_font_montserrat_18)
 #define STY_PIN_DOT 14
@@ -740,15 +745,16 @@
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
 #define STY_JOIN_TITLE_Y -0.6780f
 #define STY_JOIN_Y 0.0110f
+#define STY_JOIN_AGAIN_X 0.1500f
 #define STY_JOIN_HIGH 1.2000f
 #define STY_JOIN_STEP 18.0000f
 #define STY_JOIN_BESIDE 0.5000f
 #define STY_JOIN_MAG 1.3000f
 #define STY_JOIN_WIDE 1.5000f
 #define STY_JOIN_BAND 0.4890f
-#define STY_JOIN_AGAIN_Y 0.7170f
+#define STY_JOIN_AGAIN_Y -0.6780f
 #define STY_JOIN_AGAIN_R 0.1560f
-#define STY_JOIN_AGAIN_PX 34.0000f
+#define STY_JOIN_AGAIN_PX 26.0000f
 #define STY_ITSELF_SIGN_Y -0.6700f
 #define STY_ITSELF_SIGN_PX 44.0000f
 #define STY_ITSELF_SAYS_Y -0.4200f
@@ -765,13 +771,19 @@
 #define STY_LOW_LINE_PX 1.5f
 #define STY_LOW_OFF 0.2200f
 #define STY_LOW_FONT (&lv_font_montserrat_18)
+/* Settings > Screen > Brightness */
+#define STY_BRIGHT_MUCH_Y -0.3800f
+#define STY_BRIGHT_Y -0.1400f
+#define STY_BRIGHT_LEN 1.1500f
+#define STY_BRIGHT_SAYS_Y 0.1000f
+#define STY_BRIGHT_BULB_R 0.3700f
+#define STY_BRIGHT_SIGN 1.7000f
 /* the first steps after the first setup */
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
 #define STY_SWIPES_ARROW_Y0 -0.7670f
 #define STY_SWIPES_ARROW_Y1 -0.6500f
 #define STY_SWIPES_NEXT_R 0.2800f
-#define STY_SWIPES_NEXT_S 8
 #define STY_SWIPES_FONT (&lv_font_montserrat_22)
 #define STY_SWIPES_LOW_FONT (&lv_font_montserrat_18)
 /* Spin a seed: degrees, seconds */
@@ -824,10 +836,10 @@
 #define STY_ERASE_ROWS_STEP 0.2670f
 #define STY_ERASE_ROWS_SWITCH 1.0700f
 #define STY_ERASE_ROWS_OFF 0.4000f
-#define STY_ERASE_BUTTON_Y 0.5100f
+#define STY_ERASE_BUTTON_Y 0.5620f
 #define STY_ERASE_BUTTON_R 0.2670f
 #define STY_ERASE_BUTTON_OFF 0.5000f
-#define STY_ERASE_HOLD_Y 0.4900f
+#define STY_ERASE_HOLD_Y 0.4940f
 #define STY_ERASE_HOLD_R 0.2560f
 #define STY_ERASE_RING_OUT 0.0610f
 #define STY_ERASE_RING_W 0.0390f
@@ -853,33 +865,6 @@
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
-/* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
-#define STY_ASK_PACE 11.0000f
-#define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_UP 40.0000f
-#define STY_ASK_FROM -78.0000f
-#define STY_ASK_TO 78.0000f
-#define STY_ASK_LINE 5.4000f
-#define STY_ASK_KNOB 16.5000f
-#define STY_ASK_KNOB_HELD 19.0000f
-#define STY_ASK_REACH 29.0000f
-#define STY_ASK_START 0.0600f
-#define STY_ASK_UNDER 30.0000f
-#define STY_ASK_FOOT_AIR 6.0000f
-#define STY_ASK_HINT_UP 12.0000f
-#define STY_ASK_HINT_HALF 26.0000f
-#define STY_ASK_HINT_LINE 5.0000f
-#define STY_ASK_HINT_INK 0.4500f
-#define STY_ASK_STILL 9.0000f
-#define STY_ASK_NET_FROM -86.0000f
-#define STY_ASK_NET_TO 40.0000f
-#define STY_ASK_NET_X 74.0000f
-#define STY_ASK_NET_Y 7.0000f
-#define STY_ASK_NET_LINE 3.0000f
-#define STY_ASK_NET_HALF_DEG 43.0000f
-#define STY_ASK_NET_FAINT 0.3000f
-#define STY_ASK_NET_R { 2.20f, 6.50f, 11.50f, 16.50f }
-#define STY_ASK_SUN { 4.00f, 6.50f, 8.90f, 1.90f }
 /* the line that says how to wake him, main/wake.c */
 #define STY_WAKE_WORDS_Y 117.0000f
 #define STY_WAKE_ROOM 105.0000f
@@ -911,6 +896,10 @@
 #define STY_TOP_SWAY_CALMS 0.5000f
 #define STY_TOP_LOOK_X 0.0250f
 #define STY_TOP_LOOK_Y -0.9000f
+#define STY_TOP_HANG_BAR_UP 12.0000f
+#define STY_TOP_HANG_BAR_HALF 26.0000f
+#define STY_TOP_HANG_BAR_LINE 5.0000f
+#define STY_TOP_HANG_BAR_INK 0.4500f
 #define STY_TOP_ARROW_Y0 -138.0000f
 #define STY_TOP_ARROW_Y1 -112.0000f
 #define STY_TOP_ARROW_SHAFT0 -20.0000f
@@ -977,6 +966,7 @@
 #define STY_SIM_DOTS_Y -0.3800f
 #define STY_SIM_DOT 0.0550f
 #define STY_SIM_DOT_R 0.0120f
+#define STY_SIM_DOTS_TOUCH 0.1400f
 #define STY_SIM_CLEAR -0.3600f
 #define STY_SIM_TOSS 0.8000f
 #define STY_SIM_TOSS_LEAST 0.1200f
@@ -984,13 +974,14 @@
 #define STY_SIGN_AT_WORDS { { -0.4000f, 0.5000f }, { 0.0800f, 0.5000f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
 #define STY_SIGN_AT_LIST { -0.6700f, 0.0300f }
+#define STY_SIGN_AT_STORY { -0.5200f, 0.4400f }
 #define STY_SIGN_AT_PLAY { 0.0000f, 0.1400f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
 #define STY_SIGN_AT_SEND { 0.6600f, -0.1300f }
 #define STY_SIGN_AT_EYE { 0.7400f, -0.1500f }
 #define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
-#define STY_SIGN_AT_RECORD { { 0.0000f, 0.3600f }, { 0.5000f, 0.3600f } }
+#define STY_SIGN_AT_RECORD { { 0.0000f, 0.1500f }, { 0.5000f, 0.3600f } }
 /* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
 #define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */
 #define STY_SIGNS_ICON 25.0000f
@@ -1020,11 +1011,8 @@
 #define STY_SIGNS_SWITCH_W 44
 #define STY_SIGNS_SWITCH_H 25
 #define STY_FINE_LEAST 4.50f   /* the least contrast of small writing */
-/* the quick button at Home's top */
-#define STY_QUICK_SURE 0.0800f
-#define STY_QUICK_HALF 0.4500f
+/* the sheet from the top edge */
 #define STY_QUICK_FROM 50.0000f
-#define STY_QUICK_TOUCH { 0.3400f, -0.5500f }
 /* his hand, main/show.c show_hand: one outline in three poses, and the two small lines between his fingers */
 #define STY_HAND_LINE 0.1150f
 #define STY_HAND_SIZE 1.360f
@@ -1134,7 +1122,7 @@
 #define STY_TYPING_LOOK { -113.00f, -86.00f, 40.00f, 32.00f }
 #define STY_TYPING_CLEAR { 113.00f, -84.00f, 18.00f, 18.00f }
 #define STY_TYPING_CLEAR_X { 6.00f, 1.60f }
-#define STY_TYPING_MORE_SIZE { 11.50f, 18.50f, -0.40f, 1.00f }
+#define STY_TYPING_MORE_SIZE { 12.00f, 18.50f, 1.90f, 0.80f }
 #define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
 #define STY_TYPING_ARROW { 66.00f, 4.00f, 2.00f }
 #define STY_TYPING_ROWS_Y { -124.00f, -101.00f, -79.00f }
@@ -1145,6 +1133,16 @@
 #define STY_TYPING_TWICE_MS 350
 #define STY_TYPING_READ_MS 1500
 #define STY_TYPING_AGAIN { 450, 90 }
+#define STY_TYPING_HEAR_TITLE_Y -118.00f
+#define STY_TYPING_HEAR_Y -84.00f
+#define STY_TYPING_HEAR_STEP 26.00f
+#define STY_TYPING_HEAR_W 236.00f
+#define STY_TYPING_HEAR_UNSURE 0.50f
+#define STY_TYPING_HEAR_WAVE_W 0.90f
+#define STY_TYPING_HEAR_WAVE_Y 0.39f
+#define STY_TYPING_HEAR_WAVE_H 0.13f
+#define STY_TYPING_HEAR_ROWS 5
+#define STY_TYPING_HEAR_FONT (&lv_font_montserrat_22)
 #define STY_TYPING_FONT (&lv_font_montserrat_24)
 #define STY_TYPING_SPACE_FONT (&lv_font_montserrat_16)
 #define STY_TYPING_MORE_FONT (&lv_font_montserrat_28)

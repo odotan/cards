@@ -16,6 +16,8 @@
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });   // out: 1 while it waits outside the glass
   // What circles rest against where the home bar lies. held: 1 while the bottom arc has come up in its place for a coin
   const bar = (held = 0) => { const S = BAR.stand, r = lerp(S.r, ARC.r, held); return { x: 0, y: lerp(S.top, ARC.top - ARC.nearer, held) + r, r }; };
+  // How low the middle of a circle of radius r is, x beside the glass's, where it comes to rest: against the edge or the home bar. For a page's own round button; those of a menu fall there by themselves
+  const restAt = (x, r) => { const S = BAR.stand, g = LOOK.gap, y = Math.sqrt(Math.max(0, (1 - 1.5 * g - r) ** 2 - x * x)), s = S.r + g + r; return Math.abs(x) >= s ? y : Math.min(y, S.top + S.r - Math.sqrt(s * s - x * x)); };
   // The circle above, on the one screen that has one (Other coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };
   // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands
@@ -121,5 +123,5 @@
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, above, line, settle, within, inside, noteOf, room, lay, shade, holds, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, restAt, above, line, settle, within, inside, noteOf, room, lay, shade, holds, LINE, HIGH, soft, lerp };
 })();

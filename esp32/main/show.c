@@ -756,7 +756,7 @@ void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if
 int show_rounds(void) { return rounds; }
 
 /* ---------------- the light ---------------- */
-void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (show_light){ .sleep_s = sleep_s, .dim_s = dim_s, .off_s = off_s, .stay_s = STY_ASK_STAY_S }; }
+void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (show_light){ .sleep_s = sleep_s, .dim_s = dim_s, .off_s = off_s, .stay_s = STY_WAKE_STAY_S }; }
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
 int light_touch(show_light *l) {                            /* a touch brings the light back and all of ask.c up, and he carries on, however dark it was; in the show's first sure_s it ends it */

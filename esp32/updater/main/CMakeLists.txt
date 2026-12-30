@@ -1,6 +1,6 @@
 set(M ../../main)
 set(srcs)
-foreach(f main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c ask.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c percent_48.c coin_logos.c amounts.c
+foreach(f main.c boards.c crash.c boardver.c light.c dome.c globe.c swap.c line.c line_vm.c line_poem.c touch.c ui.c seedstore.c wheel.c carousel.c circles.c rows.c roll.c clock.c film.c him.c show.c address.c guide.c guide_lv.c slider.c quick.c signs.c mono_14.c mono_16.c percent_48.c coin_logos.c amounts.c
         display_strips.c plain.c absent.c net.c net_saved.c update.c newer.c newer_notes.c)   # as main/CMakeLists.txt; the linker leaves out what the updater never calls
     list(APPEND srcs ${M}/${f})
 endforeach()

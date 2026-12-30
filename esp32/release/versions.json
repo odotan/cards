@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.555",
+   "board": "big",
+   "file": "jonemo-big-v1.1.555.bin",
+   "sha256": "d9a49537682fe3da1de212405d3cbd1bf25edce0b7358959268c44170083c5d9",
+   "date": "2026-12-30",
+   "what": "Speak in place of typing, one pull opens all of Settings, faster downloads"
+ },
+ {
    "version": "1.1.554",
    "board": "big",
    "file": "jonemo-big-v1.1.554.bin",
