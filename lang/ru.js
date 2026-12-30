@@ -436,6 +436,7 @@ LANG.words({
 "Share": "Поделиться",
 "Private key": "Закрытый ключ",
 "Flat look": "Плоский вид",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "Этот платёж уже приходил с другими суммами, поэтому он не подписан. Возможно, его создатель скрывает высокую комиссию.",
 "Off": "Выкл",
 "On": "Вкл",
 "Invert colors": "Обратить цвета",

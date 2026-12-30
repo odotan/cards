@@ -4,6 +4,7 @@
 //      node --import ./register.mjs esp32/tests/host/test-against-app.mjs
 import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
 const W = (await import(pathToFileURL(path.resolve(process.env.SITE, 'js/wallet.js')).href)).default;
+{ const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/words.js'), 'utf8'))(w); globalThis.TEXT = w.TEXT; }   // the app's sentences
 const { mnemonicToSeedSync } = await import('@scure/bip39');
 const { HDKey } = await import('@scure/bip32');
 const btc = await import('@scure/btc-signer');
@@ -49,6 +50,14 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
   same('BTC 2 coins', r.text);
   const r2 = await W.buildUtxoPayment('btc', view, { coins: [{ txid: 'cc'.repeat(32), vout: 2, value: 70000n, chain: 0, index: 0 }], to: '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy', amount: 'max', feeRate: 3n, changeIndex: 0 });
   same('BTC all to a 3... address', r2.text);
+  // the same payment again: as it was, and with a coin that suddenly holds more (what it hides would go to the miners)
+  { const again = (text, f) => { const tx = btc.Transaction.fromPSBT(base32nopad.decode(text.split(':')[3])); f(tx); return text.split(':').slice(0, 3).join(':') + ':' + base32nopad.encode(tx.toPSBT()); };
+    const more = i => again(r.text, tx => { const w = tx.getInput(i).witnessUtxo; tx.updateInput(i, { witnessUtxo: { script: w.script, amount: w.amount + 9000n } }, true); }), before = /came before with other amounts/;
+    const had = {}; globalThis.localStorage = { getItem: k => had[k] ?? null, setItem: (k, v) => { had[k] = String(v); } };
+    ok(/^both/.test(puck(words, 'twice', r.text + '|' + r.text)) && W.signPayment(r.text, master) && W.signPayment(r.text, master), tag + ': the same payment is signed again');
+    for (const i of [0, 1]) { ok(/^ERR read/.test(puck(words, 'twice', r.text + '|' + more(i))) && before.test(puck(words, 'twice', r.text + '|' + more(i))), tag + ': not with another amount of coin ' + (i + 1)); let e = ''; try { W.signPayment(more(i), master); } catch (x) { e = x.message; } ok(before.test(e), tag + ': nor in the app, coin ' + (i + 1)); }
+    ok(before.test(puck(words, 'twice', more(0) + '|' + more(1))), tag + ': nor the other way round'); ok(/^both/.test(puck(words, 'twice', r.text + '|' + (await W.buildUtxoPayment('btc', view, { coins: [{ txid: 'aa'.repeat(32), vout: 1, value: 109000n, chain: 0, index: 3 }, { txid: 'bb'.repeat(32), vout: 0, value: 25000n, chain: 1, index: 1 }], to: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', amount: 110000n, feeRate: 5n, changeIndex: 2 })).text)), tag + ': one made anew with the right amounts is another payment');
+    delete globalThis.localStorage; }
   // Dogecoin, Litecoin, Dash with earlier transactions
   for (const id of ['doge', 'ltc', 'dash']) {
     const pub = view.keys[id].deriveChild(0).deriveChild(1).publicKey;

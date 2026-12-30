@@ -21,6 +21,7 @@ static inline int bright_near(int v) {   /* the step it stands on: 5, 10 ... 100
 }
 int  setting_int(const char *key, int def);   /* "angle" (0..355), "dim_on", "dim_s", "off_on", "off_s" */
 void setting_save_int(const char *key, int v);
+bool signed_load(void *b, size_t n), signed_save(void *b, size_t n);   /* the short hashes of what was signed (core/payment.c) */
 void setting_erase(const char *key);
 void settings_button_start(void);   /* watches BOOT: held 3 s, clears both choices and restarts */
 #ifdef __cplusplus

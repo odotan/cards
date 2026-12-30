@@ -143,7 +143,7 @@ static void wait_page(void) {
     lv_obj_align(low_words(s, MENU_PIN_FORGOT_LONG, &lv_font_montserrat_16, pin_forgot), LV_ALIGN_TOP_MID, 0, PILL_Y + 46); asks_way(s); wp.t = lv_timer_create(wait_tick, 200, NULL); lv_obj_add_event_cb(s, wait_gone, LV_EVENT_DELETE, NULL); show(s);
 }
 static void pin_erased(void) {                              /* that was the tenth: nothing of it is left in the flash, and nothing may be left here */
-    pn.on = pn.locked = false; pn.page = NULL; forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); for (int k = 0; k < SEEDS; k++) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); wal[k].on = wal[k].kept = false; }
+    pn.on = pn.locked = false; pn.page = NULL; forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); for (int k = 0; k < SEEDS; k++) { drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; }
     note_ok(MOOD_CARE, MENU_PIN_GONE, MENU_PIN_GONE_SAYS, done_cb);
 }
 static void pin_restart(lv_event_t *e) { esp_restart(); }
@@ -290,9 +290,13 @@ static bool rec_busy(void) {
 }
 static bool pin_making(void) { return wal_adding || (pending_text && strncasecmp(pending_text, "CARDS:SIGN1:", 12)) || new_words[0]; }   /* another wallet is being made or typed: it isn't kept yet, and maybe not on paper either */
 static bool show_stays(void), show_rests(void), show_starts(void); static void show_moves(void);
+static void words_away(void) {                              /* every word, passphrase and key that a page put somewhere on its way */
+    memzero(new_words, sizeof new_words); tw_wipe(); drop_text(&tw_list); memzero(story_text, sizeof story_text); memzero(&story_st, sizeof story_st); memzero(made_text, sizeof made_text); drop_text(&pending_text); memzero(pass_text, sizeof pass_text);
+    memzero(pe_line, sizeof pe_line); memzero(pe_opts, sizeof pe_opts); test_clear(); seed_forget(); qr_forget(); carousel_forget(); if (key_qr_buf) memzero(key_qr_buf, KEY_QR * KEY_QR * 2);
+}
 static void pin_lock_now(void) {
     const bool stays = show_stays(); if (!stays) show_shut(); ap_wait(); if (listen_status || ring) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL; }
-    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } memzero(new_words, sizeof new_words); memzero(tw_words, sizeof tw_words); memzero(story_text, sizeof story_text); memzero(made_text, sizeof made_text); copy_end(); memzero(np.pin, sizeof np.pin); pd_empty();
+    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } words_away(); copy_end(); memzero(np.pin, sizeof np.pin); pd_empty();
     pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home(); if (stays) show_moves();
 }
 static void pin_watch(void) {                               /* from ui_poll */

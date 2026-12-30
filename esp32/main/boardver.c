@@ -4,6 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs_flash.h"
+#include <string.h>
 #include "nvs.h"
 #include "driver/gpio.h"
 #include "esp_system.h"
@@ -60,6 +61,10 @@ void setting_save_int(const char *key, int v) {
     nvs_handle_t h;
     if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_i32(h, key, v); nvs_commit(h); nvs_close(h); }
 }
+
+/* What was signed, for payment.c: hashes only */
+bool signed_load(void *b, size_t n) { nvs_handle_t h; size_t k = n; if (nvs_open("puck", NVS_READONLY, &h) != ESP_OK) return false; const bool ok = nvs_get_blob(h, "signed", b, &k) == ESP_OK && k == n; nvs_close(h); if (!ok) memset(b, 0, n); return ok; }
+bool signed_save(void *b, size_t n) { nvs_handle_t h; if (nvs_open("puck", NVS_READWRITE, &h) != ESP_OK) return false; const bool ok = nvs_set_blob(h, "signed", b, n) == ESP_OK && nvs_commit(h) == ESP_OK; nvs_close(h); return ok; }
 
 void setting_erase(const char *key) {                       /* a setting gone: it reads as its default again */
     nvs_handle_t h;

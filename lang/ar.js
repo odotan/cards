@@ -436,6 +436,7 @@ LANG.words({
 "Share": "مشاركة",
 "Private key": "المفتاح الخاص",
 "Flat look": "مظهر مسطح",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "جاءت هذه الدفعة من قبل بمبالغ أخرى، لذلك لا يتم توقيعها. ربما يخفي من أنشأها رسومًا عالية.",
 "Off": "معطل",
 "On": "مفعل",
 "Invert colors": "عكس الألوان",

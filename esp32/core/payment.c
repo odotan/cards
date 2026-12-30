@@ -412,6 +412,26 @@ fail:
     return false;
 }
 
+/* A signature of a segwit coin says how much that coin holds, but nothing of the others beside it. So with several coins a dishonest sender could ask twice for the same payment, each time with another one of
+   the amounts too low, take from each the signatures that count, and what was hidden goes to the miners. A hidden amount never shows in one request alone, but it does in two: the payment is the same, and its amounts
+   are not. So what was signed is written down, as two short hashes a payment, the newest SIGNED_N of them, also over a restart. With one coin there is nothing to hide: its own signature would be worthless. */
+#define SIGNED_N 128
+typedef struct { uint8_t tx[8], sums[8]; } signed_t;
+static signed_t signed_[SIGNED_N]; static bool signed_here; static payment_kept_fn signed_load, signed_save;
+void payment_memory(payment_kept_fn load, payment_kept_fn save) { signed_load = load; signed_save = save; signed_here = false; }
+static void add_num(SHA256_CTX *x, uint64_t v, int n) { uint8_t b[8]; wr w = { b, 0, sizeof b, false }; put_le(&w, v, n); sha256_Update(x, b, w.n); }
+static bool signed_of(const coin_info *c, const psbt_t *p, signed_t *q) {   /* false: one that can hide nothing */
+    const tx_t *t = &p->tx; if (c->script != SCRIPT_P2WPKH || t->nin < 2) return false; uint8_t h[32]; SHA256_CTX a, s; sha256_Init(&a); sha256_Init(&s);
+        add_num(&a, t->version, 4); add_num(&a, t->locktime, 4); add_num(&a, (uint64_t)t->nin, 4); for (int i = 0; i < t->nin; i++) { sha256_Update(&a, t->in[i].prev, 32); add_num(&a, t->in[i].vout, 4); add_num(&a, t->in[i].seq, 4); add_num(&s, p->in[i].w_amount, 8); }
+    for (int i = 0; i < t->nout; i++) { add_num(&a, t->out[i].value, 8); add_num(&a, t->out[i].slen, 4); sha256_Update(&a, t->out[i].script, t->out[i].slen); }
+    sha256_Final(&a, h); memcpy(q->tx, h, 8); sha256_Final(&s, h); memcpy(q->sums, h, 8); return true;
+}
+static int signed_before(const signed_t *q) {               /* 0: never; 1: the very same; -1: the same payment with other amounts */
+    if (!signed_here) { memset(signed_, 0, sizeof signed_); if (signed_load) signed_load(signed_, sizeof signed_); signed_here = true; }
+    for (int i = 0; i < SIGNED_N; i++) if (!memcmp(signed_[i].tx, q->tx, 8)) return memcmp(signed_[i].sums, q->sums, 8) ? -1 : 1; return 0;
+}
+static void signed_now(const signed_t *q) { memmove(signed_ + 1, signed_, sizeof signed_ - sizeof *signed_); signed_[0] = *q; if (signed_save) signed_save(signed_, sizeof signed_); }
+
 static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, psbt_t *p, char *err, size_t errlen) {
     if (!psbt_parse(d, n, p)) ERR(W_PAYMENT_TRANSACTION_DAMAGED_OR_KIND, MAX_IO);
     s->coin = c;
@@ -429,6 +449,11 @@ static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_n
             if (!in->has_w) ERR(W_PAYMENT_COIN_N_HAS_NO_AMOUNT, i + 1);
             if (in->w_slen != wl || memcmp(in->w_script, want, wl)) ERR(W_PAYMENT_COIN_N_NOT_AT_SEEDS_ADDRESS, i + 1);
             amt = in->w_amount;
+            if (in->has_nw) {                              /* the earlier transaction came along: then that decides */
+                uint8_t id[32]; const uint8_t *ps = NULL; size_t pl = 0; uint64_t real = 0;
+                if (!prev_txid(in->nw, in->nw_len, id, p->tx.in[i].vout, &real, &ps, &pl)) ERR(W_PAYMENT_COIN_N_S_EARLIER_TRANSACTION, i + 1);
+                if (memcmp(id, p->tx.in[i].prev, 32) || real != amt) ERR(W_PAYMENT_COIN_N_DOES_NOT_MATCH_EARLIER, i + 1);
+            }
         } else {
             if (!in->has_nw) ERR(W_PAYMENT_COIN_N_HAS_NO_EARLIER, i + 1);
             uint8_t id[32]; const uint8_t *ps = NULL; size_t pl = 0;
@@ -463,6 +488,7 @@ static bool read_utxo(const coin_info *c, const uint8_t *d, size_t n, const hd_n
         sent += o->value;
     }
     if (total_in < total_out) ERR(W_PAYMENT_TRANSACTION_SENDS_OUT_MORE);
+    { signed_t q; if (signed_of(c, p, &q) && signed_before(&q) < 0) ERR(W_PAYMENT_CAME_BEFORE_WITH_OTHER_AMOUNTS); }
     s->fee = total_in - total_out;
     s->total = sent + s->fee;
     if (s->fee > sent / 10 && s->fee > 10000) s->warn_big_fee = true;
@@ -645,7 +671,7 @@ bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap
     } else {
         psbt_t *p = malloc(sizeof(psbt_t));
         if (!p) { snprintf(err, errlen, W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION); free(d); return false; }
-        if (read_utxo(c, d, n, master, &s, p, err, errlen)) ok = sign_utxo(c, p, master, out, cap, txid, err, errlen);
+        signed_t q; if (read_utxo(c, d, n, master, &s, p, err, errlen)) { if (signed_of(c, p, &q) && !signed_before(&q)) signed_now(&q); ok = sign_utxo(c, p, master, out, cap, txid, err, errlen); }
         free(p);
     }
     free(d);

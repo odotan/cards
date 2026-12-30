@@ -436,6 +436,7 @@ LANG.words({
 "Share": "Teilen",
 "Private key": "Privater Schlüssel",
 "Flat look": "Flacher Look",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "Diese Zahlung kam schon einmal mit anderen Beträgen, deshalb wird sie nicht unterschrieben. Wer sie erstellt hat, versteckt vielleicht eine hohe Gebühr.",
 "Off": "Aus",
 "On": "An",
 "Invert colors": "Farben umkehren",

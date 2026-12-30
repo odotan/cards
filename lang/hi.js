@@ -436,6 +436,7 @@ LANG.words({
 "Share": "शेयर करें",
 "Private key": "प्राइवेट की",
 "Flat look": "फ़्लैट लुक",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "यह भुगतान पहले दूसरी रकमों के साथ आया था, इसलिए इस पर हस्ताक्षर नहीं किए गए। इसे बनाने वाला शायद ज़्यादा शुल्क छिपा रहा है।",
 "Off": "बंद",
 "On": "चालू",
 "Invert colors": "रंग उलटें",

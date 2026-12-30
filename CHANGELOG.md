@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.549 (2026-12-30)
+
+Security, before anything new to look at: what is secret leaves the memory once it was used, and a fee can't be hidden behind wrong amounts.
+
+- **What the puck heard is wiped** as soon as it was used, also after Back in the middle and after a message that could not be read: the sound itself, everything ggwave worked out from it, the message and its parts (main/audio_rx.cpp, core/parts.c, components/ggwave/puck.cpp). It had stayed there until the next time the puck listened, and with Seed by sound that is a wallet's words.
+- **The words, the passphrase and the seed were kept in one more place**: trezor-crypto's BIP-39 code remembers the last four that it worked out, to be quicker. They stayed there behind a locked PIN too, and after a wallet was erased. That is emptied now each time a wallet opens, closes or is given up (seed_forget in core/keys.c).
+- **What stood on the screen is wiped** when its page goes: every text that LVGL gives back (the new main/forget.c), the squares of a private key's code, and the words on a wheel. The lock with a PIN takes everything else along that was typed or picked on the way. Reading and writing the copy on an SD card goes through a piece of memory of its own, which is wiped after it.
+- **Whoever makes a payment can't hide a high fee.** A signature of a Bitcoin or Litecoin coin of today's kind says how much that coin holds, and nothing of the others beside it. A dishonest device could ask twice for the same payment, with another amount too low each time, put the two together and burn the difference as a fee. The puck and the web app now keep two short hashes of each payment with more than one coin that they sign, the last 128. The same payment with other amounts is refused, with a sentence that says why. Nothing more has to be sent for that, so a payment by sound is as short as before. If the earlier transactions come along, they decide.
+- **The private key's code on the back of an address card** is drawn by the part that draws every other code, js/qr.js: each square is a whole number of the screen's pixels.
+- **New tests**: main/audio_rx.cpp itself hears played messages, whole, stopped and spoilt, and the whole memory is searched for them afterwards; the same after a wallet came by sound, was looked at, kept behind a PIN and locked. Before this version both found the words.
+
 ## v1.1.548 (2026-12-30)
 
 An address is a page with two sides now, in the web app and on the puck.

@@ -191,9 +191,10 @@ static lv_obj_t *test_text, *key_qr, *key_hint, *ring, *listen_status;
 static EXT_RAM_BSS_ATTR char test_acc[2048];                       /* all the text heard so far on this screen, UTF-8 */
 static size_t test_acc_n;
 static char *test_last;                           /* the last message added, and its id */
+static void drop_text(char **s) { if (*s) { memzero(*s, strlen(*s)); free(*s); *s = NULL; } }   /* every text that can hold words, a key or what was heard goes this way */
 static int test_last_id = -1, test_cur_id = -1, test_heard, test_locked, test_open;
 static void test_clear(void) {
-    test_acc_n = 0; test_acc[0] = 0; free(test_last); test_last = NULL;
+    test_acc_n = 0; memzero(test_acc, sizeof test_acc); drop_text(&test_last);
     test_last_id = test_cur_id = -1; test_heard = test_locked = test_open = 0;
 }
 static void test_show(const char *extra) {       /* what has been added, then the message coming in now; the newest end */
@@ -203,8 +204,8 @@ static void test_show(const char *extra) {       /* what has been added, then th
     memcpy(b, test_acc, n); memcpy(b + n, extra ? extra : "", x); b[n + x] = 0;
     const char *from = b;
     if (n + x > 400) { from = b + n + x - 400; while ((*from & 0xC0) == 0x80) from++; }
-    if (!test_text) return;
-    lv_label_set_text(test_text, from);
+    if (test_text) lv_label_set_text(test_text, from);
+    memzero(b, sizeof b); if (!test_text) return;
     lv_obj_remove_flag(lv_obj_get_parent(test_text), LV_OBJ_FLAG_HIDDEN);
     if (key_qr) { lv_obj_add_flag(key_qr, LV_OBJ_FLAG_HIDDEN); if (listen_status) lv_obj_set_style_text_color(listen_status, LIGHT, 0); }
     if (key_hint) lv_obj_add_flag(key_hint, LV_OBJ_FLAG_HIDDEN);
@@ -1085,7 +1086,7 @@ static lv_obj_t *address_rows(lv_obj_t *p, const char *a) {
 
 static bool load_seed(const char *words, const char *pass) {
     uint8_t seed[64];
-    if (!seed_from_words(words, pass, seed)) return false;
+    const bool ok = seed_from_words(words, pass, seed); seed_forget(); if (!ok) return false;
     hd_from_seed(&master, seed, 64);
     ed_from_seed(&edm, seed);
     memzero(seed, sizeof seed);
@@ -1109,16 +1110,15 @@ static struct { bool on, kept; char *words, *pass; } wal[SEEDS]; static int wal_
 static int wal_count(void) { int n = 0; for (int k = 0; k < SEEDS; k++) n += wal[k].on; return n; }
 static bool wal_several(void) { return wal_count() > 1; }
 static const char *wal_name(int k) { static char b[2][16]; static int i; i = !i; snprintf(b[i], sizeof b[i], "%s %d", MENU_MANY_WALLET, k + 1); return b[i]; }
-static void wal_drop(char **s) { if (*s) { memzero(*s, strlen(*s)); free(*s); *s = NULL; } }
 static void wal_open_is(int k) { wal_at = k; if (setting_int("wal_at", 0) != k) setting_save_int("wal_at", k); }
 static bool wal_aside(void) {                                /* the open one is about to make room: what is nowhere else is put here first */
-    if (!have_seed || !wal[wal_at].on || wal[wal_at].kept) return true; char *w = strdup(seed_words), *p = strdup(seed_pass); if (!w || !p) { wal_drop(&w); wal_drop(&p); return false; }
-    wal_drop(&wal[wal_at].words); wal_drop(&wal[wal_at].pass); wal[wal_at].words = w; wal[wal_at].pass = p; return true;
+    if (!have_seed || !wal[wal_at].on || wal[wal_at].kept) return true; char *w = strdup(seed_words), *p = strdup(seed_pass); if (!w || !p) { drop_text(&w); drop_text(&p); return false; }
+    drop_text(&wal[wal_at].words); drop_text(&wal[wal_at].pass); wal[wal_at].words = w; wal[wal_at].pass = p; return true;
 }
 static bool wal_open(int k) {                                /* false: the one before is still open */
     static EXT_RAM_BSS_ATTR char w[300], p[260]; bool ok = wal[k].kept ? kept_read(k, w, sizeof w, p, sizeof p) : wal[k].words != NULL; if (ok && !wal[k].kept) { snprintf(w, sizeof w, "%s", wal[k].words); snprintf(p, sizeof p, "%s", wal[k].pass); }
-    ok = ok && wal_aside() && load_seed(w, p); memzero(w, sizeof w); memzero(p, sizeof p); if (!ok) { if (have_seed) { wal_drop(&wal[wal_at].words); wal_drop(&wal[wal_at].pass); } return false; }
-    wal_drop(&wal[k].words); wal_drop(&wal[k].pass); wal_open_is(k); seed_once = !wal[k].kept; return true;
+    ok = ok && wal_aside() && load_seed(w, p); memzero(w, sizeof w); memzero(p, sizeof p); if (!ok) { if (have_seed) { drop_text(&wal[wal_at].words); drop_text(&wal[wal_at].pass); } return false; }
+    drop_text(&wal[k].words); drop_text(&wal[k].pass); wal_open_is(k); seed_once = !wal[k].kept; return true;
 }
 static bool wal_begin(void) {                                /* when it starts: the one that was open last. false: one is kept, but it can't be read */
     int first = -1; for (int k = 0; k < SEEDS; k++) if ((wal[k].on = wal[k].kept = kept_there(k)) && first < 0) first = k; if (first < 0) return true;
@@ -1167,6 +1167,7 @@ static char (*qr_big)[QR_CAP];                     /* what is shown: one QR code
 static int qr_n, qr_i;
 
 static uint8_t qr_tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)], qr_mod[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)];
+static void qr_forget(void) { memzero(qr_tmp, sizeof qr_tmp); memzero(qr_mod, sizeof qr_mod); }   /* after a code that nobody else may see */
 static bool qr_fits(const char *t) {
     return qrcodegen_encodeText(t, qr_tmp, qr_mod, qrcodegen_Ecc_LOW, 1, QR_MAXVER, qrcodegen_Mask_AUTO, true);
 }
@@ -1362,18 +1363,18 @@ static void test_add(char *t, int id) {
         msg = malloc(80);
         if (msg) snprintf(msg, 80, " [%.*s, " W_LISTEN_N_CHARACTERS "] ", kl > 30 ? 30 : kl, t, (int)strlen(t));
     }
-    memzero(t, strlen(t)); free(t);
+    drop_text(&t);
     if (!msg) { test_bad++; listen_says(W_LISTEN_ONE_WAS_DAMAGED_KEEP_PLAYING); return; }
-    if (id == test_last_id && test_last && !strcmp(msg, test_last)) { free(msg); test_show(NULL); return; }   /* a repeat */
+    if (id == test_last_id && test_last && !strcmp(msg, test_last)) { drop_text(&msg); test_show(NULL); return; }   /* a repeat */
     size_t m = strlen(msg);
-    if (m >= sizeof test_acc) { free(msg); return; }
+    if (m >= sizeof test_acc) { drop_text(&msg); return; }
     if (test_acc_n + m >= sizeof test_acc) {              /* full: let the oldest text go */
         size_t drop = test_acc_n + m + 1 - sizeof test_acc;
         while (drop < test_acc_n && (test_acc[drop] & 0xC0) == 0x80) drop++;
         memmove(test_acc, test_acc + drop, test_acc_n - drop); test_acc_n -= drop;
     }
     memcpy(test_acc + test_acc_n, msg, m); test_acc_n += m; test_acc[test_acc_n] = 0;
-    free(test_last); test_last = msg; test_last_id = id;
+    drop_text(&test_last); test_last = msg; test_last_id = id;
     test_heard++; if (sound_was_sealed) test_locked++; else test_open++;
     test_show(NULL);
     if (listen_status) {
@@ -1454,14 +1455,14 @@ static void sign_now(void) {
     static EXT_RAM_BSS_ATTR char out[8192]; char txid[67], err[160];
     if (!pending_text) return;
     bool ok = payment_sign(pending_text, &master, out, sizeof out, txid, err, sizeof err);
-    free(pending_text); pending_text = NULL;
+    drop_text(&pending_text);
     if (!ok) { screen_note(MOOD_CARE, W_SIGN_NOT_SIGNED, err, flow_ready); return; }
     him_tell(W_SIGN_TRANSACTION_SIGNED, MOOD_GOOD);                  /* he says it when Home opens next */
     (void)txid;
     qr_back = flow_ready; qr_next = seed_once ? flow_after_sign : NULL;   /* a kept seed: Back is Sign a payment, where Next would go too */
     qr_line = GD_S_SCREEN_QR_SIGNED; screen_qr(MENU_CODE_SIGNED, out, MENU_CODE_SIGNED_LOW);
 }
-static void dont_sign_cb(lv_event_t *e) { free(pending_text); pending_text = NULL; flow_ready(NULL); }
+static void dont_sign_cb(lv_event_t *e) { drop_text(&pending_text); flow_ready(NULL); }
 static void sign_cb(lv_event_t *e) { pin_act(act_open, sign_now, dont_sign_cb); }   /* always asked for, however short ago it was typed */
 
 /* Hold to sign: the bar at the top fills, clear of the finger; letting go early empties it, and nothing is signed. */
@@ -1538,15 +1539,15 @@ static void use_seed_once(lv_event_t *e) { take_seed(false); }
 static bool seed_made; static const char *seed_title;       /* the seed on the screen was made on the puck, not brought; what its page says over it */
 static void screen_create_puck(lv_event_t *e);
 static void seed_drop(lv_event_t *e) {
-    memzero(made_text, sizeof made_text);
-    if (pending_text) { memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = NULL; }
+    memzero(made_text, sizeof made_text); seed_forget();
+    drop_text(&pending_text);
     if (seed_made) screen_create_puck(NULL); else screen_have(NULL);   /* one screen back: where a seed is made, or brought */
 }
 /* A passphrase to words that were typed: another number, another wallet. Every letter and space of it counts, big or small */
 static char pass_text[101]; static bool pass_can(const char *title) { return !strcmp(title, W_TYPING_SEED_TYPED) || !strcmp(title, W_MAKING_SEED_FROM_TEXT); }
 static void pass_leave(lv_event_t *e) { memzero(pass_text, sizeof pass_text); confirm_again(NULL); }
 static void pass_done(void) {
-    char *const w = pending_text ? malloc(400) : NULL; if (!w) { pass_leave(NULL); return; } const int n = (int)strcspn(pending_text, "\n"); snprintf(w, 400, "%.*s%s%s", n, pending_text, pass_text[0] ? "\n" : "", pass_text); memzero(pending_text, strlen(pending_text)); free(pending_text); pending_text = w; pass_leave(NULL);
+    char *const w = pending_text ? malloc(400) : NULL; if (!w) { pass_leave(NULL); return; } const int n = (int)strcspn(pending_text, "\n"); snprintf(w, 400, "%.*s%s%s", n, pending_text, pass_text[0] ? "\n" : "", pass_text); drop_text(&pending_text); pending_text = w; pass_leave(NULL);
 }
 static void pass_open(lv_event_t *e) {
     if (!pending_text) return; const char *nl = strchr(pending_text, '\n'); snprintf(pass_text, sizeof pass_text, "%s", nl ? nl + 1 : "");
@@ -1562,7 +1563,7 @@ static void confirm_seed(char *words, const char *title) {
     bool ok = seed_from_words(w, pass, seed);
     memzero(w, sizeof w);
     if (nl) *nl = '\n';
-    if (!ok) { memzero(words, strlen(words)); free(words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
+    if (!ok) { memzero(seed, 64); seed_forget(); drop_text(&words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
     hd_node m; hd_from_seed(&m, seed, 64); memzero(seed, 64);
     uint32_t fp = hd_fingerprint(&m); hd_wipe(&m);
     pending_text = words; seed_title = title;
@@ -1591,27 +1592,27 @@ static void heard(char *t) {
     seal_forget();
     if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
     if (listen_mode == LISTEN_PAYMENT) {
-        if (strncasecmp(t, "CARDS:SIGN1:", 12)) { free(t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
+        if (strncasecmp(t, "CARDS:SIGN1:", 12)) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
         static pay_summary p; char err[160];
-        if (!payment_read(t, &master, &p, err, sizeof err)) { free(t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
+        if (!payment_read(t, &master, &p, err, sizeof err)) { drop_text(&t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
         pending_text = t;
         screen_check(&p);
         return;
     }
     /* CARDS:SEED1:BIP39:<words, optional newline and passphrase>; the words arrive as base32 */
     const char *pre = "CARDS:SEED1:BIP39:";
-    if (strncasecmp(t, pre, strlen(pre))) { memzero(t, strlen(t)); free(t); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SOUND_WASNT_SEED, cancel_listen); return; }
+    if (strncasecmp(t, pre, strlen(pre))) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SOUND_WASNT_SEED, cancel_listen); return; }
     char *words = malloc(400);
     int n = b32_decode(t + strlen(pre), strlen(t + strlen(pre)), (uint8_t *)words, 399);
-    memzero(t, strlen(t)); free(t);
-    if (n <= 0) { free(words); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SEED_SOUND_WAS_DAMAGED, cancel_listen); return; }
+    drop_text(&t);
+    if (n <= 0) { memzero(words, 400); free(words); screen_note(MOOD_HUH, W_SEED_NOT_A_SEED, W_SEED_SEED_SOUND_WAS_DAMAGED, cancel_listen); return; }
     words[n] = 0;
     char w[300] = { 0 }; const char *pass = "";
     char *nl = strchr(words, '\n');
     if (nl) { *nl = 0; pass = nl + 1; }
     snprintf(w, sizeof w, "%s", words);
     uint8_t seed[64];
-    if (!seed_from_words(w, pass, seed)) { memzero(words, 400); free(words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
+    if (!seed_from_words(w, pass, seed)) { memzero(seed, 64); seed_forget(); memzero(w, sizeof w); memzero(words, 400); free(words); screen_error(W_SEED_NOT_A_SEED, W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP); return; }
     memzero(seed, 64);
     memzero(w, sizeof w);
     if (nl) *nl = '\n';
@@ -1678,6 +1679,7 @@ static void screen_words(void) {
         lv_obj_align(wd, LV_ALIGN_LEFT_MID, 40, 0);
         w = strtok_r(NULL, " ", &save);
     }
+    memzero(tmp, sizeof tmp);
     memzero(tmp, sizeof tmp); if (words_back && words_pass && *words_pass) { lv_obj_t *pl = text(l, words_pass, &lv_font_montserrat_20, 180); lv_obj_set_style_pad_top(pl, 8, 0); lv_obj_add_event_cb(pl, wipe_label, LV_EVENT_DELETE, NULL); }
     lv_obj_add_event_cb(l, wl_scrolled, LV_EVENT_SCROLL, NULL); arc_turns(1, l, aw_list, aw_list_to);
     lv_obj_t *n = text(s, W_SEED_ANYONE_WHO_SEES_THESE_WORDS, &lv_font_montserrat_18, 260);
@@ -2289,10 +2291,10 @@ static char *tw_list, tw_lpre[12];
 static void tw_build_list(void);
 static void tw_list_use(lv_event_t *e) {
     char w[16]; carousel_line(tw_roller, w, sizeof w);
-    free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; tw_kb = NULL;
+    drop_text(&tw_list); lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; tw_kb = NULL;
     tw_add_word(w);
 }
-static void tw_list_back(lv_event_t *e) { free(tw_list); tw_list = NULL; lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; screen_type(); }
+static void tw_list_back(lv_event_t *e) { drop_text(&tw_list); lv_anim_delete(&tw_sw0, NULL); tw_roller = tw_head = NULL; screen_type(); }
 static char tw_next_letter(char c, int step);
 /* The column follows the finger sideways: let go past a third of the way (or with a flick) and it slides
    off and the next letter's column slides in; otherwise it springs back. */
@@ -3990,12 +3992,12 @@ static void screen_address(lv_event_t *e);
 static uint16_t *key_qr_buf;                             /* a private key's code; wiped when it leaves the screen */
 /* a small QR drawn into a picture w wide, its box's top left corner at x0, y0; margin: the empty cells the box keeps round it */
 static bool qr_into(uint16_t *buf, int w, int x0, int y0, int box, int margin, const char *t, enum qrcodegen_Ecc ecc, uint32_t ink) {
-    if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, ecc, 1, 10, qrcodegen_Mask_AUTO, true)) return false;
+    if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, ecc, 1, 10, qrcodegen_Mask_AUTO, true)) { qr_forget(); return false; }
     int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * margin)), at = (box - cell * n) / 2;
     uint16_t d = lv_color_to_u16(lv_color_hex(ink));
     for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr_mod, x, y))
         for (int j = 0; j < cell; j++) for (int i = 0; i < cell; i++) buf[(y0 + at + y * cell + j) * w + x0 + at + x * cell + i] = d;
-    return true;
+    qr_forget(); return true;
 }
 /* The same without a picture of it, for a board with little memory: from its squares each time. What it says is wiped with it */
 typedef struct { int at, side2; uint16_t bg, ink; uint8_t mod[qrcodegen_BUFFER_LEN_FOR_VERSION(10)]; } small_code;
@@ -4008,8 +4010,8 @@ static void small_code_paint(lv_event_t *e) {
 static void small_code_gone(lv_event_t *e) { small_code *q = lv_event_get_user_data(e); memzero(q, sizeof *q); heap_caps_free(q); }
 static lv_obj_t *small_code_make(lv_obj_t *s, int box, int margin, const char *t, uint32_t bg, uint32_t ink) {   /* as qr_into() */
     small_code *q = heap_caps_malloc(sizeof *q, OUTSIDE_MEM); if (!q) return NULL;
-    if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, qrcodegen_Ecc_LOW, 1, 10, qrcodegen_Mask_AUTO, true)) { heap_caps_free(q); return NULL; }
-    const int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * margin)); q->side2 = 2 * cell; q->at = (box - cell * n) / 2; q->bg = lv_color_to_u16(lv_color_hex(bg)); q->ink = lv_color_to_u16(lv_color_hex(ink)); memcpy(q->mod, qr_mod, sizeof q->mod);
+    if (!qrcodegen_encodeText(t, qr_tmp, qr_mod, qrcodegen_Ecc_LOW, 1, 10, qrcodegen_Mask_AUTO, true)) { qr_forget(); heap_caps_free(q); return NULL; }
+    const int n = qrcodegen_getSize(qr_mod), cell = LV_MAX(2, box / (n + 2 * margin)); q->side2 = 2 * cell; q->at = (box - cell * n) / 2; q->bg = lv_color_to_u16(lv_color_hex(bg)); q->ink = lv_color_to_u16(lv_color_hex(ink)); memcpy(q->mod, qr_mod, sizeof q->mod); qr_forget();
     lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, box, box); lv_obj_add_event_cb(o, small_code_paint, LV_EVENT_DRAW_MAIN, q); lv_obj_add_event_cb(o, small_code_gone, LV_EVENT_DELETE, q); return o;
 }
 static bool key_qr_draw(lv_obj_t *s, const char *t, int box, int y, uint32_t bg, uint32_t ink) {   /* box wide, on its page's own ground, which is its margin */
@@ -5277,7 +5279,7 @@ static void forget_set(bool on) {
         for (int k = 0; k < SEEDS && ok; k++) if (wal[k].kept && !(have_seed && k == wal_at)) { char *w = calloc(1, 300), *p = calloc(1, 260); ok = w && p && kept_read(k, w, 300, p, 260); if (ok) { wal[k].words = w; wal[k].pass = p; } else { free(w); free(p); } }
         ok = ok && ((!pn.on && !puck_seed_exists(-1)) || kept_wipe(-1)); pn.on = pin_is_on(NULL); if (ok) for (int k = 0; k < SEEDS; k++) wal[k].kept = false;
     } else for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) { const bool open = have_seed && k == wal_at; const bool one = kept_save(k, open ? seed_words : wal[k].words, open ? seed_pass : wal[k].pass); wal[k].kept = one; ok &= one; }
-    for (int k = 0; k < SEEDS; k++) if (wal[k].kept) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); }
+    for (int k = 0; k < SEEDS; k++) if (wal[k].kept) { drop_text(&wal[k].words); drop_text(&wal[k].pass); }
     seed_once = have_seed && !wal[wal_at].kept;
     if (!ok) { screen_note(MOOD_CARE, W_SEED_NOT_CHANGED, on ? W_SEED_KEPT_SEED_COULD_NOT_DELETED : W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2, screen_set_seed); return; }
     setting_save_int("forget", on);
@@ -5753,10 +5755,10 @@ static void forget_keys(void) {
     memzero(&master, sizeof master); memzero(&edm, sizeof edm);
     have_seed = false; fingerprint = 0; seed_once = false; him_tell(NULL, 0);   /* no news of a wallet that is gone */
     memzero(seed_words, sizeof seed_words); memzero(seed_pass, sizeof seed_pass);
-    wal_drop(&pending_text);
+    drop_text(&pending_text); seed_forget();
 }
 static bool wal_forget(void) {                               /* the open wallet goes, and the next one that is here opens. false: a kept one is still in the flash */
-    const int k = wal_at; if (wal[k].kept && !kept_wipe(k)) return false; wal_drop(&wal[k].words); wal_drop(&wal[k].pass); wal[k].on = wal[k].kept = false; forget_keys(); amounts_forget();
+    const int k = wal_at; if (wal[k].kept && !kept_wipe(k)) return false; drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; forget_keys(); amounts_forget();
     for (int i = 1; i <= SEEDS; i++) { const int n = (k + i) % SEEDS; if (wal[n].on && wal_open(n)) break; } if (pn.on && !have_seed && wal_count()) pn.locked = true; keys_away(); return true;
 }
 #if !ROOMY
@@ -5816,7 +5818,7 @@ static void rs_erase(void) {                                /* the countdown is 
     if (what & RS_CARD && !(sd_check() && sd_format())) { screen_note(MOOD_CARE, MENU_RESET_FAILED, MENU_RESET_FAILED_CARD, screen_reset); return; }   /* the card first: if it can't be done, all is as it was */
     if (!(what & RS_MEMORY)) { rs.what = 0; screen_note(MOOD_GOOD, MENU_RESET_DONE, MENU_RESET_CARD_DONE, screen_reset); return; }
     if (!puck_settings_reset()) { screen_note(MOOD_CARE, MENU_RESET_FAILED, MENU_RESET_FAILED_MEMORY, screen_reset); return; }
-    forget_keys(); for (int k = 0; k < SEEDS; k++) { wal_drop(&wal[k].words); wal_drop(&wal[k].pass); }
+    forget_keys(); for (int k = 0; k < SEEDS; k++) { drop_text(&wal[k].words); drop_text(&wal[k].pass); }
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_WORK); headline(c, MENU_RESET_DONE, &lv_font_montserrat_28, 240); text(c, MENU_RESET_RESTARTS, &lv_font_montserrat_18, 240);
     no_back(s, "restarting"); show(s); lv_refr_now(NULL); vTaskDelay(pdMS_TO_TICKS(1200)); esp_restart();
 }
@@ -7499,7 +7501,7 @@ void ui_poll(void) {
             if (listen_mode == LISTEN_TEST) { lv_label_set_text_fmt(listen_status, W_LISTEN_N_ALL_NOT_CHECKED, e.have, e.count); fit_low(listen_status); }
             else { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), part, MOOD_HEAR, e.count ? (float)e.have / e.count : 0); }   /* in the place of the line and the wave */
         }
-        if (e.kind == SOUND_PROGRESS && e.text) free(e.text); else if (e.kind == SOUND_BAD && listen_status) {
+        if (e.kind == SOUND_PROGRESS && e.text) drop_text(&e.text); else if (e.kind == SOUND_BAD && listen_status) {
             if (listen_mode != LISTEN_TEST && gd_event(GD_EV_MISSED)) ; else if (listen_mode != LISTEN_TEST) { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), W_COMMON_PLAY_IT_AGAIN, MOOD_HUH, -1); }   /* a part was missed */
             else listen_says(W_LISTEN_PART_WAS_MISSED_KEEP_PLAYING);
         } else if (e.kind == SOUND_OTHER_KEY && listen_mode == LISTEN_TEST) {

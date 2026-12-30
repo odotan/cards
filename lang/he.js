@@ -436,6 +436,7 @@ LANG.words({
 "Share": "שיתוף",
 "Private key": "מפתח פרטי",
 "Flat look": "מראה שטוח",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "התשלום הזה כבר הגיע קודם עם סכומים אחרים, ולכן הוא לא נחתם. ייתכן שמי שיצר אותו מסתיר עמלה גבוהה.",
 "Off": "כבוי",
 "On": "פועל",
 "Invert colors": "היפוך צבעים",

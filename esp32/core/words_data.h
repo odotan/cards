@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: b2175f51de09158ab25a2d307f6a90a23355b6ddad282a53c9a7c5a14e5e98ae */
+/* SHA-256 of shared/words.js: fdf8ef3e4304074beb91a87af59602894d584b7610361620c852692e8709596d */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -521,6 +521,7 @@
 #define W_PAYMENT_COIN_N_HAS_NO_EARLIER "Coin %d has no earlier transaction attached."
 #define W_PAYMENT_COIN_N_S_EARLIER_TRANSACTION "Coin %d's earlier transaction is damaged."
 #define W_PAYMENT_COIN_N_DOES_NOT_MATCH_EARLIER "Coin %d does not match the earlier transaction it comes from."
+#define W_PAYMENT_CAME_BEFORE_WITH_OTHER_AMOUNTS "This payment came before with other amounts, so it isn't signed. Whoever made it may be hiding a high fee."
 #define W_PAYMENT_THESE_AMOUNTS_DONT_ADD_UP "These amounts don't add up."
 #define W_PAYMENT_UNKNOWN_KIND_ADDRESS "unknown kind of address"
 #define W_PAYMENT_TRANSACTION_SENDS_OUT_MORE "This transaction sends out more than it spends."

@@ -145,6 +145,8 @@ void hd_xpub78(const hd_node *n, uint8_t o[78]) {
 
 void hd_wipe(hd_node *n) { memzero(n, sizeof(*n)); }
 
+/* mnemonic_to_seed keeps the last ones that it worked out, words, passphrase and seed, to be quicker the next time */
+void seed_forget(void) { bip39_cache_clear(); }
 bool seed_from_words(const char *words, const char *passphrase, uint8_t seed[64]) {
     /* tidy the words: lower case, single spaces (BIP-39 words are plain ASCII) */
     char clean[300]; size_t o = 0; bool space = true;

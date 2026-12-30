@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "carousel.h"
+#include "memzero.h"
 #include "esp_heap_caps.h"
 #include "boards.h"
 #include "styles_defaults.h"
@@ -25,6 +26,7 @@ typedef struct { carousel c; float said, z, like; int r, finger; float step; int
 #endif
 } wheel;
 
+void carousel_forget(void) { for (int i = 0; i < FACES; i++) if (faces[i].t[0]) { if (faces[i].px && !WHOLE) memzero(faces[i].px, faces[i].w * faces[i].h); memzero(faces[i].t, sizeof faces[i].t); faces[i].used = 0; } }   /* the words that were on one: they are drawn anew */
 static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
 static float ink_at(float a, bool pic) {                    /* less and less from the middle on, and down to nothing at the sides */
     const float m = LV_CLAMP(0.0f, (fabsf(sinf(a)) / sinf(STY_CAR_SEEN_DEG * 0.0174533f) - 1 + STY_CAR_DEEP) / STY_CAR_DEEP, 1.0f); return powf(LV_MAX(0.0f, cosf(a)), pic ? STY_CAR_SHADE_PIC : STY_CAR_SHADE) * powf(1 - m, 1 + 4 * STY_CAR_DEEP * STY_CAR_DEEP + STY_CAR_SHADE / 6);

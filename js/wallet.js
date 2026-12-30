@@ -352,12 +352,13 @@ function readPayment(text, master) {
     if (!mine) throw fault(TEXT.pay.coin_n_payment_does_not_belong, { n: i + 1 });
     let amt;
     if (inp.witnessUtxo) amt = inp.witnessUtxo.amount;
-    else if (inp.nonWitnessUtxo) {
+    if (inp.nonWitnessUtxo) {
       const prev = inp.nonWitnessUtxo;
       const prevId = hex.encode(sha256(sha256(btc.RawTx.encode({ ...prev, segwitFlag: false, witnesses: undefined }))).reverse());
       if (prevId !== hex.encode(inp.txid)) throw fault(TEXT.pay.coin_n_does_not_match_earlier, { n: i + 1 });
-      amt = prev.outputs[inp.index].amount;
-    } else throw fault(TEXT.pay.coin_n_has_no_amount, { n: i + 1 });
+      const real = prev.outputs[inp.index].amount; if (amt !== undefined && amt !== real) throw fault(TEXT.pay.coin_n_does_not_match_earlier, { n: i + 1 });
+      amt = real;
+    } else if (amt === undefined) throw fault(TEXT.pay.coin_n_has_no_amount, { n: i + 1 });
     totalIn += amt;
   }
   const sends = []; let change = 0n, totalOut = 0n;
@@ -368,6 +369,7 @@ function readPayment(text, master) {
     let address; try { address = btc.Address(coin.network).encode(btc.OutScript.decode(out.script)); } catch (e) { address = 'unknown kind of address'; warnings.push(TEXT.pay.one_output_goes_kind_address); }
     sends.push({ address, amount: out.amount });
   }
+  if (signedBefore(tx, id) < 0) throw new Error(TEXT.payment.came_before_with_other_amounts);
   const fee = totalIn - totalOut;
   if (fee < 0n) throw new Error(TEXT.pay.payment_sends_out_more_than);
   const sent = sends.reduce((s, o) => s + o.amount, 0n);
@@ -375,6 +377,15 @@ function readPayment(text, master) {
   if (!sends.length) warnings.push(TEXT.pay.everything_goes_back_own);
   return { id, coin, sends, change, fee, total: sent + fee, warnings, tx };
 }
+// The same payment with other amounts is never signed: with several segwit coins that is how a high fee is hidden (esp32/core/payment.c says how). Kept as two short hashes a payment, the newest 128
+const SIGNED = 'phraseToSeed.signed', signedList = () => { try { return JSON.parse(localStorage.getItem(SIGNED)) || []; } catch (e) { return []; } };
+function signedOf(tx, id) {                                 // null: one that can hide nothing
+  if (tx.inputsLength < 2) return null; const sums = []; for (let i = 0; i < tx.inputsLength; i++) { const w = tx.getInput(i).witnessUtxo; if (!w) return null; sums.push(w.amount); }
+  const b = [tx.version, tx.lockTime]; for (let i = 0; i < tx.inputsLength; i++) { const q = tx.getInput(i); b.push(hex.encode(q.txid), q.index, q.sequence); } for (let i = 0; i < tx.outputsLength; i++) { const o = tx.getOutput(i); b.push(o.amount, hex.encode(o.script)); }
+  return [id + b.join(), sums.join()].map(t => hex.encode(sha256(new TextEncoder().encode(t))).slice(0, 16));
+}
+function signedBefore(tx, id) { const q = signedOf(tx, id), had = q && signedList().find(o => o[0] === q[0]); return !had ? 0 : had[1] === q[1] ? 1 : -1; }   // -1: with other amounts
+function signedNow(tx, id) { const q = signedOf(tx, id); if (q && !signedBefore(tx, id)) try { localStorage.setItem(SIGNED, JSON.stringify([q, ...signedList()].slice(0, 128))); } catch (e) {} }
 const equal = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 // True when path (numbers) from the master key gives this public key, under this coin's own account.
 function keyAt(master, path, pub, id) {
@@ -395,7 +406,7 @@ function signPayment(text, master) {
     const signed = Uint8Array.of(2, ...rlp([...fields, BigInt(sig.recovery), sig.r, sig.s]));
     return { text: 'CARDS:TX1:ETH:' + toB32(signed), txid: '0x' + hex.encode(keccak_256(signed)), summary: r };
   }
-  const tx = r.tx;
+  const tx = r.tx; signedNow(tx, r.id);
   tx.sign(master);
   tx.finalize();
   return { text: 'CARDS:TX1:' + r.id.toUpperCase() + ':' + toB32(tx.extract()), txid: tx.id, summary: r };

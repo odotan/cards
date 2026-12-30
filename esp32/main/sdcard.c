@@ -53,11 +53,12 @@ static void trim(char *s) {
     while (n && (s[n - 1] == '\n' || s[n - 1] == '\r' || s[n - 1] == ' ' || s[n - 1] == '\t')) s[--n] = 0;
 }
 
+static char io[512];                                        /* what is read and written goes through here and not through memory of the system, so it can be wiped */
 bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) {
     if (!mounted) return false;
     FILE *f = fopen(FILE_, "r"); if (!f) f = fopen(OLD_, "r");
     if (!f) return false;
-    char line[400]; int got = 0;
+    setvbuf(f, io, _IOFBF, sizeof io); char line[400]; int got = 0;
     words[0] = 0; pass[0] = 0;
     while (fgets(line, sizeof line, f)) {
         if (line[0] == '#') continue;
@@ -66,7 +67,7 @@ bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) {
         else if (got == 1) { snprintf(pass, pcap, "%s", line); got = 2; break; }
     }
     memzero(line, sizeof line);
-    fclose(f);
+    fclose(f); memzero(io, sizeof io);
     return got >= 1;
 }
 
@@ -75,9 +76,9 @@ bool seed_file_write(const char *words, const char *pass) {
     mkdir(DIR, 0775);
     FILE *f = fopen(FILE_, "w");
     if (!f) return false;
-    fprintf(f, "# Jonemo seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
+    setvbuf(f, io, _IOFBF, sizeof io); fprintf(f, "# Jonemo seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
     bool ok = fflush(f) == 0;
-    fclose(f);
+    fclose(f); memzero(io, sizeof io);
     return ok;
 }
 

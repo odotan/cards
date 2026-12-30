@@ -564,6 +564,7 @@ window.TEXT = {
     coin_n_has_no_earlier: "Coin {n} has no earlier transaction attached.",
     coin_n_s_earlier_transaction: "Coin {n}’s earlier transaction is damaged.",
     coin_n_does_not_match_earlier: "Coin {n} does not match the earlier transaction it comes from.",
+    came_before_with_other_amounts: "This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.",
     these_amounts_dont_add_up: "These amounts don’t add up.",
     unknown_kind_address: "unknown kind of address",
     transaction_sends_out_more: "This transaction sends out more than it spends.",

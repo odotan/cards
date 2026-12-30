@@ -39,6 +39,11 @@ kept seed is any different from before, and an update writes nothing to it.
   addresses, the watch key and reading a transaction work. Once the screensaver has played for as long as Require PIN says,
   or the screen has been dark for so long where there is none, that goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
   last touch.
+- **Nothing is left over from before**: what was heard, typed, shown or worked out on the way is wiped when it was used, and once more
+  at the lock (words_away in main/pin_ui.inc, main/forget.c, seed_forget in core). What the chip's own SD card driver read last is the
+  one thing out of reach: a copy that was read from a card can stay in its buffer until the next thing is read.
+- **Signed payments**: two hashes of 8 bytes for each with more than one coin, the last 128, in the settings (`signed`), so that the
+  same payment with other amounts is seen (core/payment.c). Reset erases them.
 - **Wrong ones**: 30 s, 30 s, 5 min, 10 min, 1 h, 4 h, 24 h, 5 days and 10 days to wait, and the tenth erases every kept
   wallet and the PIN. A try and its wait are written before the PIN is looked at, and the wait runs only while there is power,
   by the chip's own clock. The same wrong one twice in a row counts once.

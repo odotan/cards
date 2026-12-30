@@ -41,9 +41,11 @@ static QueueHandle_t q;
 static volatile bool running;
 static bool task_caps;                                      /* its stack is in the slower memory: deleted the matching way */
 
+/* Nothing that was heard stays in memory once it is used: it can be the words of a wallet */
+static void drop(char *t) { if (t) { memzero(t, strlen(t)); free(t); } }
 static void send(sound_event_kind k, int have, int count, char *text, int id = -1) {
     sound_event e = { k, have, count, text, id };
-    if (xQueueSend(q, &e, 0) != pdTRUE && text) free(text);
+    if (xQueueSend(q, &e, 0) != pdTRUE) drop(text);
 }
 
 static bool pdm_mode;
@@ -202,8 +204,7 @@ extern "C" int sound_string(int16_t *o) { memcpy(o, live_string, sizeof live_str
    stops before any character cut in half. Not checked yet: the check is on the whole message. */
 static volatile bool partial_on;
 extern "C" void sound_partial(bool on) { partial_on = on; }
-static char *partial(const sound_joiner *j) {
-    static EXT_RAM_BSS_ATTR uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
+static char *partial_of(const sound_joiner *j, uint8_t *all) {
     size_t t = 0;
     for (int i = 0; i < j->count && j->got[i]; i++) { memcpy(all + t, j->data[i], j->len[i]); t += j->len[i]; }
     if (t && all[0] == SEAL_MAGIC) {                      /* locked: open what has come so far (checked only at the end) */
@@ -231,6 +232,7 @@ static char *partial(const sound_joiner *j) {
     for (size_t i = 0; i < cut; i++) if (out[i] == 0) out[i] = ' ';
     return out;
 }
+static char *partial(const sound_joiner *j) { static EXT_RAM_BSS_ATTR uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA]; char *const t = partial_of(j, all); memzero(all, sizeof all); return t; }
 
 /* ggwave, in memory that is nobody else's (components/ggwave/puck.cpp): there is always room to listen, whatever else goes on */
 alignas(GGWave) static uint8_t gg_at[sizeof(GGWave)];
@@ -281,8 +283,10 @@ static void listen(void *) {
                     size_t bl = b32_encode((const uint8_t *)add, (size_t)lr, text + 12, sizeof text - 12);
                     memzero(add, sizeof add);
                     if (bl) send(SOUND_DONE, 0, 0, strdup(text), live_id++);
+                    memzero(text, sizeof text);
                 } else if (lr == SEAL_OTHER_KEY) send(SOUND_OTHER_KEY, 0, 0, NULL);
                 else if (lr < 0) send(SOUND_BAD, 0, 0, NULL);
+                memzero(got.data(), (size_t)len);
                 continue;
             }
             int r = sound_add(&joiner, got.data(), (size_t)len, text, sizeof text);
@@ -290,9 +294,12 @@ static void listen(void *) {
             else if (r == 0) send(SOUND_PROGRESS, joiner.have, joiner.count, partial_on ? partial(&joiner) : NULL, id);
             else if (r == -2) send(SOUND_OTHER_KEY, 0, 0, NULL);
             else send(SOUND_BAD, 0, 0, NULL);
+            if (r) memzero(text, sizeof text);
+            memzero(got.data(), (size_t)len);
         } else if (len == -1) send(SOUND_BAD, 0, 0, NULL);  /* heard a chirp but couldn't decode it */
     }
     gg->~GGWave();
+    sound_forget(); sound_reset(&joiner); live_reset(); memzero(gg_at, sizeof gg_at); memzero(text, sizeof text); memzero(raw, sizeof raw); memzero(pcm, sizeof pcm);   /* also after Back in the middle, and after a message that could not be read */
     if (rx == mine) mic_close();                             /* a newer listening may have opened its own already */
     bool caps = task_caps;
     task = NULL;

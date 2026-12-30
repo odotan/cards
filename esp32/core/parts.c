@@ -38,11 +38,12 @@ int text_to_parts(const char *text, size_t part_size, char parts[][256], int max
     return n;
 }
 
-void sound_reset(sound_joiner *j) { memset(j, 0, sizeof(*j)); }
+void sound_reset(sound_joiner *j) { memzero(j, sizeof(*j)); }
 
 bool sound_was_sealed;
 
-int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t cap) {
+static SLOW_MEM uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];   /* a whole message, only while sound_add or frames_of works on it */
+static int add_part(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t cap) {
     if (n >= 7 && f[0] == SOUND_MAGIC_CHECKED) {           /* check this part on its own, then read it as 0xC4 */
         uint8_t h[32]; sha256_Raw(f, n - 2, h);
         if (memcmp(h, f + n - 2, 2)) return -3;
@@ -55,7 +56,6 @@ int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t ca
     memcpy(j->data[f[2]], f + 4, n - 4);
     if (j->have < j->count) return 0;
     /* join, then check: prefix | 0 | payload | sha256(prefix|0|payload)[0..4] */
-    static SLOW_MEM uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
     size_t t = 0;
     for (int i = 0; i < j->count; i++) { memcpy(all + t, j->data[i], j->len[i]); t += j->len[i]; }
     sound_was_sealed = false;
@@ -80,12 +80,12 @@ int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t ca
     sound_reset(j);
     return e ? 1 : -1;
 }
+int sound_add(sound_joiner *j, const uint8_t *f, size_t n, char *text, size_t cap) { const int r = add_part(j, f, n, text, cap); if (r) memzero(all, sizeof all); return r; }
 
-static int frames_of(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max, bool checked) {
+static int cut_up(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max, bool checked) {
     /* text is CARDS:<KIND>:<COIN>:<b32>; the base32 part travels as plain bytes */
     const char *last = strrchr(text, ':');
     if (!last) return 0;
-    static SLOW_MEM uint8_t all[SOUND_MAX_FRAMES * SOUND_FRAME_DATA];
     size_t pl = (size_t)(last - text);
     if (pl > 24) return 0;
     memcpy(all, text, pl); all[pl] = 0;
@@ -105,5 +105,6 @@ static int frames_of(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUN
     }
     return n;
 }
+static int frames_of(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max, bool checked) { const int n = cut_up(text, msg_id, frames, lens, max, checked); memzero(all, sizeof all); return n; }
 int sound_frames(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max) { return frames_of(text, msg_id, frames, lens, max, false); }
 int sound_frames_checked(const char *text, uint8_t msg_id, uint8_t frames[][4 + SOUND_FRAME_DATA], size_t lens[], int max) { return frames_of(text, msg_id, frames, lens, max, true); }

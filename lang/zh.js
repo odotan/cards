@@ -436,6 +436,7 @@ LANG.words({
 "Share": "分享",
 "Private key": "私钥",
 "Flat look": "扁平外观",
+"This payment came before with other amounts, so it isn’t signed. Whoever made it may be hiding a high fee.": "这笔付款之前以不同的金额出现过，因此不会签名。创建它的人可能在隐藏高额手续费。",
 "Off": "关",
 "On": "开",
 "Invert colors": "反转颜色",

@@ -42,6 +42,12 @@ int main(int argc, char **argv) {
         if (!payment_sign(text, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
         printf("%s\n%s\n", out, txid); return 0;
     }
+    if (!strcmp(cmd, "twice")) {   /* one signed, then another read and signed: text is both, with a | between */
+        static char a[16384]; snprintf(a, sizeof a, "%s", text); char *b = strchr(a, '|'); if (!b) return 2; *b++ = 0; pay_summary s;
+        if (!payment_sign(a, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR first %s\n", err); return 1; }
+        if (!payment_read(b, &m, &s, err, sizeof err)) { printf("ERR read %s\n", err); return payment_sign(b, &m, out, sizeof out, txid, err, sizeof err) ? 3 : 1; } if (!payment_sign(b, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        printf("both %s\n", txid); return 0;
+    }
     if (!strcmp(cmd, "sound")) {   /* frames, shuffled, back to text */
         static uint8_t fr[SOUND_MAX_FRAMES][4 + SOUND_FRAME_DATA]; size_t ln[SOUND_MAX_FRAMES];
         int n = sound_frames(text, 0x5a, fr, ln, SOUND_MAX_FRAMES);

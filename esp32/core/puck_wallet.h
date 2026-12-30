@@ -68,7 +68,7 @@ bool hd_is_shut(const hd_node *master);
 void hd_watch_forget(void);
 
 /* BIP-39: words (checked) and optional passphrase to the 64-byte seed. */
-bool seed_from_words(const char *words, const char *passphrase, uint8_t seed[64]);
+bool seed_from_words(const char *words, const char *passphrase, uint8_t seed[64]); void seed_forget(void);   /* once a wallet is open, or given up: nothing of its words is left there */
 
 /* ---------- base32 (RFC 4648, no padding), as in the app (@scure/base base32nopad) ---------- */
 size_t b32_encode(const uint8_t *in, size_t n, char *out, size_t cap);   /* returns length, 0 if cap too small */
@@ -95,6 +95,8 @@ typedef struct {
     uint32_t eth_index;
 } pay_summary;
 
+/* Where the short hashes of what was signed are kept (payment.c): without these only until a restart */
+typedef bool (*payment_kept_fn)(void *b, size_t n); void payment_memory(payment_kept_fn load, payment_kept_fn save);
 /* Read a CARDS:SIGN1 text and check it against this seed. err gets a plain sentence. */
 bool payment_read(const char *text, const hd_node *master, pay_summary *out, char *err, size_t errlen);
 /* Sign it. out gets the CARDS:TX1 text, txid the transaction id as hex. */

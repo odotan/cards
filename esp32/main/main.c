@@ -22,6 +22,7 @@
 #include "crash.h"
 #include "ui.h"
 #include "boardver.h"
+#include "puck_wallet.h"
 #include "boards.h"
 #include <string.h>
 #include "version.h"
@@ -69,6 +70,7 @@ void app_main(void) {
     display_backlight(setting_brightness()); if (ui_dark()) display_sleep(2);   /* the light chosen last time; a start in the dark is asleep, so that a touch brings that light */
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();
+    payment_memory(signed_load, signed_save);
     sd_mount();
     if (!board_has(HAS_VERSIONS) || (setting_screen() && setting_mic())) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
