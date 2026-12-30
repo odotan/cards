@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.559",
+   "board": "big",
+   "file": "jonemo-big-v1.1.559.bin",
+   "sha256": "4b997fca041822468b63fd1323634fff246b330999f7e20f36d707480b323f31",
+   "date": "2026-12-30",
+   "what": "Spoken words come sooner: more of the speech model lies in the quicker memory"
+ },
+ {
    "version": "1.1.558",
    "board": "big",
    "file": "jonemo-big-v1.1.558.bin",
    "sha256": "3babfe22405e1f30a2c2a9794ab8d43b646a1676a389b20e9938f2e52d9a1687",
    "date": "2026-12-30",
+   "signed": "2026-12-30T09:56:02Z",
    "what": "Circles rest on the line at the bottom, a clock with a time zone, a speed check for speech"
  },
  {

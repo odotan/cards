@@ -9,7 +9,7 @@ Two files that others have made, both in release/speech with their NOTICE.txt:
 - `oido_v2a.tnm`: a Conformer with CTC output, 16 blocks 176 wide, in 4-bit numbers, 7,705,504 bytes. By Lokutor, CC-BY-SA-4.0, trained further from NVIDIA's stt_en_conformer_ctc_small (CC-BY-4.0).
 - `oido_v2.tlm`: a small language model that chooses between words that sound alike, 1,288,852 bytes. By Lokutor, CC-BY-4.0.
 
-They lie in the puck's flash in a place of their own (main/speech_place.h) and are read from there, never copied to memory.
+They lie in the puck's flash in a place of their own (main/speech_place.h). While somebody speaks, as much of them as finds room is copied to the outside memory, what is read most often first (ears_near); the rest is read from the flash.
 
 ## Where the code comes from
 
@@ -30,6 +30,8 @@ FILES.md was written first, by itself. Whoever wrote the code had only that and 
 - **It asks for no memory**: 2.08 MB of ordinary and 11 KB of quick memory are handed to it, 11 KB more for a second one who helps, and 3.4 KB of stack are enough.
 - **Told that only the words of a list can have been said** (ears_words.c), it follows the likeliest rows of whole words from that list, without the language model. So a mnemonic is never anything but its own 2,048 words. That takes another 0.36 MB.
 - hear.c ends a piece at a pause of half a second.
+
+Measured on the puck with 1.1.557: a look took 2.5 s, 4.6 at most, and the words came 5.9 s after they were said, 10.1 at most. The flash gave 10 MB a second, and 0.7 MB of the model lay in the outside memory. The model took 52 ms for 80 ms of sound, the preparing of the sound and the words another 30. So of each look about a second goes by however little is new, and that is what decides how late the words come: a look also has to cover what was said during the one before.
 
 Chip instructions for one second of speech: about 82 million on one core, and once more for the half second that is worked out again with each look.
 

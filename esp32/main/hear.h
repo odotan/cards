@@ -20,7 +20,7 @@ bool hear_fell(void);                                       /* asked once at the
 void hear_single(bool on);                                  /* from the next time on only the second core reads */
 /* The same sound every time, with no microphone, to see how quick the reading is: ms for one second of it and for three, by one core, by both, and by both while the page draws. hear_checked answers which it is at, HEAR_CHECKS when it is over; then hear_close */
 #define HEAR_CHECKS 3
-typedef struct { int ms[HEAR_CHECKS][2], near_kb, flash_mb_s, fast; } hear_check_ms;
+typedef struct { int ms[HEAR_CHECKS][2], near_kb, flash_mb_s, fast, lines; } hear_check_ms;   /* lines: so many wires the flash is read over, 4 at best */
 bool hear_check(void);
 int hear_checked(hear_check_ms *c);
 #define HEAR_QUIET_S 60                                     /* after so long without a word it is over by itself */

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.559 (2026-12-30)
+
+Spoken words come sooner on the puck: far less of the speech model is read from the slow flash.
+
+**Spoken words**, on the puck
+
+- **More of the model lies in the quicker memory while somebody speaks.** The puck's own times showed that only 0.7 MB of it did: what is free lies in several pieces, and only the largest was used. Now all of them are (main/hear.c), and the 0.9 MB in which the sounds of a phone are put together, since nobody listens for those then.
+- **Less goes to and fro.** What leaves the widest matrices is bent and measured where it is made, not fetched twice more, and what meets them is fetched half as often (components/ears). The same words as before, letter for letter.
+- **Speed check** also says over how many wires the flash is read.
+
 ## v1.1.558 (2026-12-30)
 
 The line at the bottom is something the circles lie on, the clock has a time zone and a switch for summer time, the first steps say how to go on, updates that broke off come again soon, and a speed check shows how quick speech is read.

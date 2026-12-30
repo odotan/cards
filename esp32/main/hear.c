@@ -22,6 +22,8 @@
 #include "boardver.h"
 #include "speech_files.h"
 #include "speech_place.h"
+#include "puck.h"
+#include "soc/spi_mem_reg.h"
 #endif
 #define GET(v) __atomic_load_n(&(v), __ATOMIC_ACQUIRE)
 #define SET(v, x) __atomic_store_n(&(v), (x), __ATOMIC_RELEASE)
@@ -38,8 +40,9 @@
 #define TEXT 1200
 #define TARGET 3000.0f                                      /* how loud the loudest 20 ms should be for the model */
 
+enum { NEARS = 10 };
 static struct {
-    int16_t *ring, *pcm; char *sure, *unsure; ears *e; void *room, *fast, *fast2, *finds, *near, *big; word_list only; volatile uint32_t in, out; volatile hear_state now; volatile bool enough, drop, closed; volatile uint32_t news;   /* ring: one task writes in, one reads out */
+    int16_t *ring, *pcm; char *sure, *unsure; ears *e; void *room, *fast, *fast2, *finds, *near[NEARS], *joiner, *big; word_list only; volatile uint32_t in, out; volatile hear_state now; volatile bool enough, drop, closed; volatile uint32_t news;   /* ring: one task writes in, one reads out */
     char text[TEXT]; bool begun; int n, many, first, last, read; float loud[STEPS], floor, gain, top; uint32_t quiet; int16_t string[STRING_POINTS]; volatile uint32_t strings; sound_way way;   /* the piece: n numbers, many steps; first, last: the steps where somebody spoke, first -1: nobody yet; read: so many numbers were in it when it was last read, and text: what that was; begun: it was read at all */
 } H;
 /* How long it takes, for whoever wants to know (hear_measured): of the last time that somebody spoke */
@@ -149,12 +152,12 @@ void hear_single(bool on) { single = on; }
 static bool two_rests(void) { return !two.looks; }           /* or else the first core would sleep until the next tick whenever it is the turn of its idle task */
 static void helps(void *x) { while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY), !two.ends) while (two.looks) { vTaskPrioritySet(NULL, TWO_WORKS); ears_help(H.e); vTaskPrioritySet(NULL, tskIDLE_PRIORITY); } two.gone = true; vTaskDeleteWithCaps(NULL); }
 static void two_looks(bool on) { if (!two.task) return; two.looks = on; if (on) xTaskNotifyGive(two.task); }
-#define NEAR_LEFT (700 * 1024)                              /* the pages need so much of the outside memory; the rest of it is for the model, which is read several times as fast from there as from the flash */
+#define NEAR_LEFT (600 * 1024)                              /* the pages need so much of the outside memory; the rest of it is for the model, which is read several times as fast from there as from the flash */
 #define INSIDE_LEFT 32000                                   /* for the screen; the Wi-Fi is off while somebody speaks */
 static void *outside(size_t n) { return heap_caps_aligned_alloc(16, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 static void give_back(void) {
     wipe(H.text, sizeof H.text); if (H.ring) wipe(H.ring, 2 * RING); if (H.pcm) wipe(H.pcm, 2 * PIECE + 2 * STEP); if (H.room) wipe(H.room, ears_room()); if (H.sure) wipe(H.sure, 2 * TEXT); if (H.fast) wipe(H.fast, EARS_FAST); if (H.fast2) wipe(H.fast2, EARS_FAST); if (H.finds) wipe(H.finds, words_room());
-    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.ring); heap_caps_free(H.pcm); if (!big_room_give(H.room)) heap_caps_free(H.room); H.big = NULL; heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; heap_caps_free(H.near); H.near = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
+    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.ring); heap_caps_free(H.pcm); if (!big_room_give(H.room)) heap_caps_free(H.room); H.big = NULL; heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; for (int i = 0; i < NEARS; i++) { heap_caps_free(H.near[i]); H.near[i] = NULL; } if (H.joiner) sound_room_back(H.joiner); H.joiner = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
 }
 static hear_state open_(void) {
     H.ring = outside(2 * RING); H.pcm = outside(2 * PIECE + 2 * STEP); H.sure = heap_caps_calloc(2, TEXT, MALLOC_CAP_SPIRAM); H.big = ears_room() <= BIG_ROOM ? big_room_take(0) : NULL; H.room = H.big ? H.big : outside(ears_room()); const size_t in = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
@@ -171,7 +174,12 @@ static void two_comes(void) {
 }
 static void two_goes(void) { if (!two.task) return; esp_deregister_freertos_idle_hook_for_cpu(two_rests, 0); two.ends = true; xTaskNotifyGive(two.task); while (!two.gone) vTaskDelay(1); two.task = NULL; ears_shared(H.e, NULL); kept.two = false; }
 static void comes_near(void) {
-    const size_t free_ = heap_caps_get_free_size(MALLOC_CAP_SPIRAM), one = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM); size_t n = free_ > NEAR_LEFT ? free_ - NEAR_LEFT : 0; if (n + 64 > one) n = one > 64 ? one - 64 : 0; n &= ~(size_t)15; if (n > 65536 && (H.near = outside(n))) { const int64_t from = NOW_US(); const size_t got = ears_near(H.e, H.near, n); M.t.near_kb = (int)(got / 1024); M.t.flash_mb_s = (int)(got / (NOW_US() - from + 1)); }
+    const int64_t from = NOW_US(); size_t got = 0, n; if ((H.joiner = sound_room(&n))) got = ears_near(H.e, H.joiner, n);   /* where the sounds of a phone are put together: nobody listens for those now */
+    for (int i = 0; i < NEARS; i++) {                        /* what is free lies in several pieces */
+        const size_t free_ = heap_caps_get_free_size(MALLOC_CAP_SPIRAM), one = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM); n = free_ > NEAR_LEFT ? free_ - NEAR_LEFT : 0; if (n + 64 > one) n = one > 64 ? one - 64 : 0; n &= ~(size_t)15;
+        if (n < 65536 || !(H.near[i] = outside(n))) break; const size_t some = ears_near(H.e, H.near[i], n); got += some; if (!some) break;
+    }
+    if (got) { M.t.near_kb = (int)(got / 1024); M.t.flash_mb_s = (int)(got / (NOW_US() - from + 1)); }
     M.t.fast = esp_ptr_internal(H.fast) + (H.fast2 != NULL); M.t.inside_kb = (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024);
 }
 static void work(void *x) {
@@ -183,7 +191,7 @@ static void work(void *x) {
 static volatile int checked; static hear_check_ms C;
 static bool goes_on(float part, void *arg) { return !H.drop; }
 static void check(void *x) {
-    comes_near(); two_comes(); ears_ready(H.e); C.near_kb = M.t.near_kb; C.flash_mb_s = M.t.flash_mb_s; memset(&M, 0, sizeof M); C.fast = esp_ptr_internal(H.fast) + (H.fast2 != NULL); uint32_t r = 1; for (int i = 0; i < 3 * RATE; i++) { r = r * 1664525 + 1013904223; H.pcm[i] = (int16_t)((int32_t)(r >> 20) - 2048) * (i / 1600 % 3 ? 1 : 0); }
+    comes_near(); two_comes(); ears_ready(H.e); C.near_kb = M.t.near_kb; C.flash_mb_s = M.t.flash_mb_s; const uint32_t way = REG_READ(SPI_MEM_CTRL_REG(0)); C.lines = way & (SPI_MEM_FREAD_QIO | SPI_MEM_FREAD_QUAD) ? 4 : way & (SPI_MEM_FREAD_DIO | SPI_MEM_FREAD_DUAL) ? 2 : 1; memset(&M, 0, sizeof M); C.fast = esp_ptr_internal(H.fast) + (H.fast2 != NULL); uint32_t r = 1; for (int i = 0; i < 3 * RATE; i++) { r = r * 1664525 + 1013904223; H.pcm[i] = (int16_t)((int32_t)(r >> 20) - 2048) * (i / 1600 % 3 ? 1 : 0); }
     for (int k = 0; k < HEAR_CHECKS && !H.drop; k++) { checked = k; vTaskDelay(pdMS_TO_TICKS(400)); const bool both = k && two.task; ears_shared(H.e, both ? H.fast2 : NULL); for (int n = 0; n < 2 && !H.drop; n++) { ears_new(H.e, 1); const int64_t from = NOW_US(); if (both) two_looks(true); ears_hear(H.e, H.pcm, (n ? 3 : 1) * RATE, H.text, TEXT, goes_on, NULL); two_looks(false); C.ms[k][n] = (int)((NOW_US() - from) / 1000); } }
     two_goes(); checked = HEAR_CHECKS; H.now = HEAR_OFF; vTaskDeleteWithCaps(NULL);
 }

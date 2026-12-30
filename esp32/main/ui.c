@@ -5858,7 +5858,7 @@ static int sc_wave(int16_t *o) { static int n; n++; for (int i = 0; i < STRING_P
 static void sc_gone(lv_event_t *e) { if (lv_event_get_target(e) != sc.s) return; if (sc.t) lv_timer_delete(sc.t); memset(&sc, 0, sizeof sc); say_drops(); }
 static void sc_tick(lv_timer_t *t) {
     hear_check_ms c; const int at = hear_checked(&c); lv_display_trigger_activity(NULL); if (at == HEAR_CHECKS - 1 && !sc.draws) { sc.draws = true; live_wave(sc.s, LIGHT, sc_wave, STY_TYPING_HEAR_WAVE_W, .45f, STY_TYPING_HEAR_WAVE_H); lv_timer_set_period(lw.t, 60); } if (at < HEAR_CHECKS) return;
-    char b[200]; int n = snprintf(b, sizeof b, W_SPEECH_CHECK_ONE "\n" W_SPEECH_CHECK_BOTH "\n" W_SPEECH_CHECK_DRAWS "\n", c.ms[0][0], c.ms[0][1], c.ms[1][0], c.ms[1][1], c.ms[2][0], c.ms[2][1]); snprintf(b + n, sizeof b - n, W_SPEECH_TIME_NEAR, c.near_kb / 1024, c.near_kb * 10 / 1024 % 10, c.flash_mb_s); screen_note(MOOD_GOOD, W_SPEECH_TIMES, b, screen_advanced);
+    char b[200]; int n = snprintf(b, sizeof b, W_SPEECH_CHECK_ONE "\n" W_SPEECH_CHECK_BOTH "\n" W_SPEECH_CHECK_DRAWS "\n", c.ms[0][0], c.ms[0][1], c.ms[1][0], c.ms[1][1], c.ms[2][0], c.ms[2][1]); n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_NEAR "\n", c.near_kb / 1024, c.near_kb * 10 / 1024 % 10, c.flash_mb_s); snprintf(b + n, sizeof b - n, W_SPEECH_CHECK_LINES, c.lines); screen_note(MOOD_GOOD, W_SPEECH_TIMES, b, screen_advanced);
 }
 static void screen_speech_check(lv_event_t *e) {
     if (!speech_there()) { screen_note(MOOD_CARE, W_SPEECH_TIMES, W_SPEECH_NOT_THERE, screen_advanced); return; } if (newer_online()) newer_stop(); ui_spare(); if (!hear_check()) { screen_note(MOOD_CARE, W_SPEECH_TIMES, W_COMMON_NOT_ENOUGH_MEMORY, screen_advanced); return; }

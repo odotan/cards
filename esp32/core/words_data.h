@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 86ece44891f8b716d3c01ae11b6e5f82bb296d4cc599fdc76555b68869751817 */
+/* SHA-256 of shared/words.js: 6f663a2a8b5b7716dc32a3e3169f093afd0c3a8430002afaf00223563d91d885 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -65,6 +65,7 @@
 #define W_SPEECH_CHECK_ONE "One core %d, %d"
 #define W_SPEECH_CHECK_BOTH "Both %d, %d"
 #define W_SPEECH_CHECK_DRAWS "Drawing %d, %d"
+#define W_SPEECH_CHECK_LINES "Flash over %d wires"
 #define W_SPEECH_VERSION_WAITS "A new version of Jonemo waits to be installed. Take that first."
 #define W_PAGES_NEW_COLORS "New colors"
 #define W_PAGES_ROTATION "Rotation"

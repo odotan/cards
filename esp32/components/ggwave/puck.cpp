@@ -22,6 +22,8 @@
 alignas(16) static EXT_RAM_BSS_ATTR uint8_t room[SOUND_ROOM]; static bool taken; static size_t most;
 static void *room_take(size_t n) { if (n > most) most = n; if (taken || n > sizeof room) return NULL; taken = true; memset(room, 0, n); return room; }
 static void room_give(void *p) { if (p == room) taken = false; }
+void *sound_room(size_t *n) { *n = sizeof room; return room_take(sizeof room); }   // for something else, while nobody listens for sounds: main/hear.c
+void sound_room_back(void *p) { room_give(p); }
 void sound_forget(void) { if (taken) return; memset(room, 0, sizeof room); __asm__ __volatile__("" : : "r"(room) : "memory"); }   // the last part keeps the compiler from leaving it out
 bool sound_room_free(void) { return !taken; }
 size_t sound_room_most(void) { return most; }

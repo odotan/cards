@@ -38,6 +38,7 @@ struct ears {
     struct { int8_t keys[HEADS][FRAMES][PART16], dist[HEADS][2 * FRAMES][PART16], vals[HEADS][PART][FRAMES16] __attribute__((aligned(16))); float key_s[HEADS][FRAMES], val_s[HEADS][FRAMES], dist_s[HEADS][2 * FRAMES], side[SIDE][D]; } kept[BLOCKS] __attribute__((aligned(16)));
     int held, did; bool far;                                 /* so many frames stay; so many were worked out the last time; dist is there */
     node nodes[NODES]; int nodes_n; struct { uint64_t row; uint32_t used; float hidden[GRU], says[PIECES + 1]; } said[SAID]; uint32_t uses; search held_rows; int held_nodes, tail, tail_n;   /* said: what the language model said to the rows of pieces it was asked about last, so that nothing is asked twice; held: as the search stood behind the frames that stay; tail: which of the frames in big came behind them, for ears_settle */
+    float high[INNER / 64][FRAMES];                          /* how high each part of what went through swish gets */
     float patch_row[BANDS / 4][C], line[C * BANDS / 4], gain; int8_t *quick; float *fft;                               /* both the same quick memory, never at once */
     const uint8_t *files[2][2]; int8_t *quick2; bool shared; int helped, parts;          /* the quick memory of somebody who helps; so many parts he did, of so many */
 };
@@ -81,12 +82,29 @@ void ears_shared(ears *e, void *fast) { team.turn |= SHUT; e->quick2 = fast; e->
 #ifndef EARS_READS
 #define EARS_READS(p, n)
 #endif
-static int rows4(const mat *m) { const int g = QUICK / (16 * m->k); return g; }
+/* 4 bits. A matrix as wide as INNER is taken in halves, so that twice as many rows find room and what it meets is fetched half as often: the sums wait where the answer goes. curved: the answer goes through swish at once, and how high it gets is noted, for even() */
+#define WIDE4 (INNER / 2)
+typedef int32_t __attribute__((may_alias)) waits;
+static int rows4(const mat *m) { const int k = m->k > WIDE4 ? WIDE4 : m->k; return QUICK / (16 * k); }
 static void part4(const job *j, int i, int8_t *quick) {
-    const ears *const e = j->e; const mat *const m = j->m; const int some = rows4(m), g = i * some, now = m->n / 16 - g < some ? m->n / 16 - g : some; EARS_READS((const uint8_t *)m->w + g * m->k * 8, now * m->k * 8); ears_unpack((const uint8_t *)m->w + g * m->k * 8, now * m->k / 2, quick);
-    for (int f = 0; f < j->t; f++) for (int r = 0; r < now; r++) { const int at = 16 * (g + r); ears_line16(quick + r * 16 * m->k, j->x + f * m->k, m->k, m->scale + at, m->bias + at, e->step[f], j->to + f * m->n + at); }
+    ears *const e = j->e; const mat *const m = j->m; const int some = rows4(m), g = i * some, now = m->n / 16 - g < some ? m->n / 16 - g : some; const uint8_t *const w = (const uint8_t *)m->w + g * m->k * 8; EARS_READS(w, now * m->k * 8);
+    if (m->k > WIDE4) {
+        for (int c = 0; c < m->k; c += WIDE4) {
+            for (int r = 0; r < now; r++) ears_unpack(w + (r * m->k + c) * 8, WIDE4 / 2, quick + r * 16 * WIDE4);
+            for (int f = 0; f < j->t; f++) for (int r = 0; r < now; r++) {
+                const int at = 16 * (g + r); float *const y = j->to + f * m->n + at; waits *const s = (waits *)y; int32_t sum[16]; ears_sum16(quick + r * 16 * WIDE4, j->x + f * m->k + c, WIDE4, sum);
+                if (!c) for (int n = 0; n < 16; n++) s[n] = sum[n]; else { const float step = e->step[f]; for (int n = 0; n < 16; n++) { const int32_t all = s[n] + sum[n]; y[n] = m->bias[at + n] + all * step * m->scale[at + n]; } }
+            }
+        }
+        return;
+    }
+    ears_unpack(w, now * m->k / 2, quick);
+    for (int f = 0; f < j->t; f++) {
+        float *const y = j->to + f * m->n + 16 * g; for (int r = 0; r < now; r++) { const int at = 16 * (g + r); ears_line16(quick + r * 16 * m->k, j->x + f * m->k, m->k, m->scale + at, m->bias + at, e->step[f], y + 16 * r); }
+        if (j->wide) { swish(e, y, 16 * now); e->high[i][f] = ears_top(y, 16 * now); }
+    }
 }
-static void times4(ears *e, const mat *m, int t, float *to) { const int some = rows4(m); share(e, (job){ .part = part4, .m = m, .x = e->xq, .t = t, .to = to, .parts = (m->n / 16 + some - 1) / some }); }
+static void times4(ears *e, const mat *m, int t, float *to, bool curved) { const int some = rows4(m); share(e, (job){ .part = part4, .m = m, .x = e->xq, .t = t, .to = to, .wide = curved, .parts = (m->n / 16 + some - 1) / some }); }
 enum { ROWS8 = 96 };
 static void part8(const job *j, int i, int8_t *quick) {      /* wide: from one frame of to to the next */
     const ears *const e = j->e; const mat *const m = j->m; const int n0 = i * ROWS8, n1 = n0 + ROWS8 < m->n ? n0 + ROWS8 : m->n, t = j->t; memcpy(quick, j->x + j->k * m->k, t * m->k); const int8_t *w = (const int8_t *)m->w + n0 * m->k; EARS_READS(w, (n1 - n0) * m->k);
@@ -195,7 +213,9 @@ void ears_ready(ears *e) {                                   /* how far apart tw
     e->far = true;
 }
 static void p_first(const job *j, int i, int8_t *quick) { THESE; begin(e, &b->in_a, lo, m); (void)x; (void)mid; }
-static void p_swish(const job *j, int i, int8_t *quick) { THESE; swish(e, e->big + lo * INNER, m * INNER); ready(e, e->big, lo, m, INNER); (void)x; (void)mid; }
+static void p_even(const job *j, int i, int8_t *quick) {     /* step8 of what went through swish */
+    THESE; (void)x; (void)mid; for (int f = lo; f < lo + m; f++) { float top = 0; for (int p = 0; p < INNER / 64; p++) if (e->high[p][f] > top) top = e->high[p][f]; int8_t *const to = e->xq + f * INNER; if (top < 1e-30f) memset(to, 0, INNER); else ears_round(e->big + f * INNER, INNER, 127 / top, to); e->step[f] = top < 1e-30f ? 0 : top / 127; }
+}
 static void p_look(const job *j, int i, int8_t *quick) { THESE; for (int c = 0; c < m * D; c++) x[c] += .5f * mid[c]; begin(e, &b->in_att, lo, m); }
 static void p_ask(const job *j, int i, int8_t *quick) {      /* what each frame looks for, and what the others find in it */
     THESE; (void)x; (void)mid; __typeof__(e->kept[0]) *const c_ = &e->kept[j->k]; const int from = e->held + lo; const float *const big = e->big + lo * 3 * D;
@@ -229,12 +249,12 @@ static void p_second(const job *j, int i, int8_t *quick) { THESE; for (int c = 0
 static void p_last(const job *j, int i, int8_t *quick) { THESE; for (int c = 0; c < m * D; c++) x[c] += .5f * mid[c]; normal(&b->out, x, m, x); if (j->k + 1 < BLOCKS) begin(e, &b[1].in_a, lo, m); }   /* and what the next one begins with */
 static void whole_block(ears *e, int k, int t, int all, int stay) {   /* t frames are worked out, the last ones of all; stay of them for good */
     const block *const b = &e->blocks[k]; __typeof__(e->kept[0]) *const c = &e->kept[k]; if (!k) frames(e, p_first, k, t, all);
-    times4(e, &b->a1, t, e->big); frames(e, p_swish, k, t, all); times4(e, &b->a2, t, e->mid); frames(e, p_look, k, t, all);
-    times4(e, &b->qkv, t, e->big); frames(e, p_ask, k, t, all); for (int h = 0; h < HEADS; h++) for (int n = 0; n < PART; n++) memset(c->vals[h][n] + all, 0, ((all + 15) & ~15) - all);
-    frames(e, p_attend, k, t, all); times4(e, &b->merge, t, e->mid); frames(e, p_beside, k, t, all); times4(e, &b->glu, t, e->big); frames(e, p_gate, k, t, all);
+    times4(e, &b->a1, t, e->big, true); frames(e, p_even, k, t, all); times4(e, &b->a2, t, e->mid, false); frames(e, p_look, k, t, all);
+    times4(e, &b->qkv, t, e->big, false); frames(e, p_ask, k, t, all); for (int h = 0; h < HEADS; h++) for (int n = 0; n < PART; n++) memset(c->vals[h][n] + all, 0, ((all + 15) & ~15) - all);
+    frames(e, p_attend, k, t, all); times4(e, &b->merge, t, e->mid, false); frames(e, p_beside, k, t, all); times4(e, &b->glu, t, e->big, false); frames(e, p_gate, k, t, all);
     if (!e->held) memset(c->side, 0, sizeof c->side); frames(e, p_blend, k, t, all);
     if (stay >= SIDE) memcpy(c->side, e->mid + (stay - SIDE) * D, sizeof c->side); else { memmove(c->side, c->side[stay], sizeof c->side[0] * (SIDE - stay)); memcpy(c->side[SIDE - stay], e->mid, sizeof c->side[0] * stay); }
-    times4(e, &b->last, t, e->mid); frames(e, p_second, k, t, all); times4(e, &b->b1, t, e->big); frames(e, p_swish, k, t, all); times4(e, &b->b2, t, e->mid); frames(e, p_last, k, t, all);
+    times4(e, &b->last, t, e->mid, false); frames(e, p_second, k, t, all); times4(e, &b->b1, t, e->big, true); frames(e, p_even, k, t, all); times4(e, &b->b2, t, e->mid, false); frames(e, p_last, k, t, all);
 }
 
 /* ---------- the row of pieces ---------- */

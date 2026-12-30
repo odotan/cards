@@ -68,6 +68,7 @@ window.TEXT = {
     check_one: "One core {n}, {n}",
     check_both: "Both {n}, {n}",
     check_draws: "Drawing {n}, {n}",
+    check_lines: "Flash over {n} wires",
     version_waits: "A new version of Jonemo waits to be installed. Take that first.",
   },
   pages: {
