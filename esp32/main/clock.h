@@ -7,6 +7,8 @@
    power came on: who needs the right time asks then. */
 void clock_start(void);                                     /* after settings_load() */
 void clock_now(struct tm *t);                               /* as it shows: UTC, and what it was set from that by hand */
+void clock_shows(int64_t utc, struct tm *t);                /* any other time, as this clock shows it */
+int64_t clock_built(void);                                  /* when this software was made, UTC */
 bool clock_utc(void);                                       /* nobody has set it: it shows UTC, and the page says so */
 void clock_set(const struct tm *t);                         /* by hand */
 int clock_first(void);                                      /* the year this software was made: no clock is earlier */

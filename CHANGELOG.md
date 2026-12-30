@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.554 (2026-12-30)
+
+About says when its version was signed, Timing is now Backlight, the bulb counts down to what comes next, and the screensaver starts ten seconds before the light goes down.
+
+- **About**: under the version stands when it was signed, on the puck in its own time zone and also without Wi-Fi once it is known; the web app says when it was released. The puck also says how much room is left on an SD card, whether there is one, and follows it as it goes in or out. "Phrase or seed?" is gone, and "Why it is safe" is one row, Why is Jonemo safe?, that opens its text right there and closes it again (main/about.inc, js/circle-about.js).
+- **Backlight** in place of Timing: Dim 20, 30, 60, 90 or 120 seconds, Screen off 30 to 120, QR on 30 to 120. Never stands last, after the longest; a code on the screen always has its time. A saved time that is no longer there becomes the next longer one. His tip before the page is gone.
+- **The bulb** says what comes next and counts it down: Dimming in 10 seconds, then Screen off in 30 seconds. It comes as the screensaver starts and again as the light goes down. Putting it out starts those ten seconds again.
+- **The screensaver** starts 10 seconds before the light goes down, still at full light; with Dim at Never, 10 seconds before the screen goes off. The PIN's waiting time counts from the same moment as before. The web app never dims, and its own time stays as it was.
+- **Signing a version** also signs the time of it, as a second text, so the versions out there check the first one as they always did (core/release.c, tools/sign-release.mjs).
+
 ## v1.1.553 (2026-12-30)
 
 Connect to Wi-Fi, the keyboard and the PIN page are drawn anew, new versions can install by themselves with one tap, and every hold says how it goes.

@@ -14,5 +14,6 @@ for (const board of ['big', 'small']) {
   if (r.board !== board || !/^\d+\.\d+\.\d+$/.test(r.version) || r.file !== 'jonemo-' + board + '-v' + r.version + '.bin' || !/^[0-9a-f]{64}$/.test(r.sha256)) wrong('not as it should be.');
   const sha = createHash('sha256').update(read('release/' + r.file)).digest('hex'), beside = read('release/' + r.file + '.sha256').toString().split(/\s/)[0]; if (sha !== r.sha256 || sha !== beside) wrong(r.file + ' is not the one its notes say it is.');
   const text = Buffer.from('Jonemo software\n' + board + '\n' + r.version + '\n' + sha + '\n'), sig = sign(null, text, secret); if (!verify(null, text, open, sig)) wrong('the signature does not check.');
-  writeFileSync(at + newest, JSON.stringify({ board, version: r.version, file: r.file, sha256: sha, sig: sig.toString('hex') }) + '\n'); unlinkSync(at + note); console.log('Signed ' + r.version + ', ' + board + '.');
+  const when = new Date().toISOString().slice(0, 19) + 'Z', dated = sign(null, Buffer.concat([text, Buffer.from('signed ' + when + '\n')]), secret);   // the time stands in a text of its own: the first one has to stay what the versions out there check
+  writeFileSync(at + newest, JSON.stringify({ board, version: r.version, file: r.file, sha256: sha, sig: sig.toString('hex'), signed: when, signed_sig: dated.toString('hex') }) + '\n'); unlinkSync(at + note); console.log('Signed ' + r.version + ', ' + board + '.');
 }

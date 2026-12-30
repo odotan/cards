@@ -46,7 +46,7 @@ The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
 - General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
 - Security (with a wallet open on the web): PIN code and, with one on, Number grid (big puck only), Backup, Add another wallet, Forget on restart.
 - Face: Show face, Show tips, what he wears, Create avatar.
-- Screen: Colors, Timing (Dim, Off, QR), Rotation, Flat look, Invert colors, Mirror.
+- Screen: Colors, Backlight (Dim, Screen off, QR on), Rotation, Flat look, Invert colors, Mirror.
 - Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
   Frame rate, Simulator, Keyboard).
 - Over every page: a swipe down from the top brings the brightness, with the sign for Wi-Fi beside it, and a second one the rest of Settings.
@@ -57,7 +57,7 @@ Then what goes, and Hold for 5 sec: the ring fills under the finger, and empties
 stays. After the memory Jonemo starts again as new.
 
 ## Always on the puck, outside the menus
-- Eyes that follow the finger. After the time at Dim (Settings > Screen > Timing) the light goes down and he falls asleep, both at once, and his show plays; after the time at Off the screen is dark.
+- Eyes that follow the finger. The light goes down after the time at Dim (Settings > Screen > Backlight); ten seconds before that he falls asleep and his show plays; after the time at Off the screen is dark.
 - Version label at the bottom of every screen.
 - Touch is one finger only (no pinch), no camera, no speaker (headphone jack only), SD card slot.
 

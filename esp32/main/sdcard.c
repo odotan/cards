@@ -15,6 +15,9 @@
 #include "board.h"
 #include "sdcard.h"
 #include "crash.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
 
 #define MOUNT "/sdcard"
 #define DIR   MOUNT "/JONEMO"
@@ -23,8 +26,11 @@ static sdmmc_card_t *card;
 #define OLD_  MOUNT "/PUCK/SEED.TXT"                       /* where it was before 1.1.458: still read, and wiped with the other */
 static const char *TAG = "sd";
 static bool mounted, strange;
+static SemaphoreHandle_t one;                               /* who puts the card on or off, or asks how much is free: one at a time */
+#define TAKE() do { if (!one) one = xSemaphoreCreateRecursiveMutex(); xSemaphoreTakeRecursive(one, portMAX_DELAY); } while (0)
+#define GIVE() xSemaphoreGiveRecursive(one)
 
-bool sd_mount(void) {
+static bool mount(void) {
     if (mounted) return true;
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
     host.max_freq_khz = SDMMC_FREQ_DEFAULT;
@@ -42,11 +48,28 @@ bool sd_mount(void) {
 
 bool sd_ok(void) { return mounted; }
 bool sd_strange(void) { return strange; }
-bool sd_check(void) {
+bool sd_mount(void) { TAKE(); const bool ok = mount(); GIVE(); return ok; }
+static bool check(void) {
     if (mounted && sdmmc_get_status(card) == ESP_OK) return true;
     if (mounted) { esp_vfs_fat_sdcard_unmount(MOUNT, card); mounted = false; card = NULL; }
-    return sd_mount();
+    return mount();
 }
+bool sd_check(void) { TAKE(); const bool ok = check(); GIVE(); return ok; }
+
+/* How much of it is free, for About. The task ends by itself soon after nobody asks any more */
+static volatile bool wanted, looks; static volatile sd_state room_is; static uint64_t room_left, room_all; static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+static void room_task(void *arg) {
+    for (;;) {
+        uint64_t all = 0, left = 0; TAKE(); const bool there = check(); const sd_state is = there ? esp_vfs_fat_info(MOUNT, &all, &left) == ESP_OK ? SD_THERE : SD_STRANGE : strange ? SD_STRANGE : SD_NONE; GIVE();
+        portENTER_CRITICAL(&mux); room_left = left; room_all = all; room_is = is; portEXIT_CRITICAL(&mux); for (int i = 0; i < 10 && wanted; i++) vTaskDelay(pdMS_TO_TICKS(100));
+        portENTER_CRITICAL(&mux); const bool ends = !wanted; if (ends) looks = false; portEXIT_CRITICAL(&mux); if (ends) { vTaskDelete(NULL); return; }
+    }
+}
+void sd_room_watch(bool on) {
+    portENTER_CRITICAL(&mux); wanted = on; const bool begins = on && !looks; if (begins) { looks = true; room_is = SD_LOOKING; } portEXIT_CRITICAL(&mux);
+    if (begins && xTaskCreate(room_task, "sdroom", 4096, NULL, 1, NULL) != pdPASS) looks = false;
+}
+sd_state sd_room(uint64_t *left, uint64_t *all) { portENTER_CRITICAL(&mux); const sd_state is = room_is; *left = room_left; *all = room_all; portEXIT_CRITICAL(&mux); return is; }
 
 static void trim(char *s) {
     size_t n = strlen(s);
@@ -101,7 +124,7 @@ bool seed_file_wipe(void) { if (!mounted) return false; const bool a = wipe_one(
 
 /* A fresh FAT file system on the whole card (after the seed file has been overwritten). */
 bool sd_format(void) {
-    if (!mounted || !card) return false;
+    TAKE(); if (!mounted || !card) { GIVE(); return false; }
     seed_file_wipe(); crash_long(true);                    /* a big card takes a while */
-    const bool ok = esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK; crash_long(false); return ok;
+    const bool ok = esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK; crash_long(false); GIVE(); return ok;
 }

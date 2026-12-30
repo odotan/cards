@@ -33,7 +33,8 @@ bool release_read(const char *json, release_t *r) {
     if (!word_of(json, "file", r->file, sizeof r->file) || strcmp(r->file, name)) return false;
     if (!word_of(json, "sha256", h, sizeof h) || !bytes_of(h, r->sha, 32)) return false;
     const char *q = strstr(json, "\"sig\""); r->no_sig = !q; if (q) { q += 5; while (*q == ' ' || *q == ':') q++; r->no_sig = q[0] == '"' && q[1] == '"'; }
-    r->has_sig = word_of(json, "sig", h, sizeof h) && bytes_of(h, r->sig, 64); return true;
+    r->has_sig = word_of(json, "sig", h, sizeof h) && bytes_of(h, r->sig, 64);
+    if (!word_of(json, "signed", r->when, sizeof r->when) || !word_of(json, "signed_sig", h, sizeof h) || !bytes_of(h, r->when_sig, 64)) r->when[0] = 0; return true;
 }
 int release_text(const release_t *r, char *out, size_t cap) {
     char h[65]; for (int i = 0; i < 32; i++) snprintf(h + 2 * i, 3, "%02x", r->sha[i]);
@@ -42,3 +43,14 @@ int release_text(const release_t *r, char *out, size_t cap) {
 bool release_key_there(void) { uint8_t any = 0; for (int i = 0; i < 32; i++) any |= KEY[i]; return any != 0; }
 bool release_signed_by(const release_t *r, const uint8_t key[32]) { char t[128]; const int n = release_text(r, t, sizeof t); return n && r->has_sig && ed25519_sign_open((const uint8_t *)t, (size_t)n, key, r->sig) == 0; }
 bool release_ours(const release_t *r) { return release_key_there() && release_signed_by(r, KEY); }
+static int64_t seconds_of(const char *t) {                  /* "2026-12-30T04:05:12Z", exactly so; 0: it is none */
+    static const char form[] = "dddd-dd-ddTdd:dd:ddZ"; int v[6] = { 0 }, k = 0; if (strlen(t) != sizeof form - 1) return 0;
+    for (int i = 0; form[i]; i++) if (form[i] == 'd') { if (t[i] < '0' || t[i] > '9') return 0; v[k] = v[k] * 10 + (t[i] - '0'); } else { if (t[i] != form[i]) return 0; k++; }
+    static const uint8_t days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }; const bool leap = v[0] % 4 == 0 && (v[0] % 100 || v[0] % 400 == 0); if (v[0] < 2026 || v[1] < 1 || v[1] > 12 || v[2] < 1 || v[2] > days[v[1] - 1] + (leap && v[1] == 2) || v[3] > 23 || v[4] > 59 || v[5] > 59) return 0;
+    const int y = v[1] <= 2 ? v[0] - 1 : v[0]; const int64_t d = 365LL * y + y / 4 - y / 100 + y / 400 + (153 * (v[1] + (v[1] > 2 ? -3 : 9)) + 2) / 5 + v[2] - 1 - 719468; return d * 86400 + v[3] * 3600 + v[4] * 60 + v[5];
+}
+int64_t release_when_by(const release_t *r, const uint8_t key[32]) {
+    char t[160]; int n = release_text(r, t, sizeof t); if (!n || !r->when[0]) return 0; const int m = snprintf(t + n, sizeof t - n, "signed %s\n", r->when); if (m <= 0 || (size_t)m >= sizeof t - n) return 0;
+    return ed25519_sign_open((const uint8_t *)t, (size_t)(n + m), key, r->when_sig) == 0 ? seconds_of(r->when) : 0;
+}
+int64_t release_when(const release_t *r) { return release_key_there() ? release_when_by(r, KEY) : 0; }

@@ -32,7 +32,9 @@ void clock_start(void) {
     setenv("TZ", "UTC0", 1); tzset(); const int64_t b = built(); kept = setting_int("clock", 0); is_now(kept > b ? kept : b); moved = 0; known = sure = by_hand = false;
     off = setting_int("clock_off", OFF_MISSING); if (off == OFF_MISSING) { off = kept > 0 ? OFF_BEFORE : OFF_NONE; setting_save_int("clock_off", off); }
 }
-void clock_now(struct tm *t) { const time_t s = (time_t)(secs() + shows()); gmtime_r(&s, t); }
+void clock_shows(int64_t utc, struct tm *t) { const time_t s = (time_t)(utc + shows()); gmtime_r(&s, t); }
+void clock_now(struct tm *t) { clock_shows(secs(), t); }
+int64_t clock_built(void) { return built(); }
 int clock_first(void) { struct tm t; const time_t b = (time_t)built(); gmtime_r(&b, &t); return t.tm_year + 1900; }
 bool clock_utc(void) { return off == OFF_NONE && !by_hand; }
 bool clock_known(void) { return known; }

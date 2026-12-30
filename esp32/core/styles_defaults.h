@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 07385dad8f07a9ec531eba536488db6e47579dcb0a452100130860187337a702 */
+/* SHA-256 of shared/styles.js: e7fee100601eddac954f2a68152127ec80e9598ebb19af192e3d40078fabf33f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -287,12 +287,14 @@
 #define STY_CAR_DEEP 0.500f
 #define STY_CAR_UNIT_INK 0.800f
 #define STY_BIG_PX 38
+#define STY_BIG_LEAD (-6)
 #define STY_BIG_FONT &lv_font_montserrat_28
-#define STY_BIG_Y -56
-#define STY_BIG_STEP 68
-#define STY_BIG_WHEEL_X -11
-#define STY_BIG_WORDS_X -76
-#define STY_BIG_UNIT_X 63
+#define STY_BIG_TITLE_Y -104
+#define STY_BIG_Y -57
+#define STY_BIG_STEP 59
+#define STY_BIG_WHEEL_X 13
+#define STY_BIG_WORDS_X -47
+#define STY_BIG_UNIT_X 47
 #define STY_ROWS_WHEEL_X 16
 #define STY_ROWS_WORDS_X -36
 #define STY_ROWS_FIRST_Y -100
@@ -791,6 +793,27 @@
 #define STY_SPIN_BLUR0 250.0000f
 #define STY_SPIN_BLUR1 1000.0000f
 #define STY_SPIN_RING 0.4500f
+/* Settings > General > About: parts of the glass from its middle, and px */
+#define STY_ABOUT_TOP -0.5600f
+#define STY_ABOUT_LOW 0.6400f
+#define STY_ABOUT_TEXT_W 1.3000f
+#define STY_ABOUT_TITLE_GAP 32.0000f
+#define STY_ABOUT_FACT_GAP 24.0000f
+#define STY_ABOUT_ROW_GAP 14.0000f
+#define STY_ABOUT_TEXT_GAP 32.0000f
+#define STY_ABOUT_PART_GAP 34.0000f
+#define STY_ABOUT_SIGN 6.0000f
+#define STY_ABOUT_SIGN_GAP 14.0000f
+#define STY_ABOUT_LINE 2.2000f
+#define STY_ABOUT_TOUCH 22.0000f
+#define STY_ABOUT_TEXT_ROW 1.3000f
+#define STY_ABOUT_SOFT 0.8000f
+#define STY_ABOUT_OPEN_S 0.3000f
+#define STY_SCROLL_FADE 24.0f   /* over how much a row fades where there is more */
+#define STY_ABOUT_TITLE_FONT (&lv_font_montserrat_24)
+#define STY_ABOUT_FACT_FONT (&lv_font_montserrat_18)
+#define STY_ABOUT_ROW_FONT (&lv_font_montserrat_20)
+#define STY_ABOUT_TEXT_FONT (&lv_font_montserrat_18)
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 20.0000f

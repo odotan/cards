@@ -326,7 +326,7 @@ static void pin_lock_now(void) {
 static void pin_watch(void) {                               /* from ui_poll */
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
-    const bool off = sleep_stage >= 2 || eyes_asleep || show_rests(); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: the screensaver, his eyes shut on a page where he can't play it, or the dark */
+    const bool rests = eyes_asleep || show_rests(), off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * LV_MAX(he_naps() ? set_sleep_s : off_after(), code_holds()))); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
     if (!pn.on || pn.locked || pn.busy || !have_seed || fm.on || pull.on || rec_busy()) return; for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return;   /* one that is only here would be gone for good */
     const uint32_t idle = lv_display_get_inactive_time(NULL);
     if (pin_making() ? idle >= STY_PIN_MAKING_S * 1000u : off ? !show_starts() && now - rest >= (uint32_t)setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000 : idle >= STY_PIN_IDLE_S * 1000u) pin_lock_now();

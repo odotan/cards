@@ -34,6 +34,7 @@ bool newer_proven(void);                                    /* it did so before 
 enum { AWAY_NOTHING, AWAY_FILE, AWAY_WIFI, AWAY_LOOK, AWAY_GLANCE, AWAY_ASK, AWAY_TAKE, AWAY_SUMS };   /* what it goes there for: a file from a phone; which Wi-Fi; to look; the same with the screen dark, and back at once; to offer the one that was found; to take it; what is on the addresses, with the screen dark, and back at once. An updater of before 1.1.524, which only a cable can replace, doesn't know that one: "away_sums" is noted by one that does */
 bool newer_away(int what);                                  /* the main program: false: there is no updater */
 const char *newer_have(void);                               /* the version of the main program */
+int64_t newer_signed(void);                                 /* when the version that runs was signed, seconds since 1970, UTC; 0: not known here */
 #if UPDATER
 bool newer_whole(void);                                     /* the main program is there, and it isn't one that failed to start twice */
 bool newer_dirty(void);                                     /* it was only half written */

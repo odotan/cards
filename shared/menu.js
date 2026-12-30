@@ -130,10 +130,10 @@ window.SHARED_MENU = {
   "circles": "Circles are actions", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor light and settings", "try": "Try it", "away": "Swipe up to put it away"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. sleeps, keeps: under the bulb that comes as the screen dims (main/bulb.c), until a tap on it keeps the light on. The web app has only wake and wake_again: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. The others are under the bulb (main/bulb.c), which comes as he falls asleep and again as the light goes down. Unlit it says what comes next, counted down each second: dims, then off, each with one of its own for the last second; dimmed: nothing comes after that. keeps: the bulb is lit, or neither ever happens. The web app has only wake and wake_again: the phone has its own light",
   "wake": "Swipe up to unlock",
   "wake_again": "Swipe up again to unlock",
-  "sleeps": "Going to sleep", "keeps": "Keeping the lights on"
+  "dims": "Dimming in {n} seconds", "dims_1": "Dimming in 1 second", "off": "Screen off in {n} seconds", "off_1": "Screen off in 1 second", "dimmed": "Dimmed", "keeps": "Keeping the lights on"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -295,8 +295,6 @@ window.SHARED_MENU = {
    "home_screen": "Add to Home Screen",
    "offline": "Offline copy",
    "sound_test": "Sound test",
-   "phrase_or_seed": "Phrase or seed?",
-   "why_safe": "Why it is safe",
    "verify": "Verify it",
    "practice": "Word list",
    "recorder": "Voice recorder",
@@ -777,17 +775,15 @@ window.SHARED_MENU = {
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
-    {"id": "timing", "label": "Timing", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "timing", "label": "Backlight", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
    ]
   },
   "about": {
    "title": "About",
-   "words": {"version": "Version", "memory": "Memory", "storage": "Storage", "free": "%s / %s free"},
-   "about": "Its name, the version, and what is free: a line each under the name. The two pages about the phrase, and on the web how to verify it and an offline copy",
+   "words": {"version": "Version", "signed": "Signed", "released": "Released", "why": "Why is Jonemo safe?", "memory": "Memory", "storage": "Storage", "free": "%s / %s free", "card": "SD card", "none": "None", "strange": "Can't be read"},
+   "about": "Its name, the version, and what is free: a line each under the name. card, none, strange: the SD card, with none in, and with one that Jonemo can't read. signed: when the puck's version was signed; made: when it was made, until it knows that. released: when the web app's version was put online, which has no signature of its own. why: the row under them that opens a text right there (shared/reading.js) and closes it again. On the web also how to verify it, and an offline copy",
    "items": [
-    {"id": "phrase_or_seed", "label": "Phrase or seed?", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "why_safe", "label": "Why it is safe", "look": ["Silver", true], "r": 58, "on": ["web", "puck"]},
     {"id": "verify", "label": "Verify it", "look": ["Deep Blue", true], "r": 50, "on": ["web"]},
     {"id": "offline", "label": "Offline copy", "look": ["Lavender", false], "r": 52, "on": ["web"]},
     {"id": "site", "label": "aftpeople.net", "look": ["Burgundy", false], "r": 50, "on": ["web"], "when": "alone", "about": "Opened by itself, it has a way back to the site it is on"}
@@ -864,7 +860,7 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, a page like Timing: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
+   "about": "The puck's time of day, a page like Backlight: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
@@ -874,15 +870,15 @@ window.SHARED_MENU = {
    ]
   },
   "timing": {
-   "title": "Timing",
-   "about": "Seconds after the last touch, one short word to a row. sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. Which setting each has: shared/settings.js",
+   "title": "Backlight",
+   "about": "Seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
    "rows": [
     { "id": "sleep", "label": ["Dim"], "web_label": ["Sleep"], "key": "sleep_s", "on_key": "dim_on" },
-    { "id": "off", "label": ["Off"], "key": "off_s", "on_key": "off_on" },
-    { "id": "qr", "label": ["QR"], "key": "qr_s", "on_key": "qr_on" }
+    { "id": "off", "label": ["Screen", "off"], "key": "off_s", "on_key": "off_on" },
+    { "id": "qr", "label": ["QR on"], "key": "qr_s" }
    ],
    "unit": "seconds",
-   "off": "Off"
+   "never": "Never"
   },
   "sound": {
    "title": "Sound",

@@ -1,4 +1,4 @@
-/* v1.1.406: the pages to read, inside the circle: Phrase or seed, Why it is safe, Verify it and Offline
+/* v1.1.406: the pages to read, inside the circle: Verify it and Offline
    copy. They used to open the old square page. Each part is a page: swipe sideways, tap a side or use the
    arrow keys to turn it; a dot for each page is under the title. The words are js/wallet-ui.js pages(), the same as under
    the cards. js/circle.js calls window.CIRCLE_PAGES(api) once and takes these screens in with its own. Sizes: shared/styles.js reading. */
@@ -66,7 +66,7 @@ window.CIRCLE_PAGES = function (api) {
   addEventListener('keydown', e => { if (!S[api.screen()] || !api.up()) return; const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); turn(d); } });
 
   const S = {};
-  for (const id of ['phrase_or_seed', 'why_safe', 'verify', 'offline']) S[id] = () => {
+  for (const id of ['verify', 'offline']) S[id] = () => {
     if (at.id !== id) { at.id = id; at.i = 0; at.dx = 0; at.go = null; at.list = UI().pages()[id]; laid.clear(); if (id === 'verify') UI().checkVectors(); setTimeout(say, 500); }
     const p = page(), balls = [];
     if (p.code) balls.push(api.act(TEXT.common.copy, 'copy', at0.page, async () => { await UI().copyText(p.code); api.said(LANG(TEXT.common.copied)); api.tick(TEXT.common.copy, api.sign('check')); }));

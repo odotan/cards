@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: f183a28062801e7f8eed8ec74b7937170707b7e3dd6ed576b5589c987cddd875 */
+/* SHA-256 of shared/settings.js: a4bd44151764273a6f206b9eb836623096667118d3dea52a82a657fe54cc66a1 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -51,16 +51,16 @@
 #define SET_DEF_PIN_GRID 0
 #define SET_DEF_DIM_ON 1
 #define SET_DEF_SLEEP_S 30
-#define SET_LO_SLEEP_S 5
-#define SET_SLEEP_S_STEPS { 5.00f, 10.00f, 15.00f, 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
+#define SET_LO_SLEEP_S 20
+#define SET_SLEEP_S_STEPS { 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_UPD_LOOK 1
 #define SET_DEF_UPD_AUTO 0
 #define SET_DEF_UPD_COUNT 30
+#define SET_DEF_SAVER_S 10
 #define SET_DEF_OFF_ON 1
 #define SET_DEF_OFF_S 60
-#define SET_LO_OFF_S 20
-#define SET_OFF_S_STEPS { 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
-#define SET_DEF_QR_ON 1
+#define SET_LO_OFF_S 30
+#define SET_OFF_S_STEPS { 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_QR_S 60
 #define SET_LO_QR_S 30
 #define SET_QR_S_STEPS { 30.00f, 60.00f, 90.00f, 120.00f }

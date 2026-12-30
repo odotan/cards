@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.554", { "About: when it was signed", "Timing is now Backlight", "The bulb counts the seconds" } },
     { "1.1.553", { "New Wi-Fi list and keyboard", "Updates by themselves: one tap", "Holds say when to let go" } },
     { "1.1.552", { "Skip a new wallet's copy", "Flicks make the wheel fast", "Other words with one tap" } },
     { "1.1.551", { "One tap always wakes the puck" } },

@@ -1,11 +1,9 @@
-// reading_data.mjs - writes core/reading_data.h from the app's shared/reading.js: the two pages to read, Phrase or seed? and Why it is safe, with Jonemo's own words where a page has them.
+// reading_data.mjs - writes core/reading_data.h from the app's shared/reading.js: what the row Why is Jonemo safe? on About opens.
 // Run: node tools/reading_data.mjs /path/to/phrase-to-seed > core/reading_data.h
 import fs from 'fs'; import crypto from 'crypto';
 const src = fs.readFileSync(process.argv[2] + '/shared/reading.js', 'utf8'), m = src.match(/\/\* SHARED-READING-JSON \*\/\s*window\.SHARED_READING\s*=\s*(\{[\s\S]*?\});\s*\/\* END-SHARED-READING-JSON \*\//); if (!m) throw new Error('no SHARED-READING-JSON block');
 const S = JSON.parse(m[1]), NEEDS = { mic: 'HAS_MIC' }, o = ["/* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */", `/* SHA-256 of shared/reading.js: ${crypto.createHash('sha256').update(src).digest('hex')} */`, '#pragma once'];
-const q = s => { const t = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2013/g, '-'); if (/[^\x20-\x7e]/.test(t)) throw new Error('a letter the fonts lack: ' + t); if (t.length >= 400) throw new Error('longer than a page takes: ' + t); return JSON.stringify(t); };
-o.push('typedef struct { const char *h, *p; int needs; } reading_page;      /* needs: what the board must have for it (main/boards.h), 0 for any */');
-/* what is too long for one page of the round glass goes on over the next one, under the same title, cut between two sentences */
-const MOST = 205, cut = w => { if (w.p.length <= MOST) return [w]; const at = [...w.p.matchAll(/[.:?] /g)].map(m => m.index + 1); if (!at.length) throw new Error('no place to cut: ' + w.p); const mid = at.reduce((a, b) => Math.abs(b - w.p.length / 2) < Math.abs(a - w.p.length / 2) ? b : a); return [...cut({ ...w, p: w.p.slice(0, mid) }), ...cut({ ...w, p: w.p.slice(mid + 1) })]; };
-for (const id of ['phrase_or_seed', 'why_safe']) o.push(`static const reading_page READING_${id.toUpperCase()}[] = {`, ...S[id].flatMap(p => cut({ ...p, ...p.puck })).map(w => { if (w.needs && !NEEDS[w.needs]) throw new Error('needs what? ' + w.needs); return `    { ${q(w.h)},\n      ${q(w.p)}, ${w.needs ? NEEDS[w.needs] : 0} },`; }), '};');
+const q = s => { const t = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2013/g, '-'); if (/[^\x20-\x7e]/.test(t)) throw new Error('a letter the fonts lack: ' + t); if (t.length >= 300) throw new Error('longer than a part takes: ' + t); return JSON.stringify(t); };
+o.push('typedef struct { const char *p; int needs; } reading_part;            /* needs: what the board must have for it (main/boards.h), 0 for any */');
+o.push('static const reading_part READING_WHY_SAFE[] = {', ...S.why_safe.filter(p => p.on.includes('puck')).map(p => { if (p.needs && !NEEDS[p.needs]) throw new Error('needs what? ' + p.needs); return `    { ${q(p.p)}, ${p.needs ? NEEDS[p.needs] : 0} },`; }), '};');
 console.log(o.join('\n'));

@@ -403,7 +403,6 @@
   };
 
   /* v1.0.285: the explainer: any phrase you like, how it makes the seed, and what to keep. */
-  const EXPLAIN = window.SHARED_READING.phrase_or_seed.map(q => [q.h, q.p]);   // the words: shared/reading.js, for Jonemo too
 
   /* ---------- remembering the watch key on the online device ----------
      It is kept in localStorage: it stays on this device until the box is cleared or Forget is tapped,
@@ -663,13 +662,10 @@
   // shade is taken a little darker, keeping its hue, until it does.
   const deeper = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .92).toString(16).padStart(2, '0')).join('');
 
-  /* ---------- why it is safe, under the cards ---------- */
-  const WHY = window.SHARED_READING.why_safe.map(q => [q.h, q.p]);
   window.addEventListener('DOMContentLoaded', () => setTimeout(keepWatchKey, 300));
   // v1.1.406: the same words for the circle's pages (js/circle-pages.js), one page each: { h, p, code, lines, vector }
   const inWords = l => l.map(q => ({ ...q, h: window.WORDS.say(q.h), p: window.WORDS.say(q.p) }));
   const pages = () => Object.fromEntries(Object.entries(({
-    phrase_or_seed: EXPLAIN.map(([h, p]) => ({ h, p })), why_safe: WHY.map(([h, p]) => ({ h, p })),
     verify: VERIFY.reduce((l, q) => { if (q.code) l[l.length - 1].code = q.code; else l.push(q.vector ? { h: q.vector.what, lines: vectorLines(q.vector), vector: q.vector } : { h: q.title || q.h, p: q.p }); return l; }, []),   // code stands under what is said about it
     offline: [{ h: TEXT.panel.your_own_copy, p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: LANG(TEXT.panel.step_n_all, { n: i + 1, all: OFFLINE.steps.length }), p })), { h: TEXT.panel.why_a_server, p: OFFLINE.note }],
   })).map(([id, l]) => [id, inWords(l)]));

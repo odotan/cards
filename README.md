@@ -33,7 +33,8 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-add.js` | Add to Home Screen in Settings: the browser's own question, or the steps |
 | `js/circle-extras.js` | Settings > Extras: Game, Sing and iPod, as on the device |
 | `js/click.js` | The one click: the iPod's wheel, the Game, Sing |
-| `js/circle-pages.js` | The pages to read inside the circle: Phrase or seed, Why it is safe, Verify it, Offline copy |
+| `js/circle-pages.js` | The pages to read inside the circle: Verify it, Offline copy |
+| `js/circle-about.js` | About inside the circle: the version, when it was released, and the row that says why Jonemo is safe |
 | `js/circle-sound.js` | The Sound test inside the circle |
 | `js/story.js` | Makes the story that a new wallet comes from, and says what else can stand in its places |
 | `js/circle-story.js` | Changing a word of the story inside the circle |

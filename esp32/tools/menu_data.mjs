@@ -65,7 +65,7 @@ o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 o.push(`#define MENU_KEYBOARD_SPACE ${q(M.screens.keyboard.words.space)}`);
 { const W = M.screens.sim, want = 'gravity,bounce,glide,attract,reach,gap,size,edge_size,edge_deep,edge_gap'; if (W.rows.map(r => r.id).join() !== want) throw new Error('simulator: rows the device does not know'); o.push('enum { ' + W.rows.map(r => 'MENU_SIM_' + r.id.toUpperCase()).join(', ') + ', MENU_SIM_N };', `static const char *const MENU_SIM_NAMES[] = { ${W.rows.map(r => q(r.label)).join(', ')} };`, `#define MENU_SIM_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_SIM_LEAST ${W.least.toFixed(3)}f`, `#define MENU_SIM_RESET ${q(W.reset)}`); }
 for (const [k, v] of Object.entries(M.swipes)) if (k !== 'about') o.push(`#define MENU_SWIPES_${k.toUpperCase()} ${q(v)}`);
-o.push(`#define MENU_TIMING_UNIT ${q(M.screens.timing.unit)}`, `#define MENU_TIMING_OFF ${q(M.screens.timing.off)}`, `#define MENU_SHOW_WAKE ${q(M.show.wake)}`, `#define MENU_SHOW_WAKE_AGAIN ${q(M.show.wake_again)}`, `#define MENU_SHOW_SLEEPS ${q(M.show.sleeps)}`, `#define MENU_SHOW_KEEPS ${q(M.show.keeps)}`);
+o.push(`#define MENU_TIMING_UNIT ${q(M.screens.timing.unit)}`, `#define MENU_TIMING_NEVER ${q(M.screens.timing.never)}`, `#define MENU_SHOW_WAKE ${q(M.show.wake)}`, `#define MENU_SHOW_WAKE_AGAIN ${q(M.show.wake_again)}`, ...['dims', 'dims_1', 'off', 'off_1', 'dimmed'].map(k => `#define MENU_SHOW_${k.toUpperCase()} ${q(M.show[k].replace('{n}', '%d'))}`), `#define MENU_SHOW_KEEPS ${q(M.show.keeps)}`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
 for (const [k, v] of Object.entries(B.pages)) { if (!/^[a-z_]+$/.test(k)) throw new Error('bad page id ' + k); o.push(`#define PAGE_${k.toUpperCase()} ${q(v)}`); }
@@ -98,9 +98,9 @@ o.push(`#define MENU_LINE_NEXT ${q(M.screens.line.next)}`);   // Extras > Line s
   o.push(`#define MENU_SING_HOW ${q(S.how)}`, `#define MENU_POD_MENU ${q(I.menu)}`, `#define MENU_POD_HOW ${q(I.how)}`, `#define MENU_POD_ONLY ${q(I.only.replace('{}', '%s'))}`, 'typedef struct { const char *name; int8_t opens; } pod_row;   /* opens: the list behind it, or -1 */', 'typedef struct { const char *title; uint8_t n; const pod_row *rows; const char *each; } pod_list;   /* no rows: each with its number, 1 to n */', ...C,
     `static const pod_list POD_LISTS[] = { ${Object.entries(I.lists).map(([id, l]) => `{ ${q(l.title)}, ${l.items ? l.items.length : l.count}, ${l.items ? 'POD_' + id.toUpperCase() : 'NULL'}, ${l.each ? q(l.each) : 'NULL'} }`).join(', ')} };`); }
 const SV = M.screens.timing;
-{ const want = ['sleep_s/dim_on', 'off_s/off_on', 'qr_s/qr_on'], got = SV.rows.map(r => r.key + '/' + r.on_key);   // the puck's three wheels and what each saves
+{ const want = ['sleep_s/dim_on', 'off_s/off_on', 'qr_s'], got = SV.rows.map(r => r.key + (r.on_key ? '/' + r.on_key : ''));   // the puck's three wheels and what each saves
   if (got.join() !== want.join()) throw new Error('the rows of Timing are not the puck\'s: ' + got.join(', '));
   { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'year,month,day,hour,minute' || C[1].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[5] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[1].names.map(q).join(', ') + ' };'); }
-  o.push('static const char *const MENU_TIMING_WORDS[3] = { ' + SV.rows.map(r => q(r.label.join(' '))).join(', ') + ' };');
+  o.push('static const char *const MENU_TIMING_WORDS[3] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
 }
 console.log(o.join('\n'));

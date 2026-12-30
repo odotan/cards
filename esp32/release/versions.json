@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.554",
+   "board": "big",
+   "file": "jonemo-big-v1.1.554.bin",
+   "sha256": "9c5b8fe5190c2dd0f150c73c9bd9cfac01352d37d04ee24f84e707d91a7e306a",
+   "date": "2026-12-30",
+   "what": "About says when it was signed; Backlight in place of Timing; the bulb counts down; the screensaver starts ten seconds before the light goes down"
+ },
+ {
    "version": "1.1.553",
    "board": "big",
    "file": "jonemo-big-v1.1.553.bin",

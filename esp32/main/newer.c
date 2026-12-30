@@ -80,6 +80,15 @@ static esp_http_client_handle_t get(const char *file, int from) {
 }
 static void end(esp_http_client_handle_t h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
 
+/* When a version was signed goes with it and stays here, by its number: the one that runs ("sign_ver", "sign_at") and the one that was loaded last, which may never be put on ("sign_ver2", "sign_at2").
+   One that came another way, by cable or as a file, learns its own at the first look over Wi-Fi */
+static void signed_note(const release_t *r, bool runs) {
+    const int64_t at = release_when(r); const int n = (int)release_number(r->version); if (!at || !n || at > INT32_MAX) return;
+    const int mine = (int)release_number(newer_have()); if (setting_int("sign_ver2", 0) == mine && setting_int("sign_ver", 0) != mine) { setting_save_int("sign_at", setting_int("sign_at2", 0)); setting_save_int("sign_ver", mine); }
+    const char *const v = runs ? "sign_ver" : "sign_ver2", *const t = runs ? "sign_at" : "sign_at2"; if (setting_int(v, 0) == n && setting_int(t, 0) == (int)at) return; setting_save_int(v, 0); setting_save_int(t, (int)at); setting_save_int(v, n);   /* the number last: a power cut in between leaves none, never a wrong one */
+}
+int64_t newer_signed(void) { const int n = (int)release_number(newer_have()); return !n ? 0 : setting_int("sign_ver", 0) == n ? setting_int("sign_at", 0) : setting_int("sign_ver2", 0) == n ? setting_int("sign_at2", 0) : 0; }
+
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
     esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) return W_UPDATE_GITHUB_DID_NOT_ANSWER; char b[1024]; int n = 0, k; esp_http_client_fetch_headers(h);
     if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h); b[n] = 0;
@@ -157,9 +166,10 @@ static void look_up(newer_how how) {
     if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER;
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
+        if (!strcmp(r.version, newer_have()) && release_ours(&r)) signed_note(&r, true);
         if (release_number(newer_have()) && !release_newer(r.version, newer_have())) to = NEWER_LATEST;   /* 0.0.0: there is none, so any is taken */
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }
-        else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) to = NEWER_READY; }
+        else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) { to = NEWER_READY; signed_note(&r, false); } }
     }
     if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
 }
