@@ -1,9 +1,10 @@
 // node worker.mjs (needs miniflare, 4.20260730.0 used; 5 takes other options): worker.js in Cloudflare's own runtime with a real D1, and a made-up jonemo.com
 import { Miniflare } from 'miniflare'; import fs from 'fs'; import { fileURLToPath } from 'url';
 const code = fs.readFileSync(fileURLToPath(new URL('../worker.js', import.meta.url)), 'utf8'), SITE = 'https://jonemo.com', AT = 'https://count.jonemo.com/';
-const list = []; for (let i = 9; i >= 0; i--) for (const board of ['big', 'small']) if (board === 'big' || i % 2) list.push({ version: '1.1.' + (470 + i), board });
+const list = []; for (let i = 9; i >= 0; i--) for (const board of ['big', 'small']) if (board === 'big' || i % 2) list.push({ version: '1.1.' + (470 + i), board, ...(i < 9 && i > 2 ? { signed: '2026-12-29T0' + i + ':15:42Z' } : {}) });   /* the newest isn't in the list with its time yet, the first ones never were signed */
+let top = { board: 'big', version: '1.1.479', signed: '2026-12-30T08:32:18Z' };
 let web = 'ok', asked = 0, bad = 0; const say = (what, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', what, ok ? '' : JSON.stringify(got) + ' | wanted ' + JSON.stringify(want)); };
-const start = (over = {}) => new Miniflare({ modules: true, script: code, compatibilityDate: '2026-07-30', d1Databases: ['DB'], outboundService: r => { asked++; const u = new URL(r.url); if (u.origin + u.pathname !== SITE + '/esp32/release/versions.json') throw new Error('asked for ' + r.url); return web === 'ok' ? new Response(JSON.stringify(list)) : new Response('', { status: 500 }); }, ...over });
+const start = (over = {}) => new Miniflare({ modules: true, script: code, compatibilityDate: '2026-07-30', d1Databases: ['DB'], outboundService: r => { asked++; const u = new URL(r.url); const at = u.origin + u.pathname, what = at === SITE + '/esp32/release/versions.json' ? list : at === SITE + '/esp32/release/latest-big.json' ? top : null; if (!what) throw new Error('asked for ' + r.url); return web === 'ok' ? new Response(JSON.stringify(what)) : new Response('', { status: 500 }); }, ...over });
 const mf = start(), db = await mf.getD1Database('DB');
 const post = async (body, headers = { origin: SITE }, path = 'installed') => { const r = await mf.dispatchFetch(AT + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers }); await r.arrayBuffer(); return r; };
 const st = async (...a) => (await post(...a)).status, all = async () => (await db.prepare('SELECT * FROM installs ORDER BY version, board').all()).results, big = { version: '1.1.479', board: 'big' };
@@ -39,10 +40,16 @@ const flood = await Promise.all(Array.from({ length: 40 }, () => st(big))); say(
 say('the ten are listed, the others not', (await latest()).length, 17);
 say('and it stops at 300', (await all()).find(e => e.version === '1.1.479' && e.board === 'big').n, 300);
 r = await mf.dispatchFetch(AT); const html = await r.text(); say('the page shows one sum', [html.includes('<div class="all">305</div>'), /The last one was on \w+ \d+ \(UTC\)\./.test(html), /Counter version \d+\./.test(html)], [true, true, true]);
-const rows = h => [...h.matchAll(/<tr><td><b>(.*?)<\/b><\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1));
-say('and the last ten', [rows(html).length, rows(html).every(e => e[0] === '1.1.479' && e[1] === 'big, cable' && /^[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d$/.test(e[2]))], [10, true]);
-await wifi({ version: '1.1.478', board: 'big' }); r = await mf.dispatchFetch(AT); say('the newest is on top at once', rows(await r.text())[0].slice(0, 2), ['1.1.478', 'big, Wi-Fi']);
-await db.prepare('UPDATE latest SET at = ? WHERE id = (SELECT MAX(id) FROM latest)').bind('2026-12-29T21:05').run(); await wifi({ version: '1.1.477', board: 'big' }); r = await mf.dispatchFetch(AT); say('a time reads like this', rows(await r.text())[1], ['1.1.478', 'big, Wi-Fi', 'Dec 29, 21:05']);
+const all_rows = h => [...h.matchAll(/<tr><td><b>(.*?)<\/b><\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1)), part = (h, t) => { const i = h.indexOf('<h2>' + t); return i < 0 ? '' : h.slice(i, h.indexOf('</table>', i)); }, rows = h => all_rows(part(h, 'Installed (UTC)')), out = h => all_rows(part(h, 'On GitHub, signed (UTC)'));
+say('and the last ten', [rows(html).length, rows(html).every(e => e[0] === '1.1.479' && /^[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d$/.test(e[1]))], [10, true]);
+say('no line says which puck or which way', /big,|cable<|Wi-Fi</.test(html), false);
+say('every signed version, newest first, none that was never signed', out(html), [['1.1.479', 'Dec 30, 08:32'], ...[8, 7, 6, 5, 4, 3].map(i => ['1.1.47' + i, 'Dec 29, 0' + i + ':15'])]);
+await wifi({ version: '1.1.478', board: 'big' }); r = await mf.dispatchFetch(AT); say('the newest is on top at once', rows(await r.text())[0][0], '1.1.478');
+const fresh = async () => { await (await mf.getCaches()).default.delete(AT); return (await mf.dispatchFetch(AT)).text(); };
+top = { ...top, version: '1.1.478', signed: list.find(e => e.version === '1.1.478').signed }; say('a version that waits for its signature isn\'t there yet, and none is there twice', out(await fresh()).map(e => e[0]).join(), '1.1.478,1.1.477,1.1.476,1.1.475,1.1.474,1.1.473');
+top = { ...top, version: '<b>1</b>', signed: 'x' }; say('what isn\'t a version or a time stays off the page', (await fresh()).includes('<b>1</b>'), false); top = { board: 'big', version: '1.1.479', signed: '2026-12-30T08:32:18Z' };
+web = 'down'; { const h = await fresh(); say('jonemo.com doesn\'t answer: the installs stay', [out(h).length, h.includes('can\u2019t be read right now'), rows(h).length], [0, true, 10]); } web = 'ok'; await fresh();
+await db.prepare('UPDATE latest SET at = ? WHERE id = (SELECT MAX(id) FROM latest)').bind('2026-12-29T21:05').run(); await wifi({ version: '1.1.477', board: 'big' }); r = await mf.dispatchFetch(AT); say('a time reads like this', rows(await r.text())[1], ['1.1.478', 'Dec 29, 21:05']);
 for (let i = 0; i < 45; i++) await wifi({ version: i % 2 ? '1.1.478' : '1.1.477', board: 'big' }); const kept = await latest(); say('only the newest 50 are kept', [kept.length, kept[0].id, kept.at(-1).id, kept.at(-1).version], [50, 15, 64, '1.1.477']);
 say('and the count goes on', (await (await mf.dispatchFetch(AT)).text()).includes('<div class="all">352</div>'), true); await mf.dispose();
 /* the change from the counter before: its counts stay, and the list starts empty */

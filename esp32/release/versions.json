@@ -5,6 +5,7 @@
    "file": "jonemo-big-v1.1.556.bin",
    "sha256": "04e56224d2bc2c867fa9ecd98cce436db6bf27a48ea728d4434f82bf01dc54ac",
    "date": "2026-12-30",
+   "signed": "2026-12-30T08:32:18Z",
    "what": "Spoken words come sooner. The circle under the keys pulls up: swipe on it to move through your text in every direction. Long texts go up and down under a finger, Brightness is one page, every circle lies at the bottom, and Jonemo's eyes are on every page."
  },
  {
@@ -13,6 +14,7 @@
    "file": "jonemo-big-v1.1.555.bin",
    "sha256": "d9a49537682fe3da1de212405d3cbd1bf25edce0b7358959268c44170083c5d9",
    "date": "2026-12-30",
+   "signed": "2026-12-30T07:06:48Z",
    "what": "Speak in place of typing, one pull opens all of Settings, faster downloads"
  },
  {
@@ -21,6 +23,7 @@
    "file": "jonemo-big-v1.1.554.bin",
    "sha256": "9c5b8fe5190c2dd0f150c73c9bd9cfac01352d37d04ee24f84e707d91a7e306a",
    "date": "2026-12-30",
+   "signed": "2026-12-30T05:45:50Z",
    "what": "About says when it was signed; Backlight in place of Timing; the bulb counts down; the screensaver starts ten seconds before the light goes down"
  },
  {
@@ -29,6 +32,7 @@
    "file": "jonemo-big-v1.1.553.bin",
    "sha256": "8392bbec1cddd649e0f3bea467635809332e43f75b3977fbe73a5cf672cc3983",
    "date": "2026-12-30",
+   "signed": "2026-12-30T04:05:41Z",
    "what": "New keyboard, Wi-Fi list and PIN page; updates by themselves with one tap"
  },
  {
@@ -37,6 +41,7 @@
    "file": "jonemo-big-v1.1.552.bin",
    "sha256": "af055a5d25dd00572fbc2a082260cd11dac312eeeb90c85bc935b44d27d1ab05",
    "date": "2026-12-30",
+   "signed": "2026-12-30T02:21:58Z",
    "what": "Skip for now, a wheel that gets fast, other words with one tap"
  },
  {
@@ -45,6 +50,7 @@
    "file": "jonemo-big-v1.1.551.bin",
    "sha256": "b84c0af9a55dc12f7001aac4939cbe91599562c06a03c387cfc585d3de752e00",
    "date": "2026-12-30",
+   "signed": "2026-12-30T02:00:08Z",
    "what": "Every single tap wakes the puck once its screen has dimmed"
  },
  {
@@ -53,6 +59,7 @@
    "file": "jonemo-big-v1.1.550.bin",
    "sha256": "860da925981f5648cfce72a7c2eb4852af0d60ec9070d975b0733db056b6f19f",
    "date": "2026-12-30",
+   "signed": "2026-12-30T01:44:46Z",
    "what": "the pull from the top goes in two steps, and one page, Timing, has the times"
  },
  {
@@ -61,6 +68,7 @@
    "file": "jonemo-big-v1.1.549.bin",
    "sha256": "d6e2f705e60882dd1404faeff79f47e87f18fed12d2dbd9de0aa3adadf11e3a9",
    "date": "2026-12-30",
+   "signed": "2026-12-30T01:09:56Z",
    "what": "nothing secret stays in memory after use, and a payment with changed amounts is refused"
  },
  {
@@ -69,6 +77,7 @@
    "file": "jonemo-big-v1.1.548.bin",
    "sha256": "d7652a334566144671604e7a04a230896c6534336b02bed28bdec572eb79e1d0",
    "date": "2026-12-30",
+   "signed": "2026-12-30T00:30:03Z",
    "what": "an address has two sides, and every button is a circle"
  },
  {
@@ -77,6 +86,7 @@
    "file": "jonemo-big-v1.1.547.bin",
    "sha256": "31f53532d5949c9ab9a7d19a50e35a33d3a0d1808e659997d410f4810776fe37",
    "date": "2026-12-29",
+   "signed": "2026-12-29T23:39:55Z",
    "what": "A bulb at the top as the screen dims, a tap keeps the light on; the unlock line near the bottom; five seconds to sign"
  },
  {
@@ -85,6 +95,7 @@
    "file": "jonemo-big-v1.1.546.bin",
    "sha256": "c9f534bd771874feb961c99ad7a20291e59c89793ddfe1740850c57efc83b794",
    "date": "2026-12-29",
+   "signed": "2026-12-29T23:22:40Z",
    "what": "Speech test, under Extras, Advanced: the puck writes down what you say. The line that says how to wake it stays longer"
  },
  {
@@ -93,6 +104,7 @@
    "file": "jonemo-big-v1.1.545.bin",
    "sha256": "5ae1686e85f7f920d109a3abf4a7c457387ed0de651334b3ea9048cd596666cd",
    "date": "2026-12-29",
+   "signed": "2026-12-29T23:04:33Z",
    "what": "The lights come only with a finger: nothing comes up by itself over the screensaver. Update now is a button, and What's new stands over the list after an update"
  },
  {
@@ -101,6 +113,7 @@
    "file": "jonemo-big-v1.1.544.bin",
    "sha256": "b837a74a5e2446b9b9c191e148024997b65bcc1e897dbf31e08db156bddb02ba",
    "date": "2026-12-29",
+   "signed": "2026-12-29T22:44:44Z",
    "what": "One name for each thing: Jonemo is the character, the program and the app, the puck is the device it runs on"
  },
  {
@@ -109,6 +122,7 @@
    "file": "jonemo-big-v1.1.543.bin",
    "sha256": "d242d2fdd73266e98f2712607cd0770a8acb6fbf0e690220bf821a54f2c3715b",
    "date": "2026-12-29",
+   "signed": "2026-12-29T22:25:52Z",
    "what": "Bigger letters on every page, Update now on the countdown, and what is new as a list"
  },
  {
@@ -117,6 +131,7 @@
    "file": "jonemo-big-v1.1.542.bin",
    "sha256": "552d40337e4c8f18ca9f8d5b0ae7d6d84d19ee5bd12f05235934ddea6c1573c9",
    "date": "2026-12-29",
+   "signed": "2026-12-29T21:45:21Z",
    "what": "Updates lead to your Wi-Fi, the setup asks about it, a page after each update says what is new, ten keys in one row and likelier keys easier to hit"
  },
  {
@@ -125,6 +140,7 @@
    "file": "jonemo-big-v1.1.541.bin",
    "sha256": "94f83126fb20df411de4e1c6925a11be5d1796533b50f9549df3b8f30d7e9b6b",
    "date": "2026-12-29",
+   "signed": "2026-12-29T21:30:38Z",
    "what": "One keyboard for everything that is typed: your own text, the words of a seed, a passphrase, and Wi-Fi without a phone"
  },
  {
@@ -133,6 +149,7 @@
    "file": "jonemo-big-v1.1.540.bin",
    "sha256": "c1f571eff92326f224bc15af490edeee7621a62f882d920d4b06c9906af217b0",
    "date": "2026-12-29",
+   "signed": "2026-12-29T20:59:22Z",
    "what": "Every text of the screens in one place, capitals only by their setting, the right numbers for Spin a seed"
  },
  {
@@ -141,6 +158,7 @@
    "file": "jonemo-big-v1.1.539.bin",
    "sha256": "2b3ce9cec3d35c4860997ab395315b5e92d3fa7f17431484d888b90ef864cef6",
    "date": "2026-12-29",
+   "signed": "2026-12-29T20:30:50Z",
    "what": "Two swipes always wake it up, the PIN counts from the screensaver, Reset counts down from 20 with a warning, a clearer first setup"
  },
  {
@@ -149,6 +167,7 @@
    "file": "jonemo-big-v1.1.538.bin",
    "sha256": "af1d96d65cb94226962ac6cbbc225e5c18487a4df57d96644c60b1aaeecb4915",
    "date": "2026-12-29",
+   "signed": "2026-12-29T20:06:43Z",
    "what": "PIN pages that say what they wait for, what they do and what comes next"
  },
  {
@@ -157,6 +176,7 @@
    "file": "jonemo-big-v1.1.537.bin",
    "sha256": "705500a8f288c4d01bc635f6de61754b2d23fb1c89a2196986b4f467fed21446",
    "date": "2026-12-29",
+   "signed": "2026-12-29T15:18:21Z",
    "what": "A PIN code in Settings > Security, off until it is turned on: numbers that fall onto the page, or a number grid, asked for at a start, after the screen was dark and before signing. Waits after wrong ones, erase at the tenth, Forgot PIN."
  },
  {
@@ -165,6 +185,7 @@
    "file": "jonemo-big-v1.1.536.bin",
    "sha256": "a3db4fe5fd9698ecf6eb6efd1ecceb4a35e257a558332ad12c9f57fc38549689",
    "date": "2026-12-29",
+   "signed": "2026-12-29T14:03:24Z",
    "what": "The menu in order, with five circles in Settings, a page for Reset with a hold and a countdown, and switches for his face and for the tips"
  },
  {
@@ -173,6 +194,7 @@
    "file": "jonemo-big-v1.1.535.bin",
    "sha256": "1babc4f401ebed48db3351001797fe7fdec5ed584815f99be25c3bc3a45ab052",
    "date": "2026-12-29",
+   "signed": "2026-12-29T13:13:10Z",
    "what": "One page for every update; tapped circles grow into their pages"
  },
  {
@@ -181,6 +203,7 @@
    "file": "jonemo-big-v1.1.534.bin",
    "sha256": "702adc3e67b35a4aff0bdfef7c8245b132ed9e98fad12472e9211571348b71dd",
    "date": "2026-12-29",
+   "signed": "2026-12-29T13:02:22Z",
    "what": "After a new version the screen stays on until a touch"
  },
  {
@@ -189,6 +212,7 @@
    "file": "jonemo-big-v1.1.533.bin",
    "sha256": "347a823afca54a5bfc9129164ee5e1cc1c1beb2813b4d44d25e00b24ff1a6f26",
    "date": "2026-12-29",
+   "signed": "2026-12-29T12:50:41Z",
    "what": "One list of seconds for the Screensaver page, Dim screen in the lights"
  },
  {
@@ -197,6 +221,7 @@
    "file": "jonemo-big-v1.1.532.bin",
    "sha256": "e4f6f03f2a94226d4bb701047c5a65f72ab0a2db39afd8f0f5a981dde23949ff",
    "date": "2026-12-29",
+   "signed": "2026-12-29T12:39:49Z",
    "what": "New versions come while it is in use, with a sheet that says so; two switches, Check for updates and Auto update; a start in the dark finds its light again."
  },
  {
@@ -205,6 +230,7 @@
    "file": "jonemo-big-v1.1.531.bin",
    "sha256": "46a8eb642e3c985000a29d7a12886a303efe91def5938a21c07d45015884a0c2",
    "date": "2026-12-29",
+   "signed": "2026-12-29T12:14:31Z",
    "what": "Waking him by a swipe, the lights without their bulb, dimming at the seconds that are set, and a letter keyboard to try"
  },
  {
@@ -213,6 +239,7 @@
    "file": "jonemo-big-v1.1.530.bin",
    "sha256": "bd09029f61d3232924b7f7e61a5a96b26cb7dd6a46a83a6639d1e380f7e24891",
    "date": "2026-12-29",
+   "signed": "2026-12-29T11:37:33Z",
    "what": "Settings and the sheet with the lights no longer stay on the screen together after the screensaver, and the brightness holds at 50%."
  },
  {
@@ -221,6 +248,7 @@
    "file": "jonemo-big-v1.1.529.bin",
    "sha256": "a438c39baa5defbced621889d092dc4030e21664c4aa5a4f74f5363248c58764",
    "date": "2026-12-29",
+   "signed": "2026-12-29T10:50:35Z",
    "what": "A pull from the top on every page, the first screen shows where it comes from, the lights with the sun on the knob, one shading for every carousel"
  },
  {
@@ -237,6 +265,7 @@
    "file": "jonemo-big-v1.1.528.bin",
    "sha256": "ea5c87ab17f7a5b214449285836ab2e84df80598a394a199b0ebe0a75bb9792c",
    "date": "2026-12-29",
+   "signed": "2026-12-29T09:52:32Z",
    "what": "home bar in place of the bottom circle, never stuck, one face, Tips"
  },
  {
@@ -253,6 +282,7 @@
    "file": "jonemo-big-v1.1.527.bin",
    "sha256": "2aa9aaba39b501de502ceebbd25308ee00aa9fe6888ea9d937da3169b17725b0",
    "date": "2026-12-29",
+   "signed": "2026-12-29T09:13:16Z",
    "what": "Dash shows its amount, the coins go round, and no page of words has to be scrolled"
  },
  {
@@ -269,6 +299,7 @@
    "file": "jonemo-big-v1.1.526.bin",
    "sha256": "560174f0ae1dbc830d487690aa9b976a9a79cd5be5b260a9fdc9acedafba3faf",
    "date": "2026-12-29",
+   "signed": "2026-12-29T08:20:28Z",
    "what": "the first screen has nothing at the bottom, and the lights come down as one sheet"
  },
  {
@@ -285,6 +316,7 @@
    "file": "jonemo-big-v1.1.525.bin",
    "sha256": "ace598a7513a5c2df0d684b6a5e48aad808d381c2407a4f9fa426294ec5b66aa",
    "date": "2026-12-29",
+   "signed": "2026-12-29T07:39:46Z",
    "what": "Listening for a payment has memory of its own, so it always starts"
  },
  {
@@ -301,6 +333,7 @@
    "file": "jonemo-big-v1.1.524.bin",
    "sha256": "270768f1a561d0e8fc0e6fb3604af952fbee0ca39b3eee7d8f83c3e6670f7221",
    "date": "2026-12-29",
+   "signed": "2026-12-29T06:02:59Z",
    "what": "The addresses page says what is on an address, beside the coin's logo; the devices look it up over Wi-Fi"
  },
  {
@@ -317,6 +350,7 @@
    "file": "jonemo-big-v1.1.523.bin",
    "sha256": "9b0f91d6f623e3b04379febecf10e15c556c0a2ec2acd4725ccfefa14e9eec1b",
    "date": "2026-12-29",
+   "signed": "2026-12-29T05:35:08Z",
    "what": "Pages come down from the top; Settings hangs over Home with the lights as its lower edge"
  },
  {
@@ -333,6 +367,7 @@
    "file": "jonemo-big-v1.1.522.bin",
    "sha256": "b2f694ba47929eb585701b28e1120568f69bae19700e99d67e8f71adbddd8582",
    "date": "2026-12-29",
+   "signed": "2026-12-29T03:26:52Z",
    "what": "A new wallet starts from a silly story of four sentences that hang together; older poems still give their same words"
  },
  {
@@ -349,6 +384,7 @@
    "file": "jonemo-big-v1.1.521.bin",
    "sha256": "bb8891ef419c6d34e792a55d1a3f6878a36c9a3d381c47fba613a75e1a66f371",
    "date": "2026-12-29",
+   "signed": "2026-12-29T02:46:45Z",
    "what": "Addresses at the top, a swipe for the next one or the next coin; wheels that get darker to their edges; and he looks for a new version by himself while nobody uses him, about once a minute"
  },
  {
@@ -365,6 +401,7 @@
    "file": "jonemo-big-v1.1.520.bin",
    "sha256": "4900b5f57bc22bfe3d318712622c4e68df5acb721d419a4c5215d6d933784adb",
    "date": "2026-12-29",
+   "signed": "2026-12-29T01:41:59Z",
    "what": "His hands no longer get stuck, the lights are on an arc at the top of Home and of his show and come up when the screen dims, his eyes have the page's colors, and an update downloads faster"
  },
  {
@@ -381,6 +418,7 @@
    "file": "jonemo-big-v1.1.518.bin",
    "sha256": "9a3712e8e42b40d72d5a117a8779591735c24ebe8f67fddaf882c75ed4c0a572",
    "date": "2026-12-28",
+   "signed": "2026-12-28T23:51:27Z",
    "what": "Words keep off the shaded edge of their circle; a coin's name fits inside its coin"
  },
  {
@@ -397,6 +435,7 @@
    "file": "jonemo-big-v1.1.517.bin",
    "sha256": "b8ab25023da564a76f4b12045f9b75e4501024af693e859ea0d11f6c2e6f3567",
    "date": "2026-12-28",
+   "signed": "2026-12-28T22:55:13Z",
    "what": "The first screen's two circles fall and lie on the bottom arc, and the logo on his cap is a tiny bit lower"
  },
  {
@@ -413,6 +452,7 @@
    "file": "jonemo-big-v1.1.515.bin",
    "sha256": "58d8d3ba8f3923acd0eaea32669eac3aa613b56019d873f9682b59d435082042",
    "date": "2026-12-28",
+   "signed": "2026-12-28T22:15:26Z",
    "what": "The logo on his cap in the middle over the visor, and his eyebrows whole when he comes close to the glass."
  },
  {
@@ -429,6 +469,7 @@
    "file": "jonemo-big-v1.1.514.bin",
    "sha256": "f1db17e6bef0d10fd55319834b9eb90d9eb9226472c92044351e2f154d07de64",
    "date": "2026-12-28",
+   "signed": "2026-12-28T21:07:54Z",
    "what": "Invert colors swaps the two colors of every pair, a coin's too; the time left of an update in steps of 5 seconds; the guide says that a swipe up from below goes back"
  },
  {
@@ -445,6 +486,7 @@
    "file": "jonemo-big-v1.1.510.bin",
    "sha256": "5cefbc5c6d6ed3b270f3a77815a25b91f0bf3683aab857463f4160399440d411",
    "date": "2026-12-28",
+   "signed": "2026-12-28T16:04:25Z",
    "what": "Simulator (Extras > Advanced): every setting of how the circles move and lie, on one screen"
  },
  {
@@ -461,6 +503,7 @@
    "file": "jonemo-big-v1.1.509.bin",
    "sha256": "063be42d6a0e0c0ae5499f91f82960f50e8ee41675e3a45d453d464f9946539d",
    "date": "2026-12-28",
+   "signed": "2026-12-28T15:39:00Z",
    "what": "More than one wallet, up to six, in Settings > Security; the one that was kept is Wallet 1"
  },
  {
@@ -477,6 +520,7 @@
    "file": "jonemo-big-v1.1.508.bin",
    "sha256": "9c7ef8d466e6f9b4eb85bfc3ef9a760b9c85fa26bbaf8711dc7b54ce692ca734",
    "date": "2026-12-28",
+   "signed": "2026-12-28T15:26:53Z",
    "what": "The swap tray like the web app's: it asks before it spins, people are marbles, slots and clicks turn at its sides"
  },
  {
@@ -493,6 +537,7 @@
    "file": "jonemo-big-v1.1.507.bin",
    "sha256": "7de94d4c84480765c6aa4314933051eccd35cccee14f0a25d7bf1d749f9aac85",
    "date": "2026-12-28",
+   "signed": "2026-12-28T15:04:33Z",
    "what": "The Extras page holds all its circles again, with its own name: About had gone missing. Level with the small Jonemo's new software."
  },
  {
@@ -501,6 +546,7 @@
    "file": "jonemo-big-v1.1.506.bin",
    "sha256": "f765af64698a7c1e0ae38819b5291953fc03f8c842b5f0a8c7bac065e284529b",
    "date": "2026-12-28",
+   "signed": "2026-12-28T14:12:05Z",
    "what": "Home smiles again: the bottom arc is back with his smile on it, and his mouth slides down to it from under his eyes when Home opens and on the way back from the screensaver."
  },
  {
@@ -509,6 +555,7 @@
    "file": "jonemo-big-v1.1.505.bin",
    "sha256": "52eb8f827b43cb5d3c1bee2f1cd0df3afce9d7654ff3be00f789c8f39abcf7c0",
    "date": "2026-12-28",
+   "signed": "2026-12-28T13:30:04Z",
    "what": "Every circle holds its words, every code says how to scan it, and one livelier wave everywhere"
  },
  {
@@ -517,6 +564,7 @@
    "file": "jonemo-big-v1.1.504.bin",
    "sha256": "41ce2ce428ecfda0a3841b59cb98a1720a498629d55d2bde369eba6390530eba",
    "date": "2026-12-28",
+   "signed": "2026-12-28T13:11:28Z",
    "what": "Swiping between addresses follows the finger: the next code comes in beside it from the first touch"
  },
  {
@@ -525,6 +573,7 @@
    "file": "jonemo-big-v1.1.503.bin",
    "sha256": "77425f4f86177bb8e3cbc233f31f5dd986840b08ec601293286ff5f717670a83",
    "date": "2026-12-28",
+   "signed": "2026-12-28T12:57:47Z",
    "what": "Create avatar no longer slows Jonemo down or restarts it"
  },
  {
@@ -533,6 +582,7 @@
    "file": "jonemo-big-v1.1.502.bin",
    "sha256": "80fcd45b9c0d820e1c5527efeb8b47d729055326ea75a21b27f2c3259e601b66",
    "date": "2026-12-28",
+   "signed": "2026-12-28T12:39:55Z",
    "what": "The seconds until it dims under a finger during the screensaver, a tiny Home on his cap, his hand at every circle, Sign a transaction, and a livelier wave while listening"
  },
  {
@@ -541,6 +591,7 @@
    "file": "jonemo-big-v1.1.501.bin",
    "sha256": "01a6370c40de3c86f524056130c15359423ca739bd2c65b91eaca04d15cb440d",
    "date": "2026-12-28",
+   "signed": "2026-12-28T12:31:06Z",
    "what": "A real smile, a chevron for swipe up, and the update screen says which version, how long is left and that it restarts"
  },
  {
@@ -549,6 +600,7 @@
    "file": "jonemo-big-v1.1.500.bin",
    "sha256": "2eec3917ccd8199a89523eb35a4bb14d7a2c32dc04471c149ada0555c4f7ad60",
    "date": "2026-12-28",
+   "signed": "2026-12-28T12:19:01Z",
    "what": "The brightness during the screensaver is an arc along the top edge, and the sign of Invert colors is larger"
  },
  {
@@ -557,6 +609,7 @@
    "file": "jonemo-big-v1.1.498.bin",
    "sha256": "70a383a20e87ce375304e655c9ce2ef0b2d07531b541880998919c4edacded6f",
    "date": "2026-12-28",
+   "signed": "2026-12-28T12:02:59Z",
    "what": "The sign of Invert colors is a tiny Home, and the download speed reads KB/s"
  },
  {
@@ -565,6 +618,7 @@
    "file": "jonemo-big-v1.1.497.bin",
    "sha256": "5d6aae013b0f6b975c247a9c511521cc6310629355177b9428660465a4b39114",
    "date": "2026-12-28",
+   "signed": "2026-12-28T11:56:41Z",
    "what": "Ethereum in its coin's blue and white, Random in Create avatar, and the download speed on the update screen"
  },
  {
@@ -573,6 +627,7 @@
    "file": "jonemo-big-v1.1.496.bin",
    "sha256": "4ae6dbe87fccad6da4be4f971ed4813f7d2b729da48ecbe487c5d695132b668a",
    "date": "2026-12-28",
+   "signed": "2026-12-28T11:28:49Z",
    "what": "Every color scheme is seven numbered pairs, one round hand, and a touch during the screensaver brings a bulb and the brightness"
  },
  {
@@ -581,6 +636,7 @@
    "file": "jonemo-big-v1.1.495.bin",
    "sha256": "e07634ec25a9bdc30b92bf78faf8cd9f4964ea41f9cd78d3e5a94fff7d689b3f",
    "date": "2026-12-28",
+   "signed": "2026-12-28T10:20:26Z",
    "what": "The new update screen, with how many megabytes have come; a new version is only shown once it is signed"
  },
  {
@@ -589,6 +645,7 @@
    "file": "jonemo-big-v1.1.494.bin",
    "sha256": "89c7b6ff4703e58f51628682e8171d4dead9d38603b0c83421c74187aef6be17",
    "date": "2026-12-28",
+   "signed": "2026-12-28T10:12:50Z",
    "what": "The colors of 1.1.480 are back, white eyes in every palette, the old palettes, Random and Make your own"
  },
  {
@@ -597,6 +654,7 @@
    "file": "jonemo-big-v1.1.493.bin",
    "sha256": "de4c1eeeb0ba14ae97f82273ccc8a1325b011d1aea3df635df332f29e510b7b4",
    "date": "2026-12-28",
+   "signed": "2026-12-28T09:58:31Z",
    "what": "Circles only open screens, what acts where you are is a sign; Colors has Make a palette and My colors, and the coins' own circles; the screensaver has its page's colors"
  },
  {
@@ -605,6 +663,7 @@
    "file": "jonemo-big-v1.1.492.bin",
    "sha256": "f20e7196182628c33005938db38771c04c5d88c1a2ea2f0d573cdbfb218be363",
    "date": "2026-12-28",
+   "signed": "2026-12-28T09:34:42Z",
    "what": "Fewer settings: what people use stays in Settings, the rest is in Extras and Extras > Advanced. Colors opens the ready-made palettes at once."
  },
  {
@@ -613,6 +672,7 @@
    "file": "jonemo-big-v1.1.491.bin",
    "sha256": "9b51f5baa17ad7e7d2a7477be26f0a9e89abec0565e3614cd8210e89d62cf16b",
    "date": "2026-12-28",
+   "signed": "2026-12-28T09:21:17Z",
    "what": "A new version downloads at once when Jonemo starts, then counts down and installs. Not now, a swipe up and Skip this version are there all the while. Circles open a screen, signs and switches act at once."
  },
  {
@@ -621,6 +681,7 @@
    "file": "jonemo-big-v1.1.490.bin",
    "sha256": "787acab97bb2cfe6e92f15198b93f9a7a78a1472f964e710e0df33b36fc49013",
    "date": "2026-12-28",
+   "signed": "2026-12-28T09:18:04Z",
    "what": "A new version says so at the start and counts down, with Don't update now, Skip this version and Cancel. Circles open a screen, signs and switches act at once. Advanced under Extras. The clock is kept in UTC."
  },
  {
@@ -629,6 +690,7 @@
    "file": "jonemo-big-v1.1.488.bin",
    "sha256": "83ec6219251ff0890af2c2845b60a109af9d5449e98c2ed37ab505cf7b157f56",
    "date": "2026-12-28",
+   "signed": "2026-12-28T08:51:01Z",
    "what": "Create avatar under Extras: the web app's own avatar maker, with moves. Create a wallet and I have a wallet are round cheeks beside his smile."
  },
  {
@@ -637,6 +699,7 @@
    "file": "jonemo-big-v1.1.485.bin",
    "sha256": "7571041de4b48507d352f859358e71899ec8129f595bb259fd6eb28059ad7cfc",
    "date": "2026-12-28",
+   "signed": "2026-12-28T07:59:34Z",
    "what": "Everything new from the web app: the first screen's story, his smile as the way back, a hand that points, the quick button, left hand, sliders, palettes, and his mime. It updates itself when you plug it in."
  },
  {
@@ -645,6 +708,7 @@
    "file": "jonemo-big-v1.1.478.bin",
    "sha256": "e0eb141eee9e88ede4e4ee5dc879644c42c34f2fd6e6a4ad75146550b8dd8d86",
    "date": "2026-12-27",
+   "signed": "2026-12-27T01:22:54Z",
    "what": "Home's smile is one small gentle line along the circle. As the guide he points at what to tap. Line stories under Extras. Show: ears and Show: phones on the Face page. Quicker, lighter drawing."
  },
  {
@@ -661,6 +725,7 @@
    "file": "jonemo-big-v1.1.476.bin",
    "sha256": "7b2cff1b6da8121c3c6af965c42365f28c6c92a65e9c724e8a686bc2e27f2262",
    "date": "2026-12-27",
+   "signed": "2026-12-27T00:51:21Z",
    "what": "He smiles at the bottom of Home in place of the word Settings; the show starts with the light on and says what a tap does; swipe left or right anywhere over an address's code"
  },
  {
@@ -677,6 +742,7 @@
    "file": "jonemo-big-v1.1.475.bin",
    "sha256": "d6ea9555070ff0b038f2e5d498b868a909c6940862e438982d873eb7e661a400",
    "date": "2026-12-26",
+   "signed": "2026-12-26T20:13:35Z",
    "what": "The swap wheel under Extras, with sample coins"
  },
  {
@@ -693,6 +759,7 @@
    "file": "jonemo-big-v1.1.474.bin",
    "sha256": "19e860812f167162851be5e2c8a6f96d74dfee0d39867372af281d5401cffb14",
    "date": "2026-12-26",
+   "signed": "2026-12-26T20:05:38Z",
    "what": "A voice recorder under Extras, on the SD card"
  },
  {
@@ -709,6 +776,7 @@
    "file": "jonemo-big-v1.1.473.bin",
    "sha256": "a5456cb562c7392b81f9e9ec4179d8fb8b7a753d6e7b34e332498235f5450bed",
    "date": "2026-12-26",
+   "signed": "2026-12-26T19:58:01Z",
    "what": "Security has Why it is safe and Phrase or seed?, as the web app"
  },
  {
@@ -725,6 +793,7 @@
    "file": "jonemo-big-v1.1.472.bin",
    "sha256": "ae0ecbf168da6bfb627ea87c387b12e8c407e53a1353a71ea0ec061e84ceb556",
    "date": "2026-12-26",
+   "signed": "2026-12-26T19:41:59Z",
    "what": "Joining your Wi-Fi: a wrong password is typed again right on the phone"
  },
  {
@@ -741,6 +810,7 @@
    "file": "jonemo-big-v1.1.471.bin",
    "sha256": "90a960c6aceb182c02f1d79a54ffd9754ff89d586905dd24d3362f0cd9b43e3a",
    "date": "2026-12-26",
+   "signed": "2026-12-26T19:33:46Z",
    "what": "Game and iPod in their right colors, smooth wheels on Shading, arms out when he stretches, screensaver at 20, 30 and 40 seconds"
  },
  {
@@ -757,6 +827,7 @@
    "file": "jonemo-big-v1.1.469.bin",
    "sha256": "1ba1e8c1f66853c122cda16a54d7e853938347d3e57977799e77632fffb1d998",
    "date": "2026-12-26",
+   "signed": "2026-12-26T18:31:43Z",
    "what": "Updates over Wi-Fi: join your Wi-Fi once, and new versions come by themselves while it rests"
  },
  {
@@ -773,6 +844,7 @@
    "file": "jonemo-big-v1.1.468.bin",
    "sha256": "eb6a9b37edb10d3428f97bfacb1a7a5e818ccb7c98748f314f5835d210cfeed2",
    "date": "2026-12-26",
+   "signed": "2026-12-26T18:12:33Z",
    "what": "Pick any color from a globe: Settings, Colors, My colors, then the big color. And Shading: how strong the light, the dark and the fade are."
  },
  {
@@ -789,6 +861,7 @@
    "file": "jonemo-big-v1.1.467.bin",
    "sha256": "83fc3e1b71313b47bf6f5c5909d299f9edea99f6c2641922ddeade4307324f05",
    "date": "2026-12-26",
+   "signed": "2026-12-26T17:42:39Z",
    "what": "Wi-Fi has enough memory to start, and says why if it doesn't. He takes his ear buds out before the headphones go on, balls bounce off what is really there, the glass's shading lies over him, and the bottom arc says Home."
  },
  {
@@ -821,6 +894,7 @@
    "file": "jonemo-big-v1.1.458.bin",
    "sha256": "92d151370178563b786ff2f3df762d84e64ccd5ee7c4ef89a857072353ad9771",
    "date": "2026-12-26",
+   "signed": "2026-12-26T16:22:41Z",
    "what": "Jonemo in place of puck everywhere, your signing key, and tidier codes under Update software."
  },
  {

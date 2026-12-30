@@ -1,6 +1,6 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and the last ten installs, each with its version, big or small, cable or Wi-Fi, and its time in UTC. An open page keeps itself new.
+Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count, the last ten installs, each with its version and time, and every signed version for the big puck on GitHub with the time it was signed, all in UTC. An open page keeps itself new.
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
@@ -69,7 +69,7 @@ See `port/device.md`.
 
 ## What it keeps, and what it can't know
 
-- The page shows one sum and the last ten installs. Behind the sum is a number for each day, version and board, in one table for cable and one for Wi-Fi: the check for made-up reports and the daily limit need the version and the board. A third table, `latest`, holds the newest 50 installs one by one: version, board, way and the minute in UTC, and a running number for their order. Older ones are deleted as new ones come. The only thing it reads about a request is which page it comes from, or that it comes from none. Cloudflare itself carries the request, so it sees an address, as with any site on it.
+- The page shows one sum, the last ten installs, and what is on GitHub: `signed` in esp32/release/versions.json, and for the newest version esp32/release/latest-big.json, since a version learns its time in versions.json with the one after it. A version without a signature isn't listed. Behind the sum is a number for each day, version and board, in one table for cable and one for Wi-Fi: the check for made-up reports and the daily limit need the version and the board. A third table, `latest`, holds the newest 50 installs one by one: version, board, way and the minute in UTC, and a running number for their order. Older ones are deleted as new ones come. The only thing it reads about a request is which page it comes from, or that it comes from none. Cloudflare itself carries the request, so it sees an address, as with any site on it.
 - It counts installs, not devices or people. "Install again" counts again.
 - **Made-up reports:** anyone can write a program that claims to be the page, and since nothing about the sender is kept, the counter can't always tell. Against that: only our page's origin for cable and no page at all for Wi-Fi (stops other web pages, not programs), only exactly those two values, only one of the five newest versions really out for that board (read from jonemo.com's own versions.json), and at most 300 a day for each version, board and way. So a flood can spoil a day's number by at most that, and fill nothing up. It is a good guess, not proof.
 - Over the free plan's 100,000 requests a day, Cloudflare stops answering until midnight UTC. Installs go on, uncounted.
@@ -86,3 +86,8 @@ See `port/device.md`.
 - `tests/device.sh NEWER.C CORE`: the device's own newer.c with port/device.patch, for big and small, with a pretend web, Wi-Fi and memory: what is sent right before the restart and what after it, once for each version, not after a cable install or an update that was called off, and that a counter that is gone, refuses or hangs holds the restart up 3 seconds at most.
 - `install-flow.mjs` with tools.patch: all 38 cases, also with a counter that breaks; told exactly once when an install is good and running, never otherwise. It needs a signed latest-big.json: the one in puck-firmware/release has no signature yet, so I signed a copy with a test key.
 - Not checked: Cloudflare itself. It can't be reached from here.
+
+## Versions
+
+- 9 (Dec 30, 2026): an install's line is its version and time and nothing more. Below them, every signed version for the big puck that is on GitHub, with the time it was signed.
+- 8 (Dec 29, 2026): the last ten installs one by one.
