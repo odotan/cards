@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.560 (2026-12-30)
+
+His pointing hands move like real ones, everywhere he points at a circle.
+
+**Pointing hands**, in the web app and on the puck
+
+- **They come from him.** Until now a hand came in from outside. Now each starts beside his face, reaches out to the circle, taps it and goes back the same way (js/circle-guide.js, main/guide_lv.c).
+- **The right hand for what is on the left as you see him, the left hand for what is on the right.** One goes home before the other comes, and a wrist bends no further than a real one. Only where a circle leaves no room on its own side does the other hand come.
+
 ## v1.1.559 (2026-12-30)
 
 Spoken words come sooner on the puck: far less of the speech model is read from the slow flash.

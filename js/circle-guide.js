@@ -54,24 +54,31 @@ window.CIRCLE_GUIDE = api => {
   }
   // ---------- his hand: it points at the circle he names, and taps toward it as he says so.
   // Lengths are px of the 360 from its middle; a hand is js/circle-show.js HAND, U px to one of its units. main/guide_lv.c does the same
-  const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), TIP = [-.17, -1.26];
+  const N = H.hand, h = { x: 0, y: 0, r: 0, side: 1, U: N.size[0], out: [0, 0], id: null, next: null, home: false }, hx = spring(0, N.move), hy = spring(0, N.move), hr = spring(0, N.move), hk = spring(0, N.grow), TIP = [-.17, -1.26];
   const gapTo = (X, Y, [w, a, b]) => Math.hypot(Math.max(0, Math.abs(X) - w), Math.max(0, a - Y, Y - b));
-  // where the hand stands to point at c: round the circle, wherever it is clearest of the words, of him and of the other circles, and hangs most as a hand does
+  // where his hands come from, beside him: his right one is on the left as you see him, his left one on the right, and neither goes across
+  const from = side => { const m = st.stays ? N.home_me : N.me; return [m[0] * side, m[1]]; }, bent = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  // where the hand stands to point at c: on his side of the circle, no further round it than a wrist turns, wherever it is clearest of the words, of him and of the other circles. Only where that leaves no room does the other hand come
   function aim(c, others) {
-    let best = null; for (const low of st.stays ? [true, false] : [false]) { if (best && best.free >= N.over) break; for (const U of N.size) { for (let i = 0; i < 36; i++) for (const s of [1, -1]) {
-      const a = i * Math.PI / 18, n = [Math.cos(a), Math.sin(a)], r = Math.atan2(-n[0], n[1]), co = Math.cos(r), si = Math.sin(r), on = (u, v) => [(u * s * co - v * si) * U, (u * s * si + v * co) * U], t = [c.x + n[0] * (c.r + N.off), c.y + n[1] * (c.r + N.off)], q = on(...TIP), m = [t[0] - q[0], t[1] - q[1]];
-      let free = 9; for (const [u, v, w] of [[-.17, -.7, .16], [0, .15, .52], [.02, .75, .34]]) { const [X, Y] = on(u, v).map((z, k) => z + m[k]), W = w * U; free = Math.min(free, 176 - Math.hypot(X, Y) - W, gapTo(X, Y, st.stays ? N.home_words : N.words) - W, gapTo(X, Y, st.stays ? N.home_face : N.face) - W, low ? Y - N.under + 9 : 9); for (const o of others) free = Math.min(free, Math.hypot(X - o.x, Y - o.y) - o.r - W); }
-      const turned = Math.abs(Math.atan2(Math.sin(r), Math.cos(r))), score = Math.min(free, 4) * 10 - turned * 3 - Math.hypot(m[0], m[1] - 20) / 12; if (!best || score > best.score + 1e-6) best = { x: m[0], y: m[1], r, side: s, U, out: n, free, score };
-    } if (best.free >= 2) break; } } return best.free >= N.least ? best : null;
+    const own = Math.abs(c.x) < N.middle ? h.side : c.x < 0 ? -1 : 1; let best = null;
+    for (const s of [own, -own]) { if (best && best.free >= N.least) break; const me = from(s), way = Math.atan2(c.y - me[1], c.x - me[0]), turns = N.turns[s === own ? 0 : 1]; for (const low of st.stays ? [true, false] : [false]) { if (best && best.free >= N.over) break; for (const U of N.size) { for (let i = -N.round; i <= N.round; i++) {
+      const a = way + Math.PI + i * Math.PI / 18, n = [Math.cos(a), Math.sin(a)], r = Math.atan2(-n[0], n[1]), co = Math.cos(r), si = Math.sin(r), on = (u, v) => [(u * s * co - v * si) * U, (u * s * si + v * co) * U], t = [c.x + n[0] * (c.r + N.off), c.y + n[1] * (c.r + N.off)], q = on(...TIP), m = [t[0] - q[0], t[1] - q[1]];
+      const wrist = on(0, N.wrist).map((z, k) => z + m[k]), arm = Math.hypot(wrist[0] - me[0], wrist[1] - me[1]), turn = arm < U * 1.5 ? 0 : bent(Math.atan2(-n[1], -n[0]), Math.atan2(wrist[1] - me[1], wrist[0] - me[0])); if (turn > turns) continue;
+      let free = 9; for (const [u, v, w] of [[-.17, -.7, .16], [0, .15, .52], [.02, .75, .34]]) { const [X, Y] = on(u, v).map((z, k) => z + m[k]), W = w * U; free = Math.min(free, 176 - Math.hypot(X, Y) - W, gapTo(X, Y, st.stays ? N.home_words : N.words) - W, gapTo(X, Y, st.stays ? N.home_face : N.face) - W, st.stays ? gapTo(X, Y, N.home_mouth) - W : 9, low ? Y - N.under + 9 : 9); for (const o of others) free = Math.min(free, Math.hypot(X - o.x, Y - o.y) - o.r - W); }
+      const score = Math.min(free, 4) * 10 - turn * 6 - Math.abs(i) / 3 + U; if (!best || score > best.score + 1e-6) best = { x: m[0], y: m[1], r, side: s, U, out: n, free, score };
+    } if (best && best.free >= 2) break; } } } return best && best.free >= N.least ? best : null;
   }
   const tapped = (t, at) => t > at && t < at + N.tap_s ? Math.sin(Math.PI * (t - at) / N.tap_s) : 0;
-  function handStep() {   // which circle it points at now; it goes from one to the next by itself
+  // from beside him out to the circle, and back the same way; one hand goes home before the other comes
+  const goes = q => { const me = from(q.side); if (hk.x < .05) { hx.x = me[0]; hy.x = me[1]; hr.x = q.r; hk.x = hk.v = hx.v = hy.v = hr.v = 0; } hr.to = hr.x + Math.atan2(Math.sin(q.r - hr.x), Math.cos(q.r - hr.x)); Object.assign(h, q); hx.to = q.x; hy.to = q.y; hk.to = 1; h.home = false; };
+  const homes = () => { const me = from(h.side); hx.to = me[0]; hy.to = me[1]; h.home = true; };
+  function handStep() {   // which circle it points at now
     const L = st.line && LINES[st.line], id = L && L.circle && api.spot && !['up', 'down', 'off', 'idle', 'wait'].includes(st.phase) ? st.line : null;
-    if (id && id !== h.id) { const c = api.spot(L.circle), q = c && aim(c, api.circles().filter(o => Math.hypot(o.x - c.x, o.y - c.y) >= o.r)); h.id = id; if (!q) { hk.to = 0; return; }
-      const d = Math.atan2(Math.sin(q.r - hr.x), Math.cos(q.r - hr.x)); if (hk.x < .05 || q.side !== h.side) { hx.x = q.x + q.out[0] * N.from; hy.x = q.y + q.out[1] * N.from; hr.x = q.r; hk.x = 0; hk.v = hx.v = hy.v = hr.v = 0; hr.to = q.r; } else hr.to = hr.x + d; Object.assign(h, q); hx.to = q.x; hy.to = q.y; hk.to = 1; }
-    if (!id && ['down', 'off', 'idle', 'up', 'wait'].includes(st.phase) && h.id) { h.id = null; hk.to = 0; }
+    if (id && id !== h.id) { const c = api.spot(L.circle), q = c && aim(c, api.circles().filter(o => Math.hypot(o.x - c.x, o.y - c.y) >= o.r)); h.id = id; h.next = null; if (!q) homes(); else if (hk.x < .05 || q.side === h.side && !h.home) goes(q); else { homes(); h.next = q; } }
+    if (!id && ['down', 'off', 'idle', 'up', 'wait'].includes(st.phase) && h.id) { h.id = h.next = null; homes(); }
+    if (h.home) { const near = Math.hypot(hx.x - hx.to, hy.x - hy.to) < N.near; if (near) hk.to = 0; if (h.next && hk.x < .05) { const q = h.next; h.next = null; hk.x = 0; goes(q); } }
   }
-  const pushed = () => { if (!h.id) return 0; const w = st.b && st.b.words; return (st.phase === 'talk' ? tapped(st.t, (w[1] || w[0]).at) : st.phase === 'stand' ? tapped(st.t, N.again_s) : 0) * (N.off + N.in); };
+  const pushed = () => { if (!h.id || h.home) return 0; const w = st.b && st.b.words; return (st.phase === 'talk' ? tapped(st.t, (w[1] || w[0]).at) : st.phase === 'stand' ? tapped(st.t, N.again_s) : 0) * (N.off + N.in); };
   const hand = () => hk.x < .03 ? null : { x: hx.x - h.out[0] * pushed(), y: hy.x - h.out[1] * pushed(), r: hr.x, side: h.side, U: h.U * hk.x };
   // ---------- drawing: the words. x: the canvas; k: px of the canvas for one of the puck's 360. His mouth is js/circle-face.js mouth(), with these lips: a small smile, open with every syllable
   const lips = () => { const M = H.mouth, a = Math.min(1.1, mouth.x), m = Math.max(0, open.x); return a < .05 ? null : { mw: (M.w[0] + M.w[1] * m) * a, mc: M.curve * a, mo: M.open * m * a, mx: 0 }; };
@@ -93,7 +100,7 @@ window.CIRCLE_GUIDE = api => {
   return {
     // how: { home: it is Home; fromHome: it was opened from Home; low: the bottom arc is the screen's own button, not Back; still: no movement, where the person asked for less }
     open(build, screen, how = {}) { this.close(true); Object.assign(st, { build, screen, home: !!how.home, fromHome: !!how.fromHome, low: !!how.low, still: !!how.still, stays: !!how.stays, phase: 'off', idle: 0 }); if (!api.on() || !S.screens[build]?.[screen]) return; const n = api.seen(screen, 1); st.held = !!LINES[S.screens[build][screen]].before && n <= H.often.first; if (n <= H.often.first) { st.queue = list(); st.phase = 'wait'; st.t = 0; } else if (pullDue()) { st.queue = ['pull']; st.phase = 'wait'; st.t = 0; } else st.phase = 'idle'; },
-    close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; h.id = null; } st.held = false; },
+    close(now) { if (st.phase !== 'off') down(); if (now) { for (const s of all) { s.x = s.to = s.v = 0; } st.phase = 'off'; st.ink = 0; st.line = null; st.shown = 0; h.id = h.next = null; h.home = false; } st.held = false; },
     event(id) { if (!api.on() || !S.events[id]) return false; st.queue = []; say(id); st.held = true; return true; },
     press() { if (st.phase === 'idle') st.idle = 0; else if (!['off', 'down'].includes(st.phase)) { down(); st.held = false; } },
     again() { if (!api.on() || !['off', 'idle', 'down'].includes(st.phase)) return false; st.queue = list(); if (!st.queue.length) return false; st.phase = 'wait'; st.t = 0; return true; },

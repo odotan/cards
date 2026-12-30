@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.560",
+   "board": "big",
+   "file": "jonemo-big-v1.1.560.bin",
+   "sha256": "eb904b9762a5c54d893e01a76712a4affe7b044c76eb428042dc9320abb933f7",
+   "date": "2026-12-30",
+   "what": "The pointing hands move like real ones"
+ },
+ {
    "version": "1.1.559",
    "board": "big",
    "file": "jonemo-big-v1.1.559.bin",
    "sha256": "4b997fca041822468b63fd1323634fff246b330999f7e20f36d707480b323f31",
    "date": "2026-12-30",
+   "signed": "2026-12-30T10:02:17Z",
    "what": "Spoken words come sooner: more of the speech model lies in the quicker memory"
  },
  {
