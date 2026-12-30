@@ -37,11 +37,14 @@ static int light = 90;                                     /* the screen light s
 static volatile int sleep_level;                           /* 0 awake, 1 dimmed, 2 off */
 static bool lit;
 bool light_is_up(void) { return lit; }
+/* The chip changes the light by itself, and whoever wants another light meanwhile would wait for the end of that: 1.5 s in which nothing moves and no finger is seen. So what is under way is stopped first, where it is */
 static void set_duty(int percent) {
+    ledc_fade_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
 }
 static void fade_duty(int percent, int ms) {              /* the chip's own fader: a smooth change, no work for us */
+    ledc_fade_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
     ledc_set_fade_with_time(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100, ms);
     ledc_fade_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, LEDC_FADE_NO_WAIT);
 }

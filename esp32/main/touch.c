@@ -1,7 +1,8 @@
 /*
  * touch.c - CST816S/T touch chip over I2C, as an LVGL pointer.
  * Registers 0x02..0x06: number of fingers, then X and Y (12 bits each).
- * The chip sleeps between touches and may not answer then; that just means "not touched".
+ * Left alone the chip goes to sleep between touches, and a short tap was over before it was awake and had answered. So it is told to stay awake (0xFE),
+ * again after each touch and whenever it had left a look without an answer; that just means "not touched".
  */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -24,11 +25,14 @@ static bool swallow;
 /* A task of its own asks the chip, on the other core. A sleeping chip doesn't answer, and each try then waits for the
    wires and writes error lines to the USB log; that used to stand in the way of the picture, 60 times a second. */
 static touch_path path;
+static bool stay_awake(void) { const uint8_t on[2] = { 0xFE, 0xFE }; return i2c_master_transmit(dev, on, 2, 20) == ESP_OK; }
 static void touch_task(void *arg) {
-    for (;;) {
-        uint8_t reg = 0x02, b[5]; uint32_t v = 0;
-        if (i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK) v = touch_read(b, board->w, board->h);
+    for (bool was = false, told = false; ; ) {
+        uint8_t reg = 0x02, b[5]; uint32_t v = 0; const bool there = i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK;
+        if (there) v = touch_read(b, board->w, board->h);
         touch_path_put(&path, touch_sure(&path, v, display_sleeping()));
+        if (!there) told = false; else if (!told || (was && !v)) told = stay_awake();   /* one that did not answer has slept, or was reset */
+        was = v != 0;
         vTaskDelay(pdMS_TO_TICKS(8));
     }
 }

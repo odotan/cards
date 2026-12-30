@@ -7,15 +7,16 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-typedef struct { volatile uint32_t first, last; volatile uint32_t n; volatile bool down; bool close; uint32_t seen, told; bool open; } touch_path;   /* n: which touch it is; a point is 1 << 31 | x << 12 | y */
+typedef struct { volatile uint32_t first, last; volatile uint32_t n; volatile bool down; uint8_t close; uint32_t seen, told; bool open; } touch_path;   /* n: which touch it is; a point is 1 << 31 | x << 12 | y */
 /* The chip's five bytes: how many fingers, and where the first one is. A chip that is just waking up answers with nonsense, 15 fingers beside the glass: that is no finger */
 static inline uint32_t touch_read(const uint8_t *b, int w, int h) {
     const uint32_t n = b[0] & 0x0f, x = (uint32_t)(b[1] & 0x0f) << 8 | b[2], y = (uint32_t)(b[3] & 0x0f) << 8 | b[4];
     return n && n <= 5 && x <= (uint32_t)w && y <= (uint32_t)h ? 1u << 31 | x << 12 | y : 0;
 }
-/* While the light is down a finger counts from the second time in a row that it is seen, so one wrong reading never brings anything up */
+/* While the light is down a finger counts from the second time that it is seen within so many looks, so one wrong reading never brings anything up. Not only from the second in a row: a chip that is just waking up leaves some looks without an answer, and a short tap was lost that way */
+#define TOUCH_LOOKS 12
 static inline uint32_t touch_sure(touch_path *t, uint32_t v, bool rests) {
-    const bool first = v && !t->close; t->close = v != 0; return first && rests && !t->down ? 0 : v;
+    const bool first = v && !t->close; if (v) t->close = TOUCH_LOOKS; else if (t->close) t->close--; return first && rests && !t->down ? 0 : v;
 }
 static inline void touch_path_put(touch_path *t, uint32_t v) {   /* what the chip says now, 0: no finger */
     if (!v) { t->down = false; return; }

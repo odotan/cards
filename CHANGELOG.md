@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.551 (2026-12-30)
+
+Every single tap wakes the puck once its screen has dimmed. Until now some did nothing.
+
+- **The touch chip went to sleep** a few seconds after the last touch, and a short tap was over before it was awake and had answered. A second tap soon after found it awake. It is told to stay awake now (register 0xFE), again after each touch and whenever it had left a question without an answer (main/touch.c).
+- **The guard against wrong readings is as strict, but loses no tap**: with the light down a finger still has to be seen twice, but within a tenth of a second and no longer in two looks in a row (main/touch_path.h).
+- **Right after the screen began to dim a tap waited** for the end of that, up to a second and a half in which nothing moved. The light turns round at once now, from where it is (main/light.c).
+- **New tests**: short taps with a chip that is awake, one that is waking up and one that leaves looks out, and one tap at nine places at eight moments after the screen dimmed and after it went dark.
+
 ## v1.1.550 (2026-12-30)
 
 The pull from the top goes in two steps on the puck, and one page, Timing, has all its times.
